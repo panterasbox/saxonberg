@@ -135,6 +135,8 @@ export enum Collections {
    * what.
    */
   PackInstalls = 'pack_installs',
+  /** What an authored character has learned to like: one record per Cast. */
+  Palates = 'palates',
   /** The chain of title — every grant, subdivision and transfer, append-only. */
   ParcelEvents = 'parcel_events',
   /** The real-property title registry: who holds title to which extent. */

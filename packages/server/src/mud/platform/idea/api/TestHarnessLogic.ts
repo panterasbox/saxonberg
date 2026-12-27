@@ -357,6 +357,13 @@ export interface MindReport {
 }
 
 /** What `testharness pool` set (mind W1). */
+export interface PalateStageReport {
+  readonly body: string;
+  readonly food: string;
+  readonly times: number;
+  readonly over: string;
+}
+
 export interface ReserveReport {
   readonly body: string;
   readonly key: string;
@@ -1089,6 +1096,24 @@ export class TestHarnessLogic extends ApiLogic {
     body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));
     if (MixinApi.isExerting(body)) body.noteBodyState();
     return { body: body.getPresentation(), key, pct };
+  }
+
+  /** See {@link TestHarnessApi.stagePalate}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stagePalate(handle: string, foodId: string, times: number, over: string): Promise<PalateStageReport> {
+    const body = await this.bodyByHandle(handle, 'palate-stage');
+    if (!MixinApi.isPalate(body)) throw new Error(`testharness palate-stage: '${body.getPresentation()}' has no palate`);
+    const food = StuffApi.findById(foodId.replace(/^#/, ''));
+    if (!food) throw new Error('testharness palate-stage: name a food in reach');
+    if (!(Number.isInteger(times) && times > 0 && times <= 400)) {
+      throw new Error(`testharness palate-stage: say how many times, 1 to 400 (got ${times})`);
+    }
+    const span = over === '' ? 0 : WorldClockApi.durationSeconds(over);
+    const now = WorldClockApi.getNow().rawValue();
+    await body.settleMouthful(food);
+    // The last of them is now, and the rest are spread back over the span.
+    for (let i = times - 1; i >= 0; i--) body.takeMouthful(food, { at: now - (span * i) / times });
+    return { body: body.getPresentation(), food: food.getPresentation(), times, over: over || 'one sitting' };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

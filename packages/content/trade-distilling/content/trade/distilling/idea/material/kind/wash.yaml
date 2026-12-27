@@ -6,6 +6,8 @@
 abstract: true
 class: /platform/idea/material/LiquidFood
 data:
+  # Thin, and nearly all water a microbe can use.
+  waterActivity: 0.98
   density: 1010
   nutrients: ["water"]
   nutrientAmounts: { water: 925000 }

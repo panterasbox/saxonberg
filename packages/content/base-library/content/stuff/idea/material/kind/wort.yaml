@@ -6,6 +6,8 @@
 abstract: true
 class: /platform/idea/material/LiquidFood
 data:
+  # A tenth sugar hardly ties up any of the water: everything grows in it.
+  waterActivity: 0.985
   nutrients: ["water", "sugar"]
   smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 300 }]
   specificHeat: 3900

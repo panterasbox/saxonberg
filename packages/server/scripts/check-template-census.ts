@@ -131,11 +131,17 @@ function isPath(v: unknown): v is string {
   return typeof v === 'string' && v.startsWith('/');
 }
 
+/** A material row's path, as against a recipe's (a person's `favorites:` may name either). */
+const MATERIAL_ROW = /\/idea\/material\//;
+
 export function refsOf(data: Record<string, unknown>): Array<{ field: string; path: string }> {
   const out: Array<{ field: string; path: string }> = [];
   const push = (field: string, v: unknown): void => {
     if (isPath(v)) out.push({ field, path: v });
   };
+  if (Array.isArray(data.favorites)) {
+    for (const f of data.favorites) if (typeof f === 'string' && MATERIAL_ROW.test(f)) push('favorites', f);
+  }
   // Reference-Idea citations: each names a real row (a biome, a species,
   // a material, a body plan) that the hydrator resolves. They are plain
   // path strings, and censusing them is the whole point of clause (b).
@@ -1170,6 +1176,9 @@ const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', '
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
   offeredRecipes: 'recipes',
+  // ⭐ A person's favorites (food-and-drink D57): dishes by recipe. One named by
+  // its material is a row, and `refsOf` reads it.
+  favorites: 'recipes',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one
   // is a pump with no law: it would lift from any depth.
   mechanism: 'pump-mechanisms',
@@ -1251,6 +1260,7 @@ function checkDocumentRefs(rows: Map<string, string>): number {
         // A field name another family uses for a WORD (a maturation
         // profile's `mechanism: microbial`) is checked only where it holds
         // a path; a pump naming a bare word fails at its setter instead.
+        if (field === 'favorites' && typeof path === 'string' && MATERIAL_ROW.test(path)) continue;
         if (SHARED_FIELD_NAMES.has(field) && !(typeof path === 'string' && path.startsWith('/'))) {
           continue;
         }

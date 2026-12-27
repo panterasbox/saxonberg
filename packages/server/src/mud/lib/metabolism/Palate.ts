@@ -9,9 +9,17 @@
  * machine never judges the dish: two people can honestly disagree about a soup.
  *
  * What a body was born with is derived from who it is and stored nowhere, the
- * blood-type precedent, so it survives everything. What it has learned
- * (exposure, aversion) is state and is on the spine. {@link Palate.heritage} is
+ * blood-type precedent, so it survives everything. {@link Palate.heritage} is
  * the seam for parents, who do not exist yet.
+ *
+ * ⭐ What it was raised on and what it has eaten since are two memories of the
+ * same kind, and one read: how used it is to a taste, a smell, a sensation or a
+ * dish. Both fade, the childhood much more slowly, so a grown person can come to
+ * like anything and drifts back toward home when they stop. ⛔ A childhood is what
+ * was eaten: nothing here knows or says where that was.
+ *
+ * All of it is state on the spine for a body that keeps a record. An authored
+ * character has none, so what it learns is kept for it ({@link PalateRecord}).
  *
  * ⚠ `liking` stops at a read: nothing imposes on it yet. It is the signed input
  * the mind build will consume.
@@ -32,14 +40,18 @@ import { Freshness } from '../material/Freshness';
 import { type HedonicCurve } from '../perception/Aroma';
 import { WorldClockApi } from '../../api/worldclock';
 import { Scent } from '../perception/Smell';
-import { SENSATION_PATH_SHAPE } from '../perception/Sensation';
+import { KernelSensations, SENSATION_PATH_SHAPE } from '../perception/Sensation';
+import PalateRecord from './PalateRecord';
 import { Savor, type FeltNote, type Flavor, type Liking, type PalateDetails, type TasteNote } from '../perception/Flavor';
 import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
-import type { FieldMeta, MixinConstructor } from '../mixin';
+import { Mixins, type FieldMeta, type MixinConstructor } from '../mixin';
+import type { AnyConstructor } from '../../api/mixin';
+import type { HydrateOutcome, HydrationSource } from '../persistence/PersistenceSlice';
 import type { CommandContributions } from '../../api/command';
 import type { Stuff } from '../stuff/Stuff';
 import { MaterialApi } from '../../api/material';
 import { ConditionApi } from '../../api/condition';
+import { PersistApi } from '../../api/persist';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
@@ -54,6 +66,31 @@ const TASTE_STEP = Math.sqrt(10);
 /** Repeated exposure raises liking, up to this. */
 const EXPOSURE_RATE = 0.03;
 const EXPOSURE_CAP = 0.3;
+/** One thing is learned at most once in this long: a meal is one meal, however many bites. */
+const EXPOSURE_EVERY_S = 3600;
+/** How long until half of what was learned has faded, game seconds: 28 days. */
+const EXPOSURE_HALF_LIFE_S = 28 * 86_400;
+/** …and half of what a childhood left: a game year. */
+const CHILDHOOD_HALF_LIFE_S = 360 * 86_400;
+/** The meals a childhood has to give, shared out among the foods it was fed on. */
+const CHILDHOOD_MEALS = 50;
+/** A dish a person's own row says they love. */
+const FAVORITE = 0.3;
+/** Each helping past the second, one after another, takes this off the dish… */
+const PALLING_RATE = 0.15;
+const PALLING_FREE = 2;
+const PALLING_CAP = 0.45;
+/** …and the mouth forgets half of a run of them in this long, game seconds. */
+const PALLING_HALF_LIFE_S = 8 * 3600;
+/**
+ * ⭐ How much there has to be to a mouthful before it gives all the pleasure it
+ * can: the strengths of its notes, added up. A loaf and a broth have it; dry
+ * hardtack has about half and plain rice a third. Under it a food is bland:
+ * nothing wrong with it, and little to like.
+ */
+const FULL_FLAVOR = 4;
+/** What somebody expects of a dish they have never had: a hopeful guess, and their own. */
+const HUNCH = 0.4;
 /** How much starving raises liking. */
 const HUNGER_WEIGHT = 0.6;
 /** Everyone agrees about a rotten one: the cap on a repellent note past this. */
@@ -62,6 +99,9 @@ const REPELLENT_CAP = -0.6;
 /** What food poisoning leaves behind. */
 const AVERSION_CAP = -0.6;
 const MAX_EXPOSURES = 64;
+const MAX_CHILDHOOD = 48;
+/** Under this many times its threshold a smell is a trace, and teaches nobody anything. */
+const LESSON_OU = 3;
 const MAX_AVERSIONS = 32;
 const DEFAULT_AROMA_CURVE: HedonicCurve = { peak: 1.5, width: 2, valence: 1 };
 /** How long a burnt tongue is sore where no settings are read, game seconds. */
@@ -88,6 +128,30 @@ export type TasteOutcome =
 /** Where the taste modality stands (it loads with the senses). */
 const TASTE_MODALITY_PATH = '/platform/idea/modalities/taste';
 
+/** How used a mouth is to one thing: a taste, a smell, a sensation or a dish. */
+export interface Exposure {
+  /** Times, as they stood at `at`; they fade from there. */
+  n: number;
+  /** When it last counted, game seconds. */
+  at: number;
+  /** A dish: helpings on end, as they stood at `at`. */
+  run?: number;
+  /** A dish: what they made of it last time, before habit, hunger or having had too much of it. */
+  liked?: number;
+}
+
+/** What a mouthful taught, beyond its notes. */
+export interface Lesson {
+  /** The dish it was of ({@link Palate.dishOf}). */
+  dish?: string;
+  /** What they made of it, as {@link Exposure.liked}. */
+  liked?: number;
+  /** How much of a helping it was, 0 to 1: a sip or a taste is none. */
+  helping?: number;
+  /** When, game seconds; now, unless a drive is staging a month. */
+  at?: number;
+}
+
 /** A species' reach over its people's palates (`Species.palate`). */
 export interface PalateProfile {
   /** Multiplies how far apart its people are born. */
@@ -103,8 +167,10 @@ export interface Palate {
    * ⭐ A mouthful of `food` (mind D14): how it reads before it is gone, and
    * what swallowing it teaches the palate. `eat` and `drink` both take one;
    * `null` where no taste modality is loaded. A mind reads the liking.
+   * ⚠ `helping: false` for less than a helping (a sip), which nobody tires of;
+   * `at` is a drive's, staging a month that did not happen.
    */
-  takeMouthful(food: Stuff): Savor | null;
+  takeMouthful(food: Stuff, opts?: { helping?: boolean; at?: number }): Savor | null;
   /**
    * Wait for whatever `food` names that nothing has read yet (an ingredient, a
    * smell, a sensation), so that the first mouthful after a restart is as good
@@ -125,12 +191,36 @@ export interface Palate {
   ): Liking;
   /** Put something to the tongue: a real mouthful, with whatever it holds. */
   taste(food: Stuff): Promise<TasteOutcome>;
-  /** Eating or tasting it taught this body something. */
-  recordExposure(notes: readonly TasteNote[]): void;
+  /**
+   * Eating or tasting it taught this body something: each note, and the dish it
+   * was. ⭐ One thing counts once a game hour, so ten bites are one lesson.
+   */
+  recordExposure(notes: readonly TasteNote[], lesson?: Lesson): void;
+  /** The dish `food` is, as a palate remembers one; `''` for what is no food. */
+  dishOf(food: Stuff): string;
+  /**
+   * ⭐ They ate it in good company: once more on top of the meal itself, so a
+   * dish shared grows on them faster, and fades like any other.
+   */
+  rememberFondly(dish: string): void;
+  /**
+   * ⭐⭐ How much this person expects to like a dish before a mouthful: what they
+   * made of it last time, else what it is like where that can be told (a loaf on
+   * a counter), else a hunch of their own. ⛔ A ranking for the one choosing;
+   * nobody is ever told it, and past `1` it is still a ranking.
+   */
+  expectedLiking(dish: string, flavor?: Flavor): number;
+  /**
+   * ⭐ What they ate as a child, once in a life: the foods by path (a material's
+   * or a recipe's). A palate that has a childhood keeps the one it has.
+   */
+  seedChildhood(foods: readonly string[]): Promise<void>;
   /** It made them ill: reads once symptoms arrive. */
   recordAversion(foodKey: string, symptomsAt: number): void;
-  /** What this body has grown used to, per word. */
-  getExposures(): Readonly<Record<string, { times: number; lastAt: number }>>;
+  /** What this body has grown used to, per note and per dish (`dish:…`). */
+  getExposures(): Readonly<Record<string, Exposure>>;
+  /** What it was raised on, the same way. */
+  getChildhood(): Readonly<Record<string, Exposure>>;
   /** What it will not forgive, per food: when symptoms arrived. */
   getAversions(): Readonly<Record<string, number>>;
   /** Where a body's born offsets center. No parents exist yet. */
@@ -152,10 +242,93 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     static fieldMeta: FieldMeta = {
       exposures: { persistent: true, runtimeState: true },
       aversions: { persistent: true, runtimeState: true },
+      childhood: { persistent: true, runtimeState: true },
+      favorites: { persistent: true, authorable: true },
     };
 
-    public exposures: Record<string, { times: number; lastAt: number }> = {};
+    public exposures: Record<string, Exposure> = {};
     public aversions: Record<string, number> = {};
+    public childhood: Record<string, Exposure> = {};
+    /** Dishes a person's row says they love, by path (a material's or a recipe's). */
+    public favorites: string[] = [];
+
+    /** The record this palate is kept in, once it has been read or written. */
+    private _palateRecord: PalateRecord | null = null;
+    /** Its record has been read, so writing it loses nothing. */
+    private _palateRead = false;
+    /** When it was last written, game seconds. */
+    private _palateWrittenAt = Number.NEGATIVE_INFINITY;
+    private _palateWaiting = false;
+    /** The writes, one behind another. */
+    private _palateWriting: Promise<void> = Promise.resolve();
+
+    /**
+     * ⭐ Where a palate is kept for a body that keeps no record of its own (the
+     * belief store's precedent, and its reason): an authored character is made
+     * again at every restart, and would have learned nothing.
+     */
+    static hydrationSource: HydrationSource = { name: 'palates', required: false };
+
+    static async hydrateFromSource(host: Stuff): Promise<HydrateOutcome> {
+      const owner = palateOwner(host);
+      if (owner === null) return { status: 'skipped', reason: 'its own record, or memory only' };
+      if (!PersistApi.isConnected()) return { status: 'unreachable', reason: 'persistence not connected' };
+      const [record] = await PalateRecord.find({ owner });
+      const self = host as unknown as PalateMixin;
+      self._palateRead = true;
+      if (record) {
+        self._palateRecord = record;
+        self.exposures = record.exposures;
+        self.aversions = record.aversions;
+        // The row's own seeding ran before this: the childhood it had first is
+        // the one it keeps.
+        self.childhood = record.childhood;
+      } else if (Object.keys(self.childhood).length > 0) {
+        self.palateChanged();
+      }
+      return { status: 'hydrated' };
+    }
+
+    public setFavorites(value: unknown): void {
+      if (!Array.isArray(value) || value.some((p) => typeof p !== 'string' || !p.startsWith('/'))) {
+        throw new Error(`favorites: expected a list of food paths, got ${JSON.stringify(value)}`);
+      }
+      this.favorites = [...(value as string[])];
+    }
+
+    /** Whatever was learned since it was last kept. @hook chains `super.onDestruct()`. */
+    public onDestruct(): void {
+      if (this._palateWaiting) this.writePalate();
+      super.onDestruct();
+    }
+
+    /** Something was learned: kept at once, and at most once a game hour after. */
+    private palateChanged(): void {
+      if (!this._palateRead || this._palateWaiting) return;
+      const self = this as unknown as Stuff;
+      const since = WorldClockApi.getNow().rawValue() - this._palateWrittenAt;
+      if (since >= EXPOSURE_EVERY_S) {
+        this.writePalate();
+        return;
+      }
+      this._palateWaiting = true;
+      WorldClockApi.after(Quantity.of(EXPOSURE_EVERY_S - Math.max(0, since), 's'), () => this.writePalate(), { host: self });
+    }
+
+    private writePalate(): void {
+      this._palateWaiting = false;
+      const owner = palateOwner(this as unknown as Stuff);
+      if (owner === null || !this._palateRead || !PersistApi.isConnected()) return;
+      this._palateWrittenAt = WorldClockApi.getNow().rawValue();
+      const record = (this._palateRecord ??= new PalateRecord());
+      record.owner = owner;
+      record.exposures = this.exposures;
+      record.aversions = this.aversions;
+      record.childhood = this.childhood;
+      this._palateWriting = this._palateWriting
+        .then(() => record.save())
+        .then(() => undefined, (err: unknown) => console.warn(`Palate: what '${owner}' has learned was not kept:`, err));
+    }
 
     public heritage(): { offsets: Record<string, number> } | null {
       return null;
@@ -169,29 +342,85 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2 >= 0.2;
     }
 
-    public getExposures(): Readonly<Record<string, { times: number; lastAt: number }>> {
+    public getExposures(): Readonly<Record<string, Exposure>> {
       return this.exposures;
+    }
+
+    public getChildhood(): Readonly<Record<string, Exposure>> {
+      return this.childhood;
     }
 
     public getAversions(): Readonly<Record<string, number>> {
       return this.aversions;
     }
 
-    public recordExposure(notes: readonly TasteNote[]): void {
-      const now = WorldClockApi.getNow().rawValue();
+    public recordExposure(notes: readonly TasteNote[], lesson: Lesson = {}): void {
+      const at = lesson.at ?? WorldClockApi.getNow().rawValue();
       const next = { ...this.exposures };
-      for (const note of notes) {
-        const key = this.memoryKeyOf(note.type);
-        next[key] = { times: (next[key]?.times ?? 0) + 1, lastAt: now };
+      // Read forward to the later of the two, so a lesson may arrive late.
+      const count = (key: string): void => {
+        const had = next[key];
+        if (had && Math.abs(at - had.at) < EXPOSURE_EVERY_S) return;
+        const when = Math.max(at, had?.at ?? at);
+        const n = faded(had, when, EXPOSURE_HALF_LIFE_S) + faded({ n: 1, at }, when, EXPOSURE_HALF_LIFE_S);
+        next[key] = { ...had, n, at: when };
+      };
+      for (const note of notes) count(this.memoryKeyOf(note.type));
+      if (lesson.dish) {
+        const key = dishKey(lesson.dish);
+        const when = Math.max(at, next[key]?.at ?? at);
+        const run = fadedRun(next[key], when) + fadedRun({ n: 0, at, run: lesson.helping ?? 0 }, when);
+        count(key);
+        next[key] = { ...next[key]!, run, ...(lesson.liked === undefined ? {} : { liked: lesson.liked }) };
       }
-      const keys = Object.keys(next);
-      if (keys.length > MAX_EXPOSURES) {
-        keys
-          .sort((a, b) => next[a]!.lastAt - next[b]!.lastAt)
-          .slice(0, keys.length - MAX_EXPOSURES)
-          .forEach((k) => delete next[k]);
+      this.exposures = capped(next, MAX_EXPOSURES);
+      this.palateChanged();
+    }
+
+    public rememberFondly(dish: string): void {
+      const now = WorldClockApi.getNow().rawValue();
+      const key = dishKey(dish);
+      const had = this.exposures[key];
+      this.exposures = capped(
+        { ...this.exposures, [key]: { ...had, n: faded(had, now, EXPOSURE_HALF_LIFE_S) + 1, at: now, run: fadedRun(had, now) } },
+        MAX_EXPOSURES,
+      );
+      this.palateChanged();
+    }
+
+    public async seedChildhood(foods: readonly string[]): Promise<void> {
+      if (foods.length === 0 || Object.keys(this.childhood).length > 0) return;
+      // Stood up here if it must be: at a boot people are made before anybody has
+      // tasted anything.
+      const modality = await StuffApi.singleton<TasteModality>(TASTE_MODALITY_PATH).catch((err: unknown) => {
+        console.warn('Palate: no sense of taste to raise anybody with:', err instanceof Error ? err.message : err);
+        return null;
+      });
+      if (!modality) return;
+      const at = WorldClockApi.getNow().rawValue();
+      const meals = CHILDHOOD_MEALS / foods.length;
+      const dishes: Record<string, Exposure> = {};
+      const notes: Record<string, Exposure> = {};
+      for (const path of foods) {
+        const food = await modality.flavorOfFood(path).catch((err: unknown) => {
+          // Skipped, and said: a food whose pack this realm does not run.
+          console.warn(`Palate: nobody here was raised on '${path}':`, err instanceof Error ? err.message : err);
+          return null;
+        });
+        if (food === null) continue;
+        dishes[dishKey(food.dish)] = { n: meals, at };
+        for (const note of this.lessonsOf(food.flavor)) {
+          const key = this.memoryKeyOf(note.type);
+          notes[key] = { n: (notes[key]?.n ?? 0) + meals, at };
+        }
       }
-      this.exposures = next;
+      // The dishes first, then whatever was in the most of them.
+      const learned = [
+        ...Object.entries(dishes),
+        ...Object.entries(notes).sort((a, b) => b[1].n - a[1].n),
+      ];
+      this.childhood = Object.fromEntries(learned.slice(0, MAX_CHILDHOOD));
+      this.palateChanged();
     }
 
     public recordAversion(foodKey: string, symptomsAt: number): void {
@@ -204,24 +433,27 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
           .forEach((k) => delete next[k]);
       }
       this.aversions = next;
+      this.palateChanged();
     }
 
-    public takeMouthful(food: Stuff): Savor | null {
+    public dishOf(food: Stuff): string {
+      const material = matterOf(food);
+      return material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : '';
+    }
+
+    public takeMouthful(food: Stuff, opts: { helping?: boolean; at?: number } = {}): Savor | null {
       // Degrades where no modality is loaded (a unit fixture).
       const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
       if (!modality) return null;
       const flavor = modality.flavorOf(food);
+      const foodKey = this.dishOf(food) || undefined;
       const pool = MixinApi.isBulkable(food) && food.hasInteriorBulk();
-      const material = pool
-        ? food.getBulkMaterial('interior')
-        : MixinApi.isTangible(food) ? food.getMaterial() : null;
-      const foodKey = material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : undefined;
       // A dish somebody made has a mouth at it now, so no cook takes it for
       // stock (`Ingredient.isOpenTo`). A taste of the sauce is not that.
       const held = pool ? food.getBulkPayload('interior') : null;
       if (pool && held?.maker) food.setBulkPayload('interior', { ...held, startedOn: true });
       const savor = this.tongue(flavor, { foodKey });
-      this.recordExposure(savor.detected());
+      this.learnFrom(savor, flavor, foodKey, opts.helping !== false, opts.at);
       return savor;
     }
 
@@ -265,6 +497,21 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       if (this.isTongueSore()) {
         return new Savor([], Scent.EMPTY, { score: 0, word: 'indifferent' }, undefined, [], true);
       }
+      const { tastes, felt, scent, notes } = this.inTheMouth(flavor);
+      const liking = this.liking(notes, opts);
+      return new Savor(
+        tastes,
+        scent ?? Scent.EMPTY,
+        liking,
+        opts.food ? this.detailsOf(opts.food) : undefined,
+        felt,
+      );
+    }
+
+    /** What this mouth and nose find in a flavor, and every note that liking reads. */
+    private inTheMouth(flavor: Flavor): { tastes: TasteNote[]; felt: FeltNote[]; scent: Scent | null; notes: TasteNote[] } {
+      const self = this as unknown as Stuff;
+      const now = WorldClockApi.getNow().rawValue();
       const tastes: TasteNote[] = [];
       for (const note of flavor.tastes) {
         const ou = note.ou * TASTE_STEP ** this.bornDraw(`taste:${note.type}`, BORN_TASTE_SPREAD);
@@ -276,7 +523,9 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         if (!row) continue;
         const key = row.memoryKey();
         const born = note.ou * TASTE_STEP ** this.bornDraw(`taste:${key}`, BORN_TASTE_SPREAD);
-        const ou = row.feltAfter(born, this.exposures[key]?.times ?? 0);
+        const helpings = faded(this.exposures[key], now, EXPOSURE_HALF_LIFE_S) +
+          faded(this.childhood[key], now, CHILDHOOD_HALF_LIFE_S);
+        const ou = row.feltAfter(born, helpings);
         if (ou >= 1) felt.push({ type: note.type, ou, phrase: row.phraseAt(ou) });
       }
       const scent = MixinApi.isOlfactory(self)
@@ -291,19 +540,39 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
           ? flavor.aromas.notes.map((n) => ({ type: n.aroma, ou: n.ou }))
           : []),
       ];
-      const liking = this.liking(notes, opts);
-      return new Savor(
-        tastes,
-        scent ?? Scent.EMPTY,
-        liking,
-        opts.food ? this.detailsOf(opts.food) : undefined,
-        felt,
-      );
+      return { tastes, felt, scent, notes };
     }
 
     public liking(notes: readonly TasteNote[], opts: { foodKey?: string } = {}): Liking {
+      const plain = this.takeOf(notes);
+      const dish = this.dishTerms(opts.foodKey);
+      const score = plain.score + dish.fondness + HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;
+      const settled = Math.max(-1, Math.min(1, plain.cap, dish.cap, score));
+      return { score: settled, word: likingWord(settled) };
+    }
+
+    public expectedLiking(dish: string, flavor?: Flavor): number {
+      const terms = this.dishTerms(dish);
+      const remembered = this.exposures[dishKey(dish)]?.liked;
+      let expected = remembered;
+      if (expected === undefined && flavor) {
+        const { score, cap } = this.takeOf(this.inTheMouth(flavor).notes);
+        expected = Math.min(cap, score);
+      }
+      expected ??= HUNCH + this.bornDraw(`liking:${dishKey(dish)}`, BORN_LIKING_SPREAD);
+      return Math.min(terms.cap, expected + terms.fondness);
+    }
+
+    /**
+     * What this person makes of the notes themselves: before which dish it is, and
+     * before hunger. `cap` is what nothing else in the food makes up for;
+     * `body` is how much there is to it, 0 to 1.
+     */
+    private takeOf(notes: readonly TasteNote[]): { score: number; cap: number; body: number } {
+      const now = WorldClockApi.getNow().rawValue();
       let weighted = 0;
       let weight = 0;
+      let flavor = 0;
       let cap = 1;
       for (const note of notes) {
         const strength = Math.log10(Math.max(1, note.ou));
@@ -311,26 +580,70 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const key = this.memoryKeyOf(note.type);
         const w = strength + 0.1;
         const by = hedonic(curve, strength);
-        const own =
-          by +
-          this.bornDraw(`liking:${key}`, BORN_LIKING_SPREAD) +
-          Math.min(EXPOSURE_CAP, EXPOSURE_RATE * (this.exposures[key]?.times ?? 0));
+        const own = by + this.bornDraw(`liking:${key}`, BORN_LIKING_SPREAD) + this.habit(key, now);
         weighted += w * own;
         weight += w;
+        // Hot or cold is how it came to the table, not something in it.
+        if (note.type !== KernelSensations.SCALDING && note.type !== KernelSensations.STONE_COLD) flavor += strength;
         if (curve.valence < 0 && note.ou >= REPELLENT_OU) cap = Math.min(cap, REPELLENT_CAP);
         // ⭐ Too much salt is not made up for by the rest of the dish, nor by a
         // hungry mouth, as too much lime is by sugar.
         if (curve.spoils && strength > curve.peak) cap = Math.min(cap, by);
       }
-      let score = weight > 0 ? weighted / weight : 0;
-      score += HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;
-      const key = opts.foodKey;
-      const aversionAt = key ? this.aversions[key] : undefined;
-      if (aversionAt !== undefined && aversionAt <= WorldClockApi.getNow().rawValue()) {
-        cap = Math.min(cap, AVERSION_CAP);
-      }
-      score = Math.max(-1, Math.min(cap, score));
-      return { score, word: likingWord(score) };
+      const score = weight > 0 ? weighted / weight : 0;
+      const body = Math.min(1, flavor / FULL_FLAVOR);
+      // ⭐ Blandness: a little of something nice is a little nice. It is a want,
+      // not a fault, so it takes nothing off a food that is bad.
+      return { score: score > 0 ? score * body : score, cap, body };
+    }
+
+    /** What a mouth is used to it likes better: what it has eaten since, and what it was raised on. */
+    private habit(key: string, now: number): number {
+      return (
+        Math.min(EXPOSURE_CAP, EXPOSURE_RATE * faded(this.exposures[key], now, EXPOSURE_HALF_LIFE_S)) +
+        Math.min(EXPOSURE_CAP, EXPOSURE_RATE * faded(this.childhood[key], now, CHILDHOOD_HALF_LIFE_S))
+      );
+    }
+
+    /** What it is worth to be this dish: habit, a row's favorite, and having just had too much of it. */
+    private dishTerms(dish: string | undefined): { fondness: number; cap: number } {
+      if (!dish) return { fondness: 0, cap: 1 };
+      const now = WorldClockApi.getNow().rawValue();
+      const key = dishKey(dish);
+      const helpings = fadedRun(this.exposures[key], now) + 1;
+      const palling = Math.min(PALLING_CAP, PALLING_RATE * Math.max(0, helpings - PALLING_FREE));
+      const favorite = this.favorites.some((path) => dishAt(path) === dish) ? FAVORITE : 0;
+      const aversionAt = this.aversions[dish];
+      return {
+        fondness: this.habit(key, now) + favorite - palling,
+        cap: aversionAt !== undefined && aversionAt <= now ? AVERSION_CAP : 1,
+      };
+    }
+
+    /**
+     * What a mouthful teaches: its notes, and the dish. A sore tongue learns
+     * nothing, and nobody grows fond of water: there is nothing in it to be fond of.
+     */
+    private learnFrom(savor: Savor, flavor: Flavor, dish: string | undefined, helping: boolean, at?: number): void {
+      if (savor.sore) return;
+      const { score, cap, body } = this.takeOf(this.inTheMouth(flavor).notes);
+      if (body === 0) return;
+      this.recordExposure(
+        [
+          ...savor.detected(),
+          ...savor.scent.notes.filter((n) => n.ou >= LESSON_OU).map((n) => ({ type: n.leaf, ou: n.ou })),
+        ],
+        { at, ...(dish ? { dish, liked: Math.min(cap, score), helping: helping ? body : 0 } : {}) },
+      );
+    }
+
+    /** What a flavor nobody has in their mouth would teach. */
+    private lessonsOf(flavor: Flavor): TasteNote[] {
+      return [
+        ...flavor.tastes.filter((n) => n.ou >= 1),
+        ...flavor.sensations.filter((n) => n.ou >= 1),
+        ...flavor.aromas.notes.filter((n) => n.ou >= LESSON_OU).map((n) => ({ type: n.aroma, ou: n.ou })),
+      ];
     }
 
     public async taste(food: Stuff): Promise<TasteOutcome> {
@@ -362,7 +675,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         if (result.applied <= 0) return { ok: false, reason: 'nothing-left' };
         const kg = (result.applied * material.getDensity().rawValue()) / 1000;
         BulkableApi.ingest(self, material, result.applied, payload, kg);
-        this.recordExposure(savor.detected());
+        this.learnFrom(savor, flavor, foodKey, false);
         return {
           ok: true,
           mouthful: 'sip',
@@ -377,14 +690,15 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       if (!material) return { ok: false, reason: 'nothing-left' };
       const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
       const foodKey = this.foodKeyOf(payload?.recipeId, material);
-      const savor = this.tongue(modality.flavorOf(food), { foodKey, food });
+      const flavor = modality.flavorOf(food);
+      const savor = this.tongue(flavor, { foodKey, food });
 
       // ── a bite off edible matter, or a lick of what would do something ──
       const edible = food.isEdible();
       const bite = new Bite(food.getMass().rawValue(), material, 'taste');
       self.ingest(material, Quantity.of(bite.litres, 'L'), 'solid', payload, bite.kg);
       if (edible) await food.takeBite(bite.kg);
-      this.recordExposure(savor.detected());
+      this.learnFrom(savor, flavor, foodKey, false);
       return {
         ok: true,
         mouthful: edible ? 'bite' : 'lick',
@@ -485,6 +799,50 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return max > 0 ? Math.max(0, Math.min(1, reserve.current.rawValue() / max)) : 1;
     }
   };
+}
+
+/** What a dish is remembered under, apart from what it tastes of. */
+function dishKey(dish: string): string {
+  return `dish:${dish}`;
+}
+
+/** The dish a food's path names: a recipe by its word, as the food itself says it, a material by its path. */
+function dishAt(path: string): string {
+  return /\/recipes\//.test(path) ? path.slice(path.lastIndexOf('/') + 1) : path;
+}
+
+/** The substance of `food`: what a vessel holds, or what a solid is. */
+function matterOf(food: Stuff): Material | null {
+  if (MixinApi.isBulkable(food) && food.hasInteriorBulk()) return food.getBulkMaterial('interior');
+  return MixinApi.isTangible(food) ? food.getMaterial() : null;
+}
+
+/** How much of an exposure is left. */
+function faded(had: Exposure | undefined, now: number, halfLifeS: number): number {
+  return had ? had.n * 0.5 ** (Math.max(0, now - had.at) / halfLifeS) : 0;
+}
+
+/** How many helpings on end it still feels like. */
+function fadedRun(had: Exposure | undefined, now: number): number {
+  return (had?.run ?? 0) * 0.5 ** (Math.max(0, now - (had?.at ?? now)) / PALLING_HALF_LIFE_S);
+}
+
+/** The `max` most recent, by when they last counted. */
+function capped(all: Record<string, Exposure>, max: number): Record<string, Exposure> {
+  const entries = Object.entries(all);
+  if (entries.length <= max) return all;
+  return Object.fromEntries(entries.sort((a, b) => b[1].at - a[1].at).slice(0, max));
+}
+
+/**
+ * Whose record a palate is kept in: a singleton with a durable identity and no
+ * record of its own. `null` for everybody else: a player and a kept animal ride
+ * their own record, and an `Extra` is one of many from one row.
+ */
+function palateOwner(host: Stuff): string | null {
+  if (MixinApi.isPersistable(host)) return null;
+  if (!MixinApi.hasMixin((host as unknown as { constructor: AnyConstructor }).constructor, Mixins.Singleton)) return null;
+  return host.getIdentityPath() || null;
 }
 
 /** How long a burnt tongue stays sore, game seconds. */

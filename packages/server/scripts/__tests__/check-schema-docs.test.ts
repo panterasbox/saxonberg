@@ -299,6 +299,7 @@ describe('the real tree', () => {
     // document under what asked it). The images build (master) retired
     // `media_assets` (images are documents) → 41; live ops (master) added
     // `update_events` and `sessions` (express sessions in Mongo) → 43.
-    expect(Object.values(Collections).length).toBe(43);
+    // 44 since food-and-drink W14 added `palates`.
+    expect(Object.values(Collections).length).toBe(44);
   });
 });

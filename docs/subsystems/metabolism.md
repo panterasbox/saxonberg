@@ -629,12 +629,36 @@ same curve past its peak. It is `PalateMixin.liking`: per note a curve (a hump f
 pleasant word, monotonic for a repellent one), plus a born offset, plus exposure up to 0.3;
 then hunger; then two caps at −0.6, for a repellent note at 300 OU or more and for an
 aversion whose symptoms have arrived. ⭐ And past its peak **salt** caps the whole at its own curve (`spoils`): a good stew and
-a hungry mouth do not make up for a cup of salt, as sugar does for lime. Born offsets are seeded on identity and stored
-nowhere. `exposures` and `aversions` are on the spine for an Avatar and die at reboot for an
-NPC, which has no spine. `heritage()` is the seam for parents, who do not exist yet.
+a hungry mouth do not make up for a cup of salt, as sugar does for lime.
 
-⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. Nothing
-imposes on it until the mind build ([mind-slate](../slates/engine/mind-slate.md)).
+⭐ **Blandness is in the curve.** A pleasant mouthful is worth its liking times how much there is to it: the strengths of
+its notes added up, against four (`FULL_FLAVOR`). A loaf and a broth have it, hardtack has about half, plain rice a third.
+It takes nothing off a bad food, and water, with no notes at all, stays indifferent.
+
+**Born, raised and lived.** Born offsets are seeded on identity and stored nowhere (`heritage()` is the seam for parents,
+who do not exist yet). The other two are memory, read the same way:
+
+| | field | learned | fades by half in | worth |
+|---|---|---|---|---|
+| lived | `exposures` | every mouthful: each taste, sensation and plain smell, and the dish (`dish:<key>`), each at most once a game hour | 28 game days | up to 0.3 |
+| raised | `childhood` | once, by `raiseIn` ([culture.md](./culture.md)) | a game year | up to 0.3 beside it |
+
+A dish's key is its recipe's word, else its material's path (`dishOf`). Beside the habit a dish has **palling**: each
+helping past the second, one after another, takes 0.15 off it, to 0.45, and half of a run is forgotten in eight game
+hours, so five in a row is plainly worse and the next day it is good. A bland helping counts for less, a sip or a `taste`
+for nothing. `rememberFondly(dish)` counts it once more (a meal in company). A row's `favorites:` are worth 0.3.
+
+`expectedLiking(dish, flavor?)` is what somebody expects before a mouthful: what they made of it last time, else what its
+flavor says where that can be read (a loaf on a counter), else a hunch seeded on who they are. It ranks, for the one
+choosing. ⛔ Nobody is ever told their own tastes or anybody else's.
+
+**Who keeps it.** A player's and a kept animal's palate rides their own record. A `Cast` has none, so it is kept in the
+`palates` collection (`PalateRecord`, keyed by identity path), read at mint through `hydrationSource` and written by the
+body alone, at most once a game hour and when it leaves the world. A palate whose record could not be read is never
+written over it. An `Extra` learns for as long as it exists. At most 64 things lived, 48 of childhood, 32 aversions.
+
+⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. A mind takes an afterglow from it
+([mind.md](./mind.md)), and an NPC chooses by it ([behavior.md](./behavior.md)).
 
 
 ## The mind (mind build, 2026-12)

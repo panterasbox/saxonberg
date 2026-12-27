@@ -17,6 +17,10 @@ import { CraftingApi } from '../../../api/crafting';
 import Flask from '../../../platform/thing/Flask';
 import Water from '../../../platform/idea/material/Water';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
+import SolidFood from '../../../platform/idea/material/SolidFood';
+import { Recipe } from '../../craft/Recipe';
+import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
 import type { Stuff } from '../../stuff/Stuff';
 
 let now = 5000;
@@ -130,11 +134,12 @@ describe('liking', () => {
   it('exposure raises liking, up to its cap', () => {
     const body = mouth();
     full(body);
-    const bitter = [taste('bitter', 0.05)];
+    // Strong and vile, so nothing here is bland and nothing is at the top of the scale.
+    const bitter = [taste('bitter', 0.5), { type: aromaPath('rot'), ou: 200 }];
     const before = body.liking(bitter).score;
-    for (let i = 0; i < 40; i++) body.recordExposure(bitter);
+    for (let i = 0; i < 40; i++) body.recordExposure(bitter, { at: now - (39 - i) * 7200 });
     const after = body.liking(bitter).score;
-    expect(after - before).toBeCloseTo(0.3);
+    expect(after - before).toBeCloseTo(0.3, 1);
   });
 
   it('an aversion reads nothing until symptoms arrive', () => {
@@ -157,6 +162,194 @@ describe('liking', () => {
     }
     expect(Object.keys(body.getExposures())).toHaveLength(64);
     expect(Object.keys(body.getAversions())).toHaveLength(32);
+  });
+});
+
+/** A body that has just eaten: its own reading, with no hunger in it. */
+function fed(id = '/x/plain') {
+  const body = soilBody();
+  vi.spyOn(body, 'getIdentityPath').mockReturnValue(id);
+  vi.spyOn(body, 'getReserve').mockReturnValue(null as never);
+  return body;
+}
+const HOUR = 3600;
+const DAY = 86_400;
+const stew = [taste('umami', 5), taste('salty', 6), taste('sweet', 60)];
+
+describe('⭐ blandness', () => {
+  it('a little of something nice is a little nice; a loaf has all it needs', () => {
+    const body = fed();
+    const faint = body.liking([taste('sweet', 12)]).score;
+    const full = body.liking([...stew, { type: aromaPath('grain'), ou: 40 }]).score;
+    expect(faint).toBeGreaterThan(0);
+    expect(faint).toBeLessThan(0.3);
+    expect(full).toBeGreaterThan(0.6);
+  });
+
+  it('it is a want and not a fault: water is indifferent, and a faint bad taste is as bad as it was', () => {
+    const body = fed();
+    expect(body.liking([]).word).toBe('indifferent');
+    expect(body.liking([taste('bitter', 0.01)]).score).toBeLessThan(0);
+  });
+});
+
+describe('⭐ lived: a taste is acquired, fades, and palls', () => {
+  it('one thing counts once a game hour, however many bites', () => {
+    const body = fed();
+    for (let i = 0; i < 10; i++) {
+      body.recordExposure(stew, { dish: 'hearty-stew', helping: i === 0 ? 1 : 0 });
+      now += 60;
+    }
+    expect(body.getExposures()['dish:hearty-stew']!.n).toBe(1);
+    expect(body.getExposures()['salty']!.n).toBe(1);
+    now += HOUR;
+    body.recordExposure(stew, { dish: 'hearty-stew' });
+    expect(body.getExposures()['dish:hearty-stew']!.n).toBeCloseTo(2, 2);
+  });
+
+  it('half of it is gone in twenty-eight days', () => {
+    const body = fed();
+    for (let i = 0; i < 8; i++) body.recordExposure([], { dish: 'x', at: now - (7 - i) * HOUR });
+    const fresh = body.expectedLiking('x');
+    now += 28 * DAY;
+    const later = body.expectedLiking('x');
+    now += 3600 * DAY;
+    const never = body.expectedLiking('x');
+    expect(fresh - never).toBeCloseTo(0.24, 2);
+    expect(later - never).toBeCloseTo(0.12, 2);
+  });
+
+  it('the same dish five times running is plainly worse, and good again the next day', () => {
+    const body = fed();
+    const read = () => body.liking(stew, { foodKey: 'hearty-stew' }).score;
+    const first = read();
+    const reads: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      reads.push(read());
+      body.recordExposure(stew, { dish: 'hearty-stew', helping: 1 });
+      now += 300;
+    }
+    expect(reads[1]!).toBeGreaterThanOrEqual(first - 0.01);
+    expect(reads[4]!).toBeLessThan(first - 0.3);
+    now += DAY;
+    expect(read()).toBeGreaterThan(first - 0.05);
+  });
+
+  it('nobody tires of it by tasting it; nor of water, which nobody grows fond of either', () => {
+    buildAllModalities();
+    const body = fed();
+    const cup = makeStuff(() => new Flask());
+    cup.interiorBulk = true;
+    cup.setInteriorCapacity(Quantity.of(2, 'L'));
+    cup.setBulkMaterial('interior', makeStuffAtPath(() => new Water(), '/x/idea/material/water') as unknown as Water);
+    cup.setBulkAmount('interior', Quantity.of(1, 'L'));
+    for (let i = 0; i < 9; i++) expect(body.takeMouthful(cup)!.liking.word).toBe('indifferent');
+    expect(body.getExposures()).toEqual({});
+    for (let i = 0; i < 9; i++) body.recordExposure(stew, { dish: 'hearty-stew', helping: 0 });
+    expect(body.getExposures()['dish:hearty-stew']!.run).toBe(0);
+  });
+
+  it('eaten in good company it grows on them faster', () => {
+    const alone = fed();
+    const together = fed();
+    alone.recordExposure(stew, { dish: 'red-pizza' });
+    together.recordExposure(stew, { dish: 'red-pizza' });
+    together.rememberFondly('red-pizza');
+    expect(together.expectedLiking('red-pizza')).toBeGreaterThan(alone.expectedLiking('red-pizza') + 0.02);
+  });
+});
+
+describe('⭐⭐ raised', () => {
+  const CHEESE = '/x/idea/material/hold-cheese';
+  const RICE = '/x/idea/material/rice';
+  /** A cheese a stranger to it finds hard going. */
+  const cheese = [taste('salty', 3), taste('bitter', 0.06), taste('umami', 4)];
+
+  beforeEach(() => {
+    buildAllModalities();
+    const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
+    vi.spyOn(catalogue, 'getRecipeAt').mockImplementation((path: string) =>
+      path === '/x/recipes/flatbread'
+        ? Recipe.fromData({ inputSlots: [{ category: 'x', measureL: 1 }], outputTemplate: '/x', outputMaterial: RICE, imparts: [{ type: aromaPath('smoke'), amount: 5 }] }, path)
+        : null,
+    );
+    installAromas([{ word: 'smoke', threshold: 0.1 }]);
+    const food = (path: string, tastes: { type: string; amount: number }[]) => {
+      const m = makeStuffAtPath(() => new SolidFood(), path);
+      m.setTastes(tastes);
+    };
+    food(CHEESE, [{ type: 'salty', amount: 3 }, { type: 'bitter', amount: 0.06 }, { type: 'umami', amount: 4 }]);
+    food(RICE, [{ type: 'sweet', amount: 20 }]);
+  });
+
+  it('a childhood is the dishes and what was in them, once, and names nothing else', async () => {
+    const body = fed();
+    await body.seedChildhood([CHEESE, '/x/recipes/flatbread']);
+    expect(Object.keys(body.getChildhood()).sort()).toEqual(
+      ['bitter', 'dish:flatbread', `dish:${CHEESE}`, 'salty', 'sweet', 'umami', aromaPath('smoke')].sort(),
+    );
+    const kept = body.getChildhood();
+    now += 40 * DAY;
+    await body.seedChildhood([RICE]);
+    expect(body.getChildhood()).toBe(kept);
+  });
+
+  it('the fewer the foods, the fonder: a hold feeds its children five things, a port fourteen', async () => {
+    const narrow = fed();
+    const broad = fed();
+    await narrow.seedChildhood([CHEESE]);
+    await broad.seedChildhood([CHEESE, ...Array.from({ length: 9 }, () => RICE)]);
+    expect(narrow.getChildhood()[`dish:${CHEESE}`]!.n).toBe(50);
+    expect(broad.getChildhood()[`dish:${CHEESE}`]!.n).toBe(5);
+  });
+
+  it('a food this world does not have is skipped, and said', async () => {
+    const said = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const body = fed();
+    await body.seedChildhood(['/nowhere/idea/material/ghost-cheese', CHEESE]);
+    expect(Object.keys(body.getChildhood())).toContain(`dish:${CHEESE}`);
+    expect(said.mock.calls.join()).toMatch(/ghost-cheese/);
+  });
+
+  it('⭐ a stranger to it comes to like it in a month, and is still not somebody raised on it', async () => {
+    const stranger = fed();
+    const native = fed();
+    await stranger.seedChildhood([RICE]);
+    await native.seedChildhood([CHEESE]);
+    const read = (body: ReturnType<typeof fed>) => body.liking(cheese, { foodKey: CHEESE }).score;
+    const dayOne = read(stranger);
+    expect(read(native)).toBeGreaterThan(dayOne + 0.2);
+    for (let i = 0; i < 28; i++) stranger.recordExposure(cheese, { dish: CHEESE, helping: 1, at: now + i * DAY });
+    now += 28 * DAY;
+    expect(read(stranger)).toBeGreaterThan(dayOne + 0.2);
+    // Whoever was raised on it still has it a year after leaving.
+    now += 200 * DAY;
+    expect(read(native)).toBeGreaterThan(read(stranger) + 0.15);
+  });
+});
+
+describe('what somebody expects of a dish', () => {
+  it('last time it was good or it was not, and that is what they go by', () => {
+    const body = fed();
+    body.recordExposure([], { dish: 'martini', liked: 0.7 });
+    body.recordExposure([], { dish: 'coffee', liked: 0.06 });
+    expect(body.expectedLiking('martini')).toBeGreaterThan(body.expectedLiking('coffee') + 0.5);
+  });
+
+  it('never had it: a hunch of their own, the same each time and not everybody’s', () => {
+    const hunches = ['/x/a', '/x/b', '/x/c'].map((id) => fed(id).expectedLiking('negroni'));
+    expect(new Set(hunches).size).toBe(3);
+    expect(fed('/x/a').expectedLiking('negroni')).toBe(hunches[0]);
+  });
+
+  it('a favorite is worth more, and what made them ill is worth nothing', () => {
+    const plain = fed();
+    const devotee = fed();
+    devotee.setFavorites(['/trade/hospitality/recipes/negroni']);
+    expect(devotee.expectedLiking('negroni')).toBeCloseTo(plain.expectedLiking('negroni') + 0.3);
+    devotee.recordAversion('negroni', now);
+    expect(devotee.expectedLiking('negroni')).toBeLessThanOrEqual(-0.6);
+    expect(() => devotee.setFavorites(['negroni'])).toThrow(/paths/);
   });
 });
 

@@ -8,6 +8,8 @@
 abstract: true
 class: /platform/idea/material/BracingDrink
 data:
+  # Sugared water, and nearly all of it free.
+  waterActivity: 0.99
   thermalConductivity: 0.5
   specificHeat: 3800
   nutrients: ["water", "sugar"]

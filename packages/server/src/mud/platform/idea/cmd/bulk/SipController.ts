@@ -75,7 +75,7 @@ export default class SipController extends MouthfulController<SipModel> {
     const hostKg = fromSlot.getMassKg();
     // ⭐ A sip is a mouthful: the palate learns it as `drink`'s does, and the
     // glass has been drunk from.
-    palate?.takeMouthful(target);
+    palate?.takeMouthful(target, { helping: false });
     const result = BulkableApi.transfer(fromSlot, null, {
       kind: 'measure',
       litres: SIP_LITRES,

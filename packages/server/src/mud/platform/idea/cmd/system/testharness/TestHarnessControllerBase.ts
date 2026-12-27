@@ -58,6 +58,8 @@ export interface TestHarnessModel extends CommandModel {
    * the point is often a body the wizard cannot see (a concealed hider).
    */
   other?: string;
+  /** The food `palate-stage` says a body has been eating. */
+  food?: MqlOneResult;
   /** A part key (`body.head.eye.left`). */
   part?: string;
   /** `body-sever`'s third word: what sealed the stump (`heat` | `corrosion`). */

@@ -452,7 +452,9 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
           if (tangible !== null && wantedKg > 0 && wantedKg < tangible.getMass().rawValue()) {
             const share = wantedKg / tangible.getMass().rawValue();
             this.addContribution({ ...banked, massKg: wantedKg, ...(banked.setL ? { setL: banked.setL * share } : {}) });
-            void tangible.lighten(wantedKg);
+            void tangible.lighten(wantedKg).catch((err: unknown) => {
+              console.error('ManualBuild: what was poured did not come off the piece', err);
+            });
             return out;
           }
           this.addContribution(banked);

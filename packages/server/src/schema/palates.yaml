@@ -1,0 +1,38 @@
+collection: palates
+owner: PalateRecord
+ownerModule: /lib/metabolism/PalateRecord
+subsystem: metabolism.md
+summary: >-
+  What an authored character has learned to like: one record per Cast.
+purpose: |
+  A player's palate is part of the player and rides the player's own record.
+  An authored character is made again from its row at every restart and has no
+  record, so what it has eaten since would be forgotten each time. This is
+  where it is kept: how used it is to each taste, smell, sensation and dish,
+  what once made it ill, and what it ate as a child.
+
+  Nothing shows it to anybody, and it names no culture: what a childhood
+  leaves here is what was eaten.
+invariants:
+  - >-
+    One row per body, keyed by its identity path. Only a singleton has one: an
+    Extra learns for as long as it exists, and a body that keeps its own record
+    keeps its palate there.
+  - >-
+    The live palate leads. Its one writer is the body itself, at most once a
+    game hour and when it leaves the world.
+  - >-
+    Bounded by the palate's own caps: 64 things tasted, 32 aversions, 48 of
+    childhood.
+  - >-
+    PASS(mark) under the sandbox: what was tasted in a circle was tasted.
+sandbox:
+  verb: "pass"
+  mark: true
+reset: wipe
+indexes:
+  - keys: { owner: 1 }
+    options: { unique: true }
+    why: |
+      The one read, at mint (`find({ owner })`), and the rule that a body has
+      one palate.

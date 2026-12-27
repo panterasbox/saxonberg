@@ -8,8 +8,8 @@
  * abundant, what lies above — each a need, a material, a biome or an
  * anthrome), `ethos` (the poles a people prizes, any of them *fiercely*),
  * `seed` (the fading starting disposition, each line citing the claim it
- * comes from), `naming`, `language`, `script`, `holidays`, `relations` and
- * the `homeland` locality. Everything a culture shapes cites one of these
+ * comes from), `foodways` (what its children eat, each citing why), `naming`,
+ * `language`, `script`, `holidays`, `relations` and the `homeland` locality. Everything a culture shapes cites one of these
  * claims by key ({@link hasClaim}); `lint:cultures` checks the citations,
  * the vocabulary and the ethos's rules at build time.
  *
@@ -46,6 +46,14 @@ export interface CultureSeed {
   expresses: string;
 }
 
+/** One food a people's children grow up on. */
+export interface Foodway {
+  /** The food, by path: a material's or a recipe's. */
+  food: string;
+  /** The claim that explains why it is on the table (required). */
+  expresses: string;
+}
+
 export class Culture {
   public readonly path: string;
   public readonly name: string;
@@ -53,6 +61,8 @@ export class Culture {
   public readonly conditions: CultureConditions;
   public readonly ethos: readonly EthosPoint[];
   public readonly seed: readonly CultureSeed[];
+  /** What a childhood there is fed on. */
+  public readonly foodways: readonly Foodway[];
   /** The naming claims, as authored (`pattern`, `halls`, `bank`, `tone`, `ekenames`). */
   public readonly naming: Readonly<Record<string, unknown>>;
   /** The culture's name bank (`naming.bank`) — where a suggested name is drawn from. */
@@ -74,6 +84,7 @@ export class Culture {
     this.conditions = readConditions(data.conditions, bad);
     this.ethos = listOf(data.ethos, 'ethos', bad).map((e, i) => readEthos(e, i, bad));
     this.seed = listOf(data.seed, 'seed', bad).map((s, i) => readSeed(s, i, bad));
+    this.foodways = listOf(data.foodways, 'foodways', bad).map((f, i) => readFoodway(f, i, bad));
     if (data.naming !== undefined && (typeof data.naming !== 'object' || data.naming === null || Array.isArray(data.naming))) {
       bad("'naming' must be a map");
     }
@@ -190,4 +201,14 @@ function readSeed(v: unknown, i: number, bad: (why: string) => never): CultureSe
   const expresses = wordOrNull(s.expresses, `seed[${i}].expresses`, bad);
   if (expresses === null) return bad(`seed[${i}] (${disposition}) cites no claim: a seed says what it comes from ('expresses')`);
   return { disposition, valence: s.valence, expresses };
+}
+
+function readFoodway(v: unknown, i: number, bad: (why: string) => never): Foodway {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return bad(`foodways[${i}] must be { food, expresses }`);
+  const f = v as Record<string, unknown>;
+  const food = pathOrNull(f.food, `foodways[${i}].food`, bad);
+  if (food === null) return bad(`foodways[${i}] needs a 'food'`);
+  const expresses = wordOrNull(f.expresses, `foodways[${i}].expresses`, bad);
+  if (expresses === null) return bad(`foodways[${i}] (${food}) cites no claim: a food says why it is on the table ('expresses')`);
+  return { food, expresses };
 }

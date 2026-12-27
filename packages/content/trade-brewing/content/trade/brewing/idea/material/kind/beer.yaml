@@ -7,6 +7,8 @@
 abstract: true
 class: /platform/idea/material/LiquidFood
 data:
+  # Nearly all of its water is free. What keeps it is the alcohol and the acid.
+  waterActivity: 0.985
   thermalConductivity: 0.5
   specificHeat: 3800
   # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,

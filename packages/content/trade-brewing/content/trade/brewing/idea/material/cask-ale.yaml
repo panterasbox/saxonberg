@@ -4,6 +4,8 @@
 # fizzy); the `ale` tag keeps every ale recipe serving it.
 class: /platform/idea/material/BracingDrink
 data:
+  # As any beer's: nearly all of its water is free.
+  waterActivity: 0.985
   smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 300 }]
   tastes: [{ type: sweet, amount: 10 }, { type: sour, amount: 0.8 }, { type: bitter, amount: 0.1 }]
   # Carbon dioxide, g/kg: a cask holds barely more than one volume.

@@ -173,6 +173,7 @@ export const RESET_DISPOSITIONS: Readonly<
       'three-way reconcile compares against; wiping it would re-run the ' +
       'one-time adoption and silently overwrite operator divergence',
   },
+  [Collections.Palates]: { verb: 'wipe' },
   [Collections.ParcelEvents]: { verb: 'wipe' },
   [Collections.Parcels]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },

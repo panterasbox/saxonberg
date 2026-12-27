@@ -3,8 +3,8 @@
 A **culture** is what a people learned together from living under shared
 conditions. In the game it belongs to a person by **upbringing**, set once
 when the person is made. It gives three things — a suggested **name**, a
-native **language** and a **starting seed** that fades — and after that it
-touches nothing. ⛔ **It never has a degree**: nothing measures how much of
+native **language** and a **starting seed** that fades — with what they ate
+as a child beside it, and after that it touches nothing. ⛔ **It never has a degree**: nothing measures how much of
 a culture anyone has, and nothing shows, ranks or gates by culture (the
 no-degree rule, `lint:no-degree`).
 
@@ -38,6 +38,7 @@ The fields, all optional but `name`:
 | `conditions` | `biome`, `scarce: [...]`, `abundant: [...]`, `above: { biome, anthrome }` |
 | `ethos` | `[{ pole, fiercely? }]` — the poles a people prizes |
 | `seed` | `[{ disposition, valence, expresses }]` — the fading starting seed |
+| `foodways` | `[{ food, expresses }]` — what a childhood there is fed on: each a material's path or a recipe's |
 | `naming` | `pattern`, `halls`, `bank`, `tone`, `ekenames` |
 | `language`, `script` | paths of the people's `language` and `script` rows |
 | `holidays` | `[{ name, month, day, expresses }]` — days on the game calendar |
@@ -85,8 +86,15 @@ and `candor` +30 (`ethos.proprietary`) — the species rows' scale; naming
 Ninthall); the hold tongue, tally script, and **First Cut on 1 Ingot**
 (`expresses: ethos.traditional`).
 
+Its `foodways` are hard cheese (`conditions.above.alpine`), salt-cured meat,
+mushrooms from the dark halls (`conditions.scarce.light`), flatbread, and
+**brakk**, its beer (`conditions.scarce.fuel`: the malt is roasted on heat the
+forges throw away, and gentian does the work of hops).
+
 `/culture/terminus/cultures/terminus` is the cosmopolitan default: a name,
-`homeland: /address/terminus`, the trade tongue and its bank, nothing else.
+`homeland: /address/terminus`, the trade tongue, its bank, one condition
+(`abundant: [transport]`, because it is a port) and fourteen `foodways` that all
+cite it: a little from everywhere.
 ⚠ Market Street's placeholder `/world/eternal-city` zone is not Terminus
 and nothing ties the two.
 
@@ -185,6 +193,13 @@ order:
    `seed` into the trait ledger through `seedTraitClaims`, stamped
    `archetype: 'culture'`, light and fading beside the species seed
    ([trait.md](./trait.md)).
+4. **once, when the palate has no childhood** — the `foodways` become what
+   this person ate as a child (`Palate.seedChildhood(foods)`): how used they are
+   to each dish and to the tastes and smells in it. A childhood holds fifty
+   meals, shared among its foods, so a hold that eats five things makes people
+   fond of them and a port that eats fourteen makes people broad. It fades by
+   half in a game year. ⛔ The palate keeps the foods and never whose they were,
+   and no line, command or gauge shows any of it.
 
 Gate: `AnyOf(SelfOnly, FromModule(EmbodyController),
 FromModule(EmbodyConfirmController))`, `@Final @Unshadowable`.
@@ -275,7 +290,8 @@ See [governance.md](./governance.md).
 - **`lint:cultures`** (`scripts/check-cultures.ts`) — every culture,
   language, script and name bank any pack ships, read through its own
   value class: shape; conditions in the world's vocabulary; every
-  `expresses:` names a claim its culture makes, every word and phrase of a
+  `expresses:` names a claim its culture makes, every `foodways` food is a
+  shipped material or recipe, every word and phrase of a
   culture's language cites one, every cross-path names a shipped row;
   phonology (`Language.fits`, unless `loan`/`homage`); the ethos's rules;
   unique language handles; banks (names a culture, that culture names it

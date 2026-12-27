@@ -3310,9 +3310,10 @@ const settingIn = new Map<string, Promise<unknown>>();
 
 function noteSetting(v: Stuff, standing: Promise<unknown>): void {
   settingIn.set(v.stuffId, standing);
-  void standing.finally(() => {
+  const stood = (): void => {
     if (settingIn.get(v.stuffId) === standing) settingIn.delete(v.stuffId);
-  });
+  };
+  void standing.then(stood, stood);
 }
 
 /**

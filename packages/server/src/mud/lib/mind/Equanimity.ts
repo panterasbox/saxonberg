@@ -677,8 +677,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
     }
 
     /** A liked mouthful glows (D14): the liking and the need, read where it is taken. */
-    public override takeMouthful(food: Stuff): Savor | null {
-      const savor = super.takeMouthful(food);
+    public override takeMouthful(food: Stuff, opts?: { helping?: boolean; at?: number }): Savor | null {
+      const savor = super.takeMouthful(food, opts);
       if (savor && savor.liking.score > 0) this.noteRelish(savor.liking.score, this.hungerRaises());
       return savor;
     }

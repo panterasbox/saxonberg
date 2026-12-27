@@ -468,7 +468,7 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * ⭐⭐ **An upbringing** (culture-language D3) — the ONLY kernel read of
      * a person's culture after name suggestion (the no-degree rule,
-     * `lint:no-degree`). Three things, in this order:
+     * `lint:no-degree`). Four things, in this order:
      *
      *   1. **every call, idempotent** — the culture's language becomes
      *      known (`addLanguage`; a common language is known already). This
@@ -481,6 +481,9 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
      *   3. **once, when no `culture`-stamped claim exists** — the culture's
      *      `seed` into the trait ledger, light and fading like the species
      *      seed beside it.
+     *   4. **once, when the palate has no childhood** — what the people eats
+     *      (`foodways`) becomes what this person ate as a child. The palate
+     *      keeps foods and not whose they were, so nothing after this can ask.
      *
      * Callers: char-gen's commit (players) and `CastMixin.seedUpbringing`
      * (a Cast row naming an `upbringing:`). An `Extra` carries this and
@@ -525,6 +528,8 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
           );
         }
       }
+      // (4) What they ate as a child — once, by the palate itself.
+      if (MixinApi.isPalate(self)) await self.seedChildhood(culture.foodways.map((f) => f.food));
     }
 
     /** Seed the char-gen claim prologue (each `kind: 'claim'`, ordered). */

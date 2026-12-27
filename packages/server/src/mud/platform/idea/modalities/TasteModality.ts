@@ -21,6 +21,7 @@ import type Material from '../../../lib/material/Material';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Freshness } from '../../../lib/material/Freshness';
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
+import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
@@ -86,6 +87,41 @@ export class TasteModality extends Modality {
       }
     }
 
+    const { tastes, feelings } = this.blended(payload, material, add);
+    const temperature = this.temperatureNote(thing, payload, material);
+    if (temperature && PerceptionApi.sensations().resolve(temperature.type)) feelings.push(temperature);
+    feelings.sort((a, b) => b.ou - a.ou);
+    return { tastes, sensations: feelings, aromas: Smell.of(aromas) };
+  }
+
+  /**
+   * ⭐ What a food is like that is not in front of anybody: named by a material's
+   * path or a recipe's, as a childhood remembers it. A recipe answers with the
+   * substance it names and what the working itself puts in, the smoke and the
+   * salt; it does not cook the dish. `null` for a path nothing answers to.
+   */
+  public async flavorOfFood(path: string): Promise<{ dish: string; flavor: Flavor } | null> {
+    const catalogue = await StuffApi.singleton<RecipeCatalogue>(TemplatePaths.recipeCatalogue);
+    const recipe = catalogue.getRecipeAt(path);
+    const materialPath = recipe ? recipe.getOutputMaterial() : path;
+    const material = materialPath === '' ? null : await MaterialApi.materials().ensure(materialPath);
+    if (!recipe && !material) return null;
+    const aromas: SmellSourceRef[] = [];
+    const add = (aroma: string, ou: number): void => {
+      if (ou > 0) aromas.push({ stuffId: '', aroma, ou, hops: 0 });
+    };
+    const imparts = (recipe?.getImparts() ?? []).map(({ type, amount }) => ({ type, amount }));
+    const solute = recipe?.getCure()?.solute ?? 0;
+    const { tastes, feelings } = this.blended({ dissolvedAromatics: imparts, water: { moisture: 1, solute } }, material, add);
+    return { dish: recipe?.getRecipeId() ?? path, flavor: { tastes, sensations: feelings, aromas: Smell.of(aromas) } };
+  }
+
+  /** The tastes and the feelings of matter and the record it carries; each smell goes to `add`. */
+  private blended(
+    payload: BulkPayload | null,
+    material: Material | null,
+    add: (aroma: string, ou: number) => void,
+  ): { tastes: TasteNote[]; feelings: TasteNote[] } {
     const amounts = new Map<string, number>();
     const felt = new Map<string, number>();
     for (const { fraction, tastes, smells, sensations } of new BlendLabel(payload, material).notes()) {
@@ -118,10 +154,7 @@ export class TasteModality extends Modality {
       const row = PerceptionApi.sensations().resolve(type);
       if (row) feelings.push({ type, ou: row.strengthOf(amount) });
     }
-    const temperature = this.temperatureNote(thing, payload, material);
-    if (temperature && PerceptionApi.sensations().resolve(temperature.type)) feelings.push(temperature);
-    feelings.sort((a, b) => b.ou - a.ou);
-    return { tastes, sensations: feelings, aromas: Smell.of(aromas) };
+    return { tastes, feelings };
   }
 
   /** Whether `food` is hot enough to burn a tongue that hurries it. */

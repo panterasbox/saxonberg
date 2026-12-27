@@ -70,6 +70,9 @@ async function run(controller: CommandController, target: Stuff): Promise<string
   return heard.join(' ');
 }
 
+/** The dish a cup of it is. */
+const SODA = 'dish:/stuff/idea/material/_test/soda';
+
 beforeEach(async () => {
   seedKernelContentStore();
   installV1QuantityTagTables();
@@ -125,8 +128,8 @@ describe('a burnt tongue', () => {
     eater.scaldTongue(loaf);
     now += 31 * 60;
     expect(await run(makeStuff(() => new TasteController()), cup)).toContain('It tastes clearly sweet and fizzy.');
-    expect(await run(makeStuff(() => new DrinkController()), cup)).toContain('It is delicious.');
-    expect(Object.keys(eater.getExposures()).sort()).toEqual(['sensation:fizz', 'sweet']);
+    expect(await run(makeStuff(() => new DrinkController()), cup)).toContain('It goes down well.');
+    expect(Object.keys(eater.getExposures()).sort()).toEqual([SODA, 'sensation:fizz', 'sweet']);
   });
 });
 
@@ -136,6 +139,6 @@ describe('a sip', () => {
     slot.setPayload({ maker: '/platform/agent/Avatar/somebody', appearance: 'a pale soda, fizzing' });
     expect(await run(makeStuff(() => new SipController()), cup)).toBe('You take a sip of the pale soda, fizzing.');
     expect(slot.getPayload()?.startedOn).toBe(true);
-    expect(Object.keys(eater.getExposures()).sort()).toEqual(['sensation:fizz', 'sweet']);
+    expect(Object.keys(eater.getExposures()).sort()).toEqual([SODA, 'sensation:fizz', 'sweet']);
   });
 });

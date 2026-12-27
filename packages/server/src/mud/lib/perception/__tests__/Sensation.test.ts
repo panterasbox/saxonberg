@@ -109,10 +109,13 @@ describe('the words are the rows’, by strength', () => {
   });
 
   it('⭐ each has a strength it is liked best at, and too much of it is worse', () => {
-    const liked = (word: string, amount: number): number => mouth().liking([felt(word, amount)]).score;
+    // In food with enough to it that nothing here is bland.
+    const plate: TasteNote[] = [{ type: 'umami', ou: 40 }, { type: 'sweet', ou: 40 }, { type: 'sour', ou: 8 }];
+    const eater = mouth();
+    const liked = (word: string, amount: number): number =>
+      eater.liking([...plate, felt(word, amount)]).score - eater.liking(plate).score;
     for (const [word, some, lots] of [['heat', 0.006, 0.5], ['dry', 1, 30], ['burn', 80, 800], ['cool', 0.003, 1]] as const) {
-      expect(liked(word, some), word).toBeGreaterThan(0.5);
-      expect(liked(word, lots), word).toBeLessThan(liked(word, some) - 0.3);
+      expect(liked(word, lots), word).toBeLessThan(liked(word, some) - 0.1);
     }
     expect(liked('scalding', 35)).toBeLessThan(0);
     expect(liked('stone-cold', 35)).toBeLessThan(0);
@@ -218,8 +221,8 @@ describe('⭐ hot and cold are the dish’s own', () => {
 
   it('stone cold is a worse stew than a warm one', () => {
     const liked = (kelvin: number): number =>
-      mouth().tongue({ ...modality().flavorOf(piece(`${ROOT}/plain`, 'stew', kelvin)), tastes: [{ type: 'umami', ou: 12 }] }).liking.score;
-    expect(liked(278)).toBeLessThan(liked(320) - 0.3);
+      mouth().tongue({ ...modality().flavorOf(piece(`${ROOT}/plain`, 'stew', kelvin)), tastes: [{ type: 'umami', ou: 20 }, { type: 'salty', ou: 6 }, { type: 'sweet', ou: 30 }, { type: 'sour', ou: 4 }] }).liking.score;
+    expect(liked(278)).toBeLessThan(liked(320) - 0.1);
   });
 });
 
@@ -228,16 +231,19 @@ describe('⭐ a mouth grows used to chili', () => {
     const newcomer = mouth();
     const regular = mouth();
     const fierce = [felt('heat', 0.04)];
-    for (let i = 0; i < 40; i++) regular.recordExposure(fierce);
+    for (let i = 0; i < 40; i++) regular.recordExposure(fierce, { at: now - (40 - i) * 12 * 3600 });
     expect(Object.keys(regular.getExposures())).toEqual(['sensation:heat']);
     expect(newcomer.tongue(of(fierce)).tastePhrases()).toEqual(['hot enough to make your eyes water']);
     expect(regular.tongue(of(fierce)).tastePhrases()).toEqual(['clearly spicy']);
-    expect(regular.tongue(of(fierce)).liking.score).toBeGreaterThan(newcomer.tongue(of(fierce)).liking.score + 0.3);
+    expect(regular.tongue(of(fierce)).liking.score).toBeGreaterThan(newcomer.tongue(of(fierce)).liking.score + 0.1);
+    // …and a year without it, they are a newcomer to it again.
+    now += 360 * 86_400;
+    expect(regular.tongue(of(fierce)).tastePhrases()).toEqual(['hot enough to make your eyes water']);
   });
 
   it('and to nothing else: forty sodas are as fizzy as one', () => {
     const body = mouth();
-    for (let i = 0; i < 40; i++) body.recordExposure([felt('fizz', 7)]);
+    for (let i = 0; i < 40; i++) body.recordExposure([felt('fizz', 7)], { at: now - (40 - i) * 12 * 3600 });
     expect(body.tongue(of([felt('fizz', 7)])).tastePhrases()).toEqual(['fizzy']);
   });
 });
