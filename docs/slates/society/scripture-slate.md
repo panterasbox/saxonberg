@@ -47,8 +47,9 @@ to show."*
 | the man with the bucket · **Zebulun**, a halfling | *The Law of the Water* · *The Smoke* (he is the one who goes) |
 | the woman who wrote the law · **Tirzah**, an orc (Numbers 27: the sister who had an unjust law changed) | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
 | the boy who listened · **Jabez**, a kobold | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
-| the king | *The Key* |
-| the king's daughter | *The Key* (she has the key after him) |
+| the king · **Hiram**, a dwarf (1 Kings: the builder of Tyre) | *The Key* |
+| the king's daughter · **Adah** | *The Key* (she has the key after him) |
+| the wizard · **Baruch** (Jeremiah's scribe) | the scripture of The Kings (he loses his pen, and keeps bees) |
 | the goatherd | *The Cistern* (she is right, and it does nobody any good) |
 
 ## Book 1 — The Crossing
@@ -293,6 +294,43 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 - **It reaches back:** in *The Law of the Water* everyone hated the walk to the spring. By now the walk is what they have
   lost.
 - **It opens the next book:** a locked gate, and a path nobody remembers.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 2 **[APPROVED 2026-12-27: the owner, "love it"]**
+
+> **1** When Jabez was old, the people said to him, "Appoint a king for us. No one will have to work out what a king
+> meant."
+> **2** Jabez told them, "A king will count you. He will take a tenth of your barley and every tenth drake, and one
+> zorkmid a year for each chimney."
+> **3** "What will he do with it?" they asked. Jabez had to admit that he would build a road. They said, "We would like a
+> road."
+> **4** "And what will you do when he is wrong?" said Jabez. But they had already chosen Hiram the dwarf, and he was not
+> wrong, and they pointed this out.
+> **5** Hiram built the road and the mill. The great bowl had grown too small for them, so he built a cistern to hold the
+> light of ten thousand buckets. It cost ninety thousand zorkmids. The accounts were read aloud, and they balanced.
+> **6** He made golems of clay to carry the light down by night, and a golem of iron to stand at the gate. They knew one
+> voice, and it was his.
+> **7** Now the king saw how far it was to the spring, and he was sorry for the golems. He said to Baruch the wizard,
+> "Write the spring into the city."
+> **8** "The spring is not in my extent," said Baruch. "But could you do it?" said the king. "Yes," said Baruch.
+> **9** So he wrote it, because he had been asked kindly. And there was the spring in the middle of Mill Street, with the
+> hydra in it, and the hydra was not polite.
+> **10** Before evening the archwizards had struck out what he wrote and taken away his pen. That is what is done with
+> wizards.
+> **11** It did not occur to anyone to ask what is done with kings.
+> **12** Three times Hiram stood at the gate and said, "Let me teach it one of your voices." Three times they said, "You
+> do it. You're better at it." And he was. In all his years no house was dark.
+> **13** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
+> **14** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
+> **15** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
+> **16** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
+> living had met the hydra.
+> **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
+> **18** They kept this: *Take your turn at the gate.*
+
+- **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
+  pen can be taken back, and nobody asked how a king's is); and the kept line speaks to the people who said no three
+  times. ⚠ *The Page*'s list must change with it (*Let no one keep the key* → *Take your turn at the gate*).
+- **Content it asks for:** golems that answer to one voice.
 
 ## Book 5 — The Prophets
 
