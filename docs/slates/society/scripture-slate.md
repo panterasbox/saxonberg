@@ -46,7 +46,7 @@ to show."*
 |---|---|
 | the man with the bucket · **Zebulun**, a halfling | *The Law of the Water* · *The Smoke* (he is the one who goes) |
 | the woman who wrote the law · **Tirzah**, an orc (Numbers 27: the sister who had an unjust law changed) | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
-| the boy who listened | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
+| the boy who listened · **Jabez**, a kobold | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
 | the king | *The Key* |
 | the king's daughter | *The Key* (she has the key after him) |
 | the goatherd | *The Cistern* (she is right, and it does nobody any good) |
@@ -225,6 +225,44 @@ one good person.
   been asking. Those tellings are the first scripture, and the reason this faith has no commandment without a story.
 - **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
   who does not need to be interpreted.
+
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Then the people came down out of the valleys, because they wanted Tirzah near them, and she judged them for forty
+> years.
+> **2** She sat beside the great bowl. Her fee was one zorkmid, to be returned if she was wrong. It was never returned.
+> **3** A kobold boy named Jabez came every day to listen.
+> **4** In the tenth year two halfling brothers came to her, fighting over a basilisk. Now a basilisk is worth forty
+> zorkmids, for if you walk one past a row of saplings, you have a fence.
+> **5** They had brought it with them as evidence, so Tirzah heard the case with a bucket on her head.
+> **6** From inside the bucket she asked how their mother was, and what they were paying for coal, and which of them had
+> fed it through the winter, and whether the road was mended yet.
+> **7** Then she gave the basilisk to the younger brother.
+> **8** In the eleventh year two halfling sisters came, fighting over a basilisk. Tirzah put on the bucket. She asked
+> after their father, and the price of barley, and who had been getting up in the night to feed it, and whether the roof
+> had held.
+> **9** Then she gave the basilisk to the elder sister.
+> **10** "Last year you gave it to the younger," said Jabez.
+> **11** "It was a different basilisk," said Tirzah. Everyone laughed and went home.
+> **12** When Tirzah was old and about to die, they said to her, "Who will judge us after you?" She said, "Jabez. He was
+> listening."
+> **13** So they buried her beside the bowl, and they gave Jabez the bucket.
+> **14** The first to come to him were two halfling cousins with a basilisk. Jabez remembered both of her judgments, word
+> for word.
+> **15** "In the tenth year it went to the younger," he said, "and in the eleventh year to the elder. So this year it goes
+> to the younger."
+> **16** The elder cousin said, "She would have asked which of us fed it."
+> **17** Jabez was silent in the bucket for a long time. He had heard her ask it both times. He had thought she was making
+> conversation.
+> **18** So the basilisk went home with the younger cousin, who did not know that you must feed it from behind. He is still
+> there, at the end of the fence.
+> **19** After this the people began to tell one another her cases, to find out what she had been asking. That is how these
+> writings began.
+> **20** They kept this: *Give your reasons.*
+
+- **Changed from the skeleton:** a basilisk for the ox, and **verse 18**: *who fed it?* was also *who knows how to stay
+  alive around it?*, so a ruling without its reason kills someone.
+- **Content it asks for:** the kept basilisk, and the fence it makes.
 
 ## Book 4 — The Kings
 
