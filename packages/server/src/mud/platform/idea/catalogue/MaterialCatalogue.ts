@@ -38,6 +38,7 @@
 import { Idea } from '../../../lib/stuff/Idea';
 import Material from '../../../lib/material/Material';
 import { StuffApi } from '../../../api/stuff';
+import { GrammarApi } from '../../../api/grammar';
 import { Template } from '../../../lib/stuff/Template';
 import { DocumentNotResidentError, type VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -174,10 +175,14 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
    * ⭐ The materials `word` names, by a row's name or one of its keywords, one
    * or several of it. It asks the store by the word (both are indexed) and
    * loads only what answers, so it costs what it finds, and the write of a row
-   * is all that has to keep it current. ⚠ It never needs the roster.
+   * is all that has to keep it current. ⚠ It never needs the roster. `word`
+   * is lowercase, as a keyword is.
    */
   public async called(word: string): Promise<Material[]> {
-    return this.stand(await Template.findByPathInfix(MATERIAL_INFIX, { called: singularsOf(word) }));
+    // What `word` could be more than one of: grammar's own plural, asked backward.
+    const ones = [word.slice(0, -1), word.slice(0, -2), ...['y', 'f', 'fe'].map((end) => word.slice(0, -3) + end)];
+    const called = [word, ...ones.filter((one) => one !== '' && GrammarApi.pluralWord(one) === word)];
+    return this.stand(await Template.findByPathInfix(MATERIAL_INFIX, { called }));
   }
 
   /** Every authored material carrying `tag` (exact-string match). */
@@ -238,22 +243,6 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
       reason: 'MaterialCatalogue is a system singleton; never destructed',
     };
   }
-}
-
-/**
- * `word`, and every word it could be more than one of: *olives* is *olive*,
- * *cherries* is *cherry*, *loaves* is *loaf*. A form nothing is called finds nothing.
- */
-function singularsOf(word: string): string[] {
-  const typed = word.trim().toLowerCase();
-  const ends: readonly (readonly [string, readonly string[]])[] = [
-    ['ves', ['f', 'fe']],
-    ['ies', ['y']],
-    ['es', ['']],
-    ['s', ['']],
-  ];
-  const ones = ends.flatMap(([many, one]) => (typed.endsWith(many) ? one.map((o) => typed.slice(0, -many.length) + o) : []));
-  return [typed, ...ones].filter((w) => w !== '');
 }
 
 /** Does `classPath` resolve to a class whose prototype chain includes `Material`? (The `ZoneApi.isFolderClass` precedent.) */

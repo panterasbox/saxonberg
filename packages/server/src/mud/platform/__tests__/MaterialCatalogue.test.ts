@@ -73,7 +73,7 @@ describe("the roster warm", () => {
     ] as unknown as Template[]);
     const stand = vi.spyOn(StuffApi, "singleton").mockImplementation(async () => makeStuff(() => new Material()) as never);
     const catalogue = makeStuff(() => new MaterialCatalogue());
-    expect(await catalogue.called(" Cherries ")).toHaveLength(1);
+    expect(await catalogue.called("cherries")).toHaveLength(1);
     expect(stand.mock.calls.map(([path]) => path)).toEqual(["/stuff/idea/material/food/cherry"]);
     expect(find.mock.calls[0]![1]!.called).toEqual(expect.arrayContaining(["cherries", "cherry"]));
     for (const [many, one] of [["loaves", "loaf"], ["knives", "knife"], ["olives", "olive"], ["radishes", "radish"], ["rice", "rice"]]) {
