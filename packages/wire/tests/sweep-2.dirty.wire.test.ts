@@ -68,6 +68,7 @@ import {
   SHOP,
   fundedAccount,
   SERVER_URL,
+  nourish,
   restartWorld,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
@@ -618,6 +619,8 @@ describe('sweep 2 — the foundation, driven', () => {
 
   it('step 24 [instant] — the stones take a thing because a recipe says so', async () => {
     await say(founder, `goto ${PLAZA}`, 1_500);
+    // Steps 10 and 21 moved the clock most of a day, and milling is work: a founder who has not drunk since faints at the stones.
+    await nourish(founder);
     expectOk((await say(founder, 'clone /trade/milling/thing/quern --here')).r);
     expectOk((await say(founder, 'clone /trade/quarrying/thing/ochre-clay --here')).r);
     const ground = await say(founder, 'mill ochre', 1_500);
