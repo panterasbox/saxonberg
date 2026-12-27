@@ -1083,6 +1083,48 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `moderation-go-live.dirty`, run on the same world, was red for the same reason. The founder eats before each jump now.
   ⚠ That the dead forget who they knew is shipped, and is parked (15).
 
+- **D135 — G4 reads the compositions (build W11).** The 883 sites were mostly a mixin telling TypeScript what every one of its hosts is.
+  The call is the same text in both cases, so the line is drawn elsewhere: when every class carrying mixin M also carries X,
+  `MixinApi.isX(this)` inside M separates nobody and is a narrowing. **883 → 327 sites, 157 → 93 files; 518 narrowings.** A mixin or a predicate the
+  script cannot resolve is counted. Every site the header-test audit named by hand and whose subject is `this` still counts (`Stackable`
+  `isGreenware`, `Soilable` `isFloor`, `Detailed` `isIdentifiable`, `Mould` `isAssembled`, `Slotted` `isVitals`, `Shore` `isFrameSited`, `Burner`'s
+  `'worked'`, `ConsignmentShelf` `isAttendant`, `ManualBuild` `isTempered`), but one: `Exerting`'s `isElimination && producesWaste()`, where every host is
+  the first and the question is the second, a method the host already overrides. Sampled: every twelfth of the dropped sites, 45, each read
+  at its line. **Verdict on all 45: a narrowing** (the branch goes on to use the capability's own members, or answers null, zero or false for a host
+  that does not exist): Colony:337 `isContainable` · ShipmentDesk:213 `isContainer` · Quenchable:126 `isTangible` · HasLine:368 `isSlotted` · Behaved:840 `isEngaged` · Bulkable:1573 `isContainable` · Hygiene:237 `isSoilable` · Comms:315 `isCitizen` · Assembled:912 `isWet` · Marked:453 `isWet` · Perceiver:497 `isContainable` · LoadBearing:376 `isContainable` · Exerting:665 `isThermalRegulation` · Fractionating:387 `isBulkable` · Floor:949 `isSoilable` · Bonded:491 `isHandling` · Bonded:816 `isReserved` · Growing:1968 `isContainable` · Plantable:157 `isTangible` · Compounding:252 `isBulkable` · Greenware:227 `isTangible` · Keen:174 `isConstructed` · Maturing:1255 `isBulkable` · Ripening:167 `isTangible` · Elimination:791 `isContainable` · Metabolic:2313 `isVitals` · Palate:392 `isReserved` · Postmortem:226 `isContainable` · Mould:1361 `isTangible` · Mould:820 `isBulkable` · Mould:983 `isWet` · Shore:432 `isExitable` · Respiration:1683 `isContainer` · Respiration:703 `isContainer` · Attired:1030 `isWet` · Carrying:430 `isVitals` · Acquaintance:261 `isBeliefStore` · Containable:583 `isContainable` · Stackable:281 `isTangible` · Thermal:1055 `isTangible` · ThermalRegulation:1362 `isWet` · Vitals:2224 `isReserved` · Vitals:3004 `isOrganism` · Vitals:3763 `isContainable` · Vitals:4685 `isOrganism`.
+- **D136 — the three `host-branches` reds were narrowings (build W11).** `Behaved` (fourteen sites, eleven of them), `Persona`'s two and `Cast`'s three: every
+  host carries what is asked. No code moved.
+- **D137 — a turn belongs to the record, and the turn of a kept path to the store (build W11).** `Document.amend(change)` / `inTurn(work)`, and
+  `DocumentApi.keptTurns(kind)`, gated to the kind's keeper. Substrate not in the ledger; it is one owner for a need several logics each kept
+  a queue for. `ForumsLogic.entryWrites` and `SubjectLogic.homeWrites` are gone, `ContractLogic.papers` too, so its count is back at four with the courier
+  run's queue in it. ⚠ Two filings now wait on one line where a home's key and a board's never meet. Contracts, court and the rest keep
+  theirs in the baseline: sweep-5's.
+- **D138 — `PackLogic` keeps its kinds and their two dir sets as one memo (build W11);** they were built from each other and dropped together.
+- **D139 — `group <name>` reads the one committee the word names (build W11).** A committee is kept at `/compact/committees/<name>`, so the word's last
+  segment is the record. Same answers; the pen is still asked only of the one it names. A group kept deeper under that folder, which nothing makes,
+  would no longer answer to its last word.
+- **D140 — what the hop found (build W11).** `lint:thin-forwarder` through an `Impl`: `NotifyPolicy.clearNotifyRule` calls its own method, `Combustible` asks its
+  own matter for the wet penalty, and `FireLogic.isBurning`, `EmploymentLogic.endCover` and `Employed.endCovering` had no shipped caller and are deleted.
+- **D141 — G3's groups count the stranger too (build W11).** The two-node cluster cannot see *"1 that obviously does not"*, so a public method of six
+  lines or more that never touches its object, that no sibling calls and whose name no other file declares is a group of its own. 215 classes stand
+  over one group (553 groups), 48 of them mixins (44 before). ⭐ Of what this build made or grew: `PlayerMixin`, `HasInteractive`,
+  `CombatLogic`, `CraftingLogic` and `HerdRegistry` are one group each. `LedgerFold` had two and its staged figures left for `StagedStanding`. Six gained one
+  and stay, each read: `PrimaryAvatar` (autosave beside the body of record: ruling H1), `Character` (the held-absent hook beside the night: H4),
+  `KeptRegistry` (what keeps the registry itself standing), `CirculationWarren` (its ways in, driven by its subclasses), `Material` (water activity, one
+  more property of a class of properties), `Business` (the opening advance asked once). `Avatar` 4 → 3, `EmploymentLogic` 4 → 3, `Persistable` 3 → 2.
+- **D142 — G6 counts 144, and 39 methods had to say why (build W11).** `LIB_STATICS_CEILING` 320 → 464, its own commit with the owner's words. A public `_`
+  static must carry a reasoned tag too, because the underscore takes it out of the count. Four have no honest reason and say so, owed to sweep-5:
+  `EmbodyController.loadConfig`, `QueryController.ledger`, `LaneCatalogue.exitBetween`, the fixture `Realtor.offers`.
+- **D143 — the cheats (build W11).** Tried on every gate; closed and pinned by fixtures: G1–G2 ten (a local name for a map, an array or `this`; a
+  destructure; a cast; an index loop; a sweep destructured, held in a const or by its string key; an untyped literal passing for a declaration), G3 two
+  (a read thrown away; a fall in one class paying for another), G4 seven, G5 four, G6 four (the tag; a function in a static field; a class named `…Api`
+  outside `api/`; a static in a mixin factory), G7 five, G8 seven, G10 six (a sum; a second name; a rename that also raises; a list renamed; an entry, or a count,
+  inside a gate's own list), `object-verbs` two, `thin-forwarder` eight. What is left is in each header and in lint-family § *The sweep-2 gates*. (The commit
+  `gate(sweep-2 W11): each new gate was tried…` says 30 for its four gates; it is 26.)
+- **D144 — `lint:object-verbs`' 316 lines carry their Api's surveyed reason (build W11).** The plan said 63; that was the clean-up's guess, and the gate counts
+  302, then 314 with the subjects it had missed behind a local type name, `ContainmentApi.move` among them. A method written on an exempt Api since that sweep
+  carries its Api's reason unexamined, and the file's head says so: sweep-5 reads them one by one.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1341,8 +1383,20 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   since species, so the drive is stale (W12).
 - **W11 — the guards close.** G3, G6 (its re-base is its own commit, quoting the owner), the `check-object-verbs`
   and `check-thin-forwarder` changes, `RegistryWideReaders` pinned; `lint:set-scans` refuses `sweep-2` verdicts; the
-  docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the seven gates). `CLAUDE.md`'s
-  false sentence about `lint:lib-statics` is recorded for the `/finalize` sweep, which owns that file.
+  docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the gates).
+  ✅ **Done (build W11).** D135–D144. Every gate was tried as a hurried agent would try it. All but one of the reds from master are fixed in the
+  code or were never branches; one waits on the owner (parked 8). Wire, a fresh database each: `forums` 56/56; `platform-smoke` 9/10
+  (`chat list`, red on master); `paths.dirty` 44 of 47. Its 18 and 19 want `WIRE_EXTRA_PACKS`, which this run did not give; 36 is red on one line
+  and is **owed to W12**: *government* on Market Street had no local-law line for a character who had lived through step 31's day jumps. The same
+  line is there for a new character, and for one who signs out elsewhere and in again there (a probe, seven of seven), and step 40 reads it. The likely
+  cause is D134's (she starved, and a shade was asked), and that is not proven. `test:near` 14,443 green, two red: `lint:soak-drives`
+  (known, W12) and `lint:wire-content`, on the probe's own file, green with it gone. It took 54 min beside the drive and two sibling builds.
+  ⭐ **`CLAUDE.md` is owed these lines at `/finalize`:** (a) the documentation-map line for `kept-collections.md` (W1); (b) § The lint family's
+  *"`@internal` is never the answer to a ceiling … the gate now counts them"* was false from the day it was written and is true only since W11: say *every
+  tagged static counts, and a tag must say why*; (c) *"48 files, one per collection"* and *"grown to 48"*: there are 43; (d) the `lint:object-verbs`
+  sentence (*"drove it to 0"*) may add that each static the mandates keep has a line of its own; (e) in § Go Through the API Layer, a row: a
+  queue of a logic's own to order writes to one record → `row.amend(…)` / `DocumentApi.keptTurns(kind)`; (f) in § Module Categories or the lint section, one
+  sentence for the interface-shape test, pointing at lint-family.
 - **W12 — the drive.** `packages/wire/tests/sweep-2.dirty.wire.test.ts` (blocking),
   `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` (soak, through PG4's route), the red drives (#371
   organism-sleep 8, 11, 17; #379 floor.dirty and sleep 17; #376 field-population 7, 10 per RQ1; #161 pets), and
@@ -1455,12 +1509,10 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    `infrastructure` and catalogues `commons`; twelve singletons built since never did, and no gate asks. The fix is those
    declarations, one ceiling raised, and a gate that a new registry or catalogue must say what it is. It widens the sandbox's
    boundary, so it needs your word. #378 stays open for it.
-8. **Gates red on code merged from master, which no wave has raised.** `lint:set-scans`: `GroupLogic.named`.
-   `lint:host-branches`: `Behaved.ts` 14 / 13, `Persona.ts` 2 / 0, `Cast.ts` 3 / 2. `lint:logic-state`: `ForumsLogic` 1 / 0,
-   `SubjectLogic` 1 / 0, `PackLogic` 5 / 4, and since front page `ContractLogic` 5 / 4 (the queue that keeps a house's courier run in
-   order). Each needs a ceiling raised in your words, or its code changed. ⚠ And one gate is red on this branch's own code, which
-   no wave had run: `lint:template-scans`, for the rebuild of the cursed kinds' keeper (`MagicLogic`, W3: a sanctioned full read) and for
-   `check-set-scans.ts`, a gate that reads rows by itself. Each wants one list entry with its reason, in your words.
+8. **One gate is red, for one line (W11 closed the rest).** `lint:template-scans`, `MagicLogic.ts:329`: the keeper of the cursed kinds' names reads
+   every row that states one, once, when it is first asked (W3). It is the same warm-up twelve dictionaries have a line for, and there is no
+   narrower read. It wants one entry in that list, in your words. `GroupLogic`, `Behaved`, `Persona`, `Cast`, `ForumsLogic`, `SubjectLogic`, `PackLogic`,
+   `ContractLogic` and `check-set-scans.ts` are green with no ceiling raised (D135–D139).
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
 10. **Your house is on the wrong page of your map (D94, on master since 6 December).** The rooms of a Hinkley lot are on the map of
@@ -1490,6 +1542,13 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    it comes back. A living person's memory is kept with their body's record, and a shade has none — though the shade's own
    header says beliefs carry on, because they were once kept by person. Recommended: a shade knows whom the person knew. It is a
    bug by the code's own words, and what a player reads after dying, so it is yours to schedule.
+16. **`recall` no longer finds a post whose subject is gone (D131, W10b).** Before, somebody could find by its words a post on a subject whose
+   document had been deleted, though no command could open it. Now it is not found. Recommended: keep it so. It was recorded as a decision
+   and not brought to you, and it is something a player can notice.
+17. **Two gates could see more, and each needs its ceiling raised to do it (W11).** `lint:host-branches` does not count `self.isAgent()` and its like (18
+   today) or a helper in the same file that asks the question (64); `lint:kernel-content` does not count a material tag held in a const
+   (`LIMING_TAG`, `SLOW_AMENDMENT_TAG`, `TOILET_PAPER_TAG`, `ACTIVE_TAG`). Nothing is new: they stand today, unread. Recommended: yes to both, each in a commit
+   quoting you, so that sweep-4 and sweep-5 begin with an honest number.
 
 ## Deferred seams
 

@@ -243,8 +243,8 @@ The replies and refusals are the requirements' G7 lines, word for word
 (reason rows under `content/reasons/`). ⭐ **Every write of an existing
 entry runs in the entry's turn** — reactions, saves, `editBody`, the seal
 (retract, remove), pin, lock, move, the vote tally and promotion all go
-through one per-entry serial queue in `ForumsLogic` (`writeEntry`: read
-fresh in the turn, change, save), so a reply count, a reaction or a removal
+through the entry's own turn (`Document.amend`: read fresh in the turn,
+change, save), so a reply count, a reaction or a removal
 that landed since is never written back over. An edit of a removed post is
 refused (reason row `forum/entry-removed`).
 
