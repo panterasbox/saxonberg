@@ -15,7 +15,8 @@ are named (lens 4's check). Another faith may end the same trope differently.
 | who | first seen |
 |---|---|
 | the man with the bucket | *The Law of the Water* · *The Smoke* (he is the one who goes) |
-| the woman who wrote the law | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) |
+| the woman who wrote the law | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
+| the boy who listened | *The Ox* (he judges after her, and misses the question) |
 
 ## Book 1 — The Crossing
 
@@ -88,6 +89,41 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 - **It opens the next book:** they come down out of the valleys wanting someone who will be there, and she is the first
   Judge.
 
+## Book 3 — The Judges
+
+They have someone who is there when it matters, and she is good at it. The trouble is what happens to people who rely on
+one good person.
+
+### The Ox **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> People brought her their quarrels. She would ask a few questions, walk out to look at the thing, and say what would be
+> done. It was always right, and nobody ever asked her why.
+>
+> A boy came every day to listen. One year two brothers fought over an ox, and she gave it to the younger. The next year
+> two sisters fought over an ox, and she gave it to the elder.
+>
+> "Last year you said the other thing," said the boy.
+>
+> "It was a different ox," she said. Everyone laughed and went home.
+>
+> When she was dying they asked who would judge after her. "The boy," she said. "He was listening."
+>
+> The first to come to him were two cousins and an ox. He remembered both of her rulings, word for word. He gave it to the
+> younger.
+>
+> "She would have asked who fed it through the winter," said the elder.
+>
+> The boy had heard her ask that, both times. He had thought she was making conversation.
+
+- **Tropes:** *Keeping the Peace* → *Because She Said So* (new).
+- **What decided it:** lens 7 (a judgment with no stated reason is still a rule, one nobody can read, argue with or use
+  after its maker is gone; constitution V.4, *every verdict states its reasons on the record*) and lens 1 (he memorized
+  the answers and missed the question).
+- ⭐ **Where the religion comes from:** after he fails, people tell each other her cases, trying to work out what she had
+  been asking. Those tellings are the first scripture, and the reason this faith has no commandment without a story.
+- **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
+  who does not need to be interpreted.
+
 ## The tropes the stories find
 
 | trope | from | pile |
@@ -96,3 +132,5 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 | The Confession · The Word Kept | *The Law of the Water* | shipped |
 | **Somebody Will Have Gone** *(working name)*: you saw the need and left it to someone else | *The Smoke* | needed. Dying and a harm's witnesses are recorded today; seeing it and walking on is not |
 | Tending the Stranger | *The Smoke* | shipped |
+| **Because She Said So** *(working name)*: a ruling everybody accepts and nobody understands | *The Ox* | ahead of the game: nothing records that a reason was never asked for |
+| Keeping the Peace | *The Ox* | shipped |
