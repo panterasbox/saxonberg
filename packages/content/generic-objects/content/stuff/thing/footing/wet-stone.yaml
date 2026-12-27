@@ -6,4 +6,4 @@ data:
   longDescription: Water stands in a film over the stone and takes the light.
   # The film of it. What a foot meets under the film is the floor.
   mass: 0.5
-  presence: { when: wet }
+  whenGround: wet

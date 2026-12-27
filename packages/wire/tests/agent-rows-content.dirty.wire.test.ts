@@ -9,7 +9,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, advanceToHour, advanceWorldClock, declareFile, expectOk, isOwnedTestWorld, measure, plain, restartWorld, storedRows, uniqueHandle } from '../src/harness';
+import { Session, advanceToHour, advanceWorldClock, declareFile, expectOk, hand, isOwnedTestWorld, measure, plain, restartWorld, storedRows, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
   'restarts an owned world (step 10); wearables 12 and 17 hold the weather over Market Street, put drink in a player and set the hour, and 18 lends a player the towpath cottage; the look-throughs themselves read and change nothing';
@@ -196,8 +196,7 @@ suite('10 — restart (content)', () => {
 
 const STREET = '/world/eternal-city';
 const CORNER = '/world/eternal-city/place/corner';
-const BOTTLE = '/world/lounge/thing/shards/broken-glass';
-const SPILL = '/world/lounge/thing/footing/spill';
+const BOTTLE = '/stuff/thing/vessel/bottle';
 const FELL = /sprawling|out from under/;
 const CUT = /You step on broken glass\. It opens the sole of your foot\./;
 const squash = (t: string): string => plain(t).replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/ ([;,.])/g, '$1').trim();
@@ -220,19 +219,6 @@ async function dressing(s: Session, text: string): Promise<void> {
 const hazardsIn = (room: string, parcel: string): Promise<string[]> =>
   ev(`${room}.getContents().filter((t) => MixinApi.isHazard(t)).map((t) => t.getTemplatePath()).sort()`, parcel);
 const leftHarms = (): number => storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:')).length;
-
-/**
- * Dave's floor as in a watch when the bottle, or the spill, or neither is there.
- * Which watches those are is the place's own, and may be a day off: this says
- * it is one now, and `asAuthored` gives the floor its own hours back.
- */
-async function watchWhen(bottle: boolean, spill: boolean): Promise<void> {
-  const as = (there: boolean): string => `{ every: 6, share: ${there ? 1 : 0} }`;
-  await ev(`(${byPath(BOTTLE)}.setPresence(${as(bottle)}), ${byPath(SPILL)}.setPresence(${as(spill)}), 1)`, LOUNGE);
-}
-async function asAuthored(): Promise<void> {
-  await ev(`(${byPath(BOTTLE)}.setPresence({ every: 6, share: 0.25 }), ${byPath(SPILL)}.setPresence({ every: 6, share: 0.33 }), 1)`, LOUNGE);
-}
 
 suite('⭐ wearables 17 — the ground in the launch world', () => {
   let newcomer: Session;
@@ -334,46 +320,40 @@ suite('⭐ wearables 18 — a house rule: shoes off', () => {
   }, 600_000);
 });
 
-suite("⭐ wearables 12 — Dave's floor, and who comes to grief on it", () => {
-  afterAll(async () => {
-    await asAuthored().catch(() => undefined);
-  });
+suite("⭐ wearables 12 — Dave's floor, and glass somebody drops on it", () => {
+  /** The pieces lying in the bar, by id. */
+  const pieces = (): Promise<string[]> =>
+    ev(`${byPath(BAR)}.getContents().filter((t) => MixinApi.isHazard(t)).map((t) => t.stuffId)`, LOUNGE);
+  const sweep = async (): Promise<void> => {
+    for (const id of await pieces()) await founder.cmd(`testharness vanish #${id}`);
+  };
+  afterAll(() => sweep().catch(() => undefined));
 
-  it('the bottle is there to read, in its watch and not in another', async () => {
-    expect(await hazardsIn(byPath(BAR), LOUNGE)).toEqual([SPILL, BOTTLE]);
-    // By the row's own hours, each is there some of the time: a season of watches.
-    const shares = await ev<number[]>(
-      `[${byPath(BOTTLE)}, ${byPath(SPILL)}].map((h) => Array.from({ length: 360 }, (_, i) => h.presentAt(i * 21600 + 60)).filter(Boolean).length / 360)`,
-      LOUNGE,
-    );
-    console.log(`12, there for ${shares.join(' and ')} of a season`);
-    expect(shares[0]).toBeGreaterThan(0.15);
-    expect(shares[0]).toBeLessThan(0.35);
-    expect(shares[1]).toBeGreaterThan(0.23);
-    expect(shares[1]).toBeLessThan(0.43);
-    await watchWhen(true, false);
+  it('it starts clean; a bottle dropped on it is there to be read', async () => {
+    expect(await hazardsIn(byPath(BAR), LOUNGE), 'it lists none').toEqual([]);
+    expect(squash(await founder.prose('look floor'))).toMatch(/Old boards, sticky by the bar\./);
+    expect(squash(await founder.prose('look floor'))).not.toMatch(/lies in pieces/);
+    await hand(founder, BOTTLE);
+    expect(await crossing(founder, 'drop bottle')).toMatch(/It hits the floor and breaks\./);
     const floor = squash(await founder.prose('look floor'));
     console.log(`12, the floor: ${floor}`);
-    expect(floor).toMatch(/Old boards, sticky by the bar\./);
-    expect(floor).toMatch(/A broken bottle lies in pieces by the stools\./);
-    expect(floor).not.toMatch(/Something has been spilled/);
-    console.log(`12, the room: ${squash(await founder.prose('look here'))}`);
+    expect(floor).toMatch(/A broken bottle lies in pieces on the floor\./);
   }, 900_000);
 
-  it('⭐ nobody who works there would be cut or slip, whoever is on', async () => {
-    const staff = await ev<Record<string, { spill: boolean; glass: boolean }>>(
-      `Object.fromEntries(['tolla','ambrose','wren','bev','jory','dave','stew'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).filter(Boolean).map((b) => [b.getTemplatePath().split('/').pop(), { spill: b.stepClears(${byPath(SPILL)}, 'walk'), glass: [b.stepClears(${byPath(BOTTLE)}, 'walk'), b.footOpenToEdge() === null].some(Boolean) }]))`,
+  it('⭐ nobody who works there would be cut, whoever is on', async () => {
+    const [glass] = await pieces();
+    const staff = await ev<Record<string, boolean>>(
+      `Object.fromEntries(['tolla','ambrose','wren','bev','jory','dave','stew'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).filter(Boolean).map((b) => [b.getTemplatePath().split('/').pop(), [b.stepClears(StuffApi.findById('${glass}'), 'walk'), b.footOpenToEdge() === null].some(Boolean)]))`,
       LOUNGE,
     );
     console.log(`12, the staff: ${JSON.stringify(staff)}`);
     expect(Object.keys(staff).length).toBeGreaterThanOrEqual(6);
-    for (const [who, kept] of Object.entries(staff)) expect(kept, who).toEqual({ spill: true, glass: true });
+    for (const [who, whole] of Object.entries(staff)) expect(whole, who).toBe(true);
   }, 300_000);
 
-  it('a guest in shoes walks over it; a bare foot is cut, and nobody is blamed', async () => {
-    await watchWhen(true, false);
+  it('a guest in shoes walks over it; a bare foot is cut, and whoever dropped it is on the record', async () => {
     const s = await Session.open(uniqueHandle('ar-guest'), { startLocation: BAR });
-    expect(await crossing(s, 'walk south')).not.toMatch(FELL);
+    await crossing(s, 'walk south');
     const shod = await crossing(s, 'walk north');
     expect(shod).not.toMatch(CUT);
     expect(shod).not.toMatch(FELL);
@@ -384,16 +364,12 @@ suite("⭐ wearables 12 — Dave's floor, and who comes to grief on it", () => {
     console.log(`12, barefoot: ${bare}`);
     expect(bare).toMatch(CUT);
     await new Promise((r) => setTimeout(r, 2_000));
-    expect(leftHarms(), 'on nobody').toBe(before);
+    expect(leftHarms(), 'on whoever left it').toBe(before + 1);
     s.close();
   }, 600_000);
 
-  it('…and in another watch its sentence is gone', async () => {
-    await watchWhen(false, true);
-    const floor = squash(await founder.prose('look floor'));
-    console.log(`12, another watch: ${floor}`);
-    expect(floor).toMatch(/Old boards, sticky by the bar\./);
-    expect(floor).not.toMatch(/bottle/);
-    expect(floor).toMatch(/Something has been spilled here/);
-  }, 900_000);
+  it('…and picked up, its sentence is gone', async () => {
+    await sweep();
+    expect(squash(await founder.prose('look floor'))).not.toMatch(/bottle/);
+  }, 300_000);
 });

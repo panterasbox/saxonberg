@@ -1,8 +1,7 @@
 /**
  * ⭐⭐ Where the shipped world may trip you, and that a newcomer never comes to
- * grief there. Beside the content, off the shipped rows: the lounge and
- * Saxonberg list no hazard at all; Market Street lists two and Dave's Bar two;
- * and by the engine's own step, over the eight peoples, every foot there is
+ * grief there. Beside the content, off the shipped rows: the lounge, Dave's Bar
+ * and Saxonberg list no hazard at all, and Market Street lists two; and by the engine's own step, over the eight peoples, every foot there is
  * and a year of weather, somebody sober who WALKS in the shoes they were
  * issued never goes down, by day, by lamplight or with every lamp out.
  */
@@ -59,34 +58,17 @@ const placesUnder = (root: string): string[] =>
 const BAR = '/world/lounge/place/bar';
 const COBBLE = '/world/eternal-city/thing/footing/loose-cobble';
 const WET = '/world/eternal-city/thing/footing/wet-stone';
-const BOTTLE = '/world/lounge/thing/shards/broken-glass';
-const SPILL = '/world/lounge/thing/footing/spill';
+/** What a dropped bottle leaves. */
+const GLASS = '/stuff/thing/broken-glass';
 
 describe('where the shipped world lists a hazard', () => {
-  it('⭐⭐ nowhere in the lounge or its rooms, and nowhere in Saxonberg', () => {
+  it('⭐⭐ nowhere in the lounge or its rooms, Dave\'s Bar among them, and nowhere in Saxonberg', () => {
     const lounge = placesUnder('/world/lounge');
     const saxonberg = placesUnder('/world/saxonberg');
     expect(lounge).toContain('/world/lounge/place/lounge');
     expect(lounge).toContain(BAR);
     expect(saxonberg.length).toBeGreaterThan(15);
-    for (const place of [...lounge.filter((p) => p !== BAR), ...saxonberg]) expect(hazardsIn(place), place).toEqual([]);
-  });
-
-  it('⭐ Dave\'s Bar: a broken bottle and a spill, some of the time, and nobody\'s', () => {
-    expect(hazardsIn(BAR)).toEqual([SPILL, BOTTLE]);
-    for (const h of [BOTTLE, SPILL]) {
-      const presence = said<{ every: number; share: number }>(h, 'presence')!;
-      expect(presence.share, h).toBeGreaterThan(0);
-      expect(presence.share, h).toBeLessThan(0.5);
-      expect(said(h, 'placedBy'), h).toBeUndefined();
-    }
-    expect(said(BOTTLE, 'longDescription')).toBe('A broken bottle lies in pieces by the stools.');
-    expect(said('/world/lounge/thing/bar-floor', 'longDescription')).toBe('Old boards, sticky by the bar.');
-    // Only sometimes there, so nobody's to pocket; what somebody drops is.
-    const pieces = makeStuff(() => new Shards());
-    expect(pieces.isFixedInPlace()).toBe(false);
-    pieces.setPresence(said(BOTTLE, 'presence')!);
-    expect(pieces.isFixedInPlace()).toBe(true);
+    for (const place of [...lounge, ...saxonberg]) expect(hazardsIn(place), place).toEqual([]);
   });
 
   it('⭐ Market Street: one loose cobble, and the setts when they are wet, on every stretch of it and nowhere else there', () => {
@@ -95,7 +77,8 @@ describe('where the shipped world lists a hazard', () => {
       expect(hazardsIn(place), place).toEqual(street ? [COBBLE, WET] : []);
       if (street) expect(said(place, 'floor'), place).toEqual({ material: '/stuff/idea/material/rock/granite', worked: true });
     }
-    expect(said(WET, 'presence')).toEqual({ when: 'wet' });
+    expect(said(WET, 'whenGround')).toBe('wet');
+    expect(said(COBBLE, 'whenGround'), 'always there').toBeUndefined();
   });
 });
 
@@ -181,7 +164,6 @@ function hazard(path: string, ground: Hide | Stone | null): Hazard | Shards {
   return h;
 }
 const granite = (): Hide => surface(`${MATERIAL}/rock/granite`);
-/** Water has no surface of its own to hold a foot, so nothing stands in for it. */
 const FEET = Array.from({ length: 24 }, (_, i) => 0.83 + i * 0.015);
 
 describe('⭐⭐ an ordinary walk', () => {
@@ -255,32 +237,17 @@ describe('⭐⭐ an ordinary walk', () => {
     expect(downIn(all, cobble, 'run').length).toBeGreaterThan(all.length / 2);
   }, 120_000);
 
-  it('Dave\'s Bar: nobody goes down at a walk, and no shoe lets the glass in; a run may slip, and a bare foot is cut', async () => {
-    const all = await everybody();
-    const [spill, bottle] = [hazard(SPILL, null), hazard(BOTTLE, null)];
-    // Water: a thing with a stuff that has no solid surface.
-    vi.spyOn(spill, 'getFootingSurface').mockReturnValue(null);
-    for (light of ['dim', 'lit', 'bright'] as const) expect(downIn(all, spill, 'walk'), light).toEqual([]);
-    light = 'lit';
-    const runs = downIn(all, spill, 'run').length;
-    expect(runs).toBeGreaterThan(0);
-    for (const { who, body } of all) expect(body.footOpenToEdge(), who).toBeNull();
-    // One drink does not do it.
-    for (const { body } of all) vi.spyOn(body, 'getBAC').mockReturnValue(Quantity.of(0.04, 'g/dL') as never);
-    expect(downIn(all, spill, 'walk')).toEqual([]);
-    for (const { body } of all) vi.spyOn(body, 'getBAC').mockReturnValue(Quantity.of(0.2, 'g/dL') as never);
-    const drunk = downIn(all, spill, 'walk').length;
-    expect(drunk).toBe(all.length);
-    console.log(`the spill: ${runs} of ${all.length} down at a sober run; ${drunk} at a walk on 0.2 g/dL, none on 0.04`);
+  it('glass somebody dropped: no shoe anybody was issued lets it in, and a bare foot is cut', async () => {
+    const glass = hazard(GLASS, null);
+    for (const { who, body } of await everybody()) expect(body.footOpenToEdge(), who).toBeNull();
     const bare = walker('human', 1, surface(`${MATERIAL}/tissue/skin`));
     ContainmentApi.move(bare, makeStuff(() => new Place()));
-    expect(bare.stepClears(bottle, 'walk')).toBe(false);
+    expect(bare.stepClears(glass, 'walk')).toBe(false);
     expect(bare.footOpenToEdge()).not.toBeNull();
   }, 120_000);
 
-  it('⭐ the staff, all shift, laden: canvas, Tolla\'s own leather boots, and Stew\'s steel feet', async () => {
-    const [spill, bottle] = [hazard(SPILL, null), hazard(BOTTLE, null)];
-    vi.spyOn(spill, 'getFootingSurface').mockReturnValue(null);
+  it('⭐ the staff at Dave\'s, over glass a guest dropped: canvas, Tolla\'s own leather boots, and Stew\'s steel feet', async () => {
+    const glass = hazard(GLASS, null);
     const place = makeStuff(() => new Place());
     const staff: Walker[] = [];
     for (const [who, material] of [['troll', LINEN], ['human', LINEN], ['dwarf', LEATHER]] as const) {
@@ -295,8 +262,7 @@ describe('⭐⭐ an ordinary walk', () => {
     for (const c of staff) {
       ContainmentApi.move(c, place);
       vi.spyOn(c, 'burdenBand').mockReturnValue('laden');
-      expect(c.stepClears(spill, 'walk'), 'keeps their feet').toBe(true);
-      expect(c.stepClears(bottle, 'walk') || c.footOpenToEdge() === null, 'is not cut').toBe(true);
+      expect(c.stepClears(glass, 'walk') || c.footOpenToEdge() === null, 'is not cut').toBe(true);
     }
   });
 });

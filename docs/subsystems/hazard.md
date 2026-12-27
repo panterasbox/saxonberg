@@ -53,7 +53,7 @@ The **Locus** axis is free — implicit in the host type (a deployable
 
 With `standing: true` the same mixin is a feature of the ground, not a trap: a loose cobble, wet stone, broken
 glass. Springing never spends it, `disarm` does not apply, and three more fields say how it takes a foot
-(`underfoot`), what care clears it (`difficulty`) and when it is there (`presence`). Whether a step clears it, what
+(`underfoot`), what care clears it (`difficulty`) and whether it takes a wet or a frozen floor (`whenGround`). Whether a step clears it, what
 the fall does, and who left it: [footing.md](./footing.md).
 
 ### Method surface + resolution

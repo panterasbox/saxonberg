@@ -1139,6 +1139,11 @@ Five new mixins become three. No player-visible change; every approved line stay
   first with a battery; a tower clock is both; the smartwatch is neither, because it copies the true time. The movement
   kind rows stop naming a case. Tests build a battery watch and a tower clock; no row ships either.
 
+- **R9 — Nothing spawns a hazard** (owner, 2026-12-27: *"we don't have any way to say spawn traps in some extent of the
+  game according to some protocol and you shouldn't be trying to invent one in this MR"*). D16's seeded schedule
+  (`presence: { every, share }`) is deleted, with Dave's bottle and spill and the commons' spill. What stays is read off
+  the floor: `whenGround: wet | frozen`. Dave's floor starts clean. This overrides D16, D24 and W7 where they differ.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
 clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
 

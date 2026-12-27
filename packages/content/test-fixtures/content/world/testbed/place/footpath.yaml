@@ -1,6 +1,5 @@
 # The footpath — west of the cobbled yard: the rest of the footing a place can
-# list, one of each. A curb where the setts end, a root, a step down and
-# something spilled that comes and goes. ⚠ TEST-ONLY.
+# list, one of each. A curb where the setts end, a root and a step down. ⚠ TEST-ONLY.
 extends: /world/testbed/place/street
 data:
   shortDescription: testbed footpath
@@ -19,4 +18,3 @@ data:
     - /stuff/thing/footing/curb
     - /stuff/thing/footing/root
     - /stuff/thing/footing/step-down
-    - /stuff/thing/footing/spill

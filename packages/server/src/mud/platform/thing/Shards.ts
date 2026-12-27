@@ -36,11 +36,6 @@ export default class Shards extends ShardsBase {
     this.setBrokenFrom(whole.presentationPhrase().bare());
   }
 
-  /** Pieces that are only sometimes there are part of the floor: nobody pockets them. */
-  public override isFixedInPlace(): boolean {
-    return super.isFixedInPlace() || this.getPresence() !== null;
-  }
-
   /** Already in pieces: dropping them breaks nothing, and leaves them where you did. */
   public override async fallOnto(_place: Stuff, by: Stuff | null = null): Promise<ImpactOutcome | null> {
     if (by !== null) this.leftBy(null, by);

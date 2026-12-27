@@ -120,7 +120,7 @@ data:
   # (cool blue) literally glow against each other over the back-bar —
   # the fault line the `signs` detail describes.
   adornments:
-    # The boards, as a row, for the sake of what they are like to stand on.
+    # The boards, as a row, for what they are like to look at and stand on.
     - { template: /world/lounge/thing/bar-floor, slot: floor }
     - { template: /world/lounge/thing/neon-veshko, slot: sign:veshko }
     - { template: /world/lounge/thing/neon-aevex, slot: sign:aevex }
@@ -175,10 +175,6 @@ data:
     # Propped behind the bar — on the back-bar, not loose in the room.
     - { template: /world/lounge/thing/bar-menu, on: /trade/hospitality/thing/back-bar }
     - /world/lounge/thing/tally-board
-    # ⭐ What a bar's floor has on it some of the time: a broken bottle and a
-    # spill. The lounge next door has neither, and never will.
-    - /world/lounge/thing/shards/broken-glass
-    - /world/lounge/thing/footing/spill
     # ⭐ THREE MUGS on the back-bar (size and carrying D29): the first thing
     # a new player picks up. `get mug` goes to a hand, a second thing to the
     # other, and a mug will not go in a trouser pocket — so the first wall

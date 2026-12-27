@@ -23,7 +23,7 @@
  *
  * ⭐ **Footing** — what a place's floor does to a step is the same mixin, set
  * `standing`: a loose cobble, wet stone, broken glass. Springing never spends
- * it, a careful step clears it, and `presence` says when it is there at all.
+ * it, a careful step clears it, and `whenGround` says if it is there only while the floor is wet or frozen.
  * A place that lists none trips nobody.
  *
  * The concealment axis (how hard the trap is to notice, gated per-viewer
@@ -54,7 +54,6 @@ import { SchedulerApi } from '../../api/scheduler';
 import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
-import { Seeded } from '../Seeded';
 import { WorldClockApi } from '../../api/worldclock';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
@@ -87,20 +86,15 @@ export type TraverseConsequence = 'none' | 'pin' | 'trip' | 'drop';
 
 /**
  * How a hazard underfoot takes a step: `catch` — a toe on it (a cobble, a
- * root); `slick` — nothing to hold (wet stone, a spill). `''`: neither; it
+ * root); `slick` — nothing to hold (wet stone, ice). `''`: neither; it
  * does what its delivery does (broken glass, a trap).
  */
 export type Underfoot = '' | 'catch' | 'slick';
 const UNDERFOOT: readonly Underfoot[] = ['', 'catch', 'slick'];
 
-/**
- * When a hazard is there at all: for `share` of the spells of `every` game
- * hours (which ones is the place's own, seeded, and never changes), or while
- * the floor it lies on is wet or frozen. `null`: always.
- */
-export type HazardPresence =
-  | { readonly every: number; readonly share: number; readonly when?: undefined }
-  | { readonly when: 'wet' | 'frozen' };
+/** What the floor must be for a hazard on it to be there at all: `''` — anything. */
+export type WhenGround = '' | 'wet' | 'frozen';
+const WHEN_GROUND: readonly WhenGround[] = ['', 'wet', 'frozen'];
 
 /** As wet as damp: a floor past this is a wet floor. */
 const WET_AT = 0.15;
@@ -141,10 +135,8 @@ export interface Hazard {
   leftBy(whole: Stuff | null, by: Stuff | null): void;
   /** Springing it does not spend it: a feature of the floor, not a trap. */
   isStanding(): boolean;
-  /** Is it there now? See {@link HazardPresence}. */
+  /** Is it there now? Always, unless it takes a wet or a frozen floor. */
   isPresent(): boolean;
-  /** {@link isPresent} at a game time, seconds. */
-  presentAt(nowS: number): boolean;
   /** How carefully a step must be taken to clear it (`Footing.stepClears`). */
   getDifficulty(): number;
   getUnderfoot(): Underfoot;
@@ -224,7 +216,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       // people's broken glass is two heaps.
       placedBy: { persistent: true, neverAuthored: true, stackIdentity: true },
       standing: { persistent: true, authorable: true },
-      presence: { persistent: true, authorable: true },
+      whenGround: { persistent: true, authorable: true },
       difficulty: { persistent: true, authorable: true },
       underfoot: { persistent: true, authorable: true },
     };
@@ -291,8 +283,8 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** A feature of the floor: it bites as often as it is met. */
     public standing = false;
 
-    /** When it is there; `null` — always. See {@link HazardPresence}. */
-    public presence: HazardPresence | null = null;
+    /** What the floor must be for it to be there. See {@link WhenGround}. */
+    public whenGround: WhenGround = '';
 
     /**
      * The care a step needs to clear it, where `1` is a sober walk by day in
@@ -309,7 +301,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     // ---------------------------------------------------------------
 
     public isArmed(): boolean {
-      return this.hazardState === 'armed' && (this.presence === null || this.isPresent());
+      return this.hazardState === 'armed' && this.isPresent();
     }
 
     public isStanding(): boolean {
@@ -319,22 +311,12 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.standing = value;
     }
 
-    public getPresence(): HazardPresence | null {
-      return this.presence;
+    public getWhenGround(): WhenGround {
+      return this.whenGround;
     }
-    public setPresence(value: HazardPresence | null): void {
-      if (value !== null) {
-        const ok =
-          value.when !== undefined
-            ? value.when === 'wet' || value.when === 'frozen'
-            : value.every > 0 && value.share >= 0 && value.share <= 1;
-        if (!ok) {
-          throw new RangeError(
-            'HazardMixin.setPresence: { every: <game hours>, share: 0..1 } or { when: wet | frozen }',
-          );
-        }
-      }
-      this.presence = value;
+    public setWhenGround(value: WhenGround): void {
+      if (!WHEN_GROUND.includes(value)) throw new RangeError(`HazardMixin.setWhenGround: wet, frozen or '', got ${String(value)}`);
+      this.whenGround = value;
     }
 
     public getDifficulty(): number {
@@ -362,28 +344,12 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public isPresent(): boolean {
-      if (this.presence === null) return true;
-      try {
-        return this.presentAt(WorldClockApi.getNow().rawValue());
-      } catch {
-        // @quiet no clock yet (a bare construction): nothing has had time to come or go.
-        return true;
-      }
-    }
-
-    public presentAt(nowS: number): boolean {
-      const presence = this.presence;
-      if (presence === null) return true;
+      if (this.whenGround === '') return true;
       const place = this.lyingIn();
-      if (presence.when !== undefined) {
-        const floor = place !== null && MixinApi.isAdornable(place) ? place.getFloor() : null;
-        if (floor === null) return false;
-        if (presence.when === 'frozen') return floor.isFrozenOver() || floor.getSnowDepthM() > 0;
-        return floor.hasStandingWater() || (MixinApi.isWet(floor) && floor.getWetness() >= WET_AT);
-      }
-      const self = this as unknown as Stuff;
-      const address = `${place?.getTemplatePath() ?? ''}|${self.getTemplatePath() ?? ''}`;
-      return Seeded.unit(Seeded.ofString(address), Math.floor(nowS / (presence.every * 3600))) < presence.share;
+      const floor = place !== null && MixinApi.isAdornable(place) ? place.getFloor() : null;
+      if (floor === null) return false;
+      if (this.whenGround === 'frozen') return floor.isFrozenOver() || floor.getSnowDepthM() > 0;
+      return floor.hasStandingWater() || (MixinApi.isWet(floor) && floor.getWetness() >= WET_AT);
     }
 
     public getFootingSurface(): Material | null {

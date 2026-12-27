@@ -404,8 +404,8 @@ describe('when it is there', () => {
     const room = makeStuff(() => new Place());
     const floor = { hasStandingWater: vi.fn(() => false), isFrozenOver: vi.fn(() => false), getSnowDepthM: vi.fn(() => 0) };
     const [wet, frozen] = [cobble(), cobble()];
-    wet.setPresence({ when: 'wet' });
-    frozen.setPresence({ when: 'frozen' });
+    wet.setWhenGround('wet');
+    frozen.setWhenGround('frozen');
     expect([wet.isPresent(), frozen.isPresent()], 'nowhere').toEqual([false, false]);
     for (const h of [wet, frozen]) ContainmentApi.move(h, room);
     vi.spyOn(room, 'getFloor').mockReturnValue(floor as never);
@@ -416,32 +416,18 @@ describe('when it is there', () => {
     expect(frozen.isPresent()).toBe(true);
   });
 
-  it('⭐ comes and goes by the place\'s own schedule, the same for everybody, about its share of a season', () => {
-    const h = cobble();
-    h.setPresence({ every: 6, share: 0.5 });
-    const room = makeStuff(() => new Place());
-    stampTemplatePathForTest(room, '/test/taproom');
-    ContainmentApi.move(h, room);
-    const season = Array.from({ length: 360 }, (_, i) => h.presentAt(i * 6 * 3600 + 60));
-    expect(season).toEqual(Array.from({ length: 360 }, (_, i) => h.presentAt(i * 6 * 3600 + 21_000)));
-    const share = season.filter(Boolean).length / season.length;
-    expect(share).toBeGreaterThan(0.4);
-    expect(share).toBeLessThan(0.6);
-    expect(new Set(season).size).toBe(2);
-  });
-
-  it('gone, it is neither armed nor seen', () => {
+  it('gone, it is neither armed nor seen; unstated, it is always there', () => {
     const h = cobble({ difficulty: 9 });
-    h.setPresence({ every: 6, share: 0 });
+    h.setWhenGround('frozen');
     const c = walker();
     const room = makeStuff(() => new Place());
     ContainmentApi.move(h, room);
     ContainmentApi.move(c, room);
     expect(h.isArmed()).toBe(false);
     expect(PerceptionApi.perceives(c, h)).toBe(false);
-    h.setPresence({ every: 6, share: 1 });
+    h.setWhenGround('');
     expect(h.isArmed()).toBe(true);
     expect(PerceptionApi.perceives(c, h)).toBe(true);
-    expect(() => h.setPresence({ every: 0, share: 1 })).toThrow(/every/);
+    expect(() => h.setWhenGround('sometimes' as never)).toThrow(/wet, frozen/);
   });
 });

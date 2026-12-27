@@ -1,7 +1,0 @@
-# ⭐ A broken bottle by the stools, a quarter of the watches of the day, the
-# same ones for everybody. Nobody's in particular, so a cut on it is on
-# nobody's record. Any shoe turns it.
-extends: /stuff/thing/broken-glass
-data:
-  longDescription: A broken bottle lies in pieces by the stools.
-  presence: { every: 6, share: 0.25 }

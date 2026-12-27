@@ -96,7 +96,7 @@ of your body.
 ## Collisions
 
 - **Every floor** gains footing, but **hazards are authored** — a place opts in (*loose cobbles here, this often*) and
-  the default is none. In the launch world only Dave's Bar (glass, spilled drink) and Market Street (cobbles) author
+  the default is none. In the launch world only Market Street (cobbles) authors
   theirs; the lounge (the one hard buffer) and Saxonberg author none. Everywhere, rain still wets the ground and a
   dropped thing lies where it fell.
 - **Terminus (test world)** gives up its cobbler, its watch and the general store's watch and boots to the testbed.
@@ -407,8 +407,8 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 
 - **The step.** Every step of every walking body reads the ground's hazards against its margin. *Fires on:* every
   crossing by `go` (walk, run, sneak, crawl, climb, swim never), and moving within a place does not.
-- **Hazards appear and clear** over game time, like the weather (wet, frost, a loose cobble); a dropped thing is a
-  hazard where it lies until picked up. Hazards appear only where a place authors them.
+- **Hazards** are what a place lists and what people leave. Wet stone and ice are there while the ground is wet or
+  frozen; a dropped thing is a hazard where it lies until picked up. Nothing spawns one (owner, 2026-12-27).
 - **Blisters** build with distance walked in tight shoes; **calluses** build with distance barefoot and fade shod.
 - **Cold** through a bare foot on ice or snow; **soiling** of bare feet on mire, filth or waste.
 - **Timers, alarms and reminders** fire at their real moment, even while you are offline (they wait like
@@ -464,7 +464,7 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 | Tolla's hold boots cut to her foot | a person whose boots were made for her | 3a |
 | the testbed's cobbler (Ottilie, moved from Terminus) | the maker who makes a shoe fit one foot | 2 (the Elves and the Shoemaker) |
 | the testbed's farrier and a shod mare | a thrown shoe on the setts, led lame to the forge | 1, 5 |
-| Dave's Bar floor: glass and spills | the careless host | 4 |
+| glass somebody drops at Dave's Bar | the careless host | 4 |
 | Market Street cobbles, wet at night | the deal and the play — a readable hazard | 1 |
 | the lounge authors no hazards | the backstop stays safe | 3a |
 | dragonborn scaled soles; the cat's pads | peoples and animals born shod | 1 |

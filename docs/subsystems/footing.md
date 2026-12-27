@@ -30,7 +30,7 @@ A hazard with `standing: true` waits in the place. It states:
 |---|---|
 | `underfoot` | how it takes a foot: `catch` (a toe on it) · `slick` (nothing to hold) · `''` (what its delivery does: glass) |
 | `difficulty` | the care that clears it, `1` being a sober walk by day in shoes that fit. On a slick one, the difficulty for a foot that holds nothing; what the sole holds comes off it |
-| `presence` | when it is there: `{ every: <game hours>, share }` — a schedule seeded from the place, the same for everybody — or `{ when: wet \| frozen }`, read off the floor. Absent it is neither armed nor perceived |
+| `whenGround` | `wet` or `frozen`: it is there only while the floor is, read off the floor; unstated, always. Absent it is neither armed nor perceived |
 
 `stepClears(hazard, mode)` is care against difficulty. Care starts at 1 and
 
@@ -133,11 +133,11 @@ paving never wears an unshod hoof short.
 ## Authoring a place's footing
 
 - List the hazards in the place's `props:`. The commons (`/stuff/thing/footing/`) has a loose cobble, a curb, a root,
-  a step down, wet stone, ice and a spill; a place that is worse or kinder extends one and states its `difficulty`.
+  a step down, wet stone and ice; a place that is worse or kinder extends one and states its `difficulty`.
 - ⭐ **Say it so it can be read first.** `look floor` says what lies there, while it lies there; a hazard nobody could
   have read is a trap.
-- State a `presence` for what comes and goes. Such a piece is fixed in place: nobody pockets what is only sometimes
-  there.
+- ⛔ A hazard states what it is, never where hazards come from. Nothing here makes one appear on a schedule, and
+  nothing in the game yet says *put traps in this extent by this rule*: that is a question about the world, undesigned.
 - A `difficulty` that the worst issued pair clears at a walk in the dark is a street's. Over 1 it puts a sober walker
   down by day.
 
@@ -145,10 +145,8 @@ paving never wears an unshod hoof short.
 (`test-fixtures/src/launch/__tests__/footing.test.ts`): the lounge and Saxonberg list none. Market Street
 lists one loose cobble and the wet stone, at `difficulty` 0.44 and 0.65, so that somebody sober who WALKS in
 the shoes they were issued clears both in any light, the lamps out included; a run in the dark, or in drink,
-may not. Dave's Bar lists a broken bottle (a quarter of the six-hour watches) and a spill (a third). Any shoe
-turns the glass; it cuts a bare foot and is on nobody's record. Pieces with a `presence` are fixed in place:
-nobody pockets what is only sometimes there. The commons' own rows are harder (a loose cobble is 0.7), for a
-place that means it.
+may not. Dave's Bar lists none: glass on that floor is glass somebody dropped, and it is on their record. The commons'
+own rows are harder (a loose cobble is 0.7), for a place that means it.
 
 ## Dials
 
