@@ -247,7 +247,7 @@ async function rollImpl(stock: Stock): Promise<RollMember[]> {
   const users = await accountsOfSubjects(subjects);
   const now = realNow();
   const h = halfLifeS();
-  return membersFrom(users, (subject) => fold.stagedAt(stock, subject, now), (character) => weightedForSubject(fold, character, stock, now, h));
+  return membersFrom(users, (subject) => fold.staged.figureAt(stock, subject, now), (character) => weightedForSubject(fold, character, stock, now, h));
 }
 
 /**
@@ -271,7 +271,7 @@ async function rollAsOfImpl(stock: Stock, atMs: number): Promise<RollMember[]> {
     const subject = live?.answers.has(holder) ? live.answers.get(holder) ?? null : await answerOf(holder);
     if (subject !== null) bySubject.set(subject, (bySubject.get(subject) ?? 0) + then.weighted(stock, holder, atMs, h));
   }
-  const staged = (subject: string): number | null => live?.stagedAt(stock, subject, atMs) ?? null;
+  const staged = (subject: string): number | null => live?.staged.figureAt(stock, subject, atMs) ?? null;
   const stagedThen = [...(live?.staged.keys() ?? [])].flatMap((key) => (key.startsWith(`${stock}|`) ? [key.slice(stock.length + 1)] : []));
   return membersFrom(await accountsOfSubjects(new Set([...bySubject.keys(), ...stagedThen])), staged, (c) => bySubject.get(c) ?? 0);
 }
@@ -2996,7 +2996,7 @@ export class StandingLogic extends ApiLogic {
   @CallSecurity(StandingApiCallers)
   public standingOf(subject: string, stock: Stock): InfluenceStanding {
     // A figure a test world staged answers first (floor D31).
-    const staged = foldOrNull()?.stagedAt(stock, subject, realNow()) ?? null;
+    const staged = foldOrNull()?.staged.figureAt(stock, subject, realNow()) ?? null;
     if (staged !== null) return new InfluenceStanding(subject, stock, staged, bandFor(stock, staged));
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subject, 'standing');

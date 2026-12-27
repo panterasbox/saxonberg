@@ -61,6 +61,20 @@ export interface Pledge {
 }
 
 /**
+ * ⭐ Staged standing (floor D31): `<stock>|<subject>` → what a test world set,
+ * each from its instant (real ms), null where it was cleared. Beside the
+ * ledger, never of it: no line of the fold reads it.
+ */
+export class StagedStanding extends Map<string, Array<[at: number, scalar: number | null]>> {
+  /** The figure staged for `subject` in `stock` as it stood at `atMs`, or null. */
+  figureAt(stock: Stock, subject: string, atMs: number): number | null {
+    let was: number | null = null;
+    for (const [from, scalar] of this.get(`${stock}|${subject}`) ?? []) if (from <= atMs) was = scalar;
+    return was;
+  }
+}
+
+/**
  * The standing ledger, folded (see the module header). A plain value the
  * singleton owns; every field is the logic's to read and move.
  *
@@ -120,12 +134,8 @@ export class LedgerFold {
   lastEdition = '';
   /** The zone the last broadcast dated its lines in (D15). */
   zone: string | null = null;
-  /**
-   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → what a test world
-   * set, each from its instant (real ms), null where it was cleared. Beside
-   * the ledger, never of it: a refold keeps it, a restart loses it.
-   */
-  readonly staged = new Map<string, Array<[at: number, scalar: number | null]>>();
+  /** What a test world set beside the ledger (floor D31): a refold keeps it, a restart loses it. */
+  readonly staged = new StagedStanding();
 
   /** Record who `holder` answers to now — and whether it waits to be claimed. */
   setAnswer(holder: string, answer: string | null): void {
@@ -217,13 +227,6 @@ export class LedgerFold {
   holds(stock: Stock, holder: string): boolean {
     const key = `${stock}|${holder}`;
     return this.units.has(key) || this.fading.has(key);
-  }
-
-  /** The figure a test world staged for `subject` in `stock` as it stood at `at` (real ms), or null (floor D31). */
-  stagedAt(stock: Stock, subject: string, at: number): number | null {
-    let was: number | null = null;
-    for (const [from, scalar] of this.staged.get(`${stock}|${subject}`) ?? []) if (from <= at) was = scalar;
-    return was;
   }
 
   /** Re-sum a fading sum under a new half-life (the law changed it). */
