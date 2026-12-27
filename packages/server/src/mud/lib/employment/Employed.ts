@@ -340,7 +340,6 @@ export interface Employed {
   leaveShifts(): Promise<void>;
   buysFor(): Promise<BusinessStuff[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
-  endCovering(business: OrganizationStuff): void;
   shiftState(): 'on-shift' | 'off-shift';
   /** All employment records as value objects. */
   getEmployments(): readonly Employment[];
@@ -992,11 +991,6 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     /** Begin covering `business` (transient on-shift Employment). */
     public beginCovering(business: OrganizationStuff): Employment | null {
       return employedLogic().beginCover(this as unknown as Stuff, business);
-    }
-
-    /** End a cover — drop the transient cover Employment. */
-    public endCovering(business: OrganizationStuff): void {
-      employedLogic().endCover(this as unknown as Stuff, business);
     }
 
     /** On-shift/off-shift, roster-aware (the ticked read). */

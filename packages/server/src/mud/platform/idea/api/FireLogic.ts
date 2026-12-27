@@ -147,12 +147,6 @@ export class FireLogic extends ApiLogic {
     );
   }
 
-  /** The held-water ignition penalty (K) — see {@link wetPenaltyKOf}. */
-  @CallSecurity(FireReadCallers)
-  public wetPenaltyK(item: Stuff): number {
-    return wetPenaltyKOf(item);
-  }
-
   /**
    * ⭐ The incandescence of a surface at `kelvin` (see `FireApi`): Draper's
    * point ~800 K is the first dull red; cherry from ~950 K, orange from
@@ -185,12 +179,6 @@ export class FireLogic extends ApiLogic {
   @CallSecurity(FireCallers)
   public advance(stuff: Stuff): void {
     advanceImpl(stuff);
-  }
-
-  /** See {@link FireApi.isBurning}. */
-  @CallSecurity(FireApiCallers)
-  public isBurning(stuff: Stuff): boolean {
-    return MixinApi.isCombustible(stuff) && stuff.isBurning();
   }
 
   /** See {@link FireApi.onFireTick}. */

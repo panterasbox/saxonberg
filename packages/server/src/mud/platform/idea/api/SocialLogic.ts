@@ -385,12 +385,6 @@ function setRuleImpl(
   return { rule: merged, created: existing === undefined };
 }
 
-/** See {@link SocialApi.removeRule}. */
-function removeRuleImpl(viewer: Stuff, ref: GroupRef): boolean {
-  if (!MixinApi.isNotifyPolicy(viewer)) return false;
-  return viewer.removeNotifyRule(ref);
-}
-
 /** See {@link SocialApi.reorderRule}. */
 function reorderRuleImpl(
   viewer: Stuff,
@@ -1224,12 +1218,6 @@ export class SocialLogic extends ApiLogic {
     patch: Partial<NotifyRule>,
   ): SetResult {
     return setRuleImpl(viewer, ref, patch);
-  }
-
-  /** See {@link SocialApi.removeRule}. */
-  @CallSecurity(SocialViewerCallers)
-  public removeRule(viewer: Stuff, ref: GroupRef): boolean {
-    return removeRuleImpl(viewer, ref);
   }
 
   /** See {@link SocialApi.composeOccupants}. */

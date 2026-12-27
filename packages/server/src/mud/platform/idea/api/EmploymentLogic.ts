@@ -2124,12 +2124,6 @@ async function reconcileCover(
   }
 }
 
-/** End a proprietor's cover: drop the transient cover Employment. */
-function endCoverImpl(self: Stuff, business: OrganizationStuff): void {
-  if (!MixinApi.isEmployed(self)) return;
-  business.endCover(self as EmployedActor);
-}
-
 /**
  * The present on-shift server for a tip — a present, **active** maker in
  * `patron`'s location, other than the patron (the `CraftingLogic.resolveMaker`
@@ -3628,12 +3622,6 @@ export class EmploymentLogic extends ApiLogic {
     business: OrganizationStuff,
   ): Employment | null {
     return beginCoverImpl(self, business);
-  }
-
-  /** See {@link EmploymentApi.endCover}. */
-  @CallSecurity(EmployedCallers)
-  public endCover(self: Stuff, business: OrganizationStuff): void {
-    endCoverImpl(self, business);
   }
 
   /** See {@link EmploymentApi.tipRecipientFor}. */

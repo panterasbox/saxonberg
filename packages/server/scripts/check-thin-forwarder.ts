@@ -15,6 +15,12 @@
  *                                        (narrow-then-forward-else-default)
  *   - `if (<cond>) return <trivial>; <param>.method(...)`
  *                                              (void-guard-then-forward)
+ *   - the same behind one name or several: a body that only hands its
+ *     parameters to a function or method in the same file whose own body
+ *     is one of these (`return payImpl(payer)`), followed up to four hops
+ *     (sweep-2 W11 — an `Impl` was the way past)
+ *   - the same as `isX(p) ? p.m() : null`, `isX(p) && p.m()`, `await
+ *     p.m()`, and through `const q = p`
  * where `<param>` is one of the method's own parameters, and `<trivial>`
  * is a no-information default (`null` / `undefined` / `[]` / `false` /
  * `true` / `0` / `''`).
@@ -27,6 +33,8 @@
  *   - `this.x()` / registry (`reg.x()`) forwards — the target isn't a
  *     parameter (the no-logic-registry-tier case is a finalize-checklist
  *     judgment call, not a mechanical lint).
+ * ⚠ What it cannot see: a forward with one argument computed or one line
+ * of anything else added.
  *
  * Standalone script (the `check-gate-strings` precedent — ESLint 8
  * legacy config can't load a local rule without `--rulesdir`). CI-gating.
@@ -94,6 +102,50 @@ function isTrivial(expr: ts.Expression | undefined): boolean {
   return false;
 }
 
+/** Peel what changes nothing about a call: `await`, `void`, `as T`, `!`, parens. */
+function peel(e: ts.Expression): ts.Expression {
+  let q = e;
+  while (
+    ts.isAsExpression(q) ||
+    ts.isParenthesizedExpression(q) ||
+    ts.isNonNullExpression(q) ||
+    ts.isSatisfiesExpression(q) ||
+    ts.isAwaitExpression(q) ||
+    ts.isVoidExpression(q)
+  ) {
+    q = q.expression;
+  }
+  return q;
+}
+
+/** The functions one file declares, by the name a hop calls them: `payImpl(…)`, `this.pay(…)`, `Foo.pay(…)`. */
+export type Hops = ReadonlyMap<string, ts.SignatureDeclaration & { body?: ts.ConciseBody }>;
+
+function hopsOf(sf: ts.SourceFile): Hops {
+  const out = new Map<string, ts.SignatureDeclaration & { body?: ts.ConciseBody }>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name && st.body) out.set(st.name.text, st);
+    if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {
+          out.set(d.name.text, d.initializer);
+        }
+      }
+    }
+    if (ts.isClassDeclaration(st) && st.name) {
+      for (const m of st.members) {
+        if (!ts.isMethodDeclaration(m) || !m.body) continue;
+        const n = m.name.getText(sf);
+        out.set(`this.${n}`, m);
+        out.set(`${st.name.text}.${n}`, m);
+      }
+    }
+  }
+  return out;
+}
+
+const NO_HOPS: Hops = new Map();
+
 /**
  * If `stmt` is `return <ident>.method(<args>)` where `<ident>` is a
  * parameter and every `<arg>` is a bare parameter identifier (pass-
@@ -105,46 +157,99 @@ function isTrivial(expr: ts.Expression | undefined): boolean {
  */
 export function forwardTarget(
   stmt: ts.Statement,
-  params: ReadonlySet<string>
+  params: ReadonlySet<string>,
+  hops: Hops = NO_HOPS,
+  depth = 0,
 ): string | null {
-  let expr: ts.Expression;
-  if (ts.isReturnStatement(stmt) && stmt.expression) {
-    expr = stmt.expression;
-  } else if (ts.isExpressionStatement(stmt)) {
-    // The void-forward shape: a bare `<param>.m(...)` (or `void
-    // <param>.m(...)`) statement — same antipattern, no return value.
-    expr = ts.isVoidExpression(stmt.expression)
-      ? stmt.expression.expression
-      : stmt.expression;
-  } else {
+  if (ts.isReturnStatement(stmt) && stmt.expression) return forwardOf(stmt.expression, params, hops, depth);
+  // The void-forward shape: a bare `<param>.m(...)` statement — same antipattern, no return value.
+  if (ts.isExpressionStatement(stmt)) return forwardOf(stmt.expression, params, hops, depth);
+  return null;
+}
+
+function forwardOf(expression: ts.Expression, params: ReadonlySet<string>, hops: Hops, depth: number): string | null {
+  const expr = peel(expression);
+  // `isX(p) ? p.m() : null` and `isX(p) && p.m()` are the guarded forward on one line.
+  if (ts.isConditionalExpression(expr)) {
+    if (isTrivial(expr.whenFalse)) return forwardOf(expr.whenTrue, params, hops, depth);
+    if (isTrivial(expr.whenTrue)) return forwardOf(expr.whenFalse, params, hops, depth);
     return null;
   }
-  // Unwrap a trailing `as T` / parens / non-null (`x!`) around the call.
-  while (
-    ts.isAsExpression(expr) ||
-    ts.isParenthesizedExpression(expr) ||
-    ts.isNonNullExpression(expr)
-  ) {
-    expr = expr.expression;
+  if (ts.isBinaryExpression(expr)) {
+    const op = expr.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) return forwardOf(expr.right, params, hops, depth);
+    if (op === ts.SyntaxKind.QuestionQuestionToken && isTrivial(expr.right)) return forwardOf(expr.left, params, hops, depth);
+    return null;
   }
   if (!ts.isCallExpression(expr)) return null;
-  const callee = expr.expression;
-  if (!ts.isPropertyAccessExpression(callee)) return null;
-  // The receiver must be a bare parameter identifier (optionally
-  // `param!` / `(param)`). NOT `logic()`, `this`, `reg`, `X.y`.
-  let recv: ts.Expression = callee.expression;
-  while (ts.isParenthesizedExpression(recv) || ts.isNonNullExpression(recv)) {
-    recv = recv.expression;
-  }
-  if (!ts.isIdentifier(recv)) return null;
-  if (!params.has(recv.text)) return null;
   // Pass-through args only: every argument is a bare identifier that is
   // itself a parameter (a subset/reorder of the method's params is
   // fine; anything computed is a transform → not a pure forward).
-  for (const arg of expr.arguments) {
-    if (!ts.isIdentifier(arg) || !params.has(arg.text)) return null;
+  const args = expr.arguments.map((a) => peel(a));
+  if (!args.every((a): a is ts.Identifier => ts.isIdentifier(a) && params.has(a.text))) return null;
+
+  // ⭐ A hop: the whole body hands its parameters to a function in this
+  // file (`return payImpl(payer, amount)`), so read what THAT does.
+  const callee = peel(expr.expression);
+  const next = hops.get(callee.getText());
+  if (next?.body && depth < 4) {
+    const names = next.parameters.map((p) => (ts.isIdentifier(p.name) ? p.name.text : ""));
+    const target = bodyForward(next.body, new Set(names.filter((n) => n !== "")), hops, depth + 1);
+    if (target === null) return null;
+    return args[names.indexOf(target)]?.text ?? null;
   }
-  return recv.text;
+
+  if (!ts.isPropertyAccessExpression(callee)) return null;
+  // The receiver must be a bare parameter identifier (optionally
+  // `param!` / `(param)`). NOT `logic()`, `this`, `reg`, `X.y`.
+  if (throughPrivateFace(callee.expression)) return null;
+  const recv = peel(callee.expression);
+  return ts.isIdentifier(recv) && params.has(recv.text) ? recv.text : null;
+}
+
+/**
+ * `(handle as InternalHandle).cancel()`, where this file keeps
+ * `InternalHandle` to itself: an opaque handle's inside, which no caller can
+ * reach directly, so there is nothing to call instead.
+ */
+function throughPrivateFace(recv: ts.Expression): boolean {
+  let q = recv;
+  while (ts.isParenthesizedExpression(q) || ts.isNonNullExpression(q)) q = q.expression;
+  if (!ts.isAsExpression(q) || !ts.isTypeReferenceNode(q.type)) return false;
+  const name = q.type.typeName.getText();
+  return q.getSourceFile().statements.some(
+    (st) =>
+      (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) &&
+      st.name.text === name &&
+      !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
+  );
+}
+
+/** `if (<cond>) return <trivial>;`, braced or not, with no else. */
+function isGuard(st: ts.Statement): boolean {
+  if (!ts.isIfStatement(st) || st.elseStatement) return false;
+  const then = ts.isBlock(st.thenStatement) && st.thenStatement.statements.length === 1 ? st.thenStatement.statements[0]! : st.thenStatement;
+  return ts.isReturnStatement(then) && isTrivial(then.expression);
+}
+
+/** The parameter a whole body forwards to: guards, then one forward (`const p = <param>;` renames are read through). */
+function bodyForward(body: ts.ConciseBody, params: ReadonlySet<string>, hops: Hops, depth: number): string | null {
+  if (!ts.isBlock(body)) return forwardOf(body, params, hops, depth);
+  const names = new Set(params);
+  const renamed = new Map<string, string>();
+  const rest = body.statements.filter((st) => {
+    if (!ts.isVariableStatement(st)) return true;
+    for (const d of st.declarationList.declarations) {
+      const from = d.initializer ? peel(d.initializer) : undefined;
+      if (!ts.isIdentifier(d.name) || !from || !ts.isIdentifier(from) || !names.has(from.text)) return true;
+      names.add(d.name.text);
+      renamed.set(d.name.text, renamed.get(from.text) ?? from.text);
+    }
+    return false;
+  });
+  if (rest.length === 0 || !rest.slice(0, -1).every(isGuard)) return null;
+  const target = forwardTarget(rest[rest.length - 1]!, names, hops, depth);
+  return target === null ? null : (renamed.get(target) ?? target);
 }
 
 export interface Finding {
@@ -170,6 +275,7 @@ export function scanSource(file: string, source: string): Finding[] {
     ts.ScriptKind.TS
   );
 
+  const hops = hopsOf(sf);
   const visit = (node: ts.Node): void => {
     // Only PUBLIC methods of an `*Api` / `*Logic` class — the Api
     // surface. Module-private free functions and `private` helpers are
@@ -181,6 +287,7 @@ export function scanSource(file: string, source: string): Finding[] {
       ts.isClassDeclaration(node.parent) &&
       !!node.parent.name &&
       /(?:Api|Logic)$/.test(node.parent.name.text) &&
+      !ts.isPrivateIdentifier(node.name) &&
       !node.modifiers?.some(
         (m) =>
           m.kind === ts.SyntaxKind.PrivateKeyword ||
@@ -191,37 +298,7 @@ export function scanSource(file: string, source: string): Finding[] {
       for (const p of node.parameters) {
         if (ts.isIdentifier(p.name)) params.add(p.name.text);
       }
-      const stmts = node.body.statements;
-      let target: string | null = null;
-
-      if (stmts.length === 1) {
-        target = forwardTarget(stmts[0]!, params);
-      } else if (stmts.length === 2) {
-        // narrow-then-forward-else-default:
-        // stmt0 = `if (<cond>) return <trivial>;`  (no else)
-        const guard = stmts[0]!;
-        if (
-          ts.isIfStatement(guard) &&
-          !guard.elseStatement &&
-          ts.isReturnStatement(guard.thenStatement) &&
-          isTrivial(
-            (guard.thenStatement as ts.ReturnStatement).expression
-          )
-        ) {
-          target = forwardTarget(stmts[1]!, params);
-        } else if (
-          ts.isIfStatement(guard) &&
-          !guard.elseStatement &&
-          ts.isBlock(guard.thenStatement) &&
-          guard.thenStatement.statements.length === 1 &&
-          ts.isReturnStatement(guard.thenStatement.statements[0]!) &&
-          isTrivial(
-            (guard.thenStatement.statements[0] as ts.ReturnStatement).expression
-          )
-        ) {
-          target = forwardTarget(stmts[1]!, params);
-        }
-      }
+      const target = bodyForward(node.body, params, hops, 0);
 
       if (target !== null) {
         const cls =

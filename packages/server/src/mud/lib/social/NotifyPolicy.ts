@@ -267,7 +267,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public clearNotifyRule(ref: GroupRef): boolean {
-      return socialLogic().removeRule(this as unknown as Stuff, ref);
+      return this.removeNotifyRule(ref);
     }
 
     public moveNotifyRule(
