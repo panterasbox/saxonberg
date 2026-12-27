@@ -22,6 +22,7 @@ import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
 import type BodyPlan from '../../platform/idea/species/BodyPlan';
 import type Species from '../species/Species';
+import type { Body, SlotCover } from '../species/Body';
 import { FOOT_SHARE } from '../species/Inheritance';
 import { FIT_SAYS_NOTHING_BELOW, type Measures, type SizeChart, type SizedKind } from './SizeChart';
 import type { MarkupAugmenter } from '../../api/mml';
@@ -245,7 +246,7 @@ export interface FitReading {
     /** `''` = stock, and stock resolves to the plan's average body. */
     bodyPlanPath: string;
   } & Measures;
-  /** The wearer's own measurements; the foot only for a shoe, `0` otherwise. */
+  /** The wearer's own measurements; the foot only for a shoe and the girth only for anything else, `0` otherwise. */
   body: Measures;
   /**
    * How much the socks under a shoe add to the foot in it, a share of the
@@ -571,20 +572,17 @@ export function WearableMixin<
      * stands on. Read off its slot claims; nothing says it twice.
      */
     private sizedKind(plan: BodyPlan): SizedKind {
-      const covers = this.coveredParts(plan);
-      const standing = plan.getBody().standingParts();
-      return covers.length > 0 && covers.every((p) => standing.includes(p)) ? 'shoes' : 'garments';
+      return this.coverOn(plan).stoodOn === 'all' ? 'shoes' : 'garments';
+    }
+
+    /** What this piece goes over on such a body — nothing, for a ring or a belt. */
+    private coverOn(plan: BodyPlan): SlotCover {
+      return plan.getBody().coverOf(this.getSlotClaim(plan.getTemplatePath() ?? ''));
     }
 
     public coversBody(): boolean {
       const plan = this.planCutFor();
-      return plan !== null && this.coveredParts(plan).length > 0;
-    }
-
-    /** The body parts this piece covers on such a body — none, for a ring or a belt. */
-    private coveredParts(plan: BodyPlan): readonly string[] {
-      const claims = this.getSlotClaim(plan.getTemplatePath() ?? '');
-      return plan.getSlots().filter((s) => claims.includes(s.name)).flatMap((s) => s.covers ?? []);
+      return plan !== null && this.coverOn(plan).parts.length > 0;
     }
 
     /** The body plan this piece was made for, as it stands now. */
@@ -605,7 +603,7 @@ export function WearableMixin<
       const plan = this.planCutFor();
       const chart = plan?.getSizeChart();
       // A ring or a belt covers nothing, and comes in no size.
-      if (!plan || !chart || this.coveredParts(plan).length === 0) return null;
+      if (!plan || !chart || this.coverOn(plan).parts.length === 0) return null;
       const kind = this.sizedKind(plan);
       if (this.cutToBodyPlan === '') return chart.stockSize(kind);
       const species = StuffApi.findByTemplatePath<Species>(this.cutForPeople());
@@ -640,10 +638,12 @@ export function WearableMixin<
      * foot. On the foot already, everything under it; not on yet, the knits
      * there now — socks stay on when shoes are changed, and shoes do not.
      */
-    private takenUpUnder(wearer: Stuff, foot: string): number {
+    private takenUpUnder(wearer: Stuff, planBody: Body, foot: string): number {
       if (!MixinApi.isAttired(wearer)) return 0;
+      const id = (this as unknown as Stuff).stuffId;
+      if (!planBody.getSlotsCovering(foot).some((s) => [...wearer.getOccupants(s.name)].some((o) => o.stuffId !== id))) return 0;
       const layers = wearer.coveringAt(foot) as readonly Stuff[];
-      const at = layers.findIndex((l) => l.stuffId === (this as unknown as Stuff).stuffId);
+      const at = layers.findIndex((l) => l.stuffId === id);
       const under =
         at >= 0
           ? layers.slice(at + 1)
@@ -688,38 +688,37 @@ export function WearableMixin<
       if (!species || !plan) return UNMEASURABLE;
       const planPath = plan.getTemplatePath() ?? '';
 
-      // It goes where others of this shape have a slot and this body has none (a shoe, over a hoof).
-      const own = wearer.getBody();
-      const claims = this.getSlotClaim(planPath);
-      if (own !== null && plan.getSlots().some((s) => claims.includes(s.name) && !own.getSlots().some((o) => o.name === s.name))) {
-        return { ...UNMEASURABLE, wrongBody: true, refused: true };
+      const claims = this.slotClaims[planPath] ?? [];
+      const planBody = plan.getBody();
+      const { stoodOn } = planBody.coverOf(claims);
+      // It goes where others of this shape have a slot and this body has none
+      // (a shoe, over a hoof): only what a body stands on is ever closed.
+      let own: Body | null = null;
+      if (stoodOn !== 'none') {
+        own = species.shapesBodies() ? wearer.getBody() : planBody;
+        if (own?.closes(claims)) return { ...UNMEASURABLE, wrongBody: true, refused: true };
       }
 
       const statureM = wearer.bornMeasure('stature') ?? 0;
-      const massKg = MixinApi.isTangible(wearer)
-        ? wearer.getMass().rawValue()
-        : 0;
-      if (!(statureM > 0) || !(massKg > 0)) return UNMEASURABLE;
-      const girthIndex = Math.sqrt(massKg / statureM);
+      if (!(statureM > 0)) return UNMEASURABLE;
 
       // Stock: the plan's average body, which is the honest reading of
       // "cut for nobody in particular".
       const stock = this.cutToBodyPlan === '';
       const cutPlan = stock ? planPath : this.cutToBodyPlan;
-      const planMass = plan.getBaseMass();
-      const planStature = plan.getBaseStature();
+      const planStature = stock ? plan.getBaseStature() : 0;
       // ⭐ A shoe is measured by the foot, and by nothing else.
-      if (this.sizedKind(plan) === 'shoes') {
-        const footM = wearer.bornMeasure('foot') ?? 0;
+      if (stoodOn === 'all') {
+        const footM = wearer.bornMeasure('foot', own) ?? 0;
         const cutFoot = stock ? planStature * FOOT_SHARE : this.cutToFoot || this.cutToStature * FOOT_SHARE;
         if (!(footM > 0) || !(cutFoot > 0)) return UNMEASURABLE;
-        const takenUp = this.takenUpUnder(wearer, plan.getBody().standingParts()[0]!);
+        const takenUp = this.takenUpUnder(wearer, planBody, planBody.standingParts()[0]!);
         const raw = (footM * (1 + takenUp)) / cutFoot - 1;
         const give = this.stretchAllowance();
         const off = raw > 0 ? Math.max(0, raw - give) : Math.min(0, raw + give);
         return {
           cut: { bodyPlanPath: cutPlan, statureM: this.cutToStature, girthIndex: this.cutToGirth, footM: cutFoot },
-          body: { statureM, girthIndex, footM },
+          body: { statureM, girthIndex: 0, footM },
           takenUp,
           distance: Math.abs(off),
           looseness: Math.max(0, -off),
@@ -731,6 +730,10 @@ export function WearableMixin<
             Math.abs(off) > dial(AppSettingKeys.textilesFitRefuseAbove, 0.35),
         };
       }
+      const massKg = MixinApi.isTangible(wearer) ? wearer.getMass().rawValue() : 0;
+      if (!(massKg > 0)) return UNMEASURABLE;
+      const girthIndex = Math.sqrt(massKg / statureM);
+      const planMass = stock ? plan.getBaseMass() : 0;
       const cutStature = stock ? planStature : this.cutToStature;
       const cutGirth =
         stock

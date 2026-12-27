@@ -58,6 +58,18 @@ describe('the slots a module brings', () => {
     expect(dog.standingParts()).toEqual(['body.leg.frontLeft', 'body.leg.frontRight', 'body.leg.rearLeft', 'body.leg.rearRight']);
   });
 
+  it('⭐ what a piece goes over is one answer a body for the same claim, and a new body is asked afresh', () => {
+    const [person, satyr] = [bodyOf('biped', null), bodyOf('biped', `${MAMMALIA}primates/hominidae/homo/satyrus`)];
+    const [shoe, coat, ring] = [['feet'], ['torso', 'arms', 'legs'], ['finger:left']];
+    expect(person.coverOf(shoe)).toBe(person.coverOf(shoe));
+    expect(person.coverOf(shoe)).toEqual({ parts: ['body.leg.left.foot', 'body.leg.right.foot'], stoodOn: 'all' });
+    expect(person.coverOf(['legs', 'feet']).stoodOn).toBe('some');
+    expect(person.coverOf(coat).stoodOn).toBe('none');
+    expect(person.coverOf(ring).parts).toEqual([]);
+    expect(satyr.coverOf(shoe).parts).toEqual([]);
+    expect([person.closes(shoe), satyr.closes(shoe), satyr.closes(coat)]).toEqual([false, true, false]);
+  });
+
   it('the hooves weigh under a hundredth of a horse, and nothing of it is a new cut', () => {
     const horse = bodyOf('quadruped', `${SPECIES}kind/equine`);
     const plain = bodyOf('quadruped', null);

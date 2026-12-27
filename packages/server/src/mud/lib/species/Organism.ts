@@ -56,7 +56,7 @@ import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
 import type Species from './Species';
 import type { LifeStage } from './Species';
-import { Inheritance, type BodyLocus, type Heritage } from './Inheritance';
+import { Inheritance, type BodyLocus, type Heritage, type KindMeasures } from './Inheritance';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
@@ -237,9 +237,10 @@ export interface Organism {
   /**
    * ⭐ A measure this body was born with, metres: stated on its row, else
    * inherited. Its kind's mean when nothing says which individual it is;
-   * `null` when its kind has no such measure to read.
+   * `null` when its kind has no such measure to read. `body` is this body's
+   * own ({@link getBody}), for a caller that has it in hand.
    */
-  bornMeasure(locus: BodyLocus): number | null;
+  bornMeasure(locus: BodyLocus, body?: Body | null): number | null;
   /**
    * How far from its kind's mean this body's measure stands, in its kind's own
    * spread; `null` for a kind that does not vary (a construct is its plan's size).
@@ -476,42 +477,56 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return null;
     }
 
-    public bornMeasure(locus: BodyLocus): number | null {
+    public bornMeasure(locus: BodyLocus, body: Body | null = locus === 'foot' ? this.getBody() : null): number | null {
       // A body that stands on hooves has no foot to measure.
-      const body = locus === 'foot' ? this.getBody() : null;
-      if (body?.standingParts().some((p) => body.moduleSlotAt(p) !== null)) return null;
-      const stated = locus === 'stature' ? this.bornStature : this.bornFoot;
-      return stated ?? this.inheritanceOf(locus)?.value() ?? null;
+      if (locus === 'foot' && body?.standingParts().some((p) => body.moduleSlotAt(p) !== null)) return null;
+      const height = this.bornStature;
+      const stated = locus === 'stature' ? height : this.bornFoot;
+      if (stated !== null) return stated;
+      let kept = this.drawn;
+      const [species, line] = [this._speciesPath, this.bornLine];
+      if (kept === null || !kept.by.isCurrent() || kept.species !== species || kept.line !== line || kept.height !== height) {
+        const by = this.getSpecies()?.getMeasures() ?? null;
+        const [stature, foot] = [this.inheritanceOf('stature', by), this.inheritanceOf('foot', by)];
+        kept = by && stature && foot ? { by, species, line, height, stature: stature.value(), foot: foot.value() } : null;
+        this.drawn = kept;
+      }
+      return kept?.[locus] ?? null;
     }
+
+    /**
+     * What this body drew, kept for its life: the draw is the same every time
+     * and is read on every reckoning of heat. Never stored. It holds while the
+     * body is of the species, line and stated height it was drawn by, and its
+     * kind measures as it did ({@link KindMeasures.retire}); who the body IS
+     * was settled as it was minted.
+     */
+    private drawn: ({
+      readonly by: KindMeasures;
+      readonly species: string | null;
+      readonly line: string;
+      /** The height it was stated to have, which its foot goes with. */
+      readonly height: number | null;
+    } & Readonly<Record<BodyLocus, number>>) | null = null;
 
     public bornScore(locus: BodyLocus): number | null {
       if (!MixinApi.hasPhysiology(this.getSpecies())) return null;
       const value = this.bornMeasure(locus);
-      return value === null ? null : (this.inheritanceOf(locus)?.scoreOf(value) ?? null);
+      return value === null ? null : (this.inheritanceOf(locus, this.getSpecies()?.getMeasures() ?? null)?.scoreOf(value) ?? null);
     }
 
     /** The derivation behind {@link bornMeasure}; `null` for a kind with no size to read. */
-    private inheritanceOf(locus: BodyLocus): Inheritance | null {
-      const species = this.getSpecies();
-      const mean = species?.getStature() ?? 0;
-      if (!(mean > 0)) return null;
-      const loci = MixinApi.hasPhysiology(species) ? species.getBodyLoci() : null;
+    private inheritanceOf(locus: BodyLocus, by: KindMeasures | null): Inheritance | null {
+      if (by === null || !(by.stature.mean > 0)) return null;
       const key = this.bornLine || this.hasOwnIdentity() ? this.bornKey() : null;
-      const fixed = { spread: 0, heritability: 0 };
       const heritage = this.bodyHeritage();
-      const stature = new Inheritance('stature', { mean, ...(loci?.stature ?? fixed) }, key, heritage);
+      const stature = new Inheritance('stature', by.stature, key, heritage);
       if (locus === 'stature') return stature;
-      return new Inheritance(
-        'foot',
-        {
-          mean: species?.getFootMean() ?? 0,
-          spread: loci?.foot.spread ?? 0,
-          heritability: loci?.foot.heritability ?? 0,
-        },
-        key,
-        heritage,
-        { of: stature, value: this.bornStature ?? stature.value(), correlation: loci?.foot.withStature ?? 0 },
-      );
+      return new Inheritance('foot', by.foot, key, heritage, {
+        of: stature,
+        value: this.bornStature ?? stature.value(),
+        correlation: by.foot.withStature,
+      });
     }
 
     /**
@@ -549,7 +564,9 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public getBody(): Body | null {
-      return this.getSpecies()?.bodyFor(this.getVariant()) ?? null;
+      const species = this.getSpecies();
+      // Its sex and age are asked for only where some of its kind are shaped by them.
+      return species?.bodyFor(species.shapesBodies() ? this.getVariant() : undefined) ?? null;
     }
 
     public getVariant(): BodyVariant {

@@ -16,6 +16,7 @@ import { SlottableMixin } from '../../slot/Slottable';
 import Good from '../../stuff/Good';
 import { Postures } from '../../slot/Postured';
 import { Quantity } from '../../quantity';
+import { Seeded } from '../../Seeded';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { place } from '../../spatial/__tests__/size-fixture';
@@ -69,6 +70,8 @@ const sized = (statureM: number): Creature => {
   c.setBornStature(statureM);
   return c;
 };
+
+const sizedNot = (): Creature => makeStuff(() => new Creature());
 
 describe('who is what size', () => {
   it('two players stand at two heights, on two feet, and each keeps theirs', () => {
@@ -147,6 +150,92 @@ describe('what a body was born with, unchanged for anyone with an identity', () 
     const c = of(makeStuffAtPath(() => new Named(), '/test/agent/pin'));
     expect(c.bloodType()).toBe('O');
     expect((c as unknown as { bornDraw(salt: string, width: number): number }).bornDraw('salty', 1)).toBeCloseTo(-0.11913548642769456, 12);
+  });
+});
+
+describe('a size once drawn is kept, and never past what it was drawn by', () => {
+  const kindAt = (path: string, mean: number): Fauna => {
+    const kind = makeStuff(() => new Fauna());
+    kind.setBodyPlan(people.getBodyPlan());
+    kind.setStature(mean);
+    stampTemplatePathForTest(kind, path);
+    return kind;
+  };
+  const sizeOf = (c: Creature): (number | null)[] => [c.getStature(), c.getFootLength()];
+  let kind: Fauna;
+  beforeEach(() => {
+    kind = kindAt('/stuff/idea/species/test/kept', 1.75);
+  });
+
+  it('⭐ it is drawn once, however often it is read', () => {
+    const c = of(player('one'), kind);
+    const first = sizeOf(c);
+    const draws = vi.spyOn(Seeded, 'unit');
+    for (let i = 0; i < 50; i++) expect(sizeOf(c)).toEqual(first);
+    expect(draws).not.toHaveBeenCalled();
+  });
+
+  it('a stated height or foot, and the statement taken back', () => {
+    const c = of(player('one'), kind);
+    const own = sizeOf(c);
+    c.setBornStature(1.95);
+    expect(c.getStature()).toBe(1.95);
+    expect(c.getFootLength()).not.toBe(own[1]);
+    c.setBornFoot(0.3);
+    expect(sizeOf(c)).toEqual([1.95, 0.3]);
+    c.setBornStature(null);
+    c.setBornFoot(null);
+    expect(sizeOf(c)).toEqual(own);
+  });
+
+  it('the born line', () => {
+    const c = of(makeStuffAtPath(() => new Creature(), ROW), kind);
+    expect(c.getStature()).toBe(1.75);
+    c.setBornLine('/place/hall/regular');
+    expect(c.getStature()).not.toBe(1.75);
+  });
+
+  it('another species, set or restored off a record', () => {
+    const small = kindAt('/stuff/idea/species/test/small', 0.9);
+    const c = of(player('one'), kind);
+    const tall = sizeOf(c);
+    c.setSpecies(small);
+    expect(c.getStature()!).toBeLessThan(1.2);
+    c._speciesPath = kind.getTemplatePath();
+    expect(sizeOf(c)).toEqual(tall);
+  });
+
+  it('the kind told otherwise: its height, its spread, its plan', () => {
+    const c = of(player('one'), kind);
+    const [was] = sizeOf(c);
+    kind.setStature(2);
+    expect(c.getStature()).toBeCloseTo((was! * 2) / 1.75, 9);
+    kind.setBodyLoci({ stature: { spread: 0 }, foot: { spread: 0, mean: 0.3 } });
+    expect(sizeOf(c)).toEqual([2, 0.3]);
+    // A kind that leaves its height to its plan follows the plan at once.
+    const plain = of(sizedNot(), people);
+    expect(plain.getStature()).toBe(1.75);
+    people.getBodyPlan()!.setBaseStature(1.6);
+    expect(plain.getStature()).toBe(1.6);
+  });
+
+  it('the kind unloaded, and another row stood up in its place', () => {
+    const c = of(player('one'), kind);
+    const [was] = sizeOf(c);
+    StuffApi.destruct(kind);
+    expect(c.getStature()).toBeNull();
+    kindAt('/stuff/idea/species/test/kept', 3.5);
+    expect(c.getStature()).toBeCloseTo(was! * 2, 9);
+  });
+
+  it('hooves grown or lost: no foot while it stands on them', () => {
+    const c = of(player('one'), kind);
+    const foot = c.getFootLength();
+    const body = c.getBody()!;
+    const hoofed = vi.spyOn(body, 'moduleSlotAt').mockReturnValue({ name: 'hoof', accepts: 'WearableMixin' });
+    expect(c.getFootLength()).toBeNull();
+    hoofed.mockRestore();
+    expect(c.getFootLength()).toBe(foot);
   });
 });
 

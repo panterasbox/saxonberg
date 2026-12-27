@@ -10,6 +10,7 @@
 
 import type { FieldMeta, NestingConstructor } from '../mixin';
 import type Species from './Species';
+import { KindMeasures } from './Inheritance';
 import { type OdorTag } from '../perception/Aroma';
 import { PerceptionApi } from '../../api/perception';
 
@@ -192,6 +193,12 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
         throw new RangeError(`Species.setBodyLoci: foot.mean must be a length in metres, got ${mean}`);
       }
       this.bodyLoci = value;
+      this.remeasure();
+    }
+
+    protected override measuresNow(): KindMeasures {
+      const loci = this.getBodyLoci();
+      return new KindMeasures({ mean: this.getStature(), ...loci.stature }, { ...loci.foot, mean: this.getFootMean() });
     }
 
     public override getFootMean(): number {

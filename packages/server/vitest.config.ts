@@ -60,6 +60,9 @@ export const GYM_TESTS = [
   // ⭐ The crossing bench (wearables): one body's own step into a crowded
   // room, CPU per crossing — the hot path every NPC's routine runs.
   "src/mud/lib/spatial/__tests__/Mobile.crossing.bench.test.ts",
+  // ⭐ The fit bench (wearables): a garment against its wearer, and the
+  // warmth of a dressed body, run on every heat reckoning of every body.
+  "src/mud/lib/slot/__tests__/Wearable.fit.bench.test.ts",
 ];
 
 /**

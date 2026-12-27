@@ -904,14 +904,23 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         : [];
     }
 
-    public insulationAt(this: Stuff & Slotted & Attired, partKey: string): Quantity<'clo'> {
-      const self = this as unknown as Stuff;
+    public insulationAt(partKey: string): Quantity<'clo'> {
+      return Quantity.of(this.cloOver(partKey, new Map()), 'clo');
+    }
+
+    /**
+     * The clo over one part. `loose` holds how loose each layer hangs, filled as
+     * it is measured: a coat over five parts is one coat on one body, and is
+     * held against them once a reckoning.
+     */
+    private cloOver(partKey: string, loose: Map<Stuff, number>): number {
+      const self = this as unknown as Stuff & Slotted & Attired;
       const penalty = dial(
         AppSettingKeys.textilesFitLoosenessCloPenalty,
         LOOSENESS_CLO_PENALTY,
       );
       let clo = 0;
-      for (const layer of this.coveringAt(partKey)) {
+      for (const layer of self.coveringAt(partKey)) {
         const asStuff = layer as unknown as Stuff;
         if (!MixinApi.isWearable(asStuff)) continue;
         // ⭐ A loose garment leaves air GAPS, and a gap convects the
@@ -919,8 +928,9 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         // consequence, and it needs the wearer — which is why the
         // penalty lands here rather than inside `getClo()`, whose whole
         // point is being wearer-free.
-        const fit = asStuff.fitOn(self);
-        const factor = Math.max(0, 1 - fit.looseness * penalty);
+        const looseness = loose.get(asStuff) ?? asStuff.fitOn(self).looseness;
+        loose.set(asStuff, looseness);
+        const factor = Math.max(0, 1 - looseness * penalty);
         // ⭐ And the still air the layer holds against the body (the soak
         // lane, 2026-11-26) — most of what a garment is worth, and like the
         // fit it needs the WEARER, so it lands here and never in the
@@ -932,7 +942,7 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         const enclosed = dial(AppSettingKeys.textilesCloEnclosedAir, ENCLOSED_AIR_CLO) * Math.max(0, 1 - wet);
         clo += (asStuff.getClo().rawValue() + enclosed) * factor;
       }
-      return Quantity.of(clo, 'clo');
+      return clo;
     }
 
     public surfaceShareOf(
@@ -953,16 +963,17 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       return leaves.filter((k) => parts(k)).length / leaves.length;
     }
 
-    public bodyInsulation(this: Stuff & Slotted & Attired): Quantity<'clo'> {
+    public bodyInsulation(): Quantity<'clo'> {
       const self = this as unknown as Stuff & Slotted;
       const plan = bodyPlanOf(self);
       if (!plan) return Quantity.of(0, 'clo');
       let total = 0;
+      const loose = new Map<Stuff, number>();
       for (const part of plan.getParts()) {
         if (plan.isInterior(part.key)) continue;
         const share = plan.getPartSurfaceFraction(part.key);
         if (!(share > 0)) continue;
-        total += share * this.insulationAt(part.key).rawValue();
+        total += share * this.cloOver(part.key, loose);
       }
       return Quantity.of(total, 'clo');
     }

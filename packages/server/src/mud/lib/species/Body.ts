@@ -97,6 +97,13 @@ const PORT_MEDIA_DEFAULT: Readonly<Record<string, readonly string[]>> = {
 /** The angle a person's eyes watch together, degrees — the watched share's reference (D11). */
 export const PERSON_WATCH_DEG = 190;
 
+/** What a piece's claimed slots go over, on one body. */
+export interface SlotCover {
+  readonly parts: readonly string[];
+  /** How much of that is what the body stands on: `all` of it, for a shoe. */
+  readonly stoodOn: 'all' | 'some' | 'none';
+}
+
 /** A lung that authors no volume holds an adult's, liters, at the plan's base mass (D10). */
 const DEFAULT_LUNG_VOLUME_L = 6;
 
@@ -105,6 +112,8 @@ export class Body {
   private readonly byKey: ReadonlyMap<string, BodyPart>;
   private readonly conduitKeys: ReadonlySet<string>;
   private readonly slots: readonly SlotSpec[];
+  /** The plan's slots this body has not got: a module closed them. */
+  private readonly closed: readonly string[];
   /** The slots this body's own modules brought. */
   private readonly moduleSlots: readonly SlotSpec[];
   private surfaceFractions: Map<string, number> | null = null;
@@ -181,10 +190,9 @@ export class Body {
     // ⭐ A slot over parts that a dressed module now hangs below is no slot of
     // this body's: nothing made for a foot goes on over a hoof.
     const capped = new Set(instances.filter((i) => i.mod.slots.length > 0).map((i) => i.ref.at));
-    this.slots = [
-      ...(spec.slots ?? []).filter((s) => !s.covers?.length || !s.covers.every((k) => capped.has(k))),
-      ...this.moduleSlots,
-    ];
+    const isClosed = (s: SlotSpec): boolean => !!s.covers?.length && s.covers.every((k) => capped.has(k));
+    this.closed = (spec.slots ?? []).filter(isClosed).map((s) => s.name);
+    this.slots = [...(spec.slots ?? []).filter((s) => !isClosed(s)), ...this.moduleSlots];
     this.parts = out;
     this.byKey = new Map(out.map((p) => [p.key, p]));
     const conduits = new Set<string>();
@@ -536,6 +544,26 @@ export class Body {
   }
 
   // ---- slots ----
+
+  /** Does a piece claiming `slots` want one that others of this shape have and this body has not (a shoe, over a hoof)? */
+  public closes(slots: readonly string[]): boolean {
+    return this.closed.some((name) => slots.includes(name));
+  }
+
+  /** Per list of slot names ever asked about: a body never changes, so an answer about it never does. */
+  private readonly over = new WeakMap<readonly string[], SlotCover>();
+
+  /** ⭐ What something claiming `slots` goes over, on this body. */
+  public coverOf(slots: readonly string[]): SlotCover {
+    let cover = this.over.get(slots);
+    if (cover === undefined) {
+      const parts = this.slots.filter((s) => slots.includes(s.name)).flatMap((s) => s.covers ?? []);
+      const stoodOn = parts.filter((p) => this.standingParts().includes(p)).length;
+      cover = { parts, stoodOn: stoodOn === 0 ? 'none' : stoodOn === parts.length ? 'all' : 'some' };
+      this.over.set(slots, cover);
+    }
+    return cover;
+  }
 
   /**
    * ⭐ Every slot this body has: its plan's, less any a module closed, and the

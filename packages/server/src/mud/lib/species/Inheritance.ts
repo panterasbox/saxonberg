@@ -36,6 +36,31 @@ export interface LocusSpec {
   readonly heritability: number;
 }
 
+/**
+ * ⭐ **How one kind's members measure**, as one value its species hands out.
+ * Whatever a species is told that would change it retires the value, and the
+ * species makes another: a body that keeps what it measured by one asks
+ * {@link isCurrent}, and never trusts a kind that has since been restated.
+ */
+export class KindMeasures {
+  private retired = false;
+
+  constructor(
+    public readonly stature: LocusSpec,
+    /** The foot, and how closely it goes with the height (−1 to 1). */
+    public readonly foot: LocusSpec & { readonly withStature: number },
+  ) {}
+
+  /** The kind was told something else, or is gone. */
+  public retire(): void {
+    this.retired = true;
+  }
+
+  public isCurrent(): boolean {
+    return !this.retired;
+  }
+}
+
 /** Two parents, each by their own measures, metres. */
 export interface Heritage {
   readonly parents: readonly [Readonly<Record<BodyLocus, number>>, Readonly<Record<BodyLocus, number>>];
