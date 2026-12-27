@@ -10,12 +10,31 @@
 **How a story gets written.** Its need comes from the game's own argument; the lenses pick its ending; the tropes it plays
 are named (lens 4's check). Another faith may end the same trope differently.
 
+## ⭐⭐⭐ The voice: Magic Christianity (2026-12-27) **[DECIDED — the owner: "you nailed it"]**
+
+The plain parables below are the skeletons. The scripture itself is **Saxonbergified**. The owner: *"quite obviously
+Christian(Jewish) folklore … I like the Bible as an aesthetic … I wanna lean into it even MORE! but this other stuff, the
+magical, the mystical, I want that in the folklore too in a way that is almost clumsily bolted on … here I want the seams
+to show."*
+
+- **King James rhythm, numbered verses**, a book, a chapter and verses, for the reading interface. American spelling.
+- **The seams show on purpose** (the exception to the usual blending): thaums, zorkmids, a civil hydra and rates of pay,
+  stated flat in the middle of scripture.
+- **Every system is material**: species, the bestiary, spells, Disciplines, money and tropes. *"religion can tell the
+  story of all of it and if it can't we're doing it wrong."* Invent the beasts, goods and laws a story needs; they become
+  content to build.
+- **Lean on the real trades** (ranching, farming and the rest), so a story has mechanics its tropes can map onto.
+- **It is allowed to be imperfect**, as the Bible is. ⚠ What needs care is the owner's point: *"one thing we have that
+  the bible doesn't is a durable record so we can go places it can't."* That bears on *The Names*, where the deeds are
+  real people's.
+- **Nobody is told the stories up front**: they are discovered in play, and the lesson arrives through the tropes.
+
 ## People who recur
 
 | who | first seen |
 |---|---|
-| the man with the bucket | *The Law of the Water* · *The Smoke* (he is the one who goes) |
-| the woman who wrote the law | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
+| the man with the bucket · **Zebulun**, a halfling | *The Law of the Water* · *The Smoke* (he is the one who goes) |
+| the woman who wrote the law · **Tirzah**, an orc (Numbers 27: the sister who had an unjust law changed) | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
 | the boy who listened | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
 | the king | *The Key* |
 | the king's daughter | *The Key* (she has the key after him) |
@@ -60,6 +79,38 @@ anything.
   so bad faith is often a belief about everybody else, and seeing each other answers it where rules cannot) and lens 7
   (nobody had asked him why). The trough is the honest record: it stops nobody from cheating, and gives good faith
   something to go on.
+
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
+
+> **1** Now there was no sun upon that shore, for none had yet been arranged.
+> **2** But there was a spring in the high place, and it ran with light; and in the spring lay a hydra, having seven
+> heads, and it was civil.
+> **3** And Tirzah the orc made a law, saying, Every soul shall carry down one bucket of light each day, of three hundred
+> thaums, after the measure of the camp.
+> **4** And ye shall put a lid upon it, for light leaketh.
+> **5** And there was a halfling, Zebulun by name, whose bucket was always half. But the lid was on it, and no one knew,
+> save that the camp was dim.
+> **6** So Tirzah added to the law. Whoso bringeth a bucket lacking shall pay three zorkmids; and if he be a troll, five,
+> for he is able.
+> **7** And she added the breadth of the bucket, and the depth thereof, and what should be done if it were dropped upon a
+> gnome.
+> **8** And the law was forty cubits long, and they read it by feeling, for it was dark.
+> **9** Then Tirzah went up to the spring in her wrath, and said unto the hydra, Who robbeth the camp?
+> **10** And six of the heads looked at the seventh.
+> **11** And the seventh said, All of them. Didst thou not know? We had supposed it was the custom.
+> **12** And Tirzah went down, and found Zebulun upon the path, and said, Why half?
+> **13** And he said, Because everyone's is.
+> **14** And she took the lid from her own bucket, and it was full; and the light of it went out over the whole valley,
+> and he hid his face.
+> **15** And she said unto the hydra, Why didst thou not tell me?
+> **16** And the hydra answered with one voice, which it seldom did: Thou didst not ask.
+> **17** So they burned the law, and it was the warmest night they had yet had.
+> **18** And they made one great bowl, and set it in the midst, and took off all the lids.
+> **19** And this only they kept: *Carry what thou canst, and say what thou couldst not.*
+
+- **Changed from the skeleton:** the spring runs with light (mana), so the lids can hide it (*neither do men light a
+  candle, and put it under a bushel*, Matthew 5:15), and everyone is cheating, each believing they are the only one.
+- **Content it asks for:** a civil hydra · a lidded bucket that carries light.
 
 ## Book 2 — The Wandering
 
