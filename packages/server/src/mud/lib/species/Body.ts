@@ -578,6 +578,22 @@ export class Body {
     return this.moduleSlots.find((s) => s.bodyPart === partKey) ?? null;
   }
 
+  /** ⭐ What this body stands on when it is hooves: their kind (`hoof`, `cloven-hoof`), else `null`. */
+  public hoofKind(): string | null {
+    return this.moduleSlotAt(this.standingParts()[0] ?? '')?.name.split(':')[0] ?? null;
+  }
+
+  /**
+   * Which of what it stands on `part` is, as a farrier says it: *near fore*.
+   * On two feet the side is all there is, and `noun` is said after it: *near
+   * hoof*.
+   */
+  public whichFoot(part: string, noun = ''): string {
+    const side = /left/i.test(part) ? 'near' : 'off';
+    const end = /front/i.test(part) ? 'fore' : /rear/i.test(part) ? 'hind' : noun;
+    return end === '' ? side : `${side} ${end}`;
+  }
+
   /** Slots located at (attached to / enabled by) the part. */
   public getSlotsAt(partKey: string): readonly SlotSpec[] {
     return this.slots.filter((s) => s.bodyPart === partKey);

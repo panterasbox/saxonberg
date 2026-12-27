@@ -75,8 +75,6 @@ import type {
 } from '../../lib/persistence/PersistenceSlice';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
-import type { Slottable } from '../../lib/slot/Slottable';
-import type { Containable } from '../../lib/spatial/Containable';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import type Exit from '../../lib/boundary/Exit';
@@ -112,16 +110,15 @@ export class DraftAnimal extends DraftAnimalBase {
   private async shoeAsBorn(): Promise<void> {
     if (this._wasShod || this.shod === '') return;
     await this.ensureSpecies();
-    const shoes: (Stuff & Slottable & Containable)[] = [];
-    for (const _hoof of this.bareHooves()) {
+    for (const _hoof of this.bareFootSites()) {
       const shoe = await StuffApi.clone<Stuff>(this.shod);
-      if (!MixinApi.isWearable(shoe) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) {
+      const slot = MixinApi.isWearable(shoe) ? this.footSlotFor(shoe) : null;
+      if (slot === null || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) {
         StuffApi.destruct(shoe);
         throw new Error(`DraftAnimal.shod: '${this.shod}' is nothing a hoof takes`);
       }
-      shoes.push(shoe);
+      this.reseat(shoe, slot);
     }
-    this.shoeAll(shoes);
     this._wasShod = true;
   }
 

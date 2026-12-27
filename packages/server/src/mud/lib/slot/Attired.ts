@@ -64,6 +64,8 @@ import { Mixins } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
+import type { Containable } from '../spatial/Containable';
+import { FIT_SAYS_NOTHING_BELOW } from './SizeChart';
 import type { Wearable } from './Wearable';
 import type { Graded } from '../craft/Graded';
 import { GRADE_BANDS } from '../craft/Grade';
@@ -190,6 +192,16 @@ export interface Attired {
   /** The foot sites — the leaf parts below what serves locomotion (a
    * biped's feet; a quadruped's legs, which have no foot part). */
   footSites(): string[];
+  /** The foot sites it has with nothing on them, near fore first. */
+  bareFootSites(): string[];
+  /**
+   * ⭐ Where on its feet `item` is wanted most: the slot of a bare one, near
+   * fore first, else of the one whose piece has worked loosest. `null` when it
+   * goes on none of them, or everything there sits fast.
+   */
+  footSlotFor(item: Stuff & Slottable): string | null;
+  /** ⭐ Put `item` in `slot` in place of what is there; what came off, or `null`. */
+  reseat(item: Stuff & Slottable & Containable, slot: string): (Stuff & Slottable) | null;
   /** The trunk part — the root of the body plan (`body.torso`). */
   trunkSite(): string | null;
   /**
@@ -885,6 +897,37 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public footSites(): string[] {
       return [...(bodyPlanOf(this as unknown as Stuff)?.standingParts() ?? [])];
+    }
+
+    public bareFootSites(this: Stuff & Slotted & Attired): string[] {
+      const has = (foot: string): boolean => !MixinApi.isVitals(this) || this.getPart(foot)?.missing !== true;
+      return this.footSites().filter((foot) => has(foot) && this.outermostAt(foot) === null);
+    }
+
+    public footSlotFor(this: Stuff & Slotted & Attired, item: Stuff & Slottable): string | null {
+      const body = bodyPlanOf(this);
+      if (body === null) return null;
+      const looseness = (slot: string): number => {
+        const [on] = this.getOccupants(slot);
+        return on === undefined ? 1 : MixinApi.isWearable(on) ? on.fitOn(this).looseness : 0;
+      };
+      const slots = new Set(this.footSites().flatMap((foot) => body.getSlotsCovering(foot).map((s) => s.name)));
+      const [best] = [...slots]
+        .filter((slot) => this.canOccupy(item, slot))
+        .map((slot) => ({ slot, loose: looseness(slot) }))
+        .sort((a, b) => b.loose - a.loose);
+      return best !== undefined && best.loose > FIT_SAYS_NOTHING_BELOW ? best.slot : null;
+    }
+
+    public reseat(
+      this: Stuff & Slotted & Attired,
+      item: Stuff & Slottable & Containable,
+      slot: string,
+    ): (Stuff & Slottable) | null {
+      const off = [...this.getOccupants(slot)].find((on) => on.stuffId !== item.stuffId) ?? null;
+      if (off !== null) this.vacate(slot, off);
+      this.seatInSlots(item, [slot]);
+      return off;
     }
 
     public trunkSite(): string | null {

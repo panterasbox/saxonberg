@@ -195,8 +195,9 @@ describe('a cast beast keeps its tack across a restart', () => {
     const ironOn = (m: DraftAnimal): boolean[] => m.footSites().map((hoof) => m.outermostAt(hoof) !== null);
     const first = (await mockClone(MARE)) as DraftAnimal;
     expect(ironOn(first)).toEqual([true, true, true, true]);
-    const hoof = first.footSites()[1]!;
-    first.castShoe(first.outermostAt(hoof) as never, hoof);
+    const thrown = first.outermostAt(first.footSites()[1]!)!;
+    first.tryReleaseFromSlots(thrown);
+    ContainmentApi.move(thrown as never, first.getContainer()!);
     first.setShortDescription('a mare somebody knows');
 
     await PersistableApi.capture(first);

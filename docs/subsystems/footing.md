@@ -1,8 +1,7 @@
 # Footing — the step, the fall, and what the ground does to a foot
 
 A body that goes under its own power puts something down on something: a shoe's sole or its own, on a floor with
-whatever lies on it. `FootingMixin` (`lib/ground/Footing.ts`) is that, on `Creature`; `HoovedMixin`
-(`lib/ground/Hooved.ts`), outside it, is the same for a body that stands on hooves.
+whatever lies on it. `FootingMixin` (`lib/ground/Footing.ts`) is that, on `Creature`, for feet and hooves alike.
 
 - What a floor is made of: [ground.md](./ground.md). What a hazard is: [hazard.md](./hazard.md).
 - How a shoe fits: [embodiment.md](./embodiment.md) § *Sizes, shoes and socks*.
@@ -86,9 +85,17 @@ body has no feeling foot.
 
 It keeps the day's distance too (`walkedTodayM`), which a smartwatch reads.
 
-⭐ **The callus** (`callus`, a reserve installed at a soft-soled person's first bare step) builds by distance barefoot
-and fades by half-lives in a shoe (`Footing.restFeet`, off the metabolism slice, which also eases the rubs — so an
-absence fades nothing). From `footing.callusHardAt` a sole takes any ground. An NPC who comes into the world
+⭐⭐ **A body's own sole is one rule** (`NaturalSole`): a stock, in percent, that walking bare moves off where it rests,
+and that time brings back by half of what is between, every so many days (`Footing.restFeet`, off the metabolism
+slice, which also eases the rubs — so an absence changes nothing). There are two kinds, and a body has the reserve only
+once the ground has changed it:
+
+| | rests at | walking bare | comes back |
+|---|---|---|---|
+| skin (`callus`) | 0, soft | grows it | in a shoe, by `footing.callusHalfLifeDays` |
+| horn (`horn`) | 100, whole | wears it | whatever is under it, by `footing.hornHalfLifeDays` |
+
+⭐ **The callus** is installed at a soft-soled person's first bare step. From `footing.callusHardAt` a sole takes any ground. An NPC who comes into the world
 barefoot (`costume:` with the shoes removed) starts at 100 (`hardenSoles`).
 
 `look` says *You are barefoot* to anybody (`Creature.soilLookLine`, beside the dirt), and the blisters, the raw soles
@@ -102,19 +109,20 @@ house rule about footwear reads it and refuses nobody ([sanitation.md](./sanitat
 ## Hooves
 
 ⭐ **A hoof is a body module with a slot of its own** ([race.md](./race.md)): a body has one wherever its body has the
-module, and `hoofKind()` names it (`hoof`; `cloven-hoof`, which takes a two-piece shoe) or answers `null`, as it does
-for nearly everybody. Hooves close the slots over the feet they stand in for, so a centaur and a satyr have nowhere
+module, and `Body.hoofKind()` names it (`hoof`; `cloven-hoof`, which takes a two-piece shoe). Hooves close the slots over the feet they stand in for, so a centaur and a satyr have nowhere
 to put a pair of boots, no foot to measure and no shoe size.
 
 | on hard ground | what happens |
 |---|---|
-| a bare hoof | the `horn` reserve wears by distance (`footing.hornM`), and half of what it lacks grows back in `footing.hornHalfLifeDays`. At `footing.hornShortAt` the hooves are *worn short* and the first bare one bruises: lame |
-| a shod one | the shoe takes it (`Wearable.treadOn`). A `Horseshoe` works loose, no two hooves alike; from half its hold it is loose (which costs care, as any loose shoe does), and at the end `castShoe` leaves it on the floor and the hoof bruised |
+| a bare hoof | its horn wears by distance (`footing.hornM`). At `footing.hornShortAt` the hooves are *worn short* and the first bare one bruises: `goLame` |
+| a shod one | the shoe takes it (`Wearable.treadOn`). A `Horseshoe` works loose, no two hooves alike; from half its hold it is loose (which costs care, as any loose shoe does), and at the end it comes off: it lies on the floor, and the hoof bruises |
 
-A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach (`fitShoe`: a bare hoof
-first, then a loose one), or by a farrier, `order shoeing for <body>` (`shoeAll`: every hoof trimmed and sound, every
-loose shoe set fast, a new one made for each bare hoof). The kernel names no horseshoe: the piece answers for how it
-holds, through `fitOn` and `treadOn`. Iron, studs, the two-piece shoe, the recipe and the slate's `shoeing` service are
+A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach, or by a farrier, `order
+shoeing for <body>`: every hoof trimmed and sound and every loose shoe set fast (`Footing.tendFeet`), and a new one
+made for each bare hoof. ⭐ **Whose is what:** which hoof wants a shoe is what the body has on (`Attired.footSlotFor`: a
+bare one first, near fore first, then the loosest; `reseat` puts it there and answers what came off); how a shoe wears,
+holds and comes off is the shoe's own (`Wearable.treadOn`, `fitOn`), so the kernel names no horseshoe; the horn, the
+bruise and the lameness are the footing's. Iron, studs, the two-piece shoe, the recipe and the slate's `shoeing` service are
 the smithing trade's.
 
 ⚠ A horse is shod if its row says so (`DraftAnimal.shod`). The shipped working horses are not: a day's work on

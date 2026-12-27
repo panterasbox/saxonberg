@@ -338,8 +338,8 @@ Everything downstream reads those and nothing else:
   ⭐ `fit` raises things of parts; a transformation is `forge`'s or
   `carve`'s. No can-make deed gate: fitting by hand IS the hand build that
   gate asks for, and a fit records the deed.
-- **A shoe to a hoof** — `fit horseshoe to mare`: a living whole answers for
-  itself (`Hooved.fitShoe`) with its own words, and no joint is made. It wants
+- **A shoe to a hoof** — `fit horseshoe to mare`: on a living
+  whole it goes to the hoof that wants it (`Attired.footSlotFor`), and no joint is made. It wants
   something that strikes in reach ([footing.md](./footing.md) § *Hooves*).
 - **Replace** — `fit haft to pick`: ⭐ a part fits a line **by row
   lineage** — the same row, either row `extends:` the other (the

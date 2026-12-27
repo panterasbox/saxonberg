@@ -23,6 +23,7 @@ import type { Slotted } from '@saxonberg/server/mud/lib/slot/Slotted';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
+import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Seeded } from '@saxonberg/server/mud/lib/Seeded';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -80,7 +81,15 @@ export default class Horseshoe extends HorseshoeBase {
     // No two hooves take their nails alike: four shoes never go together.
     const holds = 0.75 + 0.5 * Seeded.unit(Seeded.ofString(wearer.getIdentityPath() ?? wearer.stuffId), Seeded.ofString(foot));
     this.seat = Math.max(0, this.seat - roughM / (seatLifeM() * holds));
-    if (this.seat === 0 && MixinApi.isHooved(wearer)) wearer.castShoe(this, foot);
+    if (this.seat === 0) this.throwFrom(wearer, foot);
+  }
+
+  /** ⭐ It comes off underfoot: it lies on the floor, and the hoof it was on bruises. */
+  private throwFrom(wearer: Stuff, foot: string): void {
+    const place = MixinApi.isContainable(wearer) ? wearer.getContainer() : null;
+    if (MixinApi.isSlotted(wearer)) wearer.vacateAll(this, [...this.occupiedSlots().values()].flat());
+    if (place !== null) ContainmentApi.move(this, place);
+    if (MixinApi.isFooting(wearer)) wearer.goLame(foot, 'You throw a shoe, and the hoof bruises.', 'throws a shoe');
   }
 
   /** @hook Off the hoof there is nothing to be loose from. */

@@ -524,9 +524,9 @@ export default class Tariff extends TariffBase {
   private async shoeingPlan(req: OrderRequest, key: string): Promise<OrderAnswer> {
     const { by } = req;
     const body = req.subject ?? by;
-    const kind = MixinApi.isHooved(body) ? body.hoofKind() : null;
+    const kind = MixinApi.isOrganism(body) ? (body.getBody()?.hoofKind() ?? null) : null;
     const shoeing = kind === null ? undefined : this.shoeings[key]?.[kind];
-    if (!MixinApi.isHooved(body) || shoeing === undefined) {
+    if (!MixinApi.isFooting(body) || !MixinApi.isAttired(body) || shoeing === undefined) {
       const whom = body.stuffId === by.stuffId ? '' : ` for ${body.getPresentation()}`;
       return { ok: false, reason: 'not-offered', facts: { phrase: `${req.phrase}${whom}` } };
     }
@@ -550,7 +550,7 @@ export default class Tariff extends TariffBase {
           const room = this.houseRoom();
           if (room !== null) for (const s of shoes) ContainmentApi.move(s, room);
         };
-        for (let wanted = body.bareHooves().length; wanted > 0; wanted--) {
+        for (let wanted = body.bareFootSites().length; wanted > 0; wanted--) {
           const outcome = await CraftingApi.craft({ recipeRef: shoeing.makes, makerMode: 'fulfilling-bartender', landing: 'none' });
           if (!outcome.ok) {
             leave();
@@ -568,7 +568,12 @@ export default class Tariff extends TariffBase {
           return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
         }
         for (const s of shoes) if (MixinApi.isChattel(s)) await s.stampChattel(by);
-        body.shoeAll(shoes);
+        body.tendFeet();
+        for (const s of shoes) {
+          const slot = body.footSlotFor(s);
+          if (slot === null) throw new ContentError(shoeing.makes, 'outputTemplate', `nothing a ${kind} takes`);
+          body.reseat(s, slot);
+        }
         if (collected.paid) await this.payPiecework(hand);
         const own = body.stuffId === by.stuffId;
         const phrase = body.presentationPhrase();

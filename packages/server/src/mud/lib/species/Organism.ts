@@ -479,7 +479,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public bornMeasure(locus: BodyLocus, body: Body | null = locus === 'foot' ? this.getBody() : null): number | null {
       // A body that stands on hooves has no foot to measure.
-      if (locus === 'foot' && body?.standingParts().some((p) => body.moduleSlotAt(p) !== null)) return null;
+      if (locus === 'foot' && body !== null && body.hoofKind() !== null) return null;
       const height = this.bornStature;
       const stated = locus === 'stature' ? height : this.bornFoot;
       if (stated !== null) return stated;

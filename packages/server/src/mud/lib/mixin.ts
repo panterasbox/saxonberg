@@ -387,8 +387,6 @@ export const Mixins = {
   Hazard: 'HazardMixin',
   // A body that stands on the ground — its soles, its step, its fall.
   Footing: 'FootingMixin',
-  // A body that may stand on hooves — their wear, their shoes.
-  Hooved: 'HoovedMixin',
   Detailed: 'DetailedMixin',
   Propertied: 'PropertiedMixin',
   CommandGiver: 'CommandGiverMixin',
@@ -1230,7 +1228,6 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   TearableMixin: "{} won't tear",
   HazardMixin: "{} isn't a trap",
   FootingMixin: "{} doesn't stand on anything",
-  HoovedMixin: "{} doesn't stand on anything",
 
   // Fire & heat. ⚠ `CombustibleMixin`'s phrase carries the whole
   // `CombustibleMixin|BurnerMixin` alternation `light` declares — an

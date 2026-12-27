@@ -150,7 +150,7 @@ describe('the house rule on shoes', () => {
 
   it('nothing for a body on hooves, which has no shoe to take off at a door', async () => {
     const c = guest('shoes');
-    vi.spyOn(c, 'hoofKind').mockReturnValue('hoof');
+    vi.spyOn(c.getBody()!, 'hoofKind').mockReturnValue('hoof');
     expect(c.isShod()).toBeNull();
     await enter(c);
     // …and an animal is nobody's guest.

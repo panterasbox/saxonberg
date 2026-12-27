@@ -18,19 +18,22 @@ import Floor from '@saxonberg/server/mud/platform/thing/Floor';
 import Fauna from '@saxonberg/server/mud/lib/species/Fauna';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import { Postures } from '@saxonberg/server/mud/lib/slot/Postured';
+import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
 import Metal from '@saxonberg/server/mud/platform/idea/material/ElementalMetal';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
-import { HORN_RESERVE_KEY } from '@saxonberg/server/mud/lib/ground/Hooved';
+import { HORN_RESERVE_KEY } from '@saxonberg/server/mud/lib/ground/Footing';
 import type { BodyDelta } from '@saxonberg/server/mud/lib/species/Body';
 import type { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
+import { CraftingApi, type FitOutcome, type FitReplaced } from '@saxonberg/server/mud/api/crafting';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { buildAllModes } from '@saxonberg/server/mud/lib/locomotion/__tests__/test-helpers';
 import { standShippedModules } from '@saxonberg/server/mud/lib/species/__tests__/shipped-modules';
@@ -135,6 +138,16 @@ function satyr(): Extra {
   ContainmentApi.move(e, makeStuff(() => new Place()));
   return e;
 }
+/** Nailed on where it is wanted, by hand; what came off, or `undefined` when no hoof here wants it. */
+function nail(c: Creature, s: Horseshoe): Horseshoe | null | undefined {
+  const slot = c.footSlotFor(s);
+  return slot === null ? undefined : (c.reseat(s, slot) as Horseshoe | null);
+}
+/** The farrier's round: the hooves seen to, and what he made nailed to the bare ones. */
+function shoeAll(c: Creature, made: Horseshoe[]): void {
+  c.tendFeet();
+  for (const s of made) expect(nail(c, s)).toBeNull();
+}
 const tread = (c: Creature, floor: Floor, metres: number): void => c.tread(floor, metres, LocomotionApi.modeOf('walk')!);
 const horn = (c: Creature): number => c.reserves[HORN_RESERVE_KEY]?.currentValue ?? 100;
 const bruises = (c: Creature): string[] => c.getConditions().flatMap((x) => (x.kind === 'trauma' ? [`${x.type} ${x.site}`] : []));
@@ -145,14 +158,14 @@ const shoes = (c: Creature): (Horseshoe | null)[] => c.footSites().map((h) => c.
 describe('a hoof takes a shoe, and no foot does', () => {
   it('⭐ four go on a horse, one to a hoof; two halves go on a cloven hoof and on no other', () => {
     const h = mare();
-    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe(), shoe()]);
     expect(shoes(h).every((s) => s !== null)).toBe(true);
     expect(new Set(shoes(h)).size).toBe(4);
     expect(looks(h, satyr())).toMatch(/She is shod all round\./);
     const s = satyr();
-    expect(s.fitShoe(shoe(), h)).toBeNull();
-    expect(h.fitShoe(shoe('cloven-hoof'), s)).toBeNull();
-    s.shoeAll([shoe('cloven-hoof'), shoe('cloven-hoof')]);
+    expect(nail(s, shoe())).toBeUndefined();
+    expect(nail(h, shoe('cloven-hoof'))).toBeUndefined();
+    shoeAll(s, [shoe('cloven-hoof'), shoe('cloven-hoof')]);
     expect(looks(s, s)).toMatch(/You are shod\.(?! Your)/);
     // Nothing to dress, all the same: a horse in iron is not dressed.
     expect(looks(h, s)).not.toMatch(/dressed|turned out|wearing|got up/i);
@@ -172,17 +185,34 @@ describe('a hoof takes a shoe, and no foot does', () => {
   it('⭐ by hand it goes to the first bare hoof, near fore first, then to a loose one, which comes off; else nowhere', () => {
     const h = mare();
     const by = satyr();
-    const fitted = h.fitShoe(shoe(), by);
-    expect(plain(fitted?.self)).toBe("You fit the horseshoe to the mare's near fore and nail it home.");
-    expect(plain(fitted?.peers)).toMatch(/satyr fits the horseshoe to the mare's near fore and nails it home\.$/);
-    for (let i = 0; i < 3; i++) expect(h.fitShoe(shoe(), by)).not.toBeNull();
-    expect(h.fitShoe(shoe(), by)).toBeNull();
-    const old = shoes(h)[2]!;
-    old.setSeat(0.2);
+    const mine = [shoe(), shoe(), shoe(), shoe()];
+    for (const s of mine) expect(nail(h, s)).toBeNull();
+    expect(shoes(h)).toEqual(mine);
+    expect(nail(h, shoe())).toBeUndefined();
+    mine[2]!.setSeat(0.2);
     expect(looks(h, by)).toMatch(/She is shod\. Her near hind shoe is loose\./);
-    const again = h.fitShoe(shoe(), by);
-    expect(again?.came).toBe(old);
+    expect(nail(h, shoe())).toBe(mine[2]);
     expect(looks(h, by)).toMatch(/shod all round/);
+  });
+
+  it('⭐ `fit horseshoe to mare` nails it with whatever strikes, says which hoof, and hands back the loose one', async () => {
+    const h = mare();
+    const by = satyr();
+    const fit = (part: Horseshoe): Promise<FitOutcome> =>
+      TestHarnessApi.actAs(by as never, () => CraftingApi.fit({ whole: h, part }));
+    expect(await fit(shoe())).toMatchObject({ ok: false, reason: 'missing-tool', detail: 'striking' });
+    const hammer = makeStuff(() => new Tool());
+    hammer.setCapabilities(['striking']);
+    ContainmentApi.move(hammer, by.getContainer()!);
+    const said = (await fit(shoe())) as FitReplaced;
+    expect(plain(said.words?.self)).toBe("You fit the horseshoe to the mare's near fore and nail it home.");
+    expect(plain(said.words?.peers)).toMatch(/satyr fits the horseshoe to the mare's near fore and nails it home\.$/);
+    expect(await fit(shoe('cloven-hoof'))).toMatchObject({ ok: false, reason: 'no-line', detail: '' });
+    for (let i = 0; i < 3; i++) await fit(shoe());
+    const old = shoes(h)[3]!;
+    old.setSeat(0.2);
+    expect(await fit(shoe())).toMatchObject({ ok: true, returned: old });
+    expect(old.getContainer()).toBe(by);
   });
 });
 
@@ -190,7 +220,7 @@ describe('the ground works a shoe loose', () => {
   it('⭐⭐ loose after half its life, thrown at the end: on the floor, the hoof bruised, the line said; no two hooves the same', () => {
     const h = mare();
     const at = h.getContainer();
-    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe(), shoe()]);
     const four = shoes(h);
     const setAt = four.map(() => 0);
     let walked = 0;
@@ -215,7 +245,7 @@ describe('the ground works a shoe loose', () => {
 
   it('⭐ a person is told it is theirs, and the room that it is somebody\'s; a lame leg costs every crossing', () => {
     const s = satyr();
-    s.shoeAll([shoe('cloven-hoof'), shoe('cloven-hoof')]);
+    shoeAll(s, [shoe('cloven-hoof'), shoe('cloven-hoof')]);
     shoes(s)[0]!.setSeat(0.3);
     expect(looks(s, s)).toMatch(/You are shod\. Your near shoe is loose\./);
     const spent = (): number => {
@@ -230,14 +260,14 @@ describe('the ground works a shoe loose', () => {
     expect(toRoom.at(-1)).toMatch(/satyr throws a shoe\. .* goe?s? lame on the near hoof\.$/);
     expect(spent()).toBeGreaterThan(0);
     // Shod again, it is sound.
-    s.shoeAll([shoe('cloven-hoof')]);
+    shoeAll(s, [shoe('cloven-hoof')]);
     expect(bruises(s)).toEqual([]);
     expect(spent()).toBe(0);
   });
 
   it('soft ground asks nothing of a shoe or a hoof', () => {
     const h = mare();
-    h.shoeAll([shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe()]);
     tread(h, ground(['wood'], 30), 1_000_000);
     expect(shoes(h).filter((s) => s !== null).every((s) => s!.getSeat() === 1)).toBe(true);
     expect(horn(h)).toBe(100);
@@ -258,7 +288,7 @@ describe('the paths a horse goes by', () => {
   it('⭐⭐ ridden, it is the horse that goes, and the horse that throws it; the rider comes too and is told nothing of theirs', async () => {
     const h = mare();
     h.setMountSlot('back:1');
-    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe(), shoe()]);
     const rider = satyr();
     ContainmentApi.move(rider, h.getContainer()!);
     const { far, way } = yard(h);
@@ -276,7 +306,7 @@ describe('the paths a horse goes by', () => {
 
   it('by its own act, led or loose, the same', async () => {
     const h = mare();
-    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe(), shoe()]);
     const { far, way } = yard(h);
     shoes(h)[0]!.setSeat(0.00001);
     expect(await LocomotionApi.go(h, way, undefined, { silent: true })).toMatchObject({ ok: true });
@@ -292,12 +322,13 @@ describe('a draft animal its row stands in shoes', () => {
     h.shod = '/trade/smithing/thing/horseshoe/horseshoe';
     await DraftAnimal.hydrateFromSource(h);
     expect(shoes(h).every((s) => s !== null)).toBe(true);
-    h.castShoe(shoes(h)[0]!, h.footSites()[0]!);
+    shoes(h)[0]!.setSeat(0.00001);
+    tread(h, rock(), 4);
     await DraftAnimal.hydrateFromSource(h);
     expect(shoes(h).filter((s) => s !== null)).toHaveLength(3);
     // A foot that is gone wants no shoe.
     h.severPart('body.leg.rearLeft');
-    expect(h.bareHooves()).toEqual(['body.leg.frontLeft.hoof']);
+    expect(h.bareFootSites()).toEqual(['body.leg.frontLeft.hoof']);
   });
 });
 
@@ -314,14 +345,14 @@ describe('an unshod hoof', () => {
     expect(looks(h, satyr())).toMatch(/Her hooves are worn short\./);
     tread(h, rock(), 4);
     expect(toRoom).toHaveLength(1);
-    h.shoeAll([]);
+    shoeAll(h, []);
     expect(horn(h)).toBe(100);
     expect(bruises(h)).toEqual([]);
   });
 
   it('shod on three feet, a quarter of it is the bare one\'s', () => {
     const h = mare();
-    h.shoeAll([shoe(), shoe(), shoe()]);
+    shoeAll(h, [shoe(), shoe(), shoe()]);
     tread(h, rock(), 8_000);
     expect(horn(h)).toBeCloseTo(95, 6);
   });

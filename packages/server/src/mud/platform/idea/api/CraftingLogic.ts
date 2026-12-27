@@ -5000,6 +5000,18 @@ function lineNoun(l: PartLine, n: number): string {
   return l.plural && l.plural.length > 0 ? l.plural : `${l.part}s`;
 }
 
+/** What is said of a shoe nailed to a hoof, `which` of them as a farrier says it. */
+function nailedOn(shoe: Stuff, whole: Stuff, which: string, by: Stuff): { self: Mml; peers: Mml } {
+  const what = shoe.presentationPhrase().definite();
+  const phrase = whole.presentationPhrase();
+  const whose = (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
+  const own = whole.stuffId === by.stuffId;
+  return {
+    self: Mml.compose`You fit ${Mml.text(what)} to ${Mml.text(`${own ? 'your' : whose} ${which}`)} and nail it home.`,
+    peers: Mml.compose`${Mml.actor(by).capitalized()} fits ${Mml.text(what)} to ${Mml.text(`${own ? GrammarApi.possessive(by) : whose} ${which}`)} and nails it home.`,
+  };
+}
+
 /**
  * ⭐⭐ Fit (assembly D5). The raise arm is an ordinary craft — its mint keeps
  * the parts' identity — after every joint the kind's bill names has been
@@ -5070,15 +5082,21 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   }
   const part = req.part ?? byLine;
   if (!whole || !part) return { ok: false, reason: 'insufficient-input', detail: 'nothing-to-fit' };
-  // ⭐ A living whole answers for itself: a shoe is nailed to a hoof, with
-  // whatever strikes, and no joint is made.
-  if (MixinApi.isHooved(whole)) {
-    if (whole.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
+  // ⭐ On a living whole it goes to the hoof that wants it, a bare one before
+  // one whose shoe is loose, nailed with whatever strikes; no joint is made.
+  if (MixinApi.isAttired(whole)) {
+    const body = MixinApi.isOrganism(whole) ? whole.getBody() : null;
+    if (body === null || body.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
     if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
-    const fitted = whole.fitShoe(part, maker);
-    if (fitted === null) return { ok: false, reason: 'no-line', detail: '' };
-    if (fitted.came !== null && MixinApi.isContainer(maker)) ContainmentApi.move(fitted.came, maker);
-    return { ok: true, arm: 'replace', whole, part: 'shoe', replaced: 1, returned: fitted.came, words: fitted };
+    const slot = MixinApi.isSlottable(part) ? whole.footSlotFor(part) : null;
+    if (slot === null || !MixinApi.isSlottable(part) || !MixinApi.isContainable(part)) {
+      return { ok: false, reason: 'no-line', detail: '' };
+    }
+    const off = whole.reseat(part, slot);
+    if (off !== null && MixinApi.isContainable(off) && MixinApi.isContainer(maker)) ContainmentApi.move(off, maker);
+    const hoof = body.standingParts().find((p) => body.moduleSlotAt(p)?.name === slot) ?? '';
+    const words = nailedOn(part, whole, body.whichFoot(hoof, 'hoof'), maker);
+    return { ok: true, arm: 'replace', whole, part: 'shoe', replaced: 1, returned: off, words };
   }
   if (!MixinApi.isAssembled(whole)) {
     return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };

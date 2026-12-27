@@ -142,7 +142,6 @@ import type { Eating } from '../lib/metabolism/Eating';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
 import type { Footing } from '../lib/ground/Footing';
-import type { Hooved } from '../lib/ground/Hooved';
 import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
@@ -1347,12 +1346,6 @@ export class MixinApi {
   @CallSecurity(SecurityPolicies.Public)
   public static isFooting(obj: Stuff): obj is Stuff & Footing {
     return this.hasMixin(obj, Mixins.Footing);
-  }
-
-  /** May `obj` stand on hooves? Whether it does is `hoofKind()`. */
-  @CallSecurity(SecurityPolicies.Public)
-  public static isHooved(obj: Stuff): obj is Stuff & Hooved {
-    return this.hasMixin(obj, Mixins.Hooved);
   }
 
   public static isDetailed(obj: Stuff): obj is Stuff & Detailed {

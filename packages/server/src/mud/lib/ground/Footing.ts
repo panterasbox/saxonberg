@@ -3,7 +3,8 @@
  *
  * What a foot is when it comes down (its sole: a shoe's, else its own), how
  * carefully the body is stepping, what a fall does to it, and what the ground
- * does to its feet as they go over it ({@link Footing.tread}). The hazards a
+ * does to its feet as they go over it ({@link Footing.tread}), and what rest
+ * undoes. The hazards a
  * step meets are the PLACE's, each listed there (`HazardMixin`, `standing`);
  * the floor says only what it is made of and whether it is wet.
  *
@@ -15,9 +16,14 @@
  *
  * ⭐ **The ground works on a foot by distance**, never by a chance: rough
  * ground wears a shoe's sole, or rubs a bare soft one raw; a tight shoe rubs a
- * heel into a blister; ice chills a bare foot; and a bare sole that goes on
- * grows a callus and takes it. An animal's sole and a scaled one are made for
- * it. Each thing is said once, when it comes. Hooves are {@link HoovedMixin}'s.
+ * heel into a blister; ice chills a bare foot. An animal's sole and a scaled
+ * one are made for it. Each thing is said once, when it comes.
+ *
+ * ⭐ **A body's own sole changes with walking bare** ({@link NaturalSole}), by
+ * one rule for both kinds of it: skin grows a callus and takes the ground the
+ * better; horn wears, faster than it grows, and a hoof worn short lames. Time
+ * brings either back to where it rests. A shoe spares it: how the shoe wears,
+ * works loose or comes off is the shoe's own (`Wearable.treadOn`).
  *
  * Composed on `Creature`: every creature has footing. One with nothing to
  * stand on (a fish, a shade) has no soles and never falls.
@@ -86,7 +92,7 @@ export interface Footing {
   /**
    * ⭐ What `distanceM` of `floor` does to these feet, crossed by `mode` under
    * the body's own power: wear on a shoe's sole, a rub toward a blister, the
-   * cold, the dirt, and the callus a bare sole grows.
+   * cold, the dirt, and what it makes of a bare sole.
    */
   tread(floor: Stuff & Floor, distanceM: number, mode: LocomotionMode): void;
   /** ⭐ How far this body has gone on its own feet since midnight, metres. */
@@ -101,8 +107,16 @@ export interface Footing {
    * not either; `null` for a body that stands on nothing a shoe goes on.
    */
   isShod(): boolean | null;
-  /** Time off them: a rub eases, the chill goes, and a callus in a shoe fades. */
+  /** Time off them: a rub eases, the chill goes, a callus in a shoe fades and horn grows back. */
   restFeet(minutes: number): void;
+  /** ⭐ A farrier's hand on them: their own soles as they grow, no bruise left, and what they are shod in set fast. */
+  tendFeet(): void;
+  /**
+   * ⭐ `foot` bruises, and the body goes lame on it. `told` is what whoever's it
+   * is feels; the room sees it go lame, after what else it saw (`after`:
+   * *throws a shoe*).
+   */
+  goLame(foot: string, told: string, after?: string): void;
   /**
    * A person who comes into the world barefoot has always gone so: their
    * soles are as hard as soles get. Nothing for anybody else, or a second time.
@@ -112,6 +126,49 @@ export interface Footing {
 
 /** The callus reserve's key: `0` a soft sole, `100` as hard as it gets. */
 export const CALLUS_RESERVE_KEY = 'callus';
+
+/** The hoof reserve's key: `100` a whole hoof, `0` none left. */
+export const HORN_RESERVE_KEY = 'horn';
+
+/**
+ * ⭐ A body's own sole: a stock that walking bare moves off where it rests, and
+ * time brings back by half of what is between, every so many days. A body with
+ * no reserve of it is where it rests.
+ */
+interface NaturalSole {
+  readonly reserve: string;
+  /** Where it stands left alone, `0..100`. */
+  readonly atRest: number;
+  readonly halfLifeDays: { readonly key: string; readonly fallback: number };
+  /** Does it come back bare too? Skin softens only in a shoe; horn grows whatever is under it. */
+  readonly backBare: boolean;
+}
+
+/** Skin: it grows a callus, and the callus fades. */
+const SKIN: NaturalSole = {
+  reserve: CALLUS_RESERVE_KEY,
+  atRest: 0,
+  halfLifeDays: { key: AppSettingKeys.footingCallusHalfLifeDays, fallback: 20 },
+  backBare: false,
+};
+
+/** Horn: it wears, and grows back. */
+const HORN: NaturalSole = {
+  reserve: HORN_RESERVE_KEY,
+  atRest: 100,
+  halfLifeDays: { key: AppSettingKeys.footingHornHalfLifeDays, fallback: 10 },
+  backBare: true,
+};
+
+/** How much of `sole` this body has, `0..100`. */
+function stockOf(self: Stuff, sole: NaturalSole): number {
+  return MixinApi.isReserved(self) ? (self.reserves[sole.reserve]?.currentValue ?? sole.atRest) : sole.atRest;
+}
+
+function setStock(self: Stuff, sole: NaturalSole, pct: number): void {
+  if (!MixinApi.isReserved(self)) return;
+  self.setReserve(new Reserve(sole.reserve, Quantity.of(100, '%'), Quantity.of(Math.max(0, pct), '%'), 'biological', null));
+}
 
 /** How far the ground has got with a pair of feet; each comes to something at `1`. */
 interface Rub {
@@ -132,21 +189,64 @@ const STATED_TIGHTNESS = 0.1;
 /** The chill's own half-life off the ice, hours: feet warm sooner than they heal. */
 const CHILL_HALF_LIFE_H = 0.5;
 
+/** The body of whatever stands on hooves, else `null`. */
+function hoofedBodyOf(self: Stuff): Body | null {
+  const body = MixinApi.isOrganism(self) ? self.getBody() : null;
+  return body !== null && body.hoofKind() !== null ? body : null;
+}
+
+/** An animal has no stated pronouns; it goes by its sex. */
+function pronounOf(self: Stuff, kind: 'subj' | 'poss'): string {
+  const sex = !MixinApi.isGendered(self) && MixinApi.isOrganism(self) ? self.getSex() : null;
+  if (sex === 'female') return kind === 'subj' ? 'she' : 'her';
+  if (sex === 'male') return kind === 'subj' ? 'he' : 'his';
+  return GrammarApi.pronoun(self, kind);
+}
+
+/** What a look at a body says of what it stands on. */
+function feetAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  const hoofed = hoofedBodyOf(host);
+  const lines = hoofed !== null ? hoofLines(host, hoofed, viewer) : host === viewer ? ownFootLines(host) : [];
+  if (lines.length === 0) return text;
+  const line = lines.join(' ');
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
+/** ⭐ How a hoofed body is shod, to anybody who looks. */
+function hoofLines(host: Stuff, body: Body, viewer: Stuff): string[] {
+  if (!MixinApi.isAttired(host)) return [];
+  const own = host === viewer;
+  const plural = !own && MixinApi.isGendered(host) && pronounOf(host, 'subj') === 'they';
+  const whose = own ? 'Your' : GrammarApi.cap(pronounOf(host, 'poss'));
+  const hooves = host.footSites();
+  const lines: string[] = [];
+  const loose = hooves.filter((h) => {
+    const shoe = host.outermostAt(h) as Stuff | null;
+    return shoe !== null && MixinApi.isWearable(shoe) && shoe.fitOn(host).looseness > FIT_SAYS_NOTHING_BELOW;
+  });
+  if (host.bareFootSites().length === 0) {
+    const is = own || plural ? 'are' : 'is';
+    lines.push(`${own ? 'You' : GrammarApi.cap(pronounOf(host, 'subj'))} ${is} shod${loose.length === 0 && hooves.length > 2 ? ' all round' : ''}.`);
+  } else if (stockOf(host, HORN) <= dial(AppSettingKeys.footingHornShortAt, 20)) {
+    lines.push(`${whose} hooves are worn short.`);
+  }
+  for (const h of loose) lines.push(`${whose} ${body.whichFoot(h)} shoe is loose.`);
+  return lines;
+}
+
 /**
  * ⭐ Your own feet, to yourself: what a shoe and the ground have done to them.
  * Somebody else's are `assess`'s; that they are bare at all is `look`'s, beside
  * their dirt (`Creature.soilLookLine`).
  */
-function feetAugmenter(text: string, host: Stuff, viewer: Stuff): string {
-  if (host !== viewer || !MixinApi.isVitals(host)) return text;
+function ownFootLines(host: Stuff): string[] {
+  if (!MixinApi.isVitals(host)) return [];
   const rubbed = new Set(host.getConditions().flatMap((c) => (c.kind === 'trauma' && c.type === 'blister' ? [c.mechanism] : [])));
   const lines: string[] = [];
   if (rubbed.has('chafing')) lines.push('Your heels are blistered.');
   if (rubbed.has('scraping')) lines.push(RAW_SOLES);
-  if (callusOf(host) >= dial(AppSettingKeys.footingCallusHardAt, 60)) lines.push('The soles of your feet are hard as leather.');
-  if (lines.length === 0) return text;
-  const line = lines.join(' ');
-  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+  if (stockOf(host, SKIN) >= dial(AppSettingKeys.footingCallusHardAt, 60)) lines.push('The soles of your feet are hard as leather.');
+  return lines;
 }
 
 const RAW_SOLES = 'The soles of your feet are rubbed raw.';
@@ -204,8 +304,7 @@ function hasFeelingFeet(self: Stuff): boolean {
 function isBareFoot(self: Stuff, foot: string): boolean {
   const body = MixinApi.isOrganism(self) ? self.getBody() : null;
   if (body === null || body.getSlotsCovering(foot).length === 0) return false;
-  if (body.moduleSlotAt(foot) !== null) return false;
-  return hasFeelingFeet(self);
+  return body.hoofKind() === null && hasFeelingFeet(self);
 }
 
 /** Is the foot's own outside a sole already (a scale, a hide, a hoof)? */
@@ -213,16 +312,6 @@ function isNaturalSole(self: Stuff, foot: string): boolean {
   const skin = MixinApi.isOrganism(self) ? self.getBody()?.integumentAt(foot)?.skin : undefined;
   if (!skin) return false;
   return hardnessOf(MaterialApi.materials().peek(skin.material)) >= dial(AppSettingKeys.footingNaturalSoleHardness, 4);
-}
-
-/** How hard this body's soles have grown, `0..100`. */
-function callusOf(self: Stuff): number {
-  return MixinApi.isReserved(self) ? (self.reserves[CALLUS_RESERVE_KEY]?.currentValue ?? 0) : 0;
-}
-
-function setCallus(self: Stuff, pct: number): void {
-  if (!MixinApi.isReserved(self)) return;
-  self.setReserve(new Reserve(CALLUS_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(pct, '%'), 'biological', null));
 }
 
 export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -368,9 +457,12 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (!MixinApi.isAttired(self) || !MixinApi.isOrganism(self)) return;
       const body = self.getBody();
       const foot = body?.standingParts()[0];
-      // A hoof is no foot: what the ground does to it is `HoovedMixin`'s.
-      if (body === null || foot === undefined || body.moduleSlotAt(foot) !== null) return;
+      if (body === null || foot === undefined) return;
       const roughM = floor.roughness() * distanceM;
+      if (body.hoofKind() !== null) {
+        if (roughM > 0) this.treadHooves(roughM);
+        return;
+      }
       const layers = self.coveringAt(foot) as readonly Stuff[];
       const shoe = layers[0];
       if (shoe === undefined) {
@@ -397,7 +489,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       const raw = rough > 0 && this.scrape(foot, rough * distanceM);
       if (!raw && !isNaturalSole(self, foot)) {
         const buildM = distanceM * (CALLUS_ON_SOFT_GROUND + (1 - CALLUS_ON_SOFT_GROUND) * rough);
-        setCallus(self, callusOf(self) + (100 * buildM) / dial(AppSettingKeys.footingCallusM, 12000));
+        setStock(self, SKIN, stockOf(self, SKIN) + (100 * buildM) / dial(AppSettingKeys.footingCallusM, 12000));
       }
       floor.foulBareFeetOf(self);
       const icy = floor.isIcyUnderfoot();
@@ -409,6 +501,61 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (chill >= 1) this.wound('cold', null);
     }
 
+    /** Hard ground under hooves: each shoe takes it for its own hoof, and what is bare wears. */
+    private treadHooves(roughM: number): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isAttired(self)) return;
+      const hooves = this.feet();
+      for (const hoof of hooves) {
+        const shoe = self.outermostAt(hoof) as Stuff | null;
+        if (shoe !== null && MixinApi.isWearable(shoe)) shoe.treadOn(self, hoof, roughM);
+      }
+      const bare = self.bareFootSites();
+      const [sore] = bare;
+      if (sore === undefined) return;
+      const worn = (100 * roughM * bare.length) / hooves.length / dial(AppSettingKeys.footingHornM, 40000);
+      setStock(self, HORN, stockOf(self, HORN) - worn);
+      if (stockOf(self, HORN) > dial(AppSettingKeys.footingHornShortAt, 20)) return;
+      const bruised =
+        MixinApi.isVitals(self) && self.getConditions().some((c) => c.kind === 'trauma' && c.type === 'contusion' && c.site === sore);
+      if (!bruised) this.goLame(sore, 'Your hooves are worn short.');
+    }
+
+    public goLame(foot: string, told: string, after = ''): void {
+      const self = this as unknown as Stuff;
+      const body = MixinApi.isOrganism(self) ? self.getBody() : null;
+      if (body === null) return;
+      this.tellFeet(told);
+      const which = body.whichFoot(foot, body.hoofKind() === null ? 'foot' : 'hoof');
+      const they = pronounOf(self, 'subj');
+      const goes = MixinApi.isGendered(self) && they === 'they' ? 'go' : 'goes';
+      MessageApi.scene(self)
+        .topic('act.deed')
+        .toPeers(
+          after === ''
+            ? Mml.compose`${Mml.actor(self).capitalized()} goes lame on the ${Mml.text(which)}.`
+            : Mml.compose`${Mml.actor(self).capitalized()} ${Mml.text(after)}. ${Mml.text(GrammarApi.cap(they))} ${Mml.text(goes)} lame on the ${Mml.text(which)}.`,
+        )
+        .send();
+      ConditionApi.inflict(self, { mechanism: 'blunt', site: foot, energy: dial(AppSettingKeys.footingHoofBruiseEnergy, 3) });
+    }
+
+    public tendFeet(): void {
+      const self = this as unknown as Stuff;
+      for (const sole of [SKIN, HORN]) if (stockOf(self, sole) !== sole.atRest) setStock(self, sole, sole.atRest);
+      const feet = this.feet();
+      if (MixinApi.isVitals(self)) {
+        for (const c of [...self.getConditions()]) {
+          if (c.kind === 'trauma' && c.type === 'contusion' && feet.includes(c.site)) self.relieve(c);
+        }
+      }
+      if (!MixinApi.isAttired(self) || !MixinApi.isSlotted(self)) return;
+      // Off and on again: a shoe is set fast by being put on.
+      for (const shoe of new Set(feet.map((foot) => self.outermostAt(foot)))) {
+        if (shoe !== null && MixinApi.isContainable(shoe)) self.seatInSlots(shoe, [...shoe.occupiedSlots().values()].flat());
+      }
+    }
+
     public isBarefoot(): boolean {
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
@@ -418,7 +565,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     public isShod(): boolean | null {
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
-      if (foot === undefined || !MixinApi.isAttired(self)) return null;
+      if (foot === undefined || !MixinApi.isAttired(self) || hoofedBodyOf(self) !== null) return null;
       const layers = self.coveringAt(foot) as readonly Stuff[];
       return layers.some((l) => !MixinApi.isConstructed(l) || (l.getConstruction()?.getFabric()?.stretch ?? 1) <= 1);
     }
@@ -431,19 +578,25 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         this.rub = { heel: heel * kept, sole: sole * kept, chill: chill * 0.5 ** (minutes / 60 / CHILL_HALF_LIFE_H) };
       }
       const self = this as unknown as Stuff;
-      const callus = callusOf(self);
-      if (callus <= 0 || !MixinApi.isReserved(self)) return;
+      for (const sole of [SKIN, HORN]) {
+        const off = stockOf(self, sole) - sole.atRest;
+        if (off === 0 || (!sole.backBare && !this.isCovered())) continue;
+        const days = dial(sole.halfLifeDays.key, sole.halfLifeDays.fallback);
+        if (days > 0) setStock(self, sole, sole.atRest + off * 0.5 ** (minutes / 1440 / days));
+      }
+    }
+
+    /** Is there anything on these feet? */
+    private isCovered(): boolean {
       const [foot] = this.feet();
-      if (foot === undefined || this.soleAt(foot).shoe === null) return;
-      const days = dial(AppSettingKeys.footingCallusHalfLifeDays, 20);
-      if (days > 0) self.adjustReserve(CALLUS_RESERVE_KEY, Quantity.of(callus * (0.5 ** (minutes / 1440 / days) - 1), '%'));
+      return foot !== undefined && this.soleAt(foot).shoe !== null;
     }
 
     public hardenSoles(): void {
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
       if (foot === undefined || !MixinApi.isReserved(self) || self.hasReserve(CALLUS_RESERVE_KEY)) return;
-      if (this.isBarefoot() && !isNaturalSole(self, foot)) setCallus(self, 100);
+      if (this.isBarefoot() && !isNaturalSole(self, foot)) setStock(self, SKIN, 100);
     }
 
     /**
@@ -475,7 +628,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       const self = this as unknown as Stuff;
       if (isNaturalSole(self, foot)) return false;
       if (this.isRubbed('scraping')) return true;
-      const takes = 1 - callusOf(self) / dial(AppSettingKeys.footingCallusHardAt, 60);
+      const takes = 1 - stockOf(self, SKIN) / dial(AppSettingKeys.footingCallusHardAt, 60);
       if (takes <= 0) return false;
       const sole = this.rub.sole + (takes * roughM) / dial(AppSettingKeys.footingRawSoleM, 150);
       this.rub = { ...this.rub, sole: sole < 1 ? sole : 0 };
