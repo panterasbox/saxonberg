@@ -68,7 +68,6 @@ import {
   SHOP,
   fundedAccount,
   SERVER_URL,
-  nourish,
   restartWorld,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
@@ -354,6 +353,24 @@ describe('sweep 2 — the foundation, driven', () => {
     b = await Session.open(bName, { startLocation: BANK });
   }, 120_000);
 
+  // Before step 10 moves the clock most of a day: milling is work, and a founder who has not drunk since faints at the stones.
+  it('step 24 [instant] — the stones take a thing because a recipe says so', async () => {
+    await say(founder, `goto ${PLAZA}`, 1_500);
+    expectOk((await say(founder, 'clone /trade/milling/thing/quern --here')).r);
+    expectOk((await say(founder, 'clone /trade/quarrying/thing/ochre-clay --here')).r);
+    const ground = await say(founder, 'mill ochre', 1_500);
+    expect(ground.text, ground.text).not.toMatch(/not grain|will not take|nothing to mill/i);
+    expect(ground.r.status, ground.text).toBe('ok');
+    // Grain takes the stones' own way, by how much of it is wanted.
+    expectOk((await say(founder, 'clone /trade/farming/thing/crop/wheat --here')).r);
+    const flour = await say(founder, 'mill wheat 0.72', 1_500);
+    expect(flour.r.status, flour.text).toBe('ok');
+    // And what no recipe takes, they refuse.
+    const cloth = await say(founder, 'mill shirt', 1_500);
+    expect(cloth.r.status, cloth.text).not.toBe('ok');
+    await say(founder, `goto ${BANK}`, 1_500);
+  }, 180_000);
+
   it('step 10 [short] — a hand on shift signs out: off shift on return, paid to the moment they left', async () => {
     const from = logEnd();
     const before = await wagesPaid();
@@ -616,24 +633,6 @@ describe('sweep 2 — the foundation, driven', () => {
     d = await Session.open(dName, { startLocation: BANK });
     expect(await balance(d)).toBe(before + 4);
   }, 900_000);
-
-  it('step 24 [instant] — the stones take a thing because a recipe says so', async () => {
-    await say(founder, `goto ${PLAZA}`, 1_500);
-    // Steps 10 and 21 moved the clock most of a day, and milling is work: a founder who has not drunk since faints at the stones.
-    await nourish(founder);
-    expectOk((await say(founder, 'clone /trade/milling/thing/quern --here')).r);
-    expectOk((await say(founder, 'clone /trade/quarrying/thing/ochre-clay --here')).r);
-    const ground = await say(founder, 'mill ochre', 1_500);
-    expect(ground.text, ground.text).not.toMatch(/not grain|will not take|nothing to mill/i);
-    expect(ground.r.status, ground.text).toBe('ok');
-    // Grain takes the stones' own way, by how much of it is wanted.
-    expectOk((await say(founder, 'clone /trade/farming/thing/crop/wheat --here')).r);
-    const flour = await say(founder, 'mill wheat 0.72', 1_500);
-    expect(flour.r.status, flour.text).toBe('ok');
-    // And what no recipe takes, they refuse.
-    const cloth = await say(founder, 'mill shirt', 1_500);
-    expect(cloth.r.status, cloth.text).not.toBe('ok');
-  }, 180_000);
 
   it('step 30 [instant] — a teleport within your extent works as shipped', async () => {
     await say(founder, 'goto /world/testbed/place/market', 1_500);
