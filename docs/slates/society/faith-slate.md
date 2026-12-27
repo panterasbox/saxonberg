@@ -203,9 +203,27 @@ system that you share with the rest of the game."*
   roleplay, and continuity between different authors' content.
 - **They spread differently.** Culture moves with trade and economics; religion by missionaries, through networks of
   churches with real authority.
-- **Evil folklore is in bounds**: anti-tropes on NPCs in the evil realm. Whether our own scripture uses any is open.
-- ⚠ **What they share is the tropes**, so tiny faiths are comparable only while they point at common ones. **Open: who
-  keeps the common roster** (`/morality` has no holder).
+- **Evil folklore is in bounds** on NPCs in the evil realm (§ 8a). Whether our own scripture uses any is open.
+- **What they share is the tropes**: cultures share at the root, religions share underneath.
+
+### 8a. ⭐⭐⭐ One book of tropes, tightly held (2026-12-27) **[DECIDED — the owner]**
+
+*"tropes should be tightly controlled … maybe even more tightly controlled than culture because they're political
+instruments not just moral ones. tropes is where the two systems meet actually which makes them maybe the most sensitive
+content in the game."* And: *"I'm just not sure I want authors making their own tropes. If they find a trope that isn't in
+the book, they should try and get it added to the book. I'm of the mind that there's a finite set of tropes out there to
+be discovered. I wasn't playing around when I decided to use the word 'trope'."*
+
+- **Tropes are discovered, never invented.** There is one book per realm. An author never writes a trope of their own;
+  they write **tellings** of the ones in it, and propose a missing one. (Another community on its own server still ships
+  its own roster: the Nazi test.)
+- Precedents: TV Tropes, which asks for several independent examples before a trope is launched; folklore's
+  Aarne–Thompson–Uther index, one number for the same tale told by different peoples.
+- **Evil folklore needs no anti-tropes [ours]**: the same trope, told as a virtue.
+- For now the owner adds them as they are found. ⚠ **Open: who holds the book later**, and how a proposal is judged.
+  Already locked: the Standing Act pins a paid trope's exact version.
+- **The launch set** is still to be decided. Proposed method: go through the scripture book by book and sort each story
+  into *shipped* · *needed and detectable now* · *ahead of the game* (it stays scripture until the world catches up).
 
 ### 9. Open
 
