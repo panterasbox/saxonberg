@@ -2093,6 +2093,15 @@ The coffee beans were a cherry staged into beans, and `roasted-coffee`'s hold wa
 ⛔ **Parked for the owner (after W11, 2026-12-26).** New words for the nose: **cooked pork · roast pork · crab · tea · hops**. All the new names and descriptions; the words coffee, tea and cherries say on `look` as they turn; the recipe names *Render Lard*, *Roasted coffee*, *Ground coffee*; `butcher … into` and its help paragraph.
 **Two lines nobody says yet.** The blood goes in the pail, or on the floor, and nothing tells the butcher which. Proposed, after the count of pieces: *The blood runs into the pail.* · *The blood runs out on the ground: you had nothing to catch it in.*
 
+**Master merged after W11 (2026-12-26): `1baae2c87f`..`82e7247ee0`**, front-page (!927) and design docs; no conflicts, five files changed on both sides (`package.json`, `check-row-repeats.ts`, `AppSettings.ts`,
+the wiki-spoiler snapshot, `sanitation.dirty.wire.test.ts`).
+  · drive/walk: not yet written; front-page's bar (five seats, stocked at opening, `PersistentHall`) is what steps 1, 19, 23 and 33 will meet. · suite: re-runs at `/finalize`. · cost: twelve shared gates run after the merge, all green but `arg-kinds`.
+**`lint:arg-kinds`** wanted `PortionedMixin`'s phrase for `get … from` (`ContainerMixin|PlacingMixin|PortionedMixin`); a refusal there always speaks the first member's, so nobody reads it. Added to the table by the lead.
+**Lead, after W11.** Lead white is **cut** under D39 (no ore in the realm gives lead): the owner reads that at review, with the paint drive's lost step 15. A thing in a dry pan on a fire stays cold → **W13a** (a fried egg or a flatbread by
+hand needs it).
+**⛔ Parked for the owner:** `butcher … into <vessel>` is an argument the requirements do not list (bare `butcher` already uses the vessel you carry); and nothing says where the blood went. Proposed: *The blood runs into the pail.* ·
+*The blood runs out on the ground: you had nothing to catch it in.*
+
 **W12 — the bar's missing makers, and the tasting flight (D70).** One infusion shape (a maturation profile: spirit + plant + time) for bitters,
 orange liqueur, bitter liqueur and aperitivo; one carbonation recipe (water + the gas off a brewer's vat, in a
 pressure bottle) for soda water, tonic, cola and ginger beer; vodka as cut and filtered neutral spirit; tequila from

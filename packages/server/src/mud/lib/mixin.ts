@@ -1153,6 +1153,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   ContainableMixin: "{} can't be carried",
   ShapedMixin: "{} has no size to measure",
   PlacingMixin: "{} isn't something you can put things on or in",
+  PortionedMixin: "{} doesn't come in portions",
   ChamberedMixin: '{} has no compartments',
   CoolboxMixin: "{} isn't a cold box",
   HeldGoodsMixin: "{} isn't a shelf goods are held on",
