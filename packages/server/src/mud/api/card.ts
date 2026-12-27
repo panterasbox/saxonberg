@@ -250,6 +250,15 @@ export class CardApi {
     return registryOrNull()?._sweepHandleCountForTesting() ?? 0;
   }
 
+  /**
+   * How many connections hold a feed of cards — the soak's growth read
+   * (sweep-2 PG4): one left behind by a socket that closed is a leak.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public static feedCount(): number {
+    return registryOrNull()?.feedCount() ?? 0;
+  }
+
   /** Drop the sweep handle so a test can assert the install path again. */
   public static _resetSweepForTesting(): void {
     SecurityApi.assertTestOnly('_resetSweepForTesting');

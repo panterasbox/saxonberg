@@ -19,7 +19,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
 import { KeptApi, type KeptAudit } from '../../../api/kept';
 import type WorldClockRegistry from '../registry/WorldClockRegistry';
-import type CardRegistry from '../registry/CardRegistry';
+import { CardApi } from '../../../api/card';
 import type EventSubscriptions from '../EventSubscriptions';
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
@@ -570,14 +570,13 @@ export class TestHarnessLogic extends ApiLogic {
       else keepers.push(audit);
     }
     const clock = StuffApi.findByTemplatePath<WorldClockRegistry>(TemplatePaths.worldClockRegistry);
-    const cards = StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/registry/CardRegistry');
     const events = StuffApi.findByTemplatePath<EventSubscriptions>('/platform/idea/EventSubscriptions');
     return {
       keepers,
       unread,
       standing: {
         schedules: clock?.scheduleCount() ?? 0,
-        feeds: cards?.feedCount() ?? 0,
+        feeds: CardApi.feedCount(),
         subscriptions: events?.subscriptionCount() ?? 0,
         objects: StuffApi.getObjectCount(),
       },

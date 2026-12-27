@@ -1127,7 +1127,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D145 — the soak names the keepers, and the route takes names (build W12).** `POST /auth/test-recount { keepers }` → `KeptApi.auditNamed`,
   because the layer enumerates nothing (D21) and a pack's keeper is no import of the kernel's. A name nobody has read since the boot is answered
   *unread*, not zero. Beside it the route counts what a leak shows in: schedules, connections with a feed of cards, event subscriptions, objects. Three small
-  reads on their registries, each gated to `TestHarnessLogic`; substrate not in the ledger, one consumer, PG4's.
+  reads (`CardApi.feedCount` and one on each of two registries), gated to `TestHarnessLogic`; substrate not in the ledger, one consumer, PG4's.
 - **D146 — #379: a request starves behind the world living the skipped hours, not behind the heap (build W12).** Measured in § Drive record. The
   drain of a jump is synchronous and always was (the old walk never yielded either), and it is short: 1.0–1.1 s for six game hours, 750 fires over
   some 40 schedules, of which the heap is nothing. What holds the server is after it: every body integrates the whole gap at its first read, in one
@@ -1449,6 +1449,8 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   **W12a, the code half (2026-12-27).** D145–D155; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
   drink (#376). Everything else on the list was the drive's, or the harness's. Six of the forty steps had nobody driving them (25, 26, 27, 28, 32, 36) and are in `sweep-2.dirty`; 29's holder's
   read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 keepers named, each equal to its recount.
+  `test:near` 14,197 green of 14,220 in 75 min beside three siblings (load 15 to 34): seven tests red, one of them this wave's (the soak's read reached the card registry past its Api: fixed) and six on their
+  5 s limits, all of them green alone (63 of 63). The whole gate roster by name: `lint:template-scans` alone is red (parked 8).
 
 ## Reachability wiring
 
