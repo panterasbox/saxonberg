@@ -1618,5 +1618,18 @@ person**, because that is where somebody chooses.
 - ⚠ **Needed:** paying for somebody else's drink. It is one act whether a bartender comps a regular or a customer buys a
   round. Not checked whether anything ships for it.
 
-**Resume at:** cutting someone off.
+**Cutting someone off [the owner].** *"the bars I hang out in everyone knows each other and anyone who gets out of line
+usually finds another venue more inviting to that kind of business. but on a friday night with a lot of tourists you
+might get someone getting out of line. they're not a regular so just cut em off. I mean it's really up to the bartender
+what kind of person they want drinking on their shift."*
+- **No ceremony, no criterion and no meter.** The hand on shift stops serving somebody, for any reason or none.
+- **Regulars mostly settle themselves**: the room does it, and whoever does not fit finds another bar.
+- ⭐ **[ours] It lasts as long as the shift does.** The next hand may serve them. Dave's 86 is the other thing: the house's,
+  written down, and it stays. So a cut-off is a preference and an 86 is a judgment.
+- ⭐ **[ours] So each shift has its own room**: who a hand puts up with decides who drinks then, and the same bar is a
+  different place on another shift.
+- **Tropes:** none of its own; none is forced onto it.
+- ⚠ **Needed:** a hand on shift refusing to serve a person until they clock off.
+
+**Resume at:** the handoff.
 
