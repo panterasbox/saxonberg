@@ -27,6 +27,7 @@ data:
     - { itemTemplatePath: /world/eternal-city/grocer/thing/syrup, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/mixer-bottle/vinegar, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/ice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/waterskin, par: 2 }
   prices:
     /world/eternal-city/grocer/thing/mixer-bottle/tonic: 2
     /world/eternal-city/grocer/thing/mixer-bottle/soda-water: 2
@@ -40,3 +41,4 @@ data:
     /world/eternal-city/grocer/thing/syrup: 3
     /world/eternal-city/grocer/thing/mixer-bottle/vinegar: 1
     /world/eternal-city/grocer/thing/ice: 2
+    /world/eternal-city/grocer/thing/waterskin: 3

@@ -51,6 +51,8 @@ export const brain = class {
     // It presses: the post is unattended until it is back (another wanted
     // task — the rail — kept a barkeep standing in the restroom).
     if (host.isAwayForRelief() && worst?.kind !== 'relief') return new Urgency('pressing', 'goes back to work');
+    // Nobody gets up from their supper for a small thing, or to go and stand about.
+    if (host.currentMeal() !== null && (!worst || worst.urgency.band === 'wanted')) return new Urgency('idle');
     if (worst) return worst.urgency;
     // Nothing presses, and it is away from where it was: go back.
     return host.isAwayFending() ? new Urgency('wanted', 'goes back to work') : new Urgency('idle');

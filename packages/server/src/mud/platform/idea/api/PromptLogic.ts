@@ -26,6 +26,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ProseApi } from '../../../api/prose';
+import { ScheduleApi } from '../../../api/schedule';
 import {
   PromptCancelledError,
   buildPromptContext,
@@ -129,6 +130,12 @@ function push<T>(
       byInteractive.set(interactive, bucket);
     }
     bucket.add(promptId);
+    if (opts?.lapsesInMs !== undefined) {
+      ScheduleApi.schedule(opts.lapsesInMs, () => {
+        const standing = resolvers.get(promptId);
+        if (standing) cancelOne(standing, 'cancelled');
+      });
+    }
 
     // Body MessageFrame — correlated by promptId so the client can
     // associate the long-form terminal prose with the prompt envelope.

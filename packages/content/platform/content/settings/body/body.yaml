@@ -240,6 +240,16 @@ settings:
   # 7 real ones.
   - key: eating.soreTongueS
     value: "1800"
+  # What a liter of sweat takes of the salt a person keeps: an eighth of it. A
+  # day at the forge is about three liters, and two slices of bread put that back.
+  - key: body.sweatSaltPerL
+    value: "12"
+  # How long somebody sits over it: a full helping is 13 to 20 game minutes,
+  # three to five real ones, by its weight; a scrap is less.
+  - key: eating.mealMinS
+    value: "780"
+  - key: eating.mealMaxS
+    value: "1200"
 
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").

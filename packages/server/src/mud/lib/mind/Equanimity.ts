@@ -700,9 +700,9 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
      * ⭐ A drink's relief (D8): each swallow of ethanol credits
      * `mind.reliefPerGram` a gram, shrinking as tolerance grows, and says so.
      */
-    protected override routeIntake(material: Material, litres: number, payload: BulkPayload | null = null, hostKg?: number): void {
+    protected override routeIntake(material: Material, litres: number, payload: BulkPayload | null = null, hostKg?: number, share?: number): void {
       const before = this.digestionPools['alcohol'] ?? 0;
-      super.routeIntake(material, litres, payload, hostKg);
+      super.routeIntake(material, litres, payload, hostKg, share);
       const grams = (this.digestionPools['alcohol'] ?? 0) - before;
       if (!(grams > 0) || !this.isPersonMind()) return;
       const tol = this.reserves['alcohol-tolerance'];

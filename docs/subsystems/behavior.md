@@ -68,7 +68,9 @@ inherits it visibly and one who must not says `{ remove:
   forced: it finds its patron and its maker through the acting author.
 - ⭐ **A regular has one round** (D60). `frequents`, seated where something is
   sold, orders by the same choice (`NPC.orderRound`), has it on the next beat
-  (`haveServing`), sets the glass down, and orders no second in that visit.
+  (`haveServing`), sets the glass down, and orders no second in that visit. ⭐ Food had sitting is a meal
+  ([metabolism.md](./metabolism.md) § A meal): the plate is cleared when it is over (`onMealOver`), and eating is not hungry. A
+  hand at its work eats `--quick`, on its feet, and lets a scalding dish stand first.
 - **Sleep's three rungs** (`seeTo('sleep')`): already resting on a BED
   (a host that takes lying and rests better than the ground,
   `restQualityAsKept() > 1` — never the floor it stands on, which takes

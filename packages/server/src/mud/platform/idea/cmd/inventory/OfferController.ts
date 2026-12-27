@@ -1,5 +1,5 @@
 /**
- * OfferController — `offer <food> to <animal>`, ⭐ **the give that can be
+ * OfferController — `offer <food> to <someone>`, ⭐ **the give that can be
  * refused.**
  *
  * `give` ships and it force-moves: the recipient has no say. That is
@@ -30,6 +30,10 @@
  * contamination" would have a free contamination detector; what they
  * have instead is an animal that sometimes won't eat, which is what a
  * real one gives you.
+ *
+ * ⭐ **A person answers for themself** (food-and-drink G8, `DiningMixin`): one at
+ * a keyboard is asked, an NPC says at once, and a yes is a mouthful of it from
+ * your hand. This says what was held out and what came of it.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
@@ -42,6 +46,9 @@ import { ContainmentApi } from '../../../../api/containment';
 import { SchedulerApi } from '../../../../api/scheduler';
 import { OfferEngagement } from '../../../../lib/husbandry/OfferEngagement';
 import { SpeciesApi } from '../../../../api/species';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { Dining } from '../../../../lib/metabolism/Dining';
+import type { Scene } from '../../../../lib/message/Scene';
 
 const TOPIC = 'act.deed';
 
@@ -56,6 +63,9 @@ export default class OfferController extends CommandController<OfferModel> {
     const food = model.food?.stuff;
     const animal = model.recipient?.stuff;
 
+    if (animal && food && MixinApi.isDining(animal) && animal.stuffId !== actor.stuffId) {
+      return this.offerTo(animal, food, context);
+    }
     if (!animal || !MixinApi.isBonded(animal)) {
       this.say(context, actor, `That isn't an animal you can offer food to.`, 'not-bondable');
       return;
@@ -169,6 +179,34 @@ export default class OfferController extends CommandController<OfferModel> {
       .toSelf(Mml.compose`${Mml.actor(animal)} takes it from your hand.`)
       .toPeers(Mml.compose`${Mml.actor(animal)} takes food from ${Mml.actor(actor)}'s hand.`)
       .send();
+  }
+
+  /** ⭐ Held out to a person: the hand, the answer, and what each of them sees. */
+  private async offerTo(person: Stuff & Dining, food: Stuff, context: CommandContext): Promise<void> {
+    const actor = context.commandGiver;
+    const terms = person.offerTerms(food, actor);
+    if (!terms.ok) return this.refuse(context, terms);
+    // Your hands are out to them: a meal of your own is over.
+    if (MixinApi.isDining(actor)) actor.leaveMeal();
+    const { noun, named } = terms;
+    const scene = (): Scene => MessageApi.scene(actor).topic(TOPIC);
+    scene()
+      .toSelf(Mml.compose`You hold out the ${noun} to ${Mml.actor(person)}.`)
+      .toTarget(person, Mml.compose`${Mml.actor(actor)} holds out ${named} to you.`)
+      .toPeers(Mml.compose`${Mml.actor(actor)} holds out the ${noun} to ${Mml.actor(person)}.`)
+      .send();
+    const answer = await person.answerOffer(food, actor);
+    if (answer === 'taken') {
+      const takes = Mml.compose`${Mml.actor(person)} takes a mouthful.`;
+      scene().toSelf(takes).toTarget(person, Mml.compose`You take a mouthful of the ${noun}.`).toPeers(takes).send();
+      return;
+    }
+    if (answer === 'refused') {
+      const shakes = Mml.compose`${Mml.actor(person)} shakes their head.`;
+      scene().toSelf(shakes).toTarget(person, Mml.compose`You shake your head.`).toPeers(shakes).send();
+      return;
+    }
+    scene().toSelf(Mml.compose`${Mml.actor(person)} doesn't take it.`).send();
   }
 
   private say(

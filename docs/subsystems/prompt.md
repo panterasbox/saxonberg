@@ -68,6 +68,7 @@ handleCancel(interactive, { promptId }): void
 ```ts
 interface PromptOpts<T> {
   foreground?: boolean;  // default true; false joins stack without seizing input
+  lapsesInMs?: number;   // how long the question stands, real ms; then taken back, and the await rejects as a cancel does
   validate?: (response: T) => true | string | Promise<true | string>;
   body?: string | Mml;   // long-form prose for the terminal scroll
 }

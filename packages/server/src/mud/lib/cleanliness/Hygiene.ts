@@ -29,6 +29,7 @@ import type { Soilable, SoilBand, WashSpec } from './Soilable';
 import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
 import { CarriedLoads } from './CarriedLoads';
+import type { PathogenLoads } from '../material/Contaminable';
 import { Commons } from './Commons';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
@@ -113,6 +114,12 @@ export interface Hygiene {
    * dirt has touched.
    */
   handInoculum(): CarriedLoads;
+  /**
+   * ⭐ These hands were in `food` (food-and-drink R8): what they carry goes in,
+   * for whoever eats from it next, and a dish remembers whose hands they were.
+   * Clean hands leave nothing.
+   */
+  touchFood(food: Stuff): void;
   /**
    * Soil one body part on the layer an act reaches: the outermost
    * covering (`outer`, the default — the apron over the shirt), the
@@ -239,6 +246,32 @@ export function HygieneMixin<
         }
       }
       return out;
+    }
+
+    public touchFood(this: Stuff & Slotted & Attired & Hygiene, food: Stuff): void {
+      const carried = this.handInoculum();
+      if (carried.isEmpty()) return;
+      const together = (has: PathogenLoads): PathogenLoads => {
+        const out: PathogenLoads = { ...has };
+        for (const [k, load] of Object.entries(carried.loads())) out[k] = Math.min(1, (out[k] ?? 0) + (load ?? 0));
+        return out;
+      };
+      if (MixinApi.isBulkable(food) && food.holdsFood()) {
+        const payload = food.getBulkPayload('interior') ?? {};
+        // Re-sourced at the food: whose hands, not whose gut it first left.
+        const from = this.getIdentityPath() ?? '';
+        const actId = ExecutionContextApi.getCurrentAct()?.actId ?? null;
+        const mine = Object.fromEntries(
+          Object.entries(carried.record()).map(([k, c]) => [k, { load: c.load, from, actId }]),
+        );
+        food.setBulkPayload('interior', {
+          ...payload,
+          pathogens: together(payload.pathogens ?? {}),
+          handCarried: new CarriedLoads(payload.handCarried).merge(new CarriedLoads(mine)).record(),
+        });
+        return;
+      }
+      if (MixinApi.isContaminable(food)) food.setPathogenLoads(together(food.getPathogenLoads()));
     }
 
     public washHands(this: Stuff & Slotted & Attired & Hygiene, spec?: WashSpec): void {

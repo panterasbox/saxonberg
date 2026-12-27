@@ -1,0 +1,134 @@
+/**
+ * Helping — ⭐ **one sitting's share of a food, whichever carries it**
+ * (food-and-drink D46, D48): a portion off a solid, or a portion out of a
+ * served dish; how much it is, what a sentence calls it, and how it goes down.
+ *
+ * ⭐⭐ Eaten at once or a bite at a time, it is the same helping. The bites of a
+ * meal take the same weight off the food, feed the same and poison the same as
+ * the one swallow of somebody on their feet, to the gram: every share is a
+ * share of THIS, and the last takes whatever is left of it.
+ *
+ * It decides nothing. Whether there is room, and whether it is a meal, is the
+ * eater's (`EatingMixin`, `DiningMixin`). ⚠ Transient: it holds the food, and
+ * lasts as long as the eating does.
+ */
+
+import type { Stuff } from '../stuff/Stuff';
+import type { Metabolic } from './Metabolic';
+import { BulkableApi } from '../../api/bulk';
+import { MixinApi } from '../../api/mixin';
+import { Freshness } from '../material/Freshness';
+import { Quantity } from '../quantity';
+
+/** What one bite of a meal weighs, kg, as near as a helping divides. */
+const BITE_KG = 0.04;
+const FEWEST_BITES = 3;
+const MOST_BITES = 12;
+/** A film of this much left in a dish goes with the last mouthful, L. */
+const DREGS_L = 1e-6;
+
+/** The words, the weight and the record of one, taken as it is served. */
+export interface HelpingFacts {
+  food: Stuff;
+  /** Out of a dish (which is kept) or off the food itself. */
+  fromDish: boolean;
+  /** The room it takes in a stomach. */
+  litres: number;
+  kg: number;
+  /** The mass its poisons are read against: the dish's contents, or its own. */
+  hostKg: number;
+  /** *a slice of red pizza*, *a bowl of hearty stew*. */
+  named: string;
+  /** …and after *the*: *slice*, *hearty stew*. */
+  noun: string;
+  /** What `eat` says of one eaten at once. */
+  eaten: string;
+  foodName: string;
+  /** What says there is no more: *The bowl is empty.* */
+  gone: string;
+  /** Whether it is a portion of a whole made to be divided. */
+  ofWhole: boolean;
+  /** Whether it is all there is. */
+  all: boolean;
+  /** Who made it, by identity; `''` for nobody. */
+  maker: string;
+  /** What the eater's palate remembers it as (`Palate.dishOf`); `''` for nothing. */
+  dish: string;
+}
+
+export class Helping {
+  private litresDown = 0;
+  private begun = false;
+
+  constructor(public readonly facts: HelpingFacts) {}
+
+  /** How many bites somebody sitting down takes over it. */
+  public bites(): number {
+    return Math.max(FEWEST_BITES, Math.min(MOST_BITES, Math.round(this.facts.kg / BITE_KG)));
+  }
+
+  /** Whether there is still any of it. */
+  public isThere(): boolean {
+    const { food, fromDish } = this.facts;
+    return !food.isDestroyed() && (!fromDish || (MixinApi.isBulkable(food) && food.holdsFood()));
+  }
+
+  /** Whether the plate is clean: nothing left, or a whole's portion eaten. */
+  public isCleared(): boolean {
+    return this.facts.ofWhole || !this.isThere();
+  }
+
+  /**
+   * ⭐ `share` of it goes down `eater`, and comes off the food. `last` takes
+   * the rest of the helping, whatever rounding or drying left it at.
+   */
+  public async swallow(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
+    return this.facts.fromDish ? this.outOfDish(eater, share, last) : this.offSolid(eater, share, last);
+  }
+
+  /** Left unfinished: a portion of a whole has been bitten, and shows it. */
+  public async leave(): Promise<void> {
+    const { food, ofWhole } = this.facts;
+    if (ofWhole && !food.isDestroyed() && MixinApi.isTangible(food)) await food.takeBite(0);
+  }
+
+  private async outOfDish(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
+    const { food, litres, hostKg } = this.facts;
+    const slot = BulkableApi.slotFor(food, undefined);
+    const material = slot?.getMaterial() ?? null;
+    if (!slot || material === null) return;
+    const there = slot.getAmount().rawValue();
+    const wanted = Math.min(there, last ? litres - this.litresDown : litres * share);
+    const taken = there - wanted <= DREGS_L ? there : wanted;
+    if (!(taken > 0)) return;
+    this.litresDown += taken;
+    const payload = new Freshness(slot).ingestPayload();
+    eater.ingest(material, Quantity.of(taken, 'L'), 'solid', payload, hostKg, Math.min(1, taken / litres));
+    BulkableApi.transfer(slot, null, { kind: 'measure', litres: taken, mode: 'lenient' });
+  }
+
+  private async offSolid(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
+    const { food, litres, kg, hostKg, ofWhole, all } = this.facts;
+    const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
+    if (!MixinApi.isTangible(food) || material === null) return;
+    const perLitre = kg / litres;
+    const there = food.getMass().rawValue();
+    const taken = last && all ? there : Math.min(there, last ? kg - this.litresDown * perLitre : kg * share);
+    if (!(taken > 0)) return;
+    this.litresDown += taken / perLitre;
+    // The food synthesizes its own payload (`Fresh.ingestPayload`) — the same
+    // answer for every mouth. ⭐ The helping is its own host: what it poisons
+    // with is its share, so the loaf's whole dose is met once, however many
+    // bites it takes.
+    const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
+    eater.ingest(material, Quantity.of(taken / perLitre, 'L'), 'solid', payload, hostKg, Math.min(1, taken / kg));
+    if (ofWhole && share < 1 && MixinApi.isPortioned(food)) {
+      // One slice, however many bites it goes down in: no bite out of the rest.
+      if (!this.begun) food.beginPortion();
+      this.begun = true;
+      await food.lighten(taken);
+      return;
+    }
+    await food.takeBite(taken);
+  }
+}

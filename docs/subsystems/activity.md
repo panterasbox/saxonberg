@@ -112,7 +112,7 @@ interface Engagement {
 
 interface DurativeActivity extends Engagement {
   readonly duration: number;         // ms; values < 100 → completed-sync
-  readonly replaceableBy: readonly string[];
+  readonly replaceableBy: readonly string[] | 'any';   // 'any': gives way to whatever the slot is wanted for
   onComplete(): void;
 }
 
@@ -482,8 +482,15 @@ The seven framework-intrinsic reasons:
 | `token-stopped`         | The access token that began the work was revoked or expired at a step; the character was told the `Stopped:` line (access-tokens.md). Not the worker's own ending. |
 
 Other reasons live in their owning subsystems — `combat`,
-`social-interrupt`, `posture-changed`, `environmental`. None belong here; they augment as
+`social-interrupt`, `environmental`. None belong here; they augment as
 their content earns the framework slot.
+
+⭐ **`posture-changed`** is posture's (`Posed.setPosture`, on a real change): it ends whatever an engaged body is doing that
+lists it. A **meal** does (`lib/metabolism/MealEngagement.ts`, type `eating`, [metabolism.md](./metabolism.md) § A meal). It is
+also the one act with `replaceableBy: 'any'`: whatever the same hands start next takes them. ⚠ A fight holds only `body`, so
+the diner ends its own meal as it enters one (`DiningMixin.onSessionEntered`). ⚠ A crossing (`LocomotionLogic.go`) ends
+anything that lists `preconditions-changed` just before the body goes, so its line is said where it was; work that names its
+`exercise` is left after it.
 
 ### Acceptance policy
 

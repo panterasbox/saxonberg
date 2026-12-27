@@ -138,6 +138,36 @@ with it. A dish gives `min(0.4 L, held)`. ⭐ All or nothing:
 bite is its own host for a dose, so a loaf's poisons are met once however many
 bites it takes.
 
+### ⭐⭐ A meal
+
+Somebody who **sits down** to food eats it a bite at a time (food-and-drink D46–D51); on their feet, in the saddle or with
+`--quick` it goes down at once. The two feed, poison and infect exactly alike, to the gram. That is `Helping`
+(`lib/metabolism/Helping.ts`): one sitting's share off a solid or out of a dish, swallowed whole or in shares. ⚠ Each share
+passes `Metabolic.ingest(…, hostKg, share)`: a dose stated by the serving, a germ and a caustic are all met by `share`, or ten
+bites of a bad stew would be ten helpings of what is in it.
+
+- `EatingMixin.eat` decides and is the one path: a made body is refused (`not-an-eater`), one thing at a time
+  (`already-eating`), then room for the first bite (a meal) or the whole helping (a bite). It takes the first bite, reads the
+  mouthful once (one lesson, one afterglow), claims the utensil and drops the crumbs. ⭐ Only what comes in a dish takes a
+  utensil unasked; a loaf, a slice or a cookie is held.
+- `DiningMixin` (`lib/metabolism/Dining.ts`, on `Character`) is what a person makes of it: `sitDownTo` starts the
+  `MealEngagement`, `currentMeal` is what `look` reads (*Iffy is eating a slice of red pizza.*). Three to twelve bites, thirteen
+  to twenty game minutes by weight (`eating.mealMinS` / `mealMaxS`), less for a scrap.
+- `MealEngagement` holds `hands` only and says every ending: finished, full, *The bowl is empty.*, or *You leave the rest of
+  the soup.* (standing, walking off, sleep, `cancel`, a fight, a reboot, other work for the hands). The food stays as eaten so
+  far. It is runtime: after a restart you are sitting, not eating. Hands already full of work: it is a bite instead.
+- **Hurried** food at `eating.scaldingK` or over burns the tongue; sitting to it never does.
+- **Dirty fingers** (`Hygiene.touchFood`): what a hand carries from a gut goes into the food it eats from or holds out, and a
+  dish remembers whose hand (`handCarried`), so an illness off a shared platter is traced.
+
+**Food held out to a person** (`offer`, `DiningMixin.offerTerms` / `answerOffer` / `wouldTake`): asleep, full and made bodies are
+refused by reason rows; somebody at a keyboard is asked, and the question lapses after 30 real seconds (`PromptOpts.lapsesInMs`);
+an `NPC` answers for itself. A yes is one mouthful. The feeder is whoever the food's maker is, in the harm ledger, as with any meal.
+
+**What it was** (D64): finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is
+there, and `provide` from whoever's food it was ([narrative.md](./narrative.md)); in company the dish is remembered once more
+(`Palate.rememberFondly`). Left, or eaten alone, it raises nothing.
+
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.
 Both accept an optional **`BulkPayload`** (a derived blend's
@@ -299,7 +329,8 @@ the felt curve at the margins; the basal end is the body's day.
 `Material` carries the real, inspectable profile: `nutrientAmounts`
 (tag → mg in a kilogram) and `toxicity` reshaped to **`ToxinTag[]`**
 (`{type, amount}` per SERVING — the row's `servingKg`, else a quarter liter at
-its density, `MaterialApi.servingKgOf` — a list of flat objects,
+its density, `MaterialApi.servingKgOf`; ⭐ a label leaves out a dose under its
+condition row's `harmlessUnder`, so brined roots are not *Contains: salt-poisoning* — a list of flat objects,
 default-Hydrator round-trip like `composition`). The label prints what is in the
 piece or the vessel in front of you: an egg's six grams of protein. The **render** is `NutritionLabelMixin`
 (`lib/metabolism/NutritionLabel.ts`) — an **opt-in consumable affordance**
@@ -507,6 +538,14 @@ holds for all of them for free. Every rate is a per-read `dial()` under
 `body.*` (`platform/content/settings/body/body.yaml`); `METABOLIC_DEFAULTS`
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
+
+### ⭐ Salt
+
+`salt` (food-and-drink D63): a person's sweat takes it (`body.sweatSaltPerL` points a liter, by the heat the sweat carried off),
+and food puts it back by how salty it tastes, which is the salt in it: no row says it twice. A body short of it keeps less of
+the water it takes in, half with none, and the rest runs through. Its route is a `trace`: it fills no stomach. No floor effect,
+no word, no gauge; somebody who has worked all day in the heat finds broth does more for them than water. ⚠ Animals carry the
+stock and spend none.
 
 ## Inert seams (wired, no driver here)
 

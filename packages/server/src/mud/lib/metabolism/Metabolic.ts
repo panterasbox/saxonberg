@@ -141,6 +141,11 @@ export interface ToxinBehavior {
    * **BAC** (`g/dL`), not the raw burden. Default `false`.
    */
   storeRaw?: boolean;
+  /**
+   * The dose in one thing below which it does nobody any harm, so a label says
+   * nothing of it: a plate of brined roots is not sea water. Default 0.
+   */
+  harmlessUnder?: number;
 }
 
 /**
@@ -205,6 +210,8 @@ interface NutrientRoute {
    * well; see {@link METABOLIC_DEFAULTS.RICHNESS_CAP} for the other end.
    */
   referenceMgPerKg: number;
+  /** A gram or two in a meal: it fills nothing, and says nothing of how fast a stomach empties. */
+  trace?: true;
 }
 
 /**
@@ -435,6 +442,11 @@ const NUTRIENT_ROUTING: Record<string, NutrientRoute> = {
   // restores ~29 %, which clears scurvy at the cascade's shipped 15 %
   // hysteresis. The stew has none, so half an orange's richness is plain.
   "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75, referenceMgPerKg: 265 },
+  // ⭐ Salt (food-and-drink D63), by the salted dish: 8 g in a kilogram. A gram
+  // is about 24 points, what two liters of a person's sweat took. No row states it:
+  // it is what the food tastes salty with ({@link MetabolicMixin.richnessOf}).
+  // It goes in with the water, so a salted broth is kept better than plain.
+  salt: { reserve: "salt", absorbPerMin: 2.0, yieldPerLitre: 192, referenceMgPerKg: 8_000, trace: true },
   // ⭐ Caffeine is tracked and inert (sanitation): it fills no reserve, and
   // what is absorbed of it is a diuretic the bladder reads
   // (`EliminationMixin.absorbDigestion`). By the cup of coffee: 0.25 L
@@ -541,13 +553,17 @@ export interface Metabolic {
    * substance, the payload the actual meal). `hostKg` is the mass of
    * the whole host the intake is taken from — a glass's contents, a loaf
    * — which a blend's makeup fractions are read against (absent = the
-   * swallow is its own host). */
+   * swallow is its own host). ⭐ `share` is how much of ONE helping this
+   * mouthful is, for a helping eaten a bite at a time: a poison dosed by the
+   * serving and a germ are met by that share, so the bites of a helping come to
+   * what it would have done swallowed whole. `hostKg` is then the helping's. */
   ingest(
     material: Material,
     amount: Quantity<"L">,
     phase?: IngestPhase,
     payload?: BulkPayload | null,
     hostKg?: number,
+    share?: number,
   ): number;
   /** Lazy reconcile — integrate elapsed in-session game-time. */
   reconcileMetabolism(): void;
@@ -1207,15 +1223,18 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         }
         const route = NUTRIENT_ROUTING[tag];
         if (route) {
-          nutrientBefore += pool;
           const delta = Math.min(pool, route.absorbPerMin * stepMin);
           pools[tag] = pool - delta;
-          nutrientDrained += delta;
+          if (!route.trace) {
+            nutrientBefore += pool;
+            nutrientDrained += delta;
+          }
           // A null-reserve tag drains but delivers nowhere (tracked-but-
           // inert); a routed tag lands on its reserve when the body has
           // one (a body predating a stock simply does not fill it).
           if (route.reserve !== null && self.hasReserve(route.reserve)) {
-            self.adjustReserve(route.reserve, Quantity.of(delta, "%"));
+            const kept = route.reserve === "hydration" ? delta * this.waterKept() : delta;
+            self.adjustReserve(route.reserve, Quantity.of(kept, "%"));
           }
         } else {
           // A toxin tag: drain the un-absorbed dose into the burden at
@@ -1233,6 +1252,17 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         this.solidVolume = this.solidVolume * keep;
         this.liquidVolume = this.liquidVolume * keep;
       }
+    }
+
+    /**
+     * ⭐ How much of the water it takes in a body holds on to (food-and-drink
+     * D63): all of it while it has its salt, half with none. The rest runs
+     * through. Nobody is told; the thirst just goes more slowly.
+     */
+    private waterKept(): number {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve("salt")) return 1;
+      return 0.5 + 0.5 * Math.max(0, Math.min(1, this.reserveCurrent("salt") / 100));
     }
 
     /**
@@ -1836,6 +1866,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       phase: IngestPhase = "liquid",
       payload: BulkPayload | null = null,
       hostKg?: number,
+      share = 1,
     ): number {
       const requested = amount.rawValue();
       if (requested <= 0) return 0;
@@ -1846,7 +1877,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       if (phase === "solid") this.solidVolume += accepted;
       else this.liquidVolume += accepted;
 
-      this.routeIntake(material, accepted, payload, hostKg);
+      this.routeIntake(material, accepted, payload, hostKg, share);
       this.lastMealLabel = CraftingApi.blendName(payload, material);
       return accepted;
     }
@@ -1863,6 +1894,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       litres: number,
       payload: BulkPayload | null = null,
       hostKg?: number,
+      share = 1,
     ): void {
       const pools = this.digestionPools;
       // ⭐ By amount (D7): what the mouthful holds of each nutrient, against a
@@ -1885,9 +1917,9 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       const kg =
         hostKg ?? (litres * material.getDensity().rawValue()) / 1000;
       const swallowedKg = (litres * (material.getDensity().rawValue() || 1000)) / 1000;
-      for (const tox of MaterialApi.blendToxicity(payload, material, kg, swallowedKg)) {
+      for (const tox of MaterialApi.blendToxicity(payload, material, kg, swallowedKg / share)) {
         if (tox.amount <= 0) continue;
-        pools[tox.type] = (pools[tox.type] ?? 0) + tox.amount;
+        pools[tox.type] = (pools[tox.type] ?? 0) + tox.amount * share;
       }
       // ⭐⭐ **And the dissolved half, which scales with how much you
       // drank.** An authored tag is a dose per serving, so one
@@ -1918,7 +1950,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       for (const caustic of this.corrosivesIn(material, payload)) {
         caustic.corrodeOnContact(this as unknown as Stuff, {
           site: METABOLIC_DEFAULTS.MOUTH_SITE,
-          energy: Math.min(1, litres / METABOLIC_DEFAULTS.SIP_LITRES),
+          energy: Math.min(1, litres / share / METABOLIC_DEFAULTS.SIP_LITRES) * share,
           bare: true,
         });
       }
@@ -1927,7 +1959,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // pool; a pathogen is a population that has to be handed to the body
       // as something that GROWS. Same seam, one line apart, because this
       // is the one place food becomes body.
-      this.exposeToPathogens(payload);
+      this.exposeToPathogens(payload, share);
     }
 
     public corrosivesIn(material: Material, payload: BulkPayload | null): (Material & Acidity)[] {
@@ -1984,19 +2016,21 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * on it" and "you have eaten enough of them", and it is what makes
      * cooking-then-eating-promptly a real answer rather than a hope.
      */
-    protected exposeToPathogens(payload: BulkPayload | null): void {
+    protected exposeToPathogens(payload: BulkPayload | null, share = 1): void {
       const loads = payload?.pathogens;
       if (!loads) return;
-      this.takeInPathogens(loads, payload);
+      this.takeInPathogens(loads, payload, share);
     }
 
     /**
      * ⭐ A population handed to this body by any route (sanitation D19): the
      * meal's (`exposeToPathogens`, with its payload for the record), and a
      * dirty hand's in treatment (none). Each `infect` organism at or past its
-     * infectious dose starts (or worsens) an infection.
+     * infectious dose starts (or worsens) an infection. `share` is how much of
+     * a helping was swallowed: what is IN the food decides whether it infects,
+     * and how much of it went down decides how much of them there are.
      */
-    public takeInPathogens(loads: PathogenLoads, payload: BulkPayload | null = null): void {
+    public takeInPathogens(loads: PathogenLoads, payload: BulkPayload | null = null, share = 1): void {
       const self = this as unknown as MetabolicHost;
       const nowS = StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)
         ? WorldClockApi.getNow().rawValue()
@@ -2012,7 +2046,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           // than starting a second illness.
           existing.pathogenLoad = Math.min(
             1,
-            (existing.pathogenLoad ?? 0) + load,
+            (existing.pathogenLoad ?? 0) + load * share,
           );
           continue;
         }
@@ -2025,7 +2059,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           templatePath: path,
           stage: 0,
           elapsed: 0,
-          pathogenLoad: Math.min(1, load),
+          pathogenLoad: Math.min(1, load * share),
           symptomsAt: nowS + (behavior.incubationSec ?? 0),
           ...(carriedFrom ? { carriedFrom } : {}),
         });
@@ -2137,6 +2171,9 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           const held = (amounts[tag] ?? route.referenceMgPerKg) / route.referenceMgPerKg;
           out[tag] = (out[tag] ?? 0) + fraction * held;
         }
+        // What a tongue calls salty is the salt itself, in grams a kilogram.
+        const saltG = part.getTastes().find((t) => t.type === 'salty')?.amount ?? 0;
+        if (saltG > 0) out.salt = (out.salt ?? 0) + (fraction * saltG * 1000) / NUTRIENT_ROUTING.salt!.referenceMgPerKg;
       }
       return out;
     }

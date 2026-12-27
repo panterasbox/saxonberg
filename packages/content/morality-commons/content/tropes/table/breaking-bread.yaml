@@ -1,0 +1,15 @@
+key: breaking-bread
+title: Breaking Bread
+reference: ours
+# Two people who had not met sat and ate together. Each warms to the other as
+# their own plate is done, once: the second supper is only supper.
+cast:
+  eater: { is: person }
+  companion: { is: person, strangerTo: eater }
+plot:
+  - beat: share-meal
+    roles: { eater: eater, companion: companion }
+writes:
+  - { to: eater, trait: warmth, valence: 1 }
+  - { to: eater, regard: 3, of: companion }
+repeat: { window: 31536000, falloff: 0.01, per: companion }

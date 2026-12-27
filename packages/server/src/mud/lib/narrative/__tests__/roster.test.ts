@@ -304,6 +304,68 @@ describe('the commons tropes (sanitation)', () => {
 });
 
 /**
+ * ⭐ The table's tropes (food-and-drink W16): a little, and less each time; once
+ * for each pair who had not met; and nothing is told anybody.
+ */
+describe('the tropes of the table', () => {
+  const ANN = '/platform/agent/Avatar/ann';
+  const BO = '/platform/agent/Avatar/bo';
+  let regard: Array<[string, string, number]>;
+
+  beforeEach(() => {
+    regard = [];
+    for (const id of [ANN, BO]) {
+      const body = makeStuffAtPath(() => new Knower(), ROW, id);
+      vi.spyOn(body, 'adjustRegard').mockImplementation((of, by) => void regard.push([id, of.getIdentityPath() ?? '', by]));
+    }
+  });
+
+  async function raise(beat: string, roles: Record<string, string>, params: Record<string, BeatParam> = {}): Promise<void> {
+    const logic = StuffApi.singletonSync('/platform/idea/api/narrative', () => new NarrativeLogic());
+    const o: BeatOccurrence = Object.freeze({
+      beat, roles, params, witnesses: [], actId: `act-${ids++}`, causeId: null, at: 1, where: null, durable: false,
+    });
+    await asModule('/api/narrative#NarrativeApi', () => logic.occurred([o]));
+    await settle();
+  }
+  const traits = (key: string): unknown[] => rows('disposition_events').filter((r) => r.trope === key).map((r) => [r.disposition, r.valence]);
+
+  it('*Breaking Bread*: two strangers, once', async () => {
+    await raise('share-meal', { eater: ANN, companion: BO });
+    expect(regard).toEqual([[ANN, BO, 3]]);
+    expect(traits('breaking-bread')).toEqual([['warmth', 1]]);
+    await raise('share-meal', { eater: ANN, companion: BO });
+    expect(regard[1]![2]).toBeLessThan(0.05);
+  });
+
+  it('*The Host*: only somebody who could not have fed themselves', async () => {
+    const roles = { provider: ANN, provided: BO };
+    await raise('provide', roles, { kind: 'food', needy: false, sickened: false });
+    expect(regard).toEqual([]);
+    await raise('provide', roles, { kind: 'food', needy: true, sickened: false });
+    await raise('provide', roles, { kind: 'food', needy: true, sickened: false });
+    expect(regard).toEqual([[BO, ANN, 4], [BO, ANN, 2.4]]);
+    expect(traits('the-host')).toEqual([['generosity', 1], ['generosity', 0.6]]);
+  });
+
+  it("*The Cook's Thanks*: the cook's, and less each time", async () => {
+    await raise('finish-plate', { eater: ANN, cook: BO });
+    await raise('finish-plate', { eater: ANN, cook: BO });
+    expect(regard).toEqual([[BO, ANN, 2], [BO, ANN, 1.2]]);
+  });
+
+  it('*The Bad Meal* is a person’s now, too', async () => {
+    await raise('provide', { provider: ANN, provided: BO }, { kind: 'food', needy: false, sickened: true });
+    expect(regard).toEqual([[BO, ANN, -25]]);
+    expect(traits('the-bad-meal')).toEqual([]);
+  });
+
+  it('⭐ and nothing is told', () => {
+    for (const t of read('tropes/table')) expect(t.data.telling, t.path).toBeUndefined();
+  });
+});
+
+/**
  * ⭐⭐ A telling names only whom its chronicle's OWNER saw or knows
  * (sanitation, finalize audit — the earned-only disclosure): each owner's
  * own role reads them; another party reads the name the owner knows, else

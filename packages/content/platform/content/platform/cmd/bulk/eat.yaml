@@ -14,9 +14,17 @@ help: |
                     is a bowl to wash rather than a bowl that has
                     ceased to exist.
 
-  If a clean spoon, fork or table knife is in reach you use one — and
-  dirty it. If none is, you eat with your fingers, which works exactly
-  as well; cutlery is never a requirement.
+  Sit down, on anything, and it is a meal: it goes down a bite at a
+  time over a few minutes, and you can talk, look about, drink and
+  season it while you eat. `cancel`, standing up or walking off leaves
+  the rest where it is. A meal feeds you exactly as well as the same
+  food eaten on your feet, or with --quick, which takes it all at once.
+  Take it at once straight off the fire and it can burn your tongue.
+
+  Food in a dish is eaten with a clean spoon, fork or table knife if one
+  is in reach, which dirties it. If none is, you eat with your fingers,
+  which works exactly as well; cutlery is never a requirement. Bread, a
+  slice of something or an apple you hold in your hand.
 
   The target has to be edible, or be holding something edible, so you
   can't eat a rock or a lantern. For liquids, reach for `drink` or
@@ -25,6 +33,10 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
   - /lib/command/validators/requiresEmbodied
+options:
+  quick:
+    type: boolean
+    description: "Eat it all at once, even sitting down"
 args:
   - name: target
     type: object

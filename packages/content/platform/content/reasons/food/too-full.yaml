@@ -1,0 +1,5 @@
+# `eat` with no room for the first bite of it (or, eaten at once, for it all).
+facts:
+  food: thing
+says: "You're too full to eat {{ food | item }}."
+topic: act.deed

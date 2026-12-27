@@ -485,8 +485,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       litres: number,
       payload: BulkPayload | null = null,
       hostKg?: number,
+      share?: number,
     ): void {
-      super.routeIntake(material, litres, payload, hostKg);
+      super.routeIntake(material, litres, payload, hostKg, share);
       if (!this.producesWaste()) return;
       const kg = (litres * material.getDensity().rawValue()) / 1000;
       if (!(kg > 0)) return;

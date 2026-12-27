@@ -258,6 +258,7 @@ it reuses or generalizes.
 | N26 | `PinchMixin` + `PinchMeasure` (`S/lib/material/Pinch.ts`), `MixinApi.hasPinch`, material classes `Condiment`, `Sugar`; recipe key `pinch`; `Builds.reviseContribution`; `ToxinTag.maker`; `HedonicCurve.spoils` | capability · value class · classes · key · method · fields | — | W8. *Genuinely new* capability, in place of N16's field on `EdibilityMixin` (as N24 was). `reviseContribution` because a pinch in a pot being filled is not a contribution |
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; material class `FrozenFood`; `trade-dairying`'s `IceCream` | instance methods · a static the ceiling does not count · field · classes | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `PinchMixin` + `KineticMixin` on `EdibleHerb`; `PungentHerb` is `MouthfeelMixin` on it | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that, and nobody seasons with hay |
+| N29 | `DiningMixin` (`S/lib/metabolism/Dining.ts`) on `Character`, `MixinApi.isDining` (gated `Public`); `Helping` (`S/lib/metabolism/Helping.ts`); `Eating.helpingOf` · `sitDownTo` · `currentMeal`; `Portioned.beginPortion`; `Hygiene.touchFood`; `share` on `Metabolic.ingest`; `PromptOpts.lapsesInMs`; `ToxinBehavior.harmlessUnder`; settings `eating.mealMinS` · `mealMaxS` · `body.sweatSaltPerL`; `offer` conferred on a person | mixin · value class · methods · keys | *stopping a meal* | W16. `DiningMixin` is the plan's `MealingMixin`: a cat never sits to a meal (P2). `Helping` replaces the two arms of `eat`, so a bite and a meal cannot differ. `lapsesInMs` because nothing could withdraw a question; searched `api/prompt.ts`, `Interactive` |
 | N18 | `testharness palate-stage`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -780,6 +781,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   `burnt`. It is a meal when the body's posture is `sit`, `quick` is not set, and the body is `Engaged`
   (a person). Otherwise it is a bite: the whole portion at once, as today. An animal and Stew never reach the meal
   arm (the animal eats through `Bonded.eatFood`; a made body is refused before either).
+- ⚠ *D47–D51 as built (W16): the note under W16.*
 - **D47 — `MealEngagement`.** ⚠ *Durative, not sustained: § W0 — answers.* A `SustainedEngagement`, `type: 'eating'`, slots `{hands}`, `cancelable`,
   `interruptibleBy: {posture-changed}`, `replaceableBy` every activity type that claims `hands` and the combat
   participant type (the `OperationEngagement` precedent) — read from a registry-wide list if `replaceableBy`
@@ -900,6 +902,9 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 ### Water, tropes, the floor, tools
 
+- ⚠ *D63 as built: every body carries the stock and only a person's sweat spends it (a species row or field would have left 27 blanks in `lint:species-classes`);
+  no `sodium` amounts on rows: what food tastes salty with is the salt in it; and the cost is by the heat the sweat carried off, not by the hydration it was
+  charged, which is about two hundred times too little water (a 7 MJ day costs 1.7 points of hydration).*
 - **D63 — Salt.** Reserve `salt` (seeded full on the hominid kind; no floor effect). Sweat (`ThermalRegulation`'s
   shed, already priced in hydration) costs `body.sweatSaltPerL`; nutrient route `sodium` refills it from food by
   amount (D7). Hydration credited by a drink is multiplied by `0.5 + 0.5 × saltShare`. No word, no gauge (G11).
@@ -2492,6 +2497,48 @@ rows. *Tests:* `MealEngagement.test` (every row of D49; bites sum to the portion
 `lint:act-effort` (a meal declares no effort). *Depends on:* W3, W7. *Commit:* `feat(food): the meal — bite by bite,
 sitting down; feeding a person; salt`.
 
+**W16 done (2026-12-27).** Sitting down to food is a meal: a bite at a time, three to twelve of them, the room told twice. Food held out to a person is asked about; salt is sweated and eaten.
+
+*What changed, against D46–D51, D63, D64, D71:*
+- **One path.** `EatingMixin.eat` takes a `Helping` (one sitting's share, off a solid or out of a dish) and swallows it whole or in shares, so a bite and a meal cannot feed differently. ⚠ A dose by the serving, a germ and a caustic used to
+  land whole on every `ingest`: ten bites would have been ten helpings of whatever was in it. `ingest` takes the mouthful's `share` of its helping.
+- **The meal is a person's**, `DiningMixin` on `Character` (the plan's fallback cut, taken at once: a cat never sits to one). `lint:mixin-clusters` is unmoved at 44.
+- **A fight does not take the hands.** Combat holds `body`, so `replaceableBy` never sees it (D49 had it wrong): the diner ends its own meal in `onSessionEntered`. Walking off ends it *before* the crossing, or the next room heard who left the rest.
+- **Hands already full** (a craft step running) is no refusal: it goes down at once, as before.
+- **The words.** A dish is *a bowl of hearty stew*, its vessel and its name, and *the hearty stew* after; a portion is *a slice of red pizza* and *the slice*; a slice carried off is still *the slice*. What is bigger than a sitting ends with the approved *You leave the
+  rest of the ham.*, which is true; a pizza the others finished says the approved *There's no pizza left.*
+- **A utensil only for what comes in a dish**, or when one is named (`eat ham with fork`). **Dirty fingers** go into the food (`Hygiene.touchFood`): gut organisms only, and a dish remembers whose hand, which is drive 28.
+- **`offer` was nobody's**: only a kept animal conferred it, so in a room with no animal the word was unknown. A person has it now. A question can lapse (`PromptOpts.lapsesInMs`); nothing could withdraw one.
+- **NPCs.** The house's card goes back in a `finally`. A plate served to somebody sitting stays until the meal is over (`onMealOver`); eating is not hungry, so nobody buys a second supper mid-supper; a hand at work eats `--quick`, and lets a scalding dish stand first. ⚠ A hungry hand on its
+  feet with nowhere to sit eats on its feet: nobody looks for a chair.
+- **Beats** (v4) and three trope rows with the bad meal's, in `tropes/table/` (the folder was full). *The Empty Chair*'s row is W17's; its beat is in the list.
+- **Label:** a condition row may say `harmlessUnder`; salt-poisoning's is 20 g.
+
+*Decided, and by what:* the trope sizes (the shipped `the-gift`, 1 and 2, is the yardstick); *The Cook's Thanks* writes the eater a quarter-point of warmth, because a trope can only diminish on a trait it wrote (D17) and R5 says *less each time*; no trope of the table is told in a chronicle (no words were
+approved); a rattled eater's meal is not stretched (it is no work, and the line is not listed); crumbs fall at the start, on the same line as before; an uncut pizza is pulled ragged as somebody starts on it.
+
+*Seen* (own port; the bowls handed over, nothing else staged):
+```
+> eat stew       You settle in with a bowl of hearty stew. ⏎ It tastes faintly salty and faintly sweet. It goes down well.          (the room) … sits down to a bowl of hearty stew.
+(4 min 43 s)     You finish the hearty stew.
+> eat stew       You're already eating the hearty stew.        > look …   … is eating a bowl of hearty stew. … Now: seated on …, eating.
+> stand          You leave the rest of the hearty stew. ⏎ You stand up.       (the room) … leaves the rest.
+> eat stew --quick   You eat a thick brown stew of roots and meat with a spoon. ⏎ You hurry a mouthful of the hearty stew, and it burns your tongue.      > taste stew   … Your tongue is too sore to taste much.
+> go northwest   You leave the rest of the hearty stew. ⏎ (the market square)       (the room) … leaves the rest. ⏎ … walks northwest.
+> offer stew to …    You hold out the hearty stew to a human. ⏎ A human takes a mouthful. | … shakes their head. | (30 s) … doesn't take it. | (asleep) … can't eat right now.
+> offer loaf to stew     "I have no use for it," Stew says. "Thank you."       > offer loaf to cat     You set a loaf of bread down. It waits until you step back.
+(Dave, hungry, at his desk, with a loaf of his own) Dave the Barkeep goes to find something to eat. ⏎ Dave the Barkeep sits down to a slice of bread. ⏎ (3 min 12 s) Dave the Barkeep finishes the slice.      > look loaf   … Seven ragged slices are left.
+```
+⚠ *An offer's refusals are in the asker's own words for them* (`offerTerms(food, asker)`): the world told a stranger the true name of somebody asleep, because a reason row's `| item` reads the name and not the acquaintance. The shipped rows that say a person that way (`cannot-consent`, `Nobody can make … do that`) do the same.
+A bowl at 352 K in a winter café (about 278 K) is under 345 in some forty real seconds and 311 after seventy-five; it is cold before a full meal is over there. In a warm room it stops at the room.
+
+*For W17:* the table a meal was at is `Dining`'s `Sitting.board`; raise `leave-place` from `DiningMixin.finished`, beside the others. The `declines` join has a second place: `NPC.wouldTake`. *For W18:* Stew's *You can't eat.* and *I have no use for it* ship. *For W19:* steps 24–29 go by `hand()` with
+`interiorPayload: { recipeId, makeup }`; `awaitPrompt` answers dismissals too, so filter on `prompt-confirm`. *For wearables' merge:* the vocabulary is 4 here; whichever lands second takes the next number and joins the lists.
+
+⛔ **For the owner (W16).** (1) The grocer on Market Street is **trade only**: the waterskin is on its shelf at 3 zorkmids and a person on their own money is told *TRADE ONLY*, so nobody can buy one for themselves. Proposed: the waterskin (and nothing else there) sells to anybody. (2) The waterskin's
+description is new. (3) If the tropes of the table should be told, proposed: *{{ eater }} and {{ companion }} ate together, and had not met.* · *{{ host }} fed {{ guest }}, who had nothing.* · nothing for the cook's thanks. (4) Sea water's poison cannot harm anybody: 35 g of salt over 70 kg is 0.5 against a
+first band of 8 (shipped, not mended here).
+
 **W17 — diet and the table.** D61, D62. *Files:* `diet.yaml` + three controllers and rows, `arrange.yaml` +
 controller and row, `S/lib/metabolism/Dietary.ts` (+ `Mixins.Dietary`, `Character`), `S/lib/spatial/PlaceSetting.ts`, the kind row, the catalogue, setting rows,
 `LawCatalogue`'s `NORM_KEYS`, reason rows, help topics. *Tests:* `Dietary.test` (the gate from another room; the
@@ -2536,7 +2583,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W13a~~ | done | about 2 h 15 min, of the 3 given | measured, on a box at load 3–17 with one to three siblings: reading in 20 min; the rows and the mechanism 40 min; server `tsc` 4 min 18 s and 4 min 53 s; the census 2 min to 4 min; four boots after `reset:db`, 6 to 9 min; `test:near` scoped to the wave 17 min for 404 server files and two packs (one red: `check-soak-drives`, known); ten packs' vitest 6 min. The world earned its boots: the set butter, the burnt soup and the oven's reach showed only there. ⚠ A half-day's clock jump took 2 to 4 min beside `test:near` |
 | ~~W13b~~ | done | about 2 h, of the 2 h 30 min given | measured, on a box at load 3–18 with two siblings: reading in 10 min; the rows 25 min; server `tsc` 6 min 50 s beside a sibling's and 3 min 43 s; the census 2 to 4 min; two boots after `reset:db` 10 and 13 min beside our own lints; ten packs' vitest 20 min one after another; `test:near` scoped to the wave 12 min for 294 server files and two packs (one red: `check-soak-drives`, known). Two test-fixtures files timed out at load 18 and pass alone. ⚠ A row that `extends:` a row of a pack its own does not depend on fails that whole pack at boot, and `lint:pack-extends` says so in seconds: run it before a boot |
 | ~~W14 + W15~~ | done | about 2 h 10 min, of the 3 given | measured together, on a box at load 4–17 with two siblings: reading in 20 min, both waves written in 30; the census 1 min 37 s; server `tsc` 4 min 21 s, 5 min 24 s and 5 min 32 s; seven boots, 5 min on the kept database and 6 to 7 after `reset:db`, one of 16 beside `test:near`; a day's clock jump 90 s to 2 min; `test:near` scoped to the two 31 min for 735 server files (two reds: the count of collections, mended, and `check-soak-drives`, known); eight packs' vitest 8 min; about 90 lint gates 25 min. ⚠ A red server run ends `test:near` before the packs: run them by hand. What cost most was the world, and it was worth it: nobody raised, nobody able to pay, no maker for an NPC's order, a glass never quite empty |
-| W16–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W16~~ | done | about 3 h | its verification is still running; the cost follows |
+| W17–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

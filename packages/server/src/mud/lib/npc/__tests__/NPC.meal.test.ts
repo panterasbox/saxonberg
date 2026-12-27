@@ -9,6 +9,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NPC } from '../NPC';
+import Dish from '../../../platform/thing/Dish';
 import Provision from '../../../platform/thing/Provision';
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import type Material from '../../material/Material';
@@ -16,6 +17,7 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../quantity';
+import { PerceptionApi } from '../../../api/perception';
 import { BankingApi } from '../../../api/banking';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -174,6 +176,16 @@ describe('⭐⭐ what they would have', () => {
     expect(issued).toHaveBeenCalledWith('acct', expect.any(Number), p);
   });
 
+  it('⭐ …and turned back whatever comes of the purchase: a throw does not leave the house’s bills on their wages', async () => {
+    menu.selling = [drink('coffee', 3)];
+    const p = patron(() => {
+      throw new Error('the bar is on fire');
+    });
+    await expect(p.orderRound()).rejects.toThrow('on fire');
+    expect(paid).toEqual(['acct']);
+    expect(paysFrom).toBe('house');
+  });
+
   it('takes nothing off the menu it cannot afford, however much it likes it', async () => {
     menu.selling = [drink('champagne', 11), drink('coffee', 3)];
     const p = patron();
@@ -234,5 +246,63 @@ describe('⭐⭐ what they would have', () => {
     p.recordExposure([], { dish: 'hearty-stew', liked: -0.1 });
     await p.orderRound();
     expect(lines).toEqual([`order hearty-stew off #${menu.stuffId}`]);
+  });
+});
+
+describe('⭐ and how they eat it (food-and-drink W16)', () => {
+  let hall: Location;
+  let lines: string[];
+  let hot: boolean;
+
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    lines = [];
+    hot = false;
+    vi.spyOn(PerceptionApi, 'modalityByName').mockReturnValue({ scalds: () => hot, flavorOf: () => undefined } as never);
+    hall = makeStuffAtPath(() => new Location(), '/test/npc-eats/place/hall');
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  function served(): { p: NPC; bowl: Dish } {
+    const p = makeStuffAtPath(() => new NPC(), HAND) as NPC;
+    p.setMass(Quantity.of(70, 'kg'));
+    ContainmentApi.move(p as never, hall as never);
+    const bowl = makeStuff(() => new Dish());
+    vi.spyOn(bowl, 'getContainer').mockReturnValue(p as never);
+    vi.spyOn(p, 'getCarriedContents').mockReturnValue([bowl]);
+    vi.spyOn(p, 'forceCommand').mockImplementation(async (line: string) => void lines.push(line));
+    return { p, bowl };
+  }
+
+  it('sitting, the plate stays in front of them until the meal is over', async () => {
+    const { p, bowl } = served();
+    p.setPosture('sit');
+    const at = vi.spyOn(p, 'currentMeal').mockReturnValue({ food: bowl, named: 'a bowl of stew', noun: 'stew' });
+    await p.haveServing({ thing: bowl, eaten: true });
+    expect(lines).toEqual([`eat #${bowl.stuffId}`]);
+    // Eating is what it is doing about its hunger; it does not go and buy another.
+    p.adjustReserve('satiation', Quantity.of(-90, '%'));
+    expect(p.discomfort('hunger').band).toBe('idle');
+    at.mockReturnValue(null);
+    expect(p.discomfort('hunger').band).toBe('critical');
+    await p.onMealOver(bowl, 'finished');
+    expect(lines).toEqual([`eat #${bowl.stuffId}`, `drop #${bowl.stuffId}`]);
+  });
+
+  it('⭐ at work it eats on its feet, and lets what would burn it stand', async () => {
+    const { p, bowl } = served();
+    vi.spyOn(p, 'shiftState').mockReturnValue('on-shift');
+    p.adjustReserve('satiation', Quantity.of(-90, '%'));
+    hot = true;
+    await p.haveServing({ thing: bowl, eaten: true });
+    expect(lines).toEqual([]);
+    expect(await p.seeTo('hunger')).toBe(true);
+    expect(lines).toEqual([]);
+    hot = false;
+    expect(await p.seeTo('hunger')).toBe(true);
+    expect(lines[0]).toBe(`eat #${bowl.stuffId} --quick`);
   });
 });

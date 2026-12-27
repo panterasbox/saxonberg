@@ -680,6 +680,7 @@ export const Mixins = {
   Elimination: 'EliminationMixin',
   // ⭐ The act of eating (`eat`), carved off digestion at controllers-are-io.
   Eating: 'EatingMixin',
+  Dining: 'DiningMixin',
   NutritionLabel: 'NutritionLabelMixin',
   // The derived taste reading, projected through the taster's own
   // competence in the discipline that MADE the thing.
@@ -1261,6 +1262,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   HandlingMixin: "{} isn't an animal you can work with",
   ProducingMixin: '{} does not give anything',
   BondedMixin: "{} isn't an animal that can be kept",
+  DiningMixin: "{} isn't somebody who eats",
   FeederMixin: "{} isn't something an animal can feed from",
   CultivableMixin: "{} isn't ground you can plant in",
   GrowingMixin: "{} isn't growing",

@@ -220,6 +220,8 @@ export const THERMAL_DEFAULTS = {
   COLD_SPEND_MAX_BASAL_MULT: 3,
   /** Hot-side water spend (hydration %-points per game-min per K of gap). */
   HEAT_SPEND_PER_DEGREE: 0.06,
+  /** What a kilogram of sweat carries off as it dries, J: water's latent heat at skin temperature. */
+  SWEAT_LATENT_J_PER_KG: 2_430_000,
   /**
    * ⭐⭐ **How fast a body can shed an internal heat load**, in watts.
    *

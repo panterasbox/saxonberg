@@ -35,6 +35,8 @@ import { UNCAPPED } from '../credential/Credential';
 import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
 import type { Stuff } from '../stuff/Stuff';
+import type { MealEnd } from '../metabolism/MealEngagement';
+import type { OfferAnswer } from '../metabolism/Dining';
 import type { Fare, PricedOffer } from '../commerce/PricedOffer';
 import type { Flavor } from '../perception/Flavor';
 import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
@@ -511,6 +513,8 @@ export class NPC extends NPCBase {
       if (self.isShivering()) return new Urgency('wanted', 'shivers, and looks about for somewhere warm');
       return new Urgency('idle');
     }
+    // Eating is what it is doing about it; the reserve comes up behind the plate.
+    if (kind === 'hunger' && this.currentMeal() !== null) return new Urgency('idle');
     if (!MixinApi.isReserved(self)) return new Urgency('idle');
     const key = kind === 'thirst' ? 'hydration' : 'satiation';
     const level = self.reserves[key]?.currentValue ?? 100;
@@ -599,6 +603,13 @@ export class NPC extends NPCBase {
     await this.riseFromBed();
     if (kind === 'cold' && (await this.dress())) return true;
     if (kind === 'hunger') {
+      // What it was served too hot to eat on its feet, and has stood since.
+      const waiting = this._tooHot;
+      if (waiting !== null && !waiting.isDestroyed() && this.nearToHand().includes(waiting)) {
+        await this.haveServing({ thing: waiting, eaten: true });
+        return true;
+      }
+      this._tooHot = null;
       // A loaf is several meals (food-and-drink D8): the rest of the one it
       // bought comes before buying another.
       const kept = this.keptMeal();
@@ -1178,18 +1189,23 @@ export class NPC extends NPCBase {
   private async obtain({ board, fare }: Choice): Promise<Stuff | null> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isCommandGiver(self)) return null;
-    const putBack = await this.payOwnWay();
     const had = new Set(this.nearToHand().map((x) => x.stuffId));
-    if (fare.kind === 'good') {
-      // By its line's own word: `loaf` would buy whichever loaf came first.
-      const line = (fare.good.getTemplatePath() ?? '').split('/').pop() ?? '';
-      await self.forceCommand(`buy ${CommandLineApi.word(line)} from #${board.stuffId}`);
-    } else {
-      // Not forced: an order finds who it is for and who makes it through the
-      // acting author, which a forced frame never has (`cellars`' finding).
-      await self.executeCommand(`order ${CommandLineApi.word(fare.recipeId)} off #${board.stuffId}`);
+    const putBack = await this.payOwnWay();
+    try {
+      if (fare.kind === 'good') {
+        // By its line's own word: `loaf` would buy whichever loaf came first.
+        const line = (fare.good.getTemplatePath() ?? '').split('/').pop() ?? '';
+        await self.forceCommand(`buy ${CommandLineApi.word(line)} from #${board.stuffId}`);
+      } else {
+        // Not forced: an order finds who it is for and who makes it through the
+        // acting author, which a forced frame never has (`cellars`' finding).
+        await self.executeCommand(`order ${CommandLineApi.word(fare.recipeId)} off #${board.stuffId}`);
+      }
+    } finally {
+      // ⚠ Whatever came of it: a card left turned has a purchasing hand paying
+      // the house's bills out of its own wages.
+      putBack();
     }
-    putBack();
     const came = this.nearToHand().find((x) => !had.has(x.stuffId) && this.isServing(x, fare));
     if (!came) this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
     return came ?? null;
@@ -1253,11 +1269,53 @@ export class NPC extends NPCBase {
     return choice && came ? { thing: came, eaten: isEaten(choice.fare) } : null;
   }
 
-  /** Eat or drink what was served, and set down the glass or the plate for the house to find. */
+  /**
+   * Eat or drink what was served, and set down the glass or the plate for the
+   * house to find. ⭐ Sitting, a plate is a meal, had like anybody's, and it is
+   * cleared when the meal is over ({@link onMealOver}). A hand at its work eats on
+   * its feet, and waits for what would burn its tongue.
+   */
   public async haveServing({ thing, eaten }: Serving): Promise<void> {
     const self = this as unknown as Stuff;
     if (thing.isDestroyed() || !MixinApi.isCommandGiver(self) || !this.nearToHand().includes(thing)) return;
-    await self.forceCommand(`${eaten ? 'eat' : 'drink'} #${thing.stuffId}`);
+    const working = this.shiftState() === 'on-shift';
+    const hurried = working || this.getPosture() !== Postures.Sit;
+    if (eaten && hurried && this.wouldScald(thing)) {
+      this._tooHot = thing;
+      return;
+    }
+    this._tooHot = null;
+    await self.forceCommand(`${eaten ? 'eat' : 'drink'} #${thing.stuffId}${eaten && working ? ' --quick' : ''}`);
+    if (this.currentMeal() === null) await this.clearAway(thing);
+  }
+
+  /** A dish they were served and are letting stand (transient). */
+  private _tooHot: Stuff | null = null;
+
+  private wouldScald(food: Stuff): boolean {
+    return (PerceptionApi.modalityByName('taste') as TasteModality).scalds(food);
+  }
+
+  /** ⭐ The plate goes down when the meal is done, and never before. */
+  public override async onMealOver(food: Stuff, how: MealEnd): Promise<void> {
+    await super.onMealOver(food, how);
+    await this.clearAway(food);
+  }
+
+  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it. */
+  public override async wouldTake(food: Stuff, _from: Stuff, _named: string): Promise<OfferAnswer> {
+    const self = this as unknown as Stuff;
+    if (this.discomfort('hunger').band !== 'idle') return 'taken';
+    if (!MixinApi.isPalate(self)) return 'refused';
+    await self.settleMouthful(food);
+    const taste = PerceptionApi.modalityByName('taste') as TasteModality;
+    return self.expectedLiking(self.dishOf(food), taste.flavorOf(food)) > 0 ? 'taken' : 'refused';
+  }
+
+  /** Set down what it was served in, if it is holding it. */
+  private async clearAway(thing: Stuff): Promise<void> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isCommandGiver(self)) return;
     // Done with it, whatever is left in it: a melting cube, or more than they had room for.
     if (thing.isDestroyed() || !MixinApi.isBulkable(thing) || !MixinApi.isContainable(thing)) return;
     if (thing.getContainer()?.stuffId !== self.stuffId) return;

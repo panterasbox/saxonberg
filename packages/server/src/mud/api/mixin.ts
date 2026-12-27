@@ -136,6 +136,7 @@ import type { LoadBearing } from '../lib/encumbrance/LoadBearing';
 import type { Metabolic } from '../lib/metabolism/Metabolic';
 import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
+import type { Dining } from '../lib/metabolism/Dining';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
 import type { Thermal } from '../lib/thermal/Thermal';
@@ -1795,6 +1796,12 @@ export class MixinApi {
   /** ⭐ A body that eats (`EatingMixin`) — what the `eat` verb asks. */
   public static isEating(obj: Stuff): obj is Stuff & Eating {
     return this.hasMixin(obj, Mixins.Eating);
+  }
+
+  /** ⭐ A person, who sits down to a meal and may be offered one (`DiningMixin`). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isDining(obj: Stuff): obj is Stuff & Dining {
+    return this.hasMixin(obj, Mixins.Dining);
   }
 
   public static isMetabolic(obj: Stuff): obj is Stuff & Metabolic {

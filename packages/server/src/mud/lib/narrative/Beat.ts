@@ -24,7 +24,7 @@
  */
 
 /** ⭐ The vocabulary's version — bump it with any change to {@link DETECTED_BEATS}. */
-export const BEAT_VOCABULARY_VERSION = 3;
+export const BEAT_VOCABULARY_VERSION = 4;
 
 /** A detected beat's shape: the roles it binds, and whether a ledger keeps it. */
 export interface BeatShape {
@@ -106,7 +106,27 @@ export const DETECTED_BEATS = Object.freeze({
   provide: {
     roles: ['provider', 'provided'],
     durable: false,
-    description: 'someone fed or comforted a kept animal',
+    description:
+      'someone fed or comforted a kept animal, or fed a person — from their own hand, or with a dish they made or ' +
+      'bought and the other finished (v4); params `kind`, `sickened`, and for a person `needy`: hungry, with nothing ' +
+      'to buy food with',
+  },
+  'share-meal': {
+    roles: ['eater', 'companion'],
+    durable: false,
+    description:
+      'someone finished a meal sitting with another who ate — from one dish, or at one table, or on the ground ' +
+      'together (v4)',
+  },
+  'finish-plate': {
+    roles: ['eater', 'cook'],
+    durable: false,
+    description: 'someone ate all of what another made, and the cook was there to see it (v4)',
+  },
+  'leave-place': {
+    roles: ['host', 'absent'],
+    durable: false,
+    description: 'someone laid a place at a table for one who is gone (v4)',
   },
   tell: {
     roles: ['teller', 'told'],

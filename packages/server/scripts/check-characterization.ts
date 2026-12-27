@@ -16,7 +16,7 @@
  *   - files calling `NarrativeApi.occurred(` — the NON-durable beat seats
  *     (a kept animal, a listener's memory, the blood bank; since sanitation
  *     W6 the dirt, the hands and an illness's source; since W7 a shift's
- *     end) — ceiling 7;
+ *     end; since food-and-drink a person's meal) — ceiling 8;
  *     every durable beat arrives as its own saved row (`recorded`), and
  *     build 2's incident memory retires these;
  *   - and, as data, `verb: regard` dialogue effects in content rows —
@@ -68,9 +68,14 @@ export const REGARD_EFFECT_ROW_CEILING = 13; // master merge (sanitation !918, 2
  *     tally, the seat's `keeps` and the employer; its only caller is the
  *     employment engine (`EmploymentLogic`, at `clock off` and at a rostered
  *     hand's shift end in the roster tick).
+ *   - lib/metabolism/Dining.ts — ⚠ raised 7 → 8 by food-and-drink W16 (D64,
+ *     agreed with the plan): a meal finished (`share-meal`, `finish-plate`,
+ *     `provide`) or a mouthful taken from a hand (`provide`). The eater's body
+ *     is the one object holding eater, cook, company and giver at that moment;
+ *     its callers are its own meal's end and its own answer to an offer.
  * None is a controller, an Api or a pack.
  */
-export const NON_DURABLE_SEAT_CEILING = 7;
+export const NON_DURABLE_SEAT_CEILING = 8;
 
 const MATCHER = 'packages/server/src/mud/platform/idea/api/NarrativeLogic.ts';
 const RENOWN_OWNERS = new Set([

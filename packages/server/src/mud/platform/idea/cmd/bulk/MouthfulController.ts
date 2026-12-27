@@ -19,6 +19,13 @@ export default abstract class MouthfulController<M extends CommandModel> extends
     return `the ${GrammarApi.withoutArticle(appearance) || 'drink'}`;
   }
 
+  /** What it tastes of, to somebody taking their time over it. */
+  protected static tastesLine(savor: Savor | undefined): string {
+    if (savor === undefined || savor.sore) return '';
+    const tastes = savor.tastePhrases();
+    return tastes.length > 0 ? `It tastes ${GrammarApi.joinList(tastes)}.` : 'It tastes of very little.';
+  }
+
   /** How it went down, for this person. It feeds you either way. */
   protected static wentDownLine(savor: Savor | undefined, hungerHelped: boolean): string {
     if (savor?.sore) return ' Your tongue is too sore to taste much.';

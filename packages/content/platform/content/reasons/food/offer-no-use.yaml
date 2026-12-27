@@ -1,0 +1,5 @@
+# Food held out to a made body, which runs on none (food-and-drink G8): Stew.
+facts:
+  who: text
+says: "\"I have no use for it,\" {{ who }} says. \"Thank you.\""
+topic: act.deed

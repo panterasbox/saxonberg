@@ -215,6 +215,17 @@ describe("eating with cutlery (AC11a)", () => {
     expect(self!).toContain("with a spoon");
   });
 
+  it("⭐ nobody takes a fork to what is held, unless they ask for one", async () => {
+    const fork = utensil("fork", loc);
+    const me = eater as unknown as Stuff;
+    const inReach = { ...cutleryReachableBy(me, loc), defaulted: true };
+    const ctx$ = ctxFor(me, loc);
+    await TestHarnessApi.actAs(me, () =>
+      makeStuff(() => new EatController()).execute({ target: one(apple(loc), "apple"), with: inReach } as never, ctx$));
+    expect(self!).toContain("with your fingers");
+    expect(fork.isSoiled()).toBe(false);
+  });
+
   it("the preference order is the vocabulary's order", async () => {
     expect([...UTENSIL_KINDS]).toEqual(["spoon", "fork", "table-knife"]);
     utensil("table-knife", loc);
@@ -325,6 +336,47 @@ describe('⭐ eating a MEAL out of the dish it came in', () => {
     expect((eater2.digestionPools.carb ?? 0)).toBeGreaterThan(0);
     expect(dish.isDestroyed()).toBe(false);
     expect(dish.getBulk('interior').getAmount().rawValue()).toBeCloseTo(0, 6);
+  });
+
+  it('⭐ …and what comes in a dish is eaten with the spoon in reach, asked for or not', async () => {
+    utensil('spoon', loc2);
+    const me = eater2 as unknown as Stuff;
+    const ctx$ = ctxFor(me, loc2);
+    await TestHarnessApi.actAs(me, () =>
+      makeStuff(() => new EatController()).execute(
+        { target: one(servedDish(loc2) as unknown as Stuff, 'stew'), with: { ...cutleryReachableBy(me, loc2), defaulted: true } } as never,
+        ctx$,
+      ));
+    expect(self!).toContain('with a spoon');
+  });
+
+  it('⭐ hurried off the fire it burns the tongue, and says so after how it tasted', async () => {
+    vi.spyOn(eater2, 'takeMouthful').mockReturnValue({ sore: false, liking: { score: 0.8, word: 'delicious' }, tastePhrases: () => ['salty'] } as never);
+    vi.spyOn(eater2, 'settleMouthful').mockResolvedValue();
+    const scald = vi.spyOn(eater2, 'scaldTongue').mockReturnValue(true);
+    const me = eater2 as unknown as Stuff;
+    const ctx$ = ctxFor(me, loc2);
+    await TestHarnessApi.actAs(me, () =>
+      makeStuff(() => new EatController()).execute({ target: one(servedDish(loc2) as unknown as Stuff, 'stew') } as never, ctx$));
+    expect(scald).toHaveBeenCalledTimes(1);
+    expect(self!).toBe('You eat an apple with your fingers. It is delicious.\nYou hurry a mouthful of the apple, and it burns your tongue.');
+  });
+
+  it('⭐ sat down to, it says how it starts and what it tastes of', async () => {
+    const meal = { kind: 'engagement-started', engagementId: 'm', engagementType: 'eating', startedAt: 0, cancelable: true };
+    vi.spyOn(eater2, 'eat').mockResolvedValue({
+      ok: true, fromDish: true, what: 'a bowl of onion soup', foodName: 'a bowl', utensil: null, meal,
+      savor: { sore: false, liking: { score: 0.8, word: 'delicious' }, tastePhrases: () => ['savory', 'a little sweet'] },
+      hungerHelped: false,
+    } as never);
+    const me = eater2 as unknown as Stuff;
+    const ctx$ = ctxFor(me, loc2);
+    const note = vi.spyOn(ctx$, 'note');
+    await TestHarnessApi.actAs(me, () =>
+      makeStuff(() => new EatController()).execute({ target: one(servedDish(loc2) as unknown as Stuff, 'soup') } as never, ctx$));
+    expect(self!).toBe('You settle in with a bowl of onion soup.\nIt tastes savory and a little sweet. It is delicious.');
+    expect(peers!).toMatch(/ sits down to a bowl of onion soup\.$/);
+    expect(note).toHaveBeenCalledWith(meal);
   });
 
   it('and cutlery narrates on this arm too', async () => {

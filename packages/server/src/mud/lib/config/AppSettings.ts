@@ -2493,6 +2493,12 @@ export const AppSettingKeys = {
   eatingStoneColdK: "eating.stoneColdK",
   /** Eating — how long a burnt tongue stays sore, game seconds. */
   eatingSoreTongueS: "eating.soreTongueS",
+  /** The points of its salt a liter of sweat costs a person. */
+  bodySweatSaltPerL: "body.sweatSaltPerL",
+  /** Eating — the shortest and the longest a full helping takes somebody who
+   * sits down to it, game seconds. */
+  eatingMealMinS: "eating.mealMinS",
+  eatingMealMaxS: "eating.mealMaxS",
 
   /*
    * Wiki — the render budget (docs/subsystems/wiki.md).
@@ -3721,6 +3727,9 @@ export const AppSettingTiers: Readonly<
   eatingScaldingK: "B",
   eatingStoneColdK: "B",
   eatingSoreTongueS: "B",
+  bodySweatSaltPerL: "B",
+  eatingMealMinS: "B",
+  eatingMealMaxS: "B",
   wikiRenderSnippetDepth: "B",
   wikiRenderMaxSnippets: "B",
   wikiRenderMaxComponents: "B",

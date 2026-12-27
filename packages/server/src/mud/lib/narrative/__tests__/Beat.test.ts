@@ -8,8 +8,8 @@ import { describe, it, expect } from 'vitest';
 import { BEAT_VOCABULARY_VERSION, DETECTED_BEATS, DETECTED_BEAT_NAMES } from '../Beat';
 
 describe('the beat vocabulary (D29)', () => {
-  it('is version 3, and exactly these beats with these roles', () => {
-    expect(BEAT_VOCABULARY_VERSION).toBe(3);
+  it('is version 4, and exactly these beats with these roles', () => {
+    expect(BEAT_VOCABULARY_VERSION).toBe(4);
     expect(
       Object.fromEntries(DETECTED_BEAT_NAMES.map((b) => [b, [...DETECTED_BEATS[b].roles, DETECTED_BEATS[b].durable]])),
     ).toEqual({
@@ -27,6 +27,9 @@ describe('the beat vocabulary (D29)', () => {
       abandon: ['abandoner', 'charge', true],
       resolve: ['resolver', true],
       provide: ['provider', 'provided', false],
+      'share-meal': ['eater', 'companion', false],
+      'finish-plate': ['eater', 'cook', false],
+      'leave-place': ['host', 'absent', false],
       tell: ['teller', 'told', false],
       soil: ['soiler', 'affected', false],
       tidy: ['tidier', 'for', false],

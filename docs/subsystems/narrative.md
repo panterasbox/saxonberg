@@ -66,8 +66,9 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION` — **3** since the commons' `soil` · `tidy` · `trace` joined (sanitation
-W6; **2** was `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
+(`BEAT_VOCABULARY_VERSION` — **4** since the table's `share-meal` · `finish-plate` · `leave-place` joined and a person may be
+`provide`d for (food-and-drink W16); **3** was the commons' `soil` · `tidy` · `trace` (sanitation
+W6), **2** `resolve`, pinned by a test; the Standard Model's measurement surface). The detected
 beats:
 
 | beat | roles | from |
@@ -77,7 +78,10 @@ beats:
 | `harm` · `kill` · `yield` · `spare` · `abandon` | per the row | the harm ledger |
 | `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
 | `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
-| `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
+| `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal, or since v4 a person fed by hand or from a dish somebody else made or bought; a listener's memory). Params `kind`, `sickened`, and for a person `needy`: hungry, with nothing to buy food with |
+| `share-meal` (v4) | eater · companion | non-durable: a meal finished sitting with another who ate, from one dish, at one table or on the ground (`DiningMixin`) |
+| `finish-plate` (v4) | eater · cook | non-durable: a plate cleared with its cook there to see it (`DiningMixin`) |
+| `leave-place` (v4) | host · absent | non-durable: a place laid for one who is gone |
 | `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm — its holder's house rule (`norm:`), else *marked* where a toilet stands — by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house rules say staff wash there). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
 | `tidy` (v3) | tidier · for | non-durable: somebody cleaned dirt somebody else left — a wash, a sweep, a flush that takes a remembered deposit (`SoilableMixin`). Params `accident` (the dirt's own mark — the limit, a body's blood), `onShift` (the cleaner is on shift for a house operating the place), `norm`, `place` |
 | `trace` (v3) | carrier · sick | non-durable: an infection that remembers whose hands put it into the food (`carriedFrom`, stamped at exposure from the payload's `handCarried`) is traced to them as its symptoms begin (`VitalsMixin`), once. Param `organism` |
@@ -95,8 +99,8 @@ ledger has its own chokepoint. A new ledger joins by implementing
 above plus the moderation record (`ModerationEvent`), whose beat is read on
 save only — nothing looks back at a `resolve`. ⚠ The non-durable beats (`provide`, `tell`, asserted, the
 blood gift — whose shortage only the bank knows — and the commons' `soil` · `tidy` · `trace`) enter by
-`NarrativeApi.occurred`, gated to their six seats (`BondedMixin`, `BeliefStoreMixin`,
-`DonationBankMixin`, `SoilableMixin`, `HygieneMixin`, `VitalsMixin` — each the one object whose own
+`NarrativeApi.occurred`, gated to their eight seats (`BondedMixin`, `BeliefStoreMixin`,
+`DonationBankMixin`, `SoilableMixin`, `HygieneMixin`, `VitalsMixin`, `EmployedMixin`, `DiningMixin` — each the one object whose own
 state holds both people at that moment) and counted by `lint:characterization`; build 2's incident
 memory gives them a ledger. ⭐ **The commons write nothing per use** (the owner, sanitation): who left
 a deposit lives as long as the dirt and is saved with whatever holds it; a beat fires only against a

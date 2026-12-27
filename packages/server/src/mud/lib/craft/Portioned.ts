@@ -91,6 +91,12 @@ export interface Portioned extends Cuttable {
   wholeWord(): string;
   /** Does `word` name one of its portions (`slice`, `slices`)? */
   callsAPortion(word: string): boolean;
+  /**
+   * Somebody starts on one of its portions, to eat a bite at a time: an uncut
+   * whole is pulled ragged for it, and it has been begun. The bites are
+   * {@link Tangible.lighten}'s, for they come out of the portion.
+   */
+  beginPortion(): void;
   /** `count` portions go into something else (a recipe's slot). Emptied, it is gone. */
   takePortion(count?: number): Promise<void>;
   /** ⭐ One portion becomes a thing `taker` carries, with the whole's whole record. */
@@ -305,11 +311,15 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
      * rest ragged.
      */
     public override async takeBite(kg: number): Promise<void> {
-      const self = this as unknown as Stuff;
       if (this.portions < 2 || kg < this.portionKg() * (1 - SCRAP)) return super.takeBite(kg);
+      this.beginPortion();
+      await this.lighten(kg);
+    }
+
+    public beginPortion(): void {
+      const self = this as unknown as Stuff;
       if (!this.isCut()) this.pullApart(null);
       if (MixinApi.isFresh(self)) self.setImparted({ ...self.getImparted(), startedOn: true });
-      await this.lighten(kg);
     }
 
     public async takePortion(count = 1): Promise<void> {

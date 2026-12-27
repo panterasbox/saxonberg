@@ -21,6 +21,8 @@ data:
     absorptionRate: 1
     clearanceRate: 0.03
     potency: 1
+    # A label warns of sea water (35 g a liter), never of a well-salted plate.
+    harmlessUnder: 20
     bands:
       - { threshold: 8, severity: 1 }
       - { threshold: 30, severity: 2 }

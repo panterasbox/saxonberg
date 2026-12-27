@@ -265,7 +265,7 @@ export default class SchedulerRegistry extends Idea {
       const allReplaceable = conflicts.every(
         (c) =>
           isDurativeActivity(c) &&
-          c.replaceableBy.includes(engagement.type),
+          (c.replaceableBy === 'any' || c.replaceableBy.includes(engagement.type)),
       );
       if (!allReplaceable) {
         return {

@@ -25,6 +25,9 @@ import type { MarkupAugmenter } from "../../api/mml";
 import { MixinApi } from "../../api/mixin";
 import { BlendLabel } from './BlendLabel';
 import { MaterialApi } from '../../api/material';
+import { StuffApi } from '../../api/stuff';
+import { TemplatePathPrefixes } from '../paths';
+import type Condition from '../../platform/idea/Condition';
 
 /**
  * Render the nutrition label lines from the given face (a Material's
@@ -45,12 +48,19 @@ function renderNutritionLines(
         nutrientKeys.map((k) => `${k} ${mg(amounts[k] ?? 0)}mg`).join(", "),
     );
   }
-  if (toxicity.length > 0) {
+  const warned = toxicity.filter((t) => t.amount >= harmlessUnder(t.type));
+  if (warned.length > 0) {
     lines.push(
-      "Contains: " + toxicity.map((t) => `${t.type} ${mg(t.amount)}mg`).join(", "),
+      "Contains: " + warned.map((t) => `${t.type} ${mg(t.amount)}mg`).join(", "),
     );
   }
   return lines.length > 0 ? lines.join("\n") : null;
+}
+
+/** The dose of `type` a label does not trouble anybody with (its condition row's). */
+function harmlessUnder(type: string): number {
+  const condition = StuffApi.findByTemplatePath<Condition>(TemplatePathPrefixes.metabolismCondition + type);
+  return condition?.getToxinBehavior()?.harmlessUnder ?? 0;
 }
 
 /**

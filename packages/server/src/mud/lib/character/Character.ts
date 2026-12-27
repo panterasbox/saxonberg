@@ -58,6 +58,7 @@ import { HidingMixin } from '../concealment/Hiding';
 import type { FieldMeta } from '../mixin';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Stuff } from '../stuff/Stuff';
+import { DiningMixin } from '../metabolism/Dining';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -112,6 +113,8 @@ import type { MarkupAugmenter } from '../../api/mml';
 // - CarryingMixin (size and carrying W8) is on the body: a person carries —
 //   hands, pockets, a pack — and places what is moved onto them
 //   (`arrivalFor`). It composes only on the classes that carry.
+// - DiningMixin (food-and-drink D46) is a person at a meal: it wraps
+//   `Creature`'s `EatingMixin`, so an animal eats where it stands.
 // The stack is in the canonical mixin order (cms D18): no two of these
 // layers define one member, so where each sits is the order's, not a
 // choice.
@@ -126,12 +129,14 @@ const CharacterBase = VocalMixin(
                 HaulerMixin(
                   GenderedMixin(
                     EmployedMixin(
-                      CommandGiverMixin(
-                        CasterMixin(
-                          CarryingMixin(
-                            BeliefStoreMixin(
-                              AdvancementMixin(
-                                AcquaintanceMixin(Actor),
+                      DiningMixin(
+                        CommandGiverMixin(
+                          CasterMixin(
+                            CarryingMixin(
+                              BeliefStoreMixin(
+                                AdvancementMixin(
+                                  AcquaintanceMixin(Actor),
+                                ),
                               ),
                             ),
                           ),
