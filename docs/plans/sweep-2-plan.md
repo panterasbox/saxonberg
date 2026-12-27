@@ -1481,7 +1481,7 @@ holders its re-answers move are kept on the roll. Drives, each on a fresh databa
 who had not drunk for fifteen game hours, moved before the clock does); `floor.dirty` 17 of 18, from 11; `court.dirty` 14 of 18, the same four
 as master's; `hiring.dirty` 21 of 21, `front-page.dirty` 9 of 9 and `public-calendar.dirty` green. `test:near` 13,874 green; three
 time-outs, green alone. ⚠ **Owed to W12:** `floor.dirty` 16 is red on one `election` that nobody
-answered in 30 s, just after a jump of a game day. Not explained. A probe asked it nine times in the same state on another world, never over
+answered in 30 s, just after a jump of a game day. Not explained. A probe asked it six times in the same state on another world, never over
 0.6 s; that world's next day jump held the server for over 200 s, and one shore read in it took 7.9 s (`ShoreMixin`, #379's kind; three others
 of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
 
