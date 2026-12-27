@@ -20,6 +20,7 @@ import { PersistableApi } from "../../../api/persistable";
 import { DiagnosticApi } from "../../../api/diagnostics";
 import { StuffApi } from "../../../api/stuff";
 import { MixinApi } from "../../../api/mixin";
+import type { FieldMeta } from "../../mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { Idea } from "../../stuff/Idea";
 import { ContainerMixin } from "../../spatial/Container";
@@ -235,7 +236,7 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
   it("⭐ a record too large to keep refuses the retire while the host still stands, holding what it held", async () => {
     class Hoarder extends Kept {
       static _mixinName = "MoneyPersistenceHoarder";
-      static fieldMeta = { blob: { persistent: true } };
+      static fieldMeta: FieldMeta = { blob: { persistent: true } };
       public blob = "";
     }
     const dave = makeStuffAtPath(() => new Hoarder(), DAVE);
