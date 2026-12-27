@@ -826,7 +826,8 @@ export class ForumsLogic extends ApiLogic {
   /** See {@link ForumsApi.readArgumentLens}. The whole board's claim-graph. */
   @CallSecurity(ForumsApiCallers)
   public async readArgumentLens(board: BoardView): Promise<ArgumentLensNode[]> {
-    const all = await Entry.find(boardKey(board));
+    // The opened board, whole: every claim of it is a row the reader is shown.
+    const all = await Entry.find({ subject: board.subject.getPath(), organizer: board.organizer });
     return buildArgumentLens(all, null);
   }
 
@@ -834,7 +835,8 @@ export class ForumsLogic extends ApiLogic {
    * See {@link ForumsApi.openObjectionsOf}: each ordered board's open
    * objections, summed over its thread ROOTS — the count each root keeps
    * (`Entry.openObjections`, written where a claim is attached), never a
-   * read of every argument (P36). One query over the boards' roots.
+   * read of every argument (P36). One query, for the roots that have any:
+   * the `{subject, openObjections}` index holds nothing else.
    */
   @CallSecurity(ForumsApiCallers)
   public async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
@@ -842,7 +844,7 @@ export class ForumsLogic extends ApiLogic {
     const out = new Map<string, number>();
     if (paths.length === 0) return out;
     for (const path of paths) out.set(path, 0);
-    for (const root of await Entry.find({ subject: { $in: paths }, organizer: 'ordered', parent: null })) {
+    for (const root of await Entry.find({ subject: { $in: paths }, openObjections: { $gt: 0 }, organizer: 'ordered' })) {
       out.set(root.getSubject(), (out.get(root.getSubject()) ?? 0) + root.getOpenObjections());
     }
     return out;

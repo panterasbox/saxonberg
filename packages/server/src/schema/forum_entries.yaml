@@ -39,6 +39,11 @@ indexes:
     why: |
       A board's threads — the board listing read (a subject's path and which
       of its two boards).
+  - keys: { subject: 1, openObjections: 1 }
+    why: |
+      The subject list's badge: the thread roots of some boards that have an
+      open objection (`openObjectionsOf`). Only a root on an argument board
+      ever counts above zero, so the range is the answer.
   - keys: { thread: 1 }
     why: |
       A thread's whole tree in one read (`readThread`) — every entry carries
