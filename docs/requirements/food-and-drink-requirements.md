@@ -507,6 +507,19 @@ and whether it is hot, in words.
   set on the bar, and others read *Wren sets a wine glass on the bar.*
 - **R23 · Any food, in a row** (owner, at review, 2026-12-27): any food may state a sensation or a pinch; any drinkable food freezes and thaws as
   it was (*a block of frozen milk*, words to be read); a table's setting comes from the place's house rules, never the table.
+- **R24 · The player says what they mean** (owner, at review, 2026-12-27: *"make sure you're using the full range of features our CLI affords to
+  express intent"*). A default may pick; the player can always say otherwise, and names a thing as in any other command. Added:
+
+  | syntax | what it says | line ⟡ |
+  |---|---|---|
+  | `cook <dish> [on <fire>] [using <pan>, …]` | which fire, which cookware | the shipped lines |
+  | `eat <food> --amount 100g` · `eat <n> slices from <whole>` | how much | *You eat two slices of red pizza with your fingers.* |
+  | `eat <food> with fingers` | no cutlery | the shipped *with your fingers* |
+  | `season <food> with <n> pinches of <seasoning>` · `--amount 5g` | how much | *You add three pinches of salt to the stew.* · *You add 5 g of salt to the stew.* |
+  | `season <food> with salt and pepper` | several at once | *You add a pinch of salt and a pinch of pepper to the stew.* |
+  | `arrange <table> … with <pieces>` | which pieces, before any others | the approved lines |
+  | `diet add meat, milk and eggs` · `diet remove …` | several at once | *You don't eat meat, milk or eggs. Anyone with you can see that.* |
+  | `cut <whole> into <n>` | how many portions | *You cut the pizza into six slices.* |
 
 ## Lens pass
 
