@@ -984,6 +984,38 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   hand is at the baths) is the drive's. Step 12's second purchase is refused after one good sale, with money in hand and two
   crates on the shelf. ⚠ Its cause is NOT known: two buyers in a row on the same world were served, the accounts agree with the
   ledger, and no W9 change touches a sale's refusals, so nothing points at the index, but whose it is is unproven.
+- **D110 — K15 is an index of ledger HOLDERS, and no figure is kept (build W10a).** The plan said values per account beside an
+  index by stock. A figure fades every second and an account's Compact character can change, so both would go stale with no
+  event to say so. `standing.roll` keeps who has lines in a stock, whole and for the character each answers to; the roll finds
+  those accounts by character (I1) and folds each figure when it is asked. Kept by a line written, an account's holders
+  re-answered (a link, an unlink, a new Compact character, a login), a refold and a stage. A person's own standing reads the
+  same bucket, where it used to walk every holder. Staged figures moved from `StandingApi` to the fold.
+- **D111 — #319: the vote keeps the INSTANT of its roll, not the roll (build W10a; changes D16).** The substrate's own secrecy
+  property (floor D30, held by a property test) is that no stored row holds a weight. `rollAt` is written once with `closedAt`;
+  the rounds were already kept, so nothing reads the roll twice, and a close cut off half way is finished against the same
+  instant. A stock's roll then is the ledger's lines up to that instant, folded apart and faded to it; a seat's is read off
+  its appointments' dates. ⚠ Read as they are now, because nothing keeps when they changed: the half-life, an era's weight,
+  which account an outside identity answers to, and a GROUP's members (parked, 13).
+- **D112 — `WorldClockApi.realAt` (build W10a, not in the ledger of new substrate).** A vote closes in game time and the ledger is
+  in real time, and the two are not one ratio apart: the game clock stands still while the world is down (which is exactly
+  when a close is missed), and a jump passes many game seconds at once. The clock is the only thing that knows, so it says.
+- **D113 — K16 is a `rows` keeper over the elections, not `written` (build W10a).** A seat's holder must hear every way a seat fills
+  or empties, and the one thing they share is an election's record: *filled* by a certified election (its `seated` event filed)
+  and again by a later one; *emptied* only by the record going — struck by the floor, or taken by the nightly wipe. There is no
+  other way: `office assign` and `office vacate` refuse an elected seat, and no law ends one by resignation, removal or term. So
+  any election written or gone makes the keeper cold and a cold read reads the elections again before it answers. The wipe takes
+  documents past their store; it now tells the layer each path that went. ⚠ Found: a row written WHILE a rows keeper was
+  rebuilding was lost, for the grid and the drainage too; the rebuild is stale the moment it lands now.
+- **D114 — `KeptApi.settled` (build W10a).** `ready` then `value` leaves a gap a write can fall into, and the second then throws. A
+  read of who holds a seat may neither be stale nor fail for that, so it is one call.
+- **D115 — an election is read by its number off the same record (build W10a, Q2).** The keeper also holds each house's latest and
+  latest decided election, so the one under way is one document. A bill's card gains `open` (no `enacted` and no `lapsed`
+  event); a reading, a count and a chamber read the open ones. The docket lists every bill, so it still reads them all, and
+  its line says so. `mine` no longer answers a position on a closed bill: the screen shows one only on an open bill.
+- **D116 — Q8 and Q9 are asked of the person and of the organization (build W10a).** *May this person publish anywhere* reads their
+  own records and the rosters that name them; the roster's key moved from the businesses' keeper to the organizations', which
+  the purchase read uses too. *Who of the committee is signed in* reads its records, its roster and whoever could head it, then
+  asks the shipped rule of each, and lists them in the order they came in, as before. The registry-wide readers fall to 7.
 
 ## Host placement
 
@@ -1356,6 +1388,11 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    scratch is destroyed, then the new one is made; two at once leave two scratches at one path, and from then on every
    `eval --parcel` there says only *Something went wrong there.* Found when a probe ran beside a drive. The fix is small
    (destroy every scratch at the path, and make one at a time), but nothing about `eval` is on this build's list.
+13. **A vote whose roll is a GROUP is still weighed by who is in it when it is read (#319's remaining half, build W10a).** The
+   standing ledger and a seat's appointments carry dates; a group's list of members does not, so nobody can say who was in it
+   at the close. The one body it touches is the Moderators' Guild. Two ways: a group keeps when each member came and went, or
+   the floor sets its wake again when the world opens, so no vote closes late in the first place. The second is smaller and
+   helps every body.
 
 ## Deferred seams
 
