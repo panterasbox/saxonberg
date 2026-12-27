@@ -1496,7 +1496,33 @@ One list, worked by staff and players alike. It hangs on the trust ladder of
 - **When it is busy is not ours to know [the owner].** *"it's probably more on a rl clock than the game clock. but who
   knows if we make the game clock relevant enough maybe culture will form around when to have leisure time."* So *busy*
   is read from the orders waiting, never from an hour.
-- ⚠ Duties 4 to 13 are not yet checked one by one against the code; 8, 9 and 11 are the likely gaps.
 
-**Resume at:** checking each duty against what ships, which is the shift build's scope.
+#### ⭐⭐⭐ The duties against the code (2026-12-27; read, not run)
+
+**The heart of it: tending bar has nothing for a player to do.** `order` settles in one instant (`Menu.orderPlanFor`,
+`durationMs: 0`): it picks an on-shift hand whose seat serves the drink, mints the drink in their name, takes the money
+and puts it in the customer's hand. The picked hand is never asked and never acts, **player or NPC**. The bar's counter
+is authored *scrum, zero-wait*, so no order ever waits. Two consequences: a player on shift is a name on somebody else's
+drink, and **the busy night cannot happen**, since it is defined by orders waiting.
+
+| duty | today |
+|---|---|
+| 1 wash your hands | works: the house rules hold staff to it, and the tropes notice |
+| 2 glasses | works: `wash`, the rack; `restocks` does it through the same verbs |
+| 3 ice, bottles, garnish | bottles work; ⚠ the bin's ice appears not to melt; ⚠ no cut garnish |
+| 4 the pour | ⚠ an ordered or served drink draws exactly its measure, so nobody can overpour. By hand, `pour … --amount` can, and costs grade; nobody notices the gin |
+| 5 the house drinks | works three ways: `mix`, `serve`, and by hand (`pour`, `stir`, `strain`, `garnish`) |
+| 6 people in order | ⛔ missing: nothing waits |
+| 7 the money | `order` charges; ⚠ `serve` does not (its own header calls that deferred) |
+| 8 bring people in | `introduce` ships, and a house on `call: regulars` sends you a hand who recognizes you; nothing remembers what you had |
+| 9 cutting someone off | ⛔ missing: nothing on the order path reads how drunk a customer is, and a hand has no way to refuse |
+| 10 trouble | the most complete: `enforces` shouts, warns, 86s, ejects, fetches the taser, and can blame the wrong person. ⚠ It is Dave's alone; no way for a bartender to call him |
+| 11 the handoff | ⛔ missing: `clock off` settles the wage; no till count, no note, nothing passes between hands |
+| 12 the count and the order | works: `house stock`, `house par`, the works board |
+| 13 the new kid | ⛔ missing: no trainer, no trainee, no list |
+
+**So the shift build's first piece is an order that waits for a hand.** Most of the rest hangs on it: taking people in
+order, the pour, cutting someone off, giving up and leaving, and the busy night.
+
+**Resume at:** what an order is while it waits, and what happens when the hand it waits for does not act.
 
