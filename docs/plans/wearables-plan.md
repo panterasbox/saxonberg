@@ -928,7 +928,7 @@ the farrier shoes horses and hooved people`.
   act asked the way whether it takes a mode called `ride`, which none does. It asks for the beast now, in the beast's mode.
   ⚠ A third is left for the shipped rows: `Mountable` seats a rider in `mount:1`, and a four-legged body's slot is `back:1`,
   so the draft horse, the mule and the pit pony refuse *You can't fit on it*. The testbed's mare says `mountSlot: back:1`.
-- **A beast is shod in `onCreate`, after its record**: shod before it, its hooves were full and the whole record was refused
+- **A beast is shod by its hydration source, after its record**: shod before it, its hooves were full and the whole record was refused
   (the drive's restart found it: she came back sound, with no halter).
 - **The farrier's shed is a new place** east of the cobbled yard: the works' door is 1.4 m high and a horse is 1.75. The yard's
   wet stone is a row of its own (`difficulty: 1.5`, setts polished by carts): iron slips there at a walk by day, studs and

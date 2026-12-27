@@ -208,7 +208,7 @@ floor `none`), and the market's `amenitiesAt` for the café (`via: restroom`)
 and the Sump's bar (`via: east`).
 
 ⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet, ceiling
-144) reads the manifests: an indoor place row answers when an `amenitiesAt`
+143) reads the manifests: an indoor place row answers when an `amenitiesAt`
 entry names its path (a `via` must name one of the row's own `exits:`
 entries), when the longest-prefix claim over its path or a parent parcel
 above declares `amenities.restroom`, or when it is born with a toilet.

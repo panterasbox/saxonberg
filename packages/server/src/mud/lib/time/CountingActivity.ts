@@ -39,7 +39,8 @@ export class CountingActivity implements DurativeActivity {
 
   onComplete(): void {
     const span = this.spanS < 60 ? `${GrammarApi.inWords(Math.round(this.spanS))} seconds` : GrammarApi.spanInWords(this.spanS);
-    const have = /^an? \w+$/.test(span) ? 'has' : 'have';
+    // *a minute*, *an hour*: one of them, and nothing over.
+    const have = GrammarApi.withoutArticle(span).includes(' ') ? 'have' : 'has';
     MessageApi.scene(this.actor).topic('session.notice').toSelf(Mml.compose`About ${span} ${have} gone by, you reckon.`).send();
   }
 

@@ -290,10 +290,10 @@ describe('a draft animal its row stands in shoes', () => {
     vi.spyOn(StuffApi, 'clone').mockImplementation(async () => shoe() as never);
     const h = mare();
     h.shod = '/trade/smithing/thing/horseshoe/horseshoe';
-    await h.onCreate();
+    await DraftAnimal.hydrateFromSource(h);
     expect(shoes(h).every((s) => s !== null)).toBe(true);
     h.castShoe(shoes(h)[0]!, h.footSites()[0]!);
-    await h.onCreate();
+    await DraftAnimal.hydrateFromSource(h);
     expect(shoes(h).filter((s) => s !== null)).toHaveLength(3);
     // A foot that is gone wants no shoe.
     h.severPart('body.leg.rearLeft');

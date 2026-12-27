@@ -108,12 +108,8 @@ export class DraftAnimal extends DraftAnimalBase {
   /** It has been shod as its row says; what it threw since stays thrown. */
   public _wasShod = false;
 
-  /**
-   * ⭐ Shod the first time it is in the world, and only once its record has had
-   * its say: a shoe on a hoof the record means to fill refuses the whole record.
-   */
-  public override async onCreate(context?: unknown): Promise<void> {
-    await super.onCreate(context);
+  /** Shod as its row says, once in its life. */
+  private async shoeAsBorn(): Promise<void> {
     if (this._wasShod || this.shod === '') return;
     await this.ensureSpecies();
     const shoes: (Stuff & Slottable & Containable)[] = [];
@@ -129,7 +125,18 @@ export class DraftAnimal extends DraftAnimalBase {
     this._wasShod = true;
   }
 
+  /**
+   * ⭐ Its record first, its shoes after: a shoe on a hoof the record means to
+   * fill refuses the whole record, and only the record knows it was shod
+   * before. With no record to read, it is as its row says, shoes and all.
+   */
   static async hydrateFromSource(host: Stuff): Promise<HydrateOutcome> {
+    const outcome = await DraftAnimal.rememberedOnto(host);
+    if (host instanceof DraftAnimal) await host.shoeAsBorn();
+    return outcome;
+  }
+
+  private static async rememberedOnto(host: Stuff): Promise<HydrateOutcome> {
     try {
       // ⭐ Its plan first: worn tack re-seats into the slots the species
       // names, and a body whose plan is not known is not judged.

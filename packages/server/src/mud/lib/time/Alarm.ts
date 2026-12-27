@@ -26,6 +26,11 @@ export interface AlarmEntry {
   readonly daily: boolean;
 }
 
+/** What asking for an alarm in words comes to: it is set, or that is no hour. */
+export type AlarmAsked =
+  | { ok: true; alarm: AlarmEntry }
+  | { ok: false; reason: 'bad-time'; facts: { value: string } };
+
 /** An alarm as it is kept. */
 interface StoredAlarm {
   minute: number;
@@ -40,6 +45,8 @@ const DAY_S = 86_400;
 export interface Alarm {
   /** The hours it is set for, earliest in the day first. */
   alarms(): readonly AlarmEntry[];
+  /** *Wake me at seven*: set one for the hour as it was said (`07:00`), or answer that it is none. */
+  wakeAt(hour: string, label: string, daily: boolean): AlarmAsked;
   /** Set one. A second at the same hour replaces the first. */
   setAlarm(at: Time, label: string, daily: boolean): AlarmEntry;
   /** Take one off by its hour (`07:00`) or its label; the one taken off, or `null`. */
@@ -89,6 +96,17 @@ export function AlarmMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     alarms(): readonly AlarmEntry[] {
       return [...this.alarmEntries].sort((a, b) => a.minute - b.minute).map(entryOf);
+    }
+
+    wakeAt(hour: string, label: string, daily: boolean): AlarmAsked {
+      let at: Time;
+      try {
+        at = Time.parse(hour);
+      } catch {
+        // Not an hour: the reason's row says how one is written.
+        return { ok: false, reason: 'bad-time', facts: { value: hour } };
+      }
+      return { ok: true, alarm: this.setAlarm(at, label.trim(), daily) };
     }
 
     setAlarm(at: Time, label: string, daily: boolean): AlarmEntry {

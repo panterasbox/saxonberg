@@ -10,7 +10,9 @@ import Hourglass from '../../../platform/thing/Hourglass';
 import StopwatchThing from '../../../platform/thing/Stopwatch';
 import AlarmClock from '../../../platform/thing/AlarmClock';
 import { Time } from '../Time';
+import { MessageApi } from '../../../api/message';
 import { MixinApi } from '../../../api/mixin';
+import { CountingActivity } from '../CountingActivity';
 import { EventApi } from '../../../api/event';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
@@ -93,6 +95,10 @@ describe('an alarm clock', () => {
     expect(c.cancelAlarm('08:00')).toBeNull();
     expect(c.cancelAlarm('up')?.at.format()).toBe('07:00');
     expect(c.alarms()).toEqual([]);
+    // Asked in words: it is set by the clock's own rule, or that is no hour and nothing is.
+    expect(c.wakeAt('6:30', ' tea ', true)).toMatchObject({ ok: true, alarm: { label: 'tea', daily: true } });
+    expect(c.wakeAt('25:00', '', false)).toEqual({ ok: false, reason: 'bad-time', facts: { value: '25:00' } });
+    expect(c.alarms().map((a) => a.at.format())).toEqual(['06:30']);
   });
 
   it('each thing answers the one question it can', () => {
@@ -174,5 +180,27 @@ describe('an alarm clock goes off by its own hands', () => {
     nowMs += gameS(61);
     c.armAlarms();
     expect(rung).toHaveLength(1);
+  });
+});
+
+describe('a span counted off in your head', () => {
+  it('is told as one minute, one hour, or so many', () => {
+    const told: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (l: unknown) => (told.push(String(l).replace(/<[^>]+>/g, '')), b);
+      b.send = () => {};
+      return b;
+    }) as never);
+    for (const s of [30, 60, 600, 3600, 5400, 7500]) new CountingActivity({} as never, s, 0).onComplete();
+    expect(told).toEqual([
+      'About thirty seconds have gone by, you reckon.',
+      'About a minute has gone by, you reckon.',
+      'About ten minutes have gone by, you reckon.',
+      'About an hour has gone by, you reckon.',
+      'About an hour and a half have gone by, you reckon.',
+      'About two hours and five minutes have gone by, you reckon.',
+    ]);
   });
 });

@@ -8,10 +8,7 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
-import YAML from 'yaml';
+import { effectiveRow, effectiveRows, inheritanceIndex, type EffectiveRow } from '@saxonberg/server/pack-roots';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { MobileMixin } from '@saxonberg/server/mud/lib/spatial/Mobile';
 import { SensorMixin } from '@saxonberg/server/mud/lib/message/Sensor';
@@ -40,43 +37,24 @@ import { shippedChart, shoes, standPeoples, type People, type Piece } from '@sax
 
 // ───────────────────────── the rows ─────────────────────────
 
-const PACKS = fileURLToPath(new URL('../../../../', import.meta.url));
-type Row = { extends?: string; class?: string; data?: Record<string, unknown> };
-const files = new Map<string, Row>();
-function row(path: string): Row {
-  const had = files.get(path);
-  if (had) return had;
-  const file = readdirSync(PACKS).map((p) => join(PACKS, p, 'content', `${path}.yaml`)).find(existsSync);
-  if (!file) throw new Error(`no pack ships ${path}`);
-  const read = YAML.parse(readFileSync(file, 'utf8')) as Row;
-  files.set(path, read);
+const index = inheritanceIndex();
+/** A shipped row as the game reads it: its kinds folded in. */
+function row(path: string): EffectiveRow {
+  const read = effectiveRow(path, index.rows, index.rules);
+  if (read.error) throw new Error(`${path}: ${read.error}`);
   return read;
 }
-const lineage = (path: string): Row[] => {
-  const own = row(path);
-  return own.extends ? [own, ...lineage(own.extends)] : [own];
-};
-const classOf = (path: string): string => lineage(path).find((r) => r.class)?.class ?? '';
-/** A field as the row's lineage says it, nearest first. */
-const said = <T,>(path: string, field: string): T | undefined => lineage(path).find((r) => r.data?.[field] !== undefined)?.data?.[field] as T | undefined;
-/** Everything a place lists, its kinds' included. */
+const classOf = (path: string): string => row(path).class ?? '';
+const said = <T,>(path: string, field: string): T | undefined => row(path).data[field] as T | undefined;
+/** Everything a place lists. */
 const listed = (place: string): string[] =>
-  lineage(place).flatMap((r) => ['props', 'adornments'].flatMap((k) => (r.data?.[k] as unknown[] | undefined) ?? []))
+  ['props', 'adornments'].flatMap((k) => said<unknown[]>(place, k) ?? [])
     .map((e) => (typeof e === 'string' ? e : (e as { template?: string }).template ?? '')).filter(Boolean);
 const hazardsIn = (place: string): string[] =>
   listed(place).filter((t) => /\/(Hazard|Shards)$/.test(classOf(t)) || said(t, 'standing') !== undefined).sort();
-/** Every place a pack ships under `root`. */
-function placesUnder(root: string): string[] {
-  const out: string[] = [];
-  for (const pack of readdirSync(PACKS)) {
-    const base = join(PACKS, pack, 'content');
-    if (!existsSync(join(base, root))) continue;
-    for (const f of readdirSync(join(base, root), { recursive: true }) as string[]) {
-      if (/(^|\/)place\/.*\.yaml$/.test(f)) out.push(`${root}/${f.replace(/\.yaml$/, '')}`);
-    }
-  }
-  return out.sort();
-}
+/** Every place a pack ships under `root`, the kinds they are made from among them. */
+const placesUnder = (root: string): string[] =>
+  effectiveRows(index, { under: root, includeAbstract: true }).map((r) => r.path).filter((p) => p.includes('/place/')).sort();
 
 const BAR = '/world/lounge/place/bar';
 const COBBLE = '/world/eternal-city/thing/footing/loose-cobble';
@@ -113,7 +91,7 @@ describe('where the shipped world lists a hazard', () => {
 
   it('⭐ Market Street: one loose cobble, and the setts when they are wet, on every stretch of it and nowhere else there', () => {
     for (const place of placesUnder('/world/eternal-city')) {
-      const street = lineage(place).some((r) => r === row('/world/eternal-city/place/kind/street'));
+      const street = [place, ...row(place).chain].includes('/world/eternal-city/place/kind/street');
       expect(hazardsIn(place), place).toEqual(street ? [COBBLE, WET] : []);
       if (street) expect(said(place, 'floor'), place).toEqual({ material: '/stuff/idea/material/rock/granite', worked: true });
     }
@@ -140,7 +118,7 @@ beforeEach(() => {
   const run = makeStuff(() => new LocomotionMode());
   run.setName('run');
   run.setVerb('runs');
-  run.setSpeed(row('/platform/idea/LocomotionMode/run').data!.speed as number);
+  run.setSpeed(row('/platform/idea/LocomotionMode/run').data.speed as number);
   run.setMedium('ground');
   run.setRequiresBodyPlanMode(['walk']);
   stampTemplatePathForTest(run, '/platform/idea/LocomotionMode/run');
