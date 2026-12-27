@@ -14,7 +14,7 @@ interface AlarmModel extends TimekeeperModel {
   /** `HH:MM`. */
   time?: string;
   label?: string;
-  /** `--every day`. */
+  /** `--every day`, the one word it takes. */
   every?: 'day';
 }
 
@@ -35,7 +35,7 @@ export default class AlarmController extends TimekeeperControllerBase<AlarmModel
       // Not an hour: the row says how one is written.
       return this.refuse(context, { ok: false, reason: 'bad-time', facts: { value: typed } });
     }
-    return this.sayRows(context, [this.line(keeper.setAlarm(at, (model.label ?? '').trim(), model.every === 'day'))]);
+    return this.sayRows(context, [this.line(keeper.setAlarm(at, (model.label ?? '').trim(), model.every !== undefined))]);
   }
 
   private line(a: AlarmEntry): ReasonLine {

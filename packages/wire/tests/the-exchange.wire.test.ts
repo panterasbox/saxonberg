@@ -212,7 +212,7 @@ suite('the Exchange — scaffold', () => {
   it('1 · a new player\'s line: four apps, through the Hollis Pal; the store with its prices', async () => {
     const apps = await say(A, 'apps');
     expect(apps).toMatch(/Your line, through your Hollis Pal:/i);
-    expect(apps).toMatch(/Installed: Messages, Wallet, Calendar, Forums\./);
+    expect(apps).toMatch(/Installed: Messages, Wallet, Calendar, Clock, Forums\./);
     expect(apps).toMatch(/rodney \(free\)/);
     expect(apps).toMatch(/testbed-notes \(10z, yours to keep\)/);
     expect(apps).toMatch(/testbed-plus \(10z every 30 days\)/);
