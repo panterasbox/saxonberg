@@ -64,7 +64,7 @@
  * audit read, a reset sweep, a test harness, a pack install — the whole set
  * IS the answer), `FP` (the classifier is wrong about this site; say why),
  * `sweep-5` (a real scan the later sweep removes), `sweep-2` (a scan this
- * build removes — refused once {@link SWEEP_2_REFUSED} is flipped in W11).
+ * build removed — refused since it closed, {@link SWEEP_2_REFUSED}).
  *
  * ⚠ **The list only shrinks.** An unlisted hit fails. A listed key with
  * more hits than lines fails. A line with no hit left is STALE and fails —
@@ -95,17 +95,17 @@ import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
 import YAML from "yaml";
+import { packSources } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = join(HERE, "..");
 const REPO_ROOT = join(SERVER_DIR, "..", "..");
-const CONTENT_DIR = join(REPO_ROOT, "packages", "content");
 const SCHEMA_DIR = join(SERVER_DIR, "src", "schema");
 const COLLECTIONS_FILE = join(SERVER_DIR, "src", "mud", "lib", "persistence", "Collections.ts");
 export const ALLOWLIST_FILE = join(HERE, "set-scans-allowlist.txt");
 
-/** W11 flips this: from then on a `sweep-2` verdict is a failure. */
-export const SWEEP_2_REFUSED = false;
+/** ⭐ Sweep-2 has closed (W11): a `sweep-2` verdict is a failure, never a place to park a new scan. */
+export const SWEEP_2_REFUSED = true;
 
 export const RULES = ["M1", "M1b", "M2", "M2c", "M3", "M4", "D1", "D2", "D3", "D4", "D5"] as const;
 export type Rule = (typeof RULES)[number];
@@ -845,10 +845,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 /** Every production `.ts` of the server and of every pack's `src/`, repo-relative. */
 export function sourceFiles(): Array<{ path: string; text: string }> {
-  const roots = [join(SERVER_DIR, "src")];
-  if (existsSync(CONTENT_DIR)) {
-    for (const pack of readdirSync(CONTENT_DIR).sort()) roots.push(join(CONTENT_DIR, pack, "src"));
-  }
+  const roots = [join(SERVER_DIR, "src"), ...packSources().map((p) => p.srcDir).sort()];
   const out: Array<{ path: string; text: string }> = [];
   for (const root of roots) {
     for (const full of walk(root)) {
