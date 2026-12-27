@@ -235,6 +235,9 @@ describe('`recall` — not at a path, so filtered', () => {
       { _id: 'p1', subject: '/test/gallery/notes', title: 'anvil inside', body: 'anvil', parent: null },
       { _id: 'p2', subject: '/test/annex/notes', title: 'anvil outside', body: 'anvil', parent: null },
     );
+    for (const path of ['/test/gallery/notes', '/test/annex/notes']) {
+      col(Collections.Documents).push({ _id: `d-${path}`, path, kind: 'subject', data: { title: 'notes', surfaces: {} } });
+    }
     vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(true);
   });
 

@@ -842,6 +842,9 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   input) — a range over the unique path index, never a collection scan.
   Refused when `prefix` itself refuses; otherwise only what the actor may
   read (a private folder inside a public tree contributes nothing).
+- `DocumentApi.documentsIn(folder)` — `list` of one level, with nothing
+  beneath it loaded. `DocumentApi.isFolder(path)` — would `foldersUnder` of
+  the folder above name it: one indexed read (`cd`).
 - `DocumentApi.foldersUnder(prefix)` — the immediate child folders that
   hold a non-secret document, as full paths. **Folder names are never
   private**: `ls /home` names every home while each one's inside follows

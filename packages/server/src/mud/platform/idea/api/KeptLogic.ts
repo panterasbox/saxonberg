@@ -10,7 +10,6 @@ import { SecurityApi } from '../../../api/security';
 import { ProxyApi } from '../../../api/proxy';
 import { HotReloadApi } from '../../../api/hot-reload';
 import { KeptIndex } from '../../../lib/collections/KeptIndex';
-import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
 import type {
   KeptAudit,
   KeptDeclaration,
@@ -44,7 +43,6 @@ function registry(): KeptRegistryClass {
 interface RawEntry {
   member?: unknown;
   keys?: readonly string[];
-  atS?: number;
   key?: string;
   value?: unknown;
 }
@@ -98,8 +96,6 @@ function place(self: KeptLogic, k: Keeper, member: Stuff): void {
 export interface Fresh {
   /** member → its keys (an index keeper). */
   readonly memberKeys: Array<readonly [unknown, readonly string[]]>;
-  /** member → its deadline (a deadlines keeper). */
-  readonly memberDeadlines: Array<readonly [unknown, number]>;
   /** key → its value (a values keeper). */
   readonly keyValues: Array<readonly [string, unknown]>;
   readonly held: Stuff[];
@@ -107,7 +103,7 @@ export interface Fresh {
 
 /** Work a rebuild's entries into the storage `decl` declares. */
 function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries): Fresh {
-  const fresh: Fresh = { memberKeys: [], memberDeadlines: [], keyValues: [], held: [] };
+  const fresh: Fresh = { memberKeys: [], keyValues: [], held: [] };
   const holds = decl.feed.kind !== 'derived' && decl.lifetime === 'live';
   const seen = new Set<unknown>();
   for (const raw of entries) {
@@ -117,9 +113,7 @@ function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries)
       continue;
     }
     if (holds && e.member instanceof Stuff) fresh.held.push(e.member);
-    if (decl.storage === 'deadlines') {
-      fresh.memberDeadlines.push([e.member, e.atS ?? 0]);
-    } else if (decl.feed.kind === 'derived') {
+    if (decl.feed.kind === 'derived') {
       const member = e.member as Stuff;
       const key = memberKey(decl, member);
       if (key === null || key === undefined || seen.has(key)) continue;
@@ -136,7 +130,6 @@ function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries)
 /** Install a fresh rebuild in a keeper, then replay what it heard meanwhile. */
 function fill(reg: KeptRegistryClass, k: Keeper, fresh: Fresh): void {
   k.index?.replaceWith(fresh.memberKeys);
-  k.deadlines?.replaceWith(fresh.memberDeadlines);
   k.values?.replaceWith(fresh.keyValues);
   for (const member of fresh.held) reg.hold(member, k.decl.name);
   k.state = 'ready';
@@ -216,11 +209,6 @@ function needIndex(k: Keeper): KeptIndex<unknown> {
   return k.index;
 }
 
-function needDeadlines(k: Keeper): KeptDeadlines<unknown> {
-  if (k.deadlines === null) throw new Error(`KeptApi: '${k.decl.name}' is a ${k.decl.storage} keeper, not deadlines`);
-  return k.deadlines;
-}
-
 /** A `written` keeper's write; anything else is kept by its feed. */
 function assertWritten(decl: KeptDeclaration, op: string): void {
   if (decl.feed.kind !== 'written') {
@@ -238,10 +226,6 @@ function write(reg: KeptRegistryClass, k: Keeper, member: unknown, to: unknown):
       if (to.length > 0) reg.hold(member, decl.name);
       else reg.release(member, decl.name);
     }
-  } else if (k.deadlines !== null) {
-    if (typeof to !== 'number') throw new Error(`KeptApi.set: '${decl.name}' holds deadlines — give game seconds`);
-    k.deadlines.set(member, to);
-    if (decl.lifetime === 'live' && member instanceof Stuff) reg.hold(member, decl.name);
   } else if (k.values !== null) {
     k.values.put(String(member), to);
   }
@@ -250,7 +234,6 @@ function write(reg: KeptRegistryClass, k: Keeper, member: unknown, to: unknown):
 /** Apply one drop to a standing keeper. */
 function unwrite(reg: KeptRegistryClass, k: Keeper, member: unknown): void {
   k.index?.drop(member);
-  k.deadlines?.drop(member);
   k.values?.remove(String(member));
   if (member instanceof Stuff) reg.release(member, k.decl.name);
 }
@@ -307,23 +290,6 @@ export class KeptLogic extends ApiLogic {
     if (k.values === null) throw new Error(`KeptApi: '${decl.name}' is a ${decl.storage} keeper, not values`);
     tally(k, 1);
     return k.values.get(key);
-  }
-
-  /** See {@link KeptApi.earliest}. */
-  @CallSecurity(KeptApiCallers)
-  public earliest(decl: KeptDeclaration): { member: unknown; atS: number } | null {
-    const k = standing(this, decl);
-    tally(k, 1);
-    return needDeadlines(k).earliest();
-  }
-
-  /** See {@link KeptApi.due}. */
-  @CallSecurity(KeptApiCallers)
-  public due(decl: KeptDeclaration, nowS: number): unknown[] {
-    const k = standing(this, decl);
-    const out = needDeadlines(k).due(nowS);
-    tally(k, out.length);
-    return out;
   }
 
   /** See {@link KeptApi.ready}. */
@@ -427,6 +393,12 @@ export class KeptLogic extends ApiLogic {
     registry().staleAt(path);
   }
 
+  /** See {@link KeptApi.kindWritten}. */
+  @CallSecurity(KeptApiCallers)
+  public kindWritten(kind: string): void {
+    registry().staleOfKind(kind);
+  }
+
   /** See {@link KeptApi.audit}. */
   @CallSecurity(KeptApiCallers)
   public async audit(decl: KeptDeclaration): Promise<KeptAudit> {
@@ -453,14 +425,6 @@ export class KeptLogic extends ApiLogic {
         if (held.size !== new Set(keys).size || keys.some((x) => !held.has(x))) {
           miss(`${label(member)} [${keys.join(', ')}]`);
         }
-      }
-    } else if (k.deadlines !== null) {
-      kept = k.deadlines.size;
-      for (const [member, atS] of fresh.memberDeadlines) {
-        recounted += 1;
-        const at = k.deadlines.atOf(member);
-        if (at !== null) found += 1;
-        if (at !== atS) miss(`${label(member)} @${atS}`);
       }
     } else if (k.values !== null) {
       kept = k.values.entries().size;

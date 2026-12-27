@@ -34,7 +34,6 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
 import { KeptIndex } from '../../../lib/collections/KeptIndex';
-import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
 import { WarmedIndex } from '../../../lib/persistence/WarmedIndex';
 import { KEPT_MARK, KeptEpoch, KeptMark } from '../../../lib/collections/KeptMark';
 import { MixinApi } from '../../../api/mixin';
@@ -55,7 +54,6 @@ export interface Keeper {
   /** The declaration as last presented (a reloaded owner presents a fresh one). */
   decl: KeptDeclaration;
   readonly index: KeptIndex<unknown> | null;
-  readonly deadlines: KeptDeadlines<unknown> | null;
   readonly values: WarmedIndex<unknown> | null;
   state: 'cold' | 'building' | 'ready';
   /** The asynchronous rebuild in flight, while `state` is `building`. */
@@ -112,6 +110,8 @@ export default class KeptRegistry extends Idea {
   private rowsUnder = new KeptIndex<string>();
   /** a run of path segments (a branch under any root) → the `rows` keepers within it. */
   private rowsWithin = new KeptIndex<string>();
+  /** a document kind → the `rows` keepers its documents stale, wherever they lie. */
+  private rowsOfKind = new KeptIndex<string>();
   /** The generation of the class marks' `feeds` (flipped when a derived declaration enrolls). */
   private drawEpoch = new KeptEpoch();
   /** The generation of the class marks' `held` (flipped only when this registry goes). */
@@ -178,7 +178,6 @@ export default class KeptRegistry extends Idea {
     const keeper: Keeper = {
       decl,
       index: decl.storage === 'index' ? new KeptIndex<unknown>() : null,
-      deadlines: decl.storage === 'deadlines' ? new KeptDeadlines<unknown>() : null,
       values: decl.storage === 'values' ? new WarmedIndex<unknown>() : null,
       state: 'cold',
       building: null,
@@ -268,6 +267,12 @@ export default class KeptRegistry extends Idea {
     }
   }
 
+  /** A document of `kind` was written: every `rows` keeper resting on the kind goes cold. */
+  @CallSecurity(KeptLogicCallers)
+  public staleOfKind(kind: string): void {
+    this.chill(this.rowsOfKind.members(kind));
+  }
+
   /** The named `rows` keepers go cold: each rebuilds on its next read. */
   private chill(names: Iterable<string>): void {
     for (const name of names) {
@@ -314,6 +319,7 @@ export default class KeptRegistry extends Idea {
     } else if (feed.kind === 'rows') {
       this.rowsUnder.set(decl.name, feed.under.map(normalPrefix));
       this.rowsWithin.set(decl.name, (feed.within ?? []).map(normalPrefix));
+      this.rowsOfKind.set(decl.name, feed.kinds ?? []);
     }
   }
 
@@ -322,6 +328,7 @@ export default class KeptRegistry extends Idea {
     this.derivedFrom.drop(decl.name);
     this.rowsUnder.drop(decl.name);
     this.rowsWithin.drop(decl.name);
+    this.rowsOfKind.drop(decl.name);
     if (decl.feed.kind === 'derived') this.redraw();
   }
 }

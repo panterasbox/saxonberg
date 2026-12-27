@@ -150,9 +150,7 @@ M1b | packages/server/src/mud/platform/idea/api/BankingLogic.ts | liveCoinOf | f
 M3 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | bootAuditImpl | Currency.all() | FP | fixed currency vocabulary
 M3 | packages/server/src/mud/platform/idea/api/CardLogic.ts | CardLogic.list | resolveRegistry().list() | FP | per-interactive card list (keyed)
 D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.holdsReadably | DocumentApi.foldersUnder | FP | skip-scan over path index
-D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.holdsReadably | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: existence query (limit 1 under prefix) instead of listing the subtree
 D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | DocumentApi.foldersUnder | FP | skip-scan over path index
-D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: depth/parent field indexed on documents, or a depth+1 regex query; foldersUnder already skip-scans
 D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.searchDocuments | DocumentApi.listMatching | LEGIT | CMS document search (regex match in store)
 M3 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | SourceTreeApi.list() | FP | one directory listing
 M3 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | listSourceDir | SourceTreeApi.list() | LEGIT | CMS search walks source folders
@@ -224,8 +222,6 @@ M3 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | assertUniqu
 M1 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.activeMemberCount | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: keep an active-member set/count updated on connect + avatar save
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | connectedAvatars | LEGIT | presence fan-out to every connected viewer
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | onlineImpl | connectedAvatars | FP | forwarder to PlayerApi.connectedAvatars (see PlayerLogic:592)
-D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallForums | PersistApi.find(forum_entries) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed read with limit
-D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallWiki | PersistApi.find(wiki) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed title/regex read with limit
 D3 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.wipe | PersistApi.find(?) | LEGIT | nightly record wipe sweep
 M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recent | buffer.filter() | sweep-5 | bounded (census FINE, gap g5): the same write-behind buffer
 M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.retract | for-of buffer | sweep-5 | bounded (census FINE, gap g4): write-behind buffer, flushed, small
@@ -256,7 +252,6 @@ M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | noteRelayLine | 
 M3 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | gatherCrawl | VoteApi.list() | sweep-5 | bounded (census FINE): open polls only, few
 M1b | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.describeClass | findAllByTemplatePath | FP | byTemplatePath index lookup ([0])
 M3 | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.listBlueprints | catalogue.allBlueprints() | LEGIT | studio blueprint listing
-D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | readableImpl | DocumentApi.listOfKind | sweep-2 | census HOT (per-event:forum subscription project + per-command:subject list/chat channels); keep: keep a per-reader (or per-audience) subject index updated on subject save/delete + readers change
 D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | SubjectLogic.followersOf | DocumentApi.findKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a subject's followers
 D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | pruneDrafts | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a holder's kept drafts, pruned
 D1 | packages/server/src/mud/platform/idea/api/TemplateLogic.ts | TemplateLogic.distinctClasses | PersistApi.distinct | LEGIT | studio: distinct classes
@@ -317,7 +312,6 @@ M3 | packages/server/src/mud/platform/idea/cmd/perception/SearchController.ts | 
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.formatExits | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseLocation | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseTarget | Mml.list() | FP | Mml.list markup builder
-D4 | packages/server/src/mud/platform/idea/cmd/shell/CdController.ts | CdController.execute | DocumentApi.foldersUnder | sweep-2 | census WARM; plan K/Q table; keep: one indexed existence query (path prefix `${target}/`, limit 1)
 D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.foldersUnder | LEGIT | ls listing
 D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.list | LEGIT | ls listing
 M3 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listCodeTree | SourceTreeApi.list() | LEGIT | ls listing of code tree

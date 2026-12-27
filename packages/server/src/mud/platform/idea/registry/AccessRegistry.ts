@@ -47,6 +47,7 @@ import FolderZone from '../zone/FolderZone';
 import Avatar from '../../../lib/character/Avatar';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
+import { KeptIndex } from '../../../lib/collections/KeptIndex';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { EventApi } from '../../../api/event';
@@ -143,6 +144,10 @@ export default class AccessRegistry extends AccessRegistryBase {
    * the `readers` kind has.
    */
   private readonly readers = new PathTrie<ReadersSetting>();
+  /** The settings that lie in somebody's home, under that home. */
+  private readonly inHomes = new KeptIndex<string>();
+  /** The homes {@link inHomes} holds something of. */
+  private readonly sharedHomes = new Set<string>();
   /** The one load of {@link readers}, in flight or done; null until asked. */
   private readersLoad: Promise<void> | null = null;
 
@@ -305,9 +310,8 @@ export default class AccessRegistry extends AccessRegistryBase {
       });
     }
     for (const old of this.readers.exact(path)) this.readers.remove(path, old);
-    if (setting !== null) {
-      this.readers.insert(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
-    }
+    this.dropFromHome(path);
+    if (setting !== null) this.keepReaders(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
     // ⭐ Live records of who reads under `path` are stale now (P35).
     EventApi.emit(Events.ReadersChanged, { path });
   }
@@ -346,8 +350,36 @@ export default class AccessRegistry extends AccessRegistryBase {
         });
         continue;
       }
-      this.readers.insert(path, setting);
+      this.keepReaders(path, setting);
     }
+  }
+
+  /** Hold one setting: by its path, and under the home it lies in. */
+  private keepReaders(path: string, setting: ReadersSetting): void {
+    this.readers.insert(path, setting);
+    const home = ParcelApi.selfHomeOwnerOf(`${path}/`);
+    if (home?.kind !== 'player') return;
+    this.inHomes.set(path, [home.templatePath]);
+    this.sharedHomes.add(home.templatePath);
+  }
+
+  /** The setting at `path` is cleared or replaced: its home has one fewer. */
+  private dropFromHome(path: string): void {
+    const [home] = this.inHomes.keysOf(path);
+    if (home === undefined) return;
+    this.inHomes.drop(path);
+    if (this.inHomes.countOf(home) === 0) this.sharedHomes.delete(home);
+  }
+
+  /**
+   * ⭐ Every home with a readers setting filed in it (sweep-2 K18) — the only
+   * homes anyone but their member may read anything of. Loads the settings on
+   * first use, as {@link readersSettingFor} does.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async homesWithReaders(): Promise<string[]> {
+    await this.ensureReaders();
+    return [...this.sharedHomes];
   }
 
   /**

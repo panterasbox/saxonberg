@@ -710,6 +710,15 @@ export class AccessLogic extends ApiLogic {
   }
 
   /**
+   * See {@link AccessApi.homesWithReaders}: none, with no registry standing.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async homesWithReaders(): Promise<string[]> {
+    await applyClaimReaders();
+    return (await lookupRegistry()?.homesWithReaders()) ?? [];
+  }
+
+  /**
    * See {@link AccessApi.readersOf}. With no registry standing (early boot,
    * a unit test) no setting is known and every path answers its default.
    */

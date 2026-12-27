@@ -82,6 +82,10 @@ root (the `domain` collection has templates at `/platform/agent/Avatar/<id>`,
 real template at depth+1, or a synthetic folder implied by deeper
 descendants; entries sort folders-first, then alphabetically.
 
+A **document** folder is read one level at a time (sweep-2 Q5): its own
+documents (`DocumentApi.documentsIn`) and the names of its folders
+(`foldersUnder`, a skip-scan), never the tree beneath it.
+
 ## `CmsApi` / `CmsLogic`
 
 `CmsApi` (`mud/api/cms.ts`) is a thin, security-gated forwarding shell —

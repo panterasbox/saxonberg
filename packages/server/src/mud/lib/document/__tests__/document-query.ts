@@ -40,6 +40,7 @@ function cmp(a: unknown, b: unknown): number {
 function matchOne(have: unknown, want: unknown): boolean {
   if (!isOperatorObject(want)) {
     if (Array.isArray(have) && !Array.isArray(want)) return have.includes(want);
+    if (want === null) return have === null || have === undefined; // a field never written is null to Mongo
     return have === want;
   }
   for (const [op, arg] of Object.entries(want)) {
@@ -90,6 +91,10 @@ export function matchesDocumentQuery(
       if (!(v as Array<Record<string, unknown>>).some((q) => matchesDocumentQuery(row, q))) {
         return false;
       }
+      continue;
+    }
+    if (k === '$and') {
+      if (!(v as Array<Record<string, unknown>>).every((q) => matchesDocumentQuery(row, q))) return false;
       continue;
     }
     if (!matchOne(valueAt(row, k), v)) return false;

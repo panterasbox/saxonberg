@@ -59,6 +59,9 @@ const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLo
  * The path match's one caller: the CMS search (cms D2, W2b). The gate is
  * on the static — every logic method's caller is its own Api face.
  */
+/** The shell's `cd`, which asks whether one path is a folder. */
+const CD_CALLERS = SecurityPolicies.FromModule('/platform/idea/cmd/shell/CdController');
+
 const CMS_SEARCH_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/CmsLogic#CmsLogic');
 
 /** Where the kind catalogue stands. */
@@ -339,13 +342,33 @@ export class DocumentApi {
   }
 
   /**
+   * The documents directly in `folder` that whoever is acting may read —
+   * {@link list} of one level, with nothing beneath it loaded. Refused when
+   * `folder` itself is.
+   */
+  @CallSecurity(CMS_SEARCH_CALLERS)
+  static documentsIn(folder: string): Promise<StoredDocument[]> {
+    return logic().documentsIn(folder);
+  }
+
+  /**
    * ⭐ The immediate child folders under `prefix` that hold a document, as
    * full paths (privacy-holes N5) — folder names are never private, so a
    * listing names every folder while its contents follow its readers.
-   * Refused only when `prefix` itself is. A skip-scan over the path index.
+   * Refused only when `prefix` itself is. A skip-scan over the path index;
+   * `limit` stops it at the first few (`1` asks whether there is any).
    */
-  static foldersUnder(prefix: string): Promise<string[]> {
-    return logic().foldersUnder(prefix);
+  static foldersUnder(prefix: string, opts?: { limit?: number }): Promise<string[]> {
+    return logic().foldersUnder(prefix, opts);
+  }
+
+  /**
+   * ⭐ Is `path` a folder — would {@link foldersUnder} of the folder above
+   * name it? One indexed read. Refused only when the folder above is.
+   */
+  @CallSecurity(CD_CALLERS)
+  static isFolder(path: string): Promise<boolean> {
+    return logic().isFolder(path);
   }
 
   /**

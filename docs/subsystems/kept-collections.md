@@ -32,7 +32,7 @@ it through `KeptApi`:
 ```ts
 static readonly ONLINE: KeptDeclaration<Stuff> = {
   name: 'player.online',                // unique, dotted by owner
-  storage: 'index',                     // 'index' | 'deadlines' | 'values'
+  storage: 'index',                     // 'index' | 'values'
   feed: {
     kind: 'derived',                    // 'derived' | 'written' | 'rows'
     from: Mixins.Player,                // every member composes it
@@ -46,13 +46,24 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
 };
 ```
 
-### Storage — three shapes, value classes, no world knowledge
+### Storage — two shapes, value classes, no world knowledge
 
 | storage | class | answers |
 |---|---|---|
 | `index` | `lib/collections/KeptIndex` | members under keys, with the reverse map (a set is one key, `''`; a count is a bucket's size) |
-| `deadlines` | `lib/collections/KeptDeadlines` | a min-heap by deadline with removal: `earliest`, `due(nowS)` (walks only what is due) |
 | `values` | `lib/persistence/WarmedIndex` (reused) | one value per key, replaced atomically |
+
+⭐ **A schedule is not a keeper** (sweep-2 K12, K13). What is due next is a
+heap — `lib/collections/KeptDeadlines`: `earliest`, `due(now)`, which walks
+only what is due — and the registry that owns the entries holds it itself:
+`WorldClockRegistry` its schedules, `CardRegistry` when each feed next needs
+the sweep, `ReactionRegistry` when each act is forgotten. The entries are that
+registry's own (a callback, a socket's cards), nobody else asks, and one
+method writes each deadline. Through this layer's three gated tiers every arm
+and every fire would cost more than the walk it replaced, and the world's
+clock would stand on a second singleton. The heap keeps no order among equal
+deadlines: an owner whose order matters sorts by its own (the clock's is the
+order of registration).
 
 ### Feed — how a keeper hears a change
 
@@ -74,7 +85,9 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
   stales it — a roster found by path infix is kept without a list of roots
   (each run of a written path's segments is one keyed read; a path is a
   handful). `under: ['/']` hears every row (the identifiable kinds, which may
-  sit under any root).
+  sit under any root). `kinds` names document KINDS (`['subject']`): a stored
+  document of one written, deleted, installed or wiped stales it wherever it
+  lies, for a kind whose documents live where their holders put them.
 
 ### Lifetime — eviction is not death (D6)
 
@@ -94,13 +107,13 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
 |---|---|---|
 | `members(decl, key = '')`, `countOf`, `has` | `decl.readers` | an index's bucket — a live, read-only view |
 | `value(decl, key)` | `decl.readers` | a values keeper |
-| `earliest(decl)`, `due(decl, nowS)` | `decl.readers` | a deadlines keeper |
 | `ready(decl)` | `decl.readers` | settle an asynchronous rebuild |
 | `settled(decl, key)` | `decl.readers` | a values keeper's value once it stands: `ready` and `value` as one read, for an answer that may never be stale (who holds a seat) |
-| `set(decl, member, keys \| atS \| value)`, `drop(decl, member)` | `decl.writers` (absent → nobody) | a written keeper |
+| `set(decl, member, keys \| value)`, `drop(decl, member)` | `decl.writers` (absent → nobody) | a written keeper |
 | `touch(member)` | the member itself, `StuffApi`, `TemplateLogic` | ⭐ re-evaluate this member |
 | `forget(member, dormant)` | `StuffApi` | this member unregistered |
 | `rowWritten(path)` | `DomainHook`, `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store) | a row under `path` changed |
+| `kindWritten(kind)` | the same, and `PackLogic` (an install) | a document of `kind` changed, wherever it lies |
 | `audit(decl)` | `TestHarnessApi` | recount one keeper against a fresh rebuild |
 
 The readers and writers gates are the declaration's own policies, evaluated at
@@ -232,7 +245,7 @@ Each tells the layer's one story; copy the one nearest your read.
 | `parcel.extents`, `parcel.institutions` | `ParcelRegistry` | index · written | the title acts, after each row's save (W2) |
 | `attendant.leased` | `AttendantLogic` | index · derived from `AttendantMixin` · live | the point's own queue and lease writes (`touch`) — the sweep reads `''`, a disconnect `cust:<identity>` (W3) |
 | `player.body` | `PlayerLogic` | index · derived from `PlayerMixin` · live | the slot: `registerAvatar` / `unregisterAvatar` (create, death, return, destruct) set it on the body — keys `''`, `p:<player>`, `u:<account>` (W7) |
-| ⭐ `player.online` | `PlayerLogic` | index · derived from `PlayerMixin` · live | a connection taken or dropped, the slot swapped, parked or unparked, a circle body's line (`noticePlayerElsewhere`), a rename — keys `''`, `name:<lower>` (W7) |
+| ⭐ `player.online` | `PlayerLogic` | index · derived from `PlayerMixin` · live | a connection taken or dropped, the slot swapped, parked or unparked, a circle body's line (`noticePlayerElsewhere`), a rename, the session's first save — keys `''`, `name:<lower>`, `unrecorded` (W7, W10) |
 | `place.occupied` | `ConnectionLogic` | index · derived from `PlayerMixin` · live | the body's move and its connections — `here`, `away`, each also with `:<place id>` (W7) |
 | `stream.hosts` | `StreamLogic` | index · derived from `BroadcastMixin` · live | the stream's own phase and program changes, and its restore — `''`, `up`, `air`, `program` (W7) |
 | `banking.accounts`, `banking.accountsByOwner` | `BankingLogic` | values + index · written | every account row's save, and an escrow's close; the nightly wipe reads the rows again (W9) |
@@ -242,6 +255,8 @@ Each tells the layer's one story; copy the one nearest your read.
 | `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, a roster, an arrival, a going — `w:<first letters>`, `p:<last segment>`, `hand:<person its roster names>` (W9, W10) |
 | ⭐ `floor.seatHolder` | `FloorLogic` | values · rows `within: ['/elections']` | any election filed, filed again, struck or wiped — a house's elections folder → its holder, its latest election, its latest decided one (W10) |
 | `standing.roll` | `StandingLogic` | index · written · **relation** | every line written, an account's holders re-answered, a refold, a stage — a ledger holder under `<stock>` and `<stock>\|<who it answers to>`; it says who to weigh, never what they weigh (W10) |
+| ⭐ `subject.byHome` | `SubjectCatalogue` | values · rows `kinds: ['subject']` | any subject filed, struck, installed or wiped — the subjects under each home, on nobody's ground, and all; it says where to look, and the read rule is asked of each one (W10) |
+| `moderation.open` | `ModerationLogic` | index · written · **relation** | the record's one writer: a report or a flag opens an entry under every node that covers it, the act or the resolution that refers to it closes it (W10) |
 | `recipes.byCapability`, `recipes.byInput` | `RecipeCatalogue` | index · written | the catalogue's load, which every recipe written, installed or struck runs again (W9) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |
 | `energy.gridRows` | `GridCatalogue` (energy pack) | values · rows `within: ['/idea/grid']` | a feeder or utility row written; the catalogue recompiles when the kept rows are a new value, serving the old grid until it lands (W3) |

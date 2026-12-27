@@ -235,8 +235,12 @@ markup — an entity like `&quot;` is a quote mark, not a word.
   it is flushed (within a second); the pending buffer is not read.
 - **The wiki and the forums** keep their text indexes: each runs `$text`
   first (stemmed and language-aware, so it misses `recall thermo`) and
-  falls back to the same every-word substring scan, bounded, when it
-  returns nothing — the same query with the index turned off.
+  falls back to the every-word substring match, asked of the store, when it
+  returns nothing. ⭐ The fallback answers **at most 50** (owner,
+  2026-12-24), newest first, a page of 50 at a time: a struck page, a post on
+  a subject you may not read and what lies outside a token's extent are
+  dropped BEFORE the cap is counted, so they never hide one you may have. The
+  forums are read by the subjects you may read; the wiki by its live pages.
 
 ⚠ Excerpts are **quoted, not re-rendered**. `Mml.flatten` strips the
 stored body to plain text before it is escaped into the readout; pasting

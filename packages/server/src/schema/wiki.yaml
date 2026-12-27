@@ -50,6 +50,11 @@ indexes:
   - keys: { tags: 1 }
     why: |
       Tag browse — a multikey index over the tag array.
+  - keys: { deletedAt: 1, _id: -1 }
+    why: |
+      The live pages, newest first: what `recall --scope wiki` walks for a
+      part of a word when the text index finds nothing. It stops at fifty
+      hits.
   - keys: { title: "text", body: "text" }
     text: true
     why: |

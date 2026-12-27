@@ -18,6 +18,8 @@ import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
 import { KeptApi } from '../../../api/kept';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
+import { SubjectApi } from '../../../api/subject';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import { Mml } from '../../../api/mml';
 import { MessageApi } from '../../../api/message';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -43,6 +45,15 @@ const DEFAULT_FLUSH_MS = 1000;
 
 /** Hits per scope in one `recall`. */
 const DEFAULT_RECALL_LIMIT = 20;
+
+/**
+ * The most a search by FRAGMENT answers of the wiki or the forums, whatever
+ * `record.recall.limit` says (owner, 2026-12-24) — and the rows one page of
+ * it reads.
+ */
+const FRAGMENT_CAP = 50;
+/** The pages such a search reads before it answers with what it has. */
+const FRAGMENT_PAGES = 10;
 
 /**
  * How many inserts one owner may accumulate before the window is
@@ -207,6 +218,38 @@ function looseMatch(
     .join(' ')
     .toLowerCase();
   return want.every((t) => hay.includes(t.toLowerCase()));
+}
+
+/** {@link looseMatch}, asked of the store: one condition per word. */
+function fragmentsIn(fields: readonly string[], want: readonly string[]): Record<string, unknown>[] {
+  return want.map((t) => {
+    const word = { $regex: t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    return { $or: fields.map((f) => ({ [f]: word })) };
+  });
+}
+
+/**
+ * ⭐ The first `limit` rows `keep` admits, a page at a time, newest first as
+ * `read` sorts them (sweep-2, the capped fallback): a row the asker may not
+ * have is dropped BEFORE the cap is counted, so it never costs them one they
+ * may. Never past {@link FRAGMENT_CAP}, nor past {@link FRAGMENT_PAGES} pages.
+ */
+async function admitted(
+  limit: number,
+  read: (page: { sort: { _id: -1 }; limit: number; skip: number }) => Promise<Record<string, unknown>[]>,
+  keep: (row: Record<string, unknown>) => boolean | Promise<boolean>,
+): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
+  const most = Math.min(limit, FRAGMENT_CAP);
+  for (let page = 0; page < FRAGMENT_PAGES; page++) {
+    const rows = await read({ sort: { _id: -1 }, limit: FRAGMENT_CAP, skip: page * FRAGMENT_CAP });
+    for (const row of rows) {
+      if (out.length >= most) return out;
+      if (await keep(row)) out.push(row);
+    }
+    if (rows.length < FRAGMENT_CAP) break;
+  }
+  return out;
 }
 
 /**
@@ -624,18 +667,23 @@ export class RecordLogic extends ApiLogic {
     } catch {
       rows = [];
     }
-    if (rows.length === 0) {
-      const all = await PersistApi.find(Collections.Wiki, {});
-      rows = all
-        .filter((r) => looseMatch(r, ['title', 'body'], want))
-        .slice(0, limit);
-    }
     // ⚠ Soft-deleted pages stop resolving for readers, so they must stop
     // resolving here too — a search that surfaces a deleted page is a
     // back door around the delete.
+    const shown = (r: Record<string, unknown>): boolean =>
+      r.deletedAt == null && within(`${WikiPage.zonePathFor(String(r.namespace ?? ''))}/${String(r.slug ?? '')}`);
+    if (rows.length === 0) {
+      // The live pages, newest first, holding every word somewhere — along
+      // `{deletedAt, _id}`, so it stops at the page it needs.
+      const words = fragmentsIn(['title', 'body'], want);
+      rows = await admitted(
+        limit,
+        (page) => PersistApi.find(Collections.Wiki, { deletedAt: null, $and: words }, page),
+        shown,
+      );
+    }
     return rows
-      .filter((r) => r.deletedAt == null)
-      .filter((r) => within(`${WikiPage.zonePathFor(String(r.namespace ?? ''))}/${String(r.slug ?? '')}`))
+      .filter(shown)
       .map((r) => {
         const handle = `${String(r.namespace ?? '')}:${String(r.slug ?? '')}`;
         return {
@@ -662,18 +710,28 @@ export class RecordLogic extends ApiLogic {
     } catch {
       rows = [];
     }
-    if (rows.length === 0) {
-      const all = await PersistApi.find(Collections.ForumEntries, {});
-      rows = all
-        .filter((r) => looseMatch(r, ['title', 'body'], want))
-        .slice(0, limit);
-    }
     // ⭐ A post is its subject's record, read by the subject's readers (the
     // floor build, D22): a hit on a subject the asker may not read is no hit.
-    const readable: Record<string, unknown>[] = [];
-    for (const r of rows) {
+    const readableTo = async (r: Record<string, unknown>): Promise<boolean> => {
       const subject = String(r.subject ?? '');
-      if (subject.startsWith('/') && within(subject) && (await AccessApi.mayRead(subject))) readable.push(r);
+      return subject.startsWith('/') && within(subject) && (await AccessApi.mayRead(subject));
+    };
+    const readable: Record<string, unknown>[] = [];
+    if (rows.length > 0) {
+      for (const r of rows) if (await readableTo(r)) readable.push(r);
+    } else {
+      // The posts of the subjects the asker may read, newest first, holding
+      // every word somewhere: the privacy rule narrows the read itself, and
+      // is asked of each hit again.
+      const actor: unknown = ExecutionContextApi.getActor();
+      const subjects = actor instanceof Stuff ? await SubjectApi.readableBy(actor) : [];
+      const paths = subjects.map((s) => s.getPath()).filter(within);
+      const words = fragmentsIn(['title', 'body'], want);
+      readable.push(...(await admitted(
+        limit,
+        (page) => PersistApi.find(Collections.ForumEntries, { subject: { $in: paths }, $and: words }, page),
+        readableTo,
+      )));
     }
     return readable.map((r) => {
       // A post has no title of its own; the thread it hangs under is the
@@ -719,6 +777,7 @@ export class RecordLogic extends ApiLogic {
           // ⭐ Whatever is kept from the documents (who holds a seat) is told
           // each one went: the wipe takes them past their store.
           for (const row of doomed) if (typeof row.path === 'string') KeptApi.rowWritten(row.path);
+          for (const kind of new Set(doomed.map((row) => row.kind))) if (typeof kind === 'string') KeptApi.kindWritten(kind);
           lines.push({ collection: name, verb: d.verb, count: n });
         }
       } catch (err) {

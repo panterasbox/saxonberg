@@ -18,7 +18,7 @@
  * A class that answers a narrow read declares it once, as a
  * `static readonly` {@link KeptDeclaration}, and reads it through this
  * Api. The declaration names its **storage** (`index` — members under keys;
- * `deadlines` — a heap by deadline; `values` — one value per key), its
+ * `values` — one value per key), its
  * **feed** (how it hears a change) and its **lifetime**:
  *
  * - `derived` — members are live Stuff composing `from`; the layer asks
@@ -100,17 +100,21 @@ export type KeptFeed =
        * of roots.
        */
       readonly within?: readonly string[];
+      /**
+       * Document KINDS: a stored document of one of them written or deleted,
+       * at any path, stales it — for a kind whose documents live wherever
+       * their holders put them (a `subject`).
+       */
+      readonly kinds?: readonly string[];
     };
 
 /**
  * One entry a `rebuild` answers. `index`: a member and its keys (a
  * `derived` keeper answers the member alone; the layer asks `keysOf`).
- * `deadlines`: a member and its deadline in game seconds. `values`: a key
- * and its value.
+ * `values`: a key and its value.
  */
 export type KeptEntry<M = unknown, V = unknown> =
   | { readonly member: M; readonly keys?: readonly string[] }
-  | { readonly member: M; readonly atS: number }
   | { readonly key: string; readonly value: V };
 
 /** What a `rebuild` answers: every entry the keeper should hold. */
@@ -124,7 +128,7 @@ export type KeptEntries<M = unknown, V = unknown> = Iterable<KeptEntry<M, V>>;
 export interface KeptDeclaration<M = unknown, V = unknown> {
   /** Unique across the layer, dotted by owner: `'player.online'`. */
   readonly name: string;
-  readonly storage: 'index' | 'deadlines' | 'values';
+  readonly storage: 'index' | 'values';
   readonly feed: KeptFeed;
   readonly lifetime: 'live' | 'relation';
   /** The one sanctioned full walk — every entry, from the source of truth. */
@@ -225,7 +229,7 @@ const TouchCallers = SecurityPolicies.AnyOf(
 
 /**
  * The content write funnels: every template row, every stored document, and
- * the nightly wipe, which takes documents without going through their store —
+ * the nightly wipe and an install, which change documents past their store —
  * by their classes' code (a hook is cloned at its row's path, and a test stands
  * one up bare).
  */
@@ -233,6 +237,7 @@ const RowWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'),
   SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
 );
 
 export class KeptApi {
@@ -264,18 +269,6 @@ export class KeptApi {
     return logic().value(decl, key) as V | undefined;
   }
 
-  /** A `deadlines` keeper's first member and its deadline, or null. */
-  @CallSecurity(DeclaredReaders)
-  public static earliest<M>(decl: KeptDeclaration<M>): { member: M; atS: number } | null {
-    return logic().earliest(decl) as { member: M; atS: number } | null;
-  }
-
-  /** Every member of a `deadlines` keeper due at or before `nowS`, earliest first. */
-  @CallSecurity(DeclaredReaders)
-  public static due<M>(decl: KeptDeclaration<M>, nowS: number): M[] {
-    return logic().due(decl, nowS) as M[];
-  }
-
   /**
    * Settle a keeper whose rebuild is asynchronous, so its synchronous reads
    * answer. Resolves at once when it already stands.
@@ -298,8 +291,8 @@ export class KeptApi {
 
   /**
    * A `written` keeper's entry, written by the act that changed it: an
-   * `index` member's keys (an empty list drops it), a `deadlines` member's
-   * deadline, or a `values` key's value. ⚠ The act changes its source of
+   * `index` member's keys (an empty list drops it), or a `values` key's
+   * value. ⚠ The act changes its source of
    * truth FIRST: a keeper not yet built ignores the write, because its
    * first read rebuilds from that source.
    */
@@ -307,7 +300,7 @@ export class KeptApi {
   public static set<M, V>(
     decl: KeptDeclaration<M, V>,
     member: M,
-    to: readonly string[] | number | V
+    to: readonly string[] | V
   ): void {
     logic().set(decl, member, to);
   }
@@ -344,6 +337,16 @@ export class KeptApi {
   @CallSecurity(RowWriters)
   public static rowWritten(path: string): void {
     logic().rowWritten(path);
+  }
+
+  /**
+   * A stored document of `kind` was written or deleted, wherever it lies —
+   * said beside {@link rowWritten}, and alone by an install, which knows the
+   * kind it changed and not always every path.
+   */
+  @CallSecurity(RowWriters)
+  public static kindWritten(kind: string): void {
+    logic().kindWritten(kind);
   }
 
   /**

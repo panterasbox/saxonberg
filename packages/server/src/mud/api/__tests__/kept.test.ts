@@ -163,7 +163,7 @@ describe('KeptApi — derived feed', () => {
 });
 
 describe('KeptApi — written feed', () => {
-  function writtenDecl(storage: 'index' | 'deadlines' | 'values', writers = true): KeptDeclaration<unknown> {
+  function writtenDecl(storage: 'index' | 'values', writers = true): KeptDeclaration<unknown> {
     return {
       name: unique(`test.written.${storage}`),
       storage,
@@ -187,17 +187,6 @@ describe('KeptApi — written feed', () => {
     expect([...KeptApi.members(decl, 'on-air')]).toEqual([x]);
     StuffApi.destruct(x);
     expect(KeptApi.countOf(decl, 'on-air')).toBe(0);
-  });
-
-  it('deadlines: earliest and due', () => {
-    const decl = writtenDecl('deadlines');
-    expect(KeptApi.earliest(decl)).toBeNull();
-    KeptApi.set(decl, 'b', 20);
-    KeptApi.set(decl, 'a', 10);
-    expect(KeptApi.earliest(decl)).toEqual({ member: 'a', atS: 10 });
-    expect(KeptApi.due(decl, 15)).toEqual(['a']);
-    KeptApi.drop(decl, 'a');
-    expect(KeptApi.due(decl, 25)).toEqual(['b']);
   });
 
   it('values: one value per key', () => {
@@ -241,6 +230,30 @@ describe('KeptApi — rows feed', () => {
     expect(KeptApi.countOf(decl)).toBe(1);
     withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/kept/b'));
     expect(KeptApi.countOf(decl)).toBe(2);
+    expect(rebuilds).toBe(2);
+    StuffApi.destruct(hook);
+  });
+
+  it('a document of its kind stales it, wherever it lies; another kind does not', () => {
+    const decl: KeptDeclaration<unknown> = {
+      name: unique('test.kinds'),
+      storage: 'index',
+      feed: { kind: 'rows', under: [], kinds: ['subject'] },
+      lifetime: 'relation',
+      rebuild() {
+        rebuilds += 1;
+        return [];
+      },
+      readers: SecurityPolicies.Public,
+    };
+    KeptApi.countOf(decl);
+    const hook = makeStuff(() => new DomainHook());
+    withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/home/ana/garden'));
+    withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('law'));
+    KeptApi.countOf(decl);
+    expect(rebuilds).toBe(1);
+    withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('subject'));
+    KeptApi.countOf(decl);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
   });

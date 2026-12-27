@@ -255,6 +255,34 @@ async function listGated(prefix: string): Promise<StoredDocument[]> {
   return onlyReadable(await listImpl(prefix));
 }
 
+/** `text`, meaning only itself inside a pattern. */
+function literally(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** The kinds never listed, as the store is asked to leave them out. */
+function listable(): Record<string, unknown> {
+  const secret = kinds().declared().filter((k) => k.isSecret()).map((k) => k.getName());
+  return secret.length > 0 ? { kind: { $nin: secret } } : {};
+}
+
+/**
+ * The gated listing of ONE folder (sweep-2 Q5): what {@link listGated} answers
+ * of the documents directly in `folder`, without the tree beneath. One query
+ * over the path index's range, and only a direct child is ever loaded.
+ */
+async function documentsInGated(folder: string): Promise<StoredDocument[]> {
+  await requireReadable(folder);
+  const bare = barePath(folder);
+  const under = bare === '/' ? '/' : `${bare}/`;
+  return onlyReadable(
+    await StoredDocument.find<StoredDocument>({
+      path: { $gte: under, $lt: under + PATH_RANGE_END, $regex: `^${literally(under)}[^/]+$` },
+      ...listable(),
+    }),
+  );
+}
+
 /**
  * ⭐ The gated path MATCH (cms W2b): every document at or under `prefix`
  * whose path holds `needle`, case ignored — the CMS search's documents
@@ -268,7 +296,7 @@ async function listMatchingGated(prefix: string, needle: string): Promise<Stored
   const bare = barePath(prefix);
   agentReadGate(bare);
   if (!(await AccessApi.mayRead(bare))) throw readDenied(bare);
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = literally(needle);
   const matched = await StoredDocument.find<StoredDocument>({
     $or: [{ path: bare }, { path: subtreeRange(prefix) }],
     path: { $regex: escaped, $options: 'i' },
@@ -284,21 +312,19 @@ async function listMatchingGated(prefix: string, needle: string): Promise<Stored
  * one indexed query finds the first document of the next folder, and the
  * cursor jumps past that folder's whole range — never a load of the tree.
  */
-async function foldersUnderImpl(prefix: string): Promise<string[]> {
+async function foldersUnderImpl(prefix: string, limit = Infinity): Promise<string[]> {
   const bare = barePath(prefix);
   if (!(await AccessApi.mayRead(bare))) throw readDenied(bare);
   const under = bare === '/' ? '/' : `${bare}/`;
   const end = under + PATH_RANGE_END;
-  const escaped = under.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const child = `^${escaped}[^/]+/`;
-  const secret = kinds().declared().filter((k) => k.isSecret()).map((k) => k.getName());
+  const child = `^${literally(under)}[^/]+/`;
   const folders: string[] = [];
   let cursor = under;
-  for (;;) {
+  while (folders.length < limit) {
     const [next] = await StoredDocument.find<StoredDocument>(
       {
         path: { $gte: cursor, $lt: end, $regex: child },
-        ...(secret.length > 0 ? { kind: { $nin: secret } } : {}),
+        ...listable(),
       },
       { sort: { path: 1 }, limit: 1 },
     );
@@ -310,7 +336,7 @@ async function foldersUnderImpl(prefix: string): Promise<string[]> {
   // ⭐ Under `/ops` a pen's NAME is public, as a folder's is (archive D59):
   // anyone may see that the platform has a bucket and two key shares; the
   // page — what it unlocks, who holds it — is its seat's (AccessLogic).
-  if (bare === OpsPaths.Root || bare.startsWith(`${OpsPaths.Root}/`)) {
+  if (isPenFolder(bare)) {
     for (const doc of await listImpl(bare)) {
       const rest = doc.getPath().slice(under.length);
       if (rest !== '' && !rest.includes('/') && !folders.includes(doc.getPath())) folders.push(doc.getPath());
@@ -318,6 +344,27 @@ async function foldersUnderImpl(prefix: string): Promise<string[]> {
     folders.sort();
   }
   return folders;
+}
+
+/** Is `folder` one whose documents are named as folders are (`/ops` and beneath, archive D59)? */
+function isPenFolder(folder: string): boolean {
+  return folder === OpsPaths.Root || folder.startsWith(`${OpsPaths.Root}/`);
+}
+
+/**
+ * ⭐ Does {@link foldersUnderImpl} of the folder above name `path`? — asked
+ * of the one path (sweep-2 Q5): a non-secret document anywhere beneath it, or
+ * a pen's own page under `/ops`. Refused only when the folder above refuses.
+ */
+async function isFolderImpl(path: string): Promise<boolean> {
+  const bare = barePath(path);
+  if (bare === '/') return true;
+  const above = bare.slice(0, bare.lastIndexOf('/')) || '/';
+  if (!(await AccessApi.mayRead(above))) throw readDenied(above);
+  const [beneath] = await StoredDocument.find<StoredDocument>({ path: subtreeRange(bare), ...listable() }, { limit: 1 });
+  if (beneath !== undefined) return true;
+  const page = isPenFolder(above) ? await readImpl(bare) : null;
+  return page !== null && kindNamed(page.getKind())?.isSecret() !== true;
 }
 
 /**
@@ -598,6 +645,7 @@ async function writeDocument(req: {
   await residentService(kind)?.forget([path]);
   await forgetLaw(kind.getName(), path);
   KeptApi.rowWritten(path);
+  KeptApi.kindWritten(kind.getName());
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
   // ⭐ Screening (D13): a person's own save into a home, after it landed.
@@ -1479,6 +1527,7 @@ async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
   await keptFolders.run(at, () => doc.delete());
   await catalogueForImpl(kind)?.forget([at]);
   KeptApi.rowWritten(at);
+  KeptApi.kindWritten(kind);
   return true;
 }
 
@@ -1737,6 +1786,7 @@ async function deleteImpl(path: string): Promise<boolean> {
   await catalogueForImpl(kind)?.forget([path]);
   await forgetLaw(kind, path);
   KeptApi.rowWritten(path);
+  KeptApi.kindWritten(kind);
   return true;
 }
 
@@ -2089,10 +2139,22 @@ export class DocumentLogic extends ApiLogic {
     return listMatchingGated(prefix, needle);
   }
 
+  /** See {@link DocumentApi.documentsIn}. */
+  @CallSecurity(DocumentApiCallers)
+  public async documentsIn(folder: string): Promise<StoredDocument[]> {
+    return documentsInGated(folder);
+  }
+
   /** See {@link DocumentApi.foldersUnder}. */
   @CallSecurity(DocumentApiCallers)
-  public async foldersUnder(prefix: string): Promise<string[]> {
-    return foldersUnderImpl(prefix);
+  public async foldersUnder(prefix: string, opts?: { limit?: number }): Promise<string[]> {
+    return foldersUnderImpl(prefix, opts?.limit);
+  }
+
+  /** See {@link DocumentApi.isFolder}. */
+  @CallSecurity(DocumentApiCallers)
+  public async isFolder(path: string): Promise<boolean> {
+    return isFolderImpl(path);
   }
 
   /** See {@link DocumentApi.shownOn}. The face runs this as the shower, when they are here. */

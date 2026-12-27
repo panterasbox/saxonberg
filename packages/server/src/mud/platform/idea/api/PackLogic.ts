@@ -82,6 +82,7 @@ import type {
 } from '../../../api/pack';
 import { CraftingApi } from '../../../api/crafting';
 import { DocumentApi } from '../../../api/document';
+import { KeptApi } from '../../../api/kept';
 import { BulkableApi } from '../../../api/bulk';
 import { ConditionApi } from '../../../api/condition';
 import { PartyApi } from '../../../api/party';
@@ -3885,6 +3886,7 @@ async function invalidateDocumentKind(
   changedPaths: string[] = [],
   deletedPaths: string[] = [],
 ): Promise<void> {
+  KeptApi.kindWritten(kind);
   const by = activeDocumentKinds().find((k) => k.getName() === kind)?.servedBy() ?? null;
   if (by === null) return;
   const live = StuffApi.findByTemplatePath(by) as unknown as
@@ -4046,6 +4048,7 @@ async function reconcilePack(
   if (sub) {
     const c = sub.changes;
     if (c.inserted.length + c.updated.length + c.deleted.length + sub.archived.length > 0) {
+      KeptApi.kindWritten('subject');
       await StuffApi.findByTemplatePath<SubjectCatalogue>(TemplatePaths.subjectCatalogue)?.forget();
     }
   }
