@@ -233,16 +233,15 @@ nightshirt, the lanyard. The fabric (`constructionForm: woven`, `knit`,
 ## Fit — two numbers and one stamp, and the lineage seam
 
 ```
-statureM   = species.getStature()
+statureM   = body.bornMeasure('stature')
 girthIndex = √(massKg / statureM)
 ```
 
 ⭐ `massKg` is `Creature.getMass()`, which already reflects composition —
-**that is the lineage seam and it is one line.** The stamp is three
-scalars (`cutToBodyPlan` / `cutToStature` / `cutToGirth`), and an absent
-stamp means **stock**, resolving to the plan's average body, so all
-fifteen shipped rows read as ill-fitting hand-me-downs with no content
-edit. Consequences, the wrong-body refusal, the distance refusal,
+that and the body's own height are the lineage seam. The stamp is three
+scalars (`cutToBodyPlan` / `cutToStature` / `cutToGirth`; a shoe has
+`cutToFoot` and is measured by nothing else), and an absent stamp means
+**stock**, resolving to the plan's average body. Consequences, the wrong-body refusal, the distance refusal,
 sizes, shoes and socks: [embodiment.md](./embodiment.md) § *Fit*.
 
 ⭐ **Stretch** (rubber build). A garment gives round the body by

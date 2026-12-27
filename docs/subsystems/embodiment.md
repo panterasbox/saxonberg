@@ -88,14 +88,14 @@ A garment fits a body or it does not, and the whole model is two
 numbers:
 
 ```
-statureM   = species.getStature()
+statureM   = body.bornMeasure('stature')    its own height, not its kind's
 girthIndex = √(massKg / statureM)          a ponderal index
 ```
 
 `massKg` is `Creature.getMass()`, which already reflects composition.
-⭐ **That is the lineage seam, and it is one line** — individual variance
-arrives through `getMass()` alone, and nothing in textiles is touched to
-consume it. A test asserts exactly that.
+⭐ **That is the lineage seam**: individual variance arrives through the
+body's own height ([race.md](./race.md) § *Size*) and mass, and nothing in
+textiles is touched to consume it.
 
 **The stamp** is three scalars on `WearableMixin` — `cutToBodyPlan`
 (`''` = stock), `cutToStature`, `cutToGirth` — each persistent,
@@ -107,10 +107,10 @@ stays a raw map; the distinction is fixed keys vs. variable keys, not
 "object vs. scalar" by eye.)
 
 ⭐ **An absent stamp means STOCK**, and stock resolves to the wearer's
-body plan's average — so all fifteen shipped rows read as ill-fitting
-hand-me-downs **with no content edit**, and a near-average body is
-served passably while an unusual one is served badly. Which is exactly
-what off-the-rack clothing does, and it needed no authored fallback.
+body plan's average — so a near-average body is served passably and an
+unusual one badly. Which is exactly what off-the-rack clothing does, and
+it needs no authored fallback. What a person is ISSUED is cut to them, and
+what a shop sells in sizes says so (below).
 
 `garment.fitOn(wearer)` returns a `FitReading`: the two measurements,
 the relative `distance` between them, and a signed `looseness` /
