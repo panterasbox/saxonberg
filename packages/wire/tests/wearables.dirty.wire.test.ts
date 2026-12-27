@@ -36,7 +36,9 @@ afterAll(() => {
   for (const s of open) s.close();
 });
 
+const TESTBED = '/world/testbed';
 const COBBLER = '/world/testbed/cobbler/place/shop';
+const CUSTOMER = '/world/testbed/cobbler/agent/customer';
 
 // ───────────────────────── sizes ─────────────────────────
 
@@ -53,6 +55,28 @@ async function dressing(s: Session, text: string): Promise<string> {
   const step = r.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
   if (step?.engagementId) await s.awaitActivity(step.engagementId);
   return squash(await s.listen(400, { sinceDrain: true }));
+}
+/** A working hour at the cobbler's and the farrier's, with the afternoon still to come; the next morning, if it is not one now. */
+async function workday(): Promise<void> {
+  const hour = ((await worldClockNow()) % 86_400) / 3600;
+  if (hour >= 8.5 && hour < 15) return;
+  const s = await player('wear-early', COBBLER);
+  await dress(s);
+  await livingToHour(9, [s]);
+  s.close();
+}
+/**
+ * ⭐ What a restart has to keep. A step leaves its own check here, and the last
+ * suite restarts the world ONCE and runs them all: a restart is some ten
+ * minutes, and seven of them were most of this drive. `stage` runs just before
+ * the stop, for a state that a day would wear away.
+ */
+const kept = new Map<string, { stage?: () => Promise<void>; check: () => Promise<void> }>();
+/** On to an hour of the day by jumps a body lives through, so the world keeps up with each. */
+async function livingToHour(hour: number, living: readonly Session[]): Promise<void> {
+  const into = (await worldClockNow()) % 86_400;
+  if (into >= hour * 3600 && into < hour * 3600 + 3000) return;
+  await advanceLiving(`${Math.round((hour * 3600 - into + 86_400) % 86_400)} seconds`, living);
 }
 /** A garment cut to a size of the player's own people, in their hands: its id. */
 async function made(s: Session, row: string, size: string): Promise<string> {
@@ -83,17 +107,21 @@ function bodyLine(m: Measured, own: boolean): RegExp {
     ? new RegExp(`You are ${word} for a human, and in good flesh\\.`)
     : new RegExp(`${word[0]!.toUpperCase()}${word.slice(1)} for a human, and in good flesh\\.`);
 }
-/** Everyone in reach a word names, by id, measured. */
-async function sizesOf(s: Session, words: string): Promise<Measured[]> {
-  const rows = await s.query(words, { fields: 'ref' });
+/** Everybody of one row, wherever they have got to (one who waits goes off to eat), measured. */
+async function sizesOf(wiz: Session, row: string): Promise<Measured[]> {
+  const ids = await ev<string[]>(wiz, `StuffApi.findAllByTemplatePath('${row}').map((b) => b.stuffId)`);
   const out: Measured[] = [];
-  for (const r of rows) out.push(await measure(s, `#${String((r as { stuffId: string }).stuffId)}`));
+  for (const id of ids) out.push(await measure(wiz, `#${id}`));
   return out.sort((a, b) => a.statureM - b.statureM);
 }
 
 suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size', () => {
-  it('two people are two heights, each says so to the other; a Cast is as stated; two of a role are two; a restart keeps them all', async () => {
-    await advanceToHour(10); // Ottilie is at her last
+  it('two people are two heights, each says so to the other; a Cast is as stated; two of a role are two', async () => {
+    // Clear from the start, so the ground is dry by the time anybody walks on it.
+    const sky = await player('wear-sky', COBBLER);
+    expectOk(await sky.cmd('testharness weather-pin clear'));
+    sky.close();
+    await workday(); // Ottilie is at her last
     const one = await player('wear-one', COBBLER);
     const two = await player('wear-two', COBBLER);
     const [a, b] = [await measure(one, 'me'), await measure(two, 'me')];
@@ -119,7 +147,9 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
     const ottilie = await measure(one, 'apron');
     expect(ottilie).toMatchObject({ statureM: 1.62, footM: 0.24 });
     expect(squash(await one.prose('look apron'))).toMatch(/Short for a human, and /);
-    const waiting = await sizesOf(one, 'customer');
+    const wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
+    open.push(wiz);
+    const waiting = await sizesOf(wiz, CUSTOMER);
     console.log(`2: ${JSON.stringify(waiting)}`);
     expect(waiting).toHaveLength(2);
     expect(waiting[0]!.statureM, 'two copies of one role are two people').not.toBe(waiting[1]!.statureM);
@@ -128,9 +158,10 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
     await dressing(two, 'remove me:i:shoes:worn');
     const tight = await made(two, SHOES, '2');
     expect(await dressing(two, `wear #${tight}`)).toMatch(/They pinch\./);
-    one.close();
-    two.close();
-    await restartWorld();
+    for (const x of [one, two, wiz]) x.close();
+    kept.set('sizes, and the shoes on your feet', { check: async () => {
+    const wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
+    open.push(wiz);
     const [oneAgain, twoAgain] = [
       await Session.open(one.handle, { startLocation: COBBLER }),
       await Session.open(two.handle, { startLocation: COBBLER }),
@@ -140,11 +171,12 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
     expect(size(await measure(oneAgain, 'me'))).toEqual(size(a));
     expect(size(await measure(twoAgain, 'me'))).toEqual(size(tall));
     expect(size(await measure(oneAgain, 'apron'))).toEqual(size(ottilie));
-    expect((await sizesOf(oneAgain, 'customer')).map(size)).toEqual(waiting.map(size));
+    expect((await sizesOf(wiz, CUSTOMER)).map(size)).toEqual(waiting.map(size));
     const [on] = await onFeet(twoAgain);
     expect(on, 'still on').toBeTruthy();
     expect(await seen(twoAgain, `#${on}`)).toMatch(/They are a size 2\. They pinch\./);
-  }, 1_500_000);
+    } });
+  }, 900_000);
 });
 
 /** The shop as a customer sees it: lit, and the counter in it. */
@@ -161,7 +193,7 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
   let s: Session;
 
   it('1: `measure figure` names the sizes you take, somebody else\'s, and nobody\'s', async () => {
-    await advanceToHour(10);
+    await workday();
     await fundedAccount(buyerName, 60, 'shoes');
     s = await Session.open(buyerName, { startLocation: COBBLER });
     open.push(s);
@@ -341,123 +373,6 @@ suite('⭐ the cobbler\'s, off the market', () => {
   }, 120_000);
 });
 
-// ───────────────────────── a shoe made to a foot ─────────────────────────
-
-/** Work that takes hours, done by the clock: start it, let the hours pass, and what was said at the end. */
-async function working(s: Session, text: string, hours: string): Promise<string> {
-  const r = await s.cmd(text);
-  expectOk(r);
-  const step = r.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
-  if (!step?.engagementId) throw new Error(`${text}: nothing was started — ${squash(await r.said())}`);
-  await advanceWorldClock(hours);
-  await s.awaitActivity(step.engagementId, 60_000);
-  return squash(await s.listen(400, { sinceDrain: true }));
-}
-/** The pairs in somebody's hands or bags a word names, by id. */
-const carried = async (s: Session, word: string): Promise<string[]> =>
-  ((await s.query(`me:i:${word}:carried`, { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
-
-suite('⭐ step 9 — shoes made by your own hand, to your own foot', () => {
-  it('the pattern is in the kit; the pair fits who it was cut for and nobody else as well', async () => {
-    await advanceToHour(10);
-    const s = await player('wear-maker', COBBLER);
-    const other = await player('wear-guest', COBBLER);
-    await measure(s, 'me', 1.86, 0.291);
-    await measure(other, 'me', 1.6, 0.236);
-    expect(squash(await s.prose('measure figure'))).toMatch(/You run the tape over yourself and write it in\./);
-
-    expect(await working(s, 'cut hide --for me with shears', '1h')).toMatch(/of allowance at the seams/);
-    const none = await s.cmd('sew pieces --pattern sandals');
-    expect(none.status).not.toBe('ok');
-    expect(squash(await none.said())).toMatch(/There is no pattern for 'sandals'\. There are .*\bshoes\b.*\bboots\b/);
-    // Cut leather is no shirt.
-    expect(squash(await (await s.cmd('sew pieces --pattern shirt')).said())).toMatch(/There isn't enough textile to make that\./);
-    expect(await working(s, 'sew pieces --pattern shoes', '2h')).toMatch(/You finish a pair of leather shoes\./);
-
-    // With the pieces in one hand and the offcuts in the other, the pair is set down at your feet.
-    const [down] = (await s.query('~here:i:shoes', { fields: 'ref' })) as Array<{ stuffId: string }>;
-    const pair = down?.stuffId ?? (await carried(s, 'shoes'))[0];
-    expect(pair, 'the pair').toBeTruthy();
-    if (down) expectOk(await s.cmd(`get #${pair}`));
-    expect(await seen(s, `#${pair}`), 'made to a foot: no size, and nothing said of the fit').not.toMatch(/size|pinch|loose on you/);
-    await dressing(s, 'remove me:i:shoes:worn');
-    expect(await dressing(s, `wear #${pair}`)).toMatch(/You put on a pair of leather shoes\.(?! They)/);
-    await dressing(s, `remove #${pair}`);
-    expectOk(await s.cmd(`drop #${pair}`));
-    expect(await seen(other, `#${pair}`)).toMatch(/They would be loose on you\./);
-  }, 900_000);
-});
-
-suite('⭐ step 8 — boots to your foot, the next day', () => {
-  it('ordered and paid for, kept across a restart, and handed over once when they are done', async () => {
-    const name = uniqueHandle('wear-order');
-    await fundedAccount(name, 60, 'boots');
-    let s = await Session.open(name, { startLocation: COBBLER });
-    open.push(s);
-    await measure(s, 'me', 1.86, 0.291);
-    expect(squash(await s.prose('menu'))).toBe(
-      'Boots, made to your foot — 20 zorkmids, the next day. Shoes, made to your foot — 12 zorkmids, the next day. Resoling — 3 zorkmids.',
-    );
-
-    const poor = await player('wear-poor', COBBLER);
-    const broke = await poor.cmd('order boots');
-    expect(broke.status).not.toBe('ok');
-    expect(squash(await broke.said())).toMatch(/haven't the money|no account linked/);
-    /** How many pairs of boots are on the rack, as anybody looking sees them. */
-    const onRack = async (who: Session): Promise<number> => {
-      const look = squash(await who.prose('look in rack'));
-      console.log(`8, the rack: ${look}`);
-      return (look.match(/leather boots/g) ?? []).length;
-    };
-    expect(await onRack(s), 'nothing was made for nothing').toBe(0);
-
-    const said = squash(await s.prose('order boots'));
-    console.log(`8: ${said}`);
-    expect(said).toMatch(
-      /Ottilie Marrow takes your foot on a sheet of paper\. "Boots to your foot\. Come back tomorrow\." You pay Ottilie Marrow 20 zorkmids\./,
-    );
-    expect(await onRack(s), 'on the rack').toBe(1);
-    expect(await carried(s, 'boots')).toEqual([]);
-
-    // Too soon: asked for again, reached for, and walked in on.
-    expect(squash(await (await s.cmd('order boots')).said())).toMatch(/"Not yet\. Tomorrow\."/);
-    expect((await s.cmd('rack reclaim boots')).status, 'not off the rack').not.toBe('ok');
-    expect((await s.cmd('get boots from rack')).status).not.toBe('ok');
-    expectOk(await s.cmd('go market'));
-    await s.drainProse();
-    expectOk(await s.cmd('go cobbler'));
-    expect(squash(await s.listen(4_000, { sinceDrain: true }))).toMatch(/"?Not yet\. Tomorrow\."?/);
-    s.close();
-    poor.close();
-
-    await restartWorld();
-    s = await Session.open(name, { startLocation: COBBLER });
-    open.push(s);
-    expect(await onRack(s), 'one pair, still kept').toBe(1);
-    expectOk(await s.cmd('go market'));
-
-    await advanceLiving('1 day', [s]);
-    await s.drainProse();
-    expectOk(await s.cmd('go cobbler'));
-    const back = squash(await s.listen(6_000, { sinceDrain: true }));
-    console.log(`8: ${back}`);
-    expect(back).toMatch(/Ottilie Marrow hands you a pair of stout leather boots made to your foot\./);
-    const [pair, second] = await carried(s, 'boots');
-    expect(pair).toBeTruthy();
-    expect(second, 'one pair').toBeUndefined();
-    expect(await onRack(s)).toBe(0);
-    expect(await seen(s, `#${pair}`)).not.toMatch(/size|pinch|loose on you/);
-    await dressing(s, 'remove me:i:shoes:worn');
-    expect(await dressing(s, `wear #${pair}`)).toMatch(/You put on a pair of stout leather boots\.(?! They)/);
-
-    // Come back again: there is nothing more to give.
-    expectOk(await s.cmd('go market'));
-    await s.drainProse();
-    expectOk(await s.cmd('go cobbler'));
-    expect(squash(await s.listen(4_000, { sinceDrain: true }))).not.toMatch(/hands you|Not yet/);
-  }, 1_500_000);
-});
-
 // ───────────────────────── the step, the fall, and who left it ─────────────────────────
 
 const SETTS = '/world/testbed/place/setts';
@@ -497,9 +412,8 @@ async function groundAfter(s: Session, sky: 'clear' | 'rain', lies: RegExp): Pro
   return floor;
 }
 
-suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
+suite('⭐ steps 11, 12 — a loose cobble, dry, by day', () => {
   let watcher: Session;
-  let loose: Session;
   let fit: Session;
 
   it('12 (its reading half): the cobble is there to be read, and the wet only while it is wet', async () => {
@@ -521,248 +435,12 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     expect(said).toMatch(/testbed cobbled yard/i);
     expect(said).not.toMatch(/sprawling|out from under/);
     expect(squash(await fit.prose('look me'))).not.toMatch(/ankle/);
+    for (const s of [fit, watcher]) s.close();
   }, 300_000);
-
-  it('11: …and wet, the same walk by day is still a yard', async () => {
-    expectOk(await fit.cmd('go north'));
-    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
-    const said = await crossing(fit, 'walk south');
-    console.log(`11, wet: ${said}`);
-    expect(said).toMatch(/testbed cobbled yard/i);
-    expect(said).not.toMatch(/sprawling|out from under/);
-    expect(squash(await fit.prose('look me'))).not.toMatch(/ankle|lying down/);
-  }, 600_000);
-
-  it('10: run across at night, wet, in boots a size too big — down you go, and the cup with you', async () => {
-    loose = await player('wear-loose', MARKET);
-    await inBoots(loose, '4');
-    const cup = await hand(loose, CUP);
-    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
-    expectOk(await watcher.cmd('testharness light very-dim'));
-    expectOk(await loose.cmd('introduce'));
-    await watcher.drainProse();
-
-    const said = await crossing(loose, 'run south');
-    console.log(`10: ${said}`);
-    expect(said).toMatch(/You catch your foot on a loose cobble and go sprawling\. Your [\w ]*cup goes flying\. You are lying down\./);
-    const seenByRoom = squash(await watcher.listen(1_000, { sinceDrain: true }));
-    console.log(`10, the room: ${seenByRoom}`);
-    expect(seenByRoom).toMatch(/catches a foot on a loose cobble and goes sprawling\. (Her|His|Their|Its) [\w ]*cup goes flying\./i);
-    expect(await loose.query(`~here:i:#${cup}`, { fields: 'ref' }), 'the cup is on the ground').toHaveLength(1);
-    expect(squash(await loose.prose('look me'))).toMatch(/Your left ankle is turned\./);
-
-    // The same body, on the same ground, the same way: the same.
-    expectOk(await loose.cmd('stand'));
-    expectOk(await loose.cmd('go north'));
-    expect(await crossing(loose, 'run south')).toMatch(/You catch your foot on a loose cobble and go sprawling\. You are lying down\./);
-    // A swimmer or no, nobody trips by standing about: moving in the place is not a step.
-    expectOk(await loose.cmd('stand'));
-    expect(squash(await loose.prose('look'))).not.toMatch(/sprawling/);
-    expectOk(await watcher.cmd('testharness light clear'));
-    expectOk(await watcher.cmd('testharness weather-unpin'));
-  }, 600_000);
-});
-
-suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another', () => {
-  it('the cut, the line, the record of who left it; a sole turns it; it is still there after a restart', async () => {
-    const host = await player('wear-host', STORE);
-    const guest = await player('wear-guest-bare', SETTS);
-    const shod = await player('wear-shod', SETTS);
-    await measure(shod, 'me', ...AVERAGE);
-    // What was there already is authored, and says so.
-    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
-    expect(squash(await host.prose('look floor'))).toMatch(/A broken bottle lies in pieces on the floor\./);
-    // Take it up, so what is on the floor is what the host drops.
-    const old = (await host.query('~here:i:glass', { fields: 'ref' })) as Array<{ stuffId: string }>;
-    for (const g of old) expectOk(await host.cmd(`testharness vanish #${g.stuffId}`));
-    expect(squash(await host.prose('look'))).not.toMatch(/lies in pieces/);
-
-    await hand(host, BOTTLE);
-    expect(await crossing(host, 'drop bottle')).toMatch(/It hits the floor and breaks\./);
-    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
-
-    expect(await crossing(shod, 'walk south'), 'a sole turns it').not.toMatch(/step on broken glass/);
-    await dressing(guest, 'remove me:i:shoes:worn');
-    await host.drainProse();
-    const said = await crossing(guest, 'walk south');
-    console.log(`13: ${said}`);
-    expect(said).toMatch(/You step on broken glass\. It opens the sole of your foot\./);
-    const room = squash(await host.listen(1_000, { sinceDrain: true }));
-    console.log(`13, the room: ${room}`);
-    expect(room).toMatch(/steps on broken glass and pulls up short\./);
-
-    // Who the host is, as a record names them: a curb laid in their name, and taken up again.
-    const laid = plain(await host.prose('testharness hazard /stuff/thing/footing/curb here by me')).replace(/&quot;/g, '"');
-    const [hostIs, curb] = [/"leftBy":"([^"]+)"/.exec(laid)?.[1], /"id":"([^"]+)"/.exec(laid)?.[1]];
-    expect(hostIs).toBeTruthy();
-    expectOk(await host.cmd(`testharness vanish #${curb}`));
-    const rows = storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
-    console.log(`13, the record: ${JSON.stringify(rows)}`);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ kind: 'harm', consented: false, leftOn: 'unkept', killer: hostIs });
-
-    for (const s of [guest, shod]) s.close();
-    host.close();
-    await restartWorld();
-    const after = await player('wear-after', SETTS);
-    await dressing(after, 'remove me:i:shoes:worn');
-    const again = await crossing(after, 'walk south');
-    expect(again, 'still on the floor').toMatch(/You step on broken glass\. It opens the sole of your foot\./);
-    expect(squash(await after.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
-    const later = storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
-    expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, hostIs]);
-  }, 1_500_000);
-});
-
-// ───────────────────────── the ground on the foot ─────────────────────────
-
-const LANE = '/world/testbed/place/lane';
-const HUT = '/world/testbed/place/hut';
-const DRIVE = '/world/testbed/place/gravel-drive';
-const DRACONICUS = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus';
-const RAW = /The soles of your feet are rubbed raw\./;
-
-/**
- * Up and down between two places, `laps` crossings of 4 m; how many it took
- * for something said to match, or `null`, and all that was said.
- */
-async function pace(s: Session, there: string, back: string, laps: number, until: RegExp): Promise<{ at: number | null; said: string }> {
-  await s.drainProse();
-  let all = '';
-  for (let i = 0; i < laps; i++) {
-    const r = await s.cmd(`walk ${i % 2 === 0 ? there : back}`);
-    expectOk(r);
-    all += ` ${squash(await r.said())}`;
-    if ((i + 1) % 4 === 0) all += ` ${squash(await s.listen(250, { sinceDrain: true }))}`;
-    if (until.test(all)) return { at: i + 1, said: all };
-  }
-  all += ` ${squash(await s.listen(1_000, { sinceDrain: true }))}`;
-  return { at: until.test(all) ? laps : null, said: all };
-}
-async function barefoot(tag: string, where: string): Promise<Session> {
-  const s = await player(tag, where);
-  await measure(s, 'me', ...AVERAGE);
-  await dressing(s, 'remove me:i:shoes:worn');
-  return s;
-}
-
-suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, and in a pair a size too small', () => {
-  // The hour is nobody's business here: each place walked is held as light as day.
-  const daylight = async (tag: string, ...places: string[]): Promise<void> => {
-    for (const [i, place] of places.entries()) {
-      const s = await player(`${tag}-${i}`, place);
-      expectOk(await s.cmd('testharness light lit'));
-      // …and clear of ice, which every people slips on.
-      if (place === SETTS) await groundAfter(s, 'clear', /set as paving\.(?!.*(Snow|ice))/);
-      s.close();
-    }
-  };
-
-  it('4b: a halfling, a gnome and a troll walk far in what they were issued, over the setts, and nothing comes of it', async () => {
-    await daylight('wear-day', LANE, MARKET, SETTS);
-    for (const [species, name] of [['halfling', 'Tansy'], ['gnome', 'Wimble'], ['troll', 'Hodge']] as const) {
-      const handle = uniqueHandle(`wear-far-${species}`);
-      (await Session.embody(handle, { species, name })).close();
-      const s = await Session.open(handle, { startLocation: LANE });
-      open.push(s);
-      // As far as a pair a size too small takes to blister, and a little over.
-      const { said } = await pace(s, 'east', 'west', 72, /rubbing raw/);
-      expectOk(await s.cmd('walk east'));
-      const setts = await pace(s, 'south', 'north', 10, /sprawling|out from under/);
-      expect(`${said} ${setts.said}`, species).not.toMatch(/rubb|sprawling|out from under/);
-      expect(squash(await s.prose('look me')), species).not.toMatch(/blister|rubbed raw|ankle is turned/);
-      s.close();
-    }
-  }, 900_000);
-
-  it('7: a size too small is a blister in a long walk, and not in a short one', async () => {
-    const s = await player('wear-tight', LANE);
-    await measure(s, 'me', ...AVERAGE);
-    await dressing(s, 'remove me:i:shoes:worn');
-    expect(await dressing(s, `wear #${await made(s, SHOES, '2')}`)).toMatch(/They pinch\./);
-    const { at, said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
-    console.log(`7: a blister after ${at} crossings`);
-    expect(said).toMatch(/Your heels are rubbing raw in a pair of canvas shoes\./);
-    expect(at, 'some 270 m').toBeGreaterThan(55);
-    expect(squash(await s.prose('look me'))).toMatch(/Your heels are blistered\./);
-    // Said once: the next stretch says nothing more.
-    expect((await pace(s, 'east', 'west', 8, /rubbing raw/)).at).toBeNull();
-  }, 600_000);
-});
-
-suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
-  it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
-    const watcher = await player('wear-ground', LANE);
-    expectOk(await watcher.cmd('testharness light lit'));
-    const bare = await barefoot('wear-bare', HUT);
-    const shod = await player('wear-bare-shod', HUT);
-    expectOk(await bare.cmd('testharness light lit'));
-    expect(squash(await bare.prose('look floor'))).toMatch(/laid as boards/);
-    expect(squash(await bare.prose('look me'))).toMatch(/You are barefoot\.(?! Your feet)/);
-    expectOk(await bare.cmd('introduce'));
-    expect(squash(await shod.prose(`look "${bare.handle}"`))).toMatch(/They are barefoot\./);
-    expect(squash(await shod.prose('look me'))).not.toMatch(/barefoot/);
-
-    // Rain stands where somebody is by: one in the lane, one in the market. Then
-    // the sky clears, and what is left is water on earth.
-    expectOk(await shod.cmd('walk west'));
-    expectOk(await shod.cmd('testharness light lit'));
-    expectOk(await watcher.cmd('testharness air-pin 285'));
-    await groundAfter(watcher, 'rain', /A puddle of/);
-    await groundAfter(watcher, 'clear', /waterlogged to mire/);
-    expect(squash(await shod.prose('look floor'))).toMatch(/waterlogged to mire/);
-    await crossing(bare, 'walk west');
-    const muddy = squash(await bare.prose('look me'));
-    console.log(`14: ${muddy}`);
-    expect(muddy).toMatch(/You are barefoot\. Your feet are filthy, /);
-
-    expectOk(await watcher.cmd('testharness air-pin 265'));
-    const onIce = await crossing(bare, 'walk west');
-    console.log(`14, the ice: ${onIce}`);
-    expect(onIce).toMatch(/Your bare feet ache with the cold\./);
-    expect(await crossing(bare, 'walk east'), 'once, not at every step').not.toMatch(/ache with the cold/);
-    expect(await crossing(shod, 'walk west'), 'a shoe stands between').not.toMatch(/ache with/);
-    expectOk(await watcher.cmd('testharness air-unpin'));
-    expectOk(await watcher.cmd('testharness weather-unpin'));
-  }, 900_000);
-
-  it('15, 16: gravel takes a soft sole raw, and a hard one and a dragonborn\'s not at all; a callus is kept across a restart', async () => {
-    const soft = await barefoot('wear-soft', DRIVE);
-    const hard = await barefoot('wear-hard', DRIVE);
-    expectOk(await hard.cmd('testharness light lit'));
-    await groundAfter(hard, 'clear', /, loose underfoot\.(?! Snow)/);
-    const scaled = await barefoot('wear-scaled', DRIVE);
-    expectOk(await scaled.cmd(`testharness species ${scaled.handle} ${DRACONICUS}`));
-    // A bare step, and there is a sole to harden.
-    expectOk(await hard.cmd('walk west'));
-    expectOk(await hard.cmd('walk east'));
-    expect(squash(await hard.prose('look me'))).not.toMatch(/hard as leather/);
-    expectOk(await hard.cmd('testharness pool me callus 80'));
-    expect(squash(await hard.prose('look me'))).toMatch(/The soles of your feet are hard as leather\./);
-
-    const raw = await pace(soft, 'west', 'east', 50, RAW);
-    console.log(`15: a soft sole is raw after ${raw.at} crossings of gravel`);
-    expect(raw.at, 'some 150 m').toBeGreaterThan(30);
-    expect(squash(await soft.prose('look me'))).toMatch(RAW);
-    for (const [who, s] of [['hard', hard], ['scaled', scaled]] as const) {
-      expect((await pace(s, 'west', 'east', 50, RAW)).at, who).toBeNull();
-      expect(squash(await s.prose('look me')), who).toMatch(/You are barefoot\./);
-      expect(squash(await s.prose('look me')), who).not.toMatch(/rubbed raw|blister/);
-    }
-    expect(squash(await scaled.prose('look me')), 'born so, not grown').not.toMatch(/hard as leather/);
-
-    expectOk(await hard.cmd('testharness weather-unpin'));
-    for (const s of [soft, hard, scaled]) s.close();
-    await restartWorld();
-    const again = await Session.open(hard.handle, { startLocation: DRIVE });
-    open.push(again);
-    expect(squash(await again.prose('look me')), 'calluses kept').toMatch(/The soles of your feet are hard as leather\./);
-  }, 1_500_000);
 });
 
 // ───────────────────────── hooves ─────────────────────────
 
-const TESTBED = '/world/testbed';
 const SHED = '/world/testbed/place/shoeing-shed';
 const MARE = '/world/testbed/agent/draft-animal/mare';
 const FARRIER = '/world/testbed/agent/unseated/farrier';
@@ -812,10 +490,12 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
   let groom: Session;
   let hooved: Session;
   let onLooker: Session;
+  const hoovedName = uniqueHandle('wear-hooved');
 
   it('the yard is bare and light, the farrier is at his fire', async () => {
     const name = uniqueHandle('wear-groom');
     await fundedAccount(name, 60, 'shoeing');
+    await fundedAccount(hoovedName, 60, 'shoeing');
     wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
     open.push(wiz);
     onLooker = await player('wear-yard', SETTS);
@@ -826,7 +506,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
       const id = await ev<string>(wiz, `${byPath(who)}.stuffId`);
       for (const need of ['satiation', 'hydration']) expectOk(await wiz.cmd(`testharness pool #${id} ${need} 100`));
     }
-    await advanceToHour(9);
+    await workday();
     groom = await Session.open(name, { startLocation: SHED });
     open.push(groom);
     // A world behind its clock answers late: the first word waits for it.
@@ -868,6 +548,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     console.log(`17a, led: ${led}`);
     expect(led).toMatch(/The mare throws a shoe\. She goes lame on the near fore\./);
     expect(squash(await onLooker.listen(500, { sinceDrain: true }))).toMatch(/The mare throws a shoe\. She goes lame on the near fore\./);
+    expect(led, 'dry').not.toMatch(/slips/);
     expect(led, 'nobody else threw one').not.toMatch(/You throw/);
     expect(await soundness(wiz, mare), 'lame').toBeLessThan(1);
     expect(squash(await groom.prose('look here')), 'the shoe lies where it came off').toMatch(/horseshoe/);
@@ -917,9 +598,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
   }, 600_000);
 
   it('17c: a satyr and a centaur — no shoe for a foot goes on; Garrick shoes them; a thrown one lames them', async () => {
-    const name = uniqueHandle('wear-hooved');
-    await fundedAccount(name, 60, 'shoeing');
-    hooved = await Session.open(name, { startLocation: SHED });
+    hooved = await Session.open(hoovedName, { startLocation: SHED });
     open.push(hooved);
     expectOk(await wiz.cmd(`testharness species ${hooved.handle} ${SATYRUS}`));
     expectOk(await hooved.cmd('get shoes'));
@@ -961,7 +640,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     expect(await shape(groom, 'me')).toMatch(/You are shod\./);
   }, 900_000);
 
-  it('17c, 25: hooves worn short say so, and what is on a hoof and how much hoof there is are kept over a restart', async () => {
+  it('17c: hooves worn short say so; Garrick shoes whoever stands waiting', async () => {
     const mare = byPath(MARE);
     // Bare again, over the setts once, and there is a hoof to be short of.
     const bare = await player('wear-bare-hoof', SHED);
@@ -973,58 +652,83 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     await crossing(bare, 'walk east');
     expect(await crossing(bare, 'walk west')).toMatch(/Your hooves are worn short\./);
 
-    const me = await idOf(hooved);
-    await seat(wiz, byId(me), 'body.leg.left.foot.hoof', 0.3);
-    await seat(wiz, mare, NEAR_FORE, 0.3);
+    // …and the two who stand waiting are shod for whoever pays.
+    for (const kind of ['satyr', 'centaur']) {
+      // One who has gone off for a meal has another of the row stand in.
+      if ((await hooved.query(`"waiting ${kind}"`, { fields: 'ref' })).length === 0) expectOk(await wiz.cmd(`clone /world/testbed/agent/stand-in/${kind} --here`));
+    }
+    const satyr = squash(await hooved.prose('order shoeing for "waiting satyr"'));
+    const centaur = squash(await hooved.prose('order shoeing for "waiting centaur"'));
+    console.log(`17c: ${satyr} ${centaur}`);
+    expect(satyr).toMatch(/Garrick fits a two-piece shoe to each of the waiting satyr's cloven hooves\. You pay Garrick 4 zorkmids\./);
+    expect(centaur).toMatch(/Garrick lifts the waiting centaur's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn\. You pay Garrick 4 zorkmids\./);
+    expect(await shape(hooved, '"waiting satyr"')).toMatch(/\w+ (is|are) shod\./);
     const names = [hooved.handle, bare.handle];
     for (const s of [hooved, bare, groom, wiz, onLooker]) s.close();
-    await restartWorld();
+    kept.set('what is on a hoof, and how much hoof there is', { stage: async () => {
+      const smith = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
+      const [shod, unshod] = [await Session.open(names[0]!, { startLocation: SHED }), await Session.open(names[1]!, { startLocation: SHED })];
+      open.push(smith, shod, unshod);
+      await seat(smith, byId(await idOf(shod)), 'body.leg.left.foot.hoof', 0.3);
+      await seat(smith, mare, NEAR_FORE, 0.3);
+      expectOk(await unshod.cmd('testharness pool me horn 15'));
+    }, check: async () => {
     const [shodAgain, bareAgain] = [await Session.open(names[0]!, { startLocation: SHED }), await Session.open(names[1]!, { startLocation: SHED })];
     open.push(shodAgain, bareAgain);
     expect(await shape(shodAgain, 'me')).toMatch(/You are shod\. Your near shoe is loose\./);
     expect(await shape(shodAgain, 'mare')).toMatch(/She is shod\. Her near fore shoe is loose\./);
     expect(await shape(bareAgain, 'me')).toMatch(/Your hooves are worn short\./);
-    // …and the two who stand waiting are shod for whoever pays.
-    const satyr = squash(await shodAgain.prose('order shoeing for "waiting satyr"'));
-    const centaur = squash(await shodAgain.prose('order shoeing for "waiting centaur"'));
-    console.log(`17c: ${satyr} ${centaur}`);
-    expect(satyr).toMatch(/Garrick fits a two-piece shoe to each of the waiting satyr's cloven hooves\. You pay Garrick 4 zorkmids\./);
-    expect(centaur).toMatch(/Garrick lifts the waiting centaur's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn\. You pay Garrick 4 zorkmids\./);
-    expect(await shape(shodAgain, '"waiting satyr"')).toMatch(/\w+ (is|are) shod\./);
-  }, 1_200_000);
+    } });
+  }, 600_000);
+});
 
-  it('17a: on wet setts flat iron goes from under her, and studs hold', async () => {
-    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
-    groom = await player('wear-groom', SHED);
-    onLooker = await player('wear-yard', SETTS);
-    open.push(wiz);
-    expectOk(await onLooker.cmd('testharness light lit'));
-    const mare = byPath(MARE);
-    await lead(groom);
-    await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice|Water stands))/);
-    expect(await crossing(groom, 'walk west'), 'dry').not.toMatch(/slips/);
-    await crossing(groom, 'walk east');
-    await groundAfter(onLooker, 'rain', /Water stands in a film over the stone/);
-    await onLooker.drainProse();
-    const wet = await crossing(groom, 'walk west');
-    console.log(`17a, wet: ${wet}`);
-    expect(wet).toMatch(/The mare slips on the wet stone and scrambles up\./);
-    expect(wet, 'and the one who leads her does not').not.toMatch(/out from under you/);
-    expect(squash(await onLooker.listen(500, { sinceDrain: true }))).toMatch(/The mare slips on the wet stone and scrambles up\./);
-    await crossing(groom, 'walk east');
+// ───────────────────────── a shoe made to a foot ─────────────────────────
 
-    for (const hoof of [NEAR_FORE, 'body.leg.frontRight.hoof', 'body.leg.rearLeft.hoof', 'body.leg.rearRight.hoof']) {
-      const on = await ev<string>(wiz, `${mare}.outermostAt('${hoof}').stuffId`);
-      expectOk(await wiz.cmd(`testharness vanish #${on}`));
-    }
-    for (let i = 0; i < 4; i++) {
-      await hand(wiz, `${SMITHS}/horseshoe/studded-horseshoe`);
-      expect(squash(await wiz.prose('fit horseshoe to mare'))).toMatch(/You fit the studded horseshoe to the mare's (near|off) (fore|hind) and nail it home\./);
-    }
-    expect(await crossing(groom, 'walk west'), 'studs').not.toMatch(/slips/);
-    await crossing(groom, 'walk east');
-    expectOk(await onLooker.cmd('testharness light clear'));
-    expectOk(await onLooker.cmd('testharness weather-unpin'));
+/** Work that takes hours, done by the clock: start it, let the hours pass, and what was said at the end. */
+async function working(s: Session, text: string, hours: string): Promise<string> {
+  const r = await s.cmd(text);
+  expectOk(r);
+  const step = r.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
+  if (!step?.engagementId) throw new Error(`${text}: nothing was started — ${squash(await r.said())}`);
+  await advanceWorldClock(hours);
+  await s.awaitActivity(step.engagementId, 60_000);
+  return squash(await s.listen(400, { sinceDrain: true }));
+}
+/** The pairs in somebody's hands or bags a word names, by id. */
+const carried = async (s: Session, word: string): Promise<string[]> =>
+  ((await s.query(`me:i:${word}:carried`, { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
+
+suite('⭐ step 9 — shoes made by your own hand, to your own foot', () => {
+  it('the pattern is in the kit; the pair fits who it was cut for and nobody else as well', async () => {
+    await workday();
+    const s = await player('wear-maker', COBBLER);
+    const other = await player('wear-guest', COBBLER);
+    await measure(s, 'me', 1.86, 0.291);
+    await measure(other, 'me', 1.6, 0.236);
+    expect(squash(await s.prose('measure figure'))).toMatch(/You run the tape over yourself and write it in\./);
+
+    expect(await working(s, 'cut hide --for me with shears', '1h')).toMatch(/of allowance at the seams/);
+    const none = await s.cmd('sew pieces --pattern sandals');
+    expect(none.status).not.toBe('ok');
+    expect(squash(await none.said())).toMatch(/There is no pattern for 'sandals'\. There are .*\bshoes\b.*\bboots\b/);
+    // Cut leather is no shirt.
+    expect(squash(await (await s.cmd('sew pieces --pattern shirt')).said())).toMatch(/There isn't enough textile to make that\./);
+    // The shop's floor has other people's shoes on it.
+    const lying = async (): Promise<string[]> => ((await s.query('~here:i:shoes', { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
+    const theirs = await lying();
+    expect(await working(s, 'sew pieces --pattern shoes', '2h')).toMatch(/You finish a pair of leather shoes\./);
+
+    // With the pieces in one hand and the offcuts in the other, the pair is set down at your feet.
+    const down = (await lying()).find((id) => !theirs.includes(id));
+    const pair = down ?? (await carried(s, 'shoes'))[0];
+    expect(pair, 'the pair').toBeTruthy();
+    if (down) expectOk(await s.cmd(`get #${pair}`));
+    expect(await seen(s, `#${pair}`), 'made to a foot: no size, and nothing said of the fit').not.toMatch(/size|pinch|loose on you/);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expect(await dressing(s, `wear #${pair}`)).toMatch(/You put on a pair of leather shoes\.(?! They)/);
+    await dressing(s, `remove #${pair}`);
+    expectOk(await s.cmd(`drop #${pair}`));
+    expect(await seen(other, `#${pair}`)).toMatch(/They would be loose on you\./);
   }, 900_000);
 });
 
@@ -1052,10 +756,56 @@ async function dial(s: Session, what: string): Promise<number> {
 const wornId = async (s: Session, word: string): Promise<string> =>
   String(((await s.query(`me:i:${word}:worn`, { fields: 'ref' })) as Array<{ stuffId: string }>)[0]?.stuffId ?? '');
 
-suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () => {
+suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot, and what a wrist wears', () => {
   let s: Session;
   let other: Session;
   let wiz: Session;
+  /** Who ordered, and when. */
+  let buyer: Session;
+  let orderedAt = 0;
+  /** How many pairs of a make are on the rack, as anybody looking sees them. */
+  const onRack = async (who: Session, make = /leather boots/g): Promise<number> => {
+    const look = squash(await who.prose('look in rack'));
+    console.log(`8, the rack: ${look}`);
+    return (look.match(make) ?? []).length;
+  };
+
+  it('8: ordered and paid for; not yet, however you ask', async () => {
+    const name = uniqueHandle('wear-order');
+    await fundedAccount(name, 60, 'boots');
+    buyer = await Session.open(name, { startLocation: COBBLER });
+    open.push(buyer);
+    await measure(buyer, 'me', 1.86, 0.291);
+    expect(squash(await buyer.prose('menu'))).toBe(
+      'Boots, made to your foot — 20 zorkmids, the next day. Shoes, made to your foot — 12 zorkmids, the next day. Resoling — 3 zorkmids.',
+    );
+
+    const poor = await player('wear-poor', COBBLER);
+    const broke = await poor.cmd('order boots');
+    expect(broke.status).not.toBe('ok');
+    expect(squash(await broke.said())).toMatch(/haven't the money|no account linked/);
+    expect(await onRack(buyer), 'nothing was made for nothing').toBe(0);
+
+    const said = squash(await buyer.prose('order boots'));
+    orderedAt = await worldClockNow();
+    console.log(`8: ${said}`);
+    expect(said).toMatch(
+      /Ottilie Marrow takes your foot on a sheet of paper\. "Boots to your foot\. Come back tomorrow\." You pay Ottilie Marrow 20 zorkmids\./,
+    );
+    expect(await onRack(buyer), 'on the rack').toBe(1);
+    expect(await carried(buyer, 'boots')).toEqual([]);
+
+    // Too soon: asked for again, reached for, and walked in on.
+    expect(squash(await (await buyer.cmd('order boots')).said())).toMatch(/"Not yet\. Tomorrow\."/);
+    expect((await buyer.cmd('rack reclaim boots')).status, 'not off the rack').not.toBe('ok');
+    expect((await buyer.cmd('get boots from rack')).status).not.toBe('ok');
+    expectOk(await buyer.cmd('go market'));
+    await buyer.drainProse();
+    expectOk(await buyer.cmd('go cobbler'));
+    expect(squash(await buyer.listen(4_000, { sinceDrain: true }))).toMatch(/"?Not yet\. Tomorrow\."?/);
+    poor.close();
+
+  }, 600_000);
 
   it('23: it goes on the left wrist, reads, winds and sets; a glance at it is seen; a pair of shoes has no left', async () => {
     s = await player('wear-wrist', COBBLER);
@@ -1081,7 +831,7 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(Math.abs(apart(await dial(s, 'watch'), 14 * 60 + 5))).toBeLessThanOrEqual(1);
   }, 300_000);
 
-  it('23, 25: warm, and most of a day on, it has drifted by what its movement gained; so has the other kind, by minutes; a restart keeps both, and the wrist', async () => {
+  it('3, 23: a day goes by, warm; the shop is lit at night; the watch has drifted by what its movement gained, and so has the other kind, by minutes', async () => {
     await hand(s, WATCH);
     expectOk(await s.cmd('open pocketwatch'));
     for (const w of ['wristwatch', 'pocketwatch']) {
@@ -1089,9 +839,11 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
       expectOk(await s.cmd(`adjust ${w} ${hhmm(await trueMinute())}`));
     }
     // Out in the market, in warm air: a steel spring runs slow in it, by more than the beat is ever out.
-    for (const who of [s, other]) expectOk(await who.cmd('go market'));
+    for (const who of [s, other, buyer]) expectOk(await who.cmd('go market'));
     expectOk(await s.cmd('testharness air-pin 297'));
-    await advanceLiving('23h', [s, other]);
+    await livingToHour(23, [s, other, buyer]);
+    await litShop(await player('wear-late', COBBLER));
+    await advanceLiving(`${Math.max(1, Math.ceil(orderedAt + 86_400 + 60 - (await worldClockNow())))} seconds`, [s, other, buyer]);
     expectOk(await s.cmd('testharness air-unpin'));
     for (const who of [s, other]) expectOk(await who.cmd('go cobbler'));
     const idOfThing = async (word: string): Promise<string> =>
@@ -1102,7 +854,7 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
       return { dial: at, off, gainedS: await ev<number>(wiz, `${byId(await idOfThing(word))}.gainedSeconds`) };
     };
     const [lever, verge] = [await gained('wristwatch'), await gained('pocketwatch')];
-    console.log(`23: after 23 h: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
+    console.log(`23: after a day: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
     expect(lever.gainedS, 'warm, it has lost').toBeLessThan(-60);
     for (const w of [lever, verge]) {
       expect(w.gainedS, 'it does not keep true time').not.toBe(0);
@@ -1114,8 +866,10 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     await s.listen(300);
     expect(await dressing(s, 'wear wristwatch --right')).toMatch(/^You put on a wristwatch, on your right wrist\.$/);
     const names = s.handle;
-    for (const x of [s, other, wiz]) x.close();
-    await restartWorld();
+    let before = lever;
+    kept.set('a watch as late as it was, on the wrist it was on', { stage: async () => {
+      before = await gained('wristwatch');
+    }, check: async () => {
     s = await Session.open(names, { startLocation: COBBLER });
     wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
     open.push(s, wiz);
@@ -1124,19 +878,50 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(await ev(wiz, `${byId(id)}.sideWorn()`)).toEqual({ part: 'wrist', side: 'right' });
     const after = await gained('wristwatch');
     console.log(`25: after the restart ${JSON.stringify(after)}`);
-    expect(Math.abs(after.gainedS - lever.gainedS), 'out by what it was, and a minute or so more').toBeLessThan(30);
-    expect(Math.abs(after.off - lever.off)).toBeLessThanOrEqual(1);
-  }, 1_500_000);
+    expect(Math.abs(after.gainedS - before.gainedS), 'out by what it was, and a minute or so more').toBeLessThan(30);
+    expect(Math.abs(after.off - before.off)).toBeLessThanOrEqual(1);
+    } });
+  }, 900_000);
+
+  it('8: the next day they are handed over, once', async () => {
+    await buyer.drainProse();
+    expectOk(await buyer.cmd('go cobbler'));
+    const back = squash(await buyer.listen(6_000, { sinceDrain: true }));
+    console.log(`8: ${back}`);
+    expect(back).toMatch(/Ottilie Marrow hands you a pair of stout leather boots made to your foot\./);
+    const [pair, second] = await carried(buyer, 'boots');
+    expect(pair).toBeTruthy();
+    expect(second, 'one pair').toBeUndefined();
+    expect(await onRack(buyer)).toBe(0);
+    expect(await seen(buyer, `#${pair}`)).not.toMatch(/size|pinch|loose on you/);
+    await dressing(buyer, 'remove me:i:shoes:worn');
+    expect(await dressing(buyer, `wear #${pair}`)).toMatch(/You put on a pair of stout leather boots\.(?! They)/);
+
+    // Come back again: there is nothing more to give.
+    expectOk(await buyer.cmd('go market'));
+    await buyer.drainProse();
+    expectOk(await buyer.cmd('go cobbler'));
+    expect(squash(await buyer.listen(4_000, { sinceDrain: true }))).not.toMatch(/hands you|Not yet/);
+    // Another pair, which the shop is to keep through a restart.
+    expect(squash(await buyer.prose('order shoes'))).toMatch(/"Shoes to your foot\. Come back tomorrow\." You pay Ottilie Marrow 12 zorkmids\./);
+    expect(await onRack(buyer, /leather shoes/g)).toBe(1);
+    const name = buyer.handle;
+    kept.set('a pair paid for, on the rack', { check: async () => {
+      const back = await Session.open(name, { startLocation: COBBLER });
+      open.push(back);
+      expect(await onRack(back, /leather shoes/g), 'one pair, still kept').toBe(1);
+    } });
+  }, 300_000);
 
   it('23: run down, it shows the hour it stopped, until it is wound', async () => {
     const id = await wornId(s, 'wristwatch');
     await ev(wiz, `((w) => { w.adjustReserve('mainspring', w.getReserve('mainspring').current.scale(-0.9999)); return 1; })(${byId(id)})`);
-    await advanceLiving('1h', [s]);
+    await advanceLiving('1 hour', [s]);
     const stopped = await dial(s, 'wristwatch');
-    await advanceLiving('1h', [s]);
+    await advanceLiving('1 hour', [s]);
     expect(await dial(s, 'wristwatch'), 'stopped').toBe(stopped);
     expectOk(await s.cmd('wind wristwatch'));
-    await advanceLiving('1h', [s]);
+    await advanceLiving('1 hour', [s]);
     expect(Math.abs(apart(await dial(s, 'wristwatch'), stopped + 60)), 'wound, it goes on from there').toBeLessThanOrEqual(2);
     expect(Math.abs(apart(await dial(s, 'wristwatch'), await trueMinute())), 'and is as late as it stood').toBeGreaterThan(60);
   }, 600_000);
@@ -1161,7 +946,7 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     const chargeBefore = await charge();
     expectOk(await s.cmd('lie'));
     expectOk(await s.cmd('sleep'));
-    await advanceLiving('3h', [s, other]);
+    await advanceLiving('3 hours', [s, other]);
     await s.cmd('wake');
     await s.cmd('stand');
     const rested = squash(await s.prose('measure body'));
@@ -1219,6 +1004,296 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(squash(await other.prose('measure body')), 'a bare wrist').toMatch(NOTHING_READS);
     expectOk(await s.cmd('testharness light clear'));
   }, 300_000);
+});
+
+suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
+  let watcher: Session;
+  let loose: Session;
+
+  it('11: …and wet, the same walk by day is still a yard', async () => {
+    // Rain stands where somebody is by: in the yard, and in the lane and the market the bare feet go to next.
+    watcher = await player('wear-watcher', SETTS);
+    expectOk(await watcher.cmd('testharness light lit'));
+    for (const place of [LANE, MARKET]) await player('wear-by', place);
+    const fit = await player('wear-fit', MARKET);
+    await inBoots(fit, '3');
+    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
+    const said = await crossing(fit, 'walk south');
+    console.log(`11, wet: ${said}`);
+    expect(said).toMatch(/testbed cobbled yard/i);
+    expect(said).not.toMatch(/sprawling|out from under/);
+    expect(squash(await fit.prose('look me'))).not.toMatch(/ankle|lying down/);
+  }, 600_000);
+
+  it('10: run across at night, wet, in boots a size too big — down you go, and the cup with you', async () => {
+    loose = await player('wear-loose', MARKET);
+    await inBoots(loose, '4');
+    const cup = await hand(loose, CUP);
+    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
+    expectOk(await watcher.cmd('testharness light very-dim'));
+    expectOk(await loose.cmd('introduce'));
+    await watcher.drainProse();
+
+    const said = await crossing(loose, 'run south');
+    console.log(`10: ${said}`);
+    expect(said).toMatch(/You catch your foot on a loose cobble and go sprawling\. Your [\w ]*cup goes flying\. You are lying down\./);
+    const seenByRoom = squash(await watcher.listen(1_000, { sinceDrain: true }));
+    console.log(`10, the room: ${seenByRoom}`);
+    expect(seenByRoom).toMatch(/catches a foot on a loose cobble and goes sprawling\. (Her|His|Their|Its) [\w ]*cup goes flying\./i);
+    expect(await loose.query(`~here:i:#${cup}`, { fields: 'ref' }), 'the cup is on the ground').toHaveLength(1);
+    expect(squash(await loose.prose('look me'))).toMatch(/Your left ankle is turned\./);
+
+    // The same body, on the same ground, the same way: the same.
+    expectOk(await loose.cmd('stand'));
+    expectOk(await loose.cmd('go north'));
+    expect(await crossing(loose, 'run south')).toMatch(/You catch your foot on a loose cobble and go sprawling\. You are lying down\./);
+    // A swimmer or no, nobody trips by standing about: moving in the place is not a step.
+    expectOk(await loose.cmd('stand'));
+    expect(squash(await loose.prose('look'))).not.toMatch(/sprawling/);
+    expectOk(await watcher.cmd('testharness light clear'));
+  }, 600_000);
+});
+
+suite('⭐ step 17a — flat iron on wet setts', () => {
+  let wiz: Session;
+  let groom: Session;
+  let onLooker: Session;
+
+  it('17a: on wet setts flat iron goes from under her, and studs hold', async () => {
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
+    groom = await player('wear-groom', SHED);
+    onLooker = await player('wear-yard', SETTS);
+    open.push(wiz);
+    expectOk(await onLooker.cmd('testharness light lit'));
+    const mare = byPath(MARE);
+    const her = await ev<string>(wiz, `${mare}.stuffId`);
+    for (const need of ['satiation', 'hydration']) expectOk(await wiz.cmd(`testharness pool #${her} ${need} 100`));
+    await lead(groom);
+    await groundAfter(onLooker, 'rain', /Water stands in a film over the stone/);
+    await onLooker.drainProse();
+    const wet = await crossing(groom, 'walk west');
+    console.log(`17a, wet: ${wet}`);
+    expect(wet).toMatch(/The mare slips on the wet stone and scrambles up\./);
+    expect(wet, 'and the one who leads her does not').not.toMatch(/out from under you/);
+    expect(squash(await onLooker.listen(500, { sinceDrain: true }))).toMatch(/The mare slips on the wet stone and scrambles up\./);
+    await crossing(groom, 'walk east');
+
+    for (const hoof of [NEAR_FORE, 'body.leg.frontRight.hoof', 'body.leg.rearLeft.hoof', 'body.leg.rearRight.hoof']) {
+      const on = await ev<string>(wiz, `${mare}.outermostAt('${hoof}').stuffId`);
+      expectOk(await wiz.cmd(`testharness vanish #${on}`));
+    }
+    for (let i = 0; i < 4; i++) {
+      await hand(wiz, `${SMITHS}/horseshoe/studded-horseshoe`);
+      expect(squash(await wiz.prose('fit horseshoe to mare'))).toMatch(/You fit the studded horseshoe to the mare's (near|off) (fore|hind) and nail it home\./);
+    }
+    expect(await crossing(groom, 'walk west'), 'studs').not.toMatch(/slips/);
+    await crossing(groom, 'walk east');
+    expectOk(await onLooker.cmd('testharness light clear'));
+  }, 900_000);
+});
+
+// ───────────────────────── the ground on the foot ─────────────────────────
+
+const LANE = '/world/testbed/place/lane';
+const HUT = '/world/testbed/place/hut';
+const DRIVE = '/world/testbed/place/gravel-drive';
+const DRACONICUS = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus';
+const RAW = /The soles of your feet are rubbed raw\./;
+
+/**
+ * Up and down between two places, `laps` crossings of 4 m; how many it took
+ * for something said to match, or `null`, and all that was said.
+ */
+async function pace(s: Session, there: string, back: string, laps: number, until: RegExp): Promise<{ at: number | null; said: string }> {
+  await s.drainProse();
+  let all = '';
+  for (let i = 0; i < laps; i++) {
+    const r = await s.cmd(`walk ${i % 2 === 0 ? there : back}`);
+    expectOk(r);
+    all += ` ${squash(await r.said())}`;
+    if ((i + 1) % 4 === 0) all += ` ${squash(await s.listen(250, { sinceDrain: true }))}`;
+    if (until.test(all)) return { at: i + 1, said: all };
+  }
+  all += ` ${squash(await s.listen(1_000, { sinceDrain: true }))}`;
+  return { at: until.test(all) ? laps : null, said: all };
+}
+async function barefoot(tag: string, where: string): Promise<Session> {
+  const s = await player(tag, where);
+  await measure(s, 'me', ...AVERAGE);
+  await dressing(s, 'remove me:i:shoes:worn');
+  return s;
+}
+
+suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
+  it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
+    const watcher = await player('wear-ground', LANE);
+    expectOk(await watcher.cmd('testharness light lit'));
+    const bare = await barefoot('wear-bare', HUT);
+    const shod = await player('wear-bare-shod', HUT);
+    expectOk(await bare.cmd('testharness light lit'));
+    expect(squash(await bare.prose('look floor'))).toMatch(/laid as boards/);
+    expect(squash(await bare.prose('look me'))).toMatch(/You are barefoot\.(?! Your feet)/);
+    expectOk(await bare.cmd('introduce'));
+    expect(squash(await shod.prose(`look "${bare.handle}"`))).toMatch(/They are barefoot\./);
+    expect(squash(await shod.prose('look me'))).not.toMatch(/barefoot/);
+
+    // Rain stands where somebody is by: one in the lane, one in the market. Then
+    // the sky clears, and what is left is water on earth.
+    expectOk(await shod.cmd('walk west'));
+    expectOk(await shod.cmd('testharness light lit'));
+    expectOk(await watcher.cmd('testharness air-pin 285'));
+    await groundAfter(watcher, 'rain', /A puddle of/);
+    await groundAfter(watcher, 'clear', /waterlogged to mire/);
+    expect(squash(await shod.prose('look floor'))).toMatch(/waterlogged to mire/);
+    await crossing(bare, 'walk west');
+    const muddy = squash(await bare.prose('look me'));
+    console.log(`14: ${muddy}`);
+    expect(muddy).toMatch(/You are barefoot\. Your feet are filthy, /);
+
+    expectOk(await watcher.cmd('testharness air-pin 265'));
+    const onIce = await crossing(bare, 'walk west');
+    console.log(`14, the ice: ${onIce}`);
+    expect(onIce).toMatch(/Your bare feet ache with the cold\./);
+    expect(await crossing(bare, 'walk east'), 'once, not at every step').not.toMatch(/ache with the cold/);
+    expect(await crossing(shod, 'walk west'), 'a shoe stands between').not.toMatch(/ache with/);
+    expectOk(await watcher.cmd('testharness air-unpin'));
+  }, 900_000);
+
+  it('15, 16: gravel takes a soft sole raw, and a hard one and a dragonborn\'s not at all', async () => {
+    const soft = await barefoot('wear-soft', DRIVE);
+    const hard = await barefoot('wear-hard', DRIVE);
+    expectOk(await hard.cmd('testharness light lit'));
+    await groundAfter(hard, 'clear', /, loose underfoot\.(?! Snow)/);
+    const scaled = await barefoot('wear-scaled', DRIVE);
+    expectOk(await scaled.cmd(`testharness species ${scaled.handle} ${DRACONICUS}`));
+    // A bare step, and there is a sole to harden.
+    expectOk(await hard.cmd('walk west'));
+    expectOk(await hard.cmd('walk east'));
+    expect(squash(await hard.prose('look me'))).not.toMatch(/hard as leather/);
+    expectOk(await hard.cmd('testharness pool me callus 80'));
+    expect(squash(await hard.prose('look me'))).toMatch(/The soles of your feet are hard as leather\./);
+
+    const paced = await Promise.all([pace(soft, 'west', 'east', 50, RAW), pace(hard, 'west', 'east', 50, RAW), pace(scaled, 'west', 'east', 50, RAW)]);
+    const [raw] = paced;
+    console.log(`15: a soft sole is raw after ${raw.at} crossings of gravel`);
+    expect(raw.at, 'some 150 m').toBeGreaterThan(30);
+    expect(squash(await soft.prose('look me'))).toMatch(RAW);
+    for (const [who, s] of [['hard', hard], ['scaled', scaled]] as const) {
+      expect(who === 'hard' ? paced[1].at : paced[2].at, who).toBeNull();
+      expect(squash(await s.prose('look me')), who).toMatch(/You are barefoot\./);
+      expect(squash(await s.prose('look me')), who).not.toMatch(/rubbed raw|blister/);
+    }
+    expect(squash(await scaled.prose('look me')), 'born so, not grown').not.toMatch(/hard as leather/);
+
+    for (const s of [soft, hard, scaled]) s.close();
+    kept.set('calluses', { check: async () => {
+    const again = await Session.open(hard.handle, { startLocation: DRIVE });
+    open.push(again);
+    expect(squash(await again.prose('look me')), 'calluses kept').toMatch(/The soles of your feet are hard as leather\./);
+    } });
+  }, 600_000);
+});
+
+suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, and in a pair a size too small', () => {
+  // The hour is nobody's business here: each place walked is held as light as day.
+  const daylight = async (tag: string, ...places: string[]): Promise<void> => {
+    for (const [i, place] of places.entries()) {
+      const s = await player(`${tag}-${i}`, place);
+      expectOk(await s.cmd('testharness light lit'));
+      // …and clear of ice, which every people slips on.
+      if (place === SETTS) await groundAfter(s, 'clear', /set as paving\.(?!.*(Snow|ice))/);
+      s.close();
+    }
+  };
+
+  it('4b: a halfling, a gnome and a troll walk far in what they were issued, over the setts, and nothing comes of it', async () => {
+    await daylight('wear-day', LANE, MARKET, SETTS);
+    // Each made in turn; then they walk side by side.
+    const folk: Array<[string, Session]> = [];
+    for (const [species, name] of [['halfling', 'Tansy'], ['gnome', 'Wimble'], ['troll', 'Hodge']] as const) {
+      const handle = uniqueHandle(`wear-far-${species}`);
+      (await Session.embody(handle, { species, name })).close();
+      const s = await Session.open(handle, { startLocation: LANE });
+      folk.push([species, s]);
+    }
+    await Promise.all(folk.map(async ([species, s]) => {
+      // As far as a pair a size too small takes to blister, and a little over.
+      const { said } = await pace(s, 'east', 'west', 72, /rubbing raw/);
+      expectOk(await s.cmd('walk east'));
+      const setts = await pace(s, 'south', 'north', 10, /sprawling|out from under/);
+      expect(`${said} ${setts.said}`, species).not.toMatch(/rubb|sprawling|out from under/);
+      expect(squash(await s.prose('look me')), species).not.toMatch(/blister|rubbed raw|ankle is turned/);
+      s.close();
+    }));
+  }, 900_000);
+
+  it('7: a size too small is a blister in a long walk, and not in a short one', async () => {
+    const s = await player('wear-tight', LANE);
+    await measure(s, 'me', ...AVERAGE);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expect(await dressing(s, `wear #${await made(s, SHOES, '2')}`)).toMatch(/They pinch\./);
+    const { at, said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
+    console.log(`7: a blister after ${at} crossings`);
+    expect(said).toMatch(/Your heels are rubbing raw in a pair of canvas shoes\./);
+    expect(at, 'some 270 m').toBeGreaterThan(55);
+    expect(squash(await s.prose('look me'))).toMatch(/Your heels are blistered\./);
+    // Said once: the next stretch says nothing more.
+    expect((await pace(s, 'east', 'west', 8, /rubbing raw/)).at).toBeNull();
+  }, 600_000);
+});
+
+suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another', () => {
+  it('the cut, the line, the record of who left it; a sole turns it', async () => {
+    const host = await player('wear-host', STORE);
+    const guest = await player('wear-guest-bare', SETTS);
+    const shod = await player('wear-shod', SETTS);
+    await measure(shod, 'me', ...AVERAGE);
+    // What was there already is authored, and says so.
+    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    expect(squash(await host.prose('look floor'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    // Take it up, so what is on the floor is what the host drops.
+    const old = (await host.query('~here:i:glass', { fields: 'ref' })) as Array<{ stuffId: string }>;
+    for (const g of old) expectOk(await host.cmd(`testharness vanish #${g.stuffId}`));
+    expect(squash(await host.prose('look'))).not.toMatch(/lies in pieces/);
+
+    const blamed = (): Array<Record<string, unknown>> => storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
+    const had = blamed().length;
+    await hand(host, BOTTLE);
+    expect(await crossing(host, 'drop bottle')).toMatch(/It hits the floor and breaks\./);
+    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+
+    expect(await crossing(shod, 'walk south'), 'a sole turns it').not.toMatch(/step on broken glass/);
+    await dressing(guest, 'remove me:i:shoes:worn');
+    await host.drainProse();
+    const said = await crossing(guest, 'walk south');
+    console.log(`13: ${said}`);
+    expect(said).toMatch(/You step on broken glass\. It opens the sole of your foot\./);
+    const room = squash(await host.listen(1_000, { sinceDrain: true }));
+    console.log(`13, the room: ${room}`);
+    expect(room).toMatch(/steps on broken glass and pulls up short\./);
+
+    // Who the host is, as a record names them: a curb laid in their name, and taken up again.
+    const laid = plain(await host.prose('testharness hazard /stuff/thing/footing/curb here by me')).replace(/&quot;/g, '"');
+    const [hostIs, curb] = [/"leftBy":"([^"]+)"/.exec(laid)?.[1], /"id":"([^"]+)"/.exec(laid)?.[1]];
+    expect(hostIs).toBeTruthy();
+    expectOk(await host.cmd(`testharness vanish #${curb}`));
+    const rows = blamed().slice(had);
+    console.log(`13, the record: ${JSON.stringify(rows)}`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'harm', consented: false, leftOn: 'unkept', killer: hostIs });
+
+    for (const s of [guest, shod]) s.close();
+    host.close();
+    kept.set('glass on a floor, and whose it is', { check: async () => {
+    const after = await player('wear-after', SETTS);
+    await dressing(after, 'remove me:i:shoes:worn');
+    const again = await crossing(after, 'walk south');
+    expect(again, 'still on the floor').toMatch(/You step on broken glass\. It opens the sole of your foot\./);
+    expect(squash(await after.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    const later = blamed().slice(had);
+    expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, hostIs]);
+    } });
+  }, 600_000);
 });
 
 // ───────────────────────── the Clock and the calendar ─────────────────────────
@@ -1415,15 +1490,15 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     await up();
   }, 900_000);
 
-  it('25: timers and alarms are still set after a restart; what came meanwhile is told at the next login, once', async () => {
+  it('25 (what is to be kept): an alarm every day, and two timers', async () => {
+    const name = s.handle;
+    kept.set('timers and alarms, and what came meanwhile told once', { stage: async () => {
     await s.drainProse();
     expect(await say(s, 'alarm 07:00 --every day')).toBe('Alarm set for 07:00, every day.');
     expect(await say(s, 'alarm cancel 08:00')).toBe('You have no alarm at 08:00.');
     expect(await say(s, 'timer 90s toast')).toBe('Timer set: toast, 1 minute 30 seconds.');
     expect(await say(s, 'timer 5h bread')).toBe('Timer set: bread, 5 hours.');
-    const name = s.handle;
-    for (const x of [s, other, wiz]) x.close();
-    await restartWorld();
+    }, check: async () => {
     await advanceWallClock('2 minutes');
     s = await Session.open(name, { startLocation: COBBLER });
     open.push(s);
@@ -1443,13 +1518,45 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(await say(s, 'alarm')).toBe('You have nothing to keep time with.');
     expectOk(await s.cmd('apps install clock'));
     expect(await say(s, 'timer')).toBe('No timers running.');
-  }, 1_200_000);
+    } });
+    expect(await say(s, 'alarm')).toBe('No alarms set.');
+  });
 });
 
-// Last: nothing after it needs the day back, and a jump of most of a day is minutes of settling.
-suite('⭐ step 3 — the shop at night', () => {
-  it('is lit', async () => {
-    await advanceToHour(23);
-    await litShop(await player('wear-late', COBBLER));
+// ───────────────────────── the restart ─────────────────────────
+
+suite('⭐⭐ step 25 — the restart: what every step above left is as it was', () => {
+  it('the world stops and comes back', async () => {
+    for (const [what, { stage }] of kept) {
+      // One that cannot be staged is its own failure, and nobody else's.
+      await stage?.().catch((err: unknown) => {
+        kept.set(what, { check: () => Promise.reject(err) });
+      });
+    }
+    for (const s of open) s.close();
+    await restartWorld();
+  }, 1_500_000);
+
+  it.each([
+    'sizes, and the shoes on your feet',
+    'a pair paid for, on the rack',
+    'glass on a floor, and whose it is',
+    'calluses',
+    'what is on a hoof, and how much hoof there is',
+    'a watch as late as it was, on the wrist it was on',
+    'timers and alarms, and what came meanwhile told once',
+  ])('%s', async (what) => {
+    const left = kept.get(what);
+    if (left === undefined) throw new Error(`nothing was left to check: the step that leaves '${what}' did not get that far`);
+    await left.check();
   }, 600_000);
+
+  it('the weather and the lights are given back', async () => {
+    for (const place of [SETTS, LANE, MARKET, HUT, DRIVE, COBBLER]) {
+      const s = await player('wear-last', place);
+      expectOk(await s.cmd('testharness light clear'));
+      if (place === SETTS) expectOk(await s.cmd('testharness weather-unpin'));
+      s.close();
+    }
+  }, 300_000);
 });
