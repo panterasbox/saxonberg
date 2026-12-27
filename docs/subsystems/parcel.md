@@ -481,9 +481,10 @@ parcels. See [access.md](./access.md) for the consumer side. In brief:
 - **`heldExtents(subject)`** — the inverse read: every extent whose
   holder admits the subject through the same dispatch, plus the self-home
   root — what `broadcast`, `teleport`, `find` and the CMS tree scope to.
-  ⭐ It asks the **owners**, not the parcels: `ParcelApi.extentsHeldBy`
-  takes the holder test as an argument, walks each DISTINCT owner once
-  and unions its extents. The holder test is the expensive half (it
+  ⭐ It asks the **owners**, not the parcels. A person's own titles are one
+  kept bucket (`ParcelApi.extentsOwnedBy`); the institutions are asked
+  through `institutionExtentsHeldBy`, which takes the holder test as an
+  argument, walks each DISTINCT one once and unions its extents. The holder test is the expensive half (it
   resolves groups, positions and offices) and used to run once per
   parcel ROW, on every access check — so the cost was the amount of land
   in the realm rather than the number of people who hold any.
@@ -723,7 +724,7 @@ Acreage landed. See [furnishing.md](./furnishing.md) § Acreage.
 ## Escheat walks the title tree (economic bootstrap, 2026-09)
 
 When a member's estate passes (`PlayerApi.escheat`, [credit.md](./credit.md)
-§ The escheat), every extent they hold as a player (`extentsHeldBy`)
+§ The escheat), every extent they hold as a player (`extentsOwnedBy`)
 **transfers** to the covering parent parcel's owner (or to a named, active
 beneficiary), and every use-grant they hold (`heldUnitsOf`) is revoked;
 after each revocation the enclosing zone's `onUseGrantRevoked(extent,

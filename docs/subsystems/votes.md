@@ -142,7 +142,7 @@ One house, one vote, one moment — every term the requirements':
   builds the same `HouseCount` itself from `positionsOf` (once per vote) and
   the roll it read once for its walk. A walk that counted every bill in
   every house through `houseCount` read every account per house per bill.
-- `nextCrossingS()` — the earliest whole game second the vote carries with
+- `nextCrossingS()` — the earliest whole real second the vote carries with
   the ballots as they stand: the weights are piecewise linear, bending
   where a ramp ends, so each piece is solved in closed form (and checked
   against a brute-force scan in its unit test). Quorum does not move with

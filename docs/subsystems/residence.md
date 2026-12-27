@@ -414,7 +414,7 @@ somebody authored.
   buy` read the desk in the giver's room; Ricky's `realty-list` reads his
   own row. Each book is stood up at the act.
 - **`title` (what you hold)** is asked of the title register
-  (`ParcelApi.extentsHeldBy`) and the book a lot belongs to of the zone
+  (`ParcelApi.extentsOwnedBy`) and the book a lot belongs to of the zone
   over it.
 
 ⭐ **The second-instance test still holds**: a new subdivision is a row

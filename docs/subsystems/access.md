@@ -111,8 +111,9 @@ The substrate ships these predicates:
    and it is the Teleport Authority like everyone else, and the wizard
    axis — code trust — buys no movement at all.
 
-   ⭐ **It asks the OWNERS, not the parcels.** `ParcelApi.extentsHeldBy`
-   takes this dispatch as its argument and walks each distinct holder
+   ⭐ **It asks the OWNERS, not the parcels.** Your own titles are one
+   kept read (`ParcelApi.extentsOwnedBy`); `institutionExtentsHeldBy` takes
+   this dispatch as its argument and walks each distinct institution
    exactly once, unioning their extents — so an access check costs the
    number of people who hold ground, not the amount of ground. It used
    to run the holder test (groups, positions, offices) once per parcel
