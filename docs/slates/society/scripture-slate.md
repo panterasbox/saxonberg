@@ -16,7 +16,9 @@ are named (lens 4's check). Another faith may end the same trope differently.
 |---|---|
 | the man with the bucket | *The Law of the Water* · *The Smoke* (he is the one who goes) |
 | the woman who wrote the law | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
-| the boy who listened | *The Ox* (he judges after her, and misses the question) |
+| the boy who listened | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
+| the king | *The Key* |
+| the king's daughter | *The Key* (she has the key after him) |
 
 ## Book 1 — The Crossing
 
@@ -124,13 +126,44 @@ one good person.
 - **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
   who does not need to be interpreted.
 
+## Book 4 — The Kings
+
+A bad king teaches only *don't pick a bad one*. This is about a good king, and what it costs to have had one.
+
+### The Key **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> The boy who had listened was old by then, and he told them not to ask for a king. "What will you do when he's wrong?"
+> he said. But the man they chose wasn't wrong, and they pointed that out.
+>
+> He built the road and the mill. The town had outgrown its trough, so he built a great cistern with an iron gate, and he
+> kept the key, so that no one could take more than their share.
+>
+> Three times he held out the key and said, "One of you should have this." Three times they said, "You keep it. You're
+> better at it." And he was. In all his years nobody went thirsty.
+>
+> Then he died, and his daughter had the key. She wasn't cruel. She was busy. Some mornings the gate opened at noon, and
+> some mornings it didn't.
+>
+> They stood at the gate with their buckets, and an old woman said, "We used to carry it down from the spring."
+>
+> They all agreed that they should. But the king's road didn't go there, and nobody living had ever walked the path.
+
+- **Tropes:** *The Word Kept* → *You're Better at It* (new).
+- **What decided it:** lens 7 (the king did nothing wrong; there was no way to take the key back, and nobody noticed
+  until they needed one, which is why the Compact can unseat a Prime Minister) and lens 1 (when someone does a thing for
+  you long enough, you forget how it is done).
+- **It reaches back:** in *The Law of the Water* everyone hated the walk to the spring. By now the walk is what they have
+  lost.
+- **It opens the next book:** a locked gate, and a path nobody remembers.
+
 ## The tropes the stories find
 
 | trope | from | pile |
 |---|---|---|
 | **Keeping the Letter** *(working name)*: obeying a rule's words to defeat its purpose | *The Law of the Water* | needed. The engine cannot see it; a court's finding on a law's purpose could record it |
-| The Confession · The Word Kept | *The Law of the Water* | shipped |
+| The Confession · The Word Kept | *The Law of the Water* · The Word Kept again in *The Key* | shipped |
 | **Somebody Will Have Gone** *(working name)*: you saw the need and left it to someone else | *The Smoke* | needed. Dying and a harm's witnesses are recorded today; seeing it and walking on is not |
 | Tending the Stranger | *The Smoke* | shipped |
 | **Because She Said So** *(working name)*: a ruling everybody accepts and nobody understands | *The Ox* | ahead of the game: nothing records that a reason was never asked for |
 | Keeping the Peace | *The Ox* | shipped |
+| **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
