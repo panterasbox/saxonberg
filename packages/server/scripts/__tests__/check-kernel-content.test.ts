@@ -57,3 +57,21 @@ describe("check-kernel-content — the classifier", () => {
     expect(judge(sites, new Map([["lib/mould/Mould.ts", 1]])).over).toHaveLength(1);
   });
 });
+
+describe("check-kernel-content — the ways past it (sweep-2 W11)", () => {
+  const TAGS = { ...VOCAB, tags: new Set(["silk"]) };
+  const found = (src: string): number => scanFile("lib/x/A.ts", src, TAGS).length;
+
+  it.each([
+    ["a path put together", "const P = '/tr' + 'ade/mining/x';"],
+    ["a path from a root held in a const", "const R = 'trade'; const P = `/${R}/mining`;"],
+    ["a tag compared inside a tag list", "export const f = (m) => m.getTags().some((t) => t === 'silk');"],
+    ["a tag as a case", "export function f(m) { switch (m.tag) { case 'silk': return 1; } }"],
+  ])("%s is found", (_n, src) => {
+    expect(found(src)).toBe(1);
+  });
+
+  it("a path held in a const is counted once, where it is held", () => {
+    expect(found("const P = '/trade/mining/'; export const f = (w) => `${P}${w}`;")).toBe(1);
+  });
+});

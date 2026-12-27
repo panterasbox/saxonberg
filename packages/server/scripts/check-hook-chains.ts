@@ -32,10 +32,12 @@
  *      declared the same way joins the gate by being written.
  *   2. Every method with a body named for one of them that never calls
  *      `super.<name>(`. The canonical declaration itself is the terminal when
- *      its body does nothing (empty, or only `void x;`).
+ *      its body does nothing (empty, or only `void x;`). ⭐ And one that chains
+ *      only on some paths (a `super` call in a branch, a `return` above it),
+ *      or that is a field holding a function (W11).
  *   3. A hook caller: a function that binds `x = <object>[<its own
  *      parameter>]`, asks `typeof x === 'function'`, and calls `x` (directly,
- *      or by `.apply` / `.call`).
+ *      or by `.apply` / `.call`) — or does both in place (`o[hook]?.()`).
  *
  * ⭐ Census, then ratchet (docs/lint-family.md): per HOOK (`<name> count`)
  * and per caller FILE (`caller:<file> count`) in `hook-chains-baseline.txt`.
@@ -128,6 +130,40 @@ function callsSuper(body: ts.Node, name: string): boolean {
   return found;
 }
 
+/**
+ * Can the body end before its `super` call? An `if` with a bare `return` above
+ * it, or a call that sits inside a branch, tells the layers beneath only
+ * sometimes. (A `return` after the call is the override's own business.)
+ */
+function chainsSometimes(body: ts.Node, name: string): boolean {
+  let at = -1;
+  let branched = false;
+  const find = (n: ts.Node, inBranch: boolean): void => {
+    if (at >= 0) return;
+    if (
+      ts.isCallExpression(n) &&
+      ts.isPropertyAccessExpression(n.expression) &&
+      n.expression.expression.kind === ts.SyntaxKind.SuperKeyword &&
+      n.expression.name.text === name
+    ) {
+      at = n.getStart();
+      branched = inBranch;
+      return;
+    }
+    const branch = ts.isIfStatement(n) || ts.isConditionalExpression(n) || ts.isIterationStatement(n, false) || ts.isSwitchStatement(n);
+    ts.forEachChild(n, (c) => find(c, inBranch || branch));
+  };
+  find(body, false);
+  let returned = false;
+  const early = (n: ts.Node): void => {
+    if (n !== body && ts.isFunctionLike(n)) return;
+    if (ts.isReturnStatement(n) && n.getStart() < at && !n.getText().includes("super.")) returned = true;
+    ts.forEachChild(n, early);
+  };
+  early(body);
+  return branched || returned;
+}
+
 /** The witness hook names one file declares. */
 export function witnessesIn(file: string, text: string): Set<string> {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
@@ -147,8 +183,26 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
   const lineOf = (n: ts.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
   const visit = (n: ts.Node): void => {
+    // `onDestruct = () => {…}` hides the hook beneath it and can chain nothing.
+    if (
+      ts.isPropertyDeclaration(n) &&
+      n.initializer &&
+      (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer)) &&
+      witnesses.has(n.name.getText(sf))
+    ) {
+      const name = n.name.getText(sf);
+      out.push({ file: name, where: file, line: lineOf(n), what: `${name} is a field holding a function — it hides every ${name} beneath it` });
+    }
     if (ts.isMethodDeclaration(n) && n.body) {
       const name = methodName(n);
+      if (name && witnesses.has(name) && callsSuper(n.body, name) && chainsSometimes(n.body, name)) {
+        out.push({
+          file: name,
+          where: file,
+          line: lineOf(n),
+          what: `${name} chains super.${name}() only on some paths — the layers beneath it hear it only sometimes`,
+        });
+      }
       if (name && witnesses.has(name) && !callsSuper(n.body, name)) {
         // The terminal: on a class with no base (the root — nothing to
         // chain to), or the canonical declaration when it does nothing.
@@ -181,6 +235,8 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
         while (ts.isParenthesizedExpression(q) || ts.isAsExpression(q) || ts.isNonNullExpression(q)) q = q.expression;
         return q;
       };
+      const byParam = (e: ts.Expression): boolean =>
+        ts.isElementAccessExpression(e) && ts.isIdentifier(e.argumentExpression) && params.has(e.argumentExpression.text);
       const inner = (c: ts.Node): void => {
         if (c !== n && (ts.isFunctionDeclaration(c) || ts.isFunctionExpression(c) || ts.isArrowFunction(c) || ts.isMethodDeclaration(c))) return;
         if (ts.isVariableDeclaration(c) && ts.isIdentifier(c.name) && c.initializer) {
@@ -200,9 +256,10 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
           [c.left, c.right].some((s) => ts.isStringLiteral(s) && s.text === "function")
         ) {
           for (const side of [c.left, c.right]) {
-            if (ts.isTypeOfExpression(side) && ts.isIdentifier(bare(side.expression))) {
-              probedNames.add((bare(side.expression) as ts.Identifier).text);
-            }
+            if (!ts.isTypeOfExpression(side)) continue;
+            const probed = bare(side.expression);
+            if (ts.isIdentifier(probed)) probedNames.add(probed.text);
+            else if (byParam(probed)) probedNames.add(probed.getText(sf)), byName.add(probed.getText(sf));
           }
         }
         if (ts.isCallExpression(c)) {
@@ -211,6 +268,12 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
             callee = bare(callee.expression);
           }
           if (ts.isIdentifier(callee)) calledNames.add(callee.text);
+          else if (byParam(callee)) {
+            const text = callee.getText(sf);
+            calledNames.add(text);
+            // `o[hook]?.()` probes and calls in one breath.
+            if (c.questionDotToken) probedNames.add(text), byName.add(text);
+          }
         }
         ts.forEachChild(c, inner);
       };

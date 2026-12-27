@@ -58,6 +58,11 @@
  * rule's: that is P11 (the destination decides inside the primitive), and
  * no gate reads it yet.
  *
+ * ⚠ Two more shapes it does not read, though both ask what the host is: the
+ * branch methods (`self.isAgent()`, `PlayerApi.isAvatarStuff(self)` — 18 in the
+ * tree) and a helper in the same file that asks for it (`bodyPlanOf(this)` —
+ * 64). Counting them raises lines, which is the owner's to approve.
+ *
  * ⭐ Census, then ratchet (docs/lint-family.md): per FILE, in
  * `host-branches-baseline.txt`. A line may fall, never rise; a rise is its
  * own commit quoting the owner (G10).

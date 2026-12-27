@@ -81,3 +81,24 @@ describe("check-logic-state — the ratchet", () => {
     expect(fallen).toEqual([{ file: "a.ts", count: 1, allowed: 3 }]);
   });
 });
+
+describe("check-logic-state — the ways past it (sweep-2 W11)", () => {
+  const found = (body: string, head = ""): number =>
+    scanFile("FooLogic.ts", `${head}\nexport class FooLogic extends ApiLogic { run() { ${body} } }`, false).length;
+
+  it.each([
+    ["a counter bumped inside a const", "tally.n++;", "const tally = { n: 0 };"],
+    ["Object.assign into a const", "Object.assign(tally, { a: 1 });", "const tally: any = {};"],
+    ["a write through a local name", "const m = held; m.set(1, 2);", "const held = new Map();"],
+    ["a write through a function that hands it out", "box().set(1, 2);", "const held = new Map(); const box = () => held;"],
+    ["state closed over", "return next();", "const next = (() => { let n = 0; return () => ++n; })();"],
+    ["a field nobody declared", "(this as any).cache = 1;", ""],
+    ["the global object", "(globalThis as any).cache = 1;", ""],
+  ])("%s is state", (_n, body, head) => {
+    expect(found(body, head)).toBe(1);
+  });
+
+  it("a vocabulary read through a local name is still data", () => {
+    expect(found("const v = VOCAB; return v.has('a');", "const VOCAB = new Set(['a']);")).toBe(0);
+  });
+});

@@ -51,6 +51,15 @@
  *        `$options` `i`; a filter whose only predicates are
  *        `$exists` / `$nin` / `$ne`
  *
+ * A module is read twice, as written and with its local aliases written out
+ * (`canonicalText`): `const rows = this.rows`, `const { items } = this`, a
+ * cast and a sweep held in a const are no way past.
+ *
+ * ⚠ What it cannot see: an array field handed to a helper that walks it, a
+ * declaration's own `rebuild()` called straight from a command (`BankingLogic`'s
+ * audit does, on purpose), and a sweep under a new accessor name. P34–P36 are
+ * a reader's questions for that reason.
+ *
  * ## How a hit passes
  *
  * Only two ways:
@@ -95,7 +104,7 @@ import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
 import YAML from "yaml";
-import { packSources } from "./pack-roots";
+import { canonicalText, packSources } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = join(HERE, "..");
@@ -350,6 +359,19 @@ function innermostName(node: ts.Node, sf: ts.SourceFile): string | null {
  * carries `storage` and `feed` (the `KeptDeclaration` shape) — the one
  * sanctioned full walk.
  */
+function typedAsDeclaration(owner: ts.ObjectLiteralExpression, sf: ts.SourceFile): boolean {
+  for (let q: ts.Node | undefined = owner.parent; q && !ts.isBlock(q); q = q.parent) {
+    if (ts.isAsExpression(q) || ts.isSatisfiesExpression(q)) {
+      if (ts.isSatisfiesExpression(q) && /\bKeptDeclaration\b/.test(q.type.getText(sf))) return true;
+      if (ts.isAsExpression(q)) return false; // a cast is a claim, not a check
+    }
+    if (ts.isVariableDeclaration(q) || ts.isPropertyDeclaration(q) || ts.isFunctionLike(q)) {
+      return q.type !== undefined && /\bKeptDeclaration\b/.test(q.type.getText(sf));
+    }
+  }
+  return false;
+}
+
 function inDeclarationRebuild(node: ts.Node, sf: ts.SourceFile): boolean {
   for (let q = node.parent; q; q = q.parent) {
     const owner =
@@ -363,7 +385,8 @@ function inDeclarationRebuild(node: ts.Node, sf: ts.SourceFile): boolean {
           : null;
     if (owner && ts.isObjectLiteralExpression(owner)) {
       const names = new Set(owner.properties.map((pr) => pr.name?.getText(sf) ?? ""));
-      if (names.has("storage") && names.has("feed")) return true;
+      // ⭐ Typed as a declaration, so the compiler holds its shape: a literal with the two words in it is not one.
+      if (names.has("storage") && names.has("feed") && typedAsDeclaration(owner, sf)) return true;
     }
   }
   return false;
@@ -480,7 +503,20 @@ function judgeFilter(p: Project, coll: string | null, arg: ts.Expression | undef
 }
 
 /** Every hit in one file. */
+/**
+ * One module's hits — read as written, and again with its local aliases
+ * written out (`const rows = this.rows` is no way past, W11); a hit both
+ * readings find is the one as written.
+ */
 export function scanFile(p: Project, path: string, text: string): Hit[] {
+  const asWritten = scanText(p, path, text);
+  const canonical = canonicalText(path, text);
+  if (canonical === text) return asWritten;
+  const at = new Set(asWritten.map((h) => `${h.line} ${h.rule}`));
+  return [...asWritten, ...scanText(p, path, canonical).filter((h) => !at.has(`${h.line} ${h.rule}`))];
+}
+
+function scanText(p: Project, path: string, text: string): Hit[] {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
   const hits: Hit[] = [];
   const add = (node: ts.Node, rule: Rule, source: string): void => {
@@ -561,6 +597,15 @@ export function scanFile(p: Project, path: string, text: string): Hit[] {
         if (c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(field)) {
           add(n, "M4", `${field}.${name}()`);
         }
+      }
+    }
+
+    // `for (let i = 0; i < this.rows.length; i++)` walks it as surely as `of` does.
+    if (ts.isForStatement(n) && n.condition) {
+      const field = /\bthis\.#?(\w+)\.length\b/.exec(n.condition.getText(sf))?.[1];
+      const c = classOf(n);
+      if (field && c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(field)) {
+        add(n, "M4", `for ${field}.length`);
       }
     }
 

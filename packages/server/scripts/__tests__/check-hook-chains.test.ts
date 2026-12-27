@@ -75,3 +75,23 @@ describe("check-hook-chains — the classifier", () => {
     expect(callers[0]!.what).toMatch(/^callHook /);
   });
 });
+
+describe("check-hook-chains — the ways past it (sweep-2 W11)", () => {
+  const W = new Set(["onDestruct"]);
+  const found = (src: string): number => scanFile("lib/x/A.ts", src, W).length;
+
+  it.each([
+    ["a super call behind a condition", "class A extends B { onDestruct() { if (this.a) super.onDestruct(); } }"],
+    ["a return above the super call", "class A extends B { onDestruct() { if (this.a) return; super.onDestruct(); } }"],
+    ["a super call in a comment", "class A extends B { onDestruct() { // super.onDestruct();\n x(); } }"],
+    ["the hook as a field", "class A extends B { onDestruct = () => { x(); }; }"],
+    ["a caller probing inline", "function call(o, h) { if (typeof o[h] === 'function') o[h](); }"],
+    ["a caller probing with ?.", "function call(o, h) { o[h]?.(); }"],
+  ])("%s is found", (_n, src) => {
+    expect(found(src)).toBe(1);
+  });
+
+  it("a return after the chain is the override's own business", () => {
+    expect(found("class A extends B { onDestruct() { super.onDestruct(); if (this.a) return; x(); } }")).toBe(0);
+  });
+});

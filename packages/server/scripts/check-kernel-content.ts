@@ -28,6 +28,11 @@
  *   - a `trade-*` pack's name (a directory under `packages/content/`);
  *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
  *
+ * ⚠ What it cannot see: a tag held in a const and read by its name
+ * (`const LIMING_TAG = 'liming'` … `includes(LIMING_TAG)`). Four stand in the
+ * tree today, and counting them raises four lines, which is the owner's to
+ * approve (sweep-2 plan § Parked).
+ *
  * Import specifiers are module paths, not content, and are skipped.
  *
  * ⭐ Census, then ratchet (docs/lint-family.md): per FILE, in
@@ -90,6 +95,19 @@ export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary 
 function inTagRead(node: ts.Node): boolean {
   let n: ts.Node = node;
   if (ts.isArrayLiteralExpression(n.parent)) n = n.parent;
+  // `new Set(['silk'])` is the list it holds.
+  if (ts.isNewExpression(n.parent) && /^(Set|Map)$/.test(n.parent.expression.getText())) n = n.parent;
+  // `getTags().some((t) => t === 'silk')` and `case 'silk':` over a tag read. (`medium.tag === 'water'` is the
+  // medium a body stands in, one word of a closed pair, and no material's tag list.)
+  const p = n.parent;
+  if (p && ts.isBinaryExpression(p) && /^[!=]==?$/.test(p.operatorToken.getText())) {
+    const other = p.left === n ? p.right : p.left;
+    if (/\btags\b|Tags\(/.test(other.getText())) return true;
+    for (let q: ts.Node | undefined = p; q && !ts.isStatement(q); q = q.parent) {
+      if (ts.isCallExpression(q) && ts.isPropertyAccessExpression(q.expression) && /\btags\b|Tags\(/.test(q.expression.expression.getText())) return true;
+    }
+  }
+  if (p && ts.isCaseClause(p)) return /[tT]ags?\b/.test(p.parent.parent.expression.getText());
   const call = n.parent;
   if (!call || !ts.isCallExpression(call) || !call.arguments.some((a) => a === n)) return false;
   const callee = call.expression;
@@ -114,12 +132,54 @@ export function scanFile(file: string, text: string, vocab: ContentVocabulary): 
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
     out.push({ file, line: line + 1, what });
   };
+  const consts = new Map<string, string>();
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      if (ts.isIdentifier(d.name) && d.initializer && ts.isStringLiteralLike(d.initializer)) consts.set(d.name.text, d.initializer.text);
+    }
+  }
+  /** A string put together from pieces, as far as its pieces are known. */
+  const pieced = (e: ts.Expression): string | null => {
+    if (ts.isParenthesizedExpression(e)) return pieced(e.expression);
+    if (ts.isStringLiteralLike(e)) return e.text;
+    if (ts.isIdentifier(e)) return consts.get(e.text) ?? null;
+    if (ts.isTemplateExpression(e)) {
+      let text = e.head.text;
+      for (const span of e.templateSpans) {
+        const part = pieced(span.expression);
+        if (part === null) return text;
+        text += part + span.literal.text;
+      }
+      return text;
+    }
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+      const left = pieced(e.left);
+      return left === null ? null : left + (pieced(e.right) ?? "");
+    }
+    return null;
+  };
   const visit = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportTypeNode(n)) return;
     if (ts.isExternalModuleReference(n)) return;
     if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) return;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) check(n, n.text);
-    else if (ts.isTemplateExpression(n)) check(n, n.head.text);
+    else if (ts.isTemplateExpression(n)) {
+      // A path held in a const is counted there, once.
+      const lead = n.head.text === "" ? n.templateSpans[0]!.expression : null;
+      const held = lead !== null && ts.isIdentifier(lead) ? consts.get(lead.text) : undefined;
+      if (held === undefined || !CONTENT_PATH.test(held)) check(n, pieced(n) ?? n.head.text);
+    }
+    else if (ts.isBinaryExpression(n) && !(ts.isBinaryExpression(n.parent) && n.parent.left === n)) {
+      // `'/tr' + 'ade/mining'` — counted once, and only when no piece says it alone.
+      const whole = pieced(n);
+      const first = ((): string | null => {
+        let q: ts.Expression = n;
+        while (ts.isBinaryExpression(q)) q = q.left;
+        return ts.isStringLiteralLike(q) ? q.text : null;
+      })();
+      if (whole !== null && CONTENT_PATH.test(whole) && !(first !== null && CONTENT_PATH.test(first))) check(n, whole);
+    }
     // A `declare module '…'` name is a module path.
     if (ts.isModuleDeclaration(n)) {
       if (n.body) visit(n.body);

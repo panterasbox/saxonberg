@@ -126,7 +126,7 @@ export class FixtureLogic {
   }
 
   /** The one sanctioned full walk: a kept declaration's `rebuild`. */
-  static readonly online = {
+  static readonly online: KeptDeclaration = {
     name: 'player.online',
     storage: 'index',
     feed: { kind: 'written' },

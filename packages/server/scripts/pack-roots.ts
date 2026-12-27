@@ -1802,3 +1802,101 @@ export function kindDeclarations(contentDir: string = CONTENT): KindDeclarationF
   }
   return out;
 }
+
+/**
+ * ⭐ A module's text with its local aliases written out, line for line: what
+ * a gate reads so that a rename is not a way past it (sweep-2 W11).
+ *
+ *   const self = this;              self.items      → this.items
+ *   const rows = this.rows;         rows.find(…)    → this.rows.find(…)
+ *   const { items } = this;         items.values()  → this.items.values()
+ *   const { findByMixin } = StuffApi; findByMixin(…) → StuffApi.findByMixin(…)
+ *   (this.items as Map<K, V>).size  → this.items.size
+ *   StuffApi["findByMixin"](…)      → StuffApi.findByMixin(…)
+ *
+ * Only a `const` bound to `this`, to a plain chain off it, or to an Api or
+ * its method is followed, and not one whose field the same function then
+ * hands a new value (a buffer swapped out). Lines never move, so a hit's line is the file's.
+ */
+export function canonicalText(file: string, text: string): string {
+  const sf = parseTs(file, text);
+  const edits: Array<{ from: number; to: number; text: string }> = [];
+  type Env = ReadonlyMap<string, string>;
+
+  const peel = (e: ts.Expression): ts.Expression => {
+    let q = e;
+    while (
+      ts.isParenthesizedExpression(q) ||
+      ts.isAsExpression(q) ||
+      ts.isNonNullExpression(q) ||
+      ts.isSatisfiesExpression(q) ||
+      ts.isTypeAssertionExpression(q)
+    ) {
+      q = q.expression;
+    }
+    return q;
+  };
+  /** What `e` names, if it is one of the shapes followed. */
+  const chainOf = (e: ts.Expression, env: Env): string | null => {
+    const q = peel(e);
+    if (q.kind === ts.SyntaxKind.ThisKeyword) return "this";
+    if (ts.isIdentifier(q)) return env.get(q.text) ?? (/^[A-Z]\w*Api$/.test(q.text) ? q.text : null);
+    if (ts.isPropertyAccessExpression(q)) {
+      const on = chainOf(q.expression, env);
+      return on === null ? null : `${on}.${q.name.text}`;
+    }
+    if (ts.isElementAccessExpression(q) && ts.isStringLiteralLike(q.argumentExpression) && /^\w+$/.test(q.argumentExpression.text)) {
+      const on = chainOf(q.expression, env);
+      return on === null ? null : `${on}.${q.argumentExpression.text}`;
+    }
+    return null;
+  };
+  const bind = (d: ts.VariableDeclaration, env: Map<string, string>): void => {
+    if (!d.initializer || !(d.parent.flags & ts.NodeFlags.Const)) return;
+    const chain = chainOf(d.initializer, env);
+    if (chain === null) return;
+    // `const batch = this.buffer; this.buffer = [];` takes the thing away: `batch` is not the field any more.
+    let fn: ts.Node = d;
+    while (fn.parent && !ts.isFunctionLike(fn)) fn = fn.parent;
+    if (chain.includes(".") && new RegExp(`(?<![\\w.])${chain.replace(/[.$]/g, "\\$&")}\\s*=(?!=)`).test(fn.getText(sf))) return;
+    if (ts.isIdentifier(d.name)) env.set(d.name.text, chain);
+    else if (ts.isObjectBindingPattern(d.name)) {
+      for (const el of d.name.elements) {
+        if (el.dotDotDotToken || !ts.isIdentifier(el.name)) continue;
+        env.set(el.name.text, `${chain}.${(el.propertyName ?? el.name).getText(sf)}`);
+      }
+    }
+  };
+  const namesOf = (b: ts.BindingName): string[] =>
+    ts.isIdentifier(b) ? [b.text] : b.elements.flatMap((e) => (ts.isOmittedExpression(e) ? [] : namesOf(e.name)));
+
+  const visit = (n: ts.Node, env: Map<string, string>): void => {
+    let mine = env;
+    if (ts.isFunctionLike(n) || ts.isBlock(n) || ts.isForOfStatement(n) || ts.isForStatement(n) || ts.isForInStatement(n) || ts.isCatchClause(n)) {
+      mine = new Map(env);
+    }
+    if (ts.isFunctionLike(n)) for (const p of n.parameters) for (const name of namesOf(p.name)) mine.delete(name);
+    if (ts.isVariableDeclaration(n)) {
+      if (n.initializer) visit(n.initializer, mine);
+      for (const name of namesOf(n.name)) mine.delete(name);
+      bind(n, mine);
+      return;
+    }
+    if (ts.isExpression(n) && !ts.isParenthesizedExpression(n.parent)) {
+      const chain = chainOf(n, mine);
+      if (chain !== null) {
+        const was = n.getText(sf);
+        // A cast or an alias inside: write the chain out, keeping the lines the old text spanned.
+        if (chain !== was && !was.includes("#")) {
+          edits.push({ from: n.getStart(sf), to: n.getEnd(), text: chain + "\n".repeat(was.split("\n").length - 1) });
+        }
+        return;
+      }
+    }
+    ts.forEachChild(n, (c) => visit(c, mine));
+  };
+  visit(sf, new Map());
+  let out = text;
+  for (const e of edits.sort((a, b) => b.from - a.from)) out = out.slice(0, e.from) + e.text + out.slice(e.to);
+  return out;
+}

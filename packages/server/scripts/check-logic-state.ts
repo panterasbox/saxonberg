@@ -46,6 +46,8 @@
  * `scripts/logic-state-baseline.txt` holds `file count` per file, measured
  * when the gate landed. A file may fall (and then its line must fall with
  * it, so it cannot regrow), never rise; a file not listed must hold none.
+ * ⚠ What it cannot see: state in a module that is neither (a `lib/` file
+ * exporting an instance a logic imports), and a property hung on a function.
  * ⚠ A rise is its own commit quoting the owner (G10). Never meet this gate by
  * renaming a field, moving it to a sibling module the gate does not read,
  * or tagging it — move the state to its owner.
@@ -106,9 +108,27 @@ function tailName(e: ts.Expression, sf: ts.SourceFile): string {
 /** Every name the file writes INTO (a mutator call, a member assignment, a `delete`). */
 function writtenInto(sf: ts.SourceFile): Set<string> {
   const out = new Set<string>();
+  // `const m = held;` and `const box = () => held;`: a write through either is a write into `held`.
+  const stands = new Map<string, string>();
   const visit = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      let q = strip(n.initializer);
+      if (ts.isAsExpression(q)) q = strip(q.expression);
+      if (ts.isArrowFunction(q) && q.parameters.length === 0 && !ts.isBlock(q.body)) q = strip(q.body);
+      if (ts.isIdentifier(q)) stands.set(n.name.text, q.text);
+    }
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && MUTATORS.has(n.expression.name.text)) {
       out.add(tailName(n.expression.expression, sf));
+    }
+    if (ts.isCallExpression(n) && /^Object\.(assign|definePropert(y|ies))$/.test(n.expression.getText(sf)) && n.arguments[0]) {
+      out.add(tailName(n.arguments[0], sf));
+    }
+    if (
+      (ts.isPostfixUnaryExpression(n) || ts.isPrefixUnaryExpression(n)) &&
+      (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)
+    ) {
+      const t = strip(n.operand);
+      if (ts.isPropertyAccessExpression(t) || ts.isElementAccessExpression(t)) out.add(tailName(t.expression, sf));
     }
     if (
       ts.isBinaryExpression(n) &&
@@ -125,6 +145,10 @@ function writtenInto(sf: ts.SourceFile): Set<string> {
     ts.forEachChild(n, visit);
   };
   visit(sf);
+  for (const name of [...out]) {
+    let q = name.replace(/\(\)$/, "");
+    for (let hops = 0; stands.has(q) && hops < 8; hops++) out.add((q = stands.get(q)!));
+  }
   return out;
 }
 
@@ -139,6 +163,15 @@ function holdsState(name: string, init: ts.Expression | undefined, sf: ts.Source
   if (ts.isAsExpression(q)) q = strip(q.expression);
   if (ts.isNewExpression(q)) return !COLLECTION_CTORS.test(q.getText(sf)) || written.has(name);
   if (ts.isArrayLiteralExpression(q) || ts.isObjectLiteralExpression(q)) return written.has(name);
+  // `(() => { let n = 0; return () => ++n; })()`: the state is in the closure.
+  if (ts.isCallExpression(q)) {
+    const f = strip(q.expression);
+    if ((ts.isArrowFunction(f) || ts.isFunctionExpression(f)) && ts.isBlock(f.body)) {
+      return f.body.statements.some(
+        (st) => ts.isVariableStatement(st) && ((st.declarationList.flags & ts.NodeFlags.Const) === 0 || /new (Map|Set|WeakMap)\b/.test(st.getText(sf))),
+      );
+    }
+  }
   return false;
 }
 
@@ -190,6 +223,32 @@ export function scanFile(file: string, text: string, isApiFile: boolean): StateS
       }
     }
   }
+  // Hung where no declaration shows: a field nobody declared, or the global object.
+  const hung = (n: ts.Node, declared: ReadonlySet<string>, logic: boolean): void => {
+    let inner = declared;
+    let isLogic = logic;
+    if (ts.isClassLike(n)) {
+      isLogic = extendsApiLogic(n, sf);
+      inner = new Set(n.members.flatMap((m) => (m.name ? [m.name.getText(sf)] : [])));
+    }
+    if (
+      ts.isBinaryExpression(n) &&
+      n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+      n.operatorToken.kind <= ts.SyntaxKind.LastAssignment
+    ) {
+      const l = strip(n.left);
+      if (ts.isPropertyAccessExpression(l)) {
+        let on: ts.Expression = strip(l.expression);
+        while (ts.isAsExpression(on)) on = strip(on.expression);
+        if (on.getText(sf) === "globalThis") add(n, `globalThis.${l.name.text} — state on the global object`);
+        else if (isLogic && on.kind === ts.SyntaxKind.ThisKeyword && !inner.has(l.name.getText(sf))) {
+          add(n, `this.${l.name.text} — a field nobody declared, on a logic singleton`);
+        }
+      }
+    }
+    ts.forEachChild(n, (c) => hung(c, inner, isLogic));
+  };
+  hung(sf, new Set(), false);
   for (const st of sf.statements) {
     if (!ts.isVariableStatement(st)) continue;
     const flags = st.declarationList.flags;

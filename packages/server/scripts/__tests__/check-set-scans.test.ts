@@ -118,3 +118,39 @@ describe('check-set-scans — D5, every writer of a declared field reports', () 
     expect(misses.some((m) => m.field === 'NoSuchMixin.field' && /no class/.test(m.why))).toBe(true);
   });
 });
+
+describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
+  const PATH = 'packages/server/src/mud/platform/idea/catalogue/ThingCatalogue.ts';
+  const rules = (body: string, head = ''): string[] => {
+    const src =
+      `import { StuffApi } from '../../../api/stuff';\n${head}\n` +
+      `export class ThingCatalogue {\n private items = new Map<string, Thing>();\n private rows: Thing[] = [];\n f() { ${body} }\n}`;
+    return scanFile(buildProject([{ path: PATH, text: src }], indexes), PATH, src).map((h) => h.rule);
+  };
+
+  it.each([
+    ['a map under a local name', 'const m = this.items; for (const t of m.values()) t.x();', 'M2'],
+    ['a map destructured', 'const { items } = this; for (const [, t] of items) t.x();', 'M2'],
+    ['this under a local name', 'const self = this; for (const t of self.items.values()) t.x();', 'M2'],
+    ['a map through a cast', 'for (const t of (this.items as Map<string, Thing>).values()) t.x();', 'M2'],
+    ['forEach for for-of', 'this.items.forEach((t) => t.x());', 'M2'],
+    ['an array under a local name', 'const rows = this.rows; return rows.find((r) => r.x);', 'M4'],
+    ['an index loop', 'for (let i = 0; i < this.rows.length; i++) this.rows[i].x();', 'M4'],
+    ['a sweep destructured', "const { findByMixin } = StuffApi; return findByMixin('X');", 'M1'],
+    ['a sweep held in a const', "const q = StuffApi.findByMixin; return q('X');", 'M1'],
+    ['a sweep by its string name', "return StuffApi['findByMixin']('X');", 'M1'],
+  ])('%s is still the scan', (_n, body, rule) => {
+    expect(rules(body)).toEqual([rule]);
+  });
+
+  it('a buffer swapped out is not the field any more', () => {
+    expect(rules('const batch = this.rows; this.rows = []; for (const r of batch) r.x();')).toEqual([]);
+  });
+
+  it('only a literal the compiler holds to KeptDeclaration may sweep in its rebuild', () => {
+    const decl = (type: string) =>
+      `const D${type} = { name: 'x', storage: 'values', feed: { kind: 'live' }, rebuild() { return StuffApi.findByMixin('X'); } };`;
+    expect(rules('', decl(': KeptDeclaration<Thing>'))).toEqual([]);
+    expect(rules('', decl(''))).toEqual(['M1']);
+  });
+});
