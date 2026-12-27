@@ -1016,6 +1016,23 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   own records and the rosters that name them; the roster's key moved from the businesses' keeper to the organizations', which
   the purchase read uses too. *Who of the committee is signed in* reads its records, its roster and whoever could head it, then
   asks the shipped rule of each, and lists them in the order they came in, as before. The registry-wide readers fall to 7.
+- **D117 — standing keeps one real clock (merge !927).** The floor's closes moved to `WorldClockApi.wallNowMs()`, which a test
+  world can jump; the ledger was dated by `Date.now()`, so a roll read as of a close would have compared two clocks. Every line,
+  stage, week and play bucket of standing reads `wallNowMs` now. On the box the two are one number. `rollAt` is `closesAtS * 1000`,
+  never past now; a seat's dates are still game time, and each is asked for the real instant it fell at.
+- **D118 — `realAt` answers on that same clock (merge !927).** An anchor keeps its instant as `wallNowMs` read it, and a wall jump is
+  an anchor. Else somebody seated after a drive's jump would read as seated before the vote closed.
+- **D119 — front page's three order reads live in `ContractLogic` (merge !927).** Git put them back on `ContractRecord` as statics with
+  the eleven W9 had moved off it. They are the logic's own functions, beside the others, with the same indexed queries.
+- **D120 — an account that closes is asked for by name (merge !927).** Its titles are `extentsOwnedBy` per character, not a walk of
+  every holder (the read W2 retired); its connections end through the one `ConnectionApi.endSessions`, which takes no notice when
+  there is nothing to say, instead of a second walk of every connection.
+- **D121 — whether a house has asked for its opening advance is the house's (merge !927).** Front page kept a set of paths on
+  `EmploymentLogic`, which a hot reload loses; the house answers `takeOpeningAsk` once a stand-up.
+- **D122 — a counter's price for a piece is a method `Stock` overrides (merge !927)**, not the shelf asking whether it is a priced offer.
+- **D123 — step 39's listed B was a connection the harness left open (merge !927).** The step before it timed out inside
+  `Session.open`, after the socket had opened: the session was thrown away and the socket kept, so B was on the line and the list was
+  right. `Session.open` closes what it cannot bring in. No hole in `player.online`.
 
 ## Host placement
 
@@ -1262,11 +1279,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `sweep-2.dirty` on a fresh world at box load 15–26: 15, 16, 18 and 37 green, and 19 and 20 on a second one with a bare restart
   in 39's place (seated 70 % to 30 % by a roll of three, read when one was left on it); 10 and its death red on a 30 s dispatch timeout,
   and 39 with them (it expects the hand that step kills to be dead); 24 wants a world whose clock no other drive has run on.
-  ⚠ **For the merge of build/front-page (!927), which moved the floor's deadlines to REAL time:** a vote's `closesAtS` was game
-  seconds when #319 was built and is wall seconds there. So `rollAt` becomes `closesAtS * 1000` with no conversion; the ledger's
-  `at`, a stage's instant and the roll's *now* must be read off the same wall clock (`WorldClockApi.wallNowMs`), or a test
-  world's wall jump puts them on two; and a seat's appointments are STILL dated in game seconds, so `EmploymentLogic.rollOf`
-  compares `WorldClockApi.realAt(decidedAt)` with the close. Step 20 crosses the close with the wall clock, not the game's.
+  The merge of build/front-page (!927) moved the closes to the wall clock, as this wave's note asked: D117–D123.
 - **W11 — the guards close.** G3, G6 (its re-base is its own commit, quoting the owner), the `check-object-verbs`
   and `check-thin-forwarder` changes, `RegistryWideReaders` pinned; `lint:set-scans` refuses `sweep-2` verdicts; the
   docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the seven gates). `CLAUDE.md`'s
@@ -1385,7 +1398,10 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    boundary, so it needs your word. #378 stays open for it.
 8. **Gates red on code merged from master, which no wave has raised.** `lint:set-scans`: `GroupLogic.named`.
    `lint:host-branches`: `Behaved.ts` 14 / 13, `Persona.ts` 2 / 0, `Cast.ts` 3 / 2. `lint:logic-state`: `ForumsLogic` 1 / 0,
-   `SubjectLogic` 1 / 0, `PackLogic` 5 / 4. Each needs a ceiling raised in your words, or its code changed.
+   `SubjectLogic` 1 / 0, `PackLogic` 5 / 4, and since front page `ContractLogic` 5 / 4 (the queue that keeps a house's courier run in
+   order). Each needs a ceiling raised in your words, or its code changed. ⚠ And one gate is red on this branch's own code, which
+   no wave had run: `lint:template-scans`, for the rebuild of the cursed kinds' keeper (`MagicLogic`, W3: a sanctioned full read) and for
+   `check-set-scans.ts`, a gate that reads rows by itself. Each wants one list entry with its reason, in your words.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
 10. **Your house is on the wrong page of your map (D94, on master since 6 December).** The rooms of a Hinkley lot are on the map of
@@ -1406,6 +1422,10 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    at the close. The one body it touches is the Moderators' Guild. Two ways: a group keeps when each member came and went, or
    the floor sets its wake again when the world opens, so no vote closes late in the first place. The second is smaller and
    helps every body.
+14. **An elected seat whose holder closes their account is held by nobody, for good (front page's account closing, on master).**
+   Closing an account vacates the Compact's appointed offices, and an elected seat is not one of them: `chamber labor` then says
+   *Speaker: somebody no longer on the rolls*, nobody may do what the Speaker does, and no election can open for the seat. Recommended:
+   the seat falls vacant when the account closes, and the house may elect again. It is a rule about a seat, so it needs your word.
 
 ## Deferred seams
 
@@ -1451,6 +1471,20 @@ forums' example name on master too.
 
 2026-12-26, W10a — `171b412573`, eight design and slate files (institutions, religion, narrative, the brand note). No code, no
 schema and no file this branch edits; nothing to re-run. build/front-page (its own `users.yaml` text) had not merged.
+
+2026-12-26, after W10a — build/front-page (!927, `82e7247ee0`): merge commit `fc11ababb8`, 13 conflicts and as many
+quiet ones (D117–D123). What it brought: the floor on real time, one courier run a house, the staged float and opening orders, account
+closing in `PlayerApi`, the age mark, public calendars, the books. Read by hand on both sides: the 52 files both had changed. Its new
+writes reach the keepers through the writers W9 and W10a made: a run's escrow opens and closes through the ledger, a closing account's
+hands leave the roster by `vacate`, its titles by `transfer`, its body and its line by the same slot and socket as a sign-out; the
+holders its re-answers move are kept on the roll. Drives, each on a fresh database: `sweep-2.dirty` end to end 22 of 23 (24 red on a founder
+who had not drunk for fifteen game hours, moved before the clock does); `floor.dirty` 17 of 18, from 11; `court.dirty` 14 of 18, the same four
+as master's; `hiring.dirty` 21 of 21, `front-page.dirty` 9 of 9 and `public-calendar.dirty` green. `test:near` 13,874 green; three
+time-outs, green alone. ⚠ **Owed to W12:** `floor.dirty` 16 is red on one `election` that nobody
+answered in 30 s, just after a jump of a game day. Not explained. A probe asked it nine times in the same state on another world, never over
+0.6 s; that world's next day jump held the server for over 200 s, and one shore read in it took 7.9 s (`ShoreMixin`, #379's kind; three others
+of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
+
 
 ## Drive record
 
