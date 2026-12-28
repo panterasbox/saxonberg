@@ -96,7 +96,7 @@ const TheShopTheyPay = SecurityPolicies.AnyOf(
     SecurityPolicies.FromModule('/platform/thing/Tariff', { includeSubclasses: true }),
     SecurityPolicies.Custom((_caller, target) => {
       const actor = ExecutionContextApi.getActor() as Stuff | null;
-      return actor !== null && MixinApi.isAttired(target as Stuff) && (target as Stuff & Attired).mayBeFittedBy(actor);
+      return actor !== null && MixinApi.isAttired(target as Stuff) && (target as Stuff & Attired).mayBeFittedBy(actor).ok;
     }, 'MayFitIt'),
   ),
 );

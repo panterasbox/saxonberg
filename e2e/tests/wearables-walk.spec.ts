@@ -170,7 +170,9 @@ test.describe('wearables, in a browser', () => {
       // ── Somebody else, and what they say of their size ──
       await say(B, 'testharness body-measure me 1.92 0.285', /statureM/);
       await say(A, 'introduce', /introduce/i);
-      await say(B, 'introduce', /introduce/i);
+      const told = await transcript(A);
+      await say(B, 'introduce', /You introduce yourself as/);
+      await gained(A, told, /introduces themselves as/, 20_000, '(the introduction)');
       await look(A, `"${friend.handle}"`, /Very tall for a human|Tall for a human/);
       await snap(A, 'somebody-tall');
       await look(B, 'me', /You are (very )?tall for a human/);
@@ -209,6 +211,13 @@ test.describe('wearables, in a browser', () => {
       await say(A, 'calendar add 2027-01-02 10:00 The show --zone UTC --remind 30m', /Added: The show, .* — reminder 30 minutes before\./);
       await say(A, 'calendar', /The show/);
       await snap(A, 'the-apps-and-the-calendar');
+      // The calendar is the app's: off the line, what was written in it goes with it.
+      await say(A, 'apps uninstall calendar', /uninstall/i);
+      await say(A, 'calendar', /Calendar isn't on your line|You have no calendar/);
+      await snap(A, 'without-the-calendar');
+      await say(A, 'apps install calendar', /install/i);
+      const empty = await say(A, 'calendar', /You follow:/);
+      expect.soft(empty, 'nothing is left of the old one').not.toMatch(/The show/);
       await look(A, 'phone', /Hollis Pal/);
       await snap(A, 'the-phone');
       await say(A, 'help timer', /timer/i);

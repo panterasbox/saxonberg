@@ -5099,7 +5099,8 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   if (MixinApi.isAttired(whole)) {
     const body = MixinApi.isOrganism(whole) ? whole.getBody() : null;
     if (body === null || body.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
-    if (!whole.mayBeFittedBy(maker)) throw new Refusal('not-yours');
+    const may = whole.mayBeFittedBy(maker);
+    if (!may.ok) throw new Refusal(may.reason);
     if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
     const slot = MixinApi.isSlottable(part) ? whole.footSlotFor(part) : null;
     if (slot === null || !MixinApi.isSlottable(part) || !MixinApi.isContainable(part)) {

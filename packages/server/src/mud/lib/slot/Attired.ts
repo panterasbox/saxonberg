@@ -105,9 +105,12 @@ const ByWhoeverMayFitIt = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfOnly,
   SecurityPolicies.AllOf(
     SecurityPolicies.ActorSubject(2),
-    SecurityPolicies.Custom((_caller, body, _method, args) => (body as Attired).mayBeFittedBy(args![2] as Stuff), 'MayFitIt'),
+    SecurityPolicies.Custom((_caller, body, _method, args) => (body as Attired).mayBeFittedBy(args![2] as Stuff).ok, 'MayFitIt'),
   ),
 );
+
+/** Whether somebody may have a thing fastened to a body, and the reason when they may not. */
+export type MayFit = { ok: true } | { ok: false; reason: 'not-yours' | 'theirs-to-order' };
 
 /** What a body wearing things can be asked. */
 export interface Attired {
@@ -226,9 +229,10 @@ export interface Attired {
   /**
    * ⭐ May `by` have something fastened to this body, or taken off it, by their
    * own hand or one they pay? Their own body, and a beast that is theirs or
-   * nobody's. Never another person's: nobody can say yes for them.
+   * nobody's. Never another person's: nobody can say yes for them, and the
+   * reason says it is theirs to ask for.
    */
-  mayBeFittedBy(by: Stuff): boolean;
+  mayBeFittedBy(by: Stuff): MayFit;
   /**
    * ⭐ Put `item` in `slot` in place of what is there, for `by`, who is acting
    * and may ({@link mayBeFittedBy}); what came off, or `null`. What comes off
@@ -953,8 +957,9 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       return best !== undefined && best.loose > FIT_SAYS_NOTHING_BELOW ? best.slot : null;
     }
 
-    public mayBeFittedBy(this: Stuff & Attired, by: Stuff): boolean {
-      return ownerOfBody(this, by) !== 'somebody-else';
+    public mayBeFittedBy(this: Stuff & Attired, by: Stuff): MayFit {
+      if (ownerOfBody(this, by) !== 'somebody-else') return { ok: true };
+      return { ok: false, reason: MixinApi.isOrganism(this) && this.isPerson() ? 'theirs-to-order' : 'not-yours' };
     }
 
     @CallSecurity(ByWhoeverMayFitIt)

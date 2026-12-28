@@ -14,7 +14,7 @@ export const DIRTY_REASON = 'moves the real clock, buys and orders shoes, hands 
 
 declareFile({
   file: 'wearables.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'trade-tailoring', 'trade-tanning', 'trade-shopkeeping', 'trade-smithing', 'trade-cordage', 'transport'],
+  packs: ['test-fixtures', 'trade-tailoring', 'trade-tanning', 'trade-shopkeeping', 'trade-smithing', 'trade-medicine', 'trade-cordage', 'transport'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -481,6 +481,17 @@ const idOf = async (s: Session): Promise<string> => String(((await s.query('me',
 const seat = (wiz: Session, body: string, hoof: string, to: number): Promise<unknown> => ev(wiz, `(${body}.outermostAt('${hoof}').setSeat(${to}), 1)`);
 /** How whole the worst-off thing about a body is, `0..1`: a lame leg is less than one. */
 const soundness = (wiz: Session, body: string): Promise<number> => ev<number>(wiz, `${body}.minCapacityScalar()`);
+/**
+ * Somebody the testbed stands: fed, watered, rested and relieved. It has no restroom and nothing
+ * to eat, so a body that has lived through a night's jump there sees to itself and not to its work.
+ */
+async function cared(wiz: Session, ...rows: string[]): Promise<void> {
+  for (const row of rows) {
+    const id = await ev<string>(wiz, `${byPath(row)}.stuffId`);
+    for (const need of ['satiation', 'hydration', 'sleep']) expectOk(await wiz.cmd(`testharness pool #${id} ${need} 100`));
+    await ev(wiz, `(${byId(id)}.emptyUnseen(), 1)`);
+  }
+}
 /** The words of `look`, without what is under the rule. */
 const shape = async (s: Session, what: string): Promise<string> => {
   const said = await seen(s, what);
@@ -514,12 +525,13 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     onLooker = await player('wear-yard', SETTS);
     expectOk(await onLooker.cmd('testharness light lit'));
     await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice))/);
-    // Fed and watered before the morning's jump: nobody else here sees to them.
-    for (const who of [MARE, FARRIER]) {
-      const id = await ev<string>(wiz, `${byPath(who)}.stuffId`);
-      for (const need of ['satiation', 'hydration']) expectOk(await wiz.cmd(`testharness pool #${id} ${need} 100`));
-    }
+    // A mare a longer run has lost to thirst has another of the row stand in.
+    if (!(await ev<boolean>(wiz, `StuffApi.findAllByTemplatePath('${MARE}').some((m) => m.isAlive())`))) expectOk(await wiz.cmd(`clone ${MARE} --here`));
+    // Before the jump, so they live through it, and after it, so he is about his work.
+    await cared(wiz, MARE, FARRIER);
     await workday();
+    await cared(wiz, MARE, FARRIER);
+    if (await ev<boolean>(wiz, `${byPath(FARRIER)}.isSleeping()`)) await wiz.cmd('wake farrier');
     groom = await Session.open(name, { startLocation: SHED });
     open.push(groom);
     // A world behind its clock answers late: the first word waits for it.
@@ -530,9 +542,10 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     await groom.drainProse();
     expect(squash(await groom.prose('look here'))).toMatch(/black with smoke to the rafters/);
     const forge = byPath('/world/testbed/thing/firebox/farriers-forge');
-    for (let i = 0; i < 4 && !(await ev<boolean>(wiz, `${forge}.isLit()`)); i++) {
+    // Back from wherever the night sent him, then to his fire: a beat for each.
+    for (let i = 0; i < 12 && !(await ev<boolean>(wiz, `${forge}.isLit()`)); i++) {
       await ev(wiz, `(${byPath(FARRIER)}.fireBeat('/lib/behavior/stokes'), 1)`);
-      await new Promise((r) => setTimeout(r, 2_000));
+      await new Promise((r) => setTimeout(r, 4_000));
     }
     expect(await ev<boolean>(wiz, `${forge}.isLit()`), 'he lit it').toBe(true);
     expect(squash(await groom.prose('menu'))).toBe('Shoeing, all round — 4 zorkmids.');
@@ -547,7 +560,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
       expectOk(await groom.cmd('walk east'));
       expectOk(await groom.cmd('untie rope'));
     }
-    if (/loose/.test(await shape(groom, 'mare'))) await groom.cmd('order shoeing for mare');
+    if (/loose|thrown/.test(await shape(groom, 'mare'))) await groom.cmd('order shoeing for mare');
     expect(await shape(groom, 'mare')).toMatch(/She is shod all round\./);
     await seat(wiz, mare, NEAR_FORE, 0.3);
     expect(await shape(groom, 'mare')).toMatch(/She is shod\. Her near fore shoe is loose\./);
@@ -670,15 +683,18 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     // …and the two who stand waiting are people: nobody else has them shod, by a farrier or by hand.
     await hand(hooved, `${SMITHS}/horseshoe/horseshoe`);
     for (const kind of ['satyr', 'centaur']) {
-      // One who has gone off for a meal has another of the row stand in.
-      if (/don't see any/.test(await shape(hooved, `"waiting ${kind}"`))) expectOk(await wiz.cmd(`clone /world/testbed/agent/stand-in/${kind} --here`));
-      for (const line of [`order shoeing for "waiting ${kind}"`, `fit horseshoe to "waiting ${kind}"`]) {
+      // One who has gone off for a meal has another of the row stand in; by id, since half a name is another's.
+      const row = `/world/testbed/agent/stand-in/${kind}`;
+      const waiting = (): Promise<string | null> =>
+        ev<string | null>(wiz, `((w) => (w ? w.stuffId : null))(StuffApi.findAllByTemplatePath('${row}').find((b) => b.isAlive() && b.getContainer() && b.getContainer().getTemplatePath() === '${SHED}'))`);
+      if ((await waiting()) === null) expectOk(await wiz.cmd(`clone ${row} --here`));
+      const who = `#${await waiting()}`;
+      for (const line of [`order shoeing for ${who}`, `fit horseshoe to ${who}`]) {
         const refused = squash(await (await hooved.cmd(line)).said());
         console.log(`17c, ${line}: ${refused}`);
-        expect(refused).toMatch(/That isn't yours\./);
-        expect(refused).not.toMatch(/You pay|nail it home/);
+        expect(refused).toMatch(/^They'd have to order it themselves\.$/);
       }
-      expect(await shape(hooved, `"waiting ${kind}"`)).not.toMatch(/shod\./);
+      expect(await shape(hooved, who)).not.toMatch(/shod\./);
     }
     expectOk(await hooved.cmd('drop horseshoe'));
     expect(await shape(bare, 'me'), 'nor a player').not.toMatch(/shod/);
@@ -689,6 +705,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
       const smith = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
       const [shod, unshod] = [await Session.open(names[0]!, { startLocation: SHED }), await Session.open(names[1]!, { startLocation: SHED })];
       open.push(smith, shod, unshod);
+      await cared(smith, MARE);
       await seat(smith, byId(await idOf(shod)), 'body.leg.left.foot.hoof', 0.3);
       await seat(smith, mare, NEAR_FORE, 0.3);
       expectOk(await unshod.cmd('testharness pool me horn 15'));
@@ -818,10 +835,14 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     );
 
     others = await onRack(buyer);
-    // Fed and watered before the day goes by: nobody else here sees to her, and hungry she goes off to eat.
+    // Before the day goes by: hungry she goes off to eat.
     const keeper = await keeperAt();
-    const ottilie = await ev<string>(keeper, `${byPath(OTTILIE)}.stuffId`);
-    for (const need of ['satiation', 'hydration']) expectOk(await keeper.cmd(`testharness pool #${ottilie} ${need} 100`));
+    await cared(keeper, OTTILIE);
+    // Back from wherever it had sent her.
+    for (let i = 0; i < 12 && (await ev<string>(keeper, `${byPath(OTTILIE)}.getContainer().getTemplatePath()`)) !== COBBLER; i++) {
+      await advanceWorldClock('2 minutes');
+      await new Promise((r) => setTimeout(r, 2_000));
+    }
     const poor = await player('wear-poor', COBBLER);
     const broke = await poor.cmd('order boots');
     expect(broke.status).not.toBe('ok');
@@ -995,7 +1016,10 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     expect(squash(await s.prose('measure body')), 'in the hand').toMatch(NOTHING_READS);
     expect(await dressing(s, 'wear smartwatch')).toMatch(/^You put on a smartwatch, on your left wrist\.$/);
     expect(await seen(s, 'smartwatch')).toMatch(/Its screen shows \d\d:\d\d\./);
-    expect(Math.abs(apart(await dial(s, 'smartwatch'), await trueMinute())), 'the hour, exactly').toBeLessThanOrEqual(1);
+    // Between the minute before the look and the minute after it.
+    const [from, shows, to] = [Math.floor(await trueMinute()), await dial(s, 'smartwatch'), await trueMinute()];
+    expect(apart(shows, from), 'the hour, exactly').toBeGreaterThanOrEqual(0);
+    expect(apart(shows, to), 'the hour, exactly').toBeLessThanOrEqual(0);
     const BODY =
       /^Pulse (\d+)\. Temperature 3\d\.\d°\. Blood alcohol 0\.\d\d%\. Calm (\d+)\. Asleep (\d+) h of the last day(; you are short \d+ h)?\. Walked \d+\.\d km today\.$/;
     const fresh = squash(await s.prose('measure body'));
@@ -1305,7 +1329,7 @@ suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, a
     // As anybody types it first: two words are one name, and the line to type is offered.
     expect(squash(await (await s.cmd('remove canvas shoes')).said())).toMatch(/quote a name with a space in it: remove "canvas shoes"/);
     expect(await dressing(s, 'remove "canvas shoes"')).toMatch(/You take off a pair of canvas shoes\./);
-    expect(squash(await (await s.cmd('remove "canvas hats"')).said())).toMatch(/You aren't wearing canvas hats\./);
+    expect(squash(await (await s.cmd('remove "leather hats"')).said())).toMatch(/You aren't wearing leather hats\./);
     expect(await dressing(s, `wear #${await made(s, SHOES, '2')}`)).toMatch(/They pinch\./);
     const { at, said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
     console.log(`7: a blister after ${at} crossings`);
@@ -1484,11 +1508,14 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     const away = await player('wear-away', MARKET);
     const bell = await hand(away, ALARM_CLOCK);
     expectOk(await away.cmd(`drop #${bell}`));
+    // A watch of their own in hand, which is what gives them `wind` and `adjust`.
+    const own = await hand(s, WATCH);
     for (const line of [`alarm 03:00 with #${bell}`, `wind #${bell}`, `adjust #${bell} 04:00`]) {
       expect(squash(await (await s.cmd(line)).said()), line).toMatch(/can't reach/);
     }
     expect(await seen(away, `#${bell}`)).not.toMatch(/It is set for/);
     expectOk(await away.cmd(`testharness vanish #${bell}`));
+    expectOk(await s.cmd(`testharness vanish #${own}`));
     away.close();
   }, 300_000);
 
@@ -1534,7 +1561,13 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(past, 'and that is all').not.toMatch(/Your calendar:/);
 
     // A clinician's date, on the game's clock, still says so when it comes, and can be put off too.
-    await ev(wiz, `(${byId(await idOf(s))}.getHostedApp((a) => MixinApi.isCalendarKeeping(a)).addCalendarEntry({ label: 'Remove stitches', whenGameS: ${(await worldClockNow()) + 600}, source: 'medicine' }), 1)`);
+    for (let i = 0; i < 8; i++) expectOk(await wiz.cmd('practice medicine hard success'));
+    await hand(wiz, '/trade/medicine/thing/suture-kit');
+    expectOk(await wiz.cmd(`testharness body-wound ${s.handle} body.arm.right edge 4`));
+    const sewn = squash(await wiz.prose(`suture #${await idOf(s)}`));
+    console.log(`22: ${sewn}`);
+    expect(sewn).toMatch(/You stitch the .+ closed\. The return date is on their calendar\./);
+    expect(await say(s, 'calendar')).toMatch(/Remove stitches/);
     await s.drainProse();
     await advanceWorldClock('11 minutes');
     expect(squash(await s.listen(500, { sinceDrain: true }))).toMatch(/Your calendar: Remove stitches\./);

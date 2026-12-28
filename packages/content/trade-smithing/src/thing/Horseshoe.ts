@@ -95,8 +95,12 @@ export default class Horseshoe extends HorseshoeBase {
     wearer.goLame(foot, 'You throw a shoe, and the hoof bruises.', 'throws a shoe');
   }
 
-  /** @hook Off the hoof there is nothing to be loose from, and a hand took it off unless it is thrown. */
+  /**
+   * @hook Off the hoof there is nothing to be loose from, and a hand took it off unless it is thrown.
+   * One let go of by a hand came off no hoof.
+   */
   public onSlotReleased(host: Stuff & Slotted, slot: string): void {
+    if (!this.fitsSlot(host, slot)) return;
     this.seat = 1;
     if (MixinApi.isFooting(host)) host.shoeOff(slot, false);
   }

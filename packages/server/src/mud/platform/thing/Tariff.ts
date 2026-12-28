@@ -533,7 +533,8 @@ export default class Tariff extends TariffBase {
       const whom = body.stuffId === by.stuffId ? '' : ` for ${body.getPresentation()}`;
       return { ok: false, reason: 'not-offered', facts: { phrase: `${req.phrase}${whom}` } };
     }
-    if (!body.mayBeFittedBy(by)) throw new Refusal('not-yours');
+    const may = body.mayBeFittedBy(by);
+    if (!may.ok) throw new Refusal(may.reason);
     const row = this.getTemplatePath() ?? 'Tariff';
     const recipe = CraftingApi.recipes().getRecipeAt(shoeing.makes);
     if (!recipe) throw new ContentError(row, 'shoeings', `no recipe '${shoeing.makes}'`);

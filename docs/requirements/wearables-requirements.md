@@ -376,6 +376,7 @@ Its readings are its wearer's.
 | frostbite lands in bare feet on ice | *Your feet have gone numb and white.*: once, to its owner |
 | a pair of one piece wears through | *Your canvas shoes have worn through.*: once, to the wearer; again only after a mend |
 | the first sole goes, of a pair that counts its soles as parts | *One of the soles of your leather boots has worn through.*: the same |
+| `order shoeing for` or `fit horseshoe to` another person | *They'd have to order it themselves.* · a beast that is somebody else's keeps the shipped *That isn't yours.* |
 
 ⚠ The transcripts above type `look`, `wear` and `remove canvas shoes` unquoted. The shipped rule for every verb is that a
 name with a space in it is quoted, and a line that did not is told the one to type (*Too many words — quote a name with a

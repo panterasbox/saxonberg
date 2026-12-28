@@ -139,7 +139,8 @@ A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strik
 shoeing for <body>`: every hoof trimmed and sound and every loose shoe set fast (`Footing.tendFeet`), and a new one
 made for each bare hoof, when the shop has the iron for all of them (`CraftRequest.enoughFor`), else none. ⭐⭐ **On
 whom:** your own hooves, and a beast's that is yours or nobody's (`Attired.mayBeFittedBy`, the name stamped on it). Never
-another person's, whoever pays, and never somebody else's beast: *That isn't yours.* What comes off goes to the owner of
+another person's, whoever pays (*They'd have to order it themselves.*), and never somebody else's beast (*That isn't
+yours.*). What comes off goes to the owner of
 the body, never to whoever took it off: your hands for you and your beast, the floor beside her for a beast that is
 nobody's. ⭐ **Whose is what:** which hoof wants a shoe is what the body has on (`Attired.footSlotFor`: a
 bare one first, near fore first, then the loosest; `reseat` puts it there, for whoever is acting, and answers what came off); how a shoe wears,

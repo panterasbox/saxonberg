@@ -656,6 +656,7 @@ FlyableMixin.axes = 0
 FlyableMixin.difficulty = 0
 FoldableMixin.folded = 0
 FootingMixin.rub = 0
+FootingMixin.thrownFrom = 0
 FootingMixin.walkedDay = 0
 FootingMixin.walkedM = 0
 FormingMixin.formTemplates = 0

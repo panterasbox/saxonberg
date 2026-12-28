@@ -1402,3 +1402,51 @@ still busy). What a newcomer meets, all of it shipped before this build:
   shoes` says to quote it.
 - `look floor` on setts is headed *A featureless plain floor.*, the default floor's words.
 - The Clock's lines stand under a blank one, as the calendar's do.
+
+### The final record: 30 of 30, after the review (2026-12-27, 20:45 to 23:50)
+
+The code as it will merge: `55febac1ac` and the commit this section came with. A database reset for it, one kept world, port 2031.
+**Record run** (`-t 'wearables (2|12|17|18)'` of `agent-rows-content.dirty`, 8 of 8, 25 minutes with the boot, then the whole of
+`wearables.dirty`, 36 of 47, 54 minutes with its restart). **Re-runs** of what was red, on the same world, restarted onto the fixed code.
+
+| step | record run | re-run |
+|---|---|---|
+| 1 · 2 · 3 · 4 · 4a · 4b · 5 · 6 | green | 3 (at night) again |
+| 7 | **red** (the drive: half a name still names a thing) | green |
+| 8 | green | green |
+| 9 · 10 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 | green | |
+| 17a · 17b · 17c | **red** (nobody at the forge) | green |
+| 19 · 20 · 21 | green; that nobody works another's Clock **red** (the drive had no watch to wind) | green |
+| 22 | the reminder and the snooze green; the clinician's date **red** (the drive's `eval` may not call the app) | green, by a real `suture` |
+| 23 | green | green |
+| 24 | **red** (the drive: 1.1 minutes for 1) | green |
+| 25 | green for sizes, the pair on the rack, the glass, calluses, the watch, timers and alarms; **red** for the hooves (17c had not got there) | green, the hooves with it |
+
+**Green in the record run: 22 of 30 (19, 22 and 25 red in part). After the re-runs: 30 of 30.** As before, 14's quieter `sneak` is a unit test, and 18's beats
+are read through the holder's regard.
+
+**The game's own, found and fixed:** a horseshoe let go of by a *hand* told the feet a shoe had come off, and the feet's gate threw:
+`drop horseshoe` and `fit` of one held in the hand answered *Something went wrong there.* `Horseshoe.onSlotReleased` speaks of a hoof
+only (`horseshoe.test`, red without it). **Added** (owner, 2026-12-27): *They'd have to order it themselves.*, for another person's
+hooves; `Attired.mayBeFittedBy` answers which reason.
+
+**The drive's own:** a farrier who has lived through a night's jump in a testbed with no restroom and no food sees to himself all day,
+so he is `cared` for (fed, rested, relieved) before his work is asked of him. Awake, fed and relieved, he lights his fire and works.
+
+**The other files**, on the same world: `the-exchange` 9 of 9 · `public-calendar.dirty` 5 of 5 (5 in a re-run: the shade's lists read
+off the app) · `injury` 12 of 12 · `clinical-medicine.dirty` 11 of 11 (it left a question open and named a verb that is gone) ·
+`repair.dirty` 7, 8 and off shift · `controllers-are-io.dirty` 1 to 4 and 12e, with 5 red as on master.
+
+**Seen, and not this build's** (for issues): `drop "canvas hats"` drops the canvas shoes, since a name half of which matches is a
+fallback for every verb (`GrammarApi.TIER_PARTIAL`, as on master); a draft animal that dies of thirst is saved dying and dies again
+each time it is made; somebody whose place has no restroom in reach stops working once they need one.
+
+**The walk**, on the production client against the same world: `wearables-walk` 24 of 24 stations, every screenshot looked at, one more
+than before (the Calendar uninstalled takes what was written in it: *The show* is gone when it is installed again); then
+`the-exchange-walk`, green. One try between was red by its own fault: it looked at a friend who had not yet said their name. What reads
+oddly is shipped: *It is soaked through.* of yourself in the mirror, a blank line above the Clock's and the Calendar's words, and
+*A featureless plain floor.* over granite setts. A wristwatch nobody has set reads 00:00.
+
+**Not in the run:** the mare had died of thirst by its fourth restart and was saved dying, so her one saved row was deleted from this
+worktree's test database before the hoof steps' last re-run; a fresh database cannot meet it.
+

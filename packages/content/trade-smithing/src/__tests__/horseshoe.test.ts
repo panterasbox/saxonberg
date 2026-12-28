@@ -235,7 +235,7 @@ describe('a hoof takes a shoe, and no foot does', () => {
     shoes(them)[0]!.setSeat(0.2);
     const on = shoes(them);
     const mine = shoe('cloven-hoof');
-    await expect(fit(me, them, mine)).rejects.toMatchObject({ name: 'Refusal', reason: 'not-yours' });
+    await expect(fit(me, them, mine)).rejects.toMatchObject({ name: 'Refusal', reason: 'theirs-to-order' });
     expect(shoes(them)).toEqual(on);
     expect(mine.isDestroyed()).toBe(false);
 
@@ -346,6 +346,19 @@ describe('the ground works a shoe loose', () => {
     shoes(s)[0]!.setSeat(0.00001);
     tread(s, setts(), 4);
     expect(looks(s, s)).toMatch(/You have thrown a shoe\./);
+  });
+
+  it('⭐ let go of by the hand that held it, it came off no hoof: it goes down, and no hoof is told', async () => {
+    const me = satyr();
+    const held = shoe('cloven-hoof');
+    ContainmentApi.move(held, me);
+    const hand = me.handSlots()[0]!;
+    me.seatInSlots(held, [hand]);
+    await TestHarnessApi.actAs(me as never, async () => {
+      expect(() => me.vacate(hand, held)).not.toThrow();
+    });
+    expect(held.occupiedSlots().size).toBe(0);
+    expect(me.hasThrownShoe()).toBe(false);
   });
 
   it('soft ground asks nothing of a shoe or a hoof', () => {
@@ -517,7 +530,7 @@ describe('`order shoeing`', () => {
     shop(place);
     slateKind = 'cloven-hoof';
     iron = 10;
-    await expect(order(me, them)).rejects.toMatchObject({ name: 'Refusal', reason: 'not-yours' });
+    await expect(order(me, them)).rejects.toMatchObject({ name: 'Refusal', reason: 'theirs-to-order' });
     expect(craft).not.toHaveBeenCalled();
     expect(shoes(them)).toEqual([null, null]);
     expect(await order(me, me)).toMatchObject({ ok: true });
