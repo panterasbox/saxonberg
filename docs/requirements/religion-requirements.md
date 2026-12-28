@@ -1,6 +1,7 @@
 # Religion — books, the kit of tropes, and Jeruelism — requirements
 
-> **Status: DRAFT for the owner's read** (2026-12-28). Lines marked ⚑ are new here and have not been agreed yet.
+> **Status: AGREED** (2026-12-28 — the owner: *"yeah those are all fine, requirements agreed"*). Every description of an
+> unwritten chapter still goes to the owner before it ships.
 
 **Kind:** feature
 **Leads from:** kernel (first consumer: the Book of Jeruel, in this build; and a shelf of test books, one per kind)
@@ -115,11 +116,11 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 | `read <book>` | opens it at your place on a phone, or where it lies open on paper |
 | `read <book> <place>` | opens it there: `read jeruel kings 14`, `read jeruel kings 14:3`, `read constitution II.4` |
 | `read <book> page <n>` | opens it at that page (ships today) |
-| `read <book> --next` · `--back` ⚑ | turns the page, for people who play without the reading page |
-| `read <book> --contents` ⚑ | lists what is in it |
+| `read <book> --next` · `--back` | turns the page, for people who play without the reading page |
+| `read <book> --contents` | lists what is in it |
 | `read <book> --find <words>` | phone only: every place those words appear |
 | `read <book> --phone` | reads your phone's copy when a paper one is also in reach |
-| `read <book> --in <language>` ⚑ | the same place in a translation, if you read both |
+| `read <book> --in <language>` | the same place in a translation, if you read both |
 | `books` | what is on your phone, and your place in each |
 | `books find <words>` | searches every published text by title, author and subject |
 | `books keep <title>` · `books drop <title>` | puts a text on your phone, or takes it off |
@@ -188,9 +189,9 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 > With two books that tell it: · **Jeruel, Judges 7** · **the Count, line 3**
 
 **The shelf.**
-> In the lounge's description ⚑: *A small bookshelf leans against the wall with two books on it.*
-> `take jeruel` ⚑ — *It belongs on the shelf. You can read it here.*
-> `tear jeruel page 3` ⚑ — *It belongs to the lounge, and somebody else will want that page.*
+> In the lounge's description: *A small bookshelf leans against the wall with two books on it.*
+> `take jeruel` — *It belongs on the shelf. You can read it here.*
+> `tear jeruel page 3` — *It belongs to the lounge, and somebody else will want that page.*
 
 **Finding a trope**, with tools that ship. Each situation writes out both its acts and who is in it, so a search from either
 side finds the file:
@@ -248,7 +249,7 @@ described, missing* · the acts, as the trope-book slate lists them (provisional
 ### The tropes it plays
 
 None. Reading, keeping and searching are morally neutral, and nothing is recorded for them. *The Slight* gains a chronicle
-line so that Prophets 2 has something to point from ⚑: *"{speaker} was unkind to {listener}."*
+line so that Prophets 2 has something to point from: *"{speaker} was unkind to {listener}."*
 
 ### The law's notes
 
@@ -270,7 +271,7 @@ holds the tropes or that a faith keeps its own book; both are recorded for the l
 - **A chapter may name the trope it tells**, or none.
 - **A trope's situation**: name, what happens, the two acts, who is involved, where it was heard before, the choice, and its
   endings. An ending the game can see names the shipped trope that sees it.
-- ⚑ Each ending may carry the alignment mark (*owes* · *leans to the rule* · *leans to the person*). Nothing reads it yet.
+- Each ending may carry the alignment mark (*owes* · *leans to the rule* · *leans to the person*). Nothing reads it yet.
 
 ### The examples it ships
 
@@ -335,7 +336,7 @@ One reading page, for paper and phone:
   records, what it pays, and the chapters that tell it are one click. Nothing about tropes or scripture is put at a level an
   ordinary player cannot reach: that would be prohibition.
 - **Scripture gets wiki pages too**: the faith, each of its books, who recurs, and where each story was heard before. Sources
-  and connections between chapters are spoilers. ⚑ The bucket on Tirzah's head is one of them: neither the text nor help
+  and connections between chapters are spoilers. The bucket on Tirzah's head is one of them: neither the text nor help
   explains it, and the wiki does for whoever opens it.
 - **One interface.** The owner: *"the players should only really have to learn one thing."*
 - **Paper has no search.** Turning to a chapter is instant, from the contents; finding a word means reading.
@@ -344,7 +345,7 @@ One reading page, for paper and phone:
 - **References come only from books you keep.** Otherwise one faith becomes the game's official word on what a life meant.
 - **God** is believed in, never explained, and never confirmed by the game (Kings 4).
 - **The approved chapters ship word for word.** The bucket on Tirzah's head is never explained, in the text or in help.
-- **`The Names`** ⚑ is listed last in the contents, with one line in place of its text: *This book is not finished.*
+- **`The Names`** is listed last in the contents, with one line in place of its text: *This book is not finished.*
 - **A chapter may tell no trope.** Crossing 1 and 2, Judges 2, Kings 2 and 4, Signing 7 and the psalm name none.
 
 ## Lens pass
