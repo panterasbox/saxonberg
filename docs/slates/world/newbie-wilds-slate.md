@@ -91,8 +91,32 @@ wolf shot last winter was not quite a wolf; the tanner made its hide into a belt
 clue (one set of prints, a hit and no body, the same wound on the shepherd, a hide that never took the salt, a hunger, a
 draw on the field, dogs that did not bark), so a party has to talk.
 
-⚠ **Open: the greater story.** The owner: *"we need a greater story we're pitching for the whole quest to center itself
-around and I don't know that this provides all that."*
+**The greater story: *what do we do about the shepherd?*** **[PROPOSED — the owner: "I'm not gonna argue with really any of
+this … but whatever you come up with, it needs to really be buildable"]** The wolf is not the ending. In the morning the
+players who went out that night decide what becomes of her, by sundown, live: the road each chose is where they stand, the
+longer held the heavier, and crossing over starts again from nothing. Whatever they decide happens, and they sign it. A
+board at the crossroads keeps what every group before them decided. Somebody alone decides alone (NPCs never vote).
+
+### 0b. What it waits on (2026-12-27) **[DECIDED — the owner]**
+
+*"this quest is gonna need all of that to really tell you how the game works so we're not gonna build it until those
+systems really exist."* ⛔ **Not alpha, and not next.** That holds while the story is a hunt.
+
+| needs | state |
+|---|---|
+| hunting and foraging, one build ([hunting-slate](../trades/hunting-slate.md), [discovery-slate](../engine/discovery-slate.md)): wild animals, tracking, game law, licenses | unbuilt, *"coming soon"* |
+| logistics beyond what ships | the owner's next after it |
+| the curse, and silver as its counter ([pilot](../../bestiary/pilot.md)) | unbuilt; a design |
+| an arc, a quest and its log ([npc-behavior-slate](../engine/npc-behavior-slate.md)) | unbuilt; a design |
+| the mark on a trope's endings ([alignment-slate](../society/alignment-slate.md)) | unbuilt; small |
+| wolves, tanning, butchery, blood, mercenaries, contracts, votes weighed by how long they are held | ship |
+
+**Other combat a newcomer could be offered [the owner]:** law enforcement, *"where you're licensed to take down other
+persons, not beasts"* (§§ 5–6 below, the warden and the outlaw, are that design).
+
+**Advancing is not a number.** The owner: *"my notion of having like 'hunting: 1' and you work your way up to 'hunting:
+50' is really just an idea."* Today a Discipline is evidenced by what a person did and read as a band, never a number
+([advancement.md](../../subsystems/advancement.md)). ⚠ Hunting has no Discipline row yet.
 
 ## 1. What this is
 
