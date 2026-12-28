@@ -70,6 +70,7 @@ with a diegetic reason, not a flag flip.
   to; `intoPool(slot)` / `intoPiece(piece)` write it. `topUp` folds in what a vessel already held, `warm` heats the bowl it is
   ladled into, `flavorLeftIn` is what the frying fat keeps. It chooses, matches, spends and mints nothing: that is
   `CraftingLogic`'s. ⚠ A new fact about a made thing is a member here, never a second writer beside it.
+- **`Pinch`** (`Pinch.ts`) — one seasoning's worth, in the hand: how much of what, and all it brings. See *Seasoning*.
 - **`PlaceSetting`** (`PlaceSetting.ts`) — a recipe that uses nothing up: what makes a place at a table. See
   [spatial § `arrange`](./spatial.md#arrange-a-surface-laid-to-a-pattern).
 - **`ToolCapability`** (`ToolCapability.ts`) — the capability
@@ -744,14 +745,19 @@ roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answ
 ### ⭐ Seasoning (food-and-drink, 2026-12-26)
 
 `season <food> with <seasoning>` (`platform/cmd/crafting/season.yaml`, conferred by `EatingMixin`, so every person has it
-anywhere) → `SeasonController` → `CraftingApi.season` → `seasonImpl`. The measure is the seasoning's own: a material
+anywhere) → `SeasonController` → `CraftingApi.season`. The measure is the seasoning's own: a material
 states `pinch: { word: pinch | spoonful | splash, grams }` (`EdibilityMixin.pinch`, a `PinchMeasure`), and a made
 dish with no material of its own states the same key on its **recipe** (`Recipe.getPinch`). ⭐ Any food may state one, and
 one that states none is no seasoning: a new seasoning is a row.
 
 - **One pinch, three carriers.** A pool (a bowl, a glass, a pot of stew), a piece (a loaf with all its slices, a cut, one
   slice), and a pot **still being filled**, where the pinch goes into the heaviest thing banked
-  (`Builds.reviseContribution`). It is never a contribution of its own, or a salted stew would match no recipe.
+  (`Builds.takePinch`). It is never a contribution of its own, or a salted stew would match no recipe.
+- **Whose decision.** The seasoning says how much a pinch of it is (`Ingredient.pinch()`), and what it brings is a `Pinch`
+  (`lib/craft/Pinch.ts`), the seasoning in the hand. The food takes it in, each part of it its own share: what it is steeped in
+  and how far gone it is (`steepIn`: `Freshness(slot)`, or a piece's own), what lives in it (`catchFrom`: `Contamination(slot)`,
+  likewise), and its makeup and weight (`BulkSlot.stirIn`; `absorbMakeup` for a piece). `CraftingLogic` finds the food and the
+  seasoning, says what is wrong, and has the source give the pinch up (`Pinch.leaveSource`).
 - **By weight, both ways.** The sack loses what the food gains; the makeup folds by mass, so `taste`, nutrition, spoilage
   and later cooking all read it with nothing told about seasoning. The food's heat is brought up to date first, so what
   goes in late has not been cooking all along.

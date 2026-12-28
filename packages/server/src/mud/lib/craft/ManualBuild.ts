@@ -29,7 +29,7 @@
 import type { CommandContributions } from "../../api/command";
 import type { BulkPayload, BulkSlot } from "../bulk/Bulkable";
 import type { CompositionEntry } from '../material/Material';
-import type { PathogenLoads } from '../material/Contaminable';
+import { Contamination, type PathogenLoads } from '../material/Contaminable';
 import type { NestingConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
@@ -38,7 +38,8 @@ import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
 import type { BuildHeat } from "./Recipe";
 import { Ingredient } from "./Ingredient";
-import type { ImpartedMatter } from "../material/Freshness";
+import { Freshness, type ImpartedMatter } from "../material/Freshness";
+import type { Pinch } from "./Pinch";
 import type Material from "../material/Material";
 import { PourTargetMixin, type PourAnswer, type PourRequest } from "../bulk/PourTarget";
 import { Grade } from "./Grade";
@@ -156,12 +157,14 @@ export interface Builds {
    * host carries no material to bank.
    */
   bankWorkpiece(): boolean;
+  /** Whether any of what is banked is food, and so may be seasoned. */
+  hasFoodBanked(): Promise<boolean>;
   /**
-   * One contribution as it is now that something was stirred into it: a pinch
-   * of salt in a pot still being filled goes into what is there, and is not an
-   * ingredient of its own that no recipe asked for.
+   * ⭐ A pinch into a pot still being filled: it goes into the most of what is
+   * there, and is no ingredient of its own that would leave the pot matching no
+   * recipe.
    */
-  reviseContribution(index: number, revised: BuildContribution): void;
+  takePinch(pinch: Pinch): Promise<void>;
   /** The contributions banked so far (snapshot-safe). */
   getContributions(): readonly BuildContribution[];
   /** Record how the build was worked. */
@@ -497,11 +500,36 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       this._contributions.push({ ...contribution });
     }
 
-    reviseContribution(index: number, revised: BuildContribution): void {
-      if (this._contributions[index] === undefined) {
-        throw new RangeError(`ManualBuild.reviseContribution: nothing banked at ${index}`);
+    async hasFoodBanked(): Promise<boolean> {
+      return (await this._mostFood()) !== null;
+    }
+
+    async takePinch(pinch: Pinch): Promise<void> {
+      const most = await this._mostFood();
+      if (most === null) throw new RangeError('ManualBuild.takePinch: no food is banked here');
+      const { index, kg, material } = most;
+      const c = this._contributions[index]!;
+      this._contributions[index] = {
+        ...c,
+        ...(c.kind === 'item' ? { massKg: kg + pinch.kg } : { measureL: c.measureL * ((kg + pinch.kg) / kg) }),
+        makeup: pinch.recordIn(material, c.makeup, kg),
+        freshnessLoad: Freshness.blendLoads(c.freshnessLoad ?? 0, kg, pinch.load(), pinch.kg),
+        pathogenLoads: Contamination.blend(c.pathogenLoads ?? {}, kg, pinch.pathogens(), pinch.kg),
+        // ⚠ The pot is nobody's dish yet: its own doses are signed by the cook who finishes it.
+        imparted: { ...c.imparted, ...pinch.steeped(c.imparted ?? {}, material.litresIn(kg), kg, '') },
+      };
+    }
+
+    /** The heaviest food banked. */
+    private async _mostFood(): Promise<{ index: number; kg: number; material: Material } | null> {
+      let most: { index: number; kg: number; material: Material } | null = null;
+      for (const [index, c] of this._contributions.entries()) {
+        const material = c.materialPath ? await StuffApi.singleton<Material>(c.materialPath) : null;
+        if (material === null || !MixinApi.hasEdibility(material)) continue;
+        const kg = c.kind === 'item' ? c.massKg ?? 0 : material.kilogramsIn(c.measureL);
+        if (kg > (most?.kg ?? 0)) most = { index, kg, material };
       }
-      this._contributions[index] = { ...revised };
+      return most;
     }
 
     bankWorkpiece(): boolean {

@@ -75,6 +75,7 @@ import type { SmellNote } from '../perception/Smell';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from './Material';
+import type { Pinch } from '../craft/Pinch';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import { Moisture, type WaterState } from './Moisture';
@@ -812,6 +813,22 @@ export class Freshness {
   }
 
   /**
+   * ⭐ A pinch goes into the `kg` of food here: what the seasoning was steeped in,
+   * and how far gone it was. ⚠ Before the pinch joins the makeup
+   * (`BulkSlot.stirIn`): what lives here is brought up to now as what it was.
+   */
+  steepIn(pinch: Pinch, kg: number): void {
+    const load = this.load();
+    const held = this.slot.getPayload() ?? {};
+    const { formedToxins: _f, dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+    this.slot.setPayload({
+      ...rest,
+      ...pinch.steeped(held, this.slot.getAmount().rawValue(), kg, held.maker ?? ''),
+    });
+    if (load > 0 || pinch.load() > 0) this.stampLoad(Freshness.blendLoads(load, kg, pinch.load(), pinch.kg));
+  }
+
+  /**
    * The payload an ingest from this slot should carry — the stored one
    * with the spoilage dose its (reconciled) load has earned folded in.
    * The one seam `drink` / `sip` / `eat` read, so a spoiled pot poisons
@@ -1022,6 +1039,8 @@ export interface Fresh {
    * true of it there that a piece has no word for, kept until it melts.
    */
   setImparted(value: Readonly<ImpartedMatter> | null, poured?: Readonly<BulkPayload>): void;
+  /** A pinch goes into the `kg` it weighs: {@link Freshness.steepIn}, for a piece. */
+  steepIn(pinch: Pinch, kg: number): void;
   /** What it was as a pour; `null` for what never was one. */
   getPoured(): Readonly<BulkPayload> | null;
   /**
@@ -1148,6 +1167,19 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
 
     public getPoured(): Readonly<BulkPayload> | null {
       return this.imparted?.poured ?? null;
+    }
+
+    public steepIn(pinch: Pinch, kg: number): void {
+      const self = this as unknown as Stuff;
+      const load = this.getMicrobialLoad();
+      const held = this.getImparted();
+      const { formedToxins: _f, dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+      const litres = (MixinApi.isTangible(self) ? self.getMaterial()?.litresIn(kg) : undefined) ?? kg;
+      const cook = MixinApi.isCrafted(self) ? self.getMaker() : '';
+      this.setImparted({ ...rest, ...pinch.steeped(held, litres, kg, cook) });
+      if (load > 0 || pinch.load() > 0) {
+        this.setMicrobialLoad(Freshness.blendLoads(load, kg, pinch.load(), pinch.kg));
+      }
     }
 
     public setImparted(value: Readonly<ImpartedMatter> | null, poured?: Readonly<BulkPayload>): void {

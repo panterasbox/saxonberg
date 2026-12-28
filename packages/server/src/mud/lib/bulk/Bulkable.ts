@@ -68,6 +68,7 @@ import { SubscriptionApi } from '../../api/subscription';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import type { MarkupAugmenter } from '../../api/mml';
 import type Material from '../material/Material';
+import type { Pinch } from '../craft/Pinch';
 import type { Tangible } from '../material/Tangible';
 import type { ImpactOutcome, ImpactSpec } from '../material/Integrity';
 // The `hardnessDgh` payload field is declared by WaterHardness's merge.
@@ -428,6 +429,19 @@ export class BulkSlot {
   /** Overwrite the slot's amount (canonical-unit `Quantity<'L'>`). */
   setAmount(amount: Quantity<'L'>): void {
     this.host.setBulkAmount(this.affordance, amount);
+  }
+
+  /**
+   * ⭐ A pinch is stirred into the `kg` held here: its makeup and its weight,
+   * at the density of what is in the bowl. A bowl full to the brim loses a drop
+   * over the side. What was steeped in it, and what lived in it, are the
+   * spoilage subsystem's to take (`Freshness.steepIn`, `Contamination.catchFrom`).
+   */
+  stirIn(pinch: Pinch, kg: number): void {
+    const held = this.getPayload() ?? {};
+    const litres = this.getAmount().rawValue();
+    this.setPayload({ ...held, makeup: pinch.recordIn(this.getMaterial(), held.makeup, kg) });
+    this.setAmount(Quantity.of(litres + Math.min(litres * (pinch.kg / kg), this.remaining()), 'L'));
   }
 
   // ⚠ The spoilage gauge that rides this slot's matter is NOT here. A slot

@@ -21,6 +21,8 @@ import type { Stuff } from '../stuff/Stuff';
 import { TemplatePaths } from '../paths';
 import { Grade } from './Grade';
 import type { BuildContribution } from './ManualBuild';
+import { Pinch } from './Pinch';
+import type { PinchMeasure } from '../material/PinchMeasure';
 import { Freshness } from '../material/Freshness';
 import { Contamination } from '../material/Contaminable';
 import { CraftingApi } from '../../api/crafting';
@@ -173,6 +175,31 @@ export class Ingredient implements SlotMatter {
       // A loaf dropped in the pot is still flour and salt.
       makeup: this.brings(),
     };
+  }
+
+  /**
+   * ⭐ One seasoning's worth of it: `null` when nobody seasons with it, `'empty'`
+   * when there is none left to take. A hand takes the measure, or the last of it.
+   */
+  public pinch(): Pinch | 'empty' | null {
+    const measure = this.pinchMeasure();
+    if (measure === null) return null;
+    const { slot, stuff, material } = this;
+    const units = MixinApi.isStackable(stuff) ? stuff.getQuantity() : 1;
+    const there = slot !== null
+      ? material.kilogramsIn(slot.available()) || slot.available()
+      : MixinApi.isTangible(stuff) ? stuff.getMass().rawValue() * units : 0;
+    const kg = Math.min(measure.kilograms(), there);
+    if (!(kg > 0)) return 'empty';
+    return new Pinch(this, measure, kg, this.banked(slot !== null ? material.litresIn(kg) : 0));
+  }
+
+  /** ⭐ A material says its own pinch; a sauce has no material and its recipe says it. */
+  private pinchMeasure(): PinchMeasure | null {
+    if (this.blended) {
+      return CraftingApi.recipes().getRecipe(this.slot?.getPayload()?.recipeId ?? '')?.getPinch() ?? null;
+    }
+    return MixinApi.hasEdibility(this.material) ? this.material.getPinch() : null;
   }
 
   /** What a thing you carry is made of, the salt it was cured in with it. */

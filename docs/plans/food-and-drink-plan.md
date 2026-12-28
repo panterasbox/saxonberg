@@ -249,6 +249,7 @@ it reuses or generalizes.
 | N15 | detected beats `share-meal`, `finish-plate`, `leave-place`; `provide` gains a second seat; four trope rows | vocabulary + rows | *house customs* / tropes table | vocabulary growth by its own rule; tropes are roster rows |
 | N16 | `Palate.expectedLiking`; `NPC.chooseFare` (replaces `chooseFood`); `pinch` on `EdibilityMixin`; `sensations` on `EdibilityMixin` | methods + authored fields | *liking* | each on the object whose state answers |
 | N17 | `CraftingApi.season(request)` | one Api static | *seasoning to taste* | `craft`/`mintFromBuild` are the precedent: a request object, the maker from the act |
+| N32 | `Pinch` (`S/lib/craft/Pinch.ts`); `Ingredient.pinch()`; `steepIn` on `Freshness` and `FreshnessMixin`; `catchFrom` on `Contamination` and `ContaminableMixin`; `BulkSlot.stirIn`; `Builds.hasFoodBanked` · `takePinch` | value class · methods | — | Review ruling 5. `Pinch` was the logic's `PinchOf`, with the two folds over it. `Builds.reviseContribution` is gone: `takePinch` was all that used it |
 | N21 | `ManaOven` (`C/arcana/src/thing/ManaOven.ts`); `shedsSoil` on `FloorMixin`; `replaceableBy: 'any'`; `SensationCatalogue`, `PlaceSettingCatalogue` and their two gated accessors | class · field · value · catalogues | — | W0: probes 4, 8, 11, 3 |
 | N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
 | N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
@@ -2714,6 +2715,10 @@ the blocking drive and the walk run beside review. Not in yet: D67 (sweep-2), D5
 4. **2026-12-27, a made batch keeps its own record**: `lib/craft/Batch.ts`. `CraftingLogic` gathers, matches, works, mints and stamps the mark; what went in, how spoiled it is, what the heat did and the writing of it are the batch's. No behavior
    changed. `mintProduct` (a vessel that names its product) reads the batch and keeps its own shorter writing, because the batch's would add the smoke and the dissolved doses it never carried. What the kitchen puts in food (`kitInoculum`,
    `inoculateInputs`, `contaminateTools`) stays: it is between the tools, the hands and the food. ⚠ A row nobody has written comes out otherwise: a cure in salt with nothing carried in it keeps no record by hand either, as at the bench.
+5. **2026-12-27, the food takes the pinch.** The seasoning says its own measure and brings a `Pinch`; each part of the food takes its own share of it; `CraftingLogic` keeps what lies between two objects: what may be reached, which of a pot, a dish
+   or a loaf this is (and so what a sentence calls it), the order, and the refusals. Nothing a player sees changed.
+
+Rulings 3 to 5 left the flavor census as it was: before and after are byte-identical but for the title, so only `flavor-census-review-2-after.md` is kept.
 
 ## Time to merge (updated 2026-12-25, build start)
 

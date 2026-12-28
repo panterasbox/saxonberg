@@ -63,6 +63,7 @@
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from './Material';
+import type { Pinch } from '../craft/Pinch';
 import type Condition from '../../platform/idea/Condition';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
@@ -580,6 +581,13 @@ export class Contamination {
     return next;
   }
 
+  /** ⭐ What lives in a pinch goes into the `kg` of food here, by weight. */
+  catchFrom(pinch: Pinch, kg: number): void {
+    const here = this.loads();
+    if (Contamination.isClean(here) && Contamination.isClean(pinch.pathogens())) return;
+    this.stampLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
+  }
+
   /** Stamp a blend's loads outright — the craft's kill, the pour's blend. */
   stampLoads(loads: PathogenLoads): void {
     if (this.slot.getMaterial() === null) return;
@@ -618,6 +626,8 @@ export interface Contaminable {
   contaminate(key: string, severity?: number): void;
   /** Move whatever this carries onto another surface (contact transfer). */
   transferContaminationTo(other: Stuff, fraction?: number): void;
+  /** What lives in a pinch goes into the `kg` it weighs: {@link Contamination.catchFrom}, for a piece. */
+  catchFrom(pinch: Pinch, kg: number): void;
   /** Clear every population — what `wash` does to an implement. */
   clearContamination(): void;
   /** Reconcile the elapsed growth / die-off (sync). */
@@ -712,6 +722,12 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
         moved[key] = clamp01((moved[key] ?? 0) + share);
       }
       other.setPathogenLoads(moved);
+    }
+
+    public catchFrom(pinch: Pinch, kg: number): void {
+      const here = this.getPathogenLoads();
+      if (Contamination.isClean(pinch.pathogens())) return;
+      this.setPathogenLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
     }
 
     public clearContamination(): void {
