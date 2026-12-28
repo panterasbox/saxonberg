@@ -123,6 +123,9 @@ describe('the line that somebody came or went', () => {
     public getConnectionCountry(): undefined { return undefined; }
     public override getPlayerId(): string { return 'caller'; }
     public presenceStatus(): string { return 'active'; }
+    /** How many windows they are at. */
+    public windows = 1;
+    public getInteractives(): ReadonlySet<number> { return new Set(Array.from({ length: this.windows }, (_, i) => i)); }
   }
   const EVENTS = [
     ['loggedIn', 'entered the game'],
@@ -168,6 +171,14 @@ describe('the line that somebody came or went', () => {
     expect(await hear(event)).toMatch(/hooded figure/i);
     lightsOut();
     expect(await hear(event)).not.toMatch(/Mitch/);
+  });
+
+  it('⭐ another window on somebody who is already here is told to nobody', async () => {
+    const { caller, hear } = stage(true);
+    caller.windows = 2;
+    expect(await hear('reconnected')).toBe('');
+    caller.windows = 1;
+    expect(await hear('reconnected')).toMatch(/^Mitch has reconnected/);
   });
 
   it.each(EVENTS)('%s: a stranger reads as a look reads them', async (event) => {

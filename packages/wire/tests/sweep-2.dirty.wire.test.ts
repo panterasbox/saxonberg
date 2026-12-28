@@ -468,6 +468,15 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(await listed(p, bName)).toBe(1);
     expect(await above(p, name, laterName), 'listed in the order they came').toBe(true);
 
+    // 3, first — a second window before any return has been told: the one below comes
+    // inside the relay's cadence cap, which would hide a line (the walk found one).
+    let early!: Session;
+    expect(await heardOf(p, name, async () => {
+      early = await Session.open(name, { cookie: w.cookie });
+    })).toBe('');
+    expect(await listed(p, name)).toBe(1);
+    expect(await heardOf(p, name, () => early.drop())).toBe('');
+
     // 1 — the window closes: gone from who, still in the room.
     expect(await heardOf(p, name, () => w.drop())).toMatch(/disconnected/);
     expect(await soon(async () => (await listed(p, name)) === 0)).toBe(true);

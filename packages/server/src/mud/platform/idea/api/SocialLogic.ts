@@ -683,6 +683,10 @@ async function relayPresenceImpl(
 ): Promise<void> {
   const actor = PlayerApi.findAvatarByPlayerId(actorPlayerId);
   if (!actor) return;
+  // ⭐ Another window on somebody who is already here is no return: they never
+  // went (sweep-2 step 3, found by the walk; the drive's own second window came
+  // inside the cadence cap, which hid it).
+  if (event === "reconnected" && actor.getInteractives().size > 1) return;
   const now = Date.now();
   const isArrival = PRESENCE_ARRIVALS.has(event);
   // Country of origin rides arrivals only (a connection has an origin; a

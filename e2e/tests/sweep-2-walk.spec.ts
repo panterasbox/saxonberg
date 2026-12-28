@@ -19,7 +19,8 @@ import { commandInput, enterWorld, mintSession, openWorldAs, runCommand, uniqueH
  *
  * One screenshot a station, into `WALK_SHOTS` when it is set.
  *
- * Run: a test-world server and vite pointed at it.
+ * Run: a test-world server on a FRESH database (7 closes the week and opens the one
+ * vote, neither twice) and vite pointed at it.
  *
  *   PORT=2019 CLIENT_URL=http://localhost:5173 AUTH_MODE=test SAXONBERG_TEST_WORLD=1 \
  *     FOUNDER_GOOGLE_EMAIL=founder@e2e.local pnpm --filter @saxonberg/server dev
@@ -31,7 +32,9 @@ const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const expect = baseExpect.configure({ timeout: 45_000 });
 const PLAZA = '/world/testbed/place/plaza';
 const BEDROOM = '/stuff/place/room/bedroom';
-const DESKTOP = { viewport: { width: 1440, height: 900 } };
+// ⚠ Wide enough for a card beside the navigator: at 1440 the cards' column is under
+// one unit and shows a strip of names, each opened by a click (client-surface).
+const DESKTOP = { viewport: { width: 1680, height: 950 } };
 const SHOTS = process.env.WALK_SHOTS;
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -64,13 +67,18 @@ async function hears(page: Page, act: () => Promise<unknown>, ms = 4_000): Promi
 
 const times = (text: string, name: string): number => text.split(name).length - 1;
 
-/** How many times a fresh `who` names `name`, in its card. */
+/**
+ * How many times a fresh `who` names `name`: in what the line answered, and in
+ * the card it opened (the last one: cards are a log, the older stay as taken).
+ */
 async function listed(page: Page, name: string): Promise<number> {
-  await runCommand(page, 'who');
-  const card = page.locator('[data-card-kind="who"]').first();
+  const answer = await say(page, 'who', /Online — \d+/);
+  const card = page.locator('[data-card-kind="who"]').last();
   await expect(card).toBeVisible();
-  await page.waitForTimeout(1_500);
-  return times(await card.innerText(), name);
+  await page.waitForTimeout(1_000);
+  const n = times(answer, name);
+  expect(times(await card.innerText(), name), 'the card and the line agree').toBe(n);
+  return n;
 }
 
 /** Keep a handle on every socket a page opens (mobile-chrome's way): offline mode leaves an open one up. */
@@ -104,6 +112,11 @@ async function enterAs(browser: Browser, handle: string, startLocation?: string)
 }
 
 async function signOut(page: Page, name: string): Promise<void> {
+  // ⚠ A word scrolled away under a resting pointer leaves its tip in the corner, over
+  // the account's name (the client's, on master too): the pointer goes elsewhere first.
+  await page.mouse.move(1_400, 700);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tooltip')).toHaveCount(0);
   await page.locator('[aria-haspopup="menu"]', { hasText: name }).first().click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
 }
@@ -136,7 +149,7 @@ test.describe('sweep 2 — who is here, and what is kept', () => {
         await expect.poll(() => transcript(page)).toMatch(/first thing/);
       });
       await shot(page, '1b-first-second');
-      expect(times(await transcript(page), 'first thing'), 'said once').toBe(1);
+      expect(times(await transcript(page), 'You say, "first thing"'), 'said once').toBe(1);
       expect(times(arrives, 'first thing'), `the friend read: ${arrives}`).toBe(1);
 
       // 2 — who, for each of them.
@@ -179,14 +192,20 @@ test.describe('sweep 2 — who is here, and what is kept', () => {
       await shot(friend.page, '4b-the-friend-reads-the-drop');
       const back = await hears(friend.page, async () => {
         await context.setOffline(false);
+        // The line comes back at the character screen, as shipped: one click more.
+        const again = page.getByRole('button', { name: /^Enter as / }).first();
+        await expect(again).toBeVisible({ timeout: 90_000 });
+        await shot(page, '4c-back-at-the-roster');
+        await again.click();
+        await expect(commandInput(page)).toBeVisible();
         await expect(async () => {
           expect(await listed(friend.page, meName)).toBe(1);
         }).toPass({ timeout: 90_000 });
       });
       expect(back).toMatch(new RegExp(`${meName}[^.]*reconnected`));
       const answered = await say(page, 'say back again', /back again/);
-      expect(times(answered, 'back again')).toBe(1);
-      await shot(page, '4c-back');
+      expect(times(answered, 'You say, "back again"')).toBe(1);
+      await shot(page, '4d-back');
 
       // 5 — to the bank, out by the menu, and in again.
       await say(page, 'go west', /bank/i);
@@ -205,10 +224,17 @@ test.describe('sweep 2 — who is here, and what is kept', () => {
       expect(await listed(friend.page, meName)).toBe(1);
 
       // 8 — what was said is found, by whoever heard it.
-      const mine = await say(friend.page, 'recall back again', /./);
+      const mine = await say(friend.page, 'recall back again', /in frames/);
       await friend.page.waitForTimeout(2_000);
       await shot(friend.page, '8-recall');
-      expect(`${mine} ${await friend.page.locator('body').innerText()}`).toMatch(/back again/);
+      expect(mine, mine).toMatch(/in frames[^]*says, "back again"/);
+      // …and by nobody who did not: a stranger walks in and asks the same.
+      const stranger = await enterAs(browser, uniqueHandle('s2w-stranger'), PLAZA);
+      const theirs = await say(stranger.page, 'recall back again', /back again.*\S/);
+      await stranger.page.waitForTimeout(2_000);
+      await shot(stranger.page, '8b-a-stranger-recalls');
+      expect(await transcript(stranger.page), theirs).not.toMatch(/says, "back again"/);
+      await stranger.context.close();
       await again.context.close();
     } finally {
       await friend.context.close();
@@ -222,10 +248,15 @@ test.describe('sweep 2 — who is here, and what is kept', () => {
       await shot(page, '6a-the-bedroom');
       await runCommand(page, 'go wardrobe');
       await expect(page.getByRole('heading', { name: /circle floor/i })).toBeVisible();
-      await say(page, 'say in here', /in here/);
+      await say(page, 'say in here', /You say, "in here"/);
+      expect(await say(page, 'look', /circle floor/i)).toMatch(/Obvious exits: out/);
+      await say(page, 'who', /Online — \d+/);
+      const map = await say(page, 'map', /\S/);
+      expect(map).not.toMatch(/something went wrong|sandbox boundary/i);
       await shot(page, '6b-the-circle');
-      await runCommand(page, 'go out');
-      await expect(page.getByRole('heading', { name: /circle floor/i })).toHaveCount(0);
+      // ⚠ Read off the line, not the card: home is dark at night, and a dark look opens no
+      // card, so the circle's own card is still the last one up.
+      expect(await say(page, 'go out', /Obvious exits: wardrobe/)).not.toMatch(/circle floor/i);
       await say(page, 'look', /wardrobe/i);
       await shot(page, '6c-home-again');
     } finally {
@@ -245,19 +276,21 @@ test.describe('sweep 2 — who is here, and what is kept', () => {
         ['legislature.certifyWindowSeconds', 3_600],
         ['legislature.speakerVoteSeconds', 82_800],
       ] as const) await say(founder.page, `testharness setting ${key} ${value}`, /./);
-      for (const handle of [aName, bName]) await post('/auth/test-standing', { handle, stock: 'consumer', scalar: 500 });
-      await say(a.page, 'standing', /standing/i);
+      // Standing the way it is come by: an award, and the week closed on it.
+      for (const handle of [aName, bName]) await say(founder.page, `standing award make ${handle} 400 kept the lamps lit`, /lamps lit [^>]*\w/);
+      await say(founder.page, 'testharness close-week', /close-week \w/);
+      expect(await say(a.page, 'standing', /Fund/)).toMatch(/Make\s+\S+\s+400/);
       await a.page.waitForTimeout(1_500);
       await shot(a.page, '7a-standing');
-      await say(a.page, 'election stand consumer "The lamps stay lit."', /./);
-      await say(b.page, 'election stand consumer "And the drains run."', /./);
-      for (const { page } of [a, b]) await say(page, 'election close consumer', /./);
-      await post('/auth/test-clock', { advance: '70 minutes' });
-      await say(a.page, 'election consumer', /consumer/i, 90_000);
-      await post('/auth/test-clock', { advance: '70 minutes' });
-      const open = await say(a.page, 'election consumer', /The vote is open until/, 90_000);
+      await say(a.page, 'election stand labor "The lamps stay lit."', /./);
+      await say(b.page, 'election stand labor "And the drains run."', /./);
+      for (const { page } of [a, b]) await say(page, 'election close labor', /./);
+      await post('/auth/test-clock', { wall: 4_200 });
+      await say(a.page, 'election labor', /House/, 90_000);
+      await post('/auth/test-clock', { wall: 4_200 });
+      const open = await say(a.page, 'election labor', /The vote is open until/, 90_000);
       expect(open).toMatch(/The vote is open until/);
-      await say(a.page, `election vote consumer ${bName}`, /ballot|vote/i);
+      await say(a.page, `election vote labor ${bName}`, /ballot|vote/i);
       await a.page.waitForTimeout(1_500);
       await shot(a.page, '7b-the-open-vote');
     } finally {

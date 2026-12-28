@@ -33,7 +33,8 @@ test('watch lays out the video over the terminal and stream chat as a terminal c
   browser,
 }) => {
   const { page, close } = await openWorldAs(browser, 'pane-watch', {
-    contextOptions: { viewport: { width: 1440, height: 790 } },
+    // Under one unit of room the cards are a strip of names; this is wide enough for one.
+    contextOptions: { viewport: { width: 1920, height: 950 } },
   });
   try {
     await page.getByTestId('rail-mode-watch').click();
@@ -46,7 +47,8 @@ test('watch lays out the video over the terminal and stream chat as a terminal c
 
 test('who is online is a card: `who` opens it, and it lists the viewer', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'pane-who', {
-    contextOptions: { viewport: { width: 1440, height: 790 } },
+    // Under one unit of room the cards are a strip of names; this is wide enough for one.
+    contextOptions: { viewport: { width: 1680, height: 790 } },
   });
   try {
     // ⭐ The inspection column's tab is gone (client-surface): who is
