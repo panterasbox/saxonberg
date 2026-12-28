@@ -1,0 +1,862 @@
+# How the game reaches you (the inbox build) — implementation plan
+
+Executes [inbox-requirements](../requirements/inbox-requirements.md): one system for what reaches a player — the inbox,
+the phone's list, feeds and the session log — set with one verb and told on one arrival screen. **Kind:** feature.
+**Lead end:** kernel (the platform pack, the law pack and the client follow). Branch `build/inbox`, cut from master
+`3eebf88845`. The reuse ledger is the last section of [notification-slate](../slates/client/notification-slate.md).
+
+⚠ **Read "Product gaps" first.** The build does not stop for them (`/build` never stops): each gap names the
+**build default** that adds the fewest words, and each is a row or a one-line change if the owner rules otherwise.
+
+---
+
+## Product gaps (P16) — the owner's, not the plan's
+
+Each is something a person perceives that the requirements' surface does not settle. Not decided here.
+
+| # | the question | what each answer means | build default until ruled |
+|---|---|---|---|
+| G1 | **What does `floor-results` print for a certified election?** The requirements list it among the feed's events and say the feeds print the crawl's sentences. The crawl has four rows (`floor-crawl-certified-itself`, `-certified-speaker`, `-vetoed`, `-enacted`) and no election line; nothing calls `StreamApi.offerRealmLine` for an election. | a new sentence (the owner writes it) → a fifth crawl row, on the crawl too · or elections stay off the feed for now | **no election line**; the post site is wired and reads a row `floor-crawl-elected` that does not ship, so adding the row turns it on |
+| G2 | **Where on the arrival screen is the estate line** ("You were away long enough for your estate to pass…")? The requirements say it is "told on the arrival screen itself" and name no section and no kind (`estate` is not in the kinds list). | a News entry → it needs a kind name for `notify level`, and it waits in `inbox` · a bare line above the block → no kind, never in `inbox`, told only to the arriving connection | **a bare line printed directly under the in-force lines**, shipped words, not an inbox entry |
+| G3 | **Who is the sender of the lapsed-run message and the vacated-seat message?** Both are Messages (step 6; Estate Act note). `messages` prints `<sender> · 2h   <text>`; the transcript shows only `Dave's Bar` and people. | the issuer / the house → an NPC or a person's name can sit in the sender column of a message nobody sent by hand · a fixed office name | **the run's issuer as its record names it; the organization whose seat was vacated**; the wage message's sender is the house |
+| G4 | **What may a content-only app's row say for *when* a notification is sent?** "The author says when" and step 15 is content only. | the trigger vocabulary is author surface. Any word list here is a product decision | **the four hooks an app already has** — `restored`, `reached`, `acted: <verb>`, `client: <key>` (`AetherHosted`); nothing new is invented. The drive's test app uses `acted: <verb>` |
+| G5 | **What does the detail line under a broken command say to someone who may not read the diagnostic?** The transcript has a placeholder. | a fixed sentence (new words) · no line at all | **no detail line** for a person the `errors` gate would refuse; the row `log-detail-withheld` does not ship |
+| G6 | **Which kinds does the arrival screen count instead of printing in full, and what does the count line say for followed threads?** The transcript counts mentions and replies ("2 mentions, 1 reply.") and prints bills and standing in full. The shipped digest also says "N followed threads with new posts". | this is one more thing a kind row says (author surface: `atArrival: line \| count`) | **`mentions`, `replies`, `followed` count; every other kind prints**; the followed part keeps the shipped digest's words |
+| G7 | **Does `messages` refuse without a working carrier, as `notifications` does?** The transcript shows the refusal for `notifications` only; Messages rides the field today and is never gated on reach. | refuse → reading old messages needs a charged phone · allow → `messages` shows what `notifications` hides | **refuse with the same shipped row**, `app` = Messages (one read door for one list) |
+| G8 | **Is a channel its holder turns read-only with `chat posting` a feed** — so that nobody follows it until they join? The top table defines a feed as "a read-only channel you follow" and the defaults say "Nobody follows a feed until they join it". | yes (the literal reading) → flipping `holder` drops every default follower until they `chat join`; flipping back restores them · no → "feed" is a second fact a row states, and `chat posting` changes posting only | **yes, literal**: the follow default is derived from posting (D21). ⚠ Step 21's "a reader" must have joined |
+| G9 | **What does `notifications read <#>` print for an entry that is not a message?** The transcript shows the message shape only. | — | `<App>, 3h ago: <its words>` — the message shape with the app's name |
+| G10 | **Does `notify` print a group that has nothing in it** (no feeds joined)? | — | **left out**, the arrival screen's rule |
+| G11 | **`log`'s clock**: whose time is `10:02`? | server wall time · the reader's local time (the client formats) | the convention `chat history` ships; the frame carries the timestamp so the log card formats locally |
+
+**Requirements that cannot be built exactly as written, or disagree** — see *Risks & opens* R1–R4.
+
+---
+
+## Grounding
+
+Verified by opening the file on `build/inbox` @ `195834e0ee` unless marked **(unverified)**. Paths are under
+`packages/server/src/mud/` unless they start with `packages/` or `docs/`.
+
+**Arrival.**
+- `lib/character/Avatar.ts` `enter()` (line 1142). After `markSessionStarted` it runs, in order: the reboot line
+  (`AppApi.scheduledReboot`, sent to the arriving **interactive**, 1197–1210) · `this.owedNotices()` (Citizen's
+  sanctions, topic `shell.error`) · `EmploymentApi.owedHiringNotices` · `CourtApi.owedNotices` · `FloorApi.owedNotices` ·
+  `ContractApi.owedNotices` · `flushHeld()` · `notifyAppsReached()` (ends 1268). Guests skip hiring, floor, contracts.
+- `announceSessionPresence` (1655–1708) fires, un-awaited: `PlayerApi.touchEstate(key, {returning:true})` and, when not
+  a reconnect and not a guest, `inboxDigest()` on topic `session.inbox`.
+- `enter` runs for **every** connection that takes a body: `Login.playCharacter` (`platform/idea/Login.ts:560`) calls
+  it after `PlayerApi.loadAvatarForUser`, resident body or not. `markSessionStarted` reads `sessionActive` to tell a
+  first entry from a reconnect or second window. ⚠ The docstring above `enter` ("one call per session-start, not per
+  connection") is stale. Other callers: `Login.ts:329,337` (guests), `EmbodyController.ts:788`, `SandboxLogic.ts:421,489,643`,
+  `ConditionLogic.ts:805,1362`.
+- The barred door: `Login.ts:256–271` words the ban, then `CourtApi.owedNotices('account:<userId>', null)` and returns
+  with no roster. No body exists there.
+- `PlayerLogic.touchEstate` (`platform/idea/api/PlayerLogic.ts:462`): at a return it tells, live, the escheat line or
+  the vacated-seats line (`EmploymentApi.vacate`). Nothing is stored.
+
+**The told-once marks.**
+- Hiring — `platform/idea/api/EmploymentLogic.ts`: `seat.toldApplicant` (set at `recordAppointment` 3307/3334, the
+  decline 4443, the owed read 4506), `hire.data.toldAuthority` (`tellAuthorities` 4075, the owed read 4521),
+  `owedHiringNotices` (4457). `waitingFor(reader, org?)` (4239) is already a pure read over the `awaiting` card key.
+  The `hire` kind declares both marks (`packages/content/platform/content/kinds/hire.yaml`).
+- Court — `platform/idea/api/CourtLogic.ts`: `toldFiled`, `toldOutcome`, `toldModerator[]`, `toldJury[]`; set at file
+  (139), plead (275–279), verdict (401–404), lapse (612–614), contest (703–716); read in `owedNotices` (497).
+  The accused is keyed by **account** (`respondentKey` = `account:<userId>`), the moderator by **playerId**.
+- Floor — `platform/idea/api/FloorLogic.ts`: a `told` `BillEvent` appended by `append` (2094–2103) and `owedNotices`
+  (1767); `noticesOf` (2181) re-derives every notice a bill ever owed; `tellAuthor` (2212) tells a connected author.
+  D218: an author off the body's readers is told nothing. Bills belong to **any** body (a guild's too).
+- Contracts — `platform/idea/api/ContractLogic.ts`: `lapsesOwed` set in `releaseClaim(record, true)` (703), unwound in
+  `revertClaimStake` (725), read and cleared in `owedNoticesImpl` (769). `expireStale` (809) lapses lazily;
+  `ContractRecord.findActiveByClaimant` exists (used by `activeClaims`, 3479). **#410** (read on GitLab): sign-in never
+  lapses the claimant's own overdue claims.
+- Every producer also tells **at once** when a body is in the world; those sites are listed above.
+
+**The shipped inbox.** `platform/idea/api/SocialLogic.ts` 829–1172: `NoticeSpec`, `noticeImpl`, `inboxOfImpl`,
+`markInboxReadImpl`, `inboxDigestImpl`; documents of kind `notice` at `/home/<playerId>/inbox/<n>` (or
+`inbox/thread-<id>`), cap 500, read entries drop at 30 days, one `SerialQueue` per home, `wipedWithAccounts`.
+`lib/social/Notice.ts` hard-codes four kinds and their sentences in `line()`. `KEPT_KEEPERS.notice` = `SocialLogic`
+(`api/document.ts:215`). `SocialApi.notice` (`api/social.ts:239`) is gated to `ForumsLogic`, `ChannelCatalogue` and a
+`CommsMixin` sender filing a mention of their own; five call sites. The reads are methods on `SubjectSubscriberMixin`
+(`lib/forum/SubjectSubscriber.ts`), composed only on `Avatar`. `platform/idea/source/InboxSource.ts` pushes
+`{unread, mentions}`; the client stores it (`packages/client/src/store/index.ts:446`) and draws it nowhere.
+`DocumentApi.fileKept` takes `readers` in the filing turn; a kind indexes a field with `index: <key>` and
+`findKept(kind, key, q)` reads by it (`follow.yaml`, `hire.yaml`).
+
+**The phone.** `lib/augmentation/HasLine.ts` (on `Avatar` only): `lineReach`, `appRefusal`, `alert` (gated
+`AnAppOnIt`: the caller composes `AetherHostedMixin` and the person hosts it), `uninstall`. `AetherHost.ts`: apps are
+re-cloned from `installedApps`; an app's `runtimeState` fields persist nested under its row path and **die at
+uninstall**; hooks `onRestored · onPersonActed · onClientFact · onReached`. `platform/idea/App.ts`, `MessagesApp.ts`
+(gives `dm`, `reply`, `broadcast`, `chat`; `ridesField`, `floor`), `CalendarApp.ts`. `lib/comms/Comms.ts`: `tell()`
+(the dm), `heldInbound` / `heldInboundLost` (persisted frames, cap 200), `holdIfUnreachable` (called from
+`Avatar.filterMessage`, 1912) holds **every** aether frame — channel lines too — and `flushHeld` (560) replays them
+under "While you were away…". `heldOutbound` is the *Sending what you held* half. A store listing is a document
+(`kinds/paper/app-listing.yaml`), so an app with no class of its own is rows.
+- ⚠ A line's state is in `holder_snapshots`: nothing can be written to it while the body is unloaded.
+
+**The log.** `api/mudlog.ts` + `platform/idea/api/MudlogLogic.ts`: six level statics, **no gate**, `opts.to` takes any
+Sensor; the frame goes on `shell.diagnostic` with `level:` / `category:` tags; nothing is kept. Callers:
+`EvalScript.ts:272`, `EvalController.ts:255`, `ShellLogic.ts:359,435` (both pass `to: giver`), `DiagnosticLogic.ts:219`
+(`to:` a maintainer), `lib/belief/BeliefStore.ts:1036`. The same topic is used by the command echo
+(`lib/command/CommandGiver.ts:1392`, payload `kind: 'issued'`), `PingController`, `ErrorsControllerBase`,
+`GitControllerBase` — none of them through `MudlogApi`. `CommandLogic.reportFailure`
+(`platform/idea/api/CommandLogic.ts:1071`) records a diagnostic fire-and-forget (`DiagnosticApi.record` returns
+`void`) and says the row `went-wrong` / `content-error`. The record layer (`docs/subsystems/record-layer.md`) stores
+delivered frames per player, skips guests, survives a restart and has a 2000-frame window over everything.
+
+**Channels.** `platform/idea/catalogue/ChannelCatalogue.ts`: `postToChannel` → `SubjectApi.mayPost` (any reader may
+post: `SubjectLogic.ts:236`) → `fanOutPost` (needs a Sensor speaker). A person follows every readable channel by
+default (`subscriptionsOf`, 1326: `followed` is true unless stored false). `comeIn` (239) walks every live `tunedIn`
+record at each sign-in and asks `audienceOf` for each — **#399** (read on GitLab; the issue names two correct shapes).
+`sharesChannel` (294) reads `listedOn`. A holder's channel setting is `setAnonymity` → `SubjectApi.light(actor, path,
+'open-chat', {anonymity})`; the view is `chat anonymity` in `…/cmd/social/gathering/chat.yaml`. `chat join` writes a
+kept `follow` record indexed by `place` (`kinds/follow.yaml`), so a channel's stored followers, offline included, are
+one indexed read (`SubjectLogic.followersOf`, 481). Channel history is an in-memory ring.
+- The public lines: `CourtLogic` emits `Events.CourtVerdict` with the row `court-verdict-ticker` (410–418; one
+  listener, `StreamLogic:804`); `FloorLogic.crawl` (2224) words four `floor-crawl-*` rows into
+  `StreamApi.offerRealmLine`, only for a body that `crawls()` (a body of the Compact, `lib/governance/Body.ts:255`).
+
+**Standing.** `platform/idea/api/StandingLogic.ts`: `accountChangedImpl(userId)` (2795) re-answers every holder the
+account names and knows each holder's answer before and after; `onLoginImpl` (2823); `reverseImpl` (1934); `tellSelf`
+(985) tells a loaded body only. **(unverified: the gift write's call site and the exact figures a line carries —
+read `recordGift` and `grantDeed` (1906) in W7 before coding.)**
+
+**Press.** `…/cmd/system/press.yaml`: `post`, `edit`, `retract`, validator `requiresPublisher`; `--kind` already exists
+(`changelog | decision | event | notice | repost`). Releases are `release` documents read by
+`findByKey('release','date',…)` (`PressLogic.ts:407`). The Compact's press office row is
+`packages/content/platform/content/compact/executive/organization/press.yaml`.
+
+**Settings.** `lib/social/NotifyPolicy.ts` holds `_notifyRules` (persisted) and one setting. Settings are fixed,
+schema-declared keys every one of which the `settings` verb can change (`docs/subsystems/shell-environment.md`).
+
+**Law.** `packages/content/compact-law/content/law/court-act.yaml` 5.1 (line 157) and 5.2; `commerce-act.yaml` 2.2
+(line 122). **Commerce Act 2.2, found:** `refuseWage` (`EmploymentLogic.ts:2377`) tells the proprietor only when
+`StuffApi.findByTemplatePath(proprietorKey)` returns a loaded Avatar. **An absent proprietor is told nothing**; the
+arrear is on the book. So the requirements' message is owed. **(unverified: whether `findByTemplatePath` finds a
+player proprietor at all — `getProprietor()` may hold an identity path; W0 checks.)**
+
+**The client.** `packages/client/src/components/frame/{Frame,MobileFrame,Toast}.tsx`,
+`components/settings/SocialNotificationsPanel.tsx`, `components/chat/ChannelList.tsx`, `components/cards/*`,
+`lib/stream/onAir.ts` (`useOnAir`). The no-bell rule: `docs/subsystems/client-shell.md` 150 and 371, asserted at
+**three** sites, not two: `frame/__tests__/Frame.test.tsx:106`, `frame/__tests__/MobileFrame.test.tsx:146`,
+`e2e/tests/mobile-chrome.spec.ts:141`. `CardId` is a closed union in `packages/types/src/index.ts:1282`.
+**(unverified: the panel's internals, `CardApi.open`'s live-card contract, the server's on-air redaction path.)**
+
+**sweep-2 (`origin/build/sweep-2`, !937, merge-base `c1b801781b`).** It moves `enter` and the whole block above,
+unchanged, into `PlayerMixin.enter` in a new file `lib/connection/Player.ts` (lines 388–470 there), and
+`announceSessionPresence` with it (878–896). It does not touch `comeIn`.
+
+**Staging tools that exist.** `testharness clock-advance | wall-advance | sanction-clock | standing-history | pool |
+setting` (`…/cmd/system/testharness.yaml`); drives `hiring.dirty`, `court.dirty`, `floor.dirty`, `capital-faucet.dirty`,
+`standing-make-play.dirty`, `aether-devices.dirty`, `forums`, `failure-model`, `failure-model-content.dirty`,
+`public-calendar.dirty`, `broadcast.dirty` under `packages/wire/tests/`.
+
+---
+
+## ⭐⭐ New substrate
+
+The goal was a short list. Everything else in the build is a generalization or a deletion.
+
+| # | what | ledger row | P10 · P11 · P12 · P13 (P17 where it sends) |
+|---|---|---|---|
+| N1 | **`news` document kind** — one row per kind of news at `<root>/news/<kind>` (`name`, `scope: character \| account`, `default`, `words: [reason codes]`, `producer`, `atArrival`) | *genuinely new* — searched `kinds/`, `ReasonCatalogue`, `ReadingCatalogue`: nothing says "which sentences are one kind, whose it is, how loud" | P10 a document, read by path on use and listed with `findByKey`; **no catalogue class, no Api** · P11 n/a · P12 not a reason row: a reason is one sentence, a kind groups several and carries a default · P13 n/a |
+| N2 | **`news-mark` document kind** — one record per account: `headlinesSeenAt`, `alertsRead[]` | *genuinely new* — the ledger says "read since last seen"; searched `User` (holds no state, and has only a whole-record save: P24), `_readMarks` (per body) | P10 a document · P12 not a `notice`: it is a cursor, not an entry · kept by `SocialLogic` under a home, found by the `account` card key |
+| N3 | **`LogMixin`** (`lib/shell/Log.ts`, `Mixins.Log`) — this session's log lines, the printing level, `log` | *generalize* the `MudlogApi` row: "keep this session's lines" needs a place to keep them | P13 header: *"a person's log of this session: what the machinery told them about their own commands"* · P21 a ring, a level, two verbs and a fork slice are a concern, so a mixin and not members on `Avatar` · count below |
+| N4 | **`log` document kind** — a saved log under `~/logs/` | ledger: "a kind of its own only if no shipped kind fits". **Conditional**: W9 first reads what `write ~/x` stores; if a plain shipped kind fits, N4 is not made | P10 a document |
+| N5 | **Api statics on `SocialApi`** — `notification`, `arrival`, `doorNotices`, `clearApp` (table below); `notice` changes signature | *generalize* row 1 and row 14 | each has a gate, below · P12: `notification` is not `notice` — different list, different gate, and a reviewer must be able to read each gate alone |
+| N6 | **`ChatApi.announce`** — a line posted to a read-only channel as its holder | ledger: "the game posting to a channel … reuse the lines and events" | P17: **no new event**; the audience is the channel's tuned-in members, the existing fan-out · P11: callers pass a path; the catalogue decides |
+| N7 | **`chat posting`** — the `posting` field on a subject's `open-chat` surface | ledger: "build the design" (the chat slate's `postPermission`) | sits beside `anonymity`, same setter, same gate |
+
+**P2 counts for the one new mixin (N3).** Composed by: one class (`ShelledCharacter`, so the three played bodies —
+primary, shade, holodeck). Will ever use it: all three; every player whose command breaks or who runs `eval` holds
+lines, guests included. Nearest existing mixin: `EnvironmentMixin` (the session store). They cannot be one: that mixin
+is a settings keyspace every key of which `settings` can change, and a ring of lines with its own verb is not a setting.
+No NPC composes `ShelledCharacter`, so NPCs carry no log with no guard.
+
+**Not made, deliberately:** a `NotifyApi` (the slate deferred it; `SocialApi` already owns `notify` and the inbox), a
+second store for the phone (D1), a store or collection for account news (D2), a catalogue for kinds, a "waiting on you"
+protocol (two consumers; D9), a session-log registry, a new event, a new top-level path root, a new collection.
+
+---
+
+## ⭐⭐⭐ The surface, by kind
+
+### Api statics
+
+| static | gate — what it checks, exactly | P34 · P35 · P36 for reads |
+|---|---|---|
+| `SocialApi.notice(recipient, { kind, reason, facts, from?, place?, thread?, excerpt? })` — *signature generalized* | **(1)** the caller is a **module** — never an eval, a script or a controller root; **(2)** `kind` is a path to a `news` row that carries a `sourcePack` stamp (a pack shipped it; a document a player wrote at a path they hold is refused); **(3)** the row's `producer` equals the caller's module id, and lies under the row's own root (the platform's rows may name `/platform/**`, `/lib/**`; a pack's only its own root — P38); **(4)** `reason` is in the row's `words`; **(5)** `recipient` is an avatar identity path for a `character` kind and a user id for an `account` kind. The caller's module id is taken at the Api face and handed to the logic by the Api, never by the caller. ⚠ If the Api face cannot name its caller (W0 checks), the gate becomes a resident `kind → producer` index warmed when a pack installs — **never a kernel table** (P25) | write |
+| `SocialApi.notification(identity, { app, key, facts, from? })` — a phone entry | `AnyOf` of three, each bounded by its arguments: **(a)** the person's own line: `FromMixin(HasLine)` + `SelfSubject(0)` — reached only through `HasLineMixin.takeNotification`, whose own gate is `AnAppOnIt` **and** `args[0] === caller` (an app files only as itself, only on a line that hosts it); **(b)** the kernel's message producers `EmploymentLogic`, `ContractLogic`, `PlayerLogic`, and only with `app` = the Messages row; **(c)** a `CommsMixin` sender, only `app` = Messages and `from` = the caller's own identity (the shipped mention gate's shape). Inside: the `key` must be declared in the app row's `notifications`, read **from the row at the act**, never from what the caller passed (P29) | write |
+| `SocialApi.clearApp(identity, appPath)` | `FromMixin(HasLine)` + `SelfSubject(0)`; called by `HasLineMixin.uninstall` | write: deletes that app's entries only |
+| `SocialApi.arrival(holder, interactive, { since })` — composes and prints the block | `FromMixin(SubjectSubscriberMixin)` + `SelfSubject(0)` (the shipped `InboxOwnerCallers`): a person's own arrival. Works unchanged from `Avatar.enter` and from sweep-2's `PlayerMixin.enter` | P34 the holder's lists and marks · P35 nothing is cached; every part is read at the call · P36 below |
+| `SocialApi.doorNotices(userId)` — the barred door | `FromModule('/platform/idea/Login')` | P34 the account's court entries · P35 written at the court's own acts · P36 one indexed read by `account` |
+| `ChatApi.announce(channelPath, reason, facts)` | `FromModule` of `CourtLogic` or `FloorLogic`; inside, the channel must lie **under the calling institution's own path** and be `posting: holder` | write |
+| `EmploymentApi.waitingOn(person)` · `CourtApi.waitingOn(accountKey, person \| null)` — worded "waiting on you" lines | `FromModule(SocialLogic)` | P34 the hire records' and the cases' own state; the methods live with their keepers · P35 **derived at each read, never stored**, so no event is needed and none can be missed · P36 hires: one indexed read of the `awaiting` card plus one authority question per distinct authority — ⚠ grows with the **world's** waiting hires, not the person's; this is the shipped cost of every sign-in today and is unchanged per call, but `inbox` and the card now ask it too (R6). Court: one indexed read by `respondentKey`, and one by `state = contested` for a pool member |
+| `MudlogApi.*` — `opts.to` | **narrowed**: `to` is honored only from `DiagnosticLogic` and `ShellLogic`; any other caller reaches the running command's giver and nobody else (D17) | — |
+| `DiagnosticApi.record` | unchanged gate; the diagnostic gains a caller-supplied `ref` | — |
+
+**Retired statics:** `EmploymentApi.owedHiringNotices`, `CourtApi.owedNotices`, `FloorApi.owedNotices`,
+`ContractApi.owedNotices`.
+
+### Mixin methods
+
+| method | mixin (hosts today) | why here |
+|---|---|---|
+| `inbox()`, `readInbox(which)`, `inboxState()` — *widened to the generalized record*; `inboxDigest()` **deleted** | `SubjectSubscriberMixin` (Avatar) | unchanged home; nothing is added to it |
+| `notifications(app?)`, `readNotifications(which, app?)`, `takeNotification(app, key, facts)`; `notifications` verb contributed | `HasLineMixin` (Avatar) | the header: *"this person has a line … and reaches it through what they bear"*. The list is the line's; reading asks `lineReach` |
+| `notify(key, facts)`; fields `notifyLevel`, `forwardedSince`; authored `notifications` | `App` | P2's rule for an opt-in capability: an app's level and forwarding live **on the app**, die at uninstall, and a person without the app holds nothing of it |
+| `messages` verb contributed | `MessagesApp` | it is the Messages app's view of the line's list |
+| `newsLevel(kind)`, `setNewsLevel(kind, level)`; field `_newsLevels` | `NotifyPolicyMixin` (Avatar; NPCs that opt in) | header: the per-character attention rules. A kind's level is attention by *what*; the who-rules are untouched |
+| `level?`, `forward?` on the stored subscription | `SubjectSubscriberMixin._subjectSubscriptions[path]` | the person's per-channel choices already live in that record |
+| `keepLogLine`, `sessionLog()`, `saveLog(name)`, `logPrints()`, `setLogPrints(level)`, `forkSlice_Log`, `mergeSlice_Log`; `log` verb | `LogMixin` (new, N3) | — |
+| `posting` on the `open-chat` surface; `isReadOnly()` | `Subject` (value class) | beside `anonymity` |
+
+### Protocols / interfaces
+None new. `AetherHosted`'s four hooks gain no member. A "waiting on you" protocol is **not** made (two implementers).
+
+### Value classes
+`Notice` (`lib/social/Notice.ts`) stays the one value over a stored entry; it loses its four hard-coded sentences
+(`line()` words through the entry's reason row) and gains `list`, `app`, `account`, `reason`, `facts`.
+
+### Documents, kinds and catalogues
+`notice` (widened), `news` (N1), `news-mark` (N2), `log` (N4, conditional), `follow` (+ `forward`), `hire` (two fields
+removed), `case` (four fields removed), `subject` (surface field), `app` rows (+ `notifications`), `release`
+(+ `atSignIn`; `kind: security`). Documents, not Ideas: nothing here has behavior.
+
+### Fields, per host
+
+| field | host | lands in | reset | empty on | names another's thing? (P38) |
+|---|---|---|---|---|---|
+| `list`, `app`, `reason`, `facts` | `notice` | `content` documents under a home | wiped with accounts (`wipedWithAccounts`), as today | never | `app` is a row path, checked installed at filing |
+| `account` (indexed) | `notice`, `news-mark` | same | same | on every character-scope entry — by design: it is how the account's entries are found | a user id; the gate's check (5), and the read is asked only for the reader's own account |
+| `_newsLevels` | `NotifyPolicyMixin` | `holder_snapshots` | wiped nightly | on everyone who never changes a level | keys are `news` row paths |
+| `notifyLevel`, `forwardedSince` | `App` | nested in the host's snapshot | same | on every app never touched | no |
+| `level`, `forward` | the stored subscription; `forward` mirrored on the kept `follow` record | snapshot; `content` | both go with the accounts | on every ordinary channel | the channel path the person already follows |
+| `_logPrints` | `LogMixin` | snapshot | wiped nightly | — (has a default) | no |
+| `_sessionLog` | `LogMixin` | **memory only** | — | until a first line | no |
+| `posting` | subject surface | the `subject` document | as subjects are | every channel but the feeds | set by whoever holds the pen at the subject's path, asked in `SubjectApi.light` (shipped) |
+| `producer`, `words` | `news` row | pack content | — | — | gate checks (2)–(4) |
+| `notifications` | `app` row | pack content | — | most apps | the words are the row's own; `runs` is a command line the **reader** runs as themselves |
+| `ref` | `diagnostics` row | `diagnostics` | per its schema doc | on rows not from a broken command | no |
+| `atSignIn` | `release` | `content` | kept | most releases | the publisher is asked at the act (D15) |
+
+No kept collection mirrors a wiped one: every entry and mark is a home document and goes with the accounts. ⚠ `release`
+documents are kept while `news-mark` is wiped, so after a wipe a headline could show again; the newcomer floor (D14)
+bounds it to releases newer than the account.
+
+### Retired
+`Seat.toldApplicant` · `Hire.toldAuthority` · `Case.toldFiled / toldOutcome / toldModerator / toldJury` · the `told`
+`BillEvent` and `Ledger.told()` · `ContractRecord.lapsesOwed` · the four `owedNotices` doors and their Api statics ·
+`SubjectSubscriber.inboxDigest` and `SocialLogic.inboxDigestImpl` · `NoticeKind` / `NOTICE_KINDS` and `Notice.line()`'s
+switch · `CommsMixin.heldInbound`, `heldInboundLost`, `HELD_INBOUND_CAP`, the inbound half of `flushHeld` and its
+"While you were away…" line · the seven-step block and the digest in `Avatar` · the live estate and vacancy lines'
+`MessageApi` sends in `PlayerLogic` (they become G2's line and a message) · the three no-bell assertions and the two
+doc paragraphs.
+
+### The command layer
+
+| command (the sheet's) | view | controller | notes |
+|---|---|---|---|
+| `inbox`, `inbox read` | `…/cmd/social/people/inbox.yaml` (exists; help rewritten) | `inbox/InboxListController`, `InboxReadController` (exist) | `opens_card: notifications` |
+| `notifications`, `notifications read` | new `…/cmd/device/notifications.yaml` | new `…/idea/cmd/device/notifications/Notifications{List,Read}Controller` | contributed by `HasLineMixin`; reach is asked by the mixin's read, not the controller |
+| `messages`, `messages read` | new `…/cmd/social/speech/messages.yaml` | new `…/idea/cmd/social/speech/messages/Messages{List,Read}Controller` | contributed by `MessagesApp`; same mixin read with the app named |
+| `log`, `log save` | new `…/cmd/shell/log.yaml` | new `…/idea/cmd/shell/log/Log{List,Save}Controller` | contributed by `LogMixin`; `opens_card: log` |
+| `notify` (list), `notify level`, `notify forward` | `notify.yaml` (exists) + two subcommands | `notify/NotifyListController` (widened), new `NotifyLevelController`, `NotifyForwardController` | the name is resolved in `SocialLogic` (D12); controllers word the answer |
+| `chat posting` | `chat.yaml` + one subcommand | new `chat/ChatPostingController` | `chat anonymity`'s twin |
+| `press post|edit … --at-sign-in`, `--kind security` | `press.yaml`: one boolean option; `kind`'s description gains `security` | `PressPostController`, `PressEditController` (exist) | the refusal is `PressLogic`'s |
+
+Every refusal in the transcript is a reason row under `packages/content/platform/content/reasons/notify/` (new folder,
+well under 25 files) — listed in W3, W8, W9. Controllers return `this.refuse(context, answer)`; none decides (P5).
+
+### Names
+`news` (kind) — checked against `kinds/`: free; `release`'s card is called "news" (`CardId 'news'`), so the **card ids
+are `notifications` and `log`**, never `news`. `notification` (Api static) vs `notify` (verb) vs `notice` (kind): three
+near-words; the rule is *notice = an entry, notification = a phone entry, notify = the verb*. `LogMixin` vs `MudlogApi`:
+"Mudlog" is never shown to a player (requirements) and the Api keeps its name. `posting` vs `mayPost`: fine. The
+verbs `messages`, `notifications`, `log` are taken here (religion's reader app is told in *Collisions*).
+
+---
+
+## ⭐⭐ Shared mechanisms changed — the census
+
+Three, as the requirements name them. Each consumer has a drive step.
+
+**1 · How a notice is filed** (`SocialApi.notice`, the `notice` record).
+
+| consumer | where | drive step |
+|---|---|---|
+| a channel mention, `@channel`, `@here` (`keep: false`) | `ChannelCatalogue.ts:771` | 2, 28 |
+| a forum mention, a reply, a followed thread | `ForumsLogic.ts:1130,1136,1146` | 3 (the reply) + `forums.wire` re-run |
+| a mention in a dm | `Comms.ts:425` | 10 (the dm) + `aether-devices.dirty` re-run |
+| the inbox reads and counts | `SubjectSubscriber`, `InboxSource`, `connection-established.inbox`, the client store | 1, 2, 5 |
+| the block rule (`blocksSender`) and the place rule (`readsPlace`) | `SocialLogic` | kept as they are for kinds that carry a `from` / `place`; a unit test per rule |
+| **row queries of fields that move** (P20) | `hire.yaml` (`toldAuthority`), `case` kind, `notice.yaml` | none query them: grep `toldApplicant\|toldAuthority\|toldFiled\|toldOutcome\|toldModerator\|toldJury\|lapsesOwed` must end at 0 (W5's ratchet) |
+
+**2 · How a held message waits** (`CommsMixin.heldInbound`, `holdIfUnreachable`, `flushHeld`).
+
+| consumer | what happens now | drive step |
+|---|---|---|
+| a dm to a person whose phone cannot take it | not held: filed unread on the phone's list; "N notifications waited" when it can be read | 9 |
+| a **channel line** to that person | not held and not filed: it is in the channel's history (the requirements' table) | 9, extended: a channel line sent while the phone is off is not replayed |
+| a remote emote, a broadcast (other aether frames) | dropped while unreachable, as a channel line. ⚠ Today they are replayed; see R3 | 9, extended |
+| a forum notice toast | filed already; unchanged | 2 |
+| `heldOutbound` (*Sending what you held*) | **unchanged** | `aether-devices.dirty` re-run |
+| `Avatar.filterMessage` | still asks the comms first; the answer is "drop", never "hold" | — |
+| the snapshot | `heldInbound` leaves the record; pre-alpha, no shim (P22: `holder_snapshots` wipes nightly) | 27 |
+| **walks** (a host's composition changes where things live) | none: no class gains or loses a containment mixin | — |
+
+**3 · Who may post to a channel** (`SubjectApi.mayPost`).
+
+| consumer | where | drive step |
+|---|---|---|
+| a channel line | `ChannelCatalogue.postToChannel` (464) | 19, 21 |
+| editing a line | `ChannelCatalogue.ts:875` | 21, extended: a reader cannot edit their old line on a channel turned `holder` |
+| a forum post on the same subject | `ForumsLogic.ts:1250` | ⚠ `posting` is the **chat surface's** fact (`open-chat`), so a board on the same subject is unaffected; a unit test pins it, and `forums.wire` re-runs |
+| `chat list`, the client's channel list and composer | the forum source's channel rows gain `readOnly` | 19 (walk) |
+| the follow default (D21) — `subscriptionsOf`, `comeIn`, `tunedInMembers`, `getSubscription`, `followersOf` | `ChannelCatalogue`, `SubjectLogic` | 19, 21, 28 |
+| `sharesChannel` (person tips) | `ChannelCatalogue.ts:294` ← `ProfileLogic` | 28, extended: a person tip between two people on one channel answers right after one of them signs in |
+
+**Also changed, and censused because they are read widely:** `MudlogApi`'s recipients (six callers, listed in
+*Grounding*; step 22–23) and `Avatar.enter` (nine callers; steps 1, 5, 25, and a holodeck crossing re-run from
+`sandbox` drives).
+
+---
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Filed private entries: the `notice` document. Worded lines: reason rows.
+  Counts: `InboxSource`. Reach: `lineReach`. A holder's channel setting: `chat anonymity`. Offline followers: the kept
+  `follow` record. Public result lines: the crawl rows. Per-person log recipient: `MudlogApi`. All reused.
+- **C2 — unifying, or a new head?** *Replaces X, and X is deleted in this build:* the four told-once doors (W5), the
+  login digest (W4), the inbound hold (W2), the estate's live lines (W5), the hard-coded notice sentences (W1).
+  **Survivors, named:** (a) the **live** "someone applied" walk (`tellAuthorities`, over `connectedAvatars`) stays as a
+  present-tense line with its mark removed — not a second door to absence, which is the waiting read; sweep-2's
+  `player.online` index retires the walk. (b) `Citizen.owedNotices` stays, called by the arrival composer: it is the
+  "in force" read. (c) `Events.CourtVerdict` and `offerRealmLine` stay for the overlay; the feed post sits beside each
+  in the same function. Two paths to one sentence, both fed from one worded line — R5. **The family question:** the
+  inbox and the phone's list are one store (D1), not a new sibling of `notice`.
+- **C3 — generic names.** `news` (a kind of news) and `news-mark`; `notice` already carries "an entry".
+- **C4 — look-alikes after this build.** `news` rows beside `reason` rows (a kind cites reasons — intended);
+  `notifications` on an app row beside `news` rows (the same idea for the phone, declared on the app because an app is
+  opt-in and its author untrusted — intended, D8); `SocialApi.notice` beside `SocialApi.notification` (intended, gates);
+  the session log beside the record layer's frame store (C5).
+- **C5 — deliberate divergence.** *The log is not a query over the record layer:* that store skips guests, keeps only
+  delivered frames (a line below the printing level is never delivered), survives a restart (step 27 wants an empty
+  log) and shares a 2000-frame window with a busy room. *Headlines are derived and bills are filed:* a headline is
+  for everybody (one release, a cursor per account), a bill's news is about one person (one write).
+  *Levels are not settings:* the `settings` verb would be a second door, and the acceptance criterion forbids one.
+- **C6 — fault lines for the Api pass** (api-normalization-slate Part 8): `SocialLogic` now holds the who-rules, the
+  store and the arrival composer — a candidate split when the Api reorg names a home for notification; `MudlogApi`'s
+  twelve overload statics; `Subject.surfaces['open-chat']` accumulating channel settings.
+
+---
+
+## Plan-level decisions
+
+**D1 — One store.** The inbox and the phone's list are one document kind (`notice`), one keeper (`SocialLogic`), one
+value class, one write queue per home and one read-mark door, in **two folders** under the home: `inbox/<n>` and
+`phone/<n>`. An entry is stored once, in the list it was filed to. Reasons: both must take writes with no body loaded
+(a snapshot cannot); a message and its notification are the same document, so `messages` is `notifications` filtered
+by `app`; uninstalling deletes that app's documents; and two folders keep the shipped by-number prune for an absent
+recipient (`n − 500`) per list. Each folder keeps 500.
+
+**D2 — A forwarded entry is not copied.** For an app, forwarding is resolved **at the read**: the inbox lists its own
+folder plus the phone entries of every app whose `forwardedSince` is at or before the entry's time. One document, so
+read once in either place by construction, no write at filing, and it works for an absent recipient with no stored
+field to consult. For a feed, a line is not stored per person at all, so forwarding **files** one `inbox` entry per
+forwarder (`via` the channel) at the post — found through the kept `follow` records marked `forward`, offline
+followers included. The bell's number counts the union once.
+
+**D3 — Account news.** `scope: account` entries (standing, court) are `notice` documents filed under the home of the
+account's Compact character (`User.compactCharacterId()`), carrying `account: <userId>` on the card; every read is
+`findKept('notice', 'account', {eq: userId})`. Which home holds them is storage; the key is how they are found. So
+reading one clears it for every character, a barred account is read with no body, and no new path root, collection or
+privacy rule is needed (a home is its member's). ⚠ An account with **no character** has no home: nothing can be
+filed, and the door then shows the in-force and waiting reads only — said aloud with a diagnostic (P3), R7.
+
+**D4 — Headlines and alerts are never written per player.** They are `release` documents (`atSignIn: true`;
+`kind: security`). An account's `news-mark` holds `headlinesSeenAt` and `alertsRead`. Arrival reads releases newer
+than the cursor (one indexed read by `date`), prints three, and moves the cursor in one write per arrival that showed
+any. An alert shows until its path is in `alertsRead`, which only `inbox read <#>` appends to. In `inbox`, alerts are
+listed first, derived, and are outside the 500. `press retract` needs no extra work: a retracted release is not read.
+**The newcomer floor:** neither is shown when older than the account (the `User` record's creation instant; W0 finds
+whether `_id` carries it or `Application.findOrCreateUserFromProvider` must write a `createdAt` once).
+
+**D5 — A kind is a row; an entry stores `kind`, `reason` and `facts`** and is worded by its reason row when shown, on
+the terminal, the toast and the card alike. The four forum sentences move from `Notice.line()` to rows, word for word.
+`mass` files under `mentions`. An entry whose row is gone is skipped and said (a diagnostic), never shown blank.
+
+**D6 — The producer gate** is the `SocialApi.notice` row in the table above. Its point: **untrusted authors cannot file
+news at all.** A wizard's code is a module, so check (1) alone would admit it; checks (2) and (3) do not — the row must
+be pack-shipped and must name that very module under its own root.
+
+**D7 — The phone's door.** A hosted app calls `this.notify(key, facts)` (on `App`), which calls its host's
+`takeNotification(this, key, facts)`. The host checks: the caller is an app it hosts and is the app passed; `key` is
+declared on that app's **row**; the words are the row's. Then the level: the player's `notifyLevel` on the app, else
+`min(row default, line)` — an author cannot exceed `line`, and has no setter. Then `SocialApi.notification`. An app
+that is not installed has no instance and no host, so it has no path to anybody: *unable* rather than *refused*.
+A content-only app (G4) declares `when:` per notification and the base `App`'s four hooks fire it. ⚠ A `text` fact is
+author-chosen text inside the row's sentence; it reaches only people who installed the app, always behind the app's
+name, and uninstall clears it. That is the bound, stated (R8).
+
+**D8 — Messages.** `CommsMixin.tell` files one Messages entry per recipient (the sender's `from`, the text), marked
+read at filing when the recipient is connected and `receptionRefusal` is null — the line was shown in full. The kernel
+files Messages entries for a possibly-absent character through gate branch (b): a decided application (from the
+house), a lapsed run, a vacated seat, an unpaid wage. An NPC never holds a `dm` conversation: these carry no reply
+cohort. Battery: a live notification spends what a message read spends (`spendOnHost`), nothing while unreachable.
+
+**D9 — "Waiting on you" and "in force" are reads.** Composed at every arrival, every `inbox` and every refresh of the
+card. Waiting: `EmploymentApi.waitingOn` (the shipped `waitingFor`, counted by hire), `CourtApi.waitingOn` — a filed
+case awaiting the accused's plea or contest (the shipped `court-notice-filed` words; Court Act 5.1's new sentence:
+"a case that awaits their act"), and each contested case for a jury-pool member (`court-notice-jury`). In force:
+`Citizen.owedNotices()` and the reboot line, shipped words, above the block. Nothing is stored, so nothing can go
+stale; the cost is in the table above. The card's waiting section is kept live by poking the inbox source for the
+people an act touches: the decider, the appliers' authorities who are signed in, the pool at a contest and a verdict.
+
+**D10 — Arrival is one call.** `Avatar.enter` replaces lines 1197–1268 with
+`await SocialApi.arrival(this, interactive, { since })`, and `announceSessionPresence` loses the digest and awaits
+nothing new. `since` is a private session field beside `sessionActive` (`arrivalToldAtMs`): unset on a first entry
+(everything unread is told), set after each block (a reconnect or second window tells only entries filed since).
+Inside, in order: let the apps file what they owe (`notifyAppsReached`) → the estate touch, **awaited** (it may file
+the vacancy message and G2's line) → lapse the person's own overdue claims (#410) → in force → waiting → news →
+headlines. The block goes to **the arriving connection** (P30), tagged private. A connection an access token opened
+gets no block and marks nothing read. Full lines shown are marked read in one queue turn after the send.
+
+**D11 — sweep-2.** We start from master and edit `Avatar.ts` once, in W4, in one commit titled so it can be found.
+Recipe, either order:
+- *sweep-2 lands first:* merging master conflicts in `Avatar.ts` (their deletion, our edit). Take theirs for
+  `Avatar.ts`. In `lib/connection/Player.ts`, replace everything from `const reboot = AppApi.scheduledReboot()` through
+  `this.notifyAppsReached()` in `enter` with the one call, move `arrivalToldAtMs` beside `sessionActive` there, and
+  delete the `inboxDigest` block from its `announceSessionPresence`. `noticeTuning` stays on `Avatar` (their D188).
+- *we land first:* sweep-2 takes the one call into `PlayerMixin.enter` the same way.
+- *the check, both ways:* `git grep -nE "owedNotices|owedHiringNotices|inboxDigest|flushHeld\(\)" -- '*/Avatar.ts' '*/connection/Player.ts'`
+  shows only `this.owedNotices` nowhere and `flushHeld` only in `noticeTuning`'s path. The gate on `arrival` is by
+  mixin, not by module, so neither file needs a gate change. sweep-2's `connectedAvatars` ratchet: this build adds no
+  caller and removes two (`FloorLogic.tellAuthor`, the hold flush).
+
+**D12 — `notify level` and `notify forward`: storage and names.** Stored by **path**, never by word: a kind's level in
+`NotifyPolicyMixin._newsLevels[<news row path>]`; an app's on the app instance; a feed's on the person's stored
+subscription for that channel path. A typed word is resolved in `SocialLogic.resolveNotifyName(person, word)`:
+`log` and `security` first (their fixed answers); then every `news` row by `name`, every installed app by
+`appNamed(word, 'installed')`, and the channel `ChatApi.resolveFor` finds, restricted to read-only channels the person
+follows. One hit acts. Two or more is the refusal that lists both and says to name the channel by its path; a word
+beginning `/` is a channel path and never ambiguous. None is "Nothing called … reaches you".
+
+**D13 — Live delivery obeys the level.** `quiet`: filed, no line. `line`: the line. `toast`: the line with
+`MessageApi.Tags.Attention.Toast`. A feed line at `quiet` still reaches the client (the channel pane and its unread
+count need it) with a tag the terminal reads as "channel only". Security is always `toast` and has no setter.
+
+**D14 — Standing news** is filed where a holder's answer changes: in `accountChangedImpl`, for holders whose answer
+became the account's subject (their lines summed by platform, one entry — "several gifts at once are one line"); at a
+gift's write when its holder already answers to a subject; in `reverseImpl` for a capital gift. P27: the standing logic
+receives valued gifts already and adds no platform knowledge; the platform's name is on the line it reads.
+
+**D15 — The sign-in screen's publishers.** `--at-sign-in` and `--kind security` are refused in `PressLogic`, at the
+act, unless the publishing organization's row lies under the Compact executive's organization folder
+(`/compact/executive/organization/`, where the Office of the Prime Minister and the press office ship). P25's second
+instance: a private world's executive gets the screen by shipping its publisher rows there — rows, no code. P29: a
+publisher row a player writes in their home is outside the folder, and the check is at `post` and again at `edit`.
+
+**D16 — The log's home and its echo.** Lines are kept in `LogMixin._sessionLog` (memory, last 500, whatever the
+printing level), fed **only** by `MudlogLogic.emit` — never by topic at the delivery seam, so the command echo, `ping`,
+`errors` and `git`, which share the topic, are out by construction. A recipient without the mixin (an NPC) is
+delivered to as today and keeps nothing. `emit` delivers the frame only at or above `logPrints()`. The session ends
+with the instance (sign-out), a dropped connection keeps it (the instance lingers), and a holodeck body or a shade
+gets the lines by `forkSlice_Log` and hands them back by `mergeSlice_Log` (W0 checks the merge allowlist: the log is
+epistemic). `log save` writes one document under `~/logs/`, private as the home is; a guest has no home.
+
+**D17 — `MudlogApi`'s `to` is gated.** Today any authored code can write a line to any Sensor — the free-text channel
+the notification slate forbids. `to` is honored from `DiagnosticLogic` (maintainers) and `ShellLogic` (the giver);
+every other caller reaches the running command's giver.
+
+**D18 — A broken command.** `reportFailure` mints a four-character reference before recording, stores it on the
+diagnostic (`ref`), appends `Reference <ref>. (`log`)` to the shipped sentence on both paths (the envelope note and
+`sayLate`), and writes one `error` log line to the person it broke for. The detail under it is the diagnostic's own
+message **only** for a person `DiagnosticApi.list` would show that diagnostic to — the `errors` verb's own rule, one
+predicate, not a second one. Anyone else: G5.
+
+**D19 — Read-only channels.** `posting: open | holder` on the `open-chat` surface, set by `chat posting` through
+`SubjectApi.light` (the pen at the subject's path, as `anonymity`). `SubjectLogic.mayPost` refuses a non-holder with
+`chat-read-only`. Enforced in `mayPost`, so every door that posts or edits is covered.
+
+**D20 — The game posts as the holder.** `ChatApi.announce(path, reason, facts)` fans out a line with **no speaker
+ref**, signed with the holding institution's own name (the court's words for itself, the body's name), and pushes it
+to the history ring. The feed's subject sits under its institution's path and is named on that institution's own
+document (`court`: `verdictsFeed`; `body`: `resultsFeed`, beside `crawl`). So a guild that runs a floor gets a results
+feed with rows (P25). The reference points from the producer to its feed (P7); nobody searches for feeds.
+
+**D21 — Nobody follows a feed until they join** (G8). `followed` defaults to `!channel.isReadOnly()`;
+`subscriptionsOf` takes the channel. A stored `followed: true` (a `chat join`) always holds.
+
+**D22 — #399.** `comeIn` becomes O(1): record the body in `present` and append to a bounded arrivals log with a
+sequence number. Each live channel record keeps the sequence it has seen and **catches up when it is next read**
+(`tunedInMembers`, so a post, `@here`, `chat who`), asking the read rule of the arrivals only. A record that has fallen
+behind the log's floor is rebuilt from `present`, the first-read path, which is always right. Default followers are
+listed exactly as before, one read later. `sharesChannel` first catches up the live records **for the two people it is
+asked about** — cost moved from every sign-in to a rare tip. Sign-in cost no longer depends on the number of channels.
+
+**D23 — #410.** The arrival composer runs `expireStale` over `ContractRecord.findActiveByClaimant(identity)` before it
+reads anything, and `lapseClaim` files the message itself. Whoever's touch lapses the claim, the claimant has one
+message; no mark.
+
+**D24 — Commerce Act 2.2.** `refuseWage` keeps its shipped line for a proprietor who is present and files the
+requirements' message (`Dave's Bar could not pay Remy's wage: 12z is owed.`) for one who is not. The proprietor is
+found by identity path.
+
+**D25 — On air.** Every line this build sends carries `MessageApi.Tags.Privacy.Private`; the frame payloads carry no
+name or text the line withholds (B9). The client hides the bell's number, and private rows in the card, toasts and
+the log card, under `useOnAir`.
+
+---
+
+## ⭐⭐ Host placement
+
+| what | host | it claims | share that answers yes |
+|---|---|---|---|
+| `LogMixin` | `ShelledCharacter` | every played body has a session log | **3 of 3** bodies; every player in time. **Owner question H1** |
+| the inbox reads (widened) | `SubjectSubscriberMixin` → `Avatar` | every player has an inbox | all players; a guest's reads answer empty by the shipped `homePathFor` (the requirements: guests have none) |
+| the phone reads, `notifications` verb | `HasLineMixin` → `Avatar` | every player has a line with a list | all players; no NPC composes it |
+| `_newsLevels` | `NotifyPolicyMixin` → `Avatar` (+ opted-in NPCs) | everyone with attention rules may set a kind's level | authored data, empty until set (P2's authored-data note). An NPC that composes the mixin holds an empty map and no verb reaches it. **Owner question H2** |
+| `notifyLevel`, `forwardedSince`, `notify()` | `App` | every app may notify and be turned down | **few of the shipped six** notify (Messages, Calendar); the fields are the player's choices about an app they installed, on that app. **Owner question H3** |
+| `posting` | the `open-chat` surface | every chat may be read-only | authored data; two shipped |
+| `verdictsFeed` / `resultsFeed` | `court` / `body` documents | any court or body may run a feed | authored data; one of each ships |
+| the arrival field `arrivalToldAtMs` | beside `sessionActive` (`Avatar` now, `PlayerMixin` after sweep-2) | only a connection can mean arrival | 3 of 3 |
+
+No guard re-narrows a host. Nothing is added to `Stuff`, `Creature`, `Character`, `Location` or `Exit`. P13's third
+test (*what a person has, an NPC has too*): the requirements rule NPCs out by name ("NPCs of every kind carry none"),
+and each host above is one no NPC composes, except `NotifyPolicyMixin`, flagged.
+
+**The three host questions, for the owner before `/build`:**
+- **H1** — the session log on every played body (3 of 3). Alternative: a registry keyed by person, no mixin.
+- **H2** — a kind's level on `NotifyPolicyMixin`, which NPCs may also compose (players: all; NPCs: none will ever set
+  one). Alternative: a field on `SubjectSubscriberMixin` (Avatar only), whose sentence fits less.
+- **H3** — `notify()` and two fields on **every** `App` (six ship; two notify today; every app can be turned down
+  only if it notifies). Alternative: a `NotifyingMixin` on the apps that notify — one more mixin, for two.
+
+---
+
+## Convention conformance
+
+- **Rows:** `news` rows at `<root>/news/`, reasons at `<root>/reasons/notify/`, the feeds' subjects under their
+  institutions' paths; ≤ 25 files a folder (`lint:folders`). The test app is rows in `packages/content/test-fixtures`
+  — ⛔ never Market Street, never launch content.
+- **Module scope / imports:** nothing at module scope; `lib/shell/Log.ts` imports no backend. No new module category,
+  no free helper, no `eslint-disable`.
+- **Verbs on objects:** reads are methods on the person; Api statics orchestrate only. No `XApi.verb(host, …)` for a
+  read (`lint:object-verbs` stays 0).
+- **P3** — an entry whose row is gone, an account with no home, a kind nobody shipped, an undeclared notification
+  key: skip-and-say, refuse, or typed throw, as listed in each decision; none is silent.
+- **P4** — no pack is imported; a pack app reaches the phone through `App.notify` only.
+- **P5** — every decision named above sits in a mixin or a logic; six new controllers word answers.
+- **P6** — the fields table.
+- **P7** — a kind is read by its path; a feed is named on its institution; nothing boots.
+- **P17** — no new event, no send to every connection. **P18/P20** — no value moves onto a class default.
+- **P22** — no shim for `heldInbound`, the told marks or the old notice shape. ⚠ `content` is `reset: keep`: stored
+  `hire` and `case` documents carry the retired fields and old `notice` documents have no `reason`. **The MR notes a
+  content reset at deploy** (the requirements already say the deploy resets).
+- **P23** — a home is its member's alone; account entries sit in a home; the feeds' readers are their channels'.
+- **P24** — every new write changes one document inside the home's queue; the mark is one record written in the
+  account's turn; nothing rewrites a body's snapshot from outside.
+- **P26** — no file moves. **P28** — the state "an inbound line is waiting" had one producer (the hold) and now has
+  one (the filed entry). **P30** — D10. **P31** — `from` on an entry is attribution by identity path, absent for an
+  anonymous line; a business sender is a caption (its label). **P32** — a restart loses: the session log (by design),
+  the `arrivalToldAtMs` field (the next arrival tells everything unread — correct), the arrivals log of D22 (records
+  rebuild), channel history (shipped). **P33** — every entry is written under a home; nothing is filed then closed.
+  **P37** — nothing a premises says. **P38** — the fields table.
+- **Gates this build must pass:** `lint:family` whole; by name `lint:schema` (the `diagnostics` doc gains `ref`),
+  `lint:mixin-names` (`Mixins.Log`), `lint:mixin-order`, `lint:mixin-clusters`, `lint:command-views`, `lint:one-word`,
+  `lint:view-keys`, `lint:folders`, `lint:row-repeats`, `lint:topics`, `lint:whole-table`, `lint:lib-statics`,
+  `lint:object-verbs`, `lint:data-ideas`, `lint:imports`, `lint:module-scope`, `lint:instanceable`,
+  `lint:test-bootstrap`, `lint:laws`. No ceiling rises; a rise is a re-plan, not a number.
+
+---
+
+## Waves
+
+Estimates are agent-hours of build time. They rest on the number of files and call sites counted in *Grounding*, not on
+a measured velocity; W10 and the drive are the least certain. Total ≈ 80 h, about four lane-days before review.
+
+### W0 — Proofs and the drive's skeleton · 3 h
+- **Goal:** settle what this plan could not open, before any decision rests on it.
+- **Do:** (1) ✅ **answered while planning: yes.** `WorldClockApi` already asks a policy about its caller
+  (`SecurityPolicies.SystemNamer.allows(ExecutionContextApi.getCaller(), …)`, `api/worldclock.ts:333`), so D6 asks
+  `FromModule(<row's producer>)` the same way; W0 pins it with a test; (2) the `User` record's creation instant (D4);
+  (3) a shade's and a holodeck body's fork/merge allowlist (D16) and whether `_notifyRules` forks; (4) does
+  `refuseWage`'s lookup find a player proprietor (D24); (5) `AccessApi.mayReadAs` needs a live body — how the floor's
+  D218 is kept for an **absent** author (the shipped `readsPlace` rule: an absent person fails closed on a private
+  path, so a private body's bill news is not filed for an absent author — say it in the plan); (6) player id → user id
+  for the court's moderator side; (7) what `write ~/x` stores (N4); (8) `CardApi.open`'s live contract.
+- **Files:** `packages/wire/tests/inbox.dirty.wire.test.ts` — all 28 steps as failing stubs, each asserting something
+  that cannot pass yet (B2).
+- **Acceptance:** each of the eight answered in this plan, in place. A "no" to (1) re-plans D6 as written there.
+- **Commit:** `plan(inbox): W0 — the eight proofs; the drive's 28 stubs`
+
+### W1 — One store · 7 h · D1, D3, D5, D6
+- **Do:** widen the `notice` kind and `Notice`; `news` kind + eight rows (`mentions replies followed court bills
+  standing headlines security`) + the forum sentences as reason rows; `SocialApi.notice`'s new signature and gate;
+  migrate the five callers; two folders; the `account` key; the reads over both scopes; `InboxSource`'s state gains
+  `phone` and `alerts` counts; `inbox`'s transcript lines.
+- **Files:** `lib/social/Notice.ts`, `platform/idea/api/SocialLogic.ts`, `api/social.ts`, `api/document.ts` (no change
+  expected to `KEPT_KEEPERS`; `news-mark` is added in W6), `platform/idea/catalogue/ChannelCatalogue.ts`,
+  `platform/idea/api/ForumsLogic.ts`, `lib/comms/Comms.ts`, `platform/idea/source/InboxSource.ts`,
+  `packages/types/src/index.ts` (`InboxState`), `packages/content/platform/content/kinds/{notice,news}.yaml`,
+  `…/content/news/*.yaml`, `…/content/reasons/notify/*`, `…/cmd/social/people/inbox.yaml`, the two inbox controllers.
+- **Acceptance:** `forums.wire` green; unit tests: the gate's five checks each refuse (a player-written kind row, a
+  wrong producer, a reason outside `words`, a script root, a wrong scope); block and place rules; an account entry
+  filed with no body and read from a second character; the prune per folder.
+- **Commit:** `feat(inbox): one store — a kind of news is a row; account entries by key`
+
+### W2 — The phone's list · 9 h · D2 (apps), D7, D8
+- **Do:** `SocialApi.notification` + `clearApp`; `HasLineMixin` reads, `takeNotification`, the `notifications` verb;
+  `App.notify`, the row's `notifications`, the `when:` hooks; `messages`; `tell` files; delete `heldInbound` and the
+  inbound flush; "N notifications waited" (row) on `noticeTuning` when unread entries became readable; Calendar's
+  missed reminder; uninstall clears; the content-only test app + its listing in test-fixtures.
+- **Files:** `lib/augmentation/{HasLine,AetherHost,AetherHosted}.ts`, `platform/idea/{App,MessagesApp,CalendarApp}.ts`,
+  `lib/calendar/Calendar.ts`, `lib/comms/Comms.ts`, `lib/character/Avatar.ts` (`filterMessage` only), the four new
+  controllers and two views, `…/idea/app/{messages,calendar}.yaml`, `…/cmd/social/speech/dm.yaml` (help),
+  `packages/content/test-fixtures/…/app/*`, reasons.
+- **Acceptance:** `aether-devices.dirty` green with its held-inbound steps rewritten to the new line; steps 6, 9, 15
+  pass; unit: an app not hosted cannot file; an undeclared key throws; a level above `line` from a row is clamped.
+- **Commit:** `feat(phone): the line keeps a list — every app's, Messages first; the inbound hold is gone`
+
+### W3 — `notify` over what · 5 h · D12, D13
+- **Do:** the five groups; `notify level`; `notify forward`; the three stores; name resolution; live delivery by level.
+- **Files:** `lib/social/NotifyPolicy.ts`, `lib/forum/SubjectSubscriber.ts`, `platform/idea/App.ts`, `SocialLogic.ts`,
+  `…/cmd/social/people/notify.yaml`, three controllers, reasons (`notify-level-set-*`, `notify-no-such`,
+  `notify-ambiguous`, `notify-pick-level`, `notify-pick-log-level`, `notify-security-always`, `notify-forward-*`,
+  `notify-log-stays`).
+- **Acceptance:** steps 10, 13, 14; every refusal line in the transcript, word for word (B5).
+- **Commit:** `feat(notify): level and forward — a kind, an app, a feed, the log`
+
+### W4 — Arrival is one call · 6 h · D9 (composer), D10, D11
+- **Do:** `SocialApi.arrival` and `doorNotices`; the one edit to `Avatar.enter` and `announceSessionPresence`;
+  `Login`'s door. ⚠ Until W5 the composer still calls the four `owed*` doors and prints their lines under News, so
+  this wave lands alone.
+- **Files:** `SocialLogic.ts`, `api/social.ts`, `lib/character/Avatar.ts`, `platform/idea/Login.ts`, reasons for the
+  block's own words (`While you were away`, the section names, `N more`, the phone line).
+- **Acceptance:** steps 1, 5 (shape), 25 (shape); a second window prints only what is new; a token connection prints
+  nothing; the block is absent from another connection of the same body.
+- **Commit:** `feat(arrival): one block, one call — Avatar.enter's seven checks (sweep-2: see plan D11)`
+
+### W5 — Producers file when it happens; the marks are deleted · 9 h · D8, D9, D23, D24
+- **Do:** hiring (messages; `waitingOn`); court (account news; `waitingOn`); floor (bills news; `told` events gone);
+  contracts (#410; the message); the estate (the vacancy message; G2's line); the wage message. Delete every mark, the
+  four doors, their statics, the kinds' fields. Add the census gate: a `lint:*` script counting
+  `toldApplicant|toldAuthority|toldFiled|toldOutcome|toldModerator|toldJury|lapsesOwed|owedNotices\(` outside
+  `Citizen`, ceiling **0**.
+- **Files:** `platform/idea/api/{Employment,Court,Floor,Contract,Player}Logic.ts`, `api/{employment,court,floor,contract}.ts`,
+  `kinds/{hire,case}.yaml`, `lib/governance/Citizen.ts` (untouched; named for the gate's exemption), reasons.
+- **Acceptance:** steps 3, 5, 6, 11, 12, 25; `hiring.dirty`, `court.dirty`, `floor.dirty`, `standing-make-play.dirty`
+  re-run on this branch with their told-once steps rewritten to the list they now land in (B2's second half: name
+  the test that types each).
+- **Commit:** `refactor(notices): filed when it happens — the four told-once marks and their doors are deleted (#410)`
+
+### W6 — Headlines and alerts · 5 h · D4, D15
+- **Do:** `--at-sign-in`, `kind: security`, the executive check, the `news-mark` kind and its keeper entry, the
+  derived alert rows in `inbox`, `inbox read all` leaving alerts, the newcomer floor.
+- **Files:** `platform/idea/api/PressLogic.ts`, `…/cmd/system/press.yaml`, `SocialLogic.ts`, `api/document.ts`
+  (`KEPT_KEEPERS['news-mark']`), `kinds/news-mark.yaml`, `kinds/paper/release.yaml`, reasons; `backend/Application.ts`
+  only if W0 (2) needs `createdAt`.
+- **Acceptance:** steps 16, 17, 18; no write happens at `press post` beyond the release.
+- **Commit:** `feat(press): the sign-in screen — headlines by cursor, alerts until read, the executive's publishers`
+
+### W7 — Standing news · 5 h · D14
+- **Files:** `platform/idea/api/StandingLogic.ts`, reasons (`standing-attached`, `-attached-many`, `-reversed`).
+- **Acceptance:** steps 4, 7, 8; `standing` agrees with the figures; `capital-faucet.dirty` green.
+- **Commit:** `feat(standing): a holder is told when support becomes standing`
+
+### W8 — Feeds · 9 h · D2 (feeds), D19–D22
+- **Do:** `posting`, `chat posting`, `mayPost`; the follow default; `ChatApi.announce`; the two subjects and the two
+  institution fields; the post beside the verdict event and inside `FloorLogic.crawl`; forwarding by `follow` records;
+  the lazy catch-up; `chat list`'s mark.
+- **Files:** `lib/forum/Subject.ts`, `platform/idea/api/SubjectLogic.ts`, `api/{subject,chat}.ts`, `ChannelCatalogue.ts`,
+  `CourtLogic.ts`, `FloorLogic.ts`, `lib/governance/Body.ts`, the court's value class, `kinds/{subject,follow,court,body}.yaml`,
+  the Compact's court and legislature documents and the two subject rows (law pack / platform pack, wherever those
+  documents ship — find by `kind: court` and `crawl: true`), `chat.yaml`, one controller, reasons.
+- **Acceptance:** steps 19, 20, 21, 28; a unit test that sign-in asks the read rule zero times; `forums.wire` green.
+- **Commit:** `feat(chat): read-only channels the game posts to — verdicts, floor-results (#399)`
+
+### W9 — The log · 6 h · D16–D18
+- **Files:** `lib/shell/Log.ts` (new), `lib/mixin.ts`, `lib/shell/ShelledCharacter.ts`, `api/mudlog.ts`,
+  `platform/idea/api/{Mudlog,Command,Diagnostic}Logic.ts`, `api/diagnostics.ts`,
+  `packages/server/src/schema/diagnostics.yaml` (+ `pnpm gen:schema`), `log.yaml`, two controllers, reasons.
+- **Acceptance:** steps 22, 23, 24, and 27's last line; unit: the echo is never in the log; an NPC giver keeps
+  nothing; a line below the level is kept and not delivered; `to:` from an ungated caller reaches only the giver.
+- **Commit:** `feat(log): a person's session log — kept, levelled, saved; a broken command leaves a reference`
+
+### W10 — The client · 12 h · D13, D25
+- **Do:** the bell (top bar; mobile top row, full screen); the `notifications` card with two tabs, every row a
+  command; the `log` card filtered by level; `SocialNotificationsPanel` grown to five groups, each control previewing
+  its command; read-only channels (mark, no composer); toasts that open their subject; on-air hiding; the log's color.
+  **Retire the no-bell rule:** both paragraphs in `client-shell.md` and the three assertions, each replaced by one
+  asserting the bell and its zero state.
+- **Files:** `packages/client/src/components/frame/{Frame,MobileFrame,Toast}.tsx` + tests, a new
+  `components/frame/Bell.tsx`, `components/cards/CardBodies.tsx` (+ two bodies), `components/settings/SocialNotificationsPanel.tsx`,
+  `components/chat/ChannelList.tsx` and the composer, `components/Terminal.tsx`, `store/index.ts`,
+  `packages/types/src/index.ts` (`CardId`: `notifications`, `log`), `e2e/tests/mobile-chrome.spec.ts`.
+- **Acceptance:** `e2e/tests/inbox-walk.spec.ts` — steps 2, 5, 6, 10, 13, 14, 17, 19, 22, 24, and the bell at a mobile
+  width; step 26 in the browser with on-air set; B8's written visual pass on a **running** world (seats filled, several
+  people, long and short entries) and on a fresh one, at wide, laptop and phone widths.
+- **Commit:** `feat(client): the bell, its card, the log card — the no-bell rule retired`
+
+### W11 — Law, words, docs, the drive · 9 h
+- **Do:** Court Act 5.1's sentence, word for word; the privacy policy's sentence (messages and notifications: kept,
+  for whom, how long); `dm`'s help and `inbox`'s; `social-graph.md`, `aether-devices.md`, `chat.md`,
+  `diagnostics.md`, `press.md`, `client-shell.md` expanded; `inbox.soak.dirty.wire.test.ts` with its two spans; the
+  full blocking drive; the walk. The full suite is `/finalize`'s (`tools/suite`), not this wave's.
+- **Commit:** `docs+law(inbox): Court Act 5.1; the privacy policy; the drive record`
+
+---
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| inbox | `inbox` | `SubjectSubscriberMixin` (shipped) | `news` rows, reason rows | the kind's row by path at filing and at read | `which`: optional string |
+| phone list | `notifications` | `HasLineMixin.commandContributions` | `notice` under `phone/` | — | `which` optional; reach asked in the read |
+| messages | `messages` | `MessagesApp.commandContributions` (on every line) | same, `app` = Messages | — | same |
+| an app notifies | — | the app's row `notifications` + `when:` | the app row | the row is re-read at the act | the `key` must be declared — an undeclared key throws, never drops |
+| a kind of news | — | the row's `producer` | `news` row with a `sourcePack` stamp | by path | check (2)–(4) |
+| levels / forward | `notify level|forward` | `NotifyPolicyMixin` (shipped) | three stores | — | ⚠ `name` and the value are **required with no default**; the binder's refusal must be the transcript's line, so both args are `required: false` in the view and the controller refuses with the row (the instrumentation doc's fail-closed-and-silent trap) |
+| read-only channel | `chat posting` | Messages (ships `chat`) | the subject's surface | — | `open|holder` checked in the logic |
+| a feed's line | — | the institution's `verdictsFeed` / `resultsFeed` | two subject rows | the institution document, already loaded at the act | the feed must lie under the institution |
+| the log | `log`, `log save` | `LogMixin.commandContributions` | memory; `~/logs/` | — | `name` refused when empty |
+| arrival | — | `Avatar.enter` | everything above | — | — |
+| the bell | click → `inbox` | `opens_card: notifications` | `InboxSource` | the session subscription (shipped) | — |
+
+---
+
+## Acceptance-criteria coverage
+
+| criterion | waves | proved by |
+|---|---|---|
+| one arrival block, never seven | W4, W5 | steps 1, 5; W5's census gate at 0 |
+| everything turned up, down or forwarded is in `notify`, nowhere else | W3 | step 13; ⚠ R1 |
+| nothing told to an absent player is lost by a second window, a restart or a dead phone | W1, W2, W4 | steps 9, 27; W4's second-window test |
+| a supporter who linked is told once how much | W7 | steps 4, 7 |
+| what waits is shown until done | W5 | steps 11, 12 |
+| a lapsed run is told whoever read the board (#410) | W5 | steps 3, 6 |
+| an app that notifies ships no code outside its pack | W2 | step 15 (rows only) |
+| an app never reaches somebody without it | W2 | step 15; W2's unit test |
+| a person whose command broke can read and keep it | W9 | steps 22, 24 |
+| sign-in no slower as unchosen channels are added (#399) | W8 | step 28; W8's zero-asks unit test (the cause, not a timing) |
+| no list, count, notice or log line reaches anyone else, on air included | every wave; W10 | step 26; B9's frame search in the drive |
+
+Nothing is unmapped.
+
+---
+
+## Test & gate strategy
+
+**The 28 blocking steps** (`packages/wire/tests/inbox.dirty.wire.test.ts`):
+
+| step | pace | wave | staged by |
+|---|---|---|---|
+| 1 | instant | W4 | — |
+| 2 | instant | W1 | — |
+| 3 | staged | W5 | B's acts are typed; the bill's carriage by the floor drive's own staging (`floor.dirty`: `testharness clock-advance` past the window); the run's deadline by `testharness clock-advance`; the reminder by `testharness wall-advance` |
+| 4 | staged | W7 | the gift helper `capital-faucet.dirty` uses (read it; it is the valued-gift intake, not a ledger write) |
+| 5 | instant | W4–W7 | — |
+| 6 | instant | W2, W5 | — |
+| 7 | instant | W7 | the link flow `capital-faucet.dirty` drives |
+| 8 | staged | W7 | `standing reverse` typed by the Receiver-General's seat (a seated second player) |
+| 9 | instant | W2 | the phone's switch (`switch`) |
+| 10 | instant | W3 | — |
+| 11 | instant | W5 | — |
+| 12 | staged | W5 | `court.dirty`'s contest; the pool by `testharness pool` |
+| 13 | instant | W3 | — |
+| 14 | instant | W3, W5 | a bill event staged as step 3 |
+| 15 | instant | W2 | the test-fixtures app, installed with `apps install` |
+| 16 | instant | W6 | a player seated as Prime Minister (the harness's seating, as `floor.dirty`) |
+| 17 | instant | W6 | same |
+| 18 | instant | W6 | a publisher row outside the executive in test-fixtures |
+| 19 | instant | W8 | a verdict: `court.dirty`'s path |
+| 20 | instant | W8 | a certified carriage: `floor.dirty`'s path |
+| 21 | instant | W8 | — |
+| 22 | staged | W9 | the breaking fixture `failure-model.wire` uses (read it). If it cannot be reached from a player's command, **this build owes `testharness break`** — test-world scaffolding, not product surface |
+| 23 | instant | W9 | an unknown `$variable` (a shipped `warn`) |
+| 24 | instant | W9 | — |
+| 25 | staged | W4, W5 | `moderation-go-live.dirty`'s account ban + `court.dirty`'s filing; a guest connection |
+| 26 | staged | W10 | `broadcast.dirty`'s on-air staging; assert on the overlay's frames, not the player's |
+| 27 | instant | all | the harness's world restart |
+| 28 | instant | W8 | a fresh player, never joined anything, on a default channel |
+
+**Soak** (`inbox.soak.dirty`): thirty real days drop read entries and keep unread ones — blocking twin: a unit test
+that sets entry dates and runs the prune (arithmetic, never the blocking drive); a long absence loses a seat and the
+message waits — twin: the absence set with `testharness wall-advance`, in step 3's file as an extra check.
+
+**Unit tests:** each gate branch refusing; the prune; name resolution's four outcomes; the level clamp; the lazy
+catch-up (default follower listed after one read; a fallen-behind record rebuilt); the log ring's cap and echo
+exclusion; D18's predicate; B9 — search every delivered frame's JSON for a withheld name.
+
+**Only the drive can prove:** the restart (27), the door with no body (25), a second window, on air (26).
+
+**B2:** every checkpoint is made to fail once before it is trusted; W0 writes them failing. Every older drive this map
+leans on (`hiring`, `court`, `floor`, `capital-faucet`, `standing-make-play`, `aether-devices`, `forums`,
+`failure-model`, `moderation-go-live`, `broadcast`) **runs on this branch during its wave**, not first at /finalize.
+
+**The suite:** per wave `pnpm test:near`, the touched packs and the wave's gates by name; `lint:family` once at
+code-complete; the full suite once, at `/finalize` (`tools/suite`). Never a bare `pnpm test`.
+
+---
+
+## Risks & opens
+
+- **R1 — an acceptance criterion contradicts the surface.** "Everything a player can turn up, turn down or forward is
+  in `notify`, and nowhere else" — but the same document keeps `chat mute` and names `chat join|leave|mute` for feeds,
+  and `settings phone.alerts` (how an alarm rings) ships. The plan reads the criterion as: *the levels and forwarding
+  this build adds have one door* (which is why they are not settings, C5).
+- **R2 — "two assertions"** for the no-bell rule; there are three (two unit, one e2e). All three are retired.
+- **R3 — the hold was wider than messages.** Today a channel line, a remote emote and a broadcast that arrive while
+  the phone is off are replayed. The requirements replace the replay with a count of *notifications*; those other
+  frames are then simply not shown (a channel line is in its history; a remote emote and a broadcast are nowhere).
+  That follows from the requirements' words, and it is a loss somebody may notice.
+- **R4 — step 21 and D21.** If G8 is ruled "no", `subscriptionsOf` reverts to a constant default and the two feed
+  rows carry the fact; a half-day change.
+- **R5 — two paths carry one public sentence** (the overlay's event, the feed's post). They are fed from one worded
+  line at one site each. Folding the overlay onto the channel is the-show-as-a-pack's question, not this build's.
+- **R6 — the waiting read's cost** grows with the world's waiting applications, and is now asked by `inbox` and the
+  card as well as sign-in. Fine at alpha scale; the right index (hires by authority) is a follow-up, logged, not built.
+- **R7 — an account with no character** cannot hold account news. Believed unreachable for a court case (a hold is put
+  on a person through a character), not proved.
+- **R8 — an app's `text` facts** are author text behind the app's name, to installers only.
+- **R9 — write volume.** Every dm now writes one document per recipient, and a forwarded feed line one per forwarder.
+  The audience-writes build cut per-listener writes on channel lines; these are per-addressee, by choice. If the
+  drive's round-trip count moves, measure before tuning.
+- **R10 — the Compact character can change**, and account entries stay in the old home; they are still found by key.
+  If a character can be deleted on its own, its account entries go with its home. W0 checks whether that door exists.
+- **R11 — W10 is the least certain estimate**; the panel and the live card were not opened for this plan.
+- **Stop and ask rather than guess:** W0 (1) answering "no"; any ceiling that would rise; any transcript line that
+  cannot ship word for word (B5).
+
+---
+
+## Deferred seams
+
+- Watching any page, place or thing; digests; NPC inboxes → **notification-slate** (its questions 1–6 stand; this build
+  answers question 2 for accounts and leaves subject-keyed subscription untouched).
+- Hires indexed by authority (R6) → an issue, labeled for the next sweep.
+- A saved log attached to a bug report → **releases-slate**. Security denials to a staff log → **access-slate**.
+- The overlay reading the feed channel (R5) → **the-show-as-a-pack slate**.
+- `SocialLogic`'s split → **api-normalization-slate** Part 8 (C6).
+- A third "waiting on you" producer is the moment to make the protocol; the attach point is the two `waitingOn`
+  statics' shared return shape.
+
+---
+
+## Critical files
+
+Read first, in this order: the requirements · this plan's *Product gaps* and D1–D12 ·
+`platform/idea/api/SocialLogic.ts` (829–1172) · `lib/social/Notice.ts` · `api/social.ts` · `api/document.ts` (200–233,
+489–552) · `lib/augmentation/{HasLine,AetherHost}.ts` · `platform/idea/App.ts` · `lib/comms/Comms.ts` (286–440,
+495–610) · `lib/character/Avatar.ts` (1142–1270, 1614–1708, 1898–1914) · `platform/idea/Login.ts` (236–285) ·
+`platform/idea/catalogue/ChannelCatalogue.ts` (185–345, 425–470, 1285–1332) · `platform/idea/api/SubjectLogic.ts`
+(234–255, 479–570) · `platform/idea/api/{Mudlog,Command}Logic.ts` · the four producers at the lines in *Grounding* ·
+`git show origin/build/sweep-2:packages/server/src/mud/lib/connection/Player.ts` (318–470) ·
+`docs/subsystems/{social-graph,aether-devices,exchange,chat,document-store,record-layer,client-shell}.md`.
+
+---
+
+## Drive record
+
+*(appended at build time)* — blocking drive: `packages/wire/tests/inbox.dirty.wire.test.ts`; walk:
+`e2e/tests/inbox-walk.spec.ts`; soak: `inbox.soak.dirty`.
