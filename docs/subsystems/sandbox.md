@@ -320,8 +320,8 @@ static boundaryRole: BoundaryRole = 'commons';
 | role | the claim it makes | members |
 |---|---|---|
 | `place` | *I am where my path says, or where my `jurisdictionHost()` is.* **The default — nothing declares it.** | rooms, goods, bodies, **exits** |
-| `commons` | *Nobody holds title to me as a thing; I am shared vocabulary every body reads.* | `Species` `BodyPlan` `Clade` `LocomotionMode` `Material` `Modality` `Condition` `Zone` `Locality` + the 13 seeded catalogues |
-| `infrastructure` | *I am not a world object at all.* | `ApiLogic` `Interactive` `TemplateApplier` + the 12 registries |
+| `commons` | *Nobody holds title to me as a thing; I am shared vocabulary every body reads.* | `Species` `BodyPlan` `Clade` `LocomotionMode` `Material` `Modality` `Condition` `Zone` `Locality` `Reading` + the seeded catalogues and the two generated projections |
+| `infrastructure` | *I am not a world object at all.* | `ApiLogic` `Interactive` `TemplateApplier` `WikiRenderer` + the registries and subscription sources that are plumbing |
 
 ⚠⚠ **This replaced thirty-nine hand-maintained entries** — twelve
 `SecurityApi._registerBoundaryExemptBase(...)` calls planted from
@@ -402,6 +402,53 @@ the vessel minted with no default loadout.
 
 **The rule of thumb**: keep it to genuine vocabulary. Anything a
 player can change is world state and does not belong here.
+
+### ⭐⭐ Sorting a new holder — it says what it is, or the build stops
+
+Unmarked fails closed, which is safe and silent: twelve registries and
+catalogues were built that way, and each took verbs out of every circle.
+`lint:boundary-roles` now refuses a registry, a catalogue, a subscription
+source, a standings singleton or a pack's ledger that does not state its role
+**in its own body**, `place` included. The questions, in order:
+
+1. **Can anything a player types change it?** No → `commons`. This raises the
+   ceiling, so it needs the owner's word.
+2. **Is it engine plumbing** — one connection's own cards or subscriptions, a
+   stateless renderer — that no act writes the world through? →
+   `infrastructure`. (`WikiRegistry` is here because a wiki edit made in a
+   circle IS a real edit, by the policy table.)
+3. **Anything else is live** → `place`. A circle reads it through
+   `SecurityApi.projectAcross` where a verb needs the answer; it never writes.
+
+| holder | what it holds | role | why nothing comes out |
+|---|---|---|---|
+| `ArchetypeCatalogue` `LawCatalogue` `ProviderCatalogue` | documents, indexed | `commons` | the index is rebuilt from the saved documents alone |
+| `AuthorshipProjection` `BooksProjection` | a generated file, read once | `commons` | nothing in the game writes it |
+| `ReadingCatalogue`, `Reading` | the channels the packs ship | `commons` | a reading keeps nothing; what it reads is still guarded |
+| `CardRegistry` `ForumSubscriptionRegistry` | one connection's cards and lists | `infrastructure` | memory, dropped with the socket, never saved |
+| `WikiRegistry` | the wiki's service and an index of its pages | `infrastructure` | an edit is meant to be real |
+| `LocationGraphRegistry` | the map of the world | `place` | read through `NavigationLogic.onRecord`; its writes stay refused |
+| `LedgerStandings` | everybody's standing, folded in memory | `place` | read across; a line is saved before it is folded, and the save is refused |
+| `LaborStandings` `RenownStandings` | boot wiring | `place` | nothing asks them anything |
+| `ShipRegister` and the packs' registries, ledgers and lanes | real ships, herds, holes, waters, meters | `place` | they save documents, which a circle MAY write — opening one would let it |
+
+### ⭐⭐⭐ Memory that is kept later is the leak the policy table cannot see
+
+The table guards a **save**, at the moment of the save. A bucket, a batch or a
+folded figure is filled now and kept, or simply read, from the field later,
+where nothing refuses it. Each of these did:
+
+| memory | what came out | what holds it now |
+|---|---|---|
+| the play bucket (`LaborLogic`) | a circle's play, as an account's | a circle's root is declined (W8) |
+| the renown pass (`RenownLogic.recompute`) | a trope fired inside asked for a pass, which scored the circle's own rows into the standings everybody reads, and took the list of whom to score with it | no pass runs inside; the field's next one owes it |
+| the reception window | hearing somebody inside held the pair out of the field's count for a game day | the window is the circle's own |
+| the competence figures (`DerivedStandingCache`) | an hour's practice inside stayed on the card and in every sync read of a skill | a circle has its own figures, dropped with the body |
+| the account object | naming another Compact character: the save was refused and the pointer had already moved | the guard stands before the change |
+| a singleton first asked for inside | the world's one instance was stamped the circle's, and refused to everybody outside until a restart | a singleton is its path's (`StuffApi`) |
+
+⭐ So for a new act that remembers something: **ask what saves it later, and
+from where.** Refuse before the memory moves, never at the save.
 
 ### ⭐⭐ The jurisdiction host — *whose place am I in?*
 
@@ -594,10 +641,24 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   circle's root ([influence.md](./influence.md)); the location graph's READS go
   through `projectAcross` in `NavigationLogic` (its writes stay denied from a
   circle); and the line that ends the vessel (`go out`) is answered on the
-  body it leaves the player on. ⚠ Still refused inside a circle: every verb
-  that opens a card (`CardRegistry` declares no `boundaryRole`), and `score`,
-  `standing`, `analyze`. A new registry or catalogue must declare its role; no
-  gate asks for one.
+  body it leaves the player on.
+- **What a player types in there (sweep-2 review, #378).** Everything they
+  ask is answered: `look`, `who`, `map`, `help`, `which`, `score`,
+  `standing`, `analyze` and the rest, read across where the answer stands in
+  the field. What would change the world outside is refused with one line,
+  *That belongs to the world outside this circle. Step out to do it.*
+  (`reasons/command/inside-circle`): `CommandLogic.reportFailure` words the
+  boundary's denial and a refused collection's write that way, so no verb
+  needs a line of its own and nobody reads a security error. The receipt
+  still says which walk reached across. `packages/wire/tests/circle.dirty`
+  types it all, and looks for what it left behind.
+- **Whose account the body is.** `SandboxAvatar.getUser()` answers the
+  account of the line driving it. While it answered nobody, moderation keyed
+  the body as a guest and **a mute did not hold in a circle**, from where a
+  channel line reaches everybody.
+- **Whom you met in there you have met.** `beliefs` is `pass`, and both bodies
+  keep one record; the field body read it before the crossing, so on the way
+  out it reads it again (`BeliefStore.rereadBeliefs`).
 - **Death inside**: `SandboxApi.respawnWireBody` — reap + re-mint at
   the entry room, parked body untouched; a direct witness call, no
   new global event.
@@ -1011,16 +1072,11 @@ them are fixed on this branch.
 
 **Known residuals, accepted for this build:**
 
-- **Denial prose is security-error-shaped.** Subclassing `Avatar`
-  carries verbs whose targets are field-side by nature (`party`, forums
-  posting, banking withdrawals against the real account). All are
-  contained — the layers refuse them — but a player who tries one
-  inside a circle meets a boundary message rather than an in-fiction
-  refusal. Salvaged from the retired plan's risk list, where it was
-  accepted on the grounds that denials are receipts, not UX. The
-  wardrobe's own recursion refusal was fixed this way (`canTraverse`
-  prose instead of a thrown guard) and is the pattern to follow when
-  each of these is polished.
+- ✅ *Denial prose was security-error-shaped* — closed by the sweep-2
+  review: one reason row words every one of them (above).
+- **A guest cannot be let in.** A linked door asks `hasUseGrant` with the
+  mover's `getTemplatePath()`, which every player shares, and no verb files
+  a grant; so a personal circle has never held two people outside a test.
 
 **Reported, not fixed (they would change the world, not the sandbox):**
 

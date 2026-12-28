@@ -1229,6 +1229,24 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `test:near`: 14,417 green and one red, `forums.test` *fresh counts read only the replies after each read mark*: green alone (15 of 15). It stamps a reply before the mark and one after it, and here both fell in
   one millisecond (read in the test, not staged). Nothing of the review's touches it.
   The person's store (D168) took 359 writes and 526 reads by the middle of the full run, one or two trips each, where a snapshot carried them before.
+- **D174 — #378: what each undeclared holder is (review; parked 7).** Fifteen kernel holders and thirteen of the packs' said nothing to a circle. Read one by one; the table and the reasons are in `sandbox.md` (*Sorting a new holder*). Seven are
+  pure reference → `commons`: `ArchetypeCatalogue`, `AuthorshipProjection`, `BooksProjection`, `LawCatalogue`, `ProviderCatalogue`, `ReadingCatalogue`, and `Reading` (the class of the rows the last one hands out: a channel keeps nothing,
+  and without it `analyze` reached the roster and was refused at the row). Four are plumbing → `infrastructure`: `CardRegistry`, `ForumSubscriptionRegistry`, `WikiRegistry`, `WikiRenderer`. Everything else says `place`: the location
+  graph, the three standings, `ShipRegister`, and every pack registry, ledger and lane. ⚠ The packs' save **documents**, which the policy lets a circle write, so opening one to be read would have let a circle draw down a real water.
+- **D175 — `standing` is readable in a circle (review; a values call).** It is the asker's own and nothing it reads can be written from there: a ledger line is saved before it is folded, and the save is refused. The reading that keeps a circle usable.
+- **D176 — the edge speaks in one line (review).** Forty verbs could meet the boundary and each would have needed its own words, so the one routine that words a caught error (`CommandLogic.reportFailure`) knows the boundary's denial and a
+  refused collection's write, inside a circle only, and says the new row `inside-circle`. A name that cannot be looked up across the edge says it too (it had printed the boundary's own text). The receipts are unchanged.
+- **D177 — five leaks of memory kept later (review; D87's trap).** Found by following what each opened holder's callers remember: the renown pass, the reception window, the competence figures, the account's Compact pointer, and a singleton
+  first asked for inside, which was stamped the circle's and refused to the field until a restart. Each is held before the memory moves, and each has a test that is red without it. The table is in `sandbox.md`.
+- **D178 — the body worn in a circle is its player's account (review).** It answered none, so moderation keyed it as a guest and an account's mute did not hold for a channel line typed in there. Read off the line driving it, which
+  code in a circle could already reach.
+- **D179 — whom you met in there you have met (review).** `beliefs` is `pass`, so the rows did stay; the field body had read them before the crossing and did not know. It reads them again on the way out.
+- **D180 — the census could not read a double quote (review).** `AppStore`, `JointCatalogue`, `OperationCatalogue` and `ProgramCatalogue` say `"commons"` and were never counted. The gate reads both now; counting those four is a rise the owner
+  was not asked for, so it names them, and a fifth is counted. ⚠ With the owner: the true count is four more than the ceiling says.
+- **D182 — what the drive found standing across the edge (review).** `circle.dirty`, six steps, green on a fresh world: some seventy lines typed inside. Reads of a person or an office outside, each now through `projectAcross`: whose account a
+  body of record is (the founder's body in the world ended **every** permission asked in a circle), a committee's chart, a moderation seat, the press, a stream relay, whom somebody ignores, the owner's name on a thing. ⭐ And one the other
+  way: one player in a circle ended every `goto` typed outside in the boundary's own error, because a search over rows asked the circle's room for its details before dropping it. A search leaves the other side out first now.
+  ⚠ A circle's body carries no phone, so the wallet, the forums and a direct message answer *Nothing you carry reaches your line* in there: the shipped refusal, and a question for the owner whether it should carry one.
 
 ## Host placement
 
@@ -1627,6 +1645,7 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    `infrastructure` and catalogues `commons`; twelve singletons built since never did, and no gate asks. The fix is those
    declarations, one ceiling raised, and a gate that a new registry or catalogue must say what it is. It widens the sandbox's
    boundary, so it needs your word. #378 stays open for it.
+   ✅ **Fixed** (owner, 2026-12-27: *"yes build the circle fix in this MR"*): D174–D180. The shared-class ceiling rises 52 → 59, by exactly the seven that are pure reference.
 8. ✅ **Settled by the owner, 2026-12-27 (`c0aa718832`).** `lint:template-scans` lists the keeper of the cursed kinds' names (`MagicLogic`, 25 → 26); the gate is green.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
