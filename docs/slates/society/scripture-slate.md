@@ -124,7 +124,11 @@ this particular faith or not."*
 don't mind building something-like-Judaism."* **[ours]** Its shape is the Hebrew Bible's and several of its stories are the
 Gospels'. No species or people stands in for Jews, and nothing real is borrowed as a title or an office.
 
-**The name of the faith and of its book is open**, and nothing waits for it: a placeholder until the owner has one.
+**The name: Jeruelism** **[DECIDED 2026-12-28 — the owner: "yeah Jeruel works"]**. Its people are **Jeruelites**, its book
+**the Book of Jeruel**, and **Jeruel** is the city by the spring, where they built the cistern and signed the page; no
+approved chapter names the city, so none changes. The owner asked for *"not Jerusalem but something that sounds like"* it,
+with an *-ism*. A real place named once in the Bible (2 Chronicles 20:16), usually read as *founded by God*. It echoes the
+New Jerusalem of Revelation 21–22, which needs no sun, has a river through it and never shuts its gates.
 
 ## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
 
