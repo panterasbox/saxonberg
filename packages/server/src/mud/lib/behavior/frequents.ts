@@ -19,7 +19,7 @@
  *   wherever it set out from.
  *
  * ⭐ Seated where something is sold, it has ONE round a visit (food-and-drink
- * D60): `NPC.orderRound()` says what, by its own taste and purse, and the next
+ * D60): `Patron.orderRound()` says what, by its own taste and purse, and the next
  * beat has it. Nobody is told why it was that one.
  *
  * ⚠ It never works a shift's hours: an employed host that is on shift is
@@ -43,7 +43,8 @@ import type { EngagementSlot } from '../activity/Engaged';
 import type { BrainContext, BrainStatics } from './brain';
 import { Urgency } from './Urgency';
 import type { TaskKind } from './Urgency';
-import { NPC, type Serving } from '../npc/NPC';
+import { NPC } from '../npc/NPC';
+import type { Serving } from '../npc/Patron';
 
 /** Game seconds in a day. */
 const DAY_S = 86_400;

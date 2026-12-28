@@ -350,22 +350,24 @@ The **credential** is now a `payment` **record** held in a
 `CredentialWalletMixin` holder (the unified credential substrate — see
 [credential.md](./credential.md)): the record carries the linked-account set +
 active pointer + `spendCap` + `frozen` + `authorize`. The holder composes over
-BOTH a `PaymentCard` (`= CredentialWalletMixin(Good)`, a 1:1 bearer
-instrument you can lose) and the born-with `WalletApp`
+BOTH a `PaymentCard` (`= CredentialWalletMixin(Good)`, on one
+account and made out to one person) and the born-with `WalletApp`
 (`= CredentialWalletMixin(AetherHostedMixin(Idea))`, the one wallet app holding
 every credential kind — installed once by `Avatar.installDefaultLoadout`,
 body-bound). Reached via the MQL `reachable` pool filtered on
 `MixinApi.isCredentialWallet` + a **non-frozen** `payment` record
 (implant-first — the seed's on-person-first ordering puts the self-hosted
 leg before carried cards), so a reissued card is found in place of a
-revoked one. `openAccount` auto-links each new
+revoked one. Of several cards, one on an account the presenter owns comes
+first. `openAccount` auto-links each new
 account to the owner's wallet (first opened → active). `BankingApi`'s
 credential surface (`activeCredential` / `setActiveAccount` /
 `freezeCredential`) traffics in the `PaymentCredential` record; `issueCard`
 returns the card holder (`Stuff & CredentialWallet`).
 
 The **risk ladder + recourse**: cash = bearer, no recourse; implant =
-body-bound (not a carryable Thing); card = bearer, bounded by `freeze`
+body-bound (not a carryable Thing); card = its owner's alone (R28: a found or
+stolen one pays nobody), and bounded by `freeze`
 (report-lost → `frozen`, account/balance untouched, reissue via `issueCard`)
 and a per-credential `spendCap` (`authorize` refuses over-cap or frozen — a
 security cap, never a fee). Verbs: `pay` (the one flat top-level settlement
@@ -506,12 +508,12 @@ A price shown must be the amount that will be taken, so three reads answer
   linked account or `''`); `issueCard(accountId, capMinor, holder?)` now
   takes the holder the card is dealt into (the house card at hire).
   A linked business account is spendable through the ordinary `buy` — the
-  seat check lives at the link (`wallet use house`). ⭐ **A house card works
-  only for its holder** (money-sweep Q3): `settle` and `clearingLeg` decline
-  a card on a house's account unless the presenter `buysFor` that house
-  (`houseCardDeclines`, derived at the payment — no field on the
-  credential), and death unlinks it (`ConditionLogic.releaseHouseLinks`).
-  A personal card is untouched.
+  seat check lives at the link (`wallet use house`). ⭐ **A card works only for whoever it is
+  made out to** (money-sweep Q3, every card's since food-and-drink R28):
+  `settle` and `clearingLeg` decline one unless the presenter owns the
+  account or `buysFor` the house that does (`cardDeclines`, derived at the
+  payment — no field on the credential); death unlinks a house's
+  (`ConditionLogic.releaseHouseLinks`).
 
 ## Reporting consumers + the bar loop (Phase 5)
 

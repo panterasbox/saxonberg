@@ -13,7 +13,7 @@
 # the recognized-standing marker → the raised withdrawal quota) with the
 # Enclave-housing steer — the velvet cage in one gesture.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

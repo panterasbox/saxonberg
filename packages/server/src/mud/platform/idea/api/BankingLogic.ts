@@ -1649,6 +1649,9 @@ async function transferFeeFor(
  * — a revoked card is not a usable routing credential, so a reissued card is
  * found in its place even while the dead one is still carried.
  *
+ * ⭐ Of several, the one made out to THEM first (food-and-drink R28): a purchasing
+ * hand carries the house's card beside its own, and somebody else's found on the way.
+ *
  * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
  * shows the line to (a TPA node reads a travel card) names itself, and the
  * line shown to it is tried first.
@@ -1656,17 +1659,18 @@ async function transferFeeFor(
 function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
   const shown = (s: Stuff): PaymentCredential | undefined =>
     MixinApi.isCredentialWallet(s) ? s.presentCredential("payment", reader ?? null) : undefined;
-  const holder =
-    MqlApi.resolveMany("~person", {
-      // The settling actor is a Character (a CommandGiver); the static
-      // type at this seam is only `Stuff`.
-      commandGiver: actor as Stuff & CommandGiver,
-      scope: "~person",
-    }).stuff.find((s) => {
-      const pay = shown(s);
-      return !!pay && !pay.isFrozen();
-    }) ?? null;
-  return holder ? (shown(holder) ?? null) : null;
+  const cards = MqlApi.resolveMany("~person", {
+    // The settling actor is a Character (a CommandGiver); the static
+    // type at this seam is only `Stuff`.
+    commandGiver: actor as Stuff & CommandGiver,
+    scope: "~person",
+  }).stuff.flatMap((s) => {
+    const pay = shown(s);
+    return pay && !pay.isFrozen() ? [pay] : [];
+  });
+  const who = actor.getIdentityPath();
+  const own = who ? cards.find((c) => [...c.getLinkedAccounts()].some((id) => partyOf(id) === who)) : undefined;
+  return own ?? cards[0] ?? null;
 }
 
 /**
@@ -1808,7 +1812,7 @@ async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): P
     account &&
     credentialLegClears(cred, account, amount) &&
     !(await frozenReasonOf(account)) &&
-    !(await houseCardDeclines(payer, account))
+    !(await cardDeclines(payer, account))
   ) {
     return "credential";
   }
@@ -1980,9 +1984,9 @@ async function settleLegs(
       "BankingLogic.settle: the credential declined (frozen or over its cap)",
     );
   }
-  // A house's account pays only for someone who buys for the house — a
-  // refusal the player reads (its row), never an engine error.
-  if (await houseCardDeclines(payer, routingAccount)) {
+  // Somebody else's card, or a house's they don't buy for — a refusal the
+  // player reads (its row), never an engine error.
+  if (await cardDeclines(payer, routingAccount)) {
     throw new Refusal("house-card-declined");
   }
   {
@@ -2291,21 +2295,18 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
 }
 
 /**
- * ⭐⭐ **The house card works only for its holder** (money-sweep Q3) — DERIVED
- * at the moment it is presented, never a field on the card: a credential
- * routing to a house's account pays only for somebody who buys for that
- * house (a `purchases` seat, or its proprietor — `buysFor`). A card lifted
- * off a corpse, found on a floor or handed to a friend pays nothing. A
- * personal account is untouched; a house that is not resident cannot be
- * asked, and its card pays as before.
+ * ⭐⭐ **A card is made out to one person** (food-and-drink R28; money-sweep Q3 for
+ * the house's) — DERIVED at the moment it is presented, never a field on the card:
+ * the account knows its owner. It pays for that owner, or for somebody who buys for
+ * the house that owns it (a `purchases` seat, or its proprietor — `buysFor`). A card
+ * lifted off a corpse, found on a floor or handed to a friend pays nothing.
  */
-async function houseCardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
+async function cardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
   const owner = (await accountByIdImpl(accountId))?.owner ?? "";
-  if (!owner || PlayerApi.isAvatarIdentityPath(owner)) return false;
-  const house = StuffApi.findByTemplatePath(owner);
-  if (!house || !MixinApi.isBusiness(house)) return false;
+  // No such account: there is nothing in it, and that is what refuses.
+  if (!owner || owner === payer.getIdentityPath()) return false;
   if (!MixinApi.isEmployed(payer)) return true;
-  return !(await payer.buysFor()).some((b) => b === house);
+  return !(await payer.buysFor()).some((b) => b.getIdentityPath() === owner);
 }
 
 async function payDrawImpl(
@@ -2963,7 +2964,7 @@ async function mayReissueOn(accountId: string, asker: Stuff | null): Promise<boo
   if (owner === actingActorKey()) return true;
   if (PlayerApi.isAvatarIdentityPath(owner)) return false;
   const house = StuffApi.findByTemplatePath(owner);
-  return !!house && MixinApi.isBusiness(house) && !(await houseCardDeclines(asker, accountId));
+  return !!house && MixinApi.isBusiness(house) && !(await cardDeclines(asker, accountId));
 }
 
 /**

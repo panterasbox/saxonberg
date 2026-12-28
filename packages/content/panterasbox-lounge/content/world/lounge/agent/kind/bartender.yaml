@@ -1,8 +1,8 @@
 # A bartender of Dave's Bar with no clothes of their own yet — one plain work
 # outfit: a work shirt over the person kind's trousers, shoes and jumper
-# (culture-language W8). Tolla dresses herself; the other four extend this.
+# (culture-language W8), and somebody who banks what they earn. Tolla dresses herself; the other four extend this.
 abstract: true
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   costume:
     - { template: /stuff/thing/clothes/work-shirt, as: shirt }

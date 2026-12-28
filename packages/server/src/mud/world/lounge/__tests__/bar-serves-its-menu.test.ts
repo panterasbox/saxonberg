@@ -206,25 +206,25 @@ describe('⭐ the day’s juice', () => {
 });
 
 describe('⭐ a finished glass goes on the bar', () => {
-  function finished(room: Place): { wren: NPC; glass: Receptacle; said: string[]; typed: string[] } {
+  function finished(room: Place): { wren: NPC; glass: Receptacle; typed: string[] } {
     const wren = makeStuffAtPath(() => new NPC(), `/test/bar-menu/wren-${room.stuffId}`) as NPC;
     ContainmentApi.move(wren as never, room as never);
     const glass = makeStuff(() => new Receptacle());
     glass.setShortDescription('wine glass');
     vi.spyOn(wren, 'getCarriedContents').mockReturnValue([glass]);
     const held = vi.spyOn(glass, 'getContainer').mockReturnValue(wren as never);
-    const [said, typed]: string[][] = [[], []];
-    vi.spyOn(wren, 'emoteFree').mockImplementation((t: string) => void said!.push(t));
+    const typed: string[] = [];
     vi.spyOn(wren, 'forceCommand').mockImplementation(async (line: string) => {
-      typed!.push(line);
+      typed.push(line);
+      // What the verb itself does with it.
+      const on = /^put \S+ on #(\S+)$/.exec(line)?.[1];
+      if (on) {
+        held.mockRestore();
+        ContainmentApi.move(glass, StuffApi.findById(on) as never);
+      }
       return undefined as never;
     });
-    const move = ContainmentApi.move.bind(ContainmentApi);
-    vi.spyOn(ContainmentApi, 'move').mockImplementation(((what: never, to: never) => {
-      held.mockRestore();
-      move(what, to);
-    }) as never);
-    return { wren, glass, said: said!, typed: typed! };
+    return { wren, glass, typed };
   }
 
   beforeEach(() => {
@@ -232,16 +232,15 @@ describe('⭐ a finished glass goes on the bar', () => {
     StuffApi.clearAll();
   });
 
-  it('others read it set down, and it is loose in the room for whoever clears it', async () => {
+  it('⭐ by the verb anybody uses (R29), and it is loose in the room for whoever clears it', async () => {
     const bar = makeStuffAtPath(() => new Place(), '/test/bar-menu/room');
     const counter = makeStuff(() => new AttendancePoint());
     counter.setShortDescription('bar');
     counter.setRegister('definite');
     ContainmentApi.move(counter as never, bar as never);
-    const { wren, glass, said, typed } = finished(bar);
+    const { wren, glass, typed } = finished(bar);
     await wren.haveServing({ thing: glass, eaten: false });
-    expect(said).toEqual(['sets a wine glass on the bar.']);
-    expect(typed).toEqual([`drink #${glass.stuffId}`]);
+    expect(typed).toEqual([`drink #${glass.stuffId}`, `put #${glass.stuffId} on #${counter.stuffId}`]);
     expect(glass.getPlacement()?.host).toBe(counter);
     // What the bussing beat walks.
     expect(bar.getContents()).toContain(glass);
@@ -256,9 +255,8 @@ describe('⭐ a finished glass goes on the bar', () => {
   });
 
   it('with no counter there, it is set down as it always was', async () => {
-    const { wren, glass, said, typed } = finished(makeStuffAtPath(() => new Place(), '/test/bar-menu/yard'));
+    const { wren, glass, typed } = finished(makeStuffAtPath(() => new Place(), '/test/bar-menu/yard'));
     await wren.haveServing({ thing: glass, eaten: false });
-    expect(said).toEqual([]);
     expect(typed).toEqual([`drink #${glass.stuffId}`, `drop #${glass.stuffId}`]);
   });
 });

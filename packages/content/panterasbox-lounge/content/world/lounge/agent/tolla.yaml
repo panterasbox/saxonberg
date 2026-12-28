@@ -6,7 +6,7 @@
 # while letting Dave believe her ideas were his. Built from data: class
 # Cast + behaviors, no bespoke code.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   name: Tolla Ninthall
   keywords: [tolla, ninthall, dwarf, bartender]

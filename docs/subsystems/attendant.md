@@ -154,7 +154,7 @@ and should not be until a third consumer asks for it.
 
 ## A service point is a counter (food-and-drink R22)
 
-`AttendancePoint` takes things on it (`PlacingMixin`): `put glass on bar`. An NPC done with a drink at one sets the glass
-there (*sets a wine glass on the bar.*, `NPC.clearAway`) and drops it only where there is no counter. What lies on it is
+`AttendancePoint` takes things on it (`PlacingMixin`): `put glass on bar`. An NPC done with a drink at one puts the glass
+there by the same `put`, and the room reads `put`'s own line (`Patron.clearAway`); it drops it only where there is no counter. What lies on it is
 still loose in the room, so the bussing beat finds it.
 

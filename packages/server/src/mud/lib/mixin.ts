@@ -700,6 +700,7 @@ export const Mixins = {
   // The derived taste reading, projected through the taster's own
   // competence in the discipline that MADE the thing.
   Palate: 'PalateMixin',
+  Patron: 'PatronMixin',
   Thermal: 'ThermalMixin',
   ThermalRegulation: 'ThermalRegulationMixin',
   // ⭐ Sleep pressure on the body's own clock (organism-sleep) — the
