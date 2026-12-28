@@ -724,6 +724,11 @@ additive and mechanical: one line in `PrimaryAvatar.yaml`'s `installedApps`, one
 in `Cards.ts`, one new arm in `CardPayload`. If inbox lands first, `BooksApp` inherits `notify` and the two fields
 `App` gains and uses neither. inbox's verbs (`notifications`, `messages`, `log`) collide with none of ours.
 
+- **Inbox, from its own session (2026-12-28):** no conflict. `App`'s constructor and lifecycle do not change; it gains
+  `notify()`, two saved fields (its level, its forwarding) and two row fields, `notifications` and `opens`. The bell's Phone
+  tab becomes the phone's home screen with a tile per app, and `opens` names the command a tile runs: whichever build lands
+  second adds `opens: books` to the Books row. Without it the tile lists the app's commands.
+
 ## Risks & opens
 
 1. **The read gate change (D4)** is a security path sweep-2 has just rewritten. A mistake opens private drafts or
