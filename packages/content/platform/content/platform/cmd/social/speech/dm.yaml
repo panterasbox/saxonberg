@@ -16,11 +16,12 @@ help: |
   A `dm` needs something that reaches past the room — a phone in your
   hand or ready, switched on, with Messages installed. When it can't go,
   it is held, never lost: you're told why and how to fix it, and it
-  goes the moment you can send. Messages to you that couldn't arrive
-  wait the same way, under "While you were away…".
+  goes the moment you can send. A message to you that your phone couldn't
+  show you waits, unread, in `messages`, and you're told how many waited
+  when the phone works again.
 
-  Asleep, a phone needs eyes: what you send and what comes in wait
-  until you wake. An implant, a worn headset, or being attuned by
+  Asleep, a phone needs eyes: what you send is held until you wake, and
+  what comes in waits in `messages`. An implant, a worn headset, or being attuned by
   nature needs none — you can `dm` in your sleep.
 examples:
   - cmd: dm alice bob the plan is set

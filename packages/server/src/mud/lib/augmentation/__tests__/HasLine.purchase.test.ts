@@ -29,6 +29,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { Idea } from '../../stuff/Idea';
 import { Refusal } from '../../errors';
 import { StuffApi } from '../../../api/stuff';
+import { SocialApi } from '../../../api/social';
 import { AppApi } from '../../../api/app';
 import { BankingApi } from '../../../api/banking';
 import { TemplateApi } from '../../../api/template';
@@ -104,6 +105,7 @@ beforeEach(() => {
   vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('zorkmid' as never);
   vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
   vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
+  vi.spyOn(SocialApi, 'clearApp').mockResolvedValue(undefined);
   vi.spyOn(TemplateApi, 'appStore').mockReturnValue({
     published: async () => STORE,
     lookup: async (typed: string) => {

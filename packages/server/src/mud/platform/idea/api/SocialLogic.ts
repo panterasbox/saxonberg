@@ -35,7 +35,13 @@ import { SerialQueue } from "../../../lib/SerialQueue";
 import { Mixins } from "../../../lib/mixin";
 import { BLOCKED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
 import { Notice, type NoticeFact, type NoticeList, type NoticeRecord } from "../../../lib/social/Notice";
-import { NewsKind } from "../../../lib/social/NewsKind";
+import { NewsKind, type NewsLevel } from "../../../lib/social/NewsKind";
+import { AppNotifications } from "../../../lib/social/AppNotifications";
+import { Template } from "../../../lib/stuff/Template";
+import { TemplatePaths } from "../../../lib/paths";
+import type { AetherHosted } from "../../../lib/augmentation/AetherHosted";
+import type { HasLine } from "../../../lib/augmentation/HasLine";
+import App from "../App";
 import { User } from "../../../lib/identity/User";
 import { AVATAR_IDENTITY_PREFIX } from "../../../lib/character/Estate";
 import type { StoredDocument } from "../../../lib/document/StoredDocument";
@@ -864,6 +870,28 @@ export interface NoticeSpec {
   keep?: boolean;
 }
 
+/**
+ * What an app tells one person (`SocialApi.notification`; the inbox build,
+ * D7): which app, which of the notifications its row declares, and the facts
+ * that one's words need. The rest is a message's alone.
+ */
+export interface NotificationSpec {
+  /** The app's row path. */
+  app: string;
+  /** One of that row's `notifications`. */
+  key: string;
+  facts: Readonly<Record<string, NoticeFact>>;
+  /** The sender's identity path, when a person sent it. */
+  from?: string;
+  /** How the list names the sender: that person as the recipient knows them, or a business. */
+  who?: string;
+  /** The sender's own line already showed it to them (a direct message): filed read, and not told again. */
+  shown?: boolean;
+}
+
+/** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
+export type PhoneReadAnswer = { ok: true; marked: number; entry: Notice | null } | null;
+
 /** `inbox read`'s answer: how many entries were marked, or why none was. */
 export type InboxReadAnswer = { ok: true; marked: number } | ActRefusal<'inbox-no-entry', { which: string }>;
 
@@ -994,11 +1022,16 @@ async function admittedKind(recipient: string, spec: NoticeSpec, caller: unknown
   if (recipient === "" || isPath !== (kind.getScope() === "character")) {
     return deny(`'${spec.kind}' is the ${kind.getScope()}'s, and '${recipient}' names ${isPath ? "a character" : "no character"}`);
   }
-  for (const [name, value] of Object.entries(spec.facts)) {
-    if (typeof value === "string" || (typeof value === "number" && Number.isFinite(value))) continue;
-    throw new TypeError(`SocialApi.notice: the fact '${name}' of '${spec.reason}' is neither words nor a number`);
-  }
+  assertFacts(spec.reason, spec.facts);
   return kind;
+}
+
+/** An entry keeps words and numbers, never a live thing. */
+function assertFacts(reason: string, facts: Readonly<Record<string, unknown>>): void {
+  for (const [name, value] of Object.entries(facts)) {
+    if (typeof value === "string" || (typeof value === "number" && Number.isFinite(value))) continue;
+    throw new TypeError(`the fact '${name}' of '${reason}' is neither words nor a number`);
+  }
 }
 
 /**
@@ -1017,20 +1050,20 @@ function isProducer(producer: string, caller: unknown, spec: NoticeSpec): boolea
 
 /** A stored entry's data as a notice, or null when it is not one. */
 function noticeOf(data: Record<string, unknown>): Notice | null {
-  const { n, list, kind, reason, facts, at, readAt } = data;
-  if (typeof n !== "number" || typeof at !== "number") return null;
-  if (typeof kind !== "string" || typeof reason !== "string") return null;
+  const { n, list, reason, facts, at, readAt } = data;
+  if (typeof n !== "number" || typeof at !== "number" || typeof reason !== "string") return null;
+  // An inbox entry is of a kind; a phone entry is an app's.
+  if (typeof (list === "phone" ? data.app : data.kind) !== "string") return null;
   if (!(LISTS as readonly unknown[]).includes(list)) return null;
   if (typeof facts !== "object" || facts === null || Array.isArray(facts)) return null;
   const record: NoticeRecord = {
     n,
     list: list as NoticeList,
-    kind,
     reason,
     facts: { ...(facts as Record<string, NoticeFact>) },
     at,
   };
-  for (const k of ["account", "from", "place", "thread", "excerpt"] as const) {
+  for (const k of ["kind", "app", "key", "who", "account", "from", "place", "thread", "excerpt"] as const) {
     const v = data[k];
     if (typeof v === "string") record[k] = v;
   }
@@ -1122,17 +1155,46 @@ async function accountEntries(account: string): Promise<Filed[]> {
   return kept;
 }
 
-/** Everything `holder` was told: their own inbox and their account's entries, newest first. */
+/** The apps running on `holder`'s line, by row path. */
+function hostedApps(holder: Stuff | null): Map<string, App> {
+  const out = new Map<string, App>();
+  if (holder === null || !MixinApi.isAetherHost(holder)) return out;
+  for (const app of holder.getHostedApps()) {
+    const at = app.getTemplatePath();
+    if (at !== null && app instanceof App) out.set(at, app);
+  }
+  return out;
+}
+
+/**
+ * What the apps told the person whose home this is, newest first: all of it,
+ * or one app's. The one list the phone and `messages` read (D1, D8).
+ */
+async function phoneEntries(home: string, app: string | null): Promise<Filed[]> {
+  const all = await listIn(home, "phone");
+  return app === null ? all : all.filter((f) => f.notice.getApp() === app);
+}
+
+/**
+ * Everything `holder` was told: their own inbox, their account's entries, and
+ * ⭐ what an app they forward has said since they forwarded it (D2). A
+ * forwarded entry is the phone's own document, shown in both lists: read in
+ * either, it is read. Newest first.
+ */
 async function inboxEntries(holder: Stuff): Promise<Filed[]> {
   const home = ParcelApi.homePathFor(holder.getIdentityPath());
   if (home === null) return [];
   const account = accountOf(holder);
-  const [own, shared] = await Promise.all([
+  const apps = hostedApps(holder);
+  const forwards = [...apps.values()].some((a) => a.isForwarded());
+  const [own, shared, phone] = await Promise.all([
     listIn(home, "inbox"),
     account === null ? Promise.resolve([]) : accountEntries(account),
+    forwards ? phoneEntries(home, null) : Promise.resolve([]),
   ]);
   const here = new Set(own.map((f) => f.path));
-  return [...own, ...shared.filter((f) => !here.has(f.path))].sort(newestFirst);
+  const forwarded = phone.filter((f) => apps.get(f.notice.getApp() ?? "")?.isForwarded(f.notice.getAt()) === true);
+  return [...own, ...shared.filter((f) => !here.has(f.path)), ...forwarded].sort(newestFirst);
 }
 
 /**
@@ -1142,18 +1204,20 @@ async function inboxEntries(holder: Stuff): Promise<Filed[]> {
  * a name (`from` present) names whoever knows them by it. An entry whose row
  * is gone is left out and said, never shown blank.
  */
-async function worded(holder: Stuff, entries: readonly Filed[]): Promise<Filed[]> {
+async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<Filed[]> {
   const out: Filed[] = [];
   for (const f of entries) {
     const record = f.notice.toRecord();
-    const known = record.from !== undefined && MixinApi.isBeliefStore(holder) ? holder.knownNameOf(record.from) : null;
-    const facts =
-      known && record.facts.who !== undefined
-        ? { ...record.facts, who: `${known.charAt(0).toUpperCase()}${known.slice(1)}` }
-        : record.facts;
-    const words = await CommandApi.wordReason(record.reason, facts);
+    const name =
+      record.from !== undefined && holder !== null && MixinApi.isBeliefStore(holder) ? holder.knownNameOf(record.from) : null;
+    if (name) {
+      const known = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+      if (record.who !== undefined) record.who = known;
+      if (record.facts.who !== undefined) record.facts = { ...record.facts, who: known };
+    }
+    const words = await CommandApi.wordReason(record.reason, record.facts);
     if (words === null) sayDefect(f.path, `no reason row '${record.reason}' words this notice; it is not shown`);
-    else out.push({ path: f.path, notice: f.notice.wordedAs(words.line) });
+    else out.push({ path: f.path, notice: new Notice(record, words.line) });
   }
   return out;
 }
@@ -1161,13 +1225,16 @@ async function worded(holder: Stuff, entries: readonly Filed[]): Promise<Filed[]
 /** What the inbox subscription shows `holder`: unread in each list, and how many name them. */
 async function inboxStateFor(holder: Stuff): Promise<InboxState> {
   const home = ParcelApi.homePathFor(holder.getIdentityPath());
-  if (home === null) return { unread: 0, mentions: 0, phone: 0, alerts: 0 };
-  const [inbox, phone] = await Promise.all([inboxEntries(holder), listIn(home, "phone")]);
+  if (home === null) return { unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 };
+  const [inbox, phone] = await Promise.all([inboxEntries(holder), phoneEntries(home, null)]);
   const unread = inbox.filter((f) => f.notice.isUnread());
+  const waiting = phone.filter((f) => f.notice.isUnread());
   return {
     unread: unread.length,
     mentions: unread.filter((f) => f.notice.getKind() === MENTIONS || f.notice.getKind() === REPLIES).length,
-    phone: phone.filter((f) => f.notice.isUnread()).length,
+    phone: waiting.length,
+    // A forwarded entry is in both lists, and is one thing unread.
+    total: new Set([...unread, ...waiting].map((f) => f.path)).size,
     // Security alerts are read from the releases (the inbox build, W6): none yet.
     alerts: 0,
   };
@@ -1297,10 +1364,7 @@ async function tellNow(to: Recipient, kind: NewsKind, notice: Notice): Promise<v
   const record = notice.toRecord();
   const words = await CommandApi.wordReason(record.reason, record.facts);
   if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
-  const tags = [
-    ...(kind.getDefault() === "toast" ? [MessageApi.Tags.Attention.Toast] : []),
-    MessageApi.Tags.Privacy.Private,
-  ];
+  const tags = noticeTags(kind.getDefault());
   for (const body of listening) {
     MessageApi.scene(body).topic(INBOX_TOPIC).tags(tags).toSelf(notice.wordedAs(words.line).sentence()).send();
   }
@@ -1311,18 +1375,8 @@ async function inboxOfImpl(holder: Stuff): Promise<Notice[]> {
   return (await worded(holder, await inboxEntries(holder))).map((f) => f.notice);
 }
 
-/** See {@link SocialLogic.markInboxRead}. */
-async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxReadAnswer> {
-  let targets: Filed[];
-  if (which === "all") {
-    targets = (await inboxEntries(holder)).filter((f) => f.notice.isUnread());
-  } else {
-    // `<#>` is the listing's number — newest first, from 1 (G8).
-    const listed = await worded(holder, await inboxEntries(holder));
-    const entry = /^[1-9]\d*$/.test(which) ? listed[Number(which) - 1] : undefined;
-    if (entry === undefined) return { ok: false, reason: "inbox-no-entry", facts: { which } };
-    targets = [entry];
-  }
+/** Mark each of `targets` read, in the turn of the home that keeps it. */
+async function markRead(targets: readonly Filed[]): Promise<void> {
   const readAt = Date.now();
   for (const at of targets) {
     if (!at.notice.isUnread()) continue;
@@ -1333,10 +1387,144 @@ async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxRea
       if (now !== null && now.isUnread()) await refile({ path: at.path, notice: now }, { readAt });
     });
   }
+}
+
+/** The entry a listing numbers `which` (newest first, from 1; G8), or undefined. */
+function numbered(listed: readonly Filed[], which: string): Filed | undefined {
+  return /^[1-9]\d*$/.test(which) ? listed[Number(which) - 1] : undefined;
+}
+
+/** See {@link SocialLogic.markInboxRead}. */
+async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxReadAnswer> {
+  let targets: Filed[];
+  if (which === "all") {
+    targets = (await inboxEntries(holder)).filter((f) => f.notice.isUnread());
+  } else {
+    const entry = numbered(await worded(holder, await inboxEntries(holder)), which);
+    if (entry === undefined) return { ok: false, reason: "inbox-no-entry", facts: { which } };
+    targets = [entry];
+  }
+  await markRead(targets);
   // An account's entry read here is read on every character it is shown to.
   const account = targets.some((f) => f.notice.toRecord().account !== undefined) ? accountOf(holder) : null;
   await pokeInboxes(account === null ? [holder] : PlayerApi.avatarsOfUser(account));
   return { ok: true, marked: targets.length };
+}
+
+/* ── the phone's list (the inbox build, D7, D8) ── */
+
+/**
+ * See {@link SocialLogic.notification}. ⭐ The words are read off the app's
+ * ROW, here and now: neither the caller nor a running instance says what its
+ * notification is worded by (P29).
+ */
+async function notificationImpl(identity: string, spec: NotificationSpec): Promise<void> {
+  const row = await Template.findByPath(spec.app);
+  const data = (row?.data ?? {}) as Record<string, unknown>;
+  const declared = new AppNotifications(spec.app, data.notifications).named(spec.key);
+  if (declared === null) throw new TypeError(`SocialApi.notification: '${spec.app}' declares no notification '${spec.key}'`);
+  assertFacts(declared.reason, spec.facts);
+  // An NPC has no line, a guest keeps no list, and nobody messages themself.
+  const home = PlayerApi.isAvatarIdentityPath(identity) ? ParcelApi.homePathFor(identity) : null;
+  if (home === null || identity === spec.from) return;
+  const loaded = loadedAvatar(identity);
+  const body = loaded === null ? null : bodyInUse(loaded);
+  if (spec.from !== undefined) {
+    const sender = StuffApi.findByIdentityPath(spec.from)[0] ?? null;
+    if (await blocksSender(identity, sender, spec.from)) return;
+    // An ignored sender's line is dropped before anything asks about it, and
+    // is not kept either: nobody is told they were ignored.
+    if (sender !== null && loaded !== null && MixinApi.isContacts(loaded) && loaded.ignores(sender)) return;
+  }
+  // ⭐ Only somebody who has the app: one uninstalled since says nothing.
+  const app = body === null ? null : (hostedApps(body).get(spec.app) ?? null);
+  if (body !== null && app === null) return;
+  const line = body !== null && MixinApi.isHasLine(body) ? body : null;
+  const canShow = line !== null && line.canBeShown();
+  const level = app?.getNotifyLevel() ?? "quiet";
+  const at = Date.now();
+  const shown = spec.shown ?? (canShow && level !== "quiet");
+  const filed = await fileEntry(
+    { identity, home, account: null, bodies: loaded === null ? [] : [loaded] },
+    {
+      list: "phone",
+      app: spec.app,
+      key: spec.key,
+      reason: declared.reason,
+      facts: { ...spec.facts },
+      ...(spec.who !== undefined ? { who: spec.who } : {}),
+      ...(spec.from !== undefined ? { from: spec.from } : {}),
+      at,
+      ...(shown ? { readAt: at } : {}),
+    },
+  );
+  if (line === null || app === null || loaded === null) return;
+  if (shown && spec.shown !== true) await showNow(line, app, filed, level);
+  // Somebody away is told the count as they sign in, not by the phone.
+  if (!canShow && !(MixinApi.isHasInteractive(line) && !line.isConnected())) line.noteWaiting(at);
+  await pokeInboxes([loaded]);
+}
+
+/** `Calendar: <its words>`, or `Message from Dave's Bar: <the message>`: one use of the line, like a message read. */
+async function showNow(line: Stuff & HasLine, app: Stuff & AetherHosted, filed: Notice, level: NewsLevel): Promise<void> {
+  const [entry] = await worded(line, [{ path: app.getTemplatePath() ?? "", notice: filed }]);
+  if (entry === undefined) return;
+  const { notice } = entry;
+  const who = notice.getSender();
+  const said =
+    who === null ? Mml.compose`${app.getAppName()}: ${notice.line()}` : Mml.compose`Message from ${who}: ${notice.line()}`;
+  line.spendLineUse();
+  MessageApi.scene(line).topic("session.notice").tags(noticeTags(level)).toSelf(said).send();
+}
+
+/** A person's own line is private; one they want to pop up says so. */
+function noticeTags(level: NewsLevel): string[] {
+  return [...(level === "toast" ? [MessageApi.Tags.Attention.Toast] : []), MessageApi.Tags.Privacy.Private];
+}
+
+/** The body somebody plays now, at `identity`. */
+function playedBody(identity: string): Stuff | null {
+  const loaded = loadedAvatar(identity);
+  return loaded === null ? null : bodyInUse(loaded);
+}
+
+/** See {@link SocialLogic.phoneList}. */
+async function phoneListImpl(identity: string, app: string | null): Promise<Notice[]> {
+  const home = ParcelApi.homePathFor(identity);
+  if (home === null) return [];
+  return (await worded(playedBody(identity), await phoneEntries(home, app))).map((f) => f.notice);
+}
+
+/** See {@link SocialLogic.readPhone}. */
+async function readPhoneImpl(identity: string, which: string, app: string | null): Promise<PhoneReadAnswer> {
+  const home = ParcelApi.homePathFor(identity);
+  const entries = home === null ? [] : await phoneEntries(home, app);
+  let targets: Filed[];
+  let entry: Notice | null = null;
+  if (which === "all") targets = entries.filter((f) => f.notice.isUnread());
+  else {
+    const one = numbered(await worded(playedBody(identity), entries), which);
+    if (one === undefined) return null;
+    targets = [one];
+    entry = one.notice;
+  }
+  await markRead(targets);
+  const body = loadedAvatar(identity);
+  if (body !== null) await pokeInboxes([body]);
+  return { ok: true, marked: targets.length, entry };
+}
+
+/** See {@link SocialLogic.clearApp}. */
+async function clearAppImpl(identity: string, app: string): Promise<void> {
+  const home = ParcelApi.homePathFor(identity);
+  if (home === null) return;
+  await inboxWrites.run(home, async () => {
+    for (const f of filedOf(await DocumentApi.listKept(NOTICE_KIND, folderOf(home, "phone")))) {
+      if (f.notice.getApp() === app) await DocumentApi.deleteKept(NOTICE_KIND, f.path);
+    }
+  });
+  const body = loadedAvatar(identity);
+  if (body !== null) await pokeInboxes([body]);
 }
 
 /** See {@link SocialLogic.inboxDigest}. */
@@ -1523,6 +1711,30 @@ export class SocialLogic extends ApiLogic {
   @CallSecurity(SocialApiCallers)
   public notice(recipient: string, spec: NoticeSpec, caller: unknown): Promise<void> {
     return noticeImpl(recipient, spec, caller);
+  }
+
+  /** See {@link SocialApi.notification}. */
+  @CallSecurity(SocialApiCallers)
+  public notification(identity: string, spec: NotificationSpec): Promise<void> {
+    return notificationImpl(identity, spec);
+  }
+
+  /** See {@link SocialApi.phoneList}. */
+  @CallSecurity(SocialApiCallers)
+  public phoneList(identity: string, app: string | null): Promise<Notice[]> {
+    return phoneListImpl(identity, app);
+  }
+
+  /** See {@link SocialApi.readPhone}. */
+  @CallSecurity(SocialApiCallers)
+  public readPhone(identity: string, which: string, app: string | null): Promise<PhoneReadAnswer> {
+    return readPhoneImpl(identity, which, app);
+  }
+
+  /** See {@link SocialApi.clearApp}. */
+  @CallSecurity(SocialApiCallers)
+  public clearApp(identity: string, app: string): Promise<void> {
+    return clearAppImpl(identity, app);
   }
 
   /** What the person was told, newest first — their own and their account's, kept to the list's bounds (G10). */

@@ -20,6 +20,10 @@ import type { Money } from "../lib/banking/Money";
 import type { BurdenBand } from "../lib/encumbrance/LoadBearing";
 import type { Mml } from "./mml";
 import type { GroupRef } from "../lib/social/GroupProvider";
+import type { Notice } from "../lib/social/Notice";
+import type { Stuff } from "../lib/stuff/Stuff";
+import { Mixins } from "../lib/mixin";
+import { TemplatePaths } from "../lib/paths";
 import type {
   NotifyRule,
   ResolvedRule,
@@ -30,7 +34,7 @@ import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
 import type { PresenceStatus, RosterRow } from "@saxonberg/types";
-import { SocialLogic, type NoticeSpec } from "../platform/idea/api/SocialLogic";
+import { SocialLogic, type NoticeSpec, type NotificationSpec, type PhoneReadAnswer } from "../platform/idea/api/SocialLogic";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
@@ -39,7 +43,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, NotificationSpec, PhoneReadAnswer };
 
 /**
  * ⭐ Who may file news at all (the inbox build, D6, check 1): a **module**,
@@ -57,6 +61,49 @@ const NoticeCallers = SecurityPolicies.AllOf(
       SecurityPolicies.FromModule("/lib/script/**", { includeSubclasses: true }),
       SecurityPolicies.FromModule("/lib/command/CommandController#CommandController", { includeSubclasses: true }),
     ),
+  ),
+);
+
+/** The person at `args[0]` (an identity path), asking for themself through their own line. */
+const TheirOwnLine = SecurityPolicies.FromMixin(Mixins.HasLine, {
+  where: (caller, _target, _method, args) => {
+    const own = (caller as Stuff).getIdentityPath();
+    return own !== null && args[0] === own;
+  },
+});
+
+/** `args[1]` names the Messages app: what the kernel and a message's sender may file, and nothing else. */
+const OnMessages = SecurityPolicies.Custom(
+  (_caller, _target, _method, args) => (args?.[1] as NotificationSpec | undefined)?.app === TemplatePaths.messagesApp,
+  'OnMessages',
+);
+
+/**
+ * ⭐ Who may put an entry on a phone's list (the inbox build, D7), each
+ * bounded by its arguments:
+ *   (a) the person's own line, for an app on it: reached only through
+ *       `HasLine.takeNotification`, which admits only the app itself;
+ *   (b) the kernel's own message producers, on Messages alone;
+ *   (c) a message's sender, on Messages alone and in their own name.
+ */
+const NotificationCallers = SecurityPolicies.AnyOf(
+  TheirOwnLine,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
+    ),
+    OnMessages,
+  ),
+  SecurityPolicies.AllOf(
+    SecurityPolicies.FromMixin(Mixins.Comms, {
+      where: (caller, _target, _method, args) => {
+        const own = (caller as Stuff).getIdentityPath();
+        return own !== null && (args[1] as NotificationSpec | undefined)?.from === own;
+      },
+    }),
+    OnMessages,
   ),
 );
 
@@ -246,6 +293,38 @@ export class SocialApi {
     // The caller is named HERE, from the frame, and handed on: past this
     // face every caller is this Api, and a producer never says who it is.
     return logic().notice(recipient, spec, ExecutionContextApi.getCaller());
+  }
+
+  /**
+   * ⭐ File one entry on the phone's list of the person at `identity` (the
+   * inbox build, D7, D8), online or not: `spec.app` tells them `spec.key`, one
+   * of the notifications that app's row declares and words. An undeclared key
+   * throws. Whoever is playing is shown it at once as they set that app, when
+   * their line can show it; else it waits, unread. Nothing is filed for an
+   * NPC, a guest, the sender themself, somebody who blocks or ignores the
+   * sender, or a person at play without the app.
+   */
+  @CallSecurity(NotificationCallers)
+  public static notification(identity: string, spec: NotificationSpec): Promise<void> {
+    return logic().notification(identity, spec);
+  }
+
+  /** What the apps told the person at `identity`, newest first: all of them, or `app`'s alone. Asked by their own line. */
+  @CallSecurity(TheirOwnLine)
+  public static phoneList(identity: string, app: string | null): Promise<Notice[]> {
+    return logic().phoneList(identity, app);
+  }
+
+  /** Mark read the entry that list numbers `which` (from 1), or `all` the unread ones; null for a number it does not show. */
+  @CallSecurity(TheirOwnLine)
+  public static readPhone(identity: string, which: string, app: string | null): Promise<PhoneReadAnswer> {
+    return logic().readPhone(identity, which, app);
+  }
+
+  /** `app` was uninstalled from the line of the person at `identity`: what it told them goes with it. */
+  @CallSecurity(TheirOwnLine)
+  public static clearApp(identity: string, app: string): Promise<void> {
+    return logic().clearApp(identity, app);
   }
 
 }

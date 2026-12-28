@@ -21,9 +21,13 @@ export default class InboxListController extends CommandController<CommandModel>
     const now = Date.now();
     const unread = notices.filter((n) => n.isUnread()).length;
     const lines = notices.map((n, i) => {
+      // ⭐ A forwarded entry says which app it came from.
+      const app = n.getApp();
+      const line =
+        app === null ? n.line() : Mml.compose`${MixinApi.isHasLine(giver) ? giver.nameOf(app) : app}, from your phone: ${n.signedLine()}`;
       const excerpt = n.getExcerpt();
       const tail = excerpt === null ? '' : `      "${excerpt}"`;
-      return Mml.compose`${String(i + 1)} ${n.isUnread() ? '●' : ' '} ${n.line()} · ${n.age(now)}${tail}`.toString();
+      return Mml.compose`${String(i + 1)} ${n.isUnread() ? '●' : ' '} ${line} · ${n.age(now)}${tail}`.toString();
     });
     say(Mml.compose`\nInbox — ${String(unread)} unread\n${Mml.fromMarkup(lines.join('\n'))}\n`);
   }

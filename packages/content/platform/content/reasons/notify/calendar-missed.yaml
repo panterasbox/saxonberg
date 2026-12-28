@@ -1,0 +1,7 @@
+# On your phone's list: something on your calendar came when nobody could
+# show it to you. `when` is its hour, for an entry that has one.
+topic: session.notice
+facts:
+  what: text
+  when: text?
+says: "You missed a reminder: {{ what }}{% if when %}, {{ when }}{% endif %}."

@@ -1,0 +1,42 @@
+# notifications — what the apps on your line told you (the inbox build, D8).
+# The person's verb, afforded by `HasLineMixin`: the list is the line's, and
+# any carrier that works shows it. Why it cannot be read now is the line's
+# answer, never this view's.
+verbs: [notifications]
+category: device
+controller: /platform/idea/cmd/device/notifications/NotificationsListController
+description: "What your apps told you, newest first, unread marked"
+help: |
+  What the apps on your line told you: a message, an answer to an
+  application, a reminder nobody could show you, whatever an app you
+  installed has to say. Newest first, numbered, the unread ones marked with
+  a dot. `messages` lists the messages alone.
+
+  The list is on your line, not on your phone, so losing a phone loses
+  nothing. Reading it takes something that shows your line: a phone, an
+  implant. When none of yours works you are told which, and what to do.
+
+  `notifications read 2` prints the second and marks it read;
+  `notifications read all` marks every one. `notify level <app>` sets how an
+  app reaches you, and uninstalling an app clears what it told you. The list
+  keeps its last 500, and one you have read drops after 30 days.
+examples:
+  - cmd: notifications
+    note: Read what your apps told you
+  - cmd: notifications read 2
+    note: Read the second one, and mark it read
+subcommands:
+  read:
+    controller: /platform/idea/cmd/device/notifications/NotificationsReadController
+    description: "Mark read: one by its number, or all of them"
+    help: |
+      `notifications read <#>` prints one and marks it read; the number is
+      the one the `notifications` listing shows beside it. `notifications
+      read all`, or bare `notifications read`, marks every unread one.
+    examples:
+      - cmd: notifications read all
+        note: Mark everything read
+    args:
+      - name: which
+        type: string
+        required: false

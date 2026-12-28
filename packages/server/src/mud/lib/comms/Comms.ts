@@ -1,6 +1,6 @@
 /**
  * CommsMixin — a person's comms: the words they send at a distance, who
- * they last spoke with, and (from W4) what is waiting.
+ * they last spoke with, and what they typed that is waiting to go.
  *
  * Composed on the person (`Avatar` — every played body; ⚠ never
  * `Character`: no NPC ever talks at a distance). Carries the `tell` send
@@ -11,8 +11,10 @@
  * D8, the Exchange build): `sendOrHold` — does the person's line reach them
  * right now (`HasLineMixin.lineReach`: every working carrier they bear, or
  * their own nature), and does the line run **Messages**? The verbs are
- * Messages' (`MessagesApp`); what is the PERSON's stays here — the held
- * lines, the cohorts, reception. Every working carrier shows a message and
+ * Messages' (`MessagesApp`); what is the PERSON's stays here — the lines
+ * typed and held, the cohorts, reception. What ARRIVES is never held: every
+ * message is kept on the recipient's phone list as it is sent, read when it
+ * was shown to them and unread when it was not (the inbox build, D8). Every working carrier shows a message and
  * spends one use of its battery (§ 12.1: an honest cost of carrying two).
  * Controllers ask and render; none decides.
  *
@@ -37,6 +39,9 @@ import { SUBSCRIPTION_SOURCES, type MessageFrame } from "@saxonberg/types";
 import { InactiveCapabilityError } from "../security/RequiresActive";
 import { MixinApi } from "../../api/mixin";
 import type { LineReach } from "../augmentation/LineReach";
+import { TemplatePaths } from "../paths";
+import type { NewsLevel } from "../social/NewsKind";
+import App from "../../platform/idea/App";
 import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
@@ -120,23 +125,31 @@ export interface Comms {
   cannotSendLine(): string | null;
 
   /**
-   * Can a frame that arrived over the aether be taken now? `null` means
-   * deliver; otherwise why it waits (D8, D9).
+   * Can a frame on `topic` that arrived over the aether be taken now?
+   * `null` means deliver; otherwise why not (D8, D9).
    */
-  receptionRefusal(frame: MessageFrame): ReceptionRefusalReason | null;
+  receptionRefusal(frame: { readonly topic?: string }): ReceptionRefusalReason | null;
 
   /**
-   * Hold `frame` if it came over the aether and cannot be taken now —
-   * appended to `heldInbound` and dropped from delivery. Returns whether
-   * it was held. Also notices when anything held can now go, and
-   * schedules the flush. Asked by the person's `filterMessage` (D8).
+   * Did `frame` come over the aether with nothing to show it? It is dropped
+   * then: a message waits on the phone's list, a channel's line in the
+   * channel's history, and a wave from far away is missed. Also notices when
+   * what is held can now go, and schedules the flush. Asked by the person's
+   * `filterMessage` (D8).
    */
-  holdIfUnreachable(frame: MessageFrame): boolean;
+  missesFrame(frame: MessageFrame): boolean;
 
   /**
-   * Deliver what was held and re-run what was typed while it could not
-   * go — *"While you were away…"*. Runs on its own once anything held
-   * can move (the next frame, or `enter`).
+   * ⭐ Say `text` to everyone in `audience` as this person, over `extent`
+   * (`broadcast`). Whoever cannot be shown it now finds it among their
+   * messages.
+   */
+  announce(audience: readonly Stuff[], text: string, extent: string): Promise<void>;
+
+  /**
+   * Re-run what was typed while it could not go, and say how many
+   * notifications waited. Runs on its own once either can happen (the next
+   * frame, or `enter`).
    */
   flushHeld(): Promise<void>;
 
@@ -170,7 +183,7 @@ export type AetherRefusalReason =
   // own nature needs none, and sends asleep.
   | "asleep";
 
-/** Why a frame over the aether waits: a send reason, or the eyes (D9). */
+/** Why a frame over the aether is not taken: a send reason, or the eyes (D9). */
 export type ReceptionRefusalReason = AetherRefusalReason | "cannot-see";
 
 /**
@@ -195,8 +208,6 @@ export interface AetherRefusal {
 
 /** The most typed lines a person holds (D8). */
 const HELD_OUTBOUND_CAP = 50;
-/** The most frames a person holds; past it the oldest are kept and the rest counted. */
-const HELD_INBOUND_CAP = 200;
 /** Topics whose frames need Messages on the receiving host (D9). */
 const MESSAGES_TOPICS = AETHER_MESSAGE_TOPICS;
 
@@ -220,6 +231,13 @@ const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
   asleep: "Messages can't reach your line: your {carrier} needs your eyes, and you are asleep.",
 };
 
+/** How a direct message reaches `t`: as they set Messages, and as it ships for somebody with no line. */
+function levelOfMessages(t: Stuff): NewsLevel {
+  if (!MixinApi.isHasLine(t)) return "line";
+  const app = t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp);
+  return app instanceof App ? app.getNotifyLevel() : "line";
+}
+
 /** Why nothing can go, and the carrier whose state is the fix. */
 interface SendBlock {
   why: AetherRefusalReason;
@@ -237,8 +255,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     static fieldMeta: FieldMeta = {
       heldOutbound: { persistent: true },
-      heldInbound: { persistent: true },
-      heldInboundLost: { persistent: true },
     };
 
     /**
@@ -247,12 +263,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * at send time; a line that no longer resolves fails in its own words.
      */
     heldOutbound: string[] = [];
-
-    /** Persisted: frames that arrived over the aether and could not be taken. */
-    heldInbound: MessageFrame[] = [];
-
-    /** Persisted: how many arriving frames were dropped past the cap. */
-    heldInboundLost = 0;
 
     /** One flush in flight at a time. Runtime only. */
     private _flushScheduled = false;
@@ -361,9 +371,15 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         )
         .send();
 
+      // ⭐ Who was shown it: asked before each line goes, by the rule that
+      // delivers it, so what is filed read is what they saw.
+      const shown = new Set<Stuff>();
+
       // Per-target frames (one Scene per target — Scene.toTarget caps
       // at one per call; the cohort case needs N).
       for (const t of targets) {
+        // Their own choice for Messages: `quiet` only waits in their list.
+        const level = levelOfMessages(t);
         if (!MixinApi.isSensor(t)) continue;
         let targetBody;
         if (isMulti) {
@@ -378,26 +394,32 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         } else {
           targetBody = Mml.compose`${Mml.actor(operator)} → you: ${parsed}`;
         }
-        MessageApi.scene(operator)
-          .topic("speech.comms")
-          .modality("verbal-esp")
-          .meta(channelMeta)
-          .tags([MessageApi.Tags.Privacy.Private])
-          .toTarget(t, targetBody)
-          .payload(
-            isMulti
-              ? {
-                  speaker: MessageApi.refOf(operator),
-                  recipients: recipientRefs,
-                  text,
-                }
-              : {
-                  speaker: MessageApi.refOf(operator),
-                  target: MessageApi.refOf(t),
-                  text,
-                },
-          )
-          .send();
+        if (level !== "quiet") {
+          if (MixinApi.isHasLine(t) && t.canBeShown("speech.comms")) shown.add(t);
+          MessageApi.scene(operator)
+            .topic("speech.comms")
+            .modality("verbal-esp")
+            .meta(channelMeta)
+            .tags([
+              MessageApi.Tags.Privacy.Private,
+              ...(level === "toast" ? [MessageApi.Tags.Attention.Toast] : []),
+            ])
+            .toTarget(t, targetBody)
+            .payload(
+              isMulti
+                ? {
+                    speaker: MessageApi.refOf(operator),
+                    recipients: recipientRefs,
+                    text,
+                  }
+                : {
+                    speaker: MessageApi.refOf(operator),
+                    target: MessageApi.refOf(t),
+                    text,
+                  },
+            )
+            .send();
+        }
         // Stamp the recipient's inbound cohort on the recipient's own
         // comms — a person composes it; anything else has nowhere to
         // record a cohort (and could not reply anyway).
@@ -410,7 +432,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       }
 
       this._lastOutboundDmCohort = [...targets];
-      this.spendOnHost();
+      this.spendOnLine();
+      await this.fileMessage(targets, Mml.flatten(stamped.body), shown);
 
       // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
       // mentioned you in a direct message." — told to the people the line
@@ -437,6 +460,60 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           });
         }
       }
+    }
+
+    async announce(audience: readonly Stuff[], text: string, extent: string): Promise<void> {
+      const speaker = this as unknown as Stuff;
+      const said = Mml.markdownToMml(text, Mml.perceiverMentionResolver(speaker));
+      const line = Mml.fromMarkup(
+        `<chan id="broadcast" label="Broadcast">${Mml.actor(speaker).toString()}: ${said.toString()}</chan>`,
+      );
+      const about = { speaker: MessageApi.refOf(speaker), text, extent };
+      MessageApi.scene(speaker)
+        .topic("session.notice")
+        .modality("verbal-esp")
+        .toSelf(line)
+        .payload({ ...about, audienceSize: audience.length })
+        .send();
+      const missed: Stuff[] = [];
+      for (const a of audience) {
+        if (a.stuffId === speaker.stuffId) continue;
+        // ⭐ A notice to everyone on the ground is not theirs to turn down;
+        // one the line cannot show them now waits among their messages.
+        if (MixinApi.isHasLine(a) && !a.canBeShown()) missed.push(a);
+        MessageApi.scene(speaker)
+          .topic("session.notice")
+          .modality("verbal-esp")
+          .toTarget(a, line)
+          .payload(about)
+          .send();
+      }
+      await this.fileMessage(missed, Mml.flatten(said.toString()), new Set());
+    }
+
+    /** Keep the message on each recipient's phone list, read when their screen showed it. */
+    private async fileMessage(
+      recipients: readonly Stuff[],
+      text: string,
+      shown: ReadonlySet<Stuff>,
+    ): Promise<void> {
+      const me = this as unknown as Stuff;
+      const from = me.getIdentityPath();
+      if (from === null) return;
+      await Promise.all(
+        recipients.map(async (t) => {
+          const who = t.getIdentityPath();
+          if (who === null || t.stuffId === me.stuffId) return;
+          await SocialApi.notification(who, {
+            app: TemplatePaths.messagesApp,
+            key: "message",
+            facts: { text },
+            from,
+            who: Mml.flatten(Mml.actor(me).capitalized().toString(MixinApi.isSensor(t) ? t : undefined)),
+            shown: shown.has(t),
+          });
+        }),
+      );
     }
 
     aetherWord(): string {
@@ -500,9 +577,9 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return REFUSAL_LINES[block.why].replace(/\{carrier\}/g, block.carrier ?? "phone");
     }
 
-    receptionRefusal(frame: MessageFrame): ReceptionRefusalReason | null {
+    receptionRefusal(frame: { readonly topic?: string }): ReceptionRefusalReason | null {
       // Asleep is a SEND rule (a screen can't be worked); for what arrives,
-      // the line still reaches — the screen check below holds it.
+      // the line still reaches — the screen check below answers it.
       const sent = this.sendBlock();
       const block = sent?.why === "asleep" ? null : sent;
       if (block !== null && block.why !== "no-messages") return block.why;
@@ -515,66 +592,33 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // dark. A blindness condition meets this rule with no change here.
       // ⭐ Only when EVERY way the line reaches the person is a screen: a
       // borne implant, or a body tuned by nature, knows it straight.
-      const reach = this.reach();
-      const onlyScreens =
-        reach !== null &&
-        !reach.byNature &&
-        reach.through.length > 0 &&
-        reach.through.every((c) => c.getManifestsAs() !== "known");
-      if (onlyScreens && !this.canReadAScreen()) return "cannot-see";
+      if (this.reach()?.needsEyes() === true && !this.canReadAScreen()) return "cannot-see";
       return null;
     }
 
-    holdIfUnreachable(frame: MessageFrame): boolean {
+    missesFrame(frame: MessageFrame): boolean {
       const modality = frame.meta?.modality;
       const ours = frame.tags?.includes("audience:actor") ?? false;
       if (modality && AETHER_MODALITIES.has(modality) && !ours) {
-        if (this.receptionRefusal(frame) !== null) {
-          if (this.heldInbound.length >= HELD_INBOUND_CAP) {
-            this.heldInboundLost += 1;
-          } else {
-            this.heldInbound.push(frame);
-          }
-          return true;
-        }
+        if (this.receptionRefusal(frame) !== null) return true;
+        // Delivered over the aether: what it came through spends a read.
+        this.spendOnLine();
       }
-      // Delivered over the aether: the host it came through spends a read.
-      if (modality && AETHER_MODALITIES.has(modality) && !ours) this.spendOnHost();
       this.scheduleFlushIfMovable();
       this.noteAetherWord();
       return false;
     }
 
-    /**
-     * A message sent or read spends `useWh` of EVERY working carrier with a
-     * battery (D5, § 12.1: both screens show it — an honest cost of
-     * carrying two). One without (an implant, a body tuned by nature)
-     * spends nothing.
-     */
-    private spendOnHost(): void {
+    /** A message sent or read is one use of the line (D5, § 12.1). */
+    private spendOnLine(): void {
       const me = this as unknown as Stuff;
-      const at = Math.floor(WorldClockApi.getNow().value);
-      for (const c of this.reach()?.through ?? []) {
-        if (MixinApi.isBattery(c)) c.spendUse(at, me.stuffId);
-      }
+      if (MixinApi.isHasLine(me)) me.spendLineUse();
     }
 
     async flushHeld(): Promise<void> {
       this._flushScheduled = false;
       const me = this as unknown as Stuff;
-      // Inbound: every held frame that can be taken now, in order.
-      const ready = this.heldInbound.filter((f) => this.receptionRefusal(f) === null);
-      const lost = this.heldInboundLost;
-      if (ready.length > 0 || (lost > 0 && this.heldInbound.length === ready.length)) {
-        this.heldInbound = this.heldInbound.filter((f) => !ready.includes(f));
-        this.heldInboundLost = 0;
-        const lostNote = lost > 0 ? ` (${lost} more were lost — too many waited.)` : "";
-        MessageApi.scene(me)
-          .topic("speech.comms")
-          .toSelf(Mml.fromMarkup(`\nWhile you were away…${lostNote}\n`))
-          .send();
-        if (MixinApi.isSensor(me)) for (const f of ready) me.onMessage(f);
-      }
+      if (MixinApi.isHasLine(me)) await me.sayWhatWaited();
       // Outbound: the lines typed while nothing could carry them.
       if (this.heldOutbound.length > 0 && this.sendBlock() === null) {
         const lines = this.heldOutbound;
@@ -599,13 +643,12 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       });
     }
 
-    /** Is anything held, and can some of it move now? Then flush once, after this frame. */
+    /** Is anything waiting, and can some of it move now? Then flush once, after this frame. */
     private scheduleFlushIfMovable(): void {
       if (this._flushScheduled) return;
-      if (this.heldOutbound.length === 0 && this.heldInbound.length === 0) return;
+      const me = this as unknown as Stuff;
       const outboundCan = this.heldOutbound.length > 0 && this.sendBlock() === null;
-      const inboundCan = this.heldInbound.some((f) => this.receptionRefusal(f) === null);
-      if (!outboundCan && !inboundCan) return;
+      if (!outboundCan && !(MixinApi.isHasLine(me) && me.hasWaitingToSay())) return;
       this._flushScheduled = true;
       ScheduleApi.schedule(0, () => void this.flushHeld());
     }
@@ -643,9 +686,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // on purpose: an unconscious body sending from a phone is a shipped
       // hole the sleep build records (R8) and does not widen.
       if (
-        !reach.byNature &&
-        reach.through.length > 0 &&
-        reach.through.every((c) => c.getManifestsAs() !== "known") &&
+        reach.needsEyes() &&
         MixinApi.isVitals(me) && me.isSleeping() && me.getConsciousness() === "asleep"
       ) {
         return { why: "asleep", carrier: reach.nameOf(reach.through[0]!) };

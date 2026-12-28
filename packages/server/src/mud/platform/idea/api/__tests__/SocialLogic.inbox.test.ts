@@ -376,13 +376,13 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
   it('⭐ the two lists are kept to their bounds apart', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(40 * DAY);
     const entry = (n: number, over: Record<string, unknown> = {}): Record<string, unknown> => ({
-      n, list: 'phone', kind: '/platform/news/mentions', reason: 'notify-mentioned', facts: { who: 'Bo', where: '#floor' }, at: n, ...over,
+      n, list: 'phone', app: '/platform/idea/app/messages', key: 'message', reason: 'notify-mentioned', facts: { who: 'Bo', where: '#floor' }, at: n, ...over,
     });
     for (let n = 1; n <= 501; n++) kept.docs.set(`/home/ava/phone/${n}`, { kind: 'notice', data: entry(n) });
     kept.docs.set('/home/ava/phone/502', { kind: 'notice', data: entry(502, { readAt: 1 }) });
     await file(AVA, mention());
     // A full phone leaves the inbox alone: its own newest 500 stay, the read one past 30 days goes.
-    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 1, mentions: 1, phone: 500, alerts: 0 });
+    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 1, mentions: 1, phone: 500, total: 501, alerts: 0 });
     expect(kept.docs.has('/home/ava/phone/1')).toBe(false);
     expect(kept.docs.has('/home/ava/phone/502')).toBe(false);
     expect(kept.docs.has('/home/ava/phone/2')).toBe(true);
@@ -400,6 +400,6 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(Mml.flatten(line!.toString())).toBe(
       'While you were away: 2 mentions, 1 reply, 2 followed threads with new posts — inbox.',
     );
-    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 5, mentions: 3, phone: 0, alerts: 0 });
+    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 5, mentions: 3, phone: 0, total: 5, alerts: 0 });
   });
 });

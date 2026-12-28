@@ -91,6 +91,8 @@ export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
   notify: "your attention rules",
   forum: "the boards, over the aether",
   inbox: "your own inbox — what you were told, over the aether",
+  notifications: "what your apps told you, over the aether — a phone's screen is refused by the line itself",
+  messages: "your messages, over the aether, like `notifications`",
   poll: "a poll, over the aether — read, voted, asked (moved off `stream` at the court review)",
   subject: "a subject you own, over the aether",
   soul: "the emote catalogue (a list, not an emote)",

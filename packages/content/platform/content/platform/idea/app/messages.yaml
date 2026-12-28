@@ -1,5 +1,5 @@
 # Messages — the open standard for talking at a distance (the Exchange
-# build): `dm`, `reply`, `chat` and `broadcast` are its verbs. On the floor of
+# build): `dm`, `reply`, `chat`, `broadcast` and `messages` are its verbs. On the floor of
 # every line — free, preinstalled, can't be uninstalled. It rides the field
 # itself, so it keeps working when the Exchange's works are down.
 # No brand — Messages is no corpo's; it is the open standard.
@@ -8,3 +8,9 @@ data:
   appName: Messages
   ridesField: true
   floor: true
+  # A message pops up as it arrives, until somebody turns it down.
+  notifyDefault: toast
+  notifications:
+    message:
+      reason: message-said
+      runs: messages

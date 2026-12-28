@@ -156,19 +156,44 @@ means go; otherwise the **typed line** is kept in `heldOutbound` (capped at
 on*, *charge it*, *that phone runs only for its owner*, *`apps install
 messages`*.
 
-Arriving: `Avatar.filterMessage` asks `holdIfUnreachable` **before** the
-sense gate, so a frame over the aether (`verbal-esp`, `emotive-esp`) that
-cannot be taken now goes to `heldInbound` (capped at 200, overflow counted)
-instead of being dropped. Every producer is covered without being touched.
+Arriving: `Avatar.filterMessage` asks `missesFrame` **before** the sense
+gate, and a frame over the aether (`verbal-esp`, `emotive-esp`) that cannot
+be taken now is dropped. A message is not lost by it: `tell` keeps each one on
+the recipient's phone list as it is sent (§ The phone's list), and `broadcast`
+keeps one for whoever could not be shown it. A channel's line is in the
+channel's history; a distant emote is missed.
 
 The flush has no event of its own: any frame the person receives, and
-`enter`, checks whether something held can move, and delivers *"While you
-were away…"* then re-runs the held lines as typed (*"Sending what you held:
-`dm bob hi`"*). Both lists ride the person's snapshot.
+`enter`, checks whether something can move, says how many notifications
+waited, then re-runs the held lines as typed (*"Sending what you held:
+`dm bob hi`"*). The typed lines ride the person's snapshot.
 
 **Reading needs sight.** A host's `manifestsAs` is `known` (an implant —
-straight to the mind) or `read` (a phone's screen). A `read` host holds what
-arrives while the person is unconscious or cannot see.
+straight to the mind) or `read` (a phone's screen). A `read` host shows
+nothing that arrives while the person is unconscious or cannot see.
+
+## The phone's list
+
+What every app told the person, Messages first: `notifications`, and
+`messages` for the messages alone. ⭐ The list is the **line's**: entries are
+`notice` documents under the person's home (`/home/<key>/phone/<n>`), written
+while nobody is there to read them, so a lost phone loses nothing. Reading it
+takes a carrier that works, and the refusal is the line's own (`lineReach`).
+
+An app files one with `App.notify(key, facts)`. The host's
+`HasLine.takeNotification` admits only an app it hosts, for itself
+(`SocialApi.notification` files it): an app nobody installed has no path to
+anybody. The words are the app **row's**, read at the act: its
+`notifications` map names, for each key, the reason row that words it (under
+the app's own root), the command clicking it `runs`, and `when` it is sent if
+no code sends it — `restored`, `reached`, `{ acted: <verb> }`,
+`{ client: <key> }` (`lib/social/AppNotifications.ts`). A pack's app defaults
+to a `line` at most; louder is the person's choice (`notify level`).
+
+An entry shown in full as it arrives is filed read, and shown costs one use of
+the battery; one that could not be shown is unread, and *"3 notifications
+waited for you."* when the line can show again. Uninstalling an app clears
+its entries (`SocialApi.clearApp`).
 
 ## The battery and the charger
 

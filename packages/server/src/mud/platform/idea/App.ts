@@ -20,6 +20,15 @@
  * destructs the instance, and a reinstall starts empty. An app may refuse
  * its own uninstall, or let go of what it keeps outside the instance first
  * ({@link App.releaseForUninstall}).
+ *
+ * ⭐ **An app may tell its person something** (the inbox build, D7): its row
+ * declares each notification it can send, with its words
+ * ({@link AppNotifications}), and it sends one with {@link App.notify}, to the
+ * person whose line it is on and nobody else. A row that says `when` needs no
+ * class of its own: the four moments an app hears (its record back, its
+ * person reachable again, a verb they used, a client fact) send it. How loudly
+ * it may reach them is the person's to set; the author's own default is a line
+ * at most.
  */
 
 import { Idea } from "../../lib/stuff/Idea";
@@ -32,6 +41,11 @@ import { CallSecurity } from "../../lib/security/decorators";
 import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
 import { Mixins } from "../../lib/mixin";
 import { MixinApi } from "../../api/mixin";
+import { DiagnosticApi } from "../../api/diagnostics";
+import { ForkableMixin } from "../../lib/persistence/Forkable";
+import type { NewsLevel } from "../../lib/social/NewsKind";
+import type { NoticeFact } from "../../lib/social/Notice";
+import { AppNotifications, type AppMoment } from "../../lib/social/AppNotifications";
 
 /** Why an app will not leave a line — its reason row words it. */
 export interface UninstallRefusal {
@@ -39,7 +53,19 @@ export interface UninstallRefusal {
   facts: RefusalFacts;
 }
 
-export default class App extends AetherHostedMixin(Idea) {
+/** What a person chose for an app: what another body of theirs is handed. */
+interface AppChoices {
+  level?: NewsLevel;
+  forwardedSince?: number;
+}
+
+/** The person's own choices about an app are written by the logic behind `notify`, which asks whose they are. */
+const NotifySettings = SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic');
+
+/** Where the platform's own apps are: only they may default to a pop-up. */
+const PLATFORM_APPS = '/platform/idea/app/';
+
+export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   /**
    * ⭐ Who asks an app to let go (broadcast D61): the line it is hosted on
    * (`HasLineMixin.uninstall`, a fork's merge dropping it), and the app
@@ -63,7 +89,124 @@ export default class App extends AetherHostedMixin(Idea) {
   static fieldMeta: FieldMeta = {
     ridesField: { persistent: true },
     floor: { persistent: true },
+    notifications: { persistent: true },
+    notifyDefault: { persistent: true },
+    _notifyLevel: { persistent: true, runtimeState: true },
+    _forwardedSince: { persistent: true, runtimeState: true },
   };
+
+  /** Authored: what this app may tell its person ({@link AppNotifications}). */
+  notifications: Record<string, unknown> = {};
+
+  /** Authored: how it reaches them until they choose. A pack's app is held to a line. */
+  notifyDefault: NewsLevel = 'line';
+
+  /** The person's own choice for this app, unset for its default. Dies with the app. */
+  _notifyLevel: NewsLevel | undefined = undefined;
+
+  /** Since when what it says also goes to their inbox (wall-clock ms); unset for never. */
+  _forwardedSince: number | undefined = undefined;
+
+  /** Reachable when last asked, so `reached` is sent once each time and not at every act. Runtime. */
+  private _wasReachable = false;
+
+  /** A new app has nobody's choices yet, whatever its row wrote in them. */
+  override async onCreate(context?: unknown): Promise<void> {
+    await super.onCreate(context);
+    this._notifyLevel = undefined;
+    this._forwardedSince = undefined;
+  }
+
+  /** What it may tell its person, read off its row. */
+  getNotifications(): AppNotifications {
+    return new AppNotifications(this.getTemplatePath() ?? '', this.notifications);
+  }
+
+  /** How it reaches its person: their choice, else its own default, never louder than a line from a pack. */
+  getNotifyLevel(): NewsLevel {
+    if (this._notifyLevel !== undefined) return this._notifyLevel;
+    const platform = (this.getTemplatePath() ?? '').startsWith(PLATFORM_APPS);
+    return this.notifyDefault === 'toast' && !platform ? 'line' : this.notifyDefault;
+  }
+
+  /** The person's choice (`notify level <app> …`). */
+  @CallSecurity(NotifySettings)
+  setNotifyLevel(level: NewsLevel): void {
+    this._notifyLevel = level;
+  }
+
+  /** Does what it said at `atMs` also go to their inbox? With no moment: does it now? */
+  isForwarded(atMs: number = Number.MAX_SAFE_INTEGER): boolean {
+    return this._forwardedSince !== undefined && this._forwardedSince <= atMs;
+  }
+
+  /** The person's choice (`notify forward <app> on|off`): from `sinceMs` on, or not at all. */
+  @CallSecurity(NotifySettings)
+  setForwarded(sinceMs: number | null): void {
+    // On again changes nothing: what was forwarded stays forwarded.
+    if (sinceMs === null) this._forwardedSince = undefined;
+    else this._forwardedSince ??= sinceMs;
+  }
+
+  /**
+   * ⭐ Tell the person whose line this is on something this app's row
+   * declares: `key`, with the facts its words need. Kept on their phone's
+   * list, and told at once as they chose. An app on nobody's line has nobody
+   * to tell.
+   */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  async notify(key: string, facts: Readonly<Record<string, NoticeFact>> = {}): Promise<void> {
+    const person = this.getHost();
+    if (person === null || !MixinApi.isHasLine(person)) return;
+    await person.takeNotification(this, key, facts);
+  }
+
+  /** Send every notification the row ties to `moment`; one that cannot be sent is said where its author looks. */
+  private sendAt(moment: AppMoment): void {
+    for (const key of this.getNotifications().sentAt(moment)) {
+      void this.notify(key)
+        .catch((err: unknown) =>
+          DiagnosticApi.record({
+            path: this.getTemplatePath() ?? '',
+            message: `the notification '${key}' was not sent: ${err instanceof Error ? err.message : String(err)}`,
+            stack: err instanceof Error ? (err.stack ?? null) : null,
+          }),
+        )
+        .catch((err: unknown) => console.warn(`App: '${key}' was not sent, and that was not kept`, err));
+    }
+  }
+
+  override onRestored(): void {
+    this.sendAt({ at: 'restored' });
+  }
+
+  override onReached(): void {
+    const person = this.getHost();
+    const reachable = person !== null && MixinApi.isHasLine(person) && person.lineReach(null).ok();
+    if (reachable && !this._wasReachable) this.sendAt({ at: 'reached' });
+    this._wasReachable = reachable;
+  }
+
+  override onPersonActed(verb: string): void {
+    this.sendAt({ at: 'acted', verb });
+  }
+
+  override onClientFact(key: string): void {
+    this.sendAt({ at: 'client', key });
+  }
+
+  /** What the person chose for this app goes with it to another body of theirs. */
+  forkSlice_Notify(): AppChoices {
+    return { level: this._notifyLevel, forwardedSince: this._forwardedSince };
+  }
+
+  /** The body it was forked to takes their choices. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  mergeSlice_Notify(slice: unknown): void {
+    const choices = slice as AppChoices;
+    this._notifyLevel = choices.level;
+    this._forwardedSince = choices.forwardedSince;
+  }
 
   /**
    * Authored: this app rides the field itself (the Exchange build, § 12.5).

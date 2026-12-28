@@ -579,6 +579,7 @@ export function BroadcastMixin<
      * only when it changed.
      */
     public onPersonActed(verb: string): void {
+      super.onPersonActed(verb);
       if (!this.isOnAir() && this.streamPhase !== 'standby') return;
       const v = verb.trim().toLowerCase();
       if (v.length === 0 || v === this.streamLastVerb) return;
@@ -592,6 +593,7 @@ export function BroadcastMixin<
      * stream is up.
      */
     public onClientFact(key: string): void {
+      super.onClientFact(key);
       if (SHOW_KEYS.has(key) && this.streamPhase !== 'offline') {
         this.changed({ persist: false });
       }
@@ -676,6 +678,7 @@ export function BroadcastMixin<
      * else re-arms — an Away countdown never moves the phase on its own.
      */
     public onRestored(): void {
+      super.onRestored();
       this.cancelOutro();
       if (this.streamPhase !== 'ending') return;
       if (this.streamEndsAt === null || this.streamEndsAt <= Date.now()) {

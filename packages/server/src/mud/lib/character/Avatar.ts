@@ -1895,21 +1895,19 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * ⭐ Held, never silent (aether-devices D8). A frame that came over the
-   * aether and cannot be taken now — no tuner, Messages missing, a screen
-   * you cannot see — is HELD by the person's comms before the sense gate
-   * would drop it, and delivered under *"While you were away…"* when it
-   * can be. Every producer (a dm, a channel line, a remote emote, a forum
-   * notice) is covered without being touched. Everything else falls
-   * through to the sense gate unchanged.
+   * ⭐ A frame that came over the aether and cannot be taken now — no tuner,
+   * Messages missing, a screen you cannot see — is dropped here (aether-devices
+   * D8; the inbox build, D8): a message already waits on your phone's list, a
+   * channel's line in the channel's history. Everything else falls through to
+   * the sense gate unchanged.
    *
    * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
    * your `ignored` list is dropped before anything else asks about it — so
-   * it is never held, never recorded, never delivered — and nobody is told.
+   * it is never recorded, never delivered — and nobody is told.
    */
   protected override filterMessage(frame: MessageFrame): MessageFrame | null {
     if (this.ignoresSpeakerOf(frame)) return null;
-    if (this.holdIfUnreachable(frame)) return null;
+    if (this.missesFrame(frame)) return null;
     return super.filterMessage(frame);
   }
 

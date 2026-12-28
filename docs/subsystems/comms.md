@@ -273,9 +273,9 @@ delivery chokepoint:
   and the topic/modality/meta stamps; the composer does the rest.
 - **Reception gating** — the `'hearing'` vs `'verbal-esp'` modality
   stamp routes through `SensorMixin.filterMessage`. For a person the
-  aether frames meet the HOLD first (`Avatar.filterMessage` →
-  `CommsMixin.holdIfUnreachable`): what cannot be taken now waits under
-  *"While you were away…"* rather than dropping. Acoustic frames
+  aether frames meet the line first (`Avatar.filterMessage` →
+  `CommsMixin.missesFrame`): what nothing can show them now is dropped, and a
+  message is already on their phone's list. Acoustic frames
   additionally feed the senses substrate's reach walk via `acousticDb`.
 
 The **channel half** of the comms design — named, persistent,

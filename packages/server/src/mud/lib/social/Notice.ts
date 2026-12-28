@@ -28,8 +28,14 @@ export interface NoticeRecord {
   /** Its number in its list's folder, the sequencer's, not the listing's. */
   n: number;
   list: NoticeList;
-  /** The `news` row's path. */
-  kind: string;
+  /** The `news` row's path: an inbox entry's. */
+  kind?: string;
+  /** The app that sent it (its row's path): a phone entry's. */
+  app?: string;
+  /** Which of the app's declared notifications it is. */
+  key?: string;
+  /** Who a message is from, as the list prints them: a person, or a business. A caption; `from` is the attribution. */
+  who?: string;
   /** The reason row that words it. */
   reason: string;
   /** What that row needs. `who`, when `from` is there, is how the line named them. */
@@ -70,9 +76,19 @@ export class Notice {
     return this.record.n;
   }
 
-  /** The `news` row's path. */
-  getKind(): string {
-    return this.record.kind;
+  /** The `news` row's path; null for a phone entry. */
+  getKind(): string | null {
+    return this.record.kind ?? null;
+  }
+
+  /** The row of the app that sent it; null for an inbox entry. */
+  getApp(): string | null {
+    return this.record.app ?? null;
+  }
+
+  /** Who a message is from, as the list prints them, or null. */
+  getSender(): string | null {
+    return this.record.who ?? null;
   }
 
   getThread(): string | null {
@@ -99,6 +115,12 @@ export class Notice {
   line(): Mml {
     if (this.words === null) throw new TypeError(`Notice.line: entry ${this.record.n} (${this.record.reason}) was never worded`);
     return this.words;
+  }
+
+  /** The line with its sender before it, when it has one: `Remy: you coming tonight?` */
+  signedLine(): Mml {
+    const who = this.getSender();
+    return who === null ? this.line() : Mml.compose`${who}: ${this.line()}`;
   }
 
   /**

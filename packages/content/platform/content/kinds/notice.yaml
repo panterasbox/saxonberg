@@ -7,9 +7,14 @@
 # the body.
 #
 # Kept by the social logic alone (`filed: kept`); a home is its member's,
-# so nobody else reads it. `kind` is the `news` row's path, `reason` the
-# reason row that words it and `facts` what that row needs: words and
-# numbers only, never a live thing. An entry is worded when it is shown.
+# so nobody else reads it. An inbox entry names its `kind` (a `news` row's
+# path); a phone entry the `app` that sent it (its row's path) and which of
+# that app's declared notifications it is (`key`). `reason` is the reason
+# row that words it and `facts` what that row needs: words and numbers only,
+# never a live thing. An entry is worded when it is shown.
+#
+# `who` is a message's sender as the list prints them, a person or a
+# business: a caption. `from` is the attribution.
 #
 # ⭐ `account` (a user id, on the card) marks an entry that is the
 # ACCOUNT's: it is filed under the home of the account's Compact character
@@ -29,7 +34,10 @@ traits:
 fields:
   n: { type: number, required: true }
   list: { type: string, required: true }
-  kind: { type: string, required: true }
+  kind: { type: string }
+  app: { type: string }
+  key: { type: string }
+  who: { type: string }
   reason: { type: string, required: true }
   facts: { type: map, required: true }
   account: { type: string, index: account }

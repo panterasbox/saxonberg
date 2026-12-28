@@ -32,11 +32,12 @@ When something cannot go, nothing is lost. The line is **held**, exactly as
 you typed it, and you are told why and what to do: *ready it*, *switch it
 on*, *charge it*. The moment the phone can carry it again — you take the
 pack off, switch it on, pick it up off the charger — what you held is sent,
-and you see it go. What others sent you while you could not read waits for
-you too, and arrives under *While you were away…*.
+and you see it go. A message sent to you while you could not read it waits
+for you too, unread, in `messages`, and you are told how many waited when
+the phone works again.
 
-A phone is read with your eyes: if you cannot see, what arrives waits until
-you can.
+A phone is read with your eyes: if you cannot see, a message that arrives
+waits until you can.
 
 ## Apps {#apps}
 

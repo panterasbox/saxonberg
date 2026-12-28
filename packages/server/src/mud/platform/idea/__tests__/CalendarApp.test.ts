@@ -1,7 +1,8 @@
 /**
  * The Calendar on a line: what it keeps rides the person's record under the
  * app and goes with it; another body of theirs follows the same calendars and
- * holds none of the entries; what came due while they were away is told once.
+ * holds none of the entries; what came when nobody could show it to them is a
+ * reminder they missed, on their phone's list, once.
  */
 
 import '../../../../test-bootstrap';
@@ -31,6 +32,14 @@ class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInter
   override isConnected(): boolean {
     return this.there;
   }
+  /** Something they bear shows their line. */
+  shows = true;
+  override canBeShown(): boolean {
+    return this.there && this.shows;
+  }
+  override async takeNotification(_app: unknown, key: string, facts: unknown): Promise<void> {
+    missed.push({ who: this, key, facts });
+  }
   calendar(): CalendarApp {
     return this.getHostedApp((a) => MixinApi.isCalendarKeeping(a)) as unknown as CalendarApp;
   }
@@ -38,10 +47,12 @@ class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInter
 
 let nowMs = 0;
 let told: { who: unknown; line: string }[];
+let missed: { who: unknown; key: string; facts: unknown }[];
 
 beforeEach(() => {
   nowMs = 1_000_000;
   told = [];
+  missed = [];
   WorldClockApi._resetForTesting();
   WorldClockApi._setNowProviderForTesting(() => nowMs);
   vi.spyOn(EventApi, 'on').mockReturnValue({ cancel: () => {}, unsubscribe: () => {} } as never);
@@ -90,7 +101,7 @@ async function back(first: Person): Promise<Person> {
 }
 
 describe('the Calendar app', () => {
-  it('⭐ a date that came while they were away is told at their next login, once, to them', async () => {
+  it('⭐ a date that came while they were away is a reminder they missed, filed once at their next login', async () => {
     const me = await person();
     me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(3_600), source: 'medicine' });
     expect(told).toEqual([]);
@@ -100,8 +111,34 @@ describe('the Calendar app', () => {
     again.there = true;
     again.notifyAppsReached();
     again.notifyAppsReached();
-    expect(told).toEqual([{ who: again, line: 'Your calendar: Remove stitches.' }]);
+    expect(told).toEqual([]);
+    expect(missed).toEqual([{ who: again, key: 'missed', facts: { what: 'Remove stitches' } }]);
     expect(again.calendar().getCalendarEntries()).toHaveLength(1);
+  });
+
+  it('⭐ a reminder comes at its moment: told on a phone that works, missed on a dead one', async () => {
+    const me = await person();
+    me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
+    nowMs += 30_000;
+    me.calendar().tellDueCalendarEntries();
+    expect(told).toEqual([{ who: me, line: 'Your calendar: Remove stitches.' }]);
+    me.calendar().addCalendarEntry({ label: 'Feed the cat', whenGameS: laterS(60), source: 'medicine' });
+    me.shows = false;
+    nowMs += 30_000;
+    me.calendar().tellDueCalendarEntries();
+    me.shows = true;
+    me.notifyAppsReached();
+    expect(told).toHaveLength(1);
+    expect(missed).toEqual([{ who: me, key: 'missed', facts: { what: 'Feed the cat' } }]);
+  });
+
+  it('⭐ a dated reminder says its hour', async () => {
+    const me = await person();
+    vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => Date.UTC(2027, 0, 1));
+    me.calendar().amendCalendar({ kind: 'add', words: { date: '2027-01-02', words: '10:00 The weekly broadcast', zone: 'UTC', remindS: 3600, source: 'calendar' } });
+    vi.mocked(WorldClockApi.wallNowMs).mockImplementation(() => Date.UTC(2027, 0, 2, 11));
+    me.notifyAppsReached();
+    expect(missed).toEqual([{ who: me, key: 'missed', facts: { what: 'The weekly broadcast', when: '10:00' } }]);
   });
 
   it('⭐ uninstalled it is forgotten, and a line without one keeps none', async () => {
