@@ -101,7 +101,6 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.ModerationEvents]: { verb: 'refuse' },
   [Collections.OfficeHolders]: { verb: 'refuse' },
   [Collections.PackInstalls]: { verb: 'refuse' },
-  [Collections.Palates]: { verb: 'pass', mark: true },
   [Collections.ParcelEvents]: { verb: 'refuse' },
   [Collections.Parcels]: { verb: 'refuse' },
   [Collections.Parties]: { verb: 'refuse' },

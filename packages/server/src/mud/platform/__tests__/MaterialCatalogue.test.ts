@@ -66,22 +66,6 @@ describe("the roster warm", () => {
     expect(await catalogue.warm()).toBe(1);
   });
 
-  it("⭐ a word asks the store for the word, one or several of it, and stands only what answers", async () => {
-    const find = vi.spyOn(Template, "findByPathInfix").mockResolvedValue([
-      { path: "/stuff/idea/material/kind/fruit", class: "/platform/idea/material/SolidFood", abstract: true },
-      { path: "/stuff/idea/material/food/cherry", class: "/platform/idea/material/SolidFood" },
-    ] as unknown as Template[]);
-    const stand = vi.spyOn(StuffApi, "singleton").mockImplementation(async () => makeStuff(() => new Material()) as never);
-    const catalogue = makeStuff(() => new MaterialCatalogue());
-    expect(await catalogue.called("cherries")).toHaveLength(1);
-    expect(stand.mock.calls.map(([path]) => path)).toEqual(["/stuff/idea/material/food/cherry"]);
-    expect(find.mock.calls[0]![1]!.called).toEqual(expect.arrayContaining(["cherries", "cherry"]));
-    for (const [many, one] of [["loaves", "loaf"], ["knives", "knife"], ["olives", "olive"], ["radishes", "radish"], ["rice", "rice"]]) {
-      await catalogue.called(many!);
-      expect(find.mock.lastCall![1]!.called, many).toContain(one);
-    }
-  });
-
   it("nothing boots it — a material loads with what reaches it (load-on-use W8)", () => {
     const src = readFileSync(
       fileURLToPath(

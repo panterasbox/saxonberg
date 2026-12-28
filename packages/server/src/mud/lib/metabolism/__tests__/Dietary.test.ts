@@ -46,6 +46,7 @@ class Person extends Character {
 }
 
 let seq = 0;
+let searched: { mock: { calls: unknown[] } };
 let kitchen: Location;
 let yard: Location;
 let me: Person;
@@ -121,13 +122,13 @@ beforeEach(() => {
     m.setKeywords(['iron']);
     return m;
   }, '/test/diet/idea/material/iron');
-  MaterialApi.standRosterForTesting();
-  // The store's answer to a word: the rows whose own name or keywords it is.
-  vi.spyOn(Template, 'findByPathInfix').mockImplementation(async (infix, opts = {}) =>
-    StuffApi.findByPathGlob<Material>(`/**${infix}**`)
-      .filter((m) => [m.getName(), ...m.getKeywords()].some((w) => opts.called?.includes(w)))
-      .map((m) => ({ path: m.getTemplatePath(), class: '/platform/idea/material/SolidFood' }) as unknown as Template),
-  );
+  // The one cookbook: a pickle asks for a thing nobody here has met.
+  makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
+  const cooked = (id: string, category: string, outputApplication: string): Recipe =>
+    Recipe.fromData({ outputTemplate: '/x', outputApplication, inputSlots: [{ slot: 'in', category, kind: 'item' }] } as never, `/test/diet/recipes/${id}`);
+  vi.spyOn(RecipeCatalogue.prototype, 'allRecipes').mockReturnValue([cooked('pickle', 'brined-cucumber', 'edible'), cooked('nail', 'iron-bar', 'tangible')]);
+  // ⛔ Nothing a person types is ever a question to the store.
+  searched = vi.spyOn(Template, 'findByPathInfix').mockResolvedValue([]);
   kitchen = makeStuffAtPath(() => new Location(), '/test/diet/place/kitchen');
   yard = makeStuffAtPath(() => new Location(), '/test/diet/place/yard');
   me = person('Wren', kitchen);
@@ -187,6 +188,14 @@ describe('the lines', () => {
     expect(await remove('olives')).toBe('You eat olives again.');
   });
 
+  it('⭐ a word is known by what is in memory, and the store is never asked', async () => {
+    expect(await add('"brined cucumbers"')).toBe("You don't eat brined cucumbers. Anyone with you can see that.");
+    expect(await add('"iron bar"')).toBe('There\'s no food called "iron bar".');
+    // A tag is no food's name, though a dish is read by it once it is said.
+    expect(await add('raw')).toBe('There\'s no food called "raw".');
+    expect(searched.mock.calls).toEqual([]);
+  });
+
   it('another person’s', async () => {
     expect(await diet(iffy, 'iffy')).toBe("Iffy hasn't said.");
     await add('meat', iffy);
@@ -226,9 +235,9 @@ describe('⭐⭐ who may read it', () => {
     expect(() => iffy.wouldDeclineDish('stew')).toThrow(/wouldDeclineDish/);
   });
 
-  it('⛔ nobody else may say it for them', async () => {
-    await expect(as(me, () => iffy.declare(['milk']))).rejects.toThrow();
-    await expect(as(me, () => iffy.withdraw(['meat']))).rejects.toThrow();
+  it('⛔ nobody else may say it for them', () => {
+    expect(() => as(me, () => iffy.declare(['milk']))).toThrow();
+    expect(() => as(me, () => iffy.withdraw(['meat']))).toThrow();
   });
 
   it('nobody is told: not them, not the room, and no beat', async () => {
@@ -310,10 +319,10 @@ describe('⭐ a kind is true of a dish by what went into it', () => {
     };
     vi.spyOn(CraftingApi, 'recipes').mockReturnValue(recipes);
     vi.spyOn(recipes, 'getRecipe').mockImplementation((id) => all[id] ?? null);
-    (Person.prototype as unknown as { asksOf(d: string): Promise<boolean> }).asksOf = function (this: Person, d: string) {
+    (Person.prototype as unknown as { asksOf(d: string): boolean }).asksOf = function (this: Person, d: string) {
       return this.wouldDeclineDish(d);
     };
-    const asks = (): Promise<boolean> => as(me, () => (me as unknown as { asksOf(d: string): Promise<boolean> }).asksOf('pie'));
+    const asks = (): boolean => as(me, () => (me as unknown as { asksOf(d: string): boolean }).asksOf('pie'));
     expect(await asks()).toBe(false);
     await add('cheese');
     expect(await asks()).toBe(false);

@@ -19,9 +19,7 @@
  *       makeup, a face's coats) loads them through its restoring setter
  *       ({@link ensureCited}) — the act that wrote it held the rows;
  *   (d) **the roster** — the few reads that ask for every material (the
- *       wiki's listing, a pattern's metals) await {@link ensureRoster};
- *   (e) **a word** — what somebody typed ({@link called}) finds the few rows
- *       that go by it and loads those.
+ *       wiki's listing, a pattern's metals) await {@link ensureRoster}.
  *
  * The sync read is {@link need}: a non-empty path nothing loaded throws
  * `DocumentNotResidentError`, never "no material" ({@link peek} for a read
@@ -38,7 +36,6 @@
 import { Idea } from '../../../lib/stuff/Idea';
 import Material from '../../../lib/material/Material';
 import { StuffApi } from '../../../api/stuff';
-import { GrammarApi } from '../../../api/grammar';
 import { Template } from '../../../lib/stuff/Template';
 import { DocumentNotResidentError, type VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -171,20 +168,6 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
     );
   }
 
-  /**
-   * ⭐ The materials `word` names, by a row's name or one of its keywords, one
-   * or several of it. It asks the store by the word (both are indexed) and
-   * loads only what answers, so it costs what it finds, and the write of a row
-   * is all that has to keep it current. ⚠ It never needs the roster. `word`
-   * is lowercase, as a keyword is.
-   */
-  public async called(word: string): Promise<Material[]> {
-    // What `word` could be more than one of: grammar's own plural, asked backward.
-    const ones = [word.slice(0, -1), word.slice(0, -2), ...['y', 'f', 'fe'].map((end) => word.slice(0, -3) + end)];
-    const called = [word, ...ones.filter((one) => one !== '' && GrammarApi.pluralWord(one) === word)];
-    return this.stand(await Template.findByPathInfix(MATERIAL_INFIX, { called }));
-  }
-
   /** Every authored material carrying `tag` (exact-string match). */
   public byTag(tag: string): Material[] {
     return this.roster().filter((m) => m.hasTag(tag));
@@ -207,15 +190,8 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
    * live). Returns the count stood.
    */
   public async warm(): Promise<number> {
-    const stood = (await this.stand(await Template.findByPathInfix(MATERIAL_INFIX))).length;
-    MaterialCatalogue.#stood = true;
-    console.info(`MaterialCatalogue: ${stood} material singleton(s) live`);
-    return stood;
-  }
-
-  /** The materials among these rows, live. A row that will not stand is said, and left out. */
-  private async stand(templates: readonly Template[]): Promise<Material[]> {
-    const stood: Material[] = [];
+    const templates = await Template.findByPathInfix(MATERIAL_INFIX);
+    let stood = 0;
     const isMaterial = new Map<string, boolean>();
     for (const tpl of templates) {
       if (tpl.abstract === true) continue; // a kind: never stood up (idea-rows D2.1)
@@ -224,11 +200,14 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
       }
       if (!isMaterial.get(tpl.class)) continue;
       try {
-        stood.push(await StuffApi.singleton<Material>(tpl.path));
+        await StuffApi.singleton(tpl.path);
+        stood++;
       } catch (err) {
         console.warn(`MaterialCatalogue: '${tpl.path}' failed to stand up:`, err);
       }
     }
+    MaterialCatalogue.#stood = true;
+    console.info(`MaterialCatalogue: ${stood} material singleton(s) live`);
     return stood;
   }
 

@@ -16,10 +16,10 @@ interface DietWordModel extends CommandModel {
 }
 
 export default class DietRemoveController extends CommandController<DietWordModel> {
-  async execute(model: DietWordModel, context: CommandContext): Promise<void> {
+  execute(model: DietWordModel, context: CommandContext): void {
     const giver = context.commandGiver;
     if (!MixinApi.isDietary(giver)) return;
-    const said = await giver.withdraw(model.food);
+    const said = giver.withdraw(model.food);
     if (!said.ok) return this.refuse(context, said);
     const foods = GrammarApi.joinList(said.what, { serial: false });
     MessageApi.scene(giver).topic('shell.result').toSelf(Mml.compose`You eat ${foods} again.`).send();

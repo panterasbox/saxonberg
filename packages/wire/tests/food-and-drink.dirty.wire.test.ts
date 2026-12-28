@@ -1764,7 +1764,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     });
     const kept = async (x: Session): Promise<unknown> => [
       await ev(`${byId(await idOf(x))}.getExposures()['umami'] ?? null`, TERMINUS),
-      await ev(`Object.keys(${at(TOLLA)}.getExposures()).sort()`),
+      // Born, raised and authored: what she learned since is gone with the world (R27).
+      await ev(`[${at(TOLLA)}.bornOffset('taste:bitter', 1), Object.keys(${at(TOLLA)}.getChildhood()).sort(), ${at(TOLLA)}.favorites]`),
       await ev(`${byId(String((await x.queryOne(`me:i:jar${own}`, 'ref'))?.stuffId))}.getBulkPayload('interior')?.freshness?.load ?? null`, TERMINUS),
     ];
     const [before, keptBefore] = [await read(s), await kept(s)];

@@ -18,8 +18,10 @@
  *
  * ## What a word means
  *
- * One of seven kinds, each a set of material tags, or a food by its name or
- * the last word of it (*olives*, *hard cheese*, *cheese*). A kind is true of a
+ * One of seven kinds, each a set of material tags, or a food by its name, the
+ * last word of it (*olives*, *hard cheese*, *cheese*) or what a recipe asks for it as
+ * (*fruit*). The word is kept as it was typed, and compared with what is in a dish
+ * when somebody reads the dish. A kind is true of a
  * dish by what went INTO it: a stew with a bone in it is meat, a cake of egg
  * and flour is eggs and wheat, and a rice loaf is not wheat.
  */
@@ -27,7 +29,7 @@
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import { Mixins } from '../mixin';
 import type { CommandContributions } from '../../api/command';
-import type Material from '../material/Material';
+import Material from '../material/Material';
 import type { Stuff } from '../stuff/Stuff';
 import type { ActRefusal } from '../craft/ActPlan';
 import type { Palate } from './Palate';
@@ -38,6 +40,7 @@ import { CraftingApi } from '../../api/crafting';
 import { GrammarApi } from '../../api/grammar';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
 
 /**
  * The kinds a person may name, by the tags that make a substance one of them.
@@ -81,9 +84,9 @@ export interface Dietary {
    * and eggs`). All of them or none, for a word no food answers to; one said
    * before is no matter when another is new.
    */
-  declare(words: readonly string[]): Promise<DietAnswer>;
+  declare(words: readonly string[]): DietAnswer;
   /** They eat `words` again. */
-  withdraw(words: readonly string[]): Promise<DietAnswer>;
+  withdraw(words: readonly string[]): DietAnswer;
   /**
    * ⭐⭐ What they have said, to whoever may hear it: themself, or `asker`,
    * asking for themself, in the same place. `null` for nothing said. Anybody
@@ -99,13 +102,12 @@ export interface Dietary {
   /** Whether this food is something they have said they don't eat. Their own to ask. */
   wouldDecline(food: Stuff): Promise<boolean>;
   /** The same of a dish nobody has made yet: what the plain one is made of. */
-  wouldDeclineDish(recipeId: string): Promise<boolean>;
+  wouldDeclineDish(recipeId: string): boolean;
 }
 
-/** One food as it was said: the word it is kept as, what says two words are one food, and where it stands already. */
+/** One food as it was said: the word it is kept as, and where it stands already. */
 interface SaidFood {
   what: string;
-  key: string;
   at: number | null;
 }
 
@@ -139,19 +141,58 @@ function nounsOf(food: Material): string[] {
   return [name, name.split(' ').at(-1)!, ...filed];
 }
 
-/** Whether `food` is what `declared` says. */
+/** Whether `food` goes by `word`. */
+function isCalled(food: Material, word: string): boolean {
+  return GrammarApi.nameAmong(`"${word}"`, [{ value: food, keywords: nounsOf(food), title: '' }]).kind === 'one';
+}
+
+/** Whether `food` is what `declared` says: a kind, its own name, or what a recipe asks for it as (a lemon is a *fruit*). */
 function isWhat(food: Material, declared: string): boolean {
   const kind = KINDS[declared];
   if (kind) {
     return kind.tags.some((t) => food.hasTag(t)) && (kind.but === undefined || !isWhat(food, kind.but));
   }
-  return GrammarApi.nameAmong(`"${declared}"`, [{ value: food, keywords: nounsOf(food), title: '' }]).kind === 'one';
+  return isCalled(food, declared) || food.getTags().some((t) => isSameWord(declared, t.replaceAll('-', ' ')));
 }
 
-/** The foods `word` names, by path; none for a word no food answers to. */
-async function foodsNamed(word: string): Promise<string[]> {
-  const named = await MaterialApi.materials().called(word);
-  return named.flatMap((m) => (MixinApi.hasEdibility(m) && isWhat(m, word) ? [m.getTemplatePath()!] : [])).sort();
+/** Whether what a recipe asks for is, by its own word, what `declared` says. */
+function asksFor(category: string, declared: string): boolean {
+  const kind = KINDS[declared];
+  return kind ? kind.tags.includes(category) : isSameWord(category.replaceAll('-', ' '), declared);
+}
+
+/** Whether two words are one food: *an olive* is *olives*. */
+function isSameWord(a: string, b: string): boolean {
+  const names = (word: string, by: string): boolean =>
+    GrammarApi.nameAmong(`"${word}"`, [{ value: by, keywords: [by], title: '' }]).kind === 'one';
+  return names(a, b) || names(b, a);
+}
+
+/** The foods the world has met: every one that is loaded. ⛔ Never a search of what is not. */
+function foodsMet(): Material[] {
+  return StuffApi.findByPathGlob<Material>('/**/idea/material/**').filter((m) => m instanceof Material && MixinApi.hasEdibility(m));
+}
+
+/** What the recipes for things to eat and drink ask for, as a person says it: *olive oil*. */
+function foodsCookedWith(): string[] {
+  const words = new Set<string>();
+  for (const recipe of CraftingApi.recipes().allRecipes()) {
+    const makes = MaterialApi.materials().peek(recipe.getOutputMaterial());
+    if (recipe.getOutputApplication() === 'tangible' && (makes === null || !MixinApi.hasEdibility(makes))) continue;
+    for (const asked of recipe.getInputSlots().flatMap((slot) => slot.asks)) {
+      if (!asked.startsWith(RECIPE_PREFIX)) words.add(asked.replaceAll('-', ' '));
+    }
+  }
+  return [...words];
+}
+
+/**
+ * ⭐ Whether anything in the game's own memory says `word` is a food. ⛔ It loads
+ * nothing and searches no store (the owner, 2026-12-28), so a food no recipe asks for
+ * and nobody has met since the server started is not known here.
+ */
+function isKnownFood(word: string): boolean {
+  return foodsMet().some((m) => isCalled(m, word)) || foodsCookedWith().some((known) => isSameWord(word, known));
 }
 
 export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Base: TBase) {
@@ -177,9 +218,9 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       this.declines = (value as string[]).map((w) => kindOf(w) ?? w);
     }
 
-    public async declare(words: readonly string[]): Promise<DietAnswer> {
+    public declare(words: readonly string[]): DietAnswer {
       AccessApi.requireActor(this as unknown as Stuff);
-      const said = await this.saidAsList(words);
+      const said = this.saidAsList(words);
       if (!said.ok) return said;
       const what = said.foods.map((f) => f.what);
       const fresh = said.foods.filter((f) => f.at === null).map((f) => f.what);
@@ -189,9 +230,9 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       return { ok: true, what };
     }
 
-    public async withdraw(words: readonly string[]): Promise<DietAnswer> {
+    public withdraw(words: readonly string[]): DietAnswer {
       AccessApi.requireActor(this as unknown as Stuff);
-      const said = await this.saidAsList(words);
+      const said = this.saidAsList(words);
       if (!said.ok) return said;
       const held = said.foods.filter((f) => f.at !== null);
       if (held.length === 0) return { ok: false, reason: 'diet-never-said', facts: { what: said.foods[0]!.what } };
@@ -200,28 +241,23 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
     }
 
     /** Each food they named, once, however many ways they named it; or the first word that is none. */
-    private async saidAsList(words: readonly string[]): Promise<{ ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false })> {
+    private saidAsList(words: readonly string[]): { ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false }) {
       const foods: SaidFood[] = [];
       for (const word of words) {
-        const said = await this.saidAs(word);
+        const said = this.saidAs(word);
         if (!said.ok) return said;
-        if (!foods.some((f) => f.key === said.key)) foods.push(said);
+        if (!foods.some((f) => isSameWord(f.what, said.what))) foods.push(said);
       }
       return foods.length > 0 ? { ok: true, foods } : { ok: false, reason: 'no-such-food', facts: { what: words.join(', ') } };
     }
 
     /** What a word is kept as, and where in the list the same food already stands: *an olive* is *olives*. */
-    private async saidAs(word: string): Promise<({ ok: true } & SaidFood) | (DietAnswer & { ok: false })> {
+    private saidAs(word: string): ({ ok: true } & SaidFood) | (DietAnswer & { ok: false }) {
       const typed = GrammarApi.withoutArticle(word.trim()).toLowerCase();
       const kind = kindOf(typed);
-      const at = (i: number): number | null => (i < 0 ? null : i);
-      if (kind !== null) return { ok: true, what: kind, key: kind, at: at(this.declines.indexOf(kind)) };
-      const foods = (await foodsNamed(typed)).join();
-      if (foods === '') return { ok: false, reason: 'no-such-food', facts: { what: typed } };
-      for (const [i, declared] of this.declines.entries()) {
-        if ((await foodsNamed(declared)).join() === foods) return { ok: true, what: typed, key: foods, at: i };
-      }
-      return { ok: true, what: typed, key: foods, at: null };
+      const at = this.declines.findIndex((d) => (kind === null ? isSameWord(typed, d) : d === kind));
+      if (kind === null && at < 0 && !isKnownFood(typed)) return { ok: false, reason: 'no-such-food', facts: { what: typed } };
+      return { ok: true, what: kind ?? typed, at: at < 0 ? null : at };
     }
 
     @CallSecurity(SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, InTheRoom))
@@ -249,8 +285,9 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
 
     /** ⚠ A guess, and a careful one: a slot that any flour fills may be filled with wheat. */
     @CallSecurity(SecurityPolicies.SelfOnly)
-    public async wouldDeclineDish(recipeId: string): Promise<boolean> {
+    public wouldDeclineDish(recipeId: string): boolean {
       if (this.declines.length === 0) return false;
+      const met = foodsMet();
       const asked = [recipeId];
       for (let i = 0; i < asked.length; i++) {
         for (const slot of CraftingApi.recipes().getRecipe(asked[i]!)?.getInputSlots() ?? []) {
@@ -261,8 +298,7 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
             if (!asked.includes(making)) asked.push(making);
             continue;
           }
-          const fillers = await MaterialApi.findByTag(wants);
-          if (fillers.some((m) => this.declines.some((d) => isWhat(m, d)))) return true;
+          if (this.declines.some((d) => asksFor(wants, d) || met.some((m) => m.hasTag(wants) && isWhat(m, d)))) return true;
         }
       }
       return false;
