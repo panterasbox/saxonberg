@@ -36,7 +36,7 @@ import { ContainmentApi } from '../../api/containment';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
-import type { MqlNamed } from '../../api/mql';
+import type { NamedMatter } from '../../api/crafting';
 
 /** How much of a table's edge one person takes up, m. */
 const PLACE_EDGE_M = 0.6;
@@ -122,7 +122,7 @@ export class PlaceSetting {
    * wanted and not found is what it is short of; nothing found at all is a
    * refusal, and nothing has moved. What was `named` is laid before anything else.
    */
-  lay(table: Stuff, by: Stuff, asked?: number, named: readonly MqlNamed[] = []): LayAnswer {
+  lay(table: Stuff, by: Stuff, asked?: number, named: readonly NamedMatter[] = []): LayAnswer {
     const pieces = [...this.data.perPlace, ...this.data.shared];
     if (!this.isSurface(table, pieces)) {
       return { ok: false, reason: 'not-a-table', facts: { what: table.describeFor(by) } };
@@ -224,13 +224,13 @@ export class PlaceSetting {
 
   /** ⭐ The pieces somebody named, in the order they named them, or why one of them will not do. */
   private namedPieces(
-    named: readonly MqlNamed[],
+    named: readonly NamedMatter[],
     table: Table,
     by: Stuff,
     pieces: readonly SettingPiece[],
   ): { ok: true; pieces: Piece[] } | NamedRefusal {
     const out: Piece[] = [];
-    for (const { word, stuff, quantity } of named) {
+    for (const { word, stuff, asked } of named) {
       const absent = { ok: false, reason: 'none-in-reach', facts: { what: word, are: /[^s]s$/i.test(word) ? 'are' : 'is' } } as const;
       if (stuff.length === 0) return absent;
       const fit = stuff.filter((x): x is Piece => MixinApi.isContainable(x) && pieces.some((p) => this.answers(x, p)));
@@ -246,7 +246,7 @@ export class PlaceSetting {
       if (clean.length === 0) {
         return { ok: false, reason: 'piece-not-clean', facts: { what: theirs[0]!.presentationPhrase().definite() } };
       }
-      const count = quantity?.value.kind === 'count' ? quantity.value.n : Infinity;
+      const count = asked?.kind === 'count' ? asked.n : Infinity;
       out.push(...clean.slice(0, count));
     }
     return { ok: true, pieces: out };

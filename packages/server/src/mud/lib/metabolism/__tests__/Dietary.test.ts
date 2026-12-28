@@ -31,6 +31,7 @@ import { MqlApi } from '../../../api/mql';
 import { NarrativeApi } from '../../../api/narrative';
 import { StuffApi } from '../../../api/stuff';
 import { TestHarnessApi } from '../../../api/test-harness';
+import { typed } from '../../command/__tests__/typed-line';
 import { CommandDefinition } from '../../command/CommandDefinition';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -87,8 +88,14 @@ async function run(
 let refusal: unknown;
 const plain = (body: string): string =>
   body.replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&apos;', "'").trim();
-const add = (what: string, who = me): Promise<string> => run(who, DietAddController, { food: what });
-const remove = (what: string, who = me): Promise<string> => run(who, DietRemoveController, { food: what });
+/** What the shipped view binds of the line. */
+async function bound(line: string, who: Person): Promise<Record<string, unknown>> {
+  const got = await typed(line, 'platform/content/platform/cmd/social/people/diet.yaml', who, kitchen);
+  if (!got.ok) throw new Error(got.why);
+  return got.model;
+}
+const add = async (what: string, who = me): Promise<string> => run(who, DietAddController, await bound(`diet add ${what}`, who));
+const remove = async (what: string, who = me): Promise<string> => run(who, DietRemoveController, await bound(`diet remove ${what}`, who));
 const diet = (of?: Stuff | null, raw = ''): Promise<string> =>
   run(me, DietController, of === undefined ? {} : { person: { stuff: of, raw } });
 const as = <T,>(who: Person, fn: () => T): T => TestHarnessApi.actAs(who, fn);
@@ -154,6 +161,8 @@ describe('the lines', () => {
     expect(await add('fish, florb and wheat')).toBe('There\'s no food called "florb".');
     expect(me.declines).toEqual(['meat', 'milk', 'eggs', 'nuts']);
     expect(await remove('meat, fish and nuts')).toBe('You eat meat and nuts again.');
+    expect(await add('"hard cheese", olives')).toBe("You don't eat hard cheese or olives. Anyone with you can see that.");
+    expect(await remove('olives and "hard cheese"')).toBe('You eat olives and hard cheese again.');
     expect(await remove('milk and florb')).toBe('There\'s no food called "florb".');
     expect(await remove('fish and wheat')).toBe("You never said you didn't eat fish.");
     expect(me.declines).toEqual(['milk', 'eggs']);
@@ -218,8 +227,8 @@ describe('⭐⭐ who may read it', () => {
   });
 
   it('⛔ nobody else may say it for them', async () => {
-    await expect(as(me, () => iffy.declare('milk'))).rejects.toThrow();
-    await expect(as(me, () => iffy.withdraw('meat'))).rejects.toThrow();
+    await expect(as(me, () => iffy.declare(['milk']))).rejects.toThrow();
+    await expect(as(me, () => iffy.withdraw(['meat']))).rejects.toThrow();
   });
 
   it('nobody is told: not them, not the room, and no beat', async () => {
@@ -259,7 +268,7 @@ describe('⭐ a kind is true of a dish by what went into it', () => {
   const M = '/test/diet/idea/material/';
   async function declines(word: string, substance: string, ...parts: string[]): Promise<boolean> {
     const p = person('Ash', kitchen);
-    await as(p, () => p.declare(word));
+    await as(p, () => p.declare([word]));
     const dish = makeStuff(() => new Provision());
     dish.setMaterial(StuffApi.findByTemplatePath<Material>(M + substance)!);
     dish.setMakeup(parts.map((x) => ({ materialPath: M + x, fraction: 1 / parts.length })));
@@ -340,7 +349,7 @@ describe('⭐ the shipped larder', () => {
     ['alcohol', ['red wine', 'ale', 'house gin'], ['ginger beer', 'grapefruit juice']],
   ])('%s', async (kind, are, not) => {
     const said = person('Ash', kitchen);
-    await as(said, () => said.declare(kind));
+    await as(said, () => said.declare([kind]));
     const byName = new Map([...rows].filter(([, r]) => !r.abstract).map(([path]) => [whole(path).name, whole(path)] as const));
     const asks = async (name: string): Promise<boolean> => {
       const row = byName.get(name);

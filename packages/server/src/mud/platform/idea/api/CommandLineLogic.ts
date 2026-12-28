@@ -429,10 +429,6 @@ function parsePipelineImpl(input: string): ParsedPipeline {
   return { commands, raw: input };
 }
 
-function listedNames(text: string): string[] {
-  return text.split(',').map((n) => n.trim().replace(/^and\s+/i, '')).filter((n) => n.length > 0);
-}
-
 /**
  * CommandLineLogic — the hot-reloadable logic singleton behind
  * {@link CommandLineApi}.
@@ -467,35 +463,6 @@ export class CommandLineLogic extends ApiLogic {
   @CallSecurity(CommandLineApiCallers)
   public word(value: string): string {
     return quoteIfNeeded(value);
-  }
-
-  /** See {@link CommandLineApi.listed}. */
-  @CallSecurity(CommandLineApiCallers)
-  public listed(text: string): string[] {
-    return listedNames(text);
-  }
-
-  /** See {@link CommandLineApi.namesIn}. */
-  @CallSecurity(CommandLineApiCallers)
-  public async namesIn<T extends { whole: boolean }>(
-    text: string,
-    answer: (word: string) => Promise<T>,
-  ): Promise<{ word: string; answer: T }[]> {
-    const names: { word: string; answer: T }[] = [];
-    for (const item of listedNames(text)) {
-      const parts = item.split(/\s+and\s+/i);
-      for (let from = 0; from < parts.length; ) {
-        for (let to = parts.length; to > from; to--) {
-          const word = parts.slice(from, to).join(' and ');
-          const got = await answer(word);
-          if (!got.whole && to > from + 1) continue;
-          names.push({ word, answer: got });
-          from = to;
-          break;
-        }
-      }
-    }
-    return names;
   }
 
   /** See {@link CommandLineApi.processOutsideEscapes}. */

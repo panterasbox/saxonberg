@@ -17,6 +17,7 @@ help: |
   stew with salt --amount 5g`.
 
   Several at once go by commas or *and*: `season stew with salt and pepper`.
+  Quote a name with a space in it: `season stew with "sea salt", pepper`.
   Each takes its own count, and `--amount` is how much of each that has none.
   If one of them is not to be had, none goes in.
 
@@ -55,6 +56,8 @@ args:
   - name: seasoning
     type: objects
     multiple: true
+    # How a hand counts (`PINCH_WORDS`): *3 pinches of salt* is three of the salt.
+    measures: [pinch, spoonful, splash]
     required: false
     prepositionRequired: true
     prepositions: [with]

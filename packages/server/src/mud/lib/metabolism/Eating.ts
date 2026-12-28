@@ -177,7 +177,8 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
         x.presentationPhrase().bare() === food.presentationPhrase().bare() &&
         MixinApi.isTangible(x) && MixinApi.isTangible(food) && x.getMaterial() === food.getMaterial();
       // The one they named goes last: it is what the meal is known by.
-      const kinds = [food, ...PerceptionApi.reachableAmong(this as unknown as Stuff, asked.others.filter(alike))];
+      const self = this as unknown as Stuff;
+      const kinds = [food, ...PerceptionApi.reachableAmong(self, PerceptionApi.reach(self).map((r) => r.stuff).filter(alike))];
       const units = kinds.flatMap((x) =>
         Array<Stuff>(Math.min(asked.count, MixinApi.isStackable(x) ? x.getQuantity() : 1)).fill(x));
       const pieces = units.slice(0, asked.count).reverse().flatMap((x) => {

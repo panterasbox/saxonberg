@@ -42,12 +42,12 @@ import { ThermalDose } from '../thermal/ThermalDose';
 import type { ActRefusal } from './ActPlan';
 import type { BuildContribution } from './ManualBuild';
 import type { Ingredient, SlotMatter } from './Ingredient';
+import type { AmountAsked } from './Pinch';
 import { RecipeSlot, type RecipeInputSlot } from './RecipeSlot';
 import { PinchMeasure } from '../material/PinchMeasure';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
-import type { MqlQuantity } from '../../api/mql';
 
 /**
  * How a recipe's output receives its substance — the branch discriminator
@@ -150,7 +150,7 @@ export interface ChosenIngredient {
   /** Those of them this cook may use: not what is on somebody's counter. */
   usable: readonly Ingredient[];
   /** How many or how much of it they said (`3 olives`); absent ⇒ the slot's own measure. */
-  quantity?: MqlQuantity['value'];
+  asked?: AmountAsked;
 }
 
 /** One slot to be filled: what it may take, and what the cook named for it. */
@@ -1278,7 +1278,7 @@ export class Recipe {
       reason: 'none-in-reach',
       facts: { what, are: counted ? 'are' : 'is' },
     });
-    for (const { word, among, usable, quantity } of named) {
+    for (const { word, among, usable, asked } of named) {
       if (among.length === 0) return absent(word, /[^s]s$/i.test(word));
       const taking = this.inputSlots.filter((s) => among.some((i) => s.answers(i)));
       const own = taking.filter((s) => s.isChoice());
@@ -1301,10 +1301,10 @@ export class Recipe {
           },
         };
       }
-      if (quantity && (quantity.kind === 'measure' || !slot.isItem())) {
+      if (asked && (asked.kind === 'measure' || !slot.isItem())) {
         // ⭐ Things are counted, and what is poured goes in by the recipe's
         // measure: a number that would mean nothing is said, never dropped.
-        const said = quantity.kind === 'measure' ? `${quantity.value} ${quantity.unit} of` : quantity.kind === 'all' ? 'all the' : quantity.n;
+        const said = asked.kind === 'measure' ? `${asked.measure.rawValue()} ${asked.measure.unit} of` : asked.n === Infinity ? 'all the' : asked.n;
         return { ok: false, reason: 'not-taken', facts: { dish, does: this.isSeveral() ? "don't" : "doesn't", what: `${said} ${word}` } };
       }
       const wants = usable.filter((i) => slot.answers(i));
@@ -1312,7 +1312,7 @@ export class Recipe {
         const there = among.find((i) => slot.answers(i))!;
         return absent(there.word(), there.isCounted());
       }
-      const count = quantity?.kind === 'count' ? { count: quantity.n } : quantity ? { count: Infinity } : {};
+      const count = asked?.kind === 'count' ? { count: asked.n } : {};
       given.set(slot, [...(given.get(slot) ?? []), { wants, ...count }]);
     }
     const fills = this.inputSlots.flatMap((slot): SlotFill[] => {

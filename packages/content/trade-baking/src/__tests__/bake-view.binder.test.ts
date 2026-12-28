@@ -98,10 +98,10 @@ describe('⭐⭐ which oven and which kit, in either order (R24)', () => {
     });
   };
   it('binds both, and the oven keeps its default when it is not named', () => {
-    const both = { model: { loaf: 'rye sponge', oven: 'brick oven', cookware: 'stone' } };
+    const both = { model: { loaf: 'rye sponge', oven: 'brick oven', cookware: ['stone'] } };
     expect(line('bake rye sponge at "brick oven" using stone')).toMatchObject(both);
     expect(line('bake rye sponge using stone at "brick oven"')).toMatchObject(both);
-    expect(line('bake using #abc')).toMatchObject({ model: { cookware: '#abc', oven: '~reachable:[mixin.BurnerMixin]' } });
+    expect(line('bake using #abc')).toMatchObject({ model: { cookware: ['#abc'], oven: '~reachable:[mixin.BurnerMixin]' } });
     expect(line('bake in second oven')).toMatchObject({ model: { oven: 'second oven' } });
   });
 });

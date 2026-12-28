@@ -10,9 +10,7 @@
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import type { MqlManyResult, MqlOneResult, MqlNamed } from '../../../../api/mql';
-import type { PinchAsked } from '../../../../lib/craft/Pinch';
-import { Quantity } from '../../../../lib/quantity';
+import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import { CraftingApi } from '../../../../api/crafting';
 import { GrammarApi } from '../../../../api/grammar';
 import { MessageApi } from '../../../../api/message';
@@ -23,7 +21,7 @@ const TOPIC = 'act.deed';
 
 interface SeasonModel extends CommandModel {
   food?: MqlOneResult;
-  seasoning?: MqlManyResult;
+  seasoning?: MqlManyResult[];
   /** `--amount 5g`: how much of each that has no count of its own. */
   amount?: string;
 }
@@ -38,10 +36,8 @@ export default class SeasonController extends CommandController<SeasonModel> {
     if (model.amount !== undefined && measure === null) {
       return this.refuse(context, { ok: false, reason: 'not-a-measure', facts: { what: model.amount } });
     }
-    const seasonings = (model.seasoning?.names ?? []).map((name) => {
-      const asked = SeasonController.askedOf(name) ?? (measure ? { kind: 'measure' as const, measure } : undefined);
-      return { word: name.word, stuff: name.stuff, ...(asked ? { asked } : {}) };
-    });
+    const each = measure ? { asked: { kind: 'measure' as const, measure } } : {};
+    const seasonings = this.namesListed(model.seasoning).map((name) => ({ ...each, ...name }));
     const outcome = await CraftingApi.season({ food, seasonings });
     if (!outcome.ok) return this.refuse(context, outcome);
     const { added, food: what } = outcome.facts;
@@ -53,13 +49,5 @@ export default class SeasonController extends CommandController<SeasonModel> {
       .toSelf(Mml.compose`You add ${amounts} to ${what}.`)
       .toPeers(Mml.compose`${Mml.actor(giver)} adds ${names} to ${what}.`)
       .send();
-  }
-
-  /** `3 pinches of salt`, `5 g of salt`, `all salt`. */
-  private static askedOf({ quantity }: MqlNamed): PinchAsked | null {
-    const said = quantity?.value;
-    if (!said) return null;
-    if (said.kind === 'measure') return { kind: 'measure', measure: Quantity.of(said.value, said.unit) };
-    return { kind: 'count', n: said.kind === 'all' ? Infinity : said.n };
   }
 }

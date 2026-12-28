@@ -32,8 +32,7 @@ import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import type { BuildHeat } from '../lib/craft/Recipe';
 import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
-import type { PinchAsked } from '../lib/craft/Pinch';
-import type { MqlNamed } from './mql';
+import type { AmountAsked } from '../lib/craft/Pinch';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
@@ -76,6 +75,15 @@ export type MakerMode = 'self' | 'fulfilling-bartender';
  */
 export type Landing = 'hands' | 'here' | { into: Stuff } | 'none';
 
+/** One thing somebody named, and how much of it they said: `3 olives`. */
+export interface NamedMatter {
+  /** What they called it, without the count. */
+  word: string;
+  /** Everything that answers to it, any of which would do; empty when nothing does. */
+  stuff: readonly Stuff[];
+  asked?: AmountAsked;
+}
+
 /** The craft request. Carries no maker — only the `makerMode` enum. */
 export interface CraftRequest {
   /** Where the output lands — see {@link Landing}. Default `'hands'` for a
@@ -91,7 +99,7 @@ export interface CraftRequest {
    * olives, mushrooms`), each name with everything in sight that answers to it,
    * and how many of them when they said (`3 olives`). Absent ⇒ the plain dish ({@link Recipe.choose}).
    */
-  chosen?: readonly MqlNamed[];
+  chosen?: readonly NamedMatter[];
   /**
    * ⭐ The fire the maker named (`cook stew on range`): the working is done at
    * that one, too hot or too cold as it may be. Absent ⇒ the one that suits.
@@ -102,7 +110,7 @@ export interface CraftRequest {
    * that answers to it. It is what the work is done with, wherever it does; the
    * rest is found as ever. A name that will do for none of it is refused.
    */
-  kit?: readonly { word: string; stuff: readonly Stuff[] }[];
+  kit?: readonly NamedMatter[];
   /**
    * ⭐ Refuse unless what is here would make this many of it, one after
    * another. Makes one. For a job that is no use half done: four shoes.
@@ -137,7 +145,7 @@ export interface CraftRequest {
  */
 export interface SeasonRequest {
   food: Stuff;
-  seasonings: readonly { word: string; stuff: readonly Stuff[]; asked?: PinchAsked }[];
+  seasonings: readonly NamedMatter[];
 }
 
 /** What a seasoning came to, or the reason it did not; the reason's row has the words. */

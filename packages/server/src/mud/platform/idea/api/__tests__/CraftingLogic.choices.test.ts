@@ -39,7 +39,7 @@ import { ContainableMixin } from '../../../../lib/spatial/Containable';
 import { ThermalMixin } from '../../../../lib/thermal/Thermal';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { MqlManyResult } from '../../../../api/mql';
-import { typed } from '../../../../lib/command/__tests__/typed-line';
+import { namesListed, typed } from '../../../../lib/command/__tests__/typed-line';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
 class TestRoom extends ContainerMixin(Idea) {
@@ -744,7 +744,7 @@ describe('⭐⭐ a count means that many (R26)', () => {
   const type = async (line: string): Promise<CraftOutcome> => {
     const got = await typed(line, COOK_VIEW, cook, room);
     if (!got.ok) throw new Error(got.why);
-    return make('pizza', { chosen: (got.model as { ingredient: MqlManyResult }).ingredient.names });
+    return make('pizza', { chosen: namesListed((got.model as { ingredient: MqlManyResult[] }).ingredient) });
   };
   const several = (word: string, n: number): Provision[] => Array.from({ length: n }, () => {
     const x = food(word, `${M}${word}`);
@@ -778,7 +778,7 @@ describe('⭐⭐ a count means that many (R26)', () => {
     if (!out.ok) throw new Error(JSON.stringify(out));
     expect([left(olives), left(mushrooms)]).toEqual([1, 2]);
     const wine = bottle(`${M}wine`, 1);
-    expect(await make('stew', { chosen: [{ word: 'wine', stuff: [wine], quantity: { value: { kind: 'count', n: 3 }, mode: 'lenient' } }] }))
+    expect(await make('stew', { chosen: [{ word: 'wine', stuff: [wine], asked: { kind: 'count', n: 3 } }] }))
       .toMatchObject({ ok: false, reason: 'not-taken', facts: { what: '3 wine' } });
   });
 });

@@ -12,7 +12,7 @@ import { Mml } from '../../../../../../api/mml';
 
 interface DietWordModel extends CommandModel {
   /** One food, or a list: commas or *and* between. */
-  food: string;
+  food: string[];
 }
 
 export default class DietAddController extends CommandController<DietWordModel> {

@@ -824,18 +824,42 @@ or `[]` (plural) when MQL produced no match — that's a normal
 outcome, not a shape error. The controller decides what no-match
 means in its domain (see the example controllers).
 
-`multiple: true` is for non-MQL fields where repeated occurrences
-should accumulate. ⭐ On a `type: objects` ARG it is a **list of names**
-(food-and-drink D21): `cook pizza with olives, "black mushrooms"`. A comma
-or an *and* says another name follows; each is one word, or quoted. A thing
-whose own name holds an *and* wins it back: the longest run of words that
-something answers to is one name (`"bread and butter" and olives` is two).
-⚠ Only this slot reads *and*; a plain slot's commas are MQL's own union. Every name is
-resolved by itself and the result carries `names: [{ word, stuff }]` in the
-order typed, an empty `stuff` for one nothing answered to, so the act can
-say which. A name may carry its own count or measure (`3 pinches of salt and
-pepper`): it rides on that name as `quantity`, and `word` is the name alone. `stuff` is the best of each. A plain `type: objects` slot is
-unchanged: plural by its query.
+#### ⭐ A list slot — `multiple: true`
+
+`multiple: true` binds an **array of ordinary values**: an option's repeated
+occurrences, or an arg's **list of names**. A list is not prose, so it is never
+`greedy`, and it is not MQL's to split: the command line does that, on its own
+words (food-and-drink review, 2026-12-28).
+
+```yaml
+- name: ingredient          # cook pizza with olives, "black mushrooms" and ham
+  type: objects
+  multiple: true
+  prepositions: [with]
+  prepositionRequired: true
+```
+
+- **What starts the next name**: a comma that **ends a word** (outside its quotes,
+  not escaped, no bracket left open), or an unquoted *and* between two names.
+- **What does not**: a comma inside a word or a quoted token. `me:i:[a,b]`, `"salt,
+  pepper"` and `olives,mushrooms` go to MQL whole, where a comma is its own union,
+  and **every thing the query finds is a value**. Of what answers to one plain
+  name (`salt`: a sack and a crust) any will do, so that is one value.
+- **A name with a space in it is quoted**, as on every other slot; forgotten, the
+  quote hint offers the line, each name in its own quotes.
+- **`type: objects`**: `model.ingredient` is `MqlManyResult[]`, one for each name in
+  the order typed: its `raw`, its `stuff` (empty when nothing answered, so the act can
+  say which) and its `quantity`. `CommandController.namesListed` reads them as plain
+  `{ word, stuff, asked? }`, the word without its count.
+- **`type: string`**: `string[]` (`diet add meat, milk and eggs`).
+- ⭐ ***and* inside a name wins it back** (`bread and butter`): bare words joined by
+  one are asked for together first, by the ordinary query, and the longest run some
+  thing answers to by its whole name is one name. Plain words have no world to ask, so
+  there an *and* is always a comma and such a name is quoted.
+- **Each name has its own count** (`2 onions and 3 olives`), which is MQL's.
+- **`measures: [pinch, spoonful, splash]`** names the words this list counts its things
+  by: `3 pinches of salt` is a count of three on *salt*. The word is the verb's syntax:
+  the binder takes it off and MQL is asked for `3 salt`. Only `season` declares it.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)
 
@@ -1077,12 +1101,13 @@ positional**:
   inside the quotes (`paint cottage with "ochre paint"`, `get 1 "mooring
   line"`); two names in one line are both quoted (`fit the "oak haft" to
   the "old pick"`); and a missing preposition that word two took says
-  it too (`put "mooring line" on bitts`). Lists (`get apple and pear`)
-  are out of scope (the lists conversation).
+  it too (`put "mooring line" on bitts`). In a list slot the comma and the *and*
+  stay outside the quotes (`with ham, "black olives" and "feta cheese"`).
 - ⭐ **The determiner fold** (W5). A leading count, measure, `all` or
   ordinal stays with the name MQL reads: `get 1 gin`, `look 2nd
   greywater`, `pour 2 cups water into the pot`, `get all coins`, `get 1
-  "mooring line"`. A brain's `get 1 ${kw}` reads as it always did.
+  "mooring line"`. The *of* of a measure (`2 cups of water`) is dropped before
+  the query, which has no use for it. A brain's `get 1 ${kw}` reads as it always did.
 
 ⭐ **No greedy object, anywhere (W5).** `command.schema.json` refuses
 `greedy: true` on any arg that is not `type: string`, and

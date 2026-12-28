@@ -32,20 +32,20 @@ const bind = (line: string): unknown => {
 
 describe('cook takes a list', () => {
   it('binds every name after `with`, however the commas fall', () => {
-    const both = { dish: 'pizza', ingredient: 'olives, mushrooms' };
+    const both = { dish: 'pizza', ingredient: ['olives', 'mushrooms'] };
     expect(bind('cook pizza')).toEqual({ dish: 'pizza', ingredient: undefined });
-    expect(bind('cook pizza with olives')).toEqual({ dish: 'pizza', ingredient: 'olives' });
+    expect(bind('cook pizza with olives')).toEqual({ dish: 'pizza', ingredient: ['olives'] });
     expect(bind('cook pizza with olives, mushrooms')).toEqual(both);
     expect(bind('cook pizza with the olives, mushrooms')).toEqual(both);
-    expect(bind('cook pizza with olives,mushrooms')).toMatchObject({ ingredient: 'olives,mushrooms' });
-    expect(bind('cook pizza with "black olives", ham')).toMatchObject({ ingredient: 'black olives, ham' });
+    expect(bind('cook pizza with olives,mushrooms')).toMatchObject({ ingredient: ['olives,mushrooms'] });
+    expect(bind('cook pizza with "black olives", ham')).toMatchObject({ ingredient: ['black olives', 'ham'] });
   });
 
   it('*and* goes on with the list as a comma does', () => {
     const list = (line: string): unknown => (bind(line) as { ingredient?: unknown }).ingredient;
-    expect(list('cook pizza with olives and mushrooms')).toBe('olives and mushrooms');
-    expect(list('cook pizza with olives, mushrooms, and basil')).toBe('olives, mushrooms, and basil');
-    expect(list('cook pizza with olives, mushrooms and basil')).toBe('olives, mushrooms and basil');
+    expect(list('cook pizza with olives and mushrooms')).toEqual([['olives', 'mushrooms']]);
+    expect(list('cook pizza with olives, mushrooms, and basil')).toEqual(['olives', 'mushrooms', 'basil']);
+    expect(list('cook pizza with olives, mushrooms and basil')).toEqual(['olives', ['mushrooms', 'basil']]);
     expect(bind('cook pizza with olives and')).toMatchObject({ error: 'shape' });
     expect(bind('cook pizza with olives and black mushrooms')).toMatchObject({
       quoteLine: 'cook pizza with olives and "black mushrooms"',
@@ -72,13 +72,13 @@ describe('cook takes a list', () => {
         commandGiver: {} as Stuff & CommandGiver, location: {} as Place,
       });
       expect(r, line).toMatchObject({
-        model: { dish: 'pizza', ingredient: 'olives, ham and basil', fire: 'range', cookware: 'skillet, wooden spoon' },
+        model: { dish: 'pizza', ingredient: ['olives', ['ham', 'basil']], fire: 'range', cookware: ['skillet', 'wooden spoon'] },
       });
     }
     const bound = (line: string): unknown =>
       CommandApi.assemble(CommandLineApi.parsePipeline(line).commands[0]!, COOK, { commandGiver: {} as Stuff & CommandGiver, location: {} as Place });
-    expect(bound('cook egg using me:i:skillet on second range')).toMatchObject({ model: { cookware: 'me:i:skillet', fire: 'second range' } });
-    expect(bound('cook egg on #abc using second skillet')).toMatchObject({ model: { cookware: 'second skillet', fire: '#abc' } });
+    expect(bound('cook egg using me:i:skillet on second range')).toMatchObject({ model: { cookware: ['me:i:skillet'], fire: 'second range' } });
+    expect(bound('cook egg on #abc using second skillet')).toMatchObject({ model: { cookware: ['second skillet'], fire: '#abc' } });
     expect(bound('cook egg on range on hob')).toMatchObject({ error: 'shape' });
   });
 });

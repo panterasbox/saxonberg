@@ -31,8 +31,8 @@ const DREGS_L = 1e-6;
 export type HelpingAsked =
   | { kind: 'portions'; count: number }
   | { kind: 'measure'; measure: Quantity<Unit> }
-  /** So many whole ones (`eat 3 olives`): the one named, and `others` that answer to the name. `said` is the count as they said it. */
-  | { kind: 'several'; count: number; said: string; others: readonly Stuff[] };
+  /** So many whole ones (`eat 3 olives`): the one named, and others like it to hand. `said` is the count as they said it. */
+  | { kind: 'several'; count: number; said: string };
 
 /** The words, the weight and the record of one, taken as it is served. */
 export interface HelpingFacts {

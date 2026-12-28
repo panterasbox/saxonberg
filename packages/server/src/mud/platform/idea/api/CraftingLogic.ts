@@ -119,7 +119,7 @@ import type { Tangible } from '../../../lib/material/Tangible';
 import type { Composition } from '../../../lib/material/Composition';
 import type { Compounding } from '../../../lib/material/Compounding';
 import { Batch } from '../../../lib/craft/Batch';
-import type { Pinch, PinchAsked } from '../../../lib/craft/Pinch';
+import type { Pinch, AmountAsked } from '../../../lib/craft/Pinch';
 import { BlendIdentity } from '../../../lib/craft/BlendIdentity';
 import { CraftingApi } from '../../../api/crafting';
 import { AccessApi } from '../../../api/access';
@@ -3039,7 +3039,7 @@ async function namedAmong(
 ): Promise<ChosenIngredient[]> {
   const usable = new Map([...pool.bottles, ...pool.items].map((c) => [c.stuff, c.offers]));
   const out: ChosenIngredient[] = [];
-  for (const { word, stuff, quantity } of chosen) {
+  for (const { word, stuff, asked } of chosen) {
     const among: Ingredient[] = [];
     for (const s of stuff) {
       const known = usable.get(s);
@@ -3058,7 +3058,7 @@ async function namedAmong(
       word,
       among,
       usable: among.filter((i) => usable.get(i.stuff) === i),
-      ...(quantity ? { quantity: quantity.value } : {}),
+      ...(asked ? { asked } : {}),
     });
   }
   return out;
@@ -3081,7 +3081,7 @@ function isToHand(thing: Stuff, actor: Stuff | null): boolean {
  * What a hand would add of `thing` ({@link Ingredient.pinch}): `null` when it is
  * no seasoning, `'empty'` for a sack or a bottle with nothing in it.
  */
-async function pinchOf(thing: Stuff, asked?: PinchAsked): Promise<Pinch | 'empty' | null> {
+async function pinchOf(thing: Stuff, asked?: AmountAsked): Promise<Pinch | 'empty' | null> {
   const slot = MixinApi.isBulkable(thing) ? BulkableApi.slotFor(thing, undefined) : null;
   const path = slot?.getMaterialPath() ?? null;
   if (slot !== null && (path === null || slot.isEmpty())) return 'empty';
@@ -3163,7 +3163,7 @@ async function seasonImpl({ food, seasonings }: SeasonRequest): Promise<SeasonOu
   // A sauce's pinch is its recipe's to say.
   await requireCatalogue();
   // ⭐ Every one of them is found before any is touched: all of it, or none.
-  const from: { source: Stuff; asked?: PinchAsked }[] = [];
+  const from: { source: Stuff; asked?: AmountAsked }[] = [];
   for (const { word, stuff, asked } of seasonings) {
     let source: Stuff | null = null;
     let wrong: Stuff | null = null;

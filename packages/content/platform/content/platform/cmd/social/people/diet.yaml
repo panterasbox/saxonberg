@@ -13,8 +13,9 @@ help: |
   `diet add meat` says you don't eat meat. Name a kind (**meat**, **fish**,
   **milk**, **eggs**, **nuts**, **wheat**, **alcohol**) or any one
   ingredient, and `diet remove meat` when you eat it again. Name several with
-  commas or *and*: `diet add meat, milk and eggs`. You can name sixteen. `diet`
-  alone reads back what you have said.
+  commas or *and*: `diet add meat, milk and eggs`. Quote a name with a space in
+  it: `diet add "hard cheese", olives`. You can name sixteen. `diet` alone reads
+  back what you have said.
 
   Anyone in the room with you can read it: the cook may be a friend. `diet
   <person>` reads theirs, if they are here, and they are not told you looked.
@@ -30,17 +31,20 @@ subcommands:
     help: |
       Name a kind of food (**meat**, **fish**, **milk**, **eggs**, **nuts**,
       **wheat**, **alcohol**) or any one ingredient, or several with commas or
-      *and* between. A word that is no food, and none of them is added.
+      *and* between; quote a name with a space in it. A word that is no food, and
+      none of them is added.
     examples:
       - cmd: diet add meat
         note: Anyone with you can see that
       - cmd: diet add meat, milk and eggs
         note: Several at once
+      - cmd: diet add "hard cheese", olives
+        note: Two words are one name when you quote them
     args:
       - name: food
         type: string
         required: true
-        greedy: true
+        multiple: true
   remove:
     controller: /platform/idea/cmd/social/people/diet/DietRemoveController
     description: "Say you eat it again"
@@ -54,7 +58,7 @@ subcommands:
       - name: food
         type: string
         required: true
-        greedy: true
+        multiple: true
 args:
   - name: person
     type: object

@@ -10,7 +10,8 @@ help: |
 
   Some dishes leave a part to you: a topping, the wine in the pot. Name
   what you want in it with `with`, commas or *and* between — `cook pizza
-  with olives and mushrooms`. Say nothing and you get the plain dish, and nothing
+  with olives and mushrooms` — and quote a name with a space in it: `cook
+  pizza with "black olives", ham`. Say nothing and you get the plain dish, and nothing
   it could do without is used up. The fat a dish is fried in goes back
   where it came from, tasting a little of what you fried.
 

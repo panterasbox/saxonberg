@@ -321,8 +321,8 @@ a **`Document`** managed by a catalogue singleton — the
 ### ⭐⭐ Cooking with choices (food-and-drink D21, D22)
 
 `cook pizza with olives, mushrooms`. The view's `ingredient` slot is a LIST (`multiple: true` on
-`type: objects`): each name is resolved on its own and arrives as `MqlManyResult.names`. The controller hands
-them on as `CraftRequest.chosen`; **`Recipe.choose` decides** and answers the fills or one of four refusals, each a
+`type: objects`): each name is a query of its own, and the slot an array of their results. The controller hands
+them on as `CraftRequest.chosen`, plain `NamedMatter`s; **`Recipe.choose` decides** and answers the fills or one of four refusals, each a
 reason row under `platform/reasons/craft/`: `nothing-to-choose`, `none-in-reach`, `not-taken`, `takes-fewer`. They
 are said before anything is missed.
 

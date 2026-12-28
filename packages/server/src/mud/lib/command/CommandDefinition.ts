@@ -923,7 +923,7 @@ function renderArgs(args: PositionalDefinition[] | undefined): string {
       const core = def.greedy
         ? `<${label}...>`
         : def.required
-          ? `<${label}>`
+          ? def.multiple ? `<${label}>, <${label}>…` : `<${label}>`
           : `[${label}]`;
       const preps =
         def.prepositions && def.prepositions.length > 0

@@ -66,7 +66,6 @@ export default class EatController extends MouthfulController<EatModel> {
                 kind: "several",
                 count: said.kind === "count" ? said.n : Infinity,
                 said: EatController.counted(model.target.raw),
-                others: model.target.others ?? [],
               }
             : undefined;
     // ⭐ `with fingers` is a word, unless something in reach goes by it.

@@ -22,7 +22,7 @@ interface ArrangeModel extends CommandModel {
   places?: number;
   setting?: string;
   /** The pieces to lay before any others. */
-  pieces?: MqlManyResult;
+  pieces?: MqlManyResult[];
 }
 
 export default class ArrangeController extends CommandController<ArrangeModel> {
@@ -36,7 +36,7 @@ export default class ArrangeController extends CommandController<ArrangeModel> {
     }
     const chosen = await CraftingApi.placeSettings().settingFor(table, model.setting);
     if (!chosen.ok) return this.refuse(context, chosen);
-    const laid = chosen.setting.lay(table, giver, model.places, model.pieces?.names);
+    const laid = chosen.setting.lay(table, giver, model.places, this.namesListed(model.pieces));
     if (!laid.ok) return this.refuse(context, laid);
     const places = `${GrammarApi.inWords(laid.places)} place${laid.places === 1 ? '' : 's'}`;
     const purpose = laid.occasion ? ` for ${laid.occasion}` : '';

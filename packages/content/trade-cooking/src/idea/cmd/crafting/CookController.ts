@@ -20,11 +20,11 @@ const TOPIC = 'act.deed';
 
 interface CookModel extends CommandModel {
   dish: string;
-  ingredient?: MqlManyResult;
+  ingredient?: MqlManyResult[];
   /** Which fire, when they say; the one that suits it when they don't. */
   fire?: MqlOneResult;
   /** Which of the cookware, when they say. */
-  cookware?: MqlManyResult;
+  cookware?: MqlManyResult[];
 }
 
 export default class CookController extends CraftController<CookModel> {
@@ -42,9 +42,9 @@ export default class CookController extends CraftController<CookModel> {
     const outcome = await CraftingApi.craft({
       recipeRef: dish,
       makerMode: 'self',
-      chosen: model.ingredient?.names,
+      chosen: this.namesListed(model.ingredient),
       ...(model.fire?.stuff ? { fire: model.fire.stuff } : {}),
-      kit: model.cookware?.names,
+      kit: this.namesListed(model.cookware),
       // The dish comes to hand — the Api lands, stamps and captures it.
       landing: 'hands',
     });

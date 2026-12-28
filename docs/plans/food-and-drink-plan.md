@@ -255,7 +255,7 @@ it reuses or generalizes.
 | N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
 | N23 | `MakeupFold` (`S/lib/material/MakeupFold.ts`); `MaterialApi.advanceMakeup`; `Fresh.imparted` + `getImparted`/`setImparted`; `BLACKENING`; `KineticMixin` on `Flesh` | value class · Api static · field + 2 methods · constant · composition | *a dish's record* | W4. `MakeupFold` replaces four hand-written copies of one fold; `advanceMakeup` sits beside `foldMakeup`; `imparted` is D14's field, in the payload's own words |
 | N24 | `sensations` on `EdibilityMixin` (review ruling 1, 2026-12-27; it was `MouthfeelMixin` with two material classes) | authored field | *edibility* | N16's field, as first planned. Blank is a true answer, so `lint:material-classes` passes it over (`ABSENCE_IS_THE_ANSWER`) |
-| N25 | `RecipeSlot`, `Ingredient` (`S/lib/craft/`); slot key `massKg`; `Recipe.choose` · `choicesAmong` · `calledWith` · `workedBy` · `fit` · `getStages` · `getPeakHeatK` · `getPortions`; `Builds.getHeats`; `RecipeCatalogue.wordsMaking`; payload fields `choices`, `startedOn`; `MqlManyResult.names` | value classes · key · methods · fields | *a dish's record* / Part 4 | W6a. `RecipeSlot` replaces the bare slot shape and `Recipe.isItemSlot`; `Ingredient` replaces the tag test written three ways (`pickCandidate`, `pickItemInputs`, `carriesCategory`). No new Api member |
+| N25 | `RecipeSlot`, `Ingredient` (`S/lib/craft/`); slot key `massKg`; `Recipe.choose` · `choicesAmong` · `calledWith` · `workedBy` · `fit` · `getStages` · `getPeakHeatK` · `getPortions`; `Builds.getHeats`; `RecipeCatalogue.wordsMaking`; payload fields `choices`, `startedOn`; ~~`MqlManyResult.names`~~ (gone, review ruling 8) | value classes · key · methods · fields | *a dish's record* / Part 4 | W6a. `RecipeSlot` replaces the bare slot shape and `Recipe.isItemSlot`; `Ingredient` replaces the tag test written three ways (`pickCandidate`, `pickItemInputs`, `carriesCategory`). No new Api member |
 | N26 | `pinch` on `EdibilityMixin` + `PinchMeasure` (`S/lib/material/PinchMeasure.ts`) (review ruling 1; it was `PinchMixin` with two material classes); recipe key `pinch`; `Builds.reviseContribution`; `ToxinTag.maker`; `HedonicCurve.spoils` | authored field · value class · key · method · fields | — | W8. N16's field. `reviseContribution` because a pinch in a pot being filled is not a contribution |
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; `Fusion` on `LiquidFood`; the thing `/platform/thing/FrozenFood`; `Fresh.getPoured` (review ruling 2; it was a material class `FrozenFood` and `trade-dairying`'s `IceCream`) | instance methods · a static the ceiling does not count · fields · class | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `KineticMixin` on `EdibleHerb` (review ruling 1: `PungentHerb` is gone) | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that |
@@ -298,7 +298,7 @@ of `SplitController` and its reasons `wheel-spent`/`no-edge` · the discrete arm
 | N14 gate | the gate carries its own lists (memory: *a linter carries its own knowledge*) | n/a | not `lint:reachability` (rows reached) nor `lint:bills` (parts made) | — |
 | N15 beats | vocabulary in `Beat.ts` (the engine's own, versioned) | n/a | `provide` is reused, not renamed | P17 below |
 | N17 `season` | n/a | the logic decides pool vs. solid inside | not `pour` (a serving into a build) | — |
-| N33 | `Portioned.portionsAsked` · `portionsPhrase` (`callsAPortion` gone); `HelpingAsked`, `EatOptions.much`; `PinchAsked`, `Pinch.howMuch`; `CraftRequest.fire` · `kit`; `CutRequest.into`; `Chattel.setOutBy`; `QuantityApi.measureOf`; `CommandLineApi.listed` · `namesIn`; `MqlNamed.quantity` | methods · fields · three Api statics | R24, R25 | each on the object that answers, or the one reader two verbs would otherwise have copied (review rulings 6 and 7). No new class, mixin, kind, verb or subcommand. |
+| N33 | `Portioned.portionsAsked` · `portionsPhrase` (`callsAPortion` gone); `HelpingAsked`, `EatOptions.much`; `AmountAsked` (was `PinchAsked`), `NamedMatter`, `Pinch.howMuch`; `CraftRequest.fire` · `kit`; `CutRequest.into`; `Chattel.setOutBy`; `QuantityApi.measureOf`; ~~`CommandLineApi.listed` · `namesIn`; `MqlNamed`; `MqlOneResult.others`~~ (gone, review ruling 8); `CommandController.namesListed`; view key `measures` | methods · fields · one Api static | R24, R25 | each on the object that answers, or the one reader two verbs would otherwise have copied (review rulings 6 and 7). No new class, mixin, kind, verb or subcommand. |
 
 **P17 — events.** No `EventApi.emit` is added. The new beats are non-durable and enter by `NarrativeApi.occurred` from
 the one object that holds both people at that moment (`EatingMixin`: the eater's body holds the dish's maker, who is
@@ -2775,6 +2775,33 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
 
    ⛔ **Words for the owner to read**: *"florb" is not an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.* (`arrange … with` a dirty one).
 
+
+8. **2026-12-28, a list is the command line's, and MQL finds objects** (*"It takes a query string and resolves a result set of matching Stuff instances. that's it"*). `api/mql/**` and `api/mql.ts` are master's again: no `MqlNamed`, no
+   `names`, no `others`, no hand measures. A list slot (`multiple: true`) binds an array, one ordinary result for each name; the binder splits it on its own tokens (`listAt`), so a comma in quotes, in brackets, escaped or inside a word is MQL's.
+   `diet add` and `diet remove` are lists of plain words and no longer `greedy`. Crafting and `PlaceSetting` take `NamedMatter` (`{ word, stuff, asked? }`), read off the slot in one place, `CommandController.namesListed`.
+   - **The hand's measures are the season view's** (`measures: [pinch, spoonful, splash]`), because the binder must know that `3 pinches of salt` is one name before anything is resolved, and only the view knows what its verb counts by.
+   - **`eat 3 olives` stays a one-thing slot.** A plural one would have asked reach and *edible* of every olive in sight, bound a set `eat` refuses today, and lost the top-match rule. The eater finds the others alike in its own reach (`PerceptionApi.reach`), as a place setting finds its pieces.
+   - ⚠ **Different from before**: a two-word food in `diet add` is quoted (the hint says so); `with olives,mushrooms` (no space) is one query, so every olive and mushroom it finds is named, not one of each; `3 pinches of …` is `season`'s alone, and `cook … with 3 pinches of salt` gets the quote hint.
+   - **Proposed, not built**: `lint:greedy-object` cannot see a greedy string that is a list. `bill recuse`, `bill delegate` and `election vote` (names split on spaces, quotes stripped by hand) are three such on master. An arm could count greedy `string` args whose controller splits or re-quotes the value.
+
+   **Typed in a world** (2026-12-28, booted from `reset:db`):
+
+   | typed | read |
+   |---|---|
+   | `season stew with 3 pinches of salt` | *You add three pinches of salt to the stew.* |
+   | `season stew with 3 splashes of salt` | *You add three pinches of salt to the stew.* |
+   | `season stew with "salt, pepper"` | *You add a pinch of salt and a pinch of black pepper to the stew.* |
+   | `season stew with black pepper` | *Too many words — quote a name with a space in it: season stew with "black pepper"* |
+   | `cook pizza with 3 olives` | *You cook a red pizza with olives. (three fewer in the jar)* |
+   | `cook pizza with 2 olives and a mushroom on "domed oven"` | *You cook a red pizza with olives and mushrooms.* |
+   | `cook pizza with me:i:mushroom` | *You cook a red pizza with mushrooms.* |
+   | `cook pizza with mushrooms,pepper` | *A pizza takes up to three toppings. (five things answered)* |
+   | `eat olive · eat 3 olives · eat all olives` | *You eat the olive with your fingers. · You eat three olives with your fingers.* |
+   | `eat 2 slices from pizza` | *You eat two slices of red pizza with your fingers.* |
+   | `arrange 3rd table for 2 with "silver forks"` | *You lay two places. You're two plates, two knives and two cups short.* |
+   | `diet add meat, milk and eggs` | *You don't eat meat, milk or eggs. Anyone with you can see that.* |
+   | `diet add hard cheese` | *Too many words — quote a name with a space in it: diet add "hard cheese"* |
+   | `diet add "hard cheese", olives` | *You don't eat hard cheese or olives. Anyone with you can see that.* |
 
 ### Lead, before the final drive (2026-12-28)
 

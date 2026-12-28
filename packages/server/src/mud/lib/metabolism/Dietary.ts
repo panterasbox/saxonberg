@@ -34,7 +34,6 @@ import type { Palate } from './Palate';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { AccessApi } from '../../api/access';
-import { CommandLineApi } from '../../api/command-line';
 import { CraftingApi } from '../../api/crafting';
 import { GrammarApi } from '../../api/grammar';
 import { MaterialApi } from '../../api/material';
@@ -82,9 +81,9 @@ export interface Dietary {
    * and eggs`). All of them or none, for a word no food answers to; one said
    * before is no matter when another is new.
    */
-  declare(words: string): Promise<DietAnswer>;
+  declare(words: readonly string[]): Promise<DietAnswer>;
   /** They eat `words` again. */
-  withdraw(words: string): Promise<DietAnswer>;
+  withdraw(words: readonly string[]): Promise<DietAnswer>;
   /**
    * ⭐⭐ What they have said, to whoever may hear it: themself, or `asker`,
    * asking for themself, in the same place. `null` for nothing said. Anybody
@@ -178,7 +177,7 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       this.declines = (value as string[]).map((w) => kindOf(w) ?? w);
     }
 
-    public async declare(words: string): Promise<DietAnswer> {
+    public async declare(words: readonly string[]): Promise<DietAnswer> {
       AccessApi.requireActor(this as unknown as Stuff);
       const said = await this.saidAsList(words);
       if (!said.ok) return said;
@@ -190,7 +189,7 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       return { ok: true, what };
     }
 
-    public async withdraw(words: string): Promise<DietAnswer> {
+    public async withdraw(words: readonly string[]): Promise<DietAnswer> {
       AccessApi.requireActor(this as unknown as Stuff);
       const said = await this.saidAsList(words);
       if (!said.ok) return said;
@@ -200,24 +199,20 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       return { ok: true, what: held.map((f) => f.what) };
     }
 
-    /** Each food in a list somebody typed, once, however many ways they named it; or the first word that is none. */
-    private async saidAsList(words: string): Promise<{ ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false })> {
-      const named = await CommandLineApi.namesIn(words, async (word) => {
-        const said = await this.saidAs(word);
-        return { said, whole: said.ok };
-      });
+    /** Each food they named, once, however many ways they named it; or the first word that is none. */
+    private async saidAsList(words: readonly string[]): Promise<{ ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false })> {
       const foods: SaidFood[] = [];
-      for (const { answer } of named) {
-        if (!answer.said.ok) return answer.said;
-        const { said } = answer;
+      for (const word of words) {
+        const said = await this.saidAs(word);
+        if (!said.ok) return said;
         if (!foods.some((f) => f.key === said.key)) foods.push(said);
       }
-      return foods.length > 0 ? { ok: true, foods } : { ok: false, reason: 'no-such-food', facts: { what: words.trim() } };
+      return foods.length > 0 ? { ok: true, foods } : { ok: false, reason: 'no-such-food', facts: { what: words.join(', ') } };
     }
 
     /** What a word is kept as, and where in the list the same food already stands: *an olive* is *olives*. */
     private async saidAs(word: string): Promise<({ ok: true } & SaidFood) | (DietAnswer & { ok: false })> {
-      const typed = GrammarApi.withoutArticle(word.replaceAll('"', '').trim()).toLowerCase();
+      const typed = GrammarApi.withoutArticle(word.trim()).toLowerCase();
       const kind = kindOf(typed);
       const at = (i: number): number | null => (i < 0 ? null : i);
       if (kind !== null) return { ok: true, what: kind, key: kind, at: at(this.declines.indexOf(kind)) };

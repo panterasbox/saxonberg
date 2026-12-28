@@ -43,7 +43,7 @@ interface BakeModel extends CommandModel {
   /** ⭐ The fire, resolved by the BINDER off the view's arg. */
   oven?: MqlOneResult;
   /** `using <sheet>, …`: which of the kit, when they say. */
-  cookware?: MqlManyResult;
+  cookware?: MqlManyResult[];
 }
 
 export default class BakeController extends CraftController<BakeModel> {
@@ -74,7 +74,7 @@ export default class BakeController extends CraftController<BakeModel> {
       makerMode: 'self',
       // ⭐ An oven they named is where it is baked, fit for it or not.
       ...(model.oven?.stuff && model.oven.defaulted !== true ? { fire: model.oven.stuff } : {}),
-      kit: model.cookware?.names,
+      kit: this.namesListed(model.cookware),
       landing: oven !== null ? { into: oven } : baked ? 'hands' : 'none',
     });
     if (!outcome.ok && outcome.facts) {

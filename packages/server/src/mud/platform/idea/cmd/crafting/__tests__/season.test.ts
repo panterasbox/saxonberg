@@ -104,7 +104,7 @@ function context(): CommandContext {
 /** `season <food> with <word>`, where `these` are what answers to the word. */
 async function season(food: Stuff, word = '', ...these: Stuff[]): Promise<CommandContext> {
   const c = context();
-  const seasoning = word ? { stuff: these, raw: word, names: [{ word, stuff: these }] } : undefined;
+  const seasoning = word ? [{ stuff: these, raw: word }] : undefined;
   await TestHarnessApi.actAs(me, () =>
     makeStuff(() => new SeasonController()).execute({ food: ref(food, 'it'), seasoning } as never, c));
   return c;

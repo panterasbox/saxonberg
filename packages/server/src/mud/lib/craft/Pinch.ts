@@ -25,8 +25,8 @@ import { GrammarApi } from '../../api/grammar';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 
-/** How much of it somebody said, when they did: so many of its own measure, or a weight or a volume of it. */
-export type PinchAsked = { kind: 'count'; n: number } | { kind: 'measure'; measure: Quantity<Unit> };
+/** How much of a thing somebody said, when they did: so many of it (`Infinity` ⇒ all there is), or a weight or a volume. */
+export type AmountAsked = { kind: 'count'; n: number } | { kind: 'measure'; measure: Quantity<Unit> };
 
 /** What is in a food that no ingredient names, as a pinch changes it. */
 type Steeped = Pick<ImpartedMatter, 'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics'>;
@@ -39,7 +39,7 @@ export class Pinch {
     /** What the hand takes, kg: the measure, or the last of it. */
     public readonly kg: number,
     private readonly brings: BuildContribution,
-    private readonly asked: PinchAsked = { kind: 'count', n: 1 },
+    private readonly asked: AmountAsked = { kind: 'count', n: 1 },
   ) {}
 
   /** ⭐ How much went in, as a sentence says it: *a pinch*, *three pinches*, *5 g*. The last of a sack is as much as there was. */

@@ -21,7 +21,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { TemplatePaths } from '../paths';
 import { Grade } from './Grade';
 import type { BuildContribution } from './ManualBuild';
-import { Pinch, type PinchAsked } from './Pinch';
+import { Pinch, type AmountAsked } from './Pinch';
 import type { PinchMeasure } from '../material/PinchMeasure';
 import { Freshness } from '../material/Freshness';
 import { Contamination } from '../material/Contaminable';
@@ -182,7 +182,7 @@ export class Ingredient implements SlotMatter {
    * when there is none left to take. A hand takes the measure, or as many of them
    * or as much as was `asked`, or the last of it.
    */
-  public pinch(asked: PinchAsked = { kind: 'count', n: 1 }): Pinch | 'empty' | null {
+  public pinch(asked: AmountAsked = { kind: 'count', n: 1 }): Pinch | 'empty' | null {
     const measure = this.pinchMeasure();
     if (measure === null) return null;
     const { slot, stuff, material } = this;

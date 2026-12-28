@@ -308,8 +308,6 @@ export interface RegistryScan {
  */
 export interface MqlOneResult extends MqlOne {
   raw: string;
-  /** ⭐ What else answered, when so many were asked for (`eat 3 olives`): nearest first, and none of it checked for reach. */
-  others?: readonly Stuff[];
   prep?: string;
   /** Present when the slot was bound from its view's `default:` (see {@link MqlManyResult.defaulted}). */
   defaulted?: true;
@@ -336,21 +334,6 @@ export interface MqlManyResult extends MqlMany {
    * `PerceptionApi.reachableAmong`.
    */
   defaulted?: true;
-  /**
-   * ⭐ Each name of a LIST slot (`type: objects` with `multiple: true`), in the
-   * order typed, with everything that answered to it — nothing, for a name
-   * nothing did. `stuff` is then the best of each.
-   */
-  names?: readonly MqlNamed[];
-}
-
-/** One name of a list slot ({@link MqlManyResult.names}). */
-export interface MqlNamed {
-  /** As typed. */
-  word: string;
-  stuff: readonly Stuff[];
-  /** How many or how much of it was asked for (`3 pinches of salt`); `word` is then the name alone. */
-  quantity?: MqlQuantity;
 }
 
 

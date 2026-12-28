@@ -16,9 +16,9 @@ help: |
   none lays it **plain**. Name a setting nobody has and you are told the ones
   there are.
 
-  `arrange table with silver forks, blue plates` lays those first, wherever
-  the setting has a use for them, and looks about for the rest. You can name
-  what is in your own hand. It has to be yours or the house's, and clean.
+  `arrange table with "silver forks", "blue plates"` lays those first, wherever
+  the setting has a use for them, and looks about for the rest. A name with a
+  space in it is quoted. You can name what is in your own hand. It has to be yours or the house's, and clean.
 
   Otherwise, what a person is holding or wearing stays with them, and so does anything
   that belongs to somebody else. A house's own plates may go on the house's
