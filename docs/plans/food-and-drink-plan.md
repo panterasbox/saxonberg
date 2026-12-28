@@ -2939,15 +2939,77 @@ call*, sanitation.md § *The keepers*, persistence.md § *Who keeps what*, lint-
 
 ## Drive record
 
-⛔ **No record yet.** All 36 steps have passed as written (2026-12-28), a few at a time, on worlds booted from `reset:db` at `974daa0f4d` and `37ff35e6cc`; the one
-run from end to end, at `974daa0f4d`, had thirteen reds (2, 16, 18, 19, 21, 23, 27–30, 32, 35, 36), all since green. The full run for the record is on the merged code (hotfix !939, wearables). What follows is for whoever makes it.
+⛔ **35 of 36 in one run; there is no run of 36.** Two full runs from `reset:db`, 2026-12-28, on a quiet box (load 2):
+
+| run | commit | green | red | wall |
+|---|---|---|---|---|
+| 1 | `63013d5591` | 33 | 18, 22, 35 | 65 minutes, 3 of them the boot |
+| 2 | `379d9a0255` | **35** | 4 | 67 minutes |
+
+- **22, the game's.** Six flatbreads running were *delicious* six times to somebody born adoring bread: what too much takes off came off a liking that stood past the top of its
+  scale. It comes off *delicious* now (`Palate.dishTerms`), with a test. Two of six people measured were so born.
+- **18, the script's.** A baker's chatter was read as the end of the kneading.
+- **35, the script's.** *You slept badly — in a soiled bed*: the bed was cleaned hours before it was lain in, and not again before the return, which is when the night is told. The hall's
+  staff may sleep in it meanwhile (not seen, inferred). It is cleaned at both now, with the floor, and the step says so if it is not.
+- **4, the script's.** The two stews are the same to the last digit (makeup read off a pair of them); the first had cooled past *scalding* while the second cooked. Run 1 tasted both a little
+  sooner. Both now stand three hours and are read as cold as the room. Run alone on the world run 2 left, the old step was red again, for a second reason: `cook` took another
+  step's potatoes for its roots. They are put away first. Green alone, twice, as it now stands.
+
+What run 2 saw, step by step, and the seconds each took:
+
+| # | s | seen |
+|---|---|---|
+| 1 | 31 | five drinks, five readings: an old fashioned *clearly sweet, faintly bitter, and burning on the way down*, a pint *clearly bitter* |
+| 2 | 127 | *swollen, water-dark barley* · *a warm, rooty mat of chitted barley* · *You plate up malt.* · *a sweet amber wort* · *a foamy amber ale* |
+| 3 | 89 | *You plate up simple syrup.*, then a daiquiri strained out of it, *clearly sour, clearly sweet*, the bottle lower by what went in |
+| 4 | 67 | ⛔ **red in the run**: by hand *faintly sweet and faintly umami*, in one act *faintly sweet, faintly umami, and scalding* |
+| 5 | 18 | plain *faintly salty and faintly sweet*, with honey *strongly sweet and faintly salty* |
+| 6 | 76 | boiled *It smells faintly of cooked meat*, seared *It smells clearly of roast meat* |
+| 7 | 11 | *strongly bitter, clearly burnt … It is revolting*, and the look says burnt |
+| 8 | 30 | after a minute *faintly bitter, barely sweet*, after an hour *clearly sweet, barely bitter* |
+| 9 | 21 | *You cook a red pizza with olives and mushrooms.* · *A pizza doesn't take cobblestones.* · *There are no anchovies in reach.* · *A pizza takes up to three toppings.* |
+| 10 | 25 | *You cut the pizza into eight slices.* · *You pull the loaf apart into eight ragged slices.* · *It's already in slices.* · *You take a wedge of cheese.* |
+| 11 | 27 | salty 0 · 2 · 3 · 4 · 4 · 4 of five, and at the last *You do not like it.* |
+| 12 | 13 | the pizza names the tomato that was in the sauce |
+| 13 | 15 | potatoes *clearly salty*; *green-gold olive oil* still in the pail |
+| 14 | 8 | pickles *clearly sour, clearly salty … It is delicious.*; the fresh one *It smells strongly of rot. It is revolting.* |
+| 15 | 15 | packed: no sour. Third day and seventh *clearly sour* |
+| 16 | 68 | *a batch of ice cream* beside salted ice, *thick, pale sweet cream* beside plain; left out, cream again; milk froze and is *white milk* |
+| 17 | 14 | the heat word 3 of five, after a month 2 |
+| 18 | 82 | *You've heard of Lean Loaf, but you've never made one*, then *You've worked out how to bake Lean Loaf*, then in one act |
+| 19 | 62 | two newcomers, liked 0 to 4, did not agree; no page says so |
+| 20 | 23 | a childhood is worth 0.30 to Tolla and 0.18 to a Terminus-raised player; nothing said why |
+| 21 | 211 | the cheese 0.86 → 0.91; a dish finished alone counts 1, in company 2 |
+| 22 | 64 | 4 4 4 4 3 3, and 4 the next day |
+| 23 | 153 | Wren had the pint at 3 z, and paid it, and passed over the paloma marked dear |
+| 24 | 313 | a meal of 283 s, three things said in it, two lines to the room; *stand*, *cancel*, *--quick*, *You eat three olives with your fingers.* |
+| 25 | 5 | *You hurry a mouthful of the hearty stew, and it burns your tongue.* · *Your tongue is too sore to taste much.* |
+| 26 | 294 | food 38.74 and 38.74, water 52.30 and 52.30 |
+| 27 | 39 | *You lay four places for tea. You're two cups short.* · *The table is already laid.* · *The plated dish isn't clean.* |
+| 28 | 31 | salmonella on the platter; one of the other two: *You have salmonellosis.* |
+| 29 | 70 | all seven answers: *takes a mouthful* · *shakes their head* · *doesn't take it* · *is too full* · *can't eat right now* · *I have no use for it* · the cat's |
+| 30 | 21 | said, read, refused from the next room, taken back; the seventeenth: *You've named sixteen already.* |
+| 31 | 387 | *You buy a goatskin waterskin for 3 zorkmids.*; foul water ill, boiled not; 57.3 on water, 61.9 on salted broth |
+| 32 | 289 | a white pizza to one room, a red to the other, none to the empty one; no flour, no pie; flour, a pie |
+| 33 | 134 | *A narrow kitchen, white tile to the shoulder…* at five and at nine; the back door is barred |
+| 34 | 279 | both rooms, night and morning, word for word; *You settle in with a slice of red pizza.* |
+| 35 | 101 | *You slept all right.* on the cushions, *You slept well.* in a clean bed. ⏸ Its dozing-off and waking lines are the skipped test: sweep-2 |
+| 36 | 206 | pie, stew, pickle, cheese, diet and table read the same before and after; nobody mid-meal |
+
+**The run that must fail** (`FOOD_B2=1`, on the world run 2 left, 64 minutes): 36 of 36 steps red, and 171 of the 175 places that check a line failed. The four not reached were step
+32's, for on a world that old no pie came at all; run alone on a fresh one, all four failed. No step is blind. Everything else each step asserts held in it, step 4 as it now stands among them.
+The assertions that are no line:
+- **Illness** (28, 31): one pattern reads both bodies in 31, and catches the one who drank foul water and not the one who boiled it.
+- **Liking** (19–23): the numbers were shifted by nine and each comparison failed; 22 failed of itself in run 1, on a real defect.
+- **Mass and measure** (3, 9, 13, 24, 26, 31): the amount read was shifted, and each failed.
+- **Ownership** (32): *Owned by* is caught in a sentence of its own, and it is what other looks in the same log do say (*Owned by a human.*).
 
 **How to run it.** `pnpm --filter @saxonberg/server reset:db`, then
 `WIRE_PORT=2013 WIRE_BOOT=1 WIRE_KEEP_WORLD=1 WIRE_BOOT_TIMEOUT=2400000 pnpm wire food-and-drink.dirty > <log> 2>&1`. A boot is 3 to 14 minutes and the run
 about 70 on a quiet box (load under 5); at load 20 a jump of a game day is over ten minutes. One step again on the world it leaves:
 `WIRE_PORT=2013 WIRE_REUSE=1 WIRE_KEEP_WORLD=1 WIRE_KEEP_LITTER=1 pnpm wire food-and-drink.dirty -t '^.*step 23 '` (without `WIRE_KEEP_LITTER` each run
 begins and ends with minutes of clearing away characters). Every line typed and read is in the log after `[food]`. `FOOD_B2=1` on the same command
-is the run that must fail every line of every step; it has not been made since the steps changed.
+is the run that must fail every line of every step.
 
 **What costs over a minute, and why:** 21, 24, 26 and 34 eat real meals (four to five minutes each, the dial's own); 16, 22, 23, 26, 28, 31, 33, 34 and 35 move the
 clock hours or a day; 2 mills by hand and rests between; 19 seats two newcomers and restocks the bar for each; 32 waits for Stew to bake.
@@ -3001,7 +3063,7 @@ set a tasting board down. a tasting board is set down in front of you.* · the b
 (ours) · *You eat a thick brown stew of roots and meat with red wine with your fingers.* (ours) · a pizza with olives looks like one without (ours) · a dough trough holds *… dregs, sealed* ·
 two or three bowls in a *which target?* are all *a bowl* · a blank line too many after a description written as a block.
 
-**The 26 bar lines, first census against the last** (`before`, `after-review-3`; the drive's fixes moved neither: its taster is asked about a food and not a dish). On the tongue:
+**The 26 bar lines, first census against the last** (`before`, `after-review-3`; the drive's fixes moved neither: its taster is asked about a food and not a dish, and has never had too much of one). On the tongue:
 
 | drink | first census | last | liking |
 |---|---|---|---|

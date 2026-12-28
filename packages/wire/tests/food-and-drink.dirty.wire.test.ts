@@ -1,8 +1,4 @@
 /**
- * ⛔⛔ **IN PROGRESS (2026-12-28): no record of anything.** Every step has passed as written, on more than one world and a few
- * steps at a time; it has not been run green from end to end. Drop this paragraph with the first such run. How to make it, and what
- * bites, is in `docs/plans/food-and-drink-plan.md` § *Drive record*.
- *
  * ⭐ The food and drink blocking drive: the 36 steps of
  * `docs/requirements/food-and-drink-requirements.md` § *The drive*, one test per
  * step, numbered as the doc numbers them.
@@ -17,7 +13,8 @@
  * - ⭐ B2: `FOOD_B2=1` appends a mark to every approved line and checks them softly, so
  *   such a run must fail every line of every step. A step that passes one is blind.
  * - Every step stands alone (`vitest -t '^.*step 11 '`), but 36, which restarts the world
- *   and so comes last.
+ *   and so comes last. 23 and 32 want a fresh world. The record, how to run it and what
+ *   bites: `docs/plans/food-and-drink-plan.md` § *Drive record*.
  *
  * ⚠ It names the bar, the lounge and its kitchen, Market Street's grocer, and the
  * testbed's market, cookhouse and bakery: the menu, the free pizza, the waterskin and
@@ -501,6 +498,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('stew', COOKHOUSE);
     await cook(s, []);
     await lit(s, 'oven');
+    // `cook` takes whatever will do: no other step's potatoes.
+    await aside(`[${at(COOKHOUSE)}]`, `(x) => (x.getTemplatePath() ?? '').includes('/provision/')`, SQUARE, TERMINUS);
     const wine = await put(s, '/world/eternal-city/merchant/thing/wine-bottle/red-wine');
     const twice = [];
     for (let i = 0; i < 2; i++) {
@@ -515,6 +514,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expect(plated.text).toMatch(/You've worked out how to cook Hearty Stew/);
     const cooked = await getting(s, 'cook hearty-stew with wine');
     says(cooked.text, 'You cook a hearty stew with red wine.');
+    // As cold as the room, both: the first cools while the second cooks, and *scalding* is the fire's word, not the stew's.
+    await jump('3 hours');
     const [byHand, inOne] = [await say(s, `taste #${mine!.bowl}`), await say(s, `taste #${cooked.id}`)];
     expect(tongue(byHand.text)).not.toBe('');
     check(tongue(inOne.text) + (B2 ? '⟂' : '')).toBe(tongue(byHand.text));
