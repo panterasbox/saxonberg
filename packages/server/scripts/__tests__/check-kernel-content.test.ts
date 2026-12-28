@@ -66,9 +66,15 @@ describe("check-kernel-content — the ways past it (sweep-2 W11)", () => {
     ["a path put together", "const P = '/tr' + 'ade/mining/x';"],
     ["a path from a root held in a const", "const R = 'trade'; const P = `/${R}/mining`;"],
     ["a tag compared inside a tag list", "export const f = (m) => m.getTags().some((t) => t === 'silk');"],
+    ["a tag held in a const, where it is read", "const SILK_TAG = 'silk'; export const f = (m) => m.hasTag(SILK_TAG);"],
     ["a tag as a case", "export function f(m) { switch (m.tag) { case 'silk': return 1; } }"],
   ])("%s is found", (_n, src) => {
     expect(found(src)).toBe(1);
+  });
+
+  it("a const that is no tag, or a tag's const read as something else, is not", () => {
+    expect(found("const KEY = 'silk'; export const f = (m) => m.setColor(KEY);")).toBe(0);
+    expect(found("const OTHER = 'velvet'; export const f = (m) => m.hasTag(OTHER);")).toBe(0);
   });
 
   it("a path held in a const is counted once, where it is held", () => {

@@ -109,7 +109,7 @@ describe("check-host-branches — a branch, not a narrowing (W11)", () => {
      public static isOddMould(obj: Stuff): boolean { return this.hasMixin(obj, Mixins.Mould) && obj.odd; }`,
     `  Vitals: 'VitalsMixin',\n  Mould: 'MouldMixin',`,
   );
-  const site = (predicate: string) => ({ file: "f", line: 1, what: "", asks: { factory: "ActingMixin", predicate } });
+  const site = (predicate: string) => ({ file: "f", line: 1, what: "", asks: { factory: "ActingMixin", predicates: [predicate] } });
 
   it("a capability every host carries is a narrowing; one that separates the hosts is a branch", () => {
     const graph = new HostGraph(corpus(""), predicates);
@@ -129,7 +129,7 @@ describe("check-host-branches — a branch, not a narrowing (W11)", () => {
     const graph = new HostGraph(corpus(""), predicates);
     expect(isNarrowing(site("isOddMould"), graph)).toBe(false);
     expect(isNarrowing(site("isNobody"), graph)).toBe(false);
-    expect(isNarrowing({ ...site("isVitals"), asks: { factory: "LonelyMixin", predicate: "isVitals" } }, graph)).toBe(false);
+    expect(isNarrowing({ ...site("isVitals"), asks: { factory: "LonelyMixin", predicates: ["isVitals"] } }, graph)).toBe(false);
   });
 });
 
@@ -147,6 +147,41 @@ describe("check-host-branches — the cheats", () => {
     ["a switch on the kind", "switch (this.getKind()) { case 'worked': return 1; }"],
   ])("%s is found", (_name, body) => {
     expect(inMixin(body)).toHaveLength(1);
+  });
+
+  // ⭐ The same question by another name (sweep-2 review).
+  it.each([
+    ["a branch method", "return this.isAgent();"],
+    ["a branch method on an alias", "const self = this as unknown as Stuff; return self.isPlace();"],
+    ["whether it is a player's body", "const self = this; return PlayerApi.isAvatarStuff(self);"],
+  ])("%s is found", (_name, body) => {
+    expect(inMixin(body)).toHaveLength(1);
+  });
+
+  it("the same asked of somebody else is not", () => {
+    expect(inMixin("return a.isAgent() || PlayerApi.isAvatarStuff(a) || this.isOpen();")).toHaveLength(0);
+  });
+
+  const withHelper = (helper: string, call: string) =>
+    scanFile("lib/x.ts", `${helper}\nexport function XMixin(Base) { return class extends Base { go(a) { ${call} } }; }`);
+
+  it("⭐ a helper beside the mixin that asks it for the mixin is found where it is called, once a call", () => {
+    const helper = "function roomy(host) { const h = host as Stuff; return MixinApi.isContainer(h) ? 1 : h.isPlace() ? 2 : 3; }";
+    const sites = withHelper(helper, "roomy(a); return roomy(this) + roomy(this);");
+    expect(sites.map((s) => s.what.split(" — ")[0])).toEqual(["roomy(this)", "roomy(this)"]);
+  });
+
+  it("a helper that asks nothing of the host, or asks it of its other argument, is not", () => {
+    expect(withHelper("const label = (host) => host.getName();", "return label(this);")).toHaveLength(0);
+    expect(withHelper("function into(host, box) { return MixinApi.isContainer(box); }", "return into(this, a);")).toHaveLength(0);
+    expect(withHelper("function into(host, box) { return MixinApi.isContainer(box); }", "return into(a, this);")).toHaveLength(1);
+  });
+
+  it("a helper that asks only what every host answers is a narrowing; one that asks a branch too is not", () => {
+    const [only] = withHelper("function bodyOf(host) { return MixinApi.isVitals(host) ? host : null; }", "return bodyOf(this);");
+    expect(only!.asks).toEqual({ factory: "XMixin", predicates: ["isVitals"] });
+    const [both] = withHelper("function bodyOf(host) { return MixinApi.isVitals(host) && host.isAgent(); }", "return bodyOf(this);");
+    expect(both!.asks).toBeUndefined();
   });
 
   it("a cursor that walks outward from this is not this", () => {
