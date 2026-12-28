@@ -435,6 +435,18 @@ controller's: `fire` flips the record and the shift's own accrual is what
 the hand is owed — a controller computing a figure would be a second
 source of truth for a number the ledger already holds.
 
+⭐ **They go, as at the end of any shift** (#392). Every exit is one funnel
+(`endEmploymentImpl`: a dismissal, a quit, a seat vacated), and it ends with
+the hand's last act where they stand, when they were on shift, and the move
+off (`goOffShift`, the tick's own): out of the story, home, or wherever their
+own hours call them now. A hand who quits over unpaid wages says so first,
+then goes. A hand on shift at another house stays at it. A **player** is never
+moved: their body stays where they stand. The hour pass deals one who has gone
+no card and no shift, and goes on asking where their own hours put them, so a
+restart that stood them up in the room takes them out of it. A house that
+**closes** lets nobody go: it runs no shifts, and only its absent principals'
+seats are vacated.
+
 ⭐ Nothing in the game tells an employer *when* to dismiss anybody. A
 well declines along a curve, a season turns, trade falls off, and no
 notice fires for any of it. That decision is the content.

@@ -1005,7 +1005,7 @@ suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () 
     return Number(m[1]);
   }
 
-  it('step 14 [short] — a dismissed hand is dealt no house card at the next hour pass (#392)', async () => {
+  it('step 14 [short] — a dismissed hand leaves the room, and is dealt no house card at the next hour pass (#392)', async () => {
     const dyer = `${DYEHOUSE}/agent/dyer`;
     await advanceToHour(9);
     const pm = await Session.open('founder', { startLocation: `${DYEHOUSE}/place/floor`, wizard: true });
@@ -1014,12 +1014,17 @@ suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () 
       await advanceWorldClock('1 hour');
       // The positive half: she buys for the dyehouse, so she carries its card.
       expect(await dealt(dyer), 'the dyer was dealt her card').toBe(true);
+      const HER = /hands are blue to the wrist/;
+      const before = await say(pm, 'look dyer');
+      expect(before.text, 'she is at the vats').toMatch(HER);
       const gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
       expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now/);
+      expect((await say(pm, 'look dyer')).text, 'dismissed, she is gone from the room').not.toMatch(HER);
       const after = readFileSync(WIRE_LOG, 'utf8').length;
       for (let i = 0; i < 3; i++) await advanceWorldClock('1 hour');
       await new Promise((res) => setTimeout(res, 3_000));
       expect(cardsDealt(after, dyer), 'no card for a hand who has gone').toBe(0);
+      expect((await say(pm, 'look dyer')).text, 'and the hours of her old shift do not bring her back').not.toMatch(HER);
     } finally {
       pm.close();
     }

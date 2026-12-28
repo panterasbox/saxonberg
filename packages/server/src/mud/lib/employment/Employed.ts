@@ -906,18 +906,20 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       const organizationPath = business.getOrganizationPath();
       const record = this.getEmployment(organizationPath);
       if (!record || EXITED_STATUSES.includes(record.status)) return;
+      // Said where they stand, before the leaving takes them from it — an
+      // offstage hand (no room) just leaves.
+      if (MixinApi.isContainable(self)) {
+        const days = Math.floor(unpaidDays);
+        const said =
+          days >= 2 ? `${days} days unpaid` : days === 1 ? 'A day unpaid' : 'Unpaid';
+        MessageApi.scene(self)
+          .topic('act.deed')
+          .toPeers(
+            Mml.compose`${Mml.actor(self)} sets down the work. "${said}, and ${owed} owed. I'm done here." ${Mml.actor(self)} walks off the job at ${house}.`,
+          )
+          .send();
+      }
       await this.quitJob(organizationPath);
-      // Said where they stand — an offstage hand (no room) just leaves.
-      if (!MixinApi.isContainable(self)) return;
-      const days = Math.floor(unpaidDays);
-      const said =
-        days >= 2 ? `${days} days unpaid` : days === 1 ? 'A day unpaid' : 'Unpaid';
-      MessageApi.scene(self)
-        .topic('act.deed')
-        .toPeers(
-          Mml.compose`${Mml.actor(self)} sets down the work. "${said}, and ${owed} owed. I'm done here." ${Mml.actor(self)} walks off the job at ${house}.`,
-        )
-        .send();
     }
 
     public async takeSeatKeys(keys: readonly SeatKey[]): Promise<number> {

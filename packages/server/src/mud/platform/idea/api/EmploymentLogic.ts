@@ -1419,6 +1419,7 @@ async function endEmploymentImpl(
     if (leftRoll) await stampEndedImpl(actor, organizationPath);
     return;
   }
+  const midShift = (actor as EmployedActor).isOnShiftFor(organizationPath);
   if (organization && MixinApi.hasMixin(organization, Mixins.Organization)) {
     (organization as OrganizationStuff).endEmployment(
       actor as EmployedActor,
@@ -1446,6 +1447,32 @@ async function endEmploymentImpl(
     MixinApi.isOrganization(organization) &&
     organization.hiringModeOf(positionKey) === 'on-the-spot';
   if (!onTheSpot) await stampEndedImpl(actor, organizationPath);
+  // ⭐ And they go, as at the end of any shift (#392): a hand who quit, was
+  // dismissed or was vacated is off shift for good, so the roster will not
+  // move them again but to wherever their own hours call them. A player's
+  // body stays where they stand, as ever.
+  await goOffShift(actor, midShift);
+}
+
+/**
+ * ⭐ A hand's shift is over and they go: their last act where they stand
+ * (`endsShift` — Tolla takes the First Cut lamp down before she leaves the
+ * bar) when `lastAct` says one is due, then the move off. ⚠ The move runs
+ * whatever the last act did, or a hand whose last act threw would stand at
+ * the station until a restart. A hand on shift somewhere else stays at it.
+ */
+async function goOffShift(actor: Stuff, lastAct: boolean): Promise<void> {
+  try {
+    if (lastAct && MixinApi.isEmployed(actor)) await actor.endsShift();
+  } catch (err) {
+    CommandApi.reportFailure(err);
+  }
+  if (MixinApi.isEmployed(actor) && actor.isOnShift()) return;
+  try {
+    await placeOffShift(actor);
+  } catch (err) {
+    CommandApi.reportFailure(err);
+  }
 }
 
 /**
@@ -1978,7 +2005,7 @@ async function moveForShift(
   onShift: boolean,
 ): Promise<string | null> {
   if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return null;
-  if (!onShift) return placeOffShift(business, actor);
+  if (!onShift) return placeOffShift(actor);
 
   /**
    * On shift: the seat's own station if it names one, else the first
@@ -2044,7 +2071,7 @@ async function moveForShift(
  * it put the hand ('' for out of the narrative), or `null` when it moved
  * nobody.
  */
-async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<string | null> {
+async function placeOffShift(actor: Stuff): Promise<string | null> {
   // ⭐ The HAND says where it goes off shift (cast-in-winter D17): an NPC by
   // its presence, everyone else stays where the shift left them.
   if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return null;
@@ -2076,6 +2103,8 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
   if (here === null) return '';
   // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
   if (MixinApi.isEmployed(actor)) await actor.leavingShift();
+  // Somebody else saw them out meanwhile: they leave once, and it is said once.
+  if (actor.getContainer() !== here) return null;
   // ⭐ Out of the narrative: the errand's departure line (*Tolla leaves.*),
   // then null — there is no arrival to say.
   LocomotionApi.announceDeparture(new Move({ mover: actor, from: here, to: null, errand: true }));
@@ -3032,8 +3061,19 @@ export class EmploymentLogic extends ApiLogic {
         assignment.positionKey,
         nowRaw,
       );
-      // ⭐ An exit is an exit: a hand who quit or was dismissed is dealt nothing (#392).
-      if (TERMINAL.includes(emp.status)) continue;
+      // ⭐ An exit is an exit (#392): a hand who quit or was dismissed is
+      // dealt nothing and put on no shift. They are off shift for good, so
+      // where they are is their own hours' to say, like any hand's off shift
+      // — a visit still brings them in, and a restart that stood them up in
+      // the room takes them out of it again.
+      if (TERMINAL.includes(emp.status)) {
+        if (!employed.isOnShift() && employed.offShiftPlacement().kind !== 'stays') {
+          void placeOffShift(actor).catch((err) =>
+            console.error('EmploymentLogic: placing a hand who has gone failed', err),
+          );
+        }
+        continue;
+      }
       // A roster-materialized purchasing NPC is dealt its house card
       // (3d). Idempotent on the inventory — a restored hand carries the
       // card it was dealt (an unstamped good rides its holder's record)
@@ -3094,7 +3134,7 @@ export class EmploymentLogic extends ApiLogic {
         // ⭐ Every tick (persistence-model D15): a visit window that opened
         // this hour brings the regular in; one that closed takes them out.
         this.parkedOff.add(roundKey);
-        void placeOffShift(business, actor).catch((err) =>
+        void placeOffShift(actor).catch((err) =>
           console.error('EmploymentLogic: placing an off-shift hand failed', err),
         );
       } else if (desired === 'off-shift' && !currentlyOn && !this.parkedOff.has(roundKey)) {
@@ -3129,14 +3169,7 @@ export class EmploymentLogic extends ApiLogic {
               .judgeShift(business.getOrganizationPath(), emp.positionKey)
               .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
           : Promise.resolve();
-        // ⚠ The move runs whatever the last act did: `parkedOff` is set
-        // already, so a hand whose `endsShift` threw would otherwise stand
-        // at the station until a restart.
-        void judged
-          .then(() => (MixinApi.isEmployed(actor) ? actor.endsShift() : undefined))
-          .catch((err: unknown) => CommandApi.reportFailure(err))
-          .then(() => moveForShift(business, assignment, actor, false))
-          .catch((err: unknown) => CommandApi.reportFailure(err));
+        void judged.then(() => goOffShift(actor, true));
       }
     }
     // ⭐ Cover is evaluated here rather than on a brain's own 30 s poll,
