@@ -284,6 +284,7 @@ behavior. Read the relevant doc before editing in its area.
   - [husbandry.md](./docs/subsystems/husbandry.md) — the growth model: GrowingMixin reconcile-on-read (no far-past guard), min-of-four limiting factor, the pot-as-N=1-bed object shape, the houseplant
   - [smallholding.md](./docs/subsystems/smallholding.md) — ground you own: CultivableMixin (a pot is a bed with one slot), soil's own checkpoint, land use's closed six, weakest-link harvest grade, `title`, PlatBook/PlatWarren/LotGateExit, Hinkley Hills
   - [ground.md](./docs/subsystems/ground.md) — ⭐ what you are STANDING on: every Location's floor minted at `postRegister`, the five-rung material ladder, the derived ten-word kind (never authored), `noDefaultFloor` vs `onGrade` as two different questions, and the `/system/ground` pack the column + the surface character moved into
+  - [footing.md](./docs/subsystems/footing.md) — a body standing on the ground: the sole it puts down, the step decided and never rolled, the one fall, what a floor does to a bare foot, a shoe or a hoof, calluses, horseshoes, and the hazards a place lists (none by default)
   - [construction.md](./docs/subsystems/construction.md) — what is over and around a place: `enclosure:`/`roof:` on the PLACE (a layer, a list outermost first, or `none`), a `Structure` that holds only membership and `storeys`, ONE face rule computed as `Exposure` (top · faces · `holdsAir` · `rainReaches` · sky light by Beer–Lambert), the sun through glass as a heat term, and `lint:biome-sky` counting the places still on the legacy biome flag
   - [soil.md](./docs/subsystems/soil.md) — ground as a ledger: SoilMixin's four reserves + the sky edge, GroundCharacter (the third seeded field; character prices IMPROVEMENT, never yield), the survey ladder, tracts and the fields marked on them (`mark`), the sward, winter
   - [ranching.md](./docs/subsystems/ranching.md) — the animal economy: the herdbook as a filed record (you file, you do not hold the pen), draft/return, `flesh` as a stock, the taps, three ROLES not three classes, ⚠ breeding writes SERVED only
@@ -328,7 +329,8 @@ behavior. Read the relevant doc before editing in its area.
   - [address.md](./docs/subsystems/address.md) — the rooted address namespace: the Locality tier, AddressableMixin, the longest-prefix resolve walk
   - [weather.md](./docs/subsystems/weather.md) — the stateless procedural weather field, pins + climate lean, wetness, puddles, storm lightning, cloud forms
   - [time.md](./docs/subsystems/time.md) — game-time: WorldClockApi, SchedulerApi, CelestialApi, the calendar; the Timekeeping display seam
-  - [calendar.md](./docs/subsystems/calendar.md) — the personal calendar on the person: `CalendarMixin` entries, the `CalendarApp` hosted app, the `calendar` verb, medicine writing the follow-up date (`assess` never leaks it)
+  - [timepieces.md](./docs/subsystems/timepieces.md) — what tells the hour and what times a span: `Timekeeping`, the drift and the winding as two mixins, the wrist, `timer`/`stopwatch`/`alarm` from what does them, the smartwatch that reads its wearer
+  - [calendar.md](./docs/subsystems/calendar.md) — the personal calendar, kept by the Calendar app on a person's line (`CalendarMixin`): entries, reminders, the `calendar` verb, medicine writing the follow-up date (`assess` never leaks it)
   - [app-settings.md](./docs/subsystems/app-settings.md) — the AppSettings singleton + key vocabulary, yaml seeding, AppApi reads, the `config` verb
   - [help.md](./docs/subsystems/help.md) — the in-game rulebook: the HelpTopic schema, the harvested catalogue, the REST help API, the `help` verb
   - [expanse.md](./docs/subsystems/expanse.md) — a region you cross by setting a course: ⭐⭐ the GRAPH is spherical (nodes are foci + a radius relative to the expanse, bands named edges drawn from them) and the CHART is lat/lon (`origin` the bridge); the voyage held by the craft as three fields, sight by curvature, seeded traffic, the Structure/Ship split, the water tier
@@ -831,7 +833,7 @@ reason.
   verbs** (a verb that only exists where a locality's content is) in
   `world/<sphere>/<locality>/cmd/` with their controllers in the sibling
   `world/<sphere>/<locality>/idea/cmd/` (the University Avenue `blow`/
-  `tally`/`wind`/`adjust` bundle and the Duncan Hall `provision`/
+  `tally` bundle and the Duncan Hall `provision`/
   `unprovision`/`remodel` bundle are the exemplars — see
   [command-spec.md](./docs/subsystems/command-spec.md)). The platform
   pack's `content/platform/cmd/` and `mud/platform/idea/cmd/` are the **core** trees —

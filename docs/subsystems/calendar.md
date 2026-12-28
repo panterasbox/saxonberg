@@ -152,10 +152,10 @@ One controller per subcommand (`CalendarController`,
 `CalendarControllerBase`); they are IO — every refusal is the holder's,
 passed on to its row.
 
-### ⭐ The day ahead — the phone's clock app (one-clock W6)
+### ⭐ The day ahead (one-clock W6)
 
-Bare `calendar` on your own calendar is the clock app (one-clock D4; owner,
-2026-12-12): **the one place the game speaks REAL time**. It leads with the
+Bare `calendar` on your own calendar says how long things are in REAL time (one-clock D4; owner,
+2026-12-12). (The phone's timers, stopwatch and alarms are another app, the Clock: [timepieces.md](./timepieces.md).) It leads with the
 world's time and date, then what is coming where you stand, then your
 entries — every span in real minutes, so a player reads *Sunset in about
 1 hour 25 minutes* and knows what that means at the keyboard:
@@ -202,7 +202,7 @@ nearest five minutes under three hours, the nearest hour under two days,
 whole days past that; *about N minutes* under five, *under a minute* under
 one. The rows carry the indents; the controller only picks rows (P5). With
 `--as`, the calendar reads as it always did — an organization or a program
-has no place to stand in and no clock app.
+has no place to stand in.
 
 ⚠ **Still no `CalendarApi`.** Each holder's seam is its own (the mixin
 method; `PressApi`; `StreamApi`), and `CalendarApi.add(holder, …)` would

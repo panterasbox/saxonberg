@@ -102,6 +102,9 @@ from nutrition-and-fitness), and ⭐ not all seeded full: `flesh` at 55,
 the honest baseline. ⚠ Only a reserve with a `floorEffect` has a floor:
 `Vitals.getConditionBand` skips a floorEffect-less reserve at zero. The
 five stocks and what moves them are in [exertion.md](./exertion.md).
+Two more are a body's own soles, and a body has one only once the ground
+has changed it: `callus` (rests at 0) and `horn` (rests at 100),
+[footing.md](./footing.md).
 
 The "what's biological" set is a substrate constant in `Reserve.ts`, not
 auto-installed by `ReservedMixin` itself — so a future non-biological
@@ -116,6 +119,7 @@ The axis is genuinely neutral, and the shipped consumers prove it. Beyond
 
 | key | unit | owner (installs/drives) | read it via |
 |---|---|---|---|
+| `winding` | `s` | `WindableMixin` (a watch, a tower clock, a music box), full the first time it goes | `secondsRun()` — [timepieces.md](./timepieces.md) |
 | `moisture` | `L` | `Plant` + `GrowingMixin` (theme `cultivation`, floor effect `wilting`) | `getSoilMoisture()` — the raw keyed read skips the growth reconcile, so never use it outside `lib/husbandry` |
 
 `moisture` is the first reserve **authored entirely in a template's `data`**

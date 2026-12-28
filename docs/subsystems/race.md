@@ -122,7 +122,7 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 | `Combustion` | heatOfCombustion · autoignitionTemperature · flammableLimit · combustionImparts · combustionProducts · ashFraction · alkaliShare · smokePoint · burning |
 | `Fusion` | meltingPoint (= the freezing point, read both ways) · latentHeatOfFusion · castTemplate · chillsTo · ruinedByFreezing (+ castShrinkage) |
 | `Volatility` | boilingPoint · latentHeatOfVaporization · vapourLPerLPerHour · vapourMaterial · vaporizesAboveK |
-| `Solidity` | hardness · toughness · elasticity · cleavability · thermalExpansion · brokenTemplate |
+| `Solidity` | hardness · toughness · elasticity · cleavability · thermalExpansion · brokenTemplate · grip (dry and wet: how its surface holds a foot, [footing.md](./footing.md)) |
 | `Porosity` | waterAbsorptionCapacity · wetStrength · soddenTemplate (+ the wet law) |
 | `Edibility` | tastes · nutrients · nutrientAmounts · servingKg — composing it IS "edible" |
 | `Toxicity` | toxicity |

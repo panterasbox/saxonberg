@@ -90,7 +90,7 @@ quote derives from that key's price.
 ⭐ **Shoeing** is the service for whatever stands on hooves: `shoeings: { <key>: {
 hoof: { makes }, cloven-hoof: { makes } } }`. The hand on shift makes a shoe for
 each bare hoof, trims them all and sets fast what was loose, one price for the round
-(`Tariff.shoeingPlan` → `Hooved.shoeAll`, [footing.md](./footing.md) § *Hooves*).
+(`Tariff.shoeingPlan`, [footing.md](./footing.md) § *Hooves*).
 
 ### ⭐⭐ A priced service is performed by a PERSON (repair, 2026-10-17)
 

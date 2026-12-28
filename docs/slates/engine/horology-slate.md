@@ -1,6 +1,6 @@
 # Horology slate — clocks, timers, and knowing what time it is
 
-> **Status: UNBUILT** — designed at high level 2026-10-20 with the owner, out of
+> **Status: PARTIAL** — designed at high level 2026-10-20 with the owner, out of
 > the gap walk. **What ships** ([timepieces.md](../../subsystems/timepieces.md)):
 > `Timekeeping` (a readable face), `ClockDriftingMixin` (keeps its own time; a rate
 > off the escapement, grade, temperature, wear and being worn: § 3 but for oil, a
@@ -54,6 +54,8 @@ and some of the interactions get a little weird."*
 - **Most trades need timers**: the cook's hold for the kill
   ([spoilage.md](../../subsystems/spoilage.md)'s `holdS`), the forge's heat, the
   gunpowder fuse ([gunpowder-slate](../trades/gunpowder-slate.md)), a steep, a proof.
+- ✅ **Shipped for the timers** (`timer`, `stopwatch`, `alarm`, an hourglass, the count in your head;
+  [timepieces.md](../../subsystems/timepieces.md)); a trade's act does not read one yet.
 - ⭐ **Elapsed time goes on the instrumentation ladder**
   ([instrumentation.md](../../subsystems/instrumentation.md): *competence resolves
   detail; the instrument sets the ceiling*):
@@ -188,3 +190,5 @@ implant's aether time. The same `read` and the same timer act at every rung.
 5. **What a big clock says when it is wound and set** — `wind` tells of a mainspring's
    soft ratchet and `adjust` of thumbing a crown, both a pocket watch's; a weight-driven
    clock wants words of its own.
+6. **Who makes and mends a timepiece** — the testbed's six are bought in; winding and setting one trains no Discipline
+   until § 7's.

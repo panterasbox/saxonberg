@@ -101,7 +101,8 @@ posture ladder, never a bespoke hazard-movement path:
 - `pin` — a `HazardActivity` holds the mover's **`body`** slot for
   `hazard.pinSeconds` (a snare; the body-slot hold is the substrate's honest
   representation of being locked in place, the `Coup` precedent).
-- `trip` — `mover.setPosture(Postures.Lie)` (knocked prone).
+- `trip` — `mover.takeFall(hazard, mode)`, the one fall there is: hands let go, the body lies
+  down ([footing.md](./footing.md) § *The fall*).
 - `drop` — fall into the authored `dropDestination`, then take the fall
   blunt on landing (`hazard.dropFallEnergy`). See the caveat below.
 

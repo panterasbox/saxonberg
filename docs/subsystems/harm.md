@@ -568,14 +568,13 @@ have refused a medic carrying water.
 
 ## The couplings — limp + coverage
 
-- **The limp** (`Vitals.drainForLimp`) is a severity-gated `endurance`
-  drain summed over active locomotor (`body.leg.*`, incl. `.foot`)
-  laceration/avulsion wounds, composed in at
+- **The limp** (`Vitals.drainForLimp`) is an `endurance` drain by how far
+  the body's `locomotion` capacity falls short of whole, whatever lowered it
+  (a wound, a break, a missing leg, a nerve), composed in at
   `LocomotionLogic.engageAround` alongside the encumbrance drain — the
   universal self-powered traverse chokepoint. Conveyance riders and
-  raw/forceMove traverses skip it structurally. Eases as the wound heals.
-  Distinct from fracture's slot-disable (that's a read; this is a movement
-  cost).
+  raw/forceMove traverses skip it structurally. Eases as the wound heals. A
+  sprain lowers no capacity, so a turned ankle hurts and does not limp.
 - **Coverage is degree, not presence.** The binary
   `ConditionApi.isSiteCovered` read is **retired** (materials-response): the
   mitigation *curve* now falls out of `inflict` resolving the covering stack
