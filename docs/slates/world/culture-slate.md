@@ -692,6 +692,27 @@ not rule it out is not yet ruled.
     implies Market Street is part of Terminus. Supersedes the "never named" part of § For alpha and rulings 1, 9, 11,
     13 and 23 where they say *the city* or *Eternal City*.
 
+## The wall: Ninefold's faith (2026-12-27) **[DECIDED — the owner: "the wall is right"]**
+
+Hold-raised people meet the city's scripture in the city, as somebody else's religion. **What they have of their own is
+not a book. It is a wall**: their dead are walled into the rock of their own hall under a carved count, in tally script,
+read by touch in the dark. There is no church and no clergy; anyone who can feel the strokes can read it, and a line or
+two can be carried in the head to the city.
+
+> Twelve went down, and a foreman.
+> The roof spoke.
+> At the turn she counted eleven.
+> She went back.
+> Eleven came home.
+> We count thirteen.
+
+- ⭐⭐ **They do not subtract.** The dead are still in the hall, so they still count. *First Cut*, when a hall's count is
+  read aloud, is this faith's holy day.
+- **Trope:** *Those in Your Charge* ([trope-book-slate](../society/trope-book-slate.md)), the same story as Kings 8
+  ([scripture-slate](../society/scripture-slate.md)), where the foreman lives and it is told for a laugh. One trope in two
+  religions, for a player to recognize; nobody points it out.
+- **Its voice:** short carved lines, no jokes, no names, nothing explained.
+
 ## Leaf cultures are free, roots are the Ministry's (2026-12-27) **[DECIDED in direction — the owner; the build is open]**
 
 *"I might revisit some things when it comes to subcultures. like I think anyone should be able to make a leaf culture node
