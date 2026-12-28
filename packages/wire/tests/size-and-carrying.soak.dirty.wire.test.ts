@@ -28,6 +28,7 @@ import {
   uniqueHandle,
   plain,
   hand,
+  dress,
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
@@ -45,8 +46,9 @@ declareFile({
 });
 
 const YARD = '/world/newbie-wilds/steading/yard';
-const WAYS = ['west', 'east', 'south', 'north'] as const;
-const BACK = { west: 'east', east: 'west', south: 'north', north: 'south' } as const;
+/** The two ways a person with a pack simply walks: west is the pond, and the cottage's door wants a stoop (#179). */
+const WAYS = ['north', 'south'] as const;
+const BACK = { south: 'north', north: 'south' } as const;
 
 const BURDEN_ORDER = ['light', 'a fair load', 'well laden', 'heavily burdened', 'more than you can bear'];
 const record: string[] = [];
@@ -76,12 +78,17 @@ async function sayAndWait(text: string): Promise<string> {
 }
 
 /**
- * The pack's weight as `query --ledger --weight me:I` gives it (the packs
- * opened — what `inventory --weight --all` was before W10h), and the burden word.
+ * The pack's weight as `query --ledger --weight me:I` gives it, and the burden
+ * word. ⚠ The ledger opens the pack and weighs each thing IN it (`Packed: a
+ * canvas backpack: a wrapped ration pack (0.5 kg, …), …`), so its weight is
+ * their sum; read as one number it was the first ration's, 0.5 kg at every
+ * stop (#179).
  */
 async function packRead(): Promise<{ kg: number; burden: number }> {
   const w = await say('query --ledger --weight me:I');
-  const kg = Number(/backpack[^:]*:?[^.]*?([0-9.]+) kg/i.exec(w)?.[1] ?? NaN);
+  const packed = /Packed:.*?backpack:(.*)$/i.exec(w)?.[1];
+  const kg =
+    packed === undefined ? NaN : [...packed.matchAll(/([0-9]+(?:\.[0-9]+)?) kg/g)].reduce((sum, m) => sum + Number(m[1]), 0);
   const word = BURDEN_ORDER.findIndex((b) => new RegExp(b, 'i').test(w));
   return { kg, burden: word };
 }
@@ -101,6 +108,8 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
     if (wait > 60) await advanceWorldClock(`${Math.ceil(wait / 60)} minutes`);
     walker = await Session.open(uniqueHandle('scsoak'), { startLocation: YARD });
     await walker.drainProse();
+    // Twelve hours outdoors, from first light: dressed for it.
+    await dress(walker);
     // ⚠ (soak, 12-21 — #179) Packed one thing at a time: two hands hold
     // two things, so handing all nine before packing left most of them
     // routed to the floor. The pack is set down to be filled, then worn —
@@ -128,7 +137,8 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
     const leg = await realMsFor(2 * 3600);
     for (let stop = 0; stop < 6; stop++) {
       const way = WAYS[stop % WAYS.length]!;
-      await say(`go ${way}`);
+      const went = await walker.cmd(`go ${way}`);
+      expect(went.status, `stop ${stop + 1}: go ${way} — ${squash(await went.said())}`).toBe('ok');
       await new Promise((r) => setTimeout(r, leg));
       await say(`go ${BACK[way]}`);
       await sayAndWait('remove backpack');
