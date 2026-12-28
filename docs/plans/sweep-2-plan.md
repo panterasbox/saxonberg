@@ -1987,6 +1987,8 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 
 `panes.spec` *who*: **not this build's.** Below one unit of room the cards are a strip of names (`CardArea`, unchanged here), and 1440 pixels beside the navigator is below it. Both its card tests ask at a width that holds one; 3 of 3.
 
+`test:near` on `cd6cb4ec73`, no world up, the box quiet: 14,679 of the server's green and none red, and the nine touched packs green; 1,044 s.
+
 ### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
 
 A throwaway wire file leased a Duncan Hall dorm (Katie → `unit-1`, a keyed `CirculationWarren` room) for one player
