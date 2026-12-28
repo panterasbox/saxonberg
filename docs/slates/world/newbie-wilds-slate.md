@@ -14,6 +14,54 @@ give a shit about."
 So this slate holds the **mechanisms and decisions**; the cast survives
 only as the *roles* the design needs (§7).
 
+## ⭐⭐⭐ 0. The night of the wolf (2026-12-27) **[DIRECTION — the owner, "write it down"; supersedes below where it disagrees]**
+
+Reread against EotL's own newbielands (`zone/fantasy/genious/newbie`, Hannah, 1992–94): one crossroads whose sign says good
+monsters west and evil east, *"a good place to work on your alignment"*; butterflies and Bambi one way, slime and Jack the
+Ripper the other; Heaven's gate and Hell's at the ends, each with a line. The owner: *"I really like the old newbieland but
+I dont really like the old EotL alignment system."* There a player picked a soul by picking victims, off a sign.
+
+**What a newbie is here.** The owner: *"eotl is classic RPG advancement with stats and skills and experience points and we
+have none of that. our idea of what a veteran player is is totally different."* So somebody is new because **nobody knows
+their name, they have never earned a coin, nobody has trusted them with anything, and they have no stories.** ⭐ **The area
+is finished when all four have changed**: *"the areas finishes when you're not a newbie anymore and for that means you have
+a record."*
+
+**A reason to kill beyond good and evil [the owner]**: *"the classic 'go kill monsters for xp' loop is more like
+'specialize in hunting contracts for the local ranger' … if you're granted a license to kill the fiction needs to support
+that."* Sheep country. The wolves are hungry, not evil; a shepherd is losing her living; the ranger pays for wolves and
+licenses who may take them.
+
+**One hunt, every seat open.** The owner: *"one quest isn't just hunting. it's butchering and tanning and a whole supply
+chain plus whatever support lines you need, like it's always useful to have a medic around … our player may want to engage
+with one of these things or many it's really up to them but the newbie quest is there to put it all on offer."* Track,
+shoot, heal, haul, butcher, tan, cook, cast: **any seat is the quest.** Friends take a seat each; somebody alone hires a
+mercenary for what they cannot fill.
+
+**⭐⭐ One of the wolves is not a wolf.** It is somebody from the village, under a curse (lycanthropy,
+[the bestiary pilot](../../bestiary/pilot.md)): the wounds close unless dealt by silver, and by day it is a person. The
+license says *wolf*. The hunt, the magic and the moral question are one animal, and § 5's *people are a different
+category of thing* arrives by itself.
+
+**Three teachers, each with a piece, in any order [the owner: they must *"comport with each other, even if they're
+teaching different lessons"*]:**
+- the **university** knows exactly how the curse works, and nobody there has seen one;
+- the **hunters' guild** keeps silver in the back and goes quiet if asked why;
+- the **ranger** has seen it twice and does not believe in it.
+
+All three tell the truth. One is enough to get through; all three are enough to work out who it is before nightfall.
+
+**The lenses, visible from inside:** worked out from evidence (1) · kill it, cure it, trap it, warn it, or sell pies to the
+people arguing (2) · the wounds really close and somebody is really missing at night (3) · nobody can give the right
+answer (4) · a spear, a rifle or a spell, the same hunt (5) · sheep, bounty, silver, hide, meat and blood, each with a
+payer (6) · who licensed you, and does it cover this? (7)
+
+**What is kept from below:** law and chaos as two decent people disagreeing (§§ 6–8), and *the answer comes at the end*:
+nobody names an alignment until it is over. The warden, the undertaker and the outlaw are not needed for this story.
+
+**State:** wolves, tanning, butchery, blood and mercenaries ship. ⚠ The curse, the village and its people do not; silver
+as a counter is not checked. ⛔ Its own place, never Market Street.
+
 ## 1. What this is
 
 The game's **first combat area**, and the first place the **Law↔Chaos
