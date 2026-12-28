@@ -10,9 +10,26 @@ the phone's list, feeds and the session log — set with one verb and told on on
 
 ---
 
-## ⛔ Waiting on the owner's yes (build-1's plan is read against this one, 2026-12-28)
+## ✅ Owner rulings (2026-12-28 — `/build` typed on the seven picks and three placements)
 
-The owner held this build for build-1's religion plan. It is pushed (`docs/plans/religion-plan.md` on `build/religion`) and
+1. **A `broadcast` missed while the phone cannot take it is kept as a notification** (a Messages entry). Channel lines stay
+   in their channel's history; distant emotes are dropped. (R3)
+2. **Making a channel read-only keeps its followers.** Only a channel that *starts* read-only needs joining. (G8 → D21)
+3. **An author's app may notify at four moments:** restored, reachable, a chosen verb used, a client event. (G4)
+4. **`messages` with a dead phone is refused**, as `notifications` is. (G7)
+5. **A broken command shows its reference only**; the detail is for people allowed to see the error. (G5)
+6. **The estate notice is a line at the top of the sign-in screen**, not kept in the inbox. (G2)
+7. **Lapsed-run and lost-seat messages come from whoever posted the run, or the business.** (G3)
+
+Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
+**H3** notification settings on every `App`.
+
+**Not in the list the owner approved, so still build defaults — name each in the MR:** G1 (the feed reuses the shipped
+`office-ticker-elected` sentence for an election), G6, G9, G10, G11.
+
+### Read against build-1's religion plan
+
+The owner held this build for that plan. It is pushed (`docs/plans/religion-plan.md` on `build/religion`) and
 **nothing conflicts**: it changes none of HasLine, AetherHost, AetherHosted, App, MessagesApp, CalendarApp or Comms, and
 Books sends no notifications. Shared files are additive on both sides: `PrimaryAvatar.yaml` `installedApps`, `Cards.ts`,
 `CardPayload`. It does not say how an app names what opens it, so `opens` (D26) is ours and Books adds one line to its row,
@@ -20,19 +37,14 @@ whichever lands second. Its D4 changes who may read a document: re-run steps 6, 
 one piece of the screens design into this build, the phone's home screen (W10b, D26); the rest stays in
 `docs/slates/client/screens-and-channels-slate.md`.
 
-**Proposed answers, shown to the owner and called "probably fine", not yet a ruling:** a `broadcast` missed while
-unreachable is kept as a notification, channel lines stay in their channel's history, distant emotes are dropped (R3) ·
-G1 the shipped `office-ticker-elected` row · G2 a line at the top, not kept · G3 the run's issuer, or the business · G4 the
-four hooks · G5 the reference alone · G7 refused · **G8 followers stay when a holder makes a channel read-only; only a
-channel that ships read-only starts with nobody following** (this changes D21) · H1, H2, H3 as placed.
-
 ## Product gaps (P16) — the owner's, not the plan's
 
-Each is something a person perceives that the requirements' surface does not settle. Not decided here.
+Each is something a person perceives that the requirements' surface does not settle. ⭐ **G2, G3, G4, G5, G7 and G8 are
+ruled above, and the ruling wins over this table's last column** (G8's default was the opposite).
 
 | # | the question | what each answer means | build default until ruled |
 |---|---|---|---|
-| G1 | **What does `floor-results` print for a certified election?** The requirements list it among the feed's events and say the feeds print the crawl's sentences. The crawl has four rows (`floor-crawl-certified-itself`, `-certified-speaker`, `-vetoed`, `-enacted`) and no election line; nothing calls `StreamApi.offerRealmLine` for an election. | a new sentence (the owner writes it) → a fifth crawl row, on the crawl too · or elections stay off the feed for now | **no election line**; the post site is wired and reads a row `floor-crawl-elected` that does not ship, so adding the row turns it on |
+| G1 | **What does `floor-results` print for a certified election?** The requirements list it among the feed's events and say the feeds print the crawl's sentences. The crawl has four rows (`floor-crawl-certified-itself`, `-certified-speaker`, `-vetoed`, `-enacted`) and no election line; nothing calls `StreamApi.offerRealmLine` for an election. | a new sentence (the owner writes it) → a fifth crawl row, on the crawl too · or elections stay off the feed for now | **the shipped `office-ticker-elected` sentence** ("The {{ body }} elected {{ name }} as its {{ seat }}."), on the feed only; no new words |
 | G2 | **Where on the arrival screen is the estate line** ("You were away long enough for your estate to pass…")? The requirements say it is "told on the arrival screen itself" and name no section and no kind (`estate` is not in the kinds list). | a News entry → it needs a kind name for `notify level`, and it waits in `inbox` · a bare line above the block → no kind, never in `inbox`, told only to the arriving connection | **a bare line printed directly under the in-force lines**, shipped words, not an inbox entry |
 | G3 | **Who is the sender of the lapsed-run message and the vacated-seat message?** Both are Messages (step 6; Estate Act note). `messages` prints `<sender> · 2h   <text>`; the transcript shows only `Dave's Bar` and people. | the issuer / the house → an NPC or a person's name can sit in the sender column of a message nobody sent by hand · a fixed office name | **the run's issuer as its record names it; the organization whose seat was vacated**; the wage message's sender is the house |
 | G4 | **What may a content-only app's row say for *when* a notification is sent?** "The author says when" and step 15 is content only. | the trigger vocabulary is author surface. Any word list here is a product decision | **the four hooks an app already has** — `restored`, `reached`, `acted: <verb>`, `client: <key>` (`AetherHosted`); nothing new is invented. The drive's test app uses `acted: <verb>` |
@@ -249,7 +261,7 @@ removed), `case` (four fields removed), `subject` (surface field), `app` rows (+
 | `level`, `forward` | the stored subscription; `forward` mirrored on the kept `follow` record | snapshot; `content` | both go with the accounts | on every ordinary channel | the channel path the person already follows |
 | `_logPrints` | `LogMixin` | snapshot | wiped nightly | — (has a default) | no |
 | `_sessionLog` | `LogMixin` | **memory only** | — | until a first line | no |
-| `posting` | subject surface | the `subject` document | as subjects are | every channel but the feeds | set by whoever holds the pen at the subject's path, asked in `SubjectApi.light` (shipped) |
+| `posting`, `follow` | subject surface | the `subject` document | as subjects are | every channel but the feeds | set by whoever holds the pen at the subject's path, asked in `SubjectApi.light` (shipped) |
 | `producer`, `words` | `news` row | pack content | — | — | gate checks (2)–(4) |
 | `notifications` | `app` row | pack content | — | most apps | the words are the row's own; `runs` is a command line the **reader** runs as themselves |
 | `ref` | `diagnostics` row | `diagnostics` | per its schema doc | on rows not from a broken command | no |
@@ -313,7 +325,8 @@ Three, as the requirements name them. Each consumer has a drive step.
 |---|---|---|
 | a dm to a person whose phone cannot take it | not held: filed unread on the phone's list; "N notifications waited" when it can be read | 9 |
 | a **channel line** to that person | not held and not filed: it is in the channel's history (the requirements' table) | 9, extended: a channel line sent while the phone is off is not replayed |
-| a remote emote, a broadcast (other aether frames) | dropped while unreachable, as a channel line. ⚠ Today they are replayed; see R3 | 9, extended |
+| a `broadcast` | filed unread as a Messages entry, like a dm (owner, pick 1) | 9, extended: a broadcast sent while the phone is off is in `messages` |
+| a remote emote | dropped while unreachable (owner, pick 1). ⚠ Today it is replayed | 9, extended |
 | a forum notice toast | filed already; unchanged | 2 |
 | `heldOutbound` (*Sending what you held*) | **unchanged** | `aether-devices.dirty` re-run |
 | `Avatar.filterMessage` | still asks the comms first; the answer is "drop", never "hold" | — |
@@ -414,7 +427,8 @@ A content-only app (G4) declares `when:` per notification and the base `App`'s f
 author-chosen text inside the row's sentence; it reaches only people who installed the app, always behind the app's
 name, and uninstall clears it. That is the bound, stated (R8).
 
-**D8 — Messages.** `CommsMixin.tell` files one Messages entry per recipient (the sender's `from`, the text), marked
+**D8 — Messages.** A `broadcast` its recipient cannot take is filed unread the same way (pick 1); one they can take is
+not filed. `CommsMixin.tell` files one Messages entry per recipient (the sender's `from`, the text), marked
 read at filing when the recipient is connected and `receptionRefusal` is null — the line was shown in full. The kernel
 files Messages entries for a possibly-absent character through gate branch (b): a decided application (from the
 house), a lapsed run, a vacated seat, an unpaid wage. An NPC never holds a `dm` conversation: these carry no reply
@@ -500,8 +514,10 @@ to the history ring. The feed's subject sits under its institution's path and is
 document (`court`: `verdictsFeed`; `body`: `resultsFeed`, beside `crawl`). So a guild that runs a floor gets a results
 feed with rows (P25). The reference points from the producer to its feed (P7); nobody searches for feeds.
 
-**D21 — Nobody follows a feed until they join** (G8). `followed` defaults to `!channel.isReadOnly()`;
-`subscriptionsOf` takes the channel. A stored `followed: true` (a `chat join`) always holds.
+**D21 — A channel that starts read-only is followed by joining** (owner, pick 2). Whether people follow by default is a
+fact of its own on the `open-chat` surface, `follow: everyone | joined` (default `everyone`), authored on the two feed rows
+and written by nothing else: `chat posting` changes `posting` only, so a holder who turns a channel read-only keeps every
+follower. `subscriptionsOf` defaults `followed` from that fact. A stored `followed: true` (a `chat join`) always holds.
 
 **D22 — #399.** `comeIn` becomes O(1): record the body in `present` and append to a bounded arrivals log with a
 sequence number. Each live channel record keeps the sequence it has seen and **catches up when it is next read**
@@ -842,12 +858,7 @@ code-complete; the full suite once, at `/finalize` (`tools/suite`). Never a bare
   and `settings phone.alerts` (how an alarm rings) ships. The plan reads the criterion as: *the levels and forwarding
   this build adds have one door* (which is why they are not settings, C5).
 - **R2 — "two assertions"** for the no-bell rule; there are three (two unit, one e2e). All three are retired.
-- **R3 — the hold was wider than messages.** Today a channel line, a remote emote and a broadcast that arrive while
-  the phone is off are replayed. The requirements replace the replay with a count of *notifications*; those other
-  frames are then simply not shown (a channel line is in its history; a remote emote and a broadcast are nowhere).
-  That follows from the requirements' words, and it is a loss somebody may notice.
-- **R4 — step 21 and D21.** If G8 is ruled "no", `subscriptionsOf` reverts to a constant default and the two feed
-  rows carry the fact; a half-day change.
+- **R3, R4 — ruled** (picks 1 and 2).
 - **R5 — two paths carry one public sentence** (the overlay's event, the feed's post). They are fed from one worded
   line at one site each. Folding the overlay onto the channel is the-show-as-a-pack's question, not this build's.
 - **R6 — the waiting read's cost** grows with the world's waiting applications, and is now asked by `inbox` and the

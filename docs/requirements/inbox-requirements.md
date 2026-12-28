@@ -369,7 +369,9 @@ channel. Notifications make no sound in the room; only an alarm rings, as now.
   Security alerts are outside the 500.
 - The log keeps this session's last 500 lines, whatever the printing level, and ends when you sign out. A dropped
   connection that comes back is the same session.
-- Nobody follows a feed until they join it.
+- Nobody follows `verdicts` or `floor-results` until they join. A channel its holder turns read-only keeps its followers
+  (owner, 2026-12-28).
+- A `broadcast` missed while the phone can't take it is kept as a notification (owner, 2026-12-28).
 - `verdicts` and `floor-results` are read-only when they ship. Every other channel stays open.
 
 ### Costs and who may
