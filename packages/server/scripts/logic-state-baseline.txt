@@ -36,9 +36,8 @@ src/mud/platform/idea/api/ConditionLogic.ts 1
 src/mud/platform/idea/api/ConnectionLogic.ts 2
 src/mud/platform/idea/api/ContainmentLogic.ts 1
 src/mud/platform/idea/api/ContractLogic.ts 3
-src/mud/platform/idea/api/CourtLogic.ts 1
 src/mud/platform/idea/api/DiagnosticLogic.ts 2
-src/mud/platform/idea/api/EmploymentLogic.ts 10
+src/mud/platform/idea/api/EmploymentLogic.ts 9
 src/mud/platform/idea/api/FloorLogic.ts 2
 src/mud/platform/idea/api/GitLogic.ts 2
 src/mud/platform/idea/api/GroupLogic.ts 2
@@ -64,7 +63,6 @@ src/mud/platform/idea/api/ResidencyLogic.ts 7
 src/mud/platform/idea/api/SandboxLogic.ts 4
 src/mud/platform/idea/api/SchedulerLogic.ts 1
 src/mud/platform/idea/api/ScriptLogic.ts 3
-src/mud/platform/idea/api/SocialLogic.ts 1
 src/mud/platform/idea/api/SoulLogic.ts 1
 src/mud/platform/idea/api/SourceTreeLogic.ts 3
 src/mud/platform/idea/api/StandingLogic.ts 2

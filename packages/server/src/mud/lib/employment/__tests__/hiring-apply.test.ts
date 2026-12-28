@@ -554,6 +554,18 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     expect(rows()).toHaveLength(1);
   });
 
+  it('⭐ a withdrawal writes only at the organizations whose turns it holds (sweep-2 review, turns)', async () => {
+    await file(bea, MARKET_HANDS, ['runner', 'hand'], ['Tuesdays']);
+    // The application at the other house was filed after the turns were taken.
+    const all = DocumentApi.findKept.bind(DocumentApi);
+    vi.spyOn(DocumentApi, 'findKept').mockImplementationOnce(async (...args: Parameters<typeof all>) =>
+      (await all(...args)).filter((d) => !d.getPath().startsWith(`${OTHER}/`)),
+    );
+    await as(bea, () => EmploymentApi.withdraw({}));
+    const states = Object.fromEntries(rows().map((r) => [`${String(r.organization)}#${String(r.position)}`, r.state]));
+    expect(states).toMatchObject({ [`${OTHER}#hand`]: 'waiting', [`${SHOP}#runner`]: 'withdrawn' });
+  });
+
   it('⭐ an answer that is not one keeps nothing: refused by its row, no row written', async () => {
     const r = refused(await file(iffy, GUILD_AD, [], ['constable', 'perhaps', '']));
     expect(r.reason).toBe('hiring-answer-not-yes-no');

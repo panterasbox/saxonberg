@@ -18,7 +18,6 @@ import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancemen
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import type { OpeningVia } from '../../../lib/employment/Opening';
 import type { Question } from '../../../lib/employment/Question';
 import type { HiringMode, SeatRef } from '../../../lib/employment/Position';
@@ -493,19 +492,19 @@ interface HireRow {
 }
 
 /**
- * The writes to each organization's hires, in turn (paths D7, #195): a
- * filing's check and its write, a decision's read and its write, share the
- * organization's turn — so two applications to one ad at one moment cannot
- * both pass the one-waiting check. ⚠ Never entered from inside itself for
- * the same organization (SerialQueue's rule): only the public acts take it.
+ * Run `step` holding every organization's turn in `organizations` (sorted, so
+ * two acts never wait on each other). The writes to each organization's
+ * hires, in turn (paths D7, #195): a filing's check and its write, a
+ * decision's read and its write, share the organization's turn
+ * ({@link DocumentApi.keptTurns}) — so two applications to one ad at one
+ * moment cannot both pass the one-waiting check. ⚠ Never entered from inside
+ * itself for the same organization (SerialQueue's rule): only the public acts
+ * take it.
  */
-const hireTurns = new SerialQueue();
-
-/** Run `step` holding every organization's turn in `organizations` (sorted, so two acts never wait on each other). */
 function inHireTurns<T>(organizations: readonly string[], step: () => Promise<T>): Promise<T> {
   const [first, ...rest] = [...new Set(organizations)].sort();
   if (first === undefined) return step();
-  return hireTurns.run(first, () => inHireTurns(rest, step));
+  return DocumentApi.keptTurns(HIRE_KIND).run(first, () => inHireTurns(rest, step));
 }
 
 /** The organization a hire is kept under — its path less `/hires/<n>`. */
@@ -588,7 +587,7 @@ async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'aw
  * flags, written after the act that made the news.
  */
 async function amendHire(path: string, change: (hire: KeptHire) => boolean): Promise<void> {
-  await hireTurns.run(hireOrganizationOf(path), async () => {
+  await inHireTurns([hireOrganizationOf(path)], async () => {
     const fresh = await hireAt(path);
     if (fresh !== null && change(fresh)) await saveHire(fresh);
   });
@@ -1458,7 +1457,7 @@ async function stampEndedImpl(actor: Stuff, organizationPath: string): Promise<v
   const who = actor.getIdentityPath() ?? '';
   if (!PlayerApi.isAvatarIdentityPath(who)) return;
   const at = WorldClockApi.getNow().rawValue();
-  await hireTurns.run(organizationPath, async () => {
+  await inHireTurns([organizationPath], async () => {
     for (const hire of await hiresFiledUnder('applicant', who)) {
       if (hire.organization !== organizationPath) continue;
       let ended = false;
@@ -4168,12 +4167,23 @@ export class EmploymentLogic extends ApiLogic {
     const applicant = requireApplicant('withdraw');
     const who = applicant.getIdentityPath() ?? '';
     const organizations = (await hiresFiledUnder('applicant', who)).map((h) => h.organization);
-    return inHireTurns(organizations, () => this.withdrawWithin(who, which));
+    return inHireTurns(organizations, () => this.withdrawWithin(who, organizations, which));
   }
 
-  /** The withdrawal itself, inside the applicant's organizations' turns (re-read there). */
-  private async withdrawWithin(who: string, which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
-    let rows = rowsOf(await hiresFiledUnder('applicant', who)).filter((r) => r.hire.data.ad !== undefined && r.seat.state === 'waiting');
+  /**
+   * The withdrawal itself, inside the turns of `held`, the applicant's
+   * organizations (re-read there). ⚠ Only what is kept under those: an
+   * application filed elsewhere since the turns were taken is another
+   * organization's to write, and a decline there may be landing now.
+   */
+  private async withdrawWithin(
+    who: string,
+    held: readonly string[],
+    which: { application?: string; position?: string },
+  ): Promise<Withdrawn | AnyActRefusal> {
+    let rows = rowsOf(await hiresFiledUnder('applicant', who)).filter(
+      (r) => held.includes(r.hire.organization) && r.hire.data.ad !== undefined && r.seat.state === 'waiting',
+    );
     const asked = (which.application ?? '').trim();
     if (asked !== '') {
       if (/^\d+$/.test(asked)) {

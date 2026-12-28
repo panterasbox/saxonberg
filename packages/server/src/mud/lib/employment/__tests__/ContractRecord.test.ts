@@ -200,7 +200,8 @@ describe("⭐⭐ watch accrual — presence, not a verb", () => {
     const find = vi.spyOn(PersistApi, "find");
     await ContractApi.reconcileWatches();
     const read = (await Promise.all(find.mock.results.map((r) => r.value as Promise<Array<{ contractId?: string }>>))).flat();
-    expect(read.map((r) => r.contractId).sort()).toEqual(["gig-b", "gig-watch"]);
+    // (Each again in its own turn, where its sample is written.)
+    expect([...new Set(read.map((r) => r.contractId))].sort()).toEqual(["gig-b", "gig-watch"]);
     // First sight stamps the moment and pays nothing.
     expect((await row("gig-watch"))?.watchSeenSec).toBeGreaterThan(0);
     expect((await row("gig-watch"))?.watchedSec ?? 0).toBe(0);

@@ -26,7 +26,6 @@ import { AccessApi } from "../../../api/access";
 import { PersistableApi } from "../../../api/persistable";
 import { StuffApi } from "../../../api/stuff";
 import { SubscriptionApi } from "../../../api/subscription";
-import { SerialQueue } from "../../../lib/SerialQueue";
 import { Mixins } from "../../../lib/mixin";
 import { BLOCKED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
 import { Notice, NOTICE_KINDS, type NoticeKind, type NoticeRecord } from "../../../lib/social/Notice";
@@ -863,8 +862,10 @@ const READ_DROPS_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 /** The longest excerpt a notice keeps, in characters before the ellipsis. */
 const EXCERPT_CHARS = 40;
 
-/** One home's inbox writes at a time: a coalesce and a prune read what the last wrote. */
-const inboxWrites = new SerialQueue();
+/** Run `step` in a home's turn: a coalesce and a prune read what the last wrote. */
+function inHome<T>(home: string, step: () => Promise<T>): Promise<T> {
+  return DocumentApi.keptTurns(NOTICE_KIND).run(home, step);
+}
 
 /** The player id an avatar identity path names, or null. */
 function playerIdOfIdentity(identityPath: string): string | null {
@@ -1047,7 +1048,7 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
   const filing =
     spec.keep === false
       ? null
-      : await inboxWrites.run(home, async (): Promise<{ filed: Notice | null; kept: Notice[] | null }> => {
+      : await inHome(home, async (): Promise<{ filed: Notice | null; kept: Notice[] | null }> => {
           // ⭐ One unread notice per followed thread (D8 (3)), read by its
           // own key: stamped while unread, opened again once read.
           const leaf = threadLeaf(spec);
@@ -1110,7 +1111,7 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
 async function inboxOfImpl(holder: Stuff): Promise<Notice[]> {
   const home = ParcelApi.homePathFor(holder.getIdentityPath());
   if (home === null) return [];
-  const kept = await inboxWrites.run(home, async () => pruneInbox(home, await noticesIn(home), Date.now()));
+  const kept = await inHome(home, async () => pruneInbox(home, await noticesIn(home), Date.now()));
   // ⭐ Named as the owner knows the sender NOW: a notice filed while they
   // were away was signed as a stranger would see it, and a line signed
   // with a name (`from` present) names whoever knows them by it.
@@ -1129,7 +1130,7 @@ async function markInboxReadImpl(holder: Stuff, which: number | "all"): Promise<
   if (home === null || self === null) return 0;
   let marked = 0;
   let state: Notice[] = [];
-  await inboxWrites.run(home, async () => {
+  await inHome(home, async () => {
     const notices = await noticesIn(home);
     const now = Date.now();
     // `<#>` is the listing's number — newest first, from 1 (G8).

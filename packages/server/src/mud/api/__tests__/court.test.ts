@@ -876,6 +876,30 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     await expect(as(cal, async () => CourtApi.owedNotices('account:bea', cal.getPlayerId()))).rejects.toThrow(/denied/);
   });
 
+  it('⭐⭐ a verdict landing as somebody signs in and is told stays the verdict (sweep-2 review, turns)', async () => {
+    online = [];
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === juror.getPlayerId() ? juror : undefined)) as never);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((st: Stuff) => st instanceof Body) as never);
+    await muteWithProposal();
+    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    // The verdict lands between the reading of the waiting cases and the telling.
+    const found = DocumentApi.findKept.bind(DocumentApi);
+    let decided = false;
+    let telling = false;
+    vi.spyOn(DocumentApi, 'findKept').mockImplementation((async (...args: Parameters<typeof found>) => {
+      const cases = await found(...args);
+      if (args[1] === 'moderator') telling = true; // the lapse's own readings are done
+      else if (telling && !decided && args[2].eq === 'contested') {
+        decided = true;
+        await as(juror, () => CourtApi.decide('1', 'lift'));
+      }
+      return cases;
+    }) as never);
+    const told = await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()));
+    expect(told.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-jury')]);
+    expect(caseRow()).toMatchObject({ state: 'decided', toldJury: [juror.getIdentityPath()] });
+  });
+
   it('⭐ at the door: an account the ban holds is told the outcome once', async () => {
     vi.mocked(PlayerApi.avatarsOfUser).mockImplementation((() => []) as never);
     await muteWithProposal();

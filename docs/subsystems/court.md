@@ -187,14 +187,16 @@ or owed. With nobody reading, a lapse is *recorded* at the next read, stamped
 with the true end. A timer would not survive a restart or see the test clock.
 
 ⭐ **One court write at a time** (the finalize audit): a filing, a plea, a
-contest, a verdict, the court's answer to a seat's amendment and the lapse
-each take their court's in-process turn (paths W7: a per-court
-`SerialQueue` on the logic singleton; the case's number is the kept
-transport's sequencer's, inside the same turn), and each re-reads its case
+contest, a verdict, the court's answer to a seat's amendment, the lapse and
+the mark that somebody was told each take their court's turn (paths W7:
+`DocumentApi.keptTurns('case')` at the court's path; the case's number is the
+kept transport's sequencer's, inside the same turn), and each re-reads its case
 inside it — so two acts on one case in
 one moment cannot both pass a check the other's write makes false (a plea and
 a contest: one enters, the other reads *was pleaded*), and two reads never
-both lapse one case.
+both lapse one case. A notice is worded outside the turn and marked inside
+it, on the case as it then stands: a verdict landing as somebody signs in
+stays the verdict.
 
 **The jury's poll** opens at a contest (`VoteApi.askFor`, *Case 7 — uphold,
 lift, or vary?*, kept **under the case** at `<case>/jury` — poll 1 there,

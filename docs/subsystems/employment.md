@@ -905,7 +905,7 @@ read one:** the applicant and the organization's appointing authority — the
 keeper files its readers with it (private, the applicant allowed), the
 organization reads it by its seat, never its people, and `title readers`
 refuses its path (`readers-kept-record`). ⭐ **The organization's turn**
-(a `SerialQueue` keyed by its path) serializes filing and deciding: the
+(`DocumentApi.keptTurns('hire')` at its path) serializes filing and deciding: the
 one-waiting-per-ad check and the write share it, so two applications to one
 ad at one moment cannot both pass (#195). A direct appointment to a
 reviewed or guild-hired seat files a hire too (no `ad`, born `appointed`),
