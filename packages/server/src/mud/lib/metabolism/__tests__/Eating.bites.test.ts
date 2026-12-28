@@ -119,7 +119,7 @@ describe("eating by weight", () => {
     const c = eater();
     c.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITRES - 0.1);
     const loaf = piece(0.8, matter(280, BREAD));
-    expect(await c.eat(loaf)).toEqual({ ok: false, reason: "too-full" });
+    expect(await c.eat(loaf)).toMatchObject({ ok: false, reason: "too-full" });
     expect(c.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.SOLID_CAP_LITRES - 0.1, 9);
     expect(c.digestionPools).toEqual({});
     expect(loaf.getMass().rawValue()).toBe(0.8);

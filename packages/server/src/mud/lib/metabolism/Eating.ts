@@ -41,7 +41,9 @@ import type { EngagementStartedNote } from "@saxonberg/types";
  * words this.
  */
 export type EatOutcome =
-  | { ok: false; reason: 'not-edible' | 'too-full' | 'not-an-eater' }
+  | { ok: false; reason: 'not-edible' | 'not-an-eater' }
+  /** `food` is what a sentence calls it: *the soup*, never the bowl. */
+  | { ok: false; reason: 'too-full'; facts: { food: string } }
   /** One thing at a time; `what` is the one they are at (`DiningMixin`). */
   | { ok: false; reason: 'already-eating'; facts: { what: string } }
   /** The body's own words for why nothing goes in by mouth now. */
@@ -319,7 +321,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff & Metabolic;
       const share = atOnce ? 1 : 1 / helping.bites();
       const { eaten, food, foodName, fromDish, litres, named, noun } = helping.facts;
-      if (self.roomFor('solid') < litres * share - 1e-9) return { ok: false, reason: 'too-full' };
+      if (self.roomFor('solid') < litres * share - 1e-9) return { ok: false, reason: 'too-full', facts: { food: `the ${noun}` } };
       // The one read of it, whole: how it tastes, and what it teaches.
       const palate = MixinApi.isPalate(self) ? self : null;
       const savor = palate?.takeMouthful(food) ?? null;

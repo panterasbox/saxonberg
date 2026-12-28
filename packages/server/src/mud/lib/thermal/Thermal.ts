@@ -466,6 +466,12 @@ export interface Thermal {
   /** Resolve fresh ambient, freeze current T under the old ambient, re-stamp. */
   restamp(): Promise<void>;
   /**
+   * ⭐ It is about to be taken off the fire or out of the cold that holds it:
+   * the heat it had there is read now. The curve is drawn from where a thing
+   * stands, so once it is moved nothing knows it was ever on the fire.
+   */
+  settleBeforeMove(): void;
+  /**
    * ⭐ **This body's temperature over `[fromS, toS]`, as a trajectory** —
    * reconstructed from the body's breakpoint ring (a {@link TemperatureTrajectory}
    * publisher). A gauge on this body (freshness, dose, contamination)
@@ -2400,6 +2406,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           stack: err instanceof Error ? (err.stack ?? null) : null,
         }).catch(() => undefined);
       }
+    }
+
+    public settleBeforeMove(): void {
+      if (this.heatSource() !== null || this.holderK() !== null) this.reconcileThermal();
     }
 
     /** {@link restamp}'s body — the only path that may throw. */

@@ -388,7 +388,8 @@ describe('a meal', () => {
     const e = diner();
     vi.spyOn(e, 'roomFor').mockReturnValue(0.01);
     const c = bowl();
-    expect(await as(e, () => e.eat(c))).toEqual({ ok: false, reason: 'too-full' });
+    // The food, and never the bowl it is in.
+    expect(await as(e, () => e.eat(c))).toEqual({ ok: false, reason: 'too-full', facts: { food: 'the stew' } });
     expect(litresIn(c)).toBe(0.4);
   });
 

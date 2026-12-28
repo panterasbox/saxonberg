@@ -1073,6 +1073,8 @@ nothing froze to `T = amb + (mp − amb)·e^(−t/τ)`; inverting that gives the
 heat from `T` alone, `C·(mp − amb)·ln((mp − amb)/(T − amb))` — the old
 `(mp − T)·C` for a short gap, everything once the pool has reached the air,
 and only the time after it reached `mp` for a pool that started above it.
+⭐ And what holds a thing has had its say before it goes (`settleBeforeMove`, called by `ContainmentApi.move`): the
+curve is drawn from where a body stands, so a kettle lifted off the fire before anybody read it used never to have boiled.
 ⭐ The melt banks by time too (food and drink, 2026-12-27), by the same sum with the air on the
 other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
 in a crucible or an ingot mould (the dairy build's moulds, which had

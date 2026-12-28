@@ -133,8 +133,9 @@ describe('a drink sets, and runs back', () => {
     block.getTemperature();
     expect(block.isDestroyed()).toBe(false);
     clockS += DAY;
-    block.getTemperature();
-    await vi.waitFor(() => expect(block.isDestroyed()).toBe(true));
+    // Nobody looks at the block, only at the pail.
+    expect(v.getLong()).not.toContain('frozen');
+    expect(block.isDestroyed()).toBe(true);
     expect(amount(v)).toBeCloseTo(0.3, 9);
   });
 

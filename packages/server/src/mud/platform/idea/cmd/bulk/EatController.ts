@@ -87,14 +87,13 @@ export default class EatController extends MouthfulController<EatModel> {
       ...(much ? { much } : {}),
     });
     if (!outcome.ok) {
-      if (outcome.reason === "already-eating" || outcome.reason === "not-an-eater") {
+      if (outcome.reason === "already-eating" || outcome.reason === "not-an-eater" || outcome.reason === "too-full") {
         return this.refuse(context, outcome);
       }
       if (outcome.reason === "airway") {
         // The body's own words for why (under the water, you would breathe it in).
         return this.decline(context, Mml.compose`${outcome.line}`, "airway");
       }
-      if (outcome.reason === "too-full") return this.refuse(context, { ...outcome, facts: { food: target } });
       return this.decline(context, Mml.compose`You can't eat ${Mml.thing(target)}.`, "not-edible");
     }
     const wentDown = EatController.wentDownLine(outcome.savor, outcome.hungerHelped === true);

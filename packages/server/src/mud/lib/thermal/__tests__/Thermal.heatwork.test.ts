@@ -14,7 +14,7 @@ import '../../../../test-bootstrap';
 import type { Burner } from '../../fire/Burner';
 import { chargeHot } from '../../fire/__tests__/burner-fuel';
 import type { Stuff } from '../../stuff/Stuff';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Good from '../../stuff/Good';
 import Place from '../../stuff/Place';
 import Material from '../../material/Material';
@@ -132,6 +132,21 @@ describe('heat-work — the one rule', () => {
     });
   });
   afterEach(() => WorldClockApi._resetForTesting());
+
+  it('⭐ taken out before anybody has read it, it had the kiln’s heat all the same', async () => {
+    const kiln = await litChamber(() => new Oven(), 1400);
+    const piece = lumpOf(lime, 10);
+    await load(kiln, piece);
+    advance(6 * 3600);
+    // Out on the floor, and an hour cooling there, with nobody looking at it.
+    // ⚠ A room with walls of its own keeps its own curve, which is what the piece would be read against.
+    const room = (kiln as unknown as { getContainer(): TestRoom }).getContainer();
+    vi.spyOn(room, 'envelopeApplies').mockReturnValue(true);
+    ContainmentApi.move(piece, room);
+    advance(3600);
+    piece.reconcileThermal();
+    expect(piece.getMaterial()!.getTemplatePath()).toBe(quick.getTemplatePath());
+  });
 
   it('⭐ limestone left in a lit kiln — unread — comes out quicklime at 56 % of its mass', async () => {
     const kiln = await litChamber(() => new Oven(), 1400);
