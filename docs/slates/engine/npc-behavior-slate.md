@@ -871,6 +871,36 @@ turned far up or down · the one thing only they would do.
 [behavior.md](../../subsystems/behavior.md)). ⚠ The needs are not: `fends` is one brain over five needs written into the
 `NPC` class (`worstDiscomfort`, `seeTo`), so a sixth needs a kernel change. It should be five notices.
 
+### ⭐⭐ The first notice, worked through: *somebody's hurt* (2026-12-27) **[the owner: "this is all really good"]**
+
+Every shipped brain, read by its own summary (67 of them): six notice somebody arriving and do not know of each other,
+three notice that nothing is happening, two notice dirty glasses, and 38 are a trade's work. ⚠ **Almost nothing notices
+what a person would**: only nurses see somebody bleeding; no brain notices a death, a fire in the building, the dark, a
+theft or a storm. The pile nearly everyone should have for free, by what anybody cares about: **myself** (the five needs,
+hurt, sick, in danger, cannot see) · **somebody else** (arrived, spoke to me, hurt, died, fighting) · **this place** (on
+fire, filthy, broken, something missing, a noise) · **what I like** (music, food, weather).
+
+1. **Notices:** somebody here is hurt, only as much as can be seen from there: limping, bleeding, down, dying. Sleeps until
+   that changes.
+2. **How much:** how bad it looks · compassion · regard, if they know them · whose problem it is (a medic's; the holder of
+   the floor) · whether it is safe · whether somebody is already helping, which lets it go.
+3. **What can be done**, least to most: look away · ask · offer a seat · a rag or a dressing · sit with them · call for
+   help · fetch somebody. Only what they know how to do, with what they have on them. ⭐ The acts ship for anybody
+   (`treat` takes a clean rag, `tend` is sitting with someone, the dying clock leaves time).
+4. **Their own way:** blank for nearly everyone.
+
+- **Four people in one shop** (a shopkeeper with a rag, a foreman with *"Not on my floor"*, a clerk who goes white, a
+  pickpocket who helps you to a chair) are one piece and four profiles, none written as a scene.
+- ⭐ ***Somebody Will Have Gone* happens by itself**: nobody is helping, everyone can see that everyone can see, and they
+  hesitate. It becomes detectable, because the game now knows who noticed.
+- **A player is told and chooses:** *"Ana is bleeding badly. No one is helping her."*
+- **It is remembered:** a week later, *"How's the arm?"*
+
+**Ground it before beta [the owner].** *"as soon as multiple authors come on board we're gonna be looking at multiple
+implementations of the same hierarchy of needs potentially. better to try and ground it out as much as possible now … we're
+never going to have a complete list and unlike tropes I believe this list probably is infinite because you can always get
+more and more granular."*
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
