@@ -1221,6 +1221,12 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   tree's one ordering primitive); the mint clears whatever stands at the path, however many. ⚠ An eval whose own code runs `eval` on the same land waits for itself and ends at its time limit; nobody does (grep).
 - **D172 — the two gates count what the owner allowed (review; parked 17).** `lint:host-branches` 327 → 388: 19 asks by a branch method or `isAvatarStuff`, and 42 calls of a helper beside the mixin (30 more calls ask only what
   every host answers, so they are narrowings, as W11 drew the line). The plan had said 82. `lint:kernel-content` 80 → 84, the four named. Each its own commit, gate files only.
+- **D173 — what the review fixes' runs said (review, 2026-12-27; a fresh database each, port 2019).** `zone-instancing.dirty` **11 of 11**, the first run after D170: 3 and 10 green, and nothing was behind 10's check.
+  `floor.dirty` **18 of 18**, 16 and the restart with a bill on the floor included. `sweep-2.dirty` end to end 30 of 32: the dead name whom they knew, and the Speaker who closes their account leaves the seat vacant and
+  open. The two reds (32, 36) were the drive's: step 13 re-opens P at the market and nothing brought them back to the bank, so they had only been green in runs without step 13. P is stood in the bank first now, and 12, 13, 28, 32 and 36 are green together.
+  ⭐ **What the catch-up costs a boot**: 9 and 28 ms with nothing under way; 66 and 59 ms with a bill or an election in the legislature (60 and 45 of them that body's), in boots of 241 and 157 s.
+  ⚠ Not driven: a guild's vote that ENDS during an outage. The harness gives a restarted world its wall clock back only after the boot, so nothing can fall due while it is down; the unit test holds that one.
+  The person's store (D168) took 359 writes and 526 reads by the middle of the full run, one or two trips each, where a snapshot carried them before.
 
 ## Host placement
 
@@ -1819,7 +1825,7 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 | 6 | `organism-sleep.dirty` | fresh | – | 8 and 11 green alone; ⚠ 17 not re-run since the yard is watered |
 | 7 | `field-population.dirty` | fresh | – | ⚠ not run; the fix behind its 7 has a unit test |
 | 8 | `sleep.dirty` | fresh | – | 9, 10, 17 green |
-| 9 | `zone-instancing.dirty` | fresh | – | ⚠ not run since `title` was added to the sale; 3 and 10 are red on D94 |
+| 9 | `zone-instancing.dirty` | fresh | – | 11 of 11 (review, after D170) |
 | 10 | `hiring.dirty`, `floor.census.dirty`, `blood-economy.dirty`, `pets.wire`, `pets-offer.dirty`, `stream-arrival`, `platform-smoke` | any | – | `platform-smoke` 10 of 10; `pets.wire` 17 of 17; `stream-arrival` 7 green; ⚠ `pets-offer` 1's third and 4 not seen green (the wait is two beats now) |
 | soak lane | `sweep-2.soak.dirty` | its own | `WIRE_SOAK=1` | its short part green, 22 keepers; the week not run |
 
@@ -1896,7 +1902,7 @@ only in the minutes after a boot, which is D92's cause, not a pick's own.
 **The drive's step 11** (fresh pick after `restartWorld`, the world awake 6–19 s after its doors opened): dorm room 2,149 ms (load 4)
 and 2,973 ms (load ~8); Hinkley house, 8 rooms, 4,484 ms; the Hesper's deck 1,059 ms. `zone-instancing.dirty` on a fresh
 database: steps 1, 2, 4–9 and 11 green. Steps 3 and 10 are red on one check, *the map lists the house's rooms*: master's, not
-this branch's (D94). What step 10 asserts after that check has not run.
+this branch's (D94). What step 10 asserts after that check has not run. ⭐ Since D170 (2026-12-27): 11 of 11, that rest of step 10 included.
 It buys lots and ships, so a second run on one database also reds 4 and 7.
 Somebody P was told the name of, who signed out and came back in the bedroom, had no name in P's `who` in three of five runs
 of step 4: the bedroom was dark (D95). The step reads `who` by the id it prints.

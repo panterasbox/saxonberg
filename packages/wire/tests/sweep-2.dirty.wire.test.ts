@@ -757,6 +757,9 @@ describe('sweep 2 — the foundation, driven', () => {
 
   it('step 32 [staged] — somebody is veiled: whoever looks, and whoever has them open, reads the figure', async () => {
     // Somebody with nothing else to do: the veil outlasts the step, and whoever wears it is nobody's `house appoint`.
+    // Step 13 left P at the market, where nobody introduces themselves to them; step 36 walks out of the bank.
+    p.close();
+    p = await Session.open(p.handle, { startLocation: BANK, committees: [TESTBED] });
     const veiled = uniqueHandle('s2-veiled');
     const v = await Session.open(veiled, { startLocation: BANK });
     await say(v, 'introduce');
