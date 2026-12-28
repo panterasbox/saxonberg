@@ -176,6 +176,15 @@ a third.
 - **Told in:** Kings 3.
 - **Can the game see it? Yes**, as Seeing It Through and Walking Off the Job.
 
+### At Your Mercy
+*You could end them, and you would have a reason.*
+- **Heard before:** David in the cave with Saul asleep, who cuts off a corner of his robe instead (1 Samuel 24).
+- **The choice:** they earned it, and it would be easy.
+- **How it ends:** you let them live · you do not, and people saw · you do not, and nobody did · they cannot forgive you
+  for sparing them · it changes them · it does not.
+- **Told in:** Kings 9.
+- **Can the game see it? Yes**, as Sparing the Fallen and Murder in Plain Sight.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·

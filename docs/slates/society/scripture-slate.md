@@ -513,6 +513,28 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 - **Trope:** *Those in Your Charge*. The miscount is a folktale told the world over (Aarne–Thompson–Uther 1287, the fools
   who cannot count their own number).
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** The king's overseer, who had been the first one out of the mine, did not go back to it. But he dreamed about it.
+> **2** One night he went down alone, with the lamp and the map, to see how far it had been. He wanted to know whether
+> there would have been time.
+> **3** There would have been time.
+> **4** He was still standing there when the roof came down, and a beam caught him by the leg, and the lamp went out.
+> **5** In the morning Dinah's crew came in, and they found him.
+> **6** There were nine trolls, and every one of them had breathed that air.
+> **7** "No one knows he is down here," said Gog. It was very quiet.
+> **8** "We might not have come this way today," said another.
+> **9** The overseer did not ask them for anything. He shut his eyes.
+> **10** Dinah stood there for a long time. Then she said to him, "How many went in?"
+> **11** "One," said the overseer.
+> **12** "Then one comes out," said Dinah. And Gog lifted the beam.
+> **13** He was never a brave man, even after that. But every evening he came and stood at the mouth of the mine, and he
+> held the lamp until they were all out.
+> **14** He asked for his name to be put in here. It was Omri.
+
+- **Trope:** *At Your Mercy*. It answers Kings 8:4, where his name is left out because his family asked; keep the two
+  together.
+
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 11 **[APPROVED 2026-12-27: the owner, "save it"]**
 
 > **1** King Hiram's beard was false. Only his barber knew this, a gnome named Jubal, and he had sworn never to say it to
