@@ -120,8 +120,8 @@ async function shod(s: Session, row: string, size: string): Promise<string> {
   const said = plain(await s.prose(`testharness garment ${row} ${size}`)).replace(/&quot;/g, '"');
   const id = /"id":"([^"]+)"/.exec(said)?.[1];
   if (!id) throw new Error(`testharness garment said ${said}`);
-  await s.cmd('remove me:i:shoes:worn');
-  await s.listen(400);
+  // Taking a pair off takes the hands a while: wait it out, or `wear` meets a busy pair of them.
+  if ((await s.query('me:i:shoes:worn', { fields: ['displayName'] }).catch(() => [])).length > 0) await dressing(s, 'remove me:i:shoes:worn');
   await dressing(s, `wear #${id}`);
   return id;
 }
@@ -145,8 +145,9 @@ suite('⭐⭐ S2 — a season of weather on the cobbled yard', () => {
         expectOk(await s.cmd('testharness light lit'));
         return squash(await s.prose('look floor'));
       });
+      // ⚠ No `||`: the command line reads a pipe in it, `eval` or not.
       const is = await ev<{ wet: boolean; frozen: boolean }>(
-        `((f) => ({ wet: f.hasStandingWater() || f.getWetness() >= 0.15, frozen: f.isFrozenOver() || f.getSnowDepthM() > 0 }))(${byPath(SETTS)}.getFloor())`,
+        `((f) => ({ wet: f.hasStandingWater() ? true : f.getWetness() >= 0.15, frozen: f.isFrozenOver() ? true : f.getSnowDepthM() > 0 }))(${byPath(SETTS)}.getFloor())`,
       );
       const says = { wet: /Water stands in a film over the stone/.test(floor), ice: /A sheet of ice lies over the ground/.test(floor) };
       expect(floor, `day ${day}`).toMatch(/One cobble sits loose and proud of the rest/);
@@ -188,13 +189,14 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       await measure(s, 'me', 1.75, 0.266);
       await dressing(s, 'remove me:i:shoes:worn');
     });
-    // Staged: a tenth of the sole left, so the month's six kilometres of gravel
+    // Staged: a little more than a tenth of the sole left, so the month's six kilometres of gravel
     // are the end of it. The whole sixty are `Footing.tread.test.ts`'s.
     await at(booted, DRIVE, async (s) => {
       await measure(s, 'me', 1.75, 0.266);
       boots = await shod(s, BOOTS, '3');
-      const left = await ev<number>(`((b) => { b.ensureParts(); b.wearLine('sole', 0.9); return b.getCondition(); })(${byId(boots)})`);
-      expect(left).toBeCloseTo(0.1, 1);
+      // ⚠ Short of the broken line (0.1): at it one sole of the two goes, and the line reads whole again for the other.
+      const left = await ev<number>(`((b) => { b.ensureParts(); b.wearLine('sole', 0.85); return b.getLine('sole').condition; })(${byId(boots)})`);
+      expect(left).toBeCloseTo(0.15, 2);
     });
     await at(centaur, DRIVE, async (s) => {
       expectOk(await s.cmd(`testharness species ${s.handle} ${HIPPANTHROPUS}`));
@@ -251,7 +253,8 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       const hard = await at(bare, LANE, async (s) => /hard as leather/.test(squash(await s.prose('look me'))));
       if (hard) month.hardOn ??= day;
       const [sole, horn] = await Promise.all([
-        at(booted, DRIVE, () => ev<number>(`${byId(boots)}.getCondition()`)),
+        // The first of the pair to wear through is the end of the sole.
+        at(booted, DRIVE, () => ev<number>(`((l) => l.failed > 0 ? 0 : l.condition)(${byId(boots)}.getLine('sole'))`)),
         at(centaur, DRIVE, async (s) => reserve(byId(await itself(s)), 'horn')),
       ]);
       if (sole <= 0) month.brokenOn ??= day;
