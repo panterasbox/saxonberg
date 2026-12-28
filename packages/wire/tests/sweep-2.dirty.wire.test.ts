@@ -668,6 +668,8 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 60_000);
 
   it('step 25 [staged] — a pet does not take the name of somebody online; a free name it takes', async () => {
+    // Steps 10 and 21 moved the clock most of a day; whoever acts from here on has eaten and drunk in it.
+    for (const x of [founder, p, c]) await nourish(x);
     // The bond is staged (naming is the animal's to allow): a second cat, in the hall, that has followed P home.
     const made = await say(founder, `clone ${CAT} --here`);
     const cat = /\(([^)\s]+)\)/.exec(made.text.split('→')[1] ?? '')?.[1];
@@ -735,13 +737,18 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 120_000);
 
   it('step 32 [staged] — somebody is veiled: whoever looks, and whoever has them open, reads the figure', async () => {
-    const id = String((await c.query('me', { fields: ['displayName'] }))[0]?.stuffId ?? '');
+    // Somebody with nothing else to do: the veil outlasts the step, and whoever wears it is nobody's `house appoint`.
+    const veiled = uniqueHandle('s2-veiled');
+    const v = await Session.open(veiled, { startLocation: BANK });
+    await say(v, 'introduce');
+    const id = String((await v.query('me', { fields: ['displayName'] }))[0]?.stuffId ?? '');
+    expect((await say(p, `look #${id}`)).text).toContain(veiled);
     const sub = await p.subscribe(SUBSCRIPTION_SOURCES.mql, { query: `#${id}`, cardinality: 'one', fields: ['displayName', 'shortDescription'] });
     expect(sub.type, JSON.stringify(sub)).toBe('subscription-result');
-    const flask = await hand(c, VEILING);
+    const flask = await hand(v, VEILING);
     await p.drainProse();
     p.clearCaptures();
-    const drank = await say(c, `drink #${flask}`, 3_000);
+    const drank = await say(v, `drink #${flask}`, 3_000);
     expect(drank.text, drank.text).toContain('The veil settles');
     // Pushed to whoever has them open, unasked …
     const pushed = await p.awaitEnvelope('subscription-delta', (e) => JSON.stringify(e).includes('veiled, indistinct figure'), 20_000);
@@ -749,7 +756,8 @@ describe('sweep 2 — the foundation, driven', () => {
     // … and read by whoever looks.
     const seen = await say(p, `look #${id}`);
     expect(seen.text, seen.text).toContain('veiled, indistinct figure');
-    expect(seen.text, seen.text).not.toContain(cName);
+    expect(seen.text, seen.text).not.toContain(veiled);
+    v.close();
   }, 120_000);
 
   it('step 36 [staged] — a room’s row is saved: the map and the route still find the room', async () => {
@@ -760,8 +768,9 @@ describe('sweep 2 — the foundation, driven', () => {
     ).json()) as { content?: string; body?: string; version?: string };
     // Known by walking it: out to the plaza, and the way back is asked for.
     expectOk((await say(p, `go ${EXITS.bank.plaza}`)).r);
-    const route = async () => (await say(p, 'route to the testbed bank')).text;
-    const map = async () => (await say(p, 'map')).text;
+    // The plan alone: the plaza's cat says things too.
+    const route = async () => /The way to .* so any time given is a floor/.exec((await say(p, 'route to the testbed bank')).text)?.[0] ?? '';
+    const map = async () => /You have a map of: testbed — \d+ places?/.exec((await say(p, 'map')).text)?.[0] ?? '';
     const before = { route: await route(), map: await map() };
     expect(before.route, before.route).toMatch(/The way to the testbed bank: west/);
     expect(before.map, before.map).toMatch(/testbed — \d+ places?/);
