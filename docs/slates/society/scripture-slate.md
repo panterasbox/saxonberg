@@ -383,6 +383,27 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
 > **18** They kept this: *Take your turn at the gate.*
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 5 **[APPROVED 2026-12-27: the owner, "save them"]**
+
+> **1** In the days of Hiram there was a road, and because there was a road, people were in a hurry.
+> **2** A dwarf named Asa was going down it when his cart turned over on him and broke his leg.
+> **3** A mage came by. She was on her way to give a lecture on mercy, and she was late for it.
+> **4** A halfling came by, carrying his sister's wedding cake. "I would stop," he said, "but there is the cake." "Go on,"
+> said Asa, because it was a good cake.
+> **5** Then came the man who counted chimneys for the king. No one liked him. Asa had three chimneys and had told him two.
+> **6** So Asa shut his eyes and pretended to be dead.
+> **7** The man lifted the cart off him, and tied his leg to a barrel stave, and put him on his own mule, and walked.
+> **8** He took him to an inn and paid two zorkmids for his bed. "If it costs more, I will pay when I come back this way,"
+> he said. "I am always coming back this way."
+> **9** In the morning Asa said to him, "I have three chimneys."
+> **10** "I know," said the man. "I can count."
+> **11** "Then why did you stop?"
+> **12** "You were under a cart," he said.
+
+- **Trope:** *The Stranger*. The tax is the chimney zorkmid of chapter 2; the two coins are Luke 10:35's.
+
+**Chapter 2, against its skeleton:**
+
 - **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
   pen can be taken back, and nobody asked how a king's is); and the kept line speaks to the people who said no three
   times. ⚠ *The Page*'s list must change with it (*Let no one keep the key* → *Take your turn at the gate*).

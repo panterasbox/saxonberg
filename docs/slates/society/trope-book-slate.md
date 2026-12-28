@@ -91,6 +91,17 @@ a third.
   on beats that ship: the same person leaving with unwashed hands again (`soil`), or owning up to the one they made sick
   (`confess`). Not tried.
 
+### The Stranger
+*Somebody you do not know needs help, and you are the one who is there.*
+- **Heard before:** the Good Samaritan, whom his listeners could not stand · the seminary students of Darley and Batson
+  (1973), on their way to give a talk past a man slumped in a doorway, for whom being late mattered most.
+- **The choice:** you were on your way somewhere.
+- **How it ends:** you stop · you walk past and never hear about it again · you walk past and find out who that was · you
+  stop, and it was a trick · help comes from the last person they wanted it from.
+- ⛔ **Walking past is never held against anyone** (*The Coat*). It is a story you may learn later that you were in.
+- **Told in:** Kings 5.
+- **Can the game see it? Half.** It knows when you stop (Tending the Stranger), not when you saw and kept going.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
