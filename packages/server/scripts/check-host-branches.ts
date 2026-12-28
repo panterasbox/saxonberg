@@ -33,7 +33,15 @@
  *      on a `.kind` / `getKind()` / `constructor.name` read whose chain
  *      starts at `this` or an alias — a discriminant on the host's own kind;
  *   4. anywhere: `x instanceof X` where `X` is imported from a module under
- *      `platform/`.
+ *      `platform/`;
+ *   5. inside a mixin: a BRANCH method asked of `this` or an alias
+ *      (`self.isAgent()`, `isThing` · `isIdea` · `isPlace` · `isExit`), or
+ *      `PlayerApi.isAvatarStuff(self)` — the same question of the host by
+ *      another name (sweep-2 review);
+ *   6. inside a mixin: `helper(this)`, where `helper` is a function of the
+ *      same file that asks 1, 2, 3 or 5 of that parameter — the branch moved
+ *      out of the class and asked for (sweep-2 review). Counted where it is
+ *      CALLED, once a call, and a narrowing when all it asks is one.
  *
  * ## ⭐ The line between a branch and a narrowing (sweep-2 W11)
  *
@@ -58,10 +66,8 @@
  * rule's: that is P11 (the destination decides inside the primitive), and
  * no gate reads it yet.
  *
- * ⚠ Two more shapes it does not read, though both ask what the host is: the
- * branch methods (`self.isAgent()`, `PlayerApi.isAvatarStuff(self)` — 18 in the
- * tree) and a helper in the same file that asks for it (`bodyPlanOf(this)` —
- * 64). Counting them raises lines, which is the owner's to approve.
+ * ⚠ What 6 does not follow: a helper that hands the host to another helper,
+ * and a helper another file declares.
  *
  * ⭐ Census, then ratchet (docs/lint-family.md): per FILE, in
  * `host-branches-baseline.txt`. A line may fall, never rise; a rise is its
@@ -91,8 +97,8 @@ export interface BranchSite {
   file: string;
   line: number;
   what: string;
-  /** For a `MixinApi.is…(this)` site: the factory it stands in and the predicate it asks. */
-  asks?: { factory: string; predicate: string };
+  /** For a site that asks `MixinApi.is…` of the host: the factory it stands in and every predicate it asks. */
+  asks?: { factory: string; predicates: readonly string[] };
 }
 
 /**
@@ -211,6 +217,15 @@ function isStringLit(e: ts.Expression): boolean {
   return ts.isStringLiteral(q) || ts.isNoSubstitutionTemplateLiteral(q);
 }
 
+/** The methods every Stuff answers its branch by. */
+const BRANCH_METHOD = /^is(Agent|Thing|Idea|Place|Exit)$/;
+
+/** What a helper asks of one of its parameters: `MixinApi` predicates, and whether it asks anything else. */
+interface HelperAsks {
+  predicates: Set<string>;
+  other: boolean;
+}
+
 /** Every site in one file's source. */
 export function scanFile(file: string, text: string): BranchSite[] {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
@@ -286,6 +301,61 @@ export function scanFile(file: string, text: string): BranchSite[] {
     return hit;
   };
 
+  /** `x.isAgent()` or `PlayerApi.isAvatarStuff(x)` where `x` is the host: the question's name, else null. */
+  const branchAsked = (n: ts.CallExpression, isHost: (e: ts.Expression) => boolean): string | null => {
+    const callee = strip(n.expression);
+    if (!ts.isPropertyAccessExpression(callee)) return null;
+    if (BRANCH_METHOD.test(callee.name.text) && isHost(callee.expression)) return callee.name.text;
+    const avatar = callee.name.text === "isAvatarStuff" && n.arguments[0] !== undefined && isHost(n.arguments[0]);
+    return avatar ? "isAvatarStuff" : null;
+  };
+
+  /** This file's own functions, by name: which of their parameters they ask what it is. */
+  const helpers = new Map<string, Map<number, HelperAsks>>();
+  const learnHelper = (name: string, fn: ts.FunctionLikeDeclaration): void => {
+    fn.parameters.forEach((param, i) => {
+      if (!ts.isIdentifier(param.name) || !fn.body) return;
+      const names = new Set([param.name.text]);
+      const asks: HelperAsks = { predicates: new Set(), other: false };
+      const isHost = (e: ts.Expression): boolean => {
+        const q = strip(e);
+        return ts.isIdentifier(q) && names.has(q.text);
+      };
+      const look = (n: ts.Node): void => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name) && isHost(n.initializer) && !reassigned(n, n.name.text)) {
+          names.add(n.name.text);
+        }
+        if (ts.isCallExpression(n)) {
+          const predicate = predicateOf(n.expression);
+          if (predicate && /^(is|has)[A-Z]/.test(predicate) && n.arguments[0] && isHost(n.arguments[0])) asks.predicates.add(predicate);
+          if (branchAsked(n, isHost) !== null) asks.other = true;
+        }
+        if (ts.isBinaryExpression(n)) {
+          const op = n.operatorToken.kind;
+          if (op === ts.SyntaxKind.InstanceOfKeyword && isHost(n.left)) asks.other = true;
+          if (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
+            const kinds = (read: ts.Expression, lit: ts.Expression): boolean => isStringLit(lit) && isKindRead(read) && isHost(chainRoot(read));
+            if (kinds(n.left, n.right) || kinds(n.right, n.left)) asks.other = true;
+          }
+        }
+        ts.forEachChild(n, look);
+      };
+      look(fn.body);
+      if (asks.other || asks.predicates.size > 0) {
+        const known = helpers.get(name) ?? new Map<number, HelperAsks>();
+        helpers.set(name, known.set(i, asks));
+      }
+    });
+  };
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name && !isMixinFactory(st)) learnHelper(st.name.text, st);
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      const fn = d.initializer ? strip(d.initializer) : null;
+      if (ts.isIdentifier(d.name) && fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) learnHelper(d.name.text, fn);
+    }
+  }
+
   const visit = (n: ts.Node, inMixin: string | null, aliases: Set<string>): void => {
     let mixin = inMixin;
     let al = aliases;
@@ -303,8 +373,17 @@ export function scanFile(file: string, text: string): BranchSite[] {
       const predicate = predicateOf(n.expression);
       if (predicate && /^(is|has)[A-Z]/.test(predicate) && n.arguments.length > 0 && isSelf(n.arguments[0]!, al)) {
         add(n, `MixinApi.${predicate}(this) — a mixin asking what its host is`);
-        out[out.length - 1]!.asks = { factory: mixin, predicate };
+        out[out.length - 1]!.asks = { factory: mixin, predicates: [predicate] };
       }
+      const branch = branchAsked(n, (e) => isSelf(e, al));
+      if (branch !== null) add(n, `${branch}(this) — a mixin asking its host's branch`);
+      const helper = ts.isIdentifier(n.expression) ? helpers.get(n.expression.text) : undefined;
+      n.arguments.forEach((arg, i) => {
+        const asked = helper?.get(i);
+        if (asked === undefined || !isSelf(arg, al)) return;
+        add(n, `${n.expression.getText(sf)}(this) — a mixin asking what its host is, by a helper beside it`);
+        if (!asked.other) out[out.length - 1]!.asks = { factory: mixin!, predicates: [...asked.predicates] };
+      });
     }
     if (mixin && ts.isSwitchStatement(n) && isKindRead(n.expression) && isSelf(chainRoot(n.expression), al)) {
       const cases = n.caseBlock.clauses.filter((c) => ts.isCaseClause(c) && isStringLit(c.expression));
@@ -354,7 +433,8 @@ export function libFiles(): string[] {
 
 /** A question every host of the mixin answers yes to separates nobody: a narrowing, not a branch. */
 export function isNarrowing(site: BranchSite, graph: HostGraph): boolean {
-  return site.asks !== undefined && graph.impliedOnEveryHost(site.asks.factory, site.asks.predicate);
+  const asks = site.asks;
+  return asks !== undefined && asks.predicates.every((p) => graph.impliedOnEveryHost(asks.factory, p));
 }
 
 /** Every branch, files repo-relative; narrowings go to `narrowings` when it is given. */
