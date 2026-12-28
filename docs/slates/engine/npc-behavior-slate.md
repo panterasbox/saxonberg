@@ -1011,6 +1011,13 @@ two settings were missing. **Compassionate and Aloof** are the two that argue in
 for the end of anything**: gone before the thanks, *"Kid's good"* to the bartender and never to the kid, a gift kept on the
 shelf for years and never mentioned. The payoff it suggests: one night he stays, and sits down in his own bar.
 
+**Tolla, run through it (2026-12-27) [DECIDED — the owner: "trim her down"].** Thirteen traits were on, and she calmly did
+the right thing every time, which is dull. Now four: Fair, Honest, Paranoid, Shy. ⭐ **She is sure you are cheating, and sure
+it would be wrong to say so without proof, so she counts**: the counting is how she settles that argument. She does not take
+the dead off the sheet (the hold does not subtract). Stolen from, she knows by closing and only asks *"Anything else?"*,
+night after night: she gives you the chance to tell her, which nobody gave her. Her payoff: the day she takes your word and
+does not check.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*

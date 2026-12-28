@@ -1068,6 +1068,10 @@ the hollow note of a fault, and counts and records every tap.
 
 **Her traits (individual, over the species and culture seeds):**
 
+> ⭐ **Trimmed to four on 2026-12-27 [the owner]:** Fair, Honest, Paranoid, Shy, the first and third arguing
+> ([npc-behavior-slate](../engine/npc-behavior-slate.md) § The recipe). The table below is what she had; most of it now
+> comes from the dwarf's and the hold's seeds, or from nothing.
+
 | axis | position |
 |---|---|
 | honesty | strongly Honest |
