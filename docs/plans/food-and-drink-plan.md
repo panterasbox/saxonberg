@@ -2812,6 +2812,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | W19b: the blocking drive's file, the walk, `pnpm test`, the MR | W19a | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
+| ~~wearables' merge and its three joins~~ | done | about 2 h 40 min, of the 3 h 30 min given | measured, on a box at load 3 to 23 with a sibling and the soak lane: 24 conflicted files and the ceilings 27 min; the joins 15; server `tsc` 2 min 25 s to 3 min alone, six times; the census 50 s; `test:near` from `494be23ad9` 35 min (1214 server files, nine packs), 16 of it one test that read every row again for each species; 24 packs' vitest and 54 gates 18 min; a boot after `reset:db` 5 min, fourteen drive steps 40 min |
 | ~~review R24, R25~~ | done | ~3 h 30 min | measured at load 15–30: server `tsc` 8 min twice, twelve packs' vitest 22 min one after another, a boot 14 min 21 s, the census 3 min; a wire session that meets `which …?` twice hangs until its socket closes, so name things by id in a probe |
 
 ### Master merged: wearables (2026-12-28)
@@ -3078,6 +3079,24 @@ liking a dish or not: five newcomers in a row had read the tasting flight in the
 ⛔ **For the owner to read, not changed:** a stranger reads *Stew walks in from the north. Steward 6 sets a red pizza down …*, two names for one body in two lines. (The
 drive's other three are done, `13efd3f10e`: milk is *white milk* and no food's looks state a temperature; a malt sack is *a malt sack*; a pot being filled reads *It holds water,
 root vegetables, stew meat and red wine.*)
+
+### After wearables' merge (2026-12-28, `daa33e5f10`, one world from `reset:db`)
+
+**Fourteen steps of fourteen**, in 56 minutes with the boot: the ones the merge or D52 touches (§ *Master merged*), and 4, which was red in run 2. ⚠ The other twenty-two were not run on the merged tree.
+
+| # | s | seen, where it differs from run 2 |
+|---|---|---|
+| 4 | 78 | by hand and in one act, the same words, both as cold as the room |
+| 9 | 40 | the same |
+| 19 | 50 | the first two newcomers disagreed: 3 3 4 4 and 2 3 3 4 |
+| 20 | 19 | a childhood is worth 0.30 to Tolla and 0.15 to a Terminus-raised player; without it the player would like the cheese better than she does (0.64, 0.54) |
+| 21 | 229 | the cheese 0.72 → 0.91; a dish finished alone counts 1, in company 2 |
+| 22 | 45 | 3 4 3 3 2 2, and 4 the next day |
+| 23 | 198 | Wren would like a manhattan, marked dear, and had the glass of red at 3 z |
+| 24 | 306 | a meal of 282 s |
+| 27 · 30 · 34 · 35 | 49 · 22 · 290 · 99 | the same |
+| 31 | 1063 | 57.3 on water, 62.4 on salted broth. ⚠ Near three times run 2's 387 s, in its clock jumps. Profiled in the next step's: residents' bodies settling their heat and breath (what they wear is 18 in a hundred of it); tastes are 0.01 and feet 0.13 |
+| 36 | restart and all | pie, stew, pickle, cheese, diet and table read the same before and after |
 
 ### The browser walk (2026-12-28)
 

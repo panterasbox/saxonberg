@@ -121,7 +121,7 @@ export const DETECTED_BEATS = Object.freeze({
     durable: false,
     description:
       'someone fed or comforted a kept animal, or fed a person — from their own hand, or with a dish they made or ' +
-      'bought and the other finished (v4); params `kind`, `sickened`, and for a person `needy`: hungry, with nothing ' +
+      'bought and the other finished (v6); params `kind`, `sickened`, and for a person `needy`: hungry, with nothing ' +
       'to buy food with',
   },
   'share-meal': {
@@ -129,18 +129,18 @@ export const DETECTED_BEATS = Object.freeze({
     durable: false,
     description:
       'someone finished a meal sitting with another who ate — from one dish, or at one table, or on the ground ' +
-      'together (v4)',
+      'together (v6)',
   },
   'finish-plate': {
     roles: ['eater', 'cook'],
     durable: false,
-    description: 'someone ate all of what another made, and the cook was there to see it (v4)',
+    description: 'someone ate all of what another made, and the cook was there to see it (v6)',
   },
   'leave-place': {
     roles: ['host'],
     durable: false,
     description:
-      'someone laid a table for one more than sat down to it, ate there, and the place stayed empty (v4). Who it ' +
+      'someone laid a table for one more than sat down to it, ate there, and the place stayed empty (v6). Who it ' +
       'was for is theirs to know: nothing here could say',
   },
   tell: {
