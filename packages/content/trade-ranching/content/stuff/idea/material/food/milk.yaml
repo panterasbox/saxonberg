@@ -22,7 +22,7 @@ data:
   tastes: [{ type: sweet, amount: 45 }]
   name: milk
   keywords: [milk]
-  appearance: white and faintly warm
+  appearance: white milk
   density: 1030
   specificHeat: 3930
   thermalConductivity: 0.53

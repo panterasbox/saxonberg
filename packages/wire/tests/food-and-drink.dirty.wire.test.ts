@@ -934,7 +934,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await jump('4 hours');
     const thawed = await say(s, `look #${milk}`);
     // Milk as it looks in a jug; its own row's words.
-    expect(thawed.text).toMatch(/It holds white and faintly warm/);
+    expect(thawed.text).toMatch(/It holds white milk/);
     never(thawed.text, /frozen/, 'There is a block of frozen milk in it.');
     check(tongue((await say(s, `taste #${milk}`)).text) + (B2 ? '⟂' : '')).toBe(fresh);
     const melted = (await say(s, `look #${jugs[0]}`)).text;

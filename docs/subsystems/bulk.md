@@ -538,7 +538,7 @@ material keywords never leak into room scope.
 - **keywords** drive material-keyword resolution (`drink coffee` finds
   the holder).
 - **appearance** is the rendered phrase, composed two ways: the verbs
-  speak it (`You drink the dark, steaming coffee.`), and it rides a
+  speak it (`You drink the dark coffee.`), and it rides a
   holder's **description**.
 
 Demo Materials (`coffee`, `water`) are **flat** — appearance + keywords

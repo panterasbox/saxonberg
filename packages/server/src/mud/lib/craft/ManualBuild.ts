@@ -31,8 +31,10 @@ import type { BulkPayload, BulkSlot } from "../bulk/Bulkable";
 import type { CompositionEntry } from '../material/Material';
 import { Contamination, type PathogenLoads } from '../material/Contaminable';
 import type { NestingConstructor } from "../mixin";
+import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
+import { GrammarApi } from "../../api/grammar";
 import { BulkableApi } from "../../api/bulk";
 import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
@@ -476,6 +478,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * instrument row (where the shaker and the mixing glass carried the
      * identical six-verb list and the bar's own stations carried none).
      */
+    static markupAugmenters: MarkupAugmenter[] = [bankedAugmenter];
+
     static commandContributions: CommandContributions = {
       environment: [
         "platform/cmd/bulk/pour.yaml",
@@ -601,4 +605,21 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       this._heats = [];
     }
   };
+}
+
+/**
+ * What has gone in, on the look, in the words a vessel's contents have: *It holds
+ * water, onions and red wine.* A workpiece is its own matter and holds nothing.
+ */
+function bankedAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (!MixinApi.isBuildVessel(host) || host.isBuildEmpty()) return text;
+  const words = new Set<string>();
+  for (const { word, materialPath } of host.getContributions()) {
+    if (!word) continue;
+    // What nobody has identified is what it looks like, in a pot as in a flask.
+    const material = materialPath ? StuffApi.findByTemplatePath(materialPath) : null;
+    words.add((material && MixinApi.isIdentifiable(material) && material.describeFor(viewer)) || word);
+  }
+  if (words.size === 0) return text;
+  return `${text}\n\nIt holds ${GrammarApi.joinList([...words], { serial: false })}.`;
 }

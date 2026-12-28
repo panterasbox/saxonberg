@@ -3,7 +3,7 @@ extends: /trade/winemaking/idea/material/kind/wine
 data:
   name: white wine
   keywords: [white, wine]
-  appearance: "a pale, cold white wine"
+  appearance: "a pale white wine"
   density: 992
   # One serving, kg (the unit of its dose): a 150 ml glass at 992 kg/m³.
   servingKg: 0.1488

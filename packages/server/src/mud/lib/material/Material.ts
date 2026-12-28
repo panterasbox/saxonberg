@@ -110,7 +110,7 @@ export default class Material extends SingletonMixin(
 
   /**
    * Free-prose appearance phrase for the substance as it reads in a
-   * holder — e.g. `'dark, steaming coffee'`, `'clear water'`. The bulk
+   * holder — e.g. `'dark coffee'`, `'clear water'`. The bulk
    * substrate composes this into a holder's description (`look thermos`)
    * and a surface puddle's line (`a puddle of water`). Plain property
    * field; storage IS the value.

@@ -7,7 +7,7 @@ data:
   tastes: [{ type: sweet, amount: 45 }]
   name: "scalded milk"
   keywords: [milk, "scalded milk"]
-  appearance: hot-smelling, with a skin on it
+  appearance: scalded milk with a skin on it
   density: 1030
   nutrientAmounts: { fat: 34000, protein: 33000, sugar: 48000, water: 870000 }
   spoilActivationEnergy: 60000

@@ -5,7 +5,7 @@ extends: /stuff/idea/material/kind/wort
 data:
   name: wort
   keywords: [wort]
-  appearance: "a sweet amber wort, still steaming faintly"
+  appearance: "a sweet amber wort"
   density: 1040
   nutrientAmounts:
     sugar: 86500

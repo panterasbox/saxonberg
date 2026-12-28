@@ -86,8 +86,8 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     // Only the identifiable case, because the two phrasings differ:
     // `getContentsDescriptionFor` returns a full noun phrase carrying
     // its OWN article ("an iridescent crimson potion"), while any other
-    // drink's words are said after "the" (`theDrink`: "You drink the dark,
-    // steaming coffee.").
+    // drink's words are said after "the" (`theDrink`: "You drink the dark
+    // coffee.").
     const seenAs =
       material && MixinApi.isIdentifiable(material) &&
       MixinApi.isBulkable(target)

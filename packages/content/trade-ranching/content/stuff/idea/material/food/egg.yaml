@@ -8,7 +8,7 @@ data:
   tastes: [{ type: umami, amount: 2 }]
   name: egg
   keywords: [eggs, egg]
-  appearance: brown-shelled and still warm
+  appearance: a brown-shelled egg
   density: 1031
   specificHeat: 3200
   thermalConductivity: 0.44

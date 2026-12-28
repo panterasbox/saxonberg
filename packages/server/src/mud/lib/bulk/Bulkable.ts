@@ -850,7 +850,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * Compose the contained matter into the holder's long description
-     * (`look thermos` → "… It holds dark, steaming coffee."). Rides the
+     * (`look thermos` → "… It holds dark coffee."). Rides the
      * same `getMarkupLong` augmenter pipeline `DetailedMixin` uses, so
      * a non-empty bulk slot's `Material.appearance` surfaces wherever a
      * host's description is rendered. The surface affordance renders as

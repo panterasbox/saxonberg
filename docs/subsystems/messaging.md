@@ -549,7 +549,7 @@ MML, `senseStripAugmenter` on `VisibleMixin` (from the senses
 build), which strips regions the viewer's sensorium can't perceive,
 and `bulkContentsAugmenter` on `BulkableMixin` (Bulk build), which
 appends a holder's contained `Material.appearance` (`look thermos` →
-"It holds dark, steaming coffee.").
+"It holds dark coffee.").
 Future contributors (exit-direction auto-link on
 `ExitableMixin`, spoiler hide) plug in via the same `static markupAugmenters`
 slot with no changes to `Visible` or its consumers.
