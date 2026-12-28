@@ -1005,6 +1005,12 @@ bleeding stranger, asks who did it and whether they are coming, and splits his s
 somebody is cooking. He sings when the building is empty and stops when you come in. Told of a theft, he forgives it, counts
 everything twice, and saves you a plate. ⭐ **He came out lonely, and nobody set that.**
 
+**Dave, run through it (2026-12-27) [DECIDED — the owner: "set those on Dave"].** As set (Bold, Arrogant, Diligent,
+Content, a little Paranoid) he took charge of a bleeding stranger beautifully and did not seem to care, which is not Dave:
+two settings were missing. **Compassionate and Aloof** are the two that argue in him, now on his row. ⭐ **He is never there
+for the end of anything**: gone before the thanks, *"Kid's good"* to the bartender and never to the kid, a gift kept on the
+shelf for years and never mentioned. The payoff it suggests: one night he stays, and sits down in his own bar.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*

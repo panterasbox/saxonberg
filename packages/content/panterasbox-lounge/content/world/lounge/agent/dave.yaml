@@ -39,6 +39,14 @@ data:
     - { disposition: ambition, valence: -70 }
     - { disposition: boldness, valence: 70 }
     - { disposition: humility, valence: -70 }
+    # Decided earlier and never set here (bar-cast-slate § Dave, 2026-11-29).
+    - { disposition: diligence, valence: 70 }
+    - { disposition: trust, valence: -40 }
+    # ⭐ The two that argue in him (npc-behavior-slate § The recipe,
+    # 2026-12-27): he does whatever somebody needs, and is gone before the
+    # thanks.
+    - { disposition: compassion, valence: 70 }
+    - { disposition: warmth, valence: -70 }
   # ── the dossier ─────────────────────────────────────────────────
   # Evidence, never values: each entry below expands into the same rows a
   # lived history would have written, marked `claim`. Seeded once at
