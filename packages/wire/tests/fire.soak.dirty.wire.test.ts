@@ -337,7 +337,8 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     await advanceWorldClock('1 hour');
     const looked = (await f.prose('look clamp')).replace(/<[^>]*>/g, '');
     expect(looked, 'the lengths did not come out charred').toMatch(/charred/i);
-  }, 300_000);
+    // ⚠ (#297) Three days are twelve lived jumps: five minutes ended it mid-burn.
+  }, 1_800_000);
 
   it('⭐⭐ drive 11 — the retort is HERE, it fires shut, and the condenser fills', async () => {
     // ⚠ (soak lane, 2026-11-26) A basket of charcoal of the collier's own,
