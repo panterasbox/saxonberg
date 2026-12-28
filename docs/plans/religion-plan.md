@@ -490,10 +490,18 @@ against `word`, `subject` and `author` on the card, each read capped at 20, resu
 read. The page count in a result opens that text's layout, so a result list of *n* texts may read *n* texts once
 (P36: proportional to the answer; capped at 20).
 
-**D19 — The pen.** `morality-commons`' `pack.yaml` gains
-`requires: { title: [{ extent: /morality, holder: { organization: /compact/executive/organization/prime-minister } }] }`
-(the platform ships the row; the pack already depends on platform). The religion pack claims `/religion/jeruelism`
-for the same organization. Delegation is G1; W10 is the wave it unblocks.
+**D19 — The pen.** ⚠ *Corrected at the once-over (2026-12-28).* The first draft gave `/morality` to
+`/compact/executive/organization/prime-minister`. An organization's title admits **every staff seat** to write
+(`Organization.employsAsStaff`; access.md), so the Communications Director and the Press Secretary would have held the
+pen over tropes. Instead the platform ships **an organization of its own** beside the ministries
+(`/compact/executive/organization/<name>`, `appointingAuthority: { kind: office, office: prime-minister }`), with one
+`wageRate: 0` staff seat, and `morality-commons` claims `/morality` for it. The Prime Minister writes as its authority;
+whoever they put in the seat writes as staff.
+- **Handing the whole kit on and taking it back therefore ships**: `house appoint <who> to <seat> at <organization>` and
+  `house dismiss <who>` (`HouseAppointController` resolves any organization by path or name). W5a proves both, with a
+  write that succeeds and then fails.
+- **One act or one situation alone does not ship** (G1): that needs a title of its own under `/morality`.
+- `/religion/jeruelism` takes an organization of the same shape, for the same reason.
 
 **D20 — Who ships the shelf.** The lounge pack ships the `Bookshelf` row (`seatIn` the warren, fixed in place, its
 presence line the requirements' sentence) and the Constitution's head and paper copy. The religion pack ships the
@@ -571,8 +579,8 @@ Every wave ends at a commit, pushed, with `pnpm test:near` and the named lints g
 reaches a pack.
 - **A1 — descriptions, one book at a time.** For each of the seven books and the Psalms: every unwritten chapter's
   description (or run), its page count, and *The Names*' one line. Drafted in `docs/plans/religion-descriptions.md`
-  (a build-lifetime file), sent a book at a time. Page counts are fitted so the transcript's numbers hold: 1,180
-  pages in all, Judges 7 opening on 381, Kings 1 on 398, Kings 14 on 412. A description settles nothing important
+  (a build-lifetime file), sent a book at a time. ⚠ The transcript's page numbers (1,180 · 381 · 398 · 412) are **stand-ins**, as the owner was told on 2026-12-28: page counts are
+  whatever makes each book feel right, and the drive asserts that the pages agree with the contents, never those numbers. A description settles nothing important
   (lists, measures, family trees). **Blocks W8b for that book only.**
 - **A2 — the filing table** (G7). **Blocks W5b.**
 - **A3 — wiki prose** (G8). **Blocks W7b.**
@@ -634,8 +642,8 @@ approved chapters and Psalm 14 as part documents, Wandering 6 missing with its a
 its one line. A pack test extracts each approved chapter from
 [scripture-slate](../slates/society/scripture-slate.md) and compares verse by verse; zero difference, then the digests
 are pinned in the test so the slate's later compaction cannot loosen it (B5). **W8b (per book, after A1):** that
-book's descriptions and page counts. *Acceptance:* `lint:texts`, `lint:tropes` rule 6, `lint:untitled`; the three
-page anchors hold once every book is in. *Commit:* one per book.
+book's descriptions and page counts. *Acceptance:* `lint:texts`, `lint:tropes` rule 6, `lint:untitled`; every
+page number agrees with the contents. *Commit:* one per book.
 
 **W9 — the shelf** (launch content; after W2, W8a). The lounge pack: `thing/bookshelf.yaml`, the Constitution's head
 (`texts/constitution`, `presents`) and paper copy; the religion pack: the Book of Jeruel's copy on the shelf. One
