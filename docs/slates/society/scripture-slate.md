@@ -1,6 +1,6 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: FIRST DRAFT of all six books' key chapters**, one each, approved in conversation 2026-12-27. *The Names*, the
+> **Status: FIRST DRAFT, twenty-four chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
 > open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
@@ -47,7 +47,7 @@ to show."*
 passages out of the complete text and that allows maintainers to later add new passages without breaking continuity. the
 complete text may or may not ever be written."*
 
-- **The numbering already leaves room**: Crossing 3, Wandering 5, Judges 9, Kings 2, Prophets 4, Signing 7, Psalm 14. A new
+- **The numbering already leaves room**: for example Wandering 5, 11 and 14, or Kings 2 to 16 with five missing between. A new
   passage takes an unused chapter and says what happened there.
 - **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
 - **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
@@ -640,6 +640,27 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **13** "See what?" said Jubal.
 
 - **Trope:** *Somebody's Shame*. The bees are Baruch's, from chapter 2, so this falls after he lost his pen.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 12 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Hiram there was a storm on the road, and twelve strangers were shut in at an inn.
+> **2** They sat as far apart as twelve people can. Beer was one zorkmid, and each of them was careful to look at his own.
+> **3** After a while a dwarf named Tola, who could not stand the quiet, put twelve zorkmids on the bar. "One for
+> everybody," he said.
+> **4** Then they all had to say thank you, and that was how it started.
+> **5** When the cups were empty an elf got up, because she did not like to owe anyone. "One for everybody," she said.
+> **6** Then a troll got up, and then two kobolds, one after the other, and then the man who counted chimneys for the king,
+> who had the exact change.
+> **7** By the eleventh round they were singing.
+> **8** Now the twelfth was an ogre named Elon, who had sat by the door all night. He had drunk eleven cups, and he had no
+> money. He stood up, and his ears were red.
+> **9** "I can't," said Elon. And it was quiet again.
+> **10** "What have you got?" said Tola. "I know a song," said Elon.
+> **11** It had forty verses, and he had a terrible voice, and they made him sing it twice.
+> **12** In the morning the innkeeper worked it out. It had come to one zorkmid more for each of them than if they had sat
+> there and drunk alone. They all agreed that this was cheap.
+
+- **Trope:** *Standing a Round*. ⚠ The sum is checkable: eleven people bought twelve cups each and drank eleven.
 
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 14 **[APPROVED 2026-12-27: the owner, "save it"]**
 

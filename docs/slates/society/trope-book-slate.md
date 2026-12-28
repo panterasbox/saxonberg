@@ -4,7 +4,7 @@
 > [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
 > never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
 > thirty read against it are [tropes-slate](../engine/tropes-slate.md) § 6b.
-> **Left:** the rest of the entries · the missing endings · a home for an entry the game cannot see (a `trope` row must
+> **Left:** the rest of the entries · a home for an entry the game cannot see (a `trope` row must
 > have a plot today) · who holds the book after the owner.
 
 ## How the book works **[DECIDED 2026-12-27 — the owner, "that's right"; "regroup the 18 that way"]**
@@ -196,8 +196,19 @@ a third.
 - **Can the game see it? Yes**, as Leaving It for the Next Person, Cleaning Up After Someone Else and Fouling Someone's
   Doorstep.
 
+### Standing a Round
+*Somebody buys for the whole room, and now everybody owes everybody.*
+- **Heard before:** every bar. Mauss, *The Gift*: a present asks to be answered.
+- **The choice:** drink your own, or start something.
+- **How it ends:** it goes all the way round · somebody drinks and slips out before their turn · somebody cannot pay, and
+  gives what they have · it turns into showing off.
+- **Told in:** Kings 12.
+- **Can the game see it? Not yet.** Planned from beats that ship, and on the alpha schedule
+  ([tropes-slate](../engine/tropes-slate.md) § 6a); it needs paying for somebody else's drink
+  ([daves-bar-slate](../world/daves-bar-slate.md) § 14).
+
 ## Found, not yet written up
 
-*Because She Said So* (Judges 9) · *You're Better at It* (Kings 16) · *I Told You So* (Prophets 4) · *Standing a Round* ·
+*Because She Said So* (Judges 9) · *You're Better at It* (Kings 16) · *I Told You So* (Prophets 4) ·
 *Showing the Ropes* · *Hand in the Till* · *Light-Fingered* · *Returning the Wallet* (tropes-slate §§ 6–6a) · *Pet the Dog*
 and *Keeping the Peace*, which have the right names and the wrong stories (§ 6b).
