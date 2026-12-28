@@ -452,6 +452,7 @@ const EmploymentEngine = SecurityPolicies.FromTemplate('/platform/idea/api/emplo
 /** Where a hand goes off shift (cast-in-winter D17). */
 export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
 
+// mixin-order: outside AdvancementMixin -- onDestruct: this layer wraps the inner one's
 export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
     static _mixinName = 'EmployedMixin';

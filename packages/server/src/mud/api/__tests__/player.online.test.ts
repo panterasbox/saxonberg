@@ -51,7 +51,7 @@ vi.setConfig({ testTimeout: 30_000 });
 let sock = 0;
 function line(): Interactive {
   sock += 1;
-  return makeStuff(() => new Interactive(`sock-${sock}`, `sess-${sock}`, { _id: `u-${sock}` } as never));
+  return makeStuff(() => new Interactive(`sock-${sock}`, `sess-${sock}`, Object.assign(new User(), { _id: `u-${sock}` })));
 }
 
 /** A character in the world, holding its slot, with nobody on it yet. */
