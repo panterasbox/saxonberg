@@ -111,6 +111,18 @@ a third.
 - **Told in:** Wandering 11.
 - **Can the game see it? Half.** Owning up ships (The Confession). Keeping quiet looks like nothing happening.
 
+### Those in Your Charge
+*It has gone wrong, and they are relying on you.*
+- **Heard before:** the hired hand who runs from the wolf (John 10:12–13) · the captain who goes down with the ship, which
+  is rarer than its fame: in a study of real shipwrecks captains and crews survived more often than passengers (Elinder
+  and Erixson, 2012).
+- **The choice:** you know the way out, and there is room for you.
+- **How it ends:** you run · you are the last one out · you stay when it cannot help anybody · they get you out · you go
+  back for someone who is not there.
+- **Told in:** Kings 8.
+- **Can the game see it? Half.** It sees a ship's master who abandons people (Abandoning Ship), not one who saw everyone
+  else off first.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·

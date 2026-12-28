@@ -424,6 +424,28 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 
 - **Trope:** *The Stranger*. The tax is the chimney zorkmid of chapter 2; the two coins are Luke 10:35's.
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 8 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** A kobold named Dinah kept a crew of trolls in the king's mine. She was the smallest person in it.
+> **2** Every morning she counted them going in, and every evening she counted them coming out. They laughed at her for
+> this, because a troll is hard to lose.
+> **3** One day the air went bad, and the canary fell off its perch.
+> **4** The king's overseer had the lamp and the map, and he was the first one out. His name is left out here, because his
+> family asked.
+> **5** So it was dark. Dinah put each troll's hand on the shoulder of the one in front, and she went behind and pushed.
+> **6** She counted them out into the daylight, and there were nine.
+> **7** "Ten went in," said Dinah. "I counted." And she turned around and went back down.
+> **8** The trolls counted too, which took them some time. Then one of them looked around and said, "Where is Dinah?"
+> **9** Gog, who was the largest, went down after her sideways, and carried her out by the collar.
+> **10** "Put me down!" she shouted. "There is still one in there!"
+> **11** "It was you," said Gog.
+> **12** It had never occurred to Dinah to count herself.
+> **13** After that the trolls did the counting. Every evening they said "ten" out loud, and looked at her when they said
+> it.
+
+- **Trope:** *Those in Your Charge*. The miscount is a folktale told the world over (Aarne–Thompson–Uther 1287, the fools
+  who cannot count their own number).
+
 **Chapter 2, against its skeleton:**
 
 - **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
