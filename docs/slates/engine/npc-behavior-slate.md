@@ -901,6 +901,50 @@ implementations of the same hierarchy of needs potentially. better to try and gr
 never going to have a complete list and unlike tropes I believe this list probably is infinite because you can always get
 more and more granular."*
 
+### ⭐⭐⭐ Nineteen traits, thirty-eight ends (2026-12-27) **[DECIDED — the owner: "these all fit"; both ends exercised at their word; the words for each end are ours]**
+
+The owner: *"we have a lot of very cool and interesting traits the game that do next to nothing. that's gotta change
+sometime."* (Fourteen of nineteen drive nothing.) And: *"I wanna make sure the game exercises both ends of the spectrum,
+there's generous brains but there's also greedy ones alike. maybe it's the same brain, maybe it's not. the point is that
+you're not listing 19 things you're listing 38."*
+
+**Each trait has one job, and the jobs follow noticing, doing and choosing.** ⭐ **Neither end is the absence of the
+other**: the middle of an axis does nothing special, and each end does something, and is good at something.
+
+| trait | job | one end | the other end |
+|---|---|---|---|
+| | **what gets your attention** | | |
+| compassion | other people's trouble | **Compassionate** goes to it | **Callous** is not shaken by it: steady hands in blood |
+| curiosity | what is out of the ordinary | **Curious** has to look | **Incurious** is not distracted, and asks no questions |
+| sociability | people | **Gregarious** seeks company | **Shy** seeks the edge of the room, and sees more from it |
+| diligence | work | **Diligent** sees what is undone | **Lazy** sees the easy way |
+| temperance | pleasure | **Temperate** knows when to stop | **Gluttonous** knows where the good food is |
+| ambition | a chance | **Ambitious** sees an opening | **Content** sees what is already good here |
+| trust | whether it is a trick | **Trusting** takes you at your word | **Paranoid** checks, and catches the thief |
+| | **how you go about it** | | |
+| boldness | who goes | **Bold** goes | **Cautious** gets help, and brings a rope |
+| warmth | how close | **Warm** closes the distance | **Aloof** keeps it, and gives you room |
+| candor | how plainly | **Candid** says it | **Guarded** lets you work it out, and keeps a secret |
+| honesty | true, or what works | **Honest** tells it as it was | **Deceitful** tells it as it needs to be (*"See what?"*, Kings 11) |
+| generosity | what it costs | **Generous** spends on you | **Greedy** knows what everything is worth |
+| fairness | who comes first | **Fair** treats all the same | **Arbitrary** looks after their own |
+| humility | whose way | **Humble** asks | **Arrogant** already knows, and takes charge |
+| | **what it does to you, and after** | | |
+| patience | how long you wait | **Patient** waits | **Impatient** gets it moving |
+| composure | when it is too much | **Calm** goes quiet | **Wrathful** goes off, and nobody tries it twice |
+| constancy | whether you stay with it | **Stubborn** finishes | **Fickle** turns to what matters now |
+| forgiveness | how long you hold it | **Forgiving** lets it go | **Vengeful** remembers, and collects |
+| worldview | what you assume | **Idealistic** expects the best | **Cynical** expects the angle |
+
+- **One piece or two?** The same thing noticed and answered in opposite ways is one piece (*a stranger*: warm or aloof).
+  When the far end notices something else, it is its own piece: Generous notices somebody without; Greedy notices a purse
+  nobody is watching.
+- **A new piece names its traits**: which makes a person notice, and which changes how they act. Otherwise it is a script.
+- **The chooser's hysteresis is constancy's.** Today it is the same for everybody.
+- **Fixed branches, open leaves [the owner's worry about many authors' overlapping needs; our answer]:** the top of the
+  tree of notices is ours, about twenty (*hurt*, *fire*, *stranger*). An author hangs a finer one beneath (*burned by
+  acid* under *hurt*), and an NPC that has never heard of it handles it as its parent.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
