@@ -362,6 +362,24 @@ suite('sanitation — the spans', () => {
       }
       trips.push(n);
       log(`S2 session ${session}`, `${n} trips`);
+      // ⭐ Once more before bed, for both (#395). A bare `relieve` goes with
+      // what is due, and the urge read is the fuller of the two stocks: a
+      // bowel never yet due filled over three sessions and read *need* on the
+      // third morning, which was that week's bread and not the night's.
+      // The answers are printed: *not due* is a fine one.
+      expect((await say(s, 'south')).r.status).toBe('ok');
+      expect((await say(s, 'down')).r.status).toBe('ok');
+      expect((await say(s, 'go stall')).text.split('\n')).toContain(INTO_STALL);
+      for (const only of ['--bladder', '--bowel']) {
+        const { text } = await say(s, `relieve ${only}`);
+        log(`S2 session ${session} before bed ${only}`, `${text.split('\n')[0]} · then ${String(await urge(s))}`);
+      }
+      await say(s, 'out');
+      const washed = await s.cmd('wash');
+      const washing = washed.notes.find((x) => (x as { kind?: string }).kind === 'engagement-started') as
+        | { engagementId?: string }
+        | undefined;
+      if (washing?.engagementId) await s.awaitActivity(washing.engagementId);
       s.close();
       // The night away, logged out.
       await live(15);

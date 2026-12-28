@@ -299,6 +299,10 @@ suite.skipIf(!isOwnedTestWorld())('storage-and-ice — the drive', { timeout: 90
     expect(said, said).toMatch(/give|break|through|water/i);
     // The ice that broke will not hold you.
     const up = await k.cmd('stand');
+    // ⚠ (#180) It has answered ok three runs alike and the drive never said
+    // WHAT it answered; the reply and where it left the body decide whether
+    // the game stood somebody up on water that will not bear.
+    console.info(`  stand (day 0): ${up.status} ${refusal(up)} — ${(await up.said()).slice(0, 300)} | now at: ${await here()}`);
     expect(refusal(up), `standing on broken ice: ${JSON.stringify(up.notes)}`).not.toBeNull();
     // A body in the water leaves by swimming.
     const walk = await k.cmd('south');
