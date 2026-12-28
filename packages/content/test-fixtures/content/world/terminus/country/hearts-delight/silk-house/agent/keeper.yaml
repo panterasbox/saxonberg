@@ -4,6 +4,7 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.57
   name: Ines Vale
   keywords: [ines, vale, keeper, "silk keeper", silkwoman]
   alternateNames: ["ines", "vale"]

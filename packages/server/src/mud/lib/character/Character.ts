@@ -58,6 +58,7 @@ import { HidingMixin } from '../concealment/Hiding';
 import type { FieldMeta } from '../mixin';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Stuff } from '../stuff/Stuff';
+import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -66,6 +67,20 @@ import { TemplatePaths } from '../paths';
 import { Postures } from '../slot/Postured';
 import type { RestReason, SleepAnswer, WakeCause } from '../vitals/Vitals';
 import type { MarkupAugmenter } from '../../api/mml';
+import type { CompetenceBandName } from '../advancement/CompetenceBand';
+import { Seeded } from '../Seeded';
+import { CountingActivity } from '../time/CountingActivity';
+import { SchedulerApi, type StartResult } from '../../api/scheduler';
+import { WorldClockApi } from '../../api/worldclock';
+
+/** How far out a count in the head may be, as a share of what is counted. */
+const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
+  untrained: 0.2,
+  novice: 0.15,
+  competent: 0.1,
+  proficient: 0.06,
+  expert: 0.03,
+};
 
 // Compose the PERSON mixins on top of the `Actor` rung.
 //
@@ -166,13 +181,37 @@ const CharacterBase = VocalMixin(
  * section names this as the attach point a per-culture canon replaces;
  * the shape (facts in, a described line out) does not change.
  */
-function bodyAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
+function bodyAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (!(host instanceof Creature)) return text;
   if (host.isDestroyed()) return text;
   if (!host.hasReserve('flesh')) return text;
-  const phrase = host.bodyBuildPhrase();
-  const line = `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
+  const build = host.bodyBuildPhrase();
+  const own = viewer.stuffId === host.stuffId;
+  const height = heightPhrase(host, viewer, own);
+  const phrase = height === null ? build : `${height}, and ${build}`;
+  const line =
+    height !== null && own
+      ? `You are ${phrase}.`
+      : `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
+/**
+ * *Tall for a human* — a height is a word only beside a kind, so it is said
+ * only to a viewer who can tell this body's kind (the rung read): in the
+ * dark, or past a mask, no height is told and no kind is given away. You
+ * know what you are yourself. `null` for an ordinary height.
+ */
+function heightPhrase(host: Creature, viewer: Stuff, own: boolean): string | null {
+  const word = host.statureWord();
+  if (word === null) return null;
+  if (own) {
+    const name = host.getSpecies()?.getCommonNames()[0];
+    return name ? `${word} for ${GrammarApi.phrase(name, 'indefinite').render()}` : null;
+  }
+  const read = host.rungFor(viewer);
+  if (read === null || read.mistaken || read.node !== host.getSpeciesPath()) return null;
+  return `${word} for ${read.phrase.render()}`;
 }
 
 /** What a night slept through an absence came to (sleep D11). */
@@ -294,6 +333,9 @@ export abstract class Character extends CharacterBase {
         if (!MixinApi.isContainable(garment)) {
           throw new TypeError(`${path} is not containable, so it cannot be worn or carried`);
         }
+        // ⭐ Issued clothes fit: cut to the wearer's nearest size BEFORE they
+        // go on, unless the garment's own row says what it is cut to.
+        if (MixinApi.isWearable(garment)) await garment.cutToWearer(self);
         // ⭐ Put on by its claim — a seating, said exactly (size and
         // carrying W8); what claims nothing on this body (a pouch) the body
         // places (`move`: it hangs from the belt put on before it).
@@ -316,6 +358,21 @@ export abstract class Character extends CharacterBase {
       }
     }
     return worn;
+  }
+
+  /**
+   * ⭐ Count `spanS` real seconds off in your head, with nothing to time it
+   * by. It is out by up to a fifth, one way or the other, and by less the
+   * more this person notices (`awareness`); which way, and by how much, was
+   * settled when they began. The answer is the scheduler's: whether they
+   * could give their mind to it.
+   */
+  public async countOff(spanS: number): Promise<StartResult> {
+    const band = await this.competenceBandFor('awareness');
+    const nowS = Math.floor(WorldClockApi.getNow().rawValue());
+    const lean = 2 * Seeded.unit(Seeded.ofString(this.bornKey()), nowS) - 1;
+    const countedS = spanS * (1 + lean * COUNT_OUT_BY[band]);
+    return SchedulerApi.start(new CountingActivity(this, spanS, WorldClockApi.toGameSeconds(countedS) * 1000));
   }
 
   public getDomicileAddress(): string | null {

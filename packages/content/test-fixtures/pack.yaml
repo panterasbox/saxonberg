@@ -69,7 +69,15 @@ requires:
   title:
     # ⭐ The works' basin draws on the testbed's own cistern (the lounge
     # precedent) — a premises with no citation reads unplumbed for ever.
-    - { extent: /world/testbed, holder: { group: /world/terminus/groups/testbed }, waterSource: /world/testbed/thing/cistern }
+    # ⭐ Three trade premises with nowhere to go, each saying so itself: a shop
+    # and two sheds. The rest of the testbed has not been asked.
+    - extent: /world/testbed
+      holder: { group: /world/terminus/groups/testbed }
+      waterSource: /world/testbed/thing/cistern
+      amenitiesAt:
+        /world/testbed/cobbler/place/shop: { restroom: none }
+        /world/testbed/place/bottle-store: { restroom: none }
+        /world/testbed/place/shoeing-shed: { restroom: none }
     - { extent: /world/testbed/annex, holder: { group: /world/terminus/groups/testbed-annex } }
     # ⭐ The Testbed Assembly (bodies D161): a private body its organization
     # holds — the shape the Moderators' Guild's government takes.

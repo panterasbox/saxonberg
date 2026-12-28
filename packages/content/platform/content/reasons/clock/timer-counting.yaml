@@ -1,0 +1,4 @@
+# `timer` with nothing to keep time by: you count in your head.
+facts: {}
+says: "You start counting."
+topic: act.deed

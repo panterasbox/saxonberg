@@ -27,10 +27,12 @@ import {
   pinWeather,
   unpinWeather,
   plain,
+  measure,
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'buys rubber boots, gloves and a rubberized coat off the general store, ' +
+  'buys gloves and a rubberized coat off the general store and boots off ' +
+  'the testbed shop, ' +
   'clones raw rubber, sulfur and garments into the rubber works and the ' +
   'substation, takes the Duncan Hall thermometer, cures four charges in ' +
   'the works oven and sets a pan of latex, and moves the world clock by days';
@@ -64,6 +66,8 @@ const HALL = '/world/terminus/city/terminal/place/hall';
 const SQUARE = '/world/terminus/city/market/square';
 const AWNING = '/world/terminus/city/market/place/under-the-awning';
 const SHOP = '/world/terminus/city/general-store/shop-floor';
+/** The testbed shop, which sells the boots, leather and rubber. */
+const BOOT_SHOP = '/world/testbed/building/place/shop';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const CATWALK = '/world/substation/catwalk';
@@ -259,14 +263,16 @@ afterAll(() => {
 
 // ───────────────────────── the goods (22) ─────────────────────────
 
-suite('⭐ 22 — rubber boots and gloves are on the general store\'s shelf (AC 12)', () => {
+suite('⭐ 22 — rubber boots and gloves are on a shop\'s shelf (AC 12)', () => {
   it('buy a pair of each; they are rubber', async () => {
     await toHour(10, 14);
-    const s = await funded('shopper', SHOP);
+    const gloved = await funded('shopper', SHOP);
+    const gloves = await say(gloved, 'buy "rubber gloves"');
+    expect(gloves).toMatch(/you buy/i);
+    gloved.close();
+    const s = await at(gloved.handle, BOOT_SHOP);
     const boots = await say(s, 'buy "rubber boots"');
     expect(boots).toMatch(/you buy/i);
-    const gloves = await say(s, 'buy "rubber gloves"');
-    expect(gloves).toMatch(/you buy/i);
     const read = await examine(s, 'boots');
     expect(read).toMatch(/rubber/i);
   }, 600_000);
@@ -289,6 +295,8 @@ suite('⭐ 23 — an elastic waist fits a body a plain stock pair is tight on (A
     expectOk(await bank.cmd('bank deposit coins'));
     bank.close();
     const s = await at(handle, SHOP);
+    // An orc of the usual size: a short one is not tight in a stock pair.
+    await measure(s, 'me', 1.92, 0.29);
     await dress(s, 'remove trousers'); // intake dressed them in a sturdy pair
     // ⭐ A taken-off pair is in a hand (size and carrying W8): set it down,
     // as a player would, so the next pair comes to a free hand rather than
@@ -622,14 +630,14 @@ suite('⭐⭐ 18 — wade the Drowned Substation (AC 8)', () => {
   it('in leather boots they soak through and you are shocked; in rubber boots, unharmed', async () => {
     // ⚠ /stuff rows cannot be cloned by anybody (no title over the
     // commons), so the leather boots are bought, as a player would.
-    const buyer = await funded('wader-leather', SHOP);
+    const buyer = await funded('wader-leather', BOOT_SHOP);
     // ⚠ A bare `buy leather` bought a leather WATERSKIN: the boots now
     // answer to the phrase they print (a naming-ratchet row, fixed here).
     await buyOne(buyer, 'leather boots');
     const lh = buyer.handle;
     // ⚠ Bought, not cloned: step 22's boots are live, and the clone gate
     // reads the first live instance's zone (the shop) and refuses.
-    const seller = await funded('wader-rubber', SHOP);
+    const seller = await funded('wader-rubber', BOOT_SHOP);
     await buyOne(seller, 'rubber boots');
     // ⚠ Dress in the LIT shop: in the substation's dark `inventory` names
     // everything "something". Dressing is engaged — let it finish.
@@ -638,7 +646,7 @@ suite('⭐⭐ 18 — wade the Drowned Substation (AC 8)', () => {
       await dress(w, 'remove shoes');
       await dress(w, 'wear boots');
       const worn = await say(w, 'inventory');
-      expect(worn, 'the boots are on').toMatch(/wearing:[^.]*boots/i);
+      expect(worn, 'the boots are on').toMatch(/worn:[^.]*boots/i);
     }
     const rh = seller.handle;
     buyer.close();

@@ -8,8 +8,8 @@
 > patterned weaving · piece bleaching · player-designable patterns as
 > artifacts · livery · the maker's authored garment prose (the
 > customization product) · magic garments (a garment as an item host;
-> mage-woven as a mark) · hair dye (cosmetics-slate) · individual body
-> variance (lineage phase 2) · the tannery's nuisance siting ·
+> mage-woven as a mark) · hair dye (cosmetics-slate) · a counter that sells
+> leather to cut · a shoe wet through · the tannery's nuisance siting ·
 > `DressingMixin.dressingQuality` onto `Soilable` (room-condition) · a leak onto
 > the back under a carried pack
 > **Size:** a build
@@ -27,7 +27,6 @@
 > | **player-designable patterns as artifacts** (named, sold, licensed) | — | a pattern here is a Recipe |
 > | **magic garments** | — | the machinery composes today; it is content, and magic-items' next wave's |
 > | **hair dye** | lineage phase 1's appearance substrate | dyeing here is cloth only |
-> | **individual body variance within a species** | lineage phase 2 | ⭐ It feeds an EXISTING seam: fit reads `Creature.getMass()`, so textiles does not re-open |
 > | **the tannery's nuisance siting** | leatherwork | ⚠ The textile chain IS the nuisance-trade chain, and the tannery stank worst |
 
 > This slate owns **fibre → cloth → garment**, and the four trades that
@@ -538,7 +537,7 @@ worn exemplar) · [concealment.md](../../subsystems/concealment.md) +
 
 ---
 
-## ⭐ Footwear — the one channel a garment does not intercept yet (2026-09-18)
+## ⭐ Footwear — the ground as a channel (2026-09-18)
 
 Came out of the nutrition & fitness planning: *"workout clothes, the
 wide world of shoes, fitness as fashion."* Run through the governing
@@ -557,24 +556,13 @@ something, and the impression augmenter already reads the worn stack.
 Four channels, four existing mechanisms, zero new code. A row that is
 light, low-clo, high-absorbency and outermost **is** a workout garment.
 
-**The ground is the channel nothing intercepts.** Locomotion has a
-`terrain` gate and it reads nothing from the feet; weather makes
-puddles; the winze is rock; a bare foot pays on gravel and nothing
-charges it. Footwear is a `Garment` on the two foot slots (embodiment
-has them; `leather-boots` ships as a row) with a **ground channel**:
-traction on dry vs wet vs rock, wet-through from a puddle, the sole's
-wear. A running shoe is light and grips dry ground; a boot survives wet
-and rock; the wide world of shoes is **materials × construction × fit**,
-exactly as every garment already is — the variety is rows, the channel
-is the one kernel addition. Its first consumers: the sustained `run`
-(the nutrition build's reach rung), the climb, the haul over wet ground.
+**The ground is a channel now, and a shoe intercepts it** (wearables, MR !933, 2026-12): grip by the material pair, the
+sole's wear, sizes, blisters, the bare foot → [footing.md](../../subsystems/footing.md). Not built: a shoe wet through
+from a puddle.
 
-**The cordwainer** is leather's biggest customer — the *fourth* trade
-downstream of the knacker after tanner, chandler and glue
-([rendering-slate](./rendering-slate.md)), and the reason *"leather is a
-sink with no source"* matters: shoes are where most of a hide goes.
-Same blocker as leatherwork above; same pack question (rendering's
-§ 6, one pack or three — now one or four).
+**The cordwainer** ships in the testbed as the cobbler's second trade: `order boots`, or `cut` leather and `sew --pattern
+shoes` yourself. ⚠ **Nobody sells leather to cut**: tanning makes it and no counter stocks it, so a player who would make
+their own shoes has to tan the hide first.
 
 ⚠ Deliberately not here: a shoe as a *stat* (speed bonus, stealth
 bonus). Traction and wet-through are material facts the ground channel

@@ -1,0 +1,5 @@
+# `alarm cancel` for an hour or a label nothing is set for.
+facts:
+  which: text
+says: "You have no alarm at {{ which }}."
+topic: act.deed

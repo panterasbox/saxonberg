@@ -2,7 +2,8 @@
 
 Every mind carries **one meter, equanimity**: how steady it is, the mental twin of endurance. Fear spends it, the
 body slows its recovery, sleep, company and a liked mouthful restore it, and four readers feel it. A person feels it as
-a word; nobody else ever sees it, and nothing shows a number. Built by the mind build (2026-12); its design is
+a word; nobody else ever sees it, and only a smartwatch on the person's own wrist gives it as a number, to them
+(`measure calm`, [timepieces.md](./timepieces.md)). Built by the mind build (2026-12); its design is
 [mind-slate](../slates/engine/mind-slate.md) (tier 1), and tiers 2–3 (conditions) are content on this later.
 
 ⭐ **Every input and reader below was walked through the lenses as content, one at a time, with the owner (the content

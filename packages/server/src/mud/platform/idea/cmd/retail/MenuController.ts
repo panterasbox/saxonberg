@@ -51,16 +51,20 @@ export default class MenuController extends CommandController<MenuModel> {
     const services = tariff
       ? (await tariff.offerings(giver)).filter((o) => o.kind === 'service')
       : [];
-    if (services.length > 0) {
-      const rows = services
-        .map((o) => {
-          const money =
-            o.price != null && o.price > 0
-              ? Money.of(o.price, BankingApi.compactCurrency()).render()
-              : 'no charge';
-          return `  ${o.key} — ${money}`;
-        })
-        .join('\n');
+    const priced = (o: (typeof services)[number]): string =>
+      o.price != null && o.price > 0
+        ? Money.of(o.price, BankingApi.compactCurrency()).render()
+        : 'no charge';
+    // A slate that words its services reads as it is written.
+    const worded = services.filter((o) => o.words);
+    if (worded.length > 0) {
+      blocks.push(
+        Mml.escape(worded.map((o) => `${o.words} — ${priced(o)}${o.when ? `, ${o.when}` : ''}.`).join('\n')),
+      );
+    }
+    const keyed = services.filter((o) => !o.words);
+    if (keyed.length > 0) {
+      const rows = keyed.map((o) => `  ${o.key} — ${priced(o)}`).join('\n');
       blocks.push(
         `${Mml.strong('The house does:').toString()}\n${Mml.escape(rows)}`,
       );

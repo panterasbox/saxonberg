@@ -40,7 +40,10 @@ import {
   type SoundReport,
   type CompetenceReport,
   type LightPinReport,
+  type GarmentReport,
+  type HazardReport,
   type ReserveReport,
+  type MeasureReport,
   type TraitReport,
   type BeatReport,
   type DyingReport,
@@ -71,6 +74,9 @@ export type {
   SoundReport,
   CompetenceReport,
   LightPinReport,
+  MeasureReport,
+  GarmentReport,
+  HazardReport,
   ReserveReport,
   TraitReport,
   BeatReport,
@@ -363,6 +369,40 @@ export class TestHarnessApi {
   public static fireBehavior(npc: string, behavior: string): Promise<BeatReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'fireBehavior', () =>
       logic().fireBehavior(npc, behavior), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Read a body's own height and foot, or state them, metres — a short
+   * twin, a long foot; `null` leaves a measure as it was born. `body` as
+   * {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, measure a body with `testharness body-measure <body> [<stature> <foot>]`.')
+  public static measureBody(body: string, statureM: number | null, footM: number | null): Promise<MeasureReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'measureBody', () =>
+      logic().measureBody(body, statureM, footM), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ A hazard laid on the floor `body` stands on — a loose cobble, broken
+   * glass — left there by `by` when one is named, as if they had let it fall.
+   */
+  @TestOnly('In a test world, lay a hazard with `testharness hazard <row> here [by <who>]`.')
+  public static layHazard(body: string, row: string, by: string | null = null): Promise<HazardReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'layHazard', () =>
+      logic().layHazard(body, row, by), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ A garment cut to a size of `body`'s own people, in their hands — a
+   * loose boot, a shoe that pinches. `body` as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, make a garment in a size with `testharness garment <row> <size>`.')
+  public static garmentInSize(body: string, row: string, size: string): Promise<GarmentReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'garmentInSize', () =>
+      logic().garmentInSize(body, row, size), { acting: { system: 'test-harness' } },
     );
   }
 

@@ -12,6 +12,8 @@ data:
   specificHeat: 3400
   thermalConductivity: 0.37
   hardness: 2
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.75, wet: 0.5 }
   toughness: 3
   electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 40

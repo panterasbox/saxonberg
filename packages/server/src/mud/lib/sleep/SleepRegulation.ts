@@ -95,6 +95,15 @@ type SleepHost = Stuff &
   Exerting &
   ThermalRegulation;
 
+/** One stretch of the last day, all asleep or all awake. */
+interface SleepRun {
+  readonly asleep: boolean;
+  readonly lengthS: number;
+}
+
+/** A day, game seconds. */
+const DAY_S = 86_400;
+
 /** The sleep stock's public surface (organism-sleep D1–D7). */
 export interface SleepRegulation {
   /** The game second the `sleep` stock was last integrated to (`0` unseeded). */
@@ -121,6 +130,13 @@ export interface SleepRegulation {
   bedDown(): void;
   /** The `sleep` level, %, brought current — null without the reserve. */
   sleepLevelPct(): number | null;
+  /** ⭐ How long this body slept in the last day, seconds; `null` when its kind does not sleep. */
+  sleptLastDayS(): number | null;
+  /**
+   * ⭐ How much sleep it is short of, seconds in a bed of its own: what it
+   * would take to bring it to where one of its kind that keeps its hours is now.
+   */
+  sleepShortS(): number;
   /** Set (or clear, `0`) the next sleep alarm, armed on the game clock (D5). */
   setSleepNextAtS(value: number): void;
   /** A night slept off stage: one step of a night's refill. */
@@ -181,6 +197,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       sleepStampS: { persistent: true, runtimeState: true, clock: 's' },
       sleepNextAtS: { persistent: true, runtimeState: true, clock: 's' },
       sleepBoutS: { persistent: true, runtimeState: true },
+      sleepRuns: { persistent: true, runtimeState: true },
     };
 
     /** The game second the `sleep` stock was last integrated to (`0` unseeded). */
@@ -198,6 +215,13 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
      * `clock`.
      */
     public sleepBoutS = 0;
+
+    /**
+     * The last day, asleep and awake by turns: how long each lasted, oldest
+     * first, the last ending at {@link sleepStampS}. Lengths and not moments,
+     * so nothing here moves when the body's clocks do.
+     */
+    public sleepRuns: SleepRun[] = [];
 
     /** The armed alarm (runtime). */
     private _sleepAlarm: ClockHandle | null = null;
@@ -295,11 +319,45 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       });
     }
 
+    /** `lengthS` more, asleep or awake, up to the stamp; what is over a day old is dropped. */
+    private noteRun(asleep: boolean, lengthS: number): void {
+      const last = this.sleepRuns[this.sleepRuns.length - 1];
+      const runs =
+        last !== undefined && last.asleep === asleep
+          ? [...this.sleepRuns.slice(0, -1), { asleep, lengthS: last.lengthS + lengthS }]
+          : [...this.sleepRuns, { asleep, lengthS }];
+      let room = DAY_S;
+      const kept: SleepRun[] = [];
+      for (let i = runs.length - 1; i >= 0 && room > 0; i--) {
+        const held = Math.min(room, runs[i]!.lengthS);
+        kept.unshift({ asleep: runs[i]!.asleep, lengthS: held });
+        room -= held;
+      }
+      this.sleepRuns = kept;
+    }
+
+    public sleptLastDayS(): number | null {
+      this.reconcileSleep();
+      if (this.sleepHabit() === null) return null;
+      return this.sleepRuns.reduce((sum, r) => sum + (r.asleep ? r.lengthS : 0), 0);
+    }
+
+    public sleepShortS(): number {
+      const level = this.sleepLevelPct();
+      const habit = this.sleepHabit();
+      const nowS = this.metabolicNowSeconds();
+      if (level === null || habit === null || nowS === null) return 0;
+      const rested = habit.restedAt(hourOfDay(nowS), this.sleepDials());
+      const refillPctPerH = this.sleepDials().refillPctPerH * habit.refillScale();
+      return refillPctPerH > 0 ? (Math.max(0, rested - level) / refillPctPerH) * 3600 : 0;
+    }
+
     /** The stock from `from` to `to` (D2): drained awake, refilled asleep. */
     private integrateSleep(from: number, to: number, habit: SleepHabit | null): void {
       if (!this.isLivingBody()) return;
       if (!this.reserves[SLEEP_RESERVE_KEY]) return;
       if (!habit) return;
+      this.noteRun(this.isSleeping(), to - from);
       const hours = (to - from) / 3600;
       let delta: number;
       if (this.isSleeping()) {
@@ -387,6 +445,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
      */
     private placeOnRhythm(nowS: number, habit: SleepHabit): void {
       this.sleepStampS = nowS;
+      this.sleepRuns = [];
       const placed = habit.placedAt(hourOfDay(nowS), this.sleepDials());
       const pct = this.sleepLevelPctStored();
       if (pct !== null) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(placed.levelPct - pct, '%'));
@@ -689,6 +748,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       const habit = this.doesSleep() && MixinApi.hasSleep(species) ? species.getSleepHabit() : null;
       if (!habit) return;
       const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
+      this.noteRun(true, hours * 3600);
       const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * habit.refillScale() * hours;
       if (gain > 0) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(gain, '%'));
     }

@@ -2,7 +2,8 @@
  * SolidityMixin — *it has a mechanical RESPONSE.*
  *
  * Hardness, toughness, elasticity, how cleanly it rives, how much it grows
- * per kelvin, and what a broken piece of it becomes. Never on a liquid kind.
+ * per kelvin, how it holds another surface (grip), and what a broken piece of
+ * it becomes. Never on a liquid kind.
  *
  * A capability of a material, named for the substance's physics, never for
  * a process that reads it (material-decomposition D1). A consumer narrows
@@ -15,7 +16,25 @@ import type { FieldMeta, MixinConstructor } from '../mixin';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
 
+/** How a surface holds another, `0..1`, dry and wet. */
+export interface Grip {
+  dry: number;
+  wet: number;
+}
+
+/** What a material with no solid surface of its own holds: a film of water, ice. */
+const FILM_GRIP: Grip = { dry: 0.15, wet: 0.08 };
+
 export interface Solidity {
+  /** ⭐ How this surface holds another, `0..1` — see {@link gripAgainst}. */
+  getGrip(): Grip;
+  setGrip(value: Grip): void;
+  /**
+   * ⭐ How well two surfaces hold each other, `0..1`: the geometric mean of
+   * the two, dry or wet, so one slick face is enough to slip on. `null`, or
+   * anything with no solid surface (ice, standing water), holds nothing much.
+   */
+  gripAgainst(other: Stuff | null, wet: boolean): number;
   getCleavability(): number;
   getHardness(): Quantity<'MPa'>;
   setHardness(value: Quantity<'MPa'>): void;
@@ -38,6 +57,8 @@ export function SolidityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       // ⭐ Riving (plan D17): how cleanly it opens along its grain.
       cleavability: { persistent: true },
       toughness: { persistent: true, spoiler: 1, spoilerName: 0, marshaller: QuantityMarshaller.pathFor('MJ/m³') },
+      // How it holds another surface underfoot, dry and wet.
+      grip: { persistent: true, authorable: true },
       elasticity: { persistent: true, marshaller: QuantityMarshaller.pathFor('%') },
       // ── Faces and coats (ceramics M6–M8) ──
       // ⭐ How much it grows per kelvin — a glaze that shrinks more than its
@@ -138,6 +159,24 @@ export function SolidityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     /** Set elasticity. Strict on `Quantity<'%'>`. */
     public setElasticity(value: Quantity<'%'>): void {
       this.elasticity = value;
+    }
+
+    /** Cloth, brick, most woods: an ordinary surface. Rows that differ state it. */
+    protected grip: Grip = { dry: 0.6, wet: 0.35 };
+    public getGrip(): Grip {
+      return { ...this.grip };
+    }
+    public setGrip(value: Grip): void {
+      for (const n of [value?.dry, value?.wet]) {
+        if (typeof n !== 'number' || !(n >= 0 && n <= 1)) {
+          throw new RangeError('Solidity.setGrip: grip is { dry, wet }, each 0 to 1');
+        }
+      }
+      this.grip = { dry: value.dry, wet: value.wet };
+    }
+    public gripAgainst(other: Stuff | null, wet: boolean): number {
+      const theirs = other !== null && MixinApi.hasSolidity(other) ? other.getGrip() : FILM_GRIP;
+      return wet ? Math.sqrt(this.grip.wet * theirs.wet) : Math.sqrt(this.grip.dry * theirs.dry);
     }
 
     /** ⭐ Linear thermal expansion, 1/K (`0` = not authored). */

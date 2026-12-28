@@ -1,0 +1,5 @@
+# `wear <thing> --left` for something that does not go on one side of a body: a
+# coat, a pair of boots, a hat.
+facts: {}
+says: "That doesn't go on one side."
+topic: act.deed

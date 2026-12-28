@@ -44,7 +44,13 @@ help: |
   `Europe/London`, `UTC`) — a time with no zone is refused, never
   guessed. `--every week` repeats it on that weekday from that date on:
   *back on January 2nd, weekly* is one entry. These are real-world dates,
-  not the game's clock; they do not ping.
+  not the game's clock.
+
+  An entry says nothing when it comes unless you ask: `--remind 30m` tells
+  you half an hour before it, every time it comes round. One you were away
+  for tells you when you are back. `calendar snooze` has the last reminder
+  come again in ten minutes, or in as long as you say (`calendar snooze
+  1h`). Only your own calendar reminds you; nothing you follow does.
 
   `calendar delete <id>` takes an entry off.
 
@@ -59,6 +65,8 @@ examples:
     note: A whole-day entry on your own calendar
   - cmd: calendar add 2027-01-02 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/cafe-hour
     note: The program airs every Saturday at 10 a.m. Eastern, from January 2nd
+  - cmd: calendar add 2027-01-02 10:00 The show --zone America/New_York --remind 30m
+    note: Told half an hour before
   - cmd: calendar --as /compact/executive/organization/prime-minister
     note: Read the Office of the Prime Minister's calendar
   - cmd: calendar --as /compact/legislature
@@ -102,6 +110,20 @@ subcommands:
         values: [week]
         field: every
         description: "Repeat it: every week on that weekday, from that date"
+      remind:
+        type: duration
+        min: "1 minute"
+        field: remind
+        description: "Tell you this long before it (30m, 2 hours, 1d)"
+  snooze:
+    controller: /platform/idea/cmd/social/gathering/calendar/CalendarSnoozeController
+    description: "Have the last reminder come again in a while (`calendar snooze`, `calendar snooze 1h`)"
+    args:
+      - name: span
+        type: duration
+        min: "1 minute"
+        required: false
+        default: "10 minutes"
   # `delete`, not `remove`: `remove` is the flat verb for taking off what
   # you wear (lint:subcommand-words — one word, one act).
   delete:

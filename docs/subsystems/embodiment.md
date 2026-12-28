@@ -88,14 +88,17 @@ A garment fits a body or it does not, and the whole model is two
 numbers:
 
 ```
-statureM   = species.getStature()
+statureM   = body.bornMeasure('stature')    its own height, not its kind's
 girthIndex = √(massKg / statureM)          a ponderal index
 ```
 
 `massKg` is `Creature.getMass()`, which already reflects composition.
-⭐ **That is the lineage seam, and it is one line** — individual variance
-arrives through `getMass()` alone, and nothing in textiles is touched to
-consume it. A test asserts exactly that.
+⭐ **That is the lineage seam**: individual variance arrives through the
+body's own height ([race.md](./race.md) § *Size*) and mass, and nothing in
+textiles is touched to consume it.
+
+**Who may stamp it**: whoever is making the piece, until it is put anywhere (only its maker holds it yet), its own
+alteration or a hot wash, and its row and record; never a script on somebody's coat.
 
 **The stamp** is three scalars on `WearableMixin` — `cutToBodyPlan`
 (`''` = stock), `cutToStature`, `cutToGirth` — each persistent,
@@ -107,16 +110,44 @@ stays a raw map; the distinction is fixed keys vs. variable keys, not
 "object vs. scalar" by eye.)
 
 ⭐ **An absent stamp means STOCK**, and stock resolves to the wearer's
-body plan's average — so all fifteen shipped rows read as ill-fitting
-hand-me-downs **with no content edit**, and a near-average body is
-served passably while an unusual one is served badly. Which is exactly
-what off-the-rack clothing does, and it needed no authored fallback.
+body plan's average — so a near-average body is served passably and an
+unusual one badly. Which is exactly what off-the-rack clothing does, and
+it needs no authored fallback. What a person is ISSUED is cut to them, and
+what a shop sells in sizes says so (below).
 
 `garment.fitOn(wearer)` returns a `FitReading`: the two measurements,
 the relative `distance` between them, and a signed `looseness` /
 `tightness`. ⭐ **It sits on the GARMENT, not the wearer** — the garment
 carries `cutTo` and is the thing that fits or does not; the wearer is
 the argument.
+
+### Sizes, shoes and socks
+
+⭐ **A size is a stamp, and a share of a people.** A `size-chart` document
+(`<root>/size-charts/<name>`, value class `lib/slot/SizeChart.ts`) lists
+S · M · L and 1 to 5 as ratios of a species' mean, and a body plan names
+its chart (`sizeChart:`). `cutToBand(people, size)` stamps the band through
+the same `cutTo…` scalars plus `cutForSpecies`; `sizeLabel()` reads it back,
+and answers `null` for a piece cut to one body. The middle size is that
+people's average body, so an unsized piece is the chart's `stock.people`'s
+M or 3 (a human's).
+
+- **A shoe is measured by the foot alone** (`cutToFoot`): a piece whose
+  every covered part is one the body stands on (`Body.standingParts`) is a
+  shoe. Nothing flags it.
+  A shoe's reading carries no girth, as a coat's carries no foot, so nobody is
+  weighed to fit one.
+- **Socks** under a shoe add to the foot in it
+  (`textiles.fit.sockTakeUpPerKg`, a share of the foot): a pair a size too
+  big sits snug.
+- **Issued clothes fit.** `Character.wearGarments` — a newcomer's outfit, a
+  `costume:`, a seat's kit — calls `garment.cutToWearer(body)` before the
+  piece goes on. ⛔ A new path that dresses a body must do the same: an
+  unstamped shoe is a human's 3 on a halfling. A row that states its own
+  `cutTo…` keeps it.
+- **The words are the garment's**: `fitPhrase(wearer, 'worn' | 'would')` and
+  `sizePhrase(viewer)`, which names the people only to a viewer who is not
+  one of them. `wear`, `equip` and `look` all ask it.
 
 **Consequences, each on a shipped mechanism:**
 
@@ -164,6 +195,15 @@ grip (`Carrying.wieldPlanFor`) is what can refuse.
 > scalar). See [augmentation.md](./augmentation.md) /
 > `augmentation-slate.md`. The recovery build deliberately did NOT ship a
 > prosthetic mixin.
+
+### ⭐ One side of a pair
+
+A piece whose claim is one side (`wrist:left`, `finger:left`) goes on either:
+its row says the side it goes on unasked, and `wear <thing> --left|--right` says
+the other. `Wearable.claimsFor(plan, side)` is the claim for a side, or
+`not-sided` for anything that has none; `sideWorn()` is where it is, and what
+the line says (*…, on your left wrist.*). The side is the slot it occupies, so
+it is kept over a restart; an `outfit` puts it on the side its row says.
 
 ## Multi-slot atomicity
 
@@ -258,7 +298,8 @@ the instance ran on a destroyed Stuff and the proxy no-op'd it: *"You put
 on a pair of stout leather boots"* and the feet slot stayed empty —
 **nothing was ever worn in a live world** until the rubber build's
 browser drive (2026-10-18). ⭐ `wear` now also names the fit: *"It is
-tight on you."* / *"It hangs loose on you."* (`fitWords`).
+tight on you."* / *"It hangs loose on you."*, a shoe *"They pinch."*
+(`Wearable.fitPhrase`).
 
 ⚠ A skip is a **caveat, not a rejection**: `equip` that got five of six
 pieces on succeeded, and says what it left and why without emitting

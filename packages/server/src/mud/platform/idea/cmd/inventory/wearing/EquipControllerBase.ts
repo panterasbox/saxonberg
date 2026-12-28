@@ -74,13 +74,12 @@ import { ContainmentApi } from '../../../../../api/containment';
 import { DressingStep } from '../../../../../lib/slot/DressingStep';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { Slotted } from '../../../../../lib/slot/Slotted';
+import type { BodySide } from '../../../../../lib/slot/Wearable';
 import type { Attired } from '../../../../../lib/slot/Attired';
 import type { Container } from '../../../../../lib/spatial/Container';
 import type { Containable } from '../../../../../lib/spatial/Containable';
 
 const TOPIC = 'sense.survey';
-/** A misfit (signed, `0..`) under this reads as a fit and says nothing. */
-const FIT_WORDS_ABOVE = 0.05;
 
 export interface EquipModel extends CommandModel {
   /** Absent for bare `equip` — the whole-kit form. */
@@ -89,6 +88,9 @@ export interface EquipModel extends CommandModel {
   from?: MqlOneResult;
   /** `outfit wear <name>` / `outfit save <name>`. */
   name?: string;
+  /** `wear <thing> --left` / `--right`. */
+  left?: boolean;
+  right?: boolean;
 }
 
 /**
@@ -192,9 +194,14 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
       return;
     }
     const one = model.target.stuff;
-    const skip = EquipControllerBase.canEquip(one, giver, mode);
+    const side = model.left ? 'left' : model.right ? 'right' : undefined;
+    if (side !== undefined && MixinApi.isWearable(one)) {
+      const claim = one.claimsFor(SpeciesApi.tryGetBodyPlanPath(giver) ?? '', side);
+      if (!claim.ok) return this.refuse(context, claim);
+    }
+    const skip = EquipControllerBase.canEquip(one, giver, mode, side);
     if (skip) {
-      this.refuseOne(one, skip, mode, context, giver);
+      this.refuseOne(one, skip, mode, context, giver, side);
       return;
     }
     /*
@@ -209,13 +216,18 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     // (D-W10-5); `wear`'s dressing step is unchanged.
     const seconds = held && MixinApi.isCombatant(giver) ? giver.handActSeconds(one) : 0;
     await this.guarded(giver, seconds, () => this.engage(one, context, giver, () => {
-      EquipControllerBase.put(one, giver, mode);
+      EquipControllerBase.put(one, giver, mode, side);
+      const on = !held && MixinApi.isWearable(one) ? one.sideWorn() : null;
+      const where = on === null ? '' : `, on your ${on.side} ${on.part}`;
+      // ⭐ How it sits is said as it goes on: a bad fit costs, and a cost
+      // nobody is told about is the feed, not the mirror.
+      const fit = !held && MixinApi.isWearable(one) ? one.fitPhrase(giver, 'worn') : '';
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(
           held
             ? Mml.compose`You wield ${Mml.thing(one)}.`
-            : Mml.compose`You put on ${Mml.thing(one)}.${EquipControllerBase.fitWords(one, giver)}`,
+            : Mml.compose`You put on ${Mml.thing(one)}${where}.${fit === '' ? '' : ` ${fit}`}`,
         )
         .toPeers(
           held
@@ -224,21 +236,6 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
         )
         .send();
     }));
-  }
-
-  /**
-   * ⭐ How it sits on you, said at the moment you put it on (rubber build,
-   * D16). A tight or a loose fit already costs — burden, seam wear, the
-   * air gap's warmth — and a cost nobody is told about is the feed, not
-   * the mirror. Within a garment's stretch there is nothing to say.
-   */
-  private static fitWords(item: Stuff, giver: Stuff): string {
-    if (!MixinApi.isWearable(item)) return '';
-    const fit = item.fitOn(giver);
-    if (!fit.measurable) return '';
-    if (fit.tightness > FIT_WORDS_ABOVE) return ' It is tight on you.';
-    if (fit.looseness > FIT_WORDS_ABOVE) return ' It hangs loose on you.';
-    return '';
   }
 
   /**
@@ -499,6 +496,7 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     item: Stuff,
     giver: Stuff & Slotted & Attired,
     mode: EquipMode,
+    side?: BodySide,
   ): SkipReason | null {
     // ⭐ Already on: the FIRST gate (C43). Asked after the slot gate it was
     // unreachable — a worn thing's own slot reads as occupied — and the
@@ -508,7 +506,7 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     if (as === null) return 'no-slots';
     const plan = SpeciesApi.tryGetBodyPlanPath(giver);
     if (!plan) return 'no-slots';
-    const slots = EquipControllerBase.slotsFor(item, plan, as, giver);
+    const slots = EquipControllerBase.slotsFor(item, plan, as, giver, side);
     if (slots.length === 0) return 'no-slots';
     if (as === 'wield' && MixinApi.isCarrying(giver)) {
       // ⭐ Two hands by weight or length: the other hand must be free too,
@@ -562,9 +560,11 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     plan: string,
     as: 'wear' | 'wield',
     holder?: Stuff,
+    side?: BodySide,
   ): readonly string[] {
     if (as === 'wear') {
-      return MixinApi.isWearable(item) ? item.getSlotClaim(plan) : [];
+      const claim = MixinApi.isWearable(item) ? item.claimsFor(plan, side) : null;
+      return claim?.ok ? claim.slots : [];
     }
     const claim = MixinApi.isWieldable(item) ? item.getSlotClaim(plan) : [];
     // ⭐ With a holder, a load that takes two hands in ITS grip (size and
@@ -600,10 +600,10 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
    * rubber drive: *"You put on a pair of stout leather boots."* — and the
    * feet slot stayed empty.
    */
-  private static put(item: Stuff, giver: Stuff & Slotted & Attired, mode: EquipMode): void {
+  private static put(item: Stuff, giver: Stuff & Slotted & Attired, mode: EquipMode, side?: BodySide): void {
     const plan = SpeciesApi.tryGetBodyPlanPath(giver) ?? '';
     const as = EquipControllerBase.claimAs(item, mode);
-    const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as, giver);
+    const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as, giver, side);
     // ⭐ Out of the hand it was held in, then on (size and carrying W7): a
     // held coat is put on, a held sword moved to the hand it is wielded in.
     // One call (finalize R6, P11): the body's explicit "occupy these slots"
@@ -627,6 +627,7 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     mode: EquipMode,
     context: CommandContext,
     giver: Stuff & Slotted & Attired,
+    side?: BodySide,
   ): void {
     if (reason === 'worn') {
       MessageApi.scene(giver)
@@ -639,7 +640,7 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     if (reason === 'slot-full') {
       const plan = SpeciesApi.tryGetBodyPlanPath(giver) ?? '';
       const as = EquipControllerBase.claimAs(item, mode);
-      const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as);
+      const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as, undefined, side);
       const full = slots.find((sl) => giver.isSlotFull(sl)) ?? 'slot';
       // ⭐ A full HAND names what holds it (size and carrying D16): a
       // shield beside a two-hander is refused naming the two-hander.
@@ -682,7 +683,7 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
       // act on, and it tells them the refusal will lift when it heals.
       const plan = SpeciesApi.tryGetBodyPlanPath(giver) ?? '';
       const as = EquipControllerBase.claimAs(item, mode);
-      const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as);
+      const slots = as === null ? [] : EquipControllerBase.slotsFor(item, plan, as, undefined, side);
       const why = MixinApi.isVitals(giver)
         ? slots
             .map((sl) => giver.slotRefusalReason(sl))

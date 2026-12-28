@@ -18,24 +18,24 @@ const row = (base: string, rel: string): Row =>
   parse(readFileSync(`${base}${rel}`, 'utf8')) as Row;
 
 describe('the cobbler (D16)', () => {
-  const outfit = row(TERMINUS, 'world/terminus/city/mayfield-row/cobbler/idea/outfit.yaml').data!;
+  const outfit = row(TERMINUS, 'world/testbed/cobbler/idea/outfit.yaml').data!;
   const seat = (outfit.positions as Record<string, unknown>[])[0]!;
 
   it('⭐ a piece-rate seat a player can hold — two places, a novice leatherworker\'s bar', () => {
-    expect(seat.compensation).toEqual({ basis: 'per-settlement', rate: 4 });
+    expect(seat.compensation).toEqual({ basis: 'per-settlement', rate: 2 });
     expect(seat.headcount).toBe(2);
     expect(seat.requires).toEqual({ discipline: 'leatherwork', band: 'novice' });
     expect(seat.fulfills).toEqual(['leatherwork', 'tailoring']);
     expect(outfit.call).toBe('rota');
   });
 
-  it('the slate is in the house it attributes to, and the shop is a door off the row', () => {
-    expect(outfit.operatingLocations).toContain('/world/terminus/city/mayfield-row/cobbler/thing/slate');
-    const street = row(TERMINUS, 'world/terminus/city/mayfield-row/street.yaml').data!;
-    expect((street.exits as Record<string, { destination: string }>).cobbler!.destination).toBe(
-      '/world/terminus/city/mayfield-row/cobbler/place/shop',
+  it('the slate is in the house it attributes to, and the shop is a door off the market', () => {
+    expect(outfit.operatingLocations).toContain('/world/testbed/cobbler/thing/slate');
+    const market = row(TERMINUS, 'world/testbed/place/market.yaml').data!;
+    expect((market.exits as Record<string, { destination: string }>).cobbler!.destination).toBe(
+      '/world/testbed/cobbler/place/shop',
     );
-    const shop = row(TERMINUS, 'world/terminus/city/mayfield-row/cobbler/place/shop.yaml').data!;
+    const shop = row(TERMINUS, 'world/testbed/cobbler/place/shop.yaml').data!;
     expect(JSON.stringify(shop.props)).toMatch(/needle-case/);
     expect(JSON.stringify(shop.props)).toMatch(/thing\/sole/);
   });

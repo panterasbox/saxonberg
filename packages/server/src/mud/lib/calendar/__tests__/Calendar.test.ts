@@ -6,9 +6,11 @@
  */
 
 import '../../../../test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Good from '../../stuff/Good';
 import { CalendarMixin } from '../Calendar';
+import { HasInteractiveMixin } from '../../connection/HasInteractive';
+import { MessageApi } from '../../../api/message';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
@@ -22,6 +24,9 @@ import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { Refusal } from '../../errors';
+import { SecurityError } from '../../security/errors';
+import { PerceptionApi } from '../../../api/perception';
+import { TestHarnessApi } from '../../../api/test-harness';
 
 class CalendarThing extends CalendarMixin(Good) {}
 
@@ -197,5 +202,200 @@ describe('CalendarMixin follows', () => {
     shade.mergeSlice_Calendar(body.forkSlice_Calendar());
     expect(shade.calendarFollows(DEFAULTS)).toEqual([OFFICE, SHOW, GUILD]);
     expect(() => shade.mergeSlice_Calendar(null)).toThrow(TypeError);
+  });
+});
+
+describe('⭐ reminders: an entry says something beforehand when its keeper asked it to', () => {
+  const START = Date.UTC(2027, 0, 2, 10, 0);
+  let nowMs = 0;
+  let there = true;
+  let told: string[];
+
+  /** A keeper with a line that can drop. */
+  class Person extends CalendarMixin(HasInteractiveMixin(Good)) {
+    override isConnected(): boolean {
+      return there;
+    }
+  }
+  const person = (): Person => makeStuff(() => new Person());
+  const add = (c: Person, remindS?: number, every?: 'week'): void => {
+    c.amendCalendar({
+      kind: 'add',
+      words: { date: '2027-01-02', words: '10:00 The show', zone: 'UTC', source: 'calendar', ...(remindS === undefined ? {} : { remindS }), ...(every ? { every } : {}) },
+    });
+  };
+  const at = (ms: number): void => {
+    nowMs = ms;
+  };
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    installV1QuantityMarshallers();
+    await bootstrapEvents();
+    there = true;
+    told = [];
+    at(START - 3_600_000);
+    WorldClockApi._setNowProviderForTesting(() => nowMs);
+    vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (line: { toString(): string }) => (told.push(line.toString()), b);
+      b.send = () => {};
+      return b as never;
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+
+  it('is told that long before, of itself, once', () => {
+    const c = person();
+    add(c, 1_800);
+    at(START - 1_800_000);
+    vi.advanceTimersByTime(1_800_000);
+    expect(told).toEqual(['Your calendar: The show, in 30 minutes.']);
+    vi.advanceTimersByTime(7_200_000);
+    c.tellDueCalendarEntries();
+    expect(told).toHaveLength(1);
+  });
+
+  it('an entry with none says nothing, before or after', () => {
+    const c = person();
+    add(c);
+    at(START + 1_000);
+    c.tellDueCalendarEntries();
+    vi.advanceTimersByTime(10_000_000);
+    expect(told).toEqual([]);
+  });
+
+  it('missed while away it is told on the way in, once, and no longer says how soon when it has begun', () => {
+    const c = person();
+    add(c, 1_800);
+    there = false;
+    at(START - 1_800_000);
+    vi.advanceTimersByTime(1_800_000);
+    expect(told).toEqual([]);
+    const back = person();
+    back.calendarEntries = JSON.parse(JSON.stringify(c.calendarEntries)) as typeof c.calendarEntries;
+    at(START + 60_000);
+    there = true;
+    back.tellDueCalendarEntries();
+    back.tellDueCalendarEntries();
+    back.rescheduleCalendarPing();
+    expect(told).toEqual(['Your calendar: The show.']);
+  });
+
+  it('a weekly one is told every week, and after five missed weeks once', () => {
+    const WEEK = 7 * 86_400_000;
+    const c = person();
+    add(c, 1_800, 'week');
+    at(START - 1_800_000);
+    c.tellDueCalendarEntries();
+    at(START - 1_800_000 + 5 * WEEK);
+    c.tellDueCalendarEntries();
+    c.tellDueCalendarEntries();
+    expect(told).toEqual(Array(2).fill('Your calendar: The show, in 30 minutes.'));
+    expect(c.getCalendar().getEntries()[0]!.nextReminderMs()).toBe(START - 1_800_000 + 6 * WEEK);
+  });
+
+  it('snoozed, the last one comes again in the span asked for, and once', () => {
+    const c = person();
+    expect(() => c.snoozeReminder(600)).toThrow(Refusal);
+    add(c, 1_800);
+    at(START - 1_800_000);
+    c.tellDueCalendarEntries();
+    c.snoozeReminder(600);
+    at(START - 1_300_000);
+    c.tellDueCalendarEntries();
+    expect(told).toHaveLength(1);
+    at(START - 1_200_000);
+    vi.advanceTimersByTime(600_000);
+    expect(told).toEqual(['Your calendar: The show, in 30 minutes.', 'Your calendar: The show, in 20 minutes.']);
+    c.tellDueCalendarEntries();
+    expect(told).toHaveLength(2);
+  });
+
+  it('a clinician\'s date is told when it comes, waits for them if they are away, and can be snoozed', () => {
+    const c = person();
+    there = false;
+    c.addCalendarEntry({ label: 'Remove stitches', whenGameS: WorldClockApi.getNow().rawValue() - 5, source: 'medicine' });
+    c.tellDueCalendarEntries();
+    expect([told, c.getCalendarEntries()[0]!.firedAtS]).toEqual([[], undefined]);
+    there = true;
+    c.tellDueCalendarEntries();
+    c.snoozeReminder(600);
+    at(nowMs + 600_000);
+    c.tellDueCalendarEntries();
+    c.tellDueCalendarEntries();
+    expect(told).toEqual(Array(2).fill('Your calendar: Remove stitches.'));
+  });
+});
+
+describe('⭐ a calendar on something that is not its keeper', () => {
+  /** A pocket diary: it is told to whoever it belongs to, and to nobody when it is nobody's. */
+  class Diary extends CalendarMixin(Good) {
+    whose: Good | null = null;
+    override calendarKeeper(): Good | null {
+      return this.whose;
+    }
+  }
+
+  it('says what comes to its keeper, no line and no app about it; what comes while it is nobody\'s waits', async () => {
+    await bootstrapEvents();
+    atGameSeconds(1000);
+    const told: unknown[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((who: unknown) => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (line: { toString(): string }) => (told.push(who, line.toString()), b);
+      b.send = () => {};
+      return b as never;
+    });
+    const diary = makeStuff(() => new Diary());
+    const owner = makeStuff(() => new Good());
+    diary.addCalendarEntry({ label: 'Market day', whenGameS: 990, source: 'calendar' });
+    diary.tellDueCalendarEntries();
+    expect(told).toEqual([]);
+    diary.whose = owner;
+    diary.tellDueCalendarEntries();
+    diary.tellDueCalendarEntries();
+    expect(told).toEqual([owner, 'Your calendar: Market day.']);
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+
+  it('⛔ is its keeper\'s to write on; somebody beside them may add a date and no more, and somebody elsewhere nothing', async () => {
+    await bootstrapEvents();
+    atGameSeconds(1000);
+    const [diary, owner, other] = [makeStuff(() => new Diary()), makeStuff(() => new Good()), makeStuff(() => new Good())];
+    diary.whose = owner;
+    const add = (): unknown => diary.addCalendarEntry({ label: 'Remove stitches', whenGameS: 9000, source: 'medicine' });
+    const others = [
+      (): unknown => diary.amendCalendar({ kind: 'add', words: { date: '2027-01-02', words: 'x', source: 'calendar' } }),
+      (): unknown => diary.removeCalendarEntry(diary.getCalendarEntries()[0]!.id),
+      (): unknown => diary.snoozeReminder(60),
+      (): unknown => diary.followCalendar('/guild/moderators', []),
+      (): unknown => diary.unfollowCalendar('/guild/moderators', ['/guild/moderators']),
+    ];
+    const near = vi.spyOn(PerceptionApi, 'canReach').mockReturnValue(false);
+    await TestHarnessApi.actAs(other as never, async () => {
+      expect(add).toThrow(SecurityError);
+      near.mockReturnValue(true);
+      add();
+      for (const act of others) expect(act).toThrow(SecurityError);
+    });
+    expect([diary.getCalendarEntries().length, diary.calendarFollows([])]).toEqual([1, []]);
+    await TestHarnessApi.actAs(owner as never, async () => {
+      expect(diary.followCalendar('/guild/moderators', [])).toBe(true);
+      others[1]!();
+    });
+    expect(diary.getCalendarEntries()).toEqual([]);
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
   });
 });

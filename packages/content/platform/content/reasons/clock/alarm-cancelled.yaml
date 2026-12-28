@@ -1,0 +1,5 @@
+# `alarm cancel`.
+facts:
+  at: text
+says: "Alarm cancelled: {{ at }}."
+topic: act.deed

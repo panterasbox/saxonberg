@@ -1,0 +1,9 @@
+# The trousers pattern: what `sew --pattern trousers` makes of cut cloth.
+name: Trousers
+keywords: [trousers]
+inputSlots:
+  - { slot: cloth, category: textile, minGrade: poor, kind: item, count: 3 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/trousers
+outputMaterial: ''
+outputApplication: tangible

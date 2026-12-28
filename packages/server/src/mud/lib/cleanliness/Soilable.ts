@@ -65,6 +65,7 @@ import type { BrushOffer } from '../material/DecayMark';
 import { WashableMixin } from './Washable';
 import { CarriedLoads, type CarriedRecord } from './CarriedLoads';
 import { Commons } from './Commons';
+import { NormSubject } from '../governance/NormSubject';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
 import { MaterialApi } from '../../api/material';
@@ -76,6 +77,13 @@ import type { BeatParam } from '../narrative/Beat';
 /** The four soil bands, cleanest first — words, ordinal. */
 export const SOIL_BANDS = ['clean', 'marked', 'soiled', 'filthy'] as const;
 export type SoilBand = (typeof SOIL_BANDS)[number];
+
+/** What a house rule says of dirt: the worst band a person may leave the place in. */
+export const UPKEEP = new NormSubject<SoilBand | null>('upkeep', {
+  unstated: null,
+  legal: `is one of ${SOIL_BANDS.join(' · ')}`,
+  read: (stated) => SOIL_BANDS.find((b) => b === stated),
+});
 
 /**
  * ⭐ The clean tiers (cleanliness D14), lowest first — a DERIVED word,

@@ -1098,6 +1098,8 @@ function perceivesImpl(
 
 /** Rule 3 — the concealment/discovery/light gate (the shipped rule). */
 function concealmentAdmits(viewer: Stuff, target: Stuff, attention?: number): boolean {
+  // What is not there now is not seen: a wet patch on a dry day.
+  if (MixinApi.isHazard(target) && !target.isPresent()) return false;
   // A non-concealable or `obvious` thing is always present.
   if (!MixinApi.isConcealable(target)) return true;
   const level = target.getConcealment();

@@ -1,0 +1,34 @@
+# The cobbler's counter — shoes and boots in sizes, off the shelf. Two
+# peoples buy here: every size is cut for a human and for a halfling (a
+# halfling's 3 is a halfling's average foot), and nobody else's. Socks are
+# one size. Import lines (no `from:`), so the sweep keeps every size to par.
+# ⚠ TEST-ONLY.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: cobbler's counter
+  keywords: [counter, shelves, shelf]
+  register: definite
+  longDescription: |
+    A narrow counter scuffed by a great many elbows, with shelves behind it to the ceiling: shoes and boots in pairs, tall ones below and a child's height of them above, every pair chalked on the sole with its size.
+  serverPositionKeys: [cobbler]
+  businessPath: /world/testbed/cobbler/idea/outfit
+  stockLines:
+    - itemTemplatePath: /stuff/thing/clothes/canvas-shoes
+      par: 2
+      sizes: ['1', '2', '3', '4', '5']
+      cutFor:
+        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+    - itemTemplatePath: /stuff/thing/armor/leather-boots
+      par: 1
+      sizes: ['1', '2', '3', '4', '5']
+      cutFor:
+        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+        - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus
+    - { itemTemplatePath: /stuff/thing/clothes/wool-socks, par: 4 }
+  prices:
+    /stuff/thing/clothes/canvas-shoes: 3
+    /stuff/thing/armor/leather-boots: 8
+    /stuff/thing/clothes/wool-socks: 1
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 90

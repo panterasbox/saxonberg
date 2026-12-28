@@ -763,130 +763,10 @@ path. Instruments are `Thing`s carrying the verb via
 
 ---
 
-## Timepieces — the display seam (`Timekeeping`)
+## Timepieces
 
-The clock authority above answers "what time is it"; **`Timekeeping`**
-(`lib/time/Timekeeping.ts`) is the in-world capability of *displaying*
-that time. Anything you can look at to read a clock face — a pocket
-watch, a wristwatch, a sundial — composes `TimekeepingMixin`. Its whole
-inter-Stuff contract is a single read method:
-
-```ts
-interface Timekeeping {
-  currentReading(): Time | null; // null = no legible reading right now
-}
-```
-
-`Time` (`lib/time/Time.ts`) is the return shape — a small named
-value-object (peer of `Quantity`/`Reserve`) holding a wrapped
-minute-of-day (`0..1439`) and formatting it `HH:MM`. It fills the one
-gap `DefaultCalendar` leaves: the calendar decomposes the game-time axis
-into a full `{year, month, day, …}` date, but a clock face shows only
-the hour-and-minute, wrapping at midnight. Derived on read, never
-persisted, immutable.
-
-The base `currentReading()` returns null; every real timepiece overrides
-it with its own read physics. `TimekeepingMixin` deliberately grants
-**no verbs** — the capability marks "reads time", not "operates a
-mechanism". An accurate timepiece is plain `Timekeeping` reading
-`WorldClockApi` straight, so it affords nothing extra. That is why the
-read seam stays general in `lib/time/`: a future default player
-timepiece is electronic/aether (designed, not built), and it still needs
-this seam without any of the clockwork below.
-
-### The clock tower is prose, not Stuff
-
-The University Avenue crossing's tower is **not** a `Timekeeping` object
-and there is no `ClockTower` class. It's a dynamic `tower` *detail* on
-the room that reads `WorldClockApi` directly at look-time and renders the
-civic time in prose. Fixed scenery whose only job is to show true time
-needs no mechanism and no instanceable class — the detail seam is
-enough. The tower is the honest reference: it always shows true civic
-time.
-
-### `MechanicalMovement` — the drift source
-
-A *mechanical* timepiece drifts because nobody ever sets it right and its
-mainspring runs down. That physics lives in
-**`MechanicalMovementMixin`** in `lib/time/`, beside `Timekeeping`
-(content packs wave 4b graduated it out of
-`world/terminus/eternal/university-avenue/` — the A23 verdict: a mixin is
-substrate wherever it happens to live, and any pack's clockwork may
-compose it). The concrete timepiece (`Watch`) is the kernel's
-(`platform/thing/Watch`, thing-rows W3); its two verbs stay locality content,
-named by the locality's subclass (`/world/terminus/city/university-avenue/thing/Watch`);
-the only realistic mechanical timepiece is still that antique. The mixin folds
-`TimekeepingMixin` over `ReservedMixin` (a composing class is
-`isTimekeeping` and `isReserved` for free), re-defining the read with its
-drift model:
-
-```
-displayed = setTo + runningElapsed × rate
-```
-
-`rate` sits a touch under 1.0 (`0.995`) — the honest drift that makes it
-disagree with the tower. `runningElapsed` (`runSeconds`) is the game-time
-the mainspring has *permitted* the movement to run since it was last set.
-The mainspring is a `Reserve` depleted lazily against elapsed game-time
-(the `Campfire.reconcileFuel` non-biological-reserve pattern); when it
-floors, `runSeconds` freezes and the movement holds at its stop-time
-until wound. The full spring installs lazily on first touch (a stored
-`reserves` record from hydrate is honoured wholesale), so no mixin
-constructor is needed.
-
-Two content verbs, both in the locality bundle — the views at
-`terminus/content/world/terminus/city/university-avenue/cmd/` and the
-controllers at `terminus/src/city/university-avenue/idea/cmd/`:
-
-- **`wind <timepiece>`** (`WindController`) — refills the mainspring to
-  full; the movement resumes ticking.
-- **`adjust <timepiece> <HH:MM>`** (`AdjustController`, renamed from an
-  earlier `set`) — sets the hands to an explicit time and re-anchors the
-  drift. There is no clock to sync to: the player reads the tower and
-  dials it in by hand, which is exactly why it re-drifts.
-
-⭐⭐⭐ **The mixin is the GATE. `Watch` is the CONFERRER.** Both halves,
-because for the whole life of this locality only the first was written
-down — and `wind watch` answered *"I don't understand 'wind'"* to every
-player as a result.
-
-Both verbs gate on the **presence of `MechanicalMovementMixin`**, not on
-`instanceof Watch` — a local `MixinApi.hasMixin(s,
-Mixins.MechanicalMovement)` guard in the bundle's controllers (the verbs
-are the locality's, so the gate stays bundle-local rather than a global
-`MixinApi.is*` predicate). An accurate/aether timepiece composing plain
-`Timekeeping` fails that gate, which is the whole point.
-
-⚠⚠ What this paragraph used to end with was *"affords neither verb"* —
-and `Watch.ts`'s own docstring drew the conclusion out loud: *"the verbs
-are gated on the presence of `MechanicalMovementMixin`, so Watch
-contributes none."* Every clause of that is true except the conclusion.
-It picks the right GATE and then forgets to pick a CONFERRER, and since a
-verb reaches a player through `commandContributions` and nothing else
-(`command-routing.md:378-381`), the two verbs `CLAUDE.md` names as THE
-exemplar for domain-local commands had **never run once**. Their two
-siblings in the same directory (`Whistle.ts`, `CrossingLog.ts`) got it
-right, which is what made the omission invisible.
-
-The mixin cannot fix it for the class, either: it is kernel substrate
-(`lib/time/MechanicalMovement.ts`) and these views belong to the terminus
-locality, and a kernel class may never name a locality's or a trade's
-view (`command-routing.md:418-424`). So the pack's concrete timepiece
-carries the static — `Watch.commandContributions` names both views on
-`inventory` and `environment` — and a second mechanical timepiece in
-another pack composes the mixin for the gate and names its own pack's
-views. `lint:reachability` refuses the old state now.
-
-`Watch` (`platform/thing/Watch.ts`) is the concrete demonstrator —
-a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
-hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
-over `Good`. It adds only the two lid-aware overrides and names no verbs;
-University Avenue's `Watch` subclass carries `wind`/`adjust`.
-
-**The drift-reveal (the payoff):** the tower shows true civic time, the
-watch reads slightly slow, and they disagree with no UI pointing it out —
-the world is legibly inconsistent because its objects have honest
-physics.
+What a person reads the hour off — the display seam (`Timekeeping`), what keeps its own time and what is wound, the
+wrist, the things that time a span, and the smartwatch — is [timepieces.md](./timepieces.md).
 
 ---
 
@@ -902,12 +782,6 @@ physics.
 | `DefaultCalendar` | domain | `lib/time/DefaultCalendar.ts` |
 | `CelestialProfile` / `EARTH_LIKE` / `SunDef` / `MoonDef` / `Season` | domain | `lib/time/CelestialProfile.ts` |
 | `Sundial` / `Sextant` | Stuff | `obj/instrument/` |
-| `TimekeepingMixin` (+ `Timekeeping`) | Mixin | `lib/time/Timekeeping.ts` |
-| `Time` | Named value-object | `lib/time/Time.ts` |
-| `MechanicalMovementMixin` (+ `MechanicalMovement`) | Mixin | `lib/time/MechanicalMovement.ts` (in `lib/time` since content packs wave 4b) |
-| `Watch` | Stuff (kernel; no verbs) | `platform/thing/Watch.ts` |
-| `Watch` (University Avenue's; names the locality's two views) | Stuff (locality content) | terminus `src/city/university-avenue/thing/Watch.ts` |
-| `WindController` / `AdjustController` | Controller (locality content) | `world/terminus/city/university-avenue/idea/cmd/` |
 | `Analyze{Time,Sky}Controller`, `Measure{Shadow,Altitude}Controller` | Controller | `platform/idea/cmd/` |
 | `analyze` / `measure` subcommands | Command YAML | `cmd/perception/analyze.yaml`, `cmd/perception/measure.yaml` |
 | `scale` default / `CAMPUS_LATITUDE` / `CAMPUS_LONGITUDE` / `SNAPSHOT_INTERVAL_MS` | module constants | on the two Apis (NOT settings) |
@@ -1020,20 +894,6 @@ doesn't affect the substrate.
   function module isn't a value-object class; it belongs on the Api.
 - **`boot`/`shutdown` `SystemRoot`-gated** (MR review) — they were
   public; now only the empty-stack process boundary can call them.
-
-## History — the Timekeeping seam
-
-The display layer landed with the **University Avenue crossing** build,
-not the world-clock waves above. It arrived first (Phase 1A,
-`e31ad023`) as a single `Watch` class carrying all the clockwork, then
-was refactored into the shape documented here: `206745f1` /
-`e99404ce` split it into the general `Timekeeping` read seam (kept in
-`lib/time/`) + the `MechanicalMovement` movement (locality content
-until wave 4b moved it beside `Timekeeping`), and
-demoted the clock tower from a would-be Stuff to a dynamic room-detail
-prose reader — the rejected-`Timepiece`/rejected-`ClockTower` lesson
-that keeps the engine seam general while the antique clockwork stays
-content.
 
 ## ⭐⭐ Daylength (farmstead W6)
 

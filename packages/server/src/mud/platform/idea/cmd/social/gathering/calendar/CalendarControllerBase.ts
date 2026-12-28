@@ -5,7 +5,7 @@
  * ⭐ Controllers are IO. Each binds its line, calls ONE holder's seam and
  * renders the answer — a refusal passed on to its reason row unworded.
  * Whose calendar it is comes from `--as`, by path:
- *   - none — your own (`CalendarMixin` on the body);
+ *   - none — your own (the Calendar on your line, `CalendarMixin`);
  *   - `/platform/programs/<name>` — a program's (`StreamApi`; the pen);
  *   - a body's path — its elections' dates (`FloorApi.calendarOf`; derived,
  *     so nobody writes it — front-page D8);
@@ -47,6 +47,10 @@ export interface CalendarModel extends CommandModel {
   words?: string;
   zone?: string;
   every?: CalendarRepeat;
+  /** `calendar add --remind`: how long before it, real seconds. */
+  remind?: number;
+  /** `calendar snooze`: for how long, real seconds. */
+  span?: number;
   /** `calendar delete`'s entry id. */
   id?: string;
   /** `calendar follow` / `unfollow`'s holder, by path or by name. */
@@ -55,7 +59,7 @@ export interface CalendarModel extends CommandModel {
 
 /** Whose calendar a line names. */
 export type CalendarHolder =
-  | { kind: 'own'; body: Stuff & CalendarKeeping }
+  | { kind: 'own'; calendar: Stuff & CalendarKeeping }
   | { kind: 'program'; name: string; path: string }
   | { kind: 'organization'; path: string }
   | { kind: 'body'; path: string; calendar: BodyCalendar };
@@ -70,9 +74,15 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
   protected async holderOf(model: CalendarModel, context: CommandContext): Promise<CalendarHolder> {
     const as = this.pathOf(model.as);
     if (as.length > 0) return this.holderAt(as);
+    return { kind: 'own', calendar: this.ownCalendar(context) };
+  }
+
+  /** The giver's own: whatever app on their line keeps one; throws `no-calendar` when none does. */
+  protected ownCalendar(context: CommandContext): Stuff & CalendarKeeping {
     const giver = context.commandGiver;
-    if (!MixinApi.isCalendarKeeping(giver)) throw new Refusal('no-calendar', {});
-    return { kind: 'own', body: giver };
+    const own = MixinApi.isAetherHost(giver) ? giver.getHostedApp((a) => MixinApi.isCalendarKeeping(a)) : null;
+    if (own === null) throw new Refusal('no-calendar', {});
+    return own;
   }
 
   /** A typed path, without its trailing slashes. */
@@ -205,7 +215,7 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
 
   /** The holder's calendar as it stands; throws its refusal. */
   protected async calendarOf(holder: Exclude<CalendarHolder, { kind: 'body' }>): Promise<Agenda> {
-    if (holder.kind === 'own') return holder.body.getCalendar();
+    if (holder.kind === 'own') return holder.calendar.getCalendar();
     if (holder.kind === 'organization') return (await PressApi.calendarOf(holder.path)).agenda;
     const agenda = await StreamApi.programCalendar(holder.name);
     if (!agenda) throw new Refusal('no-such-program', { name: holder.name });
@@ -214,12 +224,12 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
 
   /**
    * ⭐ One change to the holder's calendar, through the holder's own seam —
-   * the body's mixin, the publisher's `PressApi`, the program's
+   * your own calendar's, the publisher's `PressApi`, the program's
    * `StreamApi` — each deciding who may; answers the calendar as it now
    * stands, or throws the holder's refusal.
    */
   protected async amend(holder: CalendarHolder, change: CalendarChange): Promise<Agenda> {
-    if (holder.kind === 'own') return holder.body.amendCalendar(change);
+    if (holder.kind === 'own') return holder.calendar.amendCalendar(change);
     // ⭐ A body's calendar is its elections' (front-page D8): nobody writes it.
     if (holder.kind === 'body') throw new Refusal('calendar-derived', { holder: GrammarApi.cap(holder.calendar.name) });
     if (holder.kind === 'organization') return PressApi.amendCalendar(holder.path, change);

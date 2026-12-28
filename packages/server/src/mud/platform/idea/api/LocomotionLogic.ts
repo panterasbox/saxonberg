@@ -45,6 +45,17 @@ const LOUDER: Record<NoiseLevel, NoiseLevel> = {
   loud: 'loud',
 };
 
+/** One band quieter: what a bare foot does to a mode. */
+const QUIETER: Record<NoiseLevel, NoiseLevel> = {
+  silent: 'silent',
+  quiet: 'silent',
+  normal: 'quiet',
+  loud: 'normal',
+};
+
+/** How far one crossing is in a place that has no size of its own, metres. */
+const NOMINAL_STEP_M = 3;
+
 const LocomotionApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/api/locomotion#LocomotionApi'),
   SecurityPolicies.SelfOnly
@@ -302,7 +313,16 @@ export class LocomotionLogic extends ApiLogic {
     if (hands !== null) return hands;
     const awkward = this.awkwardGate(actor, mode);
     if (awkward !== null) return awkward;
-    const exitGuard = await exit.canTraverse(actor, mode.getName(), opts);
+    // ⭐ A rider passes no way of its own: the way is asked of what carries it,
+    // in the mode THAT goes by. No way takes a mode called `ride`. With nothing
+    // carrying it, the conveyance gate below says so.
+    const carrier = mode.getPassthrough() ? this.findConveyanceHost(actor, mode) : null;
+    const exitGuard =
+      carrier !== null && MixinApi.isContainable(carrier) && MixinApi.isMobile(carrier)
+        ? await exit.canTraverse(carrier, this.resolveHostMode(carrier).getName(), opts)
+        : mode.getPassthrough()
+          ? { ok: true as const }
+          : await exit.canTraverse(actor, mode.getName(), opts);
     if (!exitGuard.ok) return exitGuard;
     // ⭐ A held lead brings its animal (size and carrying D18) — and the
     // animal's own refusal stops you: the panniers that will not fit the
@@ -488,10 +508,9 @@ export class LocomotionLogic extends ApiLogic {
    * Haulage gate — refuses a move when the traverser's hitched cart can't
    * follow. The hauler is the **actual traverser** (`actor`): a person
    * pulling a handcart, or — for a ridden move — the conveyance host (the
-   * horse) whose own traverse is gated with its own mode (passthrough
-   * modes never reach here; `exit.canTraverse` rejects ride/drive at the
-   * media gate first, so the gate that fires for a ridden move is the
-   * host's self-powered traverse, where the host IS the actor). Two
+   * horse), whose own act is gated with its own mode (a rider hauls
+   * nothing, so the gate that fires for a ridden move is the host's,
+   * where the host IS the actor). Two
    * sub-gates:
    *   - **terrain** — the cart's passage mode (`wheeled`) must be admitted
    *     by the exit's `media`, AND the exit must be wheel-passable (the
@@ -602,9 +621,12 @@ export class LocomotionLogic extends ApiLogic {
     // belt or a lantern in hand lifts the mode one band — what sneak's
     // detection edge and stealth's attention already read.
     const clanks = MixinApi.isCarrying(mover) ? mover.gearNoise() : 0;
+    // …and a bare foot takes a band off again: a boot knocks, a sole does not.
+    const geared = clanks === 1 ? LOUDER[mode.getNoiseLevel()] : mode.getNoiseLevel();
+    const bare = chain.length === 0 && MixinApi.isFooting(mover) && mover.isBarefoot();
     return {
       modeName: mode.getName(),
-      noiseLevel: clanks === 1 ? LOUDER[mode.getNoiseLevel()] : mode.getNoiseLevel(),
+      noiseLevel: bare ? QUIETER[geared] : geared,
       bodyProfile: mode.getBodyProfile(),
       groundContact: mode.getGroundContact(),
       resolvedHostChain: chain,
@@ -647,6 +669,15 @@ export class LocomotionLogic extends ApiLogic {
       // dials; a logic singleton holds none.
       if (MixinApi.isExerting(actor)) {
         actor.exertTraverse(mode);
+      }
+      // ⭐ What the ground it came over does to its feet, and to what is on
+      // them: the same crossings, for the same reason. A body whose crossing
+      // took it out of the world (the wardrobe's door) stands on nothing.
+      const place = MixinApi.isContainable(actor) ? actor.getContainer() : null;
+      if (place && MixinApi.isFooting(actor) && MixinApi.isAdornable(place)) {
+        const floor = place.getFloor();
+        const across = place.isPlace() ? place.getLinearExtent() : null;
+        if (floor) actor.tread(floor, across ?? NOMINAL_STEP_M, mode);
       }
       // Wound limp — a severity-gated endurance drain from a locomotor
       // laceration/avulsion, composed at the same universal self-powered

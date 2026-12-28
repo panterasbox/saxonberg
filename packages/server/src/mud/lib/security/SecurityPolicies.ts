@@ -59,6 +59,17 @@ const SystemRootPolicy: SecurityPolicy = {
 };
 
 /**
+ * `NobodyActing` — the engine at work for nobody: no caller, and nobody acting
+ * behind it either (a boot, a bare unit test). Narrower than {@link
+ * SystemRootPolicy}, which a callback somebody's code scheduled also is: that
+ * callback still carries who set it going, and this refuses it.
+ */
+const NobodyActingPolicy: SecurityPolicy = {
+  name: 'NobodyActing',
+  allows: (caller) => caller === null && ExecutionContextApi.getActor() === null,
+};
+
+/**
  * SelfOnly — only the target can call itself. The frame's caller must
  * be reference-identical to the target.
  */
@@ -750,6 +761,7 @@ function SystemRootOf(...systems: string[]): SecurityPolicy {
 export const SecurityPolicies = {
   Public: PublicPolicy,
   SystemRoot: SystemRootPolicy,
+  NobodyActing: NobodyActingPolicy,
   SelfOnly: SelfOnlyPolicy,
   ApiOnly: ApiOnlyPolicy,
   SystemNamer: SystemNamerPolicy,

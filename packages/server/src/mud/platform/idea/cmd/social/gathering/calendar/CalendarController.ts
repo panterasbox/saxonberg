@@ -43,7 +43,7 @@ export default class CalendarController extends CalendarControllerBase {
   async execute(model: CalendarModel, context: CommandContext): Promise<void> {
     try {
       const holder = await this.holderOf(model, context);
-      if (holder.kind === 'own') return await this.dayAhead(holder.body, context);
+      if (holder.kind === 'own') return await this.dayAhead(holder.calendar, context);
       if (holder.kind === 'body') return await this.bodyCalendar(holder.calendar, context);
       const agenda = await this.calendarOf(holder);
       const nowMs = this.nowMs();
@@ -59,7 +59,7 @@ export default class CalendarController extends CalendarControllerBase {
   }
 
   /** ⭐ Your own calendar, led by the day ahead (one-clock D4). */
-  private async dayAhead(body: Stuff & CalendarKeeping, context: CommandContext): Promise<void> {
+  private async dayAhead(own: Stuff & CalendarKeeping, context: CommandContext): Promise<void> {
     const nowMs = this.nowMs();
     const nowS = this.nowS();
     const now = Quantity.of(nowS, 's');
@@ -81,8 +81,8 @@ export default class CalendarController extends CalendarControllerBase {
       if (place) lines.push(place);
     }
     lines.push(...(await this.holidayLines(nowS)));
-    const entries = body.getCalendar().inReadingOrder(nowMs, nowS);
-    const followed = new FollowedCalendars(await this.followedCalendars(body, nowMs));
+    const entries = own.getCalendar().inReadingOrder(nowMs, nowS);
+    const followed = new FollowedCalendars(await this.followedCalendars(own, nowMs));
     const coming = followed.coming(nowMs);
     if (entries.length === 0 && coming.length === 0) {
       lines.push({ reason: 'calendar-empty', facts: {} });
@@ -114,13 +114,13 @@ export default class CalendarController extends CalendarControllerBase {
   }
 
   /**
-   * ⭐ The calendars this body follows (front-page D9), each read from its
+   * ⭐ The calendars you follow (front-page D9), each read from its
    * holder now — a follow whose holder keeps no calendar any more is
    * skipped, never named.
    */
-  private async followedCalendars(body: Stuff & CalendarKeeping, nowMs: number): Promise<FollowedCalendar[]> {
+  private async followedCalendars(own: Stuff & CalendarKeeping, nowMs: number): Promise<FollowedCalendar[]> {
     const out: FollowedCalendar[] = [];
-    for (const path of body.calendarFollows(await this.defaultFollows())) {
+    for (const path of own.calendarFollows(await this.defaultFollows())) {
       const calendar = await this.followable(path, nowMs);
       if (calendar !== null) out.push(calendar);
     }

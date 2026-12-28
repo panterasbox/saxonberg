@@ -131,6 +131,19 @@ export class WallTime {
     };
   }
 
+  /** The date as it is said: *Saturday the 2nd of January*. Throws on a bad date. */
+  dayInWords(): string {
+    const parts = this.dateParts();
+    if (!parts) throw new Error(`WallTime: '${this.on}' is not a date`);
+    const [y, m, d] = parts;
+    const say = (o: Intl.DateTimeFormatOptions): string =>
+      new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)));
+    const nth = { zero: 'th', one: 'st', two: 'nd', few: 'rd', many: 'th', other: 'th' }[
+      new Intl.PluralRules('en-US', { type: 'ordinal' }).select(d)
+    ];
+    return `${say({ weekday: 'long' })} the ${d}${nth} of ${say({ month: 'long' })}`;
+  }
+
   /** The day of the week of the date, 0 = Sunday. Throws on a bad date. */
   weekday(): number {
     const parts = this.dateParts();

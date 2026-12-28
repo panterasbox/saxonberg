@@ -23,7 +23,7 @@
  *                 WORKS (0,-2)
  */
 
-import { Session, uniqueHandle, type SessionOptions } from "./session";
+import { Session, plain, uniqueHandle, type SessionOptions } from "./session";
 
 // ── the localities ─────────────────────────────────────────────────────────
 
@@ -154,7 +154,7 @@ export const JOB_BOARD = "/world/testbed/thing/job-board";
 /** The lamp every lit interior props. */
 export const LAMP = "/world/testbed/thing/lamp";
 /** The works' forge, basin and cistern. */
-export const FORGE = "/world/testbed/thing/forge";
+export const FORGE = "/world/testbed/thing/firebox/forge";
 export const BASIN = "/world/testbed/thing/basin";
 export const CISTERN = "/world/testbed/thing/cistern";
 /** The passage's trap. */
@@ -206,8 +206,8 @@ export const CAT = "/world/testbed/agent/cat";
  * the watchman (a watch, 12:00–18:00).
  */
 export const SLEEP = {
-  horse: "/world/testbed/agent/horse",
-  ox: "/world/testbed/agent/ox",
+  horse: "/world/testbed/agent/draft-animal/horse",
+  ox: "/world/testbed/agent/draft-animal/ox",
   cart: "/world/testbed/thing/cart",
   straw: "/world/testbed/thing/furniture/straw",
   strawYard: "/world/testbed/thing/furniture/straw-yard",
@@ -291,4 +291,26 @@ export async function standInNpc(s: Session): Promise<string> {
   const id = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1];
   if (!id) throw new Error(`standInNpc: clone said ${JSON.stringify(said)}`);
   return id;
+}
+
+/** One body's own size, as `testharness body-measure` reads it (metres, kg). */
+export interface Measured {
+  readonly body: string;
+  readonly statureM: number;
+  readonly footM: number;
+  readonly massKg: number;
+}
+
+/**
+ * ⭐ Read a body's own height, foot and mass — or, with a height and a foot,
+ * state them. Every person is born a size of their own, so a drive that
+ * compares two people, or pins a number that follows from a size, states it.
+ * `body` is `me`, a word in reach, or `#<id>`.
+ */
+export async function measure(s: Session, body: string, statureM?: number, footM?: number): Promise<Measured> {
+  const size = statureM === undefined ? "" : ` ${statureM} ${footM ?? ""}`;
+  const said = plain(await (await s.cmd(`testharness body-measure ${body}${size}`.trimEnd())).said());
+  const json = /\{.*\}/.exec(said.replace(/&quot;/g, '"'))?.[0];
+  if (!json) throw new Error(`measure: body-measure ${body} said ${JSON.stringify(said)}`);
+  return JSON.parse(json) as Measured;
 }

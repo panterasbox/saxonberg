@@ -3,7 +3,7 @@
 > **Status: PARTIAL — thin slice SHIPPED (clinical-medicine, MR !290, 2026-09).**
 > A player's own **dated events** ("red letter dates"), distinct from game-time
 > (the world's clock). The **clinical-medicine build shipped the thin slice**:
-> per-player dated entries (`CalendarMixin` on the aether implant), the medicine
+> per-player dated entries (`CalendarMixin`, kept by the Calendar app since 2026-12-27), the medicine
 > author seam (a follow-up date written on `operate`/suture), the `calendar`
 > read, and ⚠ `assess` never leaking a future date
 > ([calendar.md](../../subsystems/calendar.md)). This slate holds the full
@@ -18,8 +18,9 @@
 > program's pen). See [calendar.md](../../subsystems/calendar.md).
 > ⭐ **Following shipped (front-page build, MR !927, 2026-12):** `calendar follow|unfollow` by path or name, and a floor
 > body's elections as a calendar.
-> **Left:** per-event reminders/snooze, and any ping for a WALL entry (there
-> is no wall-clock scheduler); repeats other than weekly, and recurring
+> ⭐ **Reminders and snooze shipped (wearables, MR !933, 2026-12):** `calendar add … --remind <span>` and `calendar snooze`
+> on wall entries.
+> **Left:** repeats other than weekly, and recurring
 > GAME entries; a player writing a game-clock date (no game-date parser);
 > other PEOPLE's calendars (an NPC's, a secretary keeping another's) and
 > write-authorisation onto a person's calendar beyond your own; the
@@ -195,8 +196,8 @@ belongs with this slate's hosted-app shape.
 
 ## ⚠ The calendar does not cross to a player's other bodies (found 2026-11-29, the Exchange build)
 
-`CalendarMixin.calendarEntries` rides the body of record's snapshot, but `lib/calendar/Calendar.ts`
-has no `forkSlice_` — so a **shade** and a circle's **wire body** see an empty calendar
+A person's entries are kept by the Calendar app on their line (2026-12-27), and its fork slice carries what is
+followed and no entry — so a **shade** and a circle's **wire body** see an empty calendar
 (contacts and, since the Exchange build, the line cross by a fork slice; the calendar does not).
 Whether it should, and whether a shade's or wire body's entries come back (nothing forked merges
 back today), is this slate's question. The owner, 2026-11-29: *"note O2 on the slate"*.

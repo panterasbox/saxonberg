@@ -1,0 +1,5 @@
+# Bare `stopwatch`, running.
+facts:
+  span: text
+says: "Running: {{ span }}."
+topic: shell.result

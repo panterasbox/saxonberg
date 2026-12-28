@@ -1,0 +1,11 @@
+# A glass bottle, empty and unstoppered. Dropped on stone or boards it breaks,
+# and what it leaves is broken glass.
+class: /platform/thing/Receptacle
+data:
+  shortDescription: bottle
+  keywords: [bottle, glass]
+  longDescription: |
+    An empty bottle of clear glass with a thick foot.
+  _materialPath: /stuff/idea/material/glass/glass
+  interiorCapacity: 0.75
+  mass: 0.4

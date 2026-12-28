@@ -1,0 +1,5 @@
+# `stopwatch stop`, or a look at one that is stopped.
+facts:
+  span: text
+says: "Stopped at {{ span }}."
+topic: act.deed

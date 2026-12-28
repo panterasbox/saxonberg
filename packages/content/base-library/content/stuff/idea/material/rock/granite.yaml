@@ -23,5 +23,7 @@ data:
   # carve cost cannot be priced until rock carries what metal already
   # does — a granite heading is roughly twice a slate one.
   hardness: 200
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.7, wet: 0.45 }
   toughness: 35
   tags: ["rock", "stone", "igneous", "mixture", "crystalline", "felsic"]

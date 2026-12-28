@@ -39,6 +39,8 @@ data:
   # a hardwood bends and splinters where a casting shatters, which is
   # the whole reason a waster is made of it.
   hardness: 40
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.6, wet: 0.3 }
   toughness: 60
   # ⭐ (faces.md § The wall's exchange — the charred coat) Three figures oak had never authored, now
   # that a charred-oak row inherits them: it grows about 5 × 10⁻⁶ per kelvin

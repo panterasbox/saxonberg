@@ -1,0 +1,39 @@
+# `remove <item> carefully` — the MANNER of taking it off: a dirty thing is
+# peeled off by its inside, slower, and your hands stay clean.
+#
+# ⭐ A view of its own, tried BEFORE remove.yaml. As a free second word on
+# that one it took whatever followed the name, so `remove canvas shoes` was
+# the canvas, removed in the manner of `shoes`. Here the word itself opens
+# the slot: a line without it is not this shape, and goes on to remove.yaml.
+verbs: [remove]
+category: inventory
+controller: /platform/idea/cmd/inventory/wearing/RemoveController
+description: "Take off a worn item without touching its outside"
+help: |
+  `remove gloves carefully` peels a dirty thing off by its inside. It
+  takes three times as long as `remove gloves` and leaves your hands as
+  they were. A name with a space in it is quoted: `remove "rubber gloves"
+  carefully`.
+examples:
+  - cmd: remove gloves carefully
+    note: Slower, and your hands stay clean
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresSlotted
+  - /lib/command/validators/requiresEmbodied
+args:
+  - name: target
+    type: object
+    required: true
+    scope: "~inventory"
+    requires: WearableMixin
+    validators:
+      - /lib/command/validators/mustBeInInventory
+  # The word opens the slot and, with nothing after it, is its value.
+  - name: manner
+    type: string
+    required: true
+    prepositions: [carefully]
+    prepositionRequired: true
+    default: carefully

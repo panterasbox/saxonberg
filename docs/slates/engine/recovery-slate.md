@@ -5,7 +5,7 @@
 > that practises, hygiene + sepsis, the mend spell, labour-priced care, and
 > scars + re-injury. Durable behaviour is in
 > [harm.md](../../subsystems/harm.md) / [vitals.md](../../subsystems/vitals.md).
-> **Left:** the deferred lens-tails, each now its own slate — prosthetics → [augmentation-slate](./augmentation-slate.md) · the absent body → [absent-body-slate](./absent-body-slate.md) · surgery + blood (transfusion / donation) → the [clinical-medicine-slate](../trades/clinical-medicine-slate.md) umbrella (which pulls in [blood-slate](./blood-slate.md) for the deep blood economy).
+> **Left:** the deferred lens-tails, each now its own slate — prosthetics → [augmentation-slate](./augmentation-slate.md) · the absent body → [absent-body-slate](./absent-body-slate.md) · surgery + blood (transfusion / donation) → the [clinical-medicine-slate](../trades/clinical-medicine-slate.md) umbrella (which pulls in [blood-slate](./blood-slate.md) for the deep blood economy) · whether a sprain limps (§ the last).
 > **Size:** a build — the remainder (surgery + blood, one build) plus small tails.
 
 ⭐ **The next build is surgery + blood** (user direction, 2026-09-24),
@@ -314,3 +314,9 @@ Physiology's proof, made concrete and lens-maxed:
   [chronicle.md](../../subsystems/chronicle.md) (L3 scars)
 - Live now: `ConditionCatalogue` (self-warm, boot manifest); the shipped
   medic loop (`treat`/`bind`/`dress`/`rinse`/`undress`/`assess`)
+
+## A turned ankle does not limp (from wearables, MR !933, 2026-12-27)
+
+A `sprain` hurts and wants rest, and lowers no capacity, so a person walks on it at no cost
+([harm.md](../../subsystems/harm.md) § *The couplings*). A hoof's bruise does lame. Whether a sprain should, and how much, is
+open.

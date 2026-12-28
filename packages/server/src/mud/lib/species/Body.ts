@@ -97,6 +97,13 @@ const PORT_MEDIA_DEFAULT: Readonly<Record<string, readonly string[]>> = {
 /** The angle a person's eyes watch together, degrees — the watched share's reference (D11). */
 export const PERSON_WATCH_DEG = 190;
 
+/** What a piece's claimed slots go over, on one body. */
+export interface SlotCover {
+  readonly parts: readonly string[];
+  /** How much of that is what the body stands on: `all` of it, for a shoe. */
+  readonly stoodOn: 'all' | 'some' | 'none';
+}
+
 /** A lung that authors no volume holds an adult's, liters, at the plan's base mass (D10). */
 const DEFAULT_LUNG_VOLUME_L = 6;
 
@@ -105,8 +112,13 @@ export class Body {
   private readonly byKey: ReadonlyMap<string, BodyPart>;
   private readonly conduitKeys: ReadonlySet<string>;
   private readonly slots: readonly SlotSpec[];
+  /** The plan's slots this body has not got: a module closed them. */
+  private readonly closed: readonly string[];
+  /** The slots this body's own modules brought. */
+  private readonly moduleSlots: readonly SlotSpec[];
   private surfaceFractions: Map<string, number> | null = null;
   private tissues: ResolvedTissue[] | null = null;
+  private standing: readonly string[] | null = null;
 
   /**
    * Expand `spec`'s modules (plus `deltas`) into parts. `modules` resolves
@@ -119,8 +131,6 @@ export class Body {
     modules: (path: string) => BodyModule,
     deltas: readonly BodyDelta[] = [],
   ) {
-    this.slots = spec.slots ?? [];
-
     const refs: ModuleRef[] = [...spec.modules];
     const scale = new Map<string, number>();
     for (const d of deltas) {
@@ -176,6 +186,13 @@ export class Body {
         throw new Error(`Body: part '${p.key}' hangs from '${p.parent}', which this body does not have`);
       }
     }
+    this.moduleSlots = Body.slotsOf(instances);
+    // ⭐ A slot over parts that a dressed module now hangs below is no slot of
+    // this body's: nothing made for a foot goes on over a hoof.
+    const capped = new Set(instances.filter((i) => i.mod.slots.length > 0).map((i) => i.ref.at));
+    const isClosed = (s: SlotSpec): boolean => !!s.covers?.length && s.covers.every((k) => capped.has(k));
+    this.closed = (spec.slots ?? []).filter(isClosed).map((s) => s.name);
+    this.slots = [...(spec.slots ?? []).filter((s) => !isClosed(s)), ...this.moduleSlots];
     this.parts = out;
     this.byKey = new Map(out.map((p) => [p.key, p]));
     const conduits = new Set<string>();
@@ -189,6 +206,28 @@ export class Body {
       const outside = outsideOf.get(p.key);
       if (outside && !this.isInterior(p.key)) p.integument = outside;
     }
+  }
+
+  /**
+   * Each instance's own slots, named for which one it is: what tells its key
+   * from its siblings' (`hoof:left`, `hoof:front-left`), or nothing when it is
+   * the only one.
+   */
+  private static slotsOf(instances: readonly { mod: BodyModule; as: string }[]): SlotSpec[] {
+    const out: SlotSpec[] = [];
+    for (const { mod, as } of instances) {
+      if (mod.slots.length === 0) continue;
+      const siblings = instances.filter((i) => i.mod === mod).map((i) => i.as.split('.'));
+      const which = as
+        .split('.')
+        .filter((seg, n) => siblings.some((s) => s[n] !== seg))
+        .map((seg) => seg.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase())
+        .join('-');
+      for (const slot of mod.slots) {
+        out.push({ ...slot, name: which === '' ? slot.name : `${slot.name}:${which}`, bodyPart: as, covers: [as] });
+      }
+    }
+    return out;
   }
 
   /** `over` layered on `base`, layer by layer (a layer's own fields merged). */
@@ -487,7 +526,73 @@ export class Body {
     return this.byKey.get(partKey)?.integument ?? null;
   }
 
+  /**
+   * ⭐ What this body stands on: the last parts below each limb that serves
+   * locomotion, or the limb itself when nothing is below it (a biped's feet;
+   * a horse's hooves; a dog's legs).
+   */
+  public standingParts(): readonly string[] {
+    if (this.standing === null) {
+      const lowest = (key: string): string[] => {
+        const below = this.parts.filter((p) => p.parent === key);
+        return below.length > 0 ? below.flatMap((p) => lowest(p.key)) : [key];
+      };
+      const limbs = this.parts.filter((p) => (p.serves ?? []).includes('locomotion'));
+      this.standing = [...new Set(limbs.flatMap((leg) => lowest(leg.key)))];
+    }
+    return this.standing;
+  }
+
   // ---- slots ----
+
+  /** Does a piece claiming `slots` want one that others of this shape have and this body has not (a shoe, over a hoof)? */
+  public closes(slots: readonly string[]): boolean {
+    return this.closed.some((name) => slots.includes(name));
+  }
+
+  /** Per list of slot names ever asked about: a body never changes, so an answer about it never does. */
+  private readonly over = new WeakMap<readonly string[], SlotCover>();
+
+  /** ⭐ What something claiming `slots` goes over, on this body. */
+  public coverOf(slots: readonly string[]): SlotCover {
+    let cover = this.over.get(slots);
+    if (cover === undefined) {
+      const parts = this.slots.filter((s) => slots.includes(s.name)).flatMap((s) => s.covers ?? []);
+      const stoodOn = parts.filter((p) => this.standingParts().includes(p)).length;
+      cover = { parts, stoodOn: stoodOn === 0 ? 'none' : stoodOn === parts.length ? 'all' : 'some' };
+      this.over.set(slots, cover);
+    }
+    return cover;
+  }
+
+  /**
+   * ⭐ Every slot this body has: its plan's, less any a module closed, and the
+   * ones its modules brought. A body's slots are asked here, never of the plan.
+   */
+  public getSlots(): readonly SlotSpec[] {
+    return this.slots;
+  }
+
+  /** The slot `partKey`'s own module brought with it (a hoof's), or `null`. */
+  public moduleSlotAt(partKey: string): SlotSpec | null {
+    return this.moduleSlots.find((s) => s.bodyPart === partKey) ?? null;
+  }
+
+  /** ⭐ What this body stands on when it is hooves: their kind (`hoof`, `cloven-hoof`), else `null`. */
+  public hoofKind(): string | null {
+    return this.moduleSlotAt(this.standingParts()[0] ?? '')?.name.split(':')[0] ?? null;
+  }
+
+  /**
+   * Which of what it stands on `part` is, as a farrier says it: *near fore*.
+   * On two feet the side is all there is, and `noun` is said after it: *near
+   * hoof*.
+   */
+  public whichFoot(part: string, noun = ''): string {
+    const side = /left/i.test(part) ? 'near' : 'off';
+    const end = /front/i.test(part) ? 'fore' : /rear/i.test(part) ? 'hind' : noun;
+    return end === '' ? side : `${side} ${end}`;
+  }
 
   /** Slots located at (attached to / enabled by) the part. */
   public getSlotsAt(partKey: string): readonly SlotSpec[] {

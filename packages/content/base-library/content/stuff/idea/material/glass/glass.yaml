@@ -25,7 +25,11 @@ data:
   # until the ranged build needed to ask whether a vessel breaks; the
   # values are the honest ones, not ones tuned to make a flask break.
   hardness: 550
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.4, wet: 0.1 }
   toughness: 0.5
+  # Dropped, it lies in pieces; salvaged or melted, it is a lump of cullet.
+  brokenTemplate: /stuff/thing/broken-glass
   # ⭐ Soda-lime glass MELTS far below any of its parts — pure silica
   # softens near 1900 K, but the soda (the ash's flux) and the lime drop
   # the working liquidus to ~1300 K; that collapse IS the batch, and it is

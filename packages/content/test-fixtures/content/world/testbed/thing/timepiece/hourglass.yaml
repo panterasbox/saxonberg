@@ -1,0 +1,11 @@
+# An hourglass with ten minutes of sand in it. ⚠ TEST-ONLY.
+extends: /stuff/thing/kind/timepiece
+class: /platform/thing/Hourglass
+data:
+  shortDescription: hourglass
+  keywords: [hourglass, sandglass, sand, glass]
+  longDescription: Two bulbs of clear glass in a turned oak frame, with fine pale sand in them.
+  # Ten real minutes from one bulb to the other.
+  intervalS: 600
+  _materialPath: /stuff/idea/material/glass/glass
+  mass: 0.4

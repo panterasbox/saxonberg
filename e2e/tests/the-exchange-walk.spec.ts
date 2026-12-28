@@ -54,7 +54,7 @@ test.describe('the Exchange build, in a browser', () => {
 
       // ── 1. `apps`: the line, through the Hollis Pal; the store with its prices ──
       const apps = await sayAwaiting(A, 'apps', /Your line, through your Hollis Pal/);
-      expect(apps).toMatch(/Installed: Messages, Wallet, Calendar, Forums/);
+      expect(apps).toMatch(/Installed: Messages, Wallet, Calendar, Clock, Forums/);
       expect(apps).toMatch(/testbed-notes \(10z, yours to keep\)/);
 
       // ── 2. `which`: Messages, on your line, through your Hollis Pal; the card's section ──

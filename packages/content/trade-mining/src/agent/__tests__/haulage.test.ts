@@ -19,8 +19,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { effectiveRow, inheritanceIndex } from '@saxonberg/server/pack-roots';
 
 const PACK = fileURLToPath(new URL('../../../', import.meta.url));
+const index = inheritanceIndex();
 
 function row(rel: string): Record<string, unknown> {
   const file = `${PACK}content/${rel}`;
@@ -80,8 +82,8 @@ describe('the two functional species', () => {
     for (const rel of [PONY_SPECIES, CANARY_SPECIES]) {
       const r = row(rel);
       // A kept animal: its class is a domesticate's, named over its sleep
-      // kind's (species W1; the kind still gives it the rest, organism-sleep D13).
-      expect(r.class).toBe('/platform/idea/species/Domesticate');
+      // kind's or given by it (the pony's `equine`), so read through its kinds.
+      expect(effectiveRow(`/${rel.replace(/\.yaml$/, '')}`, index.rows).class).toBe('/platform/idea/species/Domesticate');
       expect(String(r.extends)).toMatch(/^\/stuff\/idea\/species\/kind\//);
       // The path is the commons'; the file is the trade's. Relocating one
       // later is a file move plus a title-claim edit — no path changes,

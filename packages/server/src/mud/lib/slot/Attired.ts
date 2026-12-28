@@ -64,6 +64,8 @@ import { Mixins } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
+import type { Containable } from '../spatial/Containable';
+import { FIT_SAYS_NOTHING_BELOW } from './SizeChart';
 import type { Wearable } from './Wearable';
 import type { Graded } from '../craft/Graded';
 import { GRADE_BANDS } from '../craft/Grade';
@@ -81,8 +83,34 @@ import { Impression, type ImpressionClause } from './Impression';
 import { SOIL_BANDS } from '../cleanliness/Soilable';
 import { Quantity } from '../quantity';
 import { AppApi } from '../../api/app';
+import { ContainmentApi } from '../../api/containment';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { AppSettingKeys } from '../config/AppSettings';
 import type { Body } from '../species/Body';
+
+/** Whose `body` is, as `by` stands to it: a person's is their own, a beast's whoever's name is on it. */
+function ownerOfBody(body: Stuff, by: Stuff): 'them' | 'nobody' | 'somebody-else' {
+  if (body.stuffId === by.stuffId) return 'them';
+  if (!MixinApi.isOrganism(body) || body.isPerson()) return 'somebody-else';
+  const owner = MixinApi.isChattel(body) ? body.stampedOwner() : null;
+  if (owner === null) return 'nobody';
+  const theirs = (owner.kind === 'player' || owner.kind === 'organization') && owner.templatePath === by.getIdentityPath();
+  return theirs ? 'them' : 'somebody-else';
+}
+
+/** Whoever is acting, named as the one it is done for, on a body they may have it done to. */
+const ByWhoeverMayFitIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.ActorSubject(2),
+    SecurityPolicies.Custom((_caller, body, _method, args) => (body as Attired).mayBeFittedBy(args![2] as Stuff).ok, 'MayFitIt'),
+  ),
+);
+
+/** Whether somebody may have a thing fastened to a body, and the reason when they may not. */
+export type MayFit = { ok: true } | { ok: false; reason: 'not-yours' | 'theirs-to-order' };
 
 /** What a body wearing things can be asked. */
 export interface Attired {
@@ -190,6 +218,28 @@ export interface Attired {
   /** The foot sites — the leaf parts below what serves locomotion (a
    * biped's feet; a quadruped's legs, which have no foot part). */
   footSites(): string[];
+  /** The foot sites it has with nothing on them, near fore first. */
+  bareFootSites(): string[];
+  /**
+   * ⭐ Where on its feet `item` is wanted most: the slot of a bare one, near
+   * fore first, else of the one whose piece has worked loosest. `null` when it
+   * goes on none of them, or everything there sits fast.
+   */
+  footSlotFor(item: Stuff & Slottable): string | null;
+  /**
+   * ⭐ May `by` have something fastened to this body, or taken off it, by their
+   * own hand or one they pay? Their own body, and a beast that is theirs or
+   * nobody's. Never another person's: nobody can say yes for them, and the
+   * reason says it is theirs to ask for.
+   */
+  mayBeFittedBy(by: Stuff): MayFit;
+  /**
+   * ⭐ Put `item` in `slot` in place of what is there, for `by`, who is acting
+   * and may ({@link mayBeFittedBy}); what came off, or `null`. What comes off
+   * is its owner's, never the fitter's: in `by`'s hands off a body or a beast
+   * of theirs, else set down beside it.
+   */
+  reseat(item: Stuff & Slottable & Containable, slot: string, by: Stuff): (Stuff & Slottable) | null;
   /** The trunk part — the root of the body plan (`body.torso`). */
   trunkSite(): string | null;
   /**
@@ -384,7 +434,8 @@ function impressionAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   // that a chair is slotted and wears nothing.
   if (!MixinApi.isAttired(host)) return text;
   if (!bodyPlanOf(host)) return text;
-  const stack = host.wornStack();
+  // What is nailed to a hoof is not dress: a horse in four shoes is not dressed.
+  const stack = host.wornStack().filter((w) => ![...w.occupiedSlots().values()].flat().some((slot) => isModuleSlot(host, slot)));
   if (stack.length === 0) return text;
   const clauses = impressionClauses(stack);
   if (clauses.length === 0) return text;
@@ -407,6 +458,12 @@ function bodyPlanOf(host: Stuff): Body | null {
   // so a variant's or a stage's parts are the parts every walk sees.
   if (!MixinApi.isOrganism(host)) return null;
   return host.getBody();
+}
+
+/** Is `slot` one a body module brought (a hoof's)? */
+function isModuleSlot(host: Stuff & Attired, slot: string): boolean {
+  const body = bodyPlanOf(host);
+  return body?.getParts().some((p) => body.moduleSlotAt(p.key)?.name === slot) ?? false;
 }
 
 /**
@@ -558,7 +615,7 @@ function readConcealmentOffset(host: Stuff & Slotted & Attired): number {
 const WORN_BULK_SLOTS: readonly string[] = ['back', 'torso'];
 
 export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class AttiredMixin extends Base {
+  class AttiredMixin extends Base {
     /*
      * ⚠⚠ The initializer MUST widen to `string`. Writing
      * `static _mixinName: 'AttiredMixin' = …` — or `= Mixins.Attired`,
@@ -877,16 +934,50 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public footSites(): string[] {
-      const plan = bodyPlanOf(this as unknown as Stuff);
-      if (!plan) return [];
-      const parts = plan.getParts();
-      const out: string[] = [];
-      for (const leg of parts) {
-        if (!(leg.serves ?? []).includes('locomotion')) continue;
-        const feet = parts.filter((p) => p.parent === leg.key).map((p) => p.key);
-        out.push(...(feet.length > 0 ? feet : [leg.key]));
+      return [...(bodyPlanOf(this as unknown as Stuff)?.standingParts() ?? [])];
+    }
+
+    public bareFootSites(this: Stuff & Slotted & Attired): string[] {
+      const has = (foot: string): boolean => !MixinApi.isVitals(this) || this.getPart(foot)?.missing !== true;
+      return this.footSites().filter((foot) => has(foot) && this.outermostAt(foot) === null);
+    }
+
+    public footSlotFor(this: Stuff & Slotted & Attired, item: Stuff & Slottable): string | null {
+      const body = bodyPlanOf(this);
+      if (body === null) return null;
+      const looseness = (slot: string): number => {
+        const [on] = this.getOccupants(slot);
+        return on === undefined ? 1 : MixinApi.isWearable(on) ? on.fitOn(this).looseness : 0;
+      };
+      const slots = new Set(this.footSites().flatMap((foot) => body.getSlotsCovering(foot).map((s) => s.name)));
+      const [best] = [...slots]
+        .filter((slot) => this.canOccupy(item, slot))
+        .map((slot) => ({ slot, loose: looseness(slot) }))
+        .sort((a, b) => b.loose - a.loose);
+      return best !== undefined && best.loose > FIT_SAYS_NOTHING_BELOW ? best.slot : null;
+    }
+
+    public mayBeFittedBy(this: Stuff & Attired, by: Stuff): MayFit {
+      if (ownerOfBody(this, by) !== 'somebody-else') return { ok: true };
+      return { ok: false, reason: MixinApi.isOrganism(this) && this.isPerson() ? 'theirs-to-order' : 'not-yours' };
+    }
+
+    @CallSecurity(ByWhoeverMayFitIt)
+    public reseat(
+      this: Stuff & Slotted & Attired,
+      item: Stuff & Slottable & Containable,
+      slot: string,
+      by: Stuff,
+    ): (Stuff & Slottable) | null {
+      const off = [...this.getOccupants(slot)].find((on) => on.stuffId !== item.stuffId) ?? null;
+      if (off !== null) this.vacate(slot, off);
+      this.seatInSlots(item, [slot]);
+      if (off !== null && MixinApi.isContainable(off)) {
+        const beside = MixinApi.isContainable(this) ? this.getContainer() : null;
+        const to = ownerOfBody(this, by) === 'them' && MixinApi.isContainer(by) ? by : beside;
+        if (to !== null) ContainmentApi.move(off, to);
       }
-      return out;
+      return off;
     }
 
     public trunkSite(): string | null {
@@ -906,14 +997,24 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         : [];
     }
 
-    public insulationAt(this: Stuff & Slotted & Attired, partKey: string): Quantity<'clo'> {
-      const self = this as unknown as Stuff;
+    public insulationAt(partKey: string): Quantity<'clo'> {
+      return Quantity.of(this.cloOver(partKey, new Map()), 'clo');
+    }
+
+    /**
+     * The clo over one part. `loose` holds how loose each layer hangs, filled as
+     * it is measured: a coat over five parts is one coat on one body, and is
+     * held against them once a reckoning.
+     */
+    private cloOver(partKey: string, loose: Map<Stuff, number>): number {
+      const self = this as unknown as Stuff & Slotted & Attired;
       const penalty = dial(
         AppSettingKeys.textilesFitLoosenessCloPenalty,
         LOOSENESS_CLO_PENALTY,
       );
       let clo = 0;
-      for (const layer of this.coveringAt(partKey)) {
+      const layers = self.coveringAt(partKey) as readonly Stuff[];
+      for (const layer of layers) {
         const asStuff = layer as unknown as Stuff;
         if (!MixinApi.isWearable(asStuff)) continue;
         // ⭐ A loose garment leaves air GAPS, and a gap convects the
@@ -921,8 +1022,9 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         // consequence, and it needs the wearer — which is why the
         // penalty lands here rather than inside `getClo()`, whose whole
         // point is being wearer-free.
-        const fit = asStuff.fitOn(self);
-        const factor = Math.max(0, 1 - fit.looseness * penalty);
+        const looseness = loose.get(asStuff) ?? asStuff.fitOn(self, layers).looseness;
+        loose.set(asStuff, looseness);
+        const factor = Math.max(0, 1 - looseness * penalty);
         // ⭐ And the still air the layer holds against the body (the soak
         // lane, 2026-11-26) — most of what a garment is worth, and like the
         // fit it needs the WEARER, so it lands here and never in the
@@ -934,7 +1036,7 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         const enclosed = dial(AppSettingKeys.textilesCloEnclosedAir, ENCLOSED_AIR_CLO) * Math.max(0, 1 - wet);
         clo += (asStuff.getClo().rawValue() + enclosed) * factor;
       }
-      return Quantity.of(clo, 'clo');
+      return clo;
     }
 
     public surfaceShareOf(
@@ -955,16 +1057,17 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       return leaves.filter((k) => parts(k)).length / leaves.length;
     }
 
-    public bodyInsulation(this: Stuff & Slotted & Attired): Quantity<'clo'> {
+    public bodyInsulation(): Quantity<'clo'> {
       const self = this as unknown as Stuff & Slotted;
       const plan = bodyPlanOf(self);
       if (!plan) return Quantity.of(0, 'clo');
       let total = 0;
+      const loose = new Map<Stuff, number>();
       for (const part of plan.getParts()) {
         if (plan.isInterior(part.key)) continue;
         const share = plan.getPartSurfaceFraction(part.key);
         if (!(share > 0)) continue;
-        total += share * this.insulationAt(part.key).rawValue();
+        total += share * this.cloOver(part.key, loose);
       }
       return Quantity.of(total, 'clo');
     }
@@ -1111,5 +1214,6 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       return false;
     }
-  };
+  }
+  return AttiredMixin;
 }

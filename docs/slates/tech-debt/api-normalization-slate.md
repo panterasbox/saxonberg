@@ -1037,8 +1037,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    `look`, the sign, `CommandGiver`, Avatar, and `Stuff.ts`'s on-air read (a livestream predicate named in the base
    class). W7 declined a finder (*it would be `getHostedApps().find`*); a host-side `hostedApp(predicate)` on
    `AetherHostMixin` is the candidate unification. `BroadcastMixin` now keeps twelve persisted fields on its one host,
-   `RodneyApp`. Beside it, the calendar's entries still sit on the body (`CalendarMixin`) while its verbs are
-   `CalendarApp`'s — the same move, deferred.
+   `RodneyApp`. The calendar's entries made the same move, onto `CalendarApp`, with the wearables build.
 
 ## 8.12 Row folders (2026-12-06) — [templates.md](../../subsystems/templates.md) § A folder is a family
 
@@ -1108,3 +1107,10 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    the caller audit at the constant.
 5. **`ForumsLogic` throws bare `Error`s** for *argument board* (and the remaining non-lock refusals) where a `Refusal`
    worded by a reason row is the convention. W4 converted *locked*; the rest is the pass's.
+
+## 8.16 Wearables (2026-12-27) — [retail.md](../../subsystems/retail.md), [footing.md](../../subsystems/footing.md)
+
+1. **A pack cannot bring a kind of service.** `SERVICE_KINDS` is a kernel list and `Tariff` switches on it, one plan method
+   a kind; the wearables build added two arms (`commission`, `shoeing`). A second shoemaker or farrier is rows; a new KIND
+   (engraving, a portrait sitting) is a kernel change. The shape wanted is the house-rule subject's
+   (`lib/governance/NormSubject`): the thing that can do it declares it.

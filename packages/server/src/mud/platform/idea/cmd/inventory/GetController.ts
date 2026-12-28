@@ -530,6 +530,7 @@ export default class GetController extends CommandController<GetModel> {
     // player-pocketable through this path.
     if (
       MixinApi.isHazard(operand) &&
+      !operand.isStanding() && // broken glass is anybody's to pick up
       operand.isArmed() &&
       operand.getPlacedBy() &&
       operand.getPlacedBy() !== giver.getIdentityPath()

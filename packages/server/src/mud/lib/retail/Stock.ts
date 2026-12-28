@@ -49,6 +49,9 @@ import { StuffApi } from "../../api/stuff";
 import type { Stuff } from "../stuff/Stuff";
 import type { Container } from "../spatial/Container";
 import type { Containable } from "../spatial/Containable";
+import type { Wearable } from "../slot/Wearable";
+import { SAID_WITH_AN } from "../slot/SizeChart";
+import type Species from "../species/Species";
 import type { FieldMeta } from "../mixin";
 import type { Store } from "../storage/Store";
 import { AppApi } from "../../api/app";
@@ -108,6 +111,23 @@ export interface StockLine {
    * never authored: see {@link Stock.bidFor}. Absent: the house buys none.
    */
   buys?: boolean;
+  /**
+   * ⭐ The sizes this line is stocked in (`['1', … '5']`), for clothes and
+   * shoes: `par` of EACH, for each people it is cut for, minted to that size.
+   * Every size asks the one price. Absent: one unsized pile, as any good.
+   */
+  sizes?: string[];
+  /**
+   * The peoples a sized line is cut for (species paths). Absent: the people
+   * its body plan's unsized stock is cut for.
+   */
+  cutFor?: string[];
+}
+
+/** One size of one people on a sized line; `people` is `null` for the usual one. */
+interface StockRun {
+  people: string | null;
+  size: string;
 }
 
 /**
@@ -204,6 +224,14 @@ export default class Stock extends StockBase {
         if (raw && retired in raw) {
           throw new Error(`Stock.stockLines '${at}': '${retired}:' is retired — write from: { ${retired === "source" ? "store" : "supplier"}: … }`);
         }
+      }
+      if (raw?.sizes !== undefined) {
+        if (!Array.isArray(raw.sizes) || raw.sizes.length === 0) throw new Error(`Stock.stockLines '${at}': sizes: lists the sizes it comes in`);
+        // Only what the shop itself mints is cut to a size here.
+        if (raw.from) throw new Error(`Stock.stockLines '${at}': a line in sizes is an import — it names no from:`);
+        raw.sizes = raw.sizes.map(String);
+      } else if (raw?.cutFor !== undefined) {
+        throw new Error(`Stock.stockLines '${at}': cutFor: says whose sizes a line comes in — give it sizes:`);
       }
       const from = raw?.from as Record<string, unknown> | undefined;
       if (from === undefined || from === null) continue;
@@ -344,7 +372,7 @@ export default class Stock extends StockBase {
         return Math.min(1, Math.max(0, 1 - days / horizon));
       }
     }
-    return 1 - (this.onHand(line.itemTemplatePath) + added) / line.par;
+    return 1 - (this.onHand(line.itemTemplatePath) + added) / (line.par * Math.max(1, this.runsOf(line).length));
   }
 
   /**
@@ -494,7 +522,7 @@ export default class Stock extends StockBase {
 
   /** The sale, before the counter's voice is put around it. */
   private async sellUnvoiced(sale: SaleRequest): Promise<SaleOutcome> {
-    const { buyer, word } = sale;
+    const { buyer, word, size } = sale;
     // Attendant: a store with a counter refuses when it's closed. The
     // operator is brought current FIRST — its roster, and its closed sign
     // (economic bootstrap D16) — so a cold venue's first customer meets
@@ -512,6 +540,9 @@ export default class Stock extends StockBase {
     // anything is brought up, resolved or settled (eternal-city D1).
     const trade = await this.tradeRefusal(sale);
     if (trade) return trade;
+    const sized = this.sizedLineFor(word);
+    if (sized !== null) return this.sellSized(sale, sized);
+    if (size !== undefined && this.offers(word)) throw this.noSuchSize(size, word);
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
     // shelf holding fewer than the count asked for asks the store for the
     // rest before the counter sells, or says it is out. ⚠ Past one piece
@@ -541,13 +572,7 @@ export default class Stock extends StockBase {
     // (the fishing drive, live, run 2 — every new tackle line is `par: 1`).
     // ⭐ The last one is in another buyer's hands right now (money-sweep D3).
     if (this.resolveBuy(word, true) !== null) throw new Refusal("sold-just-now");
-    if (this.carriesLine(word)) {
-      return this.refused(
-        Mml.compose`The shelf is bare of "${word}". It is sold here — there is just none of it today.`,
-        "sold-out",
-        word,
-      );
-    }
+    if (this.carriesLine(word)) return this.soldOut(word);
     const priced = this.pricedKeyFor(word);
     if (priced !== null) {
       const leaf = priced.slice(priced.lastIndexOf("/") + 1);
@@ -558,6 +583,134 @@ export default class Stock extends StockBase {
       );
     }
     return this.refused(Mml.compose`"${word}" isn't for sale here.`, "not-on-shelf", word);
+  }
+
+  /** The house sells it, and has none today. */
+  private soldOut(word: string): SaleOutcome {
+    return this.refused(
+      Mml.compose`The shelf is bare of "${word}". It is sold here — there is just none of it today.`,
+      "sold-out",
+      word,
+    );
+  }
+
+  /* ──────────────── sizes ──────────────── */
+
+  /** The line in sizes `word` names — by a piece on the shelf first, as any good — or null. */
+  private sizedLineFor(word: string): StockLine | null {
+    const path = this.resolveBuy(word, true)?.getTemplatePath() ?? "";
+    const line = this.lineFor(path) ?? this.lineForWord(word);
+    return line?.sizes ? line : null;
+  }
+
+  /**
+   * Sell off a line in sizes: the size asked for, or the one in stock nearest
+   * the buyer's own body — always among those cut for the buyer's people.
+   */
+  private async sellSized(sale: SaleRequest, line: StockLine): Promise<SaleOutcome> {
+    const { buyer, word } = sale;
+    const cut = this.peoplesOf(line);
+    const own = MixinApi.isOrganism(buyer) ? buyer.getSpeciesPath() : null;
+    if (own !== null && cut.length > 0 && !cut.includes(own)) {
+      throw new Refusal("nothing-cut-for-you", { people: GrammarApi.phrase(this.kindName(buyer), "indefinite").render() });
+    }
+    const asked = sale.size === undefined ? undefined : this.sizeNamed(line, sale.size);
+    if (sale.size !== undefined && asked === undefined) throw this.noSuchSize(sale.size, word, line);
+    const pieces = this.shelfOf(line.itemTemplatePath).filter(
+      (item) => (own === null || item.cutForPeople() === own) && (asked === undefined || item.sizeLabel() === asked),
+    );
+    const free = pieces.filter((item) => this.unclaimedPieces(item) > 0);
+    if (free.length > 0) {
+      const off = (item: Stuff & Wearable): number => item.fitOn(buyer).distance;
+      return this.sellShelfGood(sale, free.reduce((best, item) => (off(item) < off(best) ? item : best)));
+    }
+    const listed = asked === undefined ? this.resolveConsigned(word) : null;
+    if (listed) return this.sellListing(sale, listed);
+    if (pieces.length > 0) throw new Refusal("sold-just-now");
+    if (asked !== undefined) throw new Refusal("sold-out-in-size", { good: word, size: `${SAID_WITH_AN.test(asked) ? "an" : "a"} ${asked}` });
+    return this.soldOut(word);
+  }
+
+  /** The size of a line a typed word names, by the one naming rule. */
+  private sizeNamed(line: StockLine, word: string): string | undefined {
+    const answer = GrammarApi.nameAmong(word, (line.sizes ?? []).map((size) => ({ value: size, keywords: [size.toLowerCase()], title: size })));
+    return answer.kind === "one" ? answer.one : undefined;
+  }
+
+  /** What `buyer`'s people are called. */
+  private kindName(buyer: Stuff): string {
+    return (MixinApi.isOrganism(buyer) ? buyer.getSpecies()?.getCommonNames()[0] : undefined) ?? buyer.getPresentation();
+  }
+
+  /** There is no such size of it — and, of a line in sizes, which there are. */
+  private noSuchSize(size: string, word: string, line?: StockLine): Refusal {
+    const leaf = (line ?? this.lineForWord(word))?.itemTemplatePath.split("/").pop();
+    const good = leaf?.replace(/[-_]/g, " ") ?? word;
+    return new Refusal("no-such-size", { size, good, ...(line ? { run: this.runWords(line, " to ") } : {}) });
+  }
+
+  /** The house's own wearable pieces of a good on the shelf — nothing consigned. */
+  private shelfOf(itemTemplatePath: string): (Stuff & Containable & Wearable)[] {
+    return this.offeredItems().filter(
+      (item): item is Stuff & Containable & Wearable =>
+        item.getTemplatePath() === itemTemplatePath &&
+        MixinApi.isWearable(item) &&
+        !(MixinApi.isChattel(item) && this.listingFor(item.getChattelId()) !== null),
+    );
+  }
+
+  /** The peoples a sized line is cut for: as it says, else as what is on the shelf was cut. */
+  private peoplesOf(line: StockLine): readonly string[] {
+    return line.cutFor ?? [...new Set(this.shelfOf(line.itemTemplatePath).map((item) => item.cutForPeople()))];
+  }
+
+  /** Every size of every people a line is stocked in; none for an unsized one. */
+  private runsOf(line: StockLine): StockRun[] {
+    const peoples: readonly (string | null)[] = line.cutFor ?? [null];
+    return peoples.flatMap((people) => (line.sizes ?? []).map((size) => ({ people, size })));
+  }
+
+  /** A sized line's run in words: `1–5`. */
+  private runWords(line: StockLine, between?: string): string {
+    const sizes = line.sizes ?? [];
+    const chart =
+      this.shelfOf(line.itemTemplatePath)[0]?.sizeChart() ??
+      StuffApi.findByTemplatePath<Species>(line.cutFor?.[0] ?? "")?.getBodyPlan()?.getSizeChart();
+    return chart ? chart.run(sizes, between) : sizes.join(", ");
+  }
+
+  /** Which size of which people a piece off a sized line is; `""` off any other. */
+  private runKey(item: Stuff): string {
+    if (!this.lineFor(item.getTemplatePath() ?? "")?.sizes || !MixinApi.isWearable(item)) return "";
+    return `${item.cutForPeople()}|${item.sizeLabel() ?? ""}`;
+  }
+
+  /**
+   * Bring one size of a line up to par, each piece cut to it as it is minted.
+   * ⚠ The shelf is counted again as each piece is ready: a jump of the clock
+   * runs many sweeps at once, and each would otherwise fill the same gap.
+   */
+  private async mintRun(line: StockLine, run: StockRun): Promise<void> {
+    // A size is read back beside its people's average, so they stand first.
+    if (run.people !== null) await StuffApi.singleton(run.people);
+    const short = (): boolean =>
+      this.shelfOf(line.itemTemplatePath).filter(
+        (item) => item.sizeLabel() === run.size && (run.people === null || item.cutForPeople() === run.people),
+      ).length < line.par;
+    while (short()) {
+      const item = await StuffApi.clone<Stuff & Containable>(line.itemTemplatePath);
+      if (!MixinApi.isWearable(item)) {
+        StuffApi.destruct(item);
+        throw new Error(`Stock.stockLines '${line.itemTemplatePath}': sizes are for what is worn`);
+      }
+      await item.cutToBand(run.people, run.size);
+      if (item.sizeLabel() !== run.size) {
+        StuffApi.destruct(item);
+        throw new Error(`Stock.stockLines '${line.itemTemplatePath}': it comes in no size (it covers nothing)`);
+      }
+      if (short()) ContainmentApi.move(item, this as unknown as Stuff & Container);
+      else StuffApi.destruct(item);
+    }
   }
 
   /**
@@ -613,7 +766,7 @@ export default class Stock extends StockBase {
    */
   private async sellWhereItLies(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
     // A good sold where it lies is one piece (a boat): no count over one.
-    const counted = this.countRefusal(sale);
+    const counted = this.singleRefusal(sale);
     if (counted !== null) throw counted;
     const { word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
@@ -667,9 +820,12 @@ export default class Stock extends StockBase {
     if (price == null) return this.refused(Mml.compose`${Mml.thing(shelfGood)} isn't for sale.`, "not-priced", sale.word);
     // The pieces of this good on the shelf no sale in flight holds — never a
     // consigned one (a listing is the consignor's and sells at their ask).
+    // A count is all of one size, the size of the piece picked.
+    const run = this.runKey(shelfGood);
     const piles = this.offeredItems().filter(
       (item) =>
         item.getTemplatePath() === path &&
+        this.runKey(item) === run &&
         !(MixinApi.isChattel(item) && this.listingFor(item.getChattelId()) !== null) &&
         this.unclaimedPieces(item) > 0,
     );
@@ -710,7 +866,9 @@ export default class Stock extends StockBase {
     const total = price * n;
     const paid = await this.settleHere(giver, total, total); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(shelfGood, word, total, n);
-    const counted = n > 1 ? shelfGood.presentationPhrase().withCount(n).render() : undefined;
+    const size = this.runKey(shelfGood) !== "" && MixinApi.isWearable(shelfGood) ? (shelfGood.sizeLabel() ?? undefined) : undefined;
+    const phrase = shelfGood.presentationPhrase();
+    const counted = n > 1 ? phrase.withCount(n, phrase.plural ?? GrammarApi.pluralize(shelfGood, phrase.stem)).render() : undefined;
     const owner = await this.purchaserOf(giver, paid.receipt);
     let last: Stuff & Containable = shelfGood;
     let named = shelfGood.getPresentation();
@@ -736,7 +894,7 @@ export default class Stock extends StockBase {
       this.handOver(item, giver);
       last = item;
     }
-    const out = this.bought(giver, last, total, owner, named, counted);
+    const out = this.bought(giver, last, total, owner, named, counted, size);
     if (!out.ok || n === asked) return out;
     const short = await CommandApi.wordReason("short-shelf", {});
     if (short === null) throw new Error("Stock: the 'short-shelf' row did not word");
@@ -790,6 +948,10 @@ export default class Stock extends StockBase {
       // ⭐ A STORE-FED line is brought up from the store, never cloned.
       if (src.kind === "store") {
         await this.bringUp(line.itemTemplatePath);
+        continue;
+      }
+      if (line.sizes) {
+        for (const run of this.runsOf(line)) await this.mintRun(line, run);
         continue;
       }
       const need = line.par - this.onHand(line.itemTemplatePath);
@@ -974,7 +1136,9 @@ export default class Stock extends StockBase {
     const lines = keys
       .map((key) => {
         const price = this.priceFor(key);
-        const name = key.split("/").pop() ?? key;
+        const line = this.lineFor(key);
+        const leaf = key.split("/").pop() ?? key;
+        const name = line?.sizes ? `${leaf} (${this.runWords(line)})` : leaf;
         if (price == null) return name;
         const units = price % per === 0 ? String(price / per) : (price / per).toFixed(2);
         return `${name} (${units})`;

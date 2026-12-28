@@ -686,6 +686,12 @@ true, seed: true }` on `StoreMixin`, whose `seedInitialLines` holds the
 lines and lays them down only when no record restored a ledger. Test such
 a field through the real applier, not by assignment.
 
+### A field no row may state — `neverAuthored`
+
+`fieldMeta`'s `neverAuthored: true` is a field only the game writes: who left the glass (`HazardMixin.placedBy`). The
+applier refuses a row that states it, in every mode but `restore`, and says so in `errors`, so nobody is framed by a
+line of YAML.
+
 ### The three modes
 
 | mode | caller | 1 | 2 | 3 |

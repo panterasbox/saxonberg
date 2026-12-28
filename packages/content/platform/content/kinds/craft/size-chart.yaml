@@ -1,0 +1,15 @@
+# A size chart — the sizes a body plan's stock clothes and shoes are made in.
+# A band's measures are SHARES of the mean of the people a piece is cut for
+# (lib/slot/SizeChart.ts), so one chart serves every people of the plan: a
+# halfling's M is a halfling's. A body plan names its chart by path
+# (`sizeChart:`), and it is read when the plan is.
+title: Size chart
+traits:
+  shipped: { dir: size-charts }
+fields:
+  # [{ size, stature, girth }] — clothes, smallest first.
+  garments: { type: list, required: true }
+  # [{ size, foot }] — shoes, smallest first.
+  shoes: { type: list, required: true }
+  # { people, garments, shoes } — whose size a piece with no size on it is, and which.
+  stock: { type: map, required: true }

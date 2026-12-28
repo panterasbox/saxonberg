@@ -1,0 +1,20 @@
+# The bottle store — a lit shed off the cobbled yard with a floor of boards
+# and somebody's broken glass on it, authored: it cuts a bare foot, and it is
+# on nobody's record. It keeps what is left in it, so what somebody else
+# breaks here is still on the floor after a restart. ⚠ TEST-ONLY.
+extends: /world/testbed/place/timber-hut
+class: /platform/place/PersistentHall
+data:
+  shortDescription: testbed bottle store
+  keywords: [store, shed, testbed]
+  register: definite
+  longDescription: |
+    A plank shed with empty racks down both walls and a lamp by the door. The way out is north, to the yard.
+  coords: { x: -2, y: -3, z: 0 }
+  exits:
+    north:
+      destination: /world/testbed/place/setts
+  props:
+    - /world/testbed/thing/lamp
+    - /world/testbed/thing/shards/swept-glass
+    - /stuff/thing/vessel/bottle

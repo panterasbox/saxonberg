@@ -176,11 +176,11 @@ export default class FitController extends CraftController<FitModel> {
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
-        outcome.returned
+        outcome.words?.self ?? (outcome.returned
           ? Mml.compose`You fit ${what} to ${Mml.thing(whole)}, and take the old one back.${drops}`
-          : Mml.compose`You fit ${what} to ${Mml.thing(whole)}.${drops}`,
+          : Mml.compose`You fit ${what} to ${Mml.thing(whole)}.${drops}`),
       )
-      .toPeers(Mml.compose`${Mml.actor(giver)} fits ${what} to ${Mml.thing(whole)}.`)
+      .toPeers(outcome.words?.peers ?? Mml.compose`${Mml.actor(giver)} fits ${what} to ${Mml.thing(whole)}.`)
       .send();
   }
 

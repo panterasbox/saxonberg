@@ -23,3 +23,5 @@ data:
     - { disposition: boldness, valence: -30 }
   # ⭐ Its rung of the living tree (species W5, D11) — a row names a nearer one.
   clade: /stuff/idea/species/animalia/chordata/actinopterygii
+  # How the members of a kind differ in size: fish keep growing, so grown ones of a kind are many lengths.
+  bodyLoci: { stature: { spread: 0.12 } }

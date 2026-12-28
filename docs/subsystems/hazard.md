@@ -49,6 +49,13 @@ The **Locus** axis is free — implicit in the host type (a deployable
 `Hazard`, or a `Location`/`Exit`/`Container` composing the mixin). The
 **Concealment** axis rides `ConcealableMixin` (a `Hazard` composes both).
 
+### Footing — a hazard that stands
+
+With `standing: true` the same mixin is a feature of the ground, not a trap: a loose cobble, wet stone, broken
+glass. Springing never spends it, `disarm` does not apply, and three more fields say how it takes a foot
+(`underfoot`), what care clears it (`difficulty`) and whether it takes a wet or a frozen floor (`whenGround`). Whether a step clears it, what
+the fall does, and who left it: [footing.md](./footing.md).
+
 ### Method surface + resolution
 
 The outward `Hazard` interface: `isArmed` / `getHazardState` /
@@ -94,7 +101,8 @@ posture ladder, never a bespoke hazard-movement path:
 - `pin` — a `HazardActivity` holds the mover's **`body`** slot for
   `hazard.pinSeconds` (a snare; the body-slot hold is the substrate's honest
   representation of being locked in place, the `Coup` precedent).
-- `trip` — `mover.setPosture(Postures.Lie)` (knocked prone).
+- `trip` — `mover.takeFall(hazard, mode)`, the one fall there is: hands let go, the body lies
+  down ([footing.md](./footing.md) § *The fall*).
 - `drop` — fall into the authored `dropDestination`, then take the fall
   blunt on landing (`hazard.dropFallEnergy`). See the caveat below.
 

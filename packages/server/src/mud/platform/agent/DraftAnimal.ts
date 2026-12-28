@@ -74,6 +74,9 @@ import type {
   HydrateOutcome,
 } from '../../lib/persistence/PersistenceSlice';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import type { FieldMeta } from '../../lib/mixin';
+import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
 import type Exit from '../../lib/boundary/Exit';
 import type { TraversalGuard } from '../../lib/boundary/Exit';
 
@@ -92,7 +95,45 @@ export class DraftAnimal extends DraftAnimalBase {
     required: false,
   };
 
+  static fieldMeta: FieldMeta = {
+    shod: { persistent: true, authorable: true, authorPicker: 'Template', ref: 'identity:relation' },
+    _wasShod: { persistent: true, runtimeState: true },
+  };
+
+  /** The row of the shoe this beast stands in, one to a hoof; `''`: it goes unshod. */
+  public shod = '';
+
+  /** It has been shod as its row says; what it threw since stays thrown. */
+  public _wasShod = false;
+
+  /** Shod as its row says, once in its life. */
+  private async shoeAsBorn(): Promise<void> {
+    if (this._wasShod || this.shod === '') return;
+    await this.ensureSpecies();
+    for (const _hoof of this.bareFootSites()) {
+      const shoe = await StuffApi.clone<Stuff>(this.shod);
+      const slot = MixinApi.isWearable(shoe) ? this.footSlotFor(shoe) : null;
+      if (slot === null || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) {
+        StuffApi.destruct(shoe);
+        throw new Error(`DraftAnimal.shod: '${this.shod}' is nothing a hoof takes`);
+      }
+      this.reseat(shoe, slot, this);
+    }
+    this._wasShod = true;
+  }
+
+  /**
+   * ⭐ Its record first, its shoes after: a shoe on a hoof the record means to
+   * fill refuses the whole record, and only the record knows it was shod
+   * before. With no record to read, it is as its row says, shoes and all.
+   */
   static async hydrateFromSource(host: Stuff): Promise<HydrateOutcome> {
+    const outcome = await DraftAnimal.rememberedOnto(host);
+    if (host instanceof DraftAnimal) await host.shoeAsBorn();
+    return outcome;
+  }
+
+  private static async rememberedOnto(host: Stuff): Promise<HydrateOutcome> {
     try {
       // ⭐ Its plan first: worn tack re-seats into the slots the species
       // names, and a body whose plan is not known is not judged.

@@ -122,12 +122,11 @@
  * kernel's `src/mud` and every pack's `src/`, collecting every string
  * literal that ends `.yaml` and contains `/cmd/`. A view is conferred
  * iff its **pack-relative** path (`platform/cmd/movement/walk.yaml`,
- * `world/terminus/city/university-avenue/cmd/wind.yaml`,
+ * `world/terminus/city/university-avenue/cmd/blow.yaml`,
  * `trade/chandlery/cmd/chandlery/dip.yaml`) is in that set.
  *
  * Comments are not literals, so a docstring quoting a view path confers
- * nothing — which is the point: `Watch.ts` argued in prose that it
- * should contribute none, and prose is not the record.
+ * nothing — which is the point: prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
  * `test-fixtures/src/city/market/thing/MarketStalls.ts` builds its list by
@@ -502,6 +501,7 @@ const FAUCETS: Record<string, string> = {
   costume: "the garments an authored person has on",
   // agent-taxonomy D5: a seat's kit is put on whoever holds it.
   kit: "the garments a seat puts on its holder",
+  shod: "the shoes a draft animal stands in, one cloned to a hoof",
   seedTemplatePath: "what a crop drops; cloned at harvest",
   growsIntoPath: "what a seed becomes; cloned at germination",
   harvestTemplatePath: "what a plant yields; cloned at harvest",
@@ -585,6 +585,7 @@ const CITATIONS: Record<string, string> = {
   commons: "a town's public places and fixtures — named, not minted",
   pegs: "a seat's coat pegs — named, not minted (its place's props stand them)",
   fire: "a stokes duty's fire — named, not minted (its place's props stand it)",
+  ordersKeptOn: "the rack a slate keeps its orders on — named, not minted (its place's props stand it)",
   casePath: "the case a forme is set from — named, not minted: it stands in its own room",
   stamper: "the stamper that feeds a pulp vat — named, not minted: it stands in its own room (paper W2)",
   onto: "a props entry's target — the target is placed by its OWN entry",

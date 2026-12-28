@@ -109,7 +109,6 @@ const GUS = "/world/terminus/city/university-avenue/agent/gus";
 const VEST = "/world/terminus/city/university-avenue/thing/vest";
 const WHISTLE = "/world/terminus/city/university-avenue/thing/whistle";
 const PADDLE = "/world/terminus/city/university-avenue/thing/paddle";
-const WATCH = "/world/terminus/city/university-avenue/thing/pocket-watch";
 const LOG = "/world/terminus/city/university-avenue/thing/crossing-log";
 const THERMOS = "/world/terminus/city/university-avenue/thing/thermos";
 const HUMAN =
@@ -139,7 +138,6 @@ function docs(): Doc[] {
     seed("world/terminus/city/university-avenue/thing/vest.yaml", VEST),
     seed("world/terminus/city/university-avenue/thing/whistle.yaml", WHISTLE),
     seed("world/terminus/city/university-avenue/thing/paddle.yaml", PADDLE),
-    seed("world/terminus/city/university-avenue/thing/pocket-watch.yaml", WATCH),
     seed("world/terminus/city/university-avenue/thing/crossing-log.yaml", LOG),
     seed("world/terminus/city/university-avenue/thing/thermos.yaml", THERMOS),
     seed("stuff/idea/species/BodyPlan/biped.yaml", BIPED),
@@ -324,11 +322,11 @@ describe("University Avenue crossing standup (real seeds)", () => {
     expect(wornOn("neck")).toContain(WHISTLE);
     // Wielded: the STOP paddle in the right hand.
     expect(wornOn("hand:right")).toContain(PADDLE);
-    // Carried in inventory: the drifting watch, the crossing-log, the thermos
-    // he never opens — a pocketed one in his vest's pocket, which is the
+    // Carried in inventory: the crossing-log, and the thermos he never
+    // opens — a pocketed one in his vest's pocket, which is the
     // vest's contents (size and carrying W9).
     const carried = g.getCarriedContents().map((s) => s.getTemplatePath() ?? "");
-    for (const p of [WATCH, LOG, THERMOS]) {
+    for (const p of [LOG, THERMOS]) {
       expect(carried, `expected Gus to carry ${p}`).toContain(p);
     }
     // The loose room thermos was reconciled onto Gus — it is NOT loose in the

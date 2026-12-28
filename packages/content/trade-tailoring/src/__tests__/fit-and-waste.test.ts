@@ -18,6 +18,9 @@ import CutPieces from "../thing/CutPieces";
 import Garment from "@saxonberg/server/mud/platform/thing/equipment/Garment";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
+import { makeBody } from "@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture";
+import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
+import { measurementsOf } from "../thing/CuttingTool";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TAILORING = join(here, "..", "..", "content", "trade", "tailoring");
@@ -44,6 +47,23 @@ function row(kind: string, name: string): Record<string, unknown> {
   const r = resolved(doc);
   return { __class: r.class, ...r.data };
 }
+
+describe("the tape reads the person, not their kind", () => {
+  afterEach(() => StuffApi.clearAll());
+
+  it("a short customer and a tall one are two figures of one build", () => {
+    installV1QuantityMarshallers();
+    const [short, tall] = [makeBody().me, makeBody().me];
+    short.setBornStature(1.55);
+    tall.setBornStature(1.95);
+    const [s, t] = [measurementsOf(short)!, measurementsOf(tall)!];
+    expect([s.stature, t.stature]).toEqual([1.55, 1.95]);
+    expect(s.girth).toBeLessThan(t.girth);
+    // The tape goes round the foot as well.
+    tall.setBornFoot(0.3);
+    expect(measurementsOf(tall)!.foot).toBe(0.3);
+  });
+});
 
 describe("⭐⭐ the measurement book", () => {
   afterEach(() => StuffApi.clearAll());
@@ -164,11 +184,12 @@ describe("⭐ cut is optimisation under waste", () => {
     // fact about the CLOTH rather than about the finished coat, which
     // is what lets a tailor cut today and sew tomorrow.
     const pieces = makeStuff(() => new CutPieces());
-    pieces.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.75, 6.32);
+    pieces.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.75, 6.32, 0.27);
     expect(pieces.getCutTo()).toEqual({
       bodyPlanPath: "/stuff/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.32,
+      footM: 0.27,
     });
   });
 });
@@ -319,25 +340,10 @@ describe("⚠⚠ the instrument affords the verb — and this one did not", () =
 });
 
 
-describe("⭐ the pieces and the garment answer the verbs (controller-liquidity W11)", () => {
+describe("⭐ the garment answers the verb", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     StuffApi.clearAll();
-  });
-
-  it("sew: an unknown pattern is the pieces' refusal; a failed mint leaves them in hand", async () => {
-    const pieces = makeStuff(() => new CutPieces());
-    const actor = makeStuff(() => new Garment());
-    expect(pieces.sewPlan(actor as never, "kilt", null)).toEqual({
-      ok: false,
-      reason: "unknown-pattern",
-      facts: { pattern: "kilt" },
-    });
-    const plan = pieces.sewPlan(actor as never, "shirt", null);
-    if (!plan.ok) throw new Error("expected a plan");
-    vi.spyOn(StuffApi, "clone").mockRejectedValue(new Error("no row"));
-    expect(await plan.onComplete()).toEqual({ ok: false, reason: "not-made" });
-    expect(pieces.isDestroyed()).toBe(false);
   });
 
   it("alter: nobody measurable to fit it to is the garment's refusal", () => {

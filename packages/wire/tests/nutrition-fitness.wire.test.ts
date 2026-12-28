@@ -49,6 +49,7 @@ import {
   WORKS,
   SHAFT_HEAD,
   realMsFor,
+  measure,
 } from '../src/harness';
 
 
@@ -169,6 +170,9 @@ beforeAll(async () => {
   lName = uniqueHandle('nf-l');
   H = await Session.open(hName, { startLocation: LANE });
   L = await Session.open(lName, { startLocation: LANE });
+  // ⭐ Two people of one size: every number below compares what they DID.
+  await measure(H, 'me', 1.75, 0.266);
+  await measure(L, 'me', 1.75, 0.266);
   pm = await Session.open(uniqueHandle('nf-pm'), { startLocation: LANE, offices: [PM] });
 }, 600_000);
 

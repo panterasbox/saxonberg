@@ -1,0 +1,4 @@
+# A stopwatch nobody has started.
+facts: {}
+says: "The stopwatch is stopped at zero."
+topic: shell.result

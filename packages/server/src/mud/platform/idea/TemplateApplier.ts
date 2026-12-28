@@ -171,7 +171,7 @@ export default class TemplateApplier extends Idea {
     const constructor = host.constructor as new (...args: unknown[]) => Stuff;
     const meta = MixinApi.getAllFieldMeta(constructor) as Record<
       string,
-      { birthOnly?: true; ref?: string } | undefined
+      { birthOnly?: true; neverAuthored?: true; ref?: string } | undefined
     >;
     const persistentFields = MixinApi.getAllPersistentFields(constructor);
     const marshallerPaths = MixinApi.getAllFieldMarshallers(constructor);
@@ -184,6 +184,11 @@ export default class TemplateApplier extends Idea {
       // ⚠⚠ The money fix. An authored value-bearing field is right for a
       // newly-minted instance and wrong for a live one.
       if (mode === 'go-live' && meta[field]?.birthOnly) continue;
+      // ⛔ A field no row may state: refused, and its author told.
+      if (mode !== 'restore' && meta[field]?.neverAuthored) {
+        this.reportRefused(host, field);
+        continue;
+      }
       const raw = data[field];
       // ⭐ A CONSTITUENT loads with its holder (the scan sweep): what a
       // thing is made of is read synchronously, so the cited rows stand
@@ -290,6 +295,19 @@ export default class TemplateApplier extends Idea {
       // ⭐ And say so when a key nobody will apply slipped through.
       this.reportUnapplied(host, data, constructor);
     }
+  }
+
+  /** Say that a row stated a field no row may state (`fieldMeta.neverAuthored`). */
+  private reportRefused(host: Stuff, field: string): void {
+    const path = host.getTemplatePath();
+    if (!path) return;
+    void DiagnosticApi.record({
+      path,
+      severity: 'error',
+      message: `'${field}' is refused: the engine writes it, and no row may. The line does nothing.`,
+    }).catch(() => {
+      // Nothing to do: the finding is advisory, and the line is refused either way.
+    });
   }
 
   /**

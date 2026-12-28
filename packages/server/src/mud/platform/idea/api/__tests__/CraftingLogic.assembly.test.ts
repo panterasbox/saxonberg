@@ -193,6 +193,18 @@ afterEach(() => {
   WorldClockApi._resetForTesting();
 });
 
+describe('a job of several', () => {
+  it('⭐ is refused with nothing spent unless there is stock for every one', async () => {
+    ContainmentApi.move(part(IRON, ['pick-head', 'head'], 1.8), smith);
+    ContainmentApi.move(part(ASH, ['pick-haft', 'haft'], 0.8), smith);
+    const make = (enoughFor: number): Promise<CraftOutcome> =>
+      as<CraftOutcome>(() => CraftingApi.craft({ recipeRef: 'pick', makerMode: 'self', enoughFor }));
+    expect(await make(2)).toMatchObject({ ok: false, reason: 'insufficient-input' });
+    expect(smith.getContents()).toHaveLength(2);
+    expect(await make(1)).toMatchObject({ ok: true });
+  });
+});
+
 describe('CraftingLogic — assembly', () => {
   it('⭐ the mint keeps which input became which part, and lands the pick in hand', async () => {
     const pick = await makePick();

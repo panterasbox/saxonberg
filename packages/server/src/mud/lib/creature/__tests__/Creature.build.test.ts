@@ -89,9 +89,7 @@ describe('the build — what a body looks like', () => {
 
   it('BMI: 70 kg on 1.75 m is healthy; the bands sit at 18.5 / 25 / 30', () => {
     const c = makeStuff(() => new Creature());
-    vi.spyOn(c, 'getSpecies').mockReturnValue({
-      getStature: () => 1.75,
-    } as unknown as ReturnType<Creature['getSpecies']>);
+    c.setBornStature(1.75);
     c.setMass(Quantity.of(70, 'kg'));
     expect(c.bodyMassIndex()).toBeCloseTo(22.9, 1);
     expect(c.bodyMassIndexBand()).toBe('healthy');

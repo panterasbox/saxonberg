@@ -380,7 +380,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     /** A signed draw from who this body is, scaled by its species' spread. */
     private bornDraw(salt: string, width: number): number {
       const self = this as unknown as Stuff;
-      const seed = Seeded.ofString(self.getIdentityPath() ?? '');
+      const seed = Seeded.ofString(MixinApi.isOrganism(self) ? self.bornKey() : (self.getIdentityPath() ?? ''));
       const draw = Seeded.unit(seed, Seeded.ofString(salt));
       const center = this.heritage()?.offsets[salt] ?? 0;
       return center + (draw * 2 - 1) * width * this.palateSpread();

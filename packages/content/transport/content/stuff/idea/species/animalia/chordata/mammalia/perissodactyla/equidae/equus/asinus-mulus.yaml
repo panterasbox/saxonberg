@@ -2,17 +2,11 @@
 # the pack animal. It carries only in what it WEARS (a pack saddle, two
 # panniers), bears what its own body bears (the burden model, never an
 # authored load), and is LED on a rope tied to its halter.
-extends: /stuff/idea/species/kind/mammal
-class: /platform/idea/species/Domesticate
+extends: /stuff/idea/species/kind/equine
 data:
-  sleepNeed: 3
-  sleepBout: 0.25
-  sleepsStanding: true
-  cover: [straw]
   smells: [{ aroma: /base-library/aromas/living/animal/horse, strength: 12 }]
   binomial: Equus asinus mulus
   commonNames: ["mule", "pack mule"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Its height (size and carrying W6): fifteen hands at the withers. A
   # laden mule is measured at every way; it cannot stoop or crawl.
   stature: 1.5
@@ -26,10 +20,6 @@ data:
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 26, survivableMin: 16, survivableMax: 26 }
   lifespanMax: 35
-  circadianBand: diurnal
-  diet: herbivore
   temperament:
     - { disposition: boldness, valence: -30 }
     - { disposition: constancy, valence: 30 }
-  # Its rung of the living tree (species W5, D11).
-  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

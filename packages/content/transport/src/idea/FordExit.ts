@@ -175,7 +175,7 @@ export default class FordExit extends Exit {
   }
 
   private static statureOf(mover: Stuff): number {
-    const m = MixinApi.isOrganism(mover) ? mover.getSpecies()?.getStature() ?? 0 : 0;
+    const m = MixinApi.isOrganism(mover) ? mover.bornMeasure('stature') ?? 0 : 0;
     return m > 0 ? m : DEFAULT_STATURE_M;
   }
 

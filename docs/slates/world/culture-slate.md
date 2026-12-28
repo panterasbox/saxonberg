@@ -732,3 +732,9 @@ Fellmarch**, something a herder says while walking · **Harrowdown**, the year i
 but the root nodes should be tightly controlled."* A subculture written into an author's own area is free and reaches no
 further; a culture spread across realms is the Ministry's. Contrast religion:
 [faith-slate](../society/faith-slate.md) § 8.
+
+## Barefoot as a practice (from wearables, MR !933, 2026-12-27)
+
+A people may go barefoot, or take their shoes off at a door. Only the PLACE's half ships: a holder's house rule,
+`footwear: off | required` ([sanitation.md](../../subsystems/sanitation.md) § *The commons*). The person's half, a practice
+their culture claims, is a row here. Neither may be read by the kernel off somebody's culture (the no-degree rule).

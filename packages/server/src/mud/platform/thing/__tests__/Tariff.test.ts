@@ -92,6 +92,9 @@ describe("Tariff — what a priced key MEANS", () => {
       // ⭐ Cleanliness D26: the laundress's wash and the bathhouse's bath.
       "wash",
       "bath",
+      // Made to the customer's measure, and kept until they come for it.
+      "commission",
+      "shoeing",
     ]);
   });
 });

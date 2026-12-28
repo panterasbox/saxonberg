@@ -116,7 +116,8 @@ export interface AetherHost {
   /**
    * ⭐ The line's lifecycle notices (broadcast D60): the person's code
    * raises these and names no app; each hosted app hears them on its own
-   * hooks (`AetherHosted.onRestored` / `onPersonActed` / `onClientFact`).
+   * hooks (`AetherHosted.onRestored` / `onPersonActed` / `onClientFact` /
+   * `onReached`).
    *
    * The host's record is back — fields, contents and placement — so each
    * app re-arms what ran on what it kept. Raised from the host's own
@@ -128,6 +129,8 @@ export interface AetherHost {
   notifyAppsActed(verb: string): void;
   /** One of the person's client facts moved. */
   notifyAppsClientFact(key: string): void;
+  /** The person may be reachable now where they were not (they came in, woke, acted, readied a phone). */
+  notifyAppsReached(): void;
 }
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
@@ -314,6 +317,10 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     notifyAppsClientFact(key: string): void {
       for (const app of [...this._hostedApps]) app.onClientFact(key);
+    }
+
+    notifyAppsReached(): void {
+      for (const app of [...this._hostedApps]) app.onReached();
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

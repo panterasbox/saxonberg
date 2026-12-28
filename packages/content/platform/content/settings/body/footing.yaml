@@ -1,0 +1,75 @@
+# footing — application settings shipped by the platform pack (the `settings`
+# kind: merge-missing). What a step's care loses and gains, where 1 is a sober
+# walk by day in shoes that fit, and what a fall does. Nothing here is a chance:
+# the same step on the same ground always comes out the same.
+settings:
+  # Loose shoes: per unit of looseness (a size too big is about 0.065).
+  - key: footing.looseCost
+    value: "4"
+  # A run is one unit of pace over a walk; a sneak is half a unit under it.
+  - key: footing.paceCost
+    value: "0.25"
+  - key: footing.slowGain
+    value: "0.3"
+  # Pitch black costs all of it, a very dim street six tenths.
+  - key: footing.darkCost
+    value: "0.4"
+  # Per g/dL of blood alcohol: 0.1 costs three tenths.
+  - key: footing.drinkCostPerBac
+    value: "3"
+  - key: footing.loadCost
+    value: "0.3"
+  - key: footing.seenGain
+    value: "0.15"
+  # MPa, times how whole the sole is. Leather is 20, canvas 5, a wool sock 3, skin 2.
+  - key: footing.soleTurnsHardness
+    value: "3.5"
+  - key: footing.fallEnergy
+    value: "1"
+  - key: footing.sprainAtEnergy
+    value: "1.5"
+
+  # ── The ground on the foot ── distances are metres walked: a room or a stretch
+  # of street is about 4. What a foot takes and what a shoe takes for it.
+  - key: footing.filthShare
+    value: "0.5"
+  # A size too small is about seven hundredths too tight, so some 270 m.
+  - key: footing.blisterM
+    value: "200"
+  # Gravel; laid paving is four tenths as rough, so two and a half times as far.
+  - key: footing.rawSoleM
+    value: "150"
+  - key: footing.chillM
+    value: "120"
+  - key: footing.footWoundEnergy
+    value: "0.5"
+  - key: footing.rubHalfLifeHours
+    value: "12"
+  # Over the roughest ground; the softest builds a quarter as fast.
+  - key: footing.callusM
+    value: "12000"
+  - key: footing.callusHalfLifeDays
+    value: "20"
+  - key: footing.callusHardAt
+    value: "60"
+  # MPa. Skin is 2; a hide, a scale and a hoof are 5 and up.
+  - key: footing.naturalSoleHardness
+    value: "4"
+  # Per MPa: leather (20) lasts 60 km of gravel, canvas (5) fifteen.
+  - key: footing.soleLifeM
+    value: "3000"
+
+  # ── The hoof and its shoe ── both on hard ground alone. An unshod horse at
+  # 500 crossings of setts a day loses 2 % of its hoof a day and settles at 70 %;
+  # it takes more than 500 a day of gravel or bare rock, for good, to wear it short.
+  - key: footing.hornM
+    value: "40000"
+  - key: footing.hornHalfLifeDays
+    value: "10"
+  - key: footing.hornShortAt
+    value: "20"
+  - key: footing.hoofBruiseEnergy
+    value: "3"
+  # Loose after half of it, thrown at the end.
+  - key: footing.shoeSeatM
+    value: "40000"

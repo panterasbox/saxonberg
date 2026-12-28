@@ -70,6 +70,7 @@ import { DisguisableMixin } from '../disguise/Disguisable';
 import { ConcealableMixin } from '../concealment/Concealable';
 import { SlottableMixin } from '../slot/Slottable';
 import { AttiredMixin } from '../slot/Attired';
+import { FootingMixin } from '../ground/Footing';
 import { PostmortemMixin } from '../mortality/Postmortem';
 import { Quantity } from '../quantity';
 import { Postures } from '../slot/Postured';
@@ -174,7 +175,8 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 // Containable, Slotted outside Slottable), the clock rebase (Soilable outside
 // Thermal, rebaseClocks) and the order of a body's look lines
 // (markupAugmenters).
-const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
+// ⭐ Footing beside the burden it reads: every creature has a step and a fall.
+const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(FootingMixin(
   ConcealableMixin(
   // ⭐ Buoyancy beside the burden (controllers-are-io D6 co-use split).
   BuoyantMixin(
@@ -278,7 +280,7 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
   )
   ))
   )
-)))));
+))))));
 
 /**
  * The body-condition bands, thin to fat — ⭐ a CLOSED, ordinal
@@ -380,6 +382,9 @@ const BODY_BUILD_PHRASE: Readonly<
     powerful: 'massive',
   },
 };
+
+/** What a body's height is called beside its own kind's; an ordinary one is called nothing. */
+export type StatureWord = 'very short' | 'short' | 'tall' | 'very tall';
 
 /** The body-mass-index bands — the physician's word for a weight. */
 export const BMI_BANDS = ['underweight', 'healthy', 'overweight', 'obese'] as const;
@@ -547,7 +552,8 @@ export class Creature extends CreatureBase {
   /**
    * The soil on the BARE skin, by region — *Your hands are bloodied.* What
    * a garment carries is the garment's line (and the dressed impression's
-   * upkeep clause), so only parts nothing covers are spoken for here.
+   * upkeep clause), so only parts nothing covers are spoken for here — and a
+   * person's bare feet are said to be bare, clean or not.
    */
   public soilLookLine(viewer: Stuff | null = null): string {
     const regions: Array<[string, string[]]> = [
@@ -565,6 +571,9 @@ export class Creature extends CreatureBase {
     const possessive = viewer === (this as unknown as Stuff) ? 'Your' : 'Their';
     const lines: string[] = [];
     for (const [region, keys] of regions) {
+      if (region === 'feet' && this.isBarefoot()) {
+        lines.push(`${possessive === 'Your' ? 'You' : 'They'} are barefoot.`);
+      }
       const bare = keys.filter((k) => this.outermostAt(k) === null);
       let worst = '';
       let worstLoad = 0;
@@ -578,7 +587,7 @@ export class Creature extends CreatureBase {
       if (!worst) continue;
       const phrase = this.soilPhrase(worst);
       if (!phrase) continue;
-      const verb = region.endsWith('s') ? 'are' : 'is';
+      const verb = region === 'feet' || region.endsWith('s') ? 'are' : 'is';
       lines.push(`${possessive} ${region} ${verb} ${phrase}.`);
     }
     return lines.join(' ');
@@ -724,13 +733,13 @@ export class Creature extends CreatureBase {
   }
 
   /**
-   * Body mass index — mass over the species' stature squared, or `null`
+   * Body mass index — mass over the body's own stature squared, or `null`
    * for a body with no stature to read. ⚠ A derived number for the
    * physician's band ({@link bodyMassIndexBand}); nothing renders it.
    */
   public bodyMassIndex(): number | null {
-    const stature = this.getSpecies()?.getStature() ?? 0;
-    if (stature <= 0) return null;
+    const stature = this.getStature();
+    if (stature === null) return null;
     const mass = this.getMass().rawValue();
     if (mass <= 0) return null;
     return mass / (stature * stature);
@@ -778,13 +787,29 @@ export class Creature extends CreatureBase {
   }
 
   /**
-   * The body's height standing, m — the species' stature (own, else its
-   * plan's); `null` for a body with none to read. Overrides `Posed`'s hook:
-   * the ceiling `stand` is asked against.
+   * ⭐ The body's height standing, m — its own, as it was born
+   * ({@link bornMeasure}); `null` for a body with none to read. Overrides
+   * `Posed`'s hook: the ceiling `stand` is asked against.
    */
   public override getStature(): number | null {
-    const stature = this.getSpecies()?.getStature() ?? 0;
-    return stature > 0 ? stature : null;
+    return this.bornMeasure('stature');
+  }
+
+  /** The length of the body's foot, m; `null` for a body that stands on none. */
+  public getFootLength(): number | null {
+    return this.footSites().length > 0 ? this.bornMeasure('foot') : null;
+  }
+
+  /**
+   * The word for this body's height among its own kind — *short*, *very
+   * tall* — or `null` for an ordinary one: most of a kind is within one
+   * standard deviation of its mean and is not remarked on.
+   */
+  public statureWord(): StatureWord | null {
+    const score = this.bornScore('stature');
+    if (score === null || Math.abs(score) < 1) return null;
+    if (score < 0) return score <= -2 ? 'very short' : 'short';
+    return score >= 2 ? 'very tall' : 'tall';
   }
 
   /**
@@ -1070,7 +1095,7 @@ export class Creature extends CreatureBase {
      */
     const speciesMass = species?.massAt(this.getAgeDays(), this.getVariant());
     if (speciesMass !== undefined && speciesMass > 0) {
-      const seeded = Quantity.of(speciesMass, 'kg');
+      const seeded = Quantity.of(speciesMass * this.heightShareOfMass(), 'kg');
       // ⭐ An AGING body (organism-biology D8) derives its frame on every
       // read and never stores it: a calf grows into a cow along the curve,
       // where a stored seed would weigh what the calf did forever. A body
@@ -1096,11 +1121,22 @@ export class Creature extends CreatureBase {
     // outside `pnpm test`, which is how it stayed red.
     const baseMass = species?.getBaseMass();
     if (baseMass !== undefined && baseMass > 0) {
-      const seeded = Quantity.of(baseMass, 'kg');
+      const seeded = Quantity.of(baseMass * this.heightShareOfMass(), 'kg');
       this.setMass(seeded);
       return seeded;
     }
     return null;
+  }
+
+  /**
+   * ⭐ What this body's height does to its kind's mass: a body of the same
+   * build weighs as the square of its height, so its body-mass index is its
+   * kind's and a short person is not read as a fat one. `1` at the mean.
+   */
+  private heightShareOfMass(): number {
+    const mean = this.getSpecies()?.getStature() ?? 0;
+    const stature = this.getStature();
+    return stature !== null && mean > 0 ? (stature / mean) ** 2 : 1;
   }
 
   // The `ingest` seam now lives on `MetabolicMixin` (composed into the

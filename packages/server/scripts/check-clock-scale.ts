@@ -102,6 +102,10 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   // long until a game entry.
   "packages/server/src/mud/platform/idea/cmd/social/gathering/calendar/CalendarController.ts": 2,
   "packages/server/src/mud/lib/calendar/CalendarEntry.ts": 1,
+  // Counting in your head (`timer 10m` with nothing to time it by) is out by
+  // some of the player's own minutes: a real span, engaged as game ms
+  // (wearables W9; owner, 2026-12-27).
+  "packages/server/src/mud/lib/character/Character.ts": 1,
   // The wire harness's test-clock route answers the scale (one-clock W1).
   "packages/server/src/backend/TestHooks.ts": 1,
   // A rate quoted per game-year says what that is in real time — the

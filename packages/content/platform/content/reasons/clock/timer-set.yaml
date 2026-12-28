@@ -1,0 +1,6 @@
+# `timer <span> [<label>]`: it is running.
+facts:
+  label: text?
+  span: text
+says: "Timer set: {% if label %}{{ label }}, {% endif %}{{ span }}."
+topic: act.deed

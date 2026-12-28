@@ -10,7 +10,7 @@
 > economy (`combat.md § Weapon playstyle & the hand-slot economy`) now
 > sit on the same vocabulary — any redesign touches them.
 > **Left:** picking Option A vs B (layered `:worn` / `:held` slots) ·
-> wrist slots · single-hand wearables · the cross-layer constraint
+> single-hand wearables · the cross-layer constraint
 > (tension 4) · `SlotSpec.accepts` as an array if A · the body-plan +
 > `slotClaims` content migration
 > **Size:** a wave
@@ -281,12 +281,10 @@ but doesn't resolve the layering question.
    and near-future content has no gauntlet-and-sword case, Option
    A is the simplest fix. If knights / paladins / fantasy gear is
    meaningful content, Option B is required.
-2. **Are wrists distinct from hands?** Currently no wrist slots
-   exist. Bracers (worn) and vambraces (worn) belong to wrists,
-   not hands. Adding `wrist:left` / `wrist:right` Wearable slots
-   might be an independent fix that reduces pressure on the
-   hand-slot question (single-hand wearables go on wrists, not
-   hands).
+2. *Resolved — `wrist:left` / `wrist:right` ship on the biped plan,
+   three deep each, and a one-sided piece goes on either with
+   `wear … --left|--right` (wearables, MR !933) → embodiment.md §
+   One side of a pair.*
 3. **Fingers vs. hands**: rings live in `finger:left` /
    `finger:right`. Should there also be `finger:left:1`,
    `finger:left:2`, etc., per finger? (Multiple rings per hand.)

@@ -19,7 +19,8 @@
  * hosts no apps — borne and working, it shows its bearer's line, every app
  * on it — and what arrives through it is READ off the screen
  * (`manifestsAs: read`, D9). It shows the line to a reader (a terminal) on
- * exactly the terms it tunes its bearer. It switches (`switch
+ * exactly the terms it tunes its bearer. It rings, buzzes or keeps quiet as
+ * its bearer has set it (`phone.alerts`). It switches (`switch
  * phone off`, `SwitchableMixin`), and it carries its maker's mark
  * (`BrandedMixin` — phone brands are corpos).
  *
@@ -35,7 +36,8 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type LineAlert } from '../../lib/augmentation/LineCarrier';
+import { ShellApi } from '../../api/shell';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { BrandedMixin } from '../../lib/corpo/Branded';
 import { BatteryMixin } from '../../lib/supply/Battery';
@@ -63,9 +65,6 @@ const PhoneBase = WieldableMixin(
   ),
 );
 
-/** What a phone confers when nothing stops it. */
-const CONFERS: readonly string[] = ['AetherMixin'];
-
 export default class Phone extends PhoneBase {
   static markupAugmenters: MarkupAugmenter[] = [phoneLineAugmenter];
 
@@ -89,9 +88,7 @@ export default class Phone extends PhoneBase {
    */
   private _refusalMemo: { at: number; where: string; refusal: AugmentRefusal | null } | null = null;
 
-  override confers(): readonly string[] {
-    return this.conferralRefusal() === null ? CONFERS : [];
-  }
+  protected override readonly grants: readonly string[] = ['AetherMixin'];
 
   override conferralRefusal(): AugmentRefusal | null {
     const at = Math.floor(WorldClockApi.getNow().value);
@@ -108,22 +105,21 @@ export default class Phone extends PhoneBase {
     // ⭐ The battery settles here (D5): once a game second, for whoever
     // bears it. A live body that asks is the drawer; an offline body never
     // asks, so it draws nothing; a clock jump while online drains the jump.
-    this.settleBattery(at, bearer !== null && this.isOn() ? bearer.stuffId : null);
+    this.settleNow();
     const refusal = this.decideRefusal(bearer, at);
     this._refusalMemo = { at, where, refusal };
     return refusal;
   }
 
-  /** A phone shows the line exactly when it tunes its bearer. */
-  override lineRefusalFor(_bearer: Stuff, _reader: Stuff | null): CarrierRefusal | null {
-    return this.conferralRefusal();
+  /** As whoever bears it has set it: `phone.alerts`. */
+  override alertsFor(bearer: Stuff): LineAlert {
+    const said = ShellApi.resolveSetting<string>(bearer, 'phone.alerts');
+    return said === 'vibrate' ? 'felt' : said === 'silent' ? 'known' : 'sound';
   }
 
   /** Spend one message's energy (sent or read through this phone). */
   spendMessage(): void {
-    const at = Math.floor(WorldClockApi.getNow().value);
-    const bearer = this.getBearer();
-    this.spendUse(at, bearer !== null && this.isOn() ? bearer.stuffId : null);
+    this.spendUse(Math.floor(WorldClockApi.getNow().value), this.drawnBy()?.stuffId ?? null);
     this._refusalMemo = null;
   }
 
@@ -137,11 +133,14 @@ export default class Phone extends PhoneBase {
     return null;
   }
 
+  /** Whoever bears it, while it is on. */
+  override drawnBy(): Stuff | null {
+    return this.isOn() ? this.getBearer() : null;
+  }
+
   override setOn(value: boolean): void {
     // Settle first: the draw up to now was at the old state.
-    const at = Math.floor(WorldClockApi.getNow().value);
-    const bearer = this.getBearer();
-    this.settleBattery(at, bearer !== null && this.isOn() ? bearer.stuffId : null);
+    this.settleNow();
     super.setOn(value);
     this._refusalMemo = null;
     this.tellBearer();
@@ -158,19 +157,13 @@ export default class Phone extends PhoneBase {
     // Settle across where it WAS (a phone lifted off its charger keeps
     // what it took). One from nowhere (a restore) keeps its stamp, so a
     // phone restored onto a charger charges across the whole absence.
-    if (from !== null) this.settleAfterMove(Math.floor(WorldClockApi.getNow().value));
+    if (from !== null) this.settleAfterMove();
     this._refusalMemo = null;
     this.tellBearer();
   }
 
-  /**
-   * The placement pair is stamped AFTER `onMoved` (the move core runs first),
-   * so the phone settles here too: the interval before is charged to what
-   * it rested on, then it remembers the charger it was just set on.
-   */
   public override placementChanged(was: string, now: string): void {
     super.placementChanged(was, now);
-    this.settleAfterMove(Math.floor(WorldClockApi.getNow().value));
     this._refusalMemo = null;
   }
 

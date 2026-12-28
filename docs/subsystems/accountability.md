@@ -176,9 +176,11 @@ producers are the harm sources **that know consent**:
 - **The trap** — a single `harm` row appended at spring, co-located with
   the `inflict` call (`HazardMixin.deliverHarm` → `noteHarmAccountability`),
   so for the trap the producer site *is* the harm chokepoint. Only a
-  **player-placed** trap (`placedBy` set) produces a row; an authored /
-  environmental hazard has no culpable placer and appends nothing. See
-  [hazard.md](./hazard.md) and [stealth.md](./stealth.md).
+  **player-placed** trap (`placedBy` set), or a thing somebody let fall and
+  break (`leftBy`: broken glass), produces a row, the second with a `leftOn`
+  saying whether the floor was a kept one; an authored / environmental hazard
+  has no culpable placer and appends nothing. See [hazard.md](./hazard.md),
+  [stealth.md](./stealth.md) and [footing.md](./footing.md) § *What somebody left*.
 - **The ambush kill needs no new producer** — it routes through combat's
   normal death path with `consented: false` (imposed terms), so crime
   derives through the same ledger.

@@ -1,0 +1,12 @@
+# The plain horseshoe — ⭐ iron between a horn hoof and a hard road. It saves
+# the horn and it is poor on wet stone. Hot-fitted, held by eight nails, and
+# off in the end: what throws it is miles of hard ground.
+class: /trade/smithing/thing/Horseshoe
+data:
+  shortDescription: horseshoe
+  keywords: [horseshoe, shoe]
+  longDescription: >-
+    A flat bar of iron turned into a crescent, eight square nail holes punched
+    down its two branches and a small clip drawn up at the toe.
+  mass: 0.4
+  _materialPath: /stuff/idea/material/element/iron

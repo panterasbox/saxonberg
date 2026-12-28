@@ -1,0 +1,12 @@
+# hoof-cloven — a body module: the hoof of a goat, a deer or an ox, split to
+# the foot between two toes. It is a hoof in everything but its shoe, which
+# is made in two halves, so its slot has a name of its own.
+parts:
+- key: ''
+  serves: [locomotion]
+  tissues:
+  - {tissue: /stuff/idea/material/tissue/keratin, weight: 0.002}
+integument:
+  skin: {material: /stuff/idea/material/tissue/keratin}
+slots:
+- {name: cloven-hoof, accepts: WearableMixin}

@@ -94,7 +94,11 @@ an Api.
 | `improves` · `stakes` | ⭐ what knowing it settles, and what not knowing costs — every row authors both, and `readings <channel>` prints them |
 
 Rungs are `@hook`s a channel overrides: `analyze`, `measure`,
-`benchRead`. `truth()` is the engine's own ungated read; `observe()` is
+`benchRead`. `readsFor(instrument, actor)` is the one for an instrument that
+has to be borne some way: in reach is enough for a dial, and a watch reads only
+the wrist it is on (`BodyReading`: `pulse`, `calm`, `body` — the wearer's own
+figures, read to nobody else; a pulse has an eye rung too, by touch).
+`truth()` is the engine's own ungated read; `observe()` is
 what a given reader got out of it.
 
 ### The honest bracket

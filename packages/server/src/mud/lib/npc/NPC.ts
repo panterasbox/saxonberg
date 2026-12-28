@@ -51,6 +51,7 @@ import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
 import { Commons } from '../cleanliness/Commons';
+import { STAFF_WASH } from '../cleanliness/Hygiene';
 import type { BusinessStuff } from '../../api/employment';
 
 // ⭐⭐ `CostumedMixin` — `costume:`, the third designation beside `props:`
@@ -287,6 +288,8 @@ export class NPC extends NPCBase {
     await super.onCreate(context);
     // ⭐ And then take up whatever seats this person already holds.
     await this.reconcileSeats();
+    // Dressed now, by its row and its seats: barefoot, it has always gone so.
+    this.hardenSoles();
     // ⭐ A live NPC is what makes a house's dialogue effects real (the
     // `BankCounter.onCreate` shape): keeping the house's list, calling a
     // colleague out (eternal-city D16/D17).
@@ -660,7 +663,7 @@ export class NPC extends NPCBase {
     // ⭐ Its post's house rules, or its work's (W10): Dave keeps the office, but
     // he is on shift for the bar, whose rules say staff wash — the hands beat's rule.
     const washes =
-      (post instanceof Location && (await new Commons(post).staffWash())) ||
+      (post instanceof Location && (await new Commons(post).rule(STAFF_WASH))) ||
       (MixinApi.isHygienic(self) && (await self.washesForWork()));
     if (!washes) return false;
     await self.forceCommand('wash');

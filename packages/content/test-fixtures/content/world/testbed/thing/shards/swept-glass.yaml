@@ -1,0 +1,5 @@
+# What is on the bottle store's floor: a bottle that broke before anybody
+# here can remember. ⚠ TEST-ONLY.
+extends: /stuff/thing/broken-glass
+data:
+  brokenFrom: bottle

@@ -82,7 +82,7 @@ as a whole word, wakes it, and that line passes. **Harm** wakes at
 
 **What wakes a sleeper is the body's decision** (organism-sleep D9). The
 sensor's sleeper branch only delivers: it builds a `SleepStimulus`
-(`{ db, text, pace }`) from the frame and asks `Vitals.rouse(stimulus)`,
+(`{ db, text, pace, felt }`) from the frame and asks `Vitals.rouse(stimulus)`,
 which reads the kind's habit (`SleepHabit.wakesTo`) and calls `wake` with
 the cause:
 
@@ -92,13 +92,16 @@ the cause:
 | a sound at or above a shout's source level (`VOCAL_DB.shout`) | `disturbed` | `disturbed` |
 | someone ARRIVING at a walk or a run (`meta.pace`, exposure > 0) | `disturbed` | sleeps on |
 | an arrival at a sneak, a teleport, a login (no pace) | sleeps on | sleeps on |
+| something felt on the body itself (`felt`: a watch tapping at the wrist it is on, a phone set to vibrate) | `shaken` | `shaken` |
 | `wake <body>`, harm | `shaken`, `harm` | `shaken`, `harm` |
 
 `disturbed` is told with the shipped default (*You wake.*). The arrival
 carries its pace on its own frame (`LocomotionApi.announceArrival(move)`
 → `meta.pace`; D10), so the place's sensors are exactly who hear
 it. ⚠ A shout now wakes any sleeper, a player included; `say` does not.
-A body with no species row rouses by a person's habit (deep).
+A body with no species row rouses by a person's habit (deep). ⭐ A touch is no
+frame: whatever touches calls `rouse({ felt: true })` on that one body, so
+nobody beside it can wake to it. An alarm that rings is a sound like any other.
 
 ⭐ **The level is what reached the sleeper, not the source's** (finalize
 audit): the cross-room walk (`Scene.toAudible`) stamps each hearer's
@@ -156,6 +159,10 @@ by the hour, reading and writing the STORED reserve). ⚠⚠ Never through
 the metabolism, and an unkept stray's metabolism is deliberately never
 read (pets.md § the guard) — one stray read starves it in an afternoon.
 `SleepRegulation.sleepLevelPct()` is the reconciled stored read for the harness.
+`sleptLastDayS()` is what the body slept in the last day and `sleepShortS()`
+what it is short of, in hours of a good bed against one of its kind that keeps its hours
+(`SleepHabit.restedAt`); a smartwatch says both. The day is kept as lengths, asleep and awake by turns,
+ending at the stamp (`sleepRuns`), so nothing in it moves when the clocks do.
 
 - **awake** it drains `sleep.drainPctPerH` (3.704) × the kind's
   `drainScale` (`16 / (24 − need)`) × the circadian factor:
