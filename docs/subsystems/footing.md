@@ -79,6 +79,11 @@ step, and a line is told once, when its state begins.
 | a soft bare sole | `rub.sole` fills on rough ground, less what the `callus` reserve takes; at 1 the soles are raw |
 | any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM`: *Your feet have gone numb and white.*, as the frostbite lands and not again while it lasts. Nothing worn lets the cold through, however thin |
 
+⭐ **A pair of shoes wears as one thing.** It has no left and no right: canvas has one gauge, and a pair with a bill keeps
+its two soles on one line (`sole`, count 2), which knows how many have failed and not which. So its wearer is told, once and
+nobody else, *Your canvas shoes have worn through.*, or of the first sole to go, *One of the soles of your leather boots has
+worn through.*; again only after a mend. A horseshoe says neither: it is thrown.
+
 `Floor.roughness()` is the ground kind's share (rock and loose stone 1, paving and slab 0.4, the rest none) by how
 hard its material is, and nothing under snow or ice. **Who:** a person with a body that feels (`isBarefoot`); an animal's
 sole, a scale and a hoof are made for the ground, read off the foot's own outside (`footing.naturalSoleHardness`), and a made
@@ -124,10 +129,6 @@ to put a pair of boots, no foot to measure and no shoe size.
 `Footing.shoeOff(slot, thrown)` is told of every shoe that comes off, by the ground or by a hand, and only the ground's
 is kept. `look` says *She has thrown a shoe.* (`hasThrownShoe`) while that hoof is bare and another is still shod; a hoof never shod, or
 bared by hand, says nothing.
-
-⚠ **A pair of shoes wears as one thing.** It has no left and no right: canvas has one gauge, and a pair with a bill keeps
-its two soles on one line (`sole`, count 2), which knows how many have failed and not which. So nothing is said as a
-sole wears through; `look` shows the wear.
 
 A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach, or by a farrier, `order
 shoeing for <body>`: every hoof trimmed and sound and every loose shoe set fast (`Footing.tendFeet`), and a new one

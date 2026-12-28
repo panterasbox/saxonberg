@@ -374,10 +374,8 @@ Its readings are its wearer's.
 | somebody else slips | *Iffy's feet go out from under her on the wet stone.*, and after it the shipped *Iffy lets go of a cup.* when something flew |
 | `look <horse>`, a shoe thrown and others still on | *She has thrown a shoe.* · your own body, *You have thrown a shoe.* |
 | frostbite lands in bare feet on ice | *Your feet have gone numb and white.*: once, to its owner |
-
-⚠ Approved and **not built**: *The sole of your left shoe has worn through.* A pair wears as one thing here, with no left
-or right, so the line would invent a side. The nearest true ones are the owner's to choose: *Your canvas shoes have worn
-through.*, and for a pair that keeps its soles apart, *One of the soles of your leather boots has worn through.*
+| a pair of one piece wears through | *Your canvas shoes have worn through.*: once, to the wearer; again only after a mend |
+| the first sole goes, of a pair that counts its soles as parts | *One of the soles of your leather boots has worn through.*: the same |
 
 ⚠ The transcripts above type `look`, `wear` and `remove canvas shoes` unquoted. The shipped rule for every verb is that a
 name with a space in it is quoted, and a line that did not is told the one to type (*Too many words — quote a name with a

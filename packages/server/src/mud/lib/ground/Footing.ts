@@ -40,6 +40,7 @@ import type { LocomotionMode } from '../../platform/idea/LocomotionMode';
 import type { InsultKind } from '../../platform/idea/Condition';
 import type { Body } from '../species/Body';
 import type { MarkupAugmenter } from '../../api/mml';
+import type { PartLine } from '../craft/Assembled';
 import { Quantity } from '../quantity';
 import { Reserve } from '../reserve/Reserved';
 import { FIT_SAYS_NOTHING_BELOW } from '../slot/SizeChart';
@@ -265,6 +266,29 @@ function ownFootLines(host: Stuff): string[] {
 
 const RAW_SOLES = 'The soles of your feet are rubbed raw.';
 
+/** The soles a pair counts as parts of itself, when it counts them. */
+function countedSoles(shoe: Stuff): PartLine | null {
+  if (!MixinApi.isAssembled(shoe)) return null;
+  return shoe.getParts().find((l) => l.role === 'wear' && l.count > 1) ?? null;
+}
+
+/** Has the ground come through `shoe`: through one of the soles it counts, else through the whole of it? */
+function isSoleGone(shoe: Stuff): boolean {
+  const soles = countedSoles(shoe);
+  return soles !== null ? soles.failed > 0 : MixinApi.isDurable(shoe) && shoe.isBroken();
+}
+
+/** ⭐ That it has, to whoever stands in it. A pair knows how many of its soles are gone and never which. */
+function soleGoneLine(shoe: Stuff): string {
+  const called = shoe.presentationPhrase().bare();
+  // `pair of canvas shoes`: the pair is two of them.
+  const pair = /^pair of (.+)$/.exec(called);
+  const yours = `your ${pair?.[1] ?? called}`;
+  const soles = countedSoles(shoe);
+  if (soles !== null) return `One of the ${soles.plural || `${soles.part}s`} of ${yours} has worn through.`;
+  return `${GrammarApi.cap(yours)} ${pair !== null ? 'have' : 'has'} worn through.`;
+}
+
 /** What the light costs a step. */
 const DARK_SHARE: Readonly<Record<LightBand, number>> = {
   'pitch-black': 1,
@@ -489,7 +513,9 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       }
       this._onIce = false;
       if (roughM > 0 && MixinApi.isWearable(shoe)) {
+        const gone = isSoleGone(shoe);
         shoe.treadOn(self, foot, roughM);
+        if (!gone && isSoleGone(shoe)) this.tellFeet(soleGoneLine(shoe));
         if (MixinApi.isDurable(shoe) && shoe.isBroken() && hasFeelingFeet(self)) this.scrape(foot, roughM);
       }
       const tightness = this.pinchOf(shoe, layers, body);

@@ -12,6 +12,8 @@ import { Creature } from '../../creature/Creature';
 import { MobileMixin } from '../../spatial/Mobile';
 import { SensorMixin } from '../../message/Sensor';
 import { DurableMixin } from '../../material/Durable';
+import { AssembledMixin } from '../../craft/Assembled';
+import { CraftedMixin } from '../../craft/Crafted';
 import { SoilableMixin } from '../../cleanliness/Soilable';
 import { DirtKinds } from '../../cleanliness/DirtKind';
 import { CALLUS_RESERVE_KEY } from '../Footing';
@@ -55,6 +57,10 @@ class Walker extends SensorMixin(MobileMixin(Creature)) {
 }
 class Shoe extends DurableMixin(Piece) {
   static _mixinName = 'TreadShoe';
+}
+
+class Boots extends AssembledMixin(DurableMixin(CraftedMixin(Piece))) {
+  static _mixinName = 'TreadBoots';
 }
 
 class KeptWalker extends PersistableMixin(Walker) {
@@ -384,6 +390,60 @@ describe('a shoe\'s own sole', () => {
     const s = wear(c, pair());
     s.setCondition(0);
     expect(walk(c, gravel(), 200)).toBe(152);
+  });
+
+  const gone = /worn through/;
+  it('⭐ a pair of one piece says it has worn through as it does, once, and again after a mend; a bystander hears nothing', () => {
+    const c = walker();
+    const s = wear(c, pair());
+    s.setCondition(0.11);
+    walk(c, setts(), 1200);
+    expect(said.filter((l) => gone.test(l))).toEqual(['Your canvas shoes have worn through.']);
+    s.setCondition(0.11);
+    walk(c, setts(), 1200);
+    expect(said.filter((l) => gone.test(l))).toHaveLength(2);
+    expect(told).toEqual([]);
+    // One thing, and not a pair of them.
+    said = [];
+    s.setShortDescription('straw overshoe');
+    s.setCondition(0.11);
+    walk(c, setts(), 1200);
+    expect(said.filter((l) => gone.test(l))).toEqual(['Your straw overshoe has worn through.']);
+  });
+
+  it('⭐ a pair that counts its soles says so of the first to go, and again only when they have been mended', () => {
+    const c = walker();
+    const boots = makeStuff(() => new Boots());
+    boots.setConstructionForm(shoes().getConstructionForm());
+    boots.setSlotClaim(PLAN, ['feet']);
+    wear(c, boots);
+    const leather = mat(() => new Hide(), ['leather'], 20);
+    boots.setMaterial(leather);
+    boots.setMass(Quantity.of(1.4, 'kg'));
+    boots.setShortDescription('pair of leather boots');
+    const part = { template: '/x/part', count: 2, material: leather.getTemplatePath()!, grade: 'fair' as const, condition: 1, failed: 0, makers: [] };
+    boots.recordAssembly(
+      [
+        { ...part, part: 'upper', plural: 'uppers', role: 'structural' },
+        { ...part, part: 'sole', plural: 'soles', role: 'wear' },
+      ],
+      [],
+    );
+    const LINE = 'One of the soles of your leather boots has worn through.';
+    const mode = LocomotionApi.modeOf('walk')!;
+    const life = (): void => {
+      for (let i = 0; i < 40; i++) c.tread(setts(), 4000, mode);
+    };
+    life();
+    expect(boots.getParts().find((l) => l.part === 'sole')!.failed).toBe(1);
+    expect(said.filter((l) => gone.test(l))).toEqual([LINE]);
+    life();
+    expect(boots.getParts().find((l) => l.part === 'sole')!.failed).toBe(2);
+    expect(said.filter((l) => gone.test(l)), 'the second sole').toEqual([LINE]);
+    boots.replaceMembers('sole', 2, { material: leather.getTemplatePath()!, grade: 'fair', maker: '' });
+    life();
+    expect(said.filter((l) => gone.test(l))).toEqual([LINE, LINE]);
+    expect(told).toEqual([]);
   });
 });
 
