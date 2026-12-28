@@ -35,7 +35,8 @@ import {
   expectOk,
   advanceWorldClock,
   advanceLiving,
-  toWarmSeason,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   plain,
   dress,
   dressFounder,
@@ -286,7 +287,8 @@ beforeAll(async () => {
   bank.close();
   // ⭐ Firebricks are moulded wet and dried in the shop: begin in the
   // working season, not wherever A left the year (run 31's froze).
-  await toWarmSeason();
+  // ⭐ (12-28) Staged: no checkpoint reads the climb to it.
+  await stageSeason(60, 100);
   await toHour(9, 15);
   k = await Session.open(handle, { startLocation: QUARRY });
   // ⭐ Dressed for the winter it will work through (run 26's founder died of it).
@@ -304,7 +306,7 @@ beforeAll(async () => {
   await goTo(QUARRY);
   at = QUARRY; // where a rest's drink comes back to
   await k.drainProse();
-}, 3_600_000);
+}, SEASON_STAGE_TIMEOUT_MS + 900_000);
 
 afterAll(() => {
   k?.close();
@@ -439,7 +441,7 @@ suite('⭐ 11 — wear a lining', () => {
  */
 async function relineWhole(): Promise<string> {
   let after = await examine('furnace');
-  for (let more = 0; more < 8 && /worn through|burnt through|worn thin/i.test(after); more++) {
+  for (let more = 0; more < 12 && /worn through|burnt through|worn thin/i.test(after); more++) {
     if (!/firebrick/i.test(await held())) {
       await goTo(PROVISIONING);
       for (let i = 0; i < 8; i++) {
@@ -447,7 +449,15 @@ async function relineWhole(): Promise<string> {
       }
       await goTo(SMELTER);
     }
-    if (!/firebrick/i.test(await held())) break;
+    // ⚠ (#324) The store's shelf went bare with the lining half laid — 12 had
+    // bought it out already — and the half-relined furnace held 1313 K of the
+    // copper's 1358, so 13 never smelted. What the shelf cannot sell is
+    // handed (setup, as ceramics-c's reline is): the FIT is the act.
+    if (!/firebrick/i.test(await held())) {
+      for (let i = 0; i < 6; i++) await hand(k, '/stuff/thing/firebrick');
+      // eslint-disable-next-line no-console -- the drive's own record
+      console.log('  [drive] (the store is bare: 6 firebricks handed)');
+    }
     await act('fit lining to furnace', '1 hour');
     after = await examine('furnace');
   }
@@ -558,6 +568,7 @@ suite('⭐ 13 — wear a crucible', () => {
             await goTo(PROVISIONING);
             for (let j = 0; j < 8; j++) if (!/you buy/i.test(await say('buy firebrick'))) break;
             await goTo(SMELTER);
+            if (!/firebrick/i.test(await held())) for (let j = 0; j < 4; j++) await hand(k, '/stuff/thing/firebrick');
           }
           const fit = await act('fit lining to furnace', '1 hour');
           if (refusedFor(fit.r) !== null) break;
@@ -690,6 +701,9 @@ suite('⭐ 14 — the keeper does it', () => {
       );
     }
     expect(health, 'the lining worn below the keeper\'s threshold').toBeLessThan(RELINE_BELOW);
+    // ⚠ (#324) By daylight, both reads: the firings end at any hour, and in the
+    // dark the kiln is "something:" with no lining to read.
+    await toHour(9, 15);
     const worn = await examine('kiln');
     expect(worn, 'the kiln worn').toMatch(/lining/i);
     expect(liningWords(worn), 'the kiln worn').toMatch(/worn|thin|burnt through/i);
@@ -701,6 +715,7 @@ suite('⭐ 14 — the keeper does it', () => {
     await say("eval --parcel /world/terminus/hills/rejection --on glassblower self.fireBeat('/trade/ceramics/behavior/relines')");
     await goTo(SHOP);
     await advance('2 days');
+    await toHour(9, 15);
     await goTo(GLASSHOUSE);
     const relined = await examine('kiln');
     // ⭐ On the LINING's words, never the whole read (see `liningWords`).
