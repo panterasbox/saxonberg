@@ -365,6 +365,25 @@ Its readings are its wearer's.
 | `analyze pulse <someone>` | *slow · steady · quick · racing* |
 | a commission not ready | *"Not yet. Tomorrow."* |
 
+**And these** (approved by the owner, 2026-12-27):
+
+| when | line |
+|---|---|
+| a phone on `vibrate` | *Your phone buzzes against you: 07:00.* · for a timer, *Your phone buzzes against you: tea.* |
+| a phone on `silent`, an implant | *Your clock: 07:00.* |
+| somebody else slips | *Iffy's feet go out from under her on the wet stone.*, and after it the shipped *Iffy lets go of a cup.* when something flew |
+| `look <horse>`, a shoe thrown and others still on | *She has thrown a shoe.* · your own body, *You have thrown a shoe.* |
+| frostbite lands in bare feet on ice | *Your feet have gone numb and white.*: once, to its owner |
+
+⚠ Approved and **not built**: *The sole of your left shoe has worn through.* A pair wears as one thing here, with no left
+or right, so the line would invent a side. The nearest true ones are the owner's to choose: *Your canvas shoes have worn
+through.*, and for a pair that keeps its soles apart, *One of the soles of your leather boots has worn through.*
+
+⚠ The transcripts above type `look`, `wear` and `remove canvas shoes` unquoted. The shipped rule for every verb is that a
+name with a space in it is quoted, and a line that did not is told the one to type (*Too many words — quote a name with a
+space in it: wear "canvas shoes"*). `remove` broke that rule and follows it now. Binding such a name unquoted would change
+it for every verb, and is the owner's to decide.
+
 ### What others see
 
 - **A trip:** *"Iffy catches a foot on a loose cobble and goes sprawling. Her coffee goes flying."* — to the room.

@@ -118,8 +118,10 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
       const line =
         how === 'sound'
           ? Mml.compose`Your ${noun} ${notice.kind === 'alarm' ? 'rings' : 'chimes'}: ${notice.about}.`
-          : how === 'felt' && side !== null
-            ? Mml.compose`Your ${noun} taps at your ${side.part}: ${notice.about}.`
+          : how === 'felt'
+            ? side !== null
+              ? Mml.compose`Your ${noun} taps at your ${side.part}: ${notice.about}.`
+              : Mml.compose`Your ${noun} buzzes against you: ${notice.about}.`
             : Mml.compose`Your clock: ${notice.about}.`;
       MessageApi.scene(bearer).topic('session.notice').toSelf(line).send();
       // An alarm is loud on purpose; a timer's chime is only for who set it.

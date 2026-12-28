@@ -138,7 +138,7 @@ An app with something to say (an alarm, a timer) asks the person's line,
 
 | `alertsFor` | what happens | whose |
 |---|---|---|
-| `felt` | a tap on the body: *Your watch taps at your wrist: 07:00.* It wakes its wearer, and nobody else can tell | a smartwatch; a phone on `vibrate` |
+| `felt` | a tap on the body: *Your watch taps at your wrist: 07:00.*, or from one that is carried, *Your phone buzzes against you: 07:00.* It wakes its bearer, and nobody else can tell | a smartwatch; a phone on `vibrate` |
 | `sound` | *Your phone rings: 07:00.* An alarm is a sound from there (`loudnessDb`, a shout by default) to everyone in earshot, *A phone rings.*, and wakes them by the shipped rules; a timer's chime is only for whose it is | a phone, `aloud` |
 | `known` | the line and nothing else: on the screen, or in the mind | an implant, a headset, a shade; a phone on `silent` |
 

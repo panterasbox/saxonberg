@@ -87,13 +87,17 @@ export default class Horseshoe extends HorseshoeBase {
   /** ⭐ It comes off underfoot: it lies on the floor, and the hoof it was on bruises. */
   private throwFrom(wearer: Stuff, foot: string): void {
     const place = MixinApi.isContainable(wearer) ? wearer.getContainer() : null;
-    if (MixinApi.isSlotted(wearer)) wearer.vacateAll(this, [...this.occupiedSlots().values()].flat());
+    const slots = [...this.occupiedSlots().values()].flat();
+    if (MixinApi.isSlotted(wearer)) wearer.vacateAll(this, slots);
     if (place !== null) ContainmentApi.move(this, place);
-    if (MixinApi.isFooting(wearer)) wearer.goLame(foot, 'You throw a shoe, and the hoof bruises.', 'throws a shoe');
+    if (!MixinApi.isFooting(wearer)) return;
+    for (const slot of slots) wearer.shoeOff(slot, true);
+    wearer.goLame(foot, 'You throw a shoe, and the hoof bruises.', 'throws a shoe');
   }
 
-  /** @hook Off the hoof there is nothing to be loose from. */
-  public onSlotReleased(): void {
+  /** @hook Off the hoof there is nothing to be loose from, and a hand took it off unless it is thrown. */
+  public onSlotReleased(host: Stuff & Slotted, slot: string): void {
     this.seat = 1;
+    if (MixinApi.isFooting(host)) host.shoeOff(slot, false);
   }
 }

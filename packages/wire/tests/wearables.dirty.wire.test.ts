@@ -564,6 +564,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     expect(led, 'dry').not.toMatch(/slips/);
     expect(led, 'nobody else threw one').not.toMatch(/You throw/);
     expect(await soundness(wiz, mare), 'lame').toBeLessThan(1);
+    expect(await shape(groom, 'mare')).toMatch(/She has thrown a shoe\./);
     expect(squash(await groom.prose('look here')), 'the shoe lies where it came off').toMatch(/horseshoe/);
 
     // Led lame to the forge.
@@ -1079,6 +1080,13 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     expect(said).toMatch(/testbed cobbled yard/i);
     expect(said).not.toMatch(/sprawling|out from under/);
     expect(squash(await fit.prose('look me'))).not.toMatch(/ankle|lying down/);
+
+    // Run in canvas, it goes from under you, and the room sees the feet go.
+    const canvas = await player('wear-canvas', MARKET);
+    expectOk(await canvas.cmd('introduce'));
+    await watcher.drainProse();
+    expect(await crossing(canvas, 'run south')).toMatch(/Your feet go out from under you on the wet stone\. You are lying down\./);
+    expect(squash(await watcher.listen(1_000, { sinceDrain: true }))).toMatch(/'s feet go out from under (her|him|them|it) on the wet stone\./);
   }, 600_000);
 
   it('10: run across at night, wet, in boots a size too big — down you go, and the cup with you', async () => {
@@ -1289,7 +1297,10 @@ suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, a
   it('7: a size too small is a blister in a long walk, and not in a short one', async () => {
     const s = await player('wear-tight', LANE);
     await measure(s, 'me', ...AVERAGE);
-    await dressing(s, 'remove me:i:shoes:worn');
+    // As anybody types it first: two words are one name, and the line to type is offered.
+    expect(squash(await (await s.cmd('remove canvas shoes')).said())).toMatch(/quote a name with a space in it: remove "canvas shoes"/);
+    expect(await dressing(s, 'remove "canvas shoes"')).toMatch(/You take off a pair of canvas shoes\./);
+    expect(squash(await (await s.cmd('remove "canvas hats"')).said())).toMatch(/You aren't wearing canvas hats\./);
     expect(await dressing(s, `wear #${await made(s, SHOES, '2')}`)).toMatch(/They pinch\./);
     const { at, said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
     console.log(`7: a blister after ${at} crossings`);
@@ -1515,9 +1526,9 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
 
     expectOk(await s.cmd('settings set phone.alerts vibrate'));
     const felt = await night();
-    expect(felt.mine).toMatch(/You wake\./);
+    expect(felt.mine).toMatch(new RegExp(`Your phone buzzes against you: ${felt.hour}\\. You wake\\.`));
     expect(felt.mine).not.toMatch(/rings/);
-    expect(felt.theirs).not.toMatch(/phone|rings/);
+    expect(felt.theirs).not.toMatch(/phone|rings|buzz/);
     expect([await asleep(s), await asleep(other)], 'only them').toEqual([false, true]);
     await up();
     expectOk(await s.cmd('settings set phone.alerts aloud'));

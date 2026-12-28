@@ -78,8 +78,9 @@ describe('a phone, by `phone.alerts`', () => {
     me.setSetting('phone.alerts', 'vibrate', me);
     state = 'asleep';
     expect(phone.alert(me, alarm)).toBe(true);
-    expect(said).toEqual(['you: Your clock: 07:00.']);
-    expect(roused).toEqual([{ felt: true }]);
+    expect(phone.alert(me, tea)).toBe(true);
+    expect(said).toEqual(['you: Your phone buzzes against you: 07:00.', 'you: Your phone buzzes against you: tea.']);
+    expect(roused).toEqual([{ felt: true }, { felt: true }]);
   });
 
   it('silent: on the screen, which wakes nobody and is still there when they do', () => {

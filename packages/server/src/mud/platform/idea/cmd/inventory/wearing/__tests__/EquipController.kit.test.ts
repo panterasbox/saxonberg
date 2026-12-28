@@ -366,20 +366,6 @@ describe('`unequip`', () => {
     expect(worn(body)).toEqual(['shirt']);
   });
 
-  it('⚠ `remove apron` with no apron on is a refusal, never a strip (the drive)', async () => {
-    const { body, loc, plan } = standUp();
-    const shirt = garment(plan, fabricPath('woven'), 'shirt');
-    ContainmentApi.move(shirt as never, body as never);
-    body.occupyAll(shirt as never, ['torso']);
-    const c = ctx(body, loc, 'remove');
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new UnequipController()).execute({ manner: 'apron' } as never, c));
-    await settle();
-    expect(worn(body)).toEqual(['shirt']);
-    expect(
-      c.getNotes().some((n) => (n as { reason?: string }).reason === 'not-worn'),
-    ).toBe(true);
-  });
-
   it('⚠ `remove shirt` naming nothing you have is a refusal, never a strip (the drive)', async () => {
     const { body, loc, plan } = standUp();
     const shirt = garment(plan, fabricPath('woven'), 'shirt');
@@ -388,7 +374,7 @@ describe('`unequip`', () => {
     const c = ctx(body, loc, 'remove');
     // The binder's shape for a named word that matched nothing.
     await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new RemoveController()).execute(
-      { target: { raw: 'coat', stuff: null } } as never,
+      { target: { raw: 'canvas shoes', stuff: null } } as never,
       c,
     ));
     await settle();
@@ -396,6 +382,7 @@ describe('`unequip`', () => {
     expect(
       c.getNotes().some((n) => (n as { reason?: string }).reason === 'not-worn'),
     ).toBe(true);
+    expect(c.getNotes(), 'the whole name').toContainEqual(expect.objectContaining({ reason: 'not-worn', detail: 'canvas shoes' }));
   });
 
   it('refuses readably with nothing on', async () => {

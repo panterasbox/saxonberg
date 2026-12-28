@@ -118,6 +118,17 @@ export interface Footing {
    */
   goLame(foot: string, told: string, after?: string): void;
   /**
+   * What `slot` was shod in is off it: `thrown` when the ground took it, which
+   * `look` tells for as long as the hoof goes bare. Taken off by a hand, there
+   * is nothing to tell.
+   */
+  shoeOff(slot: string, thrown: boolean): void;
+  /**
+   * ⭐ Has this body, still shod on some feet, thrown the shoe of one that is
+   * bare? One never shod has thrown nothing.
+   */
+  hasThrownShoe(): boolean;
+  /**
    * A person who comes into the world barefoot has always gone so: their
    * soles are as hard as soles get. Nothing for anybody else, or a second time.
    */
@@ -196,10 +207,10 @@ function hoofedBodyOf(self: Stuff): Body | null {
 }
 
 /** An animal has no stated pronouns; it goes by its sex. */
-function pronounOf(self: Stuff, kind: 'subj' | 'poss'): string {
+function pronounOf(self: Stuff, kind: 'subj' | 'obj' | 'poss'): string {
   const sex = !MixinApi.isGendered(self) && MixinApi.isOrganism(self) ? self.getSex() : null;
   if (sex === 'female') return kind === 'subj' ? 'she' : 'her';
-  if (sex === 'male') return kind === 'subj' ? 'he' : 'his';
+  if (sex === 'male') return kind === 'subj' ? 'he' : kind === 'obj' ? 'him' : 'his';
   return GrammarApi.pronoun(self, kind);
 }
 
@@ -227,8 +238,11 @@ function hoofLines(host: Stuff, body: Body, viewer: Stuff): string[] {
   if (host.bareFootSites().length === 0) {
     const is = own || plural ? 'are' : 'is';
     lines.push(`${own ? 'You' : GrammarApi.cap(pronounOf(host, 'subj'))} ${is} shod${loose.length === 0 && hooves.length > 2 ? ' all round' : ''}.`);
-  } else if (stockOf(host, HORN) <= dial(AppSettingKeys.footingHornShortAt, 20)) {
-    lines.push(`${whose} hooves are worn short.`);
+  } else {
+    if (MixinApi.isFooting(host) && host.hasThrownShoe()) {
+      lines.push(`${own ? 'You' : GrammarApi.cap(pronounOf(host, 'subj'))} ${own || plural ? 'have' : 'has'} thrown a shoe.`);
+    }
+    if (stockOf(host, HORN) <= dial(AppSettingKeys.footingHornShortAt, 20)) lines.push(`${whose} hooves are worn short.`);
   }
   for (const h of loose) lines.push(`${whose} ${body.whichFoot(h)} shoe is loose.`);
   return lines;
@@ -322,6 +336,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       rub: { persistent: true, runtimeState: true },
       walkedM: { persistent: true, runtimeState: true },
       walkedDay: { persistent: true, runtimeState: true },
+      thrownFrom: { persistent: true, runtimeState: true },
     };
 
     /** How far a shoe, the ground and the cold have got with these feet. */
@@ -331,6 +346,9 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     public walkedM = 0;
     /** The day {@link walkedM} is of: whole game days since the world began. */
     public walkedDay = -1;
+
+    /** The slots whose last shoe was thrown: how a hoof that lost one is told from one never shod. */
+    public thrownFrom: string[] = [];
 
     /** Are these feet on ice now? Said when it begins, not at every step. */
     private _onIce = false;
@@ -498,7 +516,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (!icy) return;
       const chill = this.rub.chill + distanceM / dial(AppSettingKeys.footingChillM, 120);
       this.rub = { ...this.rub, chill: chill < 1 ? chill : 0 };
-      if (chill >= 1) this.wound('cold', null);
+      if (chill >= 1) this.freeze();
     }
 
     /** Hard ground under hooves: each shoe takes it for its own hoof, and what is bare wears. */
@@ -538,6 +556,19 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         )
         .send();
       ConditionApi.inflict(self, { mechanism: 'blunt', site: foot, energy: dial(AppSettingKeys.footingHoofBruiseEnergy, 3) });
+    }
+
+    public shoeOff(slot: string, thrown: boolean): void {
+      const others = this.thrownFrom.filter((s) => s !== slot);
+      this.thrownFrom = thrown ? [...others, slot] : others;
+    }
+
+    public hasThrownShoe(): boolean {
+      const self = this as unknown as Stuff;
+      if (this.thrownFrom.length === 0 || !MixinApi.isAttired(self) || !MixinApi.isOrganism(self)) return false;
+      const body = self.getBody();
+      if (body === null || !this.feet().some((foot) => self.outermostAt(foot) !== null)) return false;
+      return self.bareFootSites().some((foot) => body.getSlotsCovering(foot).some((s) => this.thrownFrom.includes(s.name)));
     }
 
     public tendFeet(): void {
@@ -642,6 +673,19 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return MixinApi.isVitals(self) && self.getConditions().some((c) => c.kind === 'trauma' && c.type === 'blister' && c.mechanism === how);
     }
 
+    /** The cold gets into them. Said as the frostbite lands, and not again while it lasts. */
+    private freeze(): void {
+      const had = this.isFrostbitten();
+      this.wound('cold', null);
+      if (!had && this.isFrostbitten()) this.tellFeet('Your feet have gone numb and white.');
+    }
+
+    private isFrostbitten(): boolean {
+      const self = this as unknown as Stuff;
+      const feet = this.feet();
+      return MixinApi.isVitals(self) && self.getConditions().some((c) => c.kind === 'trauma' && c.type === 'frostbite' && feet.includes(c.site));
+    }
+
     private wound(mechanism: 'chafing' | 'scraping' | 'cold', line: string | null): void {
       const self = this as unknown as Stuff;
       if (line !== null) this.tellFeet(line);
@@ -676,9 +720,10 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         scene.toPeers(
           Mml.compose`${Mml.actor(self).capitalized()} catches a foot on ${Mml.text(over.render())} and goes sprawling.${Mml.text(things === '' ? '' : ` ${theirs} ${things} ${go} flying.`)}`,
         );
-      } else if (things !== '') {
+      } else {
+        const slip = Mml.compose`${Mml.actor(self).capitalized()}'s feet go out from under ${Mml.text(pronounOf(self, 'obj'))} on ${Mml.text(over.definite())}.`;
         const held = GrammarApi.joinList(flown.map((f) => f.presentationPhrase().indefinite()));
-        scene.toPeers(Mml.compose`${Mml.actor(self).capitalized()} lets go of ${Mml.text(held)}.`);
+        scene.toPeers(held === '' ? slip : Mml.compose`${slip} ${Mml.actor(self).capitalized()} lets go of ${Mml.text(held)}.`);
       }
       scene.send();
     }

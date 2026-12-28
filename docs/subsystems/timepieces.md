@@ -197,7 +197,8 @@ shows your line *is* your Clock.
 ## Being told
 
 ⭐ **The app owes it; the person's line tells it.** `HasLine.alert(notice)` picks one carrier that shows the line,
-one that is felt before one the room hears, and `LineCarrier.alert` does the telling
+one that is felt before one the room hears, and `LineCarrier.alert` does the telling: on `vibrate`, *Your phone buzzes
+against you: 07:00.* (or *tea*); on a wrist, *Your watch taps at your wrist: 07:00.*
 ([aether-devices.md](./aether-devices.md) § *How a carrier tells you*). Its answer is whether that reached anybody. While
 it did not (nobody connected, no carrier working, a silent screen and a sleeper), the app goes on owing it and tries
 again at `onReached`: the person came in, woke, acted, or readied a phone. That is also how one that came due while

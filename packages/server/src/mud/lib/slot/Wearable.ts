@@ -392,12 +392,14 @@ export function WearableMixin<
       // verb you would reach for looking at it.
       inventory: [
         'platform/cmd/inventory/wearing/wear.yaml',
+        'platform/cmd/inventory/wearing/remove-carefully.yaml',
         'platform/cmd/inventory/wearing/remove.yaml',
         'platform/cmd/inventory/wearing/equip.yaml',
         'platform/cmd/inventory/wearing/unequip.yaml',
       ],
       environment: [
         'platform/cmd/inventory/wearing/wear.yaml',
+        'platform/cmd/inventory/wearing/remove-carefully.yaml',
         'platform/cmd/inventory/wearing/remove.yaml',
         'platform/cmd/inventory/wearing/equip.yaml',
         'platform/cmd/inventory/wearing/unequip.yaml',

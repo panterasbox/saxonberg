@@ -255,6 +255,24 @@ describe('the fall', () => {
     wet.setRegister('definite');
     await cross(c, [wet, cobble({ difficulty: 9 })]);
     expect(said.self.filter((l) => /lying down/.test(l))).toEqual(['Your feet go out from under you on the wet stone.\nYou are lying down.']);
+    const room = said.peers.filter((l) => /feet go/.test(l));
+    expect(room).toHaveLength(1);
+    expect(room[0]).toMatch(/^\S.*'s feet go out from under her on the wet stone\.$/);
+  });
+
+  it('⭐ the room sees the slip and what flew, in one line', async () => {
+    const c = walker();
+    shod(c);
+    const mug = makeStuff(() => new Good());
+    mug.setShortDescription('cup');
+    ContainmentApi.move(mug, c);
+    c.seatInSlots(mug, ['hand:left']);
+    const wet = cobble({ underfoot: 'slick', difficulty: 9, short: 'wet stone' });
+    wet.setRegister('definite');
+    await cross(c, [wet]);
+    const room = said.peers.filter((l) => /feet go|lets go/.test(l));
+    expect(room).toHaveLength(1);
+    expect(room[0]).toMatch(/'s feet go out from under her on the wet stone\. .+ lets go of a cup\.$/);
   });
 
   it('⭐ it is never used up, by day a walk clears it, and a swimmer, a passenger and a shelf meet nothing', async () => {

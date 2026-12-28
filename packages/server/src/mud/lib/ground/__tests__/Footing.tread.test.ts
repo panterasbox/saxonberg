@@ -63,6 +63,8 @@ class KeptWalker extends PersistableMixin(Walker) {
 
 let peoples: Record<People, Fauna>;
 let said: string[];
+/** What a bystander was told. */
+let told: string[];
 let nowMs: number;
 let k = 0;
 const plain = (s: unknown): string => String(s).replace(/<[^>]+>/g, '');
@@ -73,12 +75,13 @@ beforeEach(() => {
   peoples = standPeoples();
   setFlatGaits(peoples.human.getBodyPlan()!, ['walk', 'swim']);
   said = [];
+  told = [];
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
     b.topic = () => b;
     b.meta = () => b;
     b.toSelf = (l: unknown) => (said.push(plain(l)), b);
-    b.toPeers = () => b;
+    b.toPeers = (l: unknown) => (told.push(plain(l)), b);
     b.send = () => {};
     return b as never;
   });
@@ -326,6 +329,12 @@ describe('ice, and what lies on a floor', () => {
     expect(wounds(c)).toEqual([]);
     walk(c, ice(), 60);
     expect(wounds(c).map((w) => w.type)).toEqual(['frostbite', 'frostbite']);
+    // Said as it lands, and not again however far they go on it.
+    const NUMB = 'Your feet have gone numb and white.';
+    expect(said.slice(2)).toEqual([NUMB]);
+    walk(c, ice(), 1000);
+    expect(said.filter((l) => l === NUMB)).toHaveLength(1);
+    expect(told.filter((l) => /numb/.test(l)), 'nobody else is told').toEqual([]);
     const shod = walker();
     wear(shod, pair());
     said = [];
@@ -438,7 +447,7 @@ describe('how far it has gone today', () => {
 });
 
 describe('over a restart', () => {
-  it('⭐ a callus, and how far a rub has got, are the body\'s own record', async () => {
+  it('⭐ a callus, how far a rub has got, and what shoe was thrown, are the body\'s own record', async () => {
     let kept: Record<string, unknown>[] = [];
     const find = vi.fn(async (col: string) => (col === 'holder_snapshots' ? kept : []));
     const save = vi.fn(async (col: string, doc: Record<string, unknown>) => {
@@ -458,6 +467,7 @@ describe('over a restart', () => {
     walk(first, boards(), 4);
     first.adjustReserve(CALLUS_RESERVE_KEY, Quantity.of(80, '%'));
     first.rub = { heel: 0.5, sole: 0, chill: 0 };
+    first.shoeOff('hoof:left', true);
     const hard = callus(first);
     await PersistableApi.capture(first);
     StuffApi.unregister(first);
@@ -466,6 +476,7 @@ describe('over a restart', () => {
     await PersistableApi.materialize(again);
     expect(callus(again)).toBeCloseTo(hard, 6);
     expect(again.rub.heel).toBeCloseTo(0.5, 6);
+    expect(again.thrownFrom).toEqual(['hoof:left']);
     expect(looksSelf(again)).toMatch(/hard as leather/);
   });
 });

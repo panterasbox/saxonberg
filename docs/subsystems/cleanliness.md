@@ -111,7 +111,8 @@ Hygiene composes outside both it and `Soilable` on `Creature`, so clothing
 knows nothing of dirt): `handCleanliness()` (the
 derived number the treat path reads — the old six-hour hands clock is
 deleted), `soilHands`, `washHands`. `remove gloves` quickly puts half a
-dirty glove's load on the bare hand; `remove gloves carefully` puts none.
+dirty glove's load on the bare hand; `remove gloves carefully` puts none
+(a view of its own, `remove-carefully.yaml`: the word opens its slot, so no other word is taken for a manner).
 
 ## The wash
 

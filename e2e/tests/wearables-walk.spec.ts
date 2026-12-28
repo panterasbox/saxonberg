@@ -145,9 +145,9 @@ test.describe('wearables, in a browser', () => {
       await snap(A, 'the-slate-and-the-tape');
 
       // ── Off with the old, and a size too small ──
-      // As anybody would type it first; what it answers is for whoever reads the log.
-      await say(A, 'remove canvas shoes', /\S+.*shoes.*\./);
-      await say(A, 'drop canvas shoes', /\S+.*shoes/);
+      // As anybody would type it first: each offers the line to type.
+      await say(A, 'remove canvas shoes', /quote a name with a space in it: remove "canvas shoes"/);
+      await say(A, 'drop canvas shoes', /quote a name with a space in it: drop "canvas shoes"/);
       await snap(A, 'two-words-unquoted');
       await say(A, 'remove "canvas shoes"', /You take off a pair of canvas shoes\./);
       await say(A, 'drop "canvas shoes"', /You drop a pair of canvas shoes/);

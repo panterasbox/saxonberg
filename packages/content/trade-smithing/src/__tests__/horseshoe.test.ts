@@ -265,6 +265,44 @@ describe('the ground works a shoe loose', () => {
     expect(spent()).toBe(0);
   });
 
+  it('⭐ a look says one is thrown, while its hoof is bare; one never shod, or bared by a hand, says nothing', () => {
+    const THROWN = /has thrown a shoe/;
+    const h = mare();
+    const by = satyr();
+    expect(looks(h, by)).not.toMatch(THROWN);
+    // Three shod and one never: nothing was thrown.
+    shoeAll(h, [shoe(), shoe(), shoe()]);
+    expect(looks(h, by)).not.toMatch(THROWN);
+    const lose = (): void => {
+      shoes(h)[0]!.setSeat(0.00001);
+      tread(h, setts(), 4);
+    };
+    lose();
+    expect(looks(h, by)).toMatch(/She has thrown a shoe\./);
+    expect(toRoom.join(' '), 'the look is not told to a room').not.toMatch(THROWN);
+    // A shoe on it again, and then prised off by hand.
+    expect(nail(h, shoe())).toBeNull();
+    expect(looks(h, by)).not.toMatch(THROWN);
+    const on = shoes(h)[0]!;
+    h.vacateAll(on, [...on.occupiedSlots().values()].flat());
+    expect(looks(h, by)).not.toMatch(THROWN);
+    // Thrown one after another until she wears none: no longer a shod horse.
+    expect(nail(h, shoe())).toBeNull();
+    lose();
+    for (const s of shoes(h)) s?.setSeat(0.00001);
+    tread(h, setts(), 4);
+    expect(shoes(h).every((s) => s === null)).toBe(true);
+    expect(looks(h, by)).not.toMatch(THROWN);
+  });
+
+  it('⭐ your own: you have thrown a shoe', () => {
+    const s = satyr();
+    shoeAll(s, [shoe('cloven-hoof'), shoe('cloven-hoof')]);
+    shoes(s)[0]!.setSeat(0.00001);
+    tread(s, setts(), 4);
+    expect(looks(s, s)).toMatch(/You have thrown a shoe\./);
+  });
+
   it('soft ground asks nothing of a shoe or a hoof', () => {
     const h = mare();
     shoeAll(h, [shoe(), shoe(), shoe()]);

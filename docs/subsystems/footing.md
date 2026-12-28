@@ -49,7 +49,8 @@ shelf is not underfoot. One step is one fall.
 
 `takeFall(hazard, mode)` is the one fall, a trap's `trip` included: the hands let go and what they held goes
 flying, the body lies down, and the foot is bruised, or at a run turned (`sprain`, which no boot stops). A body on
-more than two feet scrambles up again and drops nothing.
+more than two feet scrambles up again and drops nothing. The room sees either: *catches a foot on a loose cobble and
+goes sprawling*, or *Iffy's feet go out from under her on the wet stone*, and after it what she lets go of.
 
 ## What somebody left
 
@@ -76,7 +77,7 @@ step, and a line is told once, when its state begins.
 | a shoe | rough ground wears it (`Durable.wear`, so a resoled boot's *wear* part) by `metres × roughness ÷ (hardness × footing.soleLifeM)`; worn through, it lets the ground in |
 | a shoe that pinches | `rub.heel` fills by `tightness × metres`; at 1 both heels blister. A pair that says nothing of its fit rubs nothing, so nobody blisters in what they were issued |
 | a soft bare sole | `rub.sole` fills on rough ground, less what the `callus` reserve takes; at 1 the soles are raw |
-| any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM` |
+| any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM`: *Your feet have gone numb and white.*, as the frostbite lands and not again while it lasts. Nothing worn lets the cold through, however thin |
 
 `Floor.roughness()` is the ground kind's share (rock and loose stone 1, paving and slab 0.4, the rest none) by how
 hard its material is, and nothing under snow or ice. **Who:** a person with a body that feels (`isBarefoot`); an animal's
@@ -118,6 +119,15 @@ to put a pair of boots, no foot to measure and no shoe size.
 |---|---|
 | a bare hoof | its horn wears by distance (`footing.hornM`). At `footing.hornShortAt` the hooves are *worn short* and the first bare one bruises: `goLame` |
 | a shod one | the shoe takes it (`Wearable.treadOn`). A `Horseshoe` works loose, no two hooves alike; from half its hold it is loose (which costs care, as any loose shoe does), and at the end it comes off: it lies on the floor, and the hoof bruises |
+
+⭐ **A thrown shoe is remembered by the body, not guessed from a bare hoof** (`thrownFrom`, by slot, kept over a restart).
+`Footing.shoeOff(slot, thrown)` is told of every shoe that comes off, by the ground or by a hand, and only the ground's
+is kept. `look` says *She has thrown a shoe.* (`hasThrownShoe`) while that hoof is bare and another is still shod; a hoof never shod, or
+bared by hand, says nothing.
+
+⚠ **A pair of shoes wears as one thing.** It has no left and no right: canvas has one gauge, and a pair with a bill keeps
+its two soles on one line (`sole`, count 2), which knows how many have failed and not which. So nothing is said as a
+sole wears through; `look` shows the wear.
 
 A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach, or by a farrier, `order
 shoeing for <body>`: every hoof trimmed and sound and every loose shoe set fast (`Footing.tendFeet`), and a new one

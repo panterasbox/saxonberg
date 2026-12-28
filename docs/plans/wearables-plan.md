@@ -1188,6 +1188,13 @@ clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 
   start it again on the spring it had when last read; now it stays stopped until it is wound, as the law says. `setAt`,
   which nothing read, went. Reserve key `mainspring` is `winding`.
 
+- **R11 — The owner's lines, and `remove`** (approved 2026-12-27; requirements § The remaining lines). A thrown shoe is a
+  fact the body keeps (`thrownFrom`), told by the shoe as it comes off; a bare hoof beside shod ones proves nothing. The
+  numb feet are told on the change, since the ice wounds them again every so many metres. The worn-through sole is not
+  said: a pair has no left. `remove`'s second word was a free string, so `remove canvas shoes` took the canvas off in the
+  manner of `shoes`; `carefully` is now a view of its own (the `draught` precedent), and the binder is untouched. ⛔ Not
+  done: binding a two-word name unquoted. The rule is every verb's (`lint:greedy-object`, 353 views).
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |

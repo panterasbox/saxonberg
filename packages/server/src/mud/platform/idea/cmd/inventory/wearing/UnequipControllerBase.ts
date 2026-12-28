@@ -47,7 +47,7 @@ const TOPIC = 'sense.survey';
 export interface UnequipModel extends CommandModel {
   /** Absent for bare `unequip` — the strip-everything form. */
   target?: MqlOneResult;
-  /** `remove gloves carefully` — the manner word (cleanliness D5). */
+  /** `remove gloves carefully` — set by the view that has the word, and only there. */
   manner?: string;
 }
 
@@ -62,27 +62,20 @@ export abstract class UnequipControllerBase extends CommandController<UnequipMod
         `UnequipControllerBase: requiresSlotted should have caught ${giver.stuffId}`,
       );
     }
-    // ⚠ Found by the drive: `remove apron` with no apron on bound the word
-    // as the MANNER, left no target, and fell through to the strip below —
-    // the player stood naked in the hall. A manner word that is not a
-    // manner, or a manner with nothing to take off, is a refusal.
-    // ⚠ And the drive again: `remove shirt` with the shirt on a drying rack
+    // ⚠ Found by the drive: `remove shirt` with the shirt on a drying rack
     // bound a TARGET that matched nothing — a result with no `stuff` — and
     // stripped shoes, trousers and all. Only an unnamed target strips.
-    const manner = (model.manner ?? '').trim();
     const named = (model.target?.raw ?? '').trim();
-    const unmatched = named !== '' && !model.target?.stuff;
-    if (unmatched || (manner !== '' && (!model.target?.stuff || !/^(careful|quick|hast)/i.test(manner)))) {
-      const what = unmatched ? named : manner;
+    if (named !== '' && !model.target?.stuff) {
       MessageApi.scene(giver)
         .topic('act.deed')
-        .toSelf(Mml.compose`You aren't wearing ${what}.`)
+        .toSelf(Mml.compose`You aren't wearing ${named}.`)
         .send();
-      context.note({ kind: 'controller-rejected', reason: 'not-worn', detail: what });
+      context.note({ kind: 'controller-rejected', reason: 'not-worn', detail: named });
       return;
     }
     if (model.target?.stuff) {
-      const careful = /^careful/i.test(manner);
+      const careful = model.manner !== undefined;
       const target = model.target.stuff;
       const wieldy = this.heldSpeak(target);
       const takeOff = (): void => {
