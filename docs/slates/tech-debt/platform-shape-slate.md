@@ -150,13 +150,21 @@ its hand-written warm-up? No claim is made here that any of them is stale.
   after a restart: the place is stood up by its institution and not by its own row, and the restore only knows rows. Only
   the reference world has such places today.
 
+**A card hears of a shadow only on the thing it is open on** (the owner, 2026-12-27: *"write the room card shadow fix down for
+later"*). A shadow put on a cup wakes the cup's own card and not the room's card that lists the cup, so a shadow that changes
+a name or a look (a disguise, a buff's glow) can leave the room card showing the old one until something else refreshes it. It
+was so before sweep-2 (D156; [mql-subscription](../../subsystems/mql-subscription.md) § A shadow changes what a thing
+presents). The fix is that a card watches the rows it lists for shadow changes, as it already does for the fields it read:
+`MqlSubscriptionRegistry.deriveAndInstallDependencies` installs the fields of every row, and a descriptor's `changes` only for
+the rows the query itself returned, never for those nested in them. **Measure first**: watches per card in a crowded room, and
+one re-resolve before and after, because the owner's concern is that shadows may become the most common event in the game.
+
 **Owed besides the scans:**
 
 - `lint:host-branches` and `lint:kernel-content` count 388 and 84 since 2026-12-27, when they began to see the branch methods, the
   helpers beside a mixin and a tag held in a const (61 and 4 of them, none new).
 - The line that somebody has entered or left the game asks whether the reader could see them: an acquaintance who arrives in a
   dark room is *someone*. `who` was put right on 2026-12-27; this line reads the same way and was not asked about.
-
 - The baselines sweep-2 froze: `cohesion-baseline.txt` (G3), `host-branches-baseline.txt` (G4), `hook-chains-baseline.txt`
   (G7, `containment.ts`'s own hook probe among them), `logic-state-baseline.txt` (G8: `SupplyAggregate`, the standings,
   `AppSettings`, `WorldClockState` and the rest).
