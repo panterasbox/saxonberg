@@ -531,6 +531,12 @@ and whether it is hot, in words.
   an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.*
 - **R27 · No collection for what NPCs learn to like** (owner, at review, 2026-12-28; reverses R5a's *kept over a restart*). An NPC's tastes are born,
   raised, and learned while the server is up; a restart takes back only the learned part. A usual drink is authored: `favorites` on the row.
+- **R28 · A payment card is made out to one person** (owner, at review, 2026-12-28: *"a card should know who its for and reject if someone else
+  tries to use it"*; reverses *a finder can spend it*). It pays only when whoever presents it owns the account it is linked to, or buys for the
+  business that does: the shipped house-card rule, for every card. A card listed in an NPC's belongings is made out to that NPC. No code issues one to an
+  NPC: with no card and no cash, they cannot buy.
+- **R29 · A finished glass goes on the bar by `put`** (owner, 2026-12-28), and others read `put`'s own line; it replaces R22's *sets a wine glass on
+  the bar.*
 
 ## Lens pass
 
