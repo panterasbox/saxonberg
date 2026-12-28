@@ -42,6 +42,8 @@ import {
   advanceLiving,
   toSeasonDay,
   toWarmSeason,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   plain,
   dress,
   dressFounder,
@@ -212,6 +214,73 @@ async function held(s: Session): Promise<string[]> {
   return rows.map((r) => String((r as { displayName?: unknown }).displayName ?? ''));
 }
 
+/** Walk a line of ways. */
+async function walk(s: Session, ways: readonly string[]): Promise<void> {
+  for (const d of ways) await say(s, d);
+}
+
+/** What a pair of arms brings of a stack at once: about twenty kilograms of brick. */
+const ARMFUL = 6;
+
+/**
+ * ⭐ Carry stacks of brick across, an armful at a time (#323): a day's bricks
+ * weigh as much as the brickmaker can strain under, and two stacks want four
+ * hands (size and carrying: over a third of a comfortable load takes both).
+ * `set` is the line that puts the armful down; `out`/`back` the ways between.
+ * Returns the ids that lie where they were set — an armful set down beside
+ * its like joins it, and is then no longer a stack of its own.
+ */
+async function ferry(
+  s: Session,
+  ids: readonly string[],
+  out: readonly string[],
+  back: readonly string[],
+  set: (id: string) => string,
+): Promise<{ ids: string[]; said: string[] }> {
+  const moved = new Set<string>();
+  const said: string[] = [];
+  for (const id of ids) {
+    for (let trip = 0; trip < 12 && !moved.has(id); trip++) {
+      const armful = await stackAfter(s, 'me:i:bricks', () => say(s, `get ${ARMFUL} #${id}`));
+      expect(armful?.stuffId, `an armful of #${id} in hand`).toBeDefined();
+      await walk(s, out);
+      said.push(await say(s, set(armful!.stuffId!)));
+      moved.add(armful!.stuffId!);
+      await walk(s, back);
+    }
+  }
+  await walk(s, out);
+  const there: string[] = [];
+  for (const id of moved) if ((await idsOf(s, `#${id}`)).length > 0) there.push(id);
+  return { ids: there, said };
+}
+
+/**
+ * Draw the clamp an armful at a time, set each down on the ground, and return
+ * what every armful read as (two hands never hold three grades at once).
+ */
+async function drawClamp(s: Session): Promise<string> {
+  let read = '';
+  for (let i = 0; i < 12; i++) {
+    if (!/pick up/i.test(await say(s, `get ${ARMFUL} bricks from clamp`))) break;
+    read += `\n${await examine(s, 'me:i:brick')}`;
+    await say(s, 'drop bricks');
+  }
+  return read;
+}
+
+/** One brick into the hand, off the ground here, whose name matches `re` (never the starved burn's blue). */
+async function takeOne(s: Session, re: RegExp): Promise<string> {
+  const rows = (await s.query('~here:i:brick', { fields: ['displayName'] }).catch(() => [])) as {
+    stuffId?: string;
+    displayName?: unknown;
+  }[];
+  const found = rows.find((x) => re.test(String(x.displayName ?? '')) && !/blue/i.test(String(x.displayName ?? '')));
+  expect(found?.stuffId, `on the ground: ${rows.map((x) => String(x.displayName ?? '')).join(' | ')}`).toBeDefined();
+  await say(s, `get 1 #${found!.stuffId}`);
+  return String(found!.displayName ?? '');
+}
+
 async function at(handle: string, where: string): Promise<Session> {
   const s = await Session.open(handle, { startLocation: where });
   open.push(s);
@@ -278,20 +347,18 @@ beforeAll(async () => {
   // ⭐ The brickmaker's year starts in late autumn (day 230–260 of 360):
   // 5a needs LIQUID rain on a green brick — in winter it falls as snow and
   // fifteen days brought none (run 35) — and 5b, next, needs a frost, a
-  // short lived walk on into early winter. Reached here, before anyone is
-  // made, so the clock moves a day a jump (run 34: a long move in 4 h lived
-  // steps outran 5b's timeout).
-  await toSeasonDay(230, 260);
+  // short lived walk on into early winter.
+  // ⭐ (12-28, #323) The date is STAGED: the walk to it was ~920 six-hour
+  // jumps, three hours of a hook. The rain, the frost and the winter under
+  // test are walked from here.
+  await stageSeason(230, 260);
   await toHour(9, 15);
   digger = await at(uniqueHandle('brickmaker'), PIT);
   // ⭐ Dressed for the year it will stand outside in (run 26: the brickmaker
   // and the founder died of one winter night at the brickfield).
   await dress(digger);
   await dressFounder();
-  // ⚠ Three hours (soak lane, 2026-12-02): the walk to day 230 is ~230
-  // settled day-steps, and on a box shared with four builds it ran past one
-  // hour at !669 and !673 — the hook timed out and all 20 steps skipped.
-}, 10_800_000);
+}, SEASON_STAGE_TIMEOUT_MS + 600_000);
 
 afterAll(() => {
   for (const s of open) s?.close();
@@ -319,8 +386,11 @@ suite('⭐ 1 — win the clay', () => {
       const dug = await act(digger, 'dig clay with spade', '2 minutes');
       expect(dug, `dig ${i + 1}: ${dug}`).not.toMatch(/at the water|worked out|no clay in this ground/i);
     }
-    // At this pit the won clay lies where it fell, at your feet.
-    await say(digger, 'get clay');
+    // At this pit the won clay lies where it fell, at your feet. ⚠ A lump is
+    // twelve kilograms and takes both hands, so the spade goes down first and
+    // two lumps are an armful (#323: `get clay`, spade in hand, was refused).
+    await say(digger, 'drop spade');
+    await say(digger, 'get 2 clay');
     // ⭐ STATE: the lumps are in hand.
     expect((await held(digger)).join(' | '), 'the dug clay is held').toMatch(/clay/i);
   }, 900_000);
@@ -336,25 +406,42 @@ suite('⭐ 1 — win the clay', () => {
   }, 120_000);
 
   it('the same wall gives river sand — the temper is dug with the clay', async () => {
+    // Both hands again: the clay back on its heap, the spade up, the spade down.
+    await say(digger, 'drop clay');
+    await say(digger, 'get 1 spade');
     const dug = await act(digger, 'dig sand with spade', '2 minutes');
     expect(dug).not.toMatch(/at the water|no sand in this ground/i);
-    await say(digger, 'get sand');
+    await say(digger, 'drop spade');
+    await say(digger, 'get 1 sand');
     expect((await held(digger)).join(' | ')).toMatch(/sand/i);
+    // It waits by the temper pit, where 3 treads it in.
+    await walk(digger, ['north', 'east']);
+    expect(await say(digger, 'drop sand')).toMatch(/drop/i);
+    await walk(digger, ['west', 'south']);
   }, 300_000);
 });
 
 suite('⭐ 2 — weather it (and what the weather does to green ware)', () => {
   it('a heap is left out on the weathering ground, another in the shed', async () => {
-    await say(digger, 'north');
-    expect(await say(digger, 'drop 6 clay')).toMatch(/drop|clay/i);
+    // Two lumps a trip, from the pit up to the ground.
+    for (let trip = 0; trip < 3; trip++) {
+      expect(await say(digger, 'get 2 clay')).toMatch(/pick up/i);
+      await say(digger, 'north');
+      expect(await say(digger, 'drop clay')).toMatch(/drop/i);
+      if (trip < 2) await say(digger, 'south');
+    }
     // ⭐ STATE: the heap lies on the ground.
     expect(await examine(digger, '~here:i:clay')).toMatch(/clay/i);
     // The indoor heap — the moulding shed holds its own air.
-    await say(digger, 'east');
-    await say(digger, 'east');
     // Two lumps stay in the shed (the indoor heap, and later the fat batch);
-    // one stays in hand for the test bricks.
-    expect(await say(digger, 'drop 2 clay')).toMatch(/drop|clay/i);
+    // one more is fetched, and stays in hand for the test bricks.
+    await say(digger, 'south');
+    expect(await say(digger, 'get 2 clay')).toMatch(/pick up/i);
+    await walk(digger, ['north', 'east', 'east']);
+    expect(await say(digger, 'drop clay')).toMatch(/drop/i);
+    await walk(digger, ['west', 'west', 'south']);
+    expect(await say(digger, 'get 1 clay')).toMatch(/pick up/i);
+    await walk(digger, ['north', 'east', 'east']);
     expect(await examine(digger, '~here:i:clay')).toMatch(/unweathered|fresh-dug/i);
   }, 300_000);
 
@@ -365,8 +452,12 @@ suite('⭐ 2 — weather it (and what the weather does to green ware)', () => {
     await say(digger, 'sit');
     await advance('8 hours');
     await say(digger, 'stand');
-    // A day at the table with one lump makes a few green bricks.
-    const day = await act(digger, 'shape clay into brick', '9 hours');
+    // A day at the table with one lump makes a few green bricks — the lump in
+    // hand, by id: the indoor heap lies on the same floor.
+    const lump = (await idsOf(digger, 'me:i:clay'))[0];
+    expect(lump, 'the lump in hand').toBeDefined();
+    const day = await act(digger, `shape #${lump} into brick`, '9 hours');
+    await toHour(9, 15); // the day ends after dark, and a dark shed reads as nothing
     // ⭐ STATE, not prose: the day's line lands during the clock jump,
     // before the drive is listening (run 4 began the day and read only that).
     const made = await examine(digger, '~here:i:brick');
@@ -488,17 +579,21 @@ suite('⭐ 3 — knead it', () => {
     // bricks moulded from here dry on the hacks — wet ones a frost bursts.
     await toWarmSeason(open);
     await toHour(9, 15);
+    // ⚠ Two lumps, not three (#323): trodden with a load of sand and a sack of
+    // breeze they come out of the pit as ONE lump of forty-odd kilograms, and
+    // three made one no brickmaker could lift.
     // ⚠ By id: the brickmaker still holds raw lumps from 1 and 2, and
     // `put clay`/`analyze clay lump` bound one of THOSE (run 36).
     const heap = await stackAfter(digger, 'me:i:clay', async () => {
-      expect(await say(digger, 'get 3 clay')).toMatch(/pick up|clay/i);
+      expect(await say(digger, 'get 2 clay')).toMatch(/pick up/i);
     });
     expect(heap?.stuffId, 'the weathered lumps in hand').toBeDefined();
     const fat = await say(digger, `analyze clay #${heap!.stuffId}`);
     await say(digger, 'east');
     await say(digger, `put #${heap!.stuffId} in pit`);
+    expect(await say(digger, 'get 1 sand')).toMatch(/pick up/i);
     await say(digger, 'put sand in pit');
-    await say(digger, 'get breeze');
+    expect(await say(digger, 'get 1 breeze')).toMatch(/pick up/i);
     await say(digger, 'put breeze in pit');
     const inPit = await examine(digger, 'pit');
     expect(inPit).toMatch(/pit/i);
@@ -515,7 +610,9 @@ suite('⭐ 3 — knead it', () => {
     const blend = await stackAfter(digger, 'me:i:clay', async () => {
       taken = await say(digger, 'get clay from pit');
       for (let i = 0; i < 10 && !/pick up/i.test(taken); i++) {
-        await new Promise((r) => setTimeout(r, 1_000));
+        // Treading spends half a body: strained at and not budged, it wants a rest.
+        if (/doesn't budge/i.test(taken)) await advance('4 hours');
+        else await new Promise((r) => setTimeout(r, 1_000));
         taken = await say(digger, 'get clay from pit');
       }
     });
@@ -525,7 +622,8 @@ suite('⭐ 3 — knead it', () => {
     const lean = await say(digger, `analyze clay #${blend!.stuffId}`);
     expect(lean, `tempered: ${lean} — raw: ${fat}`).not.toEqual(fat);
     expect(lean).toMatch(/workable|lean/i);
-  }, 3_600_000);
+    // Fifty days back to the warm season, walked at four hours a jump.
+  }, 7_200_000);
 
   it('a second batch of fat clay is kept back with NO sand in it', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
@@ -535,7 +633,7 @@ suite('⭐ 3 — knead it', () => {
     const raw = await examine(digger, '~here:i:clay');
     expect(raw, 'the untempered clay in the shed').toMatch(/clay/i);
     await say(digger, 'west');
-  }, 120_000);
+  }, 900_000); // it may wait out a night
 });
 
 suite('⭐ 4 — shape it', () => {
@@ -545,9 +643,13 @@ suite('⭐ 4 — shape it', () => {
     // The tempered clay is in hand (fetched from the pit in 3).
     await say(digger, 'east');
     const beforeMe = await examine(digger, 'me');
+    // By id: the shed's floor holds the raw heap, and `clay` could be that.
+    const tempered = (await idsOf(digger, 'me:i:clay'))[0];
+    expect(tempered, 'the tempered clay in hand').toBeDefined();
     let day = '';
     const pallet = await stackAfter(digger, '~here:i:bricks', async () => {
-      day = await act(digger, 'shape clay into brick', '9 hours');
+      day = await act(digger, `shape #${tempered} into brick`, '9 hours');
+      await toHour(9, 15); // the day ends after dark: read the pallet by daylight
     });
     expect(day, `the day: ${day}`).toMatch(/brick/i);
     expect(pallet?.stuffId, 'the day\'s bricks').toBeDefined();
@@ -570,10 +672,13 @@ suite('⭐ 4 — shape it', () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
     // The shed's raw lump — fat, unweathered, no sand.
-    expect(await say(digger, 'get 1 clay')).toMatch(/pick up|clay/i);
+    const lump = await stackAfter(digger, 'me:i:clay', async () => {
+      expect(await say(digger, 'get 1 clay')).toMatch(/pick up/i);
+    });
+    expect(lump?.stuffId, 'the raw lump in hand').toBeDefined();
     let day = '';
     const fat = await stackAfter(digger, '~here:i:bricks', async () => {
-      day = await act(digger, 'shape clay into brick', '9 hours');
+      day = await act(digger, `shape #${lump!.stuffId} into brick`, '9 hours');
       await toHour(9, 15); // a nine-hour day ends after dark; read by day
     });
     expect(day).toMatch(/brick/i);
@@ -588,11 +693,10 @@ suite('⭐ 6 — dry them', () => {
     expect(dayBricks.length, 'the day\'s bricks from 4').toBeGreaterThan(0);
     const ours = async (): Promise<string> =>
       (await Promise.all(dayBricks.map((id) => examine(digger, `#${id}`)))).join('\n');
-    for (const id of dayBricks) expect(await say(digger, `get #${id}`)).toMatch(/pick up|brick/i);
-    await say(digger, 'south');
     // ⭐ Set ON the hack, where the wind reaches every face — dropped on the
     // yard (one face to the air) they never got past leather-hard.
-    for (const id of dayBricks) await say(digger, `put #${id} on hack`);
+    dayBricks = (await ferry(digger, dayBricks, ['south'], ['north'], (id) => `put #${id} on hack`)).ids;
+    expect(dayBricks.length, 'the bricks on the hack').toBeGreaterThan(0);
     expect(await ours()).toMatch(/green/i);
     let rows = '';
     for (let week = 0; week < 6 && !/leather-hard/i.test(rows); week++) {
@@ -615,7 +719,7 @@ suite('⭐ 6 — dry them', () => {
     // tests; the drive records what the weather did.
     // eslint-disable-next-line no-console -- the drive's own record
     console.log(`  [drive] the no-sand batch after drying: ${/crack|check/i.test(rows) ? 'checked' : 'held (a slow drying season)'}`);
-  }, 7_200_000);
+  }, 10_800_000);
 });
 
 suite('⭐ 7 — fire the clamp', () => {
@@ -628,15 +732,9 @@ suite('⭐ 7 — fire the clamp', () => {
     await digger.drainProse();
     // ⚠ By id: `get bricks` at the hacks took every stack there, wet ones
     // and a frost-burst one with them (run 36).
-    for (const id of dayBricks) await say(digger, `get #${id}`);
-    await say(digger, 'east');
     // ⚠ `put bricks` binds ONE stack (run 31): set each by id.
-    const set: string[] = [];
-    for (const id of dayBricks) {
-      const put = await say(digger, `put #${id} in clamp`);
-      expect(put, `set: ${put}`).not.toMatch(/won't|can't|not fireable|wet/i);
-      set.push(put);
-    }
+    const { said: set } = await ferry(digger, dayBricks, ['east'], ['west'], (id) => `put #${id} in clamp`);
+    for (const put of set) expect(put, `set: ${put}`).not.toMatch(/won't|can't|not fireable|wet/i);
     // ⚠ Not `clamp:i`: a clamp is cased in clay and its inside is dark, so a
     // read of it lists nothing (run 36) — what the setter SAID is the record.
     expect(set.join(' | '), 'the clamp is charged').toMatch(/put .*brick.* in .*clamp/i);
@@ -666,18 +764,20 @@ suite('⭐ 7 — fire the clamp', () => {
     await toHour(9, 15);
     await say(digger, 'douse clamp');
     await advance('1 day');
-    const drawn = await say(digger, 'get bricks from clamp');
-    expect(drawn).toMatch(/pick up|brick/i);
-    const grades = await examine(digger, 'me:i:brick');
+    const grades = await drawClamp(digger);
+    expect(grades, 'the clamp drawn').toMatch(/brick/i);
     // Channels: clinker. Middle: sound earthenware. Skin: soft terracotta.
     expect(grades, 'the over-burnt').toMatch(/clinker|blistered/i);
     expect(grades, 'the sound brick').toMatch(/earthenware|hard-fired/i);
     expect(grades, 'the place brick').toMatch(/terracotta|porous/i);
-  }, 600_000);
+  }, 900_000);
 
   it('⭐ `ring` a well-burnt brick — it rings; a place brick sounds dead', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
+    // One of each off the drawn load, a brick to a hand.
+    await takeOne(digger, /earthenware/i);
+    await takeOne(digger, /terracotta/i);
     const names = await held(digger);
     const sound = names.find((n) => /earthenware/i.test(n));
     const place = names.find((n) => /terracotta/i.test(n));
@@ -705,14 +805,19 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     // A second load: clay from the pit, a day at the table, the hacks.
     // Clamp ground → hacks → shed → temper → yard → pit.
     for (const d of ['west', 'north', 'west', 'west', 'south']) await say(digger, d);
+    await say(digger, 'get 1 spade');
     for (let i = 0; i < 2; i++) await act(digger, 'dig clay with spade', '2 minutes');
-    await say(digger, 'get clay');
+    await say(digger, 'drop spade');
+    const lumps = await stackAfter(digger, 'me:i:clay', async () => {
+      expect(await say(digger, 'get 2 clay')).toMatch(/pick up/i);
+    });
+    expect(lumps?.stuffId, 'the second load of clay in hand').toBeDefined();
     for (const d of ['north', 'east', 'east']) await say(digger, d);
     // ⚠ A nine-hour day ends after dark, and in the dark `get bricks` sees
     // none on the pallet (run 34): fetch them in the morning, as 4 does —
     // and by id, since the shed holds other bricks (run 36).
     const load = await stackAfter(digger, '~here:i:bricks', async () => {
-      await act(digger, 'shape clay into brick', '9 hours');
+      await act(digger, `shape #${lumps!.stuffId} into brick`, '9 hours');
       await toHour(9, 15);
     });
     expect(load?.stuffId, 'the second load').toBeDefined();
@@ -736,10 +841,9 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     expect(fired).not.toMatch(/stone cold|empty|draught\?/i);
     await say(digger, 'douse clamp');
     await advance('1 day');
-    await say(digger, 'get bricks from clamp');
-    const blue = await examine(digger, 'me:i:brick');
+    const blue = await drawClamp(digger);
     expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-grey|grey/i);
-  }, 3_600_000);
+  }, 10_800_000); // up to ten weeks on the hack, walked
 });
 
 suite('⭐ 9 — measure against the statute brick', () => {
@@ -770,7 +874,8 @@ suite('⭐ 9 — measure against the statute brick', () => {
     expect(await say(digger, 'get rod')).toMatch(/pick up|rod/i);
     await say(digger, 'south');
     await say(digger, 'east');
-    await say(digger, 'get bricks');
+    // The rod in one hand, one sound brick in the other.
+    await takeOne(digger, /earthenware/i);
     const sound = await wordOf(/earthenware/i);
     const statute = await say(digger, `measure size "${sound}" brick`);
     expect(statute, `a statute brick: ${statute}`).toMatch(/statute|standard|true/i);
@@ -788,10 +893,14 @@ suite('⭐ 9 — measure against the statute brick', () => {
       await say(digger, 'drop bricks');
       await say(digger, 'drop clay');
     }
+    // The rod waits here, where the brick will be measured: a lump wants both hands.
+    if ((await held(digger)).some((n) => /rod/i.test(n))) await say(digger, 'drop rod');
     // Clamp ground → hacks → shed → temper → yard → pit: a lump of clay.
     for (const d of ['west', 'north', 'west', 'west', 'south']) await say(digger, d);
+    await say(digger, 'get 1 spade');
     await act(digger, 'dig clay with spade', '2 minutes');
-    expect(await say(digger, 'get clay'), 'a lump for the old mould').toMatch(/pick up/i);
+    await say(digger, 'drop spade');
+    expect(await say(digger, 'get 1 clay'), 'a lump for the old mould').toMatch(/pick up/i);
     // The old table stands on the bank of the flooded pit.
     await say(digger, 'west');
     expect(await examine(digger, '~here:i:table')).toMatch(/old|mould/i);
@@ -825,8 +934,10 @@ suite('⭐ 9 — measure against the statute brick', () => {
     await say(digger, 'douse pit');
     await advance('12 hours');
     await say(digger, 'get bricks from pit');
+    await say(digger, 'drop bricks');
+    expect(await say(digger, 'get rod')).toMatch(/pick up/i);
     const oversize = await say(digger, `measure size "${oversized}"`);
     expect(oversize, `the old mould's brick: ${oversize}`).toMatch(/off standard/i);
     expect(oversize).toMatch(/over/i);
-  }, 7_200_000);
+  }, 10_800_000);
 });
