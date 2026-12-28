@@ -89,7 +89,7 @@ const PALLING_HALF_LIFE_S = 8 * 3600;
  * nothing wrong with it, and little to like.
  */
 const FULL_FLAVOR = 4;
-/** What somebody expects of a dish they have never had: a hopeful guess, and their own. */
+/** What anybody expects of a dish they have never had: a hopeful guess, before what is their own. */
 const HUNCH = 0.4;
 /** How much starving raises liking. */
 const HUNGER_WEIGHT = 0.6;
@@ -552,7 +552,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     public liking(notes: readonly TasteNote[], opts: { foodKey?: string } = {}): Liking {
       const plain = this.takeOf(notes);
       const dish = this.dishTerms(opts.foodKey);
-      const score = plain.score + dish.fondness + HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;
+      const score = plain.score + dish.fondness + this.bornFondness(opts.foodKey, plain.body) + HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;
       const settled = Math.max(-1, Math.min(1, plain.cap, dish.cap, score));
       return { score: settled, word: likingWord(settled) };
     }
@@ -561,12 +561,24 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const terms = this.dishTerms(dish);
       const remembered = this.exposures[dishKey(dish)]?.liked;
       let expected = remembered;
+      let body = 1;
       if (expected === undefined && flavor) {
-        const { score, cap } = this.takeOf(this.inTheMouth(flavor).notes);
-        expected = Math.min(cap, score);
+        const taken = this.takeOf(this.inTheMouth(flavor).notes);
+        expected = Math.min(taken.cap, taken.score);
+        body = taken.body;
       }
-      expected ??= HUNCH + this.bornDraw(`liking:${dishKey(dish)}`, BORN_LIKING_SPREAD);
-      return Math.min(terms.cap, expected + terms.fondness);
+      expected ??= HUNCH;
+      return Math.min(terms.cap, expected + terms.fondness + this.bornFondness(dish, body));
+    }
+
+    /**
+     * ⭐ They like this dish, or they don't, and there is no saying why: a taste is
+     * made of several notes and what a mouth was born to make of each averages out,
+     * so that by the notes alone any two strangers like the same drinks. By how much
+     * there is to it: nobody has feelings about water.
+     */
+    private bornFondness(dish: string | undefined, body: number): number {
+      return dish ? body * this.bornDraw(`liking:${dishKey(dish)}`, BORN_LIKING_SPREAD) : 0;
     }
 
     /**

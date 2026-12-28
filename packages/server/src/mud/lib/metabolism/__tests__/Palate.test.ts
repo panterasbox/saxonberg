@@ -106,6 +106,26 @@ describe('liking', () => {
     expect(new Set(scores).size).toBeGreaterThan(1);
   });
 
+  it('⭐ they like a dish or they don’t, whatever its notes come to: the same taste under two names, and thirty strangers', () => {
+    // Several notes average out what a mouth was born to make of each: by the notes alone five newcomers in a row
+    // read the bar's four drinks in the same four words (the blocking drive, step 19).
+    const notes = [taste('sour', 3), taste('bitter', 0.05), taste('sweet', 6)];
+    const people = Array.from({ length: 30 }, (_, i) => {
+      const body = soilBody();
+      vi.spyOn(body, 'getIdentityPath').mockReturnValue(`/x/stranger-${i}`);
+      full(body);
+      return body;
+    });
+    const read = (key: string): number[] => people.map((b) => b.liking(notes, { foodKey: key }).score);
+    const [red, white] = [read('/r/glass-of-red'), read('/r/glass-of-white')];
+    expect(read('/r/glass-of-red')).toEqual(red);
+    const apart = red.map((x, i) => x - white[i]!);
+    expect(Math.max(...apart)).toBeGreaterThan(0.1);
+    expect(Math.min(...apart)).toBeLessThan(-0.1);
+    // Nobody has feelings about water.
+    expect(new Set(people.map((b) => b.liking([], { foodKey: '/m/water' }).word))).toEqual(new Set(['indifferent']));
+  });
+
   it('hunger lifts a plain meal', () => {
     const body = mouth();
     full(body);
