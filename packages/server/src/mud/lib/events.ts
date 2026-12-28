@@ -70,6 +70,21 @@ export const Events = {
 export type EventName = (typeof Events)[keyof typeof Events];
 
 /**
+ * ⭐ The kinds whose payload names ONE object (`payload.target`, a stuffId).
+ * A listener of one may say which objects it cares about, and a fire about
+ * an object nobody named goes no further than a lookup
+ * (`lib/events/EventAudience`): no history record, no last payload.
+ *
+ * Only a kind anybody may emit belongs here: a fire that is passed over is
+ * never put to the emit policy.
+ */
+export const TargetedEvents: ReadonlySet<string> = new Set<EventName>([
+  Events.StuffFieldChanged,
+  Events.StuffPropertyChanged,
+  Events.StuffShadowChanged,
+]);
+
+/**
  * Payload shape for the four `module.*` lifecycle events emitted by
  * `HotReloadApi`. `versionId` is the truncated sha256 of the module
  * source bytes at load time; `null` for `Unloaded`. `previousVersionId`

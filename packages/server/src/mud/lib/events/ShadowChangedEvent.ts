@@ -8,8 +8,10 @@
  * descriptors (Name / Visible / Detail / Perceptible, and `Stuff`'s own)
  * declare it `by: 'target'` in their `changes`, so a card or a live
  * description reading that host re-resolves, and nobody else hears it.
- * Unfired until sweep-2 W3 — a disguise never updated a description
- * anyone was watching.
+ *
+ * ⚠ Assume nothing about how often it fires: whoever writes a shadow decides
+ * when it goes on. A fire about a host nobody watches stops at a lookup
+ * (`lib/events/EventAudience`); one somebody watches is a full emit.
  *
  * Concrete event classes don't extend a common base — they satisfy
  * the `BusEvent<P>` structural contract (in `api/event.ts`) by

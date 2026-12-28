@@ -118,6 +118,13 @@ row — never a new message type and never a kernel list edit.
   sections that differ from what IT was last sent, each section stamped `v`
   + 1. A failed read is absent and sends nothing. The horizon is sent on
   arrival and in a snapshot only.
+- ⭐ **It watches before it reads** (sweep-2 review). The read is asynchronous,
+  so a change can fall inside it. The things a holder's panes depend on are
+  named to the event bus first (`EventApi.on(…, { about })`, which delivers
+  nothing about anything else), and once more after the read; a change heard
+  meanwhile, or a thing the read brought in, is read again. An opening
+  subscription's changes wait until its snapshot is out. `WhichSource` does the
+  same.
 - ⭐⭐ **What wakes it is ONE declared table, `WHEREABOUTS_WAKES`**
   (`platform/idea/source/WhereaboutsSource.ts`; navigation-server review). A
   section re-reads when something it showed fires a field change — the

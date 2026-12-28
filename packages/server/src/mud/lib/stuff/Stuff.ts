@@ -210,9 +210,9 @@ export abstract class Stuff {
    * descriptor uses `dependsOnFields` to declare the leaf source
    * fields it depends on (`name`, `shortDescription`); the substrate
    * installs precise `(FieldChangedEvent, 'field', dep)` index
-   * entries automatically. Shadow lifecycle support rides on
-   * `ShadowChangedEvent` in `changes` (declared-but-unfired until
-   * the shadow subsystem wires it).
+   * entries automatically. A shadow that changes what the thing
+   * presents changes no field of it: `ShadowChangedEvent` in
+   * `changes` is what re-projects then.
    *
    * Mixin layers above Stuff add their own `subscribableFields` for
    * mixin-owned state; the substrate's prototype-chain walk

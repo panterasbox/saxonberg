@@ -59,6 +59,7 @@ import { ScheduleApi } from '../../../api/schedule';
 import { PerceptionApi } from '../../../api/perception';
 import { EventApi } from '../../../api/event';
 import { ShellApi } from '../../../api/shell';
+import { TargetedEvents } from '../../../lib/events';
 import { FieldChangedEvent } from '../../../lib/events/FieldChangedEvent';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import {
@@ -469,6 +470,11 @@ const DRAIN_SLICE_MS = 20;
 /** How long a backlogged drain rests, as a multiple of the slice it just ran. */
 const DRAIN_REST_FACTOR = 2;
 
+/** Is a dependency on `(kind, by)` one on the object the event is about? */
+function namesObjects(kind: string, by: string): boolean {
+  return by === 'target' && TargetedEvents.has(kind);
+}
+
 export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Idea) {
   /**
    * engine bookkeeping that happens to be Stuff-shaped: a registry holds the framework's own index, not world state anybody stands in.
@@ -513,19 +519,26 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
   private dirty: Set<SubscriptionState> = new Set();
 
   /**
-   * ⭐ Bumped by every field fire (crowded-rooms W8). A shared,
-   * viewer-independent read made at one epoch is reused by every
-   * subscription re-resolved at the same epoch — the re-resolves are reads
-   * and fire nothing, so one arrival's thirty room cards share one
-   * membership resolve; the next fire retires it.
+   * ⭐ A shared, viewer-independent read (crowded-rooms W8) is reused by
+   * every subscription re-resolved before the next field change anywhere, so
+   * one arrival's thirty room cards share one membership resolve. "The next"
+   * is the event bus's own stamp (`EventApi.firesOf`), which moves on every
+   * fire: this registry hears only about the objects its cards read, and a
+   * change to one nobody read yet may still make a shared read stale.
    */
-  private fireEpoch = 0;
-  private sharedReads = new Map<string, { epoch: number; value: unknown }>();
+  private sharedStamp: number | null = null;
+  private sharedReads = new Map<string, unknown>();
   private readonly sharedRead = (key: string, compute: () => unknown): unknown => {
-    const hit = this.sharedReads.get(key);
-    if (hit !== undefined && hit.epoch === this.fireEpoch) return hit.value;
+    const stamp = EventApi.firesOf(FieldChangedEvent.KIND);
+    if (stamp === null) return compute();
+    if (stamp !== this.sharedStamp) {
+      this.sharedReads.clear();
+      this.sharedStamp = stamp;
+    } else if (this.sharedReads.has(key)) {
+      return this.sharedReads.get(key);
+    }
     const value = compute();
-    this.sharedReads.set(key, { epoch: this.fireEpoch, value });
+    this.sharedReads.set(key, value);
     return value;
   };
   private scheduled = false;
@@ -951,7 +964,7 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
       next.push({ kind, by, value, filter });
       // The synthetic kinds have no bus behind them — they are poked
       // directly (a `{ durableSubject }` or `{ belief }` poke).
-      if (kind !== DURABLE_SUBJECT_KIND && kind !== VIEWER_BELIEF_KIND) this.ensureListener(kind, by);
+      if (kind !== DURABLE_SUBJECT_KIND && kind !== VIEWER_BELIEF_KIND) this.ensureListener(kind, by, value);
     };
 
     const targets = new Map<string, FieldFilter>();
@@ -1052,6 +1065,7 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
     if (!subs) {
       subs = new Map();
       valueMap.set(value, subs);
+      this.namingListener(kind, by)?.watch(value as string);
     }
     subs.set(sub, unionFilter(subs.get(sub), filter));
   }
@@ -1071,6 +1085,7 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
     subs.delete(sub);
     if (subs.size === 0) {
       valueMap.delete(value);
+      this.namingListener(kind, by)?.unwatch(value as string);
       if (valueMap.size === 0) {
         byMap.delete(by);
         if (byMap.size === 0) this.index.delete(kind);
@@ -1078,7 +1093,13 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
     }
   }
 
-  private ensureListener(kind: string, by: string): void {
+  /** The listener to tell which objects this pair is about, if it names any. */
+  private namingListener(kind: string, by: string): Subscription<unknown> | undefined {
+    return namesObjects(kind, by) ? this.listeners.get(kind)?.get(by)?.sub : undefined;
+  }
+
+  /** `value` was just indexed under the pair: the first one, when this opens the listener. */
+  private ensureListener(kind: string, by: string, value: unknown): void {
     let byMap = this.listeners.get(kind);
     if (!byMap) {
       byMap = new Map();
@@ -1092,7 +1113,11 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
     const handler = (payload: unknown): void => {
       this.routeFire(kind, by, payload);
     };
-    const sub = EventApi.on<unknown>(kind, handler);
+    // ⭐ A dependency keyed by the object is told to the bus object by object
+    // (`indexAdd` / `indexRemove`), so a change to anything no card read
+    // stops at the bus. Any other key hears every fire of its kind.
+    const about = namesObjects(kind, by) ? { about: [value as string] } : undefined;
+    const sub = EventApi.on<unknown>(kind, handler, about);
     byMap.set(by, { sub, refcount: 1 });
   }
 
@@ -1111,10 +1136,6 @@ export default class MqlSubscriptionRegistry extends SubscriptionSourceMixin(Ide
 
   private routeFire(kind: string, by: string, payload: unknown): void {
     if (payload == null || typeof payload !== 'object') return;
-    if (kind === FieldChangedEvent.KIND) {
-      this.fireEpoch += 1;
-      this.sharedReads.clear();
-    }
     const value = (payload as Record<string, unknown>)[by];
     const byMap = this.index.get(kind);
     if (!byMap) return;

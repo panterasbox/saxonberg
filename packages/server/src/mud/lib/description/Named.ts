@@ -255,7 +255,7 @@ export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `dependsOnFields` defaults to `['name']` (descriptor name =
      * source field name), so a `FieldChangedEvent { field: 'name' }`
      * from `setName` triggers re-projection automatically. The
-     * `ShadowChangedEvent` entry covers future hood/disguise
+     * `ShadowChangedEvent` entry covers hood, disguise and other
      * shadows that change the rendered name without firing a field
      * change.
      */

@@ -673,6 +673,14 @@ One `EventApi.on(KIND, …)` listener is installed per distinct
 `(KIND, by)` pair, refcounted across subscriptions; the synthetic kinds
 (`__durable-subject`, `__viewer-belief`) are poked directly.
 
+⭐ **A `target` listener names its objects to the bus** (sweep-2 review): it
+is opened with `about`, and `indexAdd` / `indexRemove` tell it when the first
+subscription starts reading an object and when the last one stops. A change to
+anything no card read stops in the bus at one lookup and never reaches
+`routeFire` ([events.md § Events that name one object](./events.md#events-that-name-one-object)).
+So nothing here may infer "the world has not changed" from not having been
+told: the shared reads below compare the bus's own stamp instead.
+
 ```ts
 private dirty = new Set<SubscriptionState>();
 private scheduled = false;
@@ -785,18 +793,23 @@ that the subscription reshape took a `viewer?` and dropped a
 caller `fallback` arg; that Api retired when self-presentation
 moved onto `Stuff`.)
 
-## What ships unfired
+## A shadow changes what a thing presents
 
-`ShadowChangedEvent` ships **declared but unfired**. Descriptors that
-participate in shadowed projection (NamedMixin, VisibleMixin,
-DetailedMixin, TangibleMixin's `bulkMaterial` / `detailMaterial`, and
-the universal `displayName` on `Stuff`) reference it in their
-`changes` array so the meta-bus index is wired end-to-end; until the
-firing site exists, the listener is silent.
+`ShadowChangedEvent` fires on every attach and detach of a shadow and on every
+real change of an imposed disguise (sweep-2 W3). The descriptors that take part
+in shadowed projection (NamedMixin, VisibleMixin, DetailedMixin,
+TangibleMixin's `bulkMaterial` / `detailMaterial`, and the universal
+`displayName` on `Stuff`) name it in `changes`, by `target`, so the card open
+on that thing re-resolves.
 
-When a shadow lifecycle subsystem lands, firing `ShadowChangedEvent`
-from attach / detach / mutate sites automatically lights up the
-substrate's re-projection without any descriptor changes.
+⚠ **How often it fires is not this engine's to know.** Whoever writes content
+decides which shadows exist and when they go on. The cost of one nobody is
+watching is therefore a lookup (above), and the cost of one somebody is
+watching is a full emit and a re-resolve.
+
+⚠ `changes` is read for a subscription's own subjects only, not for the rows
+nested in them: a shadow put on a cup wakes the card open on the cup, and not
+the room's card that lists it.
 
 ## What doesn't ship at all (v1)
 
@@ -1069,9 +1082,13 @@ first projection — a card opening, a login — is still one unit of N rows.
 ⭐ **A place's own row is cheap too** (crowded-rooms W8). A
 viewer-independent read — a place's membership, which every room card on
 it asks on one arrival — is shared across every subscription re-resolved
-at the same **fire epoch** (`SubscriptionApi.sharedRead`; the epoch
-bumps on every field fire, and re-resolves fire nothing), so thirty room
-cards resolve it once. A descriptor's perception filter over children is
+before the next field change anywhere (`SubscriptionApi.sharedRead`), so
+thirty room cards resolve it once: re-resolves fire nothing. "The next" is
+`EventApi.firesOf(FieldChangedEvent.KIND)`, a stamp the bus moves at every
+fire, heard or not, at the moment of the fire. (It was the registry's own
+counter until the sweep-2 review: that one moved a microtask late, and not at
+all while no card was open, so a box opened, closed, filled and opened again
+could show the first answer.) A descriptor's perception filter over children is
 memoized per child beside its row (`perceivedAmong`), and a re-derive
 reconciles the index rather than tearing it down.
 
