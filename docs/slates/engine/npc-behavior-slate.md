@@ -945,6 +945,28 @@ other**: the middle of an axis does nothing special, and each end does something
   tree of notices is ours, about twenty (*hurt*, *fire*, *stranger*). An author hangs a finer one beneath (*burned by
   acid* under *hurt*), and an NPC that has never heard of it handles it as its parent.
 
+### ⭐⭐ The second notice: *a fire nobody is keeping* (2026-12-27) **[the owner: "write it down"]**
+
+The physics is built ([fire.md](../../subsystems/fire.md)): fire spreads, smoke poisons, a shut room starves it, `douse`
+puts it out. ⚠ No brain reacts to it.
+
+- **Notices:** not *a fire* (a hearth, a forge and a candle are fires) but **one nobody is keeping**, in stages: smelled,
+  seen, has the room.
+- **Can do**, in the order hospitals teach: get people out · raise the alarm · shut the door on it · put it out, or run.
+- **Traits choose the part:** Bold takes the bucket; Cautious shouts first; Arrogant gives orders and everybody is glad;
+  Fair counts heads; Arbitrary goes for one person; Greedy goes back for the till; Stubborn will not leave; Callous shuts
+  the door, knowing somebody may be behind it.
+- **People do not panic, they wait** (Latané and Darley, 1968: a room filling with smoke is reported by most people sitting
+  alone, and by few sitting with two who ignore it).
+
+⭐⭐ **Four pieces shared by *hurt* and *fire*, built once:**
+1. **hesitate** — look round to see what everybody else is doing;
+2. **call** — shout, ring, run for someone;
+3. **join in** — somebody has started, so help. ⭐ The first to move is what moves the rest, and that may be a player;
+4. **remember it** — who helped, who ran, who left the candle.
+
+**For a player** it starts with one line, *"You smell smoke."*, and nobody else has said anything.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
