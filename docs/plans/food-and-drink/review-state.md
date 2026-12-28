@@ -9,9 +9,9 @@ MR !936, `.build-phase` = `review`. **Merge order, ruled: this build, then sweep
 - NPC brains are rubber-stamped until the owner's deep dive on brains.
 
 ## Running and next, in order (one agent at a time in this worktree)
-1. **Lists out of MQL** (agent running since about 12:00): `api/mql/**` back to master's; a list slot binds an array of ordinary values; the command line splits on
-   tokens; `diet add` and `remove` lose `greedy`. Commit: `refactor(command): a list is the command line's, and MQL finds objects (review)`.
-2. **The cleanup batch**: [review-cleanup-batch.md](./review-cleanup-batch.md), 11 items, not started. Its agent also gets [agent-rules.md](./agent-rules.md).
+1. **Lists out of MQL**: DONE, `b07a45367d`. `api/mql/**`, `api/mql.ts`, `api/command-line.ts` and `CommandLineLogic.ts` are identical to master (checked). Open for
+   the owner: `with olives,mushrooms` typed with no space is one MQL union, so each olive counts as its own topping.
+2. **The cleanup batch**: [review-cleanup-batch.md](./review-cleanup-batch.md), 11 items plus item 3 below, agent running. Its agent also gets [agent-rules.md](./agent-rules.md).
    It ends with the owner's own check: every changed file outside food's ground, quietest first, one line each on why. That list goes in the MR.
 3. **Hot and cold in words** on `look` and the food card: *It is too hot to eat in a hurry.* · *It has gone cold.* The requirements promise the card says it; the
    wording was offered twice and not objected to. Tell the owner when it ships.

@@ -52,6 +52,9 @@ own design stays); it asks whether the change fits THAT thing. These do not:
    no card and no cash was refused. Tests: a stolen card, a found card, a corpse's card, a card put in a bag and handed back, the house card, the
    owner after a restart.
 
-Except where R27-R29 say so, nothing a player reads changes. After it, run the owner's own check and put it in your report: every changed file outside food's own ground, the
+12. **Hot and cold in words**, on `look` and on the food card, word for word: *It is too hot to eat in a hurry.* and *It has gone cold.* The requirements promise the
+   card says it. The food says it about itself (not ThermalMixin: see item 3), and a thing meant to be eaten cold is never told it has gone cold.
+
+Except where R27-R29 and item 12 say so, nothing a player reads changes. After it, run the owner's own check and put it in your report: every changed file outside food's own ground, the
 quietest first (`git log --since=2026-11-20 <merge-base> -- <file> | count`), one line each: why this file, and what pattern of its own it follows. A file
 with no line comes out.
