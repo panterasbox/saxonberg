@@ -197,6 +197,6 @@ a third.
 
 ## Found, not yet written up
 
-*Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
+*Because She Said So* (Judges 9) · *You're Better at It* (Kings 16) · *I Told You So* (Prophets 4) · *Standing a Round* ·
 *Showing the Ropes* · *Hand in the Till* · *Light-Fingered* · *Returning the Wallet* (tropes-slate §§ 6–6a) · *Pet the Dog*
 and *Keeping the Peace*, which have the right names and the wrong stories (§ 6b).

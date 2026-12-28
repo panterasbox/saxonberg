@@ -253,7 +253,7 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 > said. "He beat Hur."
 > **8** Joash thought of several things to say, and none of them were any good.
 > **9** That night he walked to the other valley and knocked on Hur's door. "I cheated," he said.
-> **10** "Yes," said Hur. "I was there."
+> **10** "Come in," said Hur. "Mind the step."
 > **11** "There is a wyvern," said Joash. Hur got his coat.
 > **12** It took both of them, and the meadow was somewhat burned.
 > **13** They wrestled for it again every spring after that, without lard. Joash never won once, and the two valleys
@@ -306,40 +306,6 @@ one good person.
 - **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
   who does not need to be interpreted.
 
-### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
-
-> **1** Then the people came down out of the valleys, because they wanted Tirzah near them, and she judged them for forty
-> years.
-> **2** She sat beside the great bowl. Her fee was one zorkmid, to be returned if she was wrong. It was never returned.
-> **3** A kobold boy named Jabez came every day to listen.
-> **4** In the tenth year two halfling brothers came to her, fighting over a basilisk. Now a basilisk is worth forty
-> zorkmids, for if you walk one past a row of saplings, you have a fence.
-> **5** They had brought it with them as evidence, so Tirzah heard the case with a bucket on her head.
-> **6** From inside the bucket she asked how their mother was, and what they were paying for coal, and which of them had
-> fed it through the winter, and whether the road was mended yet.
-> **7** Then she gave the basilisk to the younger brother.
-> **8** In the eleventh year two halfling sisters came, fighting over a basilisk. Tirzah put on the bucket. She asked
-> after their father, and the price of barley, and who had been getting up in the night to feed it, and whether the roof
-> had held.
-> **9** Then she gave the basilisk to the elder sister.
-> **10** "Last year you gave it to the younger," said Jabez.
-> **11** "It was a different basilisk," said Tirzah. Everyone laughed and went home.
-> **12** When Tirzah was old and about to die, they said to her, "Who will judge us after you?" She said, "Jabez. He was
-> listening."
-> **13** So they buried her beside the bowl, and they gave Jabez the bucket.
-> **14** The first to come to him were two halfling cousins with a basilisk. Jabez remembered both of her judgments, word
-> for word.
-> **15** "In the tenth year it went to the younger," he said, "and in the eleventh year to the elder. So this year it goes
-> to the younger."
-> **16** The elder cousin said, "She would have asked which of us fed it."
-> **17** Jabez was silent in the bucket for a long time. He had heard her ask it both times. He had thought she was making
-> conversation.
-> **18** So the basilisk went home with the younger cousin, who did not know that you must feed it from behind. He is still
-> there, at the end of the fence.
-> **19** After this the people began to tell one another her cases, to find out what she had been asking. That is how these
-> writings began.
-> **20** They kept this: *Give your reasons.*
-
 ### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 4 **[APPROVED 2026-12-27: the owner, "save them both"]**
 
 > **1** There was a gnome named Merab who made soup, and it was the best soup in the valley.
@@ -380,6 +346,39 @@ one good person.
 > **13** Then one night it rained, and they lay awake and listened to it.
 
 - **Trope:** *The Promise*, kept late. The book's love story. Og's barn is the one that burns in Wandering 11.
+
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Tirzah judged the people for forty years, and they came down out of the valleys to be near her.
+> **2** She sat beside the great bowl. Her fee was one zorkmid, to be returned if she was wrong. It was never returned.
+> **3** A kobold boy named Jabez came every day to listen.
+> **4** In the tenth year two halfling brothers came to her, fighting over a basilisk. Now a basilisk is worth forty
+> zorkmids, for if you walk one past a row of saplings, you have a fence.
+> **5** They had brought it with them as evidence, so Tirzah heard the case with a bucket on her head.
+> **6** From inside the bucket she asked how their mother was, and what they were paying for coal, and which of them had
+> fed it through the winter, and whether the road was mended yet.
+> **7** Then she gave the basilisk to the younger brother.
+> **8** In the eleventh year two halfling sisters came, fighting over a basilisk. Tirzah put on the bucket. She asked
+> after their father, and the price of barley, and who had been getting up in the night to feed it, and whether the roof
+> had held.
+> **9** Then she gave the basilisk to the elder sister.
+> **10** "Last year you gave it to the younger," said Jabez.
+> **11** "It was a different basilisk," said Tirzah. Everyone laughed and went home.
+> **12** When Tirzah was old and about to die, they said to her, "Who will judge us after you?" She said, "Jabez. He was
+> listening."
+> **13** So they buried her beside the bowl, and they gave Jabez the bucket.
+> **14** The first to come to him were two halfling cousins with a basilisk. Jabez remembered both of her judgments, word
+> for word.
+> **15** "In the tenth year it went to the younger," he said, "and in the eleventh year to the elder. So this year it goes
+> to the younger."
+> **16** The elder cousin said, "She would have asked which of us fed it."
+> **17** Jabez was silent in the bucket for a long time. He had heard her ask it both times. He had thought she was making
+> conversation.
+> **18** So the basilisk went home with the younger cousin, who did not know that you must feed it from behind. He is still
+> there, at the end of the fence.
+> **19** After this the people began to tell one another her cases, to find out what she had been asking. That is how these
+> writings began.
+> **20** They kept this: *Give your reasons.*
 
 **Chapter 9, against its skeleton:**
 
@@ -439,15 +438,6 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **10** Before evening the archwizards had struck out what he wrote and taken away his pen. That is what is done with
 > wizards.
 > **11** It did not occur to anyone to ask what is done with kings.
-> **12** Three times Hiram stood at the gate and said, "Let me teach it one of your voices." Three times they said, "You
-> do it. You're better at it." And he was. In all his years no house was dark.
-> **13** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
-> **14** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
-> **15** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
-> **16** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
-> living had met the hydra.
-> **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
-> **18** They kept this: *Take your turn at the gate.*
 
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 3 **[APPROVED 2026-12-27: the owner, "save it"]**
 
@@ -458,13 +448,13 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **4** The third year he left them all of it, but the walls of the hive were thin, and they ate everything they had just
 > to keep warm, and they died in the last week of winter.
 > **5** Each time, he reached for his pen, and it was not there.
-> **6** So he went to an old troll named Adina, who had kept bees for sixty years. "What am I doing wrong?" he asked.
-> **7** "What did you see?" said Adina.
-> **8** "I saw that they were dead." "Before that," said Adina.
+> **6** So he went to an old troll named Zilpah, who had kept bees for sixty years. "What am I doing wrong?" he asked.
+> **7** "What did you see?" said Zilpah.
+> **8** "I saw that they were dead." "Before that," said Zilpah.
 > **9** The fourth year he sat beside the hive every day and looked at it. He was stung more often than he would have
 > liked.
 > **10** In the autumn he took one jar, and left the rest, and packed the walls with straw.
-> **11** In the spring they were alive. He carried the jar to Adina, and she tasted it. "It's a little thin," she said.
+> **11** In the spring they were alive. He carried the jar to Zilpah, and she tasted it. "It's a little thin," she said.
 > **12** When Baruch was a wizard, everything he made had come out exactly as he wrote it. No one had ever told him that
 > anything was a little thin.
 > **13** He thought about this all the way home, and he found that he was very happy.
@@ -485,8 +475,8 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **8** He took him to an inn and paid two zorkmids for his bed. "If it costs more, I will pay when I come back this way,"
 > he said. "I am always coming back this way."
 > **9** In the morning Asa said to him, "I have three chimneys."
-> **10** "I know," said the man. "I can count."
-> **11** "Then why did you stop?"
+> **10** The man got out his book and wrote it down. "That is another zorkmid," he said.
+> **11** "Why did you stop?" said Asa. "No one else would have."
 > **12** "You were under a cart," he said.
 
 - **Trope:** *The Stranger*. The tax is the chimney zorkmid of chapter 2; the two coins are Luke 10:35's.
@@ -607,6 +597,18 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
   times. ⚠ *The Page*'s list must change with it (*Let no one keep the key* → *Take your turn at the gate*).
 - **Content it asks for:** golems that answer to one voice.
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 16 **[APPROVED 2026-12-27: the owner; split from chapter 2 the same day so that Hiram dies last]**
+
+> **1** Three times in his life King Hiram stood at the gate and said to the people, "Let me teach it one of your voices."
+> **2** Three times they said, "You do it. You're better at it." And he was. In all his years no house was dark.
+> **3** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
+> **4** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
+> **5** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
+> **6** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
+> living had met the hydra.
+> **7** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
+> **8** They kept this: *Take your turn at the gate.*
+
 ## Book 5 — The Prophets
 
 Every book breaks on something good: a law, freedom, a wise judge, a fine king. Here it is being right.
@@ -663,7 +665,7 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
 > **13** The people stood in the street. "I told you," said Huldah.
 > **14** "What should we do?" they asked.
 > **15** "Go up to the spring," she said. "My goats found the way years ago. They like the hydra."
-> **16** No one spoke for some time. Then the old man who kept the mill said, "You told us every day that it was cracked.
+> **16** The old man who kept the mill put down his bucket and said, "You told us every day that it was cracked.
 > You never told us there was a path."
 > **17** And for the first time in eleven years Huldah had nothing to say.
 > **18** They kept this: *If you know the path, say so.*
