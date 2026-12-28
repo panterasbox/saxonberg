@@ -8,9 +8,10 @@
  * everyone, with no quality score on the food). The food stores nothing and the
  * machine never judges the dish: two people can honestly disagree about a soup.
  *
- * What a body was born with is derived from who it is and stored nowhere, the
- * blood-type precedent, so it survives everything. {@link Palate.heritage} is
- * the seam for parents, who do not exist yet.
+ * What a body was born with is derived from who it is and who its parents were,
+ * and stored nowhere, the blood-type precedent, so it survives everything. It is
+ * inherited as a height is ({@link Inheritance}): two parents who love a thing
+ * have children who mostly do, though none the copy of either.
  *
  * ⭐ What it was raised on and what it has eaten since are two memories of the
  * same kind, and one read: how used it is to a taste, a smell, a sensation or a
@@ -31,7 +32,7 @@ import { CraftingApi } from '../../api/crafting';
 import { PerceptionApi } from '../../api/perception';
 import { StuffApi } from '../../api/stuff';
 import { Quantity } from '../quantity';
-import { Seeded } from '../Seeded';
+import { Inheritance } from '../species/Inheritance';
 import { COMPETENCE_BANDS, CompetenceBand, type CompetenceBandName } from '../advancement/CompetenceBand';
 import type Material from '../material/Material';
 import type { BulkPayload } from '../bulk/Bulkable';
@@ -57,10 +58,12 @@ import { TemplatePaths } from '../paths';
 import { Bite } from './Bite';
 import { BlendLabel, type FoodPart } from './BlendLabel';
 
-/** The widest a born sensitivity moves a taste, in steps of its own ladder. */
-const BORN_TASTE_SPREAD = 0.5;
-/** The widest a born liking moves a word. */
-const BORN_LIKING_SPREAD = 0.3;
+/** How far a born sensitivity moves a taste, in steps of its own ladder: one standard deviation. */
+const BORN_TASTE_DEVIATION = 0.29;
+/** How far a born liking moves a word: one standard deviation. */
+const BORN_LIKING_DEVIATION = 0.173;
+/** The share of it parents account for, where the kind does not say. */
+const BORN_HERITABILITY = 0.5;
 /** A step on the taste ladder, as a multiple. */
 const TASTE_STEP = Math.sqrt(10);
 /** Repeated exposure raises liking, up to this. */
@@ -156,6 +159,8 @@ export interface Lesson {
 export interface PalateProfile {
   /** Multiplies how far apart its people are born. */
   spread?: number;
+  /** The share of that their parents account for, 0 to 1: a half, unless it says. */
+  heritability?: number;
   /** A word's curve for this kind of body. */
   curves?: Record<string, HedonicCurve>;
 }
@@ -225,8 +230,13 @@ export interface Palate {
   getChildhood(): Readonly<Record<string, Exposure>>;
   /** What it will not forgive, per food: when symptoms arrived. */
   getAversions(): Readonly<Record<string, number>>;
-  /** Where a body's born offsets center. No parents exist yet. */
-  heritage(): { offsets: Record<string, number> } | null;
+  /**
+   * ⭐ How far to one side of its kind this body was born on the note `locus`
+   * keys (`taste:sweet`, `liking:<a dish>`, `nose:<an aroma>`): its parents'
+   * and its own luck, the same for life. `deviation` is what one body in three
+   * is past, in an ordinary kind.
+   */
+  bornOffset(locus: string, deviation: number): number;
   /** How far apart this body's kind is born, as a multiple. */
   palateSpread(): number;
   /** Hunger is doing real work on what this person reads as good. */
@@ -330,10 +340,6 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       this._palateWriting = this._palateWriting
         .then(() => record.save())
         .then(() => undefined, (err: unknown) => console.warn(`Palate: what '${owner}' has learned was not kept:`, err));
-    }
-
-    public heritage(): { offsets: Record<string, number> } | null {
-      return null;
     }
 
     public palateSpread(): number {
@@ -520,7 +526,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const now = WorldClockApi.getNow().rawValue();
       const tastes: TasteNote[] = [];
       for (const note of flavor.tastes) {
-        const ou = note.ou * TASTE_STEP ** this.bornDraw(`taste:${note.type}`, BORN_TASTE_SPREAD);
+        const ou = note.ou * TASTE_STEP ** this.bornOffset(`taste:${note.type}`, BORN_TASTE_DEVIATION);
         if (ou >= 1) tastes.push({ type: note.type, ou });
       }
       const felt: FeltNote[] = [];
@@ -528,7 +534,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const row = PerceptionApi.sensations().resolve(note.type);
         if (!row) continue;
         const key = row.memoryKey();
-        const born = note.ou * TASTE_STEP ** this.bornDraw(`taste:${key}`, BORN_TASTE_SPREAD);
+        const born = note.ou * TASTE_STEP ** this.bornOffset(`taste:${key}`, BORN_TASTE_DEVIATION);
         const helpings = faded(this.exposures[key], now, EXPOSURE_HALF_LIFE_S) +
           faded(this.childhood[key], now, CHILDHOOD_HALF_LIFE_S);
         const ou = row.feltAfter(born, helpings);
@@ -578,7 +584,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
      * there is to it: nobody has feelings about water.
      */
     private bornFondness(dish: string | undefined, body: number): number {
-      return dish ? body * this.bornDraw(`liking:${dishKey(dish)}`, BORN_LIKING_SPREAD) : 0;
+      return dish ? body * this.bornOffset(`liking:${dishKey(dish)}`, BORN_LIKING_DEVIATION) : 0;
     }
 
     /**
@@ -598,7 +604,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const key = this.memoryKeyOf(note.type);
         const w = strength + 0.1;
         const by = hedonic(curve, strength);
-        const own = by + this.bornDraw(`liking:${key}`, BORN_LIKING_SPREAD) + this.habit(key, now);
+        const own = by + this.bornOffset(`liking:${key}`, BORN_LIKING_DEVIATION) + this.habit(key, now);
         weighted += w * own;
         weight += w;
         // Hot or cold is how it came to the table, not something in it.
@@ -804,13 +810,16 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       );
     }
 
-    /** A signed draw from who this body is, scaled by its species' spread. */
-    private bornDraw(salt: string, width: number): number {
+    public bornOffset(locus: string, deviation: number): number {
       const self = this as unknown as Stuff;
-      const seed = Seeded.ofString(MixinApi.isOrganism(self) ? self.bornKey() : (self.getIdentityPath() ?? ''));
-      const draw = Seeded.unit(seed, Seeded.ofString(salt));
-      const center = this.heritage()?.offsets[salt] ?? 0;
-      return center + (draw * 2 - 1) * width * this.palateSpread();
+      if (!MixinApi.isOrganism(self)) return 0;
+      const known = self.bodyHeritage()?.offsets(locus) ?? null;
+      return new Inheritance<string>(
+        locus,
+        { deviation: deviation * this.palateSpread(), heritability: this.speciesPalate()?.heritability ?? BORN_HERITABILITY },
+        self.bornKey(),
+        known && { parents: [{ [locus]: known[0] }, { [locus]: known[1] }] },
+      ).value();
     }
 
     /** How full, 0 to 1; a body with no such reserve reads as full. */

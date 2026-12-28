@@ -141,7 +141,8 @@ export function SensesMixin<TBase extends NestingConstructor<Species>>(Base: TBa
      * State the kind's channels. ⚠ Throws on a word that is not a sense
      * channel, on a channel set to anything but a profile object (`null`,
      * `false`, `none` — absent is absent: leave the key out), on a smell or
-     * touch acuity outside its closed list, and on a hearing threshold that
+     * touch acuity outside its closed list, on a share
+     * of taste no parent could account for, and on a hearing threshold that
      * is not a finite number of dB (P3).
      */
     public setSenses(value: SensesMap | null): void {
@@ -169,6 +170,12 @@ export function SensesMixin<TBase extends NestingConstructor<Species>>(Base: TBa
             throw new TypeError(
               `Species.setSenses: touch acuity must be one of ${TOUCH_ACUITY_VALUES.join(', ')}, got '${String(acuity)}'`,
             );
+          }
+        }
+        if (channel === 'taste') {
+          const h2 = (profile as Partial<PalateProfile>).heritability;
+          if (h2 !== undefined && !(h2 >= 0 && h2 <= 1)) {
+            throw new RangeError(`Species.setSenses: taste heritability must be from 0 to 1, got '${String(h2)}'`);
           }
         }
         if (channel === 'hearing') {

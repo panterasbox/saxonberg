@@ -6,11 +6,15 @@
  */
 
 import '@saxonberg/server/test-bootstrap';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import LawCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/LawCatalogue';
+import { TABLE_SETTING } from '@saxonberg/server/mud/lib/craft/PlaceSetting';
+import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
+import { DocumentApi } from '@saxonberg/server/mud/api/document';
+import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 const CONTENT = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -43,6 +47,19 @@ describe('the shipped house rules (D143)', () => {
       .getNorms();
     expect(rest).toEqual([]);
     expect([rule?.getSubjects(), rule?.getStated('footwear'), rule?.getAt()]).toEqual([['footwear'], 'off', '/world/terminus/city/wharfside/cottage']);
+  });
+
+  it('⭐ the lounge lays its tables shared (article 1.4), and the bar next to it says nothing of tables', async () => {
+    const settings = CraftingApi.placeSettings();
+    const path = '/base-library/place-settings/shared';
+    settings.remember(path, settings.parse(shipped('base-library/content/place-settings/shared.yaml'), path));
+    const law = { getPath: () => '/world/lounge/law/house-rules', getKind: () => 'law', getData: () => shipped('panterasbox-lounge/content/law/house-rules.yaml') };
+    vi.spyOn(DocumentApi, 'list').mockResolvedValue([law] as never);
+    vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue({ getExtent: () => '/world/lounge', getParentParcel: () => null } as never);
+    const rules = cat();
+    expect(await rules.normAt(TABLE_SETTING, ['/world/lounge/place/lounge'])).toBe('shared');
+    expect(await rules.normAt(TABLE_SETTING, ['/world/lounge/place/bar'])).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it('P29: a norm sets no setting, pays nothing, schedules nothing', () => {

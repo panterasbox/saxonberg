@@ -692,8 +692,11 @@ a hungry mouth do not make up for a cup of salt, as sugar does for lime.
 its notes added up, against four (`FULL_FLAVOR`). A loaf and a broth have it, hardtack has about half, plain rice a third.
 It takes nothing off a bad food, and water, with no notes at all, stays indifferent.
 
-**Born, raised and lived.** Born offsets are seeded on identity and stored nowhere (`heritage()` is the seam for parents,
-who do not exist yet). The other two are memory, read the same way:
+**Born, raised and lived.** What a body is born making of a note is inherited as its height is (`bornOffset(locus, deviation)`, an
+[`Inheritance`](./race.md) of an `OffsetSpec`): a locus per note, `taste:salty`, `liking:<a taste, an aroma, a dish>`, `nose:<an aroma>`,
+seeded on `bornKey()` and stored nowhere. Half of it is the parents' (a kind's `taste.heritability` says otherwise), so two who love a
+thing have children who mostly do and none is a copy. ⭐ Parents' tastes are asked by the note (`BodyHeritage.offsets(locus)`), never listed
+beside their sizes: there is no end of notes. Nobody's parents are recorded yet, and until they are both are drawn from the body's own key. The other two are memory, read the same way:
 
 | | field | learned | fades by half in | worth |
 |---|---|---|---|---|

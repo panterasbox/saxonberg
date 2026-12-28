@@ -136,22 +136,23 @@ describe('who is what size', () => {
 });
 
 describe('what a body was born with, unchanged for anyone with an identity', () => {
-  // The values the identity path gave before any body had a size of its own.
+  // Blood as the identity path gave it before any body had a size of its own. Tastes were drawn once more, on
+  // 2026-12-28, when they came to be inherited; they are as fixed as blood from there.
   it.each([
-    ['pin-1', 'A', 0.7477694405242801, -0.6149260140955448],
-    ['pin-2', 'AB', 0.1458637909963727, -0.7446987363509834],
+    ['pin-1', 'A', 1.0156928507515266, -1.079983879324807],
+    ['pin-2', 'AB', 0.49150730777454393, -0.458550471971599],
   ])('player %s: blood %s, the same palate, the same nose', (id, blood, salty, rot) => {
     const c = player(id);
     expect(c.bornKey()).toBe(`/platform/agent/Avatar/${id}`);
     expect(c.bloodType() ?? 'none').toBe(blood);
-    expect((c as unknown as { bornDraw(salt: string, width: number): number }).bornDraw('salty', 1)).toBeCloseTo(salty, 12);
-    expect(c.bornSensitivity('/x/rot')).toBeCloseTo(rot * 0.2, 12);
+    expect(c.bornOffset('taste:salty', 1)).toBeCloseTo(salty, 12);
+    expect(c.bornSensitivity('/x/rot')).toBeCloseTo(rot * 0.115, 12);
   });
 
   it('a person there is one of: the same', () => {
     const c = of(makeStuffAtPath(() => new Named(), '/test/agent/pin'));
     expect(c.bloodType()).toBe('O');
-    expect((c as unknown as { bornDraw(salt: string, width: number): number }).bornDraw('salty', 1)).toBeCloseTo(-0.11913548642769456, 12);
+    expect(c.bornOffset('taste:salty', 1)).toBeCloseTo(0.8191535985547517, 12);
   });
 });
 

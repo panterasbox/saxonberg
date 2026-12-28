@@ -126,6 +126,62 @@ describe('liking', () => {
     expect(new Set(people.map((b) => b.liking([], { foodKey: '/m/water' }).word))).toEqual(new Set(['indifferent']));
   });
 
+  describe('⭐ tastes come from parents', () => {
+    const LOCI = ['taste:sour', 'liking:sour', 'liking:dish:/r/blue-cheese', 'nose:/x/tar'];
+    /** So many bodies, each somebody, of these two parents or of nobody anyone recorded. */
+    const people = (n: number, tastes?: (locus: string) => readonly [number, number] | null) =>
+      Array.from({ length: n }, (_, i) => {
+        const body = soilBody();
+        vi.spyOn(body, 'getIdentityPath').mockReturnValue(`/x/child-${i}`);
+        if (tastes) {
+          const size = { stature: 1.7, foot: 0.26 };
+          vi.spyOn(body, 'bodyHeritage').mockReturnValue({ parents: [size, size], offsets: tastes });
+        }
+        return body;
+      });
+    const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const deviation = (xs: number[]): number => Math.sqrt(mean(xs.map((x) => (x - mean(xs)) ** 2)));
+
+    it('strangers differ by as much as they ever did', () => {
+      const all = people(1500);
+      for (const locus of LOCI) {
+        // Every note's was a flat draw as wide as 0.3 either way, until 2026-12-28.
+        const now = all.map((b) => b.bornOffset(locus, 0.173));
+        expect(deviation(now), locus).toBeGreaterThan(0.95 * (0.3 / Math.sqrt(3)));
+        expect(deviation(now), locus).toBeLessThan(1.05 * (0.3 / Math.sqrt(3)));
+        expect(Math.abs(mean(now)), locus).toBeLessThan(0.02);
+        expect(Math.max(...now.map(Math.abs)), locus).toBeLessThan(0.75);
+      }
+    });
+
+    it('⭐⭐ two who love a dish have children who mostly do, two who hate it the other way, and no child is a copy', () => {
+      const of = (a: number, b: number): number[] =>
+        people(400, (l) => (l === LOCI[2] ? [a, b] : null)).map((b_) => b_.bornOffset(LOCI[2]!, 0.173));
+      const [lovers, haters, unlike] = [of(0.4, 0.4), of(-0.4, -0.4), of(0.4, 0)];
+      expect(mean(lovers)).toBeGreaterThan(0.15);
+      expect(mean(lovers)).toBeLessThan(0.25); // half of it is not inherited
+      expect(mean(haters)).toBeLessThan(-0.15);
+      expect(mean(unlike)).toBeGreaterThan(0.05);
+      expect(mean(unlike)).toBeLessThan(0.15);
+      expect(lovers).not.toContain(0.4);
+      expect(new Set(lovers).size).toBe(lovers.length);
+    });
+
+    it('what nobody recorded of the parents is drawn as anybody’s is, and a nose is inherited the same way', () => {
+      const [orphan] = people(1);
+      const [child] = people(1, (l) => (l === 'nose:/x/tar' ? [0.3, 0.3] : null));
+      expect(child!.bornOffset('taste:sour', 0.29)).toBe(orphan!.bornOffset('taste:sour', 0.29));
+      expect(child!.bornSensitivity('/x/tar')).not.toBe(orphan!.bornSensitivity('/x/tar'));
+      expect(mean(people(400, () => [0.3, 0.3]).map((b) => b.bornSensitivity('/x/tar')))).toBeGreaterThan(0.1);
+    });
+
+    it('a kind whose people are born alike is ordinary, whatever its parents were', () => {
+      const [body] = people(1, () => [0.4, 0.4]);
+      vi.spyOn(body!, 'palateSpread').mockReturnValue(0);
+      expect(body!.bornOffset('taste:sour', 0.29)).toBe(0);
+    });
+  });
+
   it('hunger lifts a plain meal', () => {
     const body = mouth();
     full(body);
@@ -367,6 +423,7 @@ describe('⭐⭐ raised', () => {
 describe('what somebody expects of a dish', () => {
   it('last time it was good or it was not, and that is what they go by', () => {
     const body = fed();
+    vi.spyOn(body, 'palateSpread').mockReturnValue(0); // ordinary: what it was born making of either is no part of this
     body.recordExposure([], { dish: 'martini', liked: 0.7 });
     body.recordExposure([], { dish: 'coffee', liked: 0.06 });
     expect(body.expectedLiking('martini')).toBeGreaterThan(body.expectedLiking('coffee') + 0.5);

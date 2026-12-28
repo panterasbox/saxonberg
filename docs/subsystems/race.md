@@ -849,6 +849,10 @@ from the next by its line (`bornLine`); a body nothing tells apart is its kind's
 (`Creature.getStature()`, `getFootLength()`) for how tall somebody is, and the species only for the kind's mean.
 Mass is seeded by the square of the height against that mean, so a short person is not read as a fat one.
 
+⭐ **A measure whose ordinary value is 0** (what a mouth makes of salt) is an `OffsetSpec`: it states its `deviation` in its own units,
+because a spread is a share of the mean and a share of nothing is nothing. `value()` and `scoreOf()` both go by it, so parents known by
+their values still count; were the score read against a mean of 0, both would be ordinary and a child would inherit nothing, without a word.
+
 The draw is kept on the body, transient, with the `KindMeasures` it was drawn by. A species hands out one of those
 and retires it whenever it is told otherwise (`setStature`, `setBodyLoci`, its own destruction), so a kept size is
 never past a restated kind; a kind that leaves its height to its body plan goes by what the plan has said

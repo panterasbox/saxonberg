@@ -832,6 +832,11 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   profile (default 0.5), seeded on `bornKey()`, parents from `Organism.bodyHeritage()`. `Palate.heritage()` and
   `Olfactory`'s call of it are deleted. With no parents the draws differ from today's in distribution only (a
   normal for a uniform); nobody has a taste yet to lose, and the deploy resets content.
+- ⭐ *D52 as built (2026-12-28):* `Palate.bornOffset(locus, deviation)` for tastes, likings (dishes among them) and the nose alike; `heritage()` is gone. `Inheritance`
+  took a second kind of measure, `OffsetSpec { deviation, heritability }`: a taste's mean is 0, where `mean · (1 + spread · z)` is 0 for everybody, and `scoreOf` was 0 too, so
+  two known parents would both have counted as ordinary. The parents' tastes are **their own read** (`BodyHeritage.offsets(locus)`), not entries beside stature and foot: a size
+  is one of two, and a note is one of as many as anybody writes. The deviations are the old flat draws' own (0.5, 0.3 and 0.2 either way, over √3: 0.29, 0.173, 0.115).
+  ⛔ **Every existing character's tastes change, once**: a new draw has a new answer, though the key is the same. Blood, size and what anybody has learned do not change.
 - **D53 — Lived familiarity covers tastes, aromas, sensations and dishes.** `exposures` keys become the note's own
   id (a taste word, an aroma path, `sensation:<word>`) or `dish:<foodKey>`; an entry is `{ n, at, run }`. `n` rises
   by one **at most once per key per game hour** (so a ten-bite meal is one exposure) and is read as
@@ -2686,6 +2691,11 @@ once from end to end: the one time it began, `job complete` had no answer in a m
 *Docs:* `food.md` is new and short, an index to the owners; crafting, bulk, thermal, metabolism and race lost what the old mint said.
 
 ### When wearables (!933) reaches master
+
+*Done 2026-12-28: 1 as D52 says it was built, 2 in the merge itself (it does not compile without it), 3 with it (6). `lint` numbers and the impact line: § Master merged.*
+
+⚠ *Of item 2:* a rule is judged when it is read, and what it says is kept until the rule is written again. A house that names a setting before anybody has written that setting
+is told so in `errors`, and lays plain until the rule is saved again or the server restarts. It used to look at every laying.
 
 1. **D52**: `Palate.bornDraw` becomes an `Inheritance` read seeded on `bornKey()`; `Palate.heritage()` and `Olfactory`'s call go.
 2. **The house-rule subject `setting`**: build-1 reports the owner's ruling (2026-12-27) that no house-rule subject is named in law code; the part of the game that judges one declares it. `setting` moves out of `Law.ts` / `LawCatalogue.ts` to where a

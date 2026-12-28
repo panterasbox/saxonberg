@@ -12,6 +12,8 @@ import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } fr
 import LawCatalogue from "../idea/catalogue/LawCatalogue";
 import { UPKEEP } from "../../lib/cleanliness/Soilable";
 import { FOOTWEAR, STAFF_WASH } from "../../lib/cleanliness/Hygiene";
+import { TABLE_SETTING } from "../../lib/craft/PlaceSetting";
+import { installPlaceSettings } from "../../lib/craft/__tests__/place-setting-fixtures";
 import { makeStuff } from "../../lib/security/__tests__/test-setup";
 import { DocumentApi } from "../../api/document";
 import { DiagnosticApi } from "../../api/diagnostics";
@@ -238,6 +240,24 @@ describe("normAt — the house rules over a place (D144)", () => {
     expect(await cat().normAt(FOOTWEAR, ["/test/lounge/place/bar"])).toBeNull();
     expect(diagnosed).toHaveLength(1);
     expect(diagnosed[0]).toMatch(/footwear at \/test\/terminus\/city\/market is stated by a\/1\.1 and again by b\/1\.2; a\/1\.1 stands/);
+  });
+
+  it("⭐ how a table is laid: the word of a setting somebody has, and one nobody has is said and lays nothing", async () => {
+    installPlaceSettings();
+    vi.spyOn(DocumentApi, "findByKey").mockResolvedValue([]);
+    stored = [doc("/test/lounge/law/r", rules([
+      norm({ setting: "shared", at: "/test/lounge/place/lounge" }),
+      norm({ setting: "banquet", staffWash: true, at: "/test/lounge/place/bar" }, { id: "1.2" }),
+      norm({ setting: 3, at: "/test/lounge/place/hall" }, { id: "1.3" }),
+    ]))];
+    expect(await cat().normAt(TABLE_SETTING, ["/test/lounge/place/lounge"])).toBe("shared");
+    expect(await cat().normAt(TABLE_SETTING, ["/test/lounge/place/bar"])).toBeNull();
+    expect(await cat().normAt(TABLE_SETTING, ["/test/lounge/place/hall"])).toBeNull();
+    expect(await cat().normAt(TABLE_SETTING, ["/test/nowhere/room"])).toBeNull();
+    // What stands beside it stands.
+    expect(await cat().normAt(STAFF_WASH, ["/test/lounge/place/bar"])).toBe(true);
+    expect(diagnosed).toEqual(["1.2", "1.3"].map((id) =>
+      `LawCatalogue: law r/${id}: norm setting is the word of a place setting — it says nothing of setting until it is fixed`));
   });
 
   it("each holder's rules are read once, and read again once forgotten", async () => {
