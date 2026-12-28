@@ -829,6 +829,48 @@ never invent a crime.
 4. A quiet arc goes dormant, so the log stays short.
 5. An arc pays nothing itself: its tropes already write, and paid work stays with contracts.
 
+### ⭐⭐⭐ Three jobs: noticing, doing, choosing (2026-12-27) **[DECIDED — the owner: "yeah swap the chooser, write it down"]**
+
+The owner: *"we're trying to come up with a process for designing anyone, not just these two people … dave isn't 1 thing
+he's dozens of things and many of those he shares with other NPCs that may themselves live halfway across the game
+universe."* And: *"I would think we want many small brains not one big brain regulating multiple needs … everything is
+composed out of smaller bits and we have a lot of taxonomies and path addressed resources. I dont know why brains should
+be any different."*
+
+What we call a brain has been three jobs at once:
+
+| job | how many | what it does |
+|---|---|---|
+| **noticing** | many and tiny, one per thing noticed (the dark, a tune, a full bladder, a stranger) | says *this bothers me, and this much*. Never acts |
+| **doing** | small and shared (find a light, step outside, call for help) | acts, by the verbs a player has. Any notice may call on it |
+| **choosing** | **one per person** | takes everything noticed and what could be done about it, and picks |
+
+- ⭐ **The rule for splitting:** if it notices something different, it is a different piece; if only the person is
+  different, it is the same piece with a different setting. There is no "Tolla in the dark".
+- **How much it matters** is read from the person: body, traits, upbringing, seat, taste. A person's own way of doing it is
+  usually blank.
+- **They are addressed like everything else**, so a pack ships its own (noticing a storm at sea) and any NPC may take it.
+- **A piece sleeps until what it notices changes**, so many small pieces do not mean everyone checking everything.
+- ⛔ **Never one subject per venue.** The owner: *"I dont want to build 'music at the bar' I want to build 'music'."*
+
+⭐⭐ **The LLM replaces the chooser, and only the chooser.** The owner: *"we want to be able to pull out a 'dumb' brain and
+replace it with a 'smart' brain and have all our systems interoperate still. LLM usage is something that will scale
+according to pricing and costs so we have to be able to turn it up or turn it down whenever we need."* The dumb chooser
+takes the list and picks what presses hardest; the smart one takes **the same list**, picks from it, and may word the line
+that goes with it. It cannot do what is not on the list. Dial: off · only close calls, or when a player is talking to them
+· always, for main characters · and out of money it falls back to dumb mid-shift. **Supersedes** the LLM as one more brain
+in the pile (the `llm-brain` rung above).
+
+**Players get the same pieces.** For an NPC the chooser picks; a player is told (*"You can't see your hands."*) and picks
+for themselves.
+
+**Designing a person** is then: what they are and where raised (mostly free) · their job (free) · the two or three notices
+turned far up or down · the one thing only they would do.
+
+**What ships against this:** the chooser is sound (one deliberation beat, four urgency bands;
+[behavior.md](../../subsystems/behavior.md)). ⚠ The needs are not: `fends` is one brain over five needs written into the
+`NPC` class (`worstDiscomfort`, `seeTo`), so a sixth needs a kernel change. It should be five notices.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
