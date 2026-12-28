@@ -103,7 +103,11 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
 - **Swapping an occupied one**, about once a game day: a doorway opens onto the new room, the ways out move to it, and the
   old room becomes a side room that closes by the shipped rule (under three people for a minute, who are moved along).
   Nobody's surroundings change around them.
-- It is built after food-and-drink merges, which adds the floor and the table and changes how a room closes.
+- ⭐ **Built with the screens, not before** (the owner, 2026-12-28: *"yeah rotation can wait for screens, shelf in the main
+  room"*): until then there is nothing worth rotating ([screens-and-channels-slate](../client/screens-and-channels-slate.md)).
+- **The bookshelf comes first, with the religion build**: one small shelf that stands in the main room and moves with it,
+  as the terminal and the weapons rack do. Side rooms have none.
+- Both follow food-and-drink's merge, which adds the floor and the table and changes how a room closes.
 
 **Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
 lounge warren concept."* That is § *The machine* below. A live example to watch is Manticore's Harmony (alpha, December
