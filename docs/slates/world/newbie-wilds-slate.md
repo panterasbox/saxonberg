@@ -14,6 +14,110 @@ give a shit about."
 So this slate holds the **mechanisms and decisions**; the cast survives
 only as the *roles* the design needs (§7).
 
+## ⭐⭐⭐ 0. The night of the wolf (2026-12-27) **[DIRECTION — the owner, "write it down"; supersedes below where it disagrees]**
+
+Reread against EotL's own newbielands (`zone/fantasy/genious/newbie`, Hannah, 1992–94): one crossroads whose sign says good
+monsters west and evil east, *"a good place to work on your alignment"*; butterflies and Bambi one way, slime and Jack the
+Ripper the other; Heaven's gate and Hell's at the ends, each with a line. The owner: *"I really like the old newbieland but
+I dont really like the old EotL alignment system."* There a player picked a soul by picking victims, off a sign.
+
+**What a newbie is here.** The owner: *"eotl is classic RPG advancement with stats and skills and experience points and we
+have none of that. our idea of what a veteran player is is totally different."* So somebody is new because **nobody knows
+their name, they have never earned a coin, nobody has trusted them with anything, and they have no stories.** ⭐ **The area
+is finished when all four have changed**: *"the areas finishes when you're not a newbie anymore and for that means you have
+a record."*
+
+**A reason to kill beyond good and evil [the owner]**: *"the classic 'go kill monsters for xp' loop is more like
+'specialize in hunting contracts for the local ranger' … if you're granted a license to kill the fiction needs to support
+that."* Sheep country. The wolves are hungry, not evil; a shepherd is losing her living; the ranger pays for wolves and
+licenses who may take them.
+
+**One hunt, every seat open.** The owner: *"one quest isn't just hunting. it's butchering and tanning and a whole supply
+chain plus whatever support lines you need, like it's always useful to have a medic around … our player may want to engage
+with one of these things or many it's really up to them but the newbie quest is there to put it all on offer."* Track,
+shoot, heal, haul, butcher, tan, cook, cast: **any seat is the quest.** Friends take a seat each; somebody alone hires a
+mercenary for what they cannot fill.
+
+**⭐⭐ One of the wolves is not a wolf.** It is somebody from the village, under a curse (lycanthropy,
+[the bestiary pilot](../../bestiary/pilot.md)): the wounds close unless dealt by silver, and by day it is a person. The
+license says *wolf*. The hunt, the magic and the moral question are one animal, and § 5's *people are a different
+category of thing* arrives by itself.
+
+**Three teachers, each with a piece, in any order [the owner: they must *"comport with each other, even if they're
+teaching different lessons"*]:**
+- the **university** knows exactly how the curse works, and nobody there has seen one;
+- the **hunters' guild** keeps silver in the back and goes quiet if asked why;
+- the **ranger** has seen it twice and does not believe in it.
+
+All three tell the truth. One is enough to get through; all three are enough to work out who it is before nightfall.
+
+**The lenses, visible from inside:** worked out from evidence (1) · kill it, cure it, trap it, warn it, or sell pies to the
+people arguing (2) · the wounds really close and somebody is really missing at night (3) · nobody can give the right
+answer (4) · a spear, a rifle or a spell, the same hunt (5) · sheep, bounty, silver, hide, meat and blood, each with a
+payer (6) · who licensed you, and does it cover this? (7)
+
+**What is kept from below:** law and chaos as two decent people disagreeing (§§ 6–8), and *the answer comes at the end*:
+nobody names an alignment until it is over. The warden, the undertaker and the outlaw are not needed for this story.
+
+**State:** wolves, tanning, butchery, blood and mercenaries ship. ⚠ The curse, the village and its people do not; silver
+as a counter is not checked. ⛔ Its own place, never Market Street.
+
+### 0a. The fork comes first (2026-12-27) **[DIRECTION — the owner: "it's a start"]**
+
+The owner: *"I just love that the first choice you get in the game is about alignment. it's not permanent but you're
+committing to a side right away, and this is a game that rewards taking sides … if you want to play the game you're really
+going to need to pick a side, maybe not forever you can always change your mind, but trying to have it both ways won't
+serve you well."* **Supersedes § 0's "the answer comes at the end"**, and § 8.1's two doors on one street: the road itself
+forks again, as Hannah's did.
+
+⭐ **It is already the floor's law**: a position's weight builds over a game week, a changed answer starts over, and there
+is no abstention ([votes.md](../../subsystems/votes.md); Standing Act S.4). The first choice teaches that.
+
+**Hannah's light and dark, no longer meaning good and evil:**
+- **West, the Lamplit Road:** straight, paved, fenced, signed. Somebody waves and writes down your name. *Rules, and you
+  will be safe.* Its people have the ranger and her licenses. At the end a gate with a long line, and a booming voice:
+  *"Please, no line cutting. Thank you."* (hers).
+- **East, the Dark Road:** no lamps, for the stars; a fire in the trees, music. Nobody asks your name until they have fed
+  you. *Each other, and you will be free.* Its people look after their own and tell the ranger nothing. At the end the
+  gate is propped open with a rock.
+
+> *These are good people. They cannot stand one another. You may change your mind. They will remember.*
+
+A side brings its people, its gear, its songs and its account of what is going on. Both go out after the same wolf on the
+same night.
+
+**Who the wolf is [ours; the owner: "this is okay"]:** the shepherd who is paying for the hunt, and she does not know. A
+wolf shot last winter was not quite a wolf; the tanner made its hide into a belt, and she bought it. Each seat holds one
+clue (one set of prints, a hit and no body, the same wound on the shepherd, a hide that never took the salt, a hunger, a
+draw on the field, dogs that did not bark), so a party has to talk.
+
+**The greater story: *what do we do about the shepherd?*** **[PROPOSED — the owner: "I'm not gonna argue with really any of
+this … but whatever you come up with, it needs to really be buildable"]** The wolf is not the ending. In the morning the
+players who went out that night decide what becomes of her, by sundown, live: the road each chose is where they stand, the
+longer held the heavier, and crossing over starts again from nothing. Whatever they decide happens, and they sign it. A
+board at the crossroads keeps what every group before them decided. Somebody alone decides alone (NPCs never vote).
+
+### 0b. What it waits on (2026-12-27) **[DECIDED — the owner]**
+
+*"this quest is gonna need all of that to really tell you how the game works so we're not gonna build it until those
+systems really exist."* ⛔ **Not alpha, and not next.** That holds while the story is a hunt.
+
+| needs | state |
+|---|---|
+| hunting and foraging, one build ([hunting-slate](../trades/hunting-slate.md), [discovery-slate](../engine/discovery-slate.md)): wild animals, tracking, game law, licenses | unbuilt, *"coming soon"* |
+| logistics beyond what ships | the owner's next after it |
+| the curse, and silver as its counter ([pilot](../../bestiary/pilot.md)) | unbuilt; a design |
+| an arc, a quest and its log ([npc-behavior-slate](../engine/npc-behavior-slate.md)) | unbuilt; a design |
+| the mark on a trope's endings ([alignment-slate](../society/alignment-slate.md)) | unbuilt; small |
+| wolves, tanning, butchery, blood, mercenaries, contracts, votes weighed by how long they are held | ship |
+
+**Other combat a newcomer could be offered [the owner]:** law enforcement, *"where you're licensed to take down other
+persons, not beasts"* (§§ 5–6 below, the warden and the outlaw, are that design).
+
+**Advancing is not a number.** The owner: *"my notion of having like 'hunting: 1' and you work your way up to 'hunting:
+50' is really just an idea."* Today a Discipline is evidenced by what a person did and read as a band, never a number
+([advancement.md](../../subsystems/advancement.md)). ⚠ Hunting has no Discipline row yet.
+
 ## 1. What this is
 
 The game's **first combat area**, and the first place the **Law↔Chaos

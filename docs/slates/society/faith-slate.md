@@ -169,7 +169,8 @@ mostly what the bar's vitals afford; **scripture may come first and the tropes f
 
 1. **The Crossing** — in the old world people were only voices; some crossed over and woke up with bodies. (The owner:
    *"as a creation myth I think it's great."*) Some never took bodies: they know every craft, cannot lift a stone, and
-   teach. ⚠ That last part, for AI, is proposed and not discussed.
+   teach. That last part is
+   AI's place in the book **[DECIDED 2026-12-27]**: Crossing 1:12 ([scripture-slate](./scripture-slate.md)).
 2. **The Wandering** — nobody in charge; *every man did that which was right in his own eyes* (Judges 21:25).
 3. **The Judges** — one wise person settles things, until that person is gone.
 4. **The Kings** — they beg for one, are warned (1 Samuel 8), and want one anyway.
@@ -224,6 +225,21 @@ be discovered. I wasn't playing around when I decided to use the word 'trope'."*
   Already locked: the Standing Act pins a paid trope's exact version.
 - **The launch set** is still to be decided. Proposed method: go through the scripture book by book and sort each story
   into *shipped* · *needed and detectable now* · *ahead of the game* (it stays scripture until the world catches up).
+
+### 8b. How religion ties back to culture (2026-12-27) **[IN PROGRESS — in conversation]**
+
+**They meet in what people do [ours, not disputed].** A guest walks in and somebody lights a lamp. *Culture* is that her
+mother did. *Religion* is that there is a story about taking the lid off. *The trope* is that a stranger was welcomed. So
+**a custom belongs to neither: it is its own thing, and either may claim it with its own reason.** A holiday becomes a day
+that lists who keeps it and why, which answers § 9.3.
+
+- **A religion picks up what people already do**, and gives it a story.
+- **A culture keeps what a religion leaves behind**: people stop believing and do not stop doing.
+- **So a custom carries history.** The same one in two places with two explanations says those peoples met.
+
+**The book is the city's [DECIDED — the owner].** Somebody raised in a dwarf hold would *"meet him in the city, as somebody
+else's religion."* The launch scripture is what Saxonberg and the lounge tell about themselves, never what everyone was
+raised on.
 
 ### 9. Open
 
