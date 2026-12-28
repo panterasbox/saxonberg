@@ -1,6 +1,6 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: FIRST DRAFT, twenty-four chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
+> **Status: FIRST DRAFT, twenty-five chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
 > open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
@@ -106,6 +106,25 @@ draft): *Wandering 6. The account of the mage. This chapter was eaten.* The appr
   what it was the day it was printed (paper's own rule), so **old copies lack the passages added since**, and people may
   argue over a chapter one of them has never seen. Paper also keeps whose hand is in the margins: the toolkit's
   *commentary*.
+
+## ⭐⭐⭐ God: believed in, never explained, never confirmed (2026-12-28) **[DECIDED — the owner: "yeah that's it"; amends the next section]**
+
+The owner: *"I personally think we should have a creator I just don't know how to do it … wizards created the world but the
+wizards themselves come from a higher plane of existence and that plane of existence has a creator and its name is God."*
+And: *"I don't really believe in miracles except as a sort of god-of-the-gaps general theory … I dunno if I want that in
+this particular faith or not."*
+
+- **The faith believes in God.** The book never explains God, and the game never confirms anything.
+- **In the game, wizards made the world, and wizards are us**, so *who made the wizards?* is the real question and not a
+  fictional one. The book may ask it without pretending to know (Kings 4).
+- **A miracle is a maybe that nobody can prove.** Magic in scripture still states its thaums.
+- Precedent: the Hebrew Book of Esther never mentions God.
+
+**Something like Judaism, never Judaism.** The owner: *"I definitely don't want to specifically build out Judaism … But I
+don't mind building something-like-Judaism."* **[ours]** Its shape is the Hebrew Bible's and several of its stories are the
+Gospels'. No species or people stands in for Jews, and nothing real is borrowed as a title or an office.
+
+**The name of the faith and of its book is open**, and nothing waits for it: a placeholder until the owner has one.
 
 ## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
 
@@ -579,6 +598,21 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 
 - **Trope:** *The Work*. His three failures are the three the bees really have ([apiculture.md](../../subsystems/apiculture.md)):
   they abscond, they starve, and thin walls cost them the winter.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 4 **[APPROVED 2026-12-28: the owner, "yeah that's it, save that chapter"]**
+
+> **1** The children used to come and look at the bees, and they asked Baruch questions, because he had been a wizard and
+> had to know.
+> **2** "Who made the sun?" they asked. "A wizard," said Baruch. "I knew him. He was up half the night."
+> **3** "Then who made the wizard?"
+> **4** Baruch looked at the hive for some time. "We used to talk about that," he said.
+> **5** "What did you decide?" "That someone had," said Baruch. "We would all have liked a word."
+> **6** "Did you ever get one?"
+> **7** The bees were coming in, one after another, and it was nearly dark.
+> **8** "I have never been sure," said Baruch.
+
+- **The God chapter** (§ *God* above). It names no trope: a chapter may tell none.
+- The chapter number is ours; the owner approved the words.
 
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 5 **[APPROVED 2026-12-27: the owner, "save them"]**
 

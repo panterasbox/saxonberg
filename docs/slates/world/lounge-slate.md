@@ -106,7 +106,8 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
 - ⭐ **Built with the screens, not before** (the owner, 2026-12-28: *"yeah rotation can wait for screens, shelf in the main
   room"*): until then there is nothing worth rotating ([screens-and-channels-slate](../client/screens-and-channels-slate.md)).
 - **The bookshelf comes first, with the religion build**: one small shelf that stands in the main room and moves with it,
-  as the terminal and the weapons rack do. Side rooms have none.
+  as the terminal and the weapons rack do. Side rooms have none. It holds two books: Scripture and the Constitution (the
+  owner: *"just the two for now I think"*).
 - Both follow food-and-drink's merge, which adds the floor and the table and changes how a room closes.
 
 **Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
