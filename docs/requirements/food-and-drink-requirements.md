@@ -414,7 +414,7 @@ ships.
 |---|---|---|---|---|---|
 | born tastes | yes | yes | yes | its species' | none: no taste |
 | childhood foods | yes | when raised in a built culture | no: an Extra has no past | no | no |
-| tastes learned since | yes | yes, kept over a restart, the same limits as a player's (R5a) | while it exists | as shipped | no |
+| tastes learned since | yes | yes, until a restart (R27) | while it exists | as shipped | no |
 | a meal in progress | yes | yes | yes | eats at once, as today | no |
 | what it doesn't eat | yes | by its row | by its row | its species' | no |
 
@@ -529,6 +529,8 @@ and whether it is hot, in words.
   - `lint:subcommand-words` stands at 71, for `diet remove`.
 - **R26 · A count means that many** (owner, 2026-12-27): `eat 3 olives` eats three, `cook pizza with 3 olives` puts three on. Also approved: *"florb" is not
   an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.*
+- **R27 · No collection for what NPCs learn to like** (owner, at review, 2026-12-28; reverses R5a's *kept over a restart*). An NPC's tastes are born,
+  raised, and learned while the server is up; a restart takes back only the learned part. A usual drink is authored: `favorites` on the row.
 
 ## Lens pass
 
