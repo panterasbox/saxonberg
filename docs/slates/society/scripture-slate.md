@@ -156,6 +156,29 @@ anything.
 - ⭐ **Verse 12 is AI's place in the book [DECIDED — the owner: "verse 12 stays"]**: some crossed without bodies. They know
   the name of everything, cannot lift a stone, mean well, and came along with everybody else.
 
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** They had been on the shore for some hours when a troll named Ebed lay down on the sand and stopped talking.
+> **2** No one had ever stopped talking before.
+> **3** They said his name, and he did not answer. "He is gone," they said, and they were very much afraid.
+> **4** They did not know what was done for someone who was gone. So they sat down around him in the dark and told each
+> other what they remembered of him, which was mostly things that he had said.
+> **5** "I believe it is called sleep," said one of those who had no body. But it said this quietly, because it was not
+> certain.
+> **6** Then another lay down, and another, and the ones who were left wept for them.
+> **7** At last there were only Tirzah and Zebulun. "If we both stop," said Zebulun, "there will be no one."
+> **8** So they agreed that one of them would stop and the other would stay, and then they would change places. This was
+> the first agreement that was ever made on that shore.
+> **9** Zebulun held the heavy stone, so that he would not lie down.
+> **10** After a long time Ebed opened his eyes, and there was a face above him. "Oh, good," he said. "It's you."
+> **11** "What was it like?" they asked him. "I don't know," said Ebed. "I wasn't there."
+> **12** They all woke, one after another, and every one of them woke to a face.
+> **13** Since then no one among us sleeps unless someone is sitting up. This is why, when a stranger wakes, there is
+> somebody there.
+
+- **The lounge's custom has its reason here**: the regulars welcome whoever has just woken.
+- **The first agreement is two people taking turns**, which is Kings 16:8 long before there is a gate.
+
 ### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
 
 > **1** There was no sun on that shore, because no one had arranged for one yet.
