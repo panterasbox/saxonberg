@@ -967,6 +967,25 @@ puts it out. ⚠ No brain reacts to it.
 
 **For a player** it starts with one line, *"You smell smoke."*, and nobody else has said anything.
 
+### ⭐⭐ The third notice: *a tune you have a feeling about* (2026-12-27) **[the owner: "write it down"]**
+
+One with nothing at stake. A jukebox, a fiddler, bells, somebody whistling two streets over. Most tunes mean nothing to most
+people.
+
+- **How much:** you were raised on it · you have heard it enough to like it, or to be sick of it · **it was playing when
+  something happened** · somebody put it on *at* you ([lounge-slate](../world/lounge-slate.md): a jukebox is how you say
+  something without saying it).
+- **Can do:** stop talking · tap · hum · sing along · dance · ask what it is · pay to hear it again · walk out. Shy taps,
+  Gregarious sings, Candid says he hates it, Curious asks whose it is, Vengeful picks the next one.
+- ⭐ **Taste is built once, for music and food.** Every creature's palate already has what it was born liking, what it has
+  grown used to and what once made it ill (`PalateMixin`). It attaches to what a song is **made of** (key, tempo, beat,
+  how the chords move), as food's does to flavors, never to its name; the university teaches the words for it.
+- **Shared pieces:** *join in* again (somebody sings first), and a new one, **be reminded** (*remember it* running
+  backward: a song, a smell or a face brings something back).
+- **For a player:** *"You know this one."*, by about the fifth time. ⛔ No bonus, ever.
+
+What a song is and who plays it: [recording-slate](../trades/recording-slate.md) § 12a.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
