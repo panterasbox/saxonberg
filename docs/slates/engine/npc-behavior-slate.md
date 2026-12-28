@@ -1106,6 +1106,36 @@ what I had. Most people say five."* · *"Five."* → *"Is it five?"*, and *"Clos
 whether you round up, which is the whole story of her finger, told without telling it. Read straight, she asks *"What do you
 count?"* (money, days, nothing, who's missing) and remembers. The number is the real one.
 
+### ⭐⭐⭐ How dialogue gets written (2026-12-27) **[DECIDED — the owner: "save the workflow"]**
+
+The owner: *"with LLMs now dialogue is really really cheap to write … it's more about just finding the right formula and
+then applying it over and over again. I want really big dialogue trees like bigger than I'm actually going to read through."*
+And: *"the last thing we want is every NPC sounding the same, that's why a lot of people are anti AI in game dev."*
+
+**Every line is one of four, at the author's choice.** *"it doesn't have to be derived from anything to matter, some things
+NPCs just say because it's what we need them to say to tell the story we want to tell."*
+
+| | |
+|---|---|
+| **fixed** | exactly this, always, whatever state anybody is in |
+| **live** | the author's words with a real fact in them (*"A hundred and sixty-two."*) |
+| **conditional** | said when something is so, **or is not so** (*you have not met Ambrose*) |
+| **default** | nobody wrote one, so here is something reasonable. Opt in or out, with no code |
+
+⭐ **A line a person wrote is locked**; everything around it may be generated again.
+
+1. **A voice sheet per person** ([voices/](../world/voices/dave.md)): how they talk, what they never say, about twenty lines
+   the author has approved. The author's time goes here.
+2. **A plan of the shelf**: each conversation, its occasion, what you leave knowing.
+3. **Writers fill it in**, as large as wanted, from the sheet, the plan and the list of facts.
+4. **Checks nobody has to read for**: no dead ends · no invented fact, and no number typed where a live one belongs · no
+   secret before its time · agrees with the [story bible](../../story-bible.md) · ⭐ **the name test**: names removed, a
+   fresh agent guesses who is speaking. If it cannot tell two people apart, the lines go back.
+5. **The author reads a handful**, and whatever was flagged.
+
+⚠ **The habit to watch, caught 2026-12-27:** drafts of Tolla and Dave both came out clipped and wise. That is the writer's
+voice, not theirs.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
