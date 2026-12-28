@@ -1,9 +1,9 @@
 /** A `place-setting` row read, or refused where its author wrote it (food-and-drink D62). What laying one does is `ArrangeController.test`. */
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { ContainmentApi } from '../../../api/containment';
+import { CraftingApi } from '../../../api/crafting';
 
-const parse = (data: Record<string, unknown>) => ContainmentApi.placeSettings().parse(data, '/test/place-settings/altar');
+const parse = (data: Record<string, unknown>) => CraftingApi.placeSettings().parse(data, '/test/place-settings/altar');
 
 describe('a place setting', () => {
   it('goes by the last word of its path, and stands last unless it says where', () => {

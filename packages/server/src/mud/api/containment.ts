@@ -45,7 +45,6 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ContainmentLogic } from '../platform/idea/api/ContainmentLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import PlaceSettingCatalogue from '../platform/idea/catalogue/PlaceSettingCatalogue';
 import PlacementCatalogue from '../platform/idea/catalogue/PlacementCatalogue';
 import ShapeCatalogue from '../platform/idea/catalogue/ShapeCatalogue';
 import { Placements } from '../lib/spatial/Placement';
@@ -192,17 +191,6 @@ export class ContainmentApi {
    */
   public static placements(): PlacementCatalogue {
     return StuffApi.singletonSync('/platform/idea/catalogue/PlacementCatalogue', () => new PlacementCatalogue());
-  }
-
-  /**
-   * ⭐ The place settings — the patterns a surface is laid to (`plain`, `bar`,
-   * a shop window's), any pack's `content/place-settings/`, served by
-   * {@link PlaceSettingCatalogue}. `Public`: a shared vocabulary that answers
-   * everybody the same.
-   */
-  @CallSecurity(SecurityPolicies.Public)
-  public static placeSettings(): PlaceSettingCatalogue {
-    return StuffApi.singletonSync('/platform/idea/catalogue/PlaceSettingCatalogue', () => new PlaceSettingCatalogue());
   }
 
   /**

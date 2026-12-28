@@ -986,8 +986,8 @@ hand](../antipatterns.md).
 
 ### ⭐ `arrange`: a surface laid to a pattern
 
-A `place-setting` document (`content/place-settings/`, `PlaceSetting`, served by `ContainmentApi.placeSettings()`; food-and-drink D62)
-lists pieces `perPlace:` and `shared:`, each `{ piece, kinds, where }`: what a sentence calls it, what will do for it (a vessel's
+A `place-setting` document (`content/place-settings/`, `PlaceSetting`, `lib/craft/PlaceSetting.ts`, served by `CraftingApi.placeSettings()`; food-and-drink D62)
+is a recipe that uses nothing up. It lists pieces `perPlace:` and `shared:`, each `{ piece, kinds, where }`: what a sentence calls it, what will do for it (a vessel's
 `category`, a `utensilKind`, a tool capability, or a thing's row by path) and the placement it takes (`on` unless said). `order:` is its
 place in the list a player is told, `occasion:` what it is laid *for* (*tea*). Shipped: plain, bar, shared, hold; tea in the testbed. A
 shop window or an altar is a row (`ArrangeController.test`).
@@ -996,8 +996,8 @@ shop window or an altar is a row (`ArrangeController.test`).
   answers what is short. Take a fork off and it wants a fork.
 - **How many**: the number asked for, else one for each seat in the place (never a bed or the floor), as far as the table's edge goes: two
   feet each, by its authored `dimensions`. A table of unknown size is never refused.
-- **Which**: the one named, else the surface's own `placeSetting:` (`PlacingMixin`), else the house rules' `norm: { setting }`
-  ([sanitation.md](./sanitation.md)), else plain. ⛔ Never anybody's culture.
+- **Which**: the one named, else the house rules' `norm: { setting }` ([sanitation.md](./sanitation.md); the lounge says *shared*),
+  else plain. ⛔ Never anybody's culture.
 - **Whose**: what nobody owns, what the layer owns, and what has the table's own owner. That last is the leave: a house's plates go on the
   house's table for anybody. Never off a counter or a check rack, and never what a person holds or wears.
 

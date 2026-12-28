@@ -13,7 +13,7 @@ import Furniture from '../../../../thing/Furniture';
 import Thing from '../../../../thing/Thing';
 import Feeder from '../../../../thing/Feeder';
 import Location from '../../../../../lib/place/Location';
-import { PlaceSetting } from '../../../../../lib/spatial/PlaceSetting';
+import { PlaceSetting } from '../../../../../lib/craft/PlaceSetting';
 import { Placements } from '../../../../../lib/spatial/Placement';
 import { PricedOfferMixin } from '../../../../../lib/commerce/PricedOffer';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
@@ -24,6 +24,7 @@ import type { UtensilKind } from '../../../../../lib/bulk/Cutlery';
 import type { ChattelOwner } from '../../../../../lib/chattel/ChattelRecord';
 import { CommandApi, type CommandContext } from '../../../../../api/command';
 import { ContainmentApi } from '../../../../../api/containment';
+import { CraftingApi } from '../../../../../api/crafting';
 import { MessageApi } from '../../../../../api/message';
 import type { Mml } from '../../../../../api/mml';
 import { StuffApi } from '../../../../../api/stuff';
@@ -33,7 +34,7 @@ import { Quantity } from '../../../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installShapes } from '../../../../../lib/spatial/__tests__/size-fixture';
-import { installFoodReasons, installPlaceSettings } from '../../../../../lib/spatial/__tests__/place-setting-fixtures';
+import { installFoodReasons, installPlaceSettings } from '../../../../../lib/craft/__tests__/place-setting-fixtures';
 import { makeBody, type Body } from '../../../../../lib/slot/__tests__/carrying-fixture';
 
 class Counter extends PricedOfferMixin(ContainerMixin(Good)) {}
@@ -100,7 +101,7 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   installShapes();
   installPlaceSettings();
-  const settings = ContainmentApi.placeSettings();
+  const settings = CraftingApi.placeSettings();
   vi.spyOn(settings, 'all').mockImplementation(async () => settings.resident());
   installFoodReasons();
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
@@ -260,15 +261,12 @@ describe('⭐ which setting, when nobody says', () => {
     vi.spyOn(LawCatalogue.prototype, 'normAt').mockResolvedValue({ upkeep: null, staffWash: false, setting });
   };
 
-  it('the table’s own, else the house’s, else plain', async () => {
+  it('the house’s, else plain', async () => {
     plain(1);
     here(dish('platter'));
     house('shared');
-    await table.setPlaceSetting('/base-library/place-settings/bar');
     await arrange(1);
     expect(onIt()).toBe(1);
-    await table.setPlaceSetting('');
-    await arrange(1);
     expect(table.getPlaced(Placements.ON).some((x) => x instanceof Dish && x.getCategory() === 'platter')).toBe(true);
     house(null);
     expect(await arrange(1)).toBe('You lay one place.');
@@ -279,7 +277,7 @@ describe('⭐ which setting, when nobody says', () => {
 describe('⭐ a shop window and an altar are rows', () => {
   it('any thing by its row, and hung as well as stood; no places, no occasion, no code', () => {
     const candle = '/test/arrange/thing/candle';
-    const row = ContainmentApi.placeSettings().parse(
+    const row = CraftingApi.placeSettings().parse(
       { shared: [{ piece: 'candle', kinds: [candle] }, { piece: 'candle', kinds: [candle] }, { piece: 'ribbon', kinds: ['trimming'], where: Placements.FROM }] },
       '/test/arrange/place-settings/altar',
     );

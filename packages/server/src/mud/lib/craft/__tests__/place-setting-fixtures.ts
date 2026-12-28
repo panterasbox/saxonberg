@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { CommandApi } from '../../../api/command';
-import { ContainmentApi } from '../../../api/containment';
+import { CraftingApi } from '../../../api/crafting';
 
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
 
@@ -12,7 +12,7 @@ const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(
 
 /** Every setting two packs ship: the house's four, and the testbed's tea. */
 export function installPlaceSettings(): void {
-  const catalogue = ContainmentApi.placeSettings();
+  const catalogue = CraftingApi.placeSettings();
   for (const [dir, root] of [
     ['base-library/content/place-settings/', '/base-library/place-settings/'],
     ['test-fixtures/content/place-settings/', '/test-fixtures/place-settings/'],

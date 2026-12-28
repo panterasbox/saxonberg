@@ -2,9 +2,9 @@
  * PlaceSettingCatalogue — the singleton that serves the `place-setting`
  * documents (the patterns a surface is laid to: `plain`, `bar`, `hold`; any
  * pack's `content/place-settings/`), reached as
- * `ContainmentApi.placeSettings()`. What one IS: `lib/spatial/PlaceSetting.ts`.
+ * `CraftingApi.placeSettings()`. What one IS: `lib/craft/PlaceSetting.ts`.
  *
- * Loaded on use: by the word a person says, by a surface's own row, or all of
+ * Loaded on use: by the word a person says or a house rule names, or all of
  * them for the line that lists them.
  */
 
@@ -12,14 +12,14 @@ import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { ActRefusal } from '../../../lib/craft/ActPlan';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import { PlaceSetting, type SettingPiece } from '../../../lib/spatial/PlaceSetting';
+import { PlaceSetting, type SettingPiece } from '../../../lib/craft/PlaceSetting';
 import { Placements } from '../../../lib/spatial/Placement';
 import { GrammarApi } from '../../../api/grammar';
 import { MixinApi } from '../../../api/mixin';
 
 const KEYS: readonly string[] = ['order', 'occasion', 'perPlace', 'shared'];
 const PIECE_KEYS: readonly string[] = ['piece', 'kinds', 'where'];
-/** What a table is laid to where neither it nor its place says. */
+/** What a table is laid to where its place does not say. */
 const PLAIN = '/base-library/place-settings/plain';
 
 export type SettingAnswer =
@@ -62,8 +62,8 @@ export default class PlaceSettingCatalogue extends DocumentCatalogue<PlaceSettin
   }
 
   /**
-   * ⭐ The setting to lay `surface` to: the one asked for by its word, else the
-   * surface's own, else what the place's house rules say, else plain. ⛔ Never
+   * ⭐ The setting to lay `surface` to: the one asked for by its word, else
+   * what the place's house rules say, else plain. ⛔ Never
    * anybody's culture: the game does not guess how a person eats.
    */
   public async settingFor(surface: Stuff, word = ''): Promise<SettingAnswer> {
@@ -77,8 +77,7 @@ export default class PlaceSettingCatalogue extends DocumentCatalogue<PlaceSettin
       const known = GrammarApi.joinList(all.map((s) => s.word()), { serial: false });
       return { ok: false, reason: 'no-such-setting', facts: { word, known } };
     }
-    const own = MixinApi.isPlacing(surface) ? surface.getPlaceSetting() : '';
-    return { ok: true, setting: own !== '' ? await this.ensure(own) : await this.ofPlace(surface) };
+    return { ok: true, setting: await this.ofPlace(surface) };
   }
 
   private async ofPlace(surface: Stuff): Promise<PlaceSetting> {

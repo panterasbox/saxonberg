@@ -27,4 +27,12 @@ describe('the lounge room', () => {
         "A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.\n",
     );
   });
+
+  it('a table there is laid for sharing, by the house rules', () => {
+    const law = YAML.parse(readFileSync(`${LOUNGE}../../law/house-rules.yaml`, 'utf8'));
+    const rules = law.articles.flatMap((a: { provisions: { norm?: { setting?: string; at: string } }[] }) => a.provisions);
+    expect(rules.flatMap((r: { norm?: { setting?: string } }) => (r.norm?.setting ? [r.norm] : []))).toEqual([
+      { setting: 'shared', at: '/world/lounge/place/lounge' },
+    ]);
+  });
 });

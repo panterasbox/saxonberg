@@ -34,7 +34,7 @@ import { TestHarnessApi } from '../../../api/test-harness';
 import { CommandDefinition } from '../../command/CommandDefinition';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import { installFoodReasons } from '../../spatial/__tests__/place-setting-fixtures';
+import { installFoodReasons } from '../../craft/__tests__/place-setting-fixtures';
 import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 
 class Person extends Character {

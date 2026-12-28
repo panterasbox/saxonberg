@@ -7,5 +7,4 @@ data:
   longDescription: Brass, knee-high and wide enough for a pizza.
   _materialPath: /stuff/idea/material/alloy/brass
   dimensions: { width: 1.1, depth: 1.1, height: 0.45 }
-  placeSetting: /base-library/place-settings/shared
   mass: 38

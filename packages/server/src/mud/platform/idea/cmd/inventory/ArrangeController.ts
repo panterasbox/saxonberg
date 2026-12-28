@@ -10,7 +10,7 @@
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
-import { ContainmentApi } from '../../../../api/containment';
+import { CraftingApi } from '../../../../api/crafting';
 import { GrammarApi } from '../../../../api/grammar';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
@@ -32,7 +32,7 @@ export default class ArrangeController extends CommandController<ArrangeModel> {
       context.note({ kind: 'empty-result', field: 'table', query: model.table.raw });
       return;
     }
-    const chosen = await ContainmentApi.placeSettings().settingFor(table, model.setting);
+    const chosen = await CraftingApi.placeSettings().settingFor(table, model.setting);
     if (!chosen.ok) return this.refuse(context, chosen);
     const laid = chosen.setting.lay(table, giver, model.places);
     if (!laid.ok) return this.refuse(context, laid);

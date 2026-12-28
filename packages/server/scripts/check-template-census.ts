@@ -995,9 +995,6 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // `burning`, an impart's `type`. `lint:aromas` resolves every one against
   // the aroma documents the packs ship, with the dependency reach checked.
   'smells',
-  // ⭐ A place setting's path (a `place-setting` document, not a row): what a
-  // table is laid to (`Placing.placeSetting`, food-and-drink W17).
-  'placeSetting',
   // …and a SENSATION's, its sibling (`sensations: [{ type: /base-library/sensations/heat }]`).
   'sensations',
   'burning',

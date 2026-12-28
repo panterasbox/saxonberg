@@ -37,6 +37,7 @@ import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
 import JointCatalogue from '../platform/idea/catalogue/JointCatalogue';
 import FormCatalogue from '../platform/idea/catalogue/FormCatalogue';
+import PlaceSettingCatalogue from '../platform/idea/catalogue/PlaceSettingCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
@@ -612,6 +613,7 @@ function logic(): CraftingLogic {
 
 const JOINT_CATALOGUE = '/platform/idea/catalogue/JointCatalogue';
 const FORM_CATALOGUE = '/platform/idea/catalogue/FormCatalogue';
+const PLACE_SETTING_CATALOGUE = '/platform/idea/catalogue/PlaceSettingCatalogue';
 const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 export class CraftingApi {
@@ -657,6 +659,17 @@ export class CraftingApi {
    */
   public static forms(): FormCatalogue {
     return StuffApi.singletonSync(FORM_CATALOGUE, () => new FormCatalogue());
+  }
+
+  /**
+   * ⭐ The place settings — the patterns a surface is laid to (`plain`, `bar`,
+   * a shop window's), any pack's `content/place-settings/`, served by
+   * {@link PlaceSettingCatalogue}. `Public`: a shared vocabulary that answers
+   * everybody the same.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static placeSettings(): PlaceSettingCatalogue {
+    return StuffApi.singletonSync(PLACE_SETTING_CATALOGUE, () => new PlaceSettingCatalogue());
   }
 
   /**

@@ -3,6 +3,9 @@
  * a table, and what goes in the middle of it. A `place-setting` document
  * (food-and-drink D62), so a tea table, a shop window or an altar is a row.
  *
+ * ⭐ It is a recipe that uses nothing up: pieces wanted, what will do for each,
+ * what is about matched to them, and what it is short of.
+ *
  * ⭐⭐ **It keeps no state, and neither does the table.** Laid is what stands on
  * it: {@link PlaceSetting.lay} counts the clean pieces already there, brings
  * what is still wanted from about the place, and says what it could not find.
@@ -17,14 +20,14 @@
  * nothing a person holds or wears, the one laying it included. A bag they carry is as good as a cupboard.
  */
 
-import type { ActRefusal } from '../craft/ActPlan';
-import type { Containable } from './Containable';
-import type { Placing } from './Placing';
+import type { ActRefusal } from './ActPlan';
+import type { Containable } from '../spatial/Containable';
+import type { Placing } from '../spatial/Placing';
 import type { Stuff } from '../stuff/Stuff';
 import { SOIL_BANDS } from '../cleanliness/Soilable';
 import { UNBOUNDED_CAPACITY } from '../slot/Slotted';
 import { Postures } from '../slot/Postured';
-import { Placements } from './Placement';
+import { Placements } from '../spatial/Placement';
 import { ContainmentApi } from '../../api/containment';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
@@ -144,15 +147,14 @@ export class PlaceSetting {
 
   /**
    * Something that stands somewhere, takes every piece the way the pattern
-   * wants it, and is not itself a seat or a bed (unless its row says what it is
-   * laid to: a bench with a table built onto it).
+   * wants it, and is not itself a seat or a bed.
    */
   private isSurface(table: Stuff, pieces: readonly SettingPiece[]): table is Table {
     return (
       MixinApi.isPlacing(table) &&
       MixinApi.isContainable(table) &&
       table.getContainer() !== null &&
-      (table.getPlaceSetting() !== '' || this.seatsOn(table) === 0) &&
+      this.seatsOn(table) === 0 &&
       pieces.every((p) => table.getPlacements().includes(p.where))
     );
   }
