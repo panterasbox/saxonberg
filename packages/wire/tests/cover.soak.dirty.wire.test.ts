@@ -34,6 +34,8 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   dress,
 } from '../src/harness';
 
@@ -181,6 +183,10 @@ async function advance(seconds: number): Promise<void> {
   // and the wallet pays through it (`buy rations` → no-means-of-payment by
   // step 3). Through a long jump at the store it sits on the store's own
   // charger; `from charger` — a bare `get phone` takes the counter's stock.
+  // ⚠ So the pack is bought BEFORE the phone goes on (ba00a7a88: every
+  // `buy rations` of the year was refused, the phone that pays lying on the
+  // charger). One pack is a good many meals.
+  if (park && seconds >= DAY && (await p.query('me:i:rations')).length === 0) await act(p, 'buy rations');
   const charging = seconds >= 6 * 3_600 && p !== undefined && (park || back === STORE);
   if (charging) await act(p, 'put phone on charger');
   let left = seconds;
@@ -297,6 +303,16 @@ function bandOf(said: string): number {
 }
 
 /**
+ * On shift, whichever way it comes: a body signed straight back in may still
+ * hold the shift it was on (`already-on-shift` at step 15, ba00a7a88), and
+ * that is the state this asks for.
+ */
+async function clockOn(): Promise<void> {
+  const { r, said } = await act(p, 'clock on');
+  expect([null, 'already-on-shift'], `'clock on' was refused: ${said}`).toContain(refusedFor(r));
+}
+
+/**
  * Head `index`'s condition, drafted out of the college herd, read off the
  * draft line, and returned. ⚠ Never by `handle`: a thin wild cow put the
  * drive's player into the rail and out cold (a ranching hazard).
@@ -306,7 +322,7 @@ async function collegeHead(index: number): Promise<number> {
   // ⭐ Only a keeper drafts (controller liquidity D9): a hand on shift for
   // the farm that works the herd's ground. A body leaving the world ends
   // its shift, and every `goTo` is a fresh login — so clock on in the yard.
-  await doing(p, 'clock on');
+  await clockOn();
   const said = await doing(p, `draft ${index}`);
   await doing(p, 'return cow');
   const band = bandOf(said);
@@ -318,6 +334,11 @@ async function collegeHead(index: number): Promise<number> {
 let spring3 = 0;
 
 beforeAll(async () => {
+  // ⭐ The eve of the ploughing is STAGED, before anybody is made (#293): the
+  // climb to day 80 was 320 settles of a hand standing in a store, and it
+  // came out of them too weak to lift its phone. The year under test is
+  // walked from here.
+  await stageSeason(79, 80);
   handle = uniqueHandle('cover');
   const k = await Session.open(handle, { startLocation: BANK_HALL });
   expectOkish(await k.cmd('bank open'));
@@ -334,7 +355,7 @@ beforeAll(async () => {
   // ⚠ (soak lane, 12-24) Dressed: an undressed hand died of hypothermia in a
   // 6-hour jump at step 15.
   await dress(p);
-}, 600_000);
+}, SEASON_STAGE_TIMEOUT_MS + 600_000);
 
 afterAll(() => {
   p?.close();
@@ -409,10 +430,15 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     await doing(p, 'draft 3');
     await doing(p, 'go field');
     await doing(p, 'move college herd to back paddock');
-    await act(p, 'return cow');
     await doing(p, 'go east');
     expect(await read(p, 'look')).toMatch(/six head of the college herd are grazing it/i);
     await doing(p, 'go west');
+    // ⚠ The head stands where it was drafted, in the yard: `return cow` in the
+    // field found nothing, and number 3 was still out a fortnight later
+    // (`already-drafted` at step 14, ba00a7a88). Walk back and return it.
+    await doing(p, 'go yard');
+    await doing(p, 'return cow');
+    await doing(p, 'go field');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
     // sows is ploughed by name.
     for (const field of ['the gate end', 'the middle']) {
@@ -426,9 +452,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // then read the field, not the tract. Back to the room.
     await read(p, 'look here');
     await refused(p, 'plow at the "gate end"', 'already-ploughed');
-    // ⚠ 80 game days lived in 6-hour steps (the harness since sweep-1) outrun
-    // the old 20 minutes.
-  }, 3_600_000);
+  }, 1_800_000);
 
   it('4. sowing takes an area per act and spends the seed in proportion — drilled, on half of it: about two-thirds sown', async () => {
     // ⭐ The home field is three fields (field population D15) and every
@@ -523,7 +547,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     }
     expect(fields, 'the gate end and the middle both ripe').toMatch(/At the gate end it is ripe/i);
     expect(fields, 'the gate end and the middle both ripe').toMatch(/At the middle it is ripe/i);
-  }, 3_600_000);
+    // Sown to ripe is about 140 game days, four jumps each: an hour ended it
+    // mid-jump with the phone still on the charger (ba00a7a88).
+  }, 10_800_000);
 
   it('9. the bench’s ripe wheat is the farm’s when a stranger cuts it; sowing there is refused', async () => {
     // Seed in hand first: the last of it went into the home field, and
@@ -565,7 +591,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     expect((await p.query('me:i:wheat:mine')).length).toBe(0);
     // Put it down where it was cut.
     await act(p, 'drop all wheat');
-  }, 1_800_000);
+  }, 3_600_000);
 
   it('7. harvest with the sickle cuts a swath; bare hands cut less; down to the stubble', async () => {
     await goTo(HOME_FIELD);
@@ -607,14 +633,14 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // 18's `get 1 pail` ("Your hands are full").
     await doing(p, 'drop sickle');
     await act(p, 'drop all wheat');
-  }, 3_600_000);
+  }, 7_200_000);
 
   it('8. stubble to fallow: a season on, the grass comes back over the stubble', async () => {
     await advance(30 * DAY);
     await daylight();
     await goTo(HOME_FIELD);
     expect(await read(p, 'look')).toMatch(/grass is coming back over the stubble|stubble is lost under the grass|cut down to the stubble/i);
-  }, 1_800_000);
+  }, 3_600_000);
 
   it('10–11. Waponi: the cane stands ratooning, and the cutters cut it by area', async () => {
     await daylight();
@@ -711,7 +737,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     expect(milked.said).toMatch(/milk her right out|pail fills|has dried off/i);
     expect(milked.said).not.toMatch(/come back later/i);
     await act(p, 'return cow');
-  }, 1_800_000);
+  }, 5_400_000);
 });
 
 /* ═══════════════════════ Stage B — grazing ═══════════════════════ */
@@ -727,16 +753,18 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — grazing', () => {
     await daylight();
     await goTo(YARD);
     await act(p, 'job apply for labourer');
-    await doing(p, 'clock on');
+    await clockOn();
     // ⚠ (soak lane, 12-24) `move` is the book's or a drafted head's: draft
     // one on shift in the yard, walk it into the field, move from beside it.
     await doing(p, 'draft 1');
     await doing(p, 'go field');
     // ⭐ A herd grazes a FIELD (tracts build D34): the stubble of the gate end.
     await doing(p, 'move college herd to the gate end');
-    await act(p, 'return cow');
     const before = await read(p, 'look');
     expect(before).toMatch(/six head of the college herd are grazing the gate end/i);
+    // Number 1 is in the yard, where it was drafted: step 15 drafts it again.
+    await doing(p, 'go yard');
+    await doing(p, 'return cow');
   }, 600_000);
 
   it('15. winter, unfed: the grass gives out; drafted heads thin; none dies', async () => {
@@ -758,7 +786,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — grazing', () => {
     expect(await read(p, 'look')).toMatch(/eaten right down|grazed to the dirt/i);
     note(`winter: head 1 ${autumn} → ${winter}; head 2 ${shyAutumn} → ${shyWinter}`);
     expect(winter, 'unfed through the winter, it thins').toBeLessThan(autumn);
-  }, 3_600_000);
+  }, 10_800_000);
 
   it('16. hay in the trough feeds them, and the trough empties', async () => {
     expect(mown, 'the home field was mown for hay in the summer').toBe(true);
