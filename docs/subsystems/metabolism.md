@@ -159,7 +159,7 @@ bites of a bad stew would be ten helpings of what is in it.
   the soup.* (standing, walking off, sleep, `cancel`, a fight, a reboot, other work for the hands). The food stays as eaten so
   far. It is runtime: after a restart you are sitting, not eating. Hands already full of work: it is a bite instead.
 - **Hurried** food at `eating.scaldingK` or over burns the tongue; sitting to it never does.
-- **Dirty fingers** (`Hygiene.touchFood`): what a hand carries from a gut goes into the food it eats from or holds out, and a
+- **Dirty fingers** (`Helping.touchedBy`; the food's own `catchFromHands`): what a hand carries from a gut goes into the food it eats from or holds out, and a
   dish remembers whose hand (`handCarried`), so an illness off a shared platter is traced.
 
 **Food held out to a person** (`offer`, `DiningMixin.offerTerms` / `answerOffer` / `wouldTake`): asleep, full and made bodies are
@@ -177,14 +177,16 @@ whoever laid the table (`arrange`, `DiningMixin.hasLaid`, runtime) for exactly o
 or a row states. It blocks no mouth and eating the thing says nothing. An animal's diet is its species' and unrelated.
 
 - **A word** is one of seven kinds, each a set of material tags (meat · fish · milk · eggs · nuts · wheat · alcohol), or a food by its
-  name, the last word of that, or a keyword its row files it under as a tag (*olives*, *cheese*, *pork*). A kind is true of a dish by what
+  name, the last word of that, a keyword its row files it under as a tag (*olives*, *cheese*, *pork*), or what a recipe asks for it as
+  (*fruit*). ⛔ The word is kept as typed and compared with a dish's parts when a dish is read; nothing searches the store for it. It is
+  taken when a recipe for food asks for it or a food already in memory goes by it, so one nobody has met is *no food called that*. A kind is true of a dish by what
   went into it (`Palate.partsOf`): lard is meat, a rice loaf is not wheat, a loaf nobody recorded is.
 - ⛔ **Who may read it**: `declaredTo(asker)` answers the declarer, or a person in the same place asking for themself, and throws for
   anybody else, never an empty answer. The road to it is the asker's own `dietOf(person)`, which only the one acting may call; so are
   `declare` and `withdraw`. `wouldDecline` is the person's own to ask, or it could be read a food at a time. Nobody is told, nothing is
   witnessed, and the refusal carries the typed word alone. The field is `spoiler: 2` by value and by name.
-- **An `NPC`** passes over what it declines: in `chooseFare` (a good by its parts; a dish by what the plain recipe asks for, any filler
-  of a slot counting) and in `wouldTake`, hungry or not.
+- **An `NPC`** passes over what it declines: in `Patron.chooseFare` (a good by its parts; a dish by what the plain recipe asks for, by
+  its word and by any food in memory that would fill it) and in `wouldTake`, hungry or not.
 
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.
@@ -324,6 +326,10 @@ does not change these.
 | `DEHYDRATION_LETHAL_SEC` | 61 game hours | death about three game days after the last drink |
 | `STARVATION_LETHAL_SEC` | 21 game days | death by hunger takes weeks |
 | `DYING_WINDOW_SEC` | 3600 (one game hour) | the slow deaths leave the longest chance of help |
+
+⭐ Both are counted in `AfflictionRecord.atFloorSec`, which the cascade alone writes and reads. ⚠ Never in `elapsed`: the body's own
+progress (`Vitals.progressAffliction`) adds milliseconds there for the rows' `stage` law, and while the two shared it twenty-one days of
+hunger were half an hour (food and drink R30).
 
 So eight game hours from half-fed and fully watered read *hungry* and *thirsty*
 (the felt bands, `Exerting.bodyState`), and one portion and a drink clear both
@@ -712,10 +718,10 @@ for nothing. `rememberFondly(dish)` counts it once more (a meal in company). A r
 flavor says where that can be read (a loaf on a counter), else a hunch seeded on who they are. It ranks, for the one
 choosing. ⛔ Nobody is ever told their own tastes or anybody else's.
 
-**Who keeps it.** A player's and a kept animal's palate rides their own record. A `Cast` has none, so it is kept in the
-`palates` collection (`PalateRecord`, keyed by identity path), read at mint through `hydrationSource` and written by the
-body alone, at most once a game hour and when it leaves the world. A palate whose record could not be read is never
-written over it. An `Extra` learns for as long as it exists. At most 64 things lived, 48 of childhood, 32 aversions.
+**Who keeps it.** A player's and a kept animal's palate rides their own record. ⭐ An authored person has none, and none is kept for them
+(R27): what they learn lasts until a restart, and the row makes them again as born, raised and authored. The childhood is seeded afresh
+at each mint at the strength it had the first day, neither faded by the time the world has been up nor added to, so a grown person is as
+far from home as their row says; a usual drink is `favorites`. At most 64 things lived, 48 of childhood, 32 aversions.
 
 ⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. A mind takes an afterglow from it
 ([mind.md](./mind.md)), and an NPC chooses by it ([behavior.md](./behavior.md)).

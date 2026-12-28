@@ -1344,7 +1344,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       for (const effect of Object.keys(LETHAL_SEC)) {
         const path = CONDITION_PATHS[effect];
         const record = path ? this.findAffliction(path) : undefined;
-        if (record) record.elapsed = 0;
+        if (record) record.atFloorSec = record.elapsed = 0;
       }
     }
 
@@ -1651,12 +1651,12 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
             self.afflict(record);
           }
           // Accrue dwell-time; progress the lethal ones to the death seam.
-          record.elapsed += w.floorSec;
+          const dwell = (record.atFloorSec = (record.atFloorSec ?? 0) + w.floorSec);
           const lethal = LETHAL_SEC[effect];
           // ⭐ Hunger and thirst kill anybody (cast-in-winter W9: the rule
           // that spared the world's cast is gone). A post that cannot feed
           // a body is reported where a person reads it (D16).
-          if (lethal !== undefined && record.elapsed >= lethal) {
+          if (lethal !== undefined && dwell >= lethal) {
             (this as unknown as MetabolicHost).beginDying(
               effect,
               METABOLIC_DEFAULTS.DYING_WINDOW_SEC,
@@ -1666,7 +1666,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         } else {
           // A body that touched the floor and climbed only into the
           // hysteresis band still spent that time at the floor.
-          if (existing) existing.elapsed += w.floorSec;
+          if (existing) existing.atFloorSec = (existing.atFloorSec ?? 0) + w.floorSec;
           // ⭐ Fed or watered, a body dying of THIS hunger is out of the
           // window (one-clock D2) — drinking stops a thirst clock with no
           // verb involved, whoever poured it.

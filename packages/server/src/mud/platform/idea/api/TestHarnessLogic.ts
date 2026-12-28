@@ -1349,7 +1349,7 @@ export class TestHarnessLogic extends ApiLogic {
         const r = body.getReserve('hydration');
         if (!r) throw new Error(`testharness body-dying: '${name}' carries no 'hydration' reserve`);
         body.adjustReserve('hydration', Quantity.of(-r.current.rawValue(), r.current.unit));
-        this.restageAffliction(body, TemplatePaths.metabolismDehydration, METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC);
+        this.restageAffliction(body, TemplatePaths.metabolismDehydration, 0, METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC);
         body.setMetabolicClockStamp(Math.max(0, nowS - METABOLIC_DEFAULTS.STEP_SEC));
         body.reconcileMetabolism();
         break;
@@ -1366,12 +1366,12 @@ export class TestHarnessLogic extends ApiLogic {
     };
   }
 
-  /** Replace the body's `path` affliction with one whose dwell is `elapsedS` (a driver's lethal accrual). */
-  private restageAffliction(body: Stuff & Vitals, path: string, elapsedS: number): void {
+  /** Replace the body's `path` affliction with one whose dwell is `elapsedS`, or `atFloorSec` for hunger's and thirst's (a driver's lethal accrual). */
+  private restageAffliction(body: Stuff & Vitals, path: string, elapsedS: number, atFloorSec?: number): void {
     for (const c of [...body.getConditions()]) {
       if (c.kind === 'affliction' && c.templatePath === path) body.relieve(c);
     }
-    body.afflict({ kind: 'affliction', templatePath: path, stage: 0, elapsed: elapsedS });
+    body.afflict({ kind: 'affliction', templatePath: path, stage: 0, elapsed: elapsedS, ...(atFloorSec === undefined ? {} : { atFloorSec }) });
   }
 
   /**
