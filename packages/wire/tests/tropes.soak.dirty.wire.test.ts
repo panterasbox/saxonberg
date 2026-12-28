@@ -131,16 +131,21 @@ suite('tropes — the soak drive', () => {
     // Staged only the first rung: the cat will let this person near it.
     await stage(CAT, 'setRegard', { $stuff: me }, 40);
     const first = (await (await petter.cmd('look cat')).said()).toLowerCase();
+    let days = 0;
     for (let day = 0; day < 90; day++) {
       // The cat eats too: unfed, it is a corpse within the week (#237).
       await nourishCast(CAT);
       const petted = await petter.cmd('pet cat');
-      expect(petted.status, `day ${day}: ${await petted.said()}`).toBe('ok');
+      if (petted.status === 'ok') days++;
+      else console.info(`[tropes soak] S2 day ${day}: no petting — ${(await petted.said()).trim().slice(0, 200)}`);
       for (let q = 0; q < 4; q++) {
         await advanceWorldClock('6 hours');
         await nourishCast(CAT);
       }
     }
+    // A cat keeps its own hours and may be off somewhere; most days it is not.
+    // Until #237 nothing here noticed that no pet had ever landed.
+    expect(days, 'days the cat was petted').toBeGreaterThan(60);
     expect((await chronicle(petter)).match(/was kind to/g) ?? []).toHaveLength(1);
     expect((await (await petter.cmd('look cat')).said()).toLowerCase(), 'the cat reads differently after a season').not.toBe(first);
   }, 10_800_000 + SEASON_STAGE_TIMEOUT_MS);

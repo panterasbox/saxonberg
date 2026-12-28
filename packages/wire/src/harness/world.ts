@@ -1415,8 +1415,8 @@ export async function stageSeason(from: number, to: number, hour = 5): Promise<v
   await restartWorld();
 }
 
-/** What a hook that calls {@link stageSeason} allows: a full stop grace and a loaded box's boot. */
-export const SEASON_STAGE_TIMEOUT_MS = 1_800_000;
+/** What a hook that calls {@link stageSeason} allows: a full stop grace, and the half hour the soak lane gives a boot. */
+export const SEASON_STAGE_TIMEOUT_MS = 2_400_000;
 
 /** ⚠ Staged loss: delete the rows of `collection` matching `filter` (world down). How many went. */
 export function stageLoss(collection: string, filter: Record<string, unknown>): number {

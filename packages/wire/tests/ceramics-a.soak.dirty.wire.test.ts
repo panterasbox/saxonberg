@@ -372,8 +372,8 @@ suite('⭐ 1 — win the clay', () => {
     // read "weathered a little" (run 18). They go north to the weathering
     // ground, where a heap is left to weather anyway (step 2). The founder's
     // eval could not move them (`getPlacement()` denied, run 19).
-    if (/clay/i.test(await examine(digger, '~here:i:clay'))) {
-      await say(digger, 'get clay');
+    for (let trip = 0; trip < 12 && /clay/i.test(await examine(digger, '~here:i:clay')); trip++) {
+      if (!/pick up/i.test(await say(digger, 'get 2 clay'))) break;
       await say(digger, 'north');
       await say(digger, 'drop clay');
       await say(digger, 'south');
