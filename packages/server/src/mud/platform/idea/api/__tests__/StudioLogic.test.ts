@@ -626,8 +626,8 @@ describe('StudioLogic.createTemplate', () => {
     stubAuthorGateOpen();
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null); // fresh path
     const save = vi
-      .spyOn(TemplateApi, 'saveTemplate')
-      .mockResolvedValue('mongo-id');
+      .spyOn(TemplateApi, 'writeTemplate')
+      .mockResolvedValue({ ok: true, paths: ['/world/parlor/my-lantern'], version: 'v1' });
 
     const out = await StudioApi.createTemplate({
       path: '/world/parlor/my-lantern',
@@ -644,7 +644,7 @@ describe('StudioLogic.createTemplate', () => {
     // just typed. The class here is unresolvable in this suite, so
     // `describeFill` honestly reports nothing rather than guessing.
     expect(out.message).toBe('fills nothing');
-    // The class + data were passed straight to the saveTemplate chokepoint,
+    // The class + data were passed straight to the writeTemplate chokepoint,
     // naming the version of nothing stored — CREATE-only (cms D7).
     expect(save).toHaveBeenCalledWith(
       '/world/parlor/my-lantern',
@@ -658,7 +658,7 @@ describe('StudioLogic.createTemplate', () => {
     vi.spyOn(Template, 'findByPath').mockResolvedValue(
       {} as unknown as Template
     ); // already exists
-    const save = vi.spyOn(TemplateApi, 'saveTemplate').mockResolvedValue('x');
+    const save = vi.spyOn(TemplateApi, 'writeTemplate').mockResolvedValue({ ok: true, paths: [], version: 'v1' });
 
     const out = await StudioApi.createTemplate({
       path: '/world/parlor/existing',
@@ -672,12 +672,21 @@ describe('StudioLogic.createTemplate', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it('surfaces the code-field gate as a graceful denied (not a 500)', async () => {
+  it('⭐ ground the author holds no title to is denied, whatever is (not) there yet', async () => {
     stubAuthorGateOpen();
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
-    // A non-wizard setting `class` trips the wizard-lockdown at the
-    // saveTemplate chokepoint — a TemplateError, surfaced as denied.
-    vi.spyOn(TemplateApi, 'saveTemplate').mockRejectedValue(
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+    const recorded = vi.spyOn(ProvenanceApi, 'recordAuthoring').mockResolvedValue(undefined);
+    const out = await StudioApi.createTemplate({ path: '/world/elsewhere/thing', classPath: '/stuff/thing/Coin', data: {} });
+    expect(out.disposition).toBe('denied');
+    expect(recorded).not.toHaveBeenCalled();
+  });
+
+  it('surfaces a TemplateError as a graceful denied (not a 500)', async () => {
+    stubAuthorGateOpen();
+    vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
+    // A malformed row throws a TemplateError, surfaced as denied.
+    vi.spyOn(TemplateApi, 'writeTemplate').mockRejectedValue(
       new TemplateError(
         'only a wizard may set executable code-naming field(s) [class] on a content template'
       )
@@ -696,7 +705,7 @@ describe('StudioLogic.createTemplate', () => {
   it('propagates a non-TemplateError (a real failure is a 500, not denied)', async () => {
     stubAuthorGateOpen();
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
-    vi.spyOn(TemplateApi, 'saveTemplate').mockRejectedValue(
+    vi.spyOn(TemplateApi, 'writeTemplate').mockRejectedValue(
       new Error('mongo is down')
     );
     await expect(
@@ -711,7 +720,7 @@ describe('StudioLogic.createTemplate', () => {
   it('denies a null context actor (the content-write gate fails closed) and never writes', async () => {
     vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(null);
     vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(null);
-    const save = vi.spyOn(TemplateApi, 'saveTemplate').mockResolvedValue('x');
+    const save = vi.spyOn(TemplateApi, 'writeTemplate').mockResolvedValue({ ok: true, paths: [], version: 'v1' });
     await expect(
       StudioApi.createTemplate({
         path: '/world/parlor/nope',

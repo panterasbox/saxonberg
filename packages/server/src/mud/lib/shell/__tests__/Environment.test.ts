@@ -154,6 +154,11 @@ describe('EnvironmentMixin', () => {
       expect(host.getSetting<string>('feature.session')).toBe('live');
     });
 
+    it('⭐ a string setting is bounded in length', () => {
+      expect(() => host.setSetting('feature.greeting', 'x'.repeat(5_000), host)).toThrow(/at most/);
+      expect(host.persistentStore ?? {}).toEqual({});
+    });
+
     it('routes setSetting writes by lifetime', () => {
       host.setSetting<string>('feature.greeting', 'persist', host);
       host.setSetting<string>('feature.session', 'temp', host);

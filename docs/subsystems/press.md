@@ -617,6 +617,12 @@ an empty feed, so a business with no masthead publishes nothing. The blood
 window's registrar posts a shortage `notice` to the window's feed through
 the shipped `press` verb. See `employment.md`, `blood.md`.
 
+## Who may change a release
+
+Publish, edit and retract ask the same thing: a publishing position at the
+release's OWN publisher (`requirePublishingPosition`). `requiresPublisher` on
+the `press` view only says whether you hold one anywhere.
+
 ## History
 
 - 2026-12 — the forums build (`458ffa75b6`, `9ed67226ab`): release bodies

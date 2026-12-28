@@ -335,3 +335,10 @@ describe('GrammarApi.spanInWords — a chosen length, in words (one-clock W5)', 
     expect(GrammarApi.spanInWords(Number.NaN)).toBe('a minute');
   });
 });
+
+describe('parseDuration — a number past counting', () => {
+  it('⭐ is no duration', () => {
+    expect(GrammarApi.parseDuration('9'.repeat(400) + 's')).toBeNull();
+    expect(GrammarApi.parseDuration('90s')).toBe(90);
+  });
+});

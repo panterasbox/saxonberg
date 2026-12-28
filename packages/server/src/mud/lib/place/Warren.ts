@@ -593,9 +593,12 @@ export abstract class Warren extends RelatingMixin(Idea) {
    */
   private takeDown(m: MemberStuff): void {
     if (MixinApi.isPersistable(m) && m.shouldPersist() && m.getPersistenceKey() !== null) {
-      void PersistableApi.retire(m as unknown as Stuff, { now: true }).catch((err: unknown) =>
-        console.error(`Warren.teardown: the record of ${m.stuffId} was not written`, err),
-      );
+      void PersistableApi.retire(m as unknown as Stuff, { now: true }).catch((err: unknown) => {
+        console.error(`Warren.teardown: the record of ${m.stuffId} was not written`, err);
+        // A record refused before the destruct leaves the member standing in a
+        // graph that is gone: it goes too, on its last good record.
+        if (!m.isDestroyed()) StuffApi.destruct(m as unknown as Stuff);
+      });
       return;
     }
     StuffApi.destruct(m as unknown as Stuff);

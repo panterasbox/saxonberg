@@ -572,7 +572,7 @@ isConnected() / isLinkdead()               // count-based predicates
 // Persisted client UI state — see "Client state" below.
 _clientState: Record<string, unknown>      // persistent field
 getClientState<T>(key)                     // stored value, else schema default
-setClientState(key, value)                 // schema-validated write
+setClientState(key, value)                 // schema-validated write; ≤ 64 K characters, ≤ 32 levels
 snapshotClientState(): Record<...>         // dense snapshot for welcome payload
 ```
 

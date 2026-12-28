@@ -46,6 +46,16 @@ describe('HasInteractive client-state surface', () => {
     expect(h.getClientState('console.activeTab')).toBe('Quiet');
   });
 
+  it('⭐ refuses a value the record could not hold: too long, too deep, a null character in a key', () => {
+    const h = makeStuff(() => new TestHost());
+    let deep: unknown = 1;
+    for (let i = 0; i < 40; i++) deep = [deep];
+    for (const bad of ['x'.repeat(70_000), deep, { ['a\u0000b']: 1 }]) {
+      expect(() => h.setClientState('console.tabs', bad)).toThrow(/refused/);
+    }
+    expect(h.getClientState('console.tabs')).toEqual([{ name: 'All', muted: [] }]);
+  });
+
   it('setClientState rejects unknown keys', () => {
     const h = makeStuff(() => new TestHost());
     expect(() => h.setClientState('nope.nope', 1)).toThrow(/unknown key/);

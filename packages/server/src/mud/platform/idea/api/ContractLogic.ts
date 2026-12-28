@@ -31,6 +31,7 @@ import type { Business as BusinessShape } from "../Business";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { WorldClockApi } from "../../../api/worldclock";
 import { PersistApi } from "../../../api/persist";
+import { Collections } from "../../../lib/persistence/Collections";
 import { SecurityApi } from "../../../api/security";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
@@ -2332,6 +2333,13 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
   return { ok: true, contractId: record.contractId, advanced: principalMinor };
 }
 
+/** Did a pack's install write the content row at `path`? (Its `sourcePack` stamp, which only the installer writes.) */
+async function isShippedRow(path: string | null): Promise<boolean> {
+  if (!path) return false;
+  const rows = (await PersistApi.find(Collections.Content, { path })) as Array<{ sourcePack?: unknown }>;
+  return rows.some((r) => typeof r.sourcePack === "string" && r.sourcePack !== "");
+}
+
 /**
  * The standing facility (economic bootstrap D9): a business's OPENING
  * ADVANCE — a 0% loan from the Treasury on its first account, secured by
@@ -2354,7 +2362,12 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   // 2026-12-16) — whole zorkmids; the principal is minor (D14). None = no
   // facility: the house opens on nothing.
   const principalMinor = BankingApi.money(business.getOpeningAdvance()).minor;
-  if (principalMinor <= 0) return { ok: false, reason: "no-facility", detail: "" };
+  // ⭐ The Treasury advances a house a PACK ships (owner, 2026-12-16: house by
+  // house, by name). A row written in the world names its own figure, and
+  // nobody at the Treasury has read it.
+  if (principalMinor <= 0 || !(await isShippedRow(live.getTemplatePath()))) {
+    return { ok: false, reason: "no-facility", detail: "" };
+  }
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);
   const treasury = await BankingApi.treasuryAccountId(currency);

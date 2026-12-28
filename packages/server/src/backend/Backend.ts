@@ -340,7 +340,17 @@ export class Backend implements IBackend {
   private handleWebSocketMessage(socketId: string, data: Buffer): void {
     let message: InboundClientMessage;
     try {
-      message = JSON.parse(data.toString()) as InboundClientMessage;
+      const parsed: unknown = JSON.parse(data.toString());
+      // Valid JSON is not yet a message: `null`, a list, or a `type` that is
+      // no string is answered like a frame that does not parse.
+      if (
+        typeof parsed !== 'object' ||
+        parsed === null ||
+        typeof (parsed as { type?: unknown }).type !== 'string'
+      ) {
+        throw new TypeError('a message is an object with a string type');
+      }
+      message = parsed as InboundClientMessage;
     } catch (error) {
       console.error(`Backend: Error parsing WebSocket message:`, error);
 

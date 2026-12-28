@@ -82,12 +82,18 @@ filter is almost always a typo, and silently dropping a filter chain
 produces hard-to-debug output.
 
 `ownPropertyOnly: true` is a sandboxing choice — variable resolution
-never walks the prototype chain, so a passed-in object can't expose
-unintended methods or fields.
+never walks the prototype chain. It is not enough alone: every instance
+field is an OWN property. ⭐ So an object goes into a template **sealed**
+(`ProseLogic.seal`): it prints, it is truthy, a filter opens it, and a path
+into it (`{{ who.anything }}`) renders empty. Plain data — strings, numbers,
+arrays, plain objects — is copied through and read by path as before.
 
 File-loading tags (`{% include %}`, `{% render %}`, `{% layout %}`)
-work only with a filesystem root, which we never configure — referring
-to them throws.
+find no file: the engine is given an in-memory `templates: {}` instead of
+its default (the working folder on disk), so referring to one throws.
+
+Each template is bounded: 64 K characters parsed, two million characters and
+list items built, 300 ms to render. Past any of them it throws.
 
 ## Default filters
 
