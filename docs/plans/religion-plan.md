@@ -37,7 +37,9 @@ The owner was shown the items below and typed `/build` without answering them on
   `apps install books` gets it back.* · lists stop at 20 with *and 12 more.* · a text you cannot read answers its closed line
   to contents and find too · typed `--contents` prints the list.
 - **G6** — a fresh printing after a reset, accepted as built. **G9** — the Constitution's head ships in the lounge pack.
-- **G7, G8 and every description** still wait on the owner's own approval (the A track). Nothing unapproved reaches a pack.
+- **G7, G8 and every description** — ⭐ the owner, 2026-12-28, on being shown The Wandering for approval: *"just keep building
+  I thought you had everything you needed"*. So the A track no longer blocks a wave: the drafts are written, go into the packs,
+  and **are read by the owner in the MR**, which lists every one still marked DRAFT. Nothing merges before that reading.
 - **Order:** food-and-drink has not merged. W0–W4, W5a, W6, W7a and W8a do not touch what it changes and run now; W5b and W9
   wait for it.
 
