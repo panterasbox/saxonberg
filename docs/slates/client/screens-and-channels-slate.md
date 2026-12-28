@@ -15,6 +15,25 @@ The owner: *"I guess we can figure out the screens in the lounge now … how do 
 is video content in the game, and then from there we can figure out what the screens need to do. For one thing, they're
 not always playing video."*
 
+
+## ⭐⭐⭐ One system for every screen, and watching together (2026-12-28) **[DIRECTION — the owner; its own build, not started]**
+
+The owner, keeping screens out of the religion build: *"screens are tricky to get right … we've got at least three
+different screens to try to unify. your phone, a tablet, and a large format screen for collective viewing. they're all
+very different but they're also all screens. we basically need like a common OS that they all share that's of our own
+invention. and then we need to figure out how to get different things running on that OS."*
+
+- **Three screens to unify**: the phone (one person), a tablet (passed around or shared by staff), a large screen (a room).
+- **The first thing to run on it is a livestream watched together.** *"that's the prototypical lounge content is just
+  putting a streamer on to watch together. and this is not even really about my stream, most people will come in watching
+  that on their phones. but when I'm not broadcasting, if people are just hanging out in the lounge waiting for the next
+  content to happen, they may have similar tastes for other streamers … it's the sort of socialization and sharing that
+  twitch wishes they could do and pretty much fail at. our models are built for it."*
+- **[ours] The phone's book reader comes first** (the religion build), and is the first app with a page of its own. It
+  should be made so that a tablet or a wall could show the same page, without building the common system early.
+- **The rooms that hold a screen** are kinds of lounge room ([lounge-slate](../world/lounge-slate.md) § *Kinds of room*):
+  most have one, and a quiet room does not.
+
 ## What ships
 
 [display.md](../../subsystems/display.md): a screen is a thing in a room (`DisplayMixin`); who drives it is its
