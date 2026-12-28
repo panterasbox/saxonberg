@@ -226,6 +226,21 @@ be discovered. I wasn't playing around when I decided to use the word 'trope'."*
 - **The launch set** is still to be decided. Proposed method: go through the scripture book by book and sort each story
   into *shipped* · *needed and detectable now* · *ahead of the game* (it stays scripture until the world catches up).
 
+### 8b. How religion ties back to culture (2026-12-27) **[IN PROGRESS — in conversation]**
+
+**They meet in what people do [ours, not disputed].** A guest walks in and somebody lights a lamp. *Culture* is that her
+mother did. *Religion* is that there is a story about taking the lid off. *The trope* is that a stranger was welcomed. So
+**a custom belongs to neither: it is its own thing, and either may claim it with its own reason.** A holiday becomes a day
+that lists who keeps it and why, which answers § 9.3.
+
+- **A religion picks up what people already do**, and gives it a story.
+- **A culture keeps what a religion leaves behind**: people stop believing and do not stop doing.
+- **So a custom carries history.** The same one in two places with two explanations says those peoples met.
+
+**The book is the city's [DECIDED — the owner].** Somebody raised in a dwarf hold would *"meet him in the city, as somebody
+else's religion."* The launch scripture is what Saxonberg and the lounge tell about themselves, never what everyone was
+raised on.
+
 ### 9. Open
 
 1. **Does the world itself ever respond when someone lives out a scripture, or only the people in it?** Lean: only the

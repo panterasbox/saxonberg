@@ -41,6 +41,22 @@ in the context of our little experiment."* **Proposed, not ruled:**
 - **A trope may carry a square of the grid.** The owner does not mind the idea but doubts it works the way they want
   alignment to work. No shipped beat records defying a rule, so the chaotic side has little to read.
 
+## ⭐⭐⭐ What we are building for alignment (2026-12-27) **[DIRECTION — the owner: "I can live with this"]**
+
+Mapped back from the [book of tropes](./trope-book-slate.md) and the scripture:
+
+- **There are no anti-tropes, only bad endings.** *The Promise* is one story, kept or broken. The Standing Act already pays
+  some endings and records others as debt (C.8, C.9), which is worked off before earning more.
+- ⭐ **Wrong is ending on the bad side of a story. Evil is teaching that the bad ending is the good one**: a realm's work,
+  with its own scripture. Players can do wrong, even something terrible; evil is NPC-only and later. Good is built first,
+  since the twisted version needs a straight one to twist.
+- **One axis, not two.** Good and bad is what a person owes, not a place they stand. **Law and chaos shows where a story
+  has two right endings**: the rule, or the person in front of you.
+- **Small to build:** one mark on each ending in the book (*owes* · *leans to the rule* · *leans to the person*), and a way
+  for content to ask about somebody. Read from what was lived, as traits are, and never shown to the player as a number;
+  they learn it from how they are treated.
+- **The physics knows nothing of it.** Religion says what a story meant; culture decides how people take it.
+
 ## ⭐⭐⭐⭐ What alignment is — no evil people, sides, and evil as the Other (owner, 2026-11-28) **[DECIDED]**
 
 The owner, revisiting it: *"I'm still not sure what exactly alignment does or how it works in our
