@@ -40,7 +40,7 @@ src/mud/platform/idea/api/DiagnosticLogic.ts 2
 src/mud/platform/idea/api/EmploymentLogic.ts 9
 src/mud/platform/idea/api/FloorLogic.ts 2
 src/mud/platform/idea/api/GitLogic.ts 2
-src/mud/platform/idea/api/GroupLogic.ts 2
+src/mud/platform/idea/api/GroupLogic.ts 1
 src/mud/platform/idea/api/IllustrationLogic.ts 1
 src/mud/platform/idea/api/LaborLogic.ts 2
 src/mud/platform/idea/api/ModerationLogic.ts 1
@@ -70,7 +70,7 @@ src/mud/platform/idea/api/StreamLogic.ts 14
 src/mud/platform/idea/api/StudioLogic.ts 2
 src/mud/platform/idea/api/SubscriptionLogic.ts 1
 src/mud/platform/idea/api/TemplateLogic.ts 1
-src/mud/platform/idea/api/VoteLogic.ts 2
+src/mud/platform/idea/api/VoteLogic.ts 1
 src/mud/platform/idea/api/WeatherLogic.ts 11
 src/mud/platform/idea/api/WorldClockLogic.ts 2
 src/mud/platform/idea/api/ZoneLogic.ts 2

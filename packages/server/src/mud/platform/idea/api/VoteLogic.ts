@@ -100,16 +100,6 @@ const NUMBERED = /^([a-z0-9][a-z0-9-]*)\/(\d+)$/;
  */
 export class VoteLogic extends ApiLogic {
   /**
-   * ⭐ One write at a time per vote (the finalize audit): a ballot, an end
-   * and the clerk's end of one vote each take that vote's turn and re-read
-   * the vote inside it — so a ballot cast before the close is counted and
-   * reported as voted, one after it is refused with nothing written, and a
-   * second close returns the first's totals. Keyed by the vote's path; each
-   * entry is the tail of one vote's chain, deleted when the vote is idle.
-   */
-  private turns = new Map<string, Promise<unknown>>();
-
-  /**
    * ⭐ The open secret, changeable votes whose ballots have been checked for
    * the shape before the modes (`{ voter, answer }` together) since boot —
    * each re-keyed to its slip once, at the vote's first cast here
@@ -1023,19 +1013,17 @@ export class VoteLogic extends ApiLogic {
   }
 
   /**
-   * Run `step` in vote `n`'s turn ({@link turns}): after every write to that
-   * vote already queued. A step that throws is the caller's to hear; the
-   * next step runs regardless.
+   * ⭐ Run `step` in the turn of the vote at `path`
+   * ({@link DocumentApi.keptTurns}): one write at a time per vote (the
+   * finalize audit). A ballot, an end and the clerk's end of one vote each
+   * take it and re-read the vote inside it — so a ballot cast before the close
+   * is counted and reported as voted, one after it is refused with nothing
+   * written, and a second close returns the first's totals. A step that throws
+   * is the caller's to hear; the next step runs regardless. ⚠ Always inside a
+   * court's or a floor's turn, never outside one.
    */
-  private async inVote<T>(n: string, step: () => Promise<T>): Promise<T> {
-    const before = this.turns.get(n);
-    const run = before === undefined ? step() : before.then(step, step);
-    this.turns.set(n, run);
-    try {
-      return await run;
-    } finally {
-      if (this.turns.get(n) === run) this.turns.delete(n);
-    }
+  private inVote<T>(path: string, step: () => Promise<T>): Promise<T> {
+    return DocumentApi.keptTurns(VOTE_KIND).run(path, step);
   }
 
   /** Is this a unique index's refusal — the driver's own error, or a bulk write carrying one? */

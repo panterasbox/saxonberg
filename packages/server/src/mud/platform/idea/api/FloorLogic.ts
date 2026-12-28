@@ -143,15 +143,13 @@ const WAKE_SYSTEM = 'floor';
 
 /**
  * ⭐ One body's floor (D2, D11, D74, D101, D102; bodies D134, D135): its
- * write turn, its last reading, the reconcile queued and not yet started,
+ * last reading, the reconcile queued and not yet started,
  * its writes counted, its settled walk, each house's roll and each open
  * vote's positions as the last walk read them, and each house's roll as
  * the vote substrate reads it (bound from the path's title when the body
  * is read).
  */
 interface FloorState {
-  /** The one write turn (D11's chain, per body — its writes are few). */
-  turn: Promise<unknown>;
   /**
    * ⭐ D74: the real second (front-page D1) of this process's last reconcile — no crossing
    * is stamped before it (`HouseCount.walk`). Kept in the process only:
@@ -2615,12 +2613,13 @@ export class FloorLogic extends ApiLogic {
     return leaf !== undefined ? `${floor}/${leaf}/bill-${bill.n}` : `${floor}/bill-${bill.n}`;
   }
 
-  /** The body's one write turn: `step` runs after every earlier one, re-reading what it writes. */
+  /**
+   * The body's one write turn: `step` runs after every earlier one, re-reading
+   * what it writes. One turn for the bills, the elections and the delegations
+   * together, whichever kind names it: a crossing moves all three.
+   */
   private inTurn<T>(body: Body, step: () => Promise<T>): Promise<T> {
-    const floor = this.floorOf(body);
-    const run = floor.turn.then(step, step);
-    floor.turn = run.catch(() => undefined);
-    return run;
+    return DocumentApi.keptTurns(BILL_KIND).run(body.getPath(), step);
   }
 
   /** The body's floor, made on first use (D134). */
@@ -2629,7 +2628,6 @@ export class FloorLogic extends ApiLogic {
     let floor = this.floors.get(path);
     if (floor === undefined) {
       floor = {
-        turn: Promise.resolve(),
         lastReadingS: null,
         queuedReconcile: null,
         writes: 0,

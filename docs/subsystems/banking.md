@@ -228,8 +228,8 @@ does not order the decision to post, so every paid act is **claim → move
 money → commit, or release on a refusal**. A live object (a shelf, a
 listing, a shift, a boat, a license) is claimed synchronously — check and
 flip with no `await` between; a stored record (`ContractRecord`, a power
-ledger row) is re-read, checked, flipped and saved in a `SerialQueue`
-keyed by its id, and the section ends before money moves. The second
+ledger row) is re-read, checked, flipped and saved in the row's own turn
+(`Document.inTurn`), and the section ends before money moves. The second
 arrival meets the flipped state and gets that state's own refusal — or one
 of the three claim rows (`reasons/claims/`): `sold-just-now` (*"Someone
 else just bought the last one."*), `job-already-claimed`,
