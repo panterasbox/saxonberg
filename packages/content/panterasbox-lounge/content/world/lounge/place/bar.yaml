@@ -120,8 +120,6 @@ data:
   # (cool blue) literally glow against each other over the back-bar —
   # the fault line the `signs` detail describes.
   adornments:
-    # The boards, as a row, for what they are like to look at and stand on.
-    - { template: /world/lounge/thing/bar-floor, slot: floor }
     - { template: /world/lounge/thing/neon-veshko, slot: sign:veshko }
     - { template: /world/lounge/thing/neon-aevex, slot: sign:aevex }
     # The slab's own light — see the row. Without it the room is `dim`.

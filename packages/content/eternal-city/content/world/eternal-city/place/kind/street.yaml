@@ -2,12 +2,10 @@
 # (eternal-city-slate § 6o): every one is just *Market Street* (§ 0b),
 # outdoors, and lit by the town — its lampposts are a
 # property of the street and a load on the Market Street main, never an
-# object (energy.md § Street lighting). The roadway is granite setts, with
-# one worked loose, and wet when it has rained: there to be read, and hard to
-# come to grief on (`thing/footing/`). Each room states its stretch, its
-# words and its ways. ABSTRACT: a kind.
+# object (energy.md § Street lighting). Each room states its stretch,
+# its words and its ways. ABSTRACT: a kind.
 abstract: true
-extends: /stuff/place/granite-setts
+extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
   lighting:
@@ -16,8 +14,5 @@ data:
     detail: lampposts
     seniority: 1
     drawW: 100
-  props:
-    - /world/eternal-city/thing/footing/loose-cobble
-    - /world/eternal-city/thing/footing/wet-stone
   shortDescription: Market Street
   register: proper

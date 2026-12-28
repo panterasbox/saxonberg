@@ -10,14 +10,14 @@
 # prose. The capital's lamps run whiter and brighter than a market
 # street's: tall bronze standards with opal globes.
 #
-# Paved in dressed granite (the kind's) unless a street says otherwise: Court
-# Street and B Street are brick, the Mall is lawn.
-#
 # ABSTRACT: a kind, never a place.
 abstract: true
-extends: /stuff/place/granite-setts
+extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
+  # Paved in dressed granite unless a street says otherwise (Court Street
+  # and B Street are brick, the Mall is lawn).
+  floor: { material: /stuff/idea/material/rock/granite, worked: true }
   lighting:
     flux: 500
     colorTemperature: 3000

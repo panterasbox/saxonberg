@@ -1,9 +1,8 @@
 /**
- * ⭐⭐ Where the shipped world may trip you, and that a newcomer never comes to
- * grief there. Beside the content, off the shipped rows: the lounge, Dave's Bar
- * and Saxonberg list no hazard at all, and Market Street lists two; and by the engine's own step, over the eight peoples, every foot there is
- * and a year of weather, somebody sober who WALKS in the shoes they were
- * issued never goes down, by day, by lamplight or with every lamp out.
+ * ⭐⭐ The launch world trips nobody: beside the content, off the shipped rows,
+ * no place in the lounge, Dave's Bar, Market Street or Saxonberg lists a
+ * hazard. What can still be met there is glass somebody dropped, and no shoe a
+ * newcomer or the staff wear lets it in.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -16,11 +15,8 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Hazard from '@saxonberg/server/mud/platform/thing/Hazard';
 import Shards from '@saxonberg/server/mud/platform/thing/Shards';
-import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import Hide from '@saxonberg/server/mud/platform/idea/material/Hide';
 import { LocomotionMode } from '@saxonberg/server/mud/platform/idea/LocomotionMode';
-import { DEFAULT_CLIMATE_SITE } from '@saxonberg/server/mud/lib/weather/WeatherType';
-import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -32,7 +28,7 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import { buildAllModes } from '@saxonberg/server/mud/lib/locomotion/__tests__/test-helpers';
 import { setFlatGaits } from '@saxonberg/server/mud/lib/species/__tests__/flat-body';
 import { forgetFabrics } from '@saxonberg/server/mud/lib/material/__tests__/fabrics';
-import { shippedChart, shoes, standPeoples, type People, type Piece } from '@saxonberg/server/mud/lib/slot/__tests__/sized-people';
+import { shoes, standPeoples, type People, type Piece } from '@saxonberg/server/mud/lib/slot/__tests__/sized-people';
 
 // ───────────────────────── the rows ─────────────────────────
 
@@ -56,29 +52,16 @@ const placesUnder = (root: string): string[] =>
   effectiveRows(index, { under: root, includeAbstract: true }).map((r) => r.path).filter((p) => p.includes('/place/')).sort();
 
 const BAR = '/world/lounge/place/bar';
-const COBBLE = '/world/eternal-city/thing/footing/loose-cobble';
-const WET = '/world/eternal-city/thing/footing/wet-stone';
 /** What a dropped bottle leaves. */
 const GLASS = '/stuff/thing/broken-glass';
 
 describe('where the shipped world lists a hazard', () => {
-  it('⭐⭐ nowhere in the lounge or its rooms, Dave\'s Bar among them, and nowhere in Saxonberg', () => {
-    const lounge = placesUnder('/world/lounge');
-    const saxonberg = placesUnder('/world/saxonberg');
-    expect(lounge).toContain('/world/lounge/place/lounge');
-    expect(lounge).toContain(BAR);
-    expect(saxonberg.length).toBeGreaterThan(15);
-    for (const place of [...lounge, ...saxonberg]) expect(hazardsIn(place), place).toEqual([]);
-  });
-
-  it('⭐ Market Street: one loose cobble, and the setts when they are wet, on every stretch of it and nowhere else there', () => {
-    for (const place of placesUnder('/world/eternal-city')) {
-      const street = [place, ...row(place).chain].includes('/world/eternal-city/place/kind/street');
-      expect(hazardsIn(place), place).toEqual(street ? [COBBLE, WET] : []);
-      if (street) expect(said(place, 'floor'), place).toEqual({ material: '/stuff/idea/material/rock/granite', worked: true });
-    }
-    expect(said(WET, 'whenGround')).toBe('wet');
-    expect(said(COBBLE, 'whenGround'), 'always there').toBeUndefined();
+  it('⭐⭐ nowhere: not in the lounge or Dave\'s Bar, not on Market Street, not in Saxonberg', () => {
+    const places = ['/world/lounge', '/world/eternal-city', '/world/saxonberg'].map(placesUnder);
+    for (const under of places) expect(under.length).toBeGreaterThan(2);
+    expect(places.flat()).toContain(BAR);
+    expect(places.flat()).toContain('/world/eternal-city/place/corner');
+    for (const place of places.flat()) expect(hazardsIn(place), place).toEqual([]);
   });
 });
 
@@ -89,8 +72,6 @@ class Walker extends SensorMixin(MobileMixin(Creature)) {
 }
 const BANDS = ['pitch-black', 'very-dim', 'dim', 'lit', 'bright'] as const;
 type Band = (typeof BANDS)[number];
-/** The realm's lux bands, as its quantity tags state them. */
-const bandOf = (lux: number): Band => (lux < 1 ? 'pitch-black' : lux < 5 ? 'very-dim' : lux < 20 ? 'dim' : lux < 60 ? 'lit' : 'bright');
 let light: Band;
 let peoples: Record<People, Fauna>;
 let k = 0;
@@ -152,7 +133,7 @@ async function issued(c: Walker, material: Hide): Promise<Piece> {
   return pair;
 }
 /** A shipped hazard as its rows make it; what a foot meets under it is `ground`. */
-function hazard(path: string, ground: Hide | Stone | null): Hazard | Shards {
+function hazard(path: string, ground: Hide | null): Hazard | Shards {
   const h = /Shards$/.test(classOf(path)) ? makeStuff(() => new Shards()) : makeStuff(() => new Hazard());
   h.setStanding(said<boolean>(path, 'standing') === true);
   h.setUnderfoot(said<'catch' | 'slick' | ''>(path, 'underfoot') ?? '');
@@ -163,7 +144,6 @@ function hazard(path: string, ground: Hide | Stone | null): Hazard | Shards {
   stampTemplatePathForTest(h, `/test/launch-hazard-${++k}`);
   return h;
 }
-const granite = (): Hide => surface(`${MATERIAL}/rock/granite`);
 const FEET = Array.from({ length: 24 }, (_, i) => 0.83 + i * 0.015);
 
 describe('⭐⭐ an ordinary walk', () => {
@@ -182,60 +162,6 @@ describe('⭐⭐ an ordinary walk', () => {
     }
     return out;
   }
-  const downIn = (all: Array<{ who: string; body: Walker }>, h: Hazard | Shards, mode: string): string[] =>
-    all.filter(({ body }) => !body.stepClears(h, mode)).map(({ who }) => who);
-
-  it('Market Street: nobody goes down at a walk in any light, wet or dry; the table, over a year of weather', async () => {
-    const all = await everybody();
-    expect(all).toHaveLength(8 * FEET.length);
-    expect(shippedChart().sizes('shoes')).toHaveLength(5);
-    const [cobble, wet] = [hazard(COBBLE, null), hazard(WET, granite())];
-
-    // A year at the realm's latitude, every two hours: the light, and what is on the setts.
-    const HOUR = 3600;
-    const day = 24 * HOUR;
-    const at = (t: number) => Quantity.of(t, 's');
-    const hours = new Map<string, number>();
-    let snowDays = 0;
-    const count = (key: string): void => void hours.set(key, (hours.get(key) ?? 0) + 2);
-    for (let t = 400 * day; t < 760 * day; t += 2 * HOUR) {
-      const sky = CelestialApi.skyFactorAt(t, DEFAULT_CLIMATE_SITE.latitudeDeg);
-      const lampsBurn = sky < 0.1;
-      const lit = bandOf(80 * sky + (lampsBurn ? 400 / 16 : 0));
-      const unlit = bandOf(80 * sky);
-      const fell = WeatherApi.precipitationBetween(at(t - 6 * HOUR), at(t + 1), null, DEFAULT_CLIMATE_SITE);
-      if (t % day === 0 && WeatherApi.snowCoverAt(DEFAULT_CLIMATE_SITE, null, at(t)).depthM > 0) snowDays += 1;
-      const ground = fell.liquid.rawValue() > 0 ? 'wet' : fell.frozen.rawValue() > 0 ? 'snowing' : 'dry';
-      count(`${lit}|${ground}`);
-      if (unlit !== lit) count(`${unlit} (every lamp out)|${ground}`);
-    }
-    // The same step comes out the same, so each light and hazard is asked once.
-    const asked = new Map<string, string[]>();
-    const down = (h: Hazard, mode: string): string[] => {
-      const key = `${light}|${h === cobble ? 'cobble' : 'wet'}|${mode}`;
-      if (!asked.has(key)) asked.set(key, downIn(all, h, mode));
-      return asked.get(key)!;
-    };
-    const table: string[] = ['light | ground | hours a year | down at a walk | down at a run'];
-    for (const [key, n] of [...hours].sort()) {
-      const [band, ground] = key.split('|') as [string, string];
-      light = band.split(' (')[0] as Band;
-      const things = ground === 'dry' ? [cobble] : [cobble, wet];
-      const walk = new Set(things.flatMap((h) => down(h, 'walk')));
-      const run = new Set(things.flatMap((h) => down(h, 'run')));
-      table.push(`${band} | ${ground} | ${n} | ${walk.size} of ${all.length} | ${run.size} of ${all.length}`);
-      expect([...walk], key).toEqual([]);
-    }
-    console.log(`${table.join('\n')}\nsnow lies on ${snowDays} mornings of 360; Market Street lists no ice.`);
-    // …and in every light there is, whether the year had it or not.
-    for (light of BANDS) for (const h of [cobble, wet]) expect(down(h, 'walk'), light).toEqual([]);
-    // It is there to be met: a run with every lamp out, and a run in drink.
-    light = 'pitch-black';
-    expect(downIn(all, cobble, 'run')).toHaveLength(all.length);
-    light = 'lit';
-    for (const { body } of all) vi.spyOn(body, 'getBAC').mockReturnValue(Quantity.of(0.16, 'g/dL') as never);
-    expect(downIn(all, cobble, 'run').length).toBeGreaterThan(all.length / 2);
-  }, 120_000);
 
   it('glass somebody dropped: no shoe anybody was issued lets it in, and a bare foot is cut', async () => {
     const glass = hazard(GLASS, null);

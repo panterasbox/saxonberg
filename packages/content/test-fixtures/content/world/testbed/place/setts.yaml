@@ -3,7 +3,7 @@
 # loose, wet stone whenever rain has been on it, and ice in a frost. Walked by day in good
 # shoes it is a yard; run at night, wet, in loose boots, it puts you on your
 # face. ⚠ TEST-ONLY.
-extends: /stuff/place/granite-setts
+extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
   shortDescription: testbed cobbled yard
@@ -12,6 +12,7 @@ data:
   longDescription: |
     A square yard laid in granite setts, worn hollow where carts have turned. The market is to the north, a footpath leaves to the west, a farrier's shed stands open to the east, and to the south a door stands open on a bottle store.
   coords: { x: -2, y: -2, z: 0 }
+  floor: { material: /stuff/idea/material/rock/granite, worked: true }
   exits:
     north:
       destination: /world/testbed/place/market

@@ -4,7 +4,7 @@
 
 **Kind:** feature
 **Leads from:** kernel — first consumers: the testbed's cobbler and farrier (this build), the shipped canvas shoes, leather
-boots and wool socks, the culture build's hold boots, and every floor in the launch world.
+boots and wool socks, and the culture build's hold boots.
 **Scope estimate:** ~10 waves · 30 blocking-drive steps · packs: platform, species-and-names, generic-objects,
 trade-tanning, trade-tailoring, trade-smithing, eternal-city, panterasbox-lounge, test-fixtures · ⚠ shared mechanisms change (the
 step of every walking body, `wear`, the sleeper's wake, the calendar) — the plan owes a consumer census.
@@ -81,8 +81,9 @@ of your body.
   natural soles (a species capability), wrist slots, the watch mechanism and `wind`/`adjust`, the smartwatch as a device
   kind, the clock tools, reminders. Any copy of the game wants bodies, shoes, ground and clocks.
 - **trade-tanning / trade-tailoring:** shoemaking to a foot (a `shoes`/`boots` pattern over leather).
-- **eternal-city, panterasbox-lounge (launch world):** authored footing on Market Street's cobbles and Dave's Bar's
-  floor — no new shop.
+- **Launch content is not this build's** (owner, 2026-12-27): `eternal-city`, `saxonberg` and Dave's Bar stay as they are,
+  and no launch place lists a hazard. The exceptions are three facts about two people: Dave's height, Tolla's height and
+  foot, and her boots cut to it.
 - **trade-smithing:** the horseshoe, forged and fitted.
 - **generic-objects / panterasbox-lounge:** size bands on the shipped footwear and the hold boots; size charts.
 - **test-fixtures — the testbed** (owner: *"the testbed is what I meant"*): every reference example of this build —
@@ -95,9 +96,9 @@ of your body.
 
 ## Collisions
 
-- **Every floor** gains footing, but **hazards are authored** — a place opts in (*loose cobbles here, this often*) and
-  the default is none. In the launch world only Market Street (cobbles) authors
-  theirs; the lounge (the one hard buffer) and Saxonberg author none. Everywhere, rain still wets the ground and a
+- **Every floor** gains footing, but **hazards are authored** — a place opts in (*a loose cobble here*) and
+  the default is none. No launch place lists one.
+  Everywhere, rain still wets the ground and a
   dropped thing lies where it fell.
 - **Terminus (test world)** gives up its cobbler, its watch and the general store's watch and boots to the testbed.
 - **Horses** (test world) gain hooves that wear and shoes that are thrown.
@@ -250,7 +251,7 @@ Garrick fits a two-piece shoe to each of your cloven hooves.
 > look
 … A broken bottle lies in pieces on the floor.
 > look floor
-Old boards, sticky by the bar. A broken bottle lies in pieces by the stools.
+… A broken bottle lies in pieces on the floor.          (the place's own floor, then what lies on it)
 (running across the testbed's cobbled yard at night, in boots a size too big, the cobbles wet)
 You catch your foot on a loose cobble and go sprawling. Your coffee goes flying.
 You are lying down.
@@ -465,7 +466,6 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 | the testbed's cobbler (Ottilie, moved from Terminus) | the maker who makes a shoe fit one foot | 2 (the Elves and the Shoemaker) |
 | the testbed's farrier and a shod mare | a thrown shoe on the setts, led lame to the forge | 1, 5 |
 | glass somebody drops at Dave's Bar | the careless host | 4 |
-| Market Street cobbles, wet at night | the deal and the play — a readable hazard | 1 |
 | the lounge authors no hazards | the backstop stays safe | 3a |
 | dragonborn scaled soles; the cat's pads | peoples and animals born shod | 1 |
 | an hourglass, a bell alarm clock, a mechanical stopwatch (test world) | every instrument answers the same command | 5 |
@@ -487,8 +487,8 @@ None new — the terminal and the shipped cards. (The smartwatch's readout is te
 5. **Smartwatch readings are numbers**, the equanimity number included (owner); `calm` is the channel's name.
 6. **Shoes off at the door is a house rule**, not a culture read (the culture build's no-degree gate), and like every
    norm it never refuses.
-7. **Hazards are authored** (lens 2): a place opts in; the default is none. Dave's Bar and Market Street author theirs
-   (owner: fine); the lounge and Saxonberg none.
+7. **Hazards are authored** (lens 2): a place opts in; the default is none. The launch world authors none
+   (owner, 2026-12-27).
 8. **Horseshoes are in** (owner): a hoof is a natural sole that wears on hard ground; a horseshoe is an iron sole
    between; it can be thrown (lame) and slips on wet stone without studs; the farrier shoes a horse (`order shoeing`)
    or anyone forges and fits one by hand.
@@ -521,12 +521,12 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 | 9 | Make shoes yourself: `measure figure`, `cut` leather `--for` you, `sew --pattern shoes` — they fit you, not another | instant | player |
 | 10 | Stage the testbed's yard wet and dark, and loose boots; run across — the trip, the line, what you held flies, prone; the room's line | instant | staged |
 | 11 | The same crossing at a walk, in fitting boots, by day — no trip | instant | staged |
-| 12 | `look floor` at Dave's — the hazard is readable before it bites | instant | player |
+| 12 | Somebody drops a bottle; `look floor` — the pieces are readable before they bite | instant | player |
 | 13 | A second player drops a bottle and it breaks; the first walks over it barefoot — the cut; the record of harm names the second (negligence) | instant | player |
 | 14 | Barefoot on ice — the cold; on mire — filthy feet; on dry boards — no penalty, quieter `sneak` | instant | staged |
 | 15 | Stage calluses; walk gravel barefoot — no raw sole | instant | staged |
 | 16 | A dragonborn walks gravel barefoot — its soles take it | instant | staged |
-| 17 | The lounge: run it at night, drunk, in loose boots — no trip (no authored hazard); Market Street's cobbles are readable | short | staged |
+| 17 | The lounge: run it at night, drunk, in loose boots — no trip (no authored hazard) | short | staged |
 | 17a | A shod mare thrown a shoe on the testbed's cobbles — lame; `order shoeing for mare` at the farrier — sound again; on wet setts without studs she slips | short | staged |
 | 17b | By hand: `forge horseshoe`, `fit horseshoe to mare` | instant | staged |
 | 17c | A centaur and a satyr: a shoe for a foot refuses; `order shoeing for me` — shod (the satyr in two-piece shoes); a thrown shoe lames them | instant | staged |

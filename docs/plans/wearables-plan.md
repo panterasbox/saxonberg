@@ -1144,6 +1144,13 @@ Five new mixins become three. No player-visible change; every approved line stay
   (`presence: { every, share }`) is deleted, with Dave's bottle and spill and the commons' spill. What stays is read off
   the floor: `whenGround: wet | frozen`. Dave's floor starts clean. This overrides D16, D24 and W7 where they differ.
 
+- **R10 — A build proves its system in the testbed** (owner, 2026-12-27: *"we gave you a whole testharness … I'd rather keep
+  content for the alpha to builds that are about alpha content"*). No document asked for hazards in the launch world; the
+  requirements invented it, and called Market Street cobbled without reading it. `eternal-city`, `saxonberg` and the bar
+  room are as on master. No launch place lists a hazard; the testbed's yard does. Launch content changes only where a
+  content document already says so. Market Street probably needs a stone floor: a content decision, not made here.
+  Overrides D24 and W7.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
 clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
 

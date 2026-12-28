@@ -1,7 +1,0 @@
-# Market Street's one loose cobble. The street is an ordinary walk for
-# anybody sober, in any shoe they were issued, by day, by lamp or with every
-# lamp out: this clears at 0.45, the worst such step there is. It takes a run
-# in the dark, or a run with drink in it, to find it with a toe.
-extends: /stuff/thing/footing/loose-cobble
-data:
-  difficulty: 0.44

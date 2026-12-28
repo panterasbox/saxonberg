@@ -9,7 +9,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, advanceToHour, advanceWorldClock, declareFile, expectOk, hand, isOwnedTestWorld, measure, plain, restartWorld, storedRows, uniqueHandle } from '../src/harness';
+import { Session, advanceToHour, declareFile, expectOk, hand, isOwnedTestWorld, measure, plain, restartWorld, storedRows, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
   'restarts an owned world (step 10); wearables 12 and 17 hold the weather over Market Street, put drink in a player and set the hour, and 18 lends a player the towpath cottage; the look-throughs themselves read and change nothing';
@@ -194,8 +194,6 @@ suite('10 — restart (content)', () => {
 
 // ───────────────────────── the ground in the launch world ─────────────────────────
 
-const STREET = '/world/eternal-city';
-const CORNER = '/world/eternal-city/place/corner';
 const BOTTLE = '/stuff/thing/vessel/bottle';
 const FELL = /sprawling|out from under/;
 const CUT = /You step on broken glass\. It opens the sole of your foot\./;
@@ -220,46 +218,7 @@ const hazardsIn = (room: string, parcel: string): Promise<string[]> =>
   ev(`${room}.getContents().filter((t) => MixinApi.isHazard(t)).map((t) => t.getTemplatePath()).sort()`, parcel);
 const leftHarms = (): number => storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:')).length;
 
-suite('⭐ wearables 17 — the ground in the launch world', () => {
-  let newcomer: Session;
-
-  it('Market Street: the setts, the loose cobble and the wet are there to read, and nobody who walks comes to grief', async () => {
-    newcomer = await Session.open(uniqueHandle('ar-street'), { startLocation: CORNER });
-    // A pin is what the sky has been doing all along, the winter just gone included; the ground follows when the
-    // weather next turns, inside six hours.
-    const groundAfter = async (sky: 'clear' | 'rain', lies: RegExp): Promise<string> => {
-      expectOk(await newcomer.cmd(`testharness weather-pin ${sky}`));
-      let floor = squash(await newcomer.prose('look floor'));
-      for (let i = 0; i < 4 && !lies.test(floor); i++) {
-        await advanceWorldClock('2h');
-        floor = squash(await newcomer.prose('look floor'));
-      }
-      console.log(`17, the street, ${sky}: ${floor}`);
-      expect(floor).toMatch(lies);
-      expect(floor).toMatch(/One cobble sits loose and proud of the rest, with a gap all round it\./);
-      return floor;
-    };
-    await groundAfter('clear', /granite, set as paving\./);
-    await groundAfter('rain', /Water stands in a film over the stone and takes the light\./);
-    // In the shoes they were issued, there and back in the rain, whatever the hour.
-    for (const way of ['east', 'east', 'west', 'west']) expect(await crossing(newcomer, `walk ${way}`), way).not.toMatch(FELL);
-    // …and with every lamp out.
-    for (const place of ['corner', 'middle']) {
-      const s = await Session.open(uniqueHandle('ar-lamp'), { startLocation: `${STREET}/place/${place}` });
-      expectOk(await s.cmd('testharness light pitch-black'));
-      s.close();
-    }
-    for (const way of ['east', 'west']) expect(await crossing(newcomer, `walk ${way}`), 'dark').not.toMatch(FELL);
-    // A run in the dark finds the cobble, or the wet.
-    expect(await crossing(newcomer, 'run east')).toMatch(FELL);
-    for (const place of ['corner', 'middle']) {
-      const s = await Session.open(uniqueHandle('ar-lamp'), { startLocation: `${STREET}/place/${place}` });
-      expectOk(await s.cmd('testharness light clear'));
-      s.close();
-    }
-    expectOk(await newcomer.cmd('testharness weather-unpin'));
-  }, 900_000);
-
+suite('⭐ wearables 17 — the lounge trips nobody', () => {
   it('the lounge: run into at night, drunk, in boots a size too big — nothing there to trip on', async () => {
     await advanceToHour(23);
     const s = await Session.open(uniqueHandle('ar-reveller'), { startLocation: BAR });
@@ -331,7 +290,6 @@ suite("⭐ wearables 12 — Dave's floor, and glass somebody drops on it", () =>
 
   it('it starts clean; a bottle dropped on it is there to be read', async () => {
     expect(await hazardsIn(byPath(BAR), LOUNGE), 'it lists none').toEqual([]);
-    expect(squash(await founder.prose('look floor'))).toMatch(/Old boards, sticky by the bar\./);
     expect(squash(await founder.prose('look floor'))).not.toMatch(/lies in pieces/);
     await hand(founder, BOTTLE);
     expect(await crossing(founder, 'drop bottle')).toMatch(/It hits the floor and breaks\./);

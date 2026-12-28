@@ -141,12 +141,9 @@ paving never wears an unshod hoof short.
 - A `difficulty` that the worst issued pair clears at a walk in the dark is a street's. Over 1 it puts a sober walker
   down by day.
 
-⭐ **The launch world's footing** is light on purpose, and pinned beside the content
-(`test-fixtures/src/launch/__tests__/footing.test.ts`): the lounge and Saxonberg list none. Market Street
-lists one loose cobble and the wet stone, at `difficulty` 0.44 and 0.65, so that somebody sober who WALKS in
-the shoes they were issued clears both in any light, the lamps out included; a run in the dark, or in drink,
-may not. Dave's Bar lists none: glass on that floor is glass somebody dropped, and it is on their record. The commons'
-own rows are harder (a loose cobble is 0.7), for a place that means it.
+⭐ **The launch world lists no hazard**, pinned beside the content (`test-fixtures/src/launch/__tests__/footing.test.ts`):
+not the lounge or Dave's Bar, not Market Street, not Saxonberg. Glass on a floor there is glass somebody dropped, and it
+is on their record; any issued shoe turns it. The testbed's cobbled yard is where the footing rows are used.
 
 ## Dials
 
