@@ -41,6 +41,10 @@ export function installKeptFake(): KeptFake {
   const docs = new Map<string, { kind: string; data: Data }>();
   const readers = new Map<string, { mode?: string; allow?: string }>();
   const copy = (d: Data): Data => JSON.parse(JSON.stringify(d)) as Data;
+  // ⭐ The two real lines, so a suite hangs where the game would: a keeper's
+  // turn outside, a filing's or a deletion's turn at its path inside it.
+  const turns = new SerialQueue();
+  const writes = new SerialQueue();
   vi.spyOn(DocumentApi, 'fileKept').mockImplementation(async (kind, parentPath, data, where) => {
     // The readers are filed WITH the record (finalize #5) — kept as the record's.
     const fileReaders = (path: string): void => {
@@ -48,34 +52,36 @@ export function installKeptFake(): KeptFake {
     };
     if (where.leaf !== undefined) {
       const path = `${parentPath}/${where.leaf}`;
-      fileReaders(path);
-      docs.set(path, { kind, data: copy(data) });
-      return { path, n: null };
+      return writes.run(path, () => {
+        fileReaders(path);
+        docs.set(path, { kind, data: copy(data) });
+        return { path, n: null };
+      });
     }
     const folder = [parentPath, where.folder ?? `${kind}s`, ...(where.house ? [where.house] : [])].join('/');
-    let n = where.n;
-    if (n === 'next') {
-      n = 0;
-      for (const path of docs.keys()) {
-        const leaf = path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : '';
-        if (/^\d+$/.test(leaf)) n = Math.max(n, Number(leaf));
+    return writes.run(folder, () => {
+      let n = where.n;
+      if (n === 'next') {
+        n = 0;
+        for (const path of docs.keys()) {
+          const leaf = path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : '';
+          if (/^\d+$/.test(leaf)) n = Math.max(n, Number(leaf));
+        }
+        n += 1;
       }
-      n += 1;
-    }
-    const path = `${folder}/${String(n)}`;
-    fileReaders(path);
-    docs.set(path, { kind, data: { ...copy(data), n } });
-    return { path, n: n ?? null };
+      const path = `${folder}/${String(n)}`;
+      fileReaders(path);
+      docs.set(path, { kind, data: { ...copy(data), n } });
+      return { path, n: n ?? null };
+    });
   });
   vi.spyOn(DocumentApi, 'readKept').mockImplementation(async (kind, path) => {
     const d = docs.get(path);
     return d && d.kind === kind ? docOf(path, kind, copy(d.data)) : null;
   });
   vi.spyOn(DocumentApi, 'deleteKept').mockImplementation(async (kind, path) => {
-    const d = docs.get(path);
-    return d !== undefined && d.kind === kind && docs.delete(path);
+    return writes.run(path, () => docs.get(path)?.kind === kind && docs.delete(path));
   });
-  const turns = new SerialQueue();
   vi.spyOn(DocumentApi, 'keptTurns').mockImplementation(() => turns);
   vi.spyOn(DocumentApi, 'listKept').mockImplementation(async (kind, parentPath) =>
     [...docs]

@@ -1033,26 +1033,27 @@ export interface AccessTokenStamp {
 /**
  * ⚠⚠ Stamp ONE field on a filed token (P24). Read inside the funnel;
  * nothing else on the record changes. Stamps on one token run one at a
- * time (`DocumentLogic.stampAccessToken`), so each reads what the last
- * wrote. ⭐ A revoked token stays revoked: `last used` is never written
+ * time, in the token's own turn, so each reads what the last wrote. ⭐ A revoked token stays revoked: `last used` is never written
  * over a record that carries `revokedAt`. Whether a token was there.
  */
 async function stampAccessTokenImpl(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
   const path = accessTokenPath(hash);
   if (!path) return false;
-  const existing = await StoredDocument.findByPath(path);
-  if (!existing || existing.getKind() !== ACCESS_TOKEN_KIND) return false;
-  const data = existing.getData();
-  if (stamp.field === 'lastUsedAt' && typeof data.revokedAt === 'number') return true;
-  await writeDocument({
-    kind: ACCESS_TOKEN_KIND,
-    path,
-    owner: ACCESS_TOKENS_BRANCH,
-    data: { ...data, [stamp.field]: stamp.at },
-    by: 'access-token',
-    existing,
+  return StoredDocument.writes.run(path, async () => {
+    const existing = await StoredDocument.findByPath(path);
+    if (!existing || existing.getKind() !== ACCESS_TOKEN_KIND) return false;
+    const data = existing.getData();
+    if (stamp.field === 'lastUsedAt' && typeof data.revokedAt === 'number') return true;
+    await writeDocument({
+      kind: ACCESS_TOKEN_KIND,
+      path,
+      owner: ACCESS_TOKENS_BRANCH,
+      data: { ...data, [stamp.field]: stamp.at },
+      by: 'access-token',
+      existing,
+    });
+    return true;
   });
-  return true;
 }
 
 /** The branch the engine files a commissioned image under (images plan D1). */
@@ -1239,19 +1240,13 @@ function handlesOf(doc: StoredDocument | null): string[] {
 }
 
 /**
- * The writes to each landing's roll, chained — two ships making fast at one
- * quay in one tick each read-modify-write the same document, and the second
- * must read the first's line. A cache of in-flight promises, never state.
- */
-const berthWrites = new SerialQueue();
-
-/**
  * ⚠⚠ **The berth transport** — a ship's own line on a landing's roll.
  *
  * Rails, all structural: the Api face admits only the ship writing for
  * herself; the handle is hers (durable handle, else her row); whether she
  * lies there is READ off her (`getBerth()`), never taken from the caller;
- * the path and the kind are pinned; the owner is the landing.
+ * the path and the kind are pinned; the owner is the landing. ⭐ Two ships
+ * making fast at one quay in one tick each write the roll in its turn.
  */
 async function saveBerthImpl(ship: Stuff & Berthed, landingPath: string): Promise<void> {
   const path = berthRollPath(landingPath);
@@ -1276,7 +1271,7 @@ async function saveBerthImpl(ship: Stuff & Berthed, landingPath: string): Promis
       existing: doc,
     });
   };
-  await berthWrites.run(path, write);
+  await StoredDocument.writes.run(path, write);
 }
 
 /** A landing's roll, read. */
@@ -1382,19 +1377,6 @@ const KEPT_SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
  */
 const KEPT_LEAF = /^[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*$/;
 
-/**
- * The writes under each kept folder, in turn — the one sequencer's lock
- * (paths D3, S4): a number is taken from the store INSIDE the folder's
- * turn and the record written before the turn ends, so two filings in one
- * moment never share a number, and a folder the nightly reset emptied
- * numbers from 1 again (nothing is remembered between turns).
- *
- * ⭐ A keeper whose ONE change touches several records takes the turn of the
- * path they lie under ({@link DocumentApi.keptTurns}) — a home, a board —
- * outside these: a folder's or a record's turn is always the inner one.
- */
-const keptFolders = new SerialQueue();
-
 /** The highest record number filed directly under `folder` — 0 for none. */
 async function highestKeptUnder(folder: string): Promise<number> {
   let top = 0;
@@ -1477,7 +1459,7 @@ async function fileKeptImpl(
       throw new Error('DocumentApi.fileKept: a named record takes no number, folder or house');
     }
     const path = `${parent}/${where.leaf}`;
-    await keptFolders.run(path, async () => {
+    await StoredDocument.writes.run(path, async () => {
       await keptReaders(path, where.readers);
       await writeDocument({ kind, path, owner, data, by: 'kept' });
     });
@@ -1488,7 +1470,7 @@ async function fileKeptImpl(
     throw new Error(`DocumentApi.fileKept: ${String(n)} is not a record number`);
   }
   const folder = [parent, where.folder ?? `${kind}s`, ...(where.house !== undefined ? [where.house] : [])].join('/');
-  return keptFolders.run(folder, async () => {
+  return StoredDocument.writes.run(folder, async () => {
     const number = n === 'next' ? (await highestKeptUnder(folder)) + 1 : n;
     const path = `${folder}/${number}`;
     await keptReaders(path, where.readers);
@@ -1526,9 +1508,13 @@ async function findKeptImpl(kind: string, key: string, q: DocumentKeyQuery): Pro
 async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
   keptKind('deleteKept', kind);
   const at = barePath(path);
-  const doc = await StoredDocument.findByPath(at);
-  if (doc === null || doc.getKind() !== kind) return false;
-  await keptFolders.run(at, () => doc.delete());
+  const gone = await StoredDocument.writes.run(at, async () => {
+    const doc = await StoredDocument.findByPath(at);
+    if (doc === null || doc.getKind() !== kind) return false;
+    await doc.delete();
+    return true;
+  });
+  if (!gone) return false;
   await catalogueForImpl(kind)?.forget([at]);
   KeptApi.rowWritten(at);
   KeptApi.kindWritten(kind);
@@ -1678,27 +1664,30 @@ async function enactLawImpl(billPath: string, kind: string): Promise<string> {
   if (target !== legislature.laws && !target.startsWith(`${legislature.laws}/`)) {
     throw new Error(`DocumentApi.enactLaw: bill ${billPath} would enact ${target}, outside its body's laws (${legislature.laws})`);
   }
-  const existing = await StoredDocument.findByPath(target);
-  if (existing !== null && existing.getKind() !== kind) {
-    throw new Error(`DocumentApi.enactLaw: ${target} holds a ${existing.getKind()}, not a ${kind}`);
-  }
-  const prior = existing !== null ? String(existing.getData().version ?? '') : '';
-  const priorN = /^v(\d+)$/.exec(prior);
-  const version = `v${priorN !== null ? Number(priorN[1]) + 1 : 1}`;
   const calendar = DefaultCalendar.singleton();
   const when = calendar.formatDate(Quantity.of(enacted.atS, 's'), '{day} {month} {year}');
-  await writeDocument({
-    kind,
-    path: target,
-    owner: existing?.getOwner() ?? '',
-    data: {
-      ...body,
-      status: 'in-force',
-      version,
-      enactment: { process: 'enacted', body: `the ${legislature.name}`, when, deliberation: [billPath] },
-    },
-    by: 'enactment',
-    existing,
+  // In the law's own turn: a save of it landing at once is read, never lost.
+  await StoredDocument.writes.run(target, async () => {
+    const existing = await StoredDocument.findByPath(target);
+    if (existing !== null && existing.getKind() !== kind) {
+      throw new Error(`DocumentApi.enactLaw: ${target} holds a ${existing.getKind()}, not a ${kind}`);
+    }
+    const prior = existing !== null ? String(existing.getData().version ?? '') : '';
+    const priorN = /^v(\d+)$/.exec(prior);
+    const version = `v${priorN !== null ? Number(priorN[1]) + 1 : 1}`;
+    await writeDocument({
+      kind,
+      path: target,
+      owner: existing?.getOwner() ?? '',
+      data: {
+        ...body,
+        status: 'in-force',
+        version,
+        enactment: { process: 'enacted', body: `the ${legislature.name}`, when, deliberation: [billPath] },
+      },
+      by: 'enactment',
+      existing,
+    });
   });
   return target;
 }
@@ -1716,15 +1705,6 @@ function agentGate(path: string): void {
   if (refused !== null) throw refused;
 }
 
-/**
- * ⭐ The document tree's write sections, one per path (cms D6): a plain
- * save reads the document, compares the version its writer named, and
- * writes inside one section. Module scope, so a re-found logic singleton
- * keeps it (#340); a file holding it reads as restart to a live apply.
- * ⚠ Never entered from inside a section of the same path.
- */
-const documentWrites = new SerialQueue();
-
 /** The version stored at a path: the document's, or nothing stored. */
 function versionOf(doc: StoredDocument | null): ContentVersion {
   return doc === null ? new ContentVersion(null) : doc.getVersion();
@@ -1739,7 +1719,7 @@ async function saveImpl(
   const actor = actingAuthor();
   const denial = await gateMutation(actor, path);
   if (denial !== null) throw new Refusal("document-access-denied", { path }, { message: denial });
-  return documentWrites.run(path, async () => {
+  return StoredDocument.writes.run(path, async () => {
     // ⭐ The funnel refuses an undeclared kind, a shape the kind's `fields:`
     // refuses, and a meaning its service's `parse` refuses — the installer's
     // own check, so a row a pack could not ship is not stored by a save
@@ -2106,12 +2086,11 @@ async function shownOnImpl(
 export class DocumentLogic extends ApiLogic {
   /** See {@link DocumentApi.settleWrites}. */
   @CallSecurity(DocumentApiCallers)
-  public settleWrites(): Promise<void> {
-    return documentWrites.allSettled();
+  public async settleWrites(): Promise<void> {
+    // The keepers' turns first: what they file under way is a write below.
+    await StoredDocument.keeperTurns.allSettled();
+    await StoredDocument.writes.allSettled();
   }
-
-  /** The stamp in flight per access token — the serial section its stamps share. */
-  private accessTokenStamps: Map<string, Promise<void>> = new Map();
 
   /** See {@link DocumentApi.checkMeaning}. */
   @CallSecurity(DocumentApiCallers)
@@ -2275,7 +2254,7 @@ export class DocumentLogic extends ApiLogic {
   @CallSecurity(DocumentApiCallers)
   public keptTurns(kind: string): SerialQueue {
     keptKind('keptTurns', kind);
-    return keptFolders;
+    return StoredDocument.keeperTurns;
   }
 
   /** See {@link DocumentApi.readKept}. */
@@ -2379,19 +2358,7 @@ export class DocumentLogic extends ApiLogic {
    */
   @CallSecurity(DocumentApiCallers)
   public async stampAccessToken(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
-    const before = this.accessTokenStamps.get(hash) ?? Promise.resolve();
-    const step = (): Promise<boolean> => stampAccessTokenImpl(hash, stamp);
-    const run = before.then(step, step);
-    const tail = run.then(
-      () => undefined,
-      () => undefined,
-    );
-    this.accessTokenStamps.set(hash, tail);
-    try {
-      return await run;
-    } finally {
-      if (this.accessTokenStamps.get(hash) === tail) this.accessTokenStamps.delete(hash);
-    }
+    return stampAccessTokenImpl(hash, stamp);
   }
 
   /** See {@link DocumentApi.accessTokenAt}. */

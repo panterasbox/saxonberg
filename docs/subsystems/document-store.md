@@ -156,10 +156,21 @@ calling module is known:
   Answers `{ path, n }`.
 - `keptTurns(kind).run(path, …)` (sweep-2 W11) — the turns a keeper takes at
   a path it keeps several records under, where ONE change is more than one
-  record: a home's drafts filed and pruned, a home's follow record derived
-  from the stored bit, a board's gig re-read and its paper re-filed. The
-  same sequencer as the filings, held by the store. ⚠ The outer turn is the
-  home's or the board's; a filing takes its folder's or record's inside it.
+  record, or a read and a write: a home's drafts filed and pruned, a home's
+  follow record derived from the stored bit, a board's gig re-read and its
+  paper re-filed.
+- ⭐⭐ **Two lines, and no third** (sweep-2 review). Both are statics of
+  `StoredDocument`, as `Document.turns` is of `Document`, so they stand
+  through a reload of any logic, `DocumentLogic` included: `keeperTurns`,
+  which `keptTurns` answers, is the outer one; `writes`, one per path (a
+  numbered kept record takes its folder's), is the inner one, and every
+  transport that reads before it writes takes it: the plain save, `fileKept`,
+  `deleteKept`, a berth line, a token's stamp, an enactment. A keeper may file
+  at the very path whose turn it holds. ⚠ A turn never takes itself again;
+  two keepers who meet at one path (the kind is not in the key) wait on each
+  other. A planned stop (`settleWrites`) waits for the keepers', then the
+  writes. ⛔ A private queue for a saved row or document is refused
+  (`lint:turns`).
 - `readKept(kind, path)` · `listKept(kind, parentPath)` · `findKept(kind,
   key, q)` — the keeper reads its own records **whoever is reading**, then
   projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask

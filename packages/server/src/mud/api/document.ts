@@ -567,9 +567,10 @@ export class DocumentApi {
    * under** — `keptTurns('draft').run('/home/ada', …)`: one change at a time under that
    * path, where one change is more than one record (a draft filed and the
    * folder pruned; a gig's row re-read and its paper re-filed). The store
-   * holds the line, so a reloaded keeper never starts a second one. ⚠ A
-   * record's own filing takes its folder's turn inside this one, never the
-   * other way round, and a turn never takes itself again.
+   * holds the line, so a reloaded keeper never starts a second one. It is
+   * outside the line a filing takes, so a keeper may file at the very path
+   * whose turn it holds. ⚠ The kind is not in the key: two keepers who meet at
+   * one path wait on each other. A turn never takes itself again.
    */
   @CallSecurity(KEPT_CALLERS)
   static keptTurns(kind: string): SerialQueue {
