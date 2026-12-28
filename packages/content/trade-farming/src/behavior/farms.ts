@@ -162,7 +162,9 @@ export const brain = class {
           ? await hand.competenceBandFor(crop.getDiscipline())
           : 'untrained';
         const read = crop.readFor(band, crop.readSeedFor(hand));
-        const part = bed ? bed.presentationPhrase().definite() : null;
+        // One word of the line, quoted when it is a phrase: *the gate end*
+        // unquoted was refused, and the hand watered and fed nothing.
+        const part = bed ? CommandLineApi.word(bed.presentationPhrase().definite()) : null;
         tends.push({
           water: part ? `water ${kw} at ${part}` : `water ${kw}`,
           feed: part ? `feed ${kw} at ${part} with sack` : `feed ${kw} with sack`,
