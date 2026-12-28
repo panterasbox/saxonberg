@@ -219,6 +219,28 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 > **19** And she fed it to the drake.
 > **20** They kept this: *If you see it, go.*
 
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 11 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** An elf named Ithiel went into her neighbor's barn at night to borrow a rake, and she set down her lamp.
+> **2** The barn burned to the ground, with all of his barley in it.
+> **3** In the morning her neighbor Og, who was a troll, stood in the ashes. "It must have been my drake," he said. "He
+> gets out."
+> **4** Ithiel said nothing. The next day she said nothing again, and it was harder.
+> **5** So Og sent the drake away, and there was no smoke from his house.
+> **6** That autumn there was a sack of barley at Og's door, and no one knew who had left it. The next autumn there was
+> another.
+> **7** Elves live a long time, so this went on for thirty years.
+> **8** In the thirty-first year Ithiel brought the sack and set it down, and she did not leave.
+> **9** "It was my lamp," she said.
+> **10** "I know," said Og. "A drake burns a barn from the floor up. That one burned from the loft down."
+> **11** "But you sent him away!" "To my daughter," said Og. "He is very fat."
+> **12** "Why didn't you say anything?" "It was not mine to say."
+> **13** They stood there for a while. "Thirty sacks," said Og, "and you never once knocked."
+
+- **Trope:** *The Wrong You Did*. She pays him back many times over, and he never wanted the barley.
+
+**Chapter 5, against its skeleton:**
+
 - **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
   death); and **the mage**, from the owner's point about the durable record: a perfect record of someone freezing to
   death is not help. ⭐ Two people write in this chapter: the wizard writes a sun and there is one; the mage writes down a

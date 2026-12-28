@@ -102,6 +102,15 @@ a third.
 - **Told in:** Kings 5.
 - **Can the game see it? Half.** It knows when you stop (Tending the Stranger), not when you saw and kept going.
 
+### The Wrong You Did
+*You did it, and nobody knows.*
+- **Heard before:** *The Tell-Tale Heart* · David, before Nathan comes (2 Samuel 12).
+- **The choice:** say so while it is still yours to say.
+- **How it ends:** you tell them and it is forgiven · you tell them and it is not · someone else gets the blame · you are
+  found out · you try to make it up to them without saying why · they already knew.
+- **Told in:** Wandering 11.
+- **Can the game see it? Half.** Owning up ships (The Confession). Keeping quiet looks like nothing happening.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
