@@ -553,7 +553,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const plain = this.takeOf(notes);
       const dish = this.dishTerms(opts.foodKey);
       const score = plain.score + dish.fondness + this.bornFondness(opts.foodKey, plain.body) + HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;
-      const settled = Math.max(-1, Math.min(1, plain.cap, dish.cap, score));
+      const settled = Math.max(-1, Math.min(plain.cap, dish.cap, Math.min(1, score) - dish.palling));
       return { score: settled, word: likingWord(settled) };
     }
 
@@ -568,7 +568,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         body = taken.body;
       }
       expected ??= HUNCH;
-      return Math.min(terms.cap, expected + terms.fondness + this.bornFondness(dish, body));
+      return Math.min(terms.cap, Math.min(1, expected + terms.fondness + this.bornFondness(dish, body)) - terms.palling);
     }
 
     /**
@@ -623,9 +623,14 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       );
     }
 
-    /** What it is worth to be this dish: habit, a row's favorite, and having just had too much of it. */
-    private dishTerms(dish: string | undefined): { fondness: number; cap: number } {
-      if (!dish) return { fondness: 0, cap: 1 };
+    /**
+     * What it is worth to be this dish: habit and a row's favorite, and `palling`,
+     * having just had too much of it. ⭐ Palling comes off what they make of it at
+     * the MOST: nothing is better than delicious, so whoever was born adoring a dish
+     * tires of the sixth helping like anybody else.
+     */
+    private dishTerms(dish: string | undefined): { fondness: number; palling: number; cap: number } {
+      if (!dish) return { fondness: 0, palling: 0, cap: 1 };
       const now = WorldClockApi.getNow().rawValue();
       const key = dishKey(dish);
       const helpings = fadedRun(this.exposures[key], now) + 1;
@@ -633,7 +638,8 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const favorite = this.favorites.some((path) => dishAt(path) === dish) ? FAVORITE : 0;
       const aversionAt = this.aversions[dish];
       return {
-        fondness: this.habit(key, now) + favorite - palling,
+        fondness: this.habit(key, now) + favorite,
+        palling,
         cap: aversionAt !== undefined && aversionAt <= now ? AVERSION_CAP : 1,
       };
     }

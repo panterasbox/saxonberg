@@ -255,6 +255,22 @@ describe('⭐ lived: a taste is acquired, fades, and palls', () => {
     expect(read()).toBeGreaterThan(first - 0.05);
   });
 
+  it('⭐ somebody born adoring it tires of it too: too much comes off delicious, not off how far past it they were', () => {
+    // The blocking drive, step 22: six flatbreads running, every one of them delicious.
+    const body = fed();
+    vi.spyOn(body as unknown as { bornFondness(): number }, 'bornFondness').mockReturnValue(1);
+    const read = () => body.liking(stew, { foodKey: 'hearty-stew' });
+    expect(read()).toMatchObject({ score: 1, word: 'delicious' });
+    for (let i = 0; i < 5; i++) {
+      body.recordExposure(stew, { dish: 'hearty-stew', helping: 1 });
+      now += 300;
+    }
+    expect(read().word).toBe('good');
+    expect(body.expectedLiking('hearty-stew')).toBeLessThan(0.6);
+    now += DAY;
+    expect(read().word).toBe('delicious');
+  });
+
   it('nobody tires of it by tasting it; nor of water, which nobody grows fond of either', () => {
     buildAllModalities();
     const body = fed();

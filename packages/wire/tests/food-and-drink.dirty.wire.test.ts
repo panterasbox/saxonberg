@@ -198,7 +198,12 @@ async function say(s: Session, line: string, opts: { ms?: number; begins?: boole
   let text = squash(await s.listen(opts.ms ?? 400, { sinceDrain: true })) || squash(own);
   // ⚠ An act's last line comes when its work is written, which is after it is over: only its first has been heard so far.
   if (began && !/declined/.test(r.status)) {
-    for (let i = 0; i < 16 && text === squash(own); i++) text = squash(await s.listen(500, { sinceDrain: true })) || text;
+    // Somebody else's business in the room is not it: once anything has been heard, two seconds more for a line of theirs.
+    const since = (): string => text.replace(squash(own), '').trim();
+    for (let i = 0, quiet = 0; i < 16 && quiet < 4 && !/\bYou [a-z]/.test(since()); i++) {
+      if (since()) quiet++;
+      text = `${text} ${squash(await s.listen(500, { sinceDrain: true }))}`.trim();
+    }
   }
   log(`${s.handle.replace(/^wire-food-/, '')} > ${line} (${r.status})`, text);
   return { r, text };
@@ -1063,12 +1068,20 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   }, 600_000);
 
   it('step 21 [staged] · a month of it and they like it; a dish finished in company grows on them faster than one finished alone', async () => {
-    const [s, friend] = [await person('month', HALL), await person('month-friend', HALL)];
-    const me = await idOf(s);
+    let s = await person('month', HALL);
+    const friend = await person('month-friend', HALL);
+    let me = await idOf(s);
     const wheel = await put(s, `${DAIRY}wheel`);
     const expects = (dish: string): Promise<number> => ev<number>(`((b) => b.expectedLiking(${dish}))(${byId(me)})`, TESTBED);
     const cheese = `b.dishOf(${byId(wheel)}), PerceptionApi.modalityByName('taste').flavorOf(${byId(wheel)})`;
-    const before = await expects(cheese);
+    let before = await expects(cheese);
+    // Whoever was born adoring it has nowhere to go: somebody else, then.
+    for (let i = 0; i < 4 && before > 0.9; i++) {
+      await leaves(s);
+      s = await person('month', HALL);
+      me = await idOf(s);
+      before = await expects(cheese);
+    }
     expectOk((await say(s, `testharness palate-stage me #${wheel} 60 over 28d`)).r);
     const after = await expects(cheese);
     log('21 the cheese, before and after a month', JSON.stringify([before, after]));
@@ -1092,6 +1105,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
 
   it('step 22 [staged] · the same thing five times running palls, and the next day it is good again', async () => {
     const s = await person('pall', HALL);
+    // A day of standing about in the testbed's spring kills: a mild one.
+    expectOk(await s.cmd('testharness air-pin 293'));
     const liked: number[] = [];
     const bread = async (): Promise<number> => {
       expectOk(await s.cmd('testharness pool me satiation 80'));
@@ -1107,6 +1122,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     log('22 how it went down, and the next day', JSON.stringify([liked, nextDay]));
     check(liked.at(-1)! + (B2 ? 9 : 0)).toBeLessThan(liked[0]!);
     expect(nextDay).toBeGreaterThan(liked.at(-1)!);
+    expectOk(await s.cmd('testharness air-unpin'));
     await leaves(s);
   }, 900_000);
 
@@ -1660,8 +1676,15 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 35 [staged] · a night away from the lounge: *You slept all right.*; and in a clean bed, *You slept well.*', async () => {
     // A clean bed on a mild night: the testbed's spring is a cold one. (The lounge has no weather to hold.)
     expectOk(await founder.cmd('testharness air-pin 291'));
-    expectOk(await founder.cmd('testharness soil /world/testbed/thing/furniture/bed all 0'));
     await untilHour(21);
+    // ⚠ Clean, and the floor it stands on, both as they lie down in it and as they come back: a signed-out body is out
+    // of the world, the hall's own staff sleep in that bed meanwhile, and the night is told by how the bed is found.
+    const cleanBed = async (): Promise<void> => {
+      const both = `[${at('/world/testbed/thing/furniture/bed')}, ${at(HALL)}.getFloor()]`;
+      for (const id of await ev<string[]>(`${both}.map((x) => x.stuffId)`, TESTBED)) expectOk(await founder.cmd(`testharness soil #${id} all 0`));
+      expect(await ev<string[]>(`${both}.map((x) => x.soilBand())`, TESTBED), 'the bed and the floor').toEqual(['clean', 'clean']);
+    };
+    await cleanBed();
     const [dozer, abed] = [await person('dozer', WARREN), await person('bed', HALL)];
     for (const [s, down] of [[dozer, 'sit'], [abed, 'lie on bed']] as const) {
       await nourish(s);
@@ -1681,6 +1704,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const cushions = await morning(dozer);
     says(cushions, 'You slept all right.');
     never(cushions, /You slept well|slept badly|poorly/, 'You slept badly.');
+    await cleanBed();
     says(await morning(abed), 'You slept well.');
     expectOk(await founder.cmd('testharness air-unpin'));
   }, 1_200_000);
