@@ -131,8 +131,19 @@ a third.
 - **How it ends:** you win it fair · you cheat and nobody saw · you cheat and everybody saw, and nobody says so · you lose
   when you did not have to · **you cheat, and now you have to live up to it**.
 - **Told in:** Wandering 14.
-- **Can the game see it? Half.** A fair win ships (The Fair Fight). Fights have agreed terms, so breaking them may be
-  something it can notice; not checked.
+- **Can the game see it? Half.** A fair win ships (The Fair Fight). Cheating does not: the `violated` marker is for lethal
+  terms forced on somebody who never agreed, not for breaking terms both sides did agree to.
+
+### Somebody's Shame
+*You saw something they would give anything for you not to have seen.*
+- **Heard before:** Noah's sons, one who tells and two who walk in backward with a blanket (Genesis 9:20–23) · King
+  Midas's barber, who whispers it into a hole, and the reeds tell everybody.
+- **The choice:** you are the only one who knows, and it is a very good story.
+- **How it ends:** you cover for them · you tell one person, which is telling everyone · you tell them you saw · they find
+  out who talked · you kept quiet, and it was something you should not have.
+- **Told in:** Kings 11.
+- **Can the game see it? Half.** Helping with an accident ships (Covering for Someone). Telling needs the wider `tell`
+  that *The Coat* needs ([npc-behavior-slate](../engine/npc-behavior-slate.md)).
 
 ## Found, not yet written up
 

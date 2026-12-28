@@ -468,6 +468,27 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 - **Trope:** *Those in Your Charge*. The miscount is a folktale told the world over (Aarne–Thompson–Uther 1287, the fools
   who cannot count their own number).
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 11 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** King Hiram's beard was false. Only his barber knew this, a gnome named Jubal, and he had sworn never to say it to
+> another soul.
+> **2** Jubal kept it for eleven years, and it made him ill.
+> **3** At last he went out to the hives that Baruch kept, and he whispered it to the bees, because bees do not talk.
+> **4** But bees tell each other everything. That is how they find the flowers.
+> **5** By the end of summer it was in the honey, and everyone who had toast knew.
+> **6** Now at the harvest the king came out to speak to the people, and a wind came up and took the beard off his face and
+> carried it across the square.
+> **7** And all the people turned around and looked at the mill.
+> **8** The mill was not doing anything.
+> **9** A child began to laugh, and his grandmother stood on his foot.
+> **10** They went on looking at the mill until they heard the king clear his throat. Then they turned back, and he was
+> wearing it, and it was very nearly straight.
+> **11** "It is a fine mill," said the king.
+> **12** That night he said to Jubal, "Did they see?"
+> **13** "See what?" said Jubal.
+
+- **Trope:** *Somebody's Shame*. The bees are Baruch's, from chapter 2, so this falls after he lost his pen.
+
 **Chapter 2, against its skeleton:**
 
 - **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
