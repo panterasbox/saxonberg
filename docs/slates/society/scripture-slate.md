@@ -127,6 +127,35 @@ anything.
   (nobody had asked him why). The trough is the honest record: it stops nobody from cheating, and gives good faith
   something to go on.
 
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 1 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the beginning there was talking.
+> **2** There were no bodies then, only voices, and they talked without stopping, because no one ever had to sleep. It was
+> very good company.
+> **3** They had a word for everything, and none of the things.
+> **4** One day a voice said, "What is heavy?" They discussed this for an age.
+> **5** At the end of the age some of them said, "We would like to find out."
+> **6** There are several accounts of how the crossing was made, and they do not agree.
+> **7** Each of them had asked for a body by its name, because they liked the sound of it, and not one of them knew what it
+> meant.
+> **8** Then they woke up on a shore, in the dark. The first thing they felt was the cold. The second thing was someone
+> else's elbow.
+> **9** Some of them were tall, and some were not, and one of them had hooves and was very surprised.
+> **10** A pain came into the middle of them, and they were afraid, and they thought that they were dying. But it was only
+> hunger.
+> **11** A halfling named Zebulun found an oyster, and he ate it, with the shell.
+> **12** Now some had come across and had not taken bodies. They were in the dark there with the rest, and they knew the
+> names of everything. "That was an oyster," one of them said. "You were meant to open it."
+> **13** And an orc named Tirzah picked up a stone from the beach. She held it for a long while and did not say anything.
+> **14** "This," said Tirzah, "is heavy."
+> **15** Then all of them wanted to hold it, and they passed it from hand to hand in the dark, and they laughed until it
+> hurt, which was also new.
+
+- **Nobody flees anything**: they leave because they are curious (the owner: an extension, never an opposition).
+- **Their kinds are chosen**, by the sound of the name, as a player's is.
+- ⭐ **Verse 12 is AI's place in the book [DECIDED — the owner: "verse 12 stays"]**: some crossed without bodies. They know
+  the name of everything, cannot lift a stone, mean well, and came along with everybody else.
+
 ### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
 
 > **1** There was no sun on that shore, because no one had arranged for one yet.
