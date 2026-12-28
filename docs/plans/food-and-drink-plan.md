@@ -2939,5 +2939,72 @@ call*, sanitation.md § *The keepers*, persistence.md § *Who keeps what*, lint-
 
 ## Drive record
 
+⛔ **No record yet.** All 36 steps have passed as written (2026-12-28), a few at a time, on worlds booted from `reset:db` at `974daa0f4d` and `37ff35e6cc`; the one
+run from end to end, at `974daa0f4d`, had thirteen reds (2, 16, 18, 19, 21, 23, 27–30, 32, 35, 36), all since green. The full run for the record is on the merged code (hotfix !939, wearables). What follows is for whoever makes it.
+
+**How to run it.** `pnpm --filter @saxonberg/server reset:db`, then
+`WIRE_PORT=2013 WIRE_BOOT=1 WIRE_KEEP_WORLD=1 WIRE_BOOT_TIMEOUT=2400000 pnpm wire food-and-drink.dirty > <log> 2>&1`. A boot is 3 to 14 minutes and the run
+about 70 on a quiet box (load under 5); at load 20 a jump of a game day is over ten minutes. One step again on the world it leaves:
+`WIRE_PORT=2013 WIRE_REUSE=1 WIRE_KEEP_WORLD=1 WIRE_KEEP_LITTER=1 pnpm wire food-and-drink.dirty -t '^.*step 23 '` (without `WIRE_KEEP_LITTER` each run
+begins and ends with minutes of clearing away characters). Every line typed and read is in the log after `[food]`. `FOOD_B2=1` on the same command
+is the run that must fail every line of every step; it has not been made since the steps changed.
+
+**What costs over a minute, and why:** 21, 24, 26 and 34 eat real meals (four to five minutes each, the dial's own); 16, 22, 23, 26, 28, 31, 33, 34 and 35 move the
+clock hours or a day; 2 mills by hand and rests between; 19 seats two newcomers and restocks the bar for each; 32 waits for Stew to bake.
+
+**What the file's header does not say:**
+- ⚠ The founder is a body. Jumped clock starves it, and a command it sends as it dies is never answered: that was every *no dispatch-response* here. Use the file's `jump` and
+  `untilHour`, which feed it, never `advanceWorldClock`.
+- A prompt's id is `prompt.promptId`; read wrong, a question looks like a hang. A dismissal arrives as a prompt too.
+- `fundedAccount` leaves the founder standing at the bank. An `eval` on a body answers only from ground its reader holds, so each step begins in the hall.
+- An act's last line comes after `awaitActivity`; `say` waits for it.
+- A founder may shift things (`aside`) and may not do away with them. A dish handed over full is not *used* unless its data says `soiled: true`.
+- Bare `look` shows whatever is in focus, and `look here` the room. A pail of water does not lend `wash`, though its help names a pail; a butt, a basin and a shore do.
+- The bar's regulars have no money on the first evenings, so step 23 goes to the first evening somebody can pay. A world many game days old has tired, thirsty and dead staff: 23
+  and 32 want a fresh one.
+
+**Settled on a quiet world.** `heat pot` with no fire lit is refused (*There's no fire here hot enough to work a cook pot in.*), on a clean boot, in the cookhouse. `job complete`
+never hung: 24 of them, the slowest 3.5 s. The one that did was in a soak whose founder went days unfed.
+
+**What the drive found, and what was done** (each with a test): `2bd301a28c` a burnt dish looks it, a stew takes wine, a pot is told what went in · `332a31c268` tomatoes, potatoes,
+*Fried potatoes don't*, R26's counts, a jug its milk froze in is not empty · `b5289c8ea8` a melt banks by time · `974daa0f4d` a thing lifted off the fire unread had never been
+on it (boiled river water still made you ill), a block in a jug thaws when the jug is looked at, *too full to eat the hearty stew* and not *a bowl* · `37ff35e6cc` people are born
+liking a dish or not: five newcomers in a row had read the tasting flight in the same four words.
+
+⛔ **For the owner to read, not changed:** milk in a jug reads *It holds white and faintly warm*, straight out of the cold · a malt sack full of malt is still *an empty malt sack* ·
+a stranger reads *Stew walks in from the north. Steward 6 sets a red pizza down …* · a pot being filled says nothing of what is in it.
+
+**The 26 bar lines, first census against the last** (`before`, `after-review-3`; the drive's fixes moved neither: its taster is asked about a food and not a dish). On the tongue:
+
+| drink | first census | last | liking |
+|---|---|---|---|
+| Martini | barely bitter, barely sour | barely bitter, barely sour, burning on the way down | 0.76 → 0.79 |
+| Gin & tonic | clearly sweet, faintly bitter | clearly sweet, faintly bitter, faintly fizzy | 0.70 → 0.79 |
+| Negroni | strongly bitter, clearly sweet, faintly sour | strongly bitter, clearly sweet, faintly sour, warming (nose: faintly of herbs) | 0.72 → 0.82 |
+| Tom Collins | clearly sour, clearly sweet | clearly sour, clearly sweet, faintly fizzy | 0.93 → 0.98 |
+| Gimlet | clearly sweet, strongly sour | clearly sweet, strongly sour, warming | 0.78 → 0.79 |
+| Vodka soda | barely salty | fizzy | 1.00 → 0.91 |
+| Moscow mule | clearly sweet, clearly sour | clearly sweet, clearly sour, faintly fizzy | 1.00 → 1.00 |
+| Cosmopolitan | strongly sour, clearly sweet, barely bitter | strongly sour, clearly sweet, warming | 0.90 → 0.90 |
+| Screwdriver | clearly sweet, clearly sour | the same | 0.99 → 1.00 |
+| Old fashioned | clearly sweet, faintly bitter | clearly sweet, faintly bitter, warming | 0.73 → 0.78 |
+| Whiskey sour | strongly sour, clearly sweet | strongly sour, clearly sweet, warming | 0.91 → 0.96 |
+| Manhattan | clearly sweet, faintly bitter, faintly sour | clearly sweet, faintly bitter, faintly sour, burning on the way down | 0.85 → 0.89 |
+| Whiskey ginger | clearly sweet | clearly sweet, faintly fizzy | 1.00 → 1.00 |
+| Daiquiri | strongly sour, clearly sweet | strongly sour, clearly sweet, warming | 0.82 → 0.83 |
+| Mojito | strongly sour, faintly sweet | strongly sour, faintly sweet, faintly fizzy, faintly cool | 0.79 → 0.86 |
+| Dark & stormy | clearly sweet | clearly sweet, faintly fizzy | 0.98 → 1.00 |
+| Cuba libre | clearly sweet, faintly bitter, barely sour | clearly sweet, barely bitter, barely sour, faintly fizzy | 0.95 → 0.99 |
+| Margarita | strongly sour, clearly sweet, barely bitter | strongly sour, clearly sweet, warming | 0.80 → 0.79 |
+| Paloma | clearly sweet, clearly sour, faintly bitter | clearly sweet, clearly sour, faintly fizzy | 0.90 → 0.96 |
+| Aperol spritz | strongly bitter, faintly sweet, faintly sour | strongly bitter, faintly sweet, faintly sour, fizzy | 0.67 → 0.81 |
+| Coffee | strongly bitter, faintly sour | the same | 0.06 → 0.06 |
+| Pint | clearly bitter, barely sweet, barely sour | the same | 0.26 → 0.27 |
+| Glass of red | clearly sour, barely bitter | clearly sour, faintly dry, warming | 0.72 → 0.75 |
+| Glass of white | clearly sour, barely bitter | clearly sour, barely bitter, warming | 0.72 → 0.77 |
+| Glass of sparkling | clearly sour, barely bitter | clearly sour, fizzy, warming | 0.72 → 0.83 |
+| Soft drink | clearly sweet, faintly bitter, barely sour | clearly sweet, faintly bitter, fizzy | 0.83 → 0.90 |
+
+
 *(appended at build time)* — the blocking drive's output step by step, what each found, the flavor census's
 before/after for the 26 bar lines, and the soak drive's name for the lane (`food-and-drink.soak.dirty.wire.test.ts`).
