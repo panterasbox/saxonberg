@@ -316,6 +316,14 @@ export class AppBootstrap {
     // and cheap in every environment; nothing fires it if no producer runs.
     DiagnosticApi.startRouter();
 
+    // ⭐ Nobody is let in until the places the boot is standing up have stood
+    // (owner, 2026-12-28; #303, #68). The roster pass brings up the houses
+    // and what they reach, their kept goods one by one; a person who woke in
+    // one of them the moment the doors opened waited 21 s for it. The world
+    // is still closed and its clock still held, so nobody acts in a room
+    // half laid down, and the port still answers with the maintenance page.
+    await AppBootstrap.placesStood();
+
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.
     // The clock starts with it: it held at its restored instant through the
@@ -375,6 +383,34 @@ export class AppBootstrap {
     // ⭐ Following master: inert unless `SAXONBERG_FOLLOW`
     // names a ref. After the boot row, so its first look reads this boot.
     MasterFollower.get().boot();
+  }
+
+  /**
+   * The longest the doors wait for a place, ms. The launch world's take about
+   * 20 s on a quiet development box (sweep-2 plan, § Drive record); a slower
+   * machine has several times that, and one place that never finishes keeps
+   * everybody out for no longer. Far inside the ten minutes the box's
+   * `update.sh` gives a restart.
+   */
+  private static readonly PLACES_LIMIT_MS = 120_000;
+
+  /** Wait for the places being stood up; name what is late in the log and to whoever keeps it. */
+  private static async placesStood(): Promise<void> {
+    const from = Date.now();
+    const { stood, late } = await ExecutionContextApi.runAsSystem('boot', () =>
+      StuffApi.settled(AppBootstrap.PLACES_LIMIT_MS),
+    );
+    const took = `${((Date.now() - from) / 1000).toFixed(1)} s`;
+    console.info(`AppBootstrap: the places stood in ${took}${stood.length > 0 ? ` — ${stood.join(', ')}` : ''}`);
+    if (late.length === 0) return;
+    console.warn(`AppBootstrap: the doors open without ${late.join(', ')} — not stood after ${took}`);
+    for (const path of late) {
+      await DiagnosticApi.record({
+        path,
+        severity: 'error',
+        message: `the world opened without it: it was still being stood up ${took} into the wait. Whoever goes there waits for it.`,
+      }).catch((err: unknown) => console.error(`AppBootstrap: the keeper of ${path} was not told:`, err));
+    }
   }
 
   /**

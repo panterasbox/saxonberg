@@ -993,6 +993,44 @@ export class StuffApi {
   }
 
   /**
+   * ⭐ Wait until the places being stood up have stood: every singleton whose
+   * establishment is under way, and whatever those go on to bring up. The
+   * boot asks it before anybody is let in — a person waking in a place still
+   * being laid down waited for each of its goods (#303) — and it knows no
+   * place by name: what is under way is what is waited for.
+   *
+   * It is over when nothing has been under way for {@link StuffApi.QUIET_MS}
+   * (a hand is fetched one step after the room he is due in stands), or at
+   * `limitMs`, whichever is sooner. `late` names what had not stood by then,
+   * and goes on standing up; it is empty when everything has.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot'))
+  public static async settled(limitMs: number): Promise<{ stood: string[]; late: string[] }> {
+    const until = Date.now() + limitMs;
+    let atLimit: NodeJS.Timeout | undefined;
+    const limit = new Promise<void>((done) => (atLimit = setTimeout(done, limitMs)));
+    const seen = new Set<string>();
+    let quietAt = Date.now() + StuffApi.QUIET_MS;
+    while (Date.now() < Math.min(until, quietAt)) {
+      const under = [...this.#pendingSingletons];
+      if (under.length === 0) {
+        await new Promise((done) => setTimeout(done, 25));
+        continue;
+      }
+      for (const [path] of under) seen.add(path);
+      // One that fails has its own caller to tell; here it is only over.
+      await Promise.race([Promise.allSettled(under.map(([, p]) => p)), limit]);
+      quietAt = Date.now() + StuffApi.QUIET_MS;
+    }
+    clearTimeout(atLimit);
+    const late = [...this.#pendingSingletons.keys()];
+    return { stood: [...seen].filter((path) => !late.includes(path)), late };
+  }
+
+  /** How long nothing may be under way before {@link StuffApi.settled} calls the world stood. */
+  private static readonly QUIET_MS = 500;
+
+  /**
    * May the current chain wait for `path`'s establishment? Not from inside
    * it (it would wait on itself), and not when that establishment is —
    * directly or through others it waits on — waiting on this chain's own.
