@@ -502,7 +502,9 @@ export class VoteLogic extends ApiLogic {
    * The roll itself ({@link rollOf}) — read by the counts inside this logic
    * too, and as it stood at a real instant (epoch ms) for a vote that is
    * closed late (#319). ⚠ A group keeps no dates, so its roll is always as
-   * it is now.
+   * it is now — which is the roll at the close, because the floor counts
+   * what ended while the server was down before anybody can join or leave
+   * (`FloorApi.catchUp`) and is woken for what ends while it is up.
    */
   private async readRoll(roll: RollRef, atMs?: number): Promise<RollMember[]> {
     const source = roll.source;

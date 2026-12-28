@@ -215,7 +215,11 @@ instant, a seat's read off its appointments' dates (game time, each asked for
 the real instant it fell at: `WorldClockApi.realAt`). ⭐ The close, the ledger's
 lines and a stage are all on `WorldClockApi.wallNowMs()`, the one real clock.
 The vote keeps the instant (`rollAt`), never the roll. ⚠ A group keeps no
-dates, so a group's roll is read as it is when the vote is counted. It then
+dates, so a group's roll is read as it is when the vote is counted. That is
+its roll at the close all the same: the floor is woken for a close while the
+server is up, and counts what ended while it was down before anybody can join
+or leave ([floor.md](./floor.md) § Reconcile on read). A winner whose account
+closed while the vote was open is not seated: nominations open again. It then
 counts (`RankedCount`, floor D46): each round every ballot stands behind its highest-ranked answer
 still in; more than half of the weight still standing wins; else the
 least-weighted answers drop together; answers left all level are **tied**;

@@ -39,6 +39,7 @@ import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
 import { BankingApi } from '../mud/api/banking';
+import { FloorApi } from '../mud/api/floor';
 import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
@@ -275,6 +276,19 @@ export class AppBootstrap {
     // (`reserve supply`, and the log). Before the roster pass, whose wages
     // move coin while it reads.
     await ExecutionContextApi.runAsSystem('boot', () => BankingApi.bootAudit());
+
+    // ⭐⭐ The floor catches up (#319) — what ended while the server was down
+    // is counted HERE, while no person can act: a guild's vote is weighed by
+    // its members, and a group keeps no date for when one came. It also arms
+    // each body's wake, which no process carries over. A sequencer line, not
+    // a boot entry (P2): the bodies are other packs' documents, and nothing
+    // stays resident for it.
+    const floorsFrom = Date.now();
+    const floors = await ExecutionContextApi.runAsSystem('boot', () => FloorApi.catchUp());
+    console.info(
+      `FloorApi: ${floors.length} bodies with something under way caught up in ${Date.now() - floorsFrom} ms` +
+        `${floors.map((f) => ` · ${f.body} ${Math.round(f.tookMs)} ms${f.failed !== null ? ', FAILED' : ''}`).join('')}`,
+    );
 
     // The IMMEDIATE employment roster pass — on-shift state must be
     // correct at boot. A deliberate POST-MANIFEST sequencer line (not a

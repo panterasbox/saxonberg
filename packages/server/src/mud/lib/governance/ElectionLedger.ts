@@ -125,6 +125,19 @@ export interface AttestedEvent {
   atS: number;
 }
 
+/**
+ * ⭐ The seat this election filled fell vacant (sweep-2 review): its holder
+ * closed their account. What was decided stays on the record; the house
+ * chooses again (constitution III.5) in a new election.
+ */
+export interface VacatedEvent {
+  kind: 'vacated';
+  /** Who held it — the subject of the seating it ends. */
+  subject: string;
+  atS: number;
+  why: 'account-closed';
+}
+
 /** What has happened in an election. */
 export type ElectionEvent =
   | StoodEvent
@@ -137,7 +150,8 @@ export type ElectionEvent =
   | CountedEvent
   | ReopenedEvent
   | SeatedEvent
-  | AttestedEvent;
+  | AttestedEvent
+  | VacatedEvent;
 
 /** An election's record, as its document holds it. */
 export interface ElectionRecord {
@@ -402,6 +416,24 @@ export class ElectionLedger {
     return [...out.values()];
   }
 
+  /**
+   * ⭐ What the record's card says of it, derived from its events at each
+   * filing: whether it is still under way, and whose leaving would change it —
+   * who stands, then who holds the seat it filled (nobody once vacated).
+   */
+  public card(): { open: boolean; people: string[] } {
+    const seated = this.last('seated');
+    if (seated === null) return { open: true, people: this.candidates().map((c) => c.subject) };
+    const left = this.record.events.some((e) => e.kind === 'vacated' && e.subject === seated.subject);
+    return { open: false, people: left ? [] : [seated.subject] };
+  }
+
+  /** Did `subject` stand and then leave? One whose account closed while the vote was open did (sweep-2 review). */
+  public hasLeft(subject: string): boolean {
+    const last = this.record.events.filter((e) => (e.kind === 'stood' || e.kind === 'withdrew') && e.subject === subject).at(-1);
+    return last?.kind === 'withdrew';
+  }
+
   /** A candidate's latest statement (the empty string for none). */
   private statementOf(subject: string): string {
     const stood = this.record.events.filter((e): e is StoodEvent => e.kind === 'stood' && e.subject === subject).at(-1);
@@ -437,7 +469,8 @@ export class ElectionLedger {
       e.kind === 'counted' ||
       e.kind === 'reopened' ||
       e.kind === 'seated' ||
-      e.kind === 'attested'
+      e.kind === 'attested' ||
+      e.kind === 'vacated'
     );
   }
 }

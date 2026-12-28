@@ -12,6 +12,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { PlayerApi } from '../../../../api/player';
 import { PersistApi } from '../../../../api/persist';
 import { CompactApi } from '../../../../api/compact';
+import { FloorApi } from '../../../../api/floor';
 import { ConnectionApi } from '../../../../api/connection';
 import { GroupApi } from '../../../../api/group';
 import { ZoneApi } from '../../../../api/zone';
@@ -45,6 +46,7 @@ beforeEach(() => {
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
   vi.spyOn(CompactApi, 'vacateSeatsOf').mockResolvedValue(1);
+  vi.spyOn(FloorApi, 'vacateSeatsOf').mockResolvedValue(1);
   vi.spyOn(ConnectionApi, 'endSessions').mockImplementation(async (userId, notice) => {
     ended.push({ userId, notice });
     return 1;
@@ -83,8 +85,10 @@ afterEach(() => vi.restoreAllMocks());
 describe('PlayerApi.closeAccounts (front-page D15)', () => {
   it('⭐ leaves no account, link or per-player row; seats, titles and money go first', async () => {
     const r = await atTheDoor(() => PlayerApi.closeAccounts(['u1'], 'account closed'));
-    expect(r).toMatchObject({ accounts: 1, characters: 2, offices: 1, seats: 1, titles: 1, balances: 1, sunkMinor: 400 });
+    expect(r).toMatchObject({ accounts: 1, characters: 2, offices: 2, seats: 1, titles: 1, balances: 1, sunkMinor: 400 });
     expect(CompactApi.vacateSeatsOf).toHaveBeenCalledWith(['p1', 'p2']);
+    // The seats a house elected them to are the floor's to empty, by identity.
+    expect(FloorApi.vacateSeatsOf).toHaveBeenCalledWith(['/platform/agent/Avatar/p1', '/platform/agent/Avatar/p2']);
     expect(GroupApi.dropMember).toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/p1');
     expect(GroupApi.dropMember).not.toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/other');
     // Up the tree: nothing above it, so the treasury.

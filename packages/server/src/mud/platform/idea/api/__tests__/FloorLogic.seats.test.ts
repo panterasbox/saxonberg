@@ -59,8 +59,13 @@ function replay(house: string): string | null {
   const records = (db.all(Collections.Documents) as Array<{ kind: string; path: string; data: { n: number; events: ElectionEvent[] } }>)
     .filter((d) => d.kind === 'election' && d.path.startsWith(`${BODY}/elections/${house}/`))
     .sort((a, b) => a.data.n - b.data.n);
-  let latest: { subject: string; atS: number } | null = null;
-  for (const r of records) for (const e of r.data.events) if (e.kind === 'seated' && (latest === null || e.atS >= latest.atS)) latest = { subject: e.subject, atS: e.atS };
+  let latest: { subject: string | null; atS: number } | null = null;
+  for (const r of records) {
+    for (const e of r.data.events) {
+      if (e.kind === 'seated' && (latest === null || e.atS >= latest.atS)) latest = { subject: e.subject, atS: e.atS };
+      if (e.kind === 'vacated' && latest?.subject === e.subject) latest = { subject: null, atS: latest.atS };
+    }
+  }
   return latest?.subject ?? null;
 }
 
@@ -113,6 +118,19 @@ describe('floor.seatHolder — every way a seat fills or empties', () => {
     // A record gone takes its seating with it.
     await asModule(FLOOR, () => DocumentApi.deleteKept('election', `${BODY}/elections/capital/2`));
     expect(await holder()).toBe(WREN);
+    await agrees();
+  });
+
+  it('⭐⭐ vacated on the record: a cold replay says vacant too, and a later election seats again', async () => {
+    const left: ElectionEvent[] = [seated(WREN, 10), { kind: 'vacated', subject: WREN, atS: 20, why: 'account-closed' }];
+    await file('capital', 1, left);
+    expect(await holder()).toBeNull();
+    await agrees();
+    await file('capital', 2, [seated(ASH, 30)]);
+    expect(await holder()).toBe(ASH);
+    // Filed again, the old record empties nobody else's seat.
+    await file('capital', 1, left);
+    expect(await holder()).toBe(ASH);
     await agrees();
   });
 

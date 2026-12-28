@@ -39,6 +39,7 @@ import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
+import { FloorApi } from '../../../api/floor';
 import { GroupApi } from '../../../api/group';
 import { ConnectionApi } from '../../../api/connection';
 import { SecurityApi } from '../../../api/security';
@@ -741,6 +742,8 @@ export class PlayerLogic extends ApiLogic {
     // Offices: the seats its characters held go vacant (a seat held by rule
     // has no row, so the write leaves it alone).
     report.offices += await CompactApi.vacateSeatsOf(all.map((i) => i.pid));
+    // An elected seat is its body's own record: the house may elect again.
+    report.offices += await FloorApi.vacateSeatsOf([...keys]);
     // Group member rows (committee seats), one query for every identity.
     if (keys.size > 0) {
       for (const group of await GroupApi.groupsOf([...keys])) {
