@@ -545,3 +545,9 @@ Every shop has its own machine and no machine has a person behind it — the str
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
 3. The clerks' cast, if clerk work ever comes to Market Street (§ 6j).
+4. **Market Street has no floor** (2026-12-27, found in review of wearables !933; the owner: *"it probably does need some
+   kind of floor"*). No row under it states one, so the game falls back to the outdoor default and takes the street for
+   **bare earth**: it can muddy a bare foot, and a look at the ground is of soil. § 6o's street is *grey slabs*, so the
+   likely answer is one line on `place/kind/street.yaml`, `floor: { material: <a grey stone>, worked: true }`, with no
+   word of the prose changed. Open: which stone. The same goes for the alley. ⚠ The slabs are flawless on purpose (*no cracks
+   to speak of*), so no loose cobbles and no hazards come with it.
