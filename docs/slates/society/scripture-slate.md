@@ -1022,3 +1022,28 @@ Added because everybody in the six books works and almost nobody plays.
 | **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
 | **I Told You So** *(working name)*: you were right, and it did nobody any good | *The Cistern* | ahead of the game: the engine cannot judge a warning |
 | The Slight | *The Cistern* | shipped |
+
+## Reuse ledger for the plan (2026-12-28)
+
+From a survey of the code at `3eebf88845`. The plan accounts for every row.
+
+| what the build needs | what already does it | reuse, or new |
+|---|---|---|
+| a text with numbered parts whose numbers never move | the `law` kind: articles, provisions, ids never reused, a paper template | reuse the shape; the Constitution must be readable as a text without a second copy of its words |
+| paper frozen on the day it was made | `edition`, `DocumentApi.freezeEdition`, a `Book`'s leaves bound to an edition | reuse; an edition is a flat list of pages today, so finding *Kings 14* in it is new |
+| rendering a document as pages | `DocumentApi.pagesOf` and a kind's paper template | generalize |
+| one act over paper, notebook and screen | `ReadableMixin.readFor`, `MarkedMixin` | reuse; signs, sheets and screens must not change |
+| closed to a reader who lacks the language | `scriptRefusalFor`, `LinguistMixin.knowsLanguage` | generalize from a thing's marks to a text |
+| handwriting, torn leaves | `Book.leaves`, passages with hands, `TearableMixin` | reuse |
+| an app with per-person state | `App` rows, listings, `CalendarApp`, `ClockApp` | reuse |
+| a page in the client | cards (`CardPayload`), the wiki card | reuse the card; navigation inside it is new |
+| a situation the game cannot detect | none: a `trope` row fails its whole pack without a `plot` | genuinely new, beside the shipped rows, which stay as they are |
+| paid tropes left undisturbed | the digest covers `cast`, `plot`, `repeat` and never the path; the law cites the key | refile freely, never rename a key |
+| a chronicle line that cites a chapter | lines are tagged `trope:<key>` | derive when read; store nothing |
+| a pen that can be handed out | parcel title, `title subdivide`, an organization with an appointing office | reuse; `/morality` has no title claim |
+| a shelf that follows the main room | `FixtureMixin` `seatIn` the lounge's warren (terminal, weapons rack) | reuse |
+| findable only once public | `published` on a parcel | reuse |
+
+⚠ `lint:tropes` refuses any pack that names `morality-commons`, so a chapter's citation is checked by a gate of its own ·
+`lint:folders` allows 25 files in a folder · the wiki guide `who-you-become.md` says every trope can be read ·
+[paper.md](../../subsystems/paper.md) still says the kinds are a closed table, which is stale.
