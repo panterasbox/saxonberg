@@ -415,6 +415,7 @@ async function inBoots(s: Session, size: string): Promise<void> {
 async function groundAfter(s: Session, sky: 'clear' | 'rain', lies: RegExp): Promise<string> {
   expectOk(await s.cmd(`testharness weather-pin ${sky}`));
   let floor = squash(await s.prose('look floor'));
+  if (!lies.test(floor)) await mareWatered();
   for (let i = 0; i < 4 && !lies.test(floor); i++) {
     await advanceWorldClock('2h');
     floor = squash(await s.prose('look floor'));
@@ -491,6 +492,15 @@ async function cared(wiz: Session, ...rows: string[]): Promise<void> {
     for (const need of ['satiation', 'hydration', 'sleep']) expectOk(await wiz.cmd(`testharness pool #${id} ${need} 100`));
     await ev(wiz, `(${byId(id)}.emptyUnseen(), 1)`);
   }
+}
+/**
+ * The mare is fed and drinks before the hours go by: what is left on her hoof is looked at after the
+ * restart, at the other end of the file, and unwatered she is dead inside eighteen hours.
+ */
+async function mareWatered(): Promise<void> {
+  const wiz = await Session.open(uniqueHandle('wear-trough'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
+  if (await ev<boolean>(wiz, `StuffApi.findAllByTemplatePath('${MARE}').some((m) => m.isAlive())`)) await cared(wiz, MARE);
+  wiz.close();
 }
 /** The words of `look`, without what is under the rule. */
 const shape = async (s: Session, what: string): Promise<string> => {
@@ -1598,6 +1608,7 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
         await who.cmd('stand');
       }
     };
+    await mareWatered();
     await up();
     const aloud = await night();
     expect(aloud.mine).toMatch(new RegExp(`Your phone rings: ${aloud.hour}\\. You wake\\.`));
