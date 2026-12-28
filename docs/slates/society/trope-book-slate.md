@@ -145,6 +145,16 @@ a third.
 - **Can the game see it? Half.** Helping with an accident ships (Covering for Someone). Telling needs the wider `tell`
   that *The Coat* needs ([npc-behavior-slate](../engine/npc-behavior-slate.md)).
 
+### The Slight
+*Somebody you think does not matter is standing in front of you.*
+- **Heard before:** the rich man and Lazarus (Luke 16:19–31) · Odysseus come home as a beggar · hosting angels unawares
+  (Hebrews 13:2) · the dying monastery told that one of its monks is holy, and not which.
+- **The choice:** nobody important is watching.
+- **How it ends:** you never think of it again · they were somebody · **they were nobody, and it still mattered** · it is
+  done to you · they never noticed, and you did.
+- **Told in:** Prophets 2.
+- **Can the game see it? Half.** Being rude to someone ships (The Slight). Learning later who they were does not.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·

@@ -557,6 +557,28 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
 > **17** And for the first time in eleven years Huldah had nothing to say.
 > **18** They kept this: *If you know the path, say so.*
 
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Queen Adah a halfling named Peninnah kept the best inn on the road.
+> **2** One wet night an old orc came to the door in a sack and asked for a bed. Peninnah put her out with the mule.
+> **3** In the morning the old orc was gone, and there was a wizard's pen lying in the straw.
+> **4** Then Peninnah knew that she had put an archwizard out with the mule. She was frightened, and she told everyone.
+> **5** After that no one in that town took any chances. Every beggar was given a bed by the fire. They called the tinker
+> "sir."
+> **6** A man who had been asking for a coat for nine years was given four in one day.
+> **7** They asked strangers their names, and they remembered them, in case.
+> **8** This went on for a year, and people came from a long way off to stay there. The inn took in four hundred
+> zorkmids.
+> **9** Then the old orc came back up the road. The whole town went out to meet her, and Peninnah knelt down in the mud.
+> "Forgive us, archwizard," she said.
+> **10** "I am not a wizard," said the orc. "I sell pens."
+> **11** No one said anything for some time.
+> **12** Then it began to rain, and Peninnah picked up the old orc's bag. "You had better come in," she said.
+
+- **Trope:** *The Slight*. They did it for the wrong reason for a year, and by the end it had stopped being the reason.
+
+**Chapter 4, against its skeleton:**
+
 - **Changed from the skeleton:** the story stands on dairying, and **the cheese makes it everybody's fault**: the leak
   made something good that sold, and the prophet was its seller. Verse 5 hides the failure behind the golems' extra work.
 - **Content it asks for:** goats on light-wet grass, luminous milk and cheese.
