@@ -306,6 +306,29 @@ one good person.
 - **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
   who does not need to be interpreted.
 
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the ninth year that Tirzah judged, Zebulun was old. He still went up to the spring every morning, although
+> there were younger people to do it, and he took the long way.
+> **2** He could not carry a full bucket anymore. So he came down with it half full, and the lid was off, and he poured it
+> into the great bowl in front of everyone and said, "That is all I could carry."
+> **3** He said this every day. The children learned to say it with him.
+> **4** Then came a winter morning when there was no smoke from Zebulun's house.
+> **5** The dwarves to the north saw it, and they went. The elves to the south saw it, and they went. The trolls to the
+> east did not stop to put on their boots.
+> **6** No one said that someone else was closer. They all met in the road, and there were sixty of them.
+> **7** He was in his chair, and the drake was in his lap. He had died in the night.
+> **8** Tirzah took his bucket from beside the door, and she went up to the spring alone.
+> **9** "He is late," said the hydra. And Tirzah told it, and all seven heads looked down at the water.
+> **10** She filled the bucket half full, because that was his measure, and she carried it down with the lid off.
+> **11** She poured it into the bowl in front of everyone. "That is all I could carry," she said.
+> **12** She kept the bucket.
+
+- **It answers Crossing 3 and Wandering 5**: the half bucket, now said aloud, and a valley that does not wait. *The long
+  way* is Psalm 14's.
+- ⚠ **The bucket on Tirzah's head in chapter 9, and given to Jabez, is this one.** The text never says so; leave it for
+  readers to find.
+
 ### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 4 **[APPROVED 2026-12-27: the owner, "save them both"]**
 
 > **1** There was a gnome named Merab who made soup, and it was the best soup in the valley.
