@@ -3,7 +3,7 @@
  * after merge, never in a blocking run). The span twin of
  * `field-population.dirty.wire.test.ts`, split per testing.md § The soak lane
  * (2026-10-30). It carries the blocking drive's flow and keeps the spans in
- * place — the drive is a growing season on the home field — sown in spring (day 80), the bench read a fortnight on, a dry week by the day, and the cut at summer's end in ten-day jumps; the staged twin of each span is in the blocking file.
+ * place — the drive is a growing season on the home field — sown in spring (day 80, the date staged by `stageSeason`), the bench read a fortnight on, a dry week by the day, and the cut at summer's end in ten-day jumps; the staged twin of each span is in the blocking file.
  *
  * The field-population build's drive — a field made of parts
  * (the field-population drive script, 13 steps; its requirements doc retired at the merge), against a booted
@@ -50,6 +50,8 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   dress,
 } from '../src/harness';
 
@@ -86,7 +88,10 @@ const BYRE = '/world/terminus/country/hearts-delight/dairy/place/byre';
 const STORE = '/world/terminus/city/general-store/shop-floor';
 const SQUARE = '/world/terminus/city/market/square';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
-/** Where a watering can lies to be picked up (the store sells none). */
+/**
+ * Where a watering can lies to be picked up (the store sells none). ⚠ Always
+ * by its whole name: a bare `can` binds the hand's own canvas shoes (#372).
+ */
 const CANS = [
   '/world/terminus/city/goods-yards/rubber-works/place/ground/stove-house',
   '/world/terminus/hills/hinkley-hills/house/yard',
@@ -397,6 +402,10 @@ async function onShift(): Promise<void> {
 }
 
 beforeAll(async () => {
+  // ⭐ The sowing date is STAGED, before anybody is made (#385): eighty days
+  // climbed six hours at a time were 320 settles, and 6a spent its whole
+  // limit on them. The span under test starts at the sowing.
+  await stageSeason(SOW_DAY, SOW_DAY + 1);
   handle = uniqueHandle('fieldpop');
   expert = uniqueHandle('fieldexp');
   const k = await Session.open(handle, { startLocation: BANK_HALL });
@@ -425,7 +434,7 @@ beforeAll(async () => {
   // wallet is on the corpse (`buy sickle` → no means of payment) and a
   // shade cannot `drink` (sweep-1's death log found the cold deaths).
   await dress(p);
-}, 600_000);
+}, SEASON_STAGE_TIMEOUT_MS + 600_000);
 
 afterAll(() => {
   p?.close();
@@ -458,8 +467,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     await doing(p, 'draft 1');
     await doing(p, 'go field');
     await doing(p, 'move college herd to back paddock');
-    await act(p, 'return cow');
     await doing(p, 'go yard');
+    // The head stands where it was drafted: in the yard, not the field.
+    await act(p, 'return cow');
     await goTo(STORE);
     await doing(p, 'buy sickle');
     // Two hands: the sickle rides in a pocket until harvest, so the sacks,
@@ -557,7 +567,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — the bench, read by field', () => 
     note(`bench fields: top end ${top} · middle ${middle} · lane end ${lane}`);
     expect(top, 'the top end reads poorer than the middle').toBeLessThan(middle);
     expect(top, 'the top end reads poorer than the lane end').toBeLessThan(lane);
-  }, 1_800_000);
+  }, 3_600_000); // a fortnight walked: about sixty jumps
 
   it('2. the same field, the same moment: the novice reads less, never a different truth', async () => {
     // Back to back, no clock between: an untrained handle and an expert.
@@ -636,7 +646,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — the bench, read by field', () => 
     for (const where of CANS) {
       if (can) break;
       await goTo(where);
-      can = refusedFor((await act(p, 'get 1 can')).r) === null;
+      can = refusedFor((await act(p, 'get "watering can"')).r) === null;
     }
     expect(can, 'a watering can in hand').toBe(true);
     await goTo(BENCH);
@@ -656,7 +666,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     for (let d = 0; d < 6; d++) {
       await dryTo({ 'gate-end': 0.1 });
       await goTo(YARD);
-      await doing(p, 'fill can from trough');
+      await doing(p, 'fill "watering can" from trough');
       await goTo(HOME_FIELD);
       const { r, said } = await act(p, 'water trial');
       if (refusedFor(r) !== 'already-wet') expect(refusedFor(r), said).toBeNull();
@@ -716,7 +726,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
 
   it('9. compost at the far side: the reply states the kilograms, the far side alone is fed', async () => {
     // Two free hands for the sack: the can and the pail are done with.
-    for (const t of ['can', 'pail']) await act(p, `drop ${t}`);
+    for (const t of ['"watering can"', 'pail']) await act(p, `drop ${t}`);
     await goTo(STORE);
     await doing(p, 'buy "compost sack"');
     await goTo(HOME_FIELD);
@@ -839,7 +849,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     const neglected = await cut('the far side');
     note(`grades: the gate end ${kept} · the far side ${neglected}`);
     expect(GRADES.indexOf(kept), 'the kept field grades better').toBeGreaterThan(GRADES.indexOf(neglected));
-  }, 7_200_000);
+  }, 21_600_000); // in ear to ripe: a hundred days and more, four jumps each
 });
 
 /* ═══════════════════ Stage D — what did not change ═══════════════════ */
