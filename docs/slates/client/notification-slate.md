@@ -277,3 +277,10 @@ delivery surface is queried. Where that lands is the reorg's business.
 | headlines and alerts | `Release` documents, `PressApi.recent`, the publisher's appointing authority | reuse; read since last seen, never one write per player |
 | standing news | `StandingLogic.accountChanged`, `grantDeed` | a producer at the points that already re-answer a holder |
 | a barred account's notices | `Login.enter` reads the court's owed notices by account | must keep working with no body |
+| the phone's list for any app | `App` hooks (`onReached`), `HasLine.alert` (rings, remembers nothing), an app's own state | genuinely new: a kept list on the line; Messages and Calendar are its first two apps |
+| read-only channels | the chat slate's `postPermission` (designed, unbuilt); `chat anonymity` is the shape of a holder's channel setting | build the design |
+| the game posting to a channel | the floor's and the court's crawl lines and their events | reuse the lines and events; the poster is the holding office |
+| a personal log | `MudlogApi` (levels, categories, the recipient from the running command) | generalize: keep this session's lines. ⚠ The command input echo shares its topic and is not log |
+| a broken command's reference | `CommandApi.reportFailure`, the `diagnostics` record | reuse the record's id; the log line carries what this person may see |
+| a saved log | documents under a home | a kind of its own only if no shipped kind fits |
+| the bell and its card | `CardApi.open`, `opens_card:`, `SocialNotificationsPanel`, the client-shell's no-bell rule and the tests asserting it | reuse; retire the rule and its two assertions |
