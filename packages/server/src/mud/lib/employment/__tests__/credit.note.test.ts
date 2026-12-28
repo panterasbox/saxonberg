@@ -44,6 +44,7 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  onceAfterRead,
   seedRow,
 } from "../../banking/__tests__/banking-test-harness";
 // The counter mechanism is kernel substrate; the instanceable twin is
@@ -480,5 +481,88 @@ describe("the Arrival Note and the standing facility", () => {
     expect(loans).toHaveLength(1);
     expect(loans[0]?.rung).toBe(2);
     expect(col("bank_ledger").size).toBeGreaterThan(0);
+  });
+
+  /** A member with an account and what the treasury holds for them. */
+  async function unclaimedOf(minor: number): Promise<{ newbie: Hands; acct: string; id: string }> {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const card = makeStuffAtPath(() => new PaymentCard(), `${NEWCOMER}/card`);
+    ContainmentApi.move(card as never, newbie as never);
+    const acct = await as(newbie, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
+    const id = await ContractApi.writeUnclaimed(NEWCOMER, minor);
+    if (!id) throw new Error("nothing written");
+    return { newbie, acct, id };
+  }
+
+  const heldIn = (acct: string): number => asSystem(() => BankingApi.balanceOf(acct)).minor;
+  const eventsOf = async (id: string): Promise<string[]> => (await asSystem(() => ContractApi.eventsFor(id))).map((e) => e.event);
+  const balanced = (): boolean => BankingApi.reconcile(BankingApi.compactCurrency()).balanced;
+
+  it("⭐⭐ two returns at once are paid ONCE what the Treasury held (turns 1)", async () => {
+    const { acct, id } = await unclaimedOf(700);
+    const paid = await Promise.all([ContractApi.reclaimUnclaimed(NEWCOMER), ContractApi.reclaimUnclaimed(NEWCOMER)]);
+    expect(paid.sort((a, b) => a - b)).toEqual([0, 700]);
+    expect(heldIn(acct)).toBe(700);
+    expect((await eventsOf(id)).filter((e) => e === "reclaimed")).toHaveLength(1);
+    expect(balanced()).toBe(true);
+  });
+
+  it("⭐ a payment that fails leaves the property held, and the next return is paid it", async () => {
+    const { acct, id } = await unclaimedOf(700);
+    vi.spyOn(BankingApi, "reclaim").mockRejectedValueOnce(new Error("the ledger is down"));
+    await expect(ContractApi.reclaimUnclaimed(NEWCOMER)).rejects.toThrow(/ledger is down/);
+    expect(await asSystem(() => ContractApi.contractById(id))).toMatchObject({ state: "open", owedMinor: 700, closedAt: 0 });
+    expect(await ContractApi.reclaimUnclaimed(NEWCOMER)).toBe(700);
+    expect(heldIn(acct)).toBe(700);
+  });
+
+  it("⭐ a crash as the money moves, before anything is written after it: the next return is not paid again", async () => {
+    const { acct } = await unclaimedOf(700);
+    const reclaim = BankingApi.reclaim.bind(BankingApi);
+    let posted!: () => void;
+    const moved = new Promise<void>((resolve) => (posted = resolve));
+    // The posting lands and the caller never hears of it: the process is gone.
+    const cut = vi.spyOn(BankingApi, "reclaim").mockImplementation((async (...args: Parameters<typeof reclaim>) => {
+      await reclaim(...args);
+      posted();
+      return new Promise<never>(() => undefined);
+    }) as never);
+    void ContractApi.reclaimUnclaimed(NEWCOMER);
+    await moved;
+    cut.mockRestore();
+    expect(heldIn(acct)).toBe(700);
+    expect(await ContractApi.reclaimUnclaimed(NEWCOMER)).toBe(0);
+    expect(heldIn(acct)).toBe(700);
+    expect(balanced()).toBe(true);
+  });
+
+  it("⭐⭐ two recoveries of one note at once take it ONCE from the balance (turns 1)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const card = makeStuffAtPath(() => new PaymentCard(), `${NEWCOMER}/card`);
+    ContainmentApi.move(card as never, newbie as never);
+    const acct = await as(newbie, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, zm(5000), "harness");
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    const taken = await Promise.all([ContractApi.recoverNote(NEWCOMER), ContractApi.recoverNote(NEWCOMER)]);
+    expect(taken.sort((a, b) => a - b)).toEqual([0, 2000]);
+    expect(heldIn(acct)).toBe(3000);
+    expect((await eventsOf(issued.contractId)).filter((e) => e === "recovered")).toHaveLength(1);
+    expect(balanced()).toBe(true);
+  });
+
+  it("⭐ a wage landing as the note is recovered settles it once: discharged or recovered, never both (turns 1)", async () => {
+    const newbie = makeStuffAtPath(() => new Hands(), NEWCOMER);
+    const card = makeStuffAtPath(() => new PaymentCard(), `${NEWCOMER}/card`);
+    ContainmentApi.move(card as never, newbie as never);
+    const acct = await as(newbie, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, zm(5000), "harness");
+    const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
+    if (!issued.ok) throw new Error("no note");
+    const between = onceAfterRead("contracts", (q) => q.kind === "note", () => ContractApi.recoverNote(NEWCOMER));
+    expect(await ContractApi.onWageLanded(NEWCOMER)).toEqual([]);
+    expect(between()).toBe(true);
+    expect(await eventsOf(issued.contractId)).toEqual(["advanced", "recovered"]);
+    expect(heldIn(acct)).toBe(3000);
   });
 });

@@ -200,26 +200,40 @@ async function saveRecord(record: ContractRecord): Promise<void> {
  * answers that state's own refusal. A money refusal after the claim puts the
  * record back; it never waits on another section to do it.
  *
+ * ⭐ The section is the row's OWN turn (`Document.inTurn`), so it is one line
+ * for the row whoever changes it, and a reload of this file starts no second.
+ * Not `amend`: a refusal here saves nothing, and a row that is gone stays gone.
+ *
  * ⚠ Innermost but for the ledger: a section here reads and writes contract
- * rows only — never a posting, never another queue (SerialQueue's rule).
+ * rows only — never a posting, never another queue (SerialQueue's rule), and
+ * never the same row's turn again.
+ *
+ * Read `contractId` fresh in its turn, let `flip` check it and change it —
+ * `false` refuses and saves nothing — and save. The flipped record, or `null`
+ * when there is none or `flip` refused. ⚠ Every write of a row that already
+ * stands goes through here: a save of a copy read earlier writes back
+ * whatever another turn changed since.
  */
-const contracts = new SerialQueue();
-
-/**
- * Claim a transition of `contractId` (D3): read it fresh, let `flip` check
- * it and change it — `false` refuses and saves nothing — and save. The
- * flipped record, or `null` when there is none or `flip` refused.
- */
-async function claimRecord(
+async function flipRecord(
   contractId: string,
   flip: (fresh: ContractRecord) => boolean,
 ): Promise<ContractRecord | null> {
-  const flipped = await contracts.run(contractId, async () => {
+  const row = await contractAt(contractId); // the turn is the row's, so its id first
+  if (!row) return null;
+  return row.inTurn(async () => {
     const fresh = await contractAt(contractId);
     if (!fresh || !flip(fresh)) return null;
     await saveRecord(fresh);
     return fresh;
   });
+}
+
+/** Claim a transition of `contractId` (D3): {@link flipRecord}, and a gig's paper follows its row. */
+async function claimRecord(
+  contractId: string,
+  flip: (fresh: ContractRecord) => boolean,
+): Promise<ContractRecord | null> {
+  const flipped = await flipRecord(contractId, flip);
   // ⭐ The paper follows the row (paths D11) — after the section ends, so
   // the contract's section never waits on the board's.
   if (flipped) await followPaper(flipped);
@@ -282,7 +296,14 @@ async function fileFirstPaper(record: ContractRecord, rules: BoardRules | null):
   );
   record.n = filed.n ?? undefined;
   record.path = filed.path;
-  await saveRecord(record);
+  const stamped = await flipRecord(record.contractId, (r) => {
+    r.n = record.n;
+    r.path = record.path;
+    return true;
+  });
+  // Somebody claimed it while its paper was being filed: their transition
+  // found no paper to write on, so the paper follows now.
+  if (stamped && stamped.state !== record.state) await followPaper(stamped);
 }
 
 /**
@@ -496,19 +517,24 @@ async function reconcileWatchesImpl(): Promise<number> {
   const now = worldSeconds();
   if (now <= 0) return 0;
   let credited = 0;
-  for (const record of await watchesStanding()) {
-    const condition = conditionOf(record);
-    if (!condition) continue;
-    const seen = record.watchSeenSec ?? 0;
-    // ⚠ First sight stamps and pays nothing — the first-touch rule. An
-    // unstamped record is a gig just claimed, not an eight-hour vigil.
-    const elapsed = seen > 0 ? Math.min(now - seen, MAX_WATCH_SAMPLE_SEC) : 0;
-    record.watchSeenSec = now;
-    if (elapsed > 0 && standingThePost(record, condition)) {
-      record.watchedSec = (record.watchedSec ?? 0) + elapsed;
-      credited++;
-    }
-    await record.save();
+  for (const { contractId, claimant } of await watchesStanding()) {
+    // In the row's turn: a completion or a lapse since the list was read
+    // stands, and the sample goes to nobody else's claim. The paper says
+    // nothing of the time served, so it is not filed again for a sample.
+    await flipRecord(contractId, (record) => {
+      const condition = conditionOf(record);
+      if (record.state !== "claimed" || record.claimant !== claimant || !condition) return false;
+      const seen = record.watchSeenSec ?? 0;
+      // ⚠ First sight stamps and pays nothing — the first-touch rule. An
+      // unstamped record is a gig just claimed, not an eight-hour vigil.
+      const elapsed = seen > 0 ? Math.min(now - seen, MAX_WATCH_SAMPLE_SEC) : 0;
+      record.watchSeenSec = now;
+      if (elapsed > 0 && standingThePost(record, condition)) {
+        record.watchedSec = (record.watchedSec ?? 0) + elapsed;
+        credited++;
+      }
+      return true;
+    });
   }
   return credited;
 }
@@ -2907,14 +2933,38 @@ async function issueNoteWithin(key: string): Promise<IssueNoteResult> {
   return { ok: true, contractId: record.contractId, principal, paperPath: paperPathFor(record.issuer, record.contractId, "arrival-note") };
 }
 
-/** Discharge a note: forgiven, the row settled, the paper appended. */
-async function dischargeNote(record: ContractRecord, why: string): Promise<void> {
-  record.state = "settled";
-  record.owedMinor = 0;
-  record.closedAt = worldSeconds();
-  await saveRecord(record);
-  await appendEvent(record.contractId, "discharged", { memo: why });
-  await appendToPapers(record, `Discharged: ${why}. The balance is yours.`);
+/** Settle an open instrument in its row's turn: nothing owed, closed now. The row as it stood with what was owed, or null when somebody settled it first. */
+async function settleOpen(contractId: string): Promise<{ record: ContractRecord; owed: number } | null> {
+  let owed = 0;
+  const record = await flipRecord(contractId, (r) => {
+    if (r.state !== "open") return false;
+    owed = Math.max(0, r.owedMinor);
+    r.state = "settled";
+    r.owedMinor = 0;
+    r.closedAt = worldSeconds();
+    return true;
+  });
+  return record ? { record, owed } : null;
+}
+
+/** Put back what {@link settleOpen} settled, when the money that was to follow it did not move. */
+async function reopen(contractId: string, owed: number): Promise<void> {
+  await flipRecord(contractId, (r) => {
+    if (r.state !== "settled") return false;
+    r.state = "open";
+    r.owedMinor = owed;
+    r.closedAt = 0;
+    return true;
+  });
+}
+
+/** Discharge a note: forgiven, the row settled, the paper appended. False when it was no longer open. */
+async function dischargeNote(note: ContractRecord, why: string): Promise<boolean> {
+  const settled = await settleOpen(note.contractId);
+  if (!settled) return false;
+  await appendEvent(note.contractId, "discharged", { memo: why });
+  await appendToPapers(settled.record, `Discharged: ${why}. The balance is yours.`);
+  return true;
 }
 
 /**
@@ -2928,8 +2978,7 @@ async function onWageLandedImpl(workerKey: string): Promise<string[]> {
   const out: string[] = [];
   for (const note of notes) {
     if (!note.terms?.dischargeOnFirstWage) continue;
-    await dischargeNote(note, "the first wage was earned");
-    out.push(note.contractId);
+    if (await dischargeNote(note, "the first wage was earned")) out.push(note.contractId);
   }
   return out;
 }
@@ -2941,6 +2990,11 @@ async function onWageLandedImpl(workerKey: string): Promise<string[]> {
  * Non-recourse means exactly this — nothing beyond the security is
  * touched, and a balance short of the principal ends the matter. Returns
  * the amount recovered (0 when there is no note, no account, no balance).
+ *
+ * ⭐ The row settles BEFORE the money moves, so two calls at once take it
+ * once; money that does not move opens the row again. The ledger has no key
+ * that says a posting was already made, so a crash between the two leaves a
+ * settled note and the balance untaken: it is never taken twice.
  */
 async function recoverNoteImpl(memberKey: string): Promise<number> {
   if (!active() || !memberKey) return 0;
@@ -2948,26 +3002,29 @@ async function recoverNoteImpl(memberKey: string): Promise<number> {
   if (notes.length === 0) return 0;
   const primary = await BankingApi.primaryAccountIdOf(memberKey);
   let recovered = 0;
-  for (const note of notes) {
-    const owed = Math.max(0, note.owedMinor);
+  for (const { contractId } of notes) {
+    const settled = await settleOpen(contractId);
+    if (!settled) continue; // settled by somebody else since the list was read
+    const { record: note, owed } = settled;
     // ⭐ The estate's read of an absent member's balance (privacy-holes W4),
     // inside whoever's command posted the credit: only the figure leaves.
     const held = primary ? AccessApi.asWorld('estate', () => BankingApi.balanceOf(primary).minor) : 0;
     const take = Math.min(owed, held);
     let txId = "";
     if (take > 0 && primary) {
-      txId = await BankingApi.escheat(
-        primary,
-        Money.of(take, BankingApi.compactCurrency()),
-        "recovery",
-        `recovered: the Arrival Note, from the balance that secured it`,
-      );
+      try {
+        txId = await BankingApi.escheat(
+          primary,
+          Money.of(take, BankingApi.compactCurrency()),
+          "recovery",
+          `recovered: the Arrival Note, from the balance that secured it`,
+        );
+      } catch (err) {
+        await reopen(contractId, owed);
+        throw err;
+      }
       recovered += take;
     }
-    note.state = "settled";
-    note.owedMinor = 0;
-    note.closedAt = worldSeconds();
-    await saveRecord(note);
     await appendEvent(note.contractId, "recovered", { txId, memo: take > 0 ? `${moneyInWords(take)} recovered from the balance` : "nothing to recover" });
     await appendToPapers(note, `Recovered: the estate passed; ${take > 0 ? `${moneyInWords(take)} taken from the balance that secured it` : "the balance held nothing"}. No recourse beyond the security — the matter ends here.`);
   }
@@ -3117,6 +3174,12 @@ async function originWords(origin: string): Promise<string> {
  * ⭐ RECLAIM (D17): every open `unclaimed` row `memberKey` holds is paid by
  * the treasury to their primary account — the treasury cannot refuse —
  * the rows settle, the papers say so. Returns the total paid.
+ *
+ * ⭐ Each row settles BEFORE the treasury pays it, so two returns at once
+ * are paid once; a payment that fails opens the row again and is paid on the
+ * next return. The ledger has no key that says a posting was already made,
+ * so a crash between the two leaves the row settled, unpaid, and without its
+ * `reclaimed` event, which is how it is found: it is never paid twice.
  */
 async function reclaimUnclaimedImpl(memberKey: string): Promise<number> {
   if (!active() || !memberKey) return 0;
@@ -3125,17 +3188,20 @@ async function reclaimUnclaimedImpl(memberKey: string): Promise<number> {
   const primary = await BankingApi.primaryAccountIdOf(memberKey);
   if (!primary) return 0;
   let paid = 0;
-  for (const row of rows) {
-    const owed = Math.max(0, row.owedMinor);
+  for (const { contractId } of rows) {
+    const settled = await settleOpen(contractId);
+    if (!settled) continue; // paid by somebody else since the list was read
+    const { record: row, owed } = settled;
     let txId = "";
     if (owed > 0) {
-      txId = await BankingApi.reclaim(primary, Money.of(owed, BankingApi.compactCurrency()), "reclaimed: unclaimed property, on return");
+      try {
+        txId = await BankingApi.reclaim(primary, Money.of(owed, BankingApi.compactCurrency()), "reclaimed: unclaimed property, on return");
+      } catch (err) {
+        await reopen(contractId, owed);
+        throw err;
+      }
       paid += owed;
     }
-    row.state = "settled";
-    row.owedMinor = 0;
-    row.closedAt = worldSeconds();
-    await saveRecord(row);
     await appendEvent(row.contractId, "reclaimed", { txId, counterparty: memberKey, memo: `${moneyInWords(owed)} reclaimed` });
     await appendToPapers(row, `Reclaimed: the Treasury paid ${moneyInWords(owed)} on your return.`);
   }
@@ -3152,8 +3218,7 @@ async function reconcileNotesImpl(issuerKey: string): Promise<string[]> {
     const days = note.terms?.dischargeAfterGameDays ?? 0;
     if (days <= 0) continue;
     if (now - note.postedAt < days * 86_400) continue;
-    await dischargeNote(note, `${GrammarApi.inWords(days)} game-days active`);
-    out.push(note.contractId);
+    if (await dischargeNote(note, `${GrammarApi.inWords(days)} game-days active`)) out.push(note.contractId);
   }
   return out;
 }
@@ -3183,15 +3248,19 @@ async function repaymentSplitsForImpl(
   ];
   const out: Array<RemittanceSplit & { contractId: string }> = [];
   let left = amountMinor;
-  for (const loan of loans) {
-    if (left <= 0 || !loan.holder || !loan.terms) continue;
+  for (const listed of loans) {
+    if (left <= 0) break;
     // ⚠ Interest STOPS at the breach. A shortfall that keeps compounding
     // outruns the borrower and the lift above would be a lift in name
     // only; the debt after default is a fixed sum to clear.
-    if (loan.state === "open") {
-      accrue(loan);
-      await saveRecord(loan);
-    }
+    // In the row's turn: a repayment landing at once is not written back over.
+    const loan =
+      (await flipRecord(listed.contractId, (r) => {
+        if (r.state !== "open") return false;
+        accrue(r);
+        return true;
+      })) ?? (await contractAt(listed.contractId));
+    if (!loan?.holder || !loan.terms || (loan.state !== "open" && loan.state !== "breached")) continue;
     const creditor = await accountOfParty(loan.holder);
     if (!creditor || creditor === payeeAccountId) continue;
     const take = Math.min(loan.owedMinor, Math.round(amountMinor * loan.terms.share), left);
@@ -3355,16 +3424,22 @@ async function reconcileLoansImpl(borrowerKey: string | null): Promise<number> {
     : await contractsIn("loan", "open");
   let defaulted = 0;
   const now = worldSeconds();
-  for (const loan of open) {
-    if (!loan.terms || loan.owedMinor <= 0) continue;
-    const account = await accountOfParty(loan.issuer);
+  for (const listed of open) {
+    if (!listed.terms || listed.owedMinor <= 0) continue;
+    const account = await accountOfParty(listed.issuer);
     if (!account) continue;
-    const last = Math.max(await lastInflowAt(account), loan.postedAt);
+    const last = Math.max(await lastInflowAt(account), listed.postedAt);
     if (now - last < horizonS) continue;
-    accrue(loan);
-    loan.state = "breached";
-    loan.closedAt = now;
-    await saveRecord(loan);
+    const loan = await flipRecord(listed.contractId, (r) => {
+      // Touched since it was listed: a repayment is landing, so the silence
+      // read above is over. The next read judges it.
+      if (r.state !== "open" || r.owedMinor !== listed.owedMinor || r.owedStampS !== listed.owedStampS) return false;
+      accrue(r);
+      r.state = "breached";
+      r.closedAt = now;
+      return true;
+    });
+    if (!loan?.terms) continue;
     await appendEvent(loan.contractId, "defaulted", {
       memo: `no inflows for ${GrammarApi.inWords(Math.floor(horizonDays))} game-days; window ${loan.terms.windowAdvanceMinor}`,
     });

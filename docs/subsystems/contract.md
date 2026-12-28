@@ -346,6 +346,9 @@ claim the caller saw, and only it, is released and the gig reopened in one
 `claimRecord` turn, then the escrow reverts — so an abandon racing its own
 lapse, or two touches of one lapsed claim, move money once; the loser reads
 *you don't hold that claim*. A revert that throws puts the claim back.
+⭐ Every write of a row that already stands goes through that turn, which is
+the row's own (`Document.inTurn`): the watch sweep's sample, the number a
+gig's paper is given, a loan's interest. A copy read earlier is never saved.
 
 ## A lapse is not a breach (the standing build, 2026-12)
 

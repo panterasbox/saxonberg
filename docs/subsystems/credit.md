@@ -112,8 +112,9 @@ Every settlement to a borrower's account carries its creditors' splits —
 `ContractApi.repaymentSplitsFor` appends them to the `Charge` inside the
 same conserving transaction, `repaymentShare` of the inflow (the bank's
 own Terms, clamped by `reserve.repaymentShareMin/Max`) — and the row
-(read, checked and saved in the `contracts` `SerialQueue`, so two
-repayments never both read one balance) accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
+(read, checked and saved in the row's own turn, `Document.inTurn`, so two
+repayments never both read one balance, and neither a sale working out its
+share nor the horizon's read writes back over one that landed meanwhile) accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
 game-year is about 85 real days — a real quarter — at the shipped
 4.25×; a quoted rate says so, `Terms.describeRatePerGameYear`). No due date, ever: the
 row settles when the balance clears, the lien releases, the window is
@@ -371,7 +372,12 @@ once, past the long clock.
 1. every loan reconciled — a default revealed repossesses;
 2. the open Note **recovered** from the balance that secured it,
    `min(balance, owed)`, a `recovery` leg, the row settled whatever was
-   there — non-recourse means exactly this;
+   there — non-recourse means exactly this. ⭐ The row settles before the
+   money moves, here and in the reclaim: two calls at once take or pay it
+   once, and money that does not move opens the row again. The ledger has no
+   key that says a posting was made, so a crash between the two leaves the
+   row settled and the money where it was, never moved twice: a settled
+   `unclaimed` row with no `reclaimed` event is one the treasury still owes;
 3. player-held titles **transfer** to the parent parcel's owner (or to
    the named **beneficiary**, `wallet beneficiary <player>`, if they are
    themselves active);

@@ -35,7 +35,7 @@ src/mud/platform/idea/api/CompactLogic.ts 1
 src/mud/platform/idea/api/ConditionLogic.ts 1
 src/mud/platform/idea/api/ConnectionLogic.ts 2
 src/mud/platform/idea/api/ContainmentLogic.ts 1
-src/mud/platform/idea/api/ContractLogic.ts 4
+src/mud/platform/idea/api/ContractLogic.ts 3
 src/mud/platform/idea/api/CourtLogic.ts 1
 src/mud/platform/idea/api/DiagnosticLogic.ts 2
 src/mud/platform/idea/api/DocumentLogic.ts 4

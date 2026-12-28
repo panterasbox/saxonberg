@@ -132,6 +132,32 @@ export function installBankingHarness(): void {
 }
 
 /**
+ * Once, between the first read of `collection` that `when` accepts and its
+ * answer reaching the reader, do `act`: the reader then works from a list
+ * that is already out of date, which is what two hands at once look like.
+ * Answers whether it happened.
+ */
+export function onceAfterRead(
+  collection: string,
+  when: (query: Record<string, unknown>) => boolean,
+  act: () => Promise<unknown>,
+): () => boolean {
+  const pm = PersistenceManager.get();
+  const find = pm.find.bind(pm);
+  let done = false;
+  vi.spyOn(pm, "find").mockImplementation((async (c: string, q: Record<string, unknown>, ...rest: unknown[]) => {
+    // Copies, as a store answers: what the act changes is not in them.
+    const rows = structuredClone(await (find as (...a: unknown[]) => Promise<unknown>)(c, q, ...rest));
+    if (!done && c === collection && when(q)) {
+      done = true;
+      await act();
+    }
+    return rows;
+  }) as never);
+  return () => done;
+}
+
+/**
  * Add one content row to the harness's store — the seam a suite uses
  * when it clones something the kernel rows do not cover.
  */

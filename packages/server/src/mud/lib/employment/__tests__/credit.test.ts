@@ -40,6 +40,7 @@ import {
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   installBankingHarness,
+  onceAfterRead,
   teardownBankingHarness,
   asModule,
   DOOR_CALLERS,
@@ -496,5 +497,48 @@ describe("the credit ladder", () => {
     const over = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 300, rung: 2 });
     expect(over.ok).toBe(false);
     if (!over.ok) expect(over.detail).toMatch(/capped/);
+  });
+
+  /** A loan of 100 the shop owes, granted now. */
+  async function owed100(): Promise<string> {
+    await BankingApi.mint(bankAccount, zm(50), "harness");
+    await completeTerms(2);
+    const granted = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
+    if (!granted.ok) throw new Error("not granted");
+    return granted.contractId;
+  }
+  const rowOf = (id: string) => asSystem(() => ContractApi.contractById(id));
+
+  it("⭐⭐ a repayment landing as a sale's share is worked out is not written back over: the debt does not grow (turns 1)", async () => {
+    const id = await owed100();
+    const between = onceAfterRead("contracts", (q) => q.kind === "loan" && q.state === "open", () =>
+      ContractApi.recordRepayment(id, 60, "tx-harness"),
+    );
+    const splits = await ContractApi.repaymentSplitsFor(shopAccount, 400);
+    expect(between()).toBe(true);
+    expect((await rowOf(id))?.owedMinor).toBe(40);
+    // …and the share asked is of what is owed now.
+    expect(splits.reduce((n, s) => n + s.amount.minor, 0)).toBe(40);
+  });
+
+  it("⭐⭐ a repayment landing as the horizon is judged is a repayment: the loan is not written in default (turns 1)", async () => {
+    const id = await owed100();
+    advanceClock(31 * GAME_DAY_S);
+    const between = onceAfterRead("contracts", (q) => q.kind === "loan" && q.state === "open", () =>
+      ContractApi.recordRepayment(id, 100, "tx-harness"),
+    );
+    expect(await ContractApi.reconcileLoans(SHOP)).toBe(0);
+    expect(between()).toBe(true);
+    expect(await rowOf(id)).toMatchObject({ state: "settled", owedMinor: 0 });
+  });
+
+  it("⭐ two reads of one loan past its horizon at once default it once", async () => {
+    const id = await owed100();
+    advanceClock(31 * GAME_DAY_S);
+    const found = await Promise.all([ContractApi.reconcileLoans(SHOP), ContractApi.reconcileLoans(null)]);
+    expect(found.reduce((a, b) => a + b, 0)).toBe(1);
+    const events = (await asSystem(() => ContractApi.eventsFor(id))).filter((e) => e.event === "defaulted");
+    expect(events).toHaveLength(1);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 });
