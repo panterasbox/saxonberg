@@ -204,6 +204,8 @@ suite('a circle', () => {
       ['sit', /sit down/i],
       ['stand', /stand up/i],
       ['search', /searching/i],
+      // With nothing to time it by, a person counts in their head, in there too.
+      ['timer 5s', /count/i],
       ['listen', /./],
       ['smell', /./],
     ]);
@@ -230,6 +232,11 @@ suite('a circle', () => {
     await holds([
       ['pay Orrin 5', /reaches your line/],
       ['wallet', /reaches your line/],
+      // The calendar and the clock are apps on the line, and the line is not in here.
+      ['calendar', /reaches your line/],
+      ['alarm 07:00', /reaches your line/],
+      ['stopwatch', /reaches your line/],
+      ['measure pulse', /./],
       ['conduct report Orrin', OUTSIDE],
       // By its path: another drive on the same world may leave a second *floor*.
       ['chat join /compact/legislature/floor', OUTSIDE],

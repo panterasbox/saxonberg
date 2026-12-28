@@ -33,6 +33,7 @@ export default class CalendarApp extends ForkableMixin(CalendarMixin(App)) {
   }
 
   override onRestored(): void {
+    super.onRestored();
     this.rescheduleCalendarPing();
   }
 
