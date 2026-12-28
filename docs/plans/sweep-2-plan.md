@@ -1266,6 +1266,27 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   window came inside the notice's sixty-second cap, a moment after a real return had been told; it asks before the drop now as well. The estate's touch and the roster's delta still run for the new window.
 - **D187 — a command typed over a closed line says so (the harness, `GameConnection`).** *No dispatch-response within 30 s* read alike for a world that did not answer and a line that was shut, and `hiring.dirty` lost its
   clean-up to three of them. The message names the closed connection now.
+- **D188 — the person's apps hear they can be reached at the end of the entry, and after whatever changes what tunes them (merge !933).** Master put both calls on `Avatar`; the entry is `PlayerMixin.enter` here, so git kept master's whole old `enter` in the conflict and
+  a plain "ours" would have lost the call: an alarm that came due while somebody was away would have waited for their next act. It is after `flushHeld`, behind the same *have they gone* question as every other await there. The `noticeTuning` override stays on `Avatar`, where the app
+  host is composed. Nothing else of !933's needed a new home: the calendar's own two hooks on `Avatar` and `PrimaryAvatar` are gone with it.
+- **D189 — a far side must take an entry, and three of !933's suites crossed into a bare `Place` (merge !933).** `Footing`, `Footing.tread` and the horseshoe's stood nowhere anybody can enter since D12 of this build, so thirteen cases failed with the crossing's own fault. They cross into a `Location`, as `Hazard.resolve`
+  does. Every place that ships is one (no content changed). The record of whose glass it was is written after a lookup, which a real floor makes a little longer: the test waits for the row.
+- **D190 — a clock's waits are two, and neither is a keeper (merge !933).** An hour of the game day is `WorldClockApi.at` with the thing as host, so it is in the heap, goes with its host, and is held while a hand is off stage; two due at one second fire in the order they were set. A span is real seconds: one Node timer
+  that reads the wall clock again when it wakes, which is what the floor's closes do too. ⚠ Neither hears a test world's wall jump (nor did the floor's): a timer jumped over is told at the person's next act. The thing keeps each moment itself, so a restart, a dropped line and a missed week are answered from the entry.
+- **D191 — `LawCatalogue` stays `commons` (merge !933; asks D174 again).** What a house rule may speak of is now found in the source, a constant beside whoever judges it. A player types nothing that changes it: a reader passes that same constant, and the map of words is filled from source files and
+  from those constants. A place's rules are still read from saved documents alone (a document written in a circle is a real one, by the policy table, and the title gate governs it). The one new writer is `PackLogic`, after an install.
+- **D192 — a sold-out size is said by the row after a restart, until the shelf is next filled (merge !933 with D184).** A counter whose record stands is not stocked as it is made, so the peoples its sizes are cut for are not stood by the stocking either. Each piece names its people and brings them with it (a constituent), so
+  a piece on the shelf reads and sells by size at once; a line with nothing on it lists `1, 2, 3` where it would have read `1–3`. Nothing was changed for that.
+- **D193 — three gates red on !933's own code, not raised (merge !933; with the owner).** `lint:host-branches`: `LineCarrier` 2, `Footing` 6, `Attired` 2, `Battery` 1, `Timekeeping` 1 (each allowed 0), `Wearable` 3 / 2, `Organism` 4 / 3. `lint:mixin-clusters`: `SizeChart` 2 / 1, `BodyPlan` 4 / 2, `AlarmClock` 2 / 1.
+  `lint:set-scans`: `LawCatalogue.subjectWords` lists its own few words for an error. None is a read a keeper answers, nor a missing declaration. Two that were are fixed: the clock's and the calendar's `onRestored` did not chain, and `CompactLogic` had two groups of this build's own making (#378), which are its file's functions now.
+  `lint:set-scans` lost the tailor's line, which master's own change had emptied.
+- **D194 — nobody is let in until what the boot is standing up has stood (review; parked 5, owner 2026-12-28: *"okay yeah do it"*).** The rule is the one map `StuffApi.singleton` already keeps: a singleton whose establishment is under way. `StuffApi.settled` waits for all of them and what they bring up,
+  until nothing has been under way for half a second (a hand is fetched a read after his room stands). No place is named, and none is asked for that the boot had not begun: the launch world's list came to the bar, Market Street's far end, the trade court and Saxonberg's post, eight things. It runs with the world closed and
+  the clock held, before the listener, after the money audit and the floor's catch-up, so nobody acts in a room half laid down.
+- **D195 — two minutes at most, a constant (review).** No boot limit is a setting, so this is not one. The wait took 27 to 30 s here, 56 on a first boot under load. Past it the doors open, the log names each late place, and `errors` tells its keeper; it goes on standing up. Who reads a longer boot: the page and `/healthz` say
+  *booting* as before; after a planned stop the client asks every three seconds and never gives up; after a crash its backoff ends at a minute and a half, as before, at *Reconnect*; `update.sh` waits ten minutes and only reports; the follower's rollback is of a live reload and reads no boot. ⚠ The browser specs gave a server two
+  minutes to answer; five now.
+- **D196 — the goods are still laid down one at a time (review).** The record's positions are how a worn or a set-down thing finds what it was on, each move answers the next, and #305 is what an overlap would reopen. With the doors held nobody waits for it, so it was not tried.
 
 ## Host placement
 
@@ -1659,6 +1680,7 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    waits for its own place to be stood up: 21 s in the lounge or on Market Street, 5 s in Saxonberg. From about 22 s after the doors every pick is under 0.7 s. With every pack the boot is long enough that
    the places stand before the doors do, and the first pick is 1.1 s. So the choice is smaller than it looked: hold the doors about twenty seconds longer (on this box), until the lounge, the bar and Market Street
    stand; or accept that the first people back wait that long; or make the laying-down quicker (deferred 14). Recommended: hold the doors, which the maintenance page already covers.
+   ✅ **Built** (owner, 2026-12-28, asked *Should the server wait for those places to load before letting anyone in after a restart?*: *"okay yeah do it"*). D194 to D196, and § Drive record, *The doors held*. The first pick is 0.4 to 1.1 s in all three places, so #303 and #68 can close.
 6. **Signed out in a corridor (found by W8, not fixed).** Somebody who signs out in a dorm corridor or on a minted stretch
    of a lane wakes in the lounge after a restart: the place is stood up by its institution, not by its own row, and the
    restore only knows rows. Only the reference world has such places today.
@@ -1813,6 +1835,10 @@ of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
 2026-12-28, review — a security hotfix (!939, `9359eccfd9`): merge commit `46f9f946af`, no conflict. Nineteen files changed on both sides; each read from both diffs, and every check found standing on the path that runs here (D183): the
 rolls an organization reads, the release a position may change, the house an opening advance goes to, a reissued card, a record too large to keep, sealed template values, the code tree's unserved files, and the limits on what a
 caller sends. Its own tests pass here. Two ways round a limit closed, one of them master's too.
+
+2026-12-28, review — build/wearables (!933, `edb0b5bdc8`, with its retro): merge commit `6088fe4ea7`, 5 conflicts, and 39 files changed on both sides, each read from both diffs. What git would have got wrong: the call that tells a person's apps they can be reached (D188), and a stale
+line of ours that would have come back (`HasLine._works`, kept since login, which D-#191 retired). What it could not see: thirteen test cases crossing into a place nobody can enter (D189). The calendar's data is the app's now, on the person's own record under `apps`: a sign-out saves it with them, a circle's
+body and a shade run their own Calendar that begins by following what the person follows and has none of their dates, nothing comes back from either, and beliefs (D168) are not touched by it. The box needs a content reset for it (`deploy/needs/build-wearables.yaml`).
 
 ## Drive record
 
@@ -1988,6 +2014,92 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 `panes.spec` *who*: **not this build's.** Below one unit of room the cards are a strip of names (`CardArea`, unchanged here), and 1440 pixels beside the navigator is below it. Both its card tests ask at a width that holds one; 3 of 3.
 
 `test:near` on `cd6cb4ec73`, no world up, the box quiet: 14,679 of the server's green and none red, and the nine touched packs green; 1,044 s.
+
+### The doors held (2026-12-28, build-4, launch packs, a fresh database, three boots, twice; port 2019)
+
+The same way as *The sign-in after a restart*. ⚠ The box was not quiet this time: other builds had it at a load of 3 to 9, where the first measurement had 1.1 to 1.7.
+
+| | before (load 1.1 to 1.4) | after (load 3.3 to 4.8) | after (load 4.2 to 7.8) |
+|---|---|---|---|
+| doors open, after the boot's start | 30.2 · 31.1 · 30.5 s | 65.2 · 67.2 · 70.8 s | 78.4 · 65.2 · 62.8 s |
+| of it, waiting for the places | none | 28.6 · 29.7 s (two read) | 27.2 s (one read) |
+| first pick, lounge | **21.4 s** | **0.6 s** | **0.4 s** |
+| first pick, Market Street | **21.2 s** | **0.5 s** | **1.1 s** |
+| first pick, Saxonberg | **5.2 s** | **0.6 s** | **0.4 s** |
+
+Each *first pick* is the first on its boot. Picks at 15 and 30 s: 0.3 to 0.6 s, and up to 1.3 at a load of 9. What stood: the bar, the lounge's terminal, Market Street's far end, the trade court and its freight console, and Saxonberg's post, studio set and console.
+
+### After wearables and the doors: what was run again, and what is held (2026-12-28)
+
+@@RUN@@
+
+⭐ **Held for after the food and drink merge** (!936 goes in first: owner, 2026-12-28, *"food and drink goes first"*). Each goes through a file !936 changes, so a run now would be run again. The files are `git diff --name-only origin/master...origin/build/food-and-drink` at `560cb06ca6`.
+
+| held | what !933 or the merge touches in it | the !936 file it goes through |
+|---|---|---|
+| `sweep-2.dirty` end to end | the entry's tail, the calendar app, every step on foot | `CraftingLogic.ts`, `RecipeCatalogue.ts` (24), `Stock.ts` (22), the lounge's rows (10, 12, 13, 21), `CommandLogic.ts` |
+| `court.dirty` + `moderation-go-live.dirty` | the entry's tail | `CommandLogic.ts`, `api/prompt.ts` |
+| `economic-bootstrap.dirty` | sized stock, what a commission is | `Stock.ts`, `ConsignmentShelf.ts`, `commerce/PricedOffer.ts`, the greengrocer's and grocer's counters |
+| `floor.dirty`, `floor.census.dirty` | `LawCatalogue` | `LawCatalogue.ts`, `governance/Law.ts` |
+| `organism-sleep.dirty`, `sleep.dirty` | a body's own size and mass, `Vitals`, sleep's runs | `Character.ts` (the night's line), `Vitals.ts`, `ThermalRegulation.ts`, `behavior/fends.ts` |
+| `field-population.dirty` | the livestock's size and hooves, footing on every crossing | `trade-farming` (323 files), `trade-ranching`, `husbandry/Bonded.ts` |
+| `zone-instancing.dirty` | footing on every crossing, a restart behind held doors | `stuff/Template.ts`, `spatial/Container.ts`, `TemplateApplier.ts` |
+| `paths.dirty` | `TemplateApplier`'s refused field | `stuff/Template.ts`, `TemplateApplier.ts`, `Collections.ts` |
+| `input-limits`, `forums` | the entry's tail | `CommandLogic.ts`, `CommandLineLogic.ts` |
+| `front-page.dirty` | the calendar app, `Stock` | the general store's business, `Stock.ts` |
+| `hiring.dirty` | issued clothes cut to size | `thing/AttendancePoint.ts`, the lounge's business, `archetype/Archetype.ts` |
+| `blood-economy.dirty` | the suture's date | `trade-medicine`, `Metabolic.ts` |
+| `pets.wire`, `pets-offer.dirty` | a kept animal's size | `husbandry/Bonded.ts`, `Edibility.ts`, `metabolism/Eating.ts` |
+| `stream-arrival` | the entry's tail | `CommandLogic.ts` |
+| the walk (`sweep-2-walk`) | nothing: no client file changed, and no station's flow | `client/…/CommandBar.tsx` |
+| the doors' measurement | – | the greengrocer's, grocer's and merchant's counters and the bar change what is laid down: read the log's *the places stood in* once |
+
+None of them is shown wrong by this merge: what they prove was green at `cd6cb4ec73`, and the two pieces of this build that !933 touched (the entry, the crossing) are in the runs above.
+
+### Notes for the food and drink merge (!936 goes in first; read 2026-12-28 at `560cb06ca6`)
+
+What must survive on OUR side. Our moves emptied places their edits land in, so most of it is a conflict against a deletion, or a new file that calls a name that is gone. The typecheck finds the second kind; the first kind and the four ⛔ below it does not.
+
+**⛔ Four places where both sides can be kept and the result is wrong**
+
+1. **Which recipes a build could be.** Ours narrows by the FIRST thing put in: `recipesTaking(categoriesOf(contributions[0]!))`, on the ground that a faithful build uses everything. Theirs has slots a cook may leave out (`optional`, `upTo`, `oneOf`), seasonings that fill no slot at all (`pinch`), and things known by what made them (`madeBy`, asked for as `recipe:<word>`), so the first thing in may be one no slot names, and the dish is silently not found.
+   The narrowing must ask for the union over every contribution of its category, its tags and `recipe:<word>` for each `madeBy`, less what is only a seasoning. Their loop over `allRecipes()` (`matchBuild`) then runs over that list. A steep (`req.steep`) goes the same way.
+2. **The key a recipe is kept under.** `inputKeys` in `RecipeCatalogue` reads `slot.category`. A `RecipeSlot` has `asks` (one, or the several of a `oneOf`): the keys are `getInputSlots().flatMap((s) => s.asks)`. ⚠ It compiles as it is: their `category` is a getter that answers the FIRST of a `oneOf`, so a dish made with the second (suet for fat) would be in no answer. `isCarving` and `curingRecipeFor` read a slot too: take their `slot.answers(…)`, over OUR `recipesTaking(tags)` and `recipesWorkedWith(CARVING_EDGE)`, never `allRecipes()`.
+3. **Acid in the growth law.** Their `f_pH` is added inside `Freshness.growthRate`, `advance` and the two reconcile functions; those are gone here. In `MaterialLogic`: `spoilageGrowthRate(material, tempK, water, ph)` multiplies by `max(moldShare, acidTerm(ph))`, `advanceSpoilage(…, extraRatePerHour, ph)` passes it on, and `MaterialApi`'s two forwards take it. ⚠ `ph` defaults to the material's OWN acid: a default of 7 compiles and a lemon rots like bread. `acidTerm` is shared with `Contamination.growthRate`, whose own default is 7 on purpose, and which has no mold share.
+4. **A dose that nobody's recipe judges.** Their `ThermalDose.donenessOf(doseS, null)` stops at *overdone* (`min(doseS / 60, 1.5)`), so three minutes at the boil no longer reads *burnt through* on a raw cut. That line is `donenessOf` in `CraftingLogic` here and still reads `doseS / 60`.
+
+**File by file**
+
+| file | the rule that must survive |
+|---|---|
+| `lib/material/Freshness.ts` | The slot gauge and the mixin only: no static formula, no dial, no `materialShadow` (a payload with nothing of its own is `{}`). `steepIn`, `getPh`, `getImparted`, `setImparted`, `getPoured` stay here as instance methods and call `MaterialApi.blendSpoilageLoads`, `freshnessBandFor`, `withSpoilageDose`, `isPerishable`, `hostTemperatureK`. |
+| `lib/material/Material.ts` | `servingKgOf()`, `servingsOf(kg)`, `waterActivityOf(water)` are the material's own, over `getServingKg()` and `getWaterActivity()`, which answer `0` on the base. `kilogramsIn`, `litresIn`, `heatCeilingK` sit beside them. ⚠ `heatCeilingK` asks the material which capability it has: `lint:host-branches` will count two; two base getters answering `0` are this file's own way. They drop the re-export of the taste lists; keep it dropped. |
+| `lib/material/Edibility.ts` | The row's `servingKg` only answers `getServingKg()`. Their comments name `MaterialApi.servingKgOf`: it is `Material.servingKgOf`. |
+| `lib/material/Contaminable.ts` | Water is `material.waterActivityOf(water)`. The clock is read through `Freshness`'s module, not `api/worldclock` (load order, D44). |
+| `lib/material/Fusion.ts` · `metabolism/BlendLabel.ts` · `Elimination.ts` | `m.servingKgOf()`, `m.servingsOf(kg)`. |
+| `lib/material/Moisture.ts` · `Composition.ts` | Only comments are ours. |
+| `api/material.ts` | No serving calls here. Spoilage is, each forwarding to `MaterialLogic`. `lint:api-gates` is **1517** and only falls; their `advanceMakeup` states its gate, so it adds nothing. |
+| `platform/idea/api/MaterialLogic.ts` | One growth law and one kill curve, as module functions beside their `MakeupFold`. No state at module scope (`lint:logic-state`). |
+| `lib/craft/Batch.ts`, `Pinch.ts` (new, theirs) | `Batch` holds what `CraftingLogic.resolveSpoilage` did. It arrives calling `Freshness.killOver` / `killTemperatureK` / `doseFor` / `blendLoads` → `MaterialApi.killOver` / `killTemperatureK` / `spoilageDoseFor` / `blendSpoilageLoads`; `ThermalDose.wantedDoseS` / `scorchedAtS` / `defaultHoldS` → functions in `CraftingLogic` here, of which only `CraftingApi.defaultHoldS()` can be asked from outside. The other two need a gated `CraftingApi` static each, or the caller hands them in; not a static back on `ThermalDose` (`lint:lib-statics` is **464** and only falls). |
+| `platform/idea/api/CraftingLogic.ts` | The doneness arithmetic is here. Delete our `resolveSpoilage` hunk with theirs, after moving its four calls (above). `material.servingKgOf()`, `MaterialApi.isPerishable`. Wearables added `enoughFor` (the claim loop in `craftImpl`) and the hoof branch in `fitImpl`: both must still be there. |
+| `api/crafting.ts` | `defaultHoldS`, `doseOver`, `scorchOver`, `scorchCeilingFor` and the band; `enoughFor`; `FitReplaced.words`. |
+| `lib/craft/Recipe.ts` | A stage with no hold takes `CraftingApi.defaultHoldS()`. |
+| `platform/idea/catalogue/RecipeCatalogue.ts` | Both keepers are rewritten by the load, which every written recipe runs again; an answer keeps the catalogue's order (`rank`). A new way to ask for recipes is a third key, not a walk. |
+| `lib/craft/ManualBuild.ts` · `Butcherable.ts` · `Comminuting.ts` | `MaterialApi.blendSpoilageLoads`; a cut starts from `advanceSpoilage(spoilageInoculum(), …)`; `material.servingKgOf()`. |
+| `lib/bulk/Bulkable.ts` · `platform/idea/api/BulkableLogic.ts` | A pour blends by `MaterialApi.blendSpoilageLoads`. In `Bulkable` only a comment is ours. |
+| `lib/thermal/ThermalDose.ts` | No statics. `BLACKENING`, `isStillToCook`, `writeDownIfRuined`, `blacken` stay on the gauge and the mixin, asking `CraftingApi` for the band. First touch is known by the sample, not by a stamp of 0 (theirs, and right). |
+| `lib/thermal/Thermal.ts` | The mixin stops when its host has left the world while the air was asked (`isDestroyed()` after the await). `mixPour`'s blend is `MaterialApi.blendSpoilageLoads`. |
+| `lib/character/Character.ts` | `isHeldAbsent`, the freeze in `reconcileSleep`, `onRestored` → `refreshAmbient`, `settleToLeaving`, and `_inNight` as a protected FIELD (a method call there crosses a circle's edge). `DiningMixin` and `DietaryMixin` wrap the same stack: run `lint:mixin-order`, `mixin-shadows`, `hook-chains` on it. The one `WorldClockApi` import (wearables and we each added it; git kept two). |
+| `lib/creature/Creature.ts` | Not theirs at this commit. Ours: `admitWhile` is `SelfOnly`. Wearables': `FootingMixin` just inside `PostmortemMixin`. |
+| `lib/metabolism/Palate.ts` | Theirs. What it learned is kept at `onDestruct`, chained: check it on a shade, a circle's body and a second body of one person (D168: one store per person, and nothing comes out of a circle but `Contacts`). |
+| `lib/retail/Stock.ts` · `ConsignmentShelf.ts` | A counter whose record stands is not stocked as it is made (D184). `postedPriceOf` is an override with `super`; `consignor.label()`; `MaterialApi.freshnessBandFor`. Wearables: `singleRefusal`, `sellSized`. Their `toAnyone` and `fare` are new members beside these. |
+| `stuff/Template.ts` · `TemplateApplier.ts` | Wearables' `bornLine` overlay in the cast loop and the refused `neverAuthored` field must both still be there. |
+| `platform/idea/catalogue/LawCatalogue.ts` · `governance/Law.ts` · `cleanliness/Commons.ts` · `Hygiene.ts` | Wearables rewrote these: a law knows no subject, `NormSubject` constants stand beside whoever judges them. A norm of theirs (the lounge's house rules) is such a constant, not a field on `NormClause`. `static boundaryRole = 'commons'` stays. |
+| new `SensationCatalogue`, `PlaceSettingCatalogue` | Each states its `boundaryRole` in its own body (`lint:boundary-roles`), and `diet`, `season`, `arrange`, `taste` typed inside a circle give an answer or a shipped refusal: add them to `circle.dirty`. |
+
+**Tests that will fail for one reason each.** Theirs call `Freshness.growthRate`, `bandFor`, `advance`, `doseFor` (`Freshness.ph`, `Lacto`, `CraftingLogic.composition`): the `MaterialApi` names. A test that WALKS somebody into a bare `new Place()` meets *not a place or a vessel anything can enter*: use `Location` (seen in `curing`, `bar-serves-its-menu`, `Cutlery`, `BurntTongue`, `CancelController`, `Thermal.*`; only those that cross need it).
+
+**Order.** After resolving, before the typecheck: `lib/material/__tests__/Material.test.ts` and `lib/connection` tests (a `lib/` file importing `CraftingApi` or `MaterialApi` is where the load order breaks). Then the gates `api-gates` · `lib-statics` · `logic-state` · `set-scans` · `duck-typing` · `host-branches` · `mixin-clusters` · `mixin-order` · `mixin-shadows` · `hook-chains` · `silent-catch` · `boundary-roles` · `perishable` · `pathogens` · `doneness` · `schema`, a `reset:db`, and the held drives (§ above). Read the boot log's *the places stood in*: the bar and the counters hold other goods now.
 
 ### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
 
