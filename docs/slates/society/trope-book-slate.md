@@ -167,6 +167,15 @@ a third.
 - **Can the game see it? Yes**, for the giving (The Gift, Answering the Call). What becomes of it needs *The Coat*'s
   pieces.
 
+### The Work
+*It is harder than you thought.*
+- **Heard before:** the tower somebody starts and cannot finish (Luke 14:28–30) · every craftsman's first year.
+- **The choice:** it failed, and nobody would blame you for stopping.
+- **How it ends:** you go back and get it right · you walk away · it was never going to work · you finish it and it is only
+  all right · somebody else finishes it.
+- **Told in:** Kings 3.
+- **Can the game see it? Yes**, as Seeing It Through and Walking Off the Job.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·

@@ -449,6 +449,29 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
 > **18** They kept this: *Take your turn at the gate.*
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 3 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** After the archwizards took his pen, Baruch bought a hive of bees for eleven zorkmids. He had once written a spring
+> into a city in a single morning, and he did not expect bees to be difficult.
+> **2** The first year the bees left.
+> **3** The second year he took all of their honey in the autumn, and they starved. He had not known that it was theirs.
+> **4** The third year he left them all of it, but the walls of the hive were thin, and they ate everything they had just
+> to keep warm, and they died in the last week of winter.
+> **5** Each time, he reached for his pen, and it was not there.
+> **6** So he went to an old troll named Adina, who had kept bees for sixty years. "What am I doing wrong?" he asked.
+> **7** "What did you see?" said Adina.
+> **8** "I saw that they were dead." "Before that," said Adina.
+> **9** The fourth year he sat beside the hive every day and looked at it. He was stung more often than he would have
+> liked.
+> **10** In the autumn he took one jar, and left the rest, and packed the walls with straw.
+> **11** In the spring they were alive. He carried the jar to Adina, and she tasted it. "It's a little thin," she said.
+> **12** When Baruch was a wizard, everything he made had come out exactly as he wrote it. No one had ever told him that
+> anything was a little thin.
+> **13** He thought about this all the way home, and he found that he was very happy.
+
+- **Trope:** *The Work*. His three failures are the three the bees really have ([apiculture.md](../../subsystems/apiculture.md)):
+  they abscond, they starve, and thin walls cost them the winter.
+
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 5 **[APPROVED 2026-12-27: the owner, "save them"]**
 
 > **1** In the days of Hiram there was a road, and because there was a road, people were in a hurry.
