@@ -28,10 +28,10 @@
  *   - a `trade-*` pack's name (a directory under `packages/content/`);
  *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
  *
- * ⚠ What it cannot see: a tag held in a const and read by its name
- * (`const LIMING_TAG = 'liming'` … `includes(LIMING_TAG)`). Four stand in the
- * tree today, and counting them raises four lines, which is the owner's to
- * approve (sweep-2 plan § Parked).
+ * A tag held in a file's own const is read by its name (`const LIMING_TAG =
+ * 'liming'` … `includes(LIMING_TAG)`), and is counted where it is read
+ * (sweep-2 review). ⚠ What it cannot see: a tag in a const LIST, or in a const
+ * another file declares.
  *
  * Import specifiers are module paths, not content, and are skipped.
  *
@@ -164,6 +164,11 @@ export function scanFile(file: string, text: string, vocab: ContentVocabulary): 
     if (ts.isExternalModuleReference(n)) return;
     if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) return;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) check(n, n.text);
+    else if (ts.isIdentifier(n)) {
+      // A tag's const is counted at the read; a path's is counted where it is held.
+      const held = consts.get(n.text);
+      if (held !== undefined && vocab.tags.has(held)) check(n, held);
+    }
     else if (ts.isTemplateExpression(n)) {
       // A path held in a const is counted there, once.
       const lead = n.head.text === "" ? n.templateSpans[0]!.expression : null;
