@@ -155,6 +155,13 @@ async function onHand(counterPath: string, keyword: string): Promise<number> {
   return said.split('\n').filter((l) => l.includes(keyword) && !/no matches/i.test(l)).length;
 }
 
+/** Where an NPC stands and what it has in mind — for a red to say. */
+async function mindOf(npc: string): Promise<string> {
+  return (await wizard.prose(
+    `eval ${PARCEL} return ((n) => JSON.stringify({ at: n?.getContainer()?.getTemplatePath(), mind: n?.getIntention(), con: n?.getConsciousness(), holds: n?.getContents().map((c) => c.getTemplatePath()) }))(StuffApi.findByTemplatePath('${npc}'))`,
+  )).trim();
+}
+
 let founder: Session;
 let wizard: Session;
 /** The newcomer of step 1 — embodied through char-gen itself, never provisioned. */
@@ -203,7 +210,10 @@ beforeAll(async () => {
   // sends a hand to the baths to warm up every few minutes, and a beat fires
   // only at the post: step 6 ran out its quarter of an hour on her walks. The
   // editor, chilled through on the avenue, made up no second edition (step 12).
-  for (const floor of [FARM_YARD, PANTRY_FLOOR, AVENUE]) expectOk(await founder.cmd(`testharness air-pin 293 --at ${floor}`));
+  for (const floor of [FARM_YARD, PANTRY_FLOOR]) expectOk(await founder.cmd(`testharness air-pin 293 --at ${floor}`));
+  // ⚠ Warmer for her: she stands still all day in a jumper, and at twenty degrees
+  // she shivers and goes looking for somewhere warm instead of printing.
+  expectOk(await founder.cmd(`testharness air-pin 299 --at ${AVENUE}`));
 });
 
 afterAll(async () => {
@@ -401,10 +411,11 @@ describe('6. an NPC shop borrows', () => {
     expect(await fireUntil(PANTRY_FLOOR, PANTRY_HAND, CONSIGNS, async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
     // ⭐ Staged, as step 3's wage: in the alpha no house but Dave's Bar opens
     // on an advance, so Goodkin has nothing of its own to lend — and the
-    // window advances only against the lender's own fifth of each loan. Ten
-    // is its fifth of this loan and step 7's, and little more: a bank with
-    // money of its own makes the reserve whole at step 9, and no rate ticks.
-    expectOk(await founder.cmd(`treasury appropriate 10 to ${COUNTING_HOUSES}`));
+    // window advances only against the lender's own fifth of each loan. Eleven
+    // is its fifth of the most she asks for (55: two lines short; 28 is one),
+    // and little more: a bank with money of its own makes the reserve whole at
+    // step 9, and no rate ticks.
+    expectOk(await founder.cmd(`treasury appropriate 11 to ${COUNTING_HOUSES}`));
     // ⭐ WATCH — the keeper's own clock does the rest (a beat every
     // ninety seconds), and the drive only reads. Beat one: the store
     // opened on the treasury's float (fifty) — less than a restocking beat
@@ -413,7 +424,7 @@ describe('6. an NPC shop borrows', () => {
     // completed terms on its ledger. Beat two: still short (the coffee),
     // still short of cash — and now with three terms behind it, Goodkin
     // lends; the advance lands, the coffee is bought and shelved.
-    expect(
+    const lent =
       // The pantry's beat again while she waits: hers is not the only shop
       // that buys coffee, and the second sack may have gone to another.
       await fireUntil(
@@ -429,8 +440,17 @@ describe('6. an NPC shop borrows', () => {
           (await onHand(STORE_COUNTER, COFFEE)) >= 1 &&
           /the general store/.test(await founder.prose('bank book')),
         12,
-      ),
-    ).toBe(true);
+      );
+    // A red says where it stood: what each counter holds, where the keeper is, what the lender's book reads.
+    const stood = lent
+      ? ''
+      : [
+          `store ${await onHand(STORE_COUNTER, LIMES)} limes ${await onHand(STORE_COUNTER, COFFEE)} coffee`,
+          `cash-and-carry ${await onHand(CASH_AND_CARRY_COUNTER, LIMES)} limes ${await onHand(CASH_AND_CARRY_COUNTER, COFFEE)} coffee`,
+          await mindOf('/world/terminus/city/general-store/agent/keeper'),
+          (await founder.prose('bank book')).trim(),
+        ].join(' · ');
+    expect(lent, stood).toBe(true);
     // The paper: Goodkin holds it (the founder is Goodkin's officer), the
     // reserve's window shows the advance outstanding.
     const book = await founder.prose('bank book');
@@ -506,7 +526,12 @@ describe('7. the ladder, from the counter', () => {
       expect(await wizard.prose(`buy oranges from "${stem}"`)).toMatch(/You buy/);
     }
     // Lent, now: the advance lands and the paper stands on both books.
-    const lent = await a.cmd('bank borrow 20 --for stock');
+    let lent = await a.cmd('bank borrow 20 --for stock');
+    // The larger loan at step 6 took the bank's own share whole: a fifth of this one.
+    if (lent.status !== 'ok' && /lender-short/.test(JSON.stringify(lent.notes))) {
+      expectOk(await founder.cmd(`treasury appropriate 4 to ${COUNTING_HOUSES}`));
+      lent = await a.cmd('bank borrow 20 --for stock');
+    }
     expectOk(lent);
     const mine = await a.prose('bank book');
     expect(mine).toMatch(/owes:/);
@@ -663,13 +688,11 @@ describe('12. the Gazette prints the index', () => {
       expect(bought.status, `crate ${i + 1}: ${JSON.stringify(bought.notes)}`).toBe('ok');
     }
     expect(await onHand(STORE_COUNTER, LIMES)).toBe(0);
-    expect(
-      await fireUntil(AVENUE, EDITOR, PRINTS, async () => {
+    const moved = await fireUntil(AVENUE, EDITOR, PRINTS, async () => {
         const page = await wizard.prose('press');
         const editions = page.match(/Prices: the basket stands at [^\n]+/g) ?? [];
         return editions.length >= 2 && editions.some((e) => e !== first);
-      }),
-      'a second edition, with another number',
-    ).toBe(true);
+      });
+    expect(moved, `a second edition, with another number than "${first}": ${moved ? '' : `${await wizard.prose('press')} ${await mindOf(EDITOR)}`}`).toBe(true);
   }, 600_000);
 });

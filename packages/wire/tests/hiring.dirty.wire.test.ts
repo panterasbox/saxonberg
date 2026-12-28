@@ -289,8 +289,10 @@ suite('hiring — an ad, an application (W2)', () => {
   afterAll(async () => {
     // Whatever is still waiting from this run is withdrawn, so a rerun's
     // one-application-per-ad check starts clean.
-    for (const s of [bea, cal, dee]) await s?.cmd('job withdraw').catch(() => undefined);
-    await host?.cmd('job quit').catch(() => undefined);
+    // ⚠ Only over a line that is open: a closed one answers nothing for thirty
+    // seconds each, the hook ran out, and the founder's window stayed open.
+    for (const s of [bea, cal, dee]) if (s?.isOpen()) await s.cmd('job withdraw').catch(() => undefined);
+    if (host?.isOpen()) await host.cmd('job quit').catch(() => undefined);
     for (const s of [founder, shopkeeper, bea, cal, host, iffy, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── hiring drive record ──\n${record.join('\n')}\n`);
   }, 120_000);

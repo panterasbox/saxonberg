@@ -395,7 +395,9 @@ export class GameConnection {
           `target unambiguous — an MQL seed like 'me:i:<keyword>' ` +
           `binds to what you are carrying and nothing else.`
       : `wire: no dispatch-response for '${text}' within ` +
-          `${timeoutMs}ms (session '${this.handle}')`;
+          `${timeoutMs}ms (session '${this.handle}')` +
+          // A line that is shut answers nothing, whatever the world does.
+          (this.isOpen() ? '' : ' — its connection is CLOSED');
   }
 
   /**

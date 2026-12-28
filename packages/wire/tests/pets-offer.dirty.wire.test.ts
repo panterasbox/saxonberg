@@ -79,8 +79,10 @@ async function cat(expr: string): Promise<string> {
 
 beforeAll(async () => {
   handle = uniqueHandle('petsoffer');
-  // By day: the steps read what lies on an open lane.
-  await advanceToHour(11);
+  // By light, and in the cat's own waking hours: the steps read what lies on an
+  // open lane, and a cat is up at dusk and dawn. At noon it lay asleep and
+  // neither ate nor asked. (Mild air too, below, or it looks to its warmth.)
+  await advanceToHour(16);
   // An account, funded by the Governor's RECORDED override (economic
   // bootstrap: the reserve no longer issues coin by hand — the override
   // is the one hand-typed number, and it lands in an account, on the
@@ -98,6 +100,9 @@ beforeAll(async () => {
     wizard: true,
     committees: ['/world/terminus/hills/hinkley-hills'],
   });
+  const founder = await Session.open('founder', { startLocation: STORE });
+  expectOk(await founder.cmd(`testharness air-pin 291 --at ${LANE}`));
+  founder.close();
   // ⚠ Other files' keepers stand on this lane too, linkdead, and to the
   // cat a body is a body: it will not eat off the ground with a stranger
   // over it, and an animal waiting on food does not beg. So every
@@ -110,7 +115,10 @@ beforeAll(async () => {
   );
 }, 900_000);
 
-afterAll(() => {
+afterAll(async () => {
+  const founder = await Session.open('founder', { startLocation: STORE });
+  await founder.cmd(`testharness air-unpin --at ${LANE}`);
+  founder.close();
   keeper?.close();
 });
 
@@ -201,6 +209,9 @@ suite('4 · ⭐⭐ it asks', () => {
     await cat(
       'return (r => (this.adjustReserve("satiation", r.current.scale(-0.9)), 1))(this.getReserve("satiation"))',
     );
+    // ⚠ Red on master too since the one-beat rule (839bed9763): `feeds` answers
+    // *idle* with nothing to eat in reach, and an idle brain is never picked, so
+    // the ask in its `act` is not reached (sweep-2's record, for an issue).
     await sleep(CADENCE_MS);
     await keeper.drainProse();
     const seen = squash(await keeper.prose('look Mouse'));

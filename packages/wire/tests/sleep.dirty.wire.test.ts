@@ -516,10 +516,12 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   }, 600_000);
 
   it('19 · restart — asleep stays asleep, weary stays weary', async () => {
-    const lu = await person('lu', HALL);
     const mo = await person('mo', HALL);
     await nourish(mo.s);
     await hours(16, mo.s);
+    // ⚠ Lu comes in after the day has gone by: sixteen hours on her feet and she
+    // needs a restroom, which wakes a sleeper (sanitation D5), restart or none.
+    const lu = await person('lu', HALL);
     const weary = (await row(mo.s)).sleepiness;
     expect(weary).toBeDefined();
     expectOk(await lu.s.cmd('lie'));

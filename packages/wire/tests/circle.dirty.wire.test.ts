@@ -231,7 +231,8 @@ suite('a circle', () => {
       ['pay Orrin 5', /reaches your line/],
       ['wallet', /reaches your line/],
       ['conduct report Orrin', OUTSIDE],
-      ['chat join floor', OUTSIDE],
+      // By its path: another drive on the same world may leave a second *floor*.
+      ['chat join /compact/legislature/floor', OUTSIDE],
       ['goto Orrin', /no match/i],
       ['teleport lounge', OUTSIDE],
       ['illustrate', OUTSIDE],

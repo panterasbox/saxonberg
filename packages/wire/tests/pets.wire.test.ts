@@ -47,6 +47,7 @@ import {
   plain,
   expectRefused,
   expectNote,
+  advanceToHour,
 } from '../src/harness';
 
 declareFile({
@@ -59,6 +60,8 @@ const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
 let keeper: Session;
 
 beforeAll(async () => {
+  // By day: a fresh world opens in the small hours, and the lane has no lamp.
+  await advanceToHour(11);
   keeper = await Session.open(uniqueHandle('pets'), { startLocation: LANE });
 }, 120_000);
 
