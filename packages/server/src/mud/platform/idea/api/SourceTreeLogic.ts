@@ -457,21 +457,23 @@ function bothEnds(a: string, b: string, work: () => Promise<void>): Promise<void
   return fileWrites.run(first, () => fileWrites.run(second, work));
 }
 
-/** File endings the tree never serves: keys, logs, dumps. */
-const UNSERVED_ENDING = /\.(?:share|pem|key|log|heapsnapshot)$/i;
+/** What a source file's name ends in, when it has an ending; any other ending is not source. */
+const SOURCE_ENDING = /\.(?:tsx?|[cm]?js|jsx|json|ya?ml|md|txt|css|html|svg|png|ogg|woff2|snap|msh|webmanifest)$/i;
 
 /**
  * ⭐ Is this a file the code tree does not serve? The tree is the project's
  * SOURCE, open to every reader; what merely lies in the checkout is not
  * source — a dot-file or dot-directory (an environment file, a run's own
- * files), an installed package, a key, a log. Read as absent.
+ * files), an installed package, a file with an ending no source has (a key,
+ * a log, a dump, a backup). Read as absent.
  */
 function isUnserved(absolutePath: string): boolean {
   const root = sandboxRoot();
   if (!absolutePath.startsWith(root + path.sep)) return false;
   const parts = absolutePath.slice(root.length + 1).split(path.sep);
   if (parts.some((p) => (p.startsWith('.') && p !== '.') || p === 'node_modules')) return true;
-  return UNSERVED_ENDING.test(parts[parts.length - 1]!);
+  const leaf = parts[parts.length - 1]!;
+  return leaf.includes('.') && leaf !== '.' && !SOURCE_ENDING.test(leaf);
 }
 
 /** Throw for a file {@link isUnserved} — worded as the missing file it reads as. */

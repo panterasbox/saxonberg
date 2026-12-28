@@ -142,8 +142,8 @@ explicit signal.
 
 `mud/api/source-tree.ts`. Wraps `node:fs/promises` with a fixed
 sandbox root — the project's `packages/` directory. What is not source there
-(dot-files, `node_modules`, `*.share`/`*.pem`/`*.key`, logs, heap dumps) is not
-served: it reads as absent. Every operation
+(dot-files, `node_modules`, any file whose ending no source file has — a key, a
+log, a dump, a backup) is not served: it reads as absent. Every operation
 resolves paths against that root and refuses any path that escapes
 it (`SourceTreeSandboxError`).
 

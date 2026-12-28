@@ -240,12 +240,12 @@ function keyOf(name: string, at: 'verb' | 'query'): string {
   return at === 'query' ? `?${name}` : name;
 }
 
-/** Match the alias name shape: identifier-like, allows hyphen/underscore. */
 /** The longest alias kept, name and body together. */
 const ALIAS_MAX_LENGTH = 4_000;
 /** The most aliases one character keeps. */
 const ALIAS_MAX_COUNT = 500;
 
+/** Match the alias name shape: identifier-like, allows hyphen/underscore. */
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
 /** Detects any positional ref — `$1`..`$9` or `$@` (bare or braced). */

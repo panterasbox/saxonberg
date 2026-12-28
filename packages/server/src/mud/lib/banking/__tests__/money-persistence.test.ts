@@ -243,7 +243,8 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined as never);
     await issue(dave, 10_000);
     await PersistableApi.capture(dave, DAVE);
-    dave.blob = "x".repeat(9 * 1024 * 1024);
+    // Counted in bytes: 1.5 M characters of three bytes each.
+    dave.blob = "\u20ac".repeat(1_500_000);
     const retire = (): Promise<boolean> =>
       asModule("/platform/idea/api/ResidencyLogic#ResidencyLogic", () => PersistableApi.retire(dave, { key: DAVE }));
     await expect(retire()).rejects.toThrow(/at most/);

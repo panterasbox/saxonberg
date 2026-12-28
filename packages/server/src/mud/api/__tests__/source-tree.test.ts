@@ -395,9 +395,9 @@ describe('what the code tree does not serve', () => {
   it('⭐ a dot-file, a key, a log and an installed package read as absent, and are not listed', async () => {
     const dir = await fs.mkdtemp(path.join(SANDBOX_ROOT, 'server', 'tmp-unserved-'));
     try {
-      for (const f of ['.env', 'half.share', 'run.log', 'Plain.ts']) await fs.writeFile(path.join(dir, f), 'needle');
+      for (const f of ['.env', 'half.share', 'run.log', 'env.production', 'Plain.ts.bak', 'Plain.ts']) await fs.writeFile(path.join(dir, f), 'needle');
       expect((await SourceTreeApi.list(dir)).map((e) => e.name)).toEqual(['Plain.ts']);
-      for (const f of ['.env', 'half.share', 'run.log']) {
+      for (const f of ['.env', 'half.share', 'run.log', 'env.production', 'Plain.ts.bak']) {
         const abs = path.join(dir, f);
         expect(await SourceTreeApi.exists(abs)).toBe(false);
         expect(await SourceTreeApi.isFile(abs)).toBe(false);

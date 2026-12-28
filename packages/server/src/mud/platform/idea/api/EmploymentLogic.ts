@@ -767,7 +767,7 @@ async function seatsOfImpl(organization: OrganizationStuff, actor: Stuff & Emplo
   for (const position of organization.getPositions()) {
     if (position.roll === undefined) {
       if (keys.has(position.key)) out.push(position);
-    } else if (who !== '' && (await GroupApi.isMember(who, position.roll))) {
+    } else if (who !== '' && keepsRoll(organization, position.roll) && (await GroupApi.isMember(who, position.roll))) {
       out.push(position);
     }
   }
@@ -1058,7 +1058,7 @@ async function housesAttachedTo(path: string): Promise<void> {
 }
 
 /**
- * ⭐ **An organization writes only the rolls kept under its own path** —
+ * ⭐ **An organization reads and writes only the rolls kept under its own path** —
  * the guild at `/guild/moderators` its `/guild/moderators/members`. A
  * seat's `roll:` is a path typed on a row; the group anywhere else has its
  * own holder, who was not asked. Compared as a normalized path.
@@ -4623,7 +4623,7 @@ export class EmploymentLogic extends ApiLogic {
     // wanted, never whether they are on.
     const roll = organization.getPosition(positionKey)?.roll;
     if (roll !== undefined) {
-      const members = await GroupApi.rollOf(roll);
+      const members = keepsRoll(organization, roll) ? await GroupApi.rollOf(roll) : [];
       const latest = new Map<string, HireRow>();
       for (const row of rowsOf(await hiresOfOrganization(path))) {
         if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;

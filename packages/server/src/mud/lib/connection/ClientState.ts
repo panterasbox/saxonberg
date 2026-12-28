@@ -60,10 +60,6 @@ export interface ClientStateSchemaEntry<T = unknown> {
   transient?: boolean;
 }
 
-/**
- * Memoized per-constructor schema walk. A `WeakMap` so a hot-reloaded
- * class does not pin its predecessor.
- */
 /** The most one stored value may take, as JSON characters. */
 const CLIENT_VALUE_MAX_CHARS = 64 * 1024;
 /** How deep one stored value may nest. */
@@ -93,6 +89,10 @@ function clientValueRefusal(value: unknown): string | null {
   return size > CLIENT_VALUE_MAX_CHARS ? `longer than ${CLIENT_VALUE_MAX_CHARS} characters` : null;
 }
 
+/**
+ * Memoized per-constructor schema walk. A `WeakMap` so a hot-reloaded
+ * class does not pin its predecessor.
+ */
 const SCHEMA_CACHE = new WeakMap<object, ClientStateSchemaEntry[]>();
 
 /**

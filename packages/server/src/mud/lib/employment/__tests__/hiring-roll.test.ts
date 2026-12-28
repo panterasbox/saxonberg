@@ -30,7 +30,7 @@ import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { Document } from '../../persistence/Document';
 import type { Stuff } from '../../stuff/Stuff';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asModule, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installKeptFake } from '../../document/__tests__/kept-fake';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -135,6 +135,11 @@ describe('an organization writes only the rolls under its own path', () => {
       await as(iffy, () => guild.dismiss(bea as never)).catch(() => undefined);
       expect(GroupApi.ensureMember).not.toHaveBeenCalled();
       expect(GroupApi.dropMember).not.toHaveBeenCalled();
+      // …and its roll is not read through the seat either.
+      vi.mocked(GroupApi.isMember).mockResolvedValue(true);
+      vi.mocked(GroupApi.rollOf).mockResolvedValue([BEA]);
+      expect(await guild.seatsOf(bea as never)).toEqual([]);
+      expect(await asModule('/platform/idea/api/VoteLogic#VoteLogic', () => EmploymentApi.rollOf(GUILD, 'member'))).toEqual([]);
     },
   );
 });

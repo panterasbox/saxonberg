@@ -89,7 +89,7 @@ const TEMPLATE_MAX_CHARS = 64 * 1024;
 /** What one render may build (characters and list items together). */
 const RENDER_MAX_MEMORY = 2_000_000;
 /** The longest one render may run, ms. */
-const RENDER_MAX_MS = 1_000;
+const RENDER_MAX_MS = 300;
 
 /**
  * ⭐ **What a template holds in place of a live object.** A template is text

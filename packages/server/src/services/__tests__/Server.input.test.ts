@@ -3,8 +3,9 @@
  * list of strings, never an object the caller shaped. Read off the source
  * settings, on a bare Express app set as `Server` sets its own.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import express from 'express';
+import { Server } from '../Server';
 import type { AddressInfo } from 'net';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -31,6 +32,33 @@ describe('Server — query values', () => {
       expect(got).toEqual({ limit: null, n: 'NaN', many: ['1', '2'] });
     } finally {
       server.close();
+    }
+  });
+});
+
+describe('Server.answerRejections', () => {
+  it('⭐ a route whose handler rejects is answered, and the settings getter still works', async () => {
+    const app = express();
+    Server.answerRejections(app);
+    app.set('env', 'production');
+    app.get('/boom', async () => {
+      throw new Error('inside');
+    });
+    app.get('/fine', async (_req, res) => {
+      res.json({ ok: true });
+    });
+    expect(app.get('env')).toBe('production');
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const server = app.listen(0);
+    try {
+      const { port } = server.address() as AddressInfo;
+      const boom = await fetch(`http://127.0.0.1:${port}/boom`, { signal: AbortSignal.timeout(5_000) });
+      expect(boom.status).toBe(500);
+      expect(await boom.text()).not.toContain('inside');
+      expect((await fetch(`http://127.0.0.1:${port}/fine`)).status).toBe(200);
+    } finally {
+      server.close();
+      quiet.mockRestore();
     }
   });
 });

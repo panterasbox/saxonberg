@@ -32,6 +32,7 @@
  * session never starts (an NPC) holds none.
  */
 
+import { Refusal } from '../errors';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
@@ -174,6 +175,11 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
 
 // mixin-order: outside PartyMemberMixin -- relationsFor, relatedBy, groupRefOf: this layer wraps the inner one's
 // mixin-order: outside AetherHostMixin -- relationsFor, relatedBy: this layer wraps the inner one's
+/** The longest list label kept. */
+const LABEL_MAX = 200;
+/** The most entries one person's contacts keep. */
+const CONTACTS_MAX = 2_000;
+
 export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
@@ -219,6 +225,8 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
           e.label === entry.label,
       );
       if (exists) return false;
+      if (entry.label.length > LABEL_MAX) throw new Refusal('kept-too-long', { limit: LABEL_MAX });
+      if (this._contacts.length >= CONTACTS_MAX) throw new Refusal('kept-full', { limit: CONTACTS_MAX });
       this._contacts.push(entry);
       return true;
     }

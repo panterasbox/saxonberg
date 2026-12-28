@@ -72,6 +72,7 @@ export class Server {
   constructor(port: number = 2010) {
     this.port = port;
     this.app = express();
+    Server.answerRejections(this.app);
 
     // Initialize singletons
     this.backend = Backend.get();
@@ -90,6 +91,27 @@ export class Server {
 
   /** The one stop in flight, once begun — a second request joins it. */
   private stopping: Promise<void> | null = null;
+
+  /**
+   * ⭐ An async route that rejects is answered: Express 4 drops the promise a
+   * handler returns, so the caller would wait on a request nobody finishes.
+   * Every route mounted on `app` after this hands its rejection to `next`.
+   */
+  public static answerRejections(app: Express): void {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      const mount = app[method].bind(app) as (path: string, ...handlers: unknown[]) => Express;
+      const answered = (path: string, ...handlers: unknown[]): Express =>
+        mount(path, ...handlers.map((h) => (typeof h === 'function' && h.length < 4 ? Server.answered(h as RequestHandler) : h)));
+      app[method] = answered as unknown as Express[typeof method];
+    }
+  }
+
+  private static answered(handler: RequestHandler): RequestHandler {
+    return (req, res, next) => {
+      const out: unknown = handler(req, res, next);
+      if (out instanceof Promise) out.catch(next);
+    };
+  }
 
   /**
    * Setup all middleware.

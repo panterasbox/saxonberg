@@ -1470,9 +1470,10 @@ export interface RetireOptions {
  * between the snapshot and the destruct, so what the record holds is
  * exactly what left the world.
  *
- * Returns `false` when the host was gone or `unless` stood it down; a write
- * the store refuses is reported where it is written and rethrown — the host
- * is gone by then, and its last good record stands.
+ * Returns `false` when the host was gone or `unless` stood it down. A record
+ * too large to keep throws BEFORE the destruct, the host still standing; a
+ * write the store refuses is reported where it is written and rethrown — the
+ * host is gone by then, and its last good record stands.
  */
 async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolean> {
   if (!MixinApi.isPersistable(host)) {
@@ -1535,16 +1536,21 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
   return true;
 }
 
-/** The largest record a retirement hands the store, as JSON characters — half the store's own document limit. */
-const RECORD_MAX_CHARS = 8 * 1024 * 1024;
+/**
+ * The largest record a retirement hands the store, as JSON BYTES (what a
+ * character costs varies). A quarter of the store's own document limit: its
+ * encoding of a list of short values runs to three times their JSON.
+ */
+const RECORD_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Throw (reported like any refused save) when the store could not hold `prepared`. */
 function requireStorable(prepared: PreparedCapture): void {
   const { scope, owner, state, place } = prepared.record;
-  const size = JSON.stringify({ state, place }).length;
-  if (size <= RECORD_MAX_CHARS) return;
-  const refused = new Error(`the record is ${size} characters; at most ${RECORD_MAX_CHARS} are kept`);
-  reportSaveFailure(scope, owner, refused);
+  const size = Buffer.byteLength(JSON.stringify({ state, place }), 'utf-8');
+  if (size <= RECORD_MAX_BYTES) return;
+  const refused = new Error(`the record is ${size} bytes; at most ${RECORD_MAX_BYTES} are kept`);
+  // Told once a streak: a retirement refused here is asked for again and again.
+  if (!failingScopes.has(scope)) reportSaveFailure(scope, owner, refused);
   throw refused;
 }
 

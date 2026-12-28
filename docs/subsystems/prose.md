@@ -93,7 +93,7 @@ find no file: the engine is given an in-memory `templates: {}` instead of
 its default (the working folder on disk), so referring to one throws.
 
 Each template is bounded: 64 K characters parsed, two million characters and
-list items built, one second to render. Past any of them it throws.
+list items built, 300 ms to render. Past any of them it throws.
 
 ## Default filters
 

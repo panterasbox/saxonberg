@@ -626,6 +626,9 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     setVar(name: string, value: string): void {
+      if (name.length + value.length > SETTING_MAX_LENGTH) {
+        throw new Error(`EnvironmentMixin: a variable is at most ${SETTING_MAX_LENGTH} characters`);
+      }
       const found = findSchema(this, name);
       if (found) {
         throw new Error(
