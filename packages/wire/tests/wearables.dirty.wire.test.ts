@@ -415,11 +415,13 @@ async function inBoots(s: Session, size: string): Promise<void> {
 async function groundAfter(s: Session, sky: 'clear' | 'rain', lies: RegExp): Promise<string> {
   expectOk(await s.cmd(`testharness weather-pin ${sky}`));
   let floor = squash(await s.prose('look floor'));
-  if (!lies.test(floor)) await mareWatered();
+  const waited = !lies.test(floor);
+  if (waited) await mareWatered();
   for (let i = 0; i < 4 && !lies.test(floor); i++) {
     await advanceWorldClock('2h');
     floor = squash(await s.prose('look floor'));
   }
+  if (waited) await mareWatered();
   expect(floor).toMatch(lies);
   return floor;
 }
@@ -495,11 +497,15 @@ async function cared(wiz: Session, ...rows: string[]): Promise<void> {
 }
 /**
  * The mare is fed and drinks before the hours go by: what is left on her hoof is looked at after the
- * restart, at the other end of the file, and unwatered she is dead inside eighteen hours.
+ * restart, at the other end of the file, and her water is gone in some six hours and she with it by the
+ * twelfth.
  */
 async function mareWatered(): Promise<void> {
   const wiz = await Session.open(uniqueHandle('wear-trough'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
-  if (await ev<boolean>(wiz, `StuffApi.findAllByTemplatePath('${MARE}').some((m) => m.isAlive())`)) await cared(wiz, MARE);
+  if (await ev<boolean>(wiz, `StuffApi.findAllByTemplatePath('${MARE}').some((m) => m.isAlive())`)) {
+    // One past saving is for the step that looks at her hoof to say, not for this one.
+    await cared(wiz, MARE).catch((err: unknown) => console.log(`the mare: ${String(err)}`));
+  }
   wiz.close();
 }
 /** The words of `look`, without what is under the rule. */
