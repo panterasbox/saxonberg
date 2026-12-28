@@ -56,6 +56,9 @@ import type { Mml } from '../../api/mml';
  * `type: SettingTypes.String` rather than the bare literal. Mirrors
  * the `PropOperations` pattern in `lib/stuff/Propertied.ts`.
  */
+/** The longest string a setting holds. */
+const SETTING_MAX_LENGTH = 4_000;
+
 export const SettingTypes = {
   String: 'string',
   Number: 'number',
@@ -534,6 +537,11 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
           );
         }
       }
+      if (typeof value === 'string' && value.length > SETTING_MAX_LENGTH) {
+        throw new Error(
+          `EnvironmentMixin: invalid value for '${key}': at most ${SETTING_MAX_LENGTH} characters`,
+        );
+      }
       if (entry.private) this.assertOwnWrite(key, actor);
       const lifetime = entry.lifetime ?? 'persistent';
       const was = this.getOwnSetting<T>(key);
@@ -657,6 +665,9 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     setVar(name: string, value: string): void {
+      if (name.length + value.length > SETTING_MAX_LENGTH) {
+        throw new Error(`EnvironmentMixin: a variable is at most ${SETTING_MAX_LENGTH} characters`);
+      }
       const found = findSchema(this, name);
       if (found) {
         throw new Error(

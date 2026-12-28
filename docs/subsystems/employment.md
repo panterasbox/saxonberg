@@ -1627,7 +1627,8 @@ why a role fielded by a body that does not trade (a watch) states its
 - **The opening advance**: `operatingAccountOf` asks
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
   0% loan from the treasury of what the house's OWN row names
-  (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
+  (`openingAdvance`, whole zorkmids; none = it opens on nothing), and only
+  when a pack ships that row (its `sourcePack` stamp). Only
   Dave's Bar names one for the alpha (money-sweep W10) — 170z since the
   zorkmid rebalance (standing W11): carriage and a day's wages, not the
   goods, which the runner fronts — see

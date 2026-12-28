@@ -371,7 +371,8 @@ and a per-credential `spendCap` (`authorize` refuses over-cap or frozen — a
 security cap, never a fee). Verbs: `pay` (the one flat top-level settlement
 verb — stated transfer; `--cash`/`--from`) + the `wallet` verb (bare → show
 active; `wallet use <corpo>` switch; `wallet freeze <card>` report-lost +
-reissue).
+reissue — of a card you carry, on an account that is yours or a house's you
+buy for).
 
 > **History.** Phase 3 shipped the payment credential as a
 > banking-owned `PaymentCredentialMixin` over a `PaymentCard` Thing and a

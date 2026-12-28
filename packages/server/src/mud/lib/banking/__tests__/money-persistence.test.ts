@@ -20,6 +20,7 @@ import { PersistableApi } from "../../../api/persistable";
 import { DiagnosticApi } from "../../../api/diagnostics";
 import { StuffApi } from "../../../api/stuff";
 import { MixinApi } from "../../../api/mixin";
+import type { FieldMeta } from "../../mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { Idea } from "../../stuff/Idea";
 import { ContainerMixin } from "../../spatial/Container";
@@ -230,6 +231,27 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     expect(chest.isDestroyed()).toBe(true);
     expect([...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage")).toHaveLength(0);
     expect(await PersistableApi.hasRecord(CHEST, CHEST)).toBe(true);
+  });
+
+  it("⭐ a record too large to keep refuses the retire while the host still stands, holding what it held", async () => {
+    class Hoarder extends Kept {
+      static _mixinName = "MoneyPersistenceHoarder";
+      static fieldMeta: FieldMeta = { blob: { persistent: true } };
+      public blob = "";
+    }
+    const dave = makeStuffAtPath(() => new Hoarder(), DAVE);
+    vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined as never);
+    await issue(dave, 10_000);
+    await PersistableApi.capture(dave, DAVE);
+    // Counted in bytes: 1.5 M characters of three bytes each.
+    dave.blob = "\u20ac".repeat(1_500_000);
+    const retire = (): Promise<boolean> =>
+      asModule("/platform/idea/api/ResidencyLogic#ResidencyLogic", () => PersistableApi.retire(dave, { key: DAVE }));
+    await expect(retire()).rejects.toThrow(/at most/);
+    expect(dave.isDestroyed()).toBe(false);
+    expect(worth(dave)).toBe(10_000);
+    dave.blob = "";
+    expect(await retire()).toBe(true);
   });
 
   it("finding 4: retire is refused to anything but a body, a warren and the residency sweep", async () => {

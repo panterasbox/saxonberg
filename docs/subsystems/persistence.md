@@ -1961,6 +1961,15 @@ a verdict left the jury's vote open forever; two closes of a vote overwrote its 
 cast as the vote closed was counted while the voter was told it was not. Fixed with a court-wide lock and a
 per-vote lock (`9ec680cd1a`).
 
+## A record has a size
+
+A retirement (`PersistableApi.retire`) measures the records it took and refuses,
+**before** the destruct, one past 4 MB: the host still stands, and the refusal is
+told once. What a person grows on their own body is bounded where it is written —
+client state (64 K characters a value), aliases, settings and variables (4,000
+characters; 500 aliases), contacts (2,000), notify rules (200), a calendar (500) —
+so a full record is a fault, never a tool.
+
 ## History — the persistence model (2026-11-24)
 
 `origin/master..HEAD` on `build/persistence-model` (MR !654). The spine

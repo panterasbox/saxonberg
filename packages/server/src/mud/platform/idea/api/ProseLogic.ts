@@ -57,7 +57,7 @@ export class ProseLogic extends ApiLogic {
   /** See {@link ProseApi.registerFilter}. */
   @CallSecurity(ProseApiCallers)
   public registerFilter(name: string, fn: FilterFn): void {
-    engine().registerFilter(name, fn);
+    engine().registerFilter(name, sealedFilter(fn));
   }
 
   /** See {@link ProseApi.compile}. */
@@ -78,19 +78,93 @@ export class ProseLogic extends ApiLogic {
     // Unbox — see `compile`; nothing else mints a CompiledProse.
     const rendered = engine().renderSync(
       compiled as unknown as ReturnType<Liquid['parse']>,
-      vars,
+      sealVars(vars),
     );
     return String(rendered ?? '');
   }
 }
 
-function outputEscapeMmlAware(value: unknown): string {
+/** The longest template parsed, in characters. */
+const TEMPLATE_MAX_CHARS = 64 * 1024;
+/** What one render may build (characters and list items together). */
+const RENDER_MAX_MEMORY = 2_000_000;
+/** The longest one render may run, ms. */
+const RENDER_MAX_MS = 300;
+
+/**
+ * ⭐ **What a template holds in place of a live object.** A template is text
+ * a player or an author wrote, and the engine reads any OWN property of what
+ * it is handed — which every field of a Stuff or a fragment is. So an object
+ * goes in sealed: it prints, it is truthy, a filter opens it, and a path into
+ * it (`{{ who.anything }}`) finds nothing.
+ */
+class Sealed {
+  // `#` on purpose: the engine reads own properties, and this slot must not be one.
+  readonly #value: object;
+  constructor(value: object) {
+    this.#value = value;
+  }
+  /** What a string filter or `raw` sees: the same text the template prints. */
+  toString(): string {
+    return outputEscapeMmlAware(this.#value);
+  }
+  static open(value: unknown): unknown {
+    if (value instanceof Sealed) return value.#value;
+    return Array.isArray(value) ? value.map((v) => Sealed.open(v)) : value;
+  }
+}
+
+/** A value's own way to print itself (`toMml`), or `null`. */
+function printerOf(value: object): (() => unknown) | null {
+  const toMml = (value as { toMml?: () => unknown }).toMml;
+  return typeof toMml === 'function' ? () => toMml.call(value) : null;
+}
+
+/** `value` as a template may hold it: plain data is copied through, anything else is {@link Sealed}. */
+function seal(value: unknown, seen: Map<object, unknown> = new Map()): unknown {
+  if (typeof value === 'function') return new Sealed(value);
+  if (typeof value !== 'object' || value === null) return value;
+  if (value instanceof Sealed || value instanceof Date) return value;
+  const had = seen.get(value);
+  if (had !== undefined) return had;
+  if (Array.isArray(value) || value instanceof Set) {
+    const list: unknown[] = [];
+    seen.set(value, list);
+    for (const v of value) list.push(seal(v, seen));
+    return list;
+  }
+  const proto: unknown = Object.getPrototypeOf(value);
+  // Plain data, unless it says how it prints itself (`toMml`).
+  if (printerOf(value) === null && (proto === Object.prototype || proto === null)) {
+    const copy: Record<string, unknown> = {};
+    seen.set(value, copy);
+    for (const [k, v] of Object.entries(value)) copy[k] = seal(v, seen);
+    return copy;
+  }
+  const sealed = new Sealed(value);
+  seen.set(value, sealed);
+  return sealed;
+}
+
+/** The variable bag, sealed. One map for the bag, so one object is one value (`a == b`). */
+function sealVars(vars: Record<string, unknown>): Record<string, unknown> {
+  const seen = new Map<object, unknown>();
+  return Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, seal(v, seen)]));
+}
+
+/** A filter that is handed what was sealed, and whose answer is sealed again. */
+function sealedFilter(fn: FilterFn): FilterFn {
+  return (input, ...args) => seal(fn(Sealed.open(input), ...args.map((a) => Sealed.open(a))));
+}
+
+function outputEscapeMmlAware(sealed: unknown): string {
+  const value = sealed instanceof Sealed ? Sealed.open(sealed) : sealed;
   if (value === null || value === undefined) return '';
   if (value instanceof Mml) return value.toString();
   if (typeof value === 'object' && value !== null) {
-    const toMml = (value as { toMml?: () => unknown }).toMml;
-    if (typeof toMml === 'function') {
-      const fragment = toMml.call(value);
+    const print = printerOf(value);
+    if (print !== null) {
+      const fragment = print();
       return fragment instanceof Mml
         ? fragment.toString()
         : Mml.escape(String(fragment));
@@ -128,7 +202,13 @@ function engine(): Liquid {
     strictFilters: true,
     ownPropertyOnly: true,
     outputEscape: outputEscapeMmlAware,
+    // No disk: `include` / `render` / `layout` find no file, whatever they name.
+    templates: {},
+    parseLimit: TEMPLATE_MAX_CHARS,
+    memoryLimit: RENDER_MAX_MEMORY,
+    renderLimit: RENDER_MAX_MS,
   });
+  const filter = (name: string, fn: FilterFn): void => built.registerFilter(name, sealedFilter(fn));
 
   // `| name` is strict — Named only. A non-Named stuff has no proper
   // name to render, so the filter renders empty rather than wrapping a
@@ -137,7 +217,7 @@ function engine(): Liquid {
   // The FILTER keeps its authored name — `{{ mover | name }}` is a
   // prose-author verb and renaming it would be a content migration —
   // but what it emits is now `Mml.actor`, resolved per viewer.
-  built.registerFilter('name', (v) => {
+  filter('name', (v) => {
     const s = asStuff(v);
     return s && MixinApi.isNamed(s) ? Mml.actor(s) : '';
   });
@@ -148,19 +228,19 @@ function engine(): Liquid {
   // `Stuff.getPresentation()` when neither Named nor Visible is
   // present — so the filter is the right place to let that fallback
   // surface rather than swallowing the call.
-  built.registerFilter('item', (v) => {
+  filter('item', (v) => {
     const s = asStuff(v);
     return s ? Mml.thing(s) : '';
   });
-  built.registerFilter('location', (v) => {
+  filter('location', (v) => {
     const s = asStuff(v);
     return s ? Mml.location(s) : '';
   });
-  built.registerFilter('object', (v) => {
+  filter('object', (v) => {
     const s = asStuff(v);
     return s ? Mml.thing(s) : '';
   });
-  built.registerFilter('direction', (v) =>
+  filter('direction', (v) =>
     v == null || v === '' ? '' : Mml.direction(String(v)),
   );
 
@@ -168,24 +248,24 @@ function engine(): Liquid {
   // ⭐ `| cap` on a presentation capitalizes its rendered first letter and
   // keeps the markup (one-clock D10, #307): a thing reads as `| item | cap`,
   // per viewer. Only a raw string is capitalized as text.
-  built.registerFilter('cap', (v) => {
+  filter('cap', (v) => {
     if (v == null) return '';
     if (v instanceof Mml) return v.capitalized();
     const s = asStuff(v);
     return s ? Mml.thing(s).capitalized() : GrammarApi.cap(String(v));
   });
-  built.registerFilter('pronoun', (v, kind) => {
+  filter('pronoun', (v, kind) => {
     const s = asStuff(v);
     if (!s || !MixinApi.isGendered(s)) return '';
     return GrammarApi.pronoun(s, (kind ?? 'subj') as PronounKind);
   });
-  built.registerFilter('possessive', (v) => {
+  filter('possessive', (v) => {
     const s = asStuff(v);
     return s && MixinApi.isGendered(s) ? GrammarApi.possessive(s) : '';
   });
   // `| article` accepts any Stuff; `GrammarApi.article` already returns
   // `'a'` as the last-stitch default when the display name is missing.
-  built.registerFilter('article', (v) => {
+  filter('article', (v) => {
     const s = asStuff(v);
     return s ? GrammarApi.article(s) : '';
   });
@@ -200,14 +280,14 @@ function engine(): Liquid {
   //                            always the canonical "<n> <unit>"
   //                            form).
   // Both produce `<quantity unit value [tag]>inner</quantity>` markup.
-  built.registerFilter('quantity', (v) => {
+  filter('quantity', (v) => {
     if (v && typeof v === 'object' && 'toMml' in (v as object)) {
       const fragment = (v as { toMml: () => unknown }).toMml();
       return fragment instanceof Mml ? fragment : '';
     }
     return '';
   });
-  built.registerFilter('quantity_canonical', (v) => {
+  filter('quantity_canonical', (v) => {
     if (v && typeof v === 'object' && 'formatMml' in (v as object)) {
       const fragment = (v as { formatMml: () => unknown }).formatMml();
       return fragment instanceof Mml ? fragment : '';
@@ -218,7 +298,7 @@ function engine(): Liquid {
   // ⭐ `money` — an amount in MINOR units (hundredths of a zorkmid), as a
   // line says it: `3 zorkmids`, `2.06 zorkmids` (D14). Strict: a non-integer
   // renders empty rather than a guess.
-  built.registerFilter('money', (v) =>
+  filter('money', (v) =>
     typeof v === 'number' && Number.isInteger(v)
       ? Money.of(v, BankingApi.compactCurrency()).render()
       : '',

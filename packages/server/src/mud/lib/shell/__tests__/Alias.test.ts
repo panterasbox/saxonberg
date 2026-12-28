@@ -101,6 +101,14 @@ describe('AliasMixin — storage', () => {
     expect(e?.source).toBe('session');
   });
 
+  it('⭐ an alias is bounded in length, and so is how many are kept', () => {
+    const h = makeStuff(() => new TestHost());
+    expect(() => h.setAlias('big', `say ${'x'.repeat(5_000)}`, { actor: h })).toThrow(/at most/);
+    for (let i = 0; i < 500; i++) h.setAlias(`a${i}`, 'look', { actor: h });
+    expect(() => h.setAlias('one-more', 'look', { actor: h })).toThrow(/already/);
+    expect(() => h.setAlias('a1', 'go north', { actor: h })).not.toThrow();
+  });
+
   it('hasAlias returns true for set, false for unknown', () => {
     host.setAlias('foo', 'look', { actor: host });
     expect(host.hasAlias('foo')).toBe(true);

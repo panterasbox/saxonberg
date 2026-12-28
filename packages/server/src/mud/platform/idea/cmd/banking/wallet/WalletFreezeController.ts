@@ -36,8 +36,9 @@ export default class WalletFreezeController extends BankingControllerBase<Wallet
     }
     const account = pay.getActiveAccount();
     const cap = pay.getSpendCap();
-    pay.setFrozen(true);
+    // The fresh card first: a reissue the bank refuses freezes nothing.
     if (account) await BankingApi.issueCard(account, cap);
+    pay.setFrozen(true);
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(Mml.compose`You report ${Mml.thing(card)} lost. It's frozen; a fresh card is issued.`)

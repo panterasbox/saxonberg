@@ -1503,9 +1503,10 @@ export interface RetireOptions {
  * between the snapshot and the destruct, so what the record holds is
  * exactly what left the world.
  *
- * Returns `false` when the host was gone or `unless` stood it down; a write
- * the store refuses is reported where it is written and rethrown — the host
- * is gone by then, and its last good record stands.
+ * Returns `false` when the host was gone or `unless` stood it down. A record
+ * too large to keep throws BEFORE the destruct, the host still standing; a
+ * write the store refuses is reported where it is written and rethrown — the
+ * host is gone by then, and its last good record stands.
  */
 async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolean> {
   if (!MixinApi.isPersistable(host)) {
@@ -1533,18 +1534,24 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
   // ⭐ ONE synchronous block from here to the destruct.
   if (host.isDestroyed() || (opts.unless !== undefined && opts.unless())) return false;
   const prepared: PreparedCapture[] = [];
+  const captured: Stuff[] = [];
   for (const h of tree) {
     const owner = owners.get(h);
     if (owner === null || owner === undefined) continue;
     const p = snapshotCapture(h, owner);
     if (p) {
       prepared.push(p);
-      // ⭐⭐ The record just taken holds this coin: it is kept through the
-      // destruct below (money-sweep finalize). Only here — a host destructed
-      // any other way may hold coin its record never saw.
-      keepCapturedCoin(h);
+      captured.push(h);
     }
   }
+  // ⭐ Refused BEFORE the destruct, while the host still stands to be kept: a
+  // record the store cannot hold would otherwise be found out after the only
+  // copy of what it holds was gone.
+  for (const p of prepared) requireStorable(p);
+  // ⭐⭐ The records just taken hold this coin: it is kept through the
+  // destruct below (money-sweep finalize). Only here — a host destructed
+  // any other way may hold coin its record never saw.
+  for (const h of captured) keepCapturedCoin(h);
   // Its record stands for it now, and for every kept host taken with it.
   for (const h of tree) h.markForRevert();
   StuffApi.destruct(host);
@@ -1560,6 +1567,24 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
   }
   if (failure !== null) throw failure;
   return true;
+}
+
+/**
+ * The largest record a retirement hands the store, as JSON BYTES (what a
+ * character costs varies). A quarter of the store's own document limit: its
+ * encoding of a list of short values runs to three times their JSON.
+ */
+const RECORD_MAX_BYTES = 4 * 1024 * 1024;
+
+/** Throw (reported like any refused save) when the store could not hold `prepared`. */
+function requireStorable(prepared: PreparedCapture): void {
+  const { scope, owner, state, place } = prepared.record;
+  const size = Buffer.byteLength(JSON.stringify({ state, place }), 'utf-8');
+  if (size <= RECORD_MAX_BYTES) return;
+  const refused = new Error(`the record is ${size} bytes; at most ${RECORD_MAX_BYTES} are kept`);
+  // Told once a streak: a retirement refused here is asked for again and again.
+  if (!failingScopes.has(scope)) reportSaveFailure(scope, owner, refused);
+  throw refused;
 }
 
 /**

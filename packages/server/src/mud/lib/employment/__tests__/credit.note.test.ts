@@ -44,6 +44,7 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  seedRow,
 } from "../../banking/__tests__/banking-test-harness";
 // The counter mechanism is kernel substrate; the instanceable twin is
 // the shopkeeping pack's, which the kernel may not import. A local
@@ -109,7 +110,8 @@ function standUpBank(charter: boolean): BusinessEntity {
   return bank;
 }
 
-function standUpShop(openingAdvance = 0): BusinessEntity {
+function standUpShop(openingAdvance = 0, shippedBy: string | null = "test-pack"): BusinessEntity {
+  if (shippedBy !== null) seedRow({ path: SHOP, class: "/platform/idea/Business", sourcePack: shippedBy });
   const shop = makeStuffAtPath(() => {
     const b = new BusinessEntity();
     b.banksAt = "goodkin";
@@ -293,6 +295,15 @@ describe("the Arrival Note and the standing facility", () => {
     expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
     expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(0);
     // Asked again, still nothing: no global dial stands behind it.
+    expect(await ContractApi.openingAdvance(SHOP)).toMatchObject({ ok: false, reason: "no-facility" });
+  });
+
+  it("⭐ the Treasury advances only a house a pack ships: a row written in the world, naming its own figure, opens on nothing", async () => {
+    standUpBank(true);
+    const shop = standUpShop(500, null);
+    seedRow({ path: SHOP, class: "/platform/idea/Business" });
+    const account = await EmploymentApi.operatingAccountOf(shop);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(0);
     expect(await ContractApi.openingAdvance(SHOP)).toMatchObject({ ok: false, reason: "no-facility" });
   });
 

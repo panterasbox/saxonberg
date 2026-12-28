@@ -1038,10 +1038,8 @@ export class StudioLogic extends ApiLogic {
     // Act #1 — "instantiate a template": save a NEW content template pointing
     // at an already-approved class. A write with no acting principal fails
     // closed before any I/O (everyone is an author — content-packs wave 3 —
-    // but nobody is not somebody); title over the path is the template
-    // chokepoint's gate, and the wizard-lockdown code-field gate inside
-    // `saveTemplate` still applies to the `class` set — both surfaced as a
-    // graceful `denied`, not a 500.
+    // but nobody is not somebody); title over the path is `writeTemplate`'s
+    // own gate, surfaced as a graceful `denied`, not a 500.
     if (actingActor() === null) {
       return { disposition: 'denied', message: 'no acting principal' };
     }
@@ -1066,15 +1064,21 @@ export class StudioLogic extends ApiLogic {
       // ⭐ CREATE-only, so it names the version of nothing stored (cms D7):
       // a create that lost a race to another door is refused inside the
       // row's write section, never landed over the winner.
-      await TemplateApi.saveTemplate(path, { class: classPath, data: input.data ?? {} }, ContentVersion.ABSENT);
+      const wrote = await TemplateApi.writeTemplate(
+        path,
+        { class: classPath, data: input.data ?? {} },
+        ContentVersion.ABSENT,
+      );
+      if (!wrote.ok) {
+        return { disposition: 'denied', message: `you may not write at ${path}` };
+      }
     } catch (err) {
       if (err instanceof Refusal && err.reason === 'stale-version') {
         return { disposition: 'denied', message: `a template already exists at ${path}` };
       }
-      // The code-field gate (a non-wizard setting `class`) throws a
-      // `TemplateError` at the `saveTemplate` chokepoint — a content-authoring
-      // refusal, surfaced as a graceful `denied` (the wizard-lockdown stays
-      // intact; this op just doesn't 500 on it). Anything else propagates.
+      // A malformed row (a folder/leaf clash, a dangling parent) throws a
+      // `TemplateError` — a content-authoring refusal, surfaced as a graceful
+      // `denied`. Anything else propagates.
       if (err instanceof TemplateError) {
         return { disposition: 'denied', message: (err as Error).message };
       }

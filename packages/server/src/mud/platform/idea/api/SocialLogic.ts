@@ -1,6 +1,7 @@
 // SocialLogic — the hot-reloadable logic singleton behind SocialApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { Refusal } from '../../../lib/errors';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -367,6 +368,11 @@ function listRulesImpl(viewer: Stuff): NotifyRule[] {
   return effectiveRuleList(viewer).map((e) => e.rule);
 }
 
+/** The longest group a notify rule names. */
+const RULE_REF_MAX = 500;
+/** The most notify rules one person keeps. */
+const RULES_MAX = 200;
+
 /** See {@link SocialApi.setRule}. */
 function setRuleImpl(
   viewer: Stuff,
@@ -378,7 +384,10 @@ function setRuleImpl(
     return { rule, created: false };
   }
   const host: NotifyPolicy = viewer;
-  const existing = host.notifyRules().find((r) => r.groupRef === ref);
+  const rules = host.notifyRules();
+  const existing = rules.find((r) => r.groupRef === ref);
+  if (ref.length > RULE_REF_MAX) throw new Refusal('kept-too-long', { limit: RULE_REF_MAX });
+  if (existing === undefined && rules.length >= RULES_MAX) throw new Refusal('kept-full', { limit: RULES_MAX });
   const base = existing ?? defaultRuleFor(viewer, ref);
   const merged: NotifyRule = { ...base, ...patch, groupRef: ref };
   storeMaterialized(host, viewer, merged);

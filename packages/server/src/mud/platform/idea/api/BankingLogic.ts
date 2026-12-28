@@ -3015,6 +3015,16 @@ async function profitAndLossImpl(accountId: string): Promise<ProfitAndLoss> {
   };
 }
 
+/** May `asker` be handed a fresh card on this account — their own, or a house's they buy for? */
+async function mayReissueOn(accountId: string, asker: Stuff | null): Promise<boolean> {
+  const owner = (await accountByIdImpl(accountId))?.owner ?? "";
+  if (!owner || asker === null) return false;
+  if (owner === actingActorKey()) return true;
+  if (PlayerApi.isAvatarIdentityPath(owner)) return false;
+  const house = StuffApi.findByTemplatePath(owner);
+  return !!house && MixinApi.isBusiness(house) && !(await houseCardDeclines(asker, accountId));
+}
+
 /**
  * Issue a fresh payment card linked 1:1 to `accountId`, placed in the
  * acting owner's inventory. The reissue path after a report-lost freeze.
@@ -3025,6 +3035,11 @@ async function issueCardImpl(
   holder?: Stuff,
 ): Promise<Stuff & CredentialWallet> {
   const principal = holder ?? (ExecutionContextApi.getActor() as Stuff | null);
+  // ⭐ No holder named means a card RE-issued to whoever asks: only on an
+  // account that is theirs, or a house's they buy for.
+  if (!holder && !(await mayReissueOn(accountId, principal))) {
+    throw new Refusal("house-card-declined");
+  }
   const card = await StuffApi.clone<PaymentCard>(TemplatePaths.paymentCard);
   const pay = card.ensureCredential("payment");
   pay.linkAccount(accountId);

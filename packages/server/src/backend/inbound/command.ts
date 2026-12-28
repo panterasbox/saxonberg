@@ -26,6 +26,9 @@ import { CommandLineApi } from '../../mud/api/command-line';
 import { BroadcastFeed } from '../BroadcastFeed';
 import { AppApi } from '../../mud/api/app';
 
+/** The longest command line taken from a client, in characters. */
+const COMMAND_MAX_CHARS = 32 * 1024;
+
 export const handleCommand: InboundHandler = async (ctx, message) => {
   const { interactive, backend, application, socketId } = ctx;
   const holder = interactive.getHolder() as Stuff | null;
@@ -57,6 +60,11 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
     barId?: string;
     ref?: unknown;
   };
+  // A typed line has a length; a longer text (a post's body) comes in `fields`.
+  if (typeof rawPayload?.text === 'string' && rawPayload.text.length > COMMAND_MAX_CHARS) {
+    backend.sendMessageToSocket(socketId, { type: 'error', payload: { message: 'That line is too long' } });
+    return;
+  }
   const commandText = rawPayload.text?.trim();
   const bodyFields =
     rawPayload.fields && typeof rawPayload.fields === 'object'

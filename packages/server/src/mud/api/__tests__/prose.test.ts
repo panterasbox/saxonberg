@@ -251,3 +251,55 @@ describe('ProseLogic singleton encapsulation', () => {
     expect(() => logic!.format('x', {})).toThrow(SecurityError);
   });
 });
+
+describe('what a template may reach (a template is somebody\'s text)', () => {
+  class Keeper {
+    public secret = 'hidden-field';
+    public nested = { deeper: 'hidden-deeper' };
+    toMml(): string {
+      return 'the keeper';
+    }
+  }
+
+  it('⭐ an object prints, and a path into it finds nothing — directly, in a list, in a Set, through a filter', () => {
+    const who = new Keeper();
+    const vars = { who, list: [who], set: new Set([who]), row: { who } };
+    expect(ProseApi.format('{{ who }}', vars).toString()).toBe('the keeper');
+    ProseApi.registerFilter('same', (v) => v);
+    for (const source of [
+      '{{ who.secret }}',
+      '{{ who.nested.deeper }}',
+      '{{ list[0].secret }}',
+      '{{ row.who.secret }}',
+      '{% for w in set %}{{ w.secret }}{% endfor %}',
+      '{% assign w = who | same %}{{ w.secret }}',
+      '{{ who | json }}',
+      '{{ who | same | json }}',
+      '{% for p in who %}{{ p | join: "," }}{% endfor %}',
+    ]) {
+      expect(ProseApi.format(source, vars).toString(), source).not.toContain('hidden');
+    }
+  });
+
+  it('⭐ a fragment hides what it refers to', () => {
+    const line = Mml.compose`${'plain'} text`;
+    expect(ProseApi.format('{{ line.payload.kind }}{{ line.payload | json }}{{ line | json }}', { line }).toString()).not.toMatch(/lazy|strings/);
+    expect(ProseApi.format('{{ line }}', { line }).toString()).toBe('plain text');
+  });
+
+  it('plain data is still read by path, and one object is one value', () => {
+    const who = new Keeper();
+    expect(ProseApi.format('{{ a.b[1].c }}{% if x == y %} same{% endif %}', { a: { b: [0, { c: 'ok' }] }, x: who, y: who }).toString()).toBe('ok same');
+  });
+
+  it('⭐ no template reads a file', () => {
+    for (const tag of ["{% include 'package.json' %}", "{% render 'package.json' %}", "{% layout 'package.json' %}"]) {
+      expect(() => ProseApi.format(tag, {}), tag).toThrow();
+    }
+  });
+
+  it('⭐ a template that would build without end is stopped', () => {
+    expect(() => ProseApi.format('{% for i in (1..900000000) %}x{% endfor %}', {})).toThrow(/limit/);
+    expect(() => ProseApi.format('x'.repeat(100_000), {})).toThrow(/limit/);
+  });
+});
