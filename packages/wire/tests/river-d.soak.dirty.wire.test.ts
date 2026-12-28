@@ -2,7 +2,7 @@
  * ⛔ **A SOAK file** (span steps — `pnpm wire:soak`, run by the soak lane
  * after merge, never in a blocking run). Moved whole from
  * `river-d.dirty.wire.test.ts` by the soak-harness census (2026-10-30):
- * one voyage of one ship that must float — the season is walked until the water rises.
+ * one voyage of one ship that must float — the season is staged (`stageSeason`), and walked on if the water leaves her aground.
  *
  * River, stage D — ⭐⭐ **a ship on the river**, driven over the wire.
  *
@@ -27,7 +27,7 @@
  * moves the clock. None of it is produced again.
  */
 
-import { describe as suite, it, expect, afterAll } from 'vitest';
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
   declareFile,
@@ -36,6 +36,8 @@ import {
   expectOk,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   stageShip,
 } from '../src/harness';
 
@@ -73,32 +75,16 @@ async function look(s: Session): Promise<string> {
   return squash(await s.prose('look here'));
 }
 
+/**
+ * Daylight, by the hour: the day shifts start at six, and the water between
+ * places has no lamps. ⭐ The season itself is STAGED before the first body is
+ * made (`stageSeason` in the file's `beforeAll`): late spring, days 60–100 of
+ * the 360-day year, the snowmelt in the river and the pools open. Climbed in
+ * six-hour jumps it was 240 settles, and spent the step's limit (#386, #387).
+ */
 async function morning(): Promise<void> {
-  // ⭐ Late spring (days 60–100 of the 360-day year): the snowmelt is in the
-  // river and the pools are open — the drive swims and steams in it.
-  // ⚠ Few, large jumps to the season's first morning (soak run cc6de0972):
-  // climbed in 5-day steps, a fresh world took 10–38 s to settle each, the
-  // step overran its budget and the abandoned climb kept jumping into the
-  // steps after it. A jump past a game day is a span — this is a soak file, and
-  // the harness sends the soak flag under `pnpm wire:soak`. The drive's
-  // first call comes before any drive body is made, so nobody lives
-  // through the gap unfed.
   const DAY = 86_400;
-  const now = await worldClockNow();
-  const day = Math.floor(now / DAY) % 360;
-  if (day < 60 || day > 100) {
-    const toDay = (60 - day + 360) % 360;
-    // ⚠ In fortnights, not one jump: a jump of a month or more blocks the
-    // world's event loop and never returns (#137); a fortnight did.
-    let left = Math.ceil(toDay * DAY + 8 * 3600 - (now % DAY));
-    while (left > 0) {
-      const step = Math.min(left, 14 * DAY);
-      await advanceWorldClock(`${step} seconds`);
-      left -= step;
-    }
-    return;
-  }
-  const t = now % DAY;
+  const t = (await worldClockNow()) % DAY;
   if (t >= 8 * 3600 && t <= 13 * 3600) return;
   const hours = Math.ceil(((8 * 3600 - t + DAY) % DAY) / 3600);
   for (let h = hours; h > 0; h -= 5) await advanceWorldClock(`${Math.min(5, h)} hours`);
@@ -150,13 +136,15 @@ async function steam(s: Session, course: string): Promise<string> {
 let master: Session;
 const MASTER = uniqueHandle('rdm');
 
+/** The season first: nobody of the drive's is made until it is staged. */
+beforeAll(() => stageSeason(60, 100), SEASON_STAGE_TIMEOUT_MS);
+
 afterAll(() => {
   for (const s of open) s.close();
 });
 
 suite('stage D — a ship on the river', () => {
   it('25. aboard the Ostrander at the city quay; under way upstream, she makes ground against the current', async () => {
-    // The season first: nobody of the drive's is made until it has turned.
     await morning();
     master = await session(MASTER, QUAY);
     // ⭐ Only her master takes the helm. Her company is the City's (its
@@ -198,7 +186,7 @@ suite('stage D — a ship on the river', () => {
     await master.listen(3_000);
     const after = kmOf(await say(master, 'course'));
     expect(after!, 'she did not move up the river').toBeGreaterThan(before!);
-  }, 2_400_000); // the season climb (morning) runs in this step
+  }, 2_400_000);
 
   it('26. course for the woodyard: she comes alongside; ashore, buy cordwood, and feed her bin', async () => {
     let set = await steam(master, 'course woodyard');

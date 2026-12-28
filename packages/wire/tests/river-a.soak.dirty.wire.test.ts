@@ -2,7 +2,7 @@
  * ⛔ **A SOAK file** (span steps — `pnpm wire:soak`, run by the soak lane
  * after merge, never in a blocking run). Moved whole from
  * `river-a.dirty.wire.test.ts` by the soak-harness census (2026-10-30):
- * every test swims or drifts the Kestrel, and a fresh world's water is iced — open water is reached by walking the season (5-day steps).
+ * every test swims or drifts the Kestrel, and a fresh world's water is iced — open water is reached by staging the season (`stageSeason`).
  *
  * River, stage A — ⭐⭐ **the line and the patch**, driven over the wire.
  *
@@ -31,6 +31,8 @@ import {
   expectOk,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   dress,
 } from '../src/harness';
 
@@ -114,23 +116,17 @@ async function openWater(s: Session): Promise<void> {
 }
 
 /**
- * Daylight: the river between places has no lamps, and at night a swimmer
- * in it sees nothing (honestly). The drive swims in the morning.
+ * Daylight, by the hour: the day shifts start at six, and the water between
+ * places has no lamps. ⭐ The season itself is STAGED before the first body is
+ * made (`stageSeason` in the file's `beforeAll`): late spring, days 60–100 of
+ * the 360-day year, the snowmelt in the river and the pools open. Climbed in
+ * six-hour jumps it was 240 settles, and spent the step's limit (#386, #387).
  */
 async function morning(): Promise<void> {
-  // ⭐ Late spring (days 60–100 of the 360-day year): the snowmelt is in the
-  // river and the pools are open — the drive swims and steams in it.
-  for (let i = 0; i < 40; i++) {
-    const day = Math.floor((await worldClockNow()) / 86_400) % 360;
-    if (day >= 60 && day <= 100) break;
-    await advanceWorldClock('5 days');
-    await advanceWorldClock('5 days');
-  }
   const DAY = 86_400;
   const t = (await worldClockNow()) % DAY;
   if (t >= 8 * 3600 && t <= 13 * 3600) return;
-  const until = (8 * 3600 - t + DAY) % DAY;
-  const hours = Math.ceil(until / 3600);
+  const hours = Math.ceil(((8 * 3600 - t + DAY) % DAY) / 3600);
   for (let h = hours; h > 0; h -= 5) await advanceWorldClock(`${Math.min(5, h)} hours`);
 }
 
@@ -140,13 +136,15 @@ const A = uniqueHandle('rva');
 const B = uniqueHandle('rvb');
 
 beforeAll(async () => {
+  // The season before anybody: a body would come out of the gap starved.
+  await stageSeason(60, 100);
   // ⚠ Dressed (inside `outfitted`, before its goods): the drive waits
   // outdoors through jumps to open water and a morning, and an undressed body
   // died of hypothermia at step 1 (sweep-1's death log, 12-21).
   a = await outfitted(A, ['current log', 'thermometer', 'diving stone']);
   b = await Session.open(B, { startLocation: BANK });
   await dress(b);
-}, 300_000);
+}, SEASON_STAGE_TIMEOUT_MS + 300_000);
 
 afterAll(() => {
   a?.close();
