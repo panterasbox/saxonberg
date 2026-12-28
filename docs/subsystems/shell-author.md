@@ -149,7 +149,7 @@ nesting deeper. Each new `eval <code>` destructs the previous
 singleton and clones a fresh one, then `setCode` + `run`. The
 singleton is not persisted across server restarts.
 
-⭐ **One land, one eval at a time** (`ScriptApi.withEvalScratch`, sweep-2
+⭐ **One land, one eval at a time** (`EvalController`'s turns, sweep-2
 review). The scratch is the land's, so two people running `eval` against one
 land take turns: the second waits for the first to end, its run included,
 and then replaces its scratch. Whatever stands at the path is cleared first,

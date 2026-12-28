@@ -1450,7 +1450,7 @@ export class SecurityApi {
    *      the bound. Rooms, fixtures, the eval scratch.
    *
    *      ⚠⚠ **`getIdentityPath()`, not `getTemplatePath()`**, and the
-   *      difference is the eval scratch. `ScriptApi.withEvalScratch`
+   *      difference is the eval scratch. `ScriptApi.mintEvalScratch`
    *      clones `/platform/idea/EvalScript` with
    *      `asIdentityPath: ${parcel}/_eval` — so its LINEAGE is the
    *      kernel row and its IDENTITY is the jurisdiction it was minted

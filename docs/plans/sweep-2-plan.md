@@ -1217,8 +1217,8 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   wrote. Two learnings of one new record in one turn also filed two rows. The old flush wrote every belief again, two trips each, at each sign-out.
 - **D170 — a holding's address is its copy's zone's, and its own leaf (review; parked 10).** The copy's zone states or inherits it: `terminus/hinkley-hills/lot-2`, `terminus/hearts-delight/farmstead-1`, and for a Seznick
   House unit `terminus/mayfield-row/seznick-house/1`, as its lobby and its street already say. The Duncan Hall unit authors its own. No fallback to the path: where no zone states an address the rooms resolve as any place does.
-- **D171 — an eval's turn covers its run (review; parked 12).** A turn for the mint alone still let the second destroy the first's scratch before it ran. ⚠ An eval whose own code runs `eval` on the same land waits for
-  itself and ends at its time limit; nobody does (grep).
+- **D171 — an eval's turn covers its run (review; parked 12).** A turn for the mint alone still let the second destroy the first's scratch before it ran. The turns are the verb's own (`EvalController`, a `SerialQueue`, the
+  tree's one ordering primitive); the mint clears whatever stands at the path, however many. ⚠ An eval whose own code runs `eval` on the same land waits for itself and ends at its time limit; nobody does (grep).
 - **D172 — the two gates count what the owner allowed (review; parked 17).** `lint:host-branches` 327 → 388: 19 asks by a branch method or `isAvatarStuff`, and 42 calls of a helper beside the mixin (30 more calls ask only what
   every host answers, so they are narrowings, as W11 drew the line). The plan had said 82. `lint:kernel-content` 80 → 84, the four named. Each its own commit, gate files only.
 

@@ -64,6 +64,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { Stuff as StuffBase } from '../stuff/Stuff';
 import { StuffApi } from '../../api/stuff';
 import { PersistApi } from '../../api/persist';
+import { SerialQueue } from '../SerialQueue';
 import { MixinApi } from '../../api/mixin';
 import { SubscriptionApi } from '../../api/subscription';
 import { Mixins } from '../mixin';
@@ -500,25 +501,13 @@ function viewerKey(viewer: Stuff): string | null {
 }
 
 /**
- * The writes under way, by viewer key: one after another, and a read waits
- * for them. One person is read by body after body — a death, a return, a
- * sign-out and back — and the next must find what the last just learned.
- * Two writes of one new record at once would also each find no row, and file
- * two. An entry goes when its last write settles.
+ * The turns at one person's rows, by viewer key: writes one after another,
+ * and a read after them. One person is read by body after body — a death, a
+ * return, a sign-out and back — and the next must find what the last just
+ * learned. Two writes of one new record at once would also each find no row,
+ * and file two.
  */
-const WRITES = new Map<string, Promise<void>>();
-
-/** Run `write` after every write already under way for `viewerId`. */
-function inOrder(viewerId: string, write: () => Promise<void>): Promise<void> {
-  const run = (WRITES.get(viewerId) ?? Promise.resolve()).then(write);
-  // The chain goes on past a write that failed; whoever asked for it hears.
-  const settled = run.catch(() => undefined);
-  WRITES.set(viewerId, settled);
-  void settled.then(() => {
-    if (WRITES.get(viewerId) === settled) WRITES.delete(viewerId);
-  });
-  return run;
-}
+const personsRows = new SerialQueue();
 
 /**
  * ⭐ The one read of the `beliefs` collection, in one place. Both callers
@@ -532,8 +521,7 @@ function inOrder(viewerId: string, write: () => Promise<void>): Promise<void> {
 async function loadFromCollection(host: Stuff): Promise<number> {
   const viewerId = viewerKey(host);
   if (!viewerId) return 0;
-  await WRITES.get(viewerId);
-  const docs = await BeliefDocument.find({ viewerId });
+  const docs = await personsRows.run(viewerId, () => BeliefDocument.find({ viewerId }));
   const self = host as unknown as BeliefStore;
   for (const doc of docs) self.loadBelief(doc.toRecord());
   return docs.length;
@@ -553,7 +541,7 @@ async function writeRecordImpl(
   if (!persistenceActive()) return;
   const viewerId = viewerKey(viewer);
   if (!viewerId || !isLearned(record)) return;
-  await inOrder(viewerId, async () => {
+  await personsRows.run(viewerId, async () => {
     const [existing] = await BeliefDocument.find({
       viewerId,
       realm: record.realm,
@@ -574,7 +562,7 @@ async function deleteRecordImpl(
   if (!persistenceActive()) return;
   const viewerId = viewerKey(viewer);
   if (!viewerId) return;
-  await inOrder(viewerId, async () => {
+  await personsRows.run(viewerId, async () => {
     const docs = await BeliefDocument.find({ viewerId, realm, referent });
     for (const doc of docs) await doc.delete();
   });

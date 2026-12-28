@@ -41,34 +41,16 @@ import type { ParsedCommand } from "../../../api/command-line";
 const ScriptApiCallers = SecurityPolicies.FromModule("/api/script#ScriptApi");
 
 /**
- * See {@link ScriptApi.withEvalScratch}. ⭐ A land has one scratch, and its
- * evals take turns: the turn covers the run and not only the mint, because
- * the next one destroys this one's scratch. Two at once used to leave two
- * scratches at one path, and every later `eval` there failed until a reboot;
- * whatever is found at the path is cleared, however many.
- *
- * ⚠ An eval whose own code evals on the same land waits for itself, and ends
- * at its time limit.
- */
-async function withEvalScratchImpl<T>(
-  path: string,
-  code: string | null,
-  use: (scratch: EvalScript | null) => Promise<T>,
-): Promise<T> {
-  return EvalScript.inTurn(path, async () => {
-    const standing = StuffApi.findByIdentityPath<EvalScript>(path);
-    if (code === null) return use(standing.at(-1) ?? null);
-    for (const old of standing) StuffApi.destruct(old);
-    return use(await mintEvalScratchImpl(path, code));
-  });
-}
-
-/**
- * Mint the eval scratch singleton at `path`, which nothing stands at.
+ * Mint the eval scratch singleton at `path`, replacing any prior one.
  *
  * The stamp is the reason this lives behind an Api at all:
- * `Stuff.setTemplatePath` is `ApiOnly`-gated, and `EvalController` is a
- * controller, not Api code.
+ * `Stuff.setTemplatePath` is `ApiOnly`-gated, and `EvalController` — a
+ * controller, not Api code — was calling it directly, so every
+ * `eval <code>` died on the gate before reaching the interpreter. The
+ * doc comment on `#templatePath` already named this exact case ("Api
+ * code that wants MQL path-atom addressability for an ad-hoc runtime
+ * singleton — e.g. `EvalScript` stamping `/home/<id>/_eval`"); it just
+ * had no Api to be called from.
  *
  * ⭐ A CLONE with a minted identity (user's call, 2026-09-25). It was
  * argued as a `create` exception on the strength of "backed by nothing,
@@ -82,12 +64,15 @@ async function mintEvalScratchImpl(
   path: string,
   code: string,
 ): Promise<EvalScript> {
+  // ⭐ Whatever stands at the path, however many: two minted at once used to
+  // leave two there, and a read of *the* one there then threw until a reboot.
+  for (const old of StuffApi.findByIdentityPath<EvalScript>(path)) StuffApi.destruct(old);
   const scratch = await StuffApi.clone<EvalScript>(
     '/platform/idea/EvalScript',
     undefined,
-    // identity-keyed-by: lookup — `withEvalScratchImpl` reads the previous
-    // scratch back by it. The path is `${parcel}/_eval`, re-derivable from
-    // the jurisdiction.
+    // identity-keyed-by: lookup — `findByIdentityPath(path)` above reads
+    // the previous scratch back to destroy it. The path is
+    // `${parcel}/_eval`, re-derivable from the jurisdiction.
     { asIdentityPath: path },
   );
   scratch.setCode(code);
@@ -808,13 +793,12 @@ export class ScriptLogic extends ApiLogic {
     }
   }
 
-  /** See {@link ScriptApi.withEvalScratch}. */
+  /** See {@link ScriptApi.mintEvalScratch}. */
   @CallSecurity(ScriptApiCallers)
-  public async withEvalScratch<T>(
+  public async mintEvalScratch(
     path: string,
-    code: string | null,
-    use: (scratch: EvalScript | null) => Promise<T>,
-  ): Promise<T> {
-    return withEvalScratchImpl(path, code, use);
+    code: string,
+  ): Promise<EvalScript> {
+    return mintEvalScratchImpl(path, code);
   }
 }

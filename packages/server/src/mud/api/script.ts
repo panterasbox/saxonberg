@@ -192,23 +192,18 @@ export class ScriptApi {
   }
 
   /**
-   * Run `use` with the **eval scratch** of one land — the singleton at
-   * `path`, `<jurisdiction>/_eval` — carrying `code`, and replacing any
-   * prior; `code` null hands over the scratch already there, or null for
-   * none. ⭐ One at a time per land: a second caller waits until the first's
-   * `use` has ended, so nobody's scratch is destroyed under their run.
+   * Mint (replacing any prior) the **eval scratch** singleton at
+   * `path` — `<jurisdiction>/_eval` — carrying `code`, and return it
+   * ready to `run`.
    *
-   * The scratch is path-addressable so MQL's path atom can name it and a
-   * later bare `eval` can re-run it; stamping that identity goes through
-   * `Stuff.setTemplatePath`, which is `ApiOnly`-gated. `EvalController` is a
-   * controller, so it has no standing to stamp — this is the seam it calls.
+   * The `eval` verb's scratch is path-addressable so MQL's path atom
+   * can name it and a later bare `eval` can re-run it; stamping that
+   * identity goes through `Stuff.setTemplatePath`, which is
+   * `ApiOnly`-gated. `EvalController` is a controller, so it has no
+   * standing to stamp — this is the seam it calls instead.
    */
-  static withEvalScratch<T>(
-    path: string,
-    code: string | null,
-    use: (scratch: EvalScript | null) => Promise<T>,
-  ): Promise<T> {
-    return logic().withEvalScratch(path, code, use);
+  static mintEvalScratch(path: string, code: string): Promise<EvalScript> {
+    return logic().mintEvalScratch(path, code);
   }
 }
 
