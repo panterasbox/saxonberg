@@ -35,6 +35,7 @@
  * - step 20 — the vote opened before that restart closes with nobody reading:
  *   it is weighed by the roll at its close (#319);
  * - step 19 — whoever it seated may do what its Speaker does at once, and nobody else;
+ *   they close their account, and the seat is vacant and can be filled again;
  * - step 6 — sign out and back in on one boot, at once, carrying things (#158),
  *   and nothing is sent to a body that is gone (#64);
  * - step 7 — a line typed before the world has answered runs (#131);
@@ -407,6 +408,10 @@ describe('sweep 2 — the foundation, driven', () => {
     for (const x of [founder, p, c]) await nourish(x);
     const from = logEnd();
     const before = await wagesPaid();
+    // Whom B knows, living: the dead know them too (review, parked 15).
+    const alive = (await say(b, 'who')).text;
+    const known = [p, c].map((s) => s.handle).filter((name) => alive.includes(name));
+    expect(known, alive).not.toEqual([]);
     const on = await say(b, 'clock on');
     expect(on.text, on.text).toContain('You clock on at the testbed bank.');
     await advanceWorldClock('2 hours');
@@ -441,6 +446,8 @@ describe('sweep 2 — the foundation, driven', () => {
       await advanceWorldClock('1 hour');
       b = await Session.open(bName, { startLocation: BANK });
       await say(b, 'look');
+      const dead = (await say(b, 'who')).text;
+      for (const name of known) expect(dead, `a shade knows ${name}`).toContain(name);
     }
     expect(await wagesPaid(), 'the time dead is not paid').toBe(atDeath);
     expect(trouble(from)).toEqual([]);
@@ -1047,5 +1054,19 @@ describe('sweep 2 — the foundation, driven', () => {
     // Past the question of who may: there is no such count waiting.
     expect(speaker.r.status).not.toBe('ok');
     expect((await say(c, 'office')).text).toMatch(new RegExp(`speaker of the labor house[^.]*${dName}`, 'i'));
+
+    // ⭐ The Speaker closes their account: the seat is vacant, and the house may elect again (review, parked 14).
+    const closed = await fetch(`${SERVER_URL()}/auth/age`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: d.cookie },
+      body: JSON.stringify({ under: true }),
+    });
+    expect(await closed.json()).toEqual({ closed: true });
+    const empty = await say(c, 'chamber labor');
+    expect(empty.text, empty.text).toMatch(/Speaker: vacant/i);
+    const again = await say(c, 'election labor');
+    expect(again.text, again.text).toMatch(/vacant\. Nominations open: nobody standing/i);
+    expectOk((await say(e, 'election stand labor "The drains still run."')).r);
+    expect((await say(c, 'election labor')).text).toContain(eName);
   }, 600_000);
 });

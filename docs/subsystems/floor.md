@@ -494,8 +494,9 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    that filled the seat, so a cold replay answers vacant and never the old
    holder. What was decided stays on that record. Nominations are open, as for
    any vacant seat: *each chamber alone chooses its Speaker* (constitution
-   III.5). Until it does, nobody has the Speaker's duties, and a count the
-   departed Speaker held stays held until the next Speaker releases it. One who
+   III.5). Until it does, nobody has the Speaker's duties and the house's
+   counts certify themselves, so a count the departed Speaker held is
+   `released` as they go. One who
    only stood for a seat withdraws; if the vote was already open they can still
    be ranked first, and the count then answers `winner-ineligible`.
 7. **Attested** (E3): `election attest <house>` — refused unless the actor

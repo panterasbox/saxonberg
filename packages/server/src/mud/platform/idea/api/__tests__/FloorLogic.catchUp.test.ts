@@ -60,7 +60,7 @@ const guild = (path: string): Body =>
       },
     ],
     passes: 1,
-    rule: { certifyWindowSeconds: 3 * DAY, seatVoteSeconds: 7 * DAY },
+    rule: { certifyWindowSeconds: 3 * DAY, seatVoteSeconds: 7 * DAY, secondLapseSeconds: 14 * DAY, floorLapseSeconds: 60 * DAY },
     executive: null,
     attests: null,
     laws: `${path}/rules`,
@@ -278,6 +278,35 @@ describe('FloorApi.vacateSeatsOf — the holder closes their account', () => {
     expect(election(1).events.at(-1)).toMatchObject({ kind: 'reopened', why: 'winner-ineligible', subject: WREN });
     expect(CompactApi.seatElected).not.toHaveBeenCalled();
     expect(new ElectionLedger(election(1) as never).candidates().map((c) => c.subject)).toEqual([ASH]);
+  });
+
+  it('⭐ with a bill open: the count they held is released, since nobody is left who could', async () => {
+    await file(GUILD, 1, [{ kind: 'seated', subject: WREN, atS: nowS, vote: '/v/1' }]);
+    const vote = (await asModule(FLOOR, () =>
+      VoteApi.askOwned({
+        question: 'Bill 1, version 1',
+        answers: ['support', 'oppose'],
+        where: { under: `${GUILD}/bills/1`, as: { folder: 'votes', n: 1 } },
+        secrecy: 'public',
+        counting: 'standing',
+        electorate: 'account',
+        wipedWithAccounts: true,
+      } as never),
+    )) as string;
+    const bill = {
+      n: 1, title: 'Lamps', target: `${GUILD}/rules/lamps`, author: ASH, filedAtS: nowS, open: true, wipedWithAccounts: true,
+      versions: [{ version: 1, author: ASH, atS: nowS, body: {} }],
+      events: [
+        { kind: 'seconded', version: 1, by: MOSS, atS: nowS, vote },
+        { kind: 'crossed', version: 1, house: 'members', atS: nowS + 1 },
+        { kind: 'held', version: 1, house: 'members', atS: nowS + 2, by: WREN, reason: 'a word first' },
+      ],
+    };
+    await asModule(FLOOR, () => DocumentApi.fileKept('bill', GUILD, bill as never, { n: 1 }));
+    nowS += 10;
+    expect(await close(WREN)).toBe(1);
+    const events = (db.all(Collections.Documents) as Array<{ kind: string; data: { events: Array<{ kind: string; by?: string }> } }>).find((d) => d.kind === 'bill')!.data.events;
+    expect(events[3]).toMatchObject({ kind: 'released', version: 1, house: 'members', by: WREN, atS: nowS });
   });
 
   it('a body that fails is logged, and the others are asked', async () => {

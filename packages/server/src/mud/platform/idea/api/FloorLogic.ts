@@ -674,6 +674,7 @@ export class FloorLogic extends ApiLogic {
       const decided = leaving.has(holder) ? await this.decidedElection(body, house) : null;
       if (decided === null) return 0;
       await this.appendElection(body, decided, [{ kind: 'vacated', subject: holder, atS, why: 'account-closed' }]);
+      await this.endHolds(body, house, holder, atS);
       return 1;
     }
     const open = await this.openElection(body, house);
@@ -682,6 +683,22 @@ export class FloorLogic extends ApiLogic {
       await this.appendElection(body, open, standing.map((c) => ({ kind: 'withdrew', subject: c.subject, atS })));
     }
     return 0;
+  }
+
+  /**
+   * ⭐ With nobody in the seat a house's counts certify themselves — what
+   * `chamber` says of a vacant one — so a count its holder held is released as
+   * they go: nobody else could release it until the house had elected again.
+   */
+  private async endHolds(body: Body, house: House, by: string, atS: number): Promise<void> {
+    const windows = this.windows(body);
+    for (const bill of await this.openBills(body)) {
+      const ledger = this.ledgerOf(body, bill);
+      const onFloor = ledger.stateAt(atS, windows).onFloor;
+      if (onFloor === null || ledger.houseAt(house.key, windows.certifyWindowS).kind !== 'held') continue;
+      await this.append(body, bill, [{ kind: 'released', version: onFloor.version.version, house: house.key, atS, by }]);
+      await this.reconcileBill(body, await this.billOrThrow(body, bill.n), atS, windows);
+    }
   }
 
   /* ─────────────────────────── acts ─────────────────────────── */
