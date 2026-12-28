@@ -566,3 +566,35 @@ Censorship is real history — the Hays Code governed Hollywood from 1934 to 196
 - [broadcasting-slate](./broadcasting-slate.md) — television and the recorded program, the harder media
 - [museum-slate](../world/museum-slate.md) — oral history, newsreels
 - [display-manifestation-slate](../client/display-manifestation-slate.md) — the page boundary on one screen
+
+## 12a. The songs in the box, and Stickleback (2026-12-27) **[DIRECTION — the owner: "write it down"]**
+
+The owner: *"right now we could probably fill a jukebox full of AI music that tells a real story and hooks into all our
+other models right down to the university, guild, and worksites."*
+
+- ⭐ **The audio is never the song.** A song is something we write: what it is made of (key, tempo, beat, chords, mood), its
+  words, who made it, which culture claims it. The audio is one performance of it, thrown away and made again if a vendor or
+  a court changes the rules, or bettered by a person playing it in the bar.
+- **Real old songs** whose copyright has run out may be played and printed. **Modern ones:** a title and an artist may be
+  said; never the words, the tune, the recording or the voice.
+- **Label it honestly**, as images are: who wrote it, and that a machine played it. ⚠ This bends *the piece is never
+  generated* ([visual-arts-slate](../world/visual-arts-slate.md) § 1); the owner answered with the joke below rather than a
+  ruling.
+- **Take it down if asked.** ⚠ Takedown rules mostly shield a host from what its users post, not from what we ship.
+
+**Stickleback** is the band everybody says they cannot stand, and everybody knows all the words. ⭐ **The prompt is in on the
+joke [the owner]:** *"there's something dishonest to me about telling an agent something is for real life when you're using
+it for a computer game … it also needs to be in on the joke."* It says plainly that they are a band in a game and know what
+people say about them. The other name fools nobody, machine or court, and is not meant to; it lets them be somebody, with
+lives the real band does not have.
+
+- ⭐ **Skipping them costs a zorkmid, and the zorkmid goes to the band.** They are the richest musicians in the game, on the
+  public books, from people paying to make them stop.
+- Albums: *Gravel* · *Gravel II* · *Truck Near a Lake* · a greatest hits that is one song eleven times. First single,
+  "Skip This" (*It's one more zorkmid / And we'll see you in the encore*).
+
+⚠ **Legal, checked 2026-12-27 from mostly secondary sources; have a lawyer look before launch.** Titles and names carry no
+copyright (Copyright Office, Circular 33); trademark and an artist's right to their name are separate questions. Works made
+by prompt alone cannot be copyrighted. The major labels' suits over generated music were still open. Compositions through
+1930 were public domain in the United States, with 1931's to follow on January 1, 2027; recordings run on a later clock.
+

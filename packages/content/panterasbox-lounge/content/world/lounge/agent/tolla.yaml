@@ -30,23 +30,15 @@ data:
     locality: /address/ninefold-hold
   # Her Saturday glass is the Hold's own beer, taken slowly at the end of the rail.
   favorites: [/trade/brewing/recipes/brakk]
-  # Her own traits, over the dwarf's seed and Ninefold's (daves-bar-slate
-  # § 7): strongly honest and fair, a count she made herself over any
-  # assurance; shy and slightly aloof, warm only inside her circle.
+  # Her own traits, over the dwarf's seed and Ninefold's: four, trimmed from
+  # thirteen (npc-behavior-slate § The recipe, 2026-12-27). ⭐ Fair and
+  # Paranoid are the two that argue: she is sure you are cheating, and sure
+  # it would be wrong to say so without proof, so she counts.
   dispositions:
-    - { disposition: honesty, valence: 90 }
-    - { disposition: candor, valence: 70 }
     - { disposition: fairness, valence: 90 }
-    - { disposition: trust, valence: -30 }
-    - { disposition: diligence, valence: 70 }
-    - { disposition: patience, valence: 70 }
-    - { disposition: composure, valence: 70 }
-    - { disposition: temperance, valence: 70 }
+    - { disposition: honesty, valence: 90 }
+    - { disposition: trust, valence: -70 }
     - { disposition: sociability, valence: -70 }
-    - { disposition: warmth, valence: -30 }
-    - { disposition: humility, valence: 70 }
-    - { disposition: worldview, valence: -30 }
-    - { disposition: forgiveness, valence: 30 }
   archetype: barkeep
   prologue:
     - "Counts the stock herself, on paper first."
