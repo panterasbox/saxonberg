@@ -296,6 +296,27 @@ one good person.
 > writings began.
 > **20** They kept this: *Give your reasons.*
 
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 4 **[APPROVED 2026-12-27: the owner, "save them both"]**
+
+> **1** There was a gnome named Merab who made soup, and it was the best soup in the valley.
+> **2** Wherever Merab cooked, people fell sick, but Merab was never sick.
+> **3** The mages looked into it, at a cost of eight thaums, and said, "It is her hands."
+> **4** "I feel fine," said Merab.
+> **5** The people made her promise never to cook again, and they gave her washing to do, at half the pay.
+> **6** So Merab went over a hill, and called herself Naomi, and made soup.
+> **7** When people fell sick there, Tirzah went and found her. "You promised us," she said.
+> **8** "I did," said Merab. "What did you promise me?"
+> **9** Tirzah thought about this for the rest of the day, and she had the soup, which was very good.
+> **10** Then she sent for a basin and set it by the kitchen door. Every morning she sat beside it and watched Merab wash,
+> up to the elbows, and Merab complained the whole time.
+> **11** No one was sick after that. The complaining did not stop.
+> **12** This is why there is a basin by the door.
+
+- **Trope:** *Typhoid Mary* ([trope-book-slate](./trope-book-slate.md)). Verse 12 is the reason behind every basin, the
+  one in the restroom under the bar included.
+
+**Chapter 9, against its skeleton:**
+
 - **Changed from the skeleton:** a basilisk for the ox, and **verse 18**: *who fed it?* was also *who knows how to stay
   alive around it?*, so a ruling without its reason kills someone.
 - **Content it asks for:** the kept basilisk, and the fence it makes.

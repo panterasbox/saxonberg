@@ -78,6 +78,19 @@ a third.
 - **Told in:** Crossing 3.
 - **Can the game see it? Only a person could.** A jury, perhaps.
 
+### Typhoid Mary
+*People are getting hurt, and you find out it was you.*
+- **Heard before:** Mary Mallon, the cook who carried typhoid and never felt sick. Held three years, released on a promise
+  not to cook, given laundry work at lower pay, she changed her name and cooked again, in a maternity hospital. Everyone
+  remembers what she did to them; few ask what they had left her with.
+- **The choice:** you did not choose the first time. Now you know.
+- **How it ends:** you stop, and say so · you will not believe it · you believe it and keep going, because it is how you
+  eat · they shut you away for something you never meant · somebody helps you find a way to live with it.
+- **Told in:** Judges 4 ([scripture-slate](./scripture-slate.md)).
+- **Can the game see it? Partly.** It traces the sickness to the hands that carried it (`trace`). What follows could rest
+  on beats that ship: the same person leaving with unwashed hands again (`soil`), or owning up to the one they made sick
+  (`confess`). Not tried.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
