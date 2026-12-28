@@ -229,6 +229,32 @@ describe("Dave's Bar — Business seed drives the engine", () => {
     expect(dave.isFulfilling()).toBe(false);
   });
 
+  it('⭐⭐ Stew in the kitchen is nobody behind the bar: Dave covers, stands down for a bartender, and never cooks', async () => {
+    const dave = behindBar(DAVE);
+    const stew = behindBar('/world/lounge/agent/stew');
+    const tick = async (): Promise<void> => {
+      EmploymentApi.tickRoster();
+      await new Promise((r) => setTimeout(r, 0));
+    };
+    atClock(0, 7); // Monday 07:00 — Tolla's open, and Tolla is nowhere
+    await tick();
+    expect(stew.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    // He is rostered on a seat that serves, and it is not this one.
+    const seats = biz.getRoster().getAssignments().filter((x) => x.assignee.endsWith('/stew')).flatMap((x) => biz.getPosition(x.positionKey)?.fulfills ?? []);
+    expect(seats).toEqual(['cooking', 'baking']);
+    expect([dave.getEmployment(BUSINESS)?.positionKey, dave.isFulfilling()]).toEqual(['bartender', true]);
+
+    const tolla = behindBar('/world/lounge/agent/tolla');
+    await tick();
+    expect(tolla.isFulfilling()).toBe(true);
+    expect(dave.isFulfilling()).toBe(false);
+
+    // A bartender on and the cook gone: the kitchen goes without.
+    await StuffApi.destruct(stew);
+    await tick();
+    expect(dave.isFulfilling()).toBe(false);
+  });
+
   it('lets the proprietor cover — a valid fulfiller, unpaid — then stand down', () => {
     const dave = behindBar(DAVE);
     atClock(2, 10);
