@@ -1,9 +1,9 @@
 # Notification slate (working doc)
 
-> **Status: UNBUILT** — nothing ships; `NotifyPolicy`, MQL
-> subscriptions, forum subscriptions and `Bulletin` are each explicitly
-> not this, and [wiki.md](../../subsystems/wiki.md) names the gap and
-> points back here.
+> **Maturity:** designed · 2026-12-28
+> **Status: PARTIAL** — the forums build shipped a first inbox (mentions, replies, followed threads;
+> [social-graph.md](../../subsystems/social-graph.md) § The inbox). The inbox build
+> ([requirements](../../requirements/inbox-requirements.md)) makes it the one place for news and adds the phone's.
 > **Left:** the subject-keyed event · the substrate-owned prose templates
 > (not a second bus) · the durable subscription (`PathTrie` routing) ·
 > derive-on-read delivery + the cursor/dismissal read state · coalescing +
@@ -257,3 +257,23 @@ delivery surface is queried. Where that lands is the reorg's business.
 - [contract.md](../../subsystems/contract.md),
   [retail.md](../../subsystems/retail.md),
   [husbandry.md](../../subsystems/husbandry.md) — claimants
+
+---
+
+## Reuse ledger for the plan (the inbox build, 2026-12-28)
+
+| the build needs | what already does it | so |
+|---|---|---|
+| a filed, private, read/unread notice | the `notice` document under a home, `SocialApi.notice`, its cap, coalescing and block rules | generalize: it admits forum and chat kinds only |
+| notices worded by the game | the reason rows (`CommandApi.wordReason`), and every shipped notice's own row | reuse the rows |
+| told-once marks | hiring (`toldApplicant`, `toldAuthority`), court (`toldFiled` …), floor (`told` events), contracts (`lapsesOwed`) | replace: file when it happens, delete each mark. Two doors left standing is a finding |
+| "waiting on you" | `EmploymentLogic.waitingFor`, the court's waiting cases | reuse as reads, never stored |
+| "in force" | `Citizen.owedNotices` (sanctions), `AppApi.scheduledReboot` | reuse as reads |
+| the arrival lines | the seven checks in `Avatar.enter`, `inboxDigest` and the estate lines in `PlayerLogic` | replace with one |
+| the message list | `CommsMixin.heldInbound`, the Messages app; an app keeps its own state on the line | generalize: the held list becomes the kept one |
+| a carrier's refusals | `HasLineMixin.appRefusal`, the `aether-*` rows | reuse |
+| counts to the client | `InboxSource`, `session.inbox`, the `attention:toast` tag, `Toast` | reuse; nothing draws the count yet |
+| how a kind reaches you | `NotifyPolicyMixin` is keyed by who; the settings keyspace (`phone.alerts` is the precedent) | reuse settings; do not bend the who-rules |
+| headlines and alerts | `Release` documents, `PressApi.recent`, the publisher's appointing authority | reuse; read since last seen, never one write per player |
+| standing news | `StandingLogic.accountChanged`, `grantDeed` | a producer at the points that already re-answer a holder |
+| a barred account's notices | `Login.enter` reads the court's owed notices by account | must keep working with no body |
