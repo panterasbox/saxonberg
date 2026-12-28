@@ -2766,6 +2766,12 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
    ⛔ **Words for the owner to read**: *"florb" is not an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.* (`arrange … with` a dirty one).
 
 
+### Lead, before the final drive (2026-12-28)
+
+R24 and R25 are in (`ef5556f199`). First in the drive's batch: *tomatoes* and *potatoes* must be what grammar makes of *tomato* and *potato* (`diet add tomatoes` answers *There's no food called "tomatoes".*), and a plural dish takes a plural verb (*Fried potatoes don't take
+an oil bottle.*). ⛔ **Parked for the owner:** a count is ignored in `eat 3 olives` and `cook pizza with 3 olives`; *my skillet* works in no command in the game (a platform-wide addition to MQL); two lines, *"florb" is not an amount — say it like `5g` or
+`100ml`.* and *The fork isn't clean.*
+
 ## Time to merge (updated 2026-12-25, build start)
 
 No wave has a measured time yet; each finished wave adds its real cost here.
