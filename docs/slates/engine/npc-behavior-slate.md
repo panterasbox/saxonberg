@@ -1056,6 +1056,19 @@ remembers: who helped
   person is cheap with a whole town awake.
 - The 38 trade brains stay as they are for now.
 
+### ⭐⭐⭐ Idle talk and dialogue trees are two systems (2026-12-27) **[DECIDED — the owner]**
+
+- **Idle talk is derived, and every line can be replaced.** What a person has noticed gives them something to say, *"a
+  little kit it can work with at zero cost to the author."* Any line may be overridden *"with our own content that's based
+  on all the same trigger logic, the same way you'd customize a movement message for a particular room or transition"*: a
+  canonical line, overridden at a few points, and the system neither knows nor cares.
+- **A dialogue tree is something else.** *"it's directed and modal, you're in conversation and following a series of
+  prompts outside of the normal command interpreter … a totally different experience and the things we'd want to talk about
+  in this setting is totally different content."* ⛔ **Neither stands in for the other.**
+- ⭐ **Every NPC in the alpha has a tree**, Stew perhaps excepted. *"most people want to be talked to, most have a story to
+  tell and it's really just a matter of trust and social mores."*
+- ⚠ **Neither Dave nor Tolla is complete until their trees are decided.**
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
