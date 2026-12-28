@@ -597,6 +597,15 @@ search **law** and **parcel** for the concept's words too. *Evidence:* sanitatio
 were authored on every place, zone and exit (P2, twice in one build); review moved norms to house rules (`norm:`,
 `enforcement: norm`) and amenities to the claim (`amenities:` / `amenitiesAt:`, `ParcelApi.amenityOf`).
 
+### P38. When a row names somebody else's thing, who holds it, and where are they asked?
+
+A row's fields are typed by whoever wrote the row. For every new or widened field that names a **path, group, account,
+person or amount**, say in the plan's *Fields* table: who may write such a row, who holds the thing it names, and the
+line of code that asks. "The row says so" is no answer. Three shapes that are: the thing must lie under the row's own
+path; the row must be one a pack ships; the act asks the holder. Ask it of the **reads** as well as the writes, and of
+every other door to the same record. *Evidence:* hotfix !939. Several fields were safe while only packs wrote rows, and
+nobody asked again when players could write them too; the first fix closed the writes and left the read open.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
