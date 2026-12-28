@@ -84,6 +84,33 @@ together."* The fuller designs below (the pizza-as-consensus toy, the contested 
    outside anyone's jurisdiction ([moderation-slate](../society/moderation-slate.md) § 25g); the conduct code applies to
    what a player puts on a shared screen.
 
+## ⭐⭐⭐ Kinds of room, and the lounge that changes (2026-12-28) **[DECIDED — the owner: "yeah this will work", except where marked]**
+
+The owner, on putting a small bookshelf in the lounge: *"what I dont want is a cluttered lounge, like not every room needs
+a book shelf, not every room needs a screen, or a Connect 4 game … this is going to come down to different types of lounge
+instance and we'll mint them randomly or on rotation … in the beginning the lounge might just be 1 room most of the time
+because the game's empty. that means we need to add some auto rotation."* **Supersedes** *Rooms bud and are identical for
+now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
+
+- **Every room keeps the cushioned floor and the brass table.** The ways out (Dave's door, the restroom stairs, the
+  terminal) belong to whichever room is the main one, as today.
+- **A kind of room is content**: what is in it and a few words of description. A new diversion takes no code.
+- **A kind may hold several things.** The owner is *"not as firm on this 1 diversion per room rule"*: *"most rooms want a
+  screen, to not have a screen would be the feature. for people that want quiet."*
+- **Dealt like a deck**: every kind comes up before one repeats, and no two open rooms are the same kind while another is
+  left.
+- **Swapping an empty lounge** is unseen: the next person walks into a different room.
+- **Swapping an occupied one**, about once a game day: a doorway opens onto the new room, the ways out move to it, and the
+  old room becomes a side room that closes by the shipped rule (under three people for a minute, who are moved along).
+  Nobody's surroundings change around them.
+- It is built after food-and-drink merges, which adds the floor and the table and changes how a room closes.
+
+**Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
+lounge warren concept."* That is § *The machine* below. A live example to watch is Manticore's Harmony (alpha, December
+2026): games made with AI tools, uploaded as one HTML file or a zip, run in a frame, with an SDK for name, friends and
+saves. Its public docs describe no way to show a game on another site, to watch without playing, or for a game to report
+what happened, and the last is what our machine requires.
+
 ## ⭐⭐ The name: the operator's brand, never "Saxonberg" **[DECIDED — the owner, 2026-11-08]**
 
 The owner: *"I want to call the lounge the 'Pantera's Box Lounge' and we want an easy way
