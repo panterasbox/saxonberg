@@ -986,6 +986,25 @@ people.
 
 What a song is and who plays it: [recording-slate](../trades/recording-slate.md) § 12a.
 
+### ⭐⭐⭐ The recipe for a person, and the test (2026-12-27) **[DECIDED — the owner: "write it down"]**
+
+1. **What they are and where they were raised.** Mostly free.
+2. **Their job.** Free.
+3. **Two or three ends of the traits, turned far up.** ⭐⭐ **Pick two that argue.** Paranoid and Cautious is a nervous guard;
+   Paranoid and Forgiving is somebody.
+4. **One thing only they do.**
+
+**The test: run them through the same dozen moments and read what comes out**, before they ship. Somebody hurt · a fire · a
+death · the dark · a tune · a purse left on the bar · a stranger · being stolen from, and being told · a gift · an insult ·
+somebody better at their job · nothing happening. **If they sound like everybody else, they are not finished.** If they do
+not sound like the person you meant, a setting is wrong or missing.
+
+**The first one through it, from nothing: Corvin**, a lizardfolk from a river town, night watchman at a warehouse in the
+test world; Paranoid, Gluttonous, Forgiving; puts a chalk tick on every door he checks. He holds the lantern back from a
+bleeding stranger, asks who did it and whether they are coming, and splits his supper. He smells a fire first and thinks
+somebody is cooking. He sings when the building is empty and stops when you come in. Told of a theft, he forgives it, counts
+everything twice, and saves you a plate. ⭐ **He came out lonely, and nobody set that.**
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
