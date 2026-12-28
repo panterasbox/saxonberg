@@ -10,6 +10,19 @@ the phone's list, feeds and the session log — set with one verb and told on on
 
 ---
 
+## ⛔ On hold (owner, 2026-12-28) — wait for build-1's religion plan
+
+*"this is probably fine but we should wait for build-1 to finish its plan because it's doing a bunch of stuff with phones
+too."* Do not `/build` until that plan is read against this one and the owner says go. Then: reconcile the phone
+(HasLine, App, the app rows), and put to the owner whether any of the screens design belongs here
+(`docs/slates/client/screens-and-channels-slate.md` on `build/religion`, § *One system for every screen*).
+
+**Proposed answers, shown to the owner and called "probably fine", not yet a ruling:** a `broadcast` missed while
+unreachable is kept as a notification, channel lines stay in their channel's history, distant emotes are dropped (R3) ·
+G1 the shipped `office-ticker-elected` row · G2 a line at the top, not kept · G3 the run's issuer, or the business · G4 the
+four hooks · G5 the reference alone · G7 refused · **G8 followers stay when a holder makes a channel read-only; only a
+channel that ships read-only starts with nobody following** (this changes D21) · H1, H2, H3 as placed.
+
 ## Product gaps (P16) — the owner's, not the plan's
 
 Each is something a person perceives that the requirements' surface does not settle. Not decided here.
