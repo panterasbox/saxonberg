@@ -527,6 +527,8 @@ and whether it is hot, in words.
   - **`look pizza`** no longer says who owns it: food the house gives away is not marked as somebody's.
   - **Smell words**: *herbal* → *herbs*, *sour* → *souring*, *green* → *cut leaves*.
   - `lint:subcommand-words` stands at 71, for `diet remove`.
+- **R26 · A count means that many** (owner, 2026-12-27): `eat 3 olives` eats three, `cook pizza with 3 olives` puts three on. Also approved: *"florb" is not
+  an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.*
 
 ## Lens pass
 
