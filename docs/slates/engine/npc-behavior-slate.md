@@ -829,6 +829,313 @@ never invent a crime.
 4. A quiet arc goes dormant, so the log stays short.
 5. An arc pays nothing itself: its tropes already write, and paid work stays with contracts.
 
+### ⭐⭐⭐ Three jobs: noticing, doing, choosing (2026-12-27) **[DECIDED — the owner: "yeah swap the chooser, write it down"]**
+
+The owner: *"we're trying to come up with a process for designing anyone, not just these two people … dave isn't 1 thing
+he's dozens of things and many of those he shares with other NPCs that may themselves live halfway across the game
+universe."* And: *"I would think we want many small brains not one big brain regulating multiple needs … everything is
+composed out of smaller bits and we have a lot of taxonomies and path addressed resources. I dont know why brains should
+be any different."*
+
+What we call a brain has been three jobs at once:
+
+| job | how many | what it does |
+|---|---|---|
+| **noticing** | many and tiny, one per thing noticed (the dark, a tune, a full bladder, a stranger) | says *this bothers me, and this much*. Never acts |
+| **doing** | small and shared (find a light, step outside, call for help) | acts, by the verbs a player has. Any notice may call on it |
+| **choosing** | **one per person** | takes everything noticed and what could be done about it, and picks |
+
+- ⭐ **The rule for splitting:** if it notices something different, it is a different piece; if only the person is
+  different, it is the same piece with a different setting. There is no "Tolla in the dark".
+- **How much it matters** is read from the person: body, traits, upbringing, seat, taste. A person's own way of doing it is
+  usually blank.
+- **They are addressed like everything else**, so a pack ships its own (noticing a storm at sea) and any NPC may take it.
+- **A piece sleeps until what it notices changes**, so many small pieces do not mean everyone checking everything.
+- ⛔ **Never one subject per venue.** The owner: *"I dont want to build 'music at the bar' I want to build 'music'."*
+
+⭐⭐ **The LLM replaces the chooser, and only the chooser.** The owner: *"we want to be able to pull out a 'dumb' brain and
+replace it with a 'smart' brain and have all our systems interoperate still. LLM usage is something that will scale
+according to pricing and costs so we have to be able to turn it up or turn it down whenever we need."* The dumb chooser
+takes the list and picks what presses hardest; the smart one takes **the same list**, picks from it, and may word the line
+that goes with it. It cannot do what is not on the list. Dial: off · only close calls, or when a player is talking to them
+· always, for main characters · and out of money it falls back to dumb mid-shift. **Supersedes** the LLM as one more brain
+in the pile (the `llm-brain` rung above).
+
+**Players get the same pieces.** For an NPC the chooser picks; a player is told (*"You can't see your hands."*) and picks
+for themselves.
+
+**Designing a person** is then: what they are and where raised (mostly free) · their job (free) · the two or three notices
+turned far up or down · the one thing only they would do.
+
+**What ships against this:** the chooser is sound (one deliberation beat, four urgency bands;
+[behavior.md](../../subsystems/behavior.md)). ⚠ The needs are not: `fends` is one brain over five needs written into the
+`NPC` class (`worstDiscomfort`, `seeTo`), so a sixth needs a kernel change. It should be five notices.
+
+### ⭐⭐ The first notice, worked through: *somebody's hurt* (2026-12-27) **[the owner: "this is all really good"]**
+
+Every shipped brain, read by its own summary (67 of them): six notice somebody arriving and do not know of each other,
+three notice that nothing is happening, two notice dirty glasses, and 38 are a trade's work. ⚠ **Almost nothing notices
+what a person would**: only nurses see somebody bleeding; no brain notices a death, a fire in the building, the dark, a
+theft or a storm. The pile nearly everyone should have for free, by what anybody cares about: **myself** (the five needs,
+hurt, sick, in danger, cannot see) · **somebody else** (arrived, spoke to me, hurt, died, fighting) · **this place** (on
+fire, filthy, broken, something missing, a noise) · **what I like** (music, food, weather).
+
+1. **Notices:** somebody here is hurt, only as much as can be seen from there: limping, bleeding, down, dying. Sleeps until
+   that changes.
+2. **How much:** how bad it looks · compassion · regard, if they know them · whose problem it is (a medic's; the holder of
+   the floor) · whether it is safe · whether somebody is already helping, which lets it go.
+3. **What can be done**, least to most: look away · ask · offer a seat · a rag or a dressing · sit with them · call for
+   help · fetch somebody. Only what they know how to do, with what they have on them. ⭐ The acts ship for anybody
+   (`treat` takes a clean rag, `tend` is sitting with someone, the dying clock leaves time).
+4. **Their own way:** blank for nearly everyone.
+
+- **Four people in one shop** (a shopkeeper with a rag, a foreman with *"Not on my floor"*, a clerk who goes white, a
+  pickpocket who helps you to a chair) are one piece and four profiles, none written as a scene.
+- ⭐ ***Somebody Will Have Gone* happens by itself**: nobody is helping, everyone can see that everyone can see, and they
+  hesitate. It becomes detectable, because the game now knows who noticed.
+- **A player is told and chooses:** *"Ana is bleeding badly. No one is helping her."*
+- **It is remembered:** a week later, *"How's the arm?"*
+
+**Ground it before beta [the owner].** *"as soon as multiple authors come on board we're gonna be looking at multiple
+implementations of the same hierarchy of needs potentially. better to try and ground it out as much as possible now … we're
+never going to have a complete list and unlike tropes I believe this list probably is infinite because you can always get
+more and more granular."*
+
+### ⭐⭐⭐ Nineteen traits, thirty-eight ends (2026-12-27) **[DECIDED — the owner: "these all fit"; both ends exercised at their word; the words for each end are ours]**
+
+The owner: *"we have a lot of very cool and interesting traits the game that do next to nothing. that's gotta change
+sometime."* (Fourteen of nineteen drive nothing.) And: *"I wanna make sure the game exercises both ends of the spectrum,
+there's generous brains but there's also greedy ones alike. maybe it's the same brain, maybe it's not. the point is that
+you're not listing 19 things you're listing 38."*
+
+**Each trait has one job, and the jobs follow noticing, doing and choosing.** ⭐ **Neither end is the absence of the
+other**: the middle of an axis does nothing special, and each end does something, and is good at something.
+
+| trait | job | one end | the other end |
+|---|---|---|---|
+| | **what gets your attention** | | |
+| compassion | other people's trouble | **Compassionate** goes to it | **Callous** is not shaken by it: steady hands in blood |
+| curiosity | what is out of the ordinary | **Curious** has to look | **Incurious** is not distracted, and asks no questions |
+| sociability | people | **Gregarious** seeks company | **Shy** seeks the edge of the room, and sees more from it |
+| diligence | work | **Diligent** sees what is undone | **Lazy** sees the easy way |
+| temperance | pleasure | **Temperate** knows when to stop | **Gluttonous** knows where the good food is |
+| ambition | a chance | **Ambitious** sees an opening | **Content** sees what is already good here |
+| trust | whether it is a trick | **Trusting** takes you at your word | **Paranoid** checks, and catches the thief |
+| | **how you go about it** | | |
+| boldness | who goes | **Bold** goes | **Cautious** gets help, and brings a rope |
+| warmth | how close | **Warm** closes the distance | **Aloof** keeps it, and gives you room |
+| candor | how plainly | **Candid** says it | **Guarded** lets you work it out, and keeps a secret |
+| honesty | true, or what works | **Honest** tells it as it was | **Deceitful** tells it as it needs to be (*"See what?"*, Kings 11) |
+| generosity | what it costs | **Generous** spends on you | **Greedy** knows what everything is worth |
+| fairness | who comes first | **Fair** treats all the same | **Arbitrary** looks after their own |
+| humility | whose way | **Humble** asks | **Arrogant** already knows, and takes charge |
+| | **what it does to you, and after** | | |
+| patience | how long you wait | **Patient** waits | **Impatient** gets it moving |
+| composure | when it is too much | **Calm** goes quiet | **Wrathful** goes off, and nobody tries it twice |
+| constancy | whether you stay with it | **Stubborn** finishes | **Fickle** turns to what matters now |
+| forgiveness | how long you hold it | **Forgiving** lets it go | **Vengeful** remembers, and collects |
+| worldview | what you assume | **Idealistic** expects the best | **Cynical** expects the angle |
+
+- **One piece or two?** The same thing noticed and answered in opposite ways is one piece (*a stranger*: warm or aloof).
+  When the far end notices something else, it is its own piece: Generous notices somebody without; Greedy notices a purse
+  nobody is watching.
+- **A new piece names its traits**: which makes a person notice, and which changes how they act. Otherwise it is a script.
+- **The chooser's hysteresis is constancy's.** Today it is the same for everybody.
+- **Fixed branches, open leaves [the owner's worry about many authors' overlapping needs; our answer]:** the top of the
+  tree of notices is ours, about twenty (*hurt*, *fire*, *stranger*). An author hangs a finer one beneath (*burned by
+  acid* under *hurt*), and an NPC that has never heard of it handles it as its parent.
+
+### ⭐⭐ The second notice: *a fire nobody is keeping* (2026-12-27) **[the owner: "write it down"]**
+
+The physics is built ([fire.md](../../subsystems/fire.md)): fire spreads, smoke poisons, a shut room starves it, `douse`
+puts it out. ⚠ No brain reacts to it.
+
+- **Notices:** not *a fire* (a hearth, a forge and a candle are fires) but **one nobody is keeping**, in stages: smelled,
+  seen, has the room.
+- **Can do**, in the order hospitals teach: get people out · raise the alarm · shut the door on it · put it out, or run.
+- **Traits choose the part:** Bold takes the bucket; Cautious shouts first; Arrogant gives orders and everybody is glad;
+  Fair counts heads; Arbitrary goes for one person; Greedy goes back for the till; Stubborn will not leave; Callous shuts
+  the door, knowing somebody may be behind it.
+- **People do not panic, they wait** (Latané and Darley, 1968: a room filling with smoke is reported by most people sitting
+  alone, and by few sitting with two who ignore it).
+
+⭐⭐ **Four pieces shared by *hurt* and *fire*, built once:**
+1. **hesitate** — look round to see what everybody else is doing;
+2. **call** — shout, ring, run for someone;
+3. **join in** — somebody has started, so help. ⭐ The first to move is what moves the rest, and that may be a player;
+4. **remember it** — who helped, who ran, who left the candle.
+
+**For a player** it starts with one line, *"You smell smoke."*, and nobody else has said anything.
+
+### ⭐⭐ The third notice: *a tune you have a feeling about* (2026-12-27) **[the owner: "write it down"]**
+
+One with nothing at stake. A jukebox, a fiddler, bells, somebody whistling two streets over. Most tunes mean nothing to most
+people.
+
+- **How much:** you were raised on it · you have heard it enough to like it, or to be sick of it · **it was playing when
+  something happened** · somebody put it on *at* you ([lounge-slate](../world/lounge-slate.md): a jukebox is how you say
+  something without saying it).
+- **Can do:** stop talking · tap · hum · sing along · dance · ask what it is · pay to hear it again · walk out. Shy taps,
+  Gregarious sings, Candid says he hates it, Curious asks whose it is, Vengeful picks the next one.
+- ⭐ **Taste is built once, for music and food.** Every creature's palate already has what it was born liking, what it has
+  grown used to and what once made it ill (`PalateMixin`). It attaches to what a song is **made of** (key, tempo, beat,
+  how the chords move), as food's does to flavors, never to its name; the university teaches the words for it.
+- **Shared pieces:** *join in* again (somebody sings first), and a new one, **be reminded** (*remember it* running
+  backward: a song, a smell or a face brings something back).
+- **For a player:** *"You know this one."*, by about the fifth time. ⛔ No bonus, ever.
+
+What a song is and who plays it: [recording-slate](../trades/recording-slate.md) § 12a.
+
+### ⭐⭐⭐ The recipe for a person, and the test (2026-12-27) **[DECIDED — the owner: "write it down"]**
+
+1. **What they are and where they were raised.** Mostly free.
+2. **Their job.** Free.
+3. **Two or three ends of the traits, turned far up.** ⭐⭐ **Pick two that argue.** Paranoid and Cautious is a nervous guard;
+   Paranoid and Forgiving is somebody.
+4. **One thing only they do.**
+
+**The test: run them through the same dozen moments and read what comes out**, before they ship. Somebody hurt · a fire · a
+death · the dark · a tune · a purse left on the bar · a stranger · being stolen from, and being told · a gift · an insult ·
+somebody better at their job · nothing happening. **If they sound like everybody else, they are not finished.** If they do
+not sound like the person you meant, a setting is wrong or missing.
+
+**The first one through it, from nothing: Corvin**, a lizardfolk from a river town, night watchman at a warehouse in the
+test world; Paranoid, Gluttonous, Forgiving; puts a chalk tick on every door he checks. He holds the lantern back from a
+bleeding stranger, asks who did it and whether they are coming, and splits his supper. He smells a fire first and thinks
+somebody is cooking. He sings when the building is empty and stops when you come in. Told of a theft, he forgives it, counts
+everything twice, and saves you a plate. ⭐ **He came out lonely, and nobody set that.**
+
+**Dave, run through it (2026-12-27) [DECIDED — the owner: "set those on Dave"].** As set (Bold, Arrogant, Diligent,
+Content, a little Paranoid) he took charge of a bleeding stranger beautifully and did not seem to care, which is not Dave:
+two settings were missing. **Compassionate and Aloof** are the two that argue in him, now on his row. ⭐ **He is never there
+for the end of anything**: gone before the thanks, *"Kid's good"* to the bartender and never to the kid, a gift kept on the
+shelf for years and never mentioned. The payoff it suggests: one night he stays, and sits down in his own bar.
+
+**Tolla, run through it (2026-12-27) [DECIDED — the owner: "trim her down"].** Thirteen traits were on, and she calmly did
+the right thing every time, which is dull. Now four: Fair, Honest, Paranoid, Shy. ⭐ **She is sure you are cheating, and sure
+it would be wrong to say so without proof, so she counts**: the counting is how she settles that argument. She does not take
+the dead off the sheet (the hold does not subtract). Stolen from, she knows by closing and only asks *"Anything else?"*,
+night after night: she gives you the chance to tell her, which nobody gave her. Her payoff: the day she takes your word and
+does not check.
+
+### ⭐⭐⭐ What is data, what is code, and the guide (2026-12-27) **[DECIDED in shape — the owner: "write it down"; the format is a sketch]**
+
+The owner: *"what I'm hoping to have eventually is a pretty solid guide for how to build a new brain such that they really
+build themselves, it's just a matter of reaching for the right prompt when we need to handle a new scenario but most of the
+design is settled and to step outside of the prescribed architecture probably has consequences."*
+
+**Data: one page per notice**, which is what an author fills in and what the guide teaches:
+
+```yaml
+under: somebody-else        # its branch of the fixed tree
+senses: wounds              # one of the senses the engine has
+stages: [limping, bleeding, down, dying]
+matters:                    # what makes a person care, and which way
+  compassion: more
+  they-like-them: more
+  somebody-is-helping: less
+ways:                       # mildest first; ordinary commands only
+  - look away
+  - say "You all right?"
+  - treat {them}
+  - call for help
+bold: starts further down the list
+remembers: who helped
+```
+
+**Code, written once:**
+1. ⭐ **the senses**, most of the work. Today a brain wakes for an arrival, a departure, an emote and speech, and for a
+   fight. Nothing can sense a wound, a fire, the dark, a death, a tune or something missing;
+2. **the chooser**: ships; it needs to read traits, and a socket for the smart one;
+3. **the shared pieces**: hesitate · call · join in · remember · be reminded.
+
+- ⭐ **A new brain is usually a page, not a program.** Code is needed only when NPCs must sense something nothing senses yet.
+- **The consequences are the installer's**: no parent, no trait, an unknown sense, or a command players do not have, and it
+  does not install.
+- **Not known until it runs:** how the caring adds up (does compassion beat a full bladder) · whether about twenty per
+  person is cheap with a whole town awake.
+- The 38 trade brains stay as they are for now.
+
+### ⭐⭐⭐ Idle talk and dialogue trees are two systems (2026-12-27) **[DECIDED — the owner]**
+
+- **Idle talk is derived, and every line can be replaced.** What a person has noticed gives them something to say, *"a
+  little kit it can work with at zero cost to the author."* Any line may be overridden *"with our own content that's based
+  on all the same trigger logic, the same way you'd customize a movement message for a particular room or transition"*: a
+  canonical line, overridden at a few points, and the system neither knows nor cares.
+- **A dialogue tree is something else.** *"it's directed and modal, you're in conversation and following a series of
+  prompts outside of the normal command interpreter … a totally different experience and the things we'd want to talk about
+  in this setting is totally different content."* ⛔ **Neither stands in for the other.**
+- ⭐ **Every NPC in the alpha has a tree**, Stew perhaps excepted. *"most people want to be talked to, most have a story to
+  tell and it's really just a matter of trust and social mores."*
+- ⚠ **Neither Dave nor Tolla is complete until their trees are decided.**
+
+### ⭐⭐⭐ The shelf: conversations and the occasions that open them (2026-12-27) **[DECIDED — the owner: "that's the rhythm"]**
+
+The owner: *"there's not just one dialogue tree. each NPC is like a companion in a single player RPG and you check in with
+them at different points in the game and you get different dialogue options depending on your character growth and the
+narrative being told … the general 'do they have anything new to say?' pattern."* And: *"it's maybe the most important
+authorial surface we have … dialogue lets us do so so much. It could easily be half the content in the game and we want it
+contingent on any game system we care to reason about."*
+
+- ⭐⭐ **An NPC has a shelf of conversations, each its own piece of content at its own path.** A pack adds three to somebody
+  without touching their row, so *"it's content that can keep getting refreshed the same way seasonal content packs come
+  out."* ⚠ Today an NPC has one tree, inside its own row's behavior config. That is the first thing to change.
+- ⭐⭐ **An occasion opens one**: something in the plot, the character or the setting (*"beats isn't quite the right word …
+  for dialogue I think we want to consider all of it"*). **Any system may offer facts for an occasion to read**, as systems
+  offer beats: a trope lived, what is on the shelf, the weather, what you wear, a scripture read, how you voted. ⚠ Today a
+  guard reads seven kinds of fact, from a fixed list.
+- **Something new shows in the room**: she looks up when you sit down, *"Tolla puts down the cloth."* A mark by the name is
+  there for whoever turns it on.
+- ⭐ **Old ones are worth going back to [the owner]**: *"to refresh yourself because the pieces have rearranged themselves a
+  few times and you're trying to track where the bigger picture is at."* The story is the same; you may have learned
+  something that lets you answer a line in it.
+- **The story is spread across people, and across players.** Bioshock leaves recordings on the floor; ours are in people,
+  who do not tell everybody the same part.
+- **What a real conversation has:** they want something from the talking itself · you can do it badly · they end knowing one
+  thing about you, and use it later.
+- ⚠ **Needed:** conversations as documents · the open list of facts · answers kept for good (the scratch dies with the
+  talk).
+
+**Tolla's shelf, a start** (occasion in brackets): *Read Me the Gins* (a slow afternoon, a few visits in) · *The Glass* (the
+first you bring back unasked) · *Four in a Row* (Jory is late again and you see it) · *You Said Five* (you lied to her and
+she found out) · *First Cut* (once a year) · *The One Who Goes Back* (you have read Kings 8: *"We have that one. She doesn't
+come out."*) · *A Letter from the Fifth Hall* (a later season).
+
+***Read Me the Gins*** (draft): she hands you the clipboard. The shelf says four and a half. *"Four and a half."* → *"That's
+what I had. Most people say five."* · *"Five."* → *"Is it five?"*, and *"Close enough."* ends the talk. She is checking
+whether you round up, which is the whole story of her finger, told without telling it. Read straight, she asks *"What do you
+count?"* (money, days, nothing, who's missing) and remembers. The number is the real one.
+
+### ⭐⭐⭐ How dialogue gets written (2026-12-27) **[DECIDED — the owner: "save the workflow"]**
+
+The owner: *"with LLMs now dialogue is really really cheap to write … it's more about just finding the right formula and
+then applying it over and over again. I want really big dialogue trees like bigger than I'm actually going to read through."*
+And: *"the last thing we want is every NPC sounding the same, that's why a lot of people are anti AI in game dev."*
+
+**Every line is one of four, at the author's choice.** *"it doesn't have to be derived from anything to matter, some things
+NPCs just say because it's what we need them to say to tell the story we want to tell."*
+
+| | |
+|---|---|
+| **fixed** | exactly this, always, whatever state anybody is in |
+| **live** | the author's words with a real fact in them (*"A hundred and sixty-two."*) |
+| **conditional** | said when something is so, **or is not so** (*you have not met Ambrose*) |
+| **default** | nobody wrote one, so here is something reasonable. Opt in or out, with no code |
+
+⭐ **A line a person wrote is locked**; everything around it may be generated again.
+
+1. **A voice sheet per person** ([voices/](../world/voices/dave.md)): how they talk, what they never say, about twenty lines
+   the author has approved. The author's time goes here.
+2. **A plan of the shelf**: each conversation, its occasion, what you leave knowing.
+3. **Writers fill it in**, as large as wanted, from the sheet, the plan and the list of facts.
+4. **Checks nobody has to read for**: no dead ends · no invented fact, and no number typed where a live one belongs · no
+   secret before its time · agrees with the [story bible](../../story-bible.md) · ⭐ **the name test**: names removed, a
+   fresh agent guesses who is speaking. If it cannot tell two people apart, the lines go back.
+5. **The author reads a handful**, and whatever was flagged.
+
+⚠ **The habit to watch, caught 2026-12-27:** drafts of Tolla and Dave both came out clipped and wise. That is the writer's
+voice, not theirs.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
