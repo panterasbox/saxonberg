@@ -22,6 +22,43 @@
 **An entry has:** its name and what happens · where it was heard before · the choice · how it can end · who tells it ·
 whether the game can see it (**yes**, **not yet**, or **only a person could**).
 
+## ⭐⭐⭐ What the kit is, where a trope lives, and who holds the pen (2026-12-28) **[DECIDED — the owner, except where marked]**
+
+**A shared kit for authors, never a book players read.** The owner: *"there's no book of tropes … tropes should more or
+less be invisible to the player, they're a tool for content authors. the player discovers tropes through scripture and
+each scripture can have a different take on it but they all refer to the same basic kit. it's definitely not per-realm,
+it's something more like materials. building blocks for other larger narratives and one of the sources of consumer
+standing."* "The book" in this slate and its siblings means that kit.
+
+**One home, found under both acts.** The owner: *"yeah one home, findable under both acts."*
+- **A trope lives once**: act, then situation, then its endings, so *The Promise* and all its endings share a folder.
+- **It is found several ways**: each situation names **both** acts it pulls between, and who is involved (family,
+  strangers, a ruler, animals).
+- **[ours] Everything else cites a trope by its name, never its folder**, so refiling breaks nothing.
+- **[ours, provisional] The acts:** keep or break · tell or hide · own up or excuse · give or withhold · give in or resist ·
+  harm or spare · obey or defy · share fairly or play favorites · stand by or desert · risk or hold back · persist or quit ·
+  hold on or let go · trust or doubt · welcome or scorn · stand firm or yield. Edited after the test below, and not
+  retested in this form.
+
+**Why, tested first.** The owner: the shipped roster is *"maybe 5% of the total number of tropes we're gonna have in the
+game … think a bit before you commit to an organizing principle."* 247 story situations from eight kinds of source were
+sorted blind, by two sorters per scheme:
+
+| | headings by subject | headings by act |
+|---|---|---|
+| both sorters chose the same heading | 89% | 90% |
+| a close call between two headings | 51–55% | 50–53% |
+| one sorter's choice was in the other's first two | 98% | 98% |
+
+A dilemma pulls two ways, so any single heading loses half of it; two headings lose almost nothing. ⚠ The sorters were
+one AI model, which may flatter the agreement, and the stories came from its memory and lean serious.
+
+**The pen** is write access to `/morality`, which nobody in the game holds today. **The Prime Minister's office holds it
+and can delegate.** The owner: *"the PM has to be able to delegate. not everything in that morality document is sensitive
+some of it is just normal old RPG gameplay."* **[ours]** A whole act or one situation can be handed over, since how
+sensitive a trope is does not follow the acts. Not the Minister of Culture's: a culture is one people's, and every people
+and faith shares these. What a trope pays stays pinned in law, so an edit cannot quietly change it.
+
 ## The eighteen, regrouped as twelve
 
 | entry | the question | endings that ship | an ending we are missing |
