@@ -491,6 +491,26 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 
 - **Trope:** *The Stranger*. The tax is the chimney zorkmid of chapter 2; the two coins are Luke 10:35's.
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 6 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Mill Street was the cleanest street in the city, although the golems went up and down it, and the goats, and there
+> had once been a hydra in it.
+> **2** The people believed that it was simply a clean kind of street.
+> **3** Some mages studied it for a season, at a cost of nineteen thaums, and they found that the stones were unusual.
+> **4** Now a gnome named Rizpah, who was a widow, lived at the bottom of the street. Every day she got up before the sun
+> and swept it from one end to the other. No one had asked her to, and she had not mentioned it.
+> **5** In the nineteenth year her sister was married in another town, and Rizpah went away for a week.
+> **6** On the second day the people said that it must be the weather.
+> **7** On the fourth day they were arguing about whose it was.
+> **8** On the fifth day a child said, "Where is the lady with the broom?" "What lady?" they said.
+> **9** When Rizpah came home the whole street was out with brooms, and they were doing it badly.
+> **10** They had worked out what it came to, at two zorkmids a week for nineteen years. It was one thousand nine hundred
+> and seventy-six zorkmids. Everyone had put in, and they gave it to her in a bucket.
+> **11** Rizpah counted it. This took some time, and no one left.
+> **12** Then she looked up the street, and she looked down it. "You missed the part by the well," she said.
+
+- **Trope:** *The Mess*. The sum is checkable: 2 × 52 × 19 = 1,976.
+
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 8 **[APPROVED 2026-12-27: the owner, "save it"]**
 
 > **1** A kobold named Dinah kept a crew of trolls in the king's mine. She was the smallest person in it.

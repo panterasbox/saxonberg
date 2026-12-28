@@ -185,6 +185,16 @@ a third.
 - **Told in:** Kings 9.
 - **Can the game see it? Yes**, as Sparing the Fallen and Murder in Plain Sight.
 
+### The Mess
+*A place is worse than it should be, and somebody is coming next.*
+- **Heard before:** the washing of the feet (John 13) · every kitchen sink in every shared apartment.
+- **The choice:** nobody saw who left it.
+- **How it ends:** you leave it · you clean it, and it was not yours · you do it every day and nobody notices · **you stop,
+  and everybody notices** · you all argue about whose it is.
+- **Told in:** Kings 6.
+- **Can the game see it? Yes**, as Leaving It for the Next Person, Cleaning Up After Someone Else and Fouling Someone's
+  Doorstep.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
