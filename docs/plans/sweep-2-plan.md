@@ -1187,6 +1187,10 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   known by name and hired (a probe on a fresh database). On the drive's own steps the log has `[death] founder … died of starvation` inside *step 10, the death*, and from the next line on the founder sees no C: a shade
   knows nobody (parked 15, on master). D134 fed the founder before step 21's clock and not before the eleven hours of step 10; it was D, introduced again in step 15, who hid it. All three eat before each of step 10's two halves
   now, and the drive says who died where they die.
+- **D161 — what the review's wire runs left red, and whose (review).** `forums` 56 of 56 and `sweep-2.dirty` 1–5, 10, its death, 12, 15, 16 and 31 green, a fresh database each. Red with D156's change and red without it, one world each:
+  `which.dirty` 11 (`which` lists `recharge`, and the line does not know it) and `navigation-server-content.dirty` 15g (the pane has a horizon to the north-east, `query horizon` says *You see nothing there.*). Neither has been run on master.
+  Not judged: the two steps that restart the world (`navigation-server` 17, `navigation.dirty` 20) time out at their 600 s, because on this box, at load 20, a world takes ten minutes to stand up, and what follows them in the file reads
+  503. `navigation.dirty` 1 lost one answer in 30 s on a loaded box and was green the next time, with every step up to the restart.
 
 ## Host placement
 
