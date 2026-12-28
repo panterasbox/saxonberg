@@ -465,10 +465,17 @@ function persistenceActive(): boolean {
  *
  * | viewer | key | where its memory lives |
  * |---|---|---|
- * | a keyed persistable host (a named pet) | `null` | ⭐ its OWN `holder_snapshots` record, via {@link BeliefStoreMixin.captureSlice} — a host that persists itself must not also write here, or the same beliefs land twice and diverge |
- * | a minted identity (an Avatar) | `getIdentityPath()` | the `beliefs` collection |
+ * | a persistable host kept under a key of its own (a named pet) | `null` | ⭐ its OWN `holder_snapshots` record, via {@link BeliefStoreMixin.captureSlice} — a host that persists itself must not also write here, or the same beliefs land twice and diverge |
+ * | a minted identity (every body of a player: their own, a shade, a circle's) | `getIdentityPath()` | the `beliefs` collection |
  * | a singleton (every `Cast`) | `getIdentityPath()` | the `beliefs` collection |
  * | anything else — an `Extra`, an unnamed stray, a generic clone | `null` | **memory only**, discarded at reboot |
+ *
+ * ⚠⚠ **A key that IS the identity is not a key of its own** (sweep-2
+ * review). A player's body files its record under the very path its beliefs
+ * are kept by, and that key is explicit too. Asked only whether the key was
+ * explicit, row 1 took every player from the day it was written (pets, 15
+ * September): their memory went into their body's snapshot, and a shade —
+ * which keeps no record, and reads the person's store — had met nobody.
  *
  * ⭐ The last row is a feature, not a shortfall: a stray's regard for
  * you accumulates in memory — which is what makes winning it over
@@ -478,10 +485,10 @@ function persistenceActive(): boolean {
  */
 function viewerKey(viewer: Stuff): string | null {
   // Row 1 — it keeps its own record; see captureSlice.
-  if (MixinApi.isPersistable(viewer) && viewer.isPersistenceKeyExplicit()) {
+  const identity = viewer.getIdentityPath();
+  if (MixinApi.isPersistable(viewer) && viewer.isPersistenceKeyExplicit() && viewer.getPersistenceKey() !== identity) {
     return null;
   }
-  const identity = viewer.getIdentityPath();
   if (!identity) return null;
   // Row 2 — a minted identity is unique by construction.
   if (identity !== viewer.getTemplatePath()) return identity;
@@ -490,6 +497,27 @@ function viewerKey(viewer: Stuff): string | null {
   if (MixinApi.hasMixin(ctor as never, Mixins.Singleton)) return identity;
   // Row 4 — shared lineage, no minted identity: session-local.
   return null;
+}
+
+/**
+ * The writes under way, by viewer key: one after another, and a read waits
+ * for them. One person is read by body after body — a death, a return, a
+ * sign-out and back — and the next must find what the last just learned.
+ * Two writes of one new record at once would also each find no row, and file
+ * two. An entry goes when its last write settles.
+ */
+const WRITES = new Map<string, Promise<void>>();
+
+/** Run `write` after every write already under way for `viewerId`. */
+function inOrder(viewerId: string, write: () => Promise<void>): Promise<void> {
+  const run = (WRITES.get(viewerId) ?? Promise.resolve()).then(write);
+  // The chain goes on past a write that failed; whoever asked for it hears.
+  const settled = run.catch(() => undefined);
+  WRITES.set(viewerId, settled);
+  void settled.then(() => {
+    if (WRITES.get(viewerId) === settled) WRITES.delete(viewerId);
+  });
+  return run;
 }
 
 /**
@@ -504,6 +532,7 @@ function viewerKey(viewer: Stuff): string | null {
 async function loadFromCollection(host: Stuff): Promise<number> {
   const viewerId = viewerKey(host);
   if (!viewerId) return 0;
+  await WRITES.get(viewerId);
   const docs = await BeliefDocument.find({ viewerId });
   const self = host as unknown as BeliefStore;
   for (const doc of docs) self.loadBelief(doc.toRecord());
@@ -524,14 +553,16 @@ async function writeRecordImpl(
   if (!persistenceActive()) return;
   const viewerId = viewerKey(viewer);
   if (!viewerId || !isLearned(record)) return;
-  const [existing] = await BeliefDocument.find({
-    viewerId,
-    realm: record.realm,
-    referent: record.referent,
+  await inOrder(viewerId, async () => {
+    const [existing] = await BeliefDocument.find({
+      viewerId,
+      realm: record.realm,
+      referent: record.referent,
+    });
+    const doc = existing ?? new BeliefDocument();
+    doc.applyRecord(viewerId, record);
+    await doc.save();
   });
-  const doc = existing ?? new BeliefDocument();
-  doc.applyRecord(viewerId, record);
-  await doc.save();
 }
 
 /** Drop a persisted record (mirrors the mixin's forget). */
@@ -543,8 +574,10 @@ async function deleteRecordImpl(
   if (!persistenceActive()) return;
   const viewerId = viewerKey(viewer);
   if (!viewerId) return;
-  const docs = await BeliefDocument.find({ viewerId, realm, referent });
-  for (const doc of docs) await doc.delete();
+  await inOrder(viewerId, async () => {
+    const docs = await BeliefDocument.find({ viewerId, realm, referent });
+    for (const doc of docs) await doc.delete();
+  });
 }
 
 /* ────────── the regard arithmetic (module-private) ──────────
@@ -696,6 +729,9 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
      * 8), not as a field of the host.
      */
     private _beliefs = new Map<string, BeliefRecord>();
+
+    /** The records whose write has not landed — what the final flush owes. */
+    private _unwritten = new Set<BeliefRecord>();
 
     /**
      * ⭐ What this viewer believes of `referent` just changed (crowded-rooms
@@ -889,14 +925,18 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
      * inert off the Mongo path.
      */
     private _writeThrough(record: BeliefRecord): void {
-      void writeRecordImpl(this as unknown as Stuff, record).catch(() => {});
+      this._unwritten.add(record);
+      void writeRecordImpl(this as unknown as Stuff, record).then(
+        () => this._unwritten.delete(record),
+        () => undefined, // still owed: the final flush writes it
+      );
     }
 
     /**
-     * Final flush of every learned record, then clear the in-memory
-     * map. Called on logout (`Avatar.onDestruct` — a self-call). The
-     * flush is a backstop for any write-through still in flight;
-     * clearing releases the working set.
+     * Final flush of every record whose write-through has not landed, then
+     * clear the in-memory map. Called on logout (`Avatar.onDestruct` — a
+     * self-call). What landed is not written again: a person who knows three
+     * hundred others would otherwise make six hundred trips at each sign-out.
      */
     @CallSecurity(SecurityPolicies.SelfOnly)
     public async evictAndFlushBeliefs(): Promise<void> {
@@ -904,11 +944,12 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (persistenceActive()) {
         const viewerId = viewerKey(self);
         if (viewerId) {
-          for (const record of this.allBeliefs()) {
+          for (const record of [...this._unwritten]) {
             if (isLearned(record)) await writeRecordImpl(self, record);
           }
         }
       }
+      this._unwritten.clear();
       this.clearBeliefs();
     }
 

@@ -919,7 +919,9 @@ Almost everything, with no carrying mechanism at all — the durable ledgers
 key on `getIdentityPath()`, not the object: `ChronicleLogic`, `TraitLogic`,
 `BeliefStoreLogic`, `AdvancementLogic`, `RenownLogic`, `AccessRegistry`. So
 chronicle, transcript/competence, traits, beliefs, renown, authority, bank
-accounts, chattel and parcel titles all come back with you.
+accounts, chattel and parcel titles all come back with you. ⭐ A shade has them
+meanwhile: it knows whom the person knew, and learns for them
+([belief.md](./belief.md) § Persistence).
 
 > ⛔⛔ **DEFECT AGAINST THE DESIGN INTENT (owner, 2026-10-28).** Resetting *vitals and wounds*
 > makes death the cheapest healer in the game: a player with a broken leg or a torn organ is cured
