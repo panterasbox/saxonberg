@@ -38,6 +38,25 @@ async function snap(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${OUT}/${String(++shot).padStart(2, '0')}-${name}.png` });
 }
 
+/**
+ * Wait until the arrival has finished printing. A line typed in the same
+ * instant the command bar appears is lost: no echo and no answer.
+ */
+async function settled(page: Page): Promise<void> {
+  let last = '';
+  await expect
+    .poll(
+      async () => {
+        const now = await transcript(page);
+        const still = now !== '' && now === last;
+        last = now;
+        return still;
+      },
+      { timeout: 40_000, intervals: [2_000] },
+    )
+    .toBe(true);
+}
+
 /** Type a line; what the transcript gained by the time it says `reply`, or by the time we stop waiting. */
 async function say(page: Page, cmd: string, reply: RegExp, timeout = 40_000): Promise<string> {
   const before = await transcript(page);
@@ -123,9 +142,11 @@ test.describe('wearables, in a browser', () => {
 
     // Sixty zorkmids, and an ordinary body: a size 3.
     const purse = await openWorldAs(browser, 'wear-walk', { startLocation: BANK });
+    await settled(purse.page);
     await say(purse.page, 'bank open', /account/i);
     await say(purse.page, 'testharness body-measure me 1.75 0.266', /statureM/);
     const pm = await openWorldAsFounder(browser, { startLocation: BANK });
+    await settled(pm.page);
     await say(pm.page, `reserve override 60 to ${purse.handle} "e2e: shoes"`, /mints 60 zorkmids/);
     await pm.close();
     await purse.close();
@@ -133,6 +154,8 @@ test.describe('wearables, in a browser', () => {
     const me = await openWorldAs(browser, 'wear-walk', { handle: purse.handle, startLocation: COBBLER });
     const friend = await openWorldAs(browser, 'wear-friend', { startLocation: COBBLER });
     const A = me.page;
+    await settled(A);
+    await settled(friend.page);
     const B = friend.page;
     try {
       // ── The shop, its shelves, its slate ──
