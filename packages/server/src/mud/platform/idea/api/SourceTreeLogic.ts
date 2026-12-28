@@ -212,6 +212,7 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.exists}. */
   @CallSecurity(SourceTreeApiCallers)
   public async exists(absolutePath: string): Promise<boolean> {
+    if (isUnserved(absolutePath)) return false;
     try {
       await fs.access(absolutePath);
       return true;
@@ -223,6 +224,7 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.isFile}. */
   @CallSecurity(SourceTreeApiCallers)
   public async isFile(absolutePath: string): Promise<boolean> {
+    if (isUnserved(absolutePath)) return false;
     try {
       const stat = await fs.stat(absolutePath);
       return stat.isFile();
@@ -234,6 +236,7 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.isDir}. */
   @CallSecurity(SourceTreeApiCallers)
   public async isDir(absolutePath: string): Promise<boolean> {
+    if (isUnserved(absolutePath)) return false;
     try {
       const stat = await fs.stat(absolutePath);
       return stat.isDirectory();
@@ -246,6 +249,7 @@ export class SourceTreeLogic extends ApiLogic {
   @CallSecurity(SourceTreeApiCallers)
   public async read(absolutePath: string): Promise<string> {
     await agentGate(absolutePath, 'read');
+    requireServed(absolutePath);
     return fs.readFile(absolutePath, 'utf8');
   }
 
@@ -253,8 +257,9 @@ export class SourceTreeLogic extends ApiLogic {
   @CallSecurity(SourceTreeApiCallers)
   public async list(absolutePath: string): Promise<DirEntry[]> {
     await agentGate(absolutePath, 'read');
+    requireServed(absolutePath);
     const ents = await fs.readdir(absolutePath, { withFileTypes: true });
-    return ents.map((ent) => ({
+    return ents.filter((ent) => !isUnserved(path.join(absolutePath, ent.name))).map((ent) => ({
       name: ent.name,
       absolutePath: path.join(absolutePath, ent.name),
       isFile: ent.isFile(),
@@ -348,10 +353,12 @@ export class SourceTreeLogic extends ApiLogic {
           return;
         }
         const abs = path.join(dir, ent.name);
+        if (isUnserved(abs)) continue;
         if (ent.isFile()) await visitFile(abs);
         else if (ent.isDirectory() && descend) await walk(abs, true);
       }
     };
+    if (isUnserved(absolutePath)) return { ok: true, matches, truncated };
     let stat;
     try {
       stat = await fs.stat(absolutePath);
@@ -438,6 +445,7 @@ export class SourceTreeLogic extends ApiLogic {
   public async cp(src: string, dst: string): Promise<void> {
     // The source is READ: its extent is asked, never a write scope.
     await agentGate(src, null);
+    requireServed(src);
     await agentGate(dst);
     await bothEnds(src, dst, () => fs.cp(src, dst, { recursive: true }));
   }
@@ -447,6 +455,7 @@ export class SourceTreeLogic extends ApiLogic {
   public async mv(src: string, dst: string): Promise<void> {
     await agentGate(src);
     await agentGate(dst);
+    requireServed(src);
     await bothEnds(src, dst, () => fs.rename(src, dst));
   }
 }
@@ -483,6 +492,31 @@ function bothEnds(a: string, b: string, work: () => Promise<void>): Promise<void
   const [first, second] = [a, b].sort() as [string, string];
   if (first === second) return fileWrites.run(first, work);
   return fileWrites.run(first, () => fileWrites.run(second, work));
+}
+
+/** What a source file's name ends in, when it has an ending; any other ending is not source. */
+const SOURCE_ENDING = /\.(?:tsx?|[cm]?js|jsx|json|ya?ml|md|txt|css|html|svg|png|ogg|woff2|snap|msh|webmanifest)$/i;
+
+/**
+ * ⭐ Is this a file the code tree does not serve? The tree is the project's
+ * SOURCE, open to every reader; what merely lies in the checkout is not
+ * source — a dot-file or dot-directory (an environment file, a run's own
+ * files), an installed package, a file with an ending no source has (a key,
+ * a log, a dump, a backup). Read as absent.
+ */
+function isUnserved(absolutePath: string): boolean {
+  const root = sandboxRoot();
+  if (!absolutePath.startsWith(root + path.sep)) return false;
+  const parts = absolutePath.slice(root.length + 1).split(path.sep);
+  if (parts.some((p) => (p.startsWith('.') && p !== '.') || p === 'node_modules')) return true;
+  const leaf = parts[parts.length - 1]!;
+  return leaf.includes('.') && leaf !== '.' && !SOURCE_ENDING.test(leaf);
+}
+
+/** Throw for a file {@link isUnserved} — worded as the missing file it reads as. */
+function requireServed(absolutePath: string): void {
+  if (!isUnserved(absolutePath)) return;
+  throw Object.assign(new Error(`ENOENT: no such file or directory, '${displayPathOf(absolutePath)}'`), { code: 'ENOENT' });
 }
 
 /** A file's version now: its bytes, or nothing stored. A directory is not a file's version. */

@@ -261,6 +261,16 @@ describe('Backend', () => {
       expect(sent.type).toBe('error');
       expect(sent.payload.message).toBe('Invalid message format');
     });
+
+    it.each(['null', '7', '"ping"', '[]', '{}', '{"type":{"toString":1}}', '{"type":null}'])(
+      '⭐ answers %s — JSON that is no message — the same way, and goes on',
+      (frame) => {
+        const procSpy = vi.spyOn(app, 'processUserMessage').mockResolvedValue(undefined);
+        expect(() => ws.fire('message', Buffer.from(frame))).not.toThrow();
+        expect(procSpy).not.toHaveBeenCalled();
+        expect(JSON.parse(ws.sends[0]!).payload.message).toBe('Invalid message format');
+      },
+    );
   });
 
   describe('close path', () => {

@@ -329,8 +329,9 @@ Two tiers:
 
 `lastShutdownRealMs` is recorded but **not used in the recovery math**
 (downtime contributes zero game-time). It's advisory/debug only.
-Known gap: `uncaughtException` / `unhandledRejection` exit without a
-snapshot, so they always lose up to one backstop interval; a
+Known gap: `uncaughtException` exits without a snapshot, so it always
+loses up to one backstop interval (an unhandled rejection is reported and
+the world goes on); a
 best-effort handler write is the lever that would shrink it.
 
 ### Scheduling primitives

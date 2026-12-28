@@ -72,6 +72,7 @@ export class Server {
   constructor(port: number = 2010) {
     this.port = port;
     this.app = express();
+    Server.answerRejections(this.app);
 
     // Initialize singletons
     this.backend = Backend.get();
@@ -92,9 +93,34 @@ export class Server {
   private stopping: Promise<void> | null = null;
 
   /**
+   * ⭐ An async route that rejects is answered: Express 4 drops the promise a
+   * handler returns, so the caller would wait on a request nobody finishes.
+   * Every route mounted on `app` after this hands its rejection to `next`.
+   */
+  public static answerRejections(app: Express): void {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      const mount = app[method].bind(app) as (path: string, ...handlers: unknown[]) => Express;
+      const answered = (path: string, ...handlers: unknown[]): Express =>
+        mount(path, ...handlers.map((h) => (typeof h === 'function' && h.length < 4 ? Server.answered(h as RequestHandler) : h)));
+      app[method] = answered as unknown as Express[typeof method];
+    }
+  }
+
+  private static answered(handler: RequestHandler): RequestHandler {
+    return (req, res, next) => {
+      const out: unknown = handler(req, res, next);
+      if (out instanceof Promise) out.catch(next);
+    };
+  }
+
+  /**
    * Setup all middleware.
    */
   private setupMiddleware(): void {
+    // ⭐ A query value is a string (or a list of them), never an object a
+    // caller shaped: set before the first middleware builds the parser.
+    this.app.set('query parser', 'simple');
+
     // ⭐ From the reboot's zero until the process exits, every page is the
     // maintenance page (live-ops.md); `/healthz` says the world is stopping.
     // A sign-in is refused the same way whatever its method (`/auth/guest`
@@ -466,10 +492,11 @@ export class Server {
       process.exit(1);
     });
 
-    // Handle unhandled promise rejections
-    process.on('unhandledRejection', (reason, promise) => {
-      console.error('Server: Unhandled rejection at:', promise, 'reason:', reason);
-      process.exit(1);
+    // ⭐ A rejection nobody handled is one act's failure, not the world's: it
+    // is reported and everyone else plays on. An uncaught EXCEPTION still
+    // exits (above) — it unwound a stack mid-step.
+    process.on('unhandledRejection', (reason) => {
+      console.error('Server: Unhandled rejection:', reason);
     });
 
     console.info('Server: Shutdown handlers configured');

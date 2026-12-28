@@ -164,3 +164,13 @@ describe('ContactsMixin — #265: the change listener on a host that answers thr
     vi.restoreAllMocks();
   });
 });
+
+describe('contacts are bounded', () => {
+  it('⭐ in a label\'s length and in number', () => {
+    const o = makeStuff(() => new ContactsOwner());
+    const entry = (i: number, label = 'friend') => ({ kind: 'avatar' as const, playerId: `p${i}`, label, source: 'self' as const, addedAt: 0 });
+    expect(() => o.addContact(entry(0, 'x'.repeat(201)))).toThrow('kept-too-long');
+    o._contacts = Array.from({ length: 2_000 }, (_, i) => entry(i));
+    expect(() => o.addContact(entry(9_999))).toThrow('kept-full');
+  });
+});

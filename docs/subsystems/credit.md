@@ -216,6 +216,9 @@ prices, once — so a reset world's board is not empty while it waits for a
 keeper's shift. It is lent on a world nobody has signed in to because the
 treasury holds the staged float (above).
 What happens when it runs out, and the law behind it, are a later MR's.
+⭐ Only a house a **pack ships** is advanced (the row's `sourcePack` stamp): a
+business row written in the world opens on nothing, whatever it names.
+
 (It used to be a global `treasury.openingAdvance` of fifty for every
 house — a float sized to push shops onto the ladder, which is now shut.)
 

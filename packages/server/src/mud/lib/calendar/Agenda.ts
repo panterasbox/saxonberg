@@ -62,6 +62,11 @@ export interface CalendarOccurrence {
 const LEADING_TIME_RE = /^(\d{1,2}:\d{2})(?:\s+|$)/;
 
 export class Agenda {
+  /** The longest label an entry keeps. */
+  static readonly LABEL_MAX = 500;
+  /** The most entries one calendar keeps. */
+  static readonly ENTRIES_MAX = 500;
+
   private readonly entries: readonly CalendarEntryStored[];
 
   constructor(stored: readonly CalendarEntryStored[] | null | undefined) {
@@ -87,7 +92,10 @@ export class Agenda {
   /** This agenda with `entry` added (or replaced, by id). */
   with(entry: CalendarEntry): Agenda {
     const data = entry.toData();
-    return new Agenda([...this.entries.filter((e) => e.id !== data.id), data]);
+    if (data.label.length > Agenda.LABEL_MAX) throw new Refusal('kept-too-long', { limit: Agenda.LABEL_MAX });
+    const others = this.entries.filter((e) => e.id !== data.id);
+    if (others.length >= Agenda.ENTRIES_MAX) throw new Refusal('kept-full', { limit: Agenda.ENTRIES_MAX });
+    return new Agenda([...others, data]);
   }
 
   /**

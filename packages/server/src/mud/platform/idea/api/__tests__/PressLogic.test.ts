@@ -251,6 +251,15 @@ describe('PressApi.publish (actor from context)', () => {
     expect(edited!.getBody()).toContain('<h1>Changed</h1>');
   });
 
+  it('⭐ edit and retract ask for a position at THAT publisher, as publish does', async () => {
+    seed({ releaseId: 'theirs', headline: 'As it was' }, 'world');
+    const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p1');
+    await expect(publishAs(author, () => PressApi.edit('theirs', { headline: 'Changed' }))).rejects.toThrow(/no publishing position/);
+    await expect(publishAs(author, () => PressApi.retract('theirs'))).rejects.toThrow(/no publishing position/);
+    const row = [...store.values()].find((r) => String(r.path).endsWith('/theirs'))!;
+    expect(row.data).toMatchObject({ headline: 'As it was', retracted: false });
+  });
+
   it('defaults realm/kind when omitted', async () => {
     const author = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p2');
     const b = await publishAs(author, () =>

@@ -608,8 +608,9 @@ async function runEvictionSweep(): Promise<void> {
         // silent data loss (pre-build note #1). `retire` snapshots and
         // destructs in ONE tick (money-sweep D8), so nothing moves between
         // the record and the cull. A failure readying the capture aborts
-        // THIS cull (the host stays resident); a refused write is reported
-        // where it is written, and the host is gone on its last good record.
+        // THIS cull (the host stays resident), and so does a record too large
+        // to keep; a write the store refuses is reported where it is written,
+        // and the host is gone on its last good record.
         if (MixinApi.isPersistable(raw)) {
           if (await PersistableApi.retire(obj)) culled++;
         } else {
