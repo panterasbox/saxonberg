@@ -936,7 +936,38 @@
     "adultMass": 550,
     "baseMass": 550,
     "stature": 0,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/hoof-cloven",
+          "as": [
+            "body.leg.frontLeft.hoof"
+          ],
+          "at": "body.leg.frontLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof-cloven",
+          "as": [
+            "body.leg.frontRight.hoof"
+          ],
+          "at": "body.leg.frontRight"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof-cloven",
+          "as": [
+            "body.leg.rearLeft.hoof"
+          ],
+          "at": "body.leg.rearLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof-cloven",
+          "as": [
+            "body.leg.rearRight.hoof"
+          ],
+          "at": "body.leg.rearRight"
+        }
+      ]
+    },
     "breeding": {
       "daylightFrom": 0,
       "daylightTo": 1,
@@ -2200,7 +2231,38 @@
     "adultMass": 400,
     "baseMass": 400,
     "stature": 1.5,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontLeft.hoof"
+          ],
+          "at": "body.leg.frontLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontRight.hoof"
+          ],
+          "at": "body.leg.frontRight"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearLeft.hoof"
+          ],
+          "at": "body.leg.rearLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearRight.hoof"
+          ],
+          "at": "body.leg.rearRight"
+        }
+      ]
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -2335,7 +2397,38 @@
     "adultMass": 900,
     "baseMass": 900,
     "stature": 1.75,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontLeft.hoof"
+          ],
+          "at": "body.leg.frontLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontRight.hoof"
+          ],
+          "at": "body.leg.frontRight"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearLeft.hoof"
+          ],
+          "at": "body.leg.rearLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearRight.hoof"
+          ],
+          "at": "body.leg.rearRight"
+        }
+      ]
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -2498,7 +2591,38 @@
     "adultMass": 250,
     "baseMass": 250,
     "stature": 1.2,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontLeft.hoof"
+          ],
+          "at": "body.leg.frontLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.frontRight.hoof"
+          ],
+          "at": "body.leg.frontRight"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearLeft.hoof"
+          ],
+          "at": "body.leg.rearLeft"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.rearRight.hoof"
+          ],
+          "at": "body.leg.rearRight"
+        }
+      ]
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -4640,14 +4764,14 @@
           "at": "body.head"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species-and-names/body-modules/hoof-cloven",
           "as": [
             "body.leg.left.foot.hoof"
           ],
           "at": "body.leg.left.foot"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species-and-names/body-modules/hoof-cloven",
           "as": [
             "body.leg.right.foot.hoof"
           ],

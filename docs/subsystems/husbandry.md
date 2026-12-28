@@ -141,7 +141,7 @@ It diverges on exactly two lines, deliberately:
 Long absences are bounded by a **step cap, never a time cap**: the step
 count is capped and `dt` grows to compensate, so a simulated year still
 integrates fully in bounded work. The guard is per-consumer, not global —
-`Metabolic.ts` uses four hours, `MechanicalMovement.ts` uses ninety days,
+`Metabolic.ts` uses four hours, `Windable.ts` uses ninety days,
 and husbandry uses none.
 
 ---

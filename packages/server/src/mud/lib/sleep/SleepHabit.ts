@@ -23,11 +23,13 @@ export type SleepDepth = (typeof SLEEP_DEPTHS)[number];
 /** Where an hour falls in a kind's day. `none` — no rest phase (cathemeral, aperiodic, unset). */
 export type SleepPhase = 'active' | 'rest' | 'none';
 
-/** What reaches a sleeper: a sound (its level and words) or an arrival (its pace). */
+/** What reaches a sleeper: a sound (its level and words), an arrival (its pace), or a touch on the body itself. */
 export interface SleepStimulus {
   db?: number;
   text?: string;
   pace?: string;
+  /** Felt on the skin: a watch tapping at the wrist it is on. */
+  felt?: true;
 }
 
 /** The shipped `sleep.*` dials the habit's arithmetic reads; the caller supplies them. */
@@ -168,11 +170,13 @@ export class SleepHabit {
   }
 
   /**
-   * What, if anything, a stimulus wakes this sleeper to (D9): its own
+   * What, if anything, a stimulus wakes this sleeper to (D9): anything it
+   * feels → `shaken`; its own
    * name aloud → `name`; anything at a shout or louder → `disturbed`; an
    * arrival with any exposure → `disturbed`, for a light sleeper only.
    */
   public wakesTo(s: SleepStimulus, ownName: string | null, w: WakeDials): WakeCause | null {
+    if (s.felt === true) return 'shaken';
     const db = s.db ?? 0;
     if (ownName && s.text && db >= w.nameDb) {
       const esc = ownName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -182,6 +186,25 @@ export class SleepHabit {
     if (db >= w.shoutDb) return 'disturbed';
     if (s.pace !== undefined && this.depth === 'light' && w.exposure > 0) return 'disturbed';
     return null;
+  }
+
+  /**
+   * ⭐ The level, %, of one of this kind that keeps its hours: up through its
+   * active span and into the next, asleep for the last of it, full when that
+   * ends. What a body is short of sleep against.
+   */
+  public restedAt(hourOfDay: number, d: SleepDials): number {
+    const h = ((hourOfDay % 24) + 24) % 24;
+    const phase = this.phaseAt(h);
+    if (phase === 'none') return d.drowsyPct;
+    const span = this.spanAt(h);
+    if (phase === 'active') return Math.max(0, 100 - this.drainPerH(h, d) * span.into);
+    const upH = (24 - this.restHours()) / (ACTIVE_WINDOWS[this.band]?.length ?? 1);
+    const lateH = Math.max(0, span.length - this.needH);
+    const atBedtime =
+      100 - d.drainPctPerH * this.drainScale() * (d.activeFactor * upH + d.restFactor * Math.min(span.into, lateH));
+    const asleepH = Math.max(0, span.into - lateH);
+    return Math.min(100, Math.max(0, atBedtime) + d.refillPctPerH * this.refillScale() * asleepH);
   }
 
   /** Hours a day in the rest phase (24 with none). */

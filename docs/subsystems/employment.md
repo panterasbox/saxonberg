@@ -601,7 +601,7 @@ and a house may be open with nobody on.
 - **`openingChangeAfter(nowS, season?)`** answers the next change —
   `{ kind: 'always' }`, `{ kind: 'closes', inS }`, `{ kind: 'opens', inS }`
   in game seconds — or `null` (none authored, or none within the week).
-  The phone's clock app is the one reader today (`calendar`, see
+  The day ahead is the one reader today (`calendar`, see
   [calendar.md § The day ahead](./calendar.md)).
 
 The examples: Dave's Bar is open every day `[0, 24]` (*"Dave's is 24/7"*);

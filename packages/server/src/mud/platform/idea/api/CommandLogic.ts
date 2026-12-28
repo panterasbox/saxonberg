@@ -4547,7 +4547,7 @@ async function parseRequirement(
       // The fallback is deliberately usable rather than a placeholder:
       // a mixin with no authored phrase is worse copy, not a broken
       // verb. `lint:arg-kinds` reports the gap.
-      refusal: MixinApi.refusalFor(first) ?? `{} isn't the right kind of thing`,
+      refusal: MixinApi.refusalFor(first, view?.getPrimaryVerb()) ?? `{} isn't the right kind of thing`,
       wants: mixinNames.join('|'),
     });
   }

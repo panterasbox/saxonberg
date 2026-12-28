@@ -88,7 +88,15 @@ help: |
   dwell spent), `electrocution` (a shock, the heart at its floor),
   `hypothermia` (the core under its floor, the cold's dwell spent) or
   `thirst` (no water, the dwell spent) — so its own driver opens the dying
-  window, and says whether it did.
+  window, and says whether it did. `testharness body-measure <body>`
+  reads a body's own height, foot and mass; with a height and a foot, in
+  metres (`1.9 0.29`), it states them, and the mass follows.
+  `testharness garment <row> <size>` puts a garment in your hands, cut to
+  that size of your own people.
+
+  `testharness hazard <row> here` lays a hazard on the floor you stand on
+  (`/stuff/thing/broken-glass`, `/stuff/thing/footing/loose-cobble`); with
+  `by <who>` it says that person left it, and a harm it does is on them.
 
   `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that
   fraction of the water it holds (0 is bone dry).
@@ -156,6 +164,7 @@ examples:
     note: Read the cow, and whether it perceives Tolla
   - cmd: testharness body-wound wolf body.head.eye.left point 2
     note: Puncture the wolf's left eye
+  - cmd: testharness body-measure me 1.9 0.29
   - cmd: testharness daylight-pin 0.35
     note: Hold a winter's day
   - cmd: testharness setting employment.unpaidStandGameDays 0.5
@@ -402,6 +411,51 @@ subcommands:
       - name: amount
         type: string
         required: false
+  body-measure:
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyMeasureController
+    description: "Read a body's own height and foot, or state them, metres: `body-measure <body> [<stature> <foot>]`"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: OrganismMixin
+      - name: stature
+        type: string
+        required: false
+      - name: foot
+        type: string
+        required: false
+  garment:
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessGarmentController
+    description: "A garment cut to a size of your own people, in your hands: `garment <row> <size>`"
+    args:
+      - name: row
+        type: string
+        required: true
+      - name: size
+        type: string
+        required: true
+  hazard:
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessHazardController
+    description: "Lay a hazard on the floor here: `hazard <row> here [by <who>]`"
+    args:
+      - name: row
+        type: string
+        required: true
+      - name: where
+        type: enum
+        values: [here]
+        required: true
+      - name: preposition
+        type: enum
+        values: [by]
+        required: false
+      - name: who
+        type: object
+        required: false
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
   body-sever:
     controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodySeverController
     description: "Take a part off by a real avulsion: `body-sever <body> <part> [heat|corrosion]` — the third word seals the stump"

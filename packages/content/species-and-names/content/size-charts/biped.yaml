@@ -1,0 +1,21 @@
+# The sizes people's clothes and shoes come in. Each number is a share of the
+# mean of the people the piece is cut for: the middle size is their average
+# body exactly, and a neighbor size is close enough that a body between two
+# fits either. Between them, S to L and 1 to 5 fit all but about one body in
+# forty thousand of any people.
+garments:
+  # A body's girth goes as the square root of its height.
+  - { size: S, stature: 0.9, girth: 0.9487 }
+  - { size: M, stature: 1, girth: 1 }
+  - { size: L, stature: 1.1, girth: 1.0488 }
+shoes:
+  - { size: '1', foot: 0.86 }
+  - { size: '2', foot: 0.93 }
+  - { size: '3', foot: 1 }
+  - { size: '4', foot: 1.07 }
+  - { size: '5', foot: 1.14 }
+# A piece nobody put a size on is an average human's.
+stock:
+  people: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  garments: M
+  shoes: '3'

@@ -7,6 +7,7 @@ data:
   keywords: [nell, attendant, bath-attendant]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.6
   shortDescription: Nell the attendant
   register: proper
   longDescription: |

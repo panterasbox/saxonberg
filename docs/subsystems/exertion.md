@@ -199,6 +199,11 @@ never learn what winded feels like.
 
 ## Reach — the reads
 
+`pulse()` is the heart: what it beats at rest and, for the power being put out
+now (`currentPowerW`, which fades over half a game minute), its share of the way
+to the most this body's heart can do. Nothing decides by it; a smartwatch and
+`analyze pulse` read it.
+
 | read | where it is asked | what it does |
 |---|---|---|
 | `canExert(powerW, durationS)` | `engageStep`, both pack `engageAct`s, the smelt | the double shift: refuses a step that would leave endurance under `exertion.exhaustionFloorPct`, with the mixin's one line (*"You're too tired for that."*, `too-tired`) |

@@ -540,6 +540,8 @@ const KNOWN_PROPS = new Set([
   // Phase 3 at mint even when the row states nothing (species W4).
   "seedWhenAbsent",
   "birthOnly",
+  // ⛔ No row may state it; the applier refuses one that does.
+  "neverAuthored",
   "appliedAfter",
   // A game-time instant, and whether it shifts back from nowhere (cast-in-winter D7).
   "clock",
@@ -553,6 +555,7 @@ const TRUE_ONLY = new Set([
   "seed",
   "seedWhenAbsent",
   "birthOnly",
+  "neverAuthored",
 ]);
 const STRING_PROPS = new Set(["marshaller", "inverse", "authorPicker"]);
 /**

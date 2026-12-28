@@ -28,6 +28,15 @@ import { Idea } from '../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../lib/spatial/Container';
 import { StagedMixin } from '../../../lib/stuff/Staged';
 import { Document } from '../../../lib/persistence/Document';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import YAML from 'yaml';
+import BodyPlan from '../../idea/species/BodyPlan';
+import StructuralTissue from '../../idea/material/StructuralTissue';
+import { Quantity } from '../../../lib/quantity';
+import Fauna from '../../../lib/species/Fauna';
+import type { BodyDelta } from '../../../lib/species/Body';
+import { standShippedModules } from '../../../lib/species/__tests__/shipped-modules';
 import Garment from '../../thing/equipment/Garment';
 import DraftAnimal from '../DraftAnimal';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -37,11 +46,20 @@ import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import type { AnyConstructor } from '../../../api/mixin';
 
+/** A shoe for a hoof, as a trade would make one. */
+class Shoe extends Garment {
+  override fitsSlot(_host: Stuff, slot: string): boolean {
+    return slot.split(':')[0] === 'hoof';
+  }
+}
+
 class Yard extends PersistableMixin(StagedMixin(ContainerMixin(Idea))) {}
 
 const YARD = '/test/draft/yard';
 const MULE = '/test/draft/agent/mule';
 const SADDLE = '/test/draft/thing/pack-saddle';
+const MARE = '/test/draft/agent/mare';
+const SHOE = '/test/draft/thing/shoe';
 
 let snapshots: Record<string, unknown>[];
 let species: Species;
@@ -59,10 +77,36 @@ function saddle(): Garment {
   return g;
 }
 
+/** A shipped horse's body: four hooves, each with a slot of its own. */
+function mare(): DraftAnimal {
+  const m = makeStuffAtPath(() => new DraftAnimal(), MARE);
+  m.setSpecies(StuffApi.findByTemplatePath<Species>(EQUINE)!);
+  m.shod = SHOE;
+  return m;
+}
+const EQUINE = '/test/draft/species/equine';
+const speciesRow = (rel: string): Record<string, unknown> =>
+  (YAML.parse(readFileSync(fileURLToPath(new URL(`../../../../../../content/species-and-names/content/stuff/idea/species/${rel}.yaml`, import.meta.url)), 'utf8')) as { data: Record<string, unknown> }).data;
+function standEquine(): void {
+  standShippedModules();
+  const keratin = makeStuffAtPath(() => new StructuralTissue(), '/stuff/idea/material/tissue/keratin');
+  keratin.setHardness(Quantity.of(55, 'MPa'));
+  const at = '/stuff/idea/species/BodyPlan/quadruped';
+  const quadruped = makeStuffAtPath(() => new BodyPlan(), at);
+  quadruped.setSlots(speciesRow('BodyPlan/quadruped').slots as never);
+  quadruped.applyModules(speciesRow('BodyPlan/quadruped').modules as never);
+  const equine = makeStuffAtPath(() => new Fauna(), EQUINE);
+  equine.setBodyPlan(quadruped);
+  equine.setAdultMass(640);
+  equine.setStature(1.75);
+  equine.applyBody(speciesRow('kind/equine').body as BodyDelta);
+}
+
 /** The clone pipeline's shape: construct, then run every hydration source. */
 async function mockClone(path: string): Promise<Stuff> {
-  if (path !== MULE && path !== SADDLE) throw new Error(`no clone factory for ${path}`);
-  const made: Stuff = path === MULE ? mule() : saddle();
+  const make = new Map<string, () => Stuff>([[MULE, mule], [SADDLE, saddle], [MARE, mare], [SHOE, () => makeStuffAtPath(() => new Shoe(), SHOE)]]).get(path);
+  if (make === undefined) throw new Error(`no clone factory for ${path}`);
+  const made = make();
   for (const c of MixinApi.getPersistenceContributors(made.constructor as AnyConstructor)) {
     if (c.source) await c.source.hydrate(made);
   }
@@ -144,5 +188,23 @@ describe('a cast beast keeps its tack across a restart', () => {
     expect(back.map((x) => x.getTemplatePath())).toEqual([SADDLE]);
     expect(StuffApi.findAllByTemplatePath(SADDLE)).toHaveLength(1);
     expect(mules[0]!.getContainer()).toBe(reborn);
+  });
+
+  it('⭐ a mare whose row says she goes shod is shod once: what she threw stays thrown, and her record is whole', async () => {
+    standEquine();
+    const ironOn = (m: DraftAnimal): boolean[] => m.footSites().map((hoof) => m.outermostAt(hoof) !== null);
+    const first = (await mockClone(MARE)) as DraftAnimal;
+    expect(ironOn(first)).toEqual([true, true, true, true]);
+    const thrown = first.outermostAt(first.footSites()[1]!)!;
+    first.tryReleaseFromSlots(thrown);
+    ContainmentApi.move(thrown as never, first.getContainer()!);
+    first.setShortDescription('a mare somebody knows');
+
+    await PersistableApi.capture(first);
+    evict(first);
+
+    const again = (await mockClone(MARE)) as DraftAnimal;
+    expect(ironOn(again)).toEqual([true, false, true, true]);
+    expect(again.getShortDescription()).toBe('a mare somebody knows');
   });
 });

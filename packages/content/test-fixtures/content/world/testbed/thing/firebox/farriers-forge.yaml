@@ -1,0 +1,4 @@
+# The shoeing shed's forge — the works' own, a second one. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/firebox/forge
+data:
+  shortDescription: farrier's forge

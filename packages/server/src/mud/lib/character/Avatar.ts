@@ -54,7 +54,6 @@ import { ContactsMixin } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
 import { PrivacyMixin } from "../social/Privacy";
-import { CalendarMixin } from "../calendar/Calendar";
 import { SubjectSubscriberMixin } from "../forum/SubjectSubscriber";
 import { PartyMemberMixin } from "../party/PartyMember";
 import type { User } from "../identity/User";
@@ -229,13 +228,8 @@ const AvatarBase =
                                       // nothing to the
                                       // snapshot this stack captures.
                                       CartographerMixin(
-                                        // ⭐ A played person keeps a personal calendar (D12) — dated
-                                        // reminders in the calendar app on the person. Inside PersistableMixin, so the
-                                        // entries ride the Avatar snapshot; the ping re-arms at login.
-                                        CalendarMixin(
-                                          AetherMixin(
-                                            AetherHostMixin(ShelledCharacter),
-                                          ),
+                                        AetherMixin(
+                                          AetherHostMixin(ShelledCharacter),
                                         ),
                                       ),
                                     ),
@@ -321,6 +315,9 @@ export default abstract class Avatar extends AvatarBase {
       // type. A brain plans through `NavigationApi` with the knowledge
       // its author declared.
       'platform/cmd/movement/route.yaml',
+      // A person can count in their head; what keeps time better (the Clock, a
+      // glass) offers `timer` too. `stopwatch` and `alarm` are only ever theirs.
+      'platform/cmd/device/clock/timer.yaml',
       "platform/cmd/system/ping.yaml",
       "platform/cmd/system/help.yaml",
       // The wiki sits beside `help` deliberately. Both are reference
@@ -957,9 +954,6 @@ export default abstract class Avatar extends AvatarBase {
     await this.ensureSpecies();
     await this.installDefaultLoadout();
     await this.chainOnCreate(context);
-    // Schedules are never persisted, so a body re-books its reminders.
-    // A no-op for a body with no entries, which is every vessel today.
-    this.rescheduleCalendarPing();
   }
 
   /**
@@ -1010,6 +1004,12 @@ export default abstract class Avatar extends AvatarBase {
 
   public isRecorded(): boolean {
     return this.recorded;
+  }
+
+  /** What tunes this person may have changed: their messages move, and an app that owes them something tries again. */
+  public override noticeTuning(): void {
+    super.noticeTuning();
+    this.notifyAppsReached();
   }
 
   private noteRecorded(): void {

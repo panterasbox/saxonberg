@@ -159,12 +159,6 @@ export default class PrimaryAvatar extends Avatar {
         await PersistableApi.capture(this, spineKey);
       }
     }
-
-    // ⭐ Re-arm the personal-calendar ping (D12): schedules are never
-    // persisted, so a returning body re-books its next reminder from the
-    // restored entries. An entry that came due while offline pings once
-    // here (deferred-not-skipped). No-op for a fresh body with no entries.
-    this.rescheduleCalendarPing();
   }
 
   /**

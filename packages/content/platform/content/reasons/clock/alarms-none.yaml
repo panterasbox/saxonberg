@@ -1,0 +1,4 @@
+# Bare `alarm` with none set.
+facts: {}
+says: "No alarms set."
+topic: shell.result

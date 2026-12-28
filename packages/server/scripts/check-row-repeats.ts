@@ -232,7 +232,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // shared with a drop-in, and none should be.
   // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
   // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
-  idea: 1742,
+  // 1725 (wearables W6): −17, measured; the horse, the mule and the pit pony
+  // extend one `equine` kind for what every horse shares.
+  idea: 1725,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -285,6 +287,9 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   // they share a parent (species review, 2026-12-17: the lounge's Pilot and
   // his testbed stand-in beside the ox)
   "sex",
+  // the body's own size (OrganismMixin) — two people of one height agree by birth
+  "bornStature",
+  "bornFoot",
   // species (OrganismMixin)
   "_speciesPath",
   // the words (PerceptibleMixin, VisibleMixin) — register is the short

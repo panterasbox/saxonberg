@@ -1114,6 +1114,7 @@ called method (per-method, then class-level fallback, then framework
 |---|---|
 | `Public` | Anyone, including untrusted modder code. The framework default when no decorator is present. |
 | `SystemRoot` | `caller === null` only — the synthetic root frame planted by `runRoot`. |
+| `NobodyActing` | `caller === null` AND nobody acting anywhere behind it — a boot, a bare unit test. A callback somebody's code scheduled is a null-target root too, and `SystemRoot` admits it; this one does not, because the callback still carries who set it going. ⚠ An object's plan closure (`onComplete: () => …`) runs under whoever CALLS it, never under the object: a gate that names the object wants the closure to call one of the object's own methods (`Tariff.shoe`). |
 | `SelfOnly` | `caller === target` — only the target can call itself. |
 | `NetworkBoundary` | The boundary code itself: no frame at all, or exactly one ROOT frame whose target is a class the mud loader never stamped (`Backend`, a REST route's own root). A null-target root and anything pushed above a root are refused. Moderation's address checks, the overlay's crawl pass, the log's REST route. |
 | `SystemRootOf(...systems)` | Directly under a null-target root that NAMES one of `systems` as acting (`runRoot(null, …, { acting: { system } })`), nothing above it — the relay readers' intake (`twitch-relay` · `kick-relay` · `youtube-relay`). World code can neither plant a root nor name a system. |

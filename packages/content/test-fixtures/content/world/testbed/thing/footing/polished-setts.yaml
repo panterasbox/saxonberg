@@ -1,0 +1,6 @@
+# Wet setts polished by cart tires: they run slicker than most wet stone, so
+# flat iron goes from under a walking horse where studs, or good boots, hold.
+# ⚠ TEST-ONLY.
+extends: /stuff/thing/footing/wet-stone
+data:
+  difficulty: 1.5

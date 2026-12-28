@@ -129,6 +129,10 @@ export type OrderDone = { tail: string } & (
   | { kind: 'wash'; who: string; what: string; band: string; ruined: readonly string[]; cover: CoverOutcome | null }
   | { kind: 'transfusion'; reacted: boolean }
   | { kind: 'bath' }
+  /** A piece is being made to order: who took it, what they do and say, what was paid. */
+  | { kind: 'commission'; who: string; taken: string; paid: number | null }
+  /** A hoofed body was shod: who by, what they did, what was paid. */
+  | { kind: 'shoeing'; who: string; taken: string; paid: number | null }
 );
 
 /** What the house did about a thing it ruined (`Tariff.payCover`). */
@@ -152,7 +156,15 @@ export interface Collected {
  * price (`null` = no charge), or a recipe on the menu.
  */
 export type Offering =
-  | { kind: 'service'; key: string; price: number | null }
+  | {
+      kind: 'service';
+      key: string;
+      price: number | null;
+      /** The slate's own words for it (`Boots, made to your foot`), when it has them. */
+      words?: string;
+      /** How long it takes, when it is not done while you wait (`the next day`). */
+      when?: string;
+    }
   | { kind: 'recipe'; recipeId: string; name: string };
 
 /** The public price-list surface a priced-offer venue exposes. */

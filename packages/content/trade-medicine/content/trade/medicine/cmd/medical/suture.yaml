@@ -18,6 +18,8 @@ args:
     required: false
     scope: "~reachable"
     requires: VitalsMixin
+    validators:
+      - /lib/command/validators/canReach
   - name: with
     type: object
     required: false

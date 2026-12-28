@@ -281,7 +281,7 @@ export interface Containable {
 // face module and the logic singleton's template path so the
 // `setContainer` / `_setRestingOn` chokepoints stay reachable only
 // through the containment subsystem.
-const FromContainmentApi = SecurityPolicies.AnyOf(
+export const FromContainmentApi = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/api/containment#ContainmentApi', {
     includeSubclasses: false,
   }),

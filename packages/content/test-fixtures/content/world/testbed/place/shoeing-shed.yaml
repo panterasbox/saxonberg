@@ -1,0 +1,32 @@
+# The shoeing shed — the testbed works' farrier, open on the cobbled yard by a
+# way wide and high enough for a carthorse: a forge, an anvil, iron, and
+# whoever is waiting. ⚠ TEST-ONLY.
+extends: /stuff/place/stone-steading
+class: /platform/place/Hall
+data:
+  roof: { material: /stuff/idea/material/wood/oak, thicknessM: 0.04 }
+  shortDescription: testbed shoeing shed
+  keywords: [shed, forge, farrier, testbed]
+  register: definite
+  longDescription: |
+    A high shed built onto the back of the works, black with smoke to the rafters, with a ring in the wall to tie a horse to. A forge and an anvil stand at the far end and old shoes hang along a beam. The way out, wide as a cart, is west to the cobbled yard.
+  coords: { x: -1, y: -2, z: 0 }
+  exits:
+    west:
+      destination: /world/testbed/place/setts
+      media: [ground]
+      opening: { width: 2.6, height: 3 }
+  props:
+    - /world/testbed/thing/lamp
+    - /world/testbed/thing/firebox/farriers-forge
+    - /world/testbed/thing/tariff/farriers-slate
+    - /trade/smithing/thing/anvil
+    - /stuff/thing/gear/smiths-hammer
+    # The iron each bare hoof takes one of, and what keeps the fire.
+    - { template: /trade/smithing/thing/spare-ingot, count: 14 }
+    - { template: /trade/fuel/thing/charcoal, count: 3 }
+  cast:
+    - /world/testbed/agent/unseated/farrier
+    - /world/testbed/agent/draft-animal/mare
+    - /world/testbed/agent/stand-in/centaur
+    - /world/testbed/agent/stand-in/satyr

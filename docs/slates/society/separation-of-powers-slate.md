@@ -1758,7 +1758,7 @@ and public works; most buildings, businesses and homes will be someone else's.
 occupant adds capability by **bringing things in** (commands come from a room's contents), and asks the
 landowner (consent not unreasonably withheld, deemed after a deadline, the court) when it needs the room
 itself to be another kind. The **authorable-field census** —
-[ownership-census.tsv](./ownership-census.tsv), all 921 authorable fields, a first pass (one row per field:
+[ownership-census.tsv](./ownership-census.tsv), all 924 authorable fields, a first pass (one row per field:
 category and reason; 79 marked ambiguous, in eight patterns) — is a **builder's checklist**, not something
 decided by hand; a lint keeps new fields from going unsorted.
 

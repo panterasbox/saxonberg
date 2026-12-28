@@ -160,7 +160,9 @@ thing doing an old job), P12 (a new name for an existing call) or P13
 - **Value classes** — what concept each one is, where it is built.
 - **Documents, kinds and catalogues** — and why a document, not an Idea.
 - **Fields, per host row/class** — and the share of hosts for which the
-  field is empty (the quiet form of P2).
+  field is empty (the quiet form of P2); for a field that names a path,
+  group, account, person or amount, who holds that and where they are asked
+  (P38).
 - **Retired** — every member, constant and dial deleted.
 - **The command layer** — the **engineering** of the requirements' command
   sheet: for each command the sheet lists, its view (`*.yaml`), controller,

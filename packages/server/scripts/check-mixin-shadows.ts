@@ -41,7 +41,7 @@ import { readFileSync } from "fs";
 import { effectiveRows, inheritanceIndex, mudSourceFiles, ratchet } from "./pack-roots";
 
 /** The ratchet. Lower it when the census falls; never raise it. */
-export const MIXIN_SHADOWS_CEILING = 50;
+export const MIXIN_SHADOWS_CEILING = 48;
 
 export interface MixinShadow {
   upper: string;

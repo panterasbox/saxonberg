@@ -13,7 +13,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, expectOk } from '../src/harness';
+import { Session, declareFile, hand, uniqueHandle, expectOk } from '../src/harness';
 
 export const DIRTY_REASON =
   'springs the delve corridor-1 step-dart (one-shot), harvests the physic ' +
@@ -66,12 +66,15 @@ beforeAll(async () => {
   // ⚠ An instrument affords its verb only to whoever CARRIES it (the
   // `environment` bucket flows up the containment chain, not to a sibling
   // in the room). So the clinicians pick up their kit first.
-  for (const item of ['syringe', 'suture kit', 'prescription pad', 'surgical kit']) {
-    await doctor.cmd(`get "${item}"`);
-  }
-  for (const item of ['syringe', 'prescription pad', 'surgical kit']) {
-    await nurse.cmd(`get "${item}"`);
-  }
+  const KIT = { syringe: 'syringe', 'suture kit': 'suture-kit', 'prescription pad': 'prescription-pad', 'surgical kit': 'surgical-kit' } as const;
+  // A ward this has run in before has lent its kit out: another of the row is handed over.
+  const take = async (who: Session, ...items: Array<keyof typeof KIT>): Promise<void> => {
+    for (const item of items) {
+      if ((await who.cmd(`get "${item}"`)).status !== 'ok') await hand(who, `/trade/medicine/thing/${KIT[item]}`);
+    }
+  };
+  await take(doctor, 'syringe', 'suture kit', 'prescription pad', 'surgical kit');
+  await take(nurse, 'syringe', 'prescription pad', 'surgical kit');
 }, 300_000);
 
 afterAll(() => {
@@ -84,8 +87,17 @@ suite('the clinical verbs are AFFORDED at the ward', () => {
   it('⭐⭐ every new verb is typeable (the kit is in the ward)', async () => {
     // Each rides an instrument the ward props (syringe / suture kit / pad),
     // or a body's own surface (calendar). Not "unknown verb".
-    for (const verb of ['test', 'bleed', 'transfuse', 'suture', 'prescribe', 'calendar', 'administer']) {
-      const said = await (await doctor.cmd(`${verb}`)).said();
+    for (const verb of ['test', 'bleed', 'transfuse', 'suture', 'prescribe', 'calendar', 'dose']) {
+      // A bare one may ask which of the people here is meant: asked is
+      // afforded, and the question is put away before the next word.
+      const pending = doctor.cmd(verb);
+      const answered = await Promise.race([pending.then(() => true), new Promise<false>((r) => setTimeout(() => r(false), 3_000))]);
+      if (!answered) {
+        doctor.cancelPrompt((await doctor.awaitPrompt(5_000)).promptId);
+        await pending.catch(() => undefined);
+        continue;
+      }
+      const said = await (await pending).said();
       expect(afforded(said), `${verb} answered: ${said}`).toBe(true);
     }
   }, 120_000);

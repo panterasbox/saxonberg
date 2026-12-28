@@ -249,7 +249,7 @@ export default class DropController extends CommandController<DropModel> {
    */
   protected static async landDrop(item: Stuff, room: Stuff, by: Stuff): Promise<void> {
     if (item.isDestroyed() || !MixinApi.isIntegrity(item)) return;
-    const out = await item.fallOnto(room);
+    const out = await item.fallOnto(room, by);
     if (out === null || by.isDestroyed()) return;
     if (out.floats === true) {
       // Nothing pulls it down: it hangs where it was let go.

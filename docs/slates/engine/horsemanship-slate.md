@@ -12,7 +12,7 @@
 > falls, schooling) · the horse's body (gaits on its own wind, carrying capacity, feed,
 > shoes, tack fit, stabling) · ⭐ stirrups (tack as an assembly; security, standing,
 > bracing, the drag) · the horse trade (teeth, bishoping, the studbook, the brand)
-> · its uses · welfare law and the knacker · the farrier, the saddler, the livery, the
+> · its uses · welfare law and the knacker · hoof trimming, the saddler, the livery, the
 > dealer, the vet
 > **Size:** a build
 
@@ -48,8 +48,10 @@
 - **Feed and water** — a working horse needs **grain**, not only grass (ranching's feed,
   [metabolism](../../subsystems/metabolism.md)).
 - ⭐ **Hooves and shoes** — shoes wear by miles and surface (the
-  [roads slate](../world/roads-slate.md)); **a thrown shoe** on the setts means lameness. Enter
-  **the farrier** (a vocations GAP).
+  [roads slate](../world/roads-slate.md)); **a thrown shoe** on the setts means lameness. ✅ Shipped with **the
+  farrier** (wearables, MR !933; [footing.md](../../subsystems/footing.md) § *Hooves*), in the testbed. **Left:**
+  **trimming** as an act of its own (today it comes with a shoeing, `Footing.tendFeet`, or by itself with time); no
+  shipped working horse wears its hooves short in a day's work, so none needs him yet.
 - **Tack** — saddle, bridle, bit, stirrups, in leather (tanning). ⭐ **Saddle fit** is
   textiles' fit: a badly fitted saddle makes **sores**. Enter **the saddler** (a GAP).
 - **Grooming** — cleanliness's mud and sweat. **Stabling** — a horse's home; horses are

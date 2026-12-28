@@ -161,7 +161,7 @@ suite('2 — working people work as before', () => {
     for (const p of PERSON_KIND_CLOTHES) expect(on, on.join()).toContain(p);
     expect(await alive(byPath(SMITH)), 'alive — the kind says so now').toBe(true);
     expect(await ev<boolean>(`${byPath(SMITH)}.isOnShiftFor('/world/testbed/idea/works')`)).toBe(true);
-    const forge = byPath('/world/testbed/thing/forge');
+    const forge = byPath('/world/testbed/thing/firebox/forge');
     await ev(`${forge}.douse() && 1`);
     expect(await ev<boolean>(`${forge}.isLit()`), 'the forge is out').toBe(false);
     for (let i = 0; i < 3 && !(await ev<boolean>(`${forge}.isLit()`)); i++) {

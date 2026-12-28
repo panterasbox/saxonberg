@@ -14,7 +14,7 @@
 > the second set of clothes (Q5) · the house mends it · an appraisal · the
 > laundress's par loop · the till payout of a cover to a cash customer ·
 > stale urine's collection (→ sanitation) (§ Left by the cleanliness
-> build).
+> build) · feet and socks (§ the last).
 > **Size:** a tail — content and small seams, each riding another build
 > (repair, retail/contract, sanitation, the machine epoch).
 
@@ -239,3 +239,8 @@ The lavoir, the laundress, the bathhouse and the wash chemistry shipped
 - **Stale urine's collection** (who fills the tub) → sanitation.
 - **Chlorine, detergent, the machine** — the next epochs of the same
   verbs.
+
+## Feet and socks (from wearables, MR !933, 2026-12-27)
+
+Bare feet get filthy now ([footing.md](../../subsystems/footing.md) § *The tread*) and socks are worn under shoes. Washing
+feet as a service, and socks as a wash of their own, are this trade's.

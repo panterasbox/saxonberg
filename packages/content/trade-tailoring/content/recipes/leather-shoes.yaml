@@ -1,0 +1,14 @@
+# A pair of leather shoes — two low uppers welted to two soles, the boots'
+# sibling (`leather-boots`): raised by hand from parts, sewn from cut leather
+# with a cobbler's kit (`sew --pattern shoes`), or made to order.
+name: Leather Shoes
+keywords: [shoes, leather-shoes]
+inputSlots:
+  - { slot: upper, category: leather, minGrade: fair, kind: item, count: 2 }
+  - { slot: sole, category: leather, minGrade: poor, kind: item, count: 2 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/leather-shoes
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: leatherwork

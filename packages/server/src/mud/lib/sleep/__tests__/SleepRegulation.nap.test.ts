@@ -257,6 +257,55 @@ describe('a nap — `sleep --for` (one-clock W5)', () => {
     expect(vi.mocked(CommandApi.wordReason)).not.toHaveBeenCalled();
   });
 
+  it('⭐ how long it slept in the last day: every stretch of it, and nothing older than a day', () => {
+    const c = person();
+    expect(c.sleptLastDayS()).toBe(0);
+    const pass = (hours: number, asleep: boolean): void => {
+      if (asleep) c.fallAsleep();
+      now += hours * HOUR;
+      c.reconcileSleep();
+      if (asleep) c.wake('self');
+    };
+    pass(6, true);
+    expect(c.sleptLastDayS()).toBe(6 * HOUR);
+    pass(4, false);
+    pass(2, true);
+    expect(c.sleptLastDayS()).toBe(8 * HOUR);
+    pass(14, false); // the first two hours of the six are over a day old
+    expect(c.sleptLastDayS()).toBe(6 * HOUR);
+    pass(24, false);
+    expect(c.sleptLastDayS()).toBe(0);
+    expect(c.sleepRuns).toEqual([{ asleep: false, lengthS: DAY }]);
+  });
+
+  it('⭐ how short of sleep it is: hours in a good bed, against a rested body at that hour', () => {
+    const c = person();
+    setLevel(c, 100);
+    expect(c.sleepShortS(), 'fuller than it need be is short of nothing').toBe(0);
+    setLevel(c, 0);
+    const all = c.sleepShortS() / HOUR;
+    setLevel(c, 12.5);
+    // An hour's sleep gives an eighth of it.
+    expect(all - c.sleepShortS() / HOUR).toBeCloseTo(1, 6);
+    expect(all).toBeGreaterThan(5);
+    expect(all).toBeLessThanOrEqual(8);
+  });
+
+  it('⭐ who keeps their hours is short of nothing all round the clock; a night awake is a night short', () => {
+    const c = person();
+    c.wake('self');
+    const day = Math.floor(now / DAY) * DAY + DAY;
+    now = day + 6 * HOUR;
+    c.reconcileSleep();
+    setLevel(c, 100);
+    for (let h = 7; h <= 22; h++) {
+      now = day + h * HOUR;
+      expect(Math.round(c.sleepShortS() / HOUR), `at ${h}:00`).toBe(0);
+    }
+    now = day + 30 * HOUR; // and up until six
+    expect(Math.round(c.sleepShortS() / HOUR)).toBe(8);
+  });
+
   describe('across a restart', () => {
     beforeEach(() => {
       snapshots = [];

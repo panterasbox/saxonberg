@@ -8,6 +8,7 @@ data:
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  bornStature: 1.86
   keywords: [smelterman, smelter, founder]
   shortDescription: smelterman
   register: definite

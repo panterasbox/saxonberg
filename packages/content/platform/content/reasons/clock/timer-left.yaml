@@ -1,0 +1,6 @@
+# Bare `timer`, one line for each that is running.
+facts:
+  label: text?
+  span: text
+says: "{% if label %}{{ label }}: {% endif %}{{ span }} left."
+topic: shell.result

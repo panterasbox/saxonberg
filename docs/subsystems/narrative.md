@@ -66,8 +66,8 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION` — **3** since the commons' `soil` · `tidy` · `trace` joined (sanitation
-W6; **2** was `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
+(`BEAT_VOCABULARY_VERSION` — **5** since `entered-shod` · `entered-unshod`; **4** `hazard-left` · `tripped`; **3** was the commons' `soil` · `tidy` ·
+`trace` (sanitation W6), **2** `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
 beats:
 
 | beat | roles | from |
@@ -75,11 +75,13 @@ beats:
 | `attempt` · `aid` | worker / helper · for / helped | a transcript row (its definition's beat) |
 | `give` · `exchange` | giver · receiver / seller · buyer | a bank `transfer` / `sales` leg; a chattel `unrequited` / `sale` transfer |
 | `harm` · `kill` · `yield` · `spare` · `abandon` | per the row | the harm ledger |
+| `hazard-left` · `tripped` (v4) | leaver · met / tripper · leaver | the harm ledger: a `harm` row whose `leftOn` is set — done by a thing somebody left underfoot ([footing.md](./footing.md) § *What somebody left*) — is these two beside its `harm`. Param `kept`: whether the floor was one somebody keeps (`Commons.keepsFloor` — a house rule on it, a staff that washes, a seat that keeps the place) |
 | `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
 | `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
 | `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm — its holder's house rule (`norm:`), else *marked* where a toilet stands — by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house rules say staff wash there). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
 | `tidy` (v3) | tidier · for | non-durable: somebody cleaned dirt somebody else left — a wash, a sweep, a flush that takes a remembered deposit (`SoilableMixin`). Params `accident` (the dirt's own mark — the limit, a body's blood), `onShift` (the cleaner is on shift for a house operating the place), `norm`, `place` |
+| `entered-shod` · `entered-unshod` (v5) | guest · holder | non-durable: a person came into a place whose house rules speak of shoes, in them or out of them (`HygieneMixin.noteEntered`, its own subject, `FOOTWEAR`). Params `rule` (`off` · `required`), `seen` (the holder saw them come in), `place` |
 | `trace` (v3) | carrier · sick | non-durable: an infection that remembers whose hands put it into the food (`carriedFrom`, stamped at exposure from the payload's `handCarried`) is traced to them as its symptoms begin (`VitalsMixin`), once. Param `organism` |
 
 **Asserted** beats are `beat` documents (`confess`, `slight`, `honor`) a

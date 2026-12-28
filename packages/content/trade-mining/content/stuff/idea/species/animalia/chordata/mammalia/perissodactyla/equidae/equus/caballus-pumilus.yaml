@@ -10,13 +10,8 @@
 # It ships in the mining trade rather than the species commons because
 # haulage is a need EVERY mine has — the functional half of the ecology
 # split. This place's own crickets and delve-rats belong to the venue.
-extends: /stuff/idea/species/kind/mammal
-class: /platform/idea/species/Domesticate
+extends: /stuff/idea/species/kind/equine
 data:
-  sleepNeed: 3
-  sleepBout: 0.25
-  sleepsStanding: true
-  cover: [straw]
   smells: [{ aroma: /base-library/aromas/living/animal/horse, strength: 15 }]
   binomial: Equus caballus pumilus
   commonNames: ["pit pony", "pony", "horse"]
@@ -27,7 +22,6 @@ data:
       female: { commonNames: [mare] }
       male: { commonNames: [stallion], body: { add: [{ module: /species-and-names/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
     neutered: { commonNames: [gelding] }
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Its height (size and carrying W6): a pit pony, twelve hands — low
   # enough for a drift, and measured at every way (D19).
   stature: 1.2
@@ -42,8 +36,6 @@ data:
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 26, survivableMin: 16, survivableMax: 26 }
   lifespanMax: 30
-  circadianBand: diurnal
-  diet: herbivore
   senses:
     vision:
       # A pit pony works in lamplight for a living; its night vision is the
@@ -54,5 +46,3 @@ data:
   temperament:
     - { disposition: patience, valence: 30 }
     - { disposition: constancy, valence: 30 }
-  # Its rung of the living tree (species W5, D11).
-  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

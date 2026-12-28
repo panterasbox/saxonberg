@@ -73,6 +73,7 @@ import type { SaxonbergClient } from './SaxonbergClient';
 import type { Contacts } from '../social/Contacts';
 import type { Citizen } from '../governance/Citizen';
 import type { Comms } from '../comms/Comms';
+import type { AetherHost } from '../augmentation/AetherHost';
 import type { SubjectSubscriber } from '../forum/SubjectSubscriber';
 import type { Persistable } from '../persistence/Persistable';
 import type Avatar from '../character/Avatar';
@@ -113,6 +114,7 @@ type PlayerBase = abstract new (...args: any[]) => ShelledCharacter &
   Contacts &
   Citizen &
   Comms &
+  Pick<AetherHost, 'notifyAppsReached'> &
   SubjectSubscriber &
   Persistable;
 
@@ -463,6 +465,9 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       }
       // Whatever waited while you were gone (aether-devices D8).
       await this.flushHeld();
+      if (hasLeft(this)) return;
+      // …and what an app owes them: an alarm that rang while they were away.
+      this.notifyAppsReached();
     }
 
     /**

@@ -1441,6 +1441,64 @@ export const AppSettingKeys = {
    * mid-disarm defuses nothing. Read with a seeded-literal fallback.
    */
   hazardDisarmSeconds: "hazard.disarmSeconds",
+  /* ─────────────────────────── footing ─────────────────────────── */
+  /**
+   * Footing — what a step's care loses and gains (`Footing.stepClears`), where
+   * `1` is a sober walk by day in shoes that fit and a hazard's `difficulty`
+   * is the care it takes to clear it. Per unit of a shoe's looseness (a share
+   * of the foot).
+   */
+  footingLooseCost: "footing.looseCost",
+  /** Footing — care lost per unit of pace above a walk (a run is one). */
+  footingPaceCost: "footing.paceCost",
+  /** Footing — care gained per unit of pace below a walk (a sneak is half). */
+  footingSlowGain: "footing.slowGain",
+  /** Footing — care lost in pitch black; a share of it in lesser dark. */
+  footingDarkCost: "footing.darkCost",
+  /** Footing — care lost per g/dL of blood alcohol. */
+  footingDrinkCostPerBac: "footing.drinkCostPerBac",
+  /** Footing — care lost under the heaviest load; a share of it under less. */
+  footingLoadCost: "footing.loadCost",
+  /** Footing — care gained for a hazard seen coming. */
+  footingSeenGain: "footing.seenGain",
+  /** Footing — how hard (MPa) a whole sole must be to turn broken glass. */
+  footingSoleTurnsHardness: "footing.soleTurnsHardness",
+  /** Footing — a fall's energy at a walk; a run doubles it. */
+  footingFallEnergy: "footing.fallEnergy",
+  /** Footing — the fall energy from which the ankle turns instead of bruising. */
+  footingSprainAtEnergy: "footing.sprainAtEnergy",
+  /** Footing — the share of what lies on a filthy floor a bare foot takes up. */
+  footingFilthShare: "footing.filthShare",
+  /** Footing — metres walked in shoes a tenth too tight before a heel blisters. */
+  footingBlisterM: "footing.blisterM",
+  /** Footing — metres of the roughest ground that take the skin off a soft bare sole. */
+  footingRawSoleM: "footing.rawSoleM",
+  /** Footing — metres barefoot over ice or snow before a foot is frostbitten. */
+  footingChillM: "footing.chillM",
+  /** Footing — how bad a blister, a raw sole or a frozen foot is when it comes. */
+  footingFootWoundEnergy: "footing.footWoundEnergy",
+  /** Footing — game hours in which half of what a foot has been rubbed is over. */
+  footingRubHalfLifeHours: "footing.rubHalfLifeHours",
+  /** Footing — metres barefoot over the roughest ground that make a sole as hard as it gets. */
+  footingCallusM: "footing.callusM",
+  /** Footing — game days in shoes in which half a callus is gone. */
+  footingCallusHalfLifeDays: "footing.callusHalfLifeDays",
+  /** Footing — how far toward that a sole takes any ground, and is said to be hard as leather, %. */
+  footingCallusHardAt: "footing.callusHardAt",
+  /** Footing — how hard (MPa) a foot's own outside must be to be a sole already. */
+  footingNaturalSoleHardness: "footing.naturalSoleHardness",
+  /** Footing — metres of the roughest ground a shoe's sole lasts, per MPa of its hardness. */
+  footingSoleLifeM: "footing.soleLifeM",
+  /** Footing — metres of the roughest ground that wear a whole unshod hoof to nothing. */
+  footingHornM: "footing.hornM",
+  /** Footing — game days in which half of what a hoof has lost grows back. */
+  footingHornHalfLifeDays: "footing.hornHalfLifeDays",
+  /** Footing — how much of a hoof is left, %, when it is worn short and bruises. */
+  footingHornShortAt: "footing.hornShortAt",
+  /** Footing — how bad the bruise is that a thrown shoe or a short hoof leaves. */
+  footingHoofBruiseEnergy: "footing.hoofBruiseEnergy",
+  /** Footing — metres of the roughest ground in which a horseshoe works off its nails. */
+  footingShoeSeatM: "footing.shoeSeatM",
   /* ─────────────────── care↔speed movement axis ─────────────────── */
   /**
    * Movement — the detection attention modifier a `sneak` crossing folds
@@ -2612,6 +2670,9 @@ export const AppSettingKeys = {
    * is WORN at (rubber build): the give that fit takes up is
    * `elasticity × this × the form's stretch`. */
   textilesFitStretchWornFraction: "textiles.fit.stretchWornFraction",
+  /** Textiles — how much a kilogram of sock adds to the foot in a shoe, as
+   * a share of the foot. */
+  textilesFitSockTakeUpPerKg: "textiles.fit.sockTakeUpPerKg",
 
   /*
    * ⭐⭐ Dressing DIALS. Getting a garment on is an engaged act whose
@@ -3416,6 +3477,32 @@ export const AppSettingTiers: Readonly<
   hazardPinSeconds: "B",
   hazardDropFallEnergy: "B",
   hazardDisarmSeconds: "B",
+  footingLooseCost: "B",
+  footingPaceCost: "B",
+  footingSlowGain: "B",
+  footingDarkCost: "B",
+  footingDrinkCostPerBac: "B",
+  footingLoadCost: "B",
+  footingSeenGain: "B",
+  footingSoleTurnsHardness: "B",
+  footingFallEnergy: "B",
+  footingSprainAtEnergy: "B",
+  footingFilthShare: "B",
+  footingBlisterM: "B",
+  footingRawSoleM: "B",
+  footingChillM: "B",
+  footingFootWoundEnergy: "B",
+  footingRubHalfLifeHours: "B",
+  footingCallusM: "B",
+  footingCallusHalfLifeDays: "B",
+  footingCallusHardAt: "B",
+  footingNaturalSoleHardness: "B",
+  footingSoleLifeM: "B",
+  footingHornM: "B",
+  footingHornHalfLifeDays: "B",
+  footingHornShortAt: "B",
+  footingHoofBruiseEnergy: "B",
+  footingShoeSeatM: "B",
   movementAttentionSneak: "B",
   movementAttentionRun: "B",
   movementConcealmentSneak: "B",
@@ -3721,6 +3808,7 @@ export const AppSettingTiers: Readonly<
   textilesFitTightnessWear: "B",
   textilesFitRefuseAbove: "B",
   textilesFitStretchWornFraction: "B",
+  textilesFitSockTakeUpPerKg: "B",
   equipBaseMs: "B",
   equipMsPerKg: "B",
   textilesDyeWashLoss: "B",

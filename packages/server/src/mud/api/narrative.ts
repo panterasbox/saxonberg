@@ -58,7 +58,8 @@ async function logic(): Promise<NarrativeLogic> {
  * ⭐ And the commons (sanitation D17, beat vocabulary v3), each the one
  * object whose own state holds both people at that moment: dirt that
  * remembers who left it (`soil` found, `tidy` cleaned — `SoilableMixin`),
- * hands that leave a restroom unwashed (`soil` — `HygieneMixin`), an
+ * hands that leave a restroom unwashed and shoes at a door whose house rule
+ * speaks of them (`soil`, `entered-shod` · `entered-unshod` — `HygieneMixin`), an
  * illness that remembers whose hands carried it (`trace` — `VitalsMixin`),
  * and a shift judged at its end against the places its seat keeps (`soil`
  * or `tidy` with `duty: shift` — `EmployedMixin`).

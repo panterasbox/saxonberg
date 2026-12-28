@@ -35,7 +35,7 @@ import { Mml } from "../../api/mml";
 import { ForSaleMixin } from "./ForSale";
 import type { ForSale, SaleOutcome, SaleRequest } from "./ForSale";
 import { HeldGoodsMixin } from "./HeldGoods";
-import type { HeldGood, HeldGoodsShelf } from "./HeldGoods";
+import type { HeldGood, HeldGoodsShelf, ReleaseRefusal } from "./HeldGoods";
 import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
@@ -163,6 +163,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     declare heldGoods: HeldGood[];
     declare recordHolding: HeldGoodsShelf["recordHolding"];
     declare removeHolding: HeldGoodsShelf["removeHolding"];
+    declare keepForOwner: HeldGoodsShelf["keepForOwner"];
+    declare unfinishedFor: HeldGoodsShelf["unfinishedFor"];
+    declare finishedFor: HeldGoodsShelf["finishedFor"];
+    declare handToOwner: HeldGoodsShelf["handToOwner"];
     declare holdingFor: HeldGoodsShelf["holdingFor"];
     declare holdingsOf: HeldGoodsShelf["holdingsOf"];
     declare countHeld: HeldGoodsShelf["countHeld"];
@@ -175,7 +179,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     declare purchaserOf: ForSale["purchaserOf"];
     declare payingHouse: ForSale["payingHouse"];
     declare sellerFor: ForSale["sellerFor"];
-    declare countRefusal: ForSale["countRefusal"];
+    declare singleRefusal: ForSale["singleRefusal"];
 
     /** Authored per-shelf cap; null = the global dial. See the getter. */
     public listingCapOverride: number | null = null;
@@ -212,8 +216,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      *
      * @hook overrides the custody base's yes.
      */
-    public releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
-      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0 ? { ok: false, reason: "sold-just-now" } : null;
+    public releases(item: Stuff): ReleaseRefusal | null {
+      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0
+        ? { ok: false, reason: "sold-just-now" }
+        : super.releases(item);
     }
 
     /** The sale that claimed `count` pieces of `item` is over — committed or refused. */
@@ -505,7 +511,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      */
     protected async sellListing(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
       // ⭐ A listed good is one piece: a count over one is refused in words.
-      const counted = this.countRefusal(sale);
+      const counted = this.singleRefusal(sale);
       if (counted !== null) throw counted;
       const listing = MixinApi.isChattel(item) ? this.listingFor(item.getChattelId()) : null;
       if (!listing) {
@@ -710,7 +716,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * words (alpha-places): *You buy 2 sacks of flour for ⊙10 (charged to
      * Dave's Bar).* The price is the whole sale's; the house is named only
      * when the purchase was for one. `named` is said for a piece that merged
-     * into a stack on arrival; `counted` (*4 bottles of gin*) for a count.
+     * into a stack on arrival; `counted` (*4 bottles of gin*) for a count;
+     * `size` for a sized good, told to the buyer alone.
      */
     protected bought(
       giver: Stuff,
@@ -719,6 +726,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       owner: Stuff,
       named?: string,
       counted?: string,
+      size?: string,
     ): SaleOutcome {
       const house = owner === giver ? "" : owner.getPresentation();
       const charged = house ? ` (charged to ${house})` : "";
@@ -735,7 +743,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       const lead = sale === "" ? "" : `${sale} `;
       return {
         ok: true,
-        self: Mml.compose`${lead}You buy ${what} for ${price}${charged}.`,
+        self: Mml.compose`${lead}You buy ${what}${size === undefined ? "" : ` (${size})`} for ${price}${charged}.`,
         peers: Mml.compose`${Mml.actor(giver)} buys ${what}${forHouse}.`,
       };
     }

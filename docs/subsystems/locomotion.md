@@ -493,8 +493,9 @@ emission, not the rider's own walk.
 `Carrying.gearNoise()` is 1 — a held thing, or one hung from a worn host,
 is rigid and rings (a sword on a belt, a lantern in hand, a key ring) —
 `emissionAt` lifts the mode's `noiseLevel` one band (`quiet → normal`,
-`normal → loud`), which is what `sneak`'s detection edge and stealth's
-`modeAttention` read. A thing in a pocket or a shut pouch is silent.
+`normal → loud`). A thing in a pocket or a shut pouch is silent.
+A **bare foot** (`Footing.isBarefoot`) takes a band off again (`normal → quiet`, `quiet → silent`).
+⚠ Nothing in the game listens yet: `emissionAt` answers and no hider, guard or sleeper reads it.
 
 ⭐ **`stoop` and `crawl`** (size and carrying D20) are ground modes with
 thin controllers (`StoopController`/`CrawlController` over
@@ -601,11 +602,9 @@ content slate that pulls on it.
   are 2D; an aerial zone in a Spherical coordinate system wants
   full 3D (compass + up/down + 3D diagonals). Resolve at the
   zone level when aerial content lands.
-- **Passthrough emission amplification.** A steel-shod horse is
-  louder than a barefoot one. Per-host emission modifier
-  (worn-equipment composition? species attribute?) lands when a
-  content case needs the differentiation; framework supports
-  the seam via the existing `emissionAt` walk.
+- **What a sole sounds like.** A bare foot is a band quieter; iron or
+  hobnails on paving are no louder than any shoe. A steel-shod horse
+  should be louder than an unshod one; the seam is `emissionAt`.
 
 
 > ⚠ **Deliberately untagged.** `speed`, `noiseLevel` and `costMultiplier` are numbers, but a locomotion mode is the **player's own control surface** — `sneak` and `run` are things they do. Hiding how your own legs work teaches nothing: you learn sneaking is slower by sneaking, once. `CombatFormation`'s roles and coup rights are untagged for the same reason. The sweep that put `spoiler: 1` on

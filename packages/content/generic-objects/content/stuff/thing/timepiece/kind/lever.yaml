@@ -1,0 +1,14 @@
+# ⭐ The LEVER escapement — the balance swings free of the train but for the
+# touch that keeps it going, so it is out by seconds a day where a verge is
+# out by minutes. Its plain steel spring still loses in the warm and gains in
+# the cold.
+#
+# ABSTRACT: a kind of movement, not a thing, so it names no case. The figures
+# are the ones the verge states (`timepiece/kind/verge`), seconds a day.
+abstract: true
+extends: /stuff/thing/kind/timepiece
+data:
+  beatError: 20
+  tempCoeff: -11
+  wearError: 600
+  motionError: -5

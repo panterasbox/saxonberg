@@ -66,10 +66,14 @@ the universe came from.
   `getSlotNames` reads it. Chairs, beds, saddles, the default floor.
 - **Pattern B — Body-plan-driven.** `BodyPlanSlotsMixin` composes
   Slotted and overrides the universe surface to walk
-  `species → bodyPlan → slots`. Avatars, NPCs, and any Organism
-  whose slots flow from anatomy. The body-plan declaration lives in
-  the `BodyPlan` template's `slots: SlotSpec[]` field (see
-  [race.md](./race.md)).
+  the organism's own **`Body.getSlots()`**. Avatars, NPCs, and any
+  Organism whose slots flow from anatomy: the `BodyPlan` template's
+  `slots: SlotSpec[]`, and the ones its body modules bring (a hoof has a
+  slot, so only a hooved body has one). ⭐ A plan slot whose every covered
+  part has a slotted module hung below it is no slot of that body: a satyr
+  has no `feet`. So a body's slots are asked of the body, never the plan;
+  `Body.closes(claims)` is whether something wants one it has not got, and
+  `Body.coverOf(claims)` what those slots go over.
 - **Pattern C — Dynamic (Adornable retrofit).** `Adornable` composes
   Slotted and overrides the surface to derive from its live
   fixture-name keying. Locations carry fixtures (wall sconces,

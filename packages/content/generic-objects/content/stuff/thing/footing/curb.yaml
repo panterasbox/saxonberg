@@ -1,0 +1,8 @@
+# A curb: everybody knows it is there, and in the dark somebody forgets.
+extends: /stuff/thing/kind/footing
+data:
+  shortDescription: curb
+  keywords: [curb, curbstone, edge]
+  longDescription: A stone curb stands a hand's breadth above the street.
+  mass: 60
+  difficulty: 0.55

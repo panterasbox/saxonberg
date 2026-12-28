@@ -208,7 +208,7 @@ floor `none`), and the market's `amenitiesAt` for the café (`via: restroom`)
 and the Sump's bar (`via: east`).
 
 ⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet, ceiling
-144) reads the manifests: an indoor place row answers when an `amenitiesAt`
+143) reads the manifests: an indoor place row answers when an `amenitiesAt`
 entry names its path (a `via` must name one of the row's own `exits:`
 entries), when the longest-prefix claim over its path or a parent parcel
 above declares `amenities.restroom`, or when it is born with a toilet.
@@ -218,22 +218,56 @@ above declares `amenities.restroom`, or when it is born with a toilet.
 - **Norms are house rules** (review R1a, the owner: *"Norm on every Zone
   feels off"*). A norm is a typed clause of a provision in the holder's
   house rules (`law` documents at `<extent>/law/`, `process: proprietary`):
-  `enforcement: norm` and `norm: { upkeep?: <soil band>, staffWash?: <bool>,
-  at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
-  refused by citation — an unknown key, a band outside `SOIL_BANDS`, an `at`
-  past the extent, a non-`norm` enforcement, a non-proprietary instrument).
-  `LawCatalogue.normAt(paths)` walks the covering parcel and its parents;
-  per dimension the longest `at` wins, the nearer parcel first; a write to a
+  `enforcement: norm` and `norm: { <subject>: <value>, …, at?: <a path under
+  the extent> }` (`NormClause`, `lib/governance/Law.ts`). The law reads what
+  is the law's: the citation, `at`, a non-`norm` enforcement, a
+  non-proprietary instrument and an `at` past the extent are refused by
+  citation. `LawCatalogue.normAt(subject, paths)` walks the covering parcel
+  and its parents; the longest `at` wins, the nearer parcel first; a write to a
   `law` document goes live at `DocumentLogic`'s funnel. Shipped: Dave's Bar
   2.4 (*Staff wash their hands before they serve.*, `at` the bar), the
   lounge's 3.1 (*Leave the restroom as clean as you found it.*, `upkeep:
   clean`), and *House Rules of the Sump* (*Nobody here minds the state of
-  the restroom.*, `upkeep: soiled`, at `/world/terminus/law/`).
+  the restroom.*, `upkeep: soiled`, at `/world/terminus/law/`), and the
+  example of `footwear: off`, the towpath cottage's (*Shoes off at the door,
+  please.*, same place).
+- ⭐⭐ **What a house rule can speak of is declared by whoever can judge it**
+  (the owner, 2026-12-27: the law does not know what a shoe is). No
+  governance code names a subject. Three ship: `UPKEEP` (`Soilable.ts`, one of
+  the soil bands), `STAFF_WASH` and `FOOTWEAR` (`Hygiene.ts`).
+  **To add one**, in the kernel or in a pack's `src/`, export a
+  `NormSubject` (`lib/governance/NormSubject.ts`) beside the mixin that
+  judges it, and read it there:
+
+  ```ts
+  export const WEAPONS = new NormSubject<WeaponsRule | null>('weapons', {
+    unstated: null,                                  // what silence means
+    legal: `is one of ${WEAPONS_RULES.join(' · ')}`, // ends "norm weapons …" in `errors`
+    read: (stated) => WEAPONS_RULES.find((r) => r === stated), // undefined = refused; may be async (a row's name)
+  });
+  const rule = await new Commons(place).rule(WEAPONS); // WeaponsRule | null
+  ```
+
+  That is all of it: a holder may now write `norm: { weapons: checked }`.
+  Write it as one `export const … = new NormSubject` — it is found by reading
+  the source (`SourceTreeApi.declared`: the kernel and every discovered pack),
+  so it does not matter which module loads first. A subject nobody declares
+  (a pack this server does not ship, a word misspelled) and a value its judge cannot read
+  are each said once in `errors` and count for nothing; the document's other
+  rules stand.
+- ⭐ **Shoes at the door** (`footwear`): a person who comes in where a rule
+  speaks of shoes raises `entered-shod` or `entered-unshod` (v5), between the
+  guest and whoever holds the place's title (`Commons.holder()`: a person, an
+  organization's proprietor, else the institution). Asked at the crossing
+  (`HygieneMixin.noteEntered`), in memory after an extent's first read. A
+  sock is no shoe; a hoof has none to take off; the holder at home is nobody's
+  guest. Nobody is refused, and it reads the PLACE's rule, never a culture.
 - **The commons is a value** — `new Commons(place)`
   (`lib/cleanliness/Commons.ts`), built where it is read: `surfaces()` (the
   floor, what stands there, what stands in a stall), `upkeep()` (the house
   rule, else *marked* where the place holds a toilet, else nothing — the one
-  default), `staffWash()`, `band()` (the worst kept surface), `past()`,
+  default), `rule(subject)` (what the house rules say on
+  any subject, in its own type), `band()` (the worst kept surface), `past()`,
   `holdsBasin()`. No place class carries a norm. The engine never refuses on
   one; the Sump is `soiled`, so the same unflushed stall plays nothing there.
 - **Dirt remembers who left it** — `SoilableMixin.leftBy` (`site|kind` →

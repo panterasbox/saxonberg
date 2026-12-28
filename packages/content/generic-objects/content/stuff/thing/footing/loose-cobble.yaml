@@ -1,0 +1,9 @@
+# A loose cobble. By day, walking, you step over it; at a run in the dark,
+# or in boots that do not fit, it has you.
+extends: /stuff/thing/kind/footing
+data:
+  shortDescription: loose cobble
+  keywords: [cobble, cobblestone, loose, stone]
+  longDescription: One cobble sits loose and proud of the rest, with a gap all round it.
+  mass: 4
+  difficulty: 0.7

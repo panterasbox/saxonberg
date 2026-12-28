@@ -1,11 +1,11 @@
 /**
  * BodyPlanSlotsMixin — sibling provider that overrides Slotted's
- * universe surface to derive from the host's species → bodyPlan.
+ * universe surface to derive from the host's species → body: its plan's
+ * slots, and the ones its body modules brought (`Body.getSlots`).
  *
  * Pattern B from slot.md. Avatars and NPCs (anything composing
  * `OrganismMixin` + `SlottedMixin`) compose this so their slot
- * universe is the BodyPlan's `slots` array, not their own
- * `staticSlots`.
+ * universe is their body's, not their own `staticSlots`.
  *
  * Composition constraint: composes on `Stuff & Slotted & Organism`.
  * The order in the mixin chain matters — `BodyPlanSlotsMixin` must
@@ -13,7 +13,7 @@
  *
  * **Public surface.** The mixin adds NO new methods — it overrides
  * `getSlotNames` / `getSlotSpec` from `Slotted` and re-routes them
- * through `species → bodyPlan → slots`. Consumers that hold a
+ * through `getBody().getSlots()`. Consumers that hold a
  * `Stuff & Slotted` reference get the body-plan-driven universe
  * without any branch on their side.
  *
@@ -45,20 +45,14 @@ export function BodyPlanSlotsMixin<TBase extends MixinConstructor>(
     static _mixinName = 'BodyPlanSlotsMixin';
 
     getSlotNames(this: Stuff & Slotted & Organism): readonly string[] {
-      const species = this.getSpecies();
-      const plan = species?.getBodyPlan();
-      if (!plan) return [];
-      return plan.getSlots().map((s: SlotSpec) => s.name);
+      return this.getBody()?.getSlots().map((s: SlotSpec) => s.name) ?? [];
     }
 
     getSlotSpec(
       this: Stuff & Slotted & Organism,
       name: string
     ): SlotSpec | null {
-      const species = this.getSpecies();
-      const plan = species?.getBodyPlan();
-      if (!plan) return null;
-      return plan.getSlots().find((s: SlotSpec) => s.name === name) ?? null;
+      return this.getBody()?.getSlots().find((s: SlotSpec) => s.name === name) ?? null;
     }
   };
 }

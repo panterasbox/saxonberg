@@ -1,0 +1,8 @@
+# A root across a path.
+extends: /stuff/thing/kind/footing
+data:
+  shortDescription: root
+  keywords: [root, tree]
+  longDescription: A root as thick as a wrist crosses the way, worn smooth on top.
+  mass: 20
+  difficulty: 0.65

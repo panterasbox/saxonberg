@@ -12,7 +12,8 @@
 > the original question: instruments driven by mind (§ 10) · the Exchange's leftovers (§ 12 —
 > **built** by the Exchange build, MR !742, 2026-12-01: apps, licenses and aether credentials are
 > the character's, a carrier shows them, installing is buying; reference
-> [exchange.md](../../subsystems/exchange.md) § Deferred, and the follow-ups in issue #191).
+> [exchange.md](../../subsystems/exchange.md) § Deferred, and the follow-ups in issue #191) · how a message alerts
+> you, and earbuds (§ 4).
 > **Size:** a wave (§§ 7, 10 — design, then a small build); the rest rides other slates
 
 ## 0. The asks
@@ -158,6 +159,11 @@ object, a device, an organ — or by a kind of creature born attuned"*):
 | phone | **sight** by default — a lit screen you read; or sound or vibration, by its mode (below) | someone close can read over your shoulder; a lit screen shows in the dark (a hider who reads their phone gives themselves away); unread while you cannot see |
 | needle | sight — letters turned on a dial | slow, short |
 | aether-radio | sound from a speaker the room overhears; headphones if you have them | the ladder forbids a radio *coupling* to the aether through hearing — *playing* as sound is a different thing |
+
+⭐ **Shipped for what an app has to say** (wearables, MR !933): alarms, timers and reminders come `aloud`, by `vibrate`
+or `silent` (`phone.alerts`), and by a tap from a smartwatch. **Left:** the same modes for messages, and **earbuds**,
+heard by their wearer alone; both attach at `LineCarrier.alertsFor`. The smartwatch's screen shows the hour and the
+line; a picture or a wide card saying it won't fit is not built.
 
 ### ⭐⭐ A phone does everything a phone can do **[DECIDED — the owner, 2026-11-18]**
 

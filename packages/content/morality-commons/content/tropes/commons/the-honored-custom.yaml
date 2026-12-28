@@ -1,0 +1,15 @@
+key: the-honored-custom
+title: The Honored Custom
+reference: ours
+# A guest who took off their shoes where the house asks it, and whoever holds
+# the house saw them do it. The house rule makes the custom; nobody is stopped
+# at the door for keeping theirs on.
+cast:
+  guest: { is: person }
+  holder: { is: person }
+plot:
+  - beat: entered-unshod
+    roles: { guest: guest, holder: holder }
+    where: { rule: off, seen: true }
+writes:
+  - { to: holder, regard: 2, of: guest }

@@ -1,0 +1,11 @@
+# A shoe upper — the cut and closed leather of one low shoe above the sole. A
+# structural part: a pair of leather shoes is two of them welted to two soles.
+class: /platform/thing/Part
+data:
+  keywords: [upper, uppers, shoe-upper, "shoe upper"]
+  shortDescription: leather shoe upper
+  longDescription: >-
+    The leather of one low shoe, cut and closed over a last, with a row of
+    punched eyelets and an open edge at the bottom for the welt.
+  mass: 0.2
+  _materialPath: /stuff/idea/material/organic/leather

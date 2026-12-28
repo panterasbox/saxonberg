@@ -1,0 +1,12 @@
+# Broken glass — what a dropped bottle leaves: glass's own `brokenTemplate`,
+# stamped at the break with what it was, its weight, and who let it fall.
+# Salvaged, it is a lump of cullet, which melts.
+extends: /stuff/thing/kind/shards
+data:
+  shortDescription: handful of broken glass
+  keywords: [glass, "broken glass", shards, pieces, broken]
+  longDescription: >-
+    Curved pieces of glass with bright edges, and a dust of splinters
+    around them.
+  _materialPath: /stuff/idea/material/glass/glass
+  mass: 0.4

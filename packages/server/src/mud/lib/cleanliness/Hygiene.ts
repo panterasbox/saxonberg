@@ -1,7 +1,9 @@
 /**
  * HygieneMixin — **how a body is kept clean**: where an act's dirt lands on
- * it, how clean its hands are, washing them, a bath, and what taking a
- * dirty thing off does to your hands (cleanliness D4, D5, D7, D28).
+ * it, how clean its hands are, washing them, a bath, what taking a dirty
+ * thing off does to your hands (cleanliness D4, D5, D7, D28), and how it
+ * keeps a place's house rules coming in and going out: shoes at the door,
+ * hands at the basin.
  *
  * ⭐ Split out of `AttiredMixin` in review: *a module about clothes had a
  * buncha stuff about washing hands*. The dependency runs ONE way —
@@ -30,6 +32,7 @@ import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
 import { CarriedLoads } from './CarriedLoads';
 import { Commons } from './Commons';
+import { NormSubject } from '../governance/NormSubject';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
@@ -41,6 +44,24 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import type Location from '../place/Location';
 import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AppSettingKeys } from '../config/AppSettings';
+
+/** What a house rule may say of shoes: they come off at the door, or stay on. */
+export const FOOTWEAR_RULES = ['off', 'required'] as const;
+export type FootwearRule = (typeof FOOTWEAR_RULES)[number];
+
+/** What a house rule says of shoes at the door — judged as somebody comes in ({@link Hygiene.noteEntered}). */
+export const FOOTWEAR = new NormSubject<FootwearRule | null>('footwear', {
+  unstated: null,
+  legal: `is one of ${FOOTWEAR_RULES.join(' · ')}`,
+  read: (stated) => FOOTWEAR_RULES.find((r) => r === stated),
+});
+
+/** What a house rule says of the staff's hands — judged of a body on shift ({@link Hygiene.washesForWork}). */
+export const STAFF_WASH = new NormSubject<boolean>('staffWash', {
+  unstated: false,
+  legal: 'is true or false',
+  read: (stated) => (typeof stated === 'boolean' ? stated : undefined),
+});
 
 /** What a body that is kept clean can be asked. */
 export interface Hygiene {
@@ -106,6 +127,14 @@ export interface Hygiene {
    * dirt. Asked by the crossing of a body {@link carriesOwnDirtOnHands}.
    */
   noteLeftUnwashed(place: Stuff): Promise<void>;
+  /**
+   * ⭐ This body came into `place`: where the house rules say shoes off, or
+   * shoes on, the `entered-shod` or `entered-unshod` beat, between the guest
+   * and whoever holds the place. The place refuses nobody. Nothing where no
+   * house rule speaks of shoes, for the holder at home, and for a body with
+   * no foot a shoe goes on.
+   */
+  noteEntered(place: Stuff): Promise<void>;
   /**
    * ⭐ What these hands would pass on, with whose it was (sanitation D19):
    * the carried loads on the layer at each hand — a glove when worn, else
@@ -465,17 +494,7 @@ export function HygieneMixin<
           roles: Object.freeze({ soiler: me, affected: first }),
           params: Object.freeze({ what: 'hands', staff, norm, band, place: place.getPresentation() }),
           witnesses: Object.freeze([...witnesses]),
-          // ⭐ The witnesses saw the soiler go; the soiler saw only those it
-          // perceives (finalize audit) — a concealed watcher stays unnamed.
-          perceived: Object.freeze({
-            ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
-            [me]: Object.freeze(
-              witnesses.filter((w) => {
-                const body = StuffApi.findByIdentityPath(w)[0];
-                return body !== undefined && PerceptionApi.perceives(self, body);
-              }),
-            ),
-          }),
+          perceived: this.sightOfMe(witnesses),
           actId: act?.actId ?? '',
           causeId: act?.causeId ?? null,
           at: WorldClockApi.getNow().rawValue(),
@@ -483,6 +502,56 @@ export function HygieneMixin<
           durable: false,
         }),
       );
+    }
+
+    public async noteEntered(entered: Stuff): Promise<void> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath();
+      if (!me || !MixinApi.isOrganism(self) || !self.isPerson() || !MixinApi.isFooting(self)) return;
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Place } = await import('../place/Location');
+      if (!(entered instanceof Place)) return;
+      const place: Location = entered;
+      const commons = new Commons(place);
+      const rule = await commons.rule(FOOTWEAR);
+      const shod = rule === null ? null : self.isShod();
+      if (rule === null || shod === null) return;
+      const holder = await commons.holder();
+      if (holder === null || holder === me) return;
+      const witnesses = PerceptionApi.witnessesOf(self, { place });
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat: shod ? 'entered-shod' : 'entered-unshod',
+          roles: Object.freeze({ guest: me, holder }),
+          params: Object.freeze({ rule, seen: witnesses.includes(holder), place: place.getPresentation() }),
+          witnesses: Object.freeze([...witnesses]),
+          perceived: this.sightOfMe(witnesses),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: place.premisesPath(),
+          durable: false,
+        }),
+      );
+    }
+
+    /**
+     * Who saw whom, when these watched this body: each of them saw it, and it
+     * saw only those it perceives — a concealed watcher stays unnamed.
+     */
+    private sightOfMe(witnesses: readonly string[]): Readonly<Record<string, readonly string[]>> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath() ?? '';
+      return Object.freeze({
+        ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
+        [me]: Object.freeze(
+          witnesses.filter((w) => {
+            const body = StuffApi.findByIdentityPath(w)[0];
+            return body !== undefined && PerceptionApi.perceives(self, body);
+          }),
+        ),
+      });
     }
 
     /**
@@ -505,7 +574,7 @@ export function HygieneMixin<
       const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
       const laws = StuffApi.singletonSync<LawCatalogue>('/platform/idea/catalogue/LawCatalogue', () => new Catalogue());
       for (const path of paths) {
-        if ((await laws.normAt([path])).staffWash) return true;
+        if (await laws.normAt(STAFF_WASH, [path])) return true;
       }
       return false;
     }

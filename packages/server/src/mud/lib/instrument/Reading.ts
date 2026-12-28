@@ -416,9 +416,10 @@ export default abstract class Reading extends ReadingBase {
       this.decline(context, resolved.line, resolved.reason);
       return;
     }
-    const tool = this.narrow(tools, this.instrument);
+    const usable = tools.filter((t) => this.readsFor(t, actor));
+    const tool = this.narrow(usable, this.instrument);
     if (!tool) {
-      const broken = this.narrowBroken(tools, this.instrument);
+      const broken = this.narrowBroken(usable, this.instrument);
       if (broken) {
         this.decline(
           context,
@@ -558,7 +559,7 @@ export default abstract class Reading extends ReadingBase {
           : `by eye: ${eyeBand}${lens ? ` (with ${lens.getPresentation()})` : ''}`,
     });
     if (this.instrument !== '') {
-      const tool = this.narrow(tools, this.instrument);
+      const tool = this.narrow(tools.filter((t) => this.readsFor(t, actor)), this.instrument);
       out.push({
         rung: 'instrument',
         open: tool !== null,
@@ -873,6 +874,18 @@ export default abstract class Reading extends ReadingBase {
     void subject;
     void raw;
     return false;
+  }
+
+  /**
+   * Can `instrument`, as it is now, read this channel for `actor`? In reach is
+   * enough for a dial.
+   * @hook Override on a channel whose instrument has to be borne some way — a
+   *   watch that reads the wrist it is on. Default `true`.
+   */
+  protected readsFor(instrument: Stuff, actor: Stuff): boolean {
+    void instrument;
+    void actor;
+    return true;
   }
 
   // ─────────────────────────── the internals ───────────────────────────

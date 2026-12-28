@@ -231,6 +231,15 @@ export interface FieldMetaEntry {
   /** The reciprocal field on the other side. Required for `symmetric`. */
   inverse?: string;
 
+  /**
+   * ⛔ **No row may state this field.** The applier refuses a row that does, at
+   * the mint and at go-live, and says so to the row's author; a record coming
+   * back keeps what it was. For a value the engine stamps that NAMES
+   * somebody — who left the glass a stranger was cut on — which an author
+   * could otherwise write against anyone.
+   */
+  neverAuthored?: true;
+
   /** Author-editable in the Studio. Was the `@authorable` TSDoc tag. */
   authorable?: true;
   /** Studio picker type for an authorable ref. Was `@authorable ref:<T>`. */
@@ -363,7 +372,6 @@ export const Mixins = {
   Forums: 'ForumsMixin',
   Calendar: 'CalendarMixin',
   Prescription: 'PrescriptionMixin',
-  CalendarApp: 'CalendarAppMixin',
   Perceptible: 'PerceptibleMixin',
   // Presence-concealment — "how hard is it to notice this is here?". One
   // level on every loose perceivable (Thing/Creature/Exit); subsumes the
@@ -376,6 +384,8 @@ export const Mixins = {
   // A self-resolving trap/hazard — state + delivery + its own resolution,
   // sprung at the traverse (Mobile) or an interact (OpenController). No Api.
   Hazard: 'HazardMixin',
+  // A body that stands on the ground — its soles, its step, its fall.
+  Footing: 'FootingMixin',
   Detailed: 'DetailedMixin',
   Propertied: 'PropertiedMixin',
   CommandGiver: 'CommandGiverMixin',
@@ -399,8 +409,14 @@ export const Mixins = {
   Tearable: 'TearableMixin',
   // Displays game-time — a pocket watch, a clock tower, a sundial.
   Timekeeping: 'TimekeepingMixin',
-  // The windable/drifting clockwork inside a mechanical timepiece.
-  MechanicalMovement: 'MechanicalMovementMixin',
+  // Keeps its own time, and so goes wrong — a watch, a clock tower with works.
+  ClockDrifting: 'ClockDriftingMixin',
+  // Runs down until it is wound — a watch, a music box.
+  Windable: 'WindableMixin',
+  // Goes off when what it was asked for comes due: a span run down, an hour come round.
+  Reminding: 'RemindingMixin',
+  // Counts up from a start.
+  Stopwatch: 'StopwatchMixin',
   AroundSaveHook: 'AroundSaveHookMixin',
   AroundDeleteHook: 'AroundDeleteHookMixin',
   HasInteractive: 'HasInteractiveMixin',
@@ -1121,8 +1137,11 @@ export type MixinName = typeof Mixins[keyof typeof Mixins];
  * The gate also *reports* the reverse — a phrase nothing requires — but
  * does not fail on it: dead copy is harmless, and it may be sitting
  * there for a constraint about to be written.
+ *
+ * ⭐ A capability more than one verb asks for, each wanting something else of
+ * it, says so by the verb: a map from the view's verb to its sentence.
  */
-export const MixinRefusals: Partial<Record<MixinName, string>> = {
+export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<string, string>>>> = {
   OdorMixin: '{} has no smell of its own',
   OlfactoryMixin: '{} has no nose',
   PalateMixin: '{} has no palate',
@@ -1203,6 +1222,8 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   WaterSourceMixin: "{} can't read a water",
   WayIndexMixin: "{} doesn't know the ways",
   LockableMixin: "{} doesn't lock",
+  RemindingMixin: { timer: "{} doesn't count down", alarm: '{} has no alarm to set' },
+  StopwatchMixin: "{} isn't a stopwatch",
   SwitchableMixin: "{} doesn't switch on and off",
   AetherHostMixin: "{} runs no apps",
   HasLineMixin: "{} has no line at the Exchange",
@@ -1211,6 +1232,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   FoldableMixin: "{} doesn't fold",
   TearableMixin: "{} won't tear",
   HazardMixin: "{} isn't a trap",
+  FootingMixin: "{} doesn't stand on anything",
 
   // Fire & heat. ⚠ `CombustibleMixin`'s phrase carries the whole
   // `CombustibleMixin|BurnerMixin` alternation `light` declares — an

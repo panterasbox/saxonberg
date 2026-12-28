@@ -117,7 +117,7 @@ is settled by the "reusability" test at
 — including this slate's own watch case, which shipped as the worked
 example there (and at [time.md](../../subsystems/time.md)) in a
 different shape than sketched below: `wind`/`adjust` as domain-local
-carried commands gated on a `MechanicalMovementMixin`, not a
+carried commands gated on the movement's mixin (now `WindableMixin` and `ClockDriftingMixin`), not a
 `Timepiece` mixin, and no `set` verb.
 
 ---

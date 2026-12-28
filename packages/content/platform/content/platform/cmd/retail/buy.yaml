@@ -14,6 +14,10 @@ help: |
   counter` (or `at`). A word takes the good by the one naming rule — `buy
   loaves`, `buy a loaf` — and alike goods are one choice.
 
+  Clothes and shoes come in sizes, and the shelf says which: `buy
+  canvas-shoes --size 4`. Say none and you get the one nearest you of
+  those cut for your people, and the clerk names it.
+
   You pay, then what you buy goes where your body puts it (`help give`
   — the same rule); with nowhere for it, you set it down at your feet.
   It is yours either way.
@@ -21,6 +25,9 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
   - /lib/command/validators/requiresEmbodied
+examples:
+  - cmd: buy canvas-shoes --size 4
+    note: A pair in the size you say
 args:
   # ⭐⭐ A good's name is often a PHRASE (`dog loaf`, `orange seed`, `mana
   # cell`) — and a phrase is QUOTED (controller-liquidity D3): the slot
@@ -63,3 +70,7 @@ args:
     default: "~reachable:[mixin.ForSaleMixin]"
     scope: ["~peers", "~person"]
     requires: [ForSaleMixin]
+options:
+  size:
+    type: string
+    description: "The size, where a good comes in sizes (`--size 4`, `--size M`)"

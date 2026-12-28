@@ -105,6 +105,11 @@ describe('SleepHabit — what wakes a sleeper (D9)', () => {
   it('a shout disturbs any sleeper', () => {
     expect(person.wakesTo({ db: 90, text: 'hey' }, null, W)).toBe('disturbed');
   });
+  it('what is felt on the body itself wakes any sleeper, as a hand would', () => {
+    expect(person.wakesTo({ felt: true }, null, W)).toBe('shaken');
+    expect(wolf.wakesTo({ felt: true }, 'Grey', W)).toBe('shaken');
+    expect(person.wakesTo({}, null, W)).toBeNull();
+  });
   it('a footstep disturbs a light sleeper only, and only with exposure', () => {
     const light = new SleepHabit({ needH: 14, boutH: 1.5 });
     expect(light.wakesTo({ pace: 'walk' }, null, W)).toBe('disturbed');

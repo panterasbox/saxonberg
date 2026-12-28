@@ -63,10 +63,8 @@ data:
     - { itemTemplatePath: /stuff/thing/armor/hide-jerkin, par: 2 }
     - { itemTemplatePath: /stuff/thing/armor/mail-hauberk, par: 1 }
     - { itemTemplatePath: /stuff/thing/armor/breastplate, par: 1 }
-    - { itemTemplatePath: /stuff/thing/armor/leather-boots, par: 2 }
-    # ⭐ (rubber build) Rubber boots and gloves JOIN the leather — a competing
-    # product, not a replacement: the works casts them, the store stocks them.
-    - { itemTemplatePath: /trade/rubber/thing/rubber-boots, par: 2 }
+    # ⭐ (rubber build) The rubber works' goods: the works casts them, the
+    # store stocks them.
     - { itemTemplatePath: /trade/rubber/thing/rubber-gloves, par: 2 }
     - { itemTemplatePath: /trade/rubber/thing/rubberized-coat, par: 1 }
     # ⭐ (rubber build) Off-the-rack trousers, plain and elastic, side
@@ -192,13 +190,6 @@ data:
     # faucet the metal chain closed (`smelt.test` "no shipped row spawns or
     # stocks copper"). The dyehouse's copper is a prop; a player's own is
     # the smith's to make.
-    # ⭐⭐ A watch, par 2 — and it is here because two shipped verbs had
-    # no instrument a player could own. `wind` and `adjust` are the
-    # avenue's verbs and the only `Watch` in the realm was in Gus's
-    # pocket; a verb whose one instrument belongs to an NPC is reachable
-    # in theory and not in fact. The general store is where a townsman
-    # buys a watch.
-    - { itemTemplatePath: /world/terminus/city/general-store/thing/pocket-watch, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/juniper, par: 2 }
     # ⭐ The fibre and dye line (textiles B1). Flax is the chain's whole
     # left edge; the three dyestuffs are what makes cloth worth
@@ -536,11 +527,9 @@ data:
     /trade/farming/thing/seed/barley: 4
     # ⚠ Priced against the shipped ladder (stipend 20, wages 4-6 per
     # game-hour, bed 45, wagon 95), not as a balance claim. The shape is
-    # the claim: boots are an afternoon's wages and a breastplate is a
+    # the claim: a gambeson is a few days' wages and a breastplate is a
     # season's — armour is the most expensive thing a new player wants,
     # which is why the gambeson exists at 14.
-    /stuff/thing/armor/leather-boots: 8
-    /trade/rubber/thing/rubber-boots: 11
     /trade/rubber/thing/rubber-gloves: 6
     /trade/rubber/thing/rubberized-coat: 18
     /trade/tailoring/thing/trousers: 8
@@ -778,7 +767,3 @@ data:
     /trade/sericulture/thing/mounting-brush: 1
     /trade/sericulture/thing/seed/mulberry: 4
     /trade/sericulture/thing/hand-reel: 6
-    # ⚠ Dearer than the hive and cheaper than the bees: brass, a spring
-    # and a jewel, made by somebody who knew how. It does not keep time
-    # properly, which is the point and not a discount.
-    /world/terminus/city/general-store/thing/pocket-watch: 18

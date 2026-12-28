@@ -314,6 +314,12 @@ export default class LookController extends CommandController<LookModel> {
       body = Mml.compose`${body}\n${puddle}`;
       segments.push({ shape: 'state', sources: [LookController.lookSource('Floor')], text: puddle });
     }
+    // ⭐ What somebody broke here lies underfoot, and says so before it bites.
+    const lying = (MixinApi.isAdornable(location) ? (location.getFloor()?.underfootLines(actor, true) ?? []) : []).join(' ');
+    if (lying !== '') {
+      body = Mml.compose`${body}\n${lying}`;
+      segments.push({ shape: 'state', sources: [LookController.lookSource('Floor')], text: lying });
+    }
     // ⭐ A broadcast reaches this place (broadcast-ready D9): a statement
     // of the room's state, never a gate — read off whoever is here and on
     // air. Nobody in a streamer's room is shown without being told.
@@ -872,6 +878,7 @@ export default class LookController extends CommandController<LookModel> {
     const subjectScene = MessageApi.scene(actor).topic('sense.survey');
     if (openedSubject) subjectScene.meta({ carded: openedSubject });
     subjectScene.toSelf(body).send();
+    if (MixinApi.isTimekeeping(target)) target.glancedAt(actor);
 
     return;
   }

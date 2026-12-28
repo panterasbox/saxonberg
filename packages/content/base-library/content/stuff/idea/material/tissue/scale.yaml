@@ -13,5 +13,7 @@ data:
   thermalConductivity: 0.3
   waterAbsorptionCapacity: 5
   hardness: 20
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.7, wet: 0.5 }
   toughness: 3
   tags: ["tissue", "animal", "scale", "coat", "once-living"]

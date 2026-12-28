@@ -252,6 +252,7 @@ marked *none* — a category forces the question nobody thought to ask:
 | **the author's surface** | where authors are the users: the call they write, the row they author |
 | **who carries it** | for each new state of a body or a person: which kinds carry it — player · Cast · Extra · animal · construct — and, for each that does not, why not, as a row value or a deferral with its slate. ⚠ A state only players carry leaves the world's people unable to meet it (sleep, !756: no NPC had pressure or a night until review) |
 | **the examples it ships** | for a build that ships a **substrate** others will build on: every consumer it wires (each input, reader, row), with **the story it tells** and **the lens that decided it**. These consumers are the examples every later agent copies, so each is content, not a sample. ⚠ The mind build (!790) wired seventeen consumers chosen only as engineering coverage. The owner, in review: *"every other agent now is going to copy them everywhere … did these get run through the lenses? its content not just systems"*. All seventeen were then walked one at a time, and most changed |
+| **launch content it changes** | every launch place, person or object the build adds to or edits (`eternal-city`, `saxonberg`, `panterasbox-lounge`, `saxonberg-lounge`), one line each, with **the content document that asks for it** — or *none*, which is the default for a build about a system. A system is proven in the testbed; an idea for launch content goes to that place's slate. *Evidence:* wearables !933 put loose cobbles in the Eternal City and a recurring spill at Dave's Bar to exercise footing, with no document asking for either. The owner, in review: *"that's supposed to be production ready content and I don't remember approving any changes there"* |
 | **the screen** | for client work: a sketch of what is on it — ⭐ and, for any screen that shows **people** or **lists**: how a name tells two same-named people apart (names are not unique and there are no handles — what hovering or clicking a name shows), and what is **yours** (the list) versus **discovery** (browse, search). *Evidence:* forums !916 decided both after the owner saw the screens |
 
 The transcript is the most important row. Product described in prose does not survive seeing the build — requirements
@@ -336,7 +337,7 @@ By category (step 6½), each filled or marked *none*: the command sheet ·
 how a person gets the verb ·
 the transcript · what others see · names · defaults and settings ·
 costs and who may · what happens on its own · who carries it · the author's surface ·
-the examples it ships · the screen.
+the examples it ships · launch content it changes · the screen.
 
 ## Surface decisions
 
