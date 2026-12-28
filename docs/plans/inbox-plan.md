@@ -14,8 +14,9 @@ the phone's list, feeds and the session log — set with one verb and told on on
 
 *"this is probably fine but we should wait for build-1 to finish its plan because it's doing a bunch of stuff with phones
 too."* Do not `/build` until that plan is read against this one and the owner says go. Then: reconcile the phone
-(HasLine, App, the app rows), and put to the owner whether any of the screens design belongs here
-(`docs/slates/client/screens-and-channels-slate.md` on `build/religion`, § *One system for every screen*).
+(App, the app rows, the reading page; build-1 expects no change to HasLine). The owner took one piece of the screens
+design into this build, the phone's home screen (W10b, D26); the rest stays in
+`docs/slates/client/screens-and-channels-slate.md` (on `build/religion`, § *One system for every screen*).
 
 **Proposed answers, shown to the owner and called "probably fine", not yet a ruling:** a `broadcast` missed while
 unreachable is kept as a notification, channel lines stay in their channel's history, distant emotes are dropped (R3) ·
@@ -519,6 +520,13 @@ found by identity path.
 name or text the line withholds (B9). The client hides the bell's number, and private rows in the card, toasts and
 the log card, under `useOnAir`.
 
+**D26 — The phone's home screen.** The tiles are derived from the apps the line hosts (`storeView().installed`, the read
+`apps` already makes) and the unread entries grouped by `app`; nothing is stored. `opens` is an authored field on the `App`
+row holding one command line the **reader** runs as themselves, as a notification's `runs` does; empty means the tile
+unfolds to the verbs the app contributes to its host (its class's `commandContributions`, the one record of affordances).
+The payload is a plain description of a screen, so another screen can render it later; no `Screen` abstraction, registry or
+"OS" is made here (the screens slate's to design).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -586,7 +594,7 @@ and each host above is one no NPC composes, except `NotifyPolicyMixin`, flagged.
 ## Waves
 
 Estimates are agent-hours of build time. They rest on the number of files and call sites counted in *Grounding*, not on
-a measured velocity; W10 and the drive are the least certain. Total ≈ 80 h, about four lane-days before review.
+a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, about four lane-days before review.
 
 ### W0 — Proofs and the drive's skeleton · 3 h
 - **Goal:** settle what this plan could not open, before any decision rests on it.
@@ -598,10 +606,10 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 80 h, ab
   D218 is kept for an **absent** author (the shipped `readsPlace` rule: an absent person fails closed on a private
   path, so a private body's bill news is not filed for an absent author — say it in the plan); (6) player id → user id
   for the court's moderator side; (7) what `write ~/x` stores (N4); (8) `CardApi.open`'s live contract.
-- **Files:** `packages/wire/tests/inbox.dirty.wire.test.ts` — all 28 steps as failing stubs, each asserting something
+- **Files:** `packages/wire/tests/inbox.dirty.wire.test.ts` — all 29 steps as failing stubs, each asserting something
   that cannot pass yet (B2).
 - **Acceptance:** each of the eight answered in this plan, in place. A "no" to (1) re-plans D6 as written there.
-- **Commit:** `plan(inbox): W0 — the eight proofs; the drive's 28 stubs`
+- **Commit:** `plan(inbox): W0 — the eight proofs; the drive's 29 stubs`
 
 ### W1 — One store · 7 h · D1, D3, D5, D6
 - **Do:** widen the `notice` kind and `Notice`; `news` kind + eight rows (`mentions replies followed court bills
@@ -711,6 +719,17 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 80 h, ab
   people, long and short entries) and on a fresh one, at wide, laptop and phone widths.
 - **Commit:** `feat(client): the bell, its card, the log card — the no-bell rule retired`
 
+### W10b — The phone's home screen · 6 h · D26
+- **Goal:** the card's Phone tab is the phone (added by the owner, 2026-12-28).
+- **Do:** the tab's heading, tiles, unread counts, the unfolded commands, *Get apps*, the refusal state; `opens` on the
+  four shipped app rows; the test app gets a tile from its rows alone.
+- **Files:** a new screen component under `packages/client/src/components/cards/` that takes its content as data and names
+  no phone; `platform/idea/App.ts` (`opens`); the four app rows; the card's payload in `HasLineMixin`'s read.
+- **First, check:** what bare `calendar`, `wallet` and `rodney` print today, and whether build-1's reading page (their
+  plan) already sets how an app names its page. If it does, use theirs.
+- **Acceptance:** step 29; the visual pass at wide, laptop and phone widths, with one app and with a dozen.
+- **Commit:** `feat(phone): the home screen — what your apps told you, and the apps`
+
 ### W11 — Law, words, docs, the drive · 9 h
 - **Do:** Court Act 5.1's sentence, word for word; the privacy policy's sentence (messages and notifications: kept,
   for whom, how long); `dm`'s help and `inbox`'s; `social-graph.md`, `aether-devices.md`, `chat.md`,
@@ -750,6 +769,7 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 80 h, ab
 | a lapsed run is told whoever read the board (#410) | W5 | steps 3, 6 |
 | an app that notifies ships no code outside its pack | W2 | step 15 (rows only) |
 | an app never reaches somebody without it | W2 | step 15; W2's unit test |
+| everything on a phone is found and opened from its home screen | W10b | step 29 |
 | a person whose command broke can read and keep it | W9 | steps 22, 24 |
 | sign-in no slower as unchosen channels are added (#399) | W8 | step 28; W8's zero-asks unit test (the cause, not a timing) |
 | no list, count, notice or log line reaches anyone else, on air included | every wave; W10 | step 26; B9's frame search in the drive |
@@ -760,7 +780,7 @@ Nothing is unmapped.
 
 ## Test & gate strategy
 
-**The 28 blocking steps** (`packages/wire/tests/inbox.dirty.wire.test.ts`):
+**The 29 blocking steps** (`packages/wire/tests/inbox.dirty.wire.test.ts`):
 
 | step | pace | wave | staged by |
 |---|---|---|---|
@@ -792,6 +812,7 @@ Nothing is unmapped.
 | 26 | staged | W10 | `broadcast.dirty`'s on-air staging; assert on the overlay's frames, not the player's |
 | 27 | instant | all | the harness's world restart |
 | 28 | instant | W8 | a fresh player, never joined anything, on a default channel |
+| 29 | instant | W10b | the test-fixtures app; the phone's switch. Its wire half asserts the card's payload, the browser walk the rest |
 
 **Soak** (`inbox.soak.dirty`): thirty real days drop read entries and keep unread ones — blocking twin: a unit test
 that sets entry dates and runs the prune (arithmetic, never the blocking drive); a long absence loses a seat and the

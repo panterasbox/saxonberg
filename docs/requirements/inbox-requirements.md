@@ -3,7 +3,7 @@
 **Kind:** feature
 **Leads from:** kernel (first consumers, all in this build: hiring, the court, the floor, courier runs, seats, capital
 standing, the press, forum and chat notices, direct messages, Calendar, court and floor feeds, failed commands)
-**Scope estimate:** about 10 waves · 28 blocking-drive steps · the platform pack, the law pack and the client · changes
+**Scope estimate:** about 11 waves · 29 blocking-drive steps · the platform pack, the law pack and the client · changes
 three shared mechanisms (how a notice is filed, how a held message waits, who may post to a channel), so the plan owes
 a census of their consumers.
 
@@ -71,6 +71,10 @@ read and save, and the bell.
 
 ## Non-goals
 
+- Tablets, wall screens, watching together, channels of video, and the common system they share →
+  [screens-and-channels-slate](../slates/client/screens-and-channels-slate.md). This build makes only the phone's home
+  screen, its first real piece (owner).
+- Rearranging the tiles, folders, wallpapers → the client polish pass, or the same slate.
 - Email, Discord or push outside the game → nowhere for alpha (owner, 2026-12-28).
 - Watching any page, place or thing you name, and digests → stays in the notification slate.
 - News of labor and consumer standing → nowhere, deliberately: they change constantly; `standing` shows them.
@@ -426,6 +430,7 @@ Players carry all four. NPCs of every kind carry none: nothing is filed to one. 
 ### The author's surface
 
 - **A kind of news** is a row: its name, its words, whether it is the character's or the account's, its default.
+- **An app's tile** needs nothing. An author may name the one command that opens the app.
 - **An app that notifies** declares each notification it can send, with its words and what clicking it runs. The author
   says when; the phone does the rest.
 - **A feed** is a read-only channel plus the events that post to it.
@@ -466,7 +471,32 @@ card in the right column, live while open:
 
 - The bell runs `inbox`; the Phone tab runs `notifications`; every row and button runs a command a person could type.
 - Clicking a row marks it read and opens its subject.
-- The Phone tab names each line's app. With no working carrier it says so, with the shipped fix; its count still shows.
+- **The Phone tab is your phone's home screen** (owner, 2026-12-28): what your apps told you, then the apps themselves.
+
+```
+┌ Notifications ───────────────── ⚙ ┐
+│ [ Inbox 3 ]   [ Phone 2 ]         │
+│ Hollis Pal                        │
+│ NEW                  [ Read all ] │
+│ ● Messages  Dave's Bar: You've…2h │
+│ ● Calendar  You missed a…      3h │
+│ EARLIER                           │
+│   Messages  Wren: thanks…      1d │
+│ APPS                              │
+│ [Messages 1] [Calendar 1] [Wallet]│
+│ [Clock] [Forums]        [Get apps]│
+└───────────────────────────────────┘
+```
+
+  - Its heading is the carrier's own name. With several, the one `which` names first.
+  - Every installed app has a tile with its unread count; a lapsed one says *lapsed*. The order is the one `apps` prints.
+  - **Tapping a tile** runs the command that opens the app, if its author named one: `messages`, `calendar`, `wallet`,
+    `rodney`. Otherwise the tile unfolds to the app's commands, and tapping one puts it in the command bar.
+  - An app with a page of its own opens that page. The religion build's Books is the first.
+  - **Get apps** runs `apps`.
+  - With no working carrier the tab shows the shipped refusal and its fix in place of everything else; the count on the
+    tab stays.
+  - It assumes no phone: the same screen must work later on a tablet or a wall.
 - The gear opens the existing notifications settings panel, which grows to the five groups `notify` prints. Each control
   previews its command.
 - **Toasts** stay bottom right; clicking one opens its subject instead of only dismissing it.
@@ -547,8 +577,10 @@ still works. Letters stay with paper.
 27. `instant` **Restart the world.** Both lists, what was read, the levels, the forwarding, the feeds joined and the saved
     log are as they were. The session's log is empty.
 28. `instant · player` A default follower of an ordinary channel still gets its lines and `@here` after signing in (#399).
+29. `instant · player` The phone's home screen, in a browser: every installed app has a tile; one opens by its command, one
+    unfolds to its commands; an installed test app appears and goes when uninstalled; the phone switched off shows the fix.
 
-Walk in a browser: steps 2, 5, 6, 10, 13, 14, 17, 19, 22 and 24 through the bell, the card's two tabs, the settings
+Walk in a browser: steps 2, 5, 6, 10, 13, 14, 17, 19, 22, 24 and 29 through the bell, the card's two tabs, the settings
 panel, the channel list and the log card; and the bell on a mobile width. No new place is made, so there is no light
 step.
 
@@ -567,6 +599,7 @@ step.
 - A lapsed run is told at the claimant's next sign-in, whoever else has read the board (#410).
 - An app that notifies ships with no code outside its own pack.
 - An app never reaches somebody who has not installed it.
+- Everything on a person's phone can be found and opened from its home screen, with no command known beforehand.
 - A person whose command broke can read and keep what happened.
 - Signing in takes no longer as channels the person never chose are added to the game (#399).
 - No list, count, notice or log line reaches anyone but its holder, on air included.
