@@ -62,6 +62,38 @@ nobody names an alignment until it is over. The warden, the undertaker and the o
 **State:** wolves, tanning, butchery, blood and mercenaries ship. ⚠ The curse, the village and its people do not; silver
 as a counter is not checked. ⛔ Its own place, never Market Street.
 
+### 0a. The fork comes first (2026-12-27) **[DIRECTION — the owner: "it's a start"]**
+
+The owner: *"I just love that the first choice you get in the game is about alignment. it's not permanent but you're
+committing to a side right away, and this is a game that rewards taking sides … if you want to play the game you're really
+going to need to pick a side, maybe not forever you can always change your mind, but trying to have it both ways won't
+serve you well."* **Supersedes § 0's "the answer comes at the end"**, and § 8.1's two doors on one street: the road itself
+forks again, as Hannah's did.
+
+⭐ **It is already the floor's law**: a position's weight builds over a game week, a changed answer starts over, and there
+is no abstention ([votes.md](../../subsystems/votes.md); Standing Act S.4). The first choice teaches that.
+
+**Hannah's light and dark, no longer meaning good and evil:**
+- **West, the Lamplit Road:** straight, paved, fenced, signed. Somebody waves and writes down your name. *Rules, and you
+  will be safe.* Its people have the ranger and her licenses. At the end a gate with a long line, and a booming voice:
+  *"Please, no line cutting. Thank you."* (hers).
+- **East, the Dark Road:** no lamps, for the stars; a fire in the trees, music. Nobody asks your name until they have fed
+  you. *Each other, and you will be free.* Its people look after their own and tell the ranger nothing. At the end the
+  gate is propped open with a rock.
+
+> *These are good people. They cannot stand one another. You may change your mind. They will remember.*
+
+A side brings its people, its gear, its songs and its account of what is going on. Both go out after the same wolf on the
+same night.
+
+**Who the wolf is [ours; the owner: "this is okay"]:** the shepherd who is paying for the hunt, and she does not know. A
+wolf shot last winter was not quite a wolf; the tanner made its hide into a belt, and she bought it. Each seat holds one
+clue (one set of prints, a hit and no body, the same wound on the shepherd, a hide that never took the salt, a hunger, a
+draw on the field, dogs that did not bark), so a party has to talk.
+
+⚠ **Open: the greater story.** The owner: *"we need a greater story we're pitching for the whole quest to center itself
+around and I don't know that this provides all that."*
+
 ## 1. What this is
 
 The game's **first combat area**, and the first place the **Law↔Chaos
