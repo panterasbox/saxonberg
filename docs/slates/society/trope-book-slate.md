@@ -123,6 +123,17 @@ a third.
 - **Can the game see it? Half.** It sees a ship's master who abandons people (Abandoning Ship), not one who saw everyone
   else off first.
 
+### The Fight
+*You both agreed to it, and you are losing.*
+- **Heard before:** Jacob's stranger, who cannot pin him by morning and puts his hip out (Genesis 32:25) · David and
+  Goliath, depending on who tells it.
+- **The choice:** there is sand in reach, and nobody said anything about sand.
+- **How it ends:** you win it fair · you cheat and nobody saw · you cheat and everybody saw, and nobody says so · you lose
+  when you did not have to · **you cheat, and now you have to live up to it**.
+- **Told in:** Wandering 14.
+- **Can the game see it? Half.** A fair win ships (The Fair Fight). Fights have agreed terms, so breaking them may be
+  something it can notice; not checked.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·

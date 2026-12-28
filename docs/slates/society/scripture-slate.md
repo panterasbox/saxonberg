@@ -239,6 +239,28 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 
 - **Trope:** *The Wrong You Did*. She pays him back many times over, and he never wanted the barley.
 
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 14 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Two valleys wanted the same meadow, so each of them sent a champion to wrestle for it. This was thought to be
+> cheaper than a war, and it was.
+> **2** One valley sent Hur, an ogre, who had never been put on his back. The other sent Joash, a catfolk, who was a good
+> talker.
+> **3** They agreed on the terms: no teeth, no claws, and no spells. No one mentioned lard.
+> **4** So Joash came covered in lard. Hur could not get hold of him, and fell over, and Joash's valley got the meadow.
+> **5** Everyone had seen the lard. No one said anything, because they had wanted the meadow.
+> **6** Hur got up and shook his hand, which took several tries, and went home.
+> **7** In the spring a wyvern came down on the meadow and began to eat the sheep. "Send for our champion," the people
+> said. "He beat Hur."
+> **8** Joash thought of several things to say, and none of them were any good.
+> **9** That night he walked to the other valley and knocked on Hur's door. "I cheated," he said.
+> **10** "Yes," said Hur. "I was there."
+> **11** "There is a wyvern," said Joash. Hur got his coat.
+> **12** It took both of them, and the meadow was somewhat burned.
+> **13** They wrestled for it again every spring after that, without lard. Joash never won once, and the two valleys
+> shared the meadow anyway.
+
+- **Tropes:** *The Fight*, with *Keeping the Letter* in verse 3 and *The Wrong You Did* in verse 9.
+
 **Chapter 5, against its skeleton:**
 
 - **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
