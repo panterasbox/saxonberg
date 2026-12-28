@@ -311,7 +311,8 @@ export class DocumentApi {
    * ⭐ Gated (privacy-holes D3): a path whoever is acting may not read
    * throws `Refusal('document-read-denied')` — whether or not a document is
    * there. A catalogued kind and an edition read by its exact path are
-   * served whatever their branch's readers.
+   * served whatever their branch's readers — a catalogued kind that states
+   * `readers: path` (a text) is not.
    */
   static read(path: string): Promise<StoredDocument | null> {
     return logic().read(path);

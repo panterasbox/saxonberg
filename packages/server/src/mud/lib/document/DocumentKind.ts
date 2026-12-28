@@ -15,7 +15,7 @@
  * | trait | says |
  * |---|---|
  * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf |
- * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked |
+ * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked; `readers: path` — a read of one still asks its path's readers (unsaid, the service serves it to the whole game) |
  * | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` |
  * | `titled` | what one is called: `{ field }` |
  * | `dated` | when it happened: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
@@ -124,6 +124,12 @@ export interface ShippedTrait {
 export interface CataloguedTrait {
   by: string;
   load: CatalogueLoad;
+  /**
+   * `path`: a document of this kind is read by its path's readers, as an
+   * uncatalogued one is — for a kind people write in private. Absent: the
+   * service serves it to the game whatever its branch's readers say.
+   */
+  readers?: 'path';
 }
 
 export interface KeywordedTrait {
@@ -239,6 +245,16 @@ export class DocumentKind {
   /** The singleton path of the service that reads it, or null. */
   servedBy(): string | null {
     return this.traits.catalogued?.by ?? null;
+  }
+
+  /**
+   * Whether a document of this kind is served to the game whatever its
+   * path's readers say: a catalogued kind is, unless it states
+   * `readers: path`.
+   */
+  servedToAll(): boolean {
+    const catalogued = this.traits.catalogued;
+    return catalogued !== undefined && catalogued.readers !== 'path';
   }
 
   /** How its catalogue fills, or null when it has none. */
@@ -457,12 +473,14 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
     }
     case 'catalogued': {
       const v = recordOf(value, bad);
-      onlyKeys(v, ['by', 'load'], bad);
+      onlyKeys(v, ['by', 'load', 'readers'], bad);
       const by = optString(v.by, 'by', bad) ?? bad('names its service: by');
       if (!by.startsWith('/')) bad(`by '${by}' is not an absolute path`);
       const load = (v.load ?? 'per-path') as CatalogueLoad;
       if (!['per-path', 'whole', 'boot'].includes(load)) bad(`load '${String(v.load)}' (per-path, whole, boot)`);
-      out.catalogued = { by, load };
+      const readers = optString(v.readers, 'readers', bad);
+      if (readers !== undefined && readers !== 'path') bad(`readers '${readers}' (path)`);
+      out.catalogued = { by, load, ...(readers === 'path' ? { readers } : {}) };
       return;
     }
     case 'keyworded': {

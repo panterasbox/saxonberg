@@ -172,6 +172,7 @@
     "lint:topics": "tsx scripts/check-topic-keys.ts --lint",
     "lint:unconsumed-seams": "tsx scripts/check-unconsumed-seams.ts",
     "lint:document-kinds": "tsx scripts/check-document-kinds.ts",
+    "lint:texts": "tsx scripts/check-texts.ts",
     "lint:laws": "tsx scripts/check-laws.ts",
     "lint:untitled": "tsx scripts/check-untitled-paths.ts --lint",
     "lint:verb-collisions": "tsx scripts/check-verb-collisions.ts",

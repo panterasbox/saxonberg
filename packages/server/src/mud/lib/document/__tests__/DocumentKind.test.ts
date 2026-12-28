@@ -55,6 +55,14 @@ describe('DocumentKind — parsing', () => {
     expect(kind('plain', {}).getTitle()).toBe('plain');
   });
 
+  it('⭐ a catalogued kind is served to everyone, unless it says its path is asked', () => {
+    const by = '/x/idea/C';
+    expect(kind('joint', { traits: { catalogued: { by } } }).servedToAll()).toBe(true);
+    expect(kind('text', { traits: { catalogued: { by, readers: 'path' } } }).servedToAll()).toBe(false);
+    expect(kind('law', { traits: { shipped: { dir: 'law' } } }).servedToAll()).toBe(false);
+    expect(() => kind('x', { traits: { catalogued: { by, readers: 'all' } } })).toThrow(/readers 'all' \(path\)/);
+  });
+
   it('refuses an unknown trait, an unknown parameter, a bad transport and a bad name', () => {
     expect(() => kind('x', { traits: { bogus: {} } })).toThrow(/unknown trait 'bogus'/);
     expect(() => kind('x', { traits: { shipped: { dir: 'x', where: 1 } } })).toThrow(/unknown parameter 'where'/);

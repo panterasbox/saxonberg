@@ -205,7 +205,7 @@ No new Api. No new static: every read below goes through shipped `DocumentApi` s
 | door | gate | P34 whose state | P35 kept current by | P36 cost |
 |---|---|---|---|---|
 | `TextCatalogue.open(path): Promise<Text>` — the head, built; a `presents` head reads its source through the head's mapping | asks `AccessApi.mayRead(path)` (and the source's) **on every call**, before the memo answers; throws `document-read-denied` | the text's documents | the write funnel's `forget(path)` for either kind (a part's path forgets its text) | one read when cold, a map get after |
-| `TextCatalogue.layoutOf(path): Promise<TextLayout>` — the turns and the page of each | as `open` | the text's own words | the same `forget` | **one prefix range under the text when cold** (`DocumentApi.list(<text>/)`), proportional to the text asked for and never to the store; a map get after. Honest ceiling: the first open of a text after boot or after an edit reads that whole text once |
+| `TextCatalogue.layoutOf(path): Promise<TextLayout>` — the turns and the page of each | as `open` | the text's own words | the same `forget` | **one read of each document its parts are in when cold**, by exact path, proportional to the text asked for and never to the store or to its printed copies; a map get after, and one readers check per part document. Honest ceiling: the first open of a text after boot or after an edit reads that whole text once |
 | `TextCatalogue.named(words, opts): one · tie · none` — a published text by a word it answers to | each candidate passes `mayRead` and `ParcelApi.isPathPublished` | the texts' cards | the write funnel deriving the card | ≤ 3 equality reads on the card index (`word`, `subject`, `author`), each capped |
 | `TextCatalogue.translationsOf(path)` | as `open` per result | the translating texts' cards (`translates`) | the card | one equality read on `translates` |
 | `TextCatalogue.telling(situationWord)` — published texts whose head lists the word | as `named` | the texts' cards (`tells`) | the card | one equality read |
@@ -630,6 +630,36 @@ steps. (6) Re-check list below. *Commit:* `plan(religion): W0 proofs`.
 novel (24 chapters, each its own document, ≥ 3 pages), the directory (entries, inline), *The Count of the Fourth
 Hall* (`language:` the hold tongue) and its translation, a manuscript with missing parts. *Acceptance:* `lint:texts`,
 `lint:document-kinds`, `lint:folders`; the unit suites. *Commit:* `feat(texts): a text in the store`.
+
+> ✅ **W1 done (2026-12-28).** `text.yaml`, `readers: path` (`DocumentKind.servedToAll`), `Text` · `TextLayout` · `PartWords`,
+> `TextCatalogue` (`open`, `layoutOf`, `named`, `translationsOf`), edition `turns`/`head`, `lint:texts`, six testbed texts, three
+> reason rows under `reasons/books/` (`not-in-text`, `part-past-end`, `no-such-page`) in the sheet's words. **D4 proved both ways**: a draft in a
+> home is invisible to a second person through the four reads, every inherited catalogue door, the memo after its writer read it,
+> and live through `cat`, `ls -R` and the CMS; every other catalogued kind the packs ship answers as it did. Five planted breaks
+> each turned a test red.
+> **Decided** (each by the plan's own rules unless named):
+> - *The memory is the catalogue's own.* `DocumentCatalogue`'s shared memory answers whoever asks (`peek`, `resident`, `byWord`), so a
+>   text is never put there. A chapter with readers of its own is a blank page to whoever may not read it, whoever warmed the text.
+> - *Parts are read by exact path, not as one range* (P36): a text's editions are filed under it, each with all its words.
+> - *A presented text is re-read at every open*: nothing tells this catalogue that a law was written (P35).
+> - *`placeNamed` is on `TextLayout`*, which is a live layout or a frozen one, so paper and phone share the one grammar. It also
+>   takes the level's own noun (`kings chapter 14`). A missing part has no page, so **a book must keep a turn, or `{ at, page }`
+>   (`bookmarkAt`/`resume`), never a page number alone** (W2: `openPage`).
+> - *`leaf: false` on the kind*: a part's leaf is a number and would answer to `7` for every book. The words a text answers to are its
+>   title and `keywords`. No `tree` trait: a chapter's folder is not a document. G4's two fields are `short` and `genre`.
+> - *`published` = the land is published **and** its readers are everyone*, uncapped at the store: a cap would count private drafts, and
+>   twenty of them under one word would hide a published text. sweep-2's kept index is not used: it has not merged, and a card key serves.
+> - *A line may name a situation* (`{ text, tells }`), because the transcript cites *the Count, line 3*. The head's `tells:` must list
+>   exactly what its parts tell.
+> - *An orphan part cannot be refused at save* (D2): `parse` reads only its arguments. `lint:texts` finds a shipped one.
+> **Open:** `lint:boundary-roles` is **red, 53 over 52**, left for the owner: `TextCatalogue` is `commons` as every document family's
+> catalogue is. Caller audit: W2's `Book.seedText` and `read`, W3's `BooksApp`, W6's references, all read by any player's verb inside any
+> circle; without it nobody could read a book in one. Each door asks the path's readers itself, so the role opens no draft.
+> ⛔ **Nothing in the game creates a `text`**: a new document saved in the CMS is always a script (`CmsLogic._writeDocument`), so steps
+> 21 and 24 have no door. The drive stages the document and edits it as its owner. ⚠ `lint:texts` compares against `origin/master` only when that ref is there.
+> `lint:soak-drives` is red too, and was before this wave: the requirements promise a `religion.soak*` file that W11 writes.
+> *For W2:* an edition's plain `pages` hold the words whatever the language, and a torn sheet or a screen reads `pages`: ask
+> `head.language` there too (B9). *For W3:* an author's name on the card keeps its capitals, so a lowercased search misses it.
 
 **W2 — paper.** D8–D10, the paper half of D13. `Book` (sparse leaves, `seedText`, `readFor(ask)`, per-reader page,
 the look line — **G2's words**), `Sheet`, `Readable.ts` (`ReadAsk`, the `page` arm), `Marked`/`Display` pass-through,

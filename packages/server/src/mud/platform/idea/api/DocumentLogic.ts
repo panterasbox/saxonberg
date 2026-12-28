@@ -184,11 +184,13 @@ function barePath(path: string): string {
 /**
  * ⭐ Is `doc` served whatever its branch's readers (D3)? A **catalogued**
  * kind is — its service serves it to the game, and a reader-dependent load
- * would poison a global cache — and an **edition read by its exact path**
+ * would poison a global cache — unless its declaration states
+ * `readers: path` (a text: its catalogue asks the readers itself, on every
+ * open); and an **edition read by its exact path**
  * is (paper.md: access by possession).
  */
 function readsRegardless(doc: StoredDocument, byExactPath: boolean): boolean {
-  if (kindNamed(doc.getKind())?.servedBy() != null) return true;
+  if (kindNamed(doc.getKind())?.servedToAll() === true) return true;
   return byExactPath && doc.getKind() === EDITION_KIND;
 }
 
@@ -1937,6 +1939,8 @@ async function freezeEditionImpl(req: EditionRequest): Promise<string> {
     title: req.title ?? source.split('/').filter(Boolean).pop() ?? 'a paper',
     pages: [...req.pages],
     frozenAtS: WorldClockApi.getNow().rawValue(),
+    ...(req.turns !== undefined ? { turns: req.turns } : {}),
+    ...(req.head !== undefined ? { head: req.head } : {}),
     ...(req.teaches && req.teaches.length > 0 ? { teaches: req.teaches } : {}),
     ...(req.validUntilS !== undefined ? { validUntilS: req.validUntilS } : {}),
   };
