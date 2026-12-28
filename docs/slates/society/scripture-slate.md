@@ -52,6 +52,36 @@ complete text may or may not ever be written."*
 - **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
 - **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
 
+## ⭐⭐⭐ Written, described, missing (2026-12-28) **[DECIDED — the owner: "yeah that's it, describe everything we haven't written"]**
+
+The owner: *"I want it to feel like that kind of holy book, not a pamphlet of a few passages."* This replaces the bare gaps
+above for our own scripture. Any part of any book is one of three things:
+
+| | what a reader sees |
+|---|---|
+| **written** | the words, verses numbered |
+| **described** | a short passage about what is on those pages, plainly not the words: italic, no verse numbers |
+| **missing** | the numbers skip, or a note says it is lost |
+
+- A torn-out page is a fourth thing, and belongs to one copy: the text is still whole.
+- **It reads thick.** Described parts take real page numbers, and a paper copy weighs what its page count says.
+- **A described stretch is one turn**, however many chapters it covers. The contents list every chapter, described ones
+  dimmer.
+- **Writing a chapter later replaces its description under the same number**: at once on a phone, never in a copy already
+  printed.
+- ⚠ **A description settles nothing important**, or it boxes in the chapter written later. Lists, measurements, laws about
+  drakes and family trees are safe, and are what a Bible is mostly made of.
+- **Our scripture describes everything unwritten, with one small piece missing** (*"just to mix things up"*). The models
+  are proven on books in the test harness, not on scripture alone.
+- The descriptions are drafted a book at a time for the owner's approval.
+
+## One interface for every book (2026-12-28) **[DECIDED — the owner: "there's one book UI for ebooks and paper books … it's just limited in some ways or another by the form of the text"; the sketch: "looks pretty good"]**
+
+Contents, turning pages and going straight to a chapter work the same on paper and on the phone. Paper is as it was
+printed, needs light and the book in reach, and has no word search; the phone is current and searches. The text decides
+what its contents list shows: books and chapters, chapters alone, entries A to Z, a notebook's own pages, or nothing for a
+pamphlet.
+
 ## Reading it (2026-12-27) **[DIRECTION — the owner: "it's in the library, though maybe you can download it to your phone"]**
 
 *"having your own book reader on your person screen is probably something people are gonna want anyway."*
