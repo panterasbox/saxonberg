@@ -244,6 +244,22 @@ describe("⭐ set out for anybody (food and drink R25)", () => {
     expect(pie.stampedOwner()).toBeNull();
   });
 
+  it("⭐ set out the moment it is made, before its title has landed, it is nobody's still", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const yard = room("/test/Lounge") as unknown as Stuff & Container;
+    ContainmentApi.move(alice as never, yard);
+    const pie = good() as unknown as Titled;
+    let out = false;
+    await asAlice(alice, async () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: alice });
+      ContainmentApi.move(pie, yard);
+      expect(pie.stampedOwner()).toBeNull();
+      out = await pie.setOutBy(alice);
+    });
+    await settle();
+    expect([out, pie.stampedOwner()]).toEqual([true, null]);
+  });
+
   it("⛔ a patron's own dish keeps its owner: nobody else can set it out, nor in their name", async () => {
     const alice = makeStuffAtPath(() => new Person(), ALICE);
     const cook = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/cook");

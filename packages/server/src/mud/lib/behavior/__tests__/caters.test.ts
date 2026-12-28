@@ -415,6 +415,17 @@ describe('caters', () => {
       expect(made).toHaveLength(1);
     });
 
+    it('⭐ made with his hands full, it is set out for them all the same', async () => {
+      openRoom();
+      const setOut = vi.spyOn(PortionedFood.prototype, 'setOutBy');
+      onTyped = () => {
+        for (const pie of pies(stew)) ContainmentApi.move(pie as never, kitchen as never);
+      };
+      await beat(forHouse());
+      expect(pies(kitchen)[0]!.getPlacement()?.host.getTemplatePath()).toBe(COUNTER);
+      expect(setOut).toHaveBeenCalledWith(stew);
+    });
+
     it('a second day with the first uneaten and good, no second; gone off or eaten, the next in turn', async () => {
       openRoom();
       const c = forHouse();

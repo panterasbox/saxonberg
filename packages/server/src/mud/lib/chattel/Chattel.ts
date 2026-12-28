@@ -236,6 +236,9 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
     @Unshadowable
     public async setOutBy(owner: Stuff): Promise<boolean> {
       AccessApi.requireActor(owner);
+      // ⚠ Its title may still be on the way: a thing just made is titled a moment
+      // after it lands, and set down at once it came out its maker's all the same.
+      await this.followCustody();
       const titled = this.stampedOwner();
       if (titled?.kind !== "player" || titled.templatePath !== owner.getIdentityPath() || this.isTitleBound()) return false;
       const id = this._chattelId;

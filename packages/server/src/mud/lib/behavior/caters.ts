@@ -237,7 +237,7 @@ function pieInHand(ctx: BrainContext, cook: Cook): Pie | null {
 
 /** 1 — to whoever is owed it; else back to the kitchen, onto the counter or into the bin. */
 async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
-  if (!isStale(ctx, cook, pie)) {
+  if (!isStale(ctx, cook, pie) && pie.getContainer() === cook) {
     const room = owedRooms(ctx, cook)[0];
     if (room) {
       // Refused a way, it holds the pie and tries again.
@@ -305,26 +305,27 @@ async function bake(ctx: BrainContext, cook: Cook, room: Room | null): Promise<P
   const ready = (): Pie | undefined =>
     kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t) && t.stuffId !== state.housePie);
   const kept = ready();
-  if (kept) {
-    ContainmentApi.move(kept, cook);
-    return pieInHand(ctx, cook);
-  }
+  if (kept) return inHand(ctx, cook, kept, room);
   await makeReady(ctx, cook, kitchen);
   for (let tries = 0; tries < MOST_TRIES; tries++) {
     // The trade's own command, as anybody at that oven would type it.
     await cook.executeCommand(dish.by);
     const made = pieInHand(ctx, cook) ?? ready();
-    if (made) {
-      // Hands full, it was set down where he stood.
-      if (made.getContainer() !== cook) ContainmentApi.move(made, cook);
-      return pieInHand(ctx, cook);
-    }
+    // Hands full, it was set down where he stood.
+    if (made) return inHand(ctx, cook, made, room);
     // Something made first (the dough, the sauce), else something off the shelf.
     if (await prepare(ctx, cook, kitchen)) continue;
     if (!(await stockUp(ctx, cook, kitchen))) break;
   }
   state.retryAtS = nowS() + (positive(ctx.config.retryS) || 3600);
   return null;
+}
+
+/** Taken up to be walked out; one that is going nowhere (`room` null) stays where it stands. */
+function inHand(ctx: BrainContext, cook: Cook, pie: Pie, room: Room | null): Pie | null {
+  if (room === null) return pie;
+  if (pie.getContainer() !== cook) ContainmentApi.move(pie, cook);
+  return pieInHand(ctx, cook);
 }
 
 /**

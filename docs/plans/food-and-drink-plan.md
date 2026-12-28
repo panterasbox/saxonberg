@@ -2826,7 +2826,8 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
 12. **2026-12-28, hunger and thirst kill at their designed pace** (R30). The lethal dwell is a field of its own, `atFloorSec`, which metabolism alone writes and reads; `elapsed` is the body's, in milliseconds, for the `stage` law. A record saved under the old clock has
     no dwell and starts one. Emaciation and scurvy had the same two writers, at seconds against weeks; collapse has no law and had one. Thermal and respiration keep their own dwell in `elapsed`, in seconds, on rows with no law: one writer each.
 13. **2026-12-28, the staff's pie** (R31). `caters` has one more config key, `houseEveryS`. The pie is the next in the same turn, takes his turn on, and is never carried out to a room; *still good* is by its freshness, not by the day after which a pie in the
-    lounge is cleared. ⚠ When he last left one is runtime: after a restart he bakes again. It adds about 15 to 20 zorkmids of goods a week at Market Street's prices (cheese 4½, tomatoes 2 to 4, flour 1 to 4 by how often a batch of dough turns, olives 3,
+    lounge is cleared. ⚠ When he last left one is runtime: after a restart he bakes again. ⭐ The world found that a pie set down in the room it was made in stayed Stew's: its title
+    lands a moment after it does, and `Chattel.setOutBy` now waits for that. It adds about 15 to 20 zorkmids of goods a week at Market Street's prices (cheese 4½, tomatoes 2 to 4, flour 1 to 4 by how often a batch of dough turns, olives 3,
     basil 2, oil 1½, garlic, oregano, salt and yeast about 2), read off the recipes and not measured. The par sheet covers it with no line raised: two wheels of cheese are nine pies.
 
 ### Lead, before the final drive (2026-12-28)
