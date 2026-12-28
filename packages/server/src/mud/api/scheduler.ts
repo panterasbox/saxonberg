@@ -76,6 +76,11 @@ export interface Engagement {
   readonly interruptibleBy: ReadonlySet<AbortReason>;
   readonly emissions?: readonly ScheduledEmission[];
   readonly cancelable: boolean;
+  /**
+   * Set when ending it early has its own line (*You leave the rest of the
+   * soup.*), so `cancel` does not say it over again in general words.
+   */
+  readonly saysItsEnd?: true;
   onStart(): void;
   onAbort(reason: AbortReason): void;
   getHost?(): Stuff | null;

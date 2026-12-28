@@ -173,10 +173,22 @@ describe('a prompt belongs to the bar that asked (client-surface D6, #97)', () =
   it('⭐ the prompt envelope carries the asking command\'s barId', async () => {
     const h = await makeHarness();
     vi.spyOn(ExecutionContextApi, 'getCommandStack').mockReturnValue([
-      { context: { barId: 'bar-2', commandText: 'buy loaf' }, forced: false },
+      { context: { commandGiver: h.interactive.getHolder(), barId: 'bar-2', commandText: 'buy loaf' }, forced: false },
     ] as never);
     void h.interactive.promptConfirm('Proceed?');
     expect(h.ofType('prompt')[0]!.barId).toBe('bar-2');
+    expect(JSON.stringify(h.ofType('prompt')[0]!.outcome)).toContain('buy loaf');
+  });
+
+  it("⭐ a question somebody else's command puts to them is no bar's, and does not say what was typed", async () => {
+    const h = await makeHarness();
+    vi.spyOn(ExecutionContextApi, 'getCommandStack').mockReturnValue([
+      { context: { commandGiver: { stuffId: 'somebody-else' }, barId: 'bar-of-theirs', commandText: 'offer slop to iffy' }, forced: false },
+    ] as never);
+    void h.interactive.promptConfirm('Eat it?');
+    const asked = h.ofType('prompt')[0]!;
+    expect(asked.barId).toBeUndefined();
+    expect(JSON.stringify(asked)).not.toMatch(/slop|bar-of-theirs/);
   });
 
   it('a prompt no bar asked carries none — the primary takes it', async () => {

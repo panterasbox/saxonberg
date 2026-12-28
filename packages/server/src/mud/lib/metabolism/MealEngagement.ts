@@ -54,6 +54,7 @@ export class MealEngagement implements DurativeActivity {
   readonly actor: Stuff & Engaged & Metabolic;
   startedAt = 0;
   readonly slots: ReadonlySet<EngagementSlot> = new Set(MEAL_SLOTS);
+  readonly saysItsEnd = true;
   readonly interruptibleBy: ReadonlySet<AbortReason> = new Set<AbortReason>([
     'posture-changed',
     'preconditions-changed',
