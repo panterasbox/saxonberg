@@ -131,16 +131,6 @@ describe("⭐ a trade-only counter", () => {
     expect(settle).not.toHaveBeenCalled();
   });
 
-  it("⭐ sells its one line for anybody to a person, on coin, and still refuses them the rest", async () => {
-    const c = counter();
-    c.setStockLines([{ itemTemplatePath: ICE, par: 1, toAnyone: true }]);
-    quote.mockResolvedValue({ by: "cash", pays: Money.of(200, "zm") } as never);
-    const out = await buyIce(c);
-    expect(out.ok).toBe(true);
-    expect(settle).toHaveBeenCalledTimes(1);
-    expect(await c.sell({ buyer: buyer(), word: "gin", ask: null })).toMatchObject({ ok: false, note: { reason: "trade-only" } });
-  });
-
   it("an ordinary counter still sells to anybody", async () => {
     const out = await buyIce(counter({ tradeOnly: false, skin: {} }));
     expect(out.ok).toBe(true);

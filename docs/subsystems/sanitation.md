@@ -373,7 +373,7 @@ street is a law not yet written.
 
 ## A kitchen's bin, and the keeper's other seat (food-and-drink W18)
 
-- A **`Midden` with `takesScraps: true`** is a kitchen's bin: it takes food in any state, poured or whole, and the paper it came
-  in, and rots it down. Without it a midden takes only what is refuse already.
+- A **`KitchenBin`** is a midden indoors: it takes food in any state, poured or whole, and the paper it came
+  in, rots it down, and is not picked up. A midden takes only what is refuse already (`Midden.heaps`, the one thing it overrides).
 - **Stew holds two seats**, cleaner and cook ([behavior.md](./behavior.md) § `caters`). The restroom comes first.
 - `Commons.washWater(by)` is the place's own water as a wash takes it, for every keeper.

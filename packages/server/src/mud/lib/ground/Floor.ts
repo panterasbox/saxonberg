@@ -247,15 +247,6 @@ export interface Floor {
    */
   takesSoil(): boolean;
   /**
-   * What is laid over this floor, and is what you see and sit on instead of
-   * it (*cushions*, rushes, a carpet), or `''` for a bare one.
-   */
-  getCovering(): string;
-  setCovering(value: string): void;
-  /** Dirt does not stay on this floor (the row's word). */
-  isSoilShedding(): boolean;
-  setShedsSoil(value: boolean): void;
-  /**
    * ⭐ A mover arrives (cleanliness D15): this floor takes
    * `cleanliness.traffic.trackIn` of what is on the mover's feet — and the
    * feet lose it. A shop floor soils with what its customers bring in; a
@@ -567,39 +558,7 @@ export function FloorMixin<
       stalls: { persistent: true, authorable: true },
       stallsStamp: { persistent: true, runtimeState: true, clock: 's' },
       sweepsInto: { persistent: true, authorable: true },
-      covering: { persistent: true, authorable: true },
-      shedsSoil: { persistent: true, authorable: true },
     };
-
-    /**
-     * ⭐ What is laid over the ground here, as a sentence says it: *cushions*
-     * (food-and-drink D65). It is what you look at and what you sit on, so the
-     * ground's own sentence is masked under it, as it is under deep snow.
-     */
-    public covering = '';
-
-    public getCovering(): string {
-      return this.covering;
-    }
-
-    public setCovering(value: string): void {
-      this.covering = String(value ?? '').trim();
-    }
-
-    /**
-     * ⭐ Crumbs and mud do not stay on it (food-and-drink D65): the lounge's
-     * cushions, while nobody can launder them. What is dropped here is not
-     * dirt, and lies where it fell.
-     */
-    public shedsSoil = false;
-
-    public isSoilShedding(): boolean {
-      return this.shedsSoil;
-    }
-
-    public setShedsSoil(value: boolean): void {
-      this.shedsSoil = value === true;
-    }
 
     /**
      * ⭐ What a sweep of THIS floor heaps up (cleanliness D20) — sweepings
@@ -957,7 +916,7 @@ export function FloorMixin<
     }
 
     public takesSoil(): boolean {
-      return !this.shedsSoil && !this.supportIsSlotted();
+      return !this.supportIsSlotted();
     }
 
     public cleaningMethod(): CleaningMethod {
@@ -1199,8 +1158,6 @@ export function FloorMixin<
      * sentence naming nothing is worse than no sentence.
      */
     public groundPhrase(): string | null {
-      // What is laid over it is what anybody sees.
-      if (this.covering !== '') return null;
       const material = this.getMaterial();
       if (!material) return null;
       const name = material.getAppearance() || material.getName();

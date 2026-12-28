@@ -2,12 +2,11 @@
 # rests a body better than the ground and worse than a bed, it seats anybody, and
 # dirt does not stay on it while there is no laundry in the world.
 extends: /stuff/thing/surface/default-floor
+class: /platform/thing/CushionedFloor
 data:
   shortDescription: cushions
   keywords: [cushions, cushion, rugs, rug, floor, ground]
   register: definite
   longDescription: Fans, chevrons and sunbursts, no two from the same place. They are deep enough to sleep on.
-  covering: cushions
   restQuality: 1.4
-  shedsSoil: true
   mass: 140

@@ -1,8 +1,8 @@
 # The Grocer's register — the shop's one self-service counter
 # (eternal-city-slate § 6o item 6, § 6d, § 6i). A machine with nobody
 # behind it, trade only: a person on their own money is refused with
-# the card in its window; a house's buyer is rung up. The one line for
-# anybody is the waterskin. The reset sweep
+# the card in its window; a house's buyer is rung up. What a
+# person may buy hangs on the rail by the door. The reset sweep
 # keeps it to par. Ice is the grocer's (owner ruling G4).
 extends: /world/eternal-city/thing/kind/trade-counter
 data:
@@ -33,8 +33,6 @@ data:
     - { itemTemplatePath: /world/eternal-city/grocer/thing/salt, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/olive-oil, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/cheese, par: 6 }
-    # Not the trade's: what a person carries water in, sold to anybody.
-    - { itemTemplatePath: /world/eternal-city/grocer/thing/waterskin, par: 2, toAnyone: true }
   prices:
     /world/eternal-city/grocer/thing/mixer-bottle/tonic: 2
     /world/eternal-city/grocer/thing/mixer-bottle/soda-water: 2
@@ -53,4 +51,3 @@ data:
     /world/eternal-city/grocer/thing/salt: 1
     /world/eternal-city/grocer/thing/olive-oil: 3
     /world/eternal-city/grocer/thing/cheese: 3
-    /world/eternal-city/grocer/thing/waterskin: 3

@@ -24,7 +24,7 @@ interface Row {
   data?: {
     tradeOnly?: boolean;
     skin?: Record<string, string>;
-    stockLines?: Array<{ itemTemplatePath: string; par: number; toAnyone?: boolean }>;
+    stockLines?: Array<{ itemTemplatePath: string; par: number }>;
     prices?: Record<string, number>;
   };
 }
@@ -61,7 +61,7 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
     'mixer-bottle/tonic': 2, 'mixer-bottle/soda-water': 2, 'mixer-bottle/ginger-beer': 2, 'mixer-bottle/cola': 2,
     'mixer-bottle/grapefruit-soda': 2, 'mixer-bottle/orange-juice': 2, 'mixer-bottle/cranberry-juice': 2,
     sugar: 1, coffee: 6, syrup: 3, 'mixer-bottle/vinegar': 1, ice: 2,
-    flour: 2, yeast: 1, salt: 1, 'olive-oil': 3, cheese: 3, waterskin: 3,
+    flour: 2, yeast: 1, salt: 1, 'olive-oil': 3, cheese: 3,
   },
   'restaurant-supply': {
     'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
@@ -73,11 +73,13 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
 };
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
-  it('⭐ one line in the street is for anybody: the grocer’s waterskin', () => {
-    const forAnyone = Object.keys(PRICE_LIST).flatMap((shop) =>
-      (row(`${shop}/thing/${shop}-counter.yaml`).data?.stockLines ?? []).filter((l) => l.toAnyone).map((l) => l.itemTemplatePath),
-    );
-    expect(forAnyone).toEqual(['/world/eternal-city/grocer/thing/waterskin']);
+  it('⭐ one thing in the street is for anybody: the waterskin on the rail by the grocer’s door', () => {
+    const skin = '/world/eternal-city/grocer/thing/waterskin';
+    const rail = row('grocer/thing/waterskin-rail.yaml');
+    expect(rail.class).toBe('/trade/shopkeeping/thing/Stock');
+    expect(rail.data?.tradeOnly).toBeUndefined();
+    expect(rail.data?.stockLines).toEqual([{ itemTemplatePath: skin, par: 2 }]);
+    expect(rail.data?.prices).toEqual({ [skin]: 3 });
   });
 
   it('the trade counter kind is a trade-only Stock', () => {

@@ -298,15 +298,15 @@ protocol, never shapes.
 
 ## ⭐ A floor laid to live on (food-and-drink W18)
 
-Three authored facts on a floor ROW, and the lounge's cushions are the first to state them:
+A `CushionedFloor` (`platform/thing/CushionedFloor.ts`) is a floor under rugs and cushions, and the lounge's is the first:
 
-- **`covering: cushions`**: what is laid over the ground, as a sentence says it. It is what you see, so the
-  ground's own sentence is masked (as deep snow masks it), and what you sit on (*You sit down on the cushions.*).
-- **`restQuality: 1.4`** (`Postured`'s own): ⭐ a body lying on NOTHING reads the room's floor
+- **What you see and sit on is the cushions**: the ground's own sentence is masked (as deep snow masks it), and `sit` says *You sit
+  down on the cushions.* The host says so through `acceptPosture` (`on`, [posture.md](./posture.md)), by its own name.
+- **It takes no soil** (`takesSoil()` answers no), so crumbs, mud and feet leave nothing. It is dirt that sheds:
+  a thing dropped there is a thing, and lies where it fell. Spilled liquid still pools.
+- **`restQuality: 1.4`** on the row (`Postured`'s own, any floor's): ⭐ a body lying on NOTHING reads the room's floor
   (`Vitals.restRead`), so somebody who signed out on their feet has slept on it. A floor that rests as the
   ground does (1.0, every other row) is read as the ground always was, dirt and all.
-- **`shedsSoil: true`**: `takesSoil()` answers no, so crumbs, mud and feet leave nothing. It is dirt that sheds:
-  a thing dropped there is a thing, and lies where it fell. Spilled liquid still pools.
 
 ## Seams left open
 

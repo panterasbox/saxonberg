@@ -260,14 +260,6 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * @hook Is what `word` names one a trade-only counter sells to a person all
-     * the same? A plain shelf has none; `Stock` reads its line's `toAnyone`.
-     */
-    protected sellsToAnyone(_word: string): boolean {
-      return false;
-    }
-
-    /**
      * ⭐ The trade-only gate (D1/D2): null when this buyer may buy here,
      * else the refusal. Asked by every `sell` after its closed check and
      * before anything resolves or settles; no money moves on a refusal.
@@ -277,7 +269,6 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     protected async tradeRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
       if (!this.tradeOnly) return null;
       this.requireTradeLine();
-      if (this.sellsToAnyone(sale.word)) return null;
       if ((await this.payingHouse(sale.buyer)) !== null) return null;
       return this.refused(Mml.text(this.skinLine("tradeOnly")), "trade-only", sale.word);
     }
@@ -293,9 +284,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       amountMinor: number,
       taxableMinor: number,
       splits: RemittanceSplit[] = [],
-      toAnyone = false,
     ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
-      if (this.tradeOnly && !toAnyone) {
+      if (this.tradeOnly) {
         const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()));
         if (quote?.by !== "credential") return null;
       }

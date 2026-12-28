@@ -54,14 +54,15 @@ export type PostureRefusal =
 /**
  * ⭐ What taking a posture on this host comes to (controller-liquidity W8):
  * `rest` — the host takes the body as it is (the body's `transferPosture`
- * is the act, and nothing has happened yet); `float` — the host is water
+ * is the act, and nothing has happened yet; `on` when the sentence should say what
+ * it was, *the cushions*); `float` — the host is water
  * that will not hold you up, so lying on it is floating, and that is done
  * (`feetFirst` in moving water); `held` — the host already holds the body
  * in its slot (standing in the shallows), so only the posture changes
  * (controller-liquidity W7c: `stand`).
  */
 export type PostureAnswer =
-  | ActOutcome<{ as: 'rest' }>
+  | ActOutcome<{ as: 'rest'; on?: string }>
   | ActOutcome<{ as: 'held' }>
   | ActOutcome<{ as: 'float'; feetFirst: boolean }>
   | PostureRefusal;

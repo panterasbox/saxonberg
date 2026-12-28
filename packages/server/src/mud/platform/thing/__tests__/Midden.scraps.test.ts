@@ -7,6 +7,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Midden from '../Midden';
+import KitchenBin from '../KitchenBin';
 import Provision from '../Provision';
 import Good from '../Good';
 import Material from '../../../lib/material/Material';
@@ -41,9 +42,8 @@ describe('a bin for scraps', () => {
     const food = of('food');
     const yard = makeStuff(() => new Midden());
     expect(await yard.takeRefuse(pie(food))).toEqual({ ok: false, reason: 'not-refuse' });
-    const bin = makeStuff(() => new Midden());
+    const bin = makeStuff(() => new KitchenBin());
     bin.setInteriorCapacity(Quantity.of(400, 'L'));
-    bin.setTakesScraps(true);
     const thrown = pie(food);
     expect((await bin.takeRefuse(thrown)).ok).toBe(true);
     expect(thrown.isDestroyed()).toBe(true);
@@ -51,8 +51,7 @@ describe('a bin for scraps', () => {
   });
 
   it('is not where the crockery goes', async () => {
-    const bin = makeStuff(() => new Midden());
-    bin.setTakesScraps(true);
+    const bin = makeStuff(() => new KitchenBin());
     const jug = makeStuff(() => new Good());
     jug.setMaterial(of('glass'));
     expect(await bin.takeRefuse(jug)).toEqual({ ok: false, reason: 'not-refuse' });

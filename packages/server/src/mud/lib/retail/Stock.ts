@@ -112,12 +112,6 @@ export interface StockLine {
    */
   buys?: boolean;
   /**
-   * ⭐ A `tradeOnly` counter sells THIS line to anybody, for coin or off their
-   * own account: the grocer's waterskin, which is what a person carries water
-   * in and no house orders. Absent: the counter's own rule.
-   */
-  toAnyone?: boolean;
-  /**
    * ⭐ The sizes this line is stocked in (`['1', … '5']`), for clothes and
    * shoes: `par` of EACH, for each people it is cut for, minted to that size.
    * Every size asks the one price. Absent: one unsized pile, as any good.
@@ -268,13 +262,6 @@ export default class Stock extends StockBase {
     }
     if (from && "store" in from) return { kind: "store", store: from.store };
     return { kind: "import" };
-  }
-
-  /** ⭐ Read off the good the word would buy, else the line it names (a bare shelf). */
-  protected override sellsToAnyone(word: string): boolean {
-    const good = this.resolveBuy(word);
-    const line = good ? this.lineFor(good.getTemplatePath() ?? "") : this.lineForWord(word);
-    return line?.toAnyone === true;
   }
 
   /** The stock line for a template, or null. */
@@ -889,8 +876,7 @@ export default class Stock extends StockBase {
     // settle moves nothing — the heap is named as one. One posting for the
     // whole count, its tax folded in.
     const total = price * n;
-    const anyone = this.lineFor(shelfGood.getTemplatePath() ?? "")?.toAnyone === true;
-    const paid = await this.settleHere(giver, total, total, [], anyone); // the whole price is the store's taxable revenue
+    const paid = await this.settleHere(giver, total, total); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(shelfGood, word, total, n);
     const size = this.runKey(shelfGood) !== "" && MixinApi.isWearable(shelfGood) ? (shelfGood.sizeLabel() ?? undefined) : undefined;
     const phrase = shelfGood.presentationPhrase();

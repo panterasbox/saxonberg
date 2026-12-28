@@ -1,0 +1,18 @@
+# The rail by the Grocer's door — the one thing in the shop for a person (food-and-drink,
+# requirements § Costs): a waterskin, on coin or their own card. The house's own
+# second counter, because the register sells to the trade.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: brass rail
+  keywords: [rail, brass, hooks, "brass rail"]
+  register: definite
+  longDescription: |
+    A short brass rail beside the door, with goatskin waterskins hung along it by their straps and a slot in the end for the money.
+  mass: 12
+  businessPath: /world/eternal-city/grocer/idea/grocer
+  skin:
+    sale: "The register rings."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/waterskin, par: 2 }
+  prices:
+    /world/eternal-city/grocer/thing/waterskin: 3

@@ -15,7 +15,6 @@ import Receptacle from './Receptacle';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Material from '../../lib/material/Material';
 import type { CommandContributions } from '../../api/command';
-import type { FieldMeta } from '../../lib/mixin';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Quantity } from '../../lib/quantity';
@@ -37,27 +36,8 @@ export type RefuseOutcome =
   | { ok: true; name: string };
 
 export default class Midden extends WasteSinkMixin(Receptacle) {
-  static fieldMeta: FieldMeta = {
-    takesScraps: { persistent: true, authorable: true },
-  };
-
   // A heap, or a bin on the floor of a kitchen: nobody picks it up.
   public override fixedInPlace = true;
-
-  /**
-   * ⭐ A kitchen's bin (food-and-drink W18): it takes what a kitchen throws out,
-   * food in any state and the paper it came in, and rots it down as a heap
-   * does. A yard's midden takes only what is refuse already.
-   */
-  public takesScraps = false;
-
-  public getTakesScraps(): boolean {
-    return this.takesScraps;
-  }
-
-  public setTakesScraps(value: boolean): void {
-    this.takesScraps = value === true;
-  }
 
   /**
    * ⭐ **A drain's end, the oldest one** (sanitation D10, the `WasteSink`
@@ -114,9 +94,7 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     const target = this as unknown as Stuff;
     const fromSlot = BulkableApi.slotFor(source, req.sourceVia);
     const m = fromSlot?.getMaterial() ?? null;
-    const heaped =
-      m !== null &&
-      (m.hasTag('refuse') || m.hasTag('compost') || m.hasTag('urine') || (this.takesScraps && m.hasTag('food')));
+    const heaped = m !== null && this.heaps(m, 'poured');
     if (fromSlot === null || !heaped) return super.receivePour(req);
     return {
       ok: true,
@@ -142,14 +120,18 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     peers: ['platform/cmd/inventory/dispose.yaml'],
   };
 
+  /** @hook What goes on the heap: what is refuse already, and a pot's urine. */
+  protected heaps(m: Material, how: 'poured' | 'thrown'): boolean {
+    return m.hasTag('refuse') || m.hasTag('compost') || (how === 'poured' && m.hasTag('urine'));
+  }
+
   /** Throw `item` on: refuse only, while there is room; the item is gone. */
   public async takeRefuse(item: Stuff): Promise<RefuseOutcome> {
     const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
     // ⭐ Rotten food is refuse whatever it was (review): the most obvious
     // compost there is.
     const rotten = MixinApi.isFresh(item) && item.getFreshnessBand() === 'rotten';
-    const scrap = this.takesScraps && m !== null && (m.hasTag('food') || m.hasTag('paper'));
-    if (!rotten && !scrap && (!m || !(m.hasTag('refuse') || m.hasTag('compost')))) {
+    if (!rotten && (!m || !this.heaps(m, 'thrown'))) {
       return { ok: false, reason: 'not-refuse' };
     }
     const kg = MixinApi.isTangible(item) ? item.getMass().rawValue() : 1;

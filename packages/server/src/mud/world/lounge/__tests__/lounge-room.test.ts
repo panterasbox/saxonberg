@@ -9,12 +9,14 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const LOUNGE = fileURLToPath(new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/', import.meta.url));
-const row = (rel: string): { data: Record<string, unknown> } => YAML.parse(readFileSync(`${LOUNGE}${rel}`, 'utf8'));
+const row = (rel: string): { class?: string; data: Record<string, unknown> } => YAML.parse(readFileSync(`${LOUNGE}${rel}`, 'utf8'));
 
 describe('the lounge room', () => {
   it('⭐ the lounge’s own rows say the approved words', () => {
-    const floor = row('thing/floor/cushioned-floor.yaml').data;
-    expect(floor).toMatchObject({ covering: 'cushions', restQuality: 1.4, shedsSoil: true });
+    const laid = row('thing/floor/cushioned-floor.yaml');
+    expect(laid.class).toBe('/platform/thing/CushionedFloor');
+    const floor = laid.data;
+    expect(floor).toMatchObject({ shortDescription: 'cushions', restQuality: 1.4 });
     expect(floor.longDescription).toBe('Fans, chevrons and sunbursts, no two from the same place. They are deep enough to sleep on.');
     expect(row('thing/brass-table.yaml').data.longDescription).toBe('Brass, knee-high and wide enough for a pizza.');
     const lounge = row('place/lounge.yaml').data;

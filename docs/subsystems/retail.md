@@ -407,8 +407,8 @@ settles:
 - `skin.sale` (*The register rings.*) is prepended to the buyer's sale line
   when the row writes one.
 
-- ⭐ a line marked **`toAnyone: true`** → sold to a person as any shop sells it, on coin or their own account
-  (the grocer's waterskin, food-and-drink W18). The rest of the counter is the trade's still.
+⭐ A trade-only shop that sells a person one thing has a second counter for it: the grocer's rail by the door, with the
+waterskins on it, an ordinary `Stock` of the same house (food-and-drink W18).
 
 A row with `tradeOnly: true` and no `skin.tradeOnly` is a `ContentError`
 (`requireTradeLine`, asked at `Stock.onCreate` and at every sale) — never a
