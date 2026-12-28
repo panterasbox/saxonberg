@@ -118,6 +118,17 @@ function shows(target: Stuff, kind: PrivacyKind): boolean {
 }
 
 /**
+ * Is `target` the viewer themself? One person may be at two bodies — worn in a
+ * circle, their own waits outside — and read their own line in `who` as a
+ * stranger's.
+ */
+function isOneself(viewer: Stuff, target: Stuff): boolean {
+  if (viewer.stuffId === target.stuffId) return true;
+  const who = viewer.getIdentityPath();
+  return PlayerApi.isAvatarIdentityPath(who ?? '') && who === target.getIdentityPath();
+}
+
+/**
  * ⭐ Could `viewer` have seen `body` named on a line — the bound on a
  * `#<id>` person tip (the forums /finalize audit)? Themself; someone they
  * perceive; or someone on a channel's live record they are on too (both
@@ -126,7 +137,7 @@ function shows(target: Stuff, kind: PrivacyKind): boolean {
  * conversation keeps who it is with (the person handle's).
  */
 function mayHaveSeenNamed(viewer: Stuff, body: Stuff): boolean {
-  if (viewer.stuffId === body.stuffId) return true;
+  if (isOneself(viewer, body)) return true;
   if (PerceptionApi.perceives(viewer, body)) return true;
   const a = viewer.getPlayerId();
   const b = body.getPlayerId();
@@ -176,7 +187,7 @@ export class ProfileLogic extends ApiLogic {
     target: Stuff,
     asSeen: boolean,
   ): RosterRow {
-    const self = viewer.stuffId === target.stuffId;
+    const self = isOneself(viewer, target);
     const recognized =
       self || (!maskedFrom(viewer, target) && MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
     const known = recognized && !self && !asSeen && MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(handleOf(target)) : null;
@@ -201,7 +212,7 @@ export class ProfileLogic extends ApiLogic {
   /** See {@link SocialApi.composeCard}. */
   @CallSecurity(ProfileViewerCallers)
   public async composeCard(viewer: Stuff, target: Stuff): Promise<ProfileCard> {
-    const self = viewer.stuffId === target.stuffId;
+    const self = isOneself(viewer, target);
     // ⭐ An author reads the character standing in their extent whole (D5).
     const authored = self ? null : await this.authoredExtent(viewer, target);
     const recognized =
@@ -363,7 +374,7 @@ export class ProfileLogic extends ApiLogic {
       return null;
     }
     const identity = body?.getIdentityPath() ?? who;
-    const self = body !== null ? viewer.stuffId === body.stuffId : viewer.getIdentityPath() === identity;
+    const self = body !== null ? isOneself(viewer, body) : viewer.getIdentityPath() === identity;
     const masked =
       !self && body !== null && MixinApi.isDisguisable(body) && !!body.getDisguise()?.masksIdentity;
     if (masked) {
@@ -571,7 +582,7 @@ export class ProfileLogic extends ApiLogic {
   ): PresenceStatus | undefined {
     if (!PlayerApi.isAvatarStuff(target)) return undefined;
     const status = target.presenceStatus();
-    if (viewer.stuffId === target.stuffId) return status;
+    if (isOneself(viewer, target)) return status;
     const pref =
       ShellApi.resolveSetting<string>(target, 'privacy.showStatus') ?? 'anyone';
     if (pref === 'anyone') return status;

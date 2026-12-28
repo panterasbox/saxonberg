@@ -28,6 +28,7 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** The terms' state, as the newest `post` / `withdraw` line says. */
 export type TermsState =
@@ -247,6 +248,9 @@ const CapitalLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/Standin
 const CapitalStandingsBase = Idea;
 
 export default class LedgerStandings extends CapitalStandingsBase {
+  /** Everybody's standing, folded in memory from the ledger. A circle reads it through `StandingLogic`; a line written there would be real. */
+  static boundaryRole: BoundaryRole = 'place';
+
   private readonly foldState = new LedgerFold();
 
   /** Residency veto — it holds the fold; a culled singleton would read zero. */

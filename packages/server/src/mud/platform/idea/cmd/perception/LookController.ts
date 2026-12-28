@@ -36,6 +36,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MixinApi } from '../../../../api/mixin';
 import { Postures } from '../../../../lib/slot/Postured';
 import { StuffApi } from '../../../../api/stuff';
+import { SecurityApi } from '../../../../api/security';
 import { ChattelApi } from '../../../../api/chattel';
 import { MessageApi } from '../../../../api/message';
 import { CardApi } from '../../../../api/card';
@@ -883,7 +884,8 @@ export default class LookController extends CommandController<LookModel> {
   /** One chip for a list segment — the thing as this viewer names it. */
   /** A thing's chip — the thing's own rule ({@link Stuff.chipFor}). */
   private itemOf(x: Stuff, actor: Stuff): SegmentItem {
-    return x.chipFor(actor);
+    // The owner of a thing in a circle may stand outside it; a name crosses.
+    return SecurityApi.projectAcross(x, undefined, () => x.chipFor(actor));
   }
 
   /**

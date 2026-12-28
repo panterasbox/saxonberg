@@ -10,6 +10,8 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
+import { stampTemplatePathForTest } from '../../../security/__tests__/test-setup';
+import Location from '../../../../platform/place/Location';
 import { MqlApi } from '../../../../api/mql';
 import { ContainmentApi } from '../../../../api/containment';
 import { ContainerMixin } from '../../../spatial/Container';
@@ -115,6 +117,19 @@ describe('sandbox-escape: lookup', () => {
       },
       { acting: { boundary: 'test' }, circleScope: OMNI_SCOPE }
     );
+  });
+
+  it('⭐ a place standing in a circle does not end a search of rows outside in the boundary\'s error', async () => {
+    const inside = (await ExecutionContextApi.runRootGuarded(
+      null, 'stage', () => StuffApi.create(() => new Location()), 'rethrow', { acting: { boundary: 'test' }, circleScope: SCOPE },
+    ))!;
+    stampTemplatePathForTest(inside, '/test/place/hall', true);
+    const own = await StuffApi.create(() => new TestActor());
+    // `goto` searches so; a place is asked for its details as it is scored.
+    const search = (): string[] =>
+      MqlApi.resolveMany('hall', { commandGiver: own as unknown as Stuff & CommandGiver, scope: '/test/**' }).stuff.map((x) => x.stuffId);
+    expect(search).not.toThrow();
+    expect(search()).not.toContain(inside.stuffId);
   });
 
   it('the backstop: a leaked reference still denies on dispatch', async () => {

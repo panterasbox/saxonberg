@@ -19,6 +19,7 @@ import { Stuff } from '../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../execution-context';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
+import { User } from '../../lib/identity/User';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import SandboxAvatar from '../../platform/agent/sandbox/SandboxAvatar';
 import { Events } from '../../lib/events';
@@ -84,9 +85,7 @@ async function makeRig(): Promise<{ avatar: Avatar; interactive: Interactive }> 
   avatar.setName('Crosser');
   const interactive = await StuffApi.create(
     () =>
-      new Interactive(`sock-${++sockSeq}`, `sess-${sockSeq}`, {
-        _id: 'u1',
-      } as never)
+      new Interactive(`sock-${++sockSeq}`, `sess-${sockSeq}`, Object.assign(new User(), { _id: 'u1' }))
   );
   interactive.transferTo(avatar);
   return { avatar, interactive };
@@ -233,7 +232,7 @@ describe('sandbox crossing', () => {
   it('multiplexing: every Interactive crosses, and crosses back', async () => {
     const { avatar, interactive } = await makeRig();
     const second = await StuffApi.create(
-      () => new Interactive('sock-x2', 'sess-x2', { _id: 'u1' } as never)
+      () => new Interactive('sock-x2', 'sess-x2', Object.assign(new User(), { _id: 'u1' }))
     );
     second.transferTo(avatar);
 
@@ -490,7 +489,7 @@ describe('sandbox crossing', () => {
 
     // A fresh socket reconnects inside the window.
     const fresh = await StuffApi.create(
-      () => new Interactive('sock-re', 'sess-re', { _id: 'u1' } as never)
+      () => new Interactive('sock-re', 'sess-re', Object.assign(new User(), { _id: 'u1' }))
     );
     // enter() needs a container — the entry room has one; also stub the
     // ceremony bits that need a live Application.

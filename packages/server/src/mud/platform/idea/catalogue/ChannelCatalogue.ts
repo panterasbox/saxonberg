@@ -1240,7 +1240,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   /** Does `who` ignore or block `other`? */
   private shuns(who: Stuff, other: Stuff): boolean {
-    return MixinApi.isContacts(who) && (who.ignores(other) || who.blocks(other));
+    if (!MixinApi.isContacts(who)) return false;
+    // Whom they have shut out is theirs to answer, whichever side of a circle each stands.
+    return SecurityApi.projectAcross(who, undefined, () => who.ignores(other) || who.blocks(other));
   }
 
   // --- Lifecycle: light / promote / anonymity -----------------------

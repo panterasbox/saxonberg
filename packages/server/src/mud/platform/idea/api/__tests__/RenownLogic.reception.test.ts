@@ -12,6 +12,7 @@ import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
+import { ExecutionContextApi } from '../../../../api/execution-context';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
@@ -165,6 +166,15 @@ describe('reception — once per utterance, once per listener per game day (audi
     utterance('c3', L1, L2);
     await flush();
     expect(await receptions()).toHaveLength(4);
+  });
+
+  it('⭐ being heard in a circle does not hold the pair out of the field\'s count: those rows go with the circle', async () => {
+    await bootRenown();
+    ExecutionContextApi.runRoot(null, 'in a circle', () => utterance('c1', L1), { acting: { system: 'test' }, circleScope: '/home/somebody' });
+    await flush();
+    utterance('c2', L1);
+    await flush();
+    expect(await receptions()).toHaveLength(2);
   });
 
   it('a batch whose write throws un-admits every listener in it', async () => {

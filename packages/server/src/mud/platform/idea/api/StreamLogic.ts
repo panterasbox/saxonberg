@@ -290,7 +290,8 @@ export class StreamLogic extends ApiLogic {
   /** See {@link StreamApi.tunedTargetsFor}. */
   @CallSecurity(StreamApiCallers)
   public async tunedTargetsFor(avatar: Avatar): Promise<RelayChannelRef[]> {
-    return (await requireRelay()).tunedChannelsFor(avatar.getPlayerId());
+    const relay = await requireRelay();
+    return SecurityApi.projectAcross(relay, undefined, () => relay.tunedChannelsFor(avatar.getPlayerId()), this);
   }
 
   /** See {@link StreamApi.whoTuned}. */

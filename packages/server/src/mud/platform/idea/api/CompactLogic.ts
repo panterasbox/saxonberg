@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
+import { SecurityApi } from "../../../api/security";
 import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
@@ -100,7 +101,7 @@ const ARCHIVIST = "/compact/offices/archivist";
  */
 async function accountOf(subject: Stuff): Promise<User | null> {
   if (PlayerApi.isAvatarStuff(subject)) {
-    const own = subject.getUser();
+    const own = SecurityApi.projectAcross(subject, undefined, () => subject.getUser());
     if (own) return own.anonymous ? null : own;
   }
   if (MixinApi.isHasInteractive(subject)) {
@@ -115,7 +116,9 @@ async function accountOf(subject: Stuff): Promise<User | null> {
 
 /** The account row that lists `playerId` (the live body's pointer first). */
 async function accountOfPlayer(playerId: string): Promise<User | null> {
-  const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  // Read across: asked from inside a circle, the body of record stands outside.
+  const body = PlayerApi.findAvatarByPlayerId(playerId);
+  const live = body && SecurityApi.projectAcross(body, undefined, () => body.getUser());
   if (live && !live.anonymous) return live;
   const [row] = await User.find<User>({ playerIds: playerId });
   return row ?? null;
@@ -313,6 +316,9 @@ async function designateImpl(
     const lock = await compactLockOf(current, `account:${String(user._id ?? "")}`);
     if (lock) return lock;
   }
+  // ⭐ Before the pointer moves, not at the save: the account object is the
+  // session's own and outlives a circle, where the save is refused.
+  SecurityApi.assertFieldMutation(subject, "designate");
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
@@ -715,6 +721,11 @@ export class CompactLogic extends ApiLogic {
     player: Stuff,
     path: string
   ): Promise<boolean> {
+    // An organization's chart stands in the field; who sits on it is a read.
+    return SecurityApi.projectAcross(null, undefined, () => this.sitsOn(player, path), this);
+  }
+
+  private async sitsOn(player: Stuff, path: string): Promise<boolean> {
     const committee = await committeeOfImpl(path);
     if (!committee) return false;
     if (committee.kind === "organization") {
@@ -753,6 +764,10 @@ export class CompactLogic extends ApiLogic {
   /** See {@link CompactApi.committeeMembersOf}. */
   @CallSecurity(CompactApiCallers)
   public async committeeMembersOf(path: string): Promise<Stuff[]> {
+    return SecurityApi.projectAcross(null, undefined, () => this.membersOn(path), this);
+  }
+
+  private async membersOn(path: string): Promise<Stuff[]> {
     const committee = await committeeOfImpl(path);
     if (!committee) return [];
     if (committee.kind === "organization") {

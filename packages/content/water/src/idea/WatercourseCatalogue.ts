@@ -109,6 +109,7 @@ import Watercourse, {
   type WatercourseSite,
 } from './Watercourse';
 import { WATER_PARAMETERS, type WaterState } from '@saxonberg/server/mud/lib/species/Habitat';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /**
  * The catalogue singleton's own template path. Its row ships with this
@@ -435,6 +436,9 @@ export interface LinePlace {
 }
 
 export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
+  /** The live rivers: what is running, held and dammed is the world's own. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /**
    * ⭐ **The rows the drainage is compiled from — kept** (sweep-2, the five
    * caches): the watercourses, and the localities whose catchments feed

@@ -12,6 +12,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   BeliefStoreMixin,
+  DISCOVERY,
   RECOGNITION,
   REGARD,
 } from '../BeliefStore';
@@ -184,6 +185,26 @@ describe('belief persistence (the mixin viewer face)', () => {
     await Viewer.hydrateFromSource(next as never);
     expect(next.knownNameOf('/obj/npc/tolla')).toBe('Tolla');
     expect(store.size).toBe(1);
+  });
+
+  it('⭐ a body that waited while another lived reads what it learned and what it forgot, and keeps its own', async () => {
+    const own = makeViewerAt();
+    registerReferent('/obj/npc/tolla');
+    registerReferent('/obj/npc/remy');
+    registerReferent('/obj/npc/wren');
+    own.know(RECOGNITION, '/obj/npc/remy', { knownAs: 'Remy' });
+    own.know(DISCOVERY, '/obj/npc/wren', { found: true });
+    await flush();
+    // The body worn in the circle: the same person, at another body.
+    const worn = makeStuffAtPath(() => new Viewer(), '/platform/agent/sandbox/SandboxAvatar', own.getIdentityPath()!);
+    await Viewer.hydrateFromSource(worn);
+    worn.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
+    worn.forget(RECOGNITION, '/obj/npc/remy');
+    expect(own.recall(RECOGNITION, '/obj/npc/tolla')).toBeNull();
+    await own.rereadBeliefs();
+    expect(own.recall(RECOGNITION, '/obj/npc/tolla')?.knownAs).toBe('Tolla');
+    expect(own.recall(RECOGNITION, '/obj/npc/remy')).toBeNull();
+    expect(own.recall(DISCOVERY, '/obj/npc/wren')?.payload.found, 'never on record, so never lost').toBe(true);
   });
 
   it('forget deletes the persisted record', async () => {

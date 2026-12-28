@@ -18,6 +18,8 @@ import { StuffApi } from '../../../../api/stuff';
 import { ShadowApi } from '../../../../api/shadow';
 import { EventApi } from '../../../../api/event';
 import { AppApi } from '../../../../api/app';
+import { CompactApi } from '../../../../api/compact';
+import { PlayerApi } from '../../../../api/player';
 import { StandingApi } from '../../../../api/standing';
 import { ContainmentApi } from '../../../../api/containment';
 import { ExecutionContextApi, OMNI_SCOPE } from '../../../../api/execution-context';
@@ -31,7 +33,7 @@ import PingController from '../../../../platform/idea/cmd/system/PingController'
 import Interactive from '../../../../platform/idea/Interactive';
 import Avatar from '../../../../platform/agent/PrimaryAvatar';
 import Location from '../../../../platform/place/Location';
-import { makeStuffAtPath, seedKernelContentStore } from '../../../security/__tests__/test-setup';
+import { asModule, makeStuffAtPath, seedKernelContentStore } from '../../../security/__tests__/test-setup';
 
 // A crossing runs a whole session ceremony (see crossing.escape.test.ts).
 vi.setConfig({ testTimeout: 30_000 });
@@ -129,6 +131,43 @@ describe('sandbox-escape: play', () => {
     expect(vessel.isDestroyed()).toBe(true);
     expect((interactive.getHolder() as unknown as Stuff).stuffId).toBe(avatar.stuffId);
     expect([...sent]).toEqual([['typed', 'ok']]);
+  });
+
+  it('⭐ the body worn in a circle is its player\'s account: what an account may not do, it may not do from in there', async () => {
+    const outside = avatar.moderationSubject().key;
+    expect(outside).toBe('account:acct');
+    await SandboxApi.enter(avatar);
+    const vessel = interactive.getHolder() as unknown as Avatar;
+    // A mute is kept by the account; keyed as a guest, the vessel walked past it.
+    expect(ExecutionContextApi.runRoot(vessel, 'ask', () => vessel.moderationSubject().key, { acting: { actor: vessel }, circleScope: SCOPE })).toBe(outside);
+  });
+
+  it('⭐ a refused save leaves nothing behind: the account object is the session\'s, and outlives the circle', async () => {
+    const user = avatar.getUser()!;
+    Object.assign(user, { playerIds: [PLAYER, 'second'], compactPlayerId: PLAYER });
+    vi.spyOn(PlayerApi, 'nameInFullOf').mockResolvedValue('Second');
+    await SandboxApi.enter(avatar);
+    const vessel = interactive.getHolder() as unknown as Avatar;
+    await expect(
+      asModule('/platform/idea/cmd/author/player/PlayerCompactController', () => {
+        ExecutionContextApi.establishCircleScope(SCOPE);
+        return CompactApi.designateCompactCharacter(vessel, 'second');
+      }),
+    ).rejects.toThrow(/field-visible/);
+    expect(user.compactCharacterId()).toBe(PLAYER);
+  });
+
+  it('⭐ an act the edge stops is refused in words, and the edge\'s own text is never read', async () => {
+    const far = makeStuffAtPath(() => new Location(), '/test/place/far');
+    vi.spyOn(PingController.prototype, 'execute').mockImplementation(async () => { far.getPresentation(); far.getContents(); });
+    const said: Array<{ status: string; notes: unknown }> = [];
+    vi.spyOn(Interactive.prototype, 'sendEnvelope').mockImplementation((e) => {
+      if (e.type === 'dispatch-response') said.push(e.outcome as never);
+    });
+    await SandboxApi.enter(avatar);
+    expect(await type('ping')).toBe('declined');
+    expect(said.at(-1)?.notes).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'inside-circle' }));
+    expect(JSON.stringify(said)).not.toMatch(/sandbox boundary/);
   });
 
   it('an act finishing under the system\'s own root is still its player\'s play', () => {

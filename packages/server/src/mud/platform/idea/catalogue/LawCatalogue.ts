@@ -45,6 +45,7 @@ import {
   type TropePays,
 } from '../../../lib/governance/Law';
 import { SOIL_BANDS, type SoilBand } from '../../../lib/cleanliness/Soilable';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** The Compact's laws root — the legislature body's `laws:`. */
 const COMPACT_LAWS = '/compact/law';
@@ -93,6 +94,9 @@ interface LawIndex {
 }
 
 export default class LawCatalogue extends DocumentCatalogue<Law> {
+  /** The law is public reference data; the only writer is a certified bill's document. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   protected readonly kind = 'law';
 
   /** The Compact's index, built on first use; null once forgotten. */

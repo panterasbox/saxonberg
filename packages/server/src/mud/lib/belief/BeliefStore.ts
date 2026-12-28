@@ -421,6 +421,12 @@ export interface BeliefStore {
   loadBelief(record: BeliefRecord): void;
   /** Drop the whole in-memory working set (persistence evict). */
   clearBeliefs(): void;
+  /**
+   * ⭐ Know now what this person's own record says: another of their bodies
+   * has been living their life. What was learned or forgotten there replaces
+   * what this body held; a write of its own still on the way stands.
+   */
+  rereadBeliefs(): Promise<void>;
 }
 
 /* ────────── the per-record persistence (module-private) ──────────
@@ -516,11 +522,12 @@ const personsRows = new SerialQueue();
  * declared hydration source the clone pipeline drives at mint.
  *
  * Returns how many records landed, so the source hook can report an
- * honest outcome without a second query.
+ * honest outcome without a second query — or `null` for a host whose memory
+ * is not kept there.
  */
-async function loadFromCollection(host: Stuff): Promise<number> {
+async function loadFromCollection(host: Stuff): Promise<number | null> {
   const viewerId = viewerKey(host);
-  if (!viewerId) return 0;
+  if (!viewerId) return null;
   const docs = await personsRows.run(viewerId, () => BeliefDocument.find({ viewerId }));
   const self = host as unknown as BeliefStore;
   for (const doc of docs) self.loadBelief(doc.toRecord());
@@ -904,6 +911,19 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     clearBeliefs(): void {
       this._beliefs.clear();
+    }
+
+    async rereadBeliefs(): Promise<void> {
+      if (!persistenceActive()) return;
+      const held = this.learnedBeliefs();
+      if ((await loadFromCollection(this as unknown as Stuff)) === null) return;
+      // Still the record held before: it is not on the person's record any more.
+      // (What was never worth a row — a thing found — was never on it.)
+      for (const record of held) {
+        const key = keyOf(record.realm, record.referent);
+        if (this._beliefs.get(key) === record) this._beliefs.delete(key);
+      }
+      for (const record of this._unwritten) this._beliefs.set(keyOf(record.realm, record.referent), record);
     }
 
     /**

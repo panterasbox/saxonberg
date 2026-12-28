@@ -114,6 +114,7 @@ import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
 import SunSource from '../thing/SunSource';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The catalogue singleton's own template path — its row ships with the pack. */
 export const GRID_CATALOGUE_PATH = '/system/energy/idea/GridCatalogue';
@@ -238,6 +239,9 @@ export default class GridCatalogue
   extends Idea
   implements StreetLightingSupply, SupplyReporting
 {
+  /** The live grid: cuts, sheds and dispatch are the world's own, kept in memory and booked from it. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /**
    * ⭐ **The rows the grid is compiled from — kept** (sweep-2, the five
    * caches): every row under a `/idea/grid/` branch, any root (a city's

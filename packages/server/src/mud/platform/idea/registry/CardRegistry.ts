@@ -80,6 +80,7 @@ import {
   SubscriptionApi,
   resolveFieldSet,
 } from '../../../api/subscription';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /**
  * Admits the Api facade, the `CardLogic` singleton — by template path
@@ -302,6 +303,9 @@ function steadyProse(prose: Mml, holder: Parameters<Mml['toString']>[0]): string
 }
 
 export default class CardRegistry extends CardRegistryBase {
+  /** A connection's own cards, kept in memory by its socket: plumbing, never saved, never another person's. */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
   /** The ONE recurring sweep handle — retained so re-install is a no-op. */
   private sweepHandle: ScheduleHandle | null = null;
 

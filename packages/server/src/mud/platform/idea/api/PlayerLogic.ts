@@ -357,7 +357,7 @@ export class PlayerLogic extends ApiLogic {
       name,
       bodiesUnder('').map((a) => ({
         value: a,
-        keywords: [a.getName() ?? '', a.getPresentation()].filter((k) => k !== '').map((k) => k.toLowerCase()),
+        keywords: [SecurityApi.projectAcross(a, undefined, () => a.getName()) ?? '', a.getPresentation()].filter((k) => k !== '').map((k) => k.toLowerCase()),
         title: a.getPresentation(),
       })),
     );
@@ -430,7 +430,7 @@ export class PlayerLogic extends ApiLogic {
   @CallSecurity(PlayerApiCallers)
   public async nameInFullOf(playerId: string): Promise<string | null> {
     const live = this.findAvatarByPlayerId(playerId);
-    if (live) return live.getNameInFull() || null;
+    if (live) return SecurityApi.projectAcross(live, undefined, () => live.getNameInFull()) || null;
     const view = await PersistableApi.storedViewOf(`${AVATAR_IDENTITY_PREFIX}${playerId}`, [
       [Mixins.Named, 'name'],
       [Mixins.Named, 'surname'],

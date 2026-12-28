@@ -47,6 +47,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { User } from '../../../lib/identity/User';
 import { PlayerApi } from '../../../api/player';
 import { StuffApi } from '../../../api/stuff';
+import { SecurityApi } from '../../../api/security';
 import OfficeCatalogue from '../catalogue/OfficeCatalogue';
 import type BodyCatalogue from '../catalogue/BodyCatalogue';
 import type { Body } from '../../../lib/governance/Body';
@@ -558,7 +559,10 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   private async founderAccount(): Promise<User | null> {
     if (this.founderUserId !== null) {
       for (const playerId of this.founderPlayerIds) {
-        const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+        // Read across: a permission asked in a circle ends here when the
+        // founder is in the world.
+        const body = PlayerApi.findAvatarByPlayerId(playerId);
+        const live = body && SecurityApi.projectAcross(body, undefined, () => body.getUser());
         if (live && !live.anonymous && String(live._id) === this.founderUserId) {
           return this.remember(live);
         }

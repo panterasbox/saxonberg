@@ -46,14 +46,22 @@
  *    `_registerBoundaryExemptBase`. This is the ratchet that stops the
  *    patchwork growing back, which is the actual failure mode: the
  *    lists were not wrong, they were *unbounded*.
- * 4. **The vocabulary is read out of its own source**, by text — never
+ * 4. ⭐ **A holder says what it is** (sweep-2 review, #378). A registry, a
+ *    catalogue, a subscription source, a standings singleton or a pack's
+ *    ledger declares its role ITSELF, `place` included. Unmarked fails
+ *    closed, which is safe and silent: a dozen of them were built that way
+ *    and took `look`, `help`, `who` and `score` out of every circle. A base
+ *    class's declaration does not count — a new holder would inherit an
+ *    answer nobody gave.
+ * 5. **The vocabulary is read out of its own source**, by text — never
  *    copied here. Copying is how a gate silently stops matching (the
  *    `lint:blessed-bands` lesson).
  */
 
 import { readFileSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
-import { MUD, packSources, packSrcFiles } from "./pack-roots";
+import { basename } from "path";
+import { MUD, packSources, packSrcFiles, stripComments } from "./pack-roots";
 
 const EXIT_ON_FINDINGS = true; // CI-gating
 
@@ -77,6 +85,58 @@ export interface RoleDeclaration {
   cls: string;
   role: string;
 }
+
+/** The kernel folders whose every class holds something the whole world asks. */
+const HOLDER_FOLDER = /\/platform\/idea\/(?:catalogue|registry|source|standings)\/[^/]+\.ts$/;
+/** Everywhere else an Idea may live (a pack's, or the kernel's flat ones): never a controller or an Api's logic. */
+const IDEA_FILE = /\/(?:platform|src)\/idea\/(?!(?:cmd|api)\/)(?:[\w-]+\/)*[\w-]+\.ts$/;
+/** …where a holder is known by its name, or by what it is made of. */
+const HOLDER_NAME = /(?:Registry|Catalogue|Register|Projection|Standings|Source|Ledger)$/;
+const HOLDER_BASE = /\b(?:RegistrarMixin|SubscriptionSourceMixin|WayIndexMixin|DocumentCatalogue)\b/;
+
+/**
+ * ⭐ Every holder in `files` whose own body states no role (rule 4). The class
+ * a row names is the module's default export, else the one named for its file.
+ */
+export function undeclaredHolders(files: ReadonlyArray<{ file: string; src: string }>): Array<{ file: string; cls: string }> {
+  const out: Array<{ file: string; cls: string }> = [];
+  for (const { file, src } of files) {
+    const inFolder = HOLDER_FOLDER.test(file);
+    if (!inFolder && !IDEA_FILE.test(file)) continue;
+    const text = stripComments(src);
+    const own = basename(file, ".ts");
+    const heads = [...text.matchAll(/^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(\w+)([^{]*)\{/gm)];
+    const head = heads.find((h) => /\bdefault\b/.test(h[0])) ?? heads.find((h) => h[1] === own);
+    if (!head) continue;
+    if (!inFolder && !HOLDER_NAME.test(head[1]!) && !HOLDER_BASE.test(head[2]!)) continue;
+    const from = head.index! + head[0].length;
+    const next = heads.find((h) => h.index! > from)?.index ?? text.length;
+    if (!/^\s*static\s+boundaryRole\b[^=;]*=\s*['"]/m.test(text.slice(from, next))) out.push({ file, cls: head[1]! });
+  }
+  return out;
+}
+
+/** Every module of the kernel and of every pack, with its text. */
+function everyModule(): Array<{ file: string; src: string }> {
+  const files: string[] = [...packSrcFiles(MUD)];
+  for (const pack of packSources()) {
+    if (existsSync(pack.srcDir)) files.push(...packSrcFiles(pack.srcDir));
+  }
+  return files.filter((f) => !f.includes("__tests__")).map((file) => ({ file, src: readFileSync(file, "utf8") }));
+}
+
+/**
+ * ⚠ The census could not read a double-quoted value until the sweep-2 review,
+ * and these four had been written that way: `commons` all along, never
+ * counted. Counting them is a rise of the ceiling nobody has been asked for,
+ * so they are named instead. The list only shrinks; a fifth is counted.
+ */
+const NEVER_COUNTED: ReadonlySet<string> = new Set([
+  "AppStore",
+  "JointCatalogue",
+  "OperationCatalogue",
+  "ProgramCatalogue",
+]);
 
 /** The legal values, read out of the vocabulary module's own source. */
 export function legalRoles(): string[] {
@@ -108,7 +168,7 @@ export function scanDeclarations(): RoleDeclaration[] {
     for (const line of src.split("\n")) {
       const c = /\bclass\s+(\w+)/.exec(line);
       if (c) cls = c[1]!;
-      const d = /static\s+boundaryRole[^=]*=\s*'([^']*)'/.exec(line);
+      const d = /static\s+boundaryRole[^=]*=\s*['"]([^'"]*)['"]/.exec(line);
       if (d) out.push({ file, cls, role: d[1]! });
     }
   }
@@ -132,7 +192,7 @@ function main(): void {
   }
 
   // 2 — the commons ceiling
-  const commons = decls.filter((d) => d.role === "commons");
+  const commons = decls.filter((d) => d.role === "commons" && !NEVER_COUNTED.has(d.cls));
   if (commons.length > COMMONS_CEILING) {
     findings.push(
       `${commons.length} classes declare boundaryRole 'commons'; the measured ` +
@@ -151,6 +211,18 @@ function main(): void {
         `COMMONS_CEILING is ${COMMONS_CEILING} — a padded ceiling is a hole ` +
         `in the ratchet. Lower it to ${commons.length} in the same commit as ` +
         `the removal.`,
+    );
+  }
+
+  // 4 — a holder says what it is
+  for (const h of undeclaredHolders(everyModule())) {
+    findings.push(
+      `${h.cls} (${h.file}) holds something the whole world asks and does not ` +
+        `say what it is to a sandbox circle. State \`static boundaryRole\` in ` +
+        `its own body: 'commons' for reference data nothing a player types ` +
+        `changes, 'infrastructure' for plumbing no act writes the world ` +
+        `through, 'place' for anything else (read it from a circle through ` +
+        `SecurityApi.projectAcross). See docs/subsystems/sandbox.md.`,
     );
   }
 
@@ -207,7 +279,8 @@ function main(): void {
       .join(", ");
     console.log(
       `check-boundary-roles: ${decls.length} declaration(s) — ${census} ` +
-        `(commons ceiling ${COMMONS_CEILING}); no central list.`,
+        `(commons ceiling ${COMMONS_CEILING}; ${NEVER_COUNTED.size} commons written before the census could read them, not counted); ` +
+        `every holder declares its own; no central list.`,
     );
     return;
   }
@@ -216,4 +289,4 @@ function main(): void {
   if (EXIT_ON_FINDINGS) process.exit(1);
 }
 
-main();
+if (process.argv[1] && /check-boundary-roles\.ts$/.test(process.argv[1])) main();

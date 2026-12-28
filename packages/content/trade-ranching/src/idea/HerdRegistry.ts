@@ -81,6 +81,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /**
  * Where the register lives in the path-addressed document tree.
@@ -327,6 +328,9 @@ export interface HeadSampleOverlay {
 const MINUTES_PER_GAME_DAY = 1440;
 
 export default class HerdRegistry extends RegistrarMixin(Idea) {
+  /** Real herds, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /**
    * ⭐⭐ **The three declarations that used to be kernel constants.**
    *

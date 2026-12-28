@@ -90,6 +90,7 @@ const lounge = { isPlace: () => true, getTemplatePath: () => '/test/ground/place
 function makeViewer(): Stuff {
   return {
     stuffId: 'v1',
+    getIdentityPath: () => null,
     recognizes: () => recognizedNow,
     regardFor: () => 0,
     allContacts: () => [],

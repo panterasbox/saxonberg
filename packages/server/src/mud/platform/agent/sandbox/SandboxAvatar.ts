@@ -40,6 +40,7 @@
 
 import Avatar, { type AvatarInitContext } from '../../../lib/character/Avatar';
 import { SandboxApi } from '../../../api/sandbox';
+import type { User } from '../../../lib/identity/User';
 
 /** Init context for a wire body: the projected identity. */
 export interface SandboxAvatarInitContext extends AvatarInitContext {
@@ -74,6 +75,17 @@ export default class SandboxAvatar extends Avatar {
    * no longer stamps; the inherited method was always what the ledgers
    * read.
    */
+
+  /**
+   * ⭐ Whose account this body is: the one on the line driving it. Without an
+   * answer an account's mute did not hold in a circle — moderation keys a body
+   * with no account as a guest — and a line said in there reaches everybody
+   * outside; a vote, the court and the tokens each called the player a guest.
+   */
+  public override getUser(): User | undefined {
+    const [line] = this.getInteractives();
+    return super.getUser() ?? line?.getUser();
+  }
 
   /** A vessel persists nothing — the guest gate, verbatim. */
   public override shouldPersist(): boolean {

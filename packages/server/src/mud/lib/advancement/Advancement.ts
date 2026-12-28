@@ -41,6 +41,7 @@ import {
 } from "./CompetenceBand";
 import { WorldClockApi } from "../../api/worldclock";
 import { ExecutionContextApi } from "../../api/execution-context";
+import { SecurityApi } from "../../api/security";
 import { PersistApi } from "../../api/persist";
 import { MixinApi } from "../../api/mixin";
 import { AccessApi } from "../../api/access";
@@ -211,6 +212,11 @@ function catalogue(): {
  * is stored and nothing is appended.
  */
 function withConditioning(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
+  // A person's stocks are their own body's, which stands outside a circle.
+  return SecurityApi.projectAcross(owner, undefined, () => conditioned(owner, rows));
+}
+
+function conditioned(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
   if (!MixinApi.isExerting(owner) || !MixinApi.isReserved(owner)) {
     return rows;
   }
@@ -893,6 +899,14 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       const key = ownerKeyOf(this as unknown as Stuff);
       if (key === null || digestCache.has(key)) return;
       await digestCache.refresh(key);
+    }
+
+    /** What was learned in a circle was learned there: its figures go with the body that wore it. */
+    public onDestruct(): void {
+      const circle = (this as unknown as Stuff).getCircleScope();
+      const key = ownerKeyOf(this as unknown as Stuff);
+      if (circle !== null && key !== null) for (const cache of [practisingCache, digestCache]) cache.forget(key, circle);
+      super.onDestruct();
     }
   }
   return AdvancementMixin;

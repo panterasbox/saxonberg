@@ -67,6 +67,7 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { Stuff, EvictionContext } from '../../lib/stuff/Stuff';
 import type { VetoResult } from '../../lib/errors';
 import type { FieldMeta } from '../../lib/mixin';
+import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 
 /** The document kind a ship register writes (declared at `/platform/kinds/harbor/ship`). */
 export const SHIP_ENTRY_KIND = 'ship';
@@ -107,6 +108,9 @@ const FromTheShipItself = SecurityPolicies.AllOf(
 );
 
 export default class ShipRegister extends RegistrarMixin(Idea) {
+  /** Whose ship is whose, saved as real documents: a circle may not enter one, nor ask past the boundary. */
+  static boundaryRole: BoundaryRole = 'place';
+
   static fieldMeta: FieldMeta = {
     government: { persistent: true, authorable: true },
   };

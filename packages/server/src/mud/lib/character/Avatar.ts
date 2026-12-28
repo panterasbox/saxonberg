@@ -796,7 +796,7 @@ export default abstract class Avatar extends AvatarBase {
    */
   public getAccountSubjects(): AccountSubjects | undefined {
     // The account's own read — the roster asks it with no body (#303).
-    return this.user?.accountSubjects();
+    return this.getUser()?.accountSubjects();
   }
 
 

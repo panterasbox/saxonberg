@@ -21,6 +21,7 @@ import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import type { SenseChannel } from '../../../lib/description/Perceiver';
 import { StuffApi } from '../../../api/stuff';
+import { SecurityApi } from '../../../api/security';
 import { SpeciesApi } from '../../../api/species';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -1053,6 +1054,11 @@ function perceivesImpl(
   attention?: number,
   lens = true,
 ): boolean {
+  // Whoever looks may stand across a circle's edge from the act that asks.
+  return SecurityApi.projectAcross(viewer, undefined, () => perceivesHere(viewer, target, attention, lens));
+}
+
+function perceivesHere(viewer: Stuff, target: Stuff, attention: number | undefined, lens: boolean): boolean {
   if (lens && lensAdmits(viewer, target)) return true; // rule 0
   if (onBodyOf(viewer, target)) return true; // rule 1
   if (!holdersAdmit(viewer, target)) return false; // rule 2

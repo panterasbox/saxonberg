@@ -939,7 +939,7 @@ export class StuffApi {
     }
     const chain = new Set(this.#establishing.getStore() ?? []);
     chain.add(path);
-    const p = this.#establishing.run(chain, () => this.clone<T>(path, context)
+    const p = this.#establishing.run(chain, () => this.#asItsPlaces(path, () => this.clone<T>(path, context)
       .then(async (inst) => {
         // A persistable SINGLETON's establishing context is this call:
         // one instance per template path, so its record is keyed by
@@ -987,7 +987,7 @@ export class StuffApi {
       })
       .finally(() => {
         this.#pendingSingletons.delete(path);
-      }));
+      })));
     this.#pendingSingletons.set(path, p as Promise<Stuff>);
     return p;
   }
@@ -1333,7 +1333,7 @@ export class StuffApi {
     // a path). Stamp the path on the raw slot, then insert into
     // byTemplatePath so the instance is MQL-addressable and a `dest`
     // empties the bucket for re-creation.
-    const raw = this.#createSyncCore(factory);
+    const raw = this.#asItsPlaces(path, () => this.#createSyncCore(factory));
     Stuff._stampTemplatePath(raw, path);
     this._reindexTemplatePath(raw, null, path);
     StuffApi.#reportKept(raw);
@@ -1496,6 +1496,25 @@ export class StuffApi {
         `'${host.getTemplatePath() ?? host.stuffId}'. The host cannot ` +
         `enter the world without its remembered state.`
     );
+  }
+
+  /**
+   * ⭐ A singleton belongs to its PATH, not to whoever asked first. Minted
+   * from inside a circle for a path outside it, it was stamped the circle's —
+   * and it is the world's one instance, so everybody in the field was refused
+   * it until the server restarted (one visitor's first `analyze` could take a
+   * channel from the whole world). So it is stood up as the system stands
+   * anything up; what the circle may then do with it is the boundary's to say,
+   * exactly as if it had been standing already. The circle's own paths stay
+   * the circle's.
+   */
+  static #asItsPlaces<R>(path: string, mint: () => R): R {
+    const scope = ExecutionContextApi.getCircleScope();
+    if (scope === null || scope === OMNI_SCOPE || path === scope || path.startsWith(`${scope}/`)) return mint();
+    return ExecutionContextApi.runRoot(StuffApi, 'singleton.stand', mint, {
+      acting: { system: 'sandbox' },
+      circleScope: OMNI_SCOPE,
+    });
   }
 
   /**

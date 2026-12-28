@@ -339,7 +339,9 @@ export class StandingApi {
       // need. ⚠ In a root of this Api's own — the boot readies needs from
       // `StuffApi.ready`'s frame, which the logic's `StandingApi` gate refuses
       // (the W13 drive's first boot died on it).
-      if (!fold.isWarm()) {
+      // Read across: the first to need this Api again (after a reload) may be
+      // standing in a circle, and the fold is the field's.
+      if (!SecurityApi.projectAcross(fold, undefined, () => fold.isWarm(), StandingApi)) {
         await ExecutionContextApi.runRoot(StandingApi, 'standing.boot', () => ledgerLogic().recompute(), {
           acting: { system: 'capital' },
         });

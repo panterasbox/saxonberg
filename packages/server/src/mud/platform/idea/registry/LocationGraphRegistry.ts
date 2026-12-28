@@ -56,6 +56,7 @@ import {
 } from '../../../lib/place/GraphInvariants';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** Only the logic singleton may drive the registry. */
 const NavigationLogicOnly = SecurityPolicies.FromTemplate(
@@ -82,6 +83,9 @@ interface SkylineMark {
 type ClassKind = 'place' | 'kind' | 'warren' | 'other';
 
 export default class LocationGraphRegistry extends Idea {
+  /** The map of the real world, saved. A circle reads it through `NavigationLogic.onRecord`; what writes it stays refused there. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /** The generation the last successful rebuild stamped. */
   private generation = 0;
 

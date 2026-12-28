@@ -12,6 +12,7 @@ import '../../../../../test-bootstrap';
 import { asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
+import { ExecutionContextApi } from '../../../../api/execution-context';
 import { PersistApi } from '../../../../api/persist';
 import { SoulApi } from '../../../../api/soul';
 import { Emote } from '../../../../lib/social/Emote';
@@ -173,6 +174,20 @@ describe('RenownLogic — the pass scores who changed; decay is read', () => {
     const spy = vi.spyOn(PersistApi, 'saveMany');
     await RenownApi.recompute();
     expect(new Set(spy.mock.calls.flatMap(([, w]) => w.map((x) => x.doc.subject)))).toEqual(new Set([B]));
+  });
+
+  it('⭐ 7 — a pass asked for inside a circle is not made: the field\'s memory stays, and the next pass still owes it', async () => {
+    const before = reads();
+    await react(B, 'cheer', game(), ['public'], TOWN);
+    const find = vi.spyOn(PersistApi, 'find');
+    await ExecutionContextApi.runRoot(null, 'in a circle', () => RenownApi.recompute(), {
+      acting: { system: 'test' },
+      circleScope: '/home/somebody',
+    });
+    expect(find).not.toHaveBeenCalled();
+    expect(reads()).toEqual(before);
+    await RenownApi.recompute();
+    expect(reads()).not.toEqual(before);
   });
 
   it('a stored row carries its three sums, and a restart reads them back', async () => {

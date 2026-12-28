@@ -59,6 +59,7 @@ import type { RoutePlan, TravelProfileSpec } from '@saxonberg/server/mud/api/nav
 import type { ActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import { Expanse } from '@saxonberg/server/mud/lib/expanse/Expanse';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The catalogue singleton's own template path. */
 export const LANE_CATALOGUE_PATH = '/system/transport/idea/LaneCatalogue';
@@ -152,6 +153,9 @@ export type JourneyRefusal =
     >;
 
 export default class LaneCatalogue extends WayIndexMixin(Idea) {
+  /** An index of real roads that hands out the live places on them. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /** `null` until the first read; the load promise once one is running. */
   private loading: Promise<CompiledIndex> | null = null;
 

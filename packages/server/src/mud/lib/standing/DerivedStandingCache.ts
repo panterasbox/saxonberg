@@ -37,7 +37,15 @@
  *
  * Each ledger keeps it fresh from then on by calling `refresh()` right
  * after it persists a row.
+ *
+ * ⭐ **A circle has its own figures** (sweep-2 review). Its ledger rows are
+ * read there beside the field's and discarded with it, so a fold made inside
+ * is another answer to the same subject: kept under the subject alone, an
+ * hour's practice in a circle stayed on the player's card, and in every sync
+ * read of their skill, after they walked out. {@link forget} drops them.
  */
+
+import { ExecutionContextApi, OMNI_SCOPE } from '../../api/execution-context';
 
 export class DerivedStandingCache<T> {
   /**
@@ -79,7 +87,8 @@ export class DerivedStandingCache<T> {
    * fold; the value arrives on the next re-resolve.
    */
   public get(subject: string): T | undefined {
-    if (this.values.has(subject)) return this.values.get(subject);
+    const key = DerivedStandingCache.keyFor(subject);
+    if (this.values.has(key)) return this.values.get(key);
     this.scheduleWarm(subject);
     return undefined;
   }
@@ -90,18 +99,30 @@ export class DerivedStandingCache<T> {
    * decide whether it must await a fold before a sync read.
    */
   public has(subject: string): boolean {
-    return this.values.has(subject);
+    return this.values.has(DerivedStandingCache.keyFor(subject));
   }
 
   /** Replace a subject's value and notify. Called on ledger append. */
   public async refresh(subject: string): Promise<void> {
+    const key = DerivedStandingCache.keyFor(subject);
     try {
-      this.values.set(subject, await this.fold(subject));
+      this.values.set(key, await this.fold(subject));
       this.onWarm(subject);
     } catch {
       // A ledger read that fails leaves the previous value in place.
       // Dropping to a stale figure beats replacing it with a wrong one.
     }
+  }
+
+  /** Drop what `subject` was found to be inside `circle`: its rows are gone with it. */
+  public forget(subject: string, circle: string): void {
+    this.values.delete(`${circle}|${subject}`);
+  }
+
+  /** Whose figure this is, and on which side of a circle's edge it is asked. */
+  private static keyFor(subject: string): string {
+    const scope = ExecutionContextApi.getCircleScope();
+    return scope === null || scope === OMNI_SCOPE ? subject : `${scope}|${subject}`;
   }
 
   /** Drop everything — HMR, tests, and the world-reset path. */
@@ -111,18 +132,19 @@ export class DerivedStandingCache<T> {
   }
 
   private scheduleWarm(subject: string): void {
-    if (this.inFlight.has(subject)) return;
-    this.inFlight.add(subject);
+    const key = DerivedStandingCache.keyFor(subject);
+    if (this.inFlight.has(key)) return;
+    this.inFlight.add(key);
     void this.fold(subject)
       .then((v) => {
-        this.values.set(subject, v);
+        this.values.set(key, v);
         this.onWarm(subject);
       })
       .catch(() => {
         // Leave the subject un-cached; the next read retries.
       })
       .finally(() => {
-        this.inFlight.delete(subject);
+        this.inFlight.delete(key);
       });
   }
 }

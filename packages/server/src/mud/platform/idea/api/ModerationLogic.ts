@@ -295,7 +295,13 @@ async function organizationAt(path: string): Promise<Stuff | null> {
  * ⚠ It is the one read where holding an appointing authority does a
  * position's work — and only because the row says so (`exOfficio`).
  */
-async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
+function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
+  // The organizations stand in the field; what a seat there grants is a read,
+  // asked from inside a circle like anywhere else.
+  return SecurityApi.projectAcross(null, undefined, () => grantsRead(actor));
+}
+
+async function grantsRead(actor: Stuff): Promise<ModerationGrant[]> {
   const out: ModerationGrant[] = [];
   const seen = new Set<string>();
   const push = (path: string, position: Position, label = seatLabelOf(position)): void => {

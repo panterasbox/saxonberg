@@ -16,6 +16,7 @@ import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { PersistApi } from '../../../api/persist';
 import { StuffApi } from '../../../api/stuff';
+import { SecurityApi } from '../../../api/security';
 import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
 import { DocumentApi } from '../../../api/document';
@@ -93,7 +94,15 @@ function foldOrNull(): LedgerFold | null {
   const standings = StuffApi.findByTemplatePath<LedgerStandings>(STANDINGS_PATH);
   if (!standings) return null;
   if (kept?.standings === standings) return kept.fold;
-  kept = { standings, fold: standings.getFold() };
+  // Read across: the first to ask after a reload of this module may be
+  // standing in a circle, and everybody's standing is in the field.
+  const fold = SecurityApi.projectAcross(
+    standings,
+    undefined,
+    () => standings.getFold(),
+    StuffApi.findByTemplatePath('/platform/idea/api/standing') ?? undefined,
+  );
+  kept = { standings, fold };
   return kept.fold;
 }
 
@@ -1051,7 +1060,8 @@ async function accountOfCharacter(identity: string): Promise<User | null> {
   if (!identity.startsWith(AVATAR_IDENTITY_PREFIX)) return null;
   const playerId = identity.slice(AVATAR_IDENTITY_PREFIX.length);
   if (!playerId) return null;
-  const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  const body = PlayerApi.findAvatarByPlayerId(playerId);
+  const live = body && SecurityApi.projectAcross(body, undefined, () => body.getUser());
   if (live) return live.anonymous ? null : live;
   return (await User.find<User>({ playerIds: playerId }))[0] ?? null;
 }

@@ -24,10 +24,14 @@ import { Events } from '../../../lib/events';
 import { StuffApi } from '../../../api/stuff';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 const LaborStandingsBase = Idea;
 
 export default class LaborStandings extends LaborStandingsBase {
+  /** Holds the play log's session subscriptions; nothing asks it anything. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /** Residency veto — it holds the lock's claim; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };

@@ -486,6 +486,9 @@ async function exitImpl(wireBody: Avatar): Promise<void> {
       }
       // Reap the vessel wholesale — inventory and all.
       await StuffApi.destruct(wireBody as unknown as Stuff);
+      // ⭐ Whom they met in there they have met (`beliefs` is `pass`): both
+      // bodies keep one record, and this one last read it before the crossing.
+      if (avatar) await avatar.rereadBeliefs();
     },
     'rethrow',
     { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }

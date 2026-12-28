@@ -38,6 +38,7 @@ import { METER_KEEPER_INFIX, type MeterKeeper } from '../../../lib/supply/MeterK
 import type { VetoResult } from '../../../lib/errors';
 import { TemplatePaths } from '../../../lib/paths';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** Where this singleton lives. */
 export const READING_CATALOGUE_PATH = TemplatePaths.readingCatalogue;
@@ -48,6 +49,9 @@ const DICTIONARY_INFIXES = [Reading.PATH_INFIX, METER_KEEPER_INFIX] as const;
 const ReadingCatalogueBase = Idea;
 
 export default class ReadingCatalogue extends ReadingCatalogueBase {
+  /** The roster of channels the installed packs ship; nothing a player types changes it. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** channel token → the live Reading. Rebuilt by {@link warm}. */
   private byChannel = new Map<string, Reading>();
 
