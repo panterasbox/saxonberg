@@ -9,7 +9,7 @@ import '@saxonberg/server/test-bootstrap';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import Horseshoe from '../thing/Horseshoe';
 import DraftAnimal from '@saxonberg/server/mud/platform/agent/DraftAnimal';
 import Extra from '@saxonberg/server/mud/platform/agent/Extra';
@@ -19,6 +19,7 @@ import Fauna from '@saxonberg/server/mud/lib/species/Fauna';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import { Postures } from '@saxonberg/server/mud/lib/slot/Postured';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
+import Tariff from '@saxonberg/server/mud/platform/thing/Tariff';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
@@ -37,10 +38,14 @@ import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { buildAllModes } from '@saxonberg/server/mud/lib/locomotion/__tests__/test-helpers';
 import { standShippedModules } from '@saxonberg/server/mud/lib/species/__tests__/shipped-modules';
+import { ChattelMixin } from '@saxonberg/server/mud/lib/chattel/Chattel';
 import { makeStuff, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 const SPECIES = fileURLToPath(new URL('../../../species-and-names/content/stuff/idea/species/', import.meta.url));
 const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(`${SPECIES}${rel}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
+
+/** A beast somebody can own. */
+class Owned extends ChattelMixin(DraftAnimal) {}
 
 let toSelf: string[];
 let toRoom: string[];
@@ -134,6 +139,7 @@ function satyr(): Extra {
   e.setSpecies(species('biped', 'animalia/chordata/mammalia/primates/hominidae/homo/satyrus', 63, 1.7));
   e.setLifecycleState('alive');
   e.setShortDescription('satyr');
+  vi.spyOn(e, 'isPerson').mockReturnValue(true);
   stampTemplatePathForTest(e, `/test/hoof/satyr-${k++}`);
   ContainmentApi.move(e, makeStuff(() => new Place()));
   return e;
@@ -141,7 +147,7 @@ function satyr(): Extra {
 /** Nailed on where it is wanted, by hand; what came off, or `undefined` when no hoof here wants it. */
 function nail(c: Creature, s: Horseshoe): Horseshoe | null | undefined {
   const slot = c.footSlotFor(s);
-  return slot === null ? undefined : (c.reseat(s, slot) as Horseshoe | null);
+  return slot === null ? undefined : (c.reseat(s, slot, c) as Horseshoe | null);
 }
 /** The farrier's round: the hooves seen to, and what he made nailed to the bare ones. */
 function shoeAll(c: Creature, made: Horseshoe[]): void {
@@ -195,7 +201,7 @@ describe('a hoof takes a shoe, and no foot does', () => {
     expect(looks(h, by)).toMatch(/shod all round/);
   });
 
-  it('⭐ `fit horseshoe to mare` nails it with whatever strikes, says which hoof, and hands back the loose one', async () => {
+  it('⭐ `fit horseshoe to mare` nails it with whatever strikes, says which hoof, and lays a nobody\'s mare\'s old one down beside her', async () => {
     const h = mare();
     const by = satyr();
     const fit = (part: Horseshoe): Promise<FitOutcome> =>
@@ -212,7 +218,46 @@ describe('a hoof takes a shoe, and no foot does', () => {
     const old = shoes(h)[3]!;
     old.setSeat(0.2);
     expect(await fit(shoe())).toMatchObject({ ok: true, returned: old });
-    expect(old.getContainer()).toBe(by);
+    expect(old.getContainer(), 'hers, not whoever took it off her').toBe(h.getContainer());
+  });
+
+  it('⭐⭐ whose body it is: your own and your beast\'s, by hand; nobody else\'s, whoever asks', async () => {
+    const [me, them] = [satyr(), satyr()];
+    const place = me.getContainer()!;
+    ContainmentApi.move(them, place);
+    const hammer = makeStuff(() => new Tool());
+    hammer.setCapabilities(['striking']);
+    ContainmentApi.move(hammer, place);
+    const fit = (by: Extra, whole: Creature, part: Horseshoe): Promise<FitOutcome> =>
+      TestHarnessApi.actAs(by as never, () => CraftingApi.fit({ whole, part }));
+
+    expect(await fit(them, them, shoe('cloven-hoof'))).toMatchObject({ ok: true });
+    shoes(them)[0]!.setSeat(0.2);
+    const on = shoes(them);
+    const mine = shoe('cloven-hoof');
+    await expect(fit(me, them, mine)).rejects.toMatchObject({ name: 'Refusal', reason: 'not-yours' });
+    expect(shoes(them)).toEqual(on);
+    expect(mine.isDestroyed()).toBe(false);
+
+    // A beast with a name on it is its owner's to have shod.
+    const beast = makeStuff(() => new Owned());
+    beast.setSpecies(species('quadruped', 'kind/equine', 640, 1.75));
+    beast.setLifecycleState('alive');
+    ContainmentApi.move(beast, place);
+    vi.spyOn(beast, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: them.getIdentityPath()! });
+    await expect(fit(me, beast, shoe())).rejects.toMatchObject({ reason: 'not-yours' });
+    for (let i = 0; i < 4; i++) expect(await fit(them, beast, shoe())).toMatchObject({ ok: true });
+    const old = shoes(beast)[2]!;
+    old.setSeat(0.2);
+    expect(await fit(them, beast, shoe())).toMatchObject({ ok: true, returned: old });
+    let up: unknown = old.getContainer();
+    while (up !== them && up !== null && up !== place) up = (up as { getContainer(): unknown }).getContainer();
+    expect(up, 'back to its owner').toBe(them);
+    // Nor by code.
+    await TestHarnessApi.actAs(me as never, async () => {
+      expect(() => beast.reseat(shoe(), 'hoof:left', me)).toThrow();
+      expect(() => beast.reseat(shoe(), 'hoof:left', them)).toThrow();
+    });
   });
 });
 
@@ -414,5 +459,68 @@ describe('an unshod hoof', () => {
     expect(onSetts).toBeGreaterThan(65);
     expect(onRock).toBeGreaterThan(20);
     expect(flogged).toBeLessThanOrEqual(20);
+  });
+});
+
+describe('`order shoeing`', () => {
+  const MAKES = '/trade/smithing/recipes/horseshoe';
+  let slate: Tariff;
+  let iron: number;
+  let craft: MockInstance<typeof CraftingApi.craft>;
+
+  function shop(place: Place): void {
+    slate = makeStuff(() => new Tariff());
+    slate.prices = { shoeing: 4 };
+    slate.services = { shoeing: 'shoeing' };
+    const does = { makes: MAKES, taken: 'shoes {whose} hooves.' };
+    slate.shoeings = { shoeing: { hoof: does, 'cloven-hoof': does } };
+    ContainmentApi.move(slate, place);
+    vi.spyOn(CraftingApi, 'recipes').mockReturnValue({ getRecipeAt: () => ({ getDiscipline: () => 'smithing' }) } as never);
+    vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(satyr());
+    vi.spyOn(slate as never, 'payRefusal').mockReturnValue(null as never);
+    vi.spyOn(slate, 'collect').mockResolvedValue({ paid: true, note: '' });
+    vi.spyOn(slate as never, 'payPiecework').mockResolvedValue(undefined as never);
+    craft = vi.spyOn(CraftingApi, 'craft').mockImplementation(async (req) => {
+      if (iron < (req.enoughFor ?? 1)) return { ok: false, reason: 'insufficient-input', detail: 'iron' } as never;
+      iron--;
+      return { ok: true, output: shoe(slateKind) } as never;
+    });
+  }
+  let slateKind = 'hoof';
+  const order = (by: Extra, subject: Creature): Promise<unknown> =>
+    TestHarnessApi.actAs(by as never, async () => {
+      const plan = await slate.orderPlanFor({ by, phrase: 'shoeing', key: 'shoeing', subject, location: null });
+      return plan.ok ? plan.onComplete() : plan;
+    });
+
+  it('⭐ makes none unless there is iron for every bare hoof, in the shop\'s own words, and leaves nothing about', async () => {
+    const me = satyr();
+    const place = me.getContainer() as Place;
+    const h = mare();
+    ContainmentApi.move(h, place);
+    shop(place);
+    slateKind = 'hoof';
+    const about = place.getContents().length;
+    iron = 3;
+    expect(await order(me, h)).toMatchObject({ ok: false, reason: 'insufficient-input', facts: { craft: { detail: 'iron' }, stage: 'make' } });
+    expect([iron, place.getContents().length, h.bareFootSites().length]).toEqual([3, about, 4]);
+    expect(slate.collect).not.toHaveBeenCalled();
+    iron = 4;
+    expect(await order(me, h)).toMatchObject({ ok: true });
+    expect([iron, h.bareFootSites().length]).toEqual([0, 0]);
+  });
+
+  it('⭐⭐ on your own hooves or a beast you may have shod; never on somebody else, however well you pay', async () => {
+    const [me, them] = [satyr(), satyr()];
+    const place = me.getContainer() as Place;
+    ContainmentApi.move(them, place);
+    shop(place);
+    slateKind = 'cloven-hoof';
+    iron = 10;
+    await expect(order(me, them)).rejects.toMatchObject({ name: 'Refusal', reason: 'not-yours' });
+    expect(craft).not.toHaveBeenCalled();
+    expect(shoes(them)).toEqual([null, null]);
+    expect(await order(me, me)).toMatchObject({ ok: true });
+    expect(shoes(me).every((s) => s !== null)).toBe(true);
   });
 });

@@ -40,6 +40,7 @@ import {
   HazardActivity,
   HAZARD_PIN_TYPE,
 } from './HazardActivity';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { MixinApi } from '../../api/mixin';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -100,11 +101,18 @@ const WHEN_GROUND: readonly WhenGround[] = ['', 'wet', 'frozen'];
 const WET_AT = 0.15;
 
 /**
- * Who may stamp a placer outright: the kit that sets a trap, a record coming
- * back, a heap split in two (the same fact, copied), the test harness.
+ * Who may stamp a placer outright: the kit that sets a trap, for whoever is
+ * setting it; a record coming back; a heap split in two (the same fact,
+ * copied); the test harness.
  */
 const PlacerWriters = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/thing/TrapKit'),
+  SecurityPolicies.AllOf(
+    SecurityPolicies.FromModule('/platform/thing/TrapKit'),
+    SecurityPolicies.Custom((_caller, _target, _method, args) => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return (args?.[0] ?? '') === (actor?.getIdentityPath() ?? '');
+    }, 'NamesTheActor'),
+  ),
   SecurityPolicies.FromModule('/platform/idea/TemplateApplier'),
   SecurityPolicies.FromModule('/api/stuff#StuffApi'),
   SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
@@ -129,10 +137,10 @@ export interface Hazard {
    */
   setPlacedBy(placer: string): void;
   /**
-   * ⭐ This hazard is what `whole` left when it broke, or what somebody set
-   * down, and `by` — whoever is acting, or nobody — let it go.
+   * ⭐ This hazard is what `whole` left when it broke, and `by` — whoever is
+   * acting, or nobody — let it go. The broken thing says so, and nothing else.
    */
-  leftBy(whole: Stuff | null, by: Stuff | null): void;
+  leftBy(whole: Stuff, by: Stuff | null): void;
   /** Springing it does not spend it: a feature of the floor, not a trap. */
   isStanding(): boolean;
   /** Is it there now? Always, unless it takes a wet or a frozen floor. */
@@ -368,10 +376,15 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       return null;
     }
 
-    @CallSecurity(nobodyOrTheActor(1))
-    public leftBy(whole: Stuff | null, by: Stuff | null): void {
+    @CallSecurity(
+      SecurityPolicies.AllOf(
+        SecurityPolicies.AnyOf(SecurityPolicies.NobodyActing, SecurityPolicies.SelfSubject(0)),
+        nobodyOrTheActor(1),
+      ),
+    )
+    public leftBy(whole: Stuff, by: Stuff | null): void {
       this.placedBy = by?.getIdentityPath() ?? '';
-      if (whole !== null) this.rememberWhole(whole);
+      this.rememberWhole(whole);
     }
 
     /** @hook What this was before it broke, for a hazard that says so. Default: nothing. */

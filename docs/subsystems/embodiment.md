@@ -97,6 +97,9 @@ girthIndex = √(massKg / statureM)          a ponderal index
 body's own height ([race.md](./race.md) § *Size*) and mass, and nothing in
 textiles is touched to consume it.
 
+**Who may stamp it**: whoever is making the piece, until it is put anywhere (only its maker holds it yet), its own
+alteration or a hot wash, and its row and record; never a script on somebody's coat.
+
 **The stamp** is three scalars on `WearableMixin` — `cutToBodyPlan`
 (`''` = stock), `cutToStature`, `cutToGirth` — each persistent,
 authorable and validated on set. ⚠ Three named scalars rather than one

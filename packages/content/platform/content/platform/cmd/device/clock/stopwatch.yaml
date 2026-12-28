@@ -29,6 +29,8 @@ args: &with
     prepositionRequired: true
     scope: ["~peers", "~person"]
     requires: StopwatchMixin|LineCarrierMixin
+    validators:
+      - /lib/command/validators/canReach
 subcommands:
   start:
     controller: /platform/idea/cmd/device/clock/stopwatch/StopwatchStartController

@@ -198,7 +198,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
 
     protected override measuresNow(): KindMeasures {
       const loci = this.getBodyLoci();
-      return new KindMeasures({ mean: this.getStature(), ...loci.stature }, { ...loci.foot, mean: this.getFootMean() });
+      return new KindMeasures({ mean: this.getStature(), ...loci.stature }, { ...loci.foot, mean: this.getFootMean() }, this.planHeight());
     }
 
     public override getFootMean(): number {

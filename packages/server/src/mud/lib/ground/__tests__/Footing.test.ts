@@ -20,6 +20,7 @@ import Stone from '../../../platform/idea/material/Stone';
 import Hide from '../../../platform/idea/material/Hide';
 import type Material from '../../material/Material';
 import Good from '../../stuff/Good';
+import Holder from '../../stuff/Holder';
 import Place from '../../stuff/Place';
 import Exit from '../../boundary/Exit';
 import { Quantity } from '../../quantity';
@@ -42,7 +43,8 @@ import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/te
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { setFlatGaits } from '../../species/__tests__/flat-body';
 import { forgetFabrics } from '../../material/__tests__/fabrics';
-import { shoes, socks, standPeoples, type People, type Piece } from '../../slot/__tests__/sized-people';
+import { withHands } from '../../slot/__tests__/carrying-fixture';
+import { PLAN, shoes, socks, standPeoples, type People, type Piece } from '../../slot/__tests__/sized-people';
 import type { Trauma } from '../../../platform/idea/Condition';
 import type { AccountabilityFields } from '../../accountability/AccountabilityEvent';
 
@@ -409,11 +411,76 @@ describe('broken glass, and who left it', () => {
     ContainmentApi.move(me, room);
     vi.spyOn(StuffApi, 'clone').mockResolvedValueOnce(glass(null) as never);
     expect(await TestHarnessApi.layHazard(`#${me.stuffId}`, '/stuff/thing/broken-glass', `#${them.stuffId}`)).toMatchObject({ leftBy: them.getIdentityPath() });
+    g.placedBy = them.getIdentityPath()!;
     await TestHarnessApi.actAs(me as never, async () => {
-      expect(() => g.leftBy(null, them)).toThrow();
-      g.leftBy(null, me);
+      // Not by blaming somebody, nor by clearing them, nor for a thing not broken.
+      for (const by of [them, me, null]) expect(() => g.leftBy(g, by)).toThrow();
+      expect(() => g.onMoved(them, room)).toThrow();
     });
-    expect(g.getPlacedBy()).toBe(me.getIdentityPath());
+    expect(g.getPlacedBy()).toBe(them.getIdentityPath());
+  });
+
+  it('⭐⭐ whoever last let it go is who left it: lifted it is nobody\'s, and however it gets down again it is theirs', async () => {
+    const [host, guest] = [walker(), walker()].map((c) => withHands(c));
+    const room = makeStuff(() => new Place());
+    for (const c of [host!, guest!]) {
+      vi.spyOn(c, 'isPerson').mockReturnValue(true);
+      ContainmentApi.move(c, room);
+    }
+    const as = (who: Walker, act: () => void): Promise<void> => TestHarnessApi.actAs(who as never, async () => act());
+    const g = glass(host!);
+    ContainmentApi.move(g, room);
+    expect(g.getPlacedBy(), 'where it broke').toBe(host!.getIdentityPath());
+
+    await as(guest!, () => ContainmentApi.move(g, guest!));
+    expect(g.getPlacedBy(), 'in the hand').toBe('');
+    await as(guest!, () => ContainmentApi.move(g, room));
+    expect(g.getPlacedBy(), 'thrown down').toBe(guest!.getIdentityPath());
+
+    // Out of hands that open by themselves.
+    await as(host!, () => ContainmentApi.move(g, host!));
+    host!.releaseHeld();
+    expect([g.getContainer(), g.getPlacedBy()], 'fallen').toEqual([room, host!.getIdentityPath()]);
+
+    // Into a crate, which somebody else tips out.
+    const crate = makeStuff(() => new Holder());
+    ContainmentApi.move(crate, room);
+    await as(host!, () => ContainmentApi.move(g, crate));
+    expect(g.getPlacedBy(), 'put away').toBe('');
+    await as(guest!, () => ContainmentApi.move(g, room));
+    expect(g.getPlacedBy(), 'tipped out').toBe(guest!.getIdentityPath());
+    await as(host!, () => ContainmentApi.move(g, crate));
+    StuffApi.destruct(crate);
+    expect(g.isDestroyed() ? '' : g.getPlacedBy(), 'by nobody').toBe('');
+
+    const laid = glass(null);
+    ContainmentApi.move(laid, room);
+    expect(laid.getPlacedBy(), 'a place\'s own').toBe('');
+  });
+
+  it('⛔ nobody else trips, lames, tends or unshoes a body, nor wears its shoes out under it', async () => {
+    const [me, them] = [walker(), walker()];
+    const room = makeStuff(() => new Place());
+    for (const c of [me, them]) {
+      vi.spyOn(c, 'isPerson').mockReturnValue(true);
+      ContainmentApi.move(c, room);
+    }
+    const pair = shod(them);
+    const c = cobble();
+    ContainmentApi.move(c, room);
+    await TestHarnessApi.actAs(me as never, async () => {
+      expect(() => them.takeFall(c, 'walk')).toThrow();
+      expect(() => them.goLame('body.leg.left.foot', 'x')).toThrow();
+      expect(() => them.tendFeet()).toThrow();
+      expect(() => them.shoeOff('feet', true)).toThrow();
+      expect(() => them.tread({} as never, 4, {} as never)).toThrow();
+      expect(() => pair.treadOn(them, 'body.leg.left.foot', 1e9)).toThrow();
+      expect(() => pair.setCutTo(PLAN, 1, 1, 0.1)).toThrow();
+      expect(() => pair.setCutToFoot(0.1)).toThrow();
+      expect(() => pair.cutToBody(me)).toThrow();
+      expect(() => them.reseat(pair, 'feet', me)).toThrow();
+    });
+    expect([them.getPosture(), wounds(them)]).toEqual([Postures.Stand, []]);
   });
 });
 

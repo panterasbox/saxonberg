@@ -45,6 +45,8 @@ import {
   type TropePays,
 } from '../../../lib/governance/Law';
 import { NormSubject } from '../../../lib/governance/NormSubject';
+import { HotReloadApi } from '../../../api/hot-reload';
+import { ModuleApi } from '../../../api/module';
 import { SourceTreeApi } from '../../../api/source-tree';
 
 /** The Compact's laws root — the legislature body's `laws:`. */
@@ -95,8 +97,11 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
    */
   private houseNorms = new Map<string, Promise<NormClause[]>>();
 
-  /** The subjects a house rule can speak of, by their word — found on first need, and again when a law states one not here. */
+  /** The subjects a house rule can speak of, by their word — found on first need, and again once the source has changed. */
   private subjects = new Map<string, NormSubject<unknown>>();
+
+  /** The read {@link subjects} came of, and the source it was of (its reloads, its packs); `null` when it is to be read. */
+  private subjectsRead: { readonly source: string; readonly done: Promise<void> } | null = null;
 
   /** The Compact's laws root (P29) — the only root this catalogue indexes. */
   public getCompactRoot(): string {
@@ -291,16 +296,36 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   /**
    * The subject `key` names, or null when nobody declares it. ⭐ Found where
    * it is declared — the kernel's source and every discovered pack's — never
-   * by what happens to have loaded; a word not found is looked for again, so
-   * a pack that arrives later brings its subjects.
+   * by what happens to have loaded. A word nobody declares stays unknown until
+   * the source changes: a pack that arrives later brings its subjects, and a
+   * law written again reads nothing it has read.
    */
   private async subjectOf(key: string): Promise<NormSubject<unknown> | null> {
     if (!this.subjects.has(key)) await this.findSubjects();
     return this.subjects.get(key) ?? null;
   }
 
+  /** A pack was installed: the next word not known is looked for in the source again. */
+  public forgetSubjects(): void {
+    this.subjectsRead = null;
+  }
+
+  /** {@link subjects}, as the source declares them now: read once, and again only when it has changed. */
+  private findSubjects(): Promise<void> {
+    const source = [HotReloadApi.generation(), ...ModuleApi.packSources().map((p) => p.dir)].join();
+    if (this.subjectsRead?.source !== source) {
+      const read = { source, done: this.readSubjects() };
+      this.subjectsRead = read;
+      read.done.catch(() => {
+        // @quiet the asker awaiting it sees the failure; this only forgets it.
+        if (this.subjectsRead === read) this.subjectsRead = null;
+      });
+    }
+    return this.subjectsRead!.done;
+  }
+
   /** Read the declared subjects off the source, the first in path order standing for a word declared twice. */
-  private async findSubjects(): Promise<void> {
+  private async readSubjects(): Promise<void> {
     const found = new Map<string, NormSubject<unknown>>();
     for (const { value, module } of await SourceTreeApi.declared<NormSubject<unknown>>(NormSubject)) {
       if (!found.has(value.getKey())) found.set(value.getKey(), value);

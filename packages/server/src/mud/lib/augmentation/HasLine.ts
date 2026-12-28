@@ -68,6 +68,14 @@ const LineWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/cmd/device/Apps*Controller'),
 );
 
+/** Who may tell a person something in their line's name: an app that is on it. */
+const AnAppOnIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.FromMixin('AetherHostedMixin', {
+    where: (app, person) => (person as AetherHost).hostsApp(app as Stuff),
+  }),
+);
+
 /** An app's key is the last segment of its row path (`…/app/messages`). */
 function keyOf(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
@@ -376,6 +384,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       );
     }
 
+    @CallSecurity(AnAppOnIt)
     alert(notice: LineNotice): boolean {
       const me = this as unknown as Stuff;
       if (MixinApi.isHasInteractive(me) && !me.isConnected()) return false;

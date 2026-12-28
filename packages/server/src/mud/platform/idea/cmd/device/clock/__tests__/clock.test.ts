@@ -24,7 +24,10 @@ import { Character } from '../../../../../../lib/character/Character';
 import { SchedulerApi } from '../../../../../../api/scheduler';
 import { EventApi } from '../../../../../../api/event';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
+import { ContainmentApi } from '../../../../../../api/containment';
+import { MixinApi } from '../../../../../../api/mixin';
 import { StuffApi } from '../../../../../../api/stuff';
+import Location from '../../../../../../lib/place/Location';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 import { makeStuff } from '../../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext } from '../../../../../../api/command';
@@ -44,9 +47,16 @@ let reach: Stuff[];
 let nowMs = 0;
 let ctx: CommandContext;
 
+/** Everything there is to keep time with lies where they stand. */
+const lay = (things: Stuff[]): void => {
+  const me = ctx.commandGiver as unknown as Somebody;
+  for (const it of things) if (MixinApi.isContainable(it)) ContainmentApi.move(it, me.getContainer()!);
+};
+
 /** Run one controller with what is in reach, and what it said. */
 async function run<M>(Controller: new () => { execute(m: M, c: CommandContext): Promise<void> }, model: M): Promise<string[]> {
   said = [];
+  lay(reach);
   const c = makeStuff(() => new Controller() as never) as unknown as InstanceType<typeof Controller>;
   vi.spyOn(c as never, 'reachableMarks').mockImplementation((() => reach) as never);
   vi.spyOn(c as never, 'sayRows').mockImplementation((async (_c: unknown, lines: ReasonLine[]) => {
@@ -67,6 +77,9 @@ beforeEach(() => {
     note: () => {},
     refuse: (r: { reason: string; facts?: object }) => said.push(liquid.parseAndRenderSync(words[r.reason] ?? r.reason, r.facts ?? {})),
   } as unknown as CommandContext;
+});
+beforeEach(() => {
+  ContainmentApi.move(ctx.commandGiver as unknown as Somebody, makeStuff(() => new Location()));
 });
 afterEach(() => {
   vi.restoreAllMocks();

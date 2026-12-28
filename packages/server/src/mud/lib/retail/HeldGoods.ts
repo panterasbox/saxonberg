@@ -25,6 +25,8 @@ import { ContainmentApi } from "../../api/containment";
 import { WorldClockApi } from "../../api/worldclock";
 import type { ActRefusal } from "../craft/ActPlan";
 import type { Chattel } from "../chattel/Chattel";
+import { CallSecurity } from "../security/decorators";
+import { SecurityPolicies } from "../security/SecurityPolicies";
 
 /** The claim ticket a check-in hands back (`/platform/thing/Ticket`). */
 type ClaimTicket = Stuff & Containable & { setClaim(pointPath: string, number: number): void };
@@ -147,6 +149,30 @@ export interface HeldGoodsShelf {
   ): Promise<HoldRefusal | CheckedIn>;
 }
 
+/**
+ * Who may leave a made piece here for somebody: the shop's own slate, standing
+ * where this does, with a piece that is that somebody's and has been put
+ * nowhere yet.
+ */
+const TheShopThatMadeIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.FromMixin("PricedOfferMixin", {
+    where: (shop, shelf, _method, [item, owner]) => {
+      const placeOf = (s: Stuff): Stuff | null => (MixinApi.isContainable(s) ? s.getContainer() : null);
+      const place = placeOf(shelf as Stuff);
+      const piece = item as Stuff;
+      const title = MixinApi.isChattel(piece) ? piece.stampedOwner() : null;
+      return (
+        place !== null &&
+        placeOf(shop as Stuff)?.stuffId === place.stuffId &&
+        placeOf(piece) === null &&
+        title?.kind === "player" &&
+        title.templatePath === (owner as Stuff).getIdentityPath()
+      );
+    },
+  }),
+);
+
 /** A pure custody rack (the coat check) — the held-goods base, no sale. */
 export type RackStuff = Stuff & Container & HeldGoodsShelf;
 
@@ -254,6 +280,7 @@ export function HeldGoodsMixin<TBase extends MixinConstructor<Stuff>>(
       return held.readyAtS === undefined || WorldClockApi.getNow().rawValue() >= held.readyAtS;
     }
 
+    @CallSecurity(TheShopThatMadeIt)
     public keepForOwner(item: Stuff & Containable & Chattel, owner: Stuff, readyAtS: number): void {
       // Written before the move, which is what records this fixture.
       this.recordHolding(item.getChattelId(), owner.getIdentityPath() ?? "", readyAtS);

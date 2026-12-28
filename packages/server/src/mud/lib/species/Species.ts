@@ -48,7 +48,7 @@ import Clade from '../../platform/idea/species/Clade';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from '../material/Material';
 import type { FieldMeta } from '../mixin';
-import { FOOT_SHARE, KindMeasures } from './Inheritance';
+import { FOOT_SHARE, KindMeasures, Said } from './Inheritance';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { SpeciesApi } from '../../api/species';
@@ -700,22 +700,32 @@ export default class Species extends VisibleMixin(
 
   /**
    * ⭐ How this kind's members measure — the means a body is drawn round. The
-   * same value until the kind is told otherwise ({@link remeasure}). A kind
-   * that leaves its height to its plan answers a new one each time, already
-   * retired: nothing tells it when the plan's changes.
+   * same value until the kind is told otherwise ({@link remeasure}), or the
+   * body plan it leaves its height to is.
    */
   public getMeasures(): KindMeasures {
-    if (this.measures !== null) return this.measures;
-    const made = this.measuresNow();
-    if (this.stature > 0) this.measures = made;
-    else made.retire();
-    return made;
+    if (this.measures?.isCurrent() !== true) this.measures = this.measuresNow();
+    return this.measures!;
+  }
+
+  /**
+   * What the body plan has said of its height, for a kind that states none of
+   * its own; `null` for one that does. A plan that is not here has said nothing
+   * that will stand.
+   */
+  protected planHeight(): Said | null {
+    if (this.stature > 0) return null;
+    const said = this.getBodyPlan()?.getHeightSaid();
+    if (said !== undefined) return said;
+    const nothing = new Said();
+    nothing.retire();
+    return nothing;
   }
 
   /** The means as they stand; a kind of living things adds how they vary. */
   protected measuresNow(): KindMeasures {
     const fixed = { spread: 0, heritability: 0 };
-    return new KindMeasures({ mean: this.getStature(), ...fixed }, { mean: this.getFootMean(), ...fixed, withStature: 0 });
+    return new KindMeasures({ mean: this.getStature(), ...fixed }, { mean: this.getFootMean(), ...fixed, withStature: 0 }, this.planHeight());
   }
 
   /** ⭐ Something {@link getMeasures} is made of was set, or the kind is gone: no body goes on by the old value. */
@@ -1019,6 +1029,7 @@ export default class Species extends VisibleMixin(
 
   public setBodyPlan(value: BodyPlan | null): void {
     this._bodyPlanPath = value?.getTemplatePath() ?? null;
+    this.remeasure();
   }
 
   /**

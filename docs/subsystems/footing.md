@@ -58,8 +58,13 @@ A brittle thing breaks into its material's `brokenTemplate`; when that is a haza
 (`Shards`: sherds, broken glass) it remembers what it was and who let it fall (`ImpactSpec.by` → `leftBy`). A
 bare foot is cut on it and a sole as hard as shoe leather or stout cloth turns it. The cut writes one `harm`
 row, unconsented, whose `leftOn` says whether the floor was a kept one. ⛔ `placedBy` is `neverAuthored`: the
-applier refuses a row that states it, `leftBy` takes only whoever is acting, and `setPlacedBy` only the trap
-kit — nobody can be framed for a harm by a line of YAML.
+applier refuses a row that states it, `leftBy` is the broken thing's to say and names whoever is acting or nobody,
+and `setPlacedBy` is the trap kit's, for whoever sets it — nobody can be framed for a harm by a line of YAML.
+
+⭐ **Whoever last let it go is who left it.** Lifted, or put away in something, glass is nobody's leavings; back on a
+floor it is whoever's hands or bag it came out of (a crate's: whoever is acting), dropped, thrown, tipped or fallen.
+One witness says so, `Shards.onMoved`, which every movement passes and only the movement primitive may call; no verb
+does. Glass that breaks where it stands, is authored there or comes back with its floor keeps what it had.
 
 Beside the harm, the two beats `hazard-left` and `tripped` ([narrative.md](./narrative.md)) and the careless-host
 trope. A sharp edge asks `footOpenToEdge()`: hardness times how whole the sole is, against
@@ -132,8 +137,12 @@ bared by hand, says nothing.
 
 A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach, or by a farrier, `order
 shoeing for <body>`: every hoof trimmed and sound and every loose shoe set fast (`Footing.tendFeet`), and a new one
-made for each bare hoof. ⭐ **Whose is what:** which hoof wants a shoe is what the body has on (`Attired.footSlotFor`: a
-bare one first, near fore first, then the loosest; `reseat` puts it there and answers what came off); how a shoe wears,
+made for each bare hoof, when the shop has the iron for all of them (`CraftRequest.enoughFor`), else none. ⭐⭐ **On
+whom:** your own hooves, and a beast's that is yours or nobody's (`Attired.mayBeFittedBy`, the name stamped on it). Never
+another person's, whoever pays, and never somebody else's beast: *That isn't yours.* What comes off goes to the owner of
+the body, never to whoever took it off: your hands for you and your beast, the floor beside her for a beast that is
+nobody's. ⭐ **Whose is what:** which hoof wants a shoe is what the body has on (`Attired.footSlotFor`: a
+bare one first, near fore first, then the loosest; `reseat` puts it there, for whoever is acting, and answers what came off); how a shoe wears,
 holds and comes off is the shoe's own (`Wearable.treadOn`, `fitOn`), so the kernel names no horseshoe; the horn, the
 bruise and the lameness are the footing's. Iron, studs, the two-piece shoe, the recipe and the slate's `shoeing` service are
 the smithing trade's.

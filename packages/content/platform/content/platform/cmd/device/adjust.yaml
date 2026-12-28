@@ -19,6 +19,8 @@ args:
     # The thing that offers this verb: `ClockDriftingMixin` contributes
     # this view, so whatever keeps its own time binds and nothing else does.
     requires: [affords]
+    validators:
+      - /lib/command/validators/canReach
   - name: time
     type: string
     required: true

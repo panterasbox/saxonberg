@@ -57,6 +57,7 @@ import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
 import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
 import { SUBJECT_KINDS, type WikiPage, type WikiSubject } from '../../../lib/wiki/WikiPage';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
+import type LawCatalogue from '../catalogue/LawCatalogue';
 import type {
   PackManifest,
   PackReconcileResult,
@@ -4176,6 +4177,8 @@ function siblingsOf(pack: ResolvedPack, packRoots?: string[]): ReadPack[] {
 async function projectLaw(): Promise<void> {
   try {
     const { AppApi } = await import('../../../api/app');
+    // What a pack brings may declare a word a house rule already states.
+    StuffApi.findByTemplatePath<LawCatalogue>('/platform/idea/catalogue/LawCatalogue')?.forgetSubjects();
     const { projected } = await AppApi.projectLaw();
     if (projected.length > 0) console.info(`PackApi: the law set ${projected.length} setting(s): ${projected.join(', ')}`);
   } catch (err) {

@@ -55,6 +55,8 @@ args:
     prepositions: [for]
     scope: ["~reachable"]
     requires: any
+    validators:
+      - /lib/command/validators/canReach
   # ⭐ The tariff boards of services — DECLARED, so the binder resolves them
   # and the controller just reads them. Every reachable board: two houses
   # can share a room (the practice's slate and the blood window's board on

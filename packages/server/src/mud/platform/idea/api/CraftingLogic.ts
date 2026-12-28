@@ -19,6 +19,7 @@ import type { CarriedLoads, CarriedLoad, CarriedRecord } from '../../../lib/clea
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import type { Bulkable } from '../../../lib/bulk/Bulkable';
+import { Refusal } from '../../../lib/errors';
 import { Grade } from '../../../lib/craft/Grade';
 import {
   Texture,
@@ -3506,6 +3507,12 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
       }
       matchedItems.push(...picks.map((p) => ({ ...p, slotName: inSlot.slot })));
       for (const p of picks) grades.push(p.grade);
+      // The rest of a job of several, claimed and not taken.
+      for (let more = (req.enoughFor ?? 1) - 1; more > 0; more--) {
+        if (pickItemInputs(inSlot, pool, claimedUnits, brandPath) === null) {
+          return { ok: false, reason: 'insufficient-input', detail: inSlot.category };
+        }
+      }
       continue;
     }
     // ⭐ Two passes, and the second is what makes the DECLINE honest.
@@ -3525,6 +3532,11 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
     claimed.set(cand.stuff, (claimed.get(cand.stuff) ?? 0) + need);
     matched.push({ slot: cand.slot, measureL: need, material: cand.material });
     grades.push(cand.grade);
+    for (let more = (req.enoughFor ?? 1) - 1; more > 0; more--) {
+      const next = pickCandidate(inSlot, bottles, claimed, brandPath);
+      if (!next) return { ok: false, reason: 'insufficient-input', detail: inSlot.category };
+      claimed.set(next.stuff, (claimed.get(next.stuff) ?? 0) + need);
+    }
   }
 
   // Match required tools by capability.
@@ -5087,13 +5099,13 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   if (MixinApi.isAttired(whole)) {
     const body = MixinApi.isOrganism(whole) ? whole.getBody() : null;
     if (body === null || body.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
+    if (!whole.mayBeFittedBy(maker)) throw new Refusal('not-yours');
     if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
     const slot = MixinApi.isSlottable(part) ? whole.footSlotFor(part) : null;
     if (slot === null || !MixinApi.isSlottable(part) || !MixinApi.isContainable(part)) {
       return { ok: false, reason: 'no-line', detail: '' };
     }
-    const off = whole.reseat(part, slot);
-    if (off !== null && MixinApi.isContainable(off) && MixinApi.isContainer(maker)) ContainmentApi.move(off, maker);
+    const off = whole.reseat(part, slot, maker);
     const hoof = body.standingParts().find((p) => body.moduleSlotAt(p)?.name === slot) ?? '';
     const words = nailedOn(part, whole, body.whichFoot(hoof, 'hoof'), maker);
     return { ok: true, arm: 'replace', whole, part: 'shoe', replaced: 1, returned: off, words };

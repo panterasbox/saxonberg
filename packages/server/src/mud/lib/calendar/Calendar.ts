@@ -18,10 +18,9 @@
  * forgets it; a diary, or somebody who minds their own, could compose it as
  * it is.
  *
- * ⚠ **`addCalendarEntry` is the author seam — `@Final @Unshadowable` and
- * UNGATED** (the `creditDeed` precedent). The writer set is every acting
- * controller (medicine now; contract/employment/banking later); who may
- * write is the calendar slate's open question, deferred.
+ * ⭐ **Who writes on it**: the keeper, acting. One thing more: whoever has the
+ * keeper to hand may add a date (`addCalendarEntry`), which is how a clinician
+ * writes *remove stitches* on the calendar of the person they stitched.
  *
  * ⭐ **Follows**: a calendar also follows public ones —
  * an organization's, a program's, a floor body's — by path. Only the DEVIATIONS
@@ -46,7 +45,10 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import { Final, Unshadowable } from '../security/decorators';
+import { CallSecurity, Final, Unshadowable } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { PerceptionApi } from '../../api/perception';
 import { WorldClockApi } from '../../api/worldclock';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
@@ -59,6 +61,20 @@ import { Agenda, type CalendarChange } from './Agenda';
 import { CalendarEntry, type CalendarEntryStored } from './CalendarEntry';
 
 export type { CalendarEntryStored } from './CalendarEntry';
+
+/** Who is acting, when it is this calendar's own keeper, or when `also` lets them write on somebody's. */
+const written = (also: (actor: Stuff, keeper: Stuff) => boolean, name: string): SecurityPolicy =>
+  SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.NobodyActing,
+    SecurityPolicies.Custom((_caller, target) => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      const keeper = (target as CalendarKeeping).calendarKeeper();
+      return actor !== null && keeper !== null && (actor.stuffId === keeper.stuffId || also(actor, keeper));
+    }, name),
+  );
+const ByItsKeeper = written(() => false, 'ByItsKeeper');
+const ByWhoeverHasThemToHand = written((actor, keeper) => PerceptionApi.canReach(actor, keeper), 'ByWhoeverHasThemToHand');
 
 export interface CalendarKeeping {
   /** A game-clock entry (medicine's return date) — the author seam. */
@@ -142,6 +158,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     /** Default calendars unfollowed, by path. Persisted. */
     public calendarUnfollowed: string[] = [];
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public followCalendar(path: string, defaults: readonly string[]): boolean {
@@ -151,6 +168,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return true;
     }
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public unfollowCalendar(path: string, defaults: readonly string[]): boolean {
@@ -187,6 +205,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     /** The waits for the next game entry and the next reminder. Runtime: asked for again when the host is back. */
     private _calendarWaits = new Waits();
 
+    @CallSecurity(ByWhoeverHasThemToHand)
     @Final
     @Unshadowable
     public addCalendarEntry(spec: {
@@ -207,6 +226,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return entry;
     }
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public amendCalendar(change: CalendarChange): Agenda {
@@ -224,6 +244,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return this.calendarEntries;
     }
 
+    @CallSecurity(ByItsKeeper)
     public removeCalendarEntry(id: string): void {
       this.calendarEntries = this.getCalendar().without(id).toData();
       this.rescheduleCalendarPing();
@@ -301,6 +322,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       this.rescheduleCalendarPing();
     }
 
+    @CallSecurity(ByItsKeeper)
     public snoozeReminder(spanS: number): void {
       const last = this.getCalendar().lastReminded();
       if (last === null) throw new Refusal('calendar-nothing-to-snooze', {});

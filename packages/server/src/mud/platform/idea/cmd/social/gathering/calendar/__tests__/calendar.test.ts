@@ -35,7 +35,11 @@ import { AetherHostMixin } from '../../../../../../../lib/augmentation/AetherHos
 import type { CommandContext } from '../../../../../../../api/command';
 
 /** Your own calendar, and a person whose line it is on. */
-class Keeper extends CalendarMixin(App) {}
+class Keeper extends CalendarMixin(App) {
+  override calendarKeeper(): ReturnType<App['getHost']> {
+    return this.getHost();
+  }
+}
 class Person extends AetherHostMixin(Good) {}
 
 const ORG = '/compact/executive/organization/prime-minister';

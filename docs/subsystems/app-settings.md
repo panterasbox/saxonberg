@@ -319,6 +319,8 @@ reaches past the holder's extent*). What a subject is and what may be written
 under it is declared by whoever judges it (a `NormSubject` — [sanitation.md](./sanitation.md)
 § *The commons* says how to add one); one nobody declares, or a value its
 judge cannot read, is said in `errors` and the rest of the document stands.
+The source is read for them once, and again only when it changes (a reload, a
+pack installed), so a law written over and over reads nothing twice.
 `LawCatalogue.normAt(subject, paths)` walks the covering parcel and its parents,
 longest `at` first, nearer parcel before farther; a tie raises one
 diagnostic and the first in path order stands. ⭐ A norm sets no key, pays

@@ -24,6 +24,9 @@ import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { Refusal } from '../../errors';
+import { SecurityError } from '../../security/errors';
+import { PerceptionApi } from '../../../api/perception';
+import { TestHarnessApi } from '../../../api/test-harness';
 
 class CalendarThing extends CalendarMixin(Good) {}
 
@@ -360,6 +363,37 @@ describe('⭐ a calendar on something that is not its keeper', () => {
     diary.tellDueCalendarEntries();
     diary.tellDueCalendarEntries();
     expect(told).toEqual([owner, 'Your calendar: Market day.']);
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+
+  it('⛔ is its keeper\'s to write on; somebody beside them may add a date and no more, and somebody elsewhere nothing', async () => {
+    await bootstrapEvents();
+    atGameSeconds(1000);
+    const [diary, owner, other] = [makeStuff(() => new Diary()), makeStuff(() => new Good()), makeStuff(() => new Good())];
+    diary.whose = owner;
+    const add = (): unknown => diary.addCalendarEntry({ label: 'Remove stitches', whenGameS: 9000, source: 'medicine' });
+    const others = [
+      (): unknown => diary.amendCalendar({ kind: 'add', words: { date: '2027-01-02', words: 'x', source: 'calendar' } }),
+      (): unknown => diary.removeCalendarEntry(diary.getCalendarEntries()[0]!.id),
+      (): unknown => diary.snoozeReminder(60),
+      (): unknown => diary.followCalendar('/guild/moderators', []),
+      (): unknown => diary.unfollowCalendar('/guild/moderators', ['/guild/moderators']),
+    ];
+    const near = vi.spyOn(PerceptionApi, 'canReach').mockReturnValue(false);
+    await TestHarnessApi.actAs(other as never, async () => {
+      expect(add).toThrow(SecurityError);
+      near.mockReturnValue(true);
+      add();
+      for (const act of others) expect(act).toThrow(SecurityError);
+    });
+    expect([diary.getCalendarEntries().length, diary.calendarFollows([])]).toEqual([1, []]);
+    await TestHarnessApi.actAs(owner as never, async () => {
+      expect(diary.followCalendar('/guild/moderators', [])).toBe(true);
+      others[1]!();
+    });
+    expect(diary.getCalendarEntries()).toEqual([]);
     vi.restoreAllMocks();
     WorldClockApi._resetForTesting();
     StuffApi.clearAll();

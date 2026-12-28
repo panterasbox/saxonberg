@@ -18,6 +18,9 @@ import { StopwatchMixin } from '../../lib/time/Stopwatch';
 import type { LineNotice } from '../../lib/augmentation/LineCarrier';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
+import type { Stuff } from '../../lib/stuff/Stuff';
 
 const ClockAppBase = StopwatchMixin(RemindingMixin(App));
 
@@ -32,7 +35,14 @@ export default class ClockApp extends ClockAppBase {
     environment: [],
   };
 
+  /** The person whose line it is on, and nobody else. */
+  override mayBeSetBy(actor: Stuff): boolean {
+    const person = this.getHost();
+    return person?.stuffId === actor.stuffId && person.hostsApp(this);
+  }
+
   /** An alarm says its hour, and what it is for; a timer what it is for, or how long it was. */
+  @CallSecurity(SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, SecurityPolicies.NobodyActing))
   override goOff(due: AnyReminder): boolean {
     const about =
       due.kind === 'hour'

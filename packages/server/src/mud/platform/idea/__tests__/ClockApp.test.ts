@@ -37,7 +37,7 @@ let clock: ClockApp;
 
 function onLine(): ClockApp {
   const app = makeStuff(() => new ClockApp());
-  app.setHost(me);
+  me.hostApp(app);
   return app;
 }
 

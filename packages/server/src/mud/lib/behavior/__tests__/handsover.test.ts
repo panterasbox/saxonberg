@@ -50,8 +50,8 @@ async function ordered(owner: Shopper): Promise<Piece> {
   await withRootContext(null, 'handsover.test', async () => {
     ExecutionContextApi.tagActingAuthor(owner);
     await pair.stampChattel(owner);
-    rack.keepForOwner(pair, owner, nowS + 86_400);
   });
+  rack.keepForOwner(pair, owner, nowS + 86_400);
   return pair;
 }
 function ctx(config: Record<string, unknown> = {}, subject?: Stuff, host: Shopper = maker): BrainContext {

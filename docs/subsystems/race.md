@@ -846,7 +846,8 @@ Mass is seeded by the square of the height against that mean, so a short person 
 
 The draw is kept on the body, transient, with the `KindMeasures` it was drawn by. A species hands out one of those
 and retires it whenever it is told otherwise (`setStature`, `setBodyLoci`, its own destruction), so a kept size is
-never past a restated kind; another species, line or stated height on the body itself is seen on the next read.
+never past a restated kind; a kind that leaves its height to its body plan goes by what the plan has said
+(`BodyPlan.getHeightSaid`), and only while it stands. Another species, line or stated height on the body itself is seen on the next read.
 
 ⭐ **`stature` is deliberately a SCALAR**, not two axes. Lineage's body
 budget already owns *build* via the fat/muscle/bone split at one mass, so

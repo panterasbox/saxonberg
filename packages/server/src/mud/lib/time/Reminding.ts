@@ -20,7 +20,11 @@
 
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { PerceptionApi } from '../../api/perception';
 import { WorldClockApi } from '../../api/worldclock';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Time } from './Time';
 import { Waits } from './Waits';
 
@@ -68,7 +72,23 @@ interface StoredReminder {
 
 const DAY_S = 86_400;
 
+/** Who may set it and take one off: whoever is acting, when it says they may. */
+const WhoeverMaySetIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.Custom((_caller, target) => {
+    const actor = ExecutionContextApi.getActor() as Stuff | null;
+    return actor !== null && (target as Reminding).mayBeSetBy(actor);
+  }, 'WhoeverMaySetIt'),
+);
+
 export interface Reminding {
+  /**
+   * May `actor` set it, and take off what is set?
+   *
+   * @hook Default: whoever has it to hand. A person's own answers them alone.
+   */
+  mayBeSetBy(actor: Stuff): boolean;
   /**
    * Whether it can keep one of `kind` at all; given a span, whether it can
    * keep that one.
@@ -117,7 +137,7 @@ export interface Reminding {
 }
 
 export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
-  return class RemindingMixin extends Base implements Reminding {
+  class RemindingMixin extends Base implements Reminding {
     static _mixinName = 'RemindingMixin';
 
     static fieldMeta: FieldMeta = {
@@ -140,6 +160,11 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       return false;
     }
 
+    mayBeSetBy(actor: Stuff): boolean {
+      return PerceptionApi.canReach(actor, this as unknown as Stuff);
+    }
+
+    @CallSecurity(WhoeverMaySetIt)
     remindIn(spanS: number, label: string): Reminder<'span'> {
       if (!Number.isFinite(spanS) || spanS <= 0) {
         throw new RangeError(`Reminding.remindIn: it takes some time, got ${spanS}`);
@@ -148,6 +173,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       return { kind: 'span', label, spanS, leftS: spanS };
     }
 
+    @CallSecurity(WhoeverMaySetIt)
     remindAt(hour: string, label: string, daily: boolean): HourAsked {
       let at: Time;
       try {
@@ -173,6 +199,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       return this.keeping(kind).map((e) => TOLD[kind](e, now));
     }
 
+    @CallSecurity(WhoeverMaySetIt)
     cancelReminder<K extends ReminderKind>(kind: K, which: string): Reminder<K> | null {
       const named = (e: StoredReminder): boolean =>
         e.label === which || (kind === 'hour' && Time.ofMinutes(e.of).format() === which);
@@ -260,7 +287,8 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
     goOff(_reminder: AnyReminder): boolean {
       return true;
     }
-  };
+  }
+  return RemindingMixin;
 }
 
 /** Is it the same one, set again: the hour itself, or a span's label? */

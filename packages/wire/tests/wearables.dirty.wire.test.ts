@@ -655,7 +655,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     expect(await shape(groom, 'me')).toMatch(/You are shod\./);
   }, 900_000);
 
-  it('17c: hooves worn short say so; Garrick shoes whoever stands waiting', async () => {
+  it('17c: hooves worn short say so; whoever stands waiting is not another\'s to have shod', async () => {
     const mare = byPath(MARE);
     // Bare again, over the setts once, and there is a hoof to be short of.
     const bare = await player('wear-bare-hoof', SHED);
@@ -667,17 +667,22 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     await crossing(bare, 'walk east');
     expect(await crossing(bare, 'walk west')).toMatch(/Your hooves are worn short\./);
 
-    // …and the two who stand waiting are shod for whoever pays.
+    // …and the two who stand waiting are people: nobody else has them shod, by a farrier or by hand.
+    await hand(hooved, `${SMITHS}/horseshoe/horseshoe`);
     for (const kind of ['satyr', 'centaur']) {
       // One who has gone off for a meal has another of the row stand in.
       if (/don't see any/.test(await shape(hooved, `"waiting ${kind}"`))) expectOk(await wiz.cmd(`clone /world/testbed/agent/stand-in/${kind} --here`));
+      for (const line of [`order shoeing for "waiting ${kind}"`, `fit horseshoe to "waiting ${kind}"`]) {
+        const refused = squash(await (await hooved.cmd(line)).said());
+        console.log(`17c, ${line}: ${refused}`);
+        expect(refused).toMatch(/That isn't yours\./);
+        expect(refused).not.toMatch(/You pay|nail it home/);
+      }
+      expect(await shape(hooved, `"waiting ${kind}"`)).not.toMatch(/shod\./);
     }
-    const satyr = squash(await hooved.prose('order shoeing for "waiting satyr"'));
-    const centaur = squash(await hooved.prose('order shoeing for "waiting centaur"'));
-    console.log(`17c: ${satyr} ${centaur}`);
-    expect(satyr).toMatch(/Garrick fits a two-piece shoe to each of the waiting satyr's cloven hooves\. You pay Garrick 4 zorkmids\./);
-    expect(centaur).toMatch(/Garrick lifts the waiting centaur's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn\. You pay Garrick 4 zorkmids\./);
-    expect(await shape(hooved, '"waiting satyr"')).toMatch(/\w+ (is|are) shod\./);
+    expectOk(await hooved.cmd('drop horseshoe'));
+    expect(await shape(bare, 'me'), 'nor a player').not.toMatch(/shod/);
+    expect(squash(await (await hooved.cmd(`order shoeing for #${await idOf(bare)}`)).said())).not.toMatch(/You pay/);
     const names = [hooved.handle, bare.handle];
     for (const s of [hooved, bare, groom, wiz, onLooker]) s.close();
     kept.set('what is on a hoof, and how much hoof there is', { stage: async () => {
@@ -1353,6 +1358,22 @@ suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ kind: 'harm', consented: false, leftOn: 'unkept', killer: hostIs });
 
+    // Somebody else takes it up and throws it down again: what it does now is theirs.
+    const [lay] = (await shod.query('~here:i:glass', { fields: 'ref' })) as Array<{ stuffId: string }>;
+    expectOk(await shod.cmd(`get #${lay!.stuffId}`));
+    expect(squash(await shod.prose(`throw #${lay!.stuffId}`))).toMatch(/You hurl .* away\./);
+    const next = await player('wear-next-bare', SETTS);
+    await dressing(next, 'remove me:i:shoes:worn');
+    expect(await crossing(next, 'walk south')).toMatch(/You step on broken glass\./);
+    const [, second] = blamed().slice(had);
+    console.log(`13, thrown by another: ${JSON.stringify(second)}`);
+    expect(second!.killer, 'not whoever broke it').toBeTruthy();
+    expect(second!.killer, 'not whoever broke it').not.toBe(hostIs);
+    next.close();
+    // The host has it back on the floor, for the restart.
+    expectOk(await host.cmd(`get #${lay!.stuffId}`));
+    expectOk(await host.cmd(`drop #${lay!.stuffId}`));
+
     for (const s of [guest, shod]) s.close();
     host.close();
     kept.set('glass on a floor, and whose it is', { check: async () => {
@@ -1362,7 +1383,7 @@ suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another
     expect(again, 'still on the floor').toMatch(/You step on broken glass\. It opens the sole of your foot\./);
     expect(squash(await after.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
     const later = blamed().slice(had);
-    expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, hostIs]);
+    expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, second!.killer, hostIs]);
     } });
   }, 600_000);
 });
@@ -1442,6 +1463,34 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(reckoned).toMatch(/About ten minutes have gone by, you reckon\./);
     expectOk(await s.cmd('switch phone on'));
   }, 600_000);
+
+  it('19, 21: nobody sets, reads or stops another\'s Clock, nor a clock in another room', async () => {
+    expect(await say(other, 'alarm 05:00 mine')).toBe('Alarm set for 05:00: mine.');
+    expect(await say(other, 'timer 2h bread')).toBe('Timer set: bread, 2 hours.');
+    const [theirs, clock] = [await idOf(other), await ev<string>(wiz, `${byId(await idOf(other))}.getHostedApp((a) => MixinApi.isReminding(a)).stuffId`)];
+    await other.drainProse();
+    for (const named of [`@${other.handle}:~apps`, `#${theirs}:~apps`, `#${clock}`]) {
+      for (const line of ['alarm', 'alarm 03:00 boo', 'alarm cancel 05:00', 'timer', 'timer 1s boo', 'timer cancel bread', 'stopwatch start']) {
+        const said = squash(await (await s.cmd(`${line} with ${named}`)).said());
+        expect(said, `${line} with ${named}`).not.toMatch(/05:00|bread|Alarm set|Timer set|cancelled|stopwatch is running/);
+      }
+    }
+    expect(squash(await other.listen(2_500, { sinceDrain: true })), 'and their phone is quiet').not.toMatch(/phone|boo/);
+    expect(await say(other, 'alarm')).toBe('Alarm set for 05:00: mine.');
+    expect(await say(other, 'timer')).toMatch(/^bread: /);
+    expect(await say(other, 'alarm cancel 05:00')).toBe('Alarm cancelled: 05:00.');
+    expect(await say(other, 'timer cancel bread')).toBe('Timer cancelled: bread.');
+
+    const away = await player('wear-away', MARKET);
+    const bell = await hand(away, ALARM_CLOCK);
+    expectOk(await away.cmd(`drop #${bell}`));
+    for (const line of [`alarm 03:00 with #${bell}`, `wind #${bell}`, `adjust #${bell} 04:00`]) {
+      expect(squash(await (await s.cmd(line)).said()), line).toMatch(/can't reach/);
+    }
+    expect(await seen(away, `#${bell}`)).not.toMatch(/It is set for/);
+    expectOk(await away.cmd(`testharness vanish #${bell}`));
+    away.close();
+  }, 300_000);
 
   it('20: a stopwatch, on the phone and in the hand', async () => {
     expect(await say(s, 'stopwatch')).toBe('The stopwatch is stopped at zero.');

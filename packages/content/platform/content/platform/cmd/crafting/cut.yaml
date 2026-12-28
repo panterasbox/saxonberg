@@ -86,6 +86,8 @@ options:
     scope: ["~reachable"]
     description: "Whose measurements to cut cloth to (omit for stock)"
     requires: OrganismMixin
+    validators:
+      - /lib/command/validators/canReach
   tight:
     type: boolean
     description: "Cloth: least cloth, no seam allowance — it can never be let out"

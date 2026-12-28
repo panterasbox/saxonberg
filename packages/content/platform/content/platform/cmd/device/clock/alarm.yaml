@@ -44,6 +44,7 @@ args:
     scope: ["~peers", "~person"]
     requires: RemindingMixin|LineCarrierMixin
     validators:
+      - /lib/command/validators/canReach
       - /lib/command/validators/hasAnAlarm
 options:
   every:
@@ -69,4 +70,5 @@ subcommands:
         scope: ["~peers", "~person"]
         requires: RemindingMixin|LineCarrierMixin
         validators:
+          - /lib/command/validators/canReach
           - /lib/command/validators/hasAnAlarm

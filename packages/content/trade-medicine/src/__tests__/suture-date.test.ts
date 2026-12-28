@@ -15,6 +15,8 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
+import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 class Somebody extends AetherHostMixin(Extra) {}
@@ -41,6 +43,8 @@ afterEach(() => {
 
 async function stitch(patient: Extra): Promise<void> {
   const nurse = makeStuff(() => new Extra());
+  const ward = makeStuff(() => new Place());
+  for (const who of [nurse, patient]) ContainmentApi.move(who, ward);
   vi.spyOn(nurse, 'bestBandFor').mockResolvedValue('competent' as never);
   patient.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 2, bleeding: true });
   const controller = makeStuff(() => new SutureController());

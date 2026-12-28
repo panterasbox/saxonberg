@@ -81,12 +81,13 @@ in memory and captured with the person (logout, the periodic save, the
 shutdown sweep) — no explicit capture per entry, as before.
 
 The mixin: `addCalendarEntry({label, whenGameS, source})` (game; the
-author seam, `@Final @Unshadowable`, UNGATED — the `creditDeed`
-precedent), `amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', words}` | `{kind: 'remove', id}` — judged by `Agenda.applying`; throws the refusal),
+author seam: the keeper's, and whoever has the keeper to hand, which is
+how a clinician writes *remove stitches*), and the keeper's alone, acting:
+`amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', words}` | `{kind: 'remove', id}` — judged by `Agenda.applying`; throws the refusal),
 `getCalendar()`, `getCalendarEntries()`, `removeCalendarEntry(id)` (throws
-`calendar-no-such-entry`), `dueCalendarEntries(nowS)` (game entries),
-`rescheduleCalendarPing()`, `tellDueCalendarEntries()` and
-`snoozeReminder(spanS)`.
+`calendar-no-such-entry`), `snoozeReminder(spanS)`, `followCalendar` and
+`unfollowCalendar`. Then `dueCalendarEntries(nowS)` (game entries),
+`rescheduleCalendarPing()` and `tellDueCalendarEntries()`.
 
 ## The ping (game entries)
 

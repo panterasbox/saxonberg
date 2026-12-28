@@ -57,6 +57,7 @@ import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { SAID_WITH_AN } from '@saxonberg/server/mud/lib/slot/SizeChart';
 import MeasureBook from '../../thing/MeasureBook';
 import { measurementsOf, type Measurements } from '../../thing/CuttingTool';
@@ -115,6 +116,11 @@ export default class FigureReading extends Reading {
       return;
     }
     const person = named?.stuff ?? giver;
+    // A tape goes round somebody who is standing there.
+    if (!PerceptionApi.canReach(giver, person, { location: context.location ?? null })) {
+      this.decline(context, Mml.compose`You can't reach ${Mml.actor(person)}.`, 'out-of-reach');
+      return;
+    }
     const bookStuff = model.book?.stuff ?? null;
     const book = bookStuff instanceof MeasureBook ? bookStuff : null;
     if (!book) {

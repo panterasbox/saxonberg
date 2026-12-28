@@ -38,6 +38,8 @@ args:
     default: "~reachable:[capability.mending]"
     scope: ["~reachable"]
     requires: [ToolMixin]
+    validators:
+      - /lib/command/validators/canReach
 options:
   pattern:
     type: string

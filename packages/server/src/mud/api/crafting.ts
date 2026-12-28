@@ -80,6 +80,11 @@ export interface CraftRequest {
   /** Optional `with <brand>` input choice — a keyword matched against present inputs. */
   brand?: string;
   /**
+   * ⭐ Refuse unless what is here would make this many of it, one after
+   * another. Makes one. For a job that is no use half done: four shoes.
+   */
+  enoughFor?: number;
+  /**
    * ⭐ A SUBTRACTIVE act (carving): the output is its row's own size and
    * the rest of the stock is shavings. Off, the output weighs what went
    * in (a forging conserves its bar). Without it a dowel carved from a

@@ -644,9 +644,12 @@ server/src/mud/lib/structure/Structure.ts	showsLight	Structure	PLACE-FACT		shows
 server/src/mud/lib/structure/Structure.ts	storeys	Structure	PLACE-FACT		which places stand on which
 server/src/mud/lib/thermal/ClimateControl.ts	coolingCapacityW	ClimateControlMixin	THING-NATURE		cooling capacity of the unit
 server/src/mud/lib/thermal/ClimateControl.ts	setpointK	ClimateControlMixin	THING-NATURE		thermostat setpoint of the unit
-server/src/mud/lib/time/MechanicalMovement.ts	rate	MechanicalMovementMixin	THING-NATURE		clock drift multiplier
-server/src/mud/lib/time/MechanicalMovement.ts	setAt	MechanicalMovementMixin	THING-NATURE		game-time the movement was last set (initial state)
-server/src/mud/lib/time/MechanicalMovement.ts	setTo	MechanicalMovementMixin	THING-NATURE		face minute it was last set to (initial state)
+server/src/mud/lib/time/ClockDrifting.ts	beatError	ClockDriftingMixin	THING-NATURE		how far its beat is out: its regulation
+server/src/mud/lib/time/ClockDrifting.ts	motionError	ClockDriftingMixin	THING-NATURE		what being worn and moved does to its rate
+server/src/mud/lib/time/ClockDrifting.ts	setTo	ClockDriftingMixin	THING-NATURE		what its hands were set to (initial state)
+server/src/mud/lib/time/ClockDrifting.ts	tempCoeff	ClockDriftingMixin	THING-NATURE		what warmth and cold do to its rate
+server/src/mud/lib/time/ClockDrifting.ts	wearError	ClockDriftingMixin	THING-NATURE		what wear does to its rate
+server/src/mud/lib/time/Windable.ts	windingRunsS	WindableMixin	THING-NATURE		how long one winding runs it
 server/src/mud/platform/idea/Condition.ts	prescriptionOnly	Condition	LEVER	AMBIGUOUS	controlled-substance rule gates who may administer: a polity law, but baked into the condition's definition
 server/src/mud/platform/idea/ExpanseNode.ts	along	ExpanseNode	LINK		what the node lies along
 server/src/mud/platform/idea/ExpanseNode.ts	destination	ExpanseNode	LINK		the place a destination node leads to

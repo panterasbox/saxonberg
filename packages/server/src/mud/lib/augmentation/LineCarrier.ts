@@ -38,6 +38,8 @@ import { MessageApi } from '../../api/message';
 import { GrammarApi } from '../../api/grammar';
 import { Mml } from '../../api/mml';
 import { VOCAL_DB } from '../message/Vocal';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** How what arrives through a carrier shows to its bearer. */
 export type LineManifestation = 'known' | 'read' | 'none';
@@ -61,6 +63,12 @@ export interface LineNotice {
  * asked by its bearer.
  */
 export type CarrierRefusal = AugmentRefusal | 'card-only';
+
+/** Who may tell a bearer something through it: the bearer's own line. */
+const TheBearersLine = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.AllOf(SecurityPolicies.FromMixin('HasLineMixin'), SecurityPolicies.SelfSubject(0)),
+);
 
 /** The public shape of a line carrier. */
 export interface LineCarrier {
@@ -92,7 +100,7 @@ export interface LineCarrier {
 }
 
 export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class LineCarrierMixin extends Base implements LineCarrier {
+  class LineCarrierMixin extends Base implements LineCarrier {
     static _mixinName = 'LineCarrierMixin';
 
     static fieldMeta: FieldMeta = {
@@ -108,6 +116,7 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
       return 'known';
     }
 
+    @CallSecurity(TheBearersLine)
     alert(bearer: Stuff, notice: LineNotice): boolean {
       const self = this as unknown as Stuff;
       const how = this.alertsFor(bearer);
@@ -164,5 +173,6 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff;
       return MixinApi.isAugment(self) ? self.conferralRefusal() : null;
     }
-  };
+  }
+  return LineCarrierMixin;
 }

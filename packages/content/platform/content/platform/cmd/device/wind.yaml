@@ -19,3 +19,5 @@ args:
     # The thing that offers this verb: `WindableMixin` contributes this
     # view, so whatever runs down until it is wound binds and nothing else does.
     requires: [affords]
+    validators:
+      - /lib/command/validators/canReach

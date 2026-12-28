@@ -34,7 +34,11 @@ import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity, M2K_PER_W_PER_CLO } from '../quantity';
 import type { CommandContributions } from '../../api/command';
-import type { ActPlan, ActRefusal } from '../craft/ActPlan';
+import type { ActDone, ActPlan, ActRefusal } from '../craft/ActPlan';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { PerceptionApi } from '../../api/perception';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** One side of a body. */
 export type BodySide = 'left' | 'right';
@@ -227,7 +231,7 @@ export interface AlterFacts {
 }
 
 /** An alteration. */
-export type AlterPlan = ActPlan<AlterFacts, AlterFacts, never>;
+export type AlterPlan = ActPlan<AlterFacts, AlterFacts, AlterRefusal>;
 
 /** A garment within this distance of the body already fits. */
 export const ALTER_FITS_BELOW = 0.02;
@@ -360,11 +364,44 @@ function sizeAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/**
+ * Who may say what a piece is cut to: whoever is making it, before it is put
+ * anywhere (only its maker holds it yet); the piece itself (an alteration, a
+ * hot wash); its row and its record.
+ */
+const WhoeverIsMakingIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.FromModule('/platform/idea/TemplateApplier', { includeSubclasses: true }),
+  SecurityPolicies.FromTemplate('/platform/idea/TemplateApplier'),
+  SecurityPolicies.Custom(
+    (_caller, piece) => MixinApi.isContainable(piece as Stuff) && (piece as Stuff & Containable).getContainer() === null,
+    'NotPutAnywhereYet',
+  ),
+);
+
+/** Whoever is acting, on a piece they can lay hands on. */
+const WhoeverHasItToHand = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.Custom((_caller, piece) => {
+    const actor = ExecutionContextApi.getActor() as Stuff | null;
+    return actor !== null && PerceptionApi.canReach(actor, piece as Stuff);
+  }, 'WhoeverHasItToHand'),
+);
+
+/** The feet that stand in it. */
+const WhoeverStandsInIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(SecurityPolicies.FromMixin('FootingMixin'), SecurityPolicies.SelfSubject(0)),
+);
+
 // mixin-order: outside SlottableMixin -- fitsSlot: this layer's answer stands over the inner one's
 export function WearableMixin<
   TBase extends MixinConstructor<Stuff & Slottable & Containable>
 >(Base: TBase) {
-  return class WearableMixin extends Base {
+  class WearableMixin extends Base {
     static _mixinName = 'WearableMixin';
 
     /**
@@ -448,6 +485,7 @@ export function WearableMixin<
     public getCutToBodyPlan(): string {
       return this.cutToBodyPlan;
     }
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutToBodyPlan(value: string): void {
       if (typeof value !== 'string') {
         throw new TypeError('Wearable.setCutToBodyPlan: must be a string');
@@ -457,12 +495,14 @@ export function WearableMixin<
     public getCutToStature(): number {
       return this.cutToStature;
     }
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutToStature(value: number): void {
       this.cutToStature = nonNegative('setCutToStature', value);
     }
     public getCutToGirth(): number {
       return this.cutToGirth;
     }
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutToGirth(value: number): void {
       this.cutToGirth = nonNegative('setCutToGirth', value);
     }
@@ -470,12 +510,14 @@ export function WearableMixin<
     public getCutToFoot(): number {
       return this.cutToFoot;
     }
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutToFoot(value: number): void {
       this.cutToFoot = nonNegative('setCutToFoot', value);
     }
     public getCutForSpecies(): string {
       return this.cutForSpecies;
     }
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutForSpecies(path: string): void {
       this.cutForSpecies = path;
     }
@@ -489,6 +531,7 @@ export function WearableMixin<
       this.tread = nonNegative('setTread', value);
     }
 
+    @CallSecurity(WhoeverStandsInIt)
     public treadOn(_wearer: Stuff, _foot: string, roughM: number): void {
       const self = this as unknown as Stuff;
       if (!(roughM > 0) || !MixinApi.isDurable(self)) return;
@@ -515,6 +558,7 @@ export function WearableMixin<
       };
     }
 
+    @CallSecurity(WhoeverIsMakingIt)
     public setCutTo(
       bodyPlanPath: string,
       statureM: number,
@@ -527,6 +571,7 @@ export function WearableMixin<
       this.setCutToFoot(footM);
     }
 
+    @CallSecurity(WhoeverIsMakingIt)
     public async cutToBand(people: string | null, size: string): Promise<void> {
       const plan = await StuffApi.singleton<BodyPlan>(this.getEligibleBodyPlans()[0] ?? '');
       const path = people ?? plan.getSizeChart()?.stockPeople() ?? '';
@@ -539,6 +584,7 @@ export function WearableMixin<
       this.setCutForSpecies(path);
     }
 
+    @CallSecurity(WhoeverIsMakingIt)
     public async cutToWearer(wearer: Stuff): Promise<void> {
       if (this.cutToBodyPlan !== '' || !MixinApi.isOrganism(wearer)) return;
       const species = wearer.getSpecies();
@@ -551,6 +597,7 @@ export function WearableMixin<
       await this.cutToBand(people, chart.takes(this.sizedKind(plan), body, species).size);
     }
 
+    @CallSecurity(WhoeverIsMakingIt)
     public cutToBody(wearer: Stuff): boolean {
       const plan = MixinApi.isOrganism(wearer) ? wearer.getSpecies()?.getBodyPlan() : null;
       const path = plan?.getTemplatePath() ?? '';
@@ -672,6 +719,7 @@ export function WearableMixin<
      * is exactly what off-the-rack clothing does, and it needs no
      * authored fallback.
      */
+    @CallSecurity(WhoeverIsMakingIt)
     public shrinkCut(factor: number): void {
       if (!(factor > 0) || factor >= 1) return;
       if (this.cutToBodyPlan === '') {
@@ -787,8 +835,15 @@ export function WearableMixin<
       };
     }
 
+    /** Cut it again to another body, as an alteration does, whose hands it is in. */
+    @CallSecurity(WhoeverHasItToHand)
+    private recut(bodyPlanPath: string, statureM: number, girthIndex: number, footM: number, people: string): void {
+      this.setCutTo(bodyPlanPath, statureM, girthIndex, footM);
+      this.setCutForSpecies(people);
+    }
+
     public alterPlanFor(
-      _actor: Stuff,
+      actor: Stuff,
       subject: Stuff,
       instrument: Stuff | null,
     ): AlterPlan | AlterRefusal {
@@ -816,9 +871,10 @@ export function WearableMixin<
         durationMs: Math.round(baseMs / rate),
         effortW: 250,
         facts: { lettingOut },
-        onComplete: () => {
-          this.setCutTo(bodyPlanPath, statureM, girthIndex, footM);
-          this.setCutForSpecies(people);
+        onComplete: (): ActDone<AlterFacts, AlterRefusal> => {
+          // Taken away before it was done.
+          if (!PerceptionApi.canReach(actor, this as unknown as Stuff)) return { ok: false, reason: 'no-subject' };
+          this.recut(bodyPlanPath, statureM, girthIndex, footM, people);
           if (lettingOut) this.setSeamAllowance(allowance - ALTER_ALLOWANCE_PER_ACT);
           return { ok: true, facts: { lettingOut } };
         },
@@ -971,5 +1027,6 @@ export function WearableMixin<
       if (host === null || !MixinApi.isAttired(host) || !host.wears(self)) return null;
       return sideOf(self.occupiedSlots().get(host) ?? []);
     }
-  };
+  }
+  return WearableMixin;
 }

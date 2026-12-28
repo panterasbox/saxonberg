@@ -3,6 +3,9 @@
  * there is to keep time with. The Clock on your line, when something you carry
  * shows it, and whatever stands in reach that times: an hourglass, a stopwatch,
  * a clock with a bell. The most exact is first; `with` names one.
+ *
+ * ⭐ A person's Clock is theirs: the one on your own line answers you, and
+ * nobody else's does, whatever `with` names it by.
  */
 
 import { CommandController } from '../../../../../lib/command/CommandController';
@@ -22,14 +25,19 @@ export abstract class TimekeeperControllerBase<M extends TimekeeperModel> extend
   /** Everything of one kind to keep time with, the most exact first; only the one named, when one is. */
   protected timekeepers<T>(model: M, context: CommandContext, is: (it: Stuff) => it is Stuff & T): (Stuff & T)[] {
     const giver = context.commandGiver;
-    const onLine: Stuff[] = MixinApi.isHasLine(giver) ? giver.getHostedApps().filter((app) => giver.appRefusal(app) === null) : [];
+    const line = MixinApi.isHasLine(giver) ? giver : null;
+    const onLine: Stuff[] = line?.getHostedApps().filter((app) => line.appRefusal(app) === null) ?? [];
     const named = model.timekeeper;
     if (named === undefined) return [...onLine, ...this.byExactness(this.reachableMarks(giver))].filter(is);
     const it = named.stuff;
     if (it === null) return [];
-    // A phone or a watch that shows your line is your Clock.
-    const shows = MixinApi.isLineCarrier(it) && it.lineRefusalFor(giver, null) === null;
-    return (shows ? onLine : [it]).filter(is);
+    // A phone or a watch that you carry, and that shows your line, is your Clock.
+    if (MixinApi.isLineCarrier(it)) {
+      const yours = line?.getCarriers().some((c) => c.stuffId === it.stuffId) === true;
+      if (yours && it.lineRefusalFor(giver, null) === null) return onLine.filter(is);
+    }
+    const app = MixinApi.isAetherHosted(it);
+    return [it].filter((one) => !app || onLine.some((mine) => mine.stuffId === one.stuffId)).filter(is);
   }
 
   /** What there is that can be asked for a span, or for an hour. */

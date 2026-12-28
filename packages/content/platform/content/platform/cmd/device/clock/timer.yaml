@@ -49,6 +49,7 @@ args:
     scope: ["~peers", "~person"]
     requires: RemindingMixin|LineCarrierMixin
     validators:
+      - /lib/command/validators/canReach
       - /lib/command/validators/countsDown
 subcommands:
   cancel:
@@ -68,4 +69,5 @@ subcommands:
         scope: ["~peers", "~person"]
         requires: RemindingMixin|LineCarrierMixin
         validators:
+          - /lib/command/validators/canReach
           - /lib/command/validators/countsDown

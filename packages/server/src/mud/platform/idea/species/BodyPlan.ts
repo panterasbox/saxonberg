@@ -48,6 +48,7 @@ const GOVERNABLE: ReadonlySet<string> = new Set<string>([
   ...BODY_CAPACITIES,
 ]);
 import type { SenseChannel } from '../../../lib/description/Perceiver';
+import { Said } from '../../../lib/species/Inheritance';
 import { Body, type BodyDelta, type ModuleRef } from '../../../lib/species/Body';
 import { SpeciesApi } from '../../../api/species';
 import { StuffApi } from '../../../api/stuff';
@@ -472,6 +473,21 @@ export default class BodyPlan extends SingletonMixin(Idea) {
       );
     }
     this.baseStature = value;
+    this.heightSaid.retire();
+    this.heightSaid = new Said();
+  }
+
+  /** What {@link getBaseStature} answers, as long as it stands. */
+  private heightSaid = new Said();
+
+  /** ⭐ Current until the height is set to something else, or the plan is gone: what a kind measured by it asks. */
+  public getHeightSaid(): Said {
+    return this.heightSaid;
+  }
+
+  public override onDestruct(): void {
+    this.heightSaid.retire();
+    super.onDestruct();
   }
 
   /** The sizes made for bodies of this plan, or `null` for a shape nobody sizes. */

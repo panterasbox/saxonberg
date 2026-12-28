@@ -117,7 +117,7 @@ export class DraftAnimal extends DraftAnimalBase {
         StuffApi.destruct(shoe);
         throw new Error(`DraftAnimal.shod: '${this.shod}' is nothing a hoof takes`);
       }
-      this.reseat(shoe, slot);
+      this.reseat(shoe, slot, this);
     }
     this._wasShod = true;
   }

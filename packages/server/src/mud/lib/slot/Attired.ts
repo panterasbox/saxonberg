@@ -83,8 +83,31 @@ import { Impression, type ImpressionClause } from './Impression';
 import { SOIL_BANDS } from '../cleanliness/Soilable';
 import { Quantity } from '../quantity';
 import { AppApi } from '../../api/app';
+import { ContainmentApi } from '../../api/containment';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { AppSettingKeys } from '../config/AppSettings';
 import type { Body } from '../species/Body';
+
+/** Whose `body` is, as `by` stands to it: a person's is their own, a beast's whoever's name is on it. */
+function ownerOfBody(body: Stuff, by: Stuff): 'them' | 'nobody' | 'somebody-else' {
+  if (body.stuffId === by.stuffId) return 'them';
+  if (!MixinApi.isOrganism(body) || body.isPerson()) return 'somebody-else';
+  const owner = MixinApi.isChattel(body) ? body.stampedOwner() : null;
+  if (owner === null) return 'nobody';
+  const theirs = (owner.kind === 'player' || owner.kind === 'organization') && owner.templatePath === by.getIdentityPath();
+  return theirs ? 'them' : 'somebody-else';
+}
+
+/** Whoever is acting, named as the one it is done for, on a body they may have it done to. */
+const ByWhoeverMayFitIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.ActorSubject(2),
+    SecurityPolicies.Custom((_caller, body, _method, args) => (body as Attired).mayBeFittedBy(args![2] as Stuff), 'MayFitIt'),
+  ),
+);
 
 /** What a body wearing things can be asked. */
 export interface Attired {
@@ -200,8 +223,19 @@ export interface Attired {
    * goes on none of them, or everything there sits fast.
    */
   footSlotFor(item: Stuff & Slottable): string | null;
-  /** ⭐ Put `item` in `slot` in place of what is there; what came off, or `null`. */
-  reseat(item: Stuff & Slottable & Containable, slot: string): (Stuff & Slottable) | null;
+  /**
+   * ⭐ May `by` have something fastened to this body, or taken off it, by their
+   * own hand or one they pay? Their own body, and a beast that is theirs or
+   * nobody's. Never another person's: nobody can say yes for them.
+   */
+  mayBeFittedBy(by: Stuff): boolean;
+  /**
+   * ⭐ Put `item` in `slot` in place of what is there, for `by`, who is acting
+   * and may ({@link mayBeFittedBy}); what came off, or `null`. What comes off
+   * is its owner's, never the fitter's: in `by`'s hands off a body or a beast
+   * of theirs, else set down beside it.
+   */
+  reseat(item: Stuff & Slottable & Containable, slot: string, by: Stuff): (Stuff & Slottable) | null;
   /** The trunk part — the root of the body plan (`body.torso`). */
   trunkSite(): string | null;
   /**
@@ -577,7 +611,7 @@ function readConcealmentOffset(host: Stuff & Slotted & Attired): number {
 const WORN_BULK_SLOTS: readonly string[] = ['back', 'torso'];
 
 export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class AttiredMixin extends Base {
+  class AttiredMixin extends Base {
     /*
      * ⚠⚠ The initializer MUST widen to `string`. Writing
      * `static _mixinName: 'AttiredMixin' = …` — or `= Mixins.Attired`,
@@ -919,14 +953,25 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       return best !== undefined && best.loose > FIT_SAYS_NOTHING_BELOW ? best.slot : null;
     }
 
+    public mayBeFittedBy(this: Stuff & Attired, by: Stuff): boolean {
+      return ownerOfBody(this, by) !== 'somebody-else';
+    }
+
+    @CallSecurity(ByWhoeverMayFitIt)
     public reseat(
       this: Stuff & Slotted & Attired,
       item: Stuff & Slottable & Containable,
       slot: string,
+      by: Stuff,
     ): (Stuff & Slottable) | null {
       const off = [...this.getOccupants(slot)].find((on) => on.stuffId !== item.stuffId) ?? null;
       if (off !== null) this.vacate(slot, off);
       this.seatInSlots(item, [slot]);
+      if (off !== null && MixinApi.isContainable(off)) {
+        const beside = MixinApi.isContainable(this) ? this.getContainer() : null;
+        const to = ownerOfBody(this, by) === 'them' && MixinApi.isContainer(by) ? by : beside;
+        if (to !== null) ContainmentApi.move(off, to);
+      }
       return off;
     }
 
@@ -1164,5 +1209,6 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       return false;
     }
-  };
+  }
+  return AttiredMixin;
 }

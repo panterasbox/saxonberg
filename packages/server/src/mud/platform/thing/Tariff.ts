@@ -69,6 +69,8 @@ import type { Containable } from '../../lib/spatial/Containable';
 import type { Slottable } from '../../lib/slot/Slottable';
 import { ContainmentApi } from '../../api/containment';
 import type { HeldGoodsShelf } from '../../lib/retail/HeldGoods';
+import type { Attired } from '../../lib/slot/Attired';
+import type { Footing } from '../../lib/ground/Footing';
 import type { WashCleanser } from '../../lib/cleanliness/Soilable';
 import type { WashMethod } from '../../lib/cleanliness/WashPolicy';
 
@@ -516,10 +518,11 @@ export default class Tariff extends TariffBase {
   }
 
   /**
-   * ⭐⭐ A hoofed body shod, whoever's it is or whoever it is: the hand on shift
-   * makes a shoe for each bare hoof from what the shop has, trims all of them
-   * and sets fast what was loose. One price for the round. Whoever cannot pay is
-   * refused before anything is made.
+   * ⭐⭐ A hoofed body shod, the customer's own or a beast's they may have shod
+   * (`Attired.mayBeFittedBy`): the hand on shift makes a shoe for each bare hoof
+   * from what the shop has, trims all of them and sets fast what was loose. One
+   * price for the round. Whoever cannot pay, and a shop without the iron for
+   * every hoof that wants it, is refused before anything is made.
    */
   private async shoeingPlan(req: OrderRequest, key: string): Promise<OrderAnswer> {
     const { by } = req;
@@ -530,6 +533,7 @@ export default class Tariff extends TariffBase {
       const whom = body.stuffId === by.stuffId ? '' : ` for ${body.getPresentation()}`;
       return { ok: false, reason: 'not-offered', facts: { phrase: `${req.phrase}${whom}` } };
     }
+    if (!body.mayBeFittedBy(by)) throw new Refusal('not-yours');
     const row = this.getTemplatePath() ?? 'Tariff';
     const recipe = CraftingApi.recipes().getRecipeAt(shoeing.makes);
     if (!recipe) throw new ContentError(row, 'shoeings', `no recipe '${shoeing.makes}'`);
@@ -543,51 +547,62 @@ export default class Tariff extends TariffBase {
       durationMs: 0,
       effortW: 0,
       facts: { kind: 'now' },
-      onComplete: async (): Promise<ActDone<OrderDone, OrderRefusal>> => {
-        const shoes: (Stuff & Containable & Slottable)[] = [];
-        // What was made and not nailed on stays in the shop.
-        const leave = (): void => {
-          const room = this.houseRoom();
-          if (room !== null) for (const s of shoes) ContainmentApi.move(s, room);
-        };
-        for (let wanted = body.bareFootSites().length; wanted > 0; wanted--) {
-          const outcome = await CraftingApi.craft({ recipeRef: shoeing.makes, makerMode: 'fulfilling-bartender', landing: 'none' });
-          if (!outcome.ok) {
-            leave();
-            return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
-          }
-          const shoe = outcome.output;
-          if (!MixinApi.isContainable(shoe) || !MixinApi.isSlottable(shoe)) {
-            throw new ContentError(shoeing.makes, 'outputTemplate', 'a shoeing nails on something a hoof takes');
-          }
-          shoes.push(shoe);
-        }
-        const collected = await this.collect(key, 'a shoeing');
-        if (price > 0 && !collected.paid) {
-          leave();
-          return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
-        }
-        for (const s of shoes) if (MixinApi.isChattel(s)) await s.stampChattel(by);
-        body.tendFeet();
-        for (const s of shoes) {
-          const slot = body.footSlotFor(s);
-          if (slot === null) throw new ContentError(shoeing.makes, 'outputTemplate', `nothing a ${kind} takes`);
-          body.reseat(s, slot);
-        }
-        if (collected.paid) await this.payPiecework(hand);
-        const own = body.stuffId === by.stuffId;
-        const phrase = body.presentationPhrase();
-        const whose = own ? 'your' : (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
-        return {
-          ok: true,
-          facts: {
-            kind: 'shoeing',
-            who: hand.getPresentation(),
-            taken: ((own ? shoeing.takenYours : undefined) ?? shoeing.taken).replaceAll('{whose}', whose),
-            paid: collected.paid ? price : null,
-            tail: '',
-          },
-        };
+      onComplete: () => this.shoe(key, by, body, shoeing, hand),
+    };
+  }
+
+  /** The round itself: see {@link shoeingPlan}. */
+  private async shoe(
+    key: string,
+    by: Stuff,
+    body: Stuff & Footing & Attired,
+    shoeing: Shoeing,
+    hand: Stuff,
+  ): Promise<ActDone<OrderDone, OrderRefusal>> {
+    const price = this.priceFor(key) ?? 0;
+    const shoes: (Stuff & Containable & Slottable)[] = [];
+    // What was made and not nailed on stays in the shop.
+    const leave = (): void => {
+      const room = this.houseRoom();
+      if (room !== null) for (const s of shoes) ContainmentApi.move(s, room);
+    };
+    for (let wanted = body.bareFootSites().length; wanted > 0; wanted--) {
+      const outcome = await CraftingApi.craft({ recipeRef: shoeing.makes, makerMode: 'fulfilling-bartender', landing: 'none', enoughFor: wanted });
+      if (!outcome.ok) {
+        leave();
+        return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
+      }
+      const shoe = outcome.output;
+      if (!MixinApi.isContainable(shoe) || !MixinApi.isSlottable(shoe)) {
+        throw new ContentError(shoeing.makes, 'outputTemplate', 'a shoeing nails on something a hoof takes');
+      }
+      shoes.push(shoe);
+    }
+    const collected = await this.collect(key, 'a shoeing');
+    if (price > 0 && !collected.paid) {
+      leave();
+      return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
+    }
+    // The body's owner's: theirs, or nobody's and theirs who paid.
+    for (const s of shoes) if (MixinApi.isChattel(s)) await s.stampChattel(by);
+    body.tendFeet();
+    for (const s of shoes) {
+      const slot = body.footSlotFor(s);
+      if (slot === null) throw new ContentError(shoeing.makes, 'outputTemplate', `nothing ${body.getPresentation()} takes`);
+      body.reseat(s, slot, by);
+    }
+    if (collected.paid) await this.payPiecework(hand);
+    const own = body.stuffId === by.stuffId;
+    const phrase = body.presentationPhrase();
+    const whose = own ? 'your' : (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
+    return {
+      ok: true,
+      facts: {
+        kind: 'shoeing',
+        who: hand.getPresentation(),
+        taken: ((own ? shoeing.takenYours : undefined) ?? shoeing.taken).replaceAll('{whose}', whose),
+        paid: collected.paid ? price : null,
+        tail: '',
       },
     };
   }
@@ -642,39 +657,50 @@ export default class Tariff extends TariffBase {
       durationMs: 0,
       effortW: 0,
       facts: { kind: 'now' },
-      onComplete: async (): Promise<ActDone<OrderDone, OrderRefusal>> => {
-        const outcome = await CraftingApi.craft({
-          recipeRef: made.makes,
-          makerMode: 'fulfilling-bartender',
-          landing: 'none',
-        });
-        if (!outcome.ok) return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
-        const piece = outcome.output;
-        const maker = outcome.maker ?? hand;
-        if (!MixinApi.isContainable(piece) || !MixinApi.isChattel(piece)) {
-          throw new ContentError(made.makes, 'outputTemplate', 'a commission is a thing somebody can own and carry');
-        }
-        if (MixinApi.isWearable(piece)) piece.cutToBody(wearer);
-        const collected = await this.collect(key, 'a commission');
-        if (price > 0 && !collected.paid) {
-          await StuffApi.destruct(piece);
-          return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
-        }
-        // Theirs from the moment it is paid for; the shop only keeps it.
-        await piece.stampChattel(by);
-        shelf.keepForOwner(piece, by, WorldClockApi.getNow().rawValue() + COMMISSION_S);
-        if (collected.paid) await this.payPiecework(maker);
-        const whose = wearer.stuffId === by.stuffId ? 'your' : wearer.presentationPhrase().possessive();
-        return {
-          ok: true,
-          facts: {
-            kind: 'commission',
-            who: maker.getPresentation(),
-            taken: made.taken.replaceAll('{whose}', whose),
-            paid: collected.paid ? price : null,
-            tail: '',
-          },
-        };
+      onComplete: () => this.makeToOrder(key, by, wearer, made, shelf, hand),
+    };
+  }
+
+  /** The making itself: see {@link commissionPlan}. */
+  private async makeToOrder(
+    key: string,
+    by: Stuff,
+    wearer: Stuff,
+    made: Commission,
+    shelf: Stuff & HeldGoodsShelf,
+    hand: Stuff,
+  ): Promise<ActDone<OrderDone, OrderRefusal>> {
+    const outcome = await CraftingApi.craft({
+      recipeRef: made.makes,
+      makerMode: 'fulfilling-bartender',
+      landing: 'none',
+    });
+    if (!outcome.ok) return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
+    const piece = outcome.output;
+    const maker = outcome.maker ?? hand;
+    if (!MixinApi.isContainable(piece) || !MixinApi.isChattel(piece)) {
+      throw new ContentError(made.makes, 'outputTemplate', 'a commission is a thing somebody can own and carry');
+    }
+    if (MixinApi.isWearable(piece)) piece.cutToBody(wearer);
+    const price = this.priceFor(key) ?? 0;
+    const collected = await this.collect(key, 'a commission');
+    if (price > 0 && !collected.paid) {
+      await StuffApi.destruct(piece);
+      return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
+    }
+    // Theirs from the moment it is paid for; the shop only keeps it.
+    await piece.stampChattel(by);
+    shelf.keepForOwner(piece, by, WorldClockApi.getNow().rawValue() + COMMISSION_S);
+    if (collected.paid) await this.payPiecework(maker);
+    const whose = wearer.stuffId === by.stuffId ? 'your' : wearer.presentationPhrase().possessive();
+    return {
+      ok: true,
+      facts: {
+        kind: 'commission',
+        who: maker.getPresentation(),
+        taken: made.taken.replaceAll('{whose}', whose),
+        paid: collected.paid ? price : null,
+        tail: '',
       },
     };
   }

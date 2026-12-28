@@ -19,6 +19,8 @@ import { Quantity } from '../../quantity';
 import { Seeded } from '../../Seeded';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
+import { TestHarnessApi } from '../../../api/test-harness';
+import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import { place } from '../../spatial/__tests__/size-fixture';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import { makeBody, tool } from '../../slot/__tests__/carrying-fixture';
@@ -175,6 +177,20 @@ describe('a size once drawn is kept, and never past what it was drawn by', () =>
     expect(draws).not.toHaveBeenCalled();
   });
 
+  it('⭐ …of a kind that leaves its height to its plan too, until the plan says otherwise or is gone', () => {
+    const c = player('one');
+    const [was] = sizeOf(c);
+    const draws = vi.spyOn(Seeded, 'unit');
+    for (let i = 0; i < 50; i++) sizeOf(c);
+    expect(draws).not.toHaveBeenCalled();
+    const plan = people.getBodyPlan()!;
+    plan.setBaseStature(3.5);
+    expect(c.getStature()).toBeCloseTo(was! * 2, 9);
+    expect(draws).toHaveBeenCalled();
+    StuffApi.destruct(plan);
+    expect(c.getStature()).toBeNull();
+  });
+
   it('a stated height or foot, and the statement taken back', () => {
     const c = of(player('one'), kind);
     const own = sizeOf(c);
@@ -236,6 +252,22 @@ describe('a size once drawn is kept, and never past what it was drawn by', () =>
     expect(c.getFootLength()).toBeNull();
     hoofed.mockRestore();
     expect(c.getFootLength()).toBe(foot);
+  });
+});
+
+describe('who may say how somebody was born', () => {
+  it('⛔ nobody acting; their row and their record do', async () => {
+    const [me, them] = [player('one'), player('two')];
+    await TestHarnessApi.actAs(me as never, async () => {
+      expect(() => them.setBornStature(1)).toThrow();
+      expect(() => them.setBornFoot(0.1)).toThrow();
+      expect(() => them.setBornLine('/x')).toThrow();
+    });
+    const applier = makeStuff(() => new TemplateApplier());
+    for (const mode of ['mint', 'restore'] as const) {
+      await applier.apply(them, { bornStature: 1.9, bornFoot: 0.29 }, { mode });
+      expect([them.getStature(), them.getFootLength()], mode).toEqual([1.9, 0.29]);
+    }
   });
 });
 

@@ -41,6 +41,8 @@ import type { InsultKind } from '../../platform/idea/Condition';
 import type { Body } from '../species/Body';
 import type { MarkupAugmenter } from '../../api/mml';
 import type { PartLine } from '../craft/Assembled';
+import type { Attired } from '../slot/Attired';
+import type { Wearable } from '../slot/Wearable';
 import { Quantity } from '../quantity';
 import { Reserve } from '../reserve/Reserved';
 import { FIT_SAYS_NOTHING_BELOW } from '../slot/SizeChart';
@@ -56,6 +58,48 @@ import { AppApi } from '../../api/app';
 import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Postures } from '../slot/Postured';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+import { ExecutionContextApi } from '../../api/execution-context';
+
+/** A body's own step, as it crosses. */
+const TheCrossing = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.FromModule('/platform/idea/api/LocomotionLogic#LocomotionLogic'),
+);
+
+/** The hazard it is that trips them. */
+const TheHazardItself = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.AllOf(SecurityPolicies.FromMixin('HazardMixin'), SecurityPolicies.SelfSubject(0)),
+);
+
+/** A shoe, of the slot it goes in or a foot it goes on; and the feet themselves. */
+const AShoeForIt = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromMixin('WearableMixin', {
+    where: (shoe, target, _method, [at]) => {
+      const body = target as Stuff;
+      if (typeof at !== 'string' || !MixinApi.isSlotted(body)) return false;
+      const covering = MixinApi.isOrganism(body) ? (body.getBody()?.getSlotsCovering(at) ?? []).map((s) => s.name) : [];
+      return [at, ...covering].some((slot) => (shoe as Stuff & Wearable).fitsSlot(body, slot));
+    },
+  }),
+);
+
+/** A farrier's shop, for whoever is acting, on a body they may have it done to. */
+const TheShopTheyPay = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.FromModule('/platform/thing/Tariff', { includeSubclasses: true }),
+    SecurityPolicies.Custom((_caller, target) => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return actor !== null && MixinApi.isAttired(target as Stuff) && (target as Stuff & Attired).mayBeFittedBy(actor);
+    }, 'MayFitIt'),
+  ),
+);
 
 /** What a foot comes down on the ground with. */
 export interface Sole {
@@ -353,7 +397,7 @@ function isNaturalSole(self: Stuff, foot: string): boolean {
 }
 
 export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
-  return class FootingMixin extends Base implements Footing {
+  class FootingMixin extends Base implements Footing {
     static _mixinName = 'FootingMixin';
     static markupAugmenters: MarkupAugmenter[] = [feetAugmenter];
     static fieldMeta: FieldMeta = {
@@ -468,6 +512,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return hardness * sole.condition >= dial(AppSettingKeys.footingSoleTurnsHardness, 3.5) ? null : foot;
     }
 
+    @CallSecurity(TheHazardItself)
     public takeFall(hazard: Stuff & Hazard, mode: string): void {
       const self = this as unknown as Stuff;
       const feet = this.feet();
@@ -491,6 +536,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     // ⭐ Every step of every body runs this, so it reads what is on the foot
     // once and asks the rest only of what is there: a shoe that fits, on
     // boards, costs that one read.
+    @CallSecurity(TheCrossing)
     public tread(floor: Stuff & Floor, distanceM: number, mode: LocomotionMode): void {
       const self = this as unknown as Stuff;
       if (!(distanceM > 0) || mode.getGroundContact() === 'none') return;
@@ -565,6 +611,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (!bruised) this.goLame(sore, 'Your hooves are worn short.');
     }
 
+    @CallSecurity(AShoeForIt)
     public goLame(foot: string, told: string, after = ''): void {
       const self = this as unknown as Stuff;
       const body = MixinApi.isOrganism(self) ? self.getBody() : null;
@@ -584,6 +631,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       ConditionApi.inflict(self, { mechanism: 'blunt', site: foot, energy: dial(AppSettingKeys.footingHoofBruiseEnergy, 3) });
     }
 
+    @CallSecurity(AShoeForIt)
     public shoeOff(slot: string, thrown: boolean): void {
       const others = this.thrownFrom.filter((s) => s !== slot);
       this.thrownFrom = thrown ? [...others, slot] : others;
@@ -597,6 +645,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return self.bareFootSites().some((foot) => body.getSlotsCovering(foot).some((s) => this.thrownFrom.includes(s.name)));
     }
 
+    @CallSecurity(TheShopTheyPay)
     public tendFeet(): void {
       const self = this as unknown as Stuff;
       for (const sole of [SKIN, HORN]) if (stockOf(self, sole) !== sole.atRest) setStock(self, sole, sole.atRest);
@@ -765,5 +814,6 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         )
         .send();
     }
-  };
+  }
+  return FootingMixin;
 }

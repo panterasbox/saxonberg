@@ -183,7 +183,10 @@ player with no phone, is given the verb by being given the thing. When no carrie
 passes the Clock over for the verb's next offer, and with none it refuses as for any app, naming what is wrong or how
 to install it. `TimekeeperControllerBase` finds what answers: the Clock on your line, when something you carry shows
 it, then the things in reach, the truest first. `with <timekeeper>` names one, and a phone or a watch that
-shows your line *is* your Clock.
+shows your line *is* your Clock. ⭐⭐ **Nobody else's Clock answers you**, whichever way `with` names it, and no
+clock you could not lay a hand on: the slot asks `canReach`, the finder passes over an app that is not on your own
+line, and the thing itself says who may set it (`Reminding.mayBeSetBy`: whoever has it to hand; the Clock app, its
+person alone). Only an app on a person's line speaks to them through it (`HasLine.alert`).
 
 - A timer's span and a stopwatch's are **real** time. An alarm is an hour of the **game** day, by the clock it is
   set on.

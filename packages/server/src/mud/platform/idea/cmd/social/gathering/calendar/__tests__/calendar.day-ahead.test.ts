@@ -48,7 +48,11 @@ import type { CommandContext } from '../../../../../../../api/command';
 import type { BusinessStuff } from '../../../../../../../api/employment';
 
 /** Your own calendar, and a person whose line it is on. */
-class Keeper extends CalendarMixin(App) {}
+class Keeper extends CalendarMixin(App) {
+  override calendarKeeper(): ReturnType<App['getHost']> {
+    return this.getHost();
+  }
+}
 class Person extends AetherHostMixin(Good) {}
 
 const HOUR = 3600;

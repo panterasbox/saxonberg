@@ -112,6 +112,15 @@ describe('order boots', () => {
     expect(rack.finishedFor(customer)).toEqual([made]);
   });
 
+  it('⛔ nobody else leaves a thing on the rack in somebody\'s name', async () => {
+    const mine = shoes();
+    await TestHarnessApi.actAs(customer, async () => {
+      expect(() => rack.keepForOwner(mine, hand, nowS)).toThrow();
+      expect(() => rack.keepForOwner(mine, customer, nowS)).toThrow();
+    });
+    expect(rack.finishedFor(hand)).toEqual([]);
+  });
+
   it('who cannot pay is refused before anything is made', async () => {
     vi.spyOn(slate, 'canSettle').mockReturnValue(false);
     expect(await ask('boots')).toMatchObject({ ok: false, reason: 'cannot-pay' });

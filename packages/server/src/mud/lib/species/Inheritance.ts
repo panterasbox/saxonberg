@@ -36,28 +36,40 @@ export interface LocusSpec {
   readonly heritability: number;
 }
 
-/**
- * ⭐ **How one kind's members measure**, as one value its species hands out.
- * Whatever a species is told that would change it retires the value, and the
- * species makes another: a body that keeps what it measured by one asks
- * {@link isCurrent}, and never trusts a kind that has since been restated.
- */
-export class KindMeasures {
+/** Something said, that stands until whoever said it says otherwise. */
+export class Said {
   private retired = false;
 
-  constructor(
-    public readonly stature: LocusSpec,
-    /** The foot, and how closely it goes with the height (−1 to 1). */
-    public readonly foot: LocusSpec & { readonly withStature: number },
-  ) {}
-
-  /** The kind was told something else, or is gone. */
+  /** It was said otherwise, or whoever said it is gone. */
   public retire(): void {
     this.retired = true;
   }
 
   public isCurrent(): boolean {
     return !this.retired;
+  }
+}
+
+/**
+ * ⭐ **How one kind's members measure**, as one value its species hands out.
+ * Whatever a species is told that would change it retires the value, and the
+ * species makes another: a body that keeps what it measured by one asks
+ * {@link isCurrent}, and never trusts a kind that has since been restated. A
+ * kind that leaves its height to its body plan goes by what the plan has said
+ * (`from`), and only for as long as the plan says it.
+ */
+export class KindMeasures extends Said {
+  constructor(
+    public readonly stature: LocusSpec,
+    /** The foot, and how closely it goes with the height (−1 to 1). */
+    public readonly foot: LocusSpec & { readonly withStature: number },
+    private readonly from: Said | null = null,
+  ) {
+    super();
+  }
+
+  public override isCurrent(): boolean {
+    return super.isCurrent() && (this.from?.isCurrent() ?? true);
   }
 }
 

@@ -93,6 +93,11 @@ export class HotReloadApi {
   /** Monotonic counter for the cache-busting query string. */
   static #counter: number = 0;
 
+  /** How many times code has been reloaded since the start: what was read off the source stands while this does. */
+  public static generation(): number {
+    return this.#counter;
+  }
+
   /* ─────────────────────────── Mutators ─────────────────────────── */
 
   /**

@@ -56,6 +56,8 @@ import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
 import type Species from './Species';
 import type { LifeStage } from './Species';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Inheritance, type BodyLocus, type Heritage, type KindMeasures } from './Inheritance';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
@@ -362,8 +364,17 @@ function rungChipOf(stuff: Stuff, viewer: Stuff): RungChip | undefined {
   return { folkName: read.phrase.bare(), node: read.node, ...(page ? { page } : {}) };
 }
 
+/** Who may say how a body was born: its row, its record, and the test harness. */
+const ItsRowAndRecord = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.FromModule('/platform/idea/TemplateApplier', { includeSubclasses: true }),
+  SecurityPolicies.FromTemplate('/platform/idea/TemplateApplier'),
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+);
+
 export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class OrganismMixin extends Base {
+  class OrganismMixin extends Base {
     static _mixinName = 'OrganismMixin';
 
     /** The age line an old body shows on `look`. See {@link ageAugmenter}. */
@@ -453,11 +464,14 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     public bornLine: string = '';
 
     public getBornLine(): string { return this.bornLine; }
+    @CallSecurity(ItsRowAndRecord)
     public setBornLine(line: string): void { this.bornLine = line; }
 
+    @CallSecurity(ItsRowAndRecord)
     public setBornStature(value: number | null): void {
       this.bornStature = statedLength('setBornStature', value);
     }
+    @CallSecurity(ItsRowAndRecord)
     public setBornFoot(value: number | null): void {
       this.bornFoot = statedLength('setBornFoot', value);
     }
@@ -905,7 +919,8 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!species) return [];
       return SEXES_BY_SYSTEM[species.getSexDeterminationSystem()] ?? [];
     }
-  };
+  }
+  return OrganismMixin;
 }
 
 /**

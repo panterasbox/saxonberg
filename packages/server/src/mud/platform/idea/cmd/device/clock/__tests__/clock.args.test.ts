@@ -15,6 +15,10 @@ import AlarmClock from '../../../../../thing/AlarmClock';
 import Stopwatch from '../../../../../thing/Stopwatch';
 import ClockApp from '../../../../ClockApp';
 import Avatar from '../../../../../../lib/character/Avatar';
+import Location from '../../../../../../lib/place/Location';
+import { Body } from '../../../../../../lib/slot/__tests__/carrying-fixture';
+import { ContainmentApi } from '../../../../../../api/containment';
+import type { Containable } from '../../../../../../lib/spatial/Containable';
 
 const CMD = fileURLToPath(new URL('../../../../../../../../../content/platform/content/platform/cmd/', import.meta.url));
 
@@ -79,9 +83,13 @@ describe('what `with` names must keep what is asked of it', () => {
   async function refusal(verb: 'timer' | 'alarm' | 'stopwatch', it: Stuff): Promise<string | undefined> {
     const def = CommandDefinition.fromYaml(readFileSync(`${CMD}device/clock/${verb}.yaml`, 'utf-8'), `device/clock/${verb}`);
     await CommandApi.resolveValidators(def);
+    // They stand in one room with it: what it can do is the only question.
+    const here = makeStuff(() => new Location());
+    const me = makeStuff(() => new Body());
+    for (const c of [me, it] as (Stuff & Containable)[]) ContainmentApi.move(c, here);
     const slot = def.args.find((a) => a.name === 'timekeeper')!;
     for (const check of slot._resolvedValidators ?? []) {
-      const said = check({ stuff: it, raw: 'it' }, 'timekeeper', undefined as never, undefined as never);
+      const said = check({ stuff: it, raw: 'it' }, 'timekeeper', { commandGiver: me, location: here } as never, undefined as never);
       if (said !== undefined) return said;
     }
     return undefined;

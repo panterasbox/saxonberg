@@ -340,7 +340,7 @@ Everything downstream reads those and nothing else:
   gate asks for, and a fit records the deed.
 - **A shoe to a hoof** — `fit horseshoe to mare`: on a living
   whole it goes to the hoof that wants it (`Attired.footSlotFor`), and no joint is made. It wants
-  something that strikes in reach ([footing.md](./footing.md) § *Hooves*).
+  something that strikes in reach, and a body you may have it done to ([footing.md](./footing.md) § *Hooves*).
 - **Replace** — `fit haft to pick`: ⭐ a part fits a line **by row
   lineage** — the same row, either row `extends:` the other (the
   quartered board extends the board), or the part answers to the line's

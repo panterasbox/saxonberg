@@ -15,6 +15,7 @@ import { DiagnosticApi } from '../../api/diagnostics';
 import { DocumentApi } from '../../api/document';
 import { ModuleApi } from '../../api/module';
 import { ParcelApi } from '../../api/parcel';
+import { SourceTreeApi } from '../../api/source-tree';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { ParcelRecord } from '../../lib/parcel/ParcelRecord';
 
@@ -62,6 +63,21 @@ describe('a house-rule subject of a pack', () => {
     said = [];
     await laws.normAt(UPKEEP, DOOR);
     expect(said).toEqual([]);
+  });
+
+  it('⭐ a word nobody declares is looked for once: a law written again reads no source, and a change to the source does', async () => {
+    norms = [{ moat: 'deep', upkeep: 'clean' }, {}];
+    const laws = cat();
+    const scans = vi.spyOn(SourceTreeApi, 'declared');
+    for (let i = 0; i < 3; i++) {
+      await laws.normAt(UPKEEP, DOOR);
+      laws.forget();
+    }
+    expect(scans).toHaveBeenCalledTimes(1);
+    expect(said.filter((s) => /'moat' is not a dimension/.test(s)), 'and is said each time').toHaveLength(3);
+    laws.forgetSubjects();
+    await laws.normAt(UPKEEP, DOOR);
+    expect(scans).toHaveBeenCalledTimes(2);
   });
 
   it('⭐ stated as its judge wrote it, and read back in its own type', async () => {
