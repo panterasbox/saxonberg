@@ -492,7 +492,8 @@ card in the right column, live while open:
   - Every installed app has a tile with its unread count; a lapsed one says *lapsed*. The order is the one `apps` prints.
   - **Tapping a tile** runs the command that opens the app, if its author named one: `messages`, `calendar`, `wallet`,
     `rodney`. Otherwise the tile unfolds to the app's commands, and tapping one puts it in the command bar.
-  - An app with a page of its own opens that page. The religion build's Books is the first.
+  - What the command opens is the app's business: a list in the terminal, or a page of its own. The religion build's Books
+    names `books`, and each book in it opens the reading page.
   - **Get apps** runs `apps`.
   - With no working carrier the tab shows the shipped refusal and its fix in place of everything else; the count on the
     tab stays.

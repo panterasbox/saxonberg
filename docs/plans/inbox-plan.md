@@ -10,13 +10,15 @@ the phone's list, feeds and the session log — set with one verb and told on on
 
 ---
 
-## ⛔ On hold (owner, 2026-12-28) — wait for build-1's religion plan
+## ⛔ Waiting on the owner's yes (build-1's plan is read against this one, 2026-12-28)
 
-*"this is probably fine but we should wait for build-1 to finish its plan because it's doing a bunch of stuff with phones
-too."* Do not `/build` until that plan is read against this one and the owner says go. Then: reconcile the phone
-(App, the app rows, the reading page; build-1 expects no change to HasLine). The owner took one piece of the screens
-design into this build, the phone's home screen (W10b, D26); the rest stays in
-`docs/slates/client/screens-and-channels-slate.md` (on `build/religion`, § *One system for every screen*).
+The owner held this build for build-1's religion plan. It is pushed (`docs/plans/religion-plan.md` on `build/religion`) and
+**nothing conflicts**: it changes none of HasLine, AetherHost, AetherHosted, App, MessagesApp, CalendarApp or Comms, and
+Books sends no notifications. Shared files are additive on both sides: `PrimaryAvatar.yaml` `installedApps`, `Cards.ts`,
+`CardPayload`. It does not say how an app names what opens it, so `opens` (D26) is ours and Books adds one line to its row,
+whichever lands second. Its D4 changes who may read a document: re-run steps 6, 24 and 27 if it lands first. The owner took
+one piece of the screens design into this build, the phone's home screen (W10b, D26); the rest stays in
+`docs/slates/client/screens-and-channels-slate.md`.
 
 **Proposed answers, shown to the owner and called "probably fine", not yet a ruling:** a `broadcast` missed while
 unreachable is kept as a notification, channel lines stay in their channel's history, distant emotes are dropped (R3) ·
