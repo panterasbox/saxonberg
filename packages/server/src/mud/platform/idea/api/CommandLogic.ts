@@ -1843,7 +1843,7 @@ export class CommandLogic extends ApiLogic {
           // nothing answered to is there too, with nothing.
           if (def.multiple) {
             // A partial match (tier 0) is only the olives answering for both.
-            const found = await GrammarApi.namesIn(raw, async (word) => {
+            const found = await CommandLineApi.namesIn(raw, async (word) => {
               const { result } = await walkScopes(word, giver, tries, fname, context, admissible);
               const whole = result.stuff.length > 0 && (result.tiers ?? []).every((t) => t > 0);
               return { ...result, whole };
@@ -4186,7 +4186,7 @@ function quoteHintFor(
         // determiner fold put in front of it (`1 "mooring line"`).
         const holds = (v: unknown): boolean =>
           v === expand(joined) ||
-          (typeof v === 'string' && (v.endsWith(` ${expand(joined)}`) || GrammarApi.listed(v).includes(expand(name))));
+          (typeof v === 'string' && (v.endsWith(` ${expand(joined)}`) || CommandLineApi.listed(v).includes(expand(name))));
         const named = args.some((a) => takesAName(a) && lands(a) && holds(r.bound[a.name]));
         if (!named) continue;
         const head = parsed.source.substring(0, positionals[0]!.pos - parsed.start).trimEnd();

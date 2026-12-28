@@ -298,7 +298,7 @@ of `SplitController` and its reasons `wheel-spent`/`no-edge` · the discrete arm
 | N14 gate | the gate carries its own lists (memory: *a linter carries its own knowledge*) | n/a | not `lint:reachability` (rows reached) nor `lint:bills` (parts made) | — |
 | N15 beats | vocabulary in `Beat.ts` (the engine's own, versioned) | n/a | `provide` is reused, not renamed | P17 below |
 | N17 `season` | n/a | the logic decides pool vs. solid inside | not `pour` (a serving into a build) | — |
-| N33 | `Portioned.portionsAsked` · `portionsPhrase` (`callsAPortion` gone); `HelpingAsked`, `EatOptions.much`; `PinchAsked`, `Pinch.howMuch`; `CraftRequest.fire` · `kit`; `CutRequest.into`; `Chattel.setOutBy`; `QuantityApi.measureOf`; `GrammarApi.listed` · `namesIn`; `MqlNamed.quantity` | methods · fields · three Api statics | R24, R25 | each on the object that answers, or the one reader two verbs would otherwise have copied (review rulings 6 and 7). No new class, mixin, kind, verb or subcommand. |
+| N33 | `Portioned.portionsAsked` · `portionsPhrase` (`callsAPortion` gone); `HelpingAsked`, `EatOptions.much`; `PinchAsked`, `Pinch.howMuch`; `CraftRequest.fire` · `kit`; `CutRequest.into`; `Chattel.setOutBy`; `QuantityApi.measureOf`; `CommandLineApi.listed` · `namesIn`; `MqlNamed.quantity` | methods · fields · three Api statics | R24, R25 | each on the object that answers, or the one reader two verbs would otherwise have copied (review rulings 6 and 7). No new class, mixin, kind, verb or subcommand. |
 
 **P17 — events.** No `EventApi.emit` is added. The new beats are non-durable and enter by `NarrativeApi.occurred` from
 the one object that holds both people at that moment (`EatingMixin`: the eater's body holds the dish's maker, who is
@@ -2725,7 +2725,7 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
    - *The binder.* Slots that bind only behind their preposition now bind in the order typed (`cook X on Y with Z using W`, all six ways). A name in a list keeps its own count (`MqlNamed.quantity`), and a count typed on a name
      nothing answers to is kept too (`eat 2 slices from pizza`, when no slice is one yet). `3 pinches of salt` and `5 g of salt` are MQL counts and measures: the *of* goes with the measure. Weights joined the unit words.
    - *One reading each.* A portion of a whole: `Portioned.portionsAsked`, `get`'s and `eat`'s (it was `callsAPortion` and arithmetic in `get`). A measure after `--amount`: `QuantityApi.measureOf`, which `amountFromOption` now asks. A list with
-     *and*: `GrammarApi.namesIn`, the binder's own, which `diet` uses.
+     *and*: `CommandLineApi.namesIn`, the binder's own, which `diet` uses.
    - *What is named is used, or refused.* A named fire is the only fire looked at; a named pan does what it can of the work first, and one that can do none is refused with *A pizza doesn't take a ladle.* A named fork is used though it is
      dirty (nothing says so). A named place-setting piece may be in the layer's own hand or on the next table, but not another's, nor dirty.
    - *Amounts are the whole of it, or nothing*: a meal of two slices needs room for two before the first bite. The last of a sack is as much as there was, and the line says that much.

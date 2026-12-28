@@ -34,6 +34,7 @@ import type { Palate } from './Palate';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { AccessApi } from '../../api/access';
+import { CommandLineApi } from '../../api/command-line';
 import { CraftingApi } from '../../api/crafting';
 import { GrammarApi } from '../../api/grammar';
 import { MaterialApi } from '../../api/material';
@@ -201,7 +202,7 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
 
     /** Each food in a list somebody typed, once, however many ways they named it; or the first word that is none. */
     private async saidAsList(words: string): Promise<{ ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false })> {
-      const named = await GrammarApi.namesIn(words, async (word) => {
+      const named = await CommandLineApi.namesIn(words, async (word) => {
         const said = await this.saidAs(word);
         return { said, whole: said.ok };
       });

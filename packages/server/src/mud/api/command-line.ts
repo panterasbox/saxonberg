@@ -25,6 +25,8 @@ import { HotReloadApi } from './hot-reload';
 import { CommandLineLogic } from '../platform/idea/api/CommandLineLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 /**
  * Classified raw token. The matcher binds these to a YAML definition.
@@ -135,6 +137,29 @@ export class CommandLineApi {
    */
   static word(value: string): string {
     return logic().word(value);
+  }
+
+  /**
+   * The names in a list somebody typed, between its commas (`olives, black
+   * mushrooms`); the *and* of `olives, mushrooms, and basil` is only the comma's.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static listed(text: string): string[] {
+    return logic().listed(text);
+  }
+
+  /**
+   * ⭐ The names in that list, each with what `answer` made of it. *and* between
+   * two names is a comma, unless it is part of one (`olives and mushrooms`;
+   * `bread and butter`): the longest run of words that something answers to
+   * `whole` is one name, and a word nothing answers to stands alone.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static namesIn<T extends { whole: boolean }>(
+    text: string,
+    answer: (word: string) => Promise<T>,
+  ): Promise<{ word: string; answer: T }[]> {
+    return logic().namesIn(text, answer);
   }
 
   /**
