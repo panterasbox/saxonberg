@@ -1,0 +1,85 @@
+# The book of tropes — entry by entry
+
+> **Status: DRAFTING** in conversation with the owner, begun 2026-12-27. The one book of
+> [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
+> never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
+> thirty read against it are [tropes-slate](../engine/tropes-slate.md) § 6b.
+> **Left:** the rest of the entries · the missing endings · a home for an entry the game cannot see (a `trope` row must
+> have a plot today) · who holds the book after the owner.
+
+## How the book works **[DECIDED 2026-12-27 — the owner, "that's right"; "regroup the 18 that way"]**
+
+1. **The test:** could somebody tell it as a parable?
+2. ⭐⭐ **The book comes first, and what the game can see is a note on each entry.** *I Told You So* belongs in it though no
+   code will ever know. When a build teaches the game to see something, a *not yet* becomes a *yes*, and a story people had
+   only read starts happening to them. An author can look through it for a story worth telling, with no code behind it.
+3. ⭐⭐ **An entry is a question, not a verdict.** It is one situation with a choice in it and more than one ending. *The
+   Broken Promise* and *The Word Kept* are the two ways one story, *The Promise*, can end, and nobody knows which they are
+   in until it is over (the *thread* of [npc-behavior-slate](../engine/npc-behavior-slate.md)).
+4. **What ships is endings.** A shipped row matches one ending, so an entry gathers rows. The rows keep their names and
+   keys: the Standing Act pays them by name and version.
+
+**An entry has:** its name and what happens · where it was heard before · the choice · how it can end · who tells it ·
+whether the game can see it (**yes**, **not yet**, or **only a person could**).
+
+## The eighteen, regrouped as twelve
+
+| entry | the question | endings that ship | an ending we are missing |
+|---|---|---|---|
+| **The Promise** | you gave your word, and it stopped being convenient | The Broken Promise · The Word Kept | |
+| **The Work** | it is harder than you thought | Seeing It Through · Walking Off the Job | |
+| **At Your Mercy** | you could end them, and people are watching | Sparing the Fallen · Murder in Plain Sight | |
+| **The Mess** | a place is worse than it should be, and somebody comes next | Leaving It for the Next Person · Cleaning Up After Someone Else · Fouling Someone's Doorstep | |
+| **The Gift** | what does it cost you, and what do you want for it? | The Gift · Answering the Call | the gift with a hook in it |
+| **The Stranger** | somebody you do not know needs help | Tending the Stranger | walking past |
+| **The Fight** | you both agreed to it; how do you win? | The Fair Fight | the dirty one |
+| **Those in Your Charge** | it has gone wrong, and they are relying on you | Abandoning Ship | the last one off |
+| **Somebody's Shame** | you saw something they would rather you had not | Covering for Someone | telling everyone |
+| **The Wrong You Did** | nobody knows yet | The Confession | keeping quiet |
+| **Typhoid Mary** | people are hurt, and you find out it was you | Typhoid Mary | what you do once you know |
+| **The Slight** | you think they are beneath you | The Slight | finding out who they were |
+
+⭐ **A gap in the last column is a trope half found.** Seven of the twelve ship with one ending only, and *The Gift* wants
+a third.
+
+## Entries
+
+### The Promise
+*Somebody gives their word, someone else relies on it, and then it stops being convenient.*
+- **Heard before:** the Pied Piper, after the town will not pay him · the two sons of Matthew 21:28–31, one who says "I
+  will" and does not go · Ruth.
+- **The choice:** do it anyway.
+- **How it ends:** kept · broken and hidden · broken and owned up to · kept late · let off by the one you promised.
+- **Told in:** nothing yet.
+- **Can the game see it? Yes**, as The Word Kept and The Broken Promise.
+
+### Somebody Will Have Gone
+*Everyone sees the trouble, and everyone figures it is being handled.*
+- **Heard before:** the two who pass by before the Samaritan comes (Luke 10:31–32).
+- **The choice:** go, when it probably is not your problem.
+- **How it ends:** somebody goes in time · somebody goes too late · nobody goes, and they all find out together.
+- **Told in:** Wandering 5 ([scripture-slate](./scripture-slate.md)).
+- **Can the game see it? Not yet.** It knows who is dying and who was there for a harm, not who looked and kept walking.
+
+### The Unjust Steward
+*Somebody is generous with what belongs to someone else.*
+- **Heard before:** Luke 16:1–9 · the bartender with the heavy hand.
+- **The choice:** whose pocket the kindness comes out of.
+- **How it ends:** caught · paid back quietly · the owner finds out and laughs · nobody ever knows.
+- **Told in:** nothing yet.
+- **Can the game see it? Not yet.** It could once drinks are really poured by hand
+  ([daves-bar-slate](../world/daves-bar-slate.md) § 14).
+
+### Keeping the Letter
+*Somebody does exactly what the rule says so they can get out of what it means.*
+- **Heard before:** every genie · Shylock's pound of flesh, turned back on him.
+- **The choice:** what you owe when nobody could prove it.
+- **How it ends:** more rules · they get away with it · somebody finally asks them why.
+- **Told in:** Crossing 3.
+- **Can the game see it? Only a person could.** A jury, perhaps.
+
+## Found, not yet written up
+
+*Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
+*Showing the Ropes* · *Hand in the Till* · *Light-Fingered* · *Returning the Wallet* (tropes-slate §§ 6–6a) · *Pet the Dog*
+and *Keeping the Peace*, which have the right names and the wrong stories (§ 6b).
