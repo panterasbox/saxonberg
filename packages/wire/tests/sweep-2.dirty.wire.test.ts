@@ -195,6 +195,13 @@ function trouble(from: number): string[] {
     .split('\n')
     .filter((l) => /change listener threw|could not re-read groups|the leaving settle failed|did not settle/.test(l));
 }
+/** Whose deaths the server has logged since `from`: this drive's people, by name. */
+function diedSince(from: number): string[] {
+  return readFileSync(WIRE_LOG, 'utf8')
+    .slice(from)
+    .split('\n')
+    .filter((l) => l.startsWith('[death] ') && /^\[death\] (founder|wire-s2-)/.test(l));
+}
 /** What the server has logged since `from` of a sign-in going wrong. */
 function signInTrouble(from: number): string[] {
   return readFileSync(WIRE_LOG, 'utf8')
@@ -395,6 +402,9 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 180_000);
 
   it('step 10 [short] — a hand on shift signs out: off shift on return, paid to the moment they left', async () => {
+    // Eleven hours go by in this step and the next. Whoever has not eaten by then dies of it, and a shade knows nobody
+    // the living body was introduced to: the founder starved in the next step, and step 16 read *No such person.*
+    for (const x of [founder, p, c]) await nourish(x);
     const from = logEnd();
     const before = await wagesPaid();
     const on = await say(b, 'clock on');
@@ -413,6 +423,7 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 420_000);
 
   it('step 10, the death [staged] — a hand dies on shift: paid to the death, once', async () => {
+    for (const x of [founder, p, c]) await nourish(x);
     const from = logEnd();
     const before = await wagesPaid();
     const on = await say(b, 'clock on');
@@ -433,6 +444,8 @@ describe('sweep 2 — the foundation, driven', () => {
     }
     expect(await wagesPaid(), 'the time dead is not paid').toBe(atDeath);
     expect(trouble(from)).toEqual([]);
+    // Nobody else died of the hours: said here, where it would happen, and not six steps on.
+    expect(diedSince(from).filter((x) => !x.includes(bName))).toEqual([]);
   }, 600_000);
 
   it('steps 1, 2, 3, 5 [instant] — who, across a drop, a return, a second window and a sign-out', async () => {
@@ -628,8 +641,7 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 300_000);
 
   it('step 21 [short] — a watch claimed off the board: whoever stands the post is found, and paid', async () => {
-    // Step 10 moved the clock most of a day and this moves it again: a founder who has not eaten or drunk since dies of it,
-    // and is a shade who knows nobody from here on.
+    // Step 10 moved the clock most of a day and this moves it again.
     await nourish(founder);
     rich.close();
     rich = await Session.open(richName, { startLocation: PLAZA });
@@ -803,6 +815,7 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 180_000);
 
   it('step 16 [instant] — committee show is who is in the organization’s seats, signed in', async () => {
+    expect(diedSince(0).filter((x) => x.startsWith('[death] founder')), 'a dead founder knows nobody (parked 15)').toEqual([]);
     const here = async (): Promise<string> => {
       const { r, text } = await say(p, `committee show ${HELD}`);
       expectOk(r);
