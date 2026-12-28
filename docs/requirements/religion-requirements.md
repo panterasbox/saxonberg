@@ -4,7 +4,7 @@
 
 **Kind:** feature
 **Leads from:** kernel (first consumer: the Book of Jeruel, in this build; and a shelf of test books, one per kind)
-**Scope estimate:** about 9 waves · 25 blocking drive steps · packs: platform, a new religion pack, morality-commons,
+**Scope estimate:** about 9 waves · 26 blocking drive steps · packs: platform, a new religion pack, morality-commons,
 compact-law (read only), panterasbox-lounge, test-fixtures · **a shared mechanism changes** (how written things are read)
 **Starts after** the food-and-drink build merges: it changes the lounge and adds tropes.
 
@@ -20,7 +20,12 @@ Seeds: [scripture-slate](../slates/society/scripture-slate.md) (designed) · [tr
 ## What these things are
 
 - **A trope** is a situation people keep finding themselves in, with a choice in it. It is agnostic, belongs to nobody, and
-  is a tool for authors. Nothing in play names one to a player; the wiki documents them all, behind spoilers.
+  is what stories are made of. Nothing in play announces one; the wiki documents them all, behind spoilers.
+- ⭐ **Authors and players are the same people.** The owner: *"we're unifying labor, capital, and consumers under one product …
+  you must understand them in order to participate as labor. So unless someone is really just pigeonholing themselves into one
+  chamber, the players are going to know all of it. it's just a matter of their own level of curiosity and retention."* So
+  nothing here has an authors' version and a players' version. The wiki page is where somebody curious about their own life
+  finds out how to write the next story.
 - **An ending** is one way it comes out. Some endings are things the game can see a person do.
 - **A telling** is somebody's version of a trope, with a point of view. A chapter of scripture is one.
 - **A faith** is a collection of tellings and the people who keep it. A second faith tells the same tropes its own way.
@@ -55,7 +60,8 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 - An author can publish a text of any shape, from a pamphlet to a Bible, with no code, and leave parts of it described or
   missing.
 - A text in a language you do not know stays closed to you in every form, and a translation lines up with its original.
-- An author can find the trope they have in mind from either of the acts it pulls between, or from who is in it.
+- Anyone can find the trope they have in mind from either of the acts it pulls between, or from who is in it, and go from
+  reading about one to writing with it without leaving the wiki.
 - The book holds situations the game cannot yet see.
 - Jeruelism exists, and its book feels like a holy book rather than a pamphlet.
 - Someone whose life has played out a story they keep can find the chapter that tells it.
@@ -198,6 +204,7 @@ facts are read live from the kit, so a page never goes stale.
 > ▸ *Spoiler: how it can end*
 > ▸ *Spoiler: what the game can see, and what it does about it*
 > ▸ *Spoiler: where it is told* — *Judges 7, in the Book of Jeruel*
+> ▸ *Spoiler: writing with it* — *what a place needs before this can happen there, an example, and where its file is*
 
 With `settings set spoiler.appetite 1` they are simply open.
 
@@ -384,8 +391,9 @@ One reading page, for paper and phone:
 | 21 | An author publishes a second small faith in the testbed that tells *The Promise*. The line carries both references | staged | staged |
 | 22 | An author browses the kit in the CMS, then finds *The Promise* with `grep` from each of its two acts, and a situation the game cannot see | instant | player |
 | 23 | A player opens *The Promise* in the wiki with spoilers off, sees them folded, opens one, then turns spoilers on and sees them open. On the public web they are left out | instant | player |
-| 24 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
-| 25 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
+| 24 | That player follows *writing with it*, and in a place they hold publishes a short text that tells *The Promise*. They keep it, and their own chronicle line now cites it | staged | player |
+| 25 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
+| 26 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
 
 ### Soak drive
 
@@ -400,6 +408,7 @@ on paying under the filed kit; the shelf survives the main room changing many ti
 - Nothing in play tells a player what a trope is called, except the published pay list.
 - A player who wants to know everything about a trope can, from the wiki alone, without opening a file or the source. One who
   does not is never shown more than what the story is about.
+- Somebody who has only ever played can start at a line in their own chronicle and end up having written a telling of that trope.
 - Nothing shows, counts or hints at who keeps which book.
 - A second faith, and a book of every shape, are published with no code.
 - Every sign, screen, sheet and ledger reads as it did before.
