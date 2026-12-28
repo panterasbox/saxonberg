@@ -35,7 +35,6 @@ D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistr
 M1b | packages/content/trade-medicine/src/idea/reading/BloodReading.ts | BloodReading.systemMates | findByPathGlob | sweep-5 | bounded (census FINE): glob over species rows (content-bounded) to filter by blood system
 D4 | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.all | DocumentApi.list | sweep-5 | census WARM; keep: name/keyword index over herds kept on file/update
 M1b | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.reapStrays | findAllByTemplatePath | sweep-5 | census WARM; keep: index live Livestock by herdId on mint/destruct
-M2 | packages/content/trade-tailoring/src/thing/CutPieces.ts | CutPieces.sewPlan | PATTERNS.keys() | FP | fixed static pattern vocabulary
 M2 | packages/content/transport/src/idea/LaneCatalogue.ts | LaneCatalogue.allLanes | lanes.values() | FP | private allLanes has no callers (dead)
 M2 | packages/content/transport/src/idea/LaneCatalogue.ts | LaneCatalogue.laneLabelFor | lanes.entries() | sweep-5 | census WARM; keep: node→lanes index at compile (lanesAt)
 D4 | packages/content/water/src/idea/WaterRightRegistry.ts | WaterRightRegistry.filedRightsOn | DocumentApi.list | FP | indexed prefix read of one reach's rights
