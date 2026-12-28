@@ -102,11 +102,11 @@ describe('a list slot reads *and*', () => {
     const both = [['olives', olives], ['ham', ham]];
     // The bare name takes any one of the olives; a union means each thing.
     expect(await named('olives')).toHaveLength(1);
-    for (const list of ['"ham, olives"', 'ham,olives']) {
-      const got = await named(list);
-      expect(got, list).toHaveLength(3);
-      expect(got, list).toEqual(expect.arrayContaining(both));
-    }
+    const got = await named('"ham, olives"');
+    expect(got).toHaveLength(3);
+    expect(got).toEqual(expect.arrayContaining(both));
+    // With a space or without, a comma outside quotes is the list's: one of each.
+    expect(await named('ham,olives')).toHaveLength(2);
   });
 });
 
@@ -131,8 +131,16 @@ describe('⭐⭐ what the binder makes of a list', () => {
     ['ham and "black olives", basil', ['ham', 'black olives', 'basil']],
     ['2 onions and 3 olives', ['2 onions', '3 olives']],
     ['second olives, 2 "black olives"', ['second olives', '2 black olives']],
-    // Not the list's: inside a word, quotes, brackets, or escaped.
-    ['olives,ham', ['olives,ham']],
+    // With a space or without.
+    ['olives,ham', ['olives', 'ham']],
+    ['olives,ham,basil', ['olives', 'ham', 'basil']],
+    ['olives,2 onions and ham', ['olives', ['2 onions', 'ham']]],
+    ['"black olives",ham', ['black olives', 'ham']],
+    ['ham,"black olives",the basil', ['ham', 'black olives', 'basil']],
+    ['me:i:[a,b],ham', ['me:i:[a,b]', 'ham']],
+    // Not the list's: inside quotes, brackets, or escaped.
+    ['"salt,pepper"', ['salt,pepper']],
+    ['ham\\,olives', ['ham\\,olives']],
     ['"salt, pepper", ham', ['salt, pepper', 'ham']],
     ['"bread and butter"', ['bread and butter']],
     ['me:i:[a,b], ham', ['me:i:[a,b]', 'ham']],
@@ -158,6 +166,7 @@ describe('⭐⭐ what the binder makes of a list', () => {
   it.each([
     [COOK, 'cook pizza with black olives, ham', 'cook pizza with "black olives", ham'],
     [COOK, 'cook pizza with ham, black olives and feta cheese', 'cook pizza with ham, "black olives" and "feta cheese"'],
+    [COOK, 'cook pizza with black olives,ham', 'cook pizza with "black olives", ham'],
     [COOK, 'cook pizza with olives using copper pot', 'cook pizza with olives using "copper pot"'],
     [BAKE, 'bake flatbread using baking stone, sheet', 'bake flatbread using "baking stone", sheet'],
     [SEASON, 'season stew with 3 pinches of sea salt', 'season stew with 3 pinches of "sea salt"'],
@@ -174,6 +183,7 @@ describe('⭐⭐ what the binder makes of a list', () => {
     const food = (line: string): unknown => bind(line, DIET).model?.food;
     expect(food('diet add meat')).toEqual(['meat']);
     expect(food('diet add meat, milk and eggs')).toEqual(['meat', 'milk', 'eggs']);
+    expect(food('diet add meat,milk')).toEqual(['meat', 'milk']);
     expect(food('diet remove "hard cheese", olives')).toEqual(['hard cheese', 'olives']);
     expect(food('diet add "bread and butter" and an egg')).toEqual(['bread and butter', 'egg']);
     expect(bind('diet add', DIET)).toMatchObject({ error: 'shape' });

@@ -4074,9 +4074,36 @@ function endsAName({ raw }: WordToken): boolean {
 }
 
 /**
+ * ⭐ A word with commas inside it, cut after each of its own ({@link endsAName}):
+ * `olives,ham` is `olives,` and `ham`, as if there had been a space. A comma in
+ * quotes, in brackets or behind a backslash cuts nothing.
+ */
+function cutAtCommas(token: WordToken): WordToken[] {
+  const { raw, value, pos } = token;
+  const cuts: number[] = [];
+  let [quoted, open] = [false, 0];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i]!;
+    if (c === '\\') i++;
+    else if (c === '"') quoted = !quoted;
+    else if (quoted) continue;
+    else if ('[({'.includes(c)) open++;
+    else if ('])}'.includes(c)) open--;
+    else if (c === ',' && open <= 0 && i + 1 < raw.length) cuts.push(i + 1);
+  }
+  if (cuts.length === 0) return [token];
+  return [0, ...cuts].map((from, k) => {
+    const piece = raw.slice(from, cuts[k]);
+    // What a quoted piece says is the tokenizer's to read.
+    const read = raw === value ? undefined : CommandLineApi.parsePipeline(`_ ${piece}`).commands[0]?.rawTokens[1];
+    return { kind: 'word', raw: piece, value: read?.kind === 'word' ? read.value : piece, pos: pos + from };
+  });
+}
+
+/**
  * ⭐⭐ **A list slot's names** (`multiple: true`), read off the TOKENS and never
- * off the text: a comma that ends a word, or an *and* between names, starts the
- * next. Each is one name ({@link nameAt}), so one with a space in it is quoted.
+ * off the text: a comma, with a space after it or without, or an *and* between names,
+ * starts the next. Each is one name ({@link nameAt}), so one with a space in it is quoted.
  *
  * ⚠ Whether an *and* is part of a name (`bread and butter`) only the world can
  * say. Bare words joined by one are handed on as a run of their own, for
@@ -4089,7 +4116,10 @@ function listAt(
   laterPreps: ReadonlySet<string>,
   def: PositionalDefinition,
 ): { names: (string | string[])[]; width: number } {
-  const rest = positionals.slice(pi);
+  const typed = positionals.slice(pi).map(cutAtCommas);
+  const rest = typed.flat();
+  // Which typed word each piece is of: the slot takes typed words, whole.
+  const wordOf = typed.flatMap((pieces, k) => pieces.map(() => k));
   const ends = rest.map((t, i) => endsAName(t) || rest[i + 1]?.raw.startsWith(',') === true);
   const words = rest.map((t): WordToken => {
     const [from, to] = [t.raw.startsWith(',') ? 1 : 0, endsAName(t) ? -1 : undefined];
@@ -4102,7 +4132,7 @@ function listAt(
   const names: (string | string[])[] = [];
   let run: string[] | null = null;
   let i = 0;
-  while (i < words.length && !isWord(words[i], (w) => laterPreps.has(w))) {
+  while (i < words.length && !(wordOf[i] !== wordOf[i - 1] && isWord(words[i], (w) => laterPreps.has(w)))) {
     if (isAnd(i)) i++;
     // The words of this name, and no further than its comma.
     const until = ends.indexOf(true, i);
@@ -4117,7 +4147,7 @@ function listAt(
     else if (!isAnd(i)) break;
   }
   const said = names.map((n) => (n.length === 1 ? n[0]! : n));
-  return { names: said.length > 0 ? said : [rest[0]!.value], width: i };
+  return { names: said.length > 0 ? said : [rest[0]!.value], width: wordOf[i] ?? typed.length };
 }
 
 /** A list slot's value as {@link listAt} or a structured client left it; `null` for anything else. */
@@ -4223,13 +4253,15 @@ function namesAnOfferedGood(args: PositionalDefinition[], ai: number): boolean {
  * the line is wrong some other way, and the plain shape error stands.
  */
 function quoteHintFor(
-  positionals: WordToken[],
+  typed: WordToken[],
   args: PositionalDefinition[],
   parsed: ParsedCommand,
   expand: (text: string) => string,
   expandDefault: (text: string) => string,
 ): string | undefined {
   if (!args.some(takesAName)) return undefined;
+  const hasList = args.some((a) => a.multiple === true && takesAName(a));
+  const positionals = hasList ? typed.flatMap(cutAtCommas) : typed;
   const n = positionals.length;
   // A word that opens a slot (`with`, `from`, `at`) or an article is never
   // INSIDE the name the hint quotes: `paint cottage with ochre paint` is
@@ -4243,7 +4275,6 @@ function quoteHintFor(
   // ⭐ In a list a comma ends a name and an *and* stands between two, so neither
   // is inside the words to quote: `with ham, black olives and feta cheese` wants
   // two pairs. Failing that the *and* may be a name's own (`"bread and butter"`).
-  const hasList = args.some((a) => a.multiple === true && takesAName(a));
   for (const inside of hasList ? [new Set([...boundary, 'and']), boundary] : [boundary]) {
     const isWord = (t: WordToken | undefined): boolean => t !== undefined && !(isBare(t) && inside.has(t.value.toLowerCase()));
     const goesOn = (t: WordToken): boolean => !hasList || !endsAName(t);

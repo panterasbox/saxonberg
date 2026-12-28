@@ -37,7 +37,7 @@ describe('cook takes a list', () => {
     expect(bind('cook pizza with olives')).toEqual({ dish: 'pizza', ingredient: ['olives'] });
     expect(bind('cook pizza with olives, mushrooms')).toEqual(both);
     expect(bind('cook pizza with the olives, mushrooms')).toEqual(both);
-    expect(bind('cook pizza with olives,mushrooms')).toMatchObject({ ingredient: ['olives,mushrooms'] });
+    expect(bind('cook pizza with olives,mushrooms')).toEqual(both);
     expect(bind('cook pizza with "black olives", ham')).toMatchObject({ ingredient: ['black olives', 'ham'] });
   });
 

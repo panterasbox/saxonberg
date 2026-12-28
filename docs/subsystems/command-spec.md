@@ -839,10 +839,10 @@ words (food-and-drink review, 2026-12-28).
   prepositionRequired: true
 ```
 
-- **What starts the next name**: a comma that **ends a word** (outside its quotes,
-  not escaped, no bracket left open), or an unquoted *and* between two names.
-- **What does not**: a comma inside a word or a quoted token. `me:i:[a,b]`, `"salt,
-  pepper"` and `olives,mushrooms` go to MQL whole, where a comma is its own union,
+- **What starts the next name**: a comma, with a space after it or without
+  (`olives,mushrooms`), outside quotes, not escaped and with no bracket left open; or an unquoted *and* between two names.
+- **What does not**: a comma in quotes, in brackets or behind a backslash. `me:i:[a,b]`
+  and `"salt, pepper"` go to MQL whole, where a comma is its own union,
   and **every thing the query finds is a value**. Of what answers to one plain
   name (`salt`: a sack and a crust) any will do, so that is one value.
 - **A name with a space in it is quoted**, as on every other slot; forgotten, the
