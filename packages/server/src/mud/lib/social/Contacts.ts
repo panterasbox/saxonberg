@@ -45,6 +45,11 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import type { GroupChangeHandle } from './GroupProvider';
 
+/** The longest list label kept. */
+const LABEL_MAX = 200;
+/** The most entries one person's contacts keep. */
+const CONTACTS_MAX = 2_000;
+
 /**
  * Per-entry source of provenance. `self` = added by the owner via
  * `contacts add`. The field reserves the future
@@ -175,11 +180,6 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
 
 // mixin-order: outside PartyMemberMixin -- relationsFor, relatedBy, groupRefOf: this layer wraps the inner one's
 // mixin-order: outside AetherHostMixin -- relationsFor, relatedBy: this layer wraps the inner one's
-/** The longest list label kept. */
-const LABEL_MAX = 200;
-/** The most entries one person's contacts keep. */
-const CONTACTS_MAX = 2_000;
-
 export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
