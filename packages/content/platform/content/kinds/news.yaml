@@ -1,0 +1,29 @@
+# A kind of news (the inbox build, D5, D6) — what reaches a person who is
+# away, sorted by what it is about: a mention, a bill, a case. One row per
+# kind at `<root>/news/<name>`, shipped by a pack. A new kind is a row; how
+# news is filed and read never changes.
+#
+# `name` is the word `notify level <name>` types. `scope` says whose it is:
+# `character` (told to one character) or `account` (shown on whichever
+# character the person plays, and read once for all of them). `default` is
+# how it reaches somebody playing until they choose: `toast` (a line and a
+# pop-up), `line`, or `quiet` (it only waits). `atArrival` says how the
+# sign-in screen gives it: each entry's own `line`, or a `count`.
+#
+# ⭐ `words` are the reason rows an entry of this kind may be worded by, and
+# `producers` the code that may file one: a module (`…/CourtLogic#CourtLogic`),
+# or a mixin (`…#CommsMixin`), whose host files only as itself. Both are
+# asked at every filing, and only of a row a pack shipped; a producer lies
+# under the row's own root (the platform's rows also name `/lib/`). A kind
+# with no producers is one nobody files.
+title: Kind of news
+traits:
+  shipped: { dir: news }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  scope: { type: string, required: true }
+  default: { type: string, required: true }
+  atArrival: { type: string, required: true }
+  words: { type: list }
+  producers: { type: list }

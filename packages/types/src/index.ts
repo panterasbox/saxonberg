@@ -3527,13 +3527,17 @@ export const SESSION_SUBSCRIPTIONS = {
 } as const;
 
 /**
- * ⭐ What your inbox subscription shows (forums W3): how many notices are
- * unread, and how many of those name you (a mention, a reply, `@channel`)
- * — the mention badge. The notices themselves are read with `inbox`.
+ * ⭐ What your inbox subscription shows (forums W3; the inbox build): how
+ * many entries are unread in the inbox, and how many of those name you (a
+ * mention, a reply, `@channel`); how many wait on your phone's list; how
+ * many security alerts you have not read. Counts only: the entries are read
+ * with `inbox` and `notifications`.
  */
 export interface InboxState {
   unread: number;
   mentions: number;
+  phone: number;
+  alerts: number;
 }
 
 /**

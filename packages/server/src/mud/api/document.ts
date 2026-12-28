@@ -400,9 +400,10 @@ export class DocumentApi {
    * Every document of `kind` a pack SHIPPED — never one a person saved or
    * the engine filed. For a kind that is pack content only (a pen): a
    * document of it saved under somebody's home is not one.
+   * With `at`, only the one at that path: one read, for a row asked by name.
    */
-  static shippedOfKind(kind: string): Promise<StoredDocument[]> {
-    return logic().shippedOfKind(kind);
+  static shippedOfKind(kind: string, at?: string): Promise<StoredDocument[]> {
+    return logic().shippedOfKind(kind, at);
   }
 
   /**

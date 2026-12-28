@@ -1,62 +1,77 @@
 /**
- * Notice — one line in a person's inbox (forums D8, N6): somebody mentioned
- * you, replied to your post, wrote in a thread you follow, or called the
- * whole channel. The value a `notice` document holds, and the words it is
- * shown in — the same words on the terminal, the toast and the `inbox`
- * listing, so they are written once, here.
+ * Notice — one entry in what reached a person (forums D8, N6; the inbox
+ * build, D1, D5): somebody mentioned you, a bill of yours carried, an app
+ * told you something. The value a `notice` document holds, for either list.
+ *
+ * ⭐ An entry stores its reason row and its facts, never a sentence:
+ * `SocialLogic` words it when it is shown, so the terminal, the toast and
+ * the `inbox` listing always say the same words.
  *
  * A named value object (the `Light` / `Quantity` shape) over a stored
  * record, which `SocialLogic` validates before building one; it decides
- * nothing about who is told — that is `SocialLogic`'s.
+ * nothing about who is told, which is `SocialLogic`'s.
  *
  * ⚠ `from` is absent for an anonymous line: an `--anon` sender's identity
  * never reaches the record, so nothing read from it can name them.
  */
 
-/** What a notice is about. `mass` is `@channel` (forums G6). */
-export type NoticeKind = 'mention' | 'reply' | 'followed' | 'mass';
+import { Mml } from '../../api/mml';
 
-/** The kinds, for validation. */
-export const NOTICE_KINDS: readonly NoticeKind[] = ['mention', 'reply', 'followed', 'mass'];
+/** Which list an entry is in: what the game told you, or what your apps did. */
+export type NoticeList = 'inbox' | 'phone';
 
-/** A notice as it is stored (the `notice` kind's fields). */
+/** What a stored fact may be: words or a number, never a live thing. */
+export type NoticeFact = string | number;
+
+/** An entry as it is stored (the `notice` kind's fields). */
 export interface NoticeRecord {
-  /** Its number in the inbox folder — the sequencer's, not the listing's. */
+  /** Its number in its list's folder, the sequencer's, not the listing's. */
   n: number;
-  kind: NoticeKind;
+  list: NoticeList;
+  /** The `news` row's path. */
+  kind: string;
+  /** The reason row that words it. */
+  reason: string;
+  /** What that row needs. `who`, when `from` is there, is how the line named them. */
+  facts: Readonly<Record<string, NoticeFact>>;
+  /** The account it belongs to (a user id); absent on a character's own. */
+  account?: string;
   /** The sender's identity path; absent for an anonymous line. */
   from?: string;
-  /** How the line signed the sender to this reader: `Remy`, `A weaver`. */
-  fromWords?: string;
-  /** The subject path (a channel's or a board's). */
-  place: string;
-  /** How a line names the place: `#floor`, `tavern-talk`. */
-  placeWords: string;
+  /** The path it is about (a channel's, a board's), or `dm:<sender>`. */
+  place?: string;
   /** The followed thread (its root entry id). */
   thread?: string;
-  /** The followed thread's title. */
-  threadTitle?: string;
-  /** The first words of a mention's line. */
+  /** The first words of the line it is about. */
   excerpt?: string;
-  /** Real milliseconds: filed, or (followed) last stamped. */
+  /** Real milliseconds: filed, or (a thread) last stamped. */
   at: number;
   /** Real milliseconds: marked read. */
   readAt?: number;
 }
 
 export class Notice {
-  constructor(private readonly record: NoticeRecord) {}
+  constructor(
+    private readonly record: NoticeRecord,
+    private readonly words: Mml | null = null,
+  ) {}
 
   /** The record, to store. */
   toRecord(): NoticeRecord {
     return { ...this.record };
   }
 
+  /** The same entry, worded. */
+  wordedAs(words: Mml): Notice {
+    return new Notice(this.record, words);
+  }
+
   getN(): number {
     return this.record.n;
   }
 
-  getKind(): NoticeKind {
+  /** The `news` row's path. */
+  getKind(): string {
     return this.record.kind;
   }
 
@@ -80,27 +95,21 @@ export class Notice {
     return this.record.readAt === undefined;
   }
 
-  /** Whether the person is told at once, with a toast, when online (D8: not for followed). */
-  toasts(): boolean {
-    return this.record.kind !== 'followed';
+  /** The line, as its reason row words it: `Remy mentioned you in #floor`. */
+  line(): Mml {
+    if (this.words === null) throw new TypeError(`Notice.line: entry ${this.record.n} (${this.record.reason}) was never worded`);
+    return this.words;
   }
 
   /**
-   * The line, without its full stop: `Remy mentioned you in #floor` ·
-   * `Wren replied to your post in tavern-talk` · `New reply in "Weekly
-   * sittings?" (followed)`. A mass mention reads as a mention — `@channel`
-   * mentions you.
+   * The line as a sentence of its own: with a full stop, unless its row
+   * already ends one (`Your bill 7 is law.`, or one before a last aside in
+   * brackets: `You have 12 … on Twitch. (standing)`).
    */
-  line(): string {
-    const who = this.record.fromWords ?? 'Someone';
-    switch (this.record.kind) {
-      case 'reply':
-        return `${who} replied to your post in ${this.record.placeWords}`;
-      case 'followed':
-        return `New reply in "${this.record.threadTitle ?? this.record.placeWords}" (followed)`;
-      default:
-        return `${who} mentioned you in ${this.record.placeWords}`;
-    }
+  sentence(): Mml {
+    const line = this.line();
+    const ended = /[.!?](\s*\([^()]*\))?$/.test(Mml.stripTags(line.toString()).trimEnd());
+    return ended ? line : Mml.compose`${line}.`;
   }
 
   /** How long ago, in the inbox's short words: `0m`, `2m`, `1h`, `3d`. */

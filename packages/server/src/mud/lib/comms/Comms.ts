@@ -423,15 +423,17 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           const who = t.getIdentityPath();
           if (who === null || !stamped.mentions.includes(who)) continue;
           await SocialApi.notice(who, {
-            kind: "mention",
-            sender,
-            anonymous: false,
-            fromWords: Mml.flatten(
-              Mml.actor(operator).capitalized().toString(MixinApi.isSensor(t) ? t : undefined),
-            ),
+            kind: "/platform/news/mentions",
+            reason: "notify-mentioned",
+            facts: {
+              who: Mml.flatten(
+                Mml.actor(operator).capitalized().toString(MixinApi.isSensor(t) ? t : undefined),
+              ),
+              where: "a direct message",
+            },
+            from: sender,
             place: `dm:${sender}`,
-            placeWords: "a direct message",
-            text,
+            excerpt: text,
           });
         }
       }

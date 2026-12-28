@@ -1,0 +1,6 @@
+# Support you gave became standing, or a gift was reversed.
+name: standing
+scope: account
+default: toast
+atArrival: line
+producers: [/platform/idea/api/StandingLogic#StandingLogic]

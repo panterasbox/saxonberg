@@ -1,0 +1,6 @@
+# In your inbox: somebody replied to your post.
+topic: session.inbox
+facts:
+  who: text
+  where: text
+says: "{{ who }} replied to your post in {{ where }}"

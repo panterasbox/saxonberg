@@ -16,8 +16,9 @@
  * tests/inbox.dirty.wire.test.ts`.
  */
 
-import { describe as suite, it } from 'vitest';
-import { declareFile } from '../src/harness';
+import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';
+import { Session, declareFile, expectOk, plain, uniqueHandle, PLAZA } from '../src/harness';
+import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
   file: 'inbox.dirty.wire.test.ts',
@@ -32,12 +33,89 @@ function owed(wave: string, types: string, reads: string): never {
   throw new Error(`not written yet — ${wave} owes this step. Type: ${types}. Read: ${reads}`);
 }
 
+/** Old enough that the automod's new-account window lets them speak. */
+const DAY_S = 86_400;
+
+let a: Session;
+let b: Session;
+
+beforeAll(async () => {
+  a = await Session.open(uniqueHandle('inbox-a'), { startLocation: PLAZA, accountAgeS: DAY_S });
+  b = await Session.open(uniqueHandle('inbox-b'), { startLocation: PLAZA, accountAgeS: DAY_S });
+  for (const s of [a, b]) expectOk(await s.cmd('chat join help'));
+  // A plain line introduces each to the channel, so `@name` finds them there.
+  expectOk(await a.cmd('chat help hello from a'));
+  expectOk(await b.cmd('chat help hello from b'));
+});
+
+afterAll(() => {
+  a?.close();
+  b?.close();
+});
+
+/** A name opening a line: its first letter capitalized. */
+const opening = (s: Session): string => `${s.handle.charAt(0).toUpperCase()}${s.handle.slice(1)}`;
+
+/** Flattened, entities read back, spaces folded: a line as a player reads it. */
+const decoded = (t: string): string =>
+  plain(t)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ');
+
+/** `s` types `line`: the result, and everything it was told. */
+async function run(s: Session, line: string): Promise<{ r: CommandResult; text: string }> {
+  await s.drainProse();
+  s.clearCaptures();
+  const r = await s.cmd(line);
+  return { r, text: decoded(`${await r.said()} ${await s.listen(600).catch(() => '')}`) };
+}
+
+/** The first frame `s` receives that says `words`; the step fails when none does. */
+async function frameSaying(s: Session, words: string, ms = 4_000): Promise<CapturedFrame> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const hit = s.allFrames().find((f) => decoded(String(f.body ?? '')).includes(words));
+    if (hit) return hit;
+    if (Date.now() > end) {
+      throw new Error(`no frame says ${words}; received:\n${s.allFrames().map((f) => `${f.topic}: ${decoded(String(f.body ?? ''))}`).join('\n')}`);
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+/** The bell's counts, as the inbox subscription answers them now. */
+async function counts(s: Session): Promise<Record<string, number>> {
+  const answer = await s.subscribe('/platform/idea/source/InboxSource', {});
+  if (answer.type !== 'subscription-result') throw new Error(`the inbox subscription was refused: ${JSON.stringify(answer)}`);
+  return answer.snapshot as Record<string, number>;
+}
+
 suite('the inbox — the blocking drive (29 steps)', () => {
   it('1 · A, new, signs in: no arrival block, no number on the bell', () =>
     owed('W4', 'a first sign-in', 'no "While you were away"; the inbox state 0'));
 
-  it('2 · B mentions A in a channel while A plays: a line, a toast, the number rises', () =>
-    owed('W1/W10', 'B: chat <channel> @A …', '"<B> mentioned you in #<channel>.", tagged a toast; the inbox state +1'));
+  it('2 · B mentions A in a channel while A plays: a line, a toast, the number rises', async () => {
+    const before = await counts(a);
+    await a.drainProse();
+    a.clearCaptures();
+    expectOk(await b.cmd(`chat help agreed @${a.handle} w1two`));
+    const told = await frameSaying(a, `${opening(b)} mentioned you in #help.`);
+    expect(told.topic).toBe('session.inbox');
+    expect(told.tags ?? []).toContain('attention:toast');
+    expect(await counts(a)).toEqual({ ...before, unread: before.unread! + 1, mentions: before.mentions! + 1 });
+
+    const listed = (await run(a, 'inbox')).text;
+    expect(listed, listed).toMatch(/Inbox — \d+ unread/);
+    expect(listed, listed).toContain(`1 ● ${opening(b)} mentioned you in #help · 0m`);
+    const missing = await run(a, 'inbox read 40');
+    expect(missing.text, missing.text).toContain('There is no entry 40 in your inbox.');
+    expect((await run(a, 'inbox read 1')).text).toContain('You mark 1 entry read.');
+    expect(await counts(a)).toEqual(before);
+  });
 
   it('3 · [staged] A is out: a reply, a decline and an acceptance, a carried bill, a lapsed run, a reminder', () =>
     owed('W5', "B: forum reply …; house decline|appoint …; the bill's carriage; the clocks", 'each act answers its own shipped sentence'));

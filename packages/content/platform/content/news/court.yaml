@@ -1,0 +1,7 @@
+# A step in a case of yours: as the accused, or as the moderator who filed it.
+name: court
+scope: account
+default: toast
+atArrival: line
+words: [court-notice-filed, court-notice-pleaded, court-notice-contested, court-notice-decided, court-notice-lapsed]
+producers: [/platform/idea/api/CourtLogic#CourtLogic]

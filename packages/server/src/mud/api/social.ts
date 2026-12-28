@@ -16,7 +16,6 @@
  * via `StuffApi.singletonSync`. `dest /platform/idea/api/social` reloads it.
  */
 
-import type { Stuff } from "../lib/stuff/Stuff";
 import type { Money } from "../lib/banking/Money";
 import type { BurdenBand } from "../lib/encumbrance/LoadBearing";
 import type { Mml } from "./mml";
@@ -38,28 +37,27 @@ import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
 import { ProfileLogic } from "../platform/idea/api/ProfileLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { ExecutionContextApi } from './execution-context';
 
 export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec };
 
 /**
- * ⭐ Who files a notice (forums D8): the surfaces that own a write a person
- * can be named in — a post or a reply (`ForumsLogic`), a channel line
- * (`ChannelCatalogue`). Each calls after its own gates have passed.
+ * ⭐ Who may file news at all (the inbox build, D6, check 1): a **module**,
+ * code somebody shipped. Never an eval or a player's script, and never a
+ * command's controller: what a person typed is not news about them. Which
+ * module may file which kind is the kind's own row's to say (`producers`),
+ * asked in the logic of the caller this face names.
  */
-const NoticeCallers = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule("/platform/idea/api/ForumsLogic#ForumsLogic"),
-  SecurityPolicies.FromModule("/platform/idea/catalogue/ChannelCatalogue"),
-  // ⭐ A DM's sender, for a mention in their own DM (forums, after W3): only
-  // as themselves, and only a mention — a person cannot file a notice in
-  // somebody else's name.
-  SecurityPolicies.FromMixin("CommsMixin", {
-    where: (caller, _target, _method, args) => {
-      const spec = args[1] as { kind?: unknown; sender?: unknown } | undefined;
-      // FromMixin admitted it: the caller composes CommsMixin, so it is a Stuff.
-      const self = (caller as Stuff).getIdentityPath();
-      return spec?.kind === "mention" && self !== null && spec.sender === self;
-    },
-  }),
+const NoticeCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule("/**"),
+  SecurityPolicies.Not(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule("/platform/idea/EvalScript", { includeSubclasses: true }),
+      SecurityPolicies.FromModule("/platform/idea/api/ScriptLogic#ScriptLogic"),
+      SecurityPolicies.FromModule("/lib/script/**", { includeSubclasses: true }),
+      SecurityPolicies.FromModule("/lib/command/CommandController#CommandController", { includeSubclasses: true }),
+    ),
+  ),
 );
 
 // Wire types crossing to the client live in @saxonberg/types (single
@@ -226,18 +224,28 @@ export class SocialApi {
   // --- The inbox (forums W3) ---
 
   /**
-   * ⭐ Tell the person at `recipient` (an identity path) about a line that
-   * named them, answered them, or moved a thread they follow (forums D8).
-   * Called by the surface that owns the write, AFTER its own gates pass —
-   * a refused line notices nobody. Skips an NPC, the sender themself, and a
-   * recipient who blocks the sender; files the notice under the recipient's
-   * home (private, online or not; `spec.keep: false` files nothing); tells
-   * an online recipient at once with a toast, unless it is a followed
-   * thread. An anonymous line's notice carries no `from`.
+   * ⭐ File one piece of news for `recipient`: an avatar's identity path for
+   * a character's kind, a user id for an account's (the inbox build, D3, D5).
+   * Called by the code that owns the write, AFTER its own gates pass: a
+   * refused line notices nobody. The entry names its kind (`spec.kind`, a
+   * `news` row a pack ships), the reason row that words it and the facts that
+   * row needs, never a sentence.
+   *
+   * ⭐ Refused with a `SecurityError` unless a pack ships the kind, its row
+   * names the caller among its `producers`, the reason is one of its `words`
+   * and the recipient is of its scope (D6).
+   *
+   * An NPC, the sender themself, a recipient who blocks the sender and one
+   * who may not read `spec.place` are told nothing. Filed under a home,
+   * private, online or not (`spec.keep: false` files nothing); whoever is
+   * playing is told at once, as the kind says. An anonymous line's entry
+   * carries no `from`.
    */
   @CallSecurity(NoticeCallers)
   public static notice(recipient: string, spec: NoticeSpec): Promise<void> {
-    return logic().notice(recipient, spec);
+    // The caller is named HERE, from the frame, and handed on: past this
+    // face every caller is this Api, and a producer never says who it is.
+    return logic().notice(recipient, spec, ExecutionContextApi.getCaller());
   }
 
 }

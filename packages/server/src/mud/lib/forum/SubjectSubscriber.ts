@@ -44,7 +44,7 @@ import { ChatLogic } from '../../platform/idea/api/ChatLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the forums half
 import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
-import { SocialLogic } from '../../platform/idea/api/SocialLogic';
+import { SocialLogic, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
 import type { Notice } from '../social/Notice';
 import type { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
@@ -189,13 +189,14 @@ export interface SubjectSubscriber {
   /** Mark an argument deliberation matured. */
   matureArgument(board: BoardView): Promise<void>;
 
-  // The inbox (forums W3, P2-a) — what this person is told: mentions,
-  // replies to them, followed-thread activity. Filed by the surfaces that
-  // own the writes (`SocialApi.notice`); read here, by its owner only.
-  /** Your notices, newest first (the `inbox` listing). */
+  // The inbox (forums W3, P2-a; the inbox build, D1) — what this person is
+  // told: mentions, replies, followed threads, and their account's news.
+  // Filed by the code that owns the writes (`SocialApi.notice`); read here,
+  // by its owner only.
+  /** Your notices, newest first, each worded (the `inbox` listing). */
   inbox(): Promise<Notice[]>;
-  /** Mark read the `which`th notice of the listing (from 1), or every unread one. How many were named. */
-  readInbox(which: number | 'all'): Promise<number>;
+  /** Mark read the entry the listing numbers `which` (from 1), or `all` the unread ones; refused when it shows no such number. */
+  readInbox(which: string): Promise<InboxReadAnswer>;
   /** The login digest line, or null when nothing is unread (D10). */
   inboxDigest(): Promise<Mml | null>;
   /** Your inbox's counts — what the inbox subscription shows. */
@@ -473,7 +474,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       return socialLogic().inboxOf(this as unknown as Stuff);
     }
 
-    public readInbox(which: number | 'all'): Promise<number> {
+    public readInbox(which: string): Promise<InboxReadAnswer> {
       return socialLogic().markInboxRead(this as unknown as Stuff, which);
     }
 

@@ -4,12 +4,14 @@ category: social
 # `SubjectSubscriberMixin` — an inbox is an account's. Bare `inbox` lists;
 # `inbox read` marks read.
 controller: /platform/idea/cmd/social/people/inbox/InboxListController
-description: "Your mentions, replies to you and followed-thread activity, newest first, unread marked"
+description: "What you have been told: mentions, replies, followed threads and your own news, newest first, unread marked"
 help: |
   What you have been told while you were busy, or away: somebody wrote
   your name in a channel or a post (`@you`), somebody replied to your
   post, or somebody wrote in a thread on a board you follow. Newest
-  first, numbered, the unread ones marked with a dot.
+  first, numbered, the unread ones marked with a dot. News of your
+  account shows on whichever character you play, and reading it once
+  reads it for all of them.
 
   A mention or a reply also reaches you at once if you are online — a
   line and a toast. A followed thread only waits here, one line per

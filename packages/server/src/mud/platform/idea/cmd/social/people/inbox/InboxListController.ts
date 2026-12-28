@@ -1,5 +1,5 @@
 /**
- * InboxListController — bare `inbox` (forums W3, G8): your notices, newest
+ * InboxListController — bare `inbox` (forums W3, G8): what you were told, newest
  * first, numbered, the unread ones marked `●`. The person's own inbox only
  * — `SubjectSubscriberMixin.inbox` asks of the giver, of themselves.
  */
@@ -20,12 +20,11 @@ export default class InboxListController extends CommandController<CommandModel>
     if (notices.length === 0) return say(Mml.compose`Your inbox is empty.`);
     const now = Date.now();
     const unread = notices.filter((n) => n.isUnread()).length;
-    const lines = [`Inbox — ${unread} unread`];
-    notices.forEach((n, i) => {
+    const lines = notices.map((n, i) => {
       const excerpt = n.getExcerpt();
       const tail = excerpt === null ? '' : `      "${excerpt}"`;
-      lines.push(`${i + 1} ${n.isUnread() ? '●' : ' '} ${n.line()} · ${n.age(now)}${tail}`);
+      return Mml.compose`${String(i + 1)} ${n.isUnread() ? '●' : ' '} ${n.line()} · ${n.age(now)}${tail}`.toString();
     });
-    say(Mml.compose`\n${lines.join('\n')}\n`);
+    say(Mml.compose`\nInbox — ${String(unread)} unread\n${Mml.fromMarkup(lines.join('\n'))}\n`);
   }
 }

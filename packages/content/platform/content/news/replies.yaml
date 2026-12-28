@@ -1,0 +1,7 @@
+# Somebody replied to your post.
+name: replies
+scope: character
+default: toast
+atArrival: count
+words: [notify-replied]
+producers: [/platform/idea/api/ForumsLogic#ForumsLogic]

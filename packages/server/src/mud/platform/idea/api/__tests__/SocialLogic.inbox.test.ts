@@ -1,6 +1,7 @@
 /**
- * The inbox (forums W3, D8, G8, G10) — what `SocialLogic` files, skips,
- * coalesces, marks and prunes, over the kept transport's in-memory fake.
+ * The inbox (forums W3, D8, G8, G10; the inbox build, W1) — what
+ * `SocialLogic` files, skips, coalesces, words, marks and prunes, over the
+ * kept transport's in-memory fake and the shipped `news` and reason rows.
  *
  *   - an NPC, the sender themself, and a recipient who blocks the sender
  *     are told nothing (a blocked sender's mention files nothing);
@@ -9,18 +10,25 @@
  *   - a followed thread is one unread notice however many posts it gains;
  *   - `@here` (`keep: false`) files nothing;
  *   - ⭐ a mention in a private place tells only a reader of it;
+ *   - ⭐ an account's entry is filed with nobody in the world, is read from
+ *     any of its characters, and read once for all;
  *   - `inbox read <#>` names the listing's number, newest first; `all`
- *     marks every unread one;
- *   - the inbox keeps its newest 500 and drops a read notice past 30 days;
+ *     marks every unread one; a number it does not show is refused;
+ *   - each list keeps its newest 500 and drops a read entry past 30 days;
  *   - the login digest counts the unread by kind, silent when none.
  *
- * The logic is driven unwrapped: its gates are the Api's (asserted by
- * `lint:gates` and the wire), and a holder here is only an identity path.
+ * The logic is driven unwrapped, with the shipped rows' own producers as the
+ * caller; the gate itself is `api/__tests__/social.notice.test.ts`'s.
  */
 
 import '../../../../../test-bootstrap';
+import { readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import { parse as parseYaml } from 'yaml';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { SocialLogic, type NoticeSpec } from '../SocialLogic';
+import { CourtLogic } from '../CourtLogic';
+import { ForumsLogic } from '../ForumsLogic';
 import { ProxyApi } from '../../../../api/proxy';
 import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
@@ -28,37 +36,97 @@ import { StuffApi } from '../../../../api/stuff';
 import { PersistableApi } from '../../../../api/persistable';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { Mml } from '../../../../api/mml';
+import { CommandApi } from '../../../../api/command';
+import { DiagnosticApi } from '../../../../api/diagnostics';
 import { DocumentApi } from '../../../../api/document';
 import { AccessApi } from '../../../../api/access';
+import { ModuleApi } from '../../../../api/module';
+import { User } from '../../../../lib/identity/User';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import type { StoredDocument } from '../../../../lib/document/StoredDocument';
+import type { Notice } from '../../../../lib/social/Notice';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 const AVA = '/platform/agent/Avatar/ava';
+const AVA_TWO = '/platform/agent/Avatar/ava-two';
 const BO = '/platform/agent/Avatar/bo';
 const NPC = '/test/agent/barkeep';
+const ACCOUNT = 'user-ava';
+const DAY = 24 * 3600 * 1000;
+
+const CONTENT = join(process.cwd(), '../content/platform/content');
 
 let logic: SocialLogic;
 let kept: KeptFake;
 let stored: Record<string, unknown>;
+
+/** The shipped rows of one directory, by the path they land at. */
+function rows(dir: string): Map<string, Record<string, unknown>> {
+  const at = join(CONTENT, dir);
+  const out = new Map<string, Record<string, unknown>>();
+  for (const file of readdirSync(at, { recursive: true }) as string[]) {
+    if (!file.endsWith('.yaml')) continue;
+    out.set(`/platform/${dir}/${file.slice(0, -5)}`, parseYaml(readFileSync(join(at, file), 'utf8')) as Record<string, unknown>);
+  }
+  return out;
+}
+const NEWS = rows('news');
+const REASONS = rows('reasons/notify');
 
 /** A holder as the inbox reads one: an identity path. */
 function holder(path: string): Stuff {
   return { getIdentityPath: () => path } as unknown as Stuff;
 }
 
-function mention(over: Partial<NoticeSpec> = {}): NoticeSpec {
+/** A holder played from an account. */
+function played(path: string, userId = ACCOUNT): Stuff {
+  const id = path.slice(path.lastIndexOf('/') + 1);
   return {
-    kind: 'mention',
-    sender: BO,
-    anonymous: false,
-    fromWords: 'Bo',
+    getIdentityPath: () => path,
+    getPlayerId: () => id,
+    getUser: () => ({ _id: userId, anonymous: false, playerIds: ['ava', 'ava-two'] }),
+  } as unknown as Stuff;
+}
+
+function mention(over: Partial<NoticeSpec> & { who?: string; where?: string } = {}): NoticeSpec {
+  const { who = 'Bo', where = '#floor', ...rest } = over;
+  return {
+    kind: '/platform/news/mentions',
+    reason: 'notify-mentioned',
+    facts: { who, where },
+    from: BO,
     place: '/test/subjects/floor',
-    placeWords: '#floor',
-    text: 'agreed @Ava — see the Votes Act, which is long enough to be cut somewhere',
-    ...over,
+    excerpt: 'agreed @Ava — see the Votes Act, which is long enough to be cut somewhere',
+    ...rest,
   };
 }
+
+function reply(who: string, where: string): NoticeSpec {
+  return mention({ kind: '/platform/news/replies', reason: 'notify-replied', facts: { who, where } });
+}
+
+function followed(thread: string, title: string): NoticeSpec {
+  return {
+    kind: '/platform/news/followed',
+    reason: 'notify-followed',
+    facts: { title },
+    from: BO,
+    place: '/test/subjects/floor',
+    thread,
+  };
+}
+
+function lapsed(n: number): NoticeSpec {
+  return { kind: '/platform/news/court', reason: 'court-notice-lapsed', facts: { case: n } };
+}
+
+/** The forums file it. */
+const file = (who: string, spec: NoticeSpec): Promise<void> => logic.notice(who, spec, ForumsLogic);
+/** The court files it. */
+const rule = (who: string, spec: NoticeSpec): Promise<void> => logic.notice(who, spec, CourtLogic);
+
+const words = (n: Notice): string => Mml.stripTags(n.line().toString());
 
 /** Ava's notices as stored. */
 function filed(): Record<string, unknown>[] {
@@ -69,10 +137,30 @@ function filed(): Record<string, unknown>[] {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  ModuleApi._stampForTest(ForumsLogic, '/platform/idea/api/ForumsLogic#ForumsLogic');
+  ModuleApi._stampForTest(CourtLogic, '/platform/idea/api/CourtLogic#CourtLogic');
   kept = installKeptFake();
   stored = {};
+  vi.spyOn(DocumentApi, 'shippedOfKind').mockImplementation(async (_kind, at) => {
+    const data = NEWS.get(at ?? '');
+    return data === undefined ? [] : [{ getPath: () => at, getData: () => data } as unknown as StoredDocument];
+  });
+  const court = { facts: { case: 'number' }, says: 'Case {{ case }} lapsed: the hold ended before the court decided.' };
+  const reasons = CommandApi.reasons();
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+    const row = code === 'court-notice-lapsed' ? court : REASONS.get(`/platform/reasons/notify/${code}`);
+    if (row === undefined) return null;
+    const reason = reasons.parse(row, `/platform/reasons/notify/${code}`);
+    expect(reason.mismatch(facts)).toBeNull();
+    return { line: reason.say(facts), topic: reason.getTopic() };
+  });
+  vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+  vi.spyOn(User, 'findById').mockImplementation((async (id: string) =>
+    id === ACCOUNT ? { compactCharacterId: () => 'ava' } : { compactCharacterId: () => null }) as never);
   vi.spyOn(PlayerApi, 'isAvatarIdentityPath').mockImplementation((p) => typeof p === 'string' && p.startsWith('/platform/agent/Avatar/'));
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: { getUser?: unknown }) => s.getUser !== undefined) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
+  vi.spyOn(PlayerApi, 'avatarsOfUser').mockReturnValue([]);
   vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) =>
     typeof p === 'string' && p.startsWith('/platform/agent/Avatar/') ? `/home/${p.slice(p.lastIndexOf('/') + 1)}` : null,
   );
@@ -85,51 +173,60 @@ beforeEach(() => {
 
 describe('⭐ who is told (D8)', () => {
   it('a mention files one unread notice under the recipient’s home, an excerpt cut at a word', async () => {
-    await logic.notice(AVA, mention());
+    await file(AVA, mention());
     const [n] = filed();
     expect(filed()).toHaveLength(1);
-    expect(n).toMatchObject({ kind: 'mention', from: BO, fromWords: 'Bo', placeWords: '#floor', n: 1, wipedWithAccounts: true });
+    expect(n).toMatchObject({
+      kind: '/platform/news/mentions',
+      reason: 'notify-mentioned',
+      facts: { who: 'Bo', where: '#floor' },
+      from: BO,
+      list: 'inbox',
+      n: 1,
+      wipedWithAccounts: true,
+    });
     expect(n!.readAt).toBeUndefined();
+    expect(n).not.toHaveProperty('account');
     expect(String(n!.excerpt)).toMatch(/…$/);
     expect(String(n!.excerpt).length).toBeLessThanOrEqual(41);
   });
 
   it('an NPC, the sender themself and a recipient who blocks the sender are told nothing', async () => {
-    await logic.notice(NPC, mention());
-    await logic.notice(BO, mention());
+    await file(NPC, mention());
+    await file(BO, mention());
     stored[AVA] = [{ kind: 'avatar', playerId: 'bo', label: 'blocked', source: 'self', addedAt: 1 }];
-    await logic.notice(AVA, mention());
+    await file(AVA, mention());
+    // ⭐ Signing anonymously does not get past a block.
+    await file(AVA, mention({ anonymous: true, who: 'A weaver' }));
     expect([...kept.docs.keys()]).toEqual([]);
   });
 
   it('an --anon line’s notice carries no `from`', async () => {
-    await logic.notice(AVA, mention({ anonymous: true, fromWords: 'A weaver' }));
+    await file(AVA, mention({ anonymous: true, who: 'A weaver' }));
     const [n] = filed();
     expect(n).not.toHaveProperty('from');
-    expect(n!.fromWords).toBe('A weaver');
+    expect(n!.facts).toEqual({ who: 'A weaver', where: '#floor' });
     expect(JSON.stringify(n)).not.toContain(BO);
   });
 
   it('a followed thread is ONE unread notice however many posts it gains', async () => {
-    const followed = mention({ kind: 'followed', thread: 't1', threadTitle: 'Weekly sittings?' });
-    await logic.notice(AVA, followed);
-    await logic.notice(AVA, followed);
-    await logic.notice(AVA, mention({ kind: 'followed', thread: 't2', threadTitle: 'Other' }));
+    await file(AVA, followed('t1', 'Weekly sittings?'));
+    await file(AVA, followed('t1', 'Weekly sittings?'));
+    await file(AVA, followed('t2', 'Other'));
     expect(filed().filter((n) => n.thread === 't1')).toHaveLength(1);
     expect(filed()).toHaveLength(2);
   });
 
   it('⭐ a followed thread’s notice is read by its own key — never the whole inbox — and opens again once read', async () => {
-    const followed = mention({ kind: 'followed', thread: 't1', threadTitle: 'Weekly sittings?' });
     const now = vi.spyOn(Date, 'now');
     now.mockReturnValue(1_000);
-    await logic.notice(AVA, followed);
+    await file(AVA, followed('t1', 'Weekly sittings?'));
     expect(kept.docs.has('/home/ava/inbox/thread-t1')).toBe(true);
     await logic.markInboxRead(holder(AVA), 'all');
     const listed = vi.mocked(DocumentApi.listKept);
     listed.mockClear();
     now.mockReturnValue(2_000);
-    await logic.notice(AVA, followed);
+    await file(AVA, followed('t1', 'Weekly sittings?'));
     // An absent recipient's inbox is not listed at all by a notice.
     expect(listed).not.toHaveBeenCalled();
     const again = kept.docs.get('/home/ava/inbox/thread-t1')!.data;
@@ -139,7 +236,7 @@ describe('⭐ who is told (D8)', () => {
   });
 
   it('@here (keep: false) files nothing', async () => {
-    await logic.notice(AVA, mention({ kind: 'mass', keep: false }));
+    await file(AVA, mention({ keep: false }));
     expect(filed()).toHaveLength(0);
   });
 });
@@ -152,14 +249,14 @@ describe('⭐ a private place tells only its readers (forums /finalize audit)', 
   it('a mention of somebody who may not read the board files nothing — no excerpt, no place', async () => {
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
     const reads = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(false);
-    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    await file(AVA, mention({ place: '/guild/weavers/board' }));
     expect(reads).toHaveBeenCalledWith(expect.anything(), '/guild/weavers/board');
     expect([...kept.docs.keys()]).toEqual([]);
   });
 
   it('an absent person fails closed: nobody to ask, nothing filed', async () => {
     const reads = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
-    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    await file(AVA, mention({ place: '/guild/weavers/board' }));
     expect(reads).not.toHaveBeenCalled();
     expect(filed()).toHaveLength(0);
   });
@@ -167,18 +264,46 @@ describe('⭐ a private place tells only its readers (forums /finalize audit)', 
   it('a direct message is no path: its recipient is told, never asked of readersOf (the drive, W5)', async () => {
     const readers = vi.mocked(AccessApi.readersOf);
     readers.mockClear();
-    await logic.notice(AVA, mention({ place: `dm:${BO}`, placeWords: 'a direct message' }));
+    await file(AVA, mention({ place: `dm:${BO}`, where: 'a direct message' }));
     expect(readers).not.toHaveBeenCalled();
     expect(filed()).toHaveLength(1);
-    expect(filed()[0]).toMatchObject({ kind: 'mention', place: `dm:${BO}` });
+    expect(filed()[0]).toMatchObject({ place: `dm:${BO}` });
   });
 
   it('a reader of the board is still told', async () => {
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
     vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
-    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    await file(AVA, mention({ place: '/guild/weavers/board' }));
     expect(filed()).toHaveLength(1);
-    expect(filed()[0]).toMatchObject({ kind: 'mention', place: '/guild/weavers/board' });
+    expect(filed()[0]).toMatchObject({ place: '/guild/weavers/board' });
+  });
+});
+
+describe('⭐ an account’s news (the inbox build, D3)', () => {
+  it('is filed with nobody in the world, under the Compact character’s home, and read from any character', async () => {
+    await rule(ACCOUNT, lapsed(8));
+    expect([...kept.docs.keys()]).toEqual(['/home/ava/inbox/1']);
+    expect(filed()[0]).toMatchObject({ account: ACCOUNT, reason: 'court-notice-lapsed', facts: { case: 8 } });
+
+    const second = await logic.inboxOf(played(AVA_TWO));
+    expect(second.map(words)).toEqual(['Case 8 lapsed: the hold ended before the court decided.']);
+    // Its own home lists it once, though the key finds it too.
+    expect(await logic.inboxOf(played(AVA))).toHaveLength(1);
+    // Somebody else's account finds nothing.
+    expect(await logic.inboxOf(played(BO, 'user-bo'))).toEqual([]);
+  });
+
+  it('reading it on one character reads it on all', async () => {
+    await rule(ACCOUNT, lapsed(8));
+    expect(await logic.markInboxRead(played(AVA_TWO), '1')).toEqual({ ok: true, marked: 1 });
+    expect((await logic.inboxOf(played(AVA)))[0]!.isUnread()).toBe(false);
+    expect(await logic.inboxState(played(AVA))).toMatchObject({ unread: 0 });
+  });
+
+  it('⭐ an account with no character keeps nothing, and that is said', async () => {
+    await rule('user-nobody', lapsed(8));
+    expect(kept.docs.size).toBe(0);
+    expect(DiagnosticApi.record).toHaveBeenCalledWith(expect.objectContaining({ path: '/platform/news/court' }));
   });
 });
 
@@ -186,53 +311,95 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
   it('inbox read <#> names the listing’s number, newest first; all marks every unread one', async () => {
     const now = vi.spyOn(Date, 'now');
     now.mockReturnValue(1_000);
-    await logic.notice(AVA, mention({ fromWords: 'Old' }));
+    await file(AVA, mention({ who: 'Old' }));
     now.mockReturnValue(2_000);
-    await logic.notice(AVA, mention({ kind: 'reply', fromWords: 'Wren', placeWords: 'tavern-talk' }));
+    await file(AVA, reply('Wren', 'tavern-talk'));
+    now.mockReturnValue(3_000);
+    await file(AVA, followed('t', 'Weekly sittings?'));
     const listed = await logic.inboxOf(holder(AVA));
-    expect(listed.map((n) => n.line())).toEqual([
+    // ⭐ The shipped forum sentences, word for word, from their rows.
+    expect(listed.map(words)).toEqual([
+      'New reply in "Weekly sittings?" (followed)',
       'Wren replied to your post in tavern-talk',
       'Old mentioned you in #floor',
     ]);
-    expect(await logic.markInboxRead(holder(AVA), 2)).toBe(1);
+    expect(Mml.stripTags(listed[1]!.sentence().toString())).toBe('Wren replied to your post in tavern-talk.');
+    expect(await logic.markInboxRead(holder(AVA), '3')).toEqual({ ok: true, marked: 1 });
     const after = await logic.inboxOf(holder(AVA));
-    expect(after.map((n) => n.isUnread())).toEqual([true, false]);
-    expect(await logic.markInboxRead(holder(AVA), 9)).toBe(0);
-    expect(await logic.markInboxRead(holder(AVA), 'all')).toBe(1);
+    expect(after.map((n) => n.isUnread())).toEqual([true, true, false]);
+    expect(await logic.markInboxRead(holder(AVA), '40')).toEqual({ ok: false, reason: 'inbox-no-entry', facts: { which: '40' } });
+    expect(await logic.markInboxRead(holder(AVA), 'all')).toEqual({ ok: true, marked: 2 });
     expect((await logic.inboxOf(holder(AVA))).every((n) => !n.isUnread())).toBe(true);
+  });
+
+  it('a typed tag in a name or a title is shown as text', async () => {
+    await file(AVA, followed('t', '<bold>x</bold>'));
+    expect((await logic.inboxOf(holder(AVA)))[0]!.line().toString()).toContain('&lt;bold&gt;x&lt;/bold&gt;');
+  });
+
+  it('⭐ an entry whose row is gone is left out and said, and the numbers still match', async () => {
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000);
+    await file(AVA, mention({ who: 'Bo' }));
+    now.mockReturnValue(2_000);
+    await file(AVA, mention({ who: 'Gone' }));
+    kept.docs.get('/home/ava/inbox/2')!.data.reason = 'no-such-row';
+    expect((await logic.inboxOf(holder(AVA))).map(words)).toEqual(['Bo mentioned you in #floor']);
+    expect(DiagnosticApi.record).toHaveBeenCalledWith(expect.objectContaining({ path: '/home/ava/inbox/2' }));
+    await logic.markInboxRead(holder(AVA), '1');
+    expect(kept.docs.get('/home/ava/inbox/1')!.data.readAt).toBe(2_000);
+    expect(kept.docs.get('/home/ava/inbox/2')!.data.readAt).toBeUndefined();
   });
 
   it('keeps the newest 500, and drops a read notice older than 30 days', async () => {
     const now = vi.spyOn(Date, 'now');
     now.mockReturnValue(0);
-    await logic.notice(AVA, mention({ fromWords: 'Ancient' }));
+    await file(AVA, mention({ who: 'Ancient' }));
     await logic.markInboxRead(holder(AVA), 'all');
-    now.mockReturnValue(31 * 24 * 3600 * 1000);
-    await logic.notice(AVA, mention({ fromWords: 'Fresh' }));
-    // An absent person's inbox is kept to its bounds when it is read.
+    await file(AVA, mention({ who: 'Unread' }));
+    now.mockReturnValue(31 * DAY);
+    await file(AVA, mention({ who: 'Fresh' }));
+    // An absent person's inbox is kept to its bounds when it is read; an unread one waits.
     await logic.inboxOf(holder(AVA));
-    expect(filed().map((n) => n.fromWords)).toEqual(['Fresh']);
+    const names = (): unknown[] => filed().map((n) => (n.facts as { who: string }).who);
+    expect(names()).toEqual(['Unread', 'Fresh']);
     vi.mocked(DocumentApi.listKept).mockClear();
-    for (let i = 0; i < 505; i++) await logic.notice(AVA, mention({ fromWords: `P${i}` }));
+    for (let i = 0; i < 505; i++) await file(AVA, mention({ who: `P${i}` }));
     // ⭐ Kept to its bound as it files, by number — never listed while she is away.
     expect(filed()).toHaveLength(500);
     expect(vi.mocked(DocumentApi.listKept)).not.toHaveBeenCalled();
     await logic.inboxOf(holder(AVA));
     expect(filed()).toHaveLength(500);
-    expect(filed().map((n) => n.fromWords)).not.toContain('Fresh');
+    expect(names()).not.toContain('Fresh');
+  });
+
+  it('⭐ the two lists are kept to their bounds apart', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(40 * DAY);
+    const entry = (n: number, over: Record<string, unknown> = {}): Record<string, unknown> => ({
+      n, list: 'phone', kind: '/platform/news/mentions', reason: 'notify-mentioned', facts: { who: 'Bo', where: '#floor' }, at: n, ...over,
+    });
+    for (let n = 1; n <= 501; n++) kept.docs.set(`/home/ava/phone/${n}`, { kind: 'notice', data: entry(n) });
+    kept.docs.set('/home/ava/phone/502', { kind: 'notice', data: entry(502, { readAt: 1 }) });
+    await file(AVA, mention());
+    // A full phone leaves the inbox alone: its own newest 500 stay, the read one past 30 days goes.
+    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 1, mentions: 1, phone: 500, alerts: 0 });
+    expect(kept.docs.has('/home/ava/phone/1')).toBe(false);
+    expect(kept.docs.has('/home/ava/phone/502')).toBe(false);
+    expect(kept.docs.has('/home/ava/phone/2')).toBe(true);
+    expect(await logic.inboxOf(holder(AVA))).toHaveLength(1);
   });
 
   it('the digest counts the unread by kind, and is silent when none', async () => {
     expect(await logic.inboxDigest(holder(AVA))).toBeNull();
-    await logic.notice(AVA, mention());
-    await logic.notice(AVA, mention({ kind: 'mass' }));
-    await logic.notice(AVA, mention({ kind: 'reply' }));
-    await logic.notice(AVA, mention({ kind: 'followed', thread: 'a', threadTitle: 'A' }));
-    await logic.notice(AVA, mention({ kind: 'followed', thread: 'b', threadTitle: 'B' }));
+    await file(AVA, mention());
+    await file(AVA, mention());
+    await file(AVA, reply('Bo', 'floor'));
+    await file(AVA, followed('a', 'A'));
+    await file(AVA, followed('b', 'B'));
     const line = await logic.inboxDigest(holder(AVA));
     expect(Mml.flatten(line!.toString())).toBe(
       'While you were away: 2 mentions, 1 reply, 2 followed threads with new posts — inbox.',
     );
-    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 5, mentions: 3 });
+    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 5, mentions: 3, phone: 0, alerts: 0 });
   });
 });

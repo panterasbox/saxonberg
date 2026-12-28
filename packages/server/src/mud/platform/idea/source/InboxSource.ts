@@ -1,10 +1,12 @@
 /**
  * InboxSource — your inbox's counts as a subscription (forums W3, N8).
  *
- * How many notices are unread, and how many of those name you — the
- * mention badge. The notices themselves are documents under your home,
- * read with `inbox`; this pushes only the counts, so a badge updates the
- * moment a notice is filed or read without a listing crossing the wire.
+ * How many entries are unread in the inbox and how many of those name you,
+ * how many wait on the phone's list, and how many security alerts are
+ * unread. The entries themselves are documents under your home, read with
+ * `inbox` and `notifications`; this pushes only the counts, so a badge
+ * updates the moment one is filed or read without a listing crossing the
+ * wire.
  *
  * Opened by the SERVER at session entry, silently
  * (`SESSION_SUBSCRIPTIONS.inbox`): its snapshot rides

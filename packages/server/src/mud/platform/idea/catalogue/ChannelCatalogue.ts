@@ -765,32 +765,32 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const place = channel.getPath();
     const placeWords = `#${channel.getLeaf()}`;
     const told = new Set<string>();
-    const tell = async (who: string, kind: 'mention' | 'mass', keep: boolean): Promise<void> => {
+    const tell = async (who: string, keep: boolean): Promise<void> => {
       if (told.has(who)) return;
       told.add(who);
       await SocialApi.notice(who, {
-        kind,
-        sender,
+        kind: '/platform/news/mentions',
+        reason: 'notify-mentioned',
+        facts: { who: signatureFor(speaker, how.form, who), where: placeWords },
+        from: sender,
         anonymous: how.anonymous,
-        fromWords: signatureFor(speaker, how.form, who),
         place,
-        placeWords,
-        text,
+        excerpt: text,
         keep,
       });
     };
-    for (const who of stamped.mentions) await tell(who, 'mention', true);
+    for (const who of stamped.mentions) await tell(who, true);
     if (stamped.mass === null) return;
     // The members in the world (the channel's live record) — told at once.
     for (const r of await this.tunedInMembers(channel)) {
       if (stamped.mass === 'here' && !r.isConnected()) continue;
       const who = r.getIdentityPath();
-      if (who !== null) await tell(who, 'mass', stamped.mass === 'channel');
+      if (who !== null) await tell(who, stamped.mass === 'channel');
     }
     if (stamped.mass !== 'channel') return;
     // ⭐ `@channel` reaches every member (G6): those who chose to follow it
     // and are away too — the follower record, filed to their inbox.
-    for (const who of await SubjectApi.followersOf(place)) await tell(who, 'mass', true);
+    for (const who of await SubjectApi.followersOf(place)) await tell(who, true);
   }
 
   /**

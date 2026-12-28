@@ -1,0 +1,7 @@
+# A thread on a board you follow has a new post: one entry per thread.
+name: followed
+scope: character
+default: quiet
+atArrival: count
+words: [notify-followed]
+producers: [/platform/idea/api/ForumsLogic#ForumsLogic]

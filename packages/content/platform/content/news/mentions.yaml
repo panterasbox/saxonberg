@@ -1,0 +1,12 @@
+# Somebody wrote your name, in a channel, a post or a direct message; or
+# called everybody in the channel (`@channel`).
+name: mentions
+scope: character
+default: toast
+atArrival: count
+words: [notify-mentioned]
+producers:
+  - /platform/idea/api/ForumsLogic#ForumsLogic
+  - /platform/idea/catalogue/ChannelCatalogue
+  # A direct message's sender, as themselves.
+  - /lib/comms/Comms#CommsMixin
