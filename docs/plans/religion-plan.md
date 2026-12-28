@@ -23,6 +23,24 @@ Nothing below is decided by this plan. Each names the wave it blocks; every othe
 | **G8** | The prose of the scripture's wiki pages (the faith, each book, who recurs, where each story was heard before) and of each situation page's *writing with it* section. New words for players, never approved. | *"Scripture gets wiki pages too"* | W7's content half (step A3) |
 | **G9** | Where the Constitution's text head lives. Its natural home is the law pack, which the requirements list as *read only*. This plan ships it in the lounge pack beside its paper copy (D5) so the scope line holds. | scope line | nothing; flagged |
 
+### What the build runs on (2026-12-28)
+
+The owner was shown the items below and typed `/build` without answering them one by one. The build therefore ships the
+**recommended** answer to each. ⚠ They are not quoted approvals: the MR lists them first, for the owner to confirm or change.
+
+- **G1** — the whole kit can be handed on now (`house appoint` / `house dismiss`); one act or one situation comes later. W10 is
+  out of this build and drive step 25 runs with the whole kit, recorded as such.
+- **G2** — *It lies open at The Judges 7.*
+- **G3** — *The Slight*'s line is kept `once-per-other`.
+- **G4** — an optional short name and an optional kind word (*scripture*); absent, the full title and *book*.
+- **G5** — *The Kings 14 has 14 verses.* · *The Book of Jeruel isn't published any more.* · *You don't have the Books app.
+  `apps install books` gets it back.* · lists stop at 20 with *and 12 more.* · a text you cannot read answers its closed line
+  to contents and find too · typed `--contents` prints the list.
+- **G6** — a fresh printing after a reset, accepted as built. **G9** — the Constitution's head ships in the lounge pack.
+- **G7, G8 and every description** still wait on the owner's own approval (the A track). Nothing unapproved reaches a pack.
+- **Order:** food-and-drink has not merged. W0–W4, W5a, W6, W7a and W8a do not touch what it changes and run now; W5b and W9
+  wait for it.
+
 Three more items are **not gaps** but decisions the owner may not have registered; they are in *Risks* and the report:
 one reading card separate from the wiki card (D12), the religion pack depending on the lounge pack (D20), and the
 shelf's presence line going stale if a private game drops the religion pack.
@@ -740,8 +758,7 @@ in `Cards.ts`, one new arm in `CardPayload`. If inbox lands first, `BooksApp` in
    proof (step 26) and the leaf shape has no shim.
 4. **One human gate inside the build.** `/build` does not stop, but W8b, W5b and W7b each wait on an approval. The MR
    cannot be READY with a book undescribed. The build runs every unblocked wave first and reports what is waiting.
-5. **Page anchors.** Three numbers in the transcript must come out of content arithmetic; if the approved chapters
-   paginate so that Kings 1–13 cannot fit between 398 and 412, that is a product line to return (B5), not to adjust.
+5. **Page numbers** in the transcript are stand-ins (A1): the drive asserts that pages agree with the contents.
 6. **The shelf's presence line** is static and says two books whatever is on it.
 7. **The first open of a large text** reads the whole text once (P36 row). At Jeruel's size this is about 100 KB.
 8. **Editions accumulate**: every wording frozen is a kept document. Slow; no retirement exists for editions.
