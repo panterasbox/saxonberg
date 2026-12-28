@@ -1257,6 +1257,16 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   is judged before it takes its turn in the socket's lane, so one held for an entry was judged already. ⭐ Two ways round: `notify` ordering a rule nobody had set stored it past both limits (master's too: the limit stands where a rule is stored
   now), and a full contact list would have thrown on the way out of a circle and kept its owner in there (what does not fit is left behind).
 
+- **D184 — a counter came back from every restart with a second shelf (the record run; on master too, fixed).** `Stock.onCreate` stocks to par, and `StuffApi.singleton` then lays the record's goods down as
+  well. The greengrocer's 48 bags and jars were 96 after one restart and 144 after two, the merchant's and the grocer's the same way, and a sign-in on Market Street waited for every one of them. A counter
+  whose record stands is left bare for its record now (`Stock.restart.test.ts`; `retail.md`). A shelf already doubled is not put right: the nightly wipe does that on the box.
+- **D185 — the campus farm hand watered and fed nothing (the record run; on master too, fixed).** `farms` typed `water wheat at the gate end`, and a phrase has had to be quoted since controller-liquidity, so every
+  line was refused (the server log says it). She quotes the field's name.
+- **D186 — a second window was told as *has reconnected* (the walk; on master too, fixed).** Whoever asked to hear of arrivals read it. Step 3 says nobody is told. The wire drive passed because its second
+  window came inside the notice's sixty-second cap, a moment after a real return had been told; it asks before the drop now as well. The estate's touch and the roster's delta still run for the new window.
+- **D187 — a command typed over a closed line says so (the harness, `GameConnection`).** *No dispatch-response within 30 s* read alike for a world that did not answer and a line that was shut, and `hiring.dirty` lost its
+  clean-up to three of them. The message names the closed connection now.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1645,6 +1655,10 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    and not before: the doors open while the boot is still standing the kept places up. In the test world, with every
    pack, on a busy box, that lasted some minutes. The choice: open the doors later, let those places wait their turn, or
    accept it. Nobody has measured the launch world, which is much smaller.
+   ⭐ **Measured 2026-12-28 on the launch packs** (§ Drive record, *The sign-in after a restart*). The doors open 30 s into the boot, and the loop is not the trouble: it was held 0.4 s at the longest. A pick made at once
+   waits for its own place to be stood up: 21 s in the lounge or on Market Street, 5 s in Saxonberg. From about 22 s after the doors every pick is under 0.7 s. With every pack the boot is long enough that
+   the places stand before the doors do, and the first pick is 1.1 s. So the choice is smaller than it looked: hold the doors about twenty seconds longer (on this box), until the lounge, the bar and Market Street
+   stand; or accept that the first people back wait that long; or make the laying-down quicker (deferred 14). Recommended: hold the doors, which the maintenance page already covers.
 6. **Signed out in a corridor (found by W8, not fixed).** Somebody who signs out in a dorm corridor or on a minted stretch
    of a lane wakes in the lounge after a restart: the place is stood up by its institution, not by its own row, and the
    restore only knows rows. Only the reference world has such places today.
@@ -1723,6 +1737,17 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 9. **A guest's sign-in writes a stack trace to the log every time** (`users.findById('anon:…')`: *input must be a 24 character hex string*): the standing engine asks who the account is. On master's log too.
 10. **The Gazette's price index cannot move.** The basket is the four Market Street import counters (alpha-places D21), and not one of their lines prices by its shelf (`pricing: stocking`): 100, whatever is bought.
    The only counters that do are the reference world's general store (2 of 189 kinds, a quarter of a percent each when empty) and an icehouse. Either Market Street prices by its shelves, or the paper prints something else.
+11. **A hungry animal of yours never comes to ask.** `feeds` answers *idle* when there is nothing to eat in reach, and since the one-beat rule (839bed9763) an idle brain is never picked, so the ask in its `act`
+   is dead code: `pets-offer.dirty` 4. It wants a band for *hungry, owned, and somebody is here*, and a rule for how that stands beside going home. Read in the code; nobody has seen a cat ask since.
+12. **A refusal teaches a line the game refuses.** Full hands say *Put something away (`put sickle in left pocket`)*; typed so, it answers *Too many words*. The pocket needs its quotes in the hint.
+13. **A labeled plant is listed with the people.** `look` says *Here: the weathered farm hand and trial*: every organism goes on that line, and a labeled wheat is one.
+14. **The bar's and the greengrocer's goods are laid down one at a time when a place wakes** (parked 5's cause): about a quarter of the loop's work meanwhile is reckoning, at each move, which commands the thing lends the room.
+15. **A tooltip stays behind in the corner.** A word scrolled away under a resting pointer leaves its tip at the top left, over the account's name and menu, until something else is pointed at.
+16. **After a dropped connection the transcript is blank while it retries, and the way back is the character screen again**, one click from the same place. As shipped; a person notices both.
+17. **At 1440 pixels wide every card is a name in a strip.** Beside the open navigator the cards' column is under one unit, so `who`, or a look at a room, opens nothing until its name is clicked. By design (client-surface); it is a common laptop's width.
+18. **The campus hand still waters nothing where anybody can hear it** (`field-population.dirty` 11, red in every soak run of it on master): with D185 her lines are no longer refused, and none was seen in the step's six minutes. Cause not known.
+19. **A pointer resting on an exit as you cross into or out of your circle logs a boundary refusal** (`affordance-resolve … isExit()`). Nothing shows to the player.
+20. **This box's wall clock jumps about twelve seconds forward and back every thirty** (WSL's clock and `systemd-timesyncd` both set it). A timing taken from `Date.now()` here reads phantom twelve-second stalls; the record run's use the monotonic clock.
 
 ## Deferred seams
 
@@ -1845,7 +1870,7 @@ through the inspector. One world, jumps of six game hours.
 - Master's soak lane shows the same: its jumps of six hours settled in 10 s at the median and 36 s at most in the canary, 3.4 s and 100 s in the sanitation soak.
 
 
-### What the record run needs (W12a → the next agent)
+### What the record run needs (W12a → the next agent) — ✅ run, 2026-12-28, below
 
 One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/server reset:db`) wherever it says so. ⚠ Nothing else may open a wire file while a drive runs: every run purges the test characters at its start.
 
@@ -1862,6 +1887,105 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 | 9 | `zone-instancing.dirty` | fresh | – | 11 of 11 (review, after D170) |
 | 10 | `hiring.dirty`, `floor.census.dirty`, `blood-economy.dirty`, `pets.wire`, `pets-offer.dirty`, `stream-arrival`, `platform-smoke` | any | – | `platform-smoke` 10 of 10; `pets.wire` 17 of 17; `stream-arrival` 7 green; ⚠ `pets-offer` 1's third and 4 not seen green (the wait is two beats now) |
 | soak lane | `sweep-2.soak.dirty` | its own | `WIRE_SOAK=1` | its short part green, 22 keepers; the week not run |
+
+### The record run (2026-12-28, build-4, one world at a time on 2019, every pack, local Mongo, the box quiet from 02:20: load 0.3 to 5)
+
+⭐ **All forty steps are driven, and all forty are green**, counted in the requirements' steps. `sweep-2.dirty` ran last, end to end, on `cd6cb4ec73`; the drives before it on `8001af4f1d` to `6e80957562`, and nothing changed after a drive in code it reads.
+
+| step | file | result | the run | commit |
+|---|---|---|---|---|
+| 1, 2, 3, 5 | `sweep-2.dirty`, one test | green: 3 asks before the relay's cap, too (D186) | 37 s | `cd6cb4ec73` |
+| 4 | `sweep-2.dirty`; `circle.dirty` 6 of 6 | green | 29 s; 233 s | `cd6cb4ec73`; `8001af4f1d` |
+| 6, 7, 8, 9 | `sweep-2.dirty` | green (8 as parked 4) | 1 to 7 s | `cd6cb4ec73` |
+| 10, and the death | `sweep-2.dirty` | green | 14 s, 43 s | `cd6cb4ec73` |
+| 11 | `sweep-2.dirty` | green | 28 s | `cd6cb4ec73` |
+| 12, 13 | `sweep-2.dirty` | green | 13 s, 10 s | `cd6cb4ec73` |
+| 14, 23 | `hiring.dirty` 21 of 21 | green | in 1,271 s | `b745a3a705` + the drive's clean-up |
+| 15, 16 | `sweep-2.dirty` | green | 19 s, 8 s | `cd6cb4ec73` |
+| 17 | `court.dirty` 18 of 18 | green | in 1,101 s | `8001af4f1d` |
+| 18 | `floor.dirty` 18 of 18; `sweep-2.dirty`; `floor.census.dirty` 10 of 10 | green | 870 s | `8001af4f1d`; `cd6cb4ec73`; `b745a3a705` |
+| 19, 20 | `sweep-2.dirty` | green | after the restart | `cd6cb4ec73` |
+| 21 | `sweep-2.dirty` | green | 191 s | `cd6cb4ec73` |
+| 22 | `sweep-2.dirty` | green | 21 s | `cd6cb4ec73` |
+| 24 | `sweep-2.dirty` | green; the unnamed build is `crafting`'s, not run again here | 12 s | `cd6cb4ec73` |
+| 25, 26, 27, 28 | `sweep-2.dirty` | green | 2 to 11 s | `cd6cb4ec73` |
+| 29 | `zone-instancing.dirty` 1 and 6 | green | in 391 s | `8001af4f1d` |
+| 30, 31, 32 | `sweep-2.dirty` | green | 3 s, 22 s, 8 s | `cd6cb4ec73` |
+| 33 | `sweep-2.dirty`; `blood-economy.dirty` 4 of 4 | green | 1 s | `cd6cb4ec73`; `b745a3a705` |
+| 34, 35, 36, 37 | `sweep-2.dirty` | green | 8 to 25 s | `cd6cb4ec73` |
+| 38, 40 | `zone-instancing.dirty` 11 | green: four places back in 738 to 882 ms, the world awake 5 s after its doors | in 391 s | `8001af4f1d` |
+| 39 | `sweep-2.dirty`; `court.dirty` 16 | green | 126 s | `cd6cb4ec73`; `8001af4f1d` |
+
+| drive | result | wall | load, start → end | red, and whose |
+|---|---|---|---|---|
+| `court` + `moderation-go-live` | 42 of 42 | 1,101 s | 13.3 → 5.2 | |
+| `economic-bootstrap` | 13 of 14 | 774 s | 0.6 → 0.7 | 12, the drive's: the editor printed no second edition; shivering at her post, she went for warmth. Standing warm she prints each beat (a probe). 6 was red in two runs of four, the bank's share of a loan staged too small; staged for the larger one now |
+| `floor` | 18 of 18 | 870 s | 12.1 → 3.6 | |
+| `organism-sleep` | 18 of 18 | 1,763 s | 3.6 → 2.4 | |
+| `field-population` | 13 of 14 (7 and 10 green) | 1,063 s | 0.4 → 0.6 | 11, master's (deferred 18). The first run was 7 of 14: hands full, and midwinter |
+| `sleep` | 19 of 20, and 19 green alone after | 1,438 s; 604 s | 2.8 → 0.6 | 19, the drive's: its sleeper had stood sixteen hours and needed a restroom, which wakes one |
+| `zone-instancing` | 11 of 11 | 391 s | 0.6 → 1.3 | |
+| `paths` | 48 of 48 | 674 s | 1.3 → 2.0 | |
+| `circle` · `input-limits` · `avatar-family` · `forums` | 74 of 75; `circle` 6 of 6 again on its own world | 555 s; 233 s | 2.0 → 0.6 | `circle` 4, the drive's: `forums` had left a second *floor* |
+| `front-page` · `public-calendar` | 9 of 9 · 5 of 5 on its own world | 541 s; 302 s | 0.6 → 2.3 | ⚠ not on one world: the first opens a vote and the second wants none |
+| `hiring` · `floor.census` · `blood-economy` · `pets` · `pets-offer` | 58 of 59 | 1,271 s | 1.8 → 0.2 | `pets-offer` 4, master's (deferred 11) |
+| `stream-arrival` · `platform-smoke` | 9 of 9 · 10 of 10 | in 1,833 s | 2.3 → 1.1 | ⚠ `stream-arrival` seats another Prime Minister, so nothing that needs the founder's offices runs after it: 14 reds in the group's first run |
+| `sweep-2` | 32 of 32 | 924 s | 0.4 → 0.9 | |
+
+`which.dirty` 11 and `navigation-server-content.dirty` 15g are red on master (#430, #431) and were not run. Not run again here, though the requirements name it green: `grain-chain.dirty`. The soak drive's week is the soak lane's.
+
+**The unanswered commands.** A probe on the server's own sockets (no source changed) wrote every command in, every answer out with its socket, and when the loop was held.
+
+| | commands | unanswered in 30 s | without a clock jump in the five minutes before |
+|---|---|---|---|
+| the drives for the record, 24 runs, 5.0 h of driving | 8,093 | **0** | 0 |
+| the timing, probe and walk worlds | 1,082 | 1 | 1 (below) |
+| master, 194 soak runs since November, 154 h of driving | not recorded | 67, or 0.43 an hour | not recorded |
+
+- Nothing finished and was not sent, in 9,175 commands.
+- The one: a `look` typed right behind `play`, seconds after a restart. It arrived, it waited its turn behind the pick, and the pick was waiting for the greengrocer's 2,160 things (D184). The loop was held 0.5 s in all. Of the 60 of master's
+  timeouts that name their line, 26 are a `look`, most likely that same first one: the harness types it to learn whether the pick has landed.
+- One answer took 46 s, in `sleep.dirty`, 33 s after a jump of three hours: the loop was held 43 s in two blocks. That is the jump's price (above, and #379), and the answer came.
+- So `look` in `navigation.dirty` 1 is accounted for. The live count's `go west` did not come back in these runs, and its cause stays unknown.
+
+**The sign-in after a restart.** Launch packs (71 of the 72; `docs/testing.md`'s recipe), three boots, then every pack once. *Pick* is the socket's opening to the first `look` answered, the `look` typed right behind `play`. Load 0.2 to 1.7.
+
+| | doors open, after the boot's start | ten quick answers, after the doors |
+|---|---|---|
+| launch packs | 30.2 · 31.1 · 30.5 s | 0.8 · 0.8 · 0.1 s |
+| every pack | 141.2 s | 0.1 s |
+
+| pick, seconds after the doors | lounge | Market Street | Saxonberg |
+|---|---|---|---|
+| 0 (the first on that boot) | **21.4 s** | **21.2 s** | **5.2 s** |
+| 5 to 6 | 0.6 s | 15.9 s | – |
+| 15 (made at 21 to 23) | 0.3 · 0.4 · 0.4 s | 0.3 · 0.4 · 0.3 s | 0.3 · 0.4 · 0.3 s |
+| 30 | 0.4 · 0.4 · 0.3 s | 0.2 · 0.4 · 0.3 s | 0.3 · 0.3 · 0.4 s |
+| 60 | 0.4 · 0.4 · 0.3 s | 0.3 · 0.4 · 0.4 s | 0.4 · 0.3 · 0.4 s |
+| 120 | 0.5 · 0.5 · 0.4 s | 0.4 · 0.5 · 0.5 s | 0.5 · 0.4 · 0.5 s |
+| 300 | 0.5 · 0.7 · 0.4 s | 0.4 · 0.6 · 0.5 s | 0.6 · 0.4 · 0.6 s |
+| every pack, 0 | 0.4 s | 1.1 s | 0.4 s |
+
+- **Where the time goes** (temporary marks, and a CPU profile of the first minute; none committed). Not a held loop: D92's reading was a busy box's. The pick waits for its place. The boot begins to stand the bar up before the doors
+  open, and its 424 kept things take about 13 s; Market Street waits for the greengrocer's 720 (48 bags and jars and what is in them), 12 to 15 s; the lounge waits for the bar, and for the terminal on whose board Market Street is.
+  The goods are laid down one after another, each a clone and a move. In the profile's minute (taken before D184) the loop worked 44 s of 60 and 10 of those went on reckoning which commands each thing lends the room.
+- Before D184 the same picks took 25 s after one restart, 34 after two and 55 after three.
+- One pick with every pack took 3.3 s, 123 s after the doors. Not looked into.
+
+**The kept layer's own cost** (W1's bench again, quiet box, load 1.1 to 1.4; the layer's three calls on and off in one process; two runs): create and destruct +3.4 % · −0.7 %; `createSync` +0.8 % · 0.0 %; `ContainmentApi.move` −1.3 % · +2.2 %. Nothing that can be told from noise.
+
+**The walk** (`e2e/tests/sweep-2-walk.spec.ts`, Chromium 1680 × 950, every shot looked at): 3 of 3, the third on a fresh world.
+
+1. *Character select, and typing in the first second*: one line, one answer; the friend reads it once.
+2. *`who`*: the line and the card list both, once each, by name once they have introduced themselves.
+3. *A second window*: ⛔ the friend read *has reconnected*. Fixed (D186); now nothing, at its opening or its closing.
+4. *Drop and return*: *Reconnecting…*, the friend reads *disconnected*, `who` drops them; they come back at the character screen, one click from the plaza, and the friend reads *reconnected* (deferred 16).
+5. *Sign out and in*: the front page, then the bank they left, with the old transcript above. A stuck tooltip can cover the menu (deferred 15).
+6. *The circle*: in, `look`, `who`, `map` (*You have no maps yet*), and out, all answered in the game's own words. Home at night is dark, so the circle's card is still the last one up.
+7. *`standing`* reads Make 400 after an award and a closed week; an election is stood for, closed and voted in, and the ballot says until when it can be changed.
+8. *`recall`* finds what was said, for whoever heard it, and not for a stranger who asks the same.
+
+`panes.spec` *who*: **not this build's.** Below one unit of room the cards are a strip of names (`CardArea`, unchanged here), and 1440 pixels beside the navigator is below it. Both its card tests ask at a width that holds one; 3 of 3.
 
 ### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
 

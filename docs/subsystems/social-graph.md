@@ -267,7 +267,8 @@ state, so a hot reload of either keeps being told and hears nothing twice
 3. Arrivals (`loggedIn` / `reconnected`) read `rule.onConnect`;
    departures (`loggedOut` / `disconnected`) read `rule.onDisconnect`.
    `silent` → skip. The two policy directions cover all four events; the
-   rendered line names the specific transition.
+   rendered line names the specific transition. A second window on somebody
+   already here is a `reconnected` nobody is told of (sweep-2 D186).
 4. **Rate-limit** per `(actor, viewer, event)` via an in-memory
    `Map<string, number>` window on `PresenceRelay` (60 s; transient, nothing persisted —
    the `RenownLogic.receptionSeen` precedent; cadence is mechanism, so a
