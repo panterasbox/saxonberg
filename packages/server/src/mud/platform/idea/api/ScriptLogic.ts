@@ -40,9 +40,6 @@ import type { ParsedCommand } from "../../../api/command-line";
 
 const ScriptApiCallers = SecurityPolicies.FromModule("/api/script#ScriptApi");
 
-/** The eval under way or waiting on each land, by its scratch's path — the last to settle clears its entry. */
-const EVAL_TURNS = new Map<string, Promise<unknown>>();
-
 /**
  * See {@link ScriptApi.withEvalScratch}. ⭐ A land has one scratch, and its
  * evals take turns: the turn covers the run and not only the mint, because
@@ -58,19 +55,12 @@ async function withEvalScratchImpl<T>(
   code: string | null,
   use: (scratch: EvalScript | null) => Promise<T>,
 ): Promise<T> {
-  const turn = (EVAL_TURNS.get(path) ?? Promise.resolve()).then(async () => {
-    const standing = StuffApi.findAllByTemplatePath<EvalScript>(path);
+  return EvalScript.inTurn(path, async () => {
+    const standing = StuffApi.findByIdentityPath<EvalScript>(path);
     if (code === null) return use(standing.at(-1) ?? null);
     for (const old of standing) StuffApi.destruct(old);
     return use(await mintEvalScratchImpl(path, code));
   });
-  // Whoever waits next waits for this one to end, not for it to succeed.
-  const ended = turn.catch(() => undefined);
-  EVAL_TURNS.set(path, ended);
-  void ended.then(() => {
-    if (EVAL_TURNS.get(path) === ended) EVAL_TURNS.delete(path);
-  });
-  return turn;
 }
 
 /**

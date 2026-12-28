@@ -348,6 +348,24 @@ export default class EvalScript extends Idea {
   /** `eval.timeoutMs`'s default: the wall-clock budget of one invocation. */
   public static readonly DEFAULT_TIMEOUT_MS = 5_000;
 
+  /** The last turn taken on each land, by its scratch's path; gone when it ends. */
+  static #turns = new Map<string, Promise<unknown>>();
+
+  /**
+   * Run `turn` when every earlier one at `path` has ended: a land has one
+   * scratch, so its evals go one at a time ({@link ScriptApi.withEvalScratch}).
+   * Whoever waits, waits for the one before to END, not to succeed.
+   */
+  public static inTurn<T>(path: string, turn: () => Promise<T>): Promise<T> {
+    const run = (EvalScript.#turns.get(path) ?? Promise.resolve()).then(turn);
+    const ended = run.catch(() => undefined);
+    EvalScript.#turns.set(path, ended);
+    void ended.then(() => {
+      if (EvalScript.#turns.get(path) === ended) EvalScript.#turns.delete(path);
+    });
+    return run;
+  }
+
   /**
    * The current code body. Set via `setCode`; read indirectly via
    * `run`. Public so the applier (if `--save` lands later) can

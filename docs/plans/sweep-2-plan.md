@@ -1192,6 +1192,36 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   Not judged: the two steps that restart the world (`navigation-server` 17, `navigation.dirty` 20) time out at their 600 s, because on this box, at load 20, a world takes ten minutes to stand up, and what follows them in the file reads
   503. `navigation.dirty` 1 lost one answer in 30 s on a loaded box and was green the next time, with every step up to the restart.
 
+- **D162 — the floor catches up on `AppBootstrap`'s line, not a boot entry (review; parked 13).** `FloorApi.catchUp` runs beside the money's audit: after the manifest (groups and titles stand),
+  before the roster pass and the listener, under the `boot` root the audit already uses. That is the boot's own place for something done once while no person can act. No `boot:` entry: nothing stays
+  resident for it. ⭐ It reads the bodies with a bill or an election UNDER WAY, off a key on the record's card, and not every body: a body with nothing open has nothing to end. A body that fails is
+  said in the log and to whoever keeps it, and the first read of it tries again.
+- **D163 — why it is exact (review).** Nobody joins or leaves a group while the server is down, so the roll read there is the roll at the close. What ends between the catch-up and the doors opening is
+  caught by the wake it armed. A runoff or a second vote whose whole window passed during the outage closes there too, with nobody having voted in it, as a late read has always done.
+- **D164 — an election's card (review; substrate not in the ledger).** Two indexed fields on the `election` kind, derived at each filing (`ElectionLedger.card`): `open`, and `people` (who stands, then who
+  holds the seat). A bill has had its `open` since W10a. Without them the two new acts read every body, and `lint:set-scans` said so.
+- **D165 — a closed account empties an elected seat by a RECORD (review; parked 14).** `vacated { subject, why }` on the election that filled the seat, read by K16, so a cold replay is vacant too.
+  *Each chamber alone chooses its Speaker* (constitution III.5), so nominations are open again; no act words a vacated elected seat further. ⚠ Two things beside it: one who only STANDS for a seat withdraws,
+  and when the vote is already open and ranks them first they are not seated (`winner-ineligible`, the shipped line). In a guild they would have been seated with no account, which is the same fault.
+- **D166 — a count the departed Speaker HELD is released with the seat (review).** `chamber` says of a vacant seat that *counts certify themselves*, and nobody else could have released it until the house had
+  elected again. Decided by the words already shipped. No line announces a seat falling vacant, as none does for an appointed one.
+- **D167 — `who` names whom you recognize, wherever they stand (review; parked 11).** `who`, `who --friends` and the roster card (one row, `ProfileLogic.composeRow`). A stranger and anybody under a disguise
+  keep the look's rules, and ⭐ the row no longer says *recognized* of somebody veiled: the card set them in the bold of an acquaintance, above the strangers. `who --here` is a look at the room and keeps the look's
+  rules. `contacts` prints stored names and `chat who` the channel's, so neither had the fault. ⚠ Not changed, and the same fault in another place: the line that somebody has entered or left the game
+  (*someone has entered the game*) still asks whether you could see them.
+- **D168 — a shade reads the person's store; nothing is copied (review; parked 15).** `belief.md`, `mortality.md`, `sandbox.md` and the collection's own schema all say one store per identity. The code had stopped doing so on
+  15 September (`36b8cb2a38`, pets): *keyed under an explicit key → its own record* was meant for a named animal, and a player's body is keyed too, under its own identity. Every player's memory went into the body's
+  snapshot from then on. The rule now asks whether the key is the host's own. ⚠ So a circle's body knows whom the person knows as well, as `sandbox.md` says it does. A test pinned the wrong fact (*not key-explicit*, on a
+  body `onCreate` had never run on); the new one has the key.
+- **D169 — belief writes are in order per person, a read waits for them, and the last flush writes only what has not landed (review).** A death, a return and a sign-out stand up a body moments after the last one
+  wrote. Two learnings of one new record in one turn also filed two rows. The old flush wrote every belief again, two trips each, at each sign-out.
+- **D170 — a holding's address is its copy's zone's, and its own leaf (review; parked 10).** The copy's zone states or inherits it: `terminus/hinkley-hills/lot-2`, `terminus/hearts-delight/farmstead-1`, and for a Seznick
+  House unit `terminus/mayfield-row/seznick-house/1`, as its lobby and its street already say. The Duncan Hall unit authors its own. No fallback to the path: where no zone states an address the rooms resolve as any place does.
+- **D171 — an eval's turn covers its run (review; parked 12).** A turn for the mint alone still let the second destroy the first's scratch before it ran. ⚠ An eval whose own code runs `eval` on the same land waits for
+  itself and ends at its time limit; nobody does (grep).
+- **D172 — the two gates count what the owner allowed (review; parked 17).** `lint:host-branches` 327 → 388: 19 asks by a branch method or `isAvatarStuff`, and 42 calls of a helper beside the mixin (30 more calls ask only what
+  every host answers, so they are narrowings, as W11 drew the line). The plan had said 82. `lint:kernel-content` 80 → 84, the four named. Each its own commit, gate files only.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1555,20 +1585,27 @@ and at `/finalize` only.
 
 ## Parked for the owner
 
+⭐ **Ruled 2026-12-27.** Asked: *keep the first five as built, fix the next six in this MR (with 17 raising those two baselines), and leave 1 and 6 for
+later?* The owner: *"sure your reocmmen ndations are fine"*. 13 was asked by itself. Still open: 5, and 7 is another agent's in this MR.
+
 Nothing here blocks a wave; each is built the way that keeps what a player reads today.
 
 1. **The shell's verbs and settings (D61).** Moving the reference verbs and the four reader settings to the shell mixins
    is the class cleanup's intent, and it changes two orders and some headings a player reads (`affordances`,
    `which me`, `settings list`). Built: they stay on `Avatar` / `Mobile`. The choice: accept the changed listings, or
    give the listings an order that does not depend on the declaring class, then move them.
+   ✅ **Later: sweep-5** (owner, 2026-12-27). In [platform-shape-slate](../slates/tech-debt/platform-shape-slate.md) § Sweep-5.
 2. **The two `@hook` marks on `Sensor`'s delivery (D56)** — a framework hook, or a ceiling rise of two.
+   ✅ **Kept as built** (owner, 2026-12-27).
 3. **A hand who dies on shift comes back from death OFF shift (D59).** A player sees this, and it was not in the
    requirements' surface. It is built: the shift now ends at the death, paid to that moment, where before the body
    came back still on shift and its next `clock off` paid for the time it was dead. The hand clocks on again after
    returning. Keep it, or say what a returning hand should find.
+   ✅ **Kept as built** (owner, 2026-12-27).
 4. **A guest who returns (D71).** Step 8 reads *on return the gear is kept*. Nothing a guest wore is left on the floor now,
    but a guest has no record, so what comes back is a new guest in the plain outfit, not the one who left. Keeping a
    guest's gear for real means keeping a record for guests, which the front door says we do not. Built as the first.
+   ✅ **Kept as built** (owner, 2026-12-27).
 5. **The first minutes after a restart (D92).** Character select is under five seconds once the world has finished waking,
    and not before: the doors open while the boot is still standing the kept places up. In the test world, with every
    pack, on a busy box, that lasted some minutes. The choice: open the doors later, let those places wait their turn, or
@@ -1576,6 +1613,7 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 6. **Signed out in a corridor (found by W8, not fixed).** Somebody who signs out in a dorm corridor or on a minted stretch
    of a lane wakes in the lounge after a restart: the place is stood up by its institution, not by its own row, and the
    restore only knows rows. Only the reference world has such places today.
+   ✅ **Later: sweep-5** (owner, 2026-12-27). In the slate, § Sweep-5.
 7. **Most verbs still fail inside a circle (D87).** Walking out works again, and so do speech and the shell. `look`, `who`, `map`,
    `help`, `which`, `settings list`, `score`, `standing` and `analyze` do not. `sandbox.md` says registries declare
    `infrastructure` and catalogues `commons`; twelve singletons built since never did, and no gate asks. The fix is those
@@ -1584,40 +1622,49 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 8. ✅ **Settled by the owner, 2026-12-27 (`c0aa718832`).** `lint:template-scans` lists the keeper of the cursed kinds' names (`MagicLogic`, 25 → 26); the gate is green.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
+   ✅ **Kept as built** (owner, 2026-12-27).
 10. **Your house is on the wrong page of your map (D94, on master since 6 December).** The rooms of a Hinkley lot are on the map of
    the whole realm, not of Hinkley Hills, because the address is made from the content path and the path now has a district
    folder in it. A Hearts Delight farmstead's path has one too (read in the code, not walked). The fix is small: take the address of the place the holding
    stands in (its zone already states it: `terminus/hinkley-hills`) and add the lot. The delivery slate asks for the same.
    It also changes what the soil of those lots is, back to what it was before 6 December. Until then steps 3 and 10 of
    `zone-instancing.dirty` are red on that one check.
+   ✅ **Fixed** (owner, 2026-12-27): D170.
 11. **`who` calls somebody you know *someone* when they stand in the dark (D95, on master).** A list of who is online is not a look at
    them. Recommended: name whoever you recognize, wherever they stand, and keep the look's rules for strangers and for a
    disguise. It changes the lines a player reads, so it needs your word.
+   ✅ **Fixed** (owner, 2026-12-27): D167.
 12. **Two people running `eval` against the same land at the same moment break it until a reboot (build W9, on master).** The old
    scratch is destroyed, then the new one is made; two at once leave two scratches at one path, and from then on every
    `eval --parcel` there says only *Something went wrong there.* Found when a probe ran beside a drive. The fix is small
    (destroy every scratch at the path, and make one at a time), but nothing about `eval` is on this build's list.
+   ✅ **Fixed** (owner, 2026-12-27): D171.
 13. **A vote whose roll is a GROUP is still weighed by who is in it when it is read (#319's remaining half, build W10a).** The
    standing ledger and a seat's appointments carry dates; a group's list of members does not, so nobody can say who was in it
    at the close. The one body it touches is the Moderators' Guild. Two ways: a group keeps when each member came and went, or
    the floor sets its wake again when the world opens, so no vote closes late in the first place. The second is smaller and
    helps every body.
+   ✅ **Fixed**, the second way (owner, 2026-12-27: *"yes build the startup vote count in this MR"*): D162–D164.
 14. **An elected seat whose holder closes their account is held by nobody, for good (front page's account closing, on master).**
    Closing an account vacates the Compact's appointed offices, and an elected seat is not one of them: `chamber labor` then says
    *Speaker: somebody no longer on the rolls*, nobody may do what the Speaker does, and no election can open for the seat. Recommended:
    the seat falls vacant when the account closes, and the house may elect again. It is a rule about a seat, so it needs your word.
+   ✅ **Fixed** (owner, 2026-12-27): D165, D166.
 15. **The dead know nobody (found by W10b's drive, on master too).** A person who dies carries on as a shade who has never met anyone:
    those introduced to them are *a human* again, cannot be named in a command, and what a shade learns is not the body's when
    it comes back. A living person's memory is kept with their body's record, and a shade has none — though the shade's own
    header says beliefs carry on, because they were once kept by person. Recommended: a shade knows whom the person knew. It is a
    bug by the code's own words, and what a player reads after dying, so it is yours to schedule.
+   ✅ **Fixed** (owner, 2026-12-27): D168, D169.
 16. **`recall` no longer finds a post whose subject is gone (D131, W10b).** Before, somebody could find by its words a post on a subject whose
    document had been deleted, though no command could open it. Now it is not found. Recommended: keep it so. It was recorded as a decision
    and not brought to you, and it is something a player can notice.
+   ✅ **Kept as built** (owner, 2026-12-27).
 17. **Two gates could see more, and each needs its ceiling raised to do it (W11).** `lint:host-branches` does not count `self.isAgent()` and its like (18
    today) or a helper in the same file that asks the question (64); `lint:kernel-content` does not count a material tag held in a const
    (`LIMING_TAG`, `SLOW_AMENDMENT_TAG`, `TOILET_PAPER_TAG`, `ACTIVE_TAG`). Nothing is new: they stand today, unread. Recommended: yes to both, each in a commit
    quoting you, so that sweep-4 and sweep-5 begin with an honest number.
+   ✅ **Fixed**, both ceilings raised (owner, 2026-12-27): D172.
 
 ### Deferred issues (texts, W12a) — on master too, none of them this branch's
 
@@ -1699,6 +1746,8 @@ answered in 30 s, just after a jump of a game day. Not explained. A probe asked 
 0.6 s; that world's next day jump held the server for over 200 s, and one shore read in it took 7.9 s (`ShoreMixin`, #379's kind; three others
 of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
 
+
+2026-12-27, review — `3ce147b72a`: docs only (nine slates and the story bible), clean, no file of ours. No run for it.
 
 ## Drive record
 

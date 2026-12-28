@@ -140,7 +140,22 @@ its hand-written warm-up? No claim is made here that any of them is stale.
 
 **Not for `KeptApi`:** a schedule (`KeptDeadlines` in the registry that owns it), and a short list that is cheap to read.
 
+**Two things a player would notice, left here by the owner (2026-12-27: *"sure your reocmmen ndations are fine"*, to leaving both for later):**
+
+- **The shell's verbs and settings.** The reference verbs and the four reader settings belong on the shell mixins, and stand on
+  `Avatar` and `Mobile`. Moving them changes two orders and some headings a player reads (`affordances`, `which me`,
+  `settings list`). The choice: accept the changed listings, or first give the listings an order that does not depend on the
+  declaring class, then move them.
+- **Signed out in a corridor.** Somebody who signs out in a dorm corridor, or on a minted stretch of a lane, wakes in the lounge
+  after a restart: the place is stood up by its institution and not by its own row, and the restore only knows rows. Only
+  the reference world has such places today.
+
 **Owed besides the scans:**
+
+- `lint:host-branches` and `lint:kernel-content` count 388 and 84 since 2026-12-27, when they began to see the branch methods, the
+  helpers beside a mixin and a tag held in a const (61 and 4 of them, none new).
+- The line that somebody has entered or left the game asks whether the reader could see them: an acquaintance who arrives in a
+  dark room is *someone*. `who` was put right on 2026-12-27; this line reads the same way and was not asked about.
 
 - The baselines sweep-2 froze: `cohesion-baseline.txt` (G3), `host-branches-baseline.txt` (G4), `hook-chains-baseline.txt`
   (G7, `containment.ts`'s own hook probe among them), `logic-state-baseline.txt` (G8: `SupplyAggregate`, the standings,
