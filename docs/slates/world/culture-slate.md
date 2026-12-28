@@ -713,6 +713,19 @@ two can be carried in the head to the city.
   religions, for a player to recognize; nobody points it out.
 - **Its voice:** short carved lines, no jokes, no names, nothing explained.
 
+**Shown to the owner 2026-12-27, not ruled on:** a second line of the wall, *The Wrong You Did*, using what only touch can
+say.
+
+> The cutter sounded the face, and it was hollow.
+> He said that it was good.
+> Four went in.
+> We count four.
+> He carved this himself.
+> Feel how deep it is.
+
+And a form for each other people's faith, from how they live: **Gullwater**, songs nobody can sing alone · **the
+Fellmarch**, something a herder says while walking · **Harrowdown**, the year itself, with a day for everything.
+
 ## Leaf cultures are free, roots are the Ministry's (2026-12-27) **[DECIDED in direction — the owner; the build is open]**
 
 *"I might revisit some things when it comes to subcultures. like I think anyone should be able to make a leaf culture node
