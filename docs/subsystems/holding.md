@@ -217,7 +217,13 @@ persistence key.
   names them, main first. See
   [§ Plans](#-plans--a-kind-of-building-as-an-ordinary-place-on-its-owner-harbors-review-3-2026-11-03).
 - `upkeepTerm` — the tenure vocabulary (below).
-- `addressBase?` — the human address the per-room addresses hang off.
+- `addressBase?` — the human address the per-room addresses hang off, for a
+  holding that is one room of somewhere (the dorm). ⭐ Absent, it is **where
+  the holding stands**: the address its copy's zone states (the plan's zone, or
+  the district it is filed under) and the holding's own leaf,
+  `terminus/hinkley-hills/lot-7`. ⛔ Never the content path (sweep-2 review): a
+  folder is the pack's filing, and one district folder put every Hinkley house
+  under the realm on its owner's map, and gave its lot another soil.
 
 **Persistent per instance:** the floorplan and the term. ⭐ The SHELL is the
 holding's BUILDING's now (paint build D6/D13): `wake()` stands up a

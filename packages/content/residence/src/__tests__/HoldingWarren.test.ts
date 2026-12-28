@@ -154,7 +154,6 @@ function seedDomain(): void {
     entrance: ROOM_A,
     buildings: ['/world/prog-test/house-building', '/world/prog-test/shed-building'],
     upkeepTerm: 'owner-all',
-    addressBase: 'prog-test/lot-1',
     // ⭐ Each holding's copy is a zone of its own, named by its parcel
     // extent (zone-instancing D1).
     zoneNaming: 'key',
@@ -176,7 +175,9 @@ function seedDomain(): void {
   // copy, minted at the holding's extent — and the lots' zone, which the
   // copies are filed under.
   add('/world/prog-test/house', '/platform/idea/zone/MintedZone', { name: 'the house', cellSize: 6, mintedBy: PROGRAMME });
-  add(PARENT, '/platform/idea/zone/CartesianZone', { name: 'the lots', cellSize: 4 });
+  // ⭐ The lots stand in a district whose address its zone states, and which
+  // is not the path the rows are filed under.
+  add(PARENT, '/platform/idea/zone/CartesianZone', { name: 'the lots', cellSize: 4, _address: 'prog-hill' });
   add(ROOM_A, '/platform/place/PersistentLocation', {
     shortDescription: 'the hall',
     coords: { x: 0, y: 0, z: 0 },
@@ -354,10 +355,11 @@ describe('the residential programme (D16)', () => {
     const bedroom = holding.roomForLeaf('bedroom')!;
     expect(bedroom.getTemplatePath()).toBe(ROOM_B);
     expect((bedroom as unknown as Exitable).getExit('south')).toBeDefined();
-    // Addressed: the human per-place identity.
+    // Addressed: the human per-place identity — where the lot stands, as its
+    // zone states it, never the folders its rows are filed in.
     expect(
       MixinApi.isAddressable(bedroom) ? bedroom.getAddress() : null,
-    ).toBe('prog-test/lot-1/bedroom');
+    ).toBe('prog-hill/lot-1/bedroom');
     // The upkeep term reads on the programme (D5).
     expect(holding.getUpkeepTerm()).toBe('owner-all');
   });
