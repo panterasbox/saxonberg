@@ -403,15 +403,11 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 180_000);
 
   it('step 10 [short] — a hand on shift signs out: off shift on return, paid to the moment they left', async () => {
-    // Eleven hours go by in this step and the next. Whoever has not eaten by then dies of it, and a shade knows nobody
-    // the living body was introduced to: the founder starved in the next step, and step 16 read *No such person.*
+    // Eleven hours go by in this step and the next. Whoever has not eaten by then dies of it: the founder starved
+    // in the next step.
     for (const x of [founder, p, c]) await nourish(x);
     const from = logEnd();
     const before = await wagesPaid();
-    // Whom B knows, living: the dead know them too (review, parked 15).
-    const alive = (await say(b, 'who')).text;
-    const known = [p, c].map((s) => s.handle).filter((name) => alive.includes(name));
-    expect(known, alive).not.toEqual([]);
     const on = await say(b, 'clock on');
     expect(on.text, on.text).toContain('You clock on at the testbed bank.');
     await advanceWorldClock('2 hours');
@@ -431,6 +427,10 @@ describe('sweep 2 — the foundation, driven', () => {
     for (const x of [founder, p, c]) await nourish(x);
     const from = logEnd();
     const before = await wagesPaid();
+    // Whom B knows, living: the dead know them too (review, parked 15).
+    const alive = (await say(b, 'who')).text;
+    const known = [p, c].map((s) => s.handle).filter((name) => alive.includes(name));
+    expect(known, alive).not.toEqual([]);
     const on = await say(b, 'clock on');
     expect(on.text, on.text).toContain('You clock on at the testbed bank.');
     await advanceWorldClock('1 hour');
