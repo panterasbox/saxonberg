@@ -3,7 +3,7 @@
  * material may honestly have none of (food-and-drink, owner 2026-12-27).
  */
 import { describe, expect, it } from 'vitest';
-import { ABSENCE_IS_THE_ANSWER, capabilityFields, materialRows } from '../check-material-classes';
+import { ABSENCE_IS_THE_ANSWER, FAIR_DEFAULTS, capabilityFields, materialRows } from '../check-material-classes';
 import { effectiveRow, inheritanceIndex } from '../pack-roots';
 
 describe('what may be left out of a material row', () => {
@@ -17,7 +17,7 @@ describe('what may be left out of a material row', () => {
   it('⭐ and any other blank still counts', () => {
     const index = inheritanceIndex();
     const fields = capabilityFields();
-    // Recounted here with nothing let off: the difference is those four, and only them.
+    // Recounted here with nothing let off: the difference is those four and the fair defaults, and only them.
     let all = 0;
     let letOff = 0;
     for (const [path, row] of index.rows) {
@@ -29,7 +29,7 @@ describe('what may be left out of a material row', () => {
       for (const [key, cap] of fields) {
         if (cap === 'Radioactivity' || cap === 'Muscle' || !declared.has(key) || key in eff.data) continue;
         all += 1;
-        if (ABSENCE_IS_THE_ANSWER.has(key)) letOff += 1;
+        if (ABSENCE_IS_THE_ANSWER.has(key) || FAIR_DEFAULTS.has(key)) letOff += 1;
       }
     }
     const counted = [...materialRows().gaps.values()].reduce((a, b) => a + b, 0);

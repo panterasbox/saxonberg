@@ -131,7 +131,7 @@ const GATE = 'check-material-classes';
  *     are; the rows that differ (leather, rubber, iron, stone, ice) say so. Its
  *     one reader is `Footing`, on a slick hazard.
  */
-const FAIR_DEFAULTS: ReadonlySet<string> = new Set(['grip']);
+export const FAIR_DEFAULTS: ReadonlySet<string> = new Set(['grip']);
 const LIB = join(MUD, 'lib', 'material');
 const KIND_DIR = join(MUD, 'platform', 'idea', 'material');
 const ABSTRACT_NODES = ['Mineral', 'Organic', 'Plant', 'Animal', 'Metal'];
