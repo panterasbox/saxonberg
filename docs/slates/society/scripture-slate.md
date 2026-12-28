@@ -82,6 +82,19 @@ printed, needs light and the book in reach, and has no word search; the phone is
 what its contents list shows: books and chapters, chapters alone, entries A to Z, a notebook's own pages, or nothing for a
 pamphlet.
 
+## A text has a language (2026-12-28) **[DECIDED — the owner: "yeah language is covered, and the eaten chapter works"]**
+
+- **Every text says what language it is in**; unsaid, it is the trade tongue, which everyone reads. Our scripture is in it.
+- **Not knowing the language, you can still open the book**: how thick it is, its pages turning, and on each only what the
+  writing is (*"This is written in the hold tongue, which you can't read."*). The same on paper and phone.
+- **Yes or no**, as for speech: no half-readable pages.
+- **A translation is its own book, tied to the original**, with the same chapter and verse numbers; somebody who reads both
+  can switch between them in place. Somebody writes it; the game never makes one.
+- Proven in the test harness with a hold-tongue text and its translation.
+
+**Our one missing piece is Wandering 6**, the mage's account that Tirzah fed to the drake in Wandering 5:19 (the line is a
+draft): *Wandering 6. The account of the mage. This chapter was eaten.* The approved chapters do not change.
+
 ## Reading it (2026-12-27) **[DIRECTION — the owner: "it's in the library, though maybe you can download it to your phone"]**
 
 *"having your own book reader on your person screen is probably something people are gonna want anyway."*
