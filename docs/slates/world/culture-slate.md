@@ -691,3 +691,10 @@ not rule it out is not yet ruled.
     the placeholder zone Market Street sits in until the real map is built in Terminus, and it goes away then; nothing
     implies Market Street is part of Terminus. Supersedes the "never named" part of § For alpha and rulings 1, 9, 11,
     13 and 23 where they say *the city* or *Eternal City*.
+
+## Leaf cultures are free, roots are the Ministry's (2026-12-27) **[DECIDED in direction — the owner; the build is open]**
+
+*"I might revisit some things when it comes to subcultures. like I think anyone should be able to make a leaf culture node
+but the root nodes should be tightly controlled."* A subculture written into an author's own area is free and reaches no
+further; a culture spread across realms is the Ministry's. Contrast religion:
+[faith-slate](../society/faith-slate.md) § 8.

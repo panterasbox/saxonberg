@@ -1394,3 +1394,264 @@ single meter should:
 - **His story in layers:** charm → the schemes → the *Merrow* was sold → the debt, and how close he is to the sum.
 - **Pleases him:** banter, sharing, news from the river. **Displeases him:** stinginess, being lectured, being shown up
   in front of Tolla, mocking the boat.
+
+### 14. Working a shift: the job, the person, and what Dave trusts you with (2026-12-26/27) **[IN PROGRESS — in conversation; parked by the owner, resume here]**
+
+Wanted eventually: *"player bartenders at dave's covering shifts here and there."* The owner: *"there's a lot of little bits
+and pieces here but we don't have a coherent model that's pulling them all together."*
+
+**One document, read by both [the owner].** *"break down 'work a shift at dave's bar' into an enumeration of duties …
+ideally … there's one point of convergence where a player and an NPC are reading the same basic document or content or
+state … mixing a drink is mixing a drink."* What differs is the failure modes, the stakes and the Disciplines exercised.
+Proposed layers: **the bar** says what needs doing (real state: a customer waiting, a dirty glass, stock running low) ·
+**the seat** says whose it is · **the person** decides how and in what order.
+
+**A player is hired as themselves [the owner].** *"I'm hired as 'bobalu' and I have the same duties as the rest of the
+staff but the stakes are different for me and thus my personal preferences for how to do the job are going to pull from
+any and all of the staff."* Proposed reading: a staff member's character decides how they work; how a player works
+decides their character (tropes already write traits). The staff are examples of the job, never roles to be cast in.
+
+**Advancement is an open question [the owner].** *"I still don't have a coherent answer for 'how do you advance?' 'how do
+you know if you're winning?' 'what's the difference between a veteran and a newbie?'"*, zorkmids excepted.
+
+- **[LEAN] You advance by being handed things**: a shift, the keys, a guild's name, an extent, an office. ⛔ **Not a trust
+  model, a meter or a ladder in code** (nothing in `NPC.ts`). The owner's test: *"do you trust a Nazi as a rational actor?
+  … that's just a prediction."* Trust is prediction **and** goodwill, and both are already evidenced: *can you* (the
+  transcript), *will you* (traits, promises kept and broken), *do you care about me* (how you treated me, which moves my
+  regard). **The trust is the act of handing something over**, and the grant is what gets saved.
+- **It survives staging** because none of it is on the set: the player's record is the player's, a Cast member's regard
+  is theirs, the grant is the house's (as the runners' list is). An author who wants no such ladder writes none.
+- ⚠ **Missing: the judgment.** Nothing tells an NPC like Dave how to weigh the evidence. A fight needs the same thing.
+
+**What Dave needs to see [the owner]: *"he'd have to see you handle a busy night first."*** Proposed: a judgment reads
+**stories, not numbers**. *The busy night* as a trope Dave has seen with you in it: more orders waiting than hands, served
+roughly in order, nobody gives up and leaves, the till right at the end, help called for rather than faked. ⚠ Customers at
+alpha are players, so *busy* means more orders than one person can handle, not a full room. ⚠ A customer giving up may not
+be recorded today.
+
+**Dave trains people [the owner]:** *"what we really want is for Dave to train people. and then of course as part of your
+training he'd be watching you work."* Proposed: he teaches from the same list of duties, one at a time: he shows you, you
+do it while he watches, you do it alone; the busy night is every duty at once; and later **he hands you the new kid**. He
+teaches *Dave's*, not bartending, and still never tends bar.
+
+**What the bar is for (2026-12-27) [the owner, "as a former barfly"].** *"the best bartenders are just the ones that adopt
+you into 'the bar' … there's always a larger scene you can choose to participate in and that's the appeal of the bar. if I
+just want a drink I can do that at home."* So the duty list has a member that is not about drinks: **bring people in.** Read
+as acts [ours]: remember what someone had · say who somebody is · put two people together with one thing they share, and
+walk away. An NPC cannot be a player's friend; it can introduce them to one.
+
+**You are a regular when you leave together [the owner].** *"for me, it's getting out of the bar. so going out with other
+regulars … the bar's a meeting place."* The bar bookends the outing, and what happened out there becomes a story when it
+is told on the stools ([npc-behavior-slate](../engine/npc-behavior-slate.md), *The Coat*). A sign the bar works [ours]:
+groups that leave together who did not know each other when they came in. Never a score of a person.
+
+- ⭐ **No last call; the push comes when a shift ends [DECIDED — the owner].** Dave's stays open all night. Whoever is
+  getting off says where they are headed and asks who is coming. The shifts end at 6:00, 14:00 and 22:00 game time, so
+  about every two real hours. Who asks, how often, and whether they go along is each staff member's own character (Stew
+  does not socialize).
+- ⚠ **An outing needs an out.** At alpha there is little to go to; a dated festival in Saxonberg is one answer. ⛔ Not
+  Market Street.
+- ⚠ **Staging:** a cast member's exit takes them offstage, billed and not simulated
+  ([stage-and-simulation-slate](./stage-and-simulation-slate.md)). One who goes along on an outing stays on stage
+  somewhere else, which that design does not cover.
+
+**Dave's quarrel with the school and the guild [the owner].** He *"thinks either the guild or the university or both teach
+something wrong, and he wants to make sure you learn it his way"*, and who is right is open. **Never overpour: he has a
+business to run. Cutting someone off or pouring them short is a judgment call for whoever has the bar.** Reading the
+customer as a technique is what *"some academic who's never worked a real bar"* would teach. Proposed: his complaint is
+that neither mentions the six people waiting or who pays for the bottle, and he judges by the stock, the till and whether
+anyone gave up.
+
+**Who teaches what [LEAN, ours]:** the university, you read and then practice; the guild, you learn from the company; the
+job, you do it for real. Only the job can teach *this* room.
+
+#### ⭐⭐ The duty list, in the order Dave shows it (2026-12-27) **[ACCEPTED — the owner: "this is fine"]**
+
+One list, worked by staff and players alike. It hangs on the trust ladder of
+[bar-audition-slate](./bar-audition-slate.md) § 14.
+
+| rung | duties |
+|---|---|
+| **barback** (day one; nobody judges you) | 1 wash your hands · 2 glasses: bring in the empties, wash, rack · 3 ice, bottles and garnish: keep the bin full, bring stock up, cut the fruit |
+| **bartender** (on the rail) | 4 the pour, never over · 5 the house drinks, his way · 6 people in order, a nod for everyone · 7 the money: every drink is paid for · 8 bring people in |
+| *the busy night* | everything on the rail at once; seen through it, he will leave you alone with his bar |
+| **cover** (alone, because you said you would be) | 9 cutting someone off, your call · 10 trouble: steel on the rack, call him early · 11 the handoff: count the till, say what happened |
+| **keeper** | 12 the count and the order · 13 the new kid: you show them number one |
+
+- ⭐ **Players are hired as a barback first [the owner]**, *"presuming there's work for it."* On a quiet day that work has
+  to come from things on their own clock, not from customers. The owner: *"the ice thing is good cuz ice melts on a timer
+  regardless of customers."*
+  - ⭐ **Cutting garnish is the quiet day's prep [the owner].** *"the bartender would juice limes when they're needed
+    unless it's a really busy bar and you really need to batch it. but cutting limes for garnish is something that needs
+    to be done in advance usually."* So juicing belongs to the drink, and cutting to the barback.
+  - ⚠ **Cut garnish does not exist.** A recipe's `garnish:` names the fruit with a count of one, and the whole item goes
+    into the glass: a gin and tonic takes a whole lime, a Negroni or an Old Fashioned a whole orange. The shift build
+    needs a cut piece (a lime gives several wedges, an orange several slices or twists), a cutting act, a garnish tray,
+    and the pieces drying out by the end of the day so that tomorrow needs more.
+  - ⚠ **The bin's ice appears not to melt.** A block of ice melts in a warm room and ice melts in a drink, but the bin
+    holds loose ice as a pool in a vacuum-insulated `Flask`, and the phase pass has a melt for solids and only freezing
+    and boiling for pools. Read from code, not run. The shift build needs it to melt, at a rate worth a job.
+  - The head bartender's `restocks` brain already does duties 2 and 3 through verbs a player can type, so a barback and
+    she draw on the same work.
+- **When it is busy is not ours to know [the owner].** *"it's probably more on a rl clock than the game clock. but who
+  knows if we make the game clock relevant enough maybe culture will form around when to have leisure time."* So *busy*
+  is read from the orders waiting, never from an hour.
+
+#### ⭐⭐⭐ The duties against the code (2026-12-27; read, not run)
+
+**The heart of it: tending bar has nothing for a player to do.** `order` settles in one instant (`Menu.orderPlanFor`,
+`durationMs: 0`): it picks an on-shift hand whose seat serves the drink, mints the drink in their name, takes the money
+and puts it in the customer's hand. The picked hand is never asked and never acts, **player or NPC**. The bar's counter
+is authored *scrum, zero-wait*, so no order ever waits. Two consequences: a player on shift is a name on somebody else's
+drink, and **the busy night cannot happen**, since it is defined by orders waiting.
+
+| duty | today |
+|---|---|
+| 1 wash your hands | works: the house rules hold staff to it, and the tropes notice |
+| 2 glasses | works: `wash`, the rack; `restocks` does it through the same verbs |
+| 3 ice, bottles, garnish | bottles work; ⚠ the bin's ice appears not to melt; ⚠ no cut garnish |
+| 4 the pour | ⚠ an ordered or served drink draws exactly its measure, so nobody can overpour. By hand, `pour … --amount` can, and costs grade; nobody notices the gin |
+| 5 the house drinks | works three ways: `mix`, `serve`, and by hand (`pour`, `stir`, `strain`, `garnish`) |
+| 6 people in order | ⛔ missing: nothing waits |
+| 7 the money | `order` charges; ⚠ `serve` does not (its own header calls that deferred) |
+| 8 bring people in | `introduce` ships, and a house on `call: regulars` sends you a hand who recognizes you; nothing remembers what you had |
+| 9 cutting someone off | ⛔ missing: nothing on the order path reads how drunk a customer is, and a hand has no way to refuse |
+| 10 trouble | the most complete: `enforces` shouts, warns, 86s, ejects, fetches the taser, and can blame the wrong person. ⚠ It is Dave's alone; no way for a bartender to call him |
+| 11 the handoff | ⛔ missing: `clock off` settles the wage; no till count, no note, nothing passes between hands |
+| 12 the count and the order | works: `house stock`, `house par`, the works board |
+| 13 the new kid | ⛔ missing: no trainer, no trainee, no list |
+
+**⭐⭐⭐ An order goes to a person, and that person makes it (2026-12-27) [DECIDED — the owner].** *"if the bartenders
+aren't really mixing drinks I think we need to fix that."* Staff and players alike: the hand on shift takes the order and
+builds the drink with the verbs that ship for making one by hand (a glass off the rack, ice, `pour`, `stir`, `strain`,
+`garnish`), the same lines a player types. *Mixing a drink is mixing a drink.* What follows from it:
+
+- **there is something to watch**, an act in full for whoever is focused on it;
+- **it takes time**, so a second order waits behind the first, and *busy* happens by itself for staff and players;
+- **the supplies matter**: they reach for the ice, and it is there or it is not.
+
+⛔ **Nobody covers for anybody [the owner]**, on a proposal that a coworker pick up an order a player leaves waiting: *"why
+would that ever happen?"* Whoever has the bar has it. Walk off and people stand there without a drink: they complain, or
+leave, or Dave comes out. That is the job done badly, and needs no safety net.
+
+**The build, in one piece:**
+1. **the order that waits for a hand**, and the staff's brain that makes the drink;
+2. **the barback**, who takes no orders and keeps the bartender supplied: a seat at Dave's (none exists; the `cleaner`
+   seat, hired on the spot, is the nearest pattern) · ice that melts in the bin · garnish cut ahead, no good by the end of
+   the night · the bartender noticing whether the bin and the tray were full.
+
+**After it:** cutting someone off, giving up and leaving, the handoff, the busy night, the new kid. 
+
+**How long a drink takes [DECIDED — the owner, "that sounds right"]:** 15 to 20 real seconds for a mixed drink, a few
+seconds for a beer or a shot. Long enough to watch, short of waiting. The same for staff and players.
+
+#### ⭐⭐ A barback's shift, walked (2026-12-27) **[APPROVED — the owner: "that feels right"]**
+
+**Getting the job:** Dave hires in person, as he does everyone. He comes out, looks you over and points at the bar.
+
+**A quiet afternoon, Tolla on the rail** (whoever is on shift plays the part their own way):
+
+1. **You wash your hands.** If you do not, she waits until you do.
+2. **One word: "Bin."** It is half melted. You bring a bag up from the cellar and fill it.
+3. **You cut limes.** One has gone hard, and you toss it. She looks at the full tray, which is all the praise there is.
+4. **Nothing happens for a while.** There is no work, and you are standing next to her. This is when you would ask about
+   the finger.
+5. **Four people walk in together.** She builds one drink after another, and each takes a clean glass, ice and a wedge.
+   You wash glasses as fast as they come back.
+6. ⭐ **She reaches for a glass without looking, and it is there.** That is the whole job. Or it is not, and she looks at
+   you.
+7. **It dies down.** She counts your cut of the jar into your hand.
+
+- **Step 6 is the skill:** not chores off a list, but watching somebody's hands and guessing what they need next.
+  **Step 4 is the reason to come back:** paid to stand next to somebody and talk.
+- ⭐⭐ **When it is slow, the bartender sends you home**, and you are off the clock. This answers
+  [bar-audition-slate](./bar-audition-slate.md) § 18.7 (what keeps the barback's wage from paying idlers) with no timer
+  and no rule: a person decides they do not need you. Somebody who works hard is kept longer next time.
+- ⚠ **Needed:** the bartender on shift ending a barback's shift · the jar's split by the bartender (today the first to
+  `collect` takes it all).
+
+#### ⭐⭐⭐ Every duty is a process that runs until it reaches a person (2026-12-27) **[DECIDED — the owner: "that holds up"]**
+
+The owner: *"in a digital environment, you can pretty much whittle everything in the game down to process … I know some
+corporate executives that could build a process and force the entire organization to run it verbatim the way a machine runs
+code. but I also know people who would think such an environment is a nightmare. they need people involved in the executive
+function with all the intuition and emotion people bring to the equation. the bar needs to show off both. npcs can run a
+process but the process doesn't define them, and anyone else can run the process, even real players who have different
+failure modes than an NPC."*
+
+**So each duty is written in two halves: the steps, and the spot where the steps run out.**
+
+| duty | the process | where it takes a person |
+|---|---|---|
+| garnish | cut until the tray is full | how much tonight will need |
+| making a drink | glass, ice, pour, stir, strain | this one needs it strong, or weak |
+| who is next | first come, first served | the one who has waited politely for ten minutes |
+| the money | it costs what it costs | a regular who is short this once |
+| cutting off | there is none | all of it |
+| the handoff | count, write it down | "watch the one at the end" |
+
+- **The left half is anybody's**: staff, player or script (msh). Once it is automatic, the right half is the job.
+- **The balance is each person's, never ours.** One hand leans on the process and is fair by it; another goes by feel, is
+  everyone's friend, and is always off on the count.
+- **It is a venue's choice too.** An author may build a bar where every step is scripted. At Dave's somebody has to look
+  up.
+
+#### An order while it waits (2026-12-27) **[PROPOSED — discussed]**
+
+It lives on the person who made it, with no ticket window, no countdown and **no patience meter: the customers are real
+people and bring their own.** Said aloud and heard nearby · seen by looking (*waiting on a Negroni*) · paid for when it
+is handed over · handed back if it is wrong, at the house's cost · gone with the customer if they give up and walk out,
+which the bar remembers. Serving out of turn is allowed, and everyone can see who got served.
+
+#### ⭐⭐ The tropes a duty plays (2026-12-27) **[IN PROGRESS — the owner: "let's not forget about tropes and morality"]**
+
+**The process half already has a trope, *Just Doing the Job*, which ships. The other tropes live where a duty takes a
+person**, because that is where somebody chooses.
+
+**The money.**
+- ⭐⭐ **House rule [DECIDED — the owner]:** *"if a bartender comps you its out of their own tip jar not the till, with the
+  exception of Dave who generally doesn't comp people unless they did him a favor."*
+- **So a comp is really *The Gift*** (ships): it costs the one who gives it. When Dave comps, it is a favor returned.
+- **The heavy pour is the other story**: being generous with somebody else's gin. Candidate for the book, *The Unjust
+  Steward* (Luke 16:1–9). It is why *never overpour* is the first real lesson: a comp is paid for and a heavy pour is
+  not. The stock count is what can find it.
+- ⚠ **Needed:** paying for somebody else's drink. It is one act whether a bartender comps a regular or a customer buys a
+  round. Not checked whether anything ships for it.
+
+**Cutting someone off [the owner].** *"the bars I hang out in everyone knows each other and anyone who gets out of line
+usually finds another venue more inviting to that kind of business. but on a friday night with a lot of tourists you
+might get someone getting out of line. they're not a regular so just cut em off. I mean it's really up to the bartender
+what kind of person they want drinking on their shift."*
+- **No ceremony, no criterion and no meter.** The hand on shift stops serving somebody, for any reason or none.
+- **Regulars mostly settle themselves**: the room does it, and whoever does not fit finds another bar.
+- ⭐ **[ours] It lasts as long as the shift does.** The next hand may serve them. Dave's 86 is the other thing: the house's,
+  written down, and it stays. So a cut-off is a preference and an 86 is a judgment.
+- ⭐ **[ours] So each shift has its own room**: who a hand puts up with decides who drinks then, and the same bar is a
+  different place on another shift.
+- **Tropes:** none of its own; none is forced onto it.
+- ⚠ **Needed:** a hand on shift refusing to serve a person until they clock off.
+
+**The handoff [the owner].** *"it was private is what it was. but if something was public it was the stock, because you're
+expected to hand the bar off fully stocked unless its in the middle of a rush but shift change is meant to happen when the
+bar lulls."*
+- **The process: hand it off fully stocked.** Bin, tray, glasses, bottles. A rush is the one excuse.
+- ⭐ **It happens at a lull, not on the hour.** The roster's 6:00, 14:00 and 22:00 are when it comes due; the hand going
+  off stays until the bar goes quiet. That is also when whoever is leaving asks who is coming out.
+- ⭐ **What they say to each other is private.** The room sees two people talking low and hears nothing. What a hand passes
+  on (who was cut off, who is having a bad night) is their own to choose.
+- **Trope: *Leaving It for the Next Person*** ships, for a place left worse than expected. An empty bin at shift change is
+  the same story behind the bar. ⚠ Today it reads dirt, not stock.
+- **It gives the barback a close:** the last stretch of a shift is filling everything for the next hand.
+- ⚠ **Needed:** a roster change that waits for a lull (no order waiting), and the stock read at the change.
+
+**Calling Dave [the owner].** *"I thought there was a bell or something. he's just in the next room dont' overthink it."*
+**A bell behind the bar: ring it and Dave comes out.** ⚠ No bell exists. Staff can already call him out (the `call-out`
+dialogue effect, when a player asks a bartender about work), but only an NPC may; the bell gives the same call to
+whoever has the bar.
+
+**Showing the new kid (13):** talked through above (he shows you, you do it while he watches, you do it alone). The first
+time somebody is hired under you, you are the one showing.
+
+**All thirteen duties are talked through.** What the build needs is each **Needed** line above, with *An order goes to a
+person* as its first piece.
+

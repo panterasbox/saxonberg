@@ -129,7 +129,104 @@ may leave. To check: whether a church could buy influence through the Capital Ho
 
 **Parked:** a prophecy as content (an arc whose ending has not happened, with rival candidates and false messiahs).
 
-### 7. Open
+### 7. ⭐⭐⭐ The launch religion (2026-12-27) **[IN PROGRESS — in conversation, topic by topic]**
+
+**What it is for [the owner].** *"I kind of want to launch with a religion and that religion's lore is how you come to
+discover and reason about tropes and the greater morality system."* Its stories become the vocabulary of the game's
+morality until a second religion comes online; then players can see that *"the foo parable in X faith is actually the same
+thing as the bar parable in Y faith."* The owner: *"morality mostly rides on narrative. that's how we come to learn it and
+it's how we reason about it most of the time."* Hence a lean: this faith **has no commandment without a story behind it**.
+
+⛔ No guard rule about which tropes a community may pay standing for. The owner: *"I also don't think we need a rule to
+tell people to play fair … what morality goes into the game is what comes out and that's by design."*
+
+**A toolkit of instruments, never parables alone [the owner].** Each points at a trope and does something different with
+it (the culture rows' `expresses:` is the pattern), and a faith's mix is much of what makes it feel like itself:
+
+| instrument | what it does to the trope |
+|---|---|
+| parable | tells it |
+| proverb | shrinks it to a line |
+| commandment | says how it should end |
+| psalm | says it from the inside |
+| ritual | acts it out |
+| saint | is the person who lived it |
+| riddle | cracks it open |
+| commentary | argues about it |
+
+**Scripture** binds them: *"a holy text we can put in the library"*, with an interface for reading long works, *"organized
+by book/chapter/verse like the bible is, or any other organizing principle."*
+
+**It is the Compact's own story, told as folklore [the owner].** *"we want an origin story for the Compact … myths that
+don't necessarily need to have happened to carry moral weight."* It supports no lore beyond itself and perhaps the city of
+Saxonberg; the [story bible](../../story-bible.md) stays the truth of what happened. *"to me the story of the compact is a
+story of frontiersmanship."* **An extension, never an opposition**: *"I don't want to post this game as in opposition to
+something else."* The same people keep turning up in the stories. ⚠ It is not drawn from the 30 shipped tropes, which are
+mostly what the bar's vitals afford; **scripture may come first and the tropes follow**.
+
+**Old Testament in register [the owner]:** *"prophets and judges and kings, real old testament stuff."* First outline
+(ours):
+
+1. **The Crossing** — in the old world people were only voices; some crossed over and woke up with bodies. (The owner:
+   *"as a creation myth I think it's great."*) Some never took bodies: they know every craft, cannot lift a stone, and
+   teach. That last part is
+   AI's place in the book **[DECIDED 2026-12-27]**: Crossing 1:12 ([scripture-slate](./scripture-slate.md)).
+2. **The Wandering** — nobody in charge; *every man did that which was right in his own eyes* (Judges 21:25).
+3. **The Judges** — one wise person settles things, until that person is gone.
+4. **The Kings** — they beg for one, are warned (1 Samuel 8), and want one anyway.
+5. **The Prophets** — they say what is going wrong and are not heard. Warnings of an ending may live here: the crossing
+   coming undone. End times are not off limits, and are not planned.
+6. **The Signing** — everybody's name on one law (Nehemiah 9–10; the Mayflower Compact's Saints and Strangers).
+7. ***The Names*** — **the open book.** The owner: *"I'd be hesitant to give them a 'complete' work that they couldn't
+   amend."* It begins with the signers, and what the community really does may be taken up after them. The early books are
+   myth; the last is true.
+
+No single messiah **[LEAN]**: what saves them is a page with everybody's name on it.
+
+**Who owns it.** The owner: *"it's what I know and I feel like it's the most honest expression of my own pen. but I also
+don't want to own it, I want the community to own it. But through what mechanism I do not know."* Proposed: no head
+church, the text as the center; the book changes only when its churches meet in council; at first one church and one pen,
+handed over as churches multiply. How many heads a faith has is each faith's own. **Anyone can start a church [the
+owner].**
+
+### 8. ⭐⭐ Religion is loose where culture is tight (2026-12-27) **[DECIDED — the owner]**
+
+*"cultures I want to be tightly controlled things where any and all volatility is at the leaf nodes … putting some punk
+rock sub culture in your area should be free and easy but it's never gonna reach outside your area. but an actual punk
+rock culture spread across realms is something else entirely and that's what the Ministry of Culture controls. with
+religion I don't care as much, I actually think that the more religions the merrier even the tiny ones … a game full of
+weirdo tiny religions you can encounter as you explore sounds fun, especially when they all map back on to a morality
+system that you share with the rest of the game."*
+
+- **A content author writes whatever religions they want into their area**, with no filing. The charter review of
+  [executive-slate](./executive-slate.md) Part 10 is for one that wants an extent of its own.
+- **Big churches** are *"just another institution that content authors can leverage"*, as corpos are: immersion,
+  roleplay, and continuity between different authors' content.
+- **They spread differently.** Culture moves with trade and economics; religion by missionaries, through networks of
+  churches with real authority.
+- **Evil folklore is in bounds** on NPCs in the evil realm (§ 8a). Whether our own scripture uses any is open.
+- **What they share is the tropes**: cultures share at the root, religions share underneath.
+
+### 8a. ⭐⭐⭐ One book of tropes, tightly held (2026-12-27) **[DECIDED — the owner]**
+
+*"tropes should be tightly controlled … maybe even more tightly controlled than culture because they're political
+instruments not just moral ones. tropes is where the two systems meet actually which makes them maybe the most sensitive
+content in the game."* And: *"I'm just not sure I want authors making their own tropes. If they find a trope that isn't in
+the book, they should try and get it added to the book. I'm of the mind that there's a finite set of tropes out there to
+be discovered. I wasn't playing around when I decided to use the word 'trope'."*
+
+- **Tropes are discovered, never invented.** There is one book per realm. An author never writes a trope of their own;
+  they write **tellings** of the ones in it, and propose a missing one. (Another community on its own server still ships
+  its own roster: the Nazi test.)
+- Precedents: TV Tropes, which asks for several independent examples before a trope is launched; folklore's
+  Aarne–Thompson–Uther index, one number for the same tale told by different peoples.
+- **Evil folklore needs no anti-tropes [ours]**: the same trope, told as a virtue.
+- For now the owner adds them as they are found. ⚠ **Open: who holds the book later**, and how a proposal is judged.
+  Already locked: the Standing Act pins a paid trope's exact version.
+- **The launch set** is still to be decided. Proposed method: go through the scripture book by book and sort each story
+  into *shipped* · *needed and detectable now* · *ahead of the game* (it stays scripture until the world catches up).
+
+### 9. Open
 
 1. **Does the world itself ever respond when someone lives out a scripture, or only the people in it?** Lean: only the
    people, so every faith stays equally possible, and the game never confirms a prophecy or tells a player they are the
