@@ -186,7 +186,7 @@ The goal was a short list. Everything else in the build is a generalization or a
 
 | # | what | ledger row | P10 · P11 · P12 · P13 (P17 where it sends) |
 |---|---|---|---|
-| N1 | **`news` document kind** — one row per kind of news at `<root>/news/<kind>` (`name`, `scope: character \| account`, `default`, `words: [reason codes]`, `producer`, `atArrival`) | *genuinely new* — searched `kinds/`, `ReasonCatalogue`, `ReadingCatalogue`: nothing says "which sentences are one kind, whose it is, how loud" | P10 a document, read by path on use and listed with `findByKey`; **no catalogue class, no Api** · P11 n/a · P12 not a reason row: a reason is one sentence, a kind groups several and carries a default · P13 n/a |
+| N1 | **`news` document kind** — one row per kind of news at `<root>/news/<kind>` (`name`, `scope: character \| account`, `default`, `words: [reason codes]`, `producers`, `atArrival`) | *genuinely new* — searched `kinds/`, `ReasonCatalogue`, `ReadingCatalogue`: nothing says "which sentences are one kind, whose it is, how loud" | P10 a document, read by path on use and listed with `findByKey`; **no catalogue class, no Api** · P11 n/a · P12 not a reason row: a reason is one sentence, a kind groups several and carries a default · P13 n/a |
 | N2 | **`news-mark` document kind** — one record per account: `headlinesSeenAt`, `alertsRead[]` | *genuinely new* — the ledger says "read since last seen"; searched `User` (holds no state, and has only a whole-record save: P24), `_readMarks` (per body) | P10 a document · P12 not a `notice`: it is a cursor, not an entry · kept by `SocialLogic` under a home, found by the `account` card key |
 | N3 | **`LogMixin`** (`lib/shell/Log.ts`, `Mixins.Log`) — this session's log lines, the printing level, `log` | *generalize* the `MudlogApi` row: "keep this session's lines" needs a place to keep them | P13 header: *"a person's log of this session: what the machinery told them about their own commands"* · P21 a ring, a level, two verbs and a fork slice are a concern, so a mixin and not members on `Avatar` · count below |
 | N4 | **`log` document kind** — a saved log under `~/logs/` | ledger: "a kind of its own only if no shipped kind fits". **Conditional**: W9 first reads what `write ~/x` stores; if a plain shipped kind fits, N4 is not made | P10 a document |
@@ -212,7 +212,7 @@ protocol (two consumers; D9), a session-log registry, a new event, a new top-lev
 
 | static | gate — what it checks, exactly | P34 · P35 · P36 for reads |
 |---|---|---|
-| `SocialApi.notice(recipient, { kind, reason, facts, from?, place?, thread?, excerpt? })` — *signature generalized* | **(1)** the caller is a **module** — never an eval, a script or a controller root; **(2)** `kind` is a path to a `news` row that carries a `sourcePack` stamp (a pack shipped it; a document a player wrote at a path they hold is refused); **(3)** the row's `producer` equals the caller's module id, and lies under the row's own root (the platform's rows may name `/platform/**`, `/lib/**`; a pack's only its own root — P38); **(4)** `reason` is in the row's `words`; **(5)** `recipient` is an avatar identity path for a `character` kind and a user id for an `account` kind. The caller's module id is taken at the Api face and handed to the logic by the Api, never by the caller. ⚠ If the Api face cannot name its caller (W0 checks), the gate becomes a resident `kind → producer` index warmed when a pack installs — **never a kernel table** (P25) | write |
+| `SocialApi.notice(recipient, { kind, reason, facts, from?, place?, thread?, excerpt? })` — *signature generalized* | **(1)** the caller is a **module** — never an eval, a script or a controller root; **(2)** `kind` is a path to a `news` row that carries a `sourcePack` stamp (a pack shipped it; a document a player wrote at a path they hold is refused); **(3)** one of the row's `producers` is the caller (its module id; an entry naming a mixin, `…#CommsMixin`, is a caller that composes it **and** files only as itself, `from` = the caller — re-planned in W0), and that entry lies under the row's own root (the platform's rows may name `/platform/**`, `/lib/**`; a pack's only its own root — P38); **(4)** `reason` is in the row's `words`; **(5)** `recipient` is an avatar identity path for a `character` kind and a user id for an `account` kind. The caller's module id is taken at the Api face and handed to the logic by the Api, never by the caller. ⚠ If the Api face cannot name its caller (W0 checks), the gate becomes a resident `kind → producer` index warmed when a pack installs — **never a kernel table** (P25) | write |
 | `SocialApi.notification(identity, { app, key, facts, from? })` — a phone entry | `AnyOf` of three, each bounded by its arguments: **(a)** the person's own line: `FromMixin(HasLine)` + `SelfSubject(0)` — reached only through `HasLineMixin.takeNotification`, whose own gate is `AnAppOnIt` **and** `args[0] === caller` (an app files only as itself, only on a line that hosts it); **(b)** the kernel's message producers `EmploymentLogic`, `ContractLogic`, `PlayerLogic`, and only with `app` = the Messages row; **(c)** a `CommsMixin` sender, only `app` = Messages and `from` = the caller's own identity (the shipped mention gate's shape). Inside: the `key` must be declared in the app row's `notifications`, read **from the row at the act**, never from what the caller passed (P29) | write |
 | `SocialApi.clearApp(identity, appPath)` | `FromMixin(HasLine)` + `SelfSubject(0)`; called by `HasLineMixin.uninstall` | write: deletes that app's entries only |
 | `SocialApi.arrival(holder, interactive, { since })` — composes and prints the block | `FromMixin(SubjectSubscriberMixin)` + `SelfSubject(0)` (the shipped `InboxOwnerCallers`): a person's own arrival. Works unchanged from `Avatar.enter` and from sweep-2's `PlayerMixin.enter` | P34 the holder's lists and marks · P35 nothing is cached; every part is read at the call · P36 below |
@@ -262,7 +262,7 @@ removed), `case` (four fields removed), `subject` (surface field), `app` rows (+
 | `_logPrints` | `LogMixin` | snapshot | wiped nightly | — (has a default) | no |
 | `_sessionLog` | `LogMixin` | **memory only** | — | until a first line | no |
 | `posting`, `follow` | subject surface | the `subject` document | as subjects are | every channel but the feeds | set by whoever holds the pen at the subject's path, asked in `SubjectApi.light` (shipped) |
-| `producer`, `words` | `news` row | pack content | — | — | gate checks (2)–(4) |
+| `producers`, `words` | `news` row | pack content | — | — | gate checks (2)–(4) |
 | `notifications` | `app` row | pack content | — | most apps | the words are the row's own; `runs` is a command line the **reader** runs as themselves |
 | `ref` | `diagnostics` row | `diagnostics` | per its schema doc | on rows not from a broken command | no |
 | `atSignIn` | `release` | `content` | kept | most releases | the publisher is asked at the act (D15) |
@@ -414,7 +414,12 @@ whether `_id` carries it or `Application.findOrCreateUserFromProvider` must writ
 the terminal, the toast and the card alike. The four forum sentences move from `Notice.line()` to rows, word for word.
 `mass` files under `mentions`. An entry whose row is gone is skipped and said (a diagnostic), never shown blank.
 
-**D6 — The producer gate** is the `SocialApi.notice` row in the table above. Its point: **untrusted authors cannot file
+**D6 — The producer gate** is the `SocialApi.notice` row in the table above. ⭐ **Re-planned in W0: `producers` is a list.**
+The plan had one `producer` per row, and `mentions` ships with three: the forums (`ForumsLogic`), a channel line
+(`ChannelCatalogue`) and a dm, whose caller is the **sender's body** (`lib/comms/Comms.ts:425`), so its module id is
+whichever body class is speaking. A mixin's own class carries no module id (only exports are stamped), so an entry that
+names one (`/lib/comms/Comms#CommsMixin`) is asked with `FromMixin` and holds only for a caller filing as itself — the
+shipped gate's shape, now stated by the row. A row with no `producers` is one nobody files (`headlines`, `security`). Its point: **untrusted authors cannot file
 news at all.** A wizard's code is a module, so check (1) alone would admit it; checks (2) and (3) do not — the row must
 be pack-shipped and must name that very module under its own root.
 
@@ -491,8 +496,10 @@ printing level), fed **only** by `MudlogLogic.emit` — never by topic at the de
 `errors` and `git`, which share the topic, are out by construction. A recipient without the mixin (an NPC) is
 delivered to as today and keeps nothing. `emit` delivers the frame only at or above `logPrints()`. The session ends
 with the instance (sign-out), a dropped connection keeps it (the instance lingers), and a holodeck body or a shade
-gets the lines by `forkSlice_Log` and hands them back by `mergeSlice_Log` (W0 checks the merge allowlist: the log is
-epistemic). `log save` writes one document under `~/logs/`, private as the home is; a guest has no home.
+gets the lines by `forkSlice_Log` and hands them back by `mergeSlice_Log`. ⚠ W0: neither return is free — a circle's
+exit applies only `EPISTEMIC_MERGE_ALLOWLIST` (`SandboxLogic.ts:90`, `['Contacts']` today), so W9 adds `'Log'`; and a
+shade's return applies no slices at all, only equanimity by hand (`ConditionLogic.ts:1328,1349`), so W9 adds the log
+beside it. `log save` writes one document under `~/logs/`, private as the home is; a guest has no home.
 
 **D17 — `MudlogApi`'s `to` is gated.** Today any authored code can write a line to any Sensor — the free-text channel
 the notification slate forbids. `to` is honored from `DiagnosticLogic` (maintainers) and `ShellLogic` (the giver);
@@ -616,17 +623,46 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 
 ### W0 — Proofs and the drive's skeleton · 3 h
 - **Goal:** settle what this plan could not open, before any decision rests on it.
-- **Do:** (1) ✅ **answered while planning: yes.** `WorldClockApi` already asks a policy about its caller
-  (`SecurityPolicies.SystemNamer.allows(ExecutionContextApi.getCaller(), …)`, `api/worldclock.ts:333`), so D6 asks
-  `FromModule(<row's producer>)` the same way; W0 pins it with a test; (2) the `User` record's creation instant (D4);
-  (3) a shade's and a holodeck body's fork/merge allowlist (D16) and whether `_notifyRules` forks; (4) does
-  `refuseWage`'s lookup find a player proprietor (D24); (5) `AccessApi.mayReadAs` needs a live body — how the floor's
-  D218 is kept for an **absent** author (the shipped `readsPlace` rule: an absent person fails closed on a private
-  path, so a private body's bill news is not filed for an absent author — say it in the plan); (6) player id → user id
-  for the court's moderator side; (7) what `write ~/x` stores (N4); (8) `CardApi.open`'s live contract.
+- ✅ **Done.** The eight answers, each read in the code:
+  1. **Can the Api face name its caller? Yes.** `WorldClockApi.#assertSystemNamer` asks a policy about
+     `ExecutionContextApi.getCaller()` inside a decorated static (`api/worldclock.ts:334`). D6 asks
+     `FromModule(<producer>)` the same way; W1's gate tests pin it. ⚠ It re-planned D6: `producers` is a list.
+  2. **The account's creation instant: `User.createdAt`.** Every `Document` sets it at construction, stores it and reads
+     it back (`lib/persistence/Document.ts:127,202,245`), and it is written only on insert
+     (`backend/PersistenceManager.ts:884`). `users` is already indexed on it (`schema/users.yaml:47`). W6 needs no change to
+     `Application.ts`.
+  3. **Fork and merge.** At the mint both bodies get **every** slice (`PersistableApi.forkRuntimeState`, no allowlist:
+     `SandboxLogic.ts:368`, `ConditionLogic.ts:1229`). Coming back: a circle returns only `['Contacts']`, a shade returns
+     only its equanimity (D16, amended). ⚠ **`_notifyRules` does not fork**: `NotifyPolicyMixin` has no slice, nor has
+     `SubjectSubscriberMixin`, so a holodeck body or a shade has no rules, no kind levels and no feed choices today. W3 adds
+     `forkSlice_NotifyPolicy` and `forkSlice_SubjectSubscriber` (mint only, as `ClientState` does: a setting changed inside
+     a circle goes with it). The apps' own levels already travel (`forkSlice_Line` carries each app's slices).
+  4. **Does `refuseWage` find a player proprietor? Yes, when the authority is an `entity`.** `findByTemplatePath` is keyed
+     by identity path first (`api/stuff.ts:763`), so an identity path finds the loaded body. ⚠ `getProprietor()` answers
+     only an `entity` (`Organization.ts:557`): a house held by its **owners** (a cap table) or an office has no proprietor, and
+     nobody is told, present or absent. W5 files for an `entity` proprietor; who "its proprietor" is for an owners' house is
+     the law's question, reported to the owner.
+  5. **D218 for an absent author.** `AccessApi.mayReadAs` takes a live `Stuff` (`api/access.ts:318`). The notice carries
+     the body's path as its `place`, and the shipped `readsPlace` asks it: a public body's bill news is filed for an absent
+     author; **a private body's is not filed while its author is absent** (nobody to ask, so it fails closed). `inbox`
+     will not show it later either. The Compact's houses are public, so only a private guild's floor meets this.
+  6. **Player id → user id:** the live body's `getUser()`, else `User.find({ playerIds: <id> })`. Three private copies ship
+     (`CompactLogic.ts:114`, `StandingLogic.ts:941`, `ModerationLogic.ts:2618`). `playerIds` has no index, so the second half
+     scans `users`: fine at alpha size, once per court notice to an absent moderator.
+  7. **What `edit ~/x` stores:** a **template row** (`edit -c`) or a source file (`edit -s`), never a document
+     (`platform/idea/cmd/shell/WriteController.ts`; the verb `write` is `edit` now). The shipped plain-text document is a
+     script (`msh`). So N4, the `log` kind, **is made** in W9.
+  8. **`CardApi.open`'s live contract.** A payload card is live when its row names a `subscription` source and says
+     `live: true`, the open passed `params`, **and** the card is placed, pinned or fills a role
+     (`CardRegistry.ts:1233`). So "live while open" means the `notifications` row is `pinnedByDefault: true` and
+     `singleton` (the `stock` card's shape), opened with `params`. Its source must answer the card's **payload**, where
+     `InboxSource` answers counts: W10 gives the card its own source (`WhichSource` is the model), poked where the
+     counts are.
+  - **R10: no door deletes a character alone.** `playerIds` only grows (`EmbodyController.ts:705`, whose filter at 711 undoes
+    a failed save); the one deletion is `PlayerApi.closeAccounts`, whole accounts (`PlayerLogic.ts:690`).
 - **Files:** `packages/wire/tests/inbox.dirty.wire.test.ts` — all 29 steps as failing stubs, each asserting something
   that cannot pass yet (B2).
-- **Acceptance:** each of the eight answered in this plan, in place. A "no" to (1) re-plans D6 as written there.
+- **Acceptance:** each of the eight answered in this plan, in place.
 - **Commit:** `plan(inbox): W0 — the eight proofs; the drive's 29 stubs`
 
 ### W1 — One store · 7 h · D1, D3, D5, D6
@@ -765,7 +801,7 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 | phone list | `notifications` | `HasLineMixin.commandContributions` | `notice` under `phone/` | — | `which` optional; reach asked in the read |
 | messages | `messages` | `MessagesApp.commandContributions` (on every line) | same, `app` = Messages | — | same |
 | an app notifies | — | the app's row `notifications` + `when:` | the app row | the row is re-read at the act | the `key` must be declared — an undeclared key throws, never drops |
-| a kind of news | — | the row's `producer` | `news` row with a `sourcePack` stamp | by path | check (2)–(4) |
+| a kind of news | — | the row's `producers` | `news` row with a `sourcePack` stamp | by path | check (2)–(4) |
 | levels / forward | `notify level|forward` | `NotifyPolicyMixin` (shipped) | three stores | — | ⚠ `name` and the value are **required with no default**; the binder's refusal must be the transcript's line, so both args are `required: false` in the view and the controller refuses with the row (the instrumentation doc's fail-closed-and-silent trap) |
 | read-only channel | `chat posting` | Messages (ships `chat`) | the subject's surface | — | `open|holder` checked in the logic |
 | a feed's line | — | the institution's `verdictsFeed` / `resultsFeed` | two subject rows | the institution document, already loaded at the act | the feed must lie under the institution |
@@ -870,7 +906,7 @@ code-complete; the full suite once, at `/finalize` (`tools/suite`). Never a bare
   The audience-writes build cut per-listener writes on channel lines; these are per-addressee, by choice. If the
   drive's round-trip count moves, measure before tuning.
 - **R10 — the Compact character can change**, and account entries stay in the old home; they are still found by key.
-  If a character can be deleted on its own, its account entries go with its home. W0 checks whether that door exists.
+  W0: no door deletes a character alone, so an entry leaves only with its whole account.
 - **R11 — W10 is the least certain estimate**; the panel and the live card were not opened for this plan.
 - **Stop and ask rather than guess:** W0 (1) answering "no"; any ceiling that would rise; any transcript line that
   cannot ship word for word (B5).
