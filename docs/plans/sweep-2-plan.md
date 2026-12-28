@@ -1226,6 +1226,8 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   open. The two reds (32, 36) were the drive's: step 13 re-opens P at the market and nothing brought them back to the bank, so they had only been green in runs without step 13. P is stood in the bank first now, and 12, 13, 28, 32 and 36 are green together.
   ⭐ **What the catch-up costs a boot**: 9 and 28 ms with nothing under way; 66 and 59 ms with a bill or an election in the legislature (60 and 45 of them that body's), in boots of 241 and 157 s.
   ⚠ Not driven: a guild's vote that ENDS during an outage. The harness gives a restarted world its wall clock back only after the boot, so nothing can fall due while it is down; the unit test holds that one.
+  `test:near`: 14,417 green and one red, `forums.test` *fresh counts read only the replies after each read mark*: green alone (15 of 15). It stamps a reply before the mark and one after it, and here both fell in
+  one millisecond (read in the test, not staged). Nothing of the review's touches it.
   The person's store (D168) took 359 writes and 526 reads by the middle of the full run, one or two trips each, where a snapshot carried them before.
 
 ## Host placement
