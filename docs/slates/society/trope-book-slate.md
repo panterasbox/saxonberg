@@ -30,6 +30,11 @@ each scripture can have a different take on it but they all refer to the same ba
 it's something more like materials. building blocks for other larger narratives and one of the sources of consumer
 standing."* "The book" in this slate and its siblings means that kit.
 
+**Every one is documented in the wiki, behind spoilers.** The owner: *"the game's open source. the tropes are out there for
+whoever wants them. our philosophy is to own the record and then meter the access through our spoiler system … you have to
+have all that documentation created and available to them with all the right spoiler tagging for any of this to work."*
+Invisible means nothing in play announces them, never that they are withheld.
+
 **One home, found under both acts.** The owner: *"yeah one home, findable under both acts."*
 - **A trope lives once**: act, then situation, then its endings, so *The Promise* and all its endings share a folder.
 - **It is found several ways**: each situation names **both** acts it pulls between, and who is involved (family,

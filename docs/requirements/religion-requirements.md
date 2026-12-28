@@ -4,13 +4,13 @@
 
 **Kind:** feature
 **Leads from:** kernel (first consumer: the Book of Jeruel, in this build; and a shelf of test books, one per kind)
-**Scope estimate:** about 9 waves · 24 blocking drive steps · packs: platform, a new religion pack, morality-commons,
+**Scope estimate:** about 9 waves · 25 blocking drive steps · packs: platform, a new religion pack, morality-commons,
 compact-law (read only), panterasbox-lounge, test-fixtures · **a shared mechanism changes** (how written things are read)
 **Starts after** the food-and-drink build merges: it changes the lounge and adds tropes.
 
 The game gets a real way to read long texts, and its first religion gives it something to read. A **text** can be any
 length and shape, and reads the same way on paper and on a phone. **Tropes**, the shared building blocks authors make
-stories from, become findable by the people who need them. **Jeruelism**, the launch faith, is the first collection of
+stories from, become findable by the people who need them, and documented in the wiki behind spoilers. **Jeruelism**, the launch faith, is the first collection of
 tellings built on them. Where your own life has played out one of those stories, your chronicle can point to the chapter.
 
 Seeds: [scripture-slate](../slates/society/scripture-slate.md) (designed) · [trope-book-slate](../slates/society/trope-book-slate.md)
@@ -20,7 +20,7 @@ Seeds: [scripture-slate](../slates/society/scripture-slate.md) (designed) · [tr
 ## What these things are
 
 - **A trope** is a situation people keep finding themselves in, with a choice in it. It is agnostic, belongs to nobody, and
-  is a tool for authors. Players are never shown the kit.
+  is a tool for authors. Nothing in play names one to a player; the wiki documents them all, behind spoilers.
 - **An ending** is one way it comes out. Some endings are things the game can see a person do.
 - **A telling** is somebody's version of a trope, with a point of view. A chapter of scripture is one.
 - **A faith** is a collection of tellings and the people who keep it. A second faith tells the same tropes its own way.
@@ -125,7 +125,7 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 - **`books`**: the **Books** app. Free, on every new character's phone, removable. Without a phone or implant to show it on,
   it answers as every app does today.
 - **No command for tropes.** The owner: *"whats wrong with the CMS and the wiki and just browsing them?"* Authors browse the
-  folders in the CMS, search them with `grep`, or have their own AI do either. ⚠ The wiki is left out: players read it.
+  folders in the CMS, search them with `grep`, or have their own AI do either. Anyone may read the wiki's pages.
 
 ### The transcript
 
@@ -189,6 +189,17 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 **Finding a trope**, with tools that ship. Each situation writes out both its acts and who is in it, so a search from either
 side finds the file:
 > `grep -r "stand by or desert" /morality` — lists *The Promise* among its matches, though it is filed under *keep or break*.
+
+**A trope in the wiki.** Every situation has a page, and so does the kit as a whole. Prose and layout are the author's; the
+facts are read live from the kit, so a page never goes stale.
+> `wiki the promise`
+> ***The Promise.** Somebody gives their word, someone else relies on it, and then it stops being convenient. People have told
+> it as the Pied Piper, and as the two sons, one of whom says "I will" and does not go.*
+> ▸ *Spoiler: how it can end*
+> ▸ *Spoiler: what the game can see, and what it does about it*
+> ▸ *Spoiler: where it is told* — *Judges 7, in the Book of Jeruel*
+
+With `settings set spoiler.appetite 1` they are simply open.
 
 ### What others see
 
@@ -277,7 +288,7 @@ the engine needs them and are marked as manners, so an author reading them knows
 |---|---|
 | **the lounge's main room**: one small bookshelf with two books, and a line of description | the owner, 2026-12-28 (lounge-slate § *Kinds of room*) |
 | a new character's phone: the Books app | the owner, 2026-12-28 |
-| the player guide *Who you become*: the sentence saying every trope can be read is removed | the owner, 2026-12-28: tropes are invisible to players |
+| the player guide *Who you become*: its line that every reading can be read links to the pages, which makes it true | the owner, 2026-12-28: own the record, meter it by spoilers |
 
 Nothing on Market Street, in Dave's Bar or in Saxonberg.
 
@@ -309,8 +320,16 @@ One reading page, for paper and phone:
 
 ## Surface decisions
 
-- **The kit is not a book players read.** The owner: *"tropes should more or less be invisible to the player, they're a tool
-  for content authors."* The published pay list still names the seven it pays, because it is law.
+- **Invisible in play, documented in the wiki.** The owner: *"tropes should more or less be invisible to the player, they're a
+  tool for content authors"*; and *"our philosophy is to own the record and then meter the access through our spoiler system.
+  if someone wants the spoiler they can enable it and get whatever they want without having to dig through source code."* So
+  nothing in play announces a trope, and the wiki holds all of them.
+- **Every spoiler is the kind a player can open.** What happens in the story is open; its endings, what the game detects and
+  records, what it pays, and the chapters that tell it are one click. Nothing about tropes or scripture is put at a level an
+  ordinary player cannot reach: that would be prohibition.
+- **Scripture gets wiki pages too**: the faith, each of its books, who recurs, and where each story was heard before. Sources
+  and connections between chapters are spoilers. ⚑ The bucket on Tirzah's head is one of them: neither the text nor help
+  explains it, and the wiki does for whoever opens it.
 - **One interface.** The owner: *"the players should only really have to learn one thing."*
 - **Paper has no search.** Turning to a chapter is instant, from the contents; finding a word means reading.
 - **Everything unwritten in Jeruel is described**, with one part missing. The descriptions settle nothing important, so a
@@ -364,8 +383,9 @@ One reading page, for paper and phone:
 | 20 | An author replaces a described chapter with words. The phone shows them at once and the reader keeps their place; the shelf copy still describes it | staged | staged |
 | 21 | An author publishes a second small faith in the testbed that tells *The Promise*. The line carries both references | staged | staged |
 | 22 | An author browses the kit in the CMS, then finds *The Promise* with `grep` from each of its two acts, and a situation the game cannot see | instant | player |
-| 23 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
-| 24 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
+| 23 | A player opens *The Promise* in the wiki with spoilers off, sees them folded, opens one, then turns spoilers on and sees them open. On the public web they are left out | instant | player |
+| 24 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
+| 25 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
 
 ### Soak drive
 
@@ -377,8 +397,9 @@ on paying under the filed kit; the shelf survives the main room changing many ti
 - Somebody who has never seen the game can go from the shelf to Kings 14 without being told how.
 - The same person needs nothing new to read it on a phone.
 - Every approved chapter and the psalm read exactly as approved.
-- Nothing in play tells a player what a trope is called, except the published pay list. The files stay readable to anyone who
-  goes looking, like all content.
+- Nothing in play tells a player what a trope is called, except the published pay list.
+- A player who wants to know everything about a trope can, from the wiki alone, without opening a file or the source. One who
+  does not is never shown more than what the story is about.
 - Nothing shows, counts or hints at who keeps which book.
 - A second faith, and a book of every shape, are published with no code.
 - Every sign, screen, sheet and ledger reads as it did before.
