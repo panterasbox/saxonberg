@@ -1269,7 +1269,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D188 — the person's apps hear they can be reached at the end of the entry, and after whatever changes what tunes them (merge !933).** Master put both calls on `Avatar`; the entry is `PlayerMixin.enter` here, so git kept master's whole old `enter` in the conflict and
   a plain "ours" would have lost the call: an alarm that came due while somebody was away would have waited for their next act. It is after `flushHeld`, behind the same *have they gone* question as every other await there. The `noticeTuning` override stays on `Avatar`, where the app
   host is composed. Nothing else of !933's needed a new home: the calendar's own two hooks on `Avatar` and `PrimaryAvatar` are gone with it.
-- **D189 — a far side must take an entry, and three of !933's suites crossed into a bare `Place` (merge !933).** `Footing`, `Footing.tread` and the horseshoe's stood nowhere anybody can enter since D12 of this build, so thirteen cases failed with the crossing's own fault. They cross into a `Location`, as `Hazard.resolve`
+- **D189 — a far side must take an entry, and three of !933's suites crossed into a bare `Place` (merge !933).** `Footing`, `Footing.tread` and the horseshoe's stood nowhere anybody can enter since D12 of this build, so twelve cases failed with the crossing's own fault. They cross into a `Location`, as `Hazard.resolve`
   does. Every place that ships is one (no content changed). The record of whose glass it was is written after a lookup, which a real floor makes a little longer: the test waits for the row.
 - **D190 — a clock's waits are two, and neither is a keeper (merge !933).** An hour of the game day is `WorldClockApi.at` with the thing as host, so it is in the heap, goes with its host, and is held while a hand is off stage; two due at one second fire in the order they were set. A span is real seconds: one Node timer
   that reads the wall clock again when it wakes, which is what the floor's closes do too. ⚠ Neither hears a test world's wall jump (nor did the floor's): a timer jumped over is told at the person's next act. The thing keeps each moment itself, so a restart, a dropped line and a missed week are answered from the entry.
@@ -1287,6 +1287,8 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   *booting* as before; after a planned stop the client asks every three seconds and never gives up; after a crash its backoff ends at a minute and a half, as before, at *Reconnect*; `update.sh` waits ten minutes and only reports; the follower's rollback is of a live reload and reads no boot. ⚠ The browser specs gave a server two
   minutes to answer; five now.
 - **D196 — the goods are still laid down one at a time (review).** The record's positions are how a worn or a set-down thing finds what it was on, each move answers the next, and #305 is what an overlap would reopen. With the doors held nobody waits for it, so it was not tried.
+- **D197 — the testbed's mare died of thirst between two steps of !933's drive (merge !933; the drive's, not this build's).** Unwatered her water is gone in some six game hours and she is dead between the twelfth and the eighteenth (a probe, every six hours). Her hoof is staged just before the restart, at the other end of the file, and the hours
+  a wet floor takes to dry vary with the weather. The file knew it once (*a mare a longer run has lost to thirst has another of the row stand in*), and no one run of it on its own branch reached that step with her alive from the start. She is watered either side of each such wait now, and before the nights. Nothing in this build touches how a body thirsts.
 
 ## Host placement
 
@@ -1837,7 +1839,7 @@ rolls an organization reads, the release a position may change, the house an ope
 caller sends. Its own tests pass here. Two ways round a limit closed, one of them master's too.
 
 2026-12-28, review — build/wearables (!933, `edb0b5bdc8`, with its retro): merge commit `6088fe4ea7`, 5 conflicts, and 39 files changed on both sides, each read from both diffs. What git would have got wrong: the call that tells a person's apps they can be reached (D188), and a stale
-line of ours that would have come back (`HasLine._works`, kept since login, which D-#191 retired). What it could not see: thirteen test cases crossing into a place nobody can enter (D189). The calendar's data is the app's now, on the person's own record under `apps`: a sign-out saves it with them, a circle's
+line of ours that would have come back (`HasLine._works`, kept since login, which D-#191 retired). What it could not see: twelve test cases crossing into a place nobody can enter (D189). The calendar's data is the app's now, on the person's own record under `apps`: a sign-out saves it with them, a circle's
 body and a shade run their own Calendar that begins by following what the person follows and has none of their dates, nothing comes back from either, and beliefs (D168) are not touched by it. The box needs a content reset for it (`deploy/needs/build-wearables.yaml`).
 
 ## Drive record
@@ -2031,7 +2033,26 @@ Each *first pick* is the first on its boot. Picks at 15 and 30 s: 0.3 to 0.6 s, 
 
 ### After wearables and the doors: what was run again, and what is held (2026-12-28)
 
-@@RUN@@
+**Run again**, each on the database named, one world at a time on port 2019, every pack, at `74a0172958`:
+
+| drive | database | result | wall | why it was run |
+|---|---|---|---|---|
+| `wearables.dirty` | fresh, three times | **every one of its 47 green, in no one run**: 46, 45, then its foot, hoof and clock steps | 1,534 s · 1,800 s · 2,335 s (load 18 to 28) | !933's own: the Clock, the timepieces, sizes, the restart. The mare died in the first two (D197) and lived in the third |
+| `public-calendar.dirty` | fresh | 5 of 5 | 334 s | the calendar in the app |
+| `circle.dirty` | fresh | 6 of 6 | 247 s | new lines typed inside: `calendar`, `alarm 07:00`, `stopwatch` (*Nothing you carry reaches your line*), `timer 5s` (counted in the head, in there too), `measure pulse` |
+| `avatar-family` · `identity-kernel` · `platform-smoke` | the same | 17 of 17 | 159 s | the entry's tail; the Calendar and Clock on every line |
+| `sanitation.dirty` 22 alone | the same | green | 142 s | the one house rule a drive reads through `LawCatalogue.normAt` |
+| `sweep-2.dirty`: 1, 2, 3, 5 · 4 · 6 · 7 · 11 | fresh | green | in 367 s | sign-in, `who`, the circle |
+| `sweep-2.dirty`: 10 and its death · 12 · 13 · 18 · 21 · 22 · 35 · 39 · 19, 20 | fresh | 10 of 10 | 1,088 s, at a load of 11 to 16 | the restart behind held doors, and a vote that ended with nobody there. 39 needs what 13, 21, 22 and 35 leave: two runs with fewer steps ended in it, on a session or an account nobody had opened |
+| `the-exchange.wire` | fresh | 9 of 9 | 693 s | every line has two more apps |
+
+⚠ One command went unanswered, in the third run of `wearables` (15, 16): a `walk east`, with three people walking a kilometer each at once and the box at a load of 20 to 28. By the sockets it arrived, it was answered, and the answer left 30.6 s after it, six tenths past the harness's limit; the loop had been held for some 27 of them,
+in pieces of up to 6.5 s. The same step took 54 and 96 s in the two runs before, and was green. Nothing finished and was not sent.
+
+`test:near`, no world up: 14,788 of the server's green and one red, the packs beside it green; 2,262 s at a load of 13 to 24. The red, `mql-subscription.wake-matrix` *one body walking into a room of thirty*, waits a time it takes from its own set-up; green alone (24 of 24) and in the run before it.
+The suites both sides touched: 205 files, 10 cases red (D189), green since. Twenty-four packs: 2,439 green, two red (D189), green since.
+
+With every pack the wait for the places is 5 to 9 s of a boot of 120 to 224: a potter's shop and the smithy; the rest had stood by then.
 
 ⭐ **Held for after the food and drink merge** (!936 goes in first: owner, 2026-12-28, *"food and drink goes first"*). Each goes through a file !936 changes, so a run now would be run again. The files are `git diff --name-only origin/master...origin/build/food-and-drink` at `560cb06ca6`.
 
