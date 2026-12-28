@@ -20,6 +20,8 @@ help: |
 examples:
   - cmd: cook pizza with olives and mushrooms
     note: What to put on it
+  - cmd: cook pizza with 3 olives
+    note: Three of them, and no more
   - cmd: cook stew on hearth using "copper pot"
     note: Which fire, and which pot
 validators:

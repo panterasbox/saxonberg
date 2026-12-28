@@ -52,6 +52,8 @@ examples:
     note: A portion, with a clean spoon if there is one
   - cmd: eat 2 slices from pizza
     note: Two portions of a whole food
+  - cmd: eat 3 olives
+    note: Three of them, at one go
   - cmd: eat roast --amount 100g
     note: So much of it, by weight
   - cmd: eat stew with fingers

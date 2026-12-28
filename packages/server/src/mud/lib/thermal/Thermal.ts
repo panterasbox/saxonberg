@@ -2805,7 +2805,7 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
     const asVessel = MixinApi.isBulkable(stuff) && stuff.hasInteriorBulk();
     const mp = (stuff as Stuff & Meltable).getMeltingPointK();
     if (!asVessel || (mp > 0 && stuff.getTemperature().rawValue() >= mp)) {
-      reconcileMelt(stuff as Stuff & Meltable & Thermal);
+      reconcileMelt(stuff as Stuff & Meltable & Thermal, clock);
       return;
     }
   }
@@ -2824,19 +2824,21 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
  * melts — it destructs and its mass flows to a `Bulkable` liquid pool in the
  * scope's `Floor`.
  */
-function reconcileMelt(m: Stuff & Meltable & Thermal): void {
+function reconcileMelt(m: Stuff & Meltable & Thermal, clock: PhaseClock): void {
   const mp = m.getMeltingPointK();
   if (mp <= 0) return; // does not melt in the modelled range
   const temp = m.getTemperature().rawValue();
   if (temp < mp) return; // below the melting point — no transition yet
 
   const mat = MixinApi.isTangible(m) ? m.getMaterial() : null;
-  const overshootJ = (temp - mp) * thermalCapacityOf(m as unknown as Stuff, mat);
+  const need = m.getLatentHeatToMeltJ();
+  // ⭐ By time, as the freeze banks: a block left out all afternoon and looked
+  // at once has melted, however seldom anybody looked.
+  const overshootJ = plateauHeatJ(mp, temp, m.lastAmbientK, thermalCapacityOf(m as unknown as Stuff, mat), clock.drift ?? null);
   if (overshootJ > 0) {
-    m._absorbLatent(overshootJ);
+    m._absorbLatent(Math.min(overshootJ, Math.max(0, need - m.getLatentAbsorbedJ())));
     m.setContentsTemperature(mp); // clamp — the plateau
   }
-  const need = m.getLatentHeatToMeltJ();
   if (need > 0 && m.getLatentAbsorbedJ() >= need) {
     doMelt(m, mat);
   }
@@ -3090,8 +3092,9 @@ function purifyIfHeld(
  * driven by the same heat read — so ice → water → steam falls out for free.
  */
 /**
- * ⭐ The heat a freezing pool gave up since it last sat at `mp` — by TIME,
- * not by how often anybody looked. On the plateau a pool loses
+ * ⭐ The heat a freezing pool gave up since it last sat at `mp`, or a melting
+ * solid took in (the same sum with the air on the other side) — by TIME, not by
+ * how often anybody looked. On the plateau a pool loses
  * `C·(mp − amb)/τ` a second; the reconcile has meanwhile drifted it, as if
  * nothing were freezing, to `T = amb + (mp − amb)·e^(−t/τ)`, so the time it
  * spent there is `τ·ln((mp − amb)/(T − amb))` and the heat is
@@ -3109,10 +3112,13 @@ function plateauHeatJ(
   capacityJ: number,
   drift: { seconds: number; tauS: number } | null,
 ): number {
-  const gap = mp - ambientK;
-  if (!(gap > 0)) return (mp - temp) * capacityJ;
-  if (temp >= mp) return 0;
-  const above = temp - ambientK;
+  if (temp === mp) return 0;
+  // Which way it is going: down through `mp`, or up.
+  const way = temp < mp ? 1 : -1;
+  const past = way * (mp - temp) * capacityJ;
+  const gap = way * (mp - ambientK);
+  if (!(gap > 0)) return past;
+  const above = way * (temp - ambientK);
   if (above <= 1e-9) {
     // ⚠ AT (or below) the air the drift cannot say how long the pool sat
     // there: below it, the air warmed over the gap — a sunrise, or a damp
@@ -3121,7 +3127,7 @@ function plateauHeatJ(
     // So by the time the drift actually covered: on the plateau a pool loses
     // C·(mp − amb)/τ a second. No drift on record: the old figure.
     if (drift && drift.tauS > 0) return capacityJ * gap * (drift.seconds / drift.tauS);
-    return (mp - temp) * capacityJ;
+    return past;
   }
   return capacityJ * gap * Math.log(gap / above);
 }

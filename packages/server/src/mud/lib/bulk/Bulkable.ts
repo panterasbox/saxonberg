@@ -1869,8 +1869,10 @@ function bulkContentsAugmenter(
       // ⚠ The kind is no longer Bulkable's — a puddle has volume and no
       // par key — so the substrate asks whether this host has one.
       const kind = MixinApi.isVesselKind(host) ? host.getCategory() : '';
-      // …and a jug its milk froze in is not empty.
-      const holds = MixinApi.isContainer(host) && PerceptionApi.perceived(viewer, host.getContents()).length > 0;
+      // …and a jug its milk froze in is not empty, nor a pot being filled.
+      const holds =
+        (MixinApi.isContainer(host) && PerceptionApi.perceived(viewer, host.getContents()).length > 0) ||
+        (MixinApi.isBuildVessel(host) && !host.isBuildEmpty());
       if (affordance === 'interior' && kind && !holds) {
         // The category is a slug (`cheese-vat`); the sentence wants words
         // (found by the dairy's browser walk: "The cheese-vat is empty").

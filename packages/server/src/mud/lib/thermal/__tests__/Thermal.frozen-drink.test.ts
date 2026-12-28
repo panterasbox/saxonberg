@@ -27,6 +27,7 @@ import '../../../platform/idea/registry/WorldClockRegistry';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 
 const M = '/stuff/idea/material/_test/frozen/';
 const GENERIC = '/stuff/thing/frozen-food';
@@ -115,6 +116,26 @@ describe('a drink sets, and runs back', () => {
       thaw(block);
       expect([v.getBulkMaterialPath('interior'), amount(v)]).toEqual([M + leaf, expect.closeTo(4, 9)]);
     }
+  });
+
+  it('⭐ left out for a day and looked at once, it has run back; after ten minutes it has not', async () => {
+    // The drift reads the world's clock itself.
+    makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
+    const v = filled(pail(), 'milk', 0.3, 262, nearly(0.3));
+    const block = await sets(v);
+    // The room it is carried into, and the pail with it.
+    for (const x of [v, block]) {
+      x.setLastAmbientK(295);
+      x.setStampedTemperatureK(x === v ? 295 : 262);
+    }
+    block.getTemperature();
+    clockS += 600;
+    block.getTemperature();
+    expect(block.isDestroyed()).toBe(false);
+    clockS += DAY;
+    block.getTemperature();
+    await vi.waitFor(() => expect(block.isDestroyed()).toBe(true));
+    expect(amount(v)).toBeCloseTo(0.3, 9);
   });
 
   it('⭐⭐ with its whole record, both ways: a freezer launders nothing', async () => {

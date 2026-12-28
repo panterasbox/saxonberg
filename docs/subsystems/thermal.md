@@ -1073,7 +1073,8 @@ nothing froze to `T = amb + (mp − amb)·e^(−t/τ)`; inverting that gives the
 heat from `T` alone, `C·(mp − amb)·ln((mp − amb)/(T − amb))` — the old
 `(mp − T)·C` for a short gap, everything once the pool has reached the air,
 and only the time after it reached `mp` for a pool that started above it.
-⚠ The MELT still banks per read → thermal-slate. ⭐ The same driver sets molten metal
+⭐ The melt banks by time too (food and drink, 2026-12-27), by the same sum with the air on the
+other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
 in a crucible or an ingot mould (the dairy build's moulds, which had
 narrowed an earlier freeze driver to non-`liquid` pools to spare tallow
 crocks — superseded by this one at the merge; see `mould.md`).
