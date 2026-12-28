@@ -359,6 +359,28 @@ one good person.
 - **Trope:** *Typhoid Mary* ([trope-book-slate](./trope-book-slate.md)). Verse 12 is the reason behind every basin, the
   one in the restroom under the bar included.
 
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 7 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** A man named Reuben promised an elf named Keturah that he would put a roof on her house before the rain.
+> **2** He had done half of it when Og the troll lost his barn, and Og paid well. "I will be back before the rain," said
+> Reuben.
+> **3** After the barn there was another barn.
+> **4** It rained.
+> **5** Every year he sent word to her: "Next spring." It cost him a zorkmid to send, and he meant it every time.
+> **6** Keturah set a bucket under the place where the roof stopped. In time she set out several.
+> **7** Her neighbors offered to finish it for her. "It is promised," she said.
+> **8** Now a man's life is not a long one, and an elf's is. When Reuben came back up the road he was eighty years old, and
+> she had not changed at all.
+> **9** "You are late," said Keturah. "I know," he said. "It rained," she said. "I know."
+> **10** He went up the ladder, which took most of the morning. He worked for nine days, and she held the ladder.
+> **11** On the fourth day she said, "I would have let you off, if you had asked me." "I know," said Reuben. "That is why
+> I never asked."
+> **12** On the ninth day he laid the last shingle. There was not a cloud in the sky, and there was not one for three
+> weeks, and he took it personally.
+> **13** Then one night it rained, and they lay awake and listened to it.
+
+- **Trope:** *The Promise*, kept late. The book's love story. Og's barn is the one that burns in Wandering 11.
+
 **Chapter 9, against its skeleton:**
 
 - **Changed from the skeleton:** a basilisk for the ox, and **verse 18**: *who fed it?* was also *who knows how to stay

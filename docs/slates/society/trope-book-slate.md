@@ -50,7 +50,7 @@ a third.
   will" and does not go · Ruth.
 - **The choice:** do it anyway.
 - **How it ends:** kept · broken and hidden · broken and owned up to · kept late · let off by the one you promised.
-- **Told in:** nothing yet.
+- **Told in:** Judges 7.
 - **Can the game see it? Yes**, as The Word Kept and The Broken Promise.
 
 ### Somebody Will Have Gone
