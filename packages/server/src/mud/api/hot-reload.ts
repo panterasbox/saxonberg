@@ -93,7 +93,9 @@ export class HotReloadApi {
   /** Monotonic counter for the cache-busting query string. */
   static #counter: number = 0;
 
-  /** How many times code has been reloaded since the start: what was read off the source stands while this does. */
+  /** How many times code has been reloaded since the start: what was read off the source
+   *  stands while this does. Each reader is named here, as `SourceTreeApi.declared`'s are. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/LawCatalogue'))
   public static generation(): number {
     return this.#counter;
   }
