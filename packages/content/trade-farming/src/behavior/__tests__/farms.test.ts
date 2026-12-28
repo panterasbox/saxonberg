@@ -572,7 +572,7 @@ describe('the farms beat on a FIELD — fields read at the hand\'s band', () => 
       `@${YARD}`,
       `water wheat at ${CommandLineApi.word(top.presentationPhrase().definite())}`,
     ]);
-    expect(lines[2]).toMatch(/at (the )?top end$/);
+    expect(lines[2]).toMatch(/at "(the )?top end"$/);
     expect(h.getContainer()).toBe(field);
   });
 
