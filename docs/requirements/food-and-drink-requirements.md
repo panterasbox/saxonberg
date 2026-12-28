@@ -537,6 +537,8 @@ and whether it is hot, in words.
   NPC: with no card and no cash, they cannot buy.
 - **R29 · A finished glass goes on the bar by `put`** (owner, 2026-12-28), and others read `put`'s own line; it replaces R22's *sets a wine glass on
   the bar.*
+- **R30 · Hunger and thirst kill as slowly as they were designed to** (owner, 2026-12-28): twenty-one game days without food, sixty-one game hours without water. The condition still worsens hour by hour.
+- **R31 · The staff's pie** (owner, 2026-12-28): Stew leaves one on the kitchen counter once a game day, whoever is in the lounge, free to the house's own. If the last is still good he bakes no second; a lounge room comes first. Nothing new is said.
 
 ## Lens pass
 

@@ -55,6 +55,18 @@ own design stays); it asks whether the change fits THAT thing. These do not:
 12. **Hot and cold in words**, on `look` and on the food card, word for word: *It is too hot to eat in a hurry.* and *It has gone cold.* The requirements promise the
    card says it. The food says it about itself (not ThermalMixin: see item 3), and a thing meant to be eaten cold is never told it has gone cold.
 
-Except where R27-R29 and item 12 say so, nothing a player reads changes. After it, run the owner's own check and put it in your report: every changed file outside food's own ground, the
+13. **A comma splits a list either way** (the owner, 2026-12-28: *"yes split on the comma either way"*). In a list slot (`multiple: true`) `with olives,mushrooms` means the same as `with olives, mushrooms`. In the binder's list split
+   (`listAt` in CommandLogic), never in `api/mql/**`, `api/mql.ts`, `api/command-line.ts` or `CommandLineLogic.ts`, which stay identical to master. A comma inside quotes, inside brackets (`me:i:[a,b]`) or escaped stays with its name; one-thing slots are
+   unchanged. The same for lists of plain words (`diet add meat,milk`).
+
+14. **Dave covers an empty bar again** (a regression of this build's, found by the soak session, 2026-12-28). `EmploymentLogic.reconcileCover` took ANY on-shift holder of ANY `fulfills` seat for somebody serving; the bar has a second such seat now
+   (`cook`), and Stew holds it around the clock, so with every bartender gone a drink was never poured. Cover goes by what the seat fulfills: an unmanned `bartending` seat is uncovered whoever is cooking. Reuse what ships; no new authored field; he is
+   not sent to the kitchen when Stew is away.
+
+15. **The hunger and thirst clock** (R30). `Metabolic.reconcileCascade` added seconds to `record.elapsed` and compared it with `LETHAL_SEC`; `Vitals.progressAffliction` added milliseconds to the same field, because both rows say `progression.law: stage`. So
+   twenty-one game days without food was half an hour, on master too. One owner for the lethal dwell, in one unit, and the stage still worsens by the row's `intervalMs`. Tests on the SHIPPED rows.
+16. **The staff's pie** (R31). Stew leaves a pie for the staff on the kitchen counter once a game day, whoever is in the lounge, by his shipped baking and free. A good one still standing: no second. The lounge first. The staff find it as they already do.
+
+Except where R27-R31 and items 12 to 16 say so, nothing a player reads changes. After it, run the owner's own check and put it in your report: every changed file outside food's own ground, the
 quietest first (`git log --since=2026-11-20 <merge-base> -- <file> | count`), one line each: why this file, and what pattern of its own it follows. A file
 with no line comes out.
