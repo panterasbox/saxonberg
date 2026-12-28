@@ -685,10 +685,15 @@ async function relayPresenceImpl(
   // rule below is awaited: who left, as each viewer knows them, is read now —
   // read later, the line said *something has left the game*.
   const ref = MessageApi.refOf(actor as Stuff);
+  // ⭐ Named by the one rule `who` has (`composeRosterRow`): this line is no
+  // look at them, so whoever the reader recognizes is named wherever they
+  // stand; a stranger, and anybody veiled, reads as a look reads them.
+  const named = (viewer: (typeof viewers)[number]): Mml =>
+    Mml.actor(actor as Stuff, { label: viewer.composeRosterRow(actor as Stuff).header });
   const known = new Map<Stuff, Mml>();
   if (!isArrival) {
     for (const viewer of viewers) {
-      known.set(viewer, Mml.fromMarkup(Mml.actor(actor as Stuff).toString(viewer as Stuff & Sensor)));
+      known.set(viewer, Mml.fromMarkup(named(viewer).toString(viewer as Stuff & Sensor)));
     }
   }
   for (const viewer of viewers) {
@@ -721,12 +726,11 @@ async function relayPresenceImpl(
     };
     // Render the viewer's customizable Liquid presence template
     // (`social.presenceFormat`, persisted per-character) over the variable
-    // context — `who` is a viewer-aware late-bound `Mml.name` (recognition-
-    // gated), `country` is null on departures / unresolved origins so the
+    // context — `who` is the person as this viewer knows them, `country` is null on departures / unresolved origins so the
     // default "from …" tail elides. A syntactically broken custom template
     // never silences the notice — it falls back to the shipped default.
     const vars = {
-      who: known.get(viewer) ?? Mml.actor(actor as Stuff),
+      who: known.get(viewer) ?? named(viewer),
       action: verb,
       event,
       category: isArrival ? "arrival" : "departure",

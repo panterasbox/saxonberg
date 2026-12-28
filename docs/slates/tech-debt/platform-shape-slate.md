@@ -163,8 +163,6 @@ one re-resolve before and after, because the owner's concern is that shadows may
 
 - `lint:host-branches` and `lint:kernel-content` count 388 and 84 since 2026-12-27, when they began to see the branch methods, the
   helpers beside a mixin and a tag held in a const (61 and 4 of them, none new).
-- The line that somebody has entered or left the game asks whether the reader could see them: an acquaintance who arrives in a
-  dark room is *someone*. `who` was put right on 2026-12-27; this line reads the same way and was not asked about.
 - The baselines sweep-2 froze: `cohesion-baseline.txt` (G3), `host-branches-baseline.txt` (G4), `hook-chains-baseline.txt`
   (G7, `containment.ts`'s own hook probe among them), `logic-state-baseline.txt` (G8: `SupplyAggregate`, the standings,
   `AppSettings`, `WorldClockState` and the rest).

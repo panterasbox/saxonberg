@@ -300,7 +300,7 @@ pronouns, time-of-day) with no plumbing change:
 
 | Variable | Meaning |
 |---|---|
-| `who` | the actor, viewer-aware (recognition-gated, clickable) |
+| `who` | the actor by the rule `who` has (`composeRosterRow`): whoever the reader recognizes is named wherever they stand; a stranger, and anybody veiled, reads as a look reads them (clickable) |
 | `action` | the default phrase ("entered the game" / "reconnected" / …) |
 | `event` | the raw key (`loggedIn` / `reconnected` / `loggedOut` / `disconnected`) |
 | `category` | `arrival` or `departure` |

@@ -7,7 +7,13 @@
  */
 
 import '../../../../../test-bootstrap';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { MessageFrame } from '@saxonberg/types';
+import { GroupApi } from '../../../../api/group';
+import { Mml } from '../../../../api/mml';
+import { PlayerApi } from '../../../../api/player';
+import { NotifyPolicyMixin } from '../../../../lib/social/NotifyPolicy';
+import { SocialLogic } from '../SocialLogic';
 import { RECOGNITION, BeliefStoreMixin } from '../../../../lib/belief/BeliefStore';
 import { PerceptionMixin } from '../../../../lib/perception/Perception';
 import { SensorMixin } from '../../../../lib/message/Sensor';
@@ -93,5 +99,83 @@ describe('a row of who', () => {
     lightsOut();
     expect(row(true).header).toBe(p.describeFor(v));
     expect(row(true).header).not.toContain('Mitch');
+  });
+});
+
+/**
+ * ⭐⭐ The notice that somebody came or went (sweep-2 review) names them by the
+ * same rule: every one of its four lines, over the real relay.
+ */
+describe('the line that somebody came or went', () => {
+  const GROUP = '/test/groups/friends';
+  /** A reader with a rule that shows them, and what they were told. */
+  class Reader extends NotifyPolicyMixin(Viewer) {
+    public told: string[] = [];
+    public override getPlayerId(): string { return 'reader'; }
+    public isConnected(): boolean { return true; }
+    protected override handleMessage(frame: unknown): void {
+      const f = frame as MessageFrame;
+      if (f.topic === 'session.presence') this.told.push(Mml.stripTags(String(f.body)).trim());
+    }
+  }
+  /** Somebody with a line of their own. */
+  class Caller extends Person {
+    public getConnectionCountry(): undefined { return undefined; }
+    public override getPlayerId(): string { return 'caller'; }
+    public presenceStatus(): string { return 'active'; }
+  }
+  const EVENTS = [
+    ['loggedIn', 'entered the game'],
+    ['reconnected', 'reconnected'],
+    ['loggedOut', 'left the game'],
+    ['disconnected', 'disconnected'],
+  ] as const;
+
+  function stage(known: boolean): { reader: Reader; caller: Caller; hear: (event: (typeof EVENTS)[number][0]) => Promise<string> } {
+    const reader = makeStuffAtPath(() => new Reader(), `/platform/agent/Avatar/reader-${n}`);
+    const caller = makeStuffAtPath(() => new Caller(), `/platform/agent/Avatar/caller-${n++}`);
+    caller.setName('Mitch');
+    caller.setShortDescription('city guard');
+    if (known) reader.know(RECOGNITION, caller.getIdentityPath()!, { knownAs: 'Mitch' });
+    reader.setNotifyRule(GROUP, { onConnect: 'show', onDisconnect: 'show' });
+    vi.spyOn(GroupApi, 'isMember').mockImplementation(async (_who, ref) => ref === GROUP);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(caller as never);
+    vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([reader] as never);
+    const social = (StuffApi.createSync(() => new SocialLogic()) as never as Record<symbol, SocialLogic>)[ProxyApi.RAW_TARGET]!;
+    return {
+      reader,
+      caller,
+      hear: async (event) => {
+        await social.relayPresence('caller', event, new Map());
+        return reader.told.at(-1) ?? '';
+      },
+    };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(EVENTS)('⭐⭐ %s: a friend is named, in the light and in the dark', async (event, words) => {
+    const { hear } = stage(true);
+    expect(await hear(event)).toMatch(new RegExp(`^Mitch (has )?${words}`));
+    lightsOut();
+    expect(await hear(event)).toMatch(new RegExp(`^Mitch (has )?${words}`));
+  });
+
+  it.each(EVENTS)('⭐⭐ %s: a veiled friend is never named', async (event) => {
+    const { caller, hear } = stage(true);
+    caller.setDisguise(HOOD);
+    expect(await hear(event)).toMatch(/hooded figure/i);
+    lightsOut();
+    expect(await hear(event)).not.toMatch(/Mitch/);
+  });
+
+  it.each(EVENTS)('%s: a stranger reads as a look reads them', async (event) => {
+    const { hear } = stage(false);
+    expect(await hear(event)).toMatch(/city guard/i);
+    lightsOut();
+    const dark = await hear(event);
+    expect(dark).not.toMatch(/Mitch|city guard/i);
+    expect(dark).toMatch(/^some/i);
   });
 });

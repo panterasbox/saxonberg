@@ -55,6 +55,10 @@ class Viewer extends SensorMixin(NotifyPolicyMixin(Idea)) {
   recognizes(_subject: unknown): boolean {
     return true;
   }
+  // The name the row would know them by: none here, so the stubbed face says it.
+  knownNameOf(_identity: string): string | null {
+    return null;
+  }
   // The *strangers* rule's question (species W6).
   metInPerson(_subject: unknown): boolean {
     return true;
@@ -87,6 +91,9 @@ class Actor extends Idea {
   public country: string | undefined = undefined;
   getConnectionCountry(): string | undefined {
     return this.country;
+  }
+  presenceStatus(): string {
+    return "active";
   }
   constructor(private pid: string) {
     super();
