@@ -612,6 +612,17 @@ in place. (2) `~reachable` reaches a book on a `Holder` standing in the room. (3
 `DocumentLogic`. (4) The check rack's door to residence. (5) `packages/wire/…/religion.wire.test.ts` with 26 pending
 steps. (6) Re-check list below. *Commit:* `plan(religion): W0 proofs`.
 
+> ✅ **W0 done (2026-12-28).** (1) **The binder takes it**: 28 lines, every sheet form and every form a sign, a sheet and a
+> notebook answer to today, bind through the real binder (`read-view.binder.test.ts`); D14 stands and nothing is re-planned.
+> Two edges to know in W2 and W3: an unquoted two-word name is a name and a place (`read city directory` asks `city` for
+> *directory*, where today's view hints at quoting), and an option takes **one** word, so `--find wyvern hide` binds `find: wyvern`
+> and `place: hide` (quote it, as every option in the game). (2) A book on a fixed open `Holder` is in `~reachable`; one in the next
+> room is not. (3) In W1's suites. (4) **The rack's door is the location graph**: a row's `seatIn` is a `fixture` edge
+> (`LocationGraphRegistry`), so what stands in a place loads with it. Nothing cites the rack and nothing need cite the shelf.
+> (5) `religion.dirty.wire.test.ts`, a pending `it.todo` to each step, which no gate refuses (it lands with W1, whose own steps it also holds).
+> (6) No sibling has merged; their refs were read. sweep-2 rewrites `findByKeyImpl` and adds `requireReadable`, neither of which
+> touches `readsRegardless`, where D4 lands; food-and-drink leaves `read.yaml` alone.
+
 **W1 — texts in the store.** D1–D7, D14. `text.yaml`; `DocumentKind` `readers`; `readsRegardless`; `Text.ts`
 (+ tests: layout arithmetic, numbers never move, every place form and refusal, a presented law, a translation's ids);
 `TextCatalogue`; `EditionRequest`/`EditionData` `turns`, `head`; `lint:texts` (`scripts/check-texts.ts`, a
