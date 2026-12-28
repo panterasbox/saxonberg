@@ -3432,6 +3432,7 @@ export class EmploymentLogic extends ApiLogic {
         const organization = await organizationAt(at);
         if (organization !== null && MixinApi.isOrganization(organization)) {
           const seat = organization.getPositions().find((p) => p.roll === group.path);
+          // (Always a roll of the organization's own: it is found by climbing FROM the group.)
           if (seat !== undefined) out.push({ organization: organization.getOrganizationPath(), position: seat.key });
         }
         break;

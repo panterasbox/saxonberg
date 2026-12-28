@@ -251,6 +251,9 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
       if (!Array.isArray(slice)) return;
       for (const entry of slice as ContactEntry[]) {
         if (!entry || typeof entry !== 'object') continue;
+        // ⭐ What does not fit is left behind, never thrown: this runs as a
+        // person walks out of a circle, and a full list must not keep them in.
+        if (this._contacts.length >= CONTACTS_MAX) return;
         this.addContact({ ...entry });
       }
     }

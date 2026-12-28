@@ -231,6 +231,11 @@ function headInsertIndex(
   return idx;
 }
 
+/** The longest group a notify rule names. */
+const RULE_REF_MAX = 500;
+/** The most notify rules one person keeps. */
+const RULES_MAX = 200;
+
 /**
  * Persist a (newly-built) rule into the store. A head-baseline reserved id
  * (`foes` / `friends`) being **materialized for the first time** is inserted
@@ -245,6 +250,11 @@ function storeMaterialized(
   viewer: Stuff,
   rule: NotifyRule,
 ): void {
+  // ⭐ Asked where a rule is STORED: ordering a rule nobody has set stores it
+  // too, and went round a limit asked only of `notify set`.
+  const rules = host.notifyRules();
+  if (rule.groupRef.length > RULE_REF_MAX) throw new Refusal('kept-too-long', { limit: RULE_REF_MAX });
+  if (rules.length >= RULES_MAX && !rules.some((r) => r.groupRef === rule.groupRef)) throw new Refusal('kept-full', { limit: RULES_MAX });
   const id = reservedIdOf(viewer, rule.groupRef);
   if (isHeadReserved(id)) {
     host.upsertNotifyRuleAt(rule, headInsertIndex(host, viewer, id));
@@ -368,11 +378,6 @@ function listRulesImpl(viewer: Stuff): NotifyRule[] {
   return effectiveRuleList(viewer).map((e) => e.rule);
 }
 
-/** The longest group a notify rule names. */
-const RULE_REF_MAX = 500;
-/** The most notify rules one person keeps. */
-const RULES_MAX = 200;
-
 /** See {@link SocialApi.setRule}. */
 function setRuleImpl(
   viewer: Stuff,
@@ -384,10 +389,7 @@ function setRuleImpl(
     return { rule, created: false };
   }
   const host: NotifyPolicy = viewer;
-  const rules = host.notifyRules();
-  const existing = rules.find((r) => r.groupRef === ref);
-  if (ref.length > RULE_REF_MAX) throw new Refusal('kept-too-long', { limit: RULE_REF_MAX });
-  if (existing === undefined && rules.length >= RULES_MAX) throw new Refusal('kept-full', { limit: RULES_MAX });
+  const existing = host.notifyRules().find((r) => r.groupRef === ref);
   const base = existing ?? defaultRuleFor(viewer, ref);
   const merged: NotifyRule = { ...base, ...patch, groupRef: ref };
   storeMaterialized(host, viewer, merged);

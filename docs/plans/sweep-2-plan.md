@@ -1251,6 +1251,11 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   body of record is (the founder's body in the world ended **every** permission asked in a circle), a committee's chart, a moderation seat, the press, a stream relay, whom somebody ignores, the owner's name on a thing. ⭐ And one the other
   way: one player in a circle ended every `goto` typed outside in the boundary's own error, because a search over rows asked the circle's room for its details before dropping it. A search leaves the other side out first now.
   ⚠ A circle's body carries no phone, so the wallet, the forums and a direct message answer *Nothing you carry reaches your line* in there: the shipped refusal, and a question for the owner whether it should carry one.
+- **D183 — !939's checks on this branch's paths (review).** *Rolls:* this branch reads them by three more routes than master. `seatsOf`, `seatHolders` (so the rosters, the floor's count and the vote) and the hire and its end all ask
+  `keepsRoll`; `membershipsOf` finds a seat by climbing from the group, so its answer is always the organization's own, and a test says so; the K9 keeper holds employment records and K16 the winners of elections, never a group's roll, and
+  `committeeMembersOf` names candidates `holdsAuthority` still decides. *Press:* the person-side `mayPublish` (Q8) says only whether you hold a position anywhere; publish, edit and retract each ask the release's own publisher. *Input:* a frame
+  is judged before it takes its turn in the socket's lane, so one held for an entry was judged already. ⭐ Two ways round: `notify` ordering a rule nobody had set stored it past both limits (master's too: the limit stands where a rule is stored
+  now), and a full contact list would have thrown on the way out of a circle and kept its owner in there (what does not fit is left behind).
 
 ## Host placement
 
@@ -1779,6 +1784,10 @@ of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
 
 
 2026-12-27, review — `3ce147b72a`: docs only (nine slates and the story bible), clean, no file of ours. No run for it.
+
+2026-12-28, review — a security hotfix (!939, `9359eccfd9`): merge commit `46f9f946af`, no conflict. Nineteen files changed on both sides; each read from both diffs, and every check found standing on the path that runs here (D183): the
+rolls an organization reads, the release a position may change, the house an opening advance goes to, a reissued card, a record too large to keep, sealed template values, the code tree's unserved files, and the limits on what a
+caller sends. Its own tests pass here. Two ways round a limit closed, one of them master's too.
 
 ## Drive record
 

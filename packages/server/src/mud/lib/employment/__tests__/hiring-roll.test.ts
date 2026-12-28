@@ -22,6 +22,7 @@ import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { PlayerApi } from '../../../api/player';
 import { GroupApi } from '../../../api/group';
+import { Template } from '../../stuff/Template';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
@@ -125,6 +126,18 @@ afterEach(() => {
 });
 
 describe('an organization writes only the rolls under its own path', () => {
+  it('⭐ …nor is a foreign roll read from the person\'s side: what they are on is found by climbing from the group', async () => {
+    vi.spyOn(Template, 'findByPath').mockImplementation((async (path: string) => (path === GUILD ? {} : null)) as never);
+    vi.spyOn(StuffApi, 'classForRef').mockResolvedValue(OrganizationRow as never);
+    const foreign = '/platform/groups/wizards';
+    vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([{ path: ROLL, members: [IFFY] }, { path: foreign, members: [IFFY] }] as never);
+    const seat = { key: 'member', label: 'a member', noun: 'member', wageRate: 0, membership: true };
+    guild.positions = [{ ...seat, roll: ROLL }] as never;
+    expect(await iffy.getMemberships()).toEqual([{ organization: GUILD, position: 'member' }]);
+    guild.positions = [{ ...seat, roll: foreign }] as never;
+    expect(await iffy.getMemberships()).toEqual([]);
+  });
+
   it.each(['/platform/groups/wizards', '/stuff/idea/Organization/test-roll-guild-two/members', `${GUILD}/../elsewhere`, GUILD])(
     '⭐ a seat naming %s admits nobody and strikes nobody',
     async (foreign) => {

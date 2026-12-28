@@ -647,7 +647,7 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   `standing`, `analyze` and the rest, read across where the answer stands in
   the field. What would change the world outside is refused with one line,
   *That belongs to the world outside this circle. Step out to do it.*
-  (`reasons/command/inside-circle`): `CommandLogic.reportFailure` words the
+  (`reasons/sandbox/inside-circle`): `CommandLogic.reportFailure` words the
   boundary's denial and a refused collection's write that way, so no verb
   needs a line of its own and nobody reads a security error. The receipt
   still says which walk reached across. `packages/wire/tests/circle.dirty`
