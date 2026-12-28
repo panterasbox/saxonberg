@@ -717,6 +717,29 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
   before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
 - **It opens the last book:** they have tried everything, and they follow her goats.
 
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 3 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Queen Adah had a steward named Shebna, a lizardfolk, who stood at the gate with a ladle and measured out the
+> light, one bucket to each house.
+> **2** Shebna had a heavy hand. If someone was cold he gave them a bucket and a little more. If they had been good to
+> him, he gave them two.
+> **3** "He is the only one at that gate with a heart," the people said, and they brought him pies.
+> **4** It was not his light.
+> **5** At the end of the year the queen sat down and did the count, and she was four hundred buckets short.
+> **6** She sent for Shebna. "How many have you given away?" she said. He had kept a list, because he was proud of it.
+> "Forty," said Shebna.
+> **7** "Then where are the other three hundred and sixty?" "I don't know," he said. "If I were you, I would find out."
+> **8** But no one believed him, because he was a thief. He was a thief, and it was true.
+> **9** They put him out of his place. The people who had brought him pies said that they had always wondered about him.
+> **10** He went home down the hill, below the cistern wall. The grass there was very green. He noticed this, but no one
+> was asking him anything now.
+> **11** The next year a man stood at the gate who measured exactly, and the queen was three hundred and sixty buckets
+> short. So they looked for another thief.
+> **12** The year after that the cistern was full, and everyone was very pleased, and no one counted it again.
+
+- **Trope:** *The Unjust Steward*. Verse 12 hands on to chapter 4, verse 5: it is full because the golems now make two
+  trips a night.
+
 ### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 4 **[APPROVED 2026-12-27: the owner, "save it"]**
 
 > **1** In the days of Queen Adah there was a troll named Huldah, who kept goats on the slope below the cistern.

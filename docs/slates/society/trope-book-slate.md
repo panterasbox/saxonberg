@@ -65,8 +65,9 @@ a third.
 *Somebody is generous with what belongs to someone else.*
 - **Heard before:** Luke 16:1–9 · the bartender with the heavy hand.
 - **The choice:** whose pocket the kindness comes out of.
-- **How it ends:** caught · paid back quietly · the owner finds out and laughs · nobody ever knows.
-- **Told in:** nothing yet.
+- **How it ends:** caught · paid back quietly · the owner finds out and laughs · nobody ever knows · **nobody believes your
+  count afterward**.
+- **Told in:** Prophets 3.
 - **Can the game see it? Not yet.** It could once drinks are really poured by hand
   ([daves-bar-slate](../world/daves-bar-slate.md) § 14).
 
