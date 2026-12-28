@@ -671,7 +671,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
       await advanceWorldClock('4 hours');
       heard += await sailor.listen(7_000).catch(() => '');
       if (/You raise Waponi Woo/.test(heard)) break;
-      const horizon = await run(sailor, 'look horizon').then((r) => r.said());
+      const horizon = await run(sailor, 'query ~horizon').then((r) => r.said());
       // ⚠ KEEP what the read says, never drain it: reading the horizon is
       // what settles the voyage, so the arrival ("You raise Waponi Woo")
       // fires DURING this read — a drain here threw it away (drive 18).
