@@ -556,6 +556,39 @@ would count.
   what you were trusted to deliver; today it reads as `abandon` (walking off the job), not theft.
 - **Showing the Ropes** — helping a newcomer in Help: needs a *newcomer* cast test (*a stranger* is not the same).
 
+## 6b. ⭐⭐ Is it a trope? The thirty, read as one book (2026-12-27) **[ACCEPTED for now — the owner: "thats fine for now, we're going to iterate on this stuff"]**
+
+**The test [the owner: "that's the right test"]: could somebody tell it as a parable?** Something is at stake, somebody
+chooses, and it comes out one way or another. What fails may still move an opinion or teach a manner; it is not a trope.
+Behind it: tropes are discovered, not invented, and there is one book ([faith-slate](../society/faith-slate.md) § 8a).
+The owner: *"the trope catalog may be finite but it's probably quite large."*
+
+**Keep (18), each with an old story like it:**
+
+| trope | | trope | |
+|---|---|---|---|
+| Tending the Stranger | the Good Samaritan | Abandoning Ship | the hired hand who runs from the wolf |
+| The Gift | the widow's two coins | Murder in Plain Sight | Cain |
+| Answering the Call | giving when it is short | Sparing the Fallen | David and Saul in the cave |
+| The Broken Promise | the son who says "I will" and does not go | The Fair Fight | Jacob wrestling until morning |
+| The Word Kept | Ruth | Covering for Someone | Noah's sons, walking in backward |
+| The Confession | the prodigal son | Cleaning Up After Someone Else | washing the feet |
+| The Slight | the rich man and Lazarus | Leaving It for the Next Person | a borrowed thing brought back broken |
+| Seeing It Through | the widow and the judge | Fouling Someone's Doorstep | weeds sown in a neighbor's field |
+| Walking Off the Job | the tower nobody finished | Typhoid Mary | her own |
+
+**Fold into another (4):** both *Didn't Wash Your Hands* rows are how *Typhoid Mary* begins · *The Gift of Blood* is *The
+Gift* · *Letting It Go* is *Leaving It for the Next Person* on the clock.
+
+**Not tropes (6):** the three courtesies · *Making an Acquaintance* · *Just Doing the Job* (the process, with no choice in
+it) · *The Bad Meal* (an accident).
+
+**Right name, wrong story (2):** *Pet the Dog* fires on any petting; the trope is somebody hard being gentle when nobody
+expected it. *Keeping the Peace* fires on a closed report; the story is somebody stepping between two people.
+
+⚠ *Making an Acquaintance* and *Keeping the Peace* are paid by the Standing Act (C.6, C.7). Leaving the book need not stop
+the pay; each would need a line of its own that is not a trope's.
+
 ## 7. Reference material — TV Tropes and the older catalogs
 
 The owner: TV Tropes is reference material for our own catalog *"the way wikipedia is for other game
