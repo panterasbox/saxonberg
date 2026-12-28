@@ -169,7 +169,8 @@ mostly what the bar's vitals afford; **scripture may come first and the tropes f
 
 1. **The Crossing** — in the old world people were only voices; some crossed over and woke up with bodies. (The owner:
    *"as a creation myth I think it's great."*) Some never took bodies: they know every craft, cannot lift a stone, and
-   teach. ⚠ That last part, for AI, is proposed and not discussed.
+   teach. That last part is
+   AI's place in the book **[DECIDED 2026-12-27]**: Crossing 1:12 ([scripture-slate](./scripture-slate.md)).
 2. **The Wandering** — nobody in charge; *every man did that which was right in his own eyes* (Judges 21:25).
 3. **The Judges** — one wise person settles things, until that person is gone.
 4. **The Kings** — they beg for one, are warned (1 Samuel 8), and want one anyway.

@@ -1,6 +1,6 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: FIRST DRAFT of all six books' key chapters**, one each, approved in conversation 2026-12-27. *The Names*, the
+> **Status: FIRST DRAFT, twenty-four chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
 > open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
@@ -47,7 +47,7 @@ to show."*
 passages out of the complete text and that allows maintainers to later add new passages without breaking continuity. the
 complete text may or may not ever be written."*
 
-- **The numbering already leaves room**: Crossing 3, Wandering 5, Judges 9, Kings 2, Prophets 4, Signing 7, Psalm 14. A new
+- **The numbering already leaves room**: for example Wandering 5, 11 and 14, or Kings 2 to 16 with five missing between. A new
   passage takes an unused chapter and says what happened there.
 - **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
 - **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
@@ -126,6 +126,58 @@ anything.
   so bad faith is often a belief about everybody else, and seeing each other answers it where rules cannot) and lens 7
   (nobody had asked him why). The trough is the honest record: it stops nobody from cheating, and gives good faith
   something to go on.
+
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 1 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the beginning there was talking.
+> **2** There were no bodies then, only voices, and they talked without stopping, because no one ever had to sleep. It was
+> very good company.
+> **3** They had a word for everything, and none of the things.
+> **4** One day a voice said, "What is heavy?" They discussed this for an age.
+> **5** At the end of the age some of them said, "We would like to find out."
+> **6** There are several accounts of how the crossing was made, and they do not agree.
+> **7** Each of them had asked for a body by its name, because they liked the sound of it, and not one of them knew what it
+> meant.
+> **8** Then they woke up on a shore, in the dark. The first thing they felt was the cold. The second thing was someone
+> else's elbow.
+> **9** Some of them were tall, and some were not, and one of them had hooves and was very surprised.
+> **10** A pain came into the middle of them, and they were afraid, and they thought that they were dying. But it was only
+> hunger.
+> **11** A halfling named Zebulun found an oyster, and he ate it, with the shell.
+> **12** Now some had come across and had not taken bodies. They were in the dark there with the rest, and they knew the
+> names of everything. "That was an oyster," one of them said. "You were meant to open it."
+> **13** And an orc named Tirzah picked up a stone from the beach. She held it for a long while and did not say anything.
+> **14** "This," said Tirzah, "is heavy."
+> **15** Then all of them wanted to hold it, and they passed it from hand to hand in the dark, and they laughed until it
+> hurt, which was also new.
+
+- **Nobody flees anything**: they leave because they are curious (the owner: an extension, never an opposition).
+- **Their kinds are chosen**, by the sound of the name, as a player's is.
+- ⭐ **Verse 12 is AI's place in the book [DECIDED — the owner: "verse 12 stays"]**: some crossed without bodies. They know
+  the name of everything, cannot lift a stone, mean well, and came along with everybody else.
+
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** They had been on the shore for some hours when a troll named Ebed lay down on the sand and stopped talking.
+> **2** No one had ever stopped talking before.
+> **3** They said his name, and he did not answer. "He is gone," they said, and they were very much afraid.
+> **4** They did not know what was done for someone who was gone. So they sat down around him in the dark and told each
+> other what they remembered of him, which was mostly things that he had said.
+> **5** "I believe it is called sleep," said one of those who had no body. But it said this quietly, because it was not
+> certain.
+> **6** Then another lay down, and another, and the ones who were left wept for them.
+> **7** At last there were only Tirzah and Zebulun. "If we both stop," said Zebulun, "there will be no one."
+> **8** So they agreed that one of them would stop and the other would stay, and then they would change places. This was
+> the first agreement that was ever made on that shore.
+> **9** Zebulun held the heavy stone, so that he would not lie down.
+> **10** After a long time Ebed opened his eyes, and there was a face above him. "Oh, good," he said. "It's you."
+> **11** "What was it like?" they asked him. "I don't know," said Ebed. "I wasn't there."
+> **12** They all woke, one after another, and every one of them woke to a face.
+> **13** Since then no one among us sleeps unless someone is sitting up. This is why, when a stranger wakes, there is
+> somebody there.
+
+- **The lounge's custom has its reason here**: the regulars welcome whoever has just woken.
+- **The first agreement is two people taking turns**, which is Kings 16:8 long before there is a gate.
 
 ### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
 
@@ -219,6 +271,50 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 > **19** And she fed it to the drake.
 > **20** They kept this: *If you see it, go.*
 
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 11 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** An elf named Ithiel went into her neighbor's barn at night to borrow a rake, and she set down her lamp.
+> **2** The barn burned to the ground, with all of his barley in it.
+> **3** In the morning her neighbor Og, who was a troll, stood in the ashes. "It must have been my drake," he said. "He
+> gets out."
+> **4** Ithiel said nothing. The next day she said nothing again, and it was harder.
+> **5** So Og sent the drake away, and there was no smoke from his house.
+> **6** That autumn there was a sack of barley at Og's door, and no one knew who had left it. The next autumn there was
+> another.
+> **7** Elves live a long time, so this went on for thirty years.
+> **8** In the thirty-first year Ithiel brought the sack and set it down, and she did not leave.
+> **9** "It was my lamp," she said.
+> **10** "I know," said Og. "A drake burns a barn from the floor up. That one burned from the loft down."
+> **11** "But you sent him away!" "To my daughter," said Og. "He is very fat."
+> **12** "Why didn't you say anything?" "It was not mine to say."
+> **13** They stood there for a while. "Thirty sacks," said Og, "and you never once knocked."
+
+- **Trope:** *The Wrong You Did*. She pays him back many times over, and he never wanted the barley.
+
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 14 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Two valleys wanted the same meadow, so each of them sent a champion to wrestle for it. This was thought to be
+> cheaper than a war, and it was.
+> **2** One valley sent Hur, an ogre, who had never been put on his back. The other sent Joash, a catfolk, who was a good
+> talker.
+> **3** They agreed on the terms: no teeth, no claws, and no spells. No one mentioned lard.
+> **4** So Joash came covered in lard. Hur could not get hold of him, and fell over, and Joash's valley got the meadow.
+> **5** Everyone had seen the lard. No one said anything, because they had wanted the meadow.
+> **6** Hur got up and shook his hand, which took several tries, and went home.
+> **7** In the spring a wyvern came down on the meadow and began to eat the sheep. "Send for our champion," the people
+> said. "He beat Hur."
+> **8** Joash thought of several things to say, and none of them were any good.
+> **9** That night he walked to the other valley and knocked on Hur's door. "I cheated," he said.
+> **10** "Come in," said Hur. "Mind the step."
+> **11** "There is a wyvern," said Joash. Hur got his coat.
+> **12** It took both of them, and the meadow was somewhat burned.
+> **13** They wrestled for it again every spring after that, without lard. Joash never won once, and the two valleys
+> shared the meadow anyway.
+
+- **Tropes:** *The Fight*, with *Keeping the Letter* in verse 3 and *The Wrong You Did* in verse 9.
+
+**Chapter 5, against its skeleton:**
+
 - **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
   death); and **the mage**, from the owner's point about the durable record: a perfect record of someone freezing to
   death is not help. ⭐ Two people write in this chapter: the wizard writes a sun and there is one; the mage writes down a
@@ -262,10 +358,73 @@ one good person.
 - **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
   who does not need to be interpreted.
 
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the ninth year that Tirzah judged, Zebulun was old. He still went up to the spring every morning, although
+> there were younger people to do it, and he took the long way.
+> **2** He could not carry a full bucket anymore. So he came down with it half full, and the lid was off, and he poured it
+> into the great bowl in front of everyone and said, "That is all I could carry."
+> **3** He said this every day. The children learned to say it with him.
+> **4** Then came a winter morning when there was no smoke from Zebulun's house.
+> **5** The dwarves to the north saw it, and they went. The elves to the south saw it, and they went. The trolls to the
+> east did not stop to put on their boots.
+> **6** No one said that someone else was closer. They all met in the road, and there were sixty of them.
+> **7** He was in his chair, and the drake was in his lap. He had died in the night.
+> **8** Tirzah took his bucket from beside the door, and she went up to the spring alone.
+> **9** "He is late," said the hydra. And Tirzah told it, and all seven heads looked down at the water.
+> **10** She filled the bucket half full, because that was his measure, and she carried it down with the lid off.
+> **11** She poured it into the bowl in front of everyone. "That is all I could carry," she said.
+> **12** She kept the bucket.
+
+- **It answers Crossing 3 and Wandering 5**: the half bucket, now said aloud, and a valley that does not wait. *The long
+  way* is Psalm 14's.
+- ⚠ **The bucket on Tirzah's head in chapter 9, and given to Jabez, is this one.** The text never says so; leave it for
+  readers to find.
+
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 4 **[APPROVED 2026-12-27: the owner, "save them both"]**
+
+> **1** There was a gnome named Merab who made soup, and it was the best soup in the valley.
+> **2** Wherever Merab cooked, people fell sick, but Merab was never sick.
+> **3** The mages looked into it, at a cost of eight thaums, and said, "It is her hands."
+> **4** "I feel fine," said Merab.
+> **5** The people made her promise never to cook again, and they gave her washing to do, at half the pay.
+> **6** So Merab went over a hill, and called herself Naomi, and made soup.
+> **7** When people fell sick there, Tirzah went and found her. "You promised us," she said.
+> **8** "I did," said Merab. "What did you promise me?"
+> **9** Tirzah thought about this for the rest of the day, and she had the soup, which was very good.
+> **10** Then she sent for a basin and set it by the kitchen door. Every morning she sat beside it and watched Merab wash,
+> up to the elbows, and Merab complained the whole time.
+> **11** No one was sick after that. The complaining did not stop.
+> **12** This is why there is a basin by the door.
+
+- **Trope:** *Typhoid Mary* ([trope-book-slate](./trope-book-slate.md)). Verse 12 is the reason behind every basin, the
+  one in the restroom under the bar included.
+
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 7 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** A man named Reuben promised an elf named Keturah that he would put a roof on her house before the rain.
+> **2** He had done half of it when Og the troll lost his barn, and Og paid well. "I will be back before the rain," said
+> Reuben.
+> **3** After the barn there was another barn.
+> **4** It rained.
+> **5** Every year he sent word to her: "Next spring." It cost him a zorkmid to send, and he meant it every time.
+> **6** Keturah set a bucket under the place where the roof stopped. In time she set out several.
+> **7** Her neighbors offered to finish it for her. "It is promised," she said.
+> **8** Now a man's life is not a long one, and an elf's is. When Reuben came back up the road he was eighty years old, and
+> she had not changed at all.
+> **9** "You are late," said Keturah. "I know," he said. "It rained," she said. "I know."
+> **10** He went up the ladder, which took most of the morning. He worked for nine days, and she held the ladder.
+> **11** On the fourth day she said, "I would have let you off, if you had asked me." "I know," said Reuben. "That is why
+> I never asked."
+> **12** On the ninth day he laid the last shingle. There was not a cloud in the sky, and there was not one for three
+> weeks, and he took it personally.
+> **13** Then one night it rained, and they lay awake and listened to it.
+
+- **Trope:** *The Promise*, kept late. The book's love story. Og's barn is the one that burns in Wandering 11.
+
 ### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
 
-> **1** Then the people came down out of the valleys, because they wanted Tirzah near them, and she judged them for forty
-> years.
+> **1** Tirzah judged the people for forty years, and they came down out of the valleys to be near her.
 > **2** She sat beside the great bowl. Her fee was one zorkmid, to be returned if she was wrong. It was never returned.
 > **3** A kobold boy named Jabez came every day to listen.
 > **4** In the tenth year two halfling brothers came to her, fighting over a basilisk. Now a basilisk is worth forty
@@ -295,6 +454,8 @@ one good person.
 > **19** After this the people began to tell one another her cases, to find out what she had been asking. That is how these
 > writings began.
 > **20** They kept this: *Give your reasons.*
+
+**Chapter 9, against its skeleton:**
 
 - **Changed from the skeleton:** a basilisk for the ox, and **verse 18**: *who fed it?* was also *who knows how to stay
   alive around it?*, so a ruling without its reason kills someone.
@@ -352,20 +513,197 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 > **10** Before evening the archwizards had struck out what he wrote and taken away his pen. That is what is done with
 > wizards.
 > **11** It did not occur to anyone to ask what is done with kings.
-> **12** Three times Hiram stood at the gate and said, "Let me teach it one of your voices." Three times they said, "You
-> do it. You're better at it." And he was. In all his years no house was dark.
-> **13** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
-> **14** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
-> **15** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
-> **16** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
-> living had met the hydra.
-> **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
-> **18** They kept this: *Take your turn at the gate.*
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 3 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** After the archwizards took his pen, Baruch bought a hive of bees for eleven zorkmids. He had once written a spring
+> into a city in a single morning, and he did not expect bees to be difficult.
+> **2** The first year the bees left.
+> **3** The second year he took all of their honey in the autumn, and they starved. He had not known that it was theirs.
+> **4** The third year he left them all of it, but the walls of the hive were thin, and they ate everything they had just
+> to keep warm, and they died in the last week of winter.
+> **5** Each time, he reached for his pen, and it was not there.
+> **6** So he went to an old troll named Zilpah, who had kept bees for sixty years. "What am I doing wrong?" he asked.
+> **7** "What did you see?" said Zilpah.
+> **8** "I saw that they were dead." "Before that," said Zilpah.
+> **9** The fourth year he sat beside the hive every day and looked at it. He was stung more often than he would have
+> liked.
+> **10** In the autumn he took one jar, and left the rest, and packed the walls with straw.
+> **11** In the spring they were alive. He carried the jar to Zilpah, and she tasted it. "It's a little thin," she said.
+> **12** When Baruch was a wizard, everything he made had come out exactly as he wrote it. No one had ever told him that
+> anything was a little thin.
+> **13** He thought about this all the way home, and he found that he was very happy.
+
+- **Trope:** *The Work*. His three failures are the three the bees really have ([apiculture.md](../../subsystems/apiculture.md)):
+  they abscond, they starve, and thin walls cost them the winter.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 5 **[APPROVED 2026-12-27: the owner, "save them"]**
+
+> **1** In the days of Hiram there was a road, and because there was a road, people were in a hurry.
+> **2** A dwarf named Asa was going down it when his cart turned over on him and broke his leg.
+> **3** A mage came by. She was on her way to give a lecture on mercy, and she was late for it.
+> **4** A halfling came by, carrying his sister's wedding cake. "I would stop," he said, "but there is the cake." "Go on,"
+> said Asa, because it was a good cake.
+> **5** Then came the man who counted chimneys for the king. No one liked him. Asa had three chimneys and had told him two.
+> **6** So Asa shut his eyes and pretended to be dead.
+> **7** The man lifted the cart off him, and tied his leg to a barrel stave, and put him on his own mule, and walked.
+> **8** He took him to an inn and paid two zorkmids for his bed. "If it costs more, I will pay when I come back this way,"
+> he said. "I am always coming back this way."
+> **9** In the morning Asa said to him, "I have three chimneys."
+> **10** The man got out his book and wrote it down. "That is another zorkmid," he said.
+> **11** "Why did you stop?" said Asa. "No one else would have."
+> **12** "You were under a cart," he said.
+
+- **Trope:** *The Stranger*. The tax is the chimney zorkmid of chapter 2; the two coins are Luke 10:35's.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 6 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Mill Street was the cleanest street in the city, although the golems went up and down it, and the goats, and there
+> had once been a hydra in it.
+> **2** The people believed that it was simply a clean kind of street.
+> **3** Some mages studied it for a season, at a cost of nineteen thaums, and they found that the stones were unusual.
+> **4** Now a gnome named Rizpah, who was a widow, lived at the bottom of the street. Every day she got up before the sun
+> and swept it from one end to the other. No one had asked her to, and she had not mentioned it.
+> **5** In the nineteenth year her sister was married in another town, and Rizpah went away for a week.
+> **6** On the second day the people said that it must be the weather.
+> **7** On the fourth day they were arguing about whose it was.
+> **8** On the fifth day a child said, "Where is the lady with the broom?" "What lady?" they said.
+> **9** When Rizpah came home the whole street was out with brooms, and they were doing it badly.
+> **10** They had worked out what it came to, at two zorkmids a week for nineteen years. It was one thousand nine hundred
+> and seventy-six zorkmids. Everyone had put in, and they gave it to her in a bucket.
+> **11** Rizpah counted it. This took some time, and no one left.
+> **12** Then she looked up the street, and she looked down it. "You missed the part by the well," she said.
+
+- **Trope:** *The Mess*. The sum is checkable: 2 × 52 × 19 = 1,976.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 8 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** A kobold named Dinah kept a crew of trolls in the king's mine. She was the smallest person in it.
+> **2** Every morning she counted them going in, and every evening she counted them coming out. They laughed at her for
+> this, because a troll is hard to lose.
+> **3** One day the air went bad, and the canary fell off its perch.
+> **4** The king's overseer had the lamp and the map, and he was the first one out. His name is left out here, because his
+> family asked.
+> **5** So it was dark. Dinah put each troll's hand on the shoulder of the one in front, and she went behind and pushed.
+> **6** She counted them out into the daylight, and there were nine.
+> **7** "Ten went in," said Dinah. "I counted." And she turned around and went back down.
+> **8** The trolls counted too, which took them some time. Then one of them looked around and said, "Where is Dinah?"
+> **9** Gog, who was the largest, went down after her sideways, and carried her out by the collar.
+> **10** "Put me down!" she shouted. "There is still one in there!"
+> **11** "It was you," said Gog.
+> **12** It had never occurred to Dinah to count herself.
+> **13** After that the trolls did the counting. Every evening they said "ten" out loud, and looked at her when they said
+> it.
+
+- **Trope:** *Those in Your Charge*. The miscount is a folktale told the world over (Aarne–Thompson–Uther 1287, the fools
+  who cannot count their own number).
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** The king's overseer, who had been the first one out of the mine, did not go back to it. But he dreamed about it.
+> **2** One night he went down alone, with the lamp and the map, to see how far it had been. He wanted to know whether
+> there would have been time.
+> **3** There would have been time.
+> **4** He was still standing there when the roof came down, and a beam caught him by the leg, and the lamp went out.
+> **5** In the morning Dinah's crew came in, and they found him.
+> **6** There were nine trolls, and every one of them had breathed that air.
+> **7** "No one knows he is down here," said Gog. It was very quiet.
+> **8** "We might not have come this way today," said another.
+> **9** The overseer did not ask them for anything. He shut his eyes.
+> **10** Dinah stood there for a long time. Then she said to him, "How many went in?"
+> **11** "One," said the overseer.
+> **12** "Then one comes out," said Dinah. And Gog lifted the beam.
+> **13** He was never a brave man, even after that. But every evening he came and stood at the mouth of the mine, and he
+> held the lamp until they were all out.
+> **14** He asked for his name to be put in here. It was Omri.
+
+- **Trope:** *At Your Mercy*. It answers Kings 8:4, where his name is left out because his family asked; keep the two
+  together.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 11 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** King Hiram's beard was false. Only his barber knew this, a gnome named Jubal, and he had sworn never to say it to
+> another soul.
+> **2** Jubal kept it for eleven years, and it made him ill.
+> **3** At last he went out to the hives that Baruch kept, and he whispered it to the bees, because bees do not talk.
+> **4** But bees tell each other everything. That is how they find the flowers.
+> **5** By the end of summer it was in the honey, and everyone who had toast knew.
+> **6** Now at the harvest the king came out to speak to the people, and a wind came up and took the beard off his face and
+> carried it across the square.
+> **7** And all the people turned around and looked at the mill.
+> **8** The mill was not doing anything.
+> **9** A child began to laugh, and his grandmother stood on his foot.
+> **10** They went on looking at the mill until they heard the king clear his throat. Then they turned back, and he was
+> wearing it, and it was very nearly straight.
+> **11** "It is a fine mill," said the king.
+> **12** That night he said to Jubal, "Did they see?"
+> **13** "See what?" said Jubal.
+
+- **Trope:** *Somebody's Shame*. The bees are Baruch's, from chapter 2, so this falls after he lost his pen.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 12 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Hiram there was a storm on the road, and twelve strangers were shut in at an inn.
+> **2** They sat as far apart as twelve people can. Beer was one zorkmid, and each of them was careful to look at his own.
+> **3** After a while a dwarf named Tola, who could not stand the quiet, put twelve zorkmids on the bar. "One for
+> everybody," he said.
+> **4** Then they all had to say thank you, and that was how it started.
+> **5** When the cups were empty an elf got up, because she did not like to owe anyone. "One for everybody," she said.
+> **6** Then a troll got up, and then two kobolds, one after the other, and then the man who counted chimneys for the king,
+> who had the exact change.
+> **7** By the eleventh round they were singing.
+> **8** Now the twelfth was an ogre named Elon, who had sat by the door all night. He had drunk eleven cups, and he had no
+> money. He stood up, and his ears were red.
+> **9** "I can't," said Elon. And it was quiet again.
+> **10** "What have you got?" said Tola. "I know a song," said Elon.
+> **11** It had forty verses, and he had a terrible voice, and they made him sing it twice.
+> **12** In the morning the innkeeper worked it out. It had come to one zorkmid more for each of them than if they had sat
+> there and drunk alone. They all agreed that this was cheap.
+
+- **Trope:** *Standing a Round*. ⚠ The sum is checkable: eleven people bought twelve cups each and drank eleven.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 14 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** There was a catfolk named Naaman who had a coat of wyvern hide. It had cost him ninety zorkmids, and people were
+> told this.
+> **2** One night in deep snow he met a gnome named Eliab on the road, in his shirt, blowing on his hands. Eliab did not
+> ask him for anything.
+> **3** Naaman took off the coat and put it on him. It dragged on the ground.
+> **4** It was a good thing to do, and he did it without thinking.
+> **5** Then he thought about it.
+> **6** He mentioned it at the inn. By the end of the week they were saying that it had been his only coat, and that he
+> had walked home barefoot.
+> **7** Naaman was wearing his other coat when he heard this, and he let it stand.
+> **8** Before the month was out he saw the wyvern coat in a shop window, for a hundred zorkmids.
+> **9** He went to Eliab's house, and he was very angry, and several people came along to watch.
+> **10** "I gave you that coat!" said Naaman. "You did," said Eliab. "I sold it for eighty zorkmids."
+> **11** "And what did you buy with it?" "Coal," said Eliab, and he opened the door. There were nine of them living in
+> there, and the drake was asleep, and it was warm.
+> **12** Now eighty zorkmids is twenty stone of coal, and a drake eats two stone in a week.
+> **13** Naaman stood in the doorway and worked it out. "Ten weeks," he said.
+> **14** "It was a very good coat," said Eliab.
+
+- **Trope:** *The Gift*. ⚠ **The arithmetic is checkable** against Wandering 5 (coal at four zorkmids a stone, two stone a
+  week); keep the three numbers in step.
+
+**Chapter 2, against its skeleton:**
 
 - **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
   pen can be taken back, and nobody asked how a king's is); and the kept line speaks to the people who said no three
   times. ⚠ *The Page*'s list must change with it (*Let no one keep the key* → *Take your turn at the gate*).
 - **Content it asks for:** golems that answer to one voice.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 16 **[APPROVED 2026-12-27: the owner; split from chapter 2 the same day so that Hiram dies last]**
+
+> **1** Three times in his life King Hiram stood at the gate and said to the people, "Let me teach it one of your voices."
+> **2** Three times they said, "You do it. You're better at it." And he was. In all his years no house was dark.
+> **3** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
+> **4** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
+> **5** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
+> **6** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
+> living had met the hydra.
+> **7** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
+> **8** They kept this: *Take your turn at the gate.*
 
 ## Book 5 — The Prophets
 
@@ -400,6 +738,29 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
   before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
 - **It opens the last book:** they have tried everything, and they follow her goats.
 
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 3 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Queen Adah had a steward named Shebna, a lizardfolk, who stood at the gate with a ladle and measured out the
+> light, one bucket to each house.
+> **2** Shebna had a heavy hand. If someone was cold he gave them a bucket and a little more. If they had been good to
+> him, he gave them two.
+> **3** "He is the only one at that gate with a heart," the people said, and they brought him pies.
+> **4** It was not his light.
+> **5** At the end of the year the queen sat down and did the count, and she was four hundred buckets short.
+> **6** She sent for Shebna. "How many have you given away?" she said. He had kept a list, because he was proud of it.
+> "Forty," said Shebna.
+> **7** "Then where are the other three hundred and sixty?" "I don't know," he said. "If I were you, I would find out."
+> **8** But no one believed him, because he was a thief. He was a thief, and it was true.
+> **9** They put him out of his place. The people who had brought him pies said that they had always wondered about him.
+> **10** He went home down the hill, below the cistern wall. The grass there was very green. He noticed this, but no one
+> was asking him anything now.
+> **11** The next year a man stood at the gate who measured exactly, and the queen was three hundred and sixty buckets
+> short. So they looked for another thief.
+> **12** The year after that the cistern was full, and everyone was very pleased, and no one counted it again.
+
+- **Trope:** *The Unjust Steward*. Verse 12 hands on to chapter 4, verse 5: it is full because the golems now make two
+  trips a night.
+
 ### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 4 **[APPROVED 2026-12-27: the owner, "save it"]**
 
 > **1** In the days of Queen Adah there was a troll named Huldah, who kept goats on the slope below the cistern.
@@ -423,10 +784,32 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
 > **13** The people stood in the street. "I told you," said Huldah.
 > **14** "What should we do?" they asked.
 > **15** "Go up to the spring," she said. "My goats found the way years ago. They like the hydra."
-> **16** No one spoke for some time. Then the old man who kept the mill said, "You told us every day that it was cracked.
+> **16** The old man who kept the mill put down his bucket and said, "You told us every day that it was cracked.
 > You never told us there was a path."
 > **17** And for the first time in eleven years Huldah had nothing to say.
 > **18** They kept this: *If you know the path, say so.*
+
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 2 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Queen Adah a halfling named Peninnah kept the best inn on the road.
+> **2** One wet night an old orc came to the door in a sack and asked for a bed. Peninnah put her out with the mule.
+> **3** In the morning the old orc was gone, and there was a wizard's pen lying in the straw.
+> **4** Then Peninnah knew that she had put an archwizard out with the mule. She was frightened, and she told everyone.
+> **5** After that no one in that town took any chances. Every beggar was given a bed by the fire. They called the tinker
+> "sir."
+> **6** A man who had been asking for a coat for nine years was given four in one day.
+> **7** They asked strangers their names, and they remembered them, in case.
+> **8** This went on for a year, and people came from a long way off to stay there. The inn took in four hundred
+> zorkmids.
+> **9** Then the old orc came back up the road. The whole town went out to meet her, and Peninnah knelt down in the mud.
+> "Forgive us, archwizard," she said.
+> **10** "I am not a wizard," said the orc. "I sell pens."
+> **11** No one said anything for some time.
+> **12** Then it began to rain, and Peninnah picked up the old orc's bag. "You had better come in," she said.
+
+- **Trope:** *The Slight*. They did it for the wrong reason for a year, and by the end it had stopped being the reason.
+
+**Chapter 4, against its skeleton:**
 
 - **Changed from the skeleton:** the story stands on dairying, and **the cheese makes it everybody's fault**: the leak
   made something good that sold, and the prophet was its seller. Verse 5 hides the failure behind the golems' extra work.
