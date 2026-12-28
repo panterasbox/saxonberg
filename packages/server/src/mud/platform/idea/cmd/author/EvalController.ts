@@ -32,7 +32,6 @@ import { Refusal } from '../../../../lib/errors';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import { StuffApi } from '../../../../api/stuff';
 import type { MqlManyResult } from '../../../../api/mql';
 import EvalScript from '../../EvalScript';
 import { ScriptApi } from '../../../../api/script';
@@ -170,27 +169,14 @@ export default class EvalController extends CommandController<EvalModel> {
       Number.isFinite(setting) && setting > 0 ? setting : EvalScript.DEFAULT_TIMEOUT_MS;
     let missingPrior = false;
 
-    await inJurisdiction(async () => {
-      let evalStuff: EvalScript;
-      if (model.expr) {
-        // New code → replace the singleton. The mint lives behind
-        // `ScriptApi` because the identity stamp it performs
-        // (`setTemplatePath`, so MQL's path atom can address the
-        // scratch) is `ApiOnly`-gated — a controller doing it itself
-        // dies on the gate, which is exactly how `eval <code>` was
-        // failing.
-        evalStuff = await ScriptApi.mintEvalScratch(
-          singletonPath,
-          model.expr,
-        );
-      } else {
-        const existing =
-          StuffApi.findByTemplatePath<EvalScript>(singletonPath);
-        if (!existing) {
-          missingPrior = true;
-          return;
-        }
-        evalStuff = existing;
+    // New code replaces the land's scratch; none re-runs it. Behind
+    // `ScriptApi` because the identity stamp (so MQL's path atom can address
+    // the scratch) is `ApiOnly`-gated, and because two people here at once
+    // take turns.
+    await inJurisdiction(() => ScriptApi.withEvalScratch(singletonPath, model.expr || null, async (evalStuff) => {
+      if (evalStuff === null) {
+        missingPrior = true;
+        return;
       }
 
       for (const target of targets) {
@@ -206,7 +192,7 @@ export default class EvalController extends CommandController<EvalModel> {
           });
         }
       }
-    });
+    }));
 
     if (missingPrior) {
       return this.fail(

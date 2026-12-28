@@ -50,7 +50,7 @@ function contextFor(giver: Giver): CommandContext {
 async function evalThrowing(err: unknown): Promise<string> {
   const giver = makeStuff(() => new Giver());
   const scratch = { runReporting: vi.fn(async () => { throw err; }) } as unknown as EvalScript;
-  vi.spyOn(ScriptApi, 'mintEvalScratch').mockResolvedValue(scratch);
+  vi.spyOn(ScriptApi, 'withEvalScratch').mockImplementation(async (_p, _c, use) => use(scratch));
   const ctl = makeStuff(() => new EvalController());
   const ctx = contextFor(giver);
   // A parcel named: this giver is no player, so it has no home to default to.
@@ -87,7 +87,7 @@ afterEach(() => {
 describe('eval with no parcel', () => {
   it('a giver with no home (not a player) is refused by its row, before anything runs (paths D1)', async () => {
     const giver = makeStuff(() => new Giver());
-    const mint = vi.spyOn(ScriptApi, 'mintEvalScratch');
+    const mint = vi.spyOn(ScriptApi, 'withEvalScratch');
     const ctx = contextFor(giver);
     const refuse = vi.spyOn(EvalController.prototype as never, 'refuse' as never);
     await TestHarnessApi.actAs(giver, () => makeStuff(() => new EvalController()).execute({ expr: 'x' } as never, ctx));
