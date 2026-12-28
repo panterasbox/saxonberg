@@ -256,6 +256,14 @@ describe('GrammarApi.pluralize', () => {
     expect(GrammarApi.pluralize(p, 'key')).toBe('keys');
   });
 
+  it('⭐ a few words in -o take an -es (tomatoes, potatoes, heroes) and the rest an s (avocados, radios)', () => {
+    const many = (words: string[]): string[] => words.map((w) => GrammarApi.pluralWord(w));
+    expect(many(['tomato', 'potato', 'hero', 'echo'])).toEqual(['tomatoes', 'potatoes', 'heroes', 'echoes']);
+    expect(many(['avocado', 'radio', 'mojito', 'photo', 'kilo', 'sombrero'])).toEqual(
+      ['avocados', 'radios', 'mojitos', 'photos', 'kilos', 'sombreros']);
+    expect(GrammarApi.pluralize(makeStuff(() => new Plain()), 'ripe tomato')).toBe('ripe tomatoes');
+  });
+
   it('adds an s to a plain noun', () => {
     expect(GrammarApi.pluralize(makeStuff(() => new Plain()), 'brick')).toBe('bricks');
   });

@@ -144,10 +144,13 @@ const DURATION_NUMBER_WORDS: Readonly<Record<string, number>> = {
 /** The words in -f and -fe that turn (*knives*, *loaves*, *halves*); the rest only take an s (*reefs*). */
 const VES = /(kni|li|wi|loa|lea|shea|hal|shel|cal|wol|thie|el|sel)fe?$/i;
 
-/** The regular English plural: `watch` → `watches`, `berry` → `berries`, `knife` → `knives`. */
+/** The words in -o that take an -es (*tomatoes*, *heroes*); the rest only take an s (*avocados*, *radios*). */
+const OES = /(tomat|potat|mosquit|torped|embarg|\bher|\bech|\bvet)o$/i;
+
+/** The regular English plural: `watch` → `watches`, `berry` → `berries`, `knife` → `knives`, `tomato` → `tomatoes`. */
 function pluralOf(word: string): string {
   if (VES.test(word)) return word.replace(/fe?$/i, 'ves');
-  if (/(s|x|z|ch|sh)$/i.test(word)) return `${word}es`;
+  if (/(s|x|z|ch|sh)$/i.test(word) || OES.test(word)) return `${word}es`;
   if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
   return `${word}s`;
 }

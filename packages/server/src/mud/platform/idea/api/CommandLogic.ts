@@ -1844,6 +1844,8 @@ export class CommandLogic extends ApiLogic {
           if (def.multiple) {
             // A partial match (tier 0) is only the olives answering for both.
             const found = await CommandLineApi.namesIn(raw, async (word) => {
+              // ⭐ *2 onions and 3 olives* is no one name, and a count inside it is not a mistake.
+              if (COUNT_WITHIN.test(word)) return { stuff: [], whole: false };
               const { result } = await walkScopes(word, giver, tries, fname, context, admissible);
               const whole = result.stuff.length > 0 && (result.tiers ?? []).every((t) => t > 0);
               return { ...result, whole };
@@ -1925,6 +1927,7 @@ export class CommandLogic extends ApiLogic {
         let via: MqlMany['via'] | undefined;
         let quantity: MqlMany['quantity'] | undefined;
         let isSet = false;
+        let others: readonly Stuff[] = [];
         try {
           if (useTop && terms.length === 0) {
             // ⭐ The cheap path, unchanged: with no `requires:` there is
@@ -1936,6 +1939,7 @@ export class CommandLogic extends ApiLogic {
               const top = toHand(r.stuff).pool[0];
               quantity ??= r.quantity;
               if (top !== undefined) {
+                if (quantity) others = r.stuff.filter((x) => x !== top);
                 stuff = [top];
                 via = r.vias ? r.vias[Math.max(0, r.stuff.indexOf(top))] : r.via;
                 isSet = r.isSet === true;
@@ -1961,6 +1965,7 @@ export class CommandLogic extends ApiLogic {
             const pool = toHand(got.stuff).pool;
             if (pool.length > 0) {
               stuff = useTop ? [pool[0] as Stuff] : pool;
+              if (quantity) others = got.stuff.filter((x) => x !== pool[0]);
               // ⭐ Taking the TOP of several: its own `via`, not the set's
               // consensus (found in the maritime browser walk: `fill skin
               // from sea` on the deck matched the deck's `sea` feature AND
@@ -2015,6 +2020,7 @@ export class CommandLogic extends ApiLogic {
         if (filtered === null) return { result: 'failed' };
         const picked = filtered[0] ?? null;
         const bound: MqlOneResult = { stuff: picked, raw };
+        if (others.length > 0) bound.others = others;
         // ⭐ The slot took its author's `default:` — a fact about the
         // binding, so a controller never sniffs `raw` for it (naming
         // overhaul D-C7: `buy`'s seller).
@@ -4072,6 +4078,9 @@ function determinerWidth(positionals: WordToken[], pi: number, laterPreps: Reado
   if (integer && plain(at(pi + 1)) && QuantityApi.isUnitToken(at(pi + 1)!.value) && name(at(pi + 2))) return 3;
   return isDeterminer(lower) && name(at(pi + 1)) ? 2 : 1;
 }
+
+/** A second name with a count of its own: *2 onions and 3 olives*. */
+const COUNT_WITHIN = /\sand\s+\d+\s/i;
 
 /** The name a count was put on: `3 pinches of salt` → `salt`, `2 olives` → `olives`. */
 function nameCounted(text: string): string {

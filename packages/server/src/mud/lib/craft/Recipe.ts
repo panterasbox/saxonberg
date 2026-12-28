@@ -47,6 +47,7 @@ import { PinchMeasure } from '../material/PinchMeasure';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
+import type { MqlQuantity } from '../../api/mql';
 
 /**
  * How a recipe's output receives its substance — the branch discriminator
@@ -148,6 +149,8 @@ export interface ChosenIngredient {
   among: readonly Ingredient[];
   /** Those of them this cook may use: not what is on somebody's counter. */
   usable: readonly Ingredient[];
+  /** How many or how much of it they said (`3 olives`); absent ⇒ the slot's own measure. */
+  quantity?: MqlQuantity['value'];
 }
 
 /** One slot to be filled: what it may take, and what the cook named for it. */
@@ -156,6 +159,8 @@ export interface SlotFill {
   asks: readonly string[];
   /** The named things; empty when the cook left it to the recipe. */
   wants: readonly Ingredient[];
+  /** ⭐ So many of them, whole, and not the slot's measure: *three olives*. `Infinity` ⇒ all there are. */
+  count?: number;
 }
 
 /** Why a cook's choices were refused, for the reason's row. */
@@ -1247,6 +1252,12 @@ export class Recipe {
     return this.calledWith(said, choices);
   }
 
+  /** Whether a sentence about the dish is about several things: *fried potatoes take*, *a pizza takes*. */
+  isSeveral(): boolean {
+    const dish = this.asDish();
+    return GrammarApi.withoutArticle(dish) === dish && /[^s]s$/.test(dish.split(/ (?:in|with|of|on) /)[0]!);
+  }
+
   /**
    * ⭐⭐ **What this making will put in each slot** (D21), from what the cook
    * named after `with`. Nothing named ⇒ the plain dish: the required slots, the
@@ -1261,13 +1272,13 @@ export class Recipe {
     if (named.length > 0 && !this.inputSlots.some((s) => s.isChoice())) {
       return { ok: false, reason: 'nothing-to-choose', facts: { dish } };
     }
-    const given = new Map<RecipeSlot, Ingredient[][]>();
+    const given = new Map<RecipeSlot, Pick<SlotFill, 'wants' | 'count'>[]>();
     const absent = (what: string, counted: boolean): ChoiceRefusal => ({
       ok: false,
       reason: 'none-in-reach',
       facts: { what, are: counted ? 'are' : 'is' },
     });
-    for (const { word, among, usable } of named) {
+    for (const { word, among, usable, quantity } of named) {
       if (among.length === 0) return absent(word, /[^s]s$/i.test(word));
       const taking = this.inputSlots.filter((s) => among.some((i) => s.answers(i)));
       const own = taking.filter((s) => s.isChoice());
@@ -1276,7 +1287,7 @@ export class Recipe {
       if (slot === undefined) {
         const full = own[0] ?? taking[0];
         if (full === undefined) {
-          return { ok: false, reason: 'not-taken', facts: { dish, what: among[0]!.word() } };
+          return { ok: false, reason: 'not-taken', facts: { dish, does: this.isSeveral() ? "don't" : "doesn't", what: among[0]!.word() } };
         }
         const most = full.capacity();
         return {
@@ -1284,21 +1295,29 @@ export class Recipe {
           reason: 'takes-fewer',
           facts: {
             dish,
+            takes: this.isSeveral() ? 'take' : 'takes',
             most: GrammarApi.inWords(most),
             what: most === 1 ? full.slot : GrammarApi.pluralWord(full.slot),
           },
         };
+      }
+      if (quantity && (quantity.kind === 'measure' || !slot.isItem())) {
+        // ⭐ Things are counted, and what is poured goes in by the recipe's
+        // measure: a number that would mean nothing is said, never dropped.
+        const said = quantity.kind === 'measure' ? `${quantity.value} ${quantity.unit} of` : quantity.kind === 'all' ? 'all the' : quantity.n;
+        return { ok: false, reason: 'not-taken', facts: { dish, does: this.isSeveral() ? "don't" : "doesn't", what: `${said} ${word}` } };
       }
       const wants = usable.filter((i) => slot.answers(i));
       if (wants.length === 0) {
         const there = among.find((i) => slot.answers(i))!;
         return absent(there.word(), there.isCounted());
       }
-      given.set(slot, [...(given.get(slot) ?? []), wants]);
+      const count = quantity?.kind === 'count' ? { count: quantity.n } : quantity ? { count: Infinity } : {};
+      given.set(slot, [...(given.get(slot) ?? []), { wants, ...count }]);
     }
     const fills = this.inputSlots.flatMap((slot): SlotFill[] => {
       const wanted = given.get(slot);
-      if (wanted) return wanted.map((wants) => ({ slot, asks: slot.asks, wants }));
+      if (wanted) return wanted.map((fill) => ({ slot, asks: slot.asks, ...fill }));
       return slot.isOptional() ? [] : [{ slot, asks: [slot.category], wants: [] }];
     });
     return { ok: true, fills };

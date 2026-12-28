@@ -19,6 +19,7 @@ import { Mml } from "../../../../api/mml";
 import { GrammarApi } from "../../../../api/grammar";
 import { QuantityApi } from "../../../../api/quantity";
 import { UTENSIL_PHRASE } from "../../../../lib/bulk/Cutlery";
+import { Quantity } from "../../../../lib/quantity";
 import type { HelpingAsked } from "../../../../lib/metabolism/Helping";
 
 const TOPIC = "act.deed";
@@ -53,9 +54,21 @@ export default class EatController extends MouthfulController<EatModel> {
     if (model.amount !== undefined && measure === null) {
       return this.refuse(context, { ok: false, reason: "not-a-measure", facts: { what: model.amount } });
     }
+    const said = model.target.quantity?.value;
+    const several = portions !== null ? 1 : said?.kind === "all" ? Infinity : said?.kind === "count" ? said.n : 1;
+    if (several > 1 && !measure && MixinApi.isBulkable(target) && target.holdsFood()) {
+      // *Three stews* are no amount of what is in a bowl.
+      return this.refuse(context, { ok: false, reason: "not-a-measure", facts: { what: EatController.counted(model.target.raw) } });
+    }
     const much: HelpingAsked | undefined = measure
       ? { kind: "measure", measure }
-      : portions !== null ? { kind: "portions", count: portions } : undefined;
+      : portions !== null
+        ? { kind: "portions", count: portions }
+        : said?.kind === "measure"
+          ? { kind: "measure", measure: Quantity.of(said.value, said.unit) }
+          : several > 1
+            ? { kind: "several", count: several, others: model.target.others ?? [] }
+            : undefined;
     // ⭐ `with fingers` is a word, unless something in reach goes by it.
     const asked = model.with !== undefined && model.with.defaulted !== true;
     const cutlery = model.with?.stuff ?? [];
@@ -104,6 +117,11 @@ export default class EatController extends MouthfulController<EatModel> {
       ? Mml.compose`${Mml.actor(giver)} eats from ${Mml.thing(target)}${peersWith}.`
       : Mml.compose`${Mml.actor(giver)} eats ${outcome.foodName}${peersWith}.`;
     MessageApi.scene(giver).topic(TOPIC).toSelf(self).toPeers(peers).send();
+  }
+
+  /** The count they typed: *3* of `3 stews`. */
+  private static counted(raw: string): string {
+    return raw.trim().split(/\s+/)[0]!;
   }
 
   private static saysFingers(raw: string): boolean {

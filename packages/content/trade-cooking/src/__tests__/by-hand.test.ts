@@ -87,3 +87,11 @@ describe('the recipe book, by hand', () => {
     expect(comesTo(recipes.find((r) => r.getRecipeId() === id)!)).toEqual([id]);
   });
 });
+
+describe('a dish as a sentence\'s subject', () => {
+  it('fried potatoes take and a pizza takes: the verb follows the dish', () => {
+    const several = recipes.filter((r) => r.isSeveral()).map((r) => r.getRecipeId());
+    expect(several).toEqual(expect.arrayContaining(['fried-potatoes', 'fried-eggs', 'pickled-cucumbers', 'noodle-soup']));
+    for (const one of ['pizza', 'hearty-stew', 'kimchi', 'lentil-stew', 'cooked-rice', 'berry-jam']) expect(several).not.toContain(one);
+  });
+});

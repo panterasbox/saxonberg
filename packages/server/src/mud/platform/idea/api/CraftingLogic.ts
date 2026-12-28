@@ -3039,7 +3039,7 @@ async function namedAmong(
 ): Promise<ChosenIngredient[]> {
   const usable = new Map([...pool.bottles, ...pool.items].map((c) => [c.stuff, c.offers]));
   const out: ChosenIngredient[] = [];
-  for (const { word, stuff } of chosen) {
+  for (const { word, stuff, quantity } of chosen) {
     const among: Ingredient[] = [];
     for (const s of stuff) {
       const known = usable.get(s);
@@ -3054,7 +3054,12 @@ async function namedAmong(
         among.push(new Ingredient(s, material, path ? slot : null, catalogue.wordsMaking(material.getTemplatePath() ?? '')));
       }
     }
-    out.push({ word, among, usable: among.filter((i) => usable.get(i.stuff) === i) });
+    out.push({
+      word,
+      among,
+      usable: among.filter((i) => usable.get(i.stuff) === i),
+      ...(quantity ? { quantity: quantity.value } : {}),
+    });
   }
   return out;
 }
@@ -3347,7 +3352,7 @@ function notTaken(recipe: Recipe, thing: Stuff): CraftFailure {
   return {
     ok: false,
     reason: 'not-taken',
-    facts: { dish: recipe.asDish(), what: thing.presentationPhrase().indefinite() },
+    facts: { dish: recipe.asDish(), does: recipe.isSeveral() ? "don't" : "doesn't", what: thing.presentationPhrase().indefinite() },
   };
 }
 
@@ -3409,9 +3414,14 @@ async function matchCraft(
       const offered = billPart
         ? [...new Set([...items, ...parts])].filter(isThePart)
         : items;
+      const open = drawable(fill, offered, maker, carried);
+      const units = (c: ItemCandidate): number =>
+        (MixinApi.isPortioned(c.stuff) && c.stuff.isCut() ? c.stuff.getPortionsLeft() : c.quantity) - (claimedUnits.get(c.stuff) ?? 0);
+      const said = fill.count === undefined ? 0 : Math.min(fill.count, open.reduce((n, c) => n + units(c), 0));
+      if (fill.count !== undefined && Number.isFinite(fill.count) && said < fill.count) return short(fill);
       const picks = pickItemInputs(
-        inSlot,
-        drawable(fill, offered, maker, carried),
+        fill.count === undefined ? inSlot : { isFilledBy: (pieces) => pieces >= said, cutFrom: () => 0 },
+        open,
         claimedUnits,
         brandPath,
         req.target ?? null,

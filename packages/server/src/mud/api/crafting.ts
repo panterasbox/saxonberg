@@ -32,6 +32,7 @@ import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import type { BuildHeat } from '../lib/craft/Recipe';
 import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
 import type { PinchAsked } from '../lib/craft/Pinch';
+import type { MqlNamed } from './mql';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
@@ -86,10 +87,10 @@ export interface CraftRequest {
   brand?: string;
   /**
    * ⭐ What the cook named for the recipe's own choices (`cook pizza with
-   * olives, mushrooms`), each name with everything in sight that answers to it.
-   * Absent ⇒ the plain dish ({@link Recipe.choose}).
+   * olives, mushrooms`), each name with everything in sight that answers to it,
+   * and how many of them when they said (`3 olives`). Absent ⇒ the plain dish ({@link Recipe.choose}).
    */
-  chosen?: readonly { word: string; stuff: readonly Stuff[] }[];
+  chosen?: readonly MqlNamed[];
   /**
    * ⭐ The fire the maker named (`cook stew on range`): the working is done at
    * that one, too hot or too cold as it may be. Absent ⇒ the one that suits.

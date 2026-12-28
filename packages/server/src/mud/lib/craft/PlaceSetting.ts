@@ -74,7 +74,7 @@ export type LayAnswer =
 /** Why a piece somebody named will not be laid. */
 type NamedRefusal =
   | ActRefusal<'none-in-reach', { what: string; are: string }>
-  | ActRefusal<'not-taken', { dish: string; what: string }>
+  | ActRefusal<'not-taken', { dish: string; does: string; what: string }>
   | ActRefusal<'not-yours'>
   | ActRefusal<'piece-not-clean', { what: string }>;
 
@@ -219,7 +219,7 @@ export class PlaceSetting {
       const fit = stuff.filter((x): x is Piece => MixinApi.isContainable(x) && pieces.some((p) => this.answers(x, p)));
       if (fit.length === 0) {
         const what = stuff[0]!.presentationPhrase().indefinite();
-        return { ok: false, reason: 'not-taken', facts: { dish: `the ${this.nameOf(table)}`, what } };
+        return { ok: false, reason: 'not-taken', facts: { dish: `the ${this.nameOf(table)}`, does: "doesn't", what } };
       }
       const near = PerceptionApi.reachableAmong(by, fit) as Piece[];
       if (near.length === 0) return absent;

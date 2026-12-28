@@ -308,6 +308,8 @@ export interface RegistryScan {
  */
 export interface MqlOneResult extends MqlOne {
   raw: string;
+  /** ⭐ What else answered, when so many were asked for (`eat 3 olives`): nearest first, and none of it checked for reach. */
+  others?: readonly Stuff[];
   prep?: string;
   /** Present when the slot was bound from its view's `default:` (see {@link MqlManyResult.defaulted}). */
   defaulted?: true;

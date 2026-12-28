@@ -38,6 +38,8 @@ import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { ContainableMixin } from '../../../../lib/spatial/Containable';
 import { ThermalMixin } from '../../../../lib/thermal/Thermal';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { MqlManyResult } from '../../../../api/mql';
+import { typed } from '../../../../lib/command/__tests__/typed-line';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
 class TestRoom extends ContainerMixin(Idea) {
@@ -369,11 +371,11 @@ describe('⭐⭐ cooking with choices', () => {
     expect(await refusal('pizza', chosen(['olives']))).toEqual(['none-in-reach', { what: 'olives', are: 'are' }]);
     expect(await refusal('pizza', chosen(['basil']))).toEqual(['none-in-reach', { what: 'basil', are: 'is' }]);
     expect(await refusal('pizza', chosen(['cobblestones', stone])))
-      .toEqual(['not-taken', { dish: 'a pizza', what: 'cobblestones' }]);
+      .toEqual(['not-taken', { dish: 'a pizza', does: "doesn't", what: 'cobblestones' }]);
     expect(await refusal('pizza', chosen(['cobbles', food('worn yard cobbles', `${M}stone`)])))
-      .toEqual(['not-taken', { dish: 'a pizza', what: 'worn yard cobbles' }]);
+      .toEqual(['not-taken', { dish: 'a pizza', does: "doesn't", what: 'worn yard cobbles' }]);
     expect(await refusal('pizza', chosen(...olives.map((o): [string, Stuff] => ['olive', o]))))
-      .toEqual(['takes-fewer', { dish: 'a pizza', most: 'three', what: 'toppings' }]);
+      .toEqual(['takes-fewer', { dish: 'a pizza', takes: 'takes', most: 'three', what: 'toppings' }]);
     expect(await refusal('custard', chosen(['olives', olives[0]!])))
       .toEqual(['nothing-to-choose', { dish: 'a baked custard' }]);
     expect([dough, egg, stone, ...olives].some((s) => s.isDestroyed())).toBe(false);
@@ -736,6 +738,51 @@ describe('⭐ a cut whole is as many as its portions (D31)', () => {
   });
 });
 
+describe('⭐⭐ a count means that many (R26)', () => {
+  const COOK_VIEW = 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml';
+  /** What the shipped view binds of the line, cooked. */
+  const type = async (line: string): Promise<CraftOutcome> => {
+    const got = await typed(line, COOK_VIEW, cook, room);
+    if (!got.ok) throw new Error(got.why);
+    return make('pizza', { chosen: (got.model as { ingredient: MqlManyResult }).ingredient.names });
+  };
+  const several = (word: string, n: number): Provision[] => Array.from({ length: n }, () => {
+    const x = food(word, `${M}${word}`);
+    x.setKeywords([word, `${word}s`]);
+    return x;
+  });
+  const left = (xs: Provision[]): number => xs.filter((x) => !x.isDestroyed()).length;
+
+  it('three olives are three, one topping, and one name', async () => {
+    food('dough ball', `${M}dough`);
+    const olives = several('olive', 5);
+    const out = await type('cook pizza with 3 olives');
+    if (!out.ok) throw new Error(JSON.stringify(out));
+    expect(out.output.getPresentation()).toBe('a red pizza with olives');
+    expect(left(olives)).toBe(2);
+    // …and what is on it weighs what three of them did, beside one ball of dough.
+    expect(shares((out.output as Provision).getMakeup()).olive).toBeCloseTo(0.75, 6);
+  });
+
+  it('more than are in reach is refused, and nothing is spent', async () => {
+    const dough = food('dough ball', `${M}dough`);
+    const olives = several('olive', 2);
+    expect(await type('cook pizza with 3 olives')).toMatchObject({ ok: false, reason: 'insufficient-input' });
+    expect([dough.isDestroyed(), left(olives)]).toEqual([false, 2]);
+  });
+
+  it('with 2 mushrooms and 3 olives; and a number of what is poured is refused', async () => {
+    food('dough ball', `${M}dough`);
+    const [olives, mushrooms] = [several('olive', 4), several('mushroom', 4)];
+    const out = await type('cook pizza with 2 mushrooms and 3 olives');
+    if (!out.ok) throw new Error(JSON.stringify(out));
+    expect([left(olives), left(mushrooms)]).toEqual([1, 2]);
+    const wine = bottle(`${M}wine`, 1);
+    expect(await make('stew', { chosen: [{ word: 'wine', stuff: [wine], quantity: { value: { kind: 'count', n: 3 }, mode: 'lenient' } }] }))
+      .toMatchObject({ ok: false, reason: 'not-taken', facts: { what: '3 wine' } });
+  });
+});
+
 describe('⭐⭐ which fire, and which pan: the cook says (R24)', () => {
   function fire(name: string, atK: number, lit = true): Firebox {
     const f = makeStuff(() => new Firebox());
@@ -776,7 +823,7 @@ describe('⭐⭐ which fire, and which pan: the cook says (R24)', () => {
     const e = egg();
     const ladle = pan('ladle', 'ladling');
     expect(await make('fried-egg', { kit: [{ word: 'ladle', stuff: [ladle] }] })).toEqual({
-      ok: false, reason: 'not-taken', facts: { dish: 'a fried egg', what: 'a ladle' },
+      ok: false, reason: 'not-taken', facts: { dish: 'a fried egg', does: "doesn't", what: 'a ladle' },
     });
     expect(await make('fried-egg', { kit: [{ word: 'griddle', stuff: [] }] })).toMatchObject({
       reason: 'none-in-reach', facts: { what: 'griddle', are: 'is' },

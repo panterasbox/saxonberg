@@ -54,6 +54,7 @@ import { Quantity } from '../quantity';
 import { QuantityMarshaller } from '../../platform/idea/persistence/QuantityMarshaller';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
+import { PerceptionApi } from '../../api/perception';
 import { ExecutionContextApi } from '../../api/execution-context';
 import type { Difficulty } from '../advancement/ActSignature';
 import { PourTargetMixin, type PourAnswer, type PourDone, type PourNote, type PourRequest } from './PourTarget';
@@ -1868,7 +1869,9 @@ function bulkContentsAugmenter(
       // ⚠ The kind is no longer Bulkable's — a puddle has volume and no
       // par key — so the substrate asks whether this host has one.
       const kind = MixinApi.isVesselKind(host) ? host.getCategory() : '';
-      if (affordance === 'interior' && kind) {
+      // …and a jug its milk froze in is not empty.
+      const holds = MixinApi.isContainer(host) && PerceptionApi.perceived(viewer, host.getContents()).length > 0;
+      if (affordance === 'interior' && kind && !holds) {
         // The category is a slug (`cheese-vat`); the sentence wants words
         // (found by the dairy's browser walk: "The cheese-vat is empty").
         lines.push(`The ${kind.replace(/-/g, ' ')} is empty.`);

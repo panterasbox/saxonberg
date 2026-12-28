@@ -27,10 +27,11 @@ import { Freshness } from "../material/Freshness";
 import { UTENSIL_KINDS, type UtensilKind } from "../bulk/Cutlery";
 import { METABOLIC_DEFAULTS, type Metabolic } from "./Metabolic";
 import { Bite } from "./Bite";
-import { Helping, type HelpingAsked } from "./Helping";
+import { Helping, type HelpingAsked, type HelpingFacts } from "./Helping";
 import type Material from "../material/Material";
 import { DirtKinds } from '../cleanliness/DirtKind';
 import { GrammarApi } from "../../api/grammar";
+import { PerceptionApi } from "../../api/perception";
 import type { EngagementStartedNote } from "@saxonberg/types";
 
 /**
@@ -104,7 +105,7 @@ export interface Eating {
 }
 
 /** What they asked for, and the room it takes: a measure of it, or what `portionsKg` weighs, and never more than there is. */
-function kilosAsked(much: HelpingAsked, portionsKg: number, heldKg: number, material: Material): { kg: number; litres: number } {
+function kilosAsked(much: Exclude<HelpingAsked, { kind: 'several' }>, portionsKg: number, heldKg: number, material: Material): { kg: number; litres: number } {
   const density = material.getDensity().rawValue() || 1000;
   const weighs = much.kind === 'portions'
     ? portionsKg
@@ -161,7 +162,48 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
+    /** ⭐ So many whole ones of a kind, as one helping: *three olives*. No more than there are. */
+    private severalOf(food: Stuff, asked: Extract<HelpingAsked, { kind: 'several' }>): Helping | null {
+      const alike = (x: Stuff): boolean =>
+        x !== food &&
+        x.presentationPhrase().bare() === food.presentationPhrase().bare() &&
+        MixinApi.isTangible(x) && MixinApi.isTangible(food) && x.getMaterial() === food.getMaterial();
+      // The one they named goes last: it is what the meal is known by.
+      const kinds = [food, ...PerceptionApi.reachableAmong(this as unknown as Stuff, asked.others.filter(alike))];
+      const units = kinds.flatMap((x) =>
+        Array<Stuff>(Math.min(asked.count, MixinApi.isStackable(x) ? x.getQuantity() : 1)).fill(x));
+      const pieces = units.slice(0, asked.count).reverse().flatMap((x) => {
+        const mass = MixinApi.isTangible(x) ? x.getMass() : null;
+        const one = mass && this.helpingOf(x, { kind: 'measure', measure: mass });
+        return one ? [one] : [];
+      });
+      const named = this.helpingOf(food);
+      if (named === null || pieces.length < 2) return named;
+      const sum = (of: (f: HelpingFacts) => number): number => pieces.reduce((n, p) => n + of(p.facts), 0);
+      const noun = GrammarApi.pluralize(food, food.presentationPhrase().bare());
+      const said = `${GrammarApi.inWords(pieces.length)} ${noun}`;
+      return new Helping(
+        {
+          ...named.facts,
+          litres: sum((f) => f.litres),
+          kg: sum((f) => f.kg),
+          hostKg: sum((f) => f.hostKg),
+          named: said,
+          noun,
+          eaten: said,
+          foodName: said,
+          gone: `There are no ${noun} left.`,
+          ofWhole: false,
+          all: true,
+        },
+        pieces,
+      );
+    }
+
     public helpingOf(food: Stuff, much?: HelpingAsked): Helping | null {
+      if (much?.kind === 'several') {
+        return MixinApi.isBulkable(food) && food.holdsFood() ? null : this.severalOf(food, much);
+      }
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a
       // bowl you have finished is a bowl to wash.

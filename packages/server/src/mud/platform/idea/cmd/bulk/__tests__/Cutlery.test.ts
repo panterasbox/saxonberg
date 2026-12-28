@@ -54,6 +54,7 @@ import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__t
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { typed } from '../../../../../lib/command/__tests__/typed-line';
 import PortionedFood from '../../../../thing/PortionedFood';
+import Lump from '../../../../thing/Lump';
 
 // ⭐ `NamedMixin` is composed EXPLICITLY, which is what a class that has
 // a proper name now does — it is off the creature base, because a body
@@ -446,6 +447,54 @@ describe('⭐⭐ how much, off what, and with what: the player says (R24)', () =
     const no = got.ctx.getNotes().find((n) => n.kind === 'refused') as { reason: string } | undefined;
     return no ? no.reason : Mml.flatten(self ?? '');
   }
+
+  describe('⭐ a count means that many (R26)', () => {
+    const olives = (n: number): Good[] =>
+      Array.from({ length: n }, () => {
+        const o = apple(room) as Good;
+        o.setShortDescription('olive');
+        o.setKeywords(['olive', 'olives']);
+        o.setMass(Quantity.of(0.004, 'kg'));
+        return o;
+      });
+    const left = (os: Good[]): number => os.filter((o) => !o.isDestroyed()).length;
+
+    it('three loose ones go down as one helping, in one line', async () => {
+      const five = olives(5);
+      const before = me.solidVolume;
+      expect(await say('eat 3 olives')).toBe('You eat three olives with your fingers.');
+      expect(left(five)).toBe(2);
+      const three = me.solidVolume - before;
+      expect(await say('eat olive')).toMatch(/^You eat the olive with your fingers\./);
+      expect(three).toBeCloseTo(3 * (me.solidVolume - before - three), 6);
+    });
+
+    it('more than there are takes what there are', async () => {
+      const two = olives(2);
+      expect(await say('eat 9 olives')).toBe('You eat two olives with your fingers.');
+      expect(left(two)).toBe(0);
+    });
+
+    it('without room for all of them, none is eaten', async () => {
+      const three = olives(3);
+      vi.spyOn(me as never, 'roomFor').mockReturnValue(0.009 as never);
+      expect(await say('eat 3 olives')).toBe('too-full');
+      expect(left(three)).toBe(3);
+    });
+
+    it('a stack gives up as many, and keeps the rest', async () => {
+      const pile = makeStuff(() => new Lump());
+      pile.setShortDescription('date');
+      pile.setKeywords(['date', 'dates']);
+      pile.setMaterial(StuffApi.findByTemplatePath<Material>(APPLE) as unknown as Material);
+      pile.setMass(Quantity.of(0.01, 'kg'));
+      pile.setQuantity(8);
+      ContainmentApi.move(pile as never, room as never);
+      expect(await say('eat 3 dates')).toBe('You eat three dates with your fingers.');
+      expect(pile.getQuantity()).toBe(5);
+      expect(pile.getMass().rawValue()).toBeCloseTo(0.01, 9);
+    });
+  });
 
   it('⭐ two slices off the whole, and one, by the same reading `get` has', async () => {
     expect(await say('eat 2 slices from pizza')).toBe('You eat two slices of red pizza with your fingers.');

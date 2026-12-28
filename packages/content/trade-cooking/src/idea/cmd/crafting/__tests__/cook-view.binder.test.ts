@@ -93,8 +93,9 @@ describe('the four refusals', () => {
   };
   it('read as they were approved', () => {
     expect(say('none-in-reach', { what: 'olives', are: 'are' })).toBe('There are no olives in reach.');
-    expect(say('not-taken', { dish: 'a pizza', what: 'cobblestones' })).toBe("A pizza doesn't take cobblestones.");
-    expect(say('takes-fewer', { dish: 'a pizza', most: 'three', what: 'toppings' }))
+    expect(say('not-taken', { dish: 'a pizza', does: "doesn't", what: 'cobblestones' })).toBe("A pizza doesn't take cobblestones.");
+    expect(say('not-taken', { dish: 'fried potatoes', does: "don't", what: 'an oil bottle' })).toBe("Fried potatoes don't take an oil bottle.");
+    expect(say('takes-fewer', { dish: 'a pizza', takes: 'takes', most: 'three', what: 'toppings' }))
       .toBe('A pizza takes up to three toppings.');
     expect(say('nothing-to-choose', { dish: 'a baked custard' })).toBe("There's nothing to choose in a baked custard.");
   });

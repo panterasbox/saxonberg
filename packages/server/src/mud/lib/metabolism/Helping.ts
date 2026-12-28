@@ -28,7 +28,11 @@ const MOST_BITES = 12;
 const DREGS_L = 1e-6;
 
 /** How much of it somebody said, when they did: so many of its portions, or a measure of it. */
-export type HelpingAsked = { kind: 'portions'; count: number } | { kind: 'measure'; measure: Quantity<Unit> };
+export type HelpingAsked =
+  | { kind: 'portions'; count: number }
+  | { kind: 'measure'; measure: Quantity<Unit> }
+  /** So many whole ones (`eat 3 olives`): the one named, and `others` that answer to the name. */
+  | { kind: 'several'; count: number; others: readonly Stuff[] };
 
 /** The words, the weight and the record of one, taken as it is served. */
 export interface HelpingFacts {
@@ -63,7 +67,15 @@ export class Helping {
   private litresDown = 0;
   private begun = false;
 
-  constructor(public readonly facts: HelpingFacts) {}
+  /**
+   * `pieces`: three olives are one helping of three, eaten one after another, and
+   * the last of them is the `food` the helping is known by: it is there until
+   * the helping is done.
+   */
+  constructor(
+    public readonly facts: HelpingFacts,
+    private readonly pieces: readonly Helping[] = [],
+  ) {}
 
   /** How many bites somebody sitting down takes over it. */
   public bites(): number {
@@ -78,6 +90,7 @@ export class Helping {
 
   /** Whether the plate is clean: nothing left, or a whole's portion eaten. */
   public isCleared(): boolean {
+    if (this.pieces.length > 0) return this.pieces.every((p) => p.litresDown > 0 || !p.isThere());
     return this.facts.ofWhole || !this.isThere();
   }
 
@@ -86,6 +99,7 @@ export class Helping {
    * the rest of the helping, whatever rounding or drying left it at.
    */
   public async swallow(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
+    if (this.pieces.length > 0) return this.oneByOne(eater, share, last);
     return this.facts.fromDish ? this.outOfDish(eater, share, last) : this.offSolid(eater, share, last);
   }
 
@@ -93,6 +107,20 @@ export class Helping {
   public async leave(): Promise<void> {
     const { food, ofWhole } = this.facts;
     if (ofWhole && !food.isDestroyed() && MixinApi.isTangible(food)) await food.takeBite(0);
+  }
+
+  /** So many litres off each in turn; one somebody else has had since is passed over. */
+  private async oneByOne(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
+    let wanted = this.facts.litres * share;
+    for (const piece of this.pieces) {
+      const { litres } = piece.facts;
+      const left = litres - piece.litresDown;
+      if (left <= DREGS_L || !piece.isThere()) continue;
+      if (last || wanted >= left - DREGS_L) await piece.swallow(eater, left / litres, true);
+      else if (wanted > DREGS_L) await piece.swallow(eater, wanted / litres, false);
+      else return;
+      wanted -= left;
+    }
   }
 
   private async outOfDish(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
@@ -125,6 +153,12 @@ export class Helping {
     // bites it takes.
     const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
     eater.ingest(material, Quantity.of(taken / perLitre, 'L'), 'solid', payload, hostKg, Math.min(1, taken / kg));
+    if (MixinApi.isStackable(food) && food.getQuantity() > 1) {
+      // ⭐ One off the stack as its first bite goes, whatever weight one of them is.
+      if (!this.begun) food.setQuantity(food.getQuantity() - 1);
+      this.begun = true;
+      return;
+    }
     if (ofWhole && share < 1 && MixinApi.isPortioned(food)) {
       // One slice, however many bites it goes down in: no bite out of the rest.
       if (!this.begun) food.beginPortion();
