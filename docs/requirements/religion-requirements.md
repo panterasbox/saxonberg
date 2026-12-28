@@ -118,16 +118,14 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 | `books find <words>` | searches every published text by title, author and subject |
 | `books keep <title>` · `books drop <title>` | puts a text on your phone, or takes it off |
 | `books quiet <title>` · `books quiet <title> --off` | keeps it, but stops (or restarts) its references in your chronicle |
-| `tropes` ⚑ | for authors: the acts, and how many situations are under each |
-| `tropes find <words>` ⚑ | by act, by who is involved, or by any word in it |
-| `tropes show <name>` ⚑ | one situation: what happens, the choice, its endings, who tells it, whether the game can see it |
 
 ### How a person gets the verbs
 
 - **`read`**: everyone has it. With a paper copy in reach you read the paper; otherwise the copy on your phone.
 - **`books`**: the **Books** app. Free, on every new character's phone, removable. Without a phone or implant to show it on,
   it answers as every app does today.
-- **`tropes`** ⚑: the authoring tools, beside `git` and `config`. It is not something a character has.
+- **No command for tropes.** The owner: *"whats wrong with the CMS and the wiki and just browsing them?"* Authors browse the
+  folders in the CMS, search them with `grep`, or have their own AI do either. ⚠ The wiki is left out: players read it.
 
 ### The transcript
 
@@ -188,11 +186,9 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 > `take jeruel` ⚑ — *It belongs on the shelf. You can read it here.*
 > `tear jeruel page 3` ⚑ — *It belongs to the lounge, and somebody else will want that page.*
 
-**An author's search.**
-> `tropes find promise` — *The Promise (keep or break · stand by or desert) — your word stopped being convenient.*
-> `tropes find zeppelin` — *Nothing in the kit matches "zeppelin".*
-> `tropes show promise` — the name and what happens · the two acts · who is in it · where it was heard before · the choice ·
-> how it can end, each marked *seen* or *not seen* by the game · the chapters that tell it.
+**Finding a trope**, with tools that ship. Each situation writes out both its acts and who is in it, so a search from either
+side finds the file:
+> `grep -r "stand by or desert" /morality` — lists *The Promise* among its matches, though it is filed under *keep or break*.
 
 ### What others see
 
@@ -256,8 +252,7 @@ holds the tropes or that a faith keeps its own book; both are recorded for the l
 - **A chapter may name the trope it tells**, or none.
 - **A trope's situation**: name, what happens, the two acts, who is involved, where it was heard before, the choice, and its
   endings. An ending the game can see names the shipped trope that sees it.
-- ⚑ Each ending may carry the alignment mark (*owes* · *leans to the rule* · *leans to the person*). Nothing reads it yet;
-  `tropes show` prints it.
+- ⚑ Each ending may carry the alignment mark (*owes* · *leans to the rule* · *leans to the person*). Nothing reads it yet.
 
 ### The examples it ships
 
@@ -274,7 +269,7 @@ holds the tropes or that a faith keeps its own book; both are recorded for the l
 
 Tropes: every shipped one is filed under a situation. The sixteen situations already written are joined by the three the
 chapters need: *Because She Said So*, *You're Better at It* and *I Told You So*. Rows that fail the trope test stay where
-the engine needs them and are marked as manners, so an author's search does not offer them as stories.
+the engine needs them and are marked as manners, so an author reading them knows they are not stories.
 
 ### Launch content it changes
 
@@ -368,7 +363,7 @@ One reading page, for paper and phone:
 | 19 | A second player who keeps nothing reads that chronicle: no reference | instant | player |
 | 20 | An author replaces a described chapter with words. The phone shows them at once and the reader keeps their place; the shelf copy still describes it | staged | staged |
 | 21 | An author publishes a second small faith in the testbed that tells *The Promise*. The line carries both references | staged | staged |
-| 22 | An author finds *The Promise* under both its acts, and one the game cannot see. A player has no `tropes` command | instant | player |
+| 22 | An author browses the kit in the CMS, then finds *The Promise* with `grep` from each of its two acts, and a situation the game cannot see | instant | player |
 | 23 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
 | 24 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
 
@@ -382,7 +377,8 @@ on paying under the filed kit; the shelf survives the main room changing many ti
 - Somebody who has never seen the game can go from the shelf to Kings 14 without being told how.
 - The same person needs nothing new to read it on a phone.
 - Every approved chapter and the psalm read exactly as approved.
-- No place in the game tells a player what a trope is called, except the published pay list.
+- Nothing in play tells a player what a trope is called, except the published pay list. The files stay readable to anyone who
+  goes looking, like all content.
 - Nothing shows, counts or hints at who keeps which book.
 - A second faith, and a book of every shape, are published with no code.
 - Every sign, screen, sheet and ledger reads as it did before.
