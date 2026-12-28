@@ -2971,8 +2971,35 @@ never hung: 24 of them, the slowest 3.5 s. The one that did was in a soak whose 
 on it (boiled river water still made you ill), a block in a jug thaws when the jug is looked at, *too full to eat the hearty stew* and not *a bowl* · `37ff35e6cc` people are born
 liking a dish or not: five newcomers in a row had read the tasting flight in the same four words.
 
-⛔ **For the owner to read, not changed:** milk in a jug reads *It holds white and faintly warm*, straight out of the cold · a malt sack full of malt is still *an empty malt sack* ·
-a stranger reads *Stew walks in from the north. Steward 6 sets a red pizza down …* · a pot being filled says nothing of what is in it.
+⛔ **For the owner to read, not changed:** a stranger reads *Stew walks in from the north. Steward 6 sets a red pizza down …*, two names for one body in two lines. (The
+drive's other three are done, `13efd3f10e`: milk is *white milk* and no food's looks state a temperature; a malt sack is *a malt sack*; a pot being filled reads *It holds water,
+root vegetables, stew meat and red wine.*)
+
+### The browser walk (2026-12-28)
+
+`e2e/tests/food-and-drink-walk.spec.ts`, a real Chromium on the real client, a fresh world: **seven stations of seven** (a the bar · b the lounge · c the second window · d the
+cookhouse · e a laid table and a diet · f the three cards · g out and in again), 6.4 minutes in one run once the world was up (3 to 5 minutes). How to run it is in its header; `FOOD_SHOTS=<dir>` saves
+every state at 1600×1000, 1280×720 and 390×844.
+
+**Found and fixed**, each with a test:
+- ⛔ **Food held out could not be answered.** The question carried the OFFERER's command bar, so the other person's client had no bar to show it in: only a card, off the bottom of
+  the screen, for thirty seconds. It also carried the words the offerer typed. The wire drive reads the frame and could not see it. A question another person's command puts to
+  somebody is now their own bar's (`PromptLogic.ownCommand`).
+- `cancel` at a meal said two lines, the approved one and *You cancel what you were doing.* (`Engagement.saysItsEnd`).
+- On a phone the answer's button ran off the edge (`CommandBar`, the chip's words give way first).
+
+⛔ **A product gap: there is no activity line.** Requirements § *The screen* and D51 rest on *the shipped activity line with its stop control*. The client has none: the server sends
+`engagement-started` and nothing in `packages/client` reads it. While a person eats, nothing on their screen says so or how to stop, so station b stops the meal with a typed `cancel`
+and there is no control for it to press. It would serve every timed act, not only a meal.
+
+**A product gap:** the card says a pizza's slices and never whether it is hot (§ *The screen*: *whether it is hot, in words*). No shipped line says it of a thing looked at. Proposed: *It is
+too hot to eat in a hurry.* over the scalding line, *It has gone cold.* under the stone-cold one, nothing between.
+
+**Seen, not changed** (shipped before this build unless marked): a room's look never says there is a pizza on the table, only *a low brass table* · a dish's card offers `cut` and not `eat` ·
+a bowl of stew and a loaf read *Nutrition: water 353200mg, carb 11900mg …* · a drink reads its verdict twice, the drink's and the glass's, and is called *a coupe* · *Your hands are full — you
+set a tasting board down. a tasting board is set down in front of you.* · the bar's menu states no price · whoever is offered food reads the line and then the same words in the question
+(ours) · *You eat a thick brown stew of roots and meat with red wine with your fingers.* (ours) · a pizza with olives looks like one without (ours) · a dough trough holds *… dregs, sealed* ·
+two or three bowls in a *which target?* are all *a bowl* · a blank line too many after a description written as a block.
 
 **The 26 bar lines, first census against the last** (`before`, `after-review-3`; the drive's fixes moved neither: its taster is asked about a food and not a dish). On the tongue:
 
