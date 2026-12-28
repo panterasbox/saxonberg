@@ -1069,6 +1069,43 @@ remembers: who helped
   tell and it's really just a matter of trust and social mores."*
 - ⚠ **Neither Dave nor Tolla is complete until their trees are decided.**
 
+### ⭐⭐⭐ The shelf: conversations and the occasions that open them (2026-12-27) **[DECIDED — the owner: "that's the rhythm"]**
+
+The owner: *"there's not just one dialogue tree. each NPC is like a companion in a single player RPG and you check in with
+them at different points in the game and you get different dialogue options depending on your character growth and the
+narrative being told … the general 'do they have anything new to say?' pattern."* And: *"it's maybe the most important
+authorial surface we have … dialogue lets us do so so much. It could easily be half the content in the game and we want it
+contingent on any game system we care to reason about."*
+
+- ⭐⭐ **An NPC has a shelf of conversations, each its own piece of content at its own path.** A pack adds three to somebody
+  without touching their row, so *"it's content that can keep getting refreshed the same way seasonal content packs come
+  out."* ⚠ Today an NPC has one tree, inside its own row's behavior config. That is the first thing to change.
+- ⭐⭐ **An occasion opens one**: something in the plot, the character or the setting (*"beats isn't quite the right word …
+  for dialogue I think we want to consider all of it"*). **Any system may offer facts for an occasion to read**, as systems
+  offer beats: a trope lived, what is on the shelf, the weather, what you wear, a scripture read, how you voted. ⚠ Today a
+  guard reads seven kinds of fact, from a fixed list.
+- **Something new shows in the room**: she looks up when you sit down, *"Tolla puts down the cloth."* A mark by the name is
+  there for whoever turns it on.
+- ⭐ **Old ones are worth going back to [the owner]**: *"to refresh yourself because the pieces have rearranged themselves a
+  few times and you're trying to track where the bigger picture is at."* The story is the same; you may have learned
+  something that lets you answer a line in it.
+- **The story is spread across people, and across players.** Bioshock leaves recordings on the floor; ours are in people,
+  who do not tell everybody the same part.
+- **What a real conversation has:** they want something from the talking itself · you can do it badly · they end knowing one
+  thing about you, and use it later.
+- ⚠ **Needed:** conversations as documents · the open list of facts · answers kept for good (the scratch dies with the
+  talk).
+
+**Tolla's shelf, a start** (occasion in brackets): *Read Me the Gins* (a slow afternoon, a few visits in) · *The Glass* (the
+first you bring back unasked) · *Four in a Row* (Jory is late again and you see it) · *You Said Five* (you lied to her and
+she found out) · *First Cut* (once a year) · *The One Who Goes Back* (you have read Kings 8: *"We have that one. She doesn't
+come out."*) · *A Letter from the Fifth Hall* (a later season).
+
+***Read Me the Gins*** (draft): she hands you the clipboard. The shelf says four and a half. *"Four and a half."* → *"That's
+what I had. Most people say five."* · *"Five."* → *"Is it five?"*, and *"Close enough."* ends the talk. She is checking
+whether you round up, which is the whole story of her finger, told without telling it. Read straight, she asks *"What do you
+count?"* (money, days, nothing, who's missing) and remembers. The number is the real one.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
