@@ -119,7 +119,7 @@ import type { Tangible } from '../../../lib/material/Tangible';
 import type { Composition } from '../../../lib/material/Composition';
 import type { Compounding } from '../../../lib/material/Compounding';
 import { Batch } from '../../../lib/craft/Batch';
-import type { Pinch } from '../../../lib/craft/Pinch';
+import type { Pinch, PinchAsked } from '../../../lib/craft/Pinch';
 import { BlendIdentity } from '../../../lib/craft/BlendIdentity';
 import { CraftingApi } from '../../../api/crafting';
 import { AccessApi } from '../../../api/access';
@@ -1438,8 +1438,12 @@ async function finishGlass(
  * The fire this stretch of the working is done at: the one in reach that suits
  * its window, else the hottest. A maltster with a still roaring across the floor
  * kilns at the kiln, so the smoke and the scorch are the kiln's too.
+ *
+ * ⭐ One the cook `named` is the fire, and nothing at all while it is out: it is
+ * theirs to burn the supper on.
  */
-function fireFor(maker: Stuff, stage: RecipeStage | null): (Stuff & Burner) | null {
+function fireFor(maker: Stuff, stage: RecipeStage | null, named?: Stuff): (Stuff & Burner) | null {
+  if (named) return MixinApi.isBurner(named) && named.isLit() && named.fuelRemaining() > 0 ? named : null;
   if (!MixinApi.isThermal(maker)) return null;
   if (!stage || !(stage.maxHeatK > 0)) return maker.reachableHeatSource();
   return maker.reachableHeatSource({ fromK: stage.requiresHeatK, toK: stage.maxHeatK });
@@ -1458,8 +1462,8 @@ function fireFor(maker: Stuff, stage: RecipeStage | null): (Stuff & Burner) | nu
  * ⭐ A mixed bed is weighted: half peat and half oak reads half as
  * smoky, which is both true and the thing a maltster actually controls.
  */
-function fireImpartsFor(maker: Stuff, recipe: Recipe | null): AromaTag[] {
-  const fire = fireFor(maker, recipe?.getStages().at(-1) ?? null);
+function fireImpartsFor(maker: Stuff, recipe: Recipe | null, named?: Stuff): AromaTag[] {
+  const fire = fireFor(maker, recipe?.getStages().at(-1) ?? null, named);
   if (fire === null) return [];
   const total = fire.fuelRemaining();
   if (!(total > 0)) return [];
@@ -3072,7 +3076,7 @@ function isToHand(thing: Stuff, actor: Stuff | null): boolean {
  * What a hand would add of `thing` ({@link Ingredient.pinch}): `null` when it is
  * no seasoning, `'empty'` for a sack or a bottle with nothing in it.
  */
-async function pinchOf(thing: Stuff): Promise<Pinch | 'empty' | null> {
+async function pinchOf(thing: Stuff, asked?: PinchAsked): Promise<Pinch | 'empty' | null> {
   const slot = MixinApi.isBulkable(thing) ? BulkableApi.slotFor(thing, undefined) : null;
   const path = slot?.getMaterialPath() ?? null;
   if (slot !== null && (path === null || slot.isEmpty())) return 'empty';
@@ -3080,7 +3084,7 @@ async function pinchOf(thing: Stuff): Promise<Pinch | 'empty' | null> {
   const material = path !== null
     ? await StuffApi.singleton<Material>(path)
     : MixinApi.isTangible(thing) ? thing.getMaterial() : null;
-  return material === null ? null : new Ingredient(thing, material, slot).pinch();
+  return material === null ? null : new Ingredient(thing, material, slot).pinch(asked);
 }
 
 /** What there is to season: what it is called, and how it takes a pinch. */
@@ -3144,9 +3148,8 @@ function stirIntoPiece(piece: Stuff & Tangible & Composition, pinch: Pinch): voi
  * with it, and nothing here says *too much*: a tongue does, because salt's own
  * liking turns past its peak.
  */
-async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOutcome> {
-  const word = seasoning.word.trim();
-  if (word === '' && seasoning.stuff.length === 0) return { ok: false, reason: 'no-seasoning-named' };
+async function seasonImpl({ food, seasonings }: SeasonRequest): Promise<SeasonOutcome> {
+  if (seasonings.length === 0) return { ok: false, reason: 'no-seasoning-named' };
   const target = await seasonable(food);
   const actor = (ExecutionContextApi.getActingAuthor() ?? null) as Stuff | null;
   // ⚠ In the cook's own words for it: a person is no food, and their name is theirs.
@@ -3154,30 +3157,40 @@ async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOut
   if (target === null) return { ok: false, reason: 'cannot-be-seasoned', facts: { what: called(food) } };
   // A sauce's pinch is its recipe's to say.
   await requireCatalogue();
-  let pinch: Pinch | null = null;
-  let wrong: Stuff | null = null;
-  for (const thing of seasoning.stuff) {
-    if (thing === food || thing.isDestroyed()) continue;
-    if (!isToHand(thing, actor)) continue;
-    const found = await pinchOf(thing);
-    if (found === null) wrong ??= thing;
-    else if (found !== 'empty') {
-      pinch = found;
-      break;
+  // ⭐ Every one of them is found before any is touched: all of it, or none.
+  const from: { source: Stuff; asked?: PinchAsked }[] = [];
+  for (const { word, stuff, asked } of seasonings) {
+    let source: Stuff | null = null;
+    let wrong: Stuff | null = null;
+    for (const thing of stuff) {
+      if (thing === food || thing.isDestroyed() || !isToHand(thing, actor)) continue;
+      const found = await pinchOf(thing, asked);
+      if (found === null) wrong ??= thing;
+      else if (found !== 'empty') {
+        source = thing;
+        break;
+      }
     }
+    if (source === null) {
+      return wrong !== null
+        ? { ok: false, reason: 'not-a-seasoning', facts: { what: called(wrong) } }
+        : { ok: false, reason: 'seasoning-not-in-reach', facts: { what: word } };
+    }
+    from.push({ source, ...(asked ? { asked } : {}) });
   }
-  if (pinch === null) {
-    return wrong !== null
-      ? { ok: false, reason: 'not-a-seasoning', facts: { what: called(wrong) } }
-      : { ok: false, reason: 'seasoning-not-in-reach', facts: { what: word } };
-  }
-  const facts = { measure: pinch.measure.word, seasoning: pinch.name(), food: target.name };
   // Its heat first: a pot on the hob has gone on cooking since anybody looked,
   // and what goes in now was not in it.
   if (MixinApi.isThermal(food)) food.getTemperature();
-  await target.take(pinch);
-  await pinch.leaveSource();
-  return { ok: true, facts };
+  const added: { amount: string; seasoning: string }[] = [];
+  for (const { source, asked } of from) {
+    // Named twice, the second is what the first left of it.
+    const pinch = source.isDestroyed() ? null : await pinchOf(source, asked);
+    if (pinch === null || pinch === 'empty') continue;
+    added.push({ amount: pinch.howMuch(), seasoning: pinch.name() });
+    await target.take(pinch);
+    await pinch.leaveSource();
+  }
+  return { ok: true, facts: { added, food: target.name } };
 }
 
 /** What one making is about to use, matched and not yet spent ({@link matchCraft}). */
@@ -3299,6 +3312,45 @@ async function flightCraft(
   return { ok: true, output: board, grade: grade!, recipeId: flight.getRecipeId(), learned, maker };
 }
 
+/**
+ * ⭐ The kit the maker named, each name with those of `tools` that answer to it
+ * and will do for some of the work; or why one of them will not.
+ */
+function kitNamed(
+  asked: NonNullable<CraftRequest['kit']>,
+  tools: readonly (Stuff & Tooled)[],
+  recipe: Recipe,
+  maker: Stuff,
+): { ok: true; named: (Stuff & Tooled)[][] } | CraftFailure {
+  const wanted = recipe.getToolCapabilities();
+  const named: (Stuff & Tooled)[][] = [];
+  for (const { word, stuff } of asked) {
+    const there = tools.filter((t) => stuff.includes(t));
+    const fit = there.filter((t) => wanted.some((cap) => t.hasCapability(cap)));
+    if (fit.length === 0) {
+      const shown = there[0] ?? stuff[0];
+      if (shown === undefined) {
+        const are = /[^s]s$/i.test(word) ? 'are' : 'is';
+        return { ok: false, reason: 'none-in-reach', facts: { what: word, are } };
+      }
+      const why = MixinApi.isContainable(shown) ? shown.reachRefusal(maker) : null;
+      if (why !== null) return { ok: false, reason: 'tool-out-of-reach', detail: outOfReachDetail(why) };
+      return notTaken(recipe, shown);
+    }
+    named.push(fit);
+  }
+  return { ok: true, named };
+}
+
+/** *A hearty stew doesn't take a ladle.* */
+function notTaken(recipe: Recipe, thing: Stuff): CraftFailure {
+  return {
+    ok: false,
+    reason: 'not-taken',
+    facts: { dish: recipe.asDish(), what: thing.presentationPhrase().indefinite() },
+  };
+}
+
 /** Match every input, tool and heat one making needs; spends nothing. */
 async function matchCraft(
   req: CraftRequest,
@@ -3411,12 +3463,19 @@ async function matchCraft(
   }
 
   // Match required tools by capability.
+  // ⭐ What the cook named does what it can of it first.
   const usedTools: (Stuff & Tooled)[] = [];
+  const kit = kitNamed(req.kit ?? [], tools, recipe, maker);
+  if (!kit.ok) return kit;
   for (const cap of recipe.getToolCapabilities()) {
-    const tool = tools.find((t) => t.hasCapability(cap));
+    const named = kit.named.flat().filter((t) => t.hasCapability(cap));
+    const tool = named.find((t) => !usedTools.includes(t)) ?? named[0] ?? tools.find((t) => t.hasCapability(cap));
     if (!tool) return { ok: false, reason: 'missing-tool', detail: cap };
     if (!usedTools.includes(tool)) usedTools.push(tool);
   }
+  const idle = kit.named.find((among) => !among.some((t) => usedTools.includes(t)))?.[0];
+  if (idle) return notTaken(recipe, idle);
+  if (req.fire && !recipe.needsFire()) return notTaken(recipe, req.fire);
 
   // The heat gate (the reachable-heat crafting-control seam consumed): a
   // recipe requiring heat declines when the hottest reachable furnace
@@ -3433,7 +3492,9 @@ async function matchCraft(
   // fire fiercer than this working wanted* cannot be answered by the figure the
   // working wanted. What the food was HELD at is the stage's own demand
   // (`Batch.held`).
-  const reachableK = MixinApi.isThermal(maker) ? maker.reachableHeatK() : 0;
+  const reachableK = req.fire
+    ? (fireFor(maker, null, req.fire)?.getHeldTemperatureK() ?? 0)
+    : MixinApi.isThermal(maker) ? maker.reachableHeatK() : 0;
   const worked: WorkedStage[] = [];
   for (const stage of stages) {
     let deliveredK = reachableK;
@@ -3447,7 +3508,7 @@ async function matchCraft(
       const cap = mediumMaterial.heatCeilingK();
       if (cap > 0 && cap < deliveredK) deliveredK = cap;
     }
-    const suitedK = fireFor(maker, stage)?.getHeldTemperatureK() ?? 0;
+    const suitedK = fireFor(maker, stage, req.fire)?.getHeldTemperatureK() ?? 0;
     if (suitedK > 0 && suitedK < deliveredK) deliveredK = suitedK;
     if (deliveredK < stage.requiresHeatK) {
       return { ok: false, reason: 'insufficient-heat', detail: `${stage.requiresHeatK}` };
@@ -3559,7 +3620,7 @@ async function workCraft(req: CraftRequest, plan: Matched): Promise<CraftOutcome
     recipe,
     worked,
     choices: recipe.choicesAmong(went),
-    fireImparts: fireImpartsFor(maker, recipe),
+    fireImparts: fireImpartsFor(maker, recipe, req.fire),
     grade,
     maker: madeBy,
     hands: handCarry,

@@ -1,5 +1,5 @@
 /**
- * CookController — `cook <dish> [with <ingredient>, <ingredient>…]`.
+ * CookController — `cook <dish> [with <ingredient>, …] [on <fire>] [using <pan>, …]`.
  *
  * The cooking one-shot: the earned shorthand over the same craft-resolve
  * the by-hand path performs. Maker = the giver (`makerMode: 'self'`);
@@ -11,7 +11,7 @@
 
 import { CraftController } from '@saxonberg/server/mud/platform/idea/cmd/crafting/CraftController';
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
-import type { MqlManyResult } from '@saxonberg/server/mud/api/mql';
+import type { MqlManyResult, MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
@@ -21,11 +21,17 @@ const TOPIC = 'act.deed';
 interface CookModel extends CommandModel {
   dish: string;
   ingredient?: MqlManyResult;
+  /** Which fire, when they say; the one that suits it when they don't. */
+  fire?: MqlOneResult;
+  /** Which of the cookware, when they say. */
+  cookware?: MqlManyResult;
 }
 
 export default class CookController extends CraftController<CookModel> {
   async execute(model: CookModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+
+    if (this.unseenFire(context, model.fire)) return;
 
     // The knowledge gate: the book/menu gives the claim, the hands earn
     // the shorthand (the shared `requireDeed` gate).
@@ -37,6 +43,8 @@ export default class CookController extends CraftController<CookModel> {
       recipeRef: dish,
       makerMode: 'self',
       chosen: model.ingredient?.names,
+      ...(model.fire?.stuff ? { fire: model.fire.stuff } : {}),
+      kit: model.cookware?.names,
       // The dish comes to hand — the Api lands, stamps and captures it.
       landing: 'hands',
     });

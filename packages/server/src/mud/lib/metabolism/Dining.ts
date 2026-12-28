@@ -202,10 +202,11 @@ export function DiningMixin<
     public override async eat(food: Stuff, utensils: readonly Stuff[] = [], opts: EatOptions = {}): Promise<EatOutcome> {
       const at = this.currentMeal();
       if (at !== null) return { ok: false, reason: 'already-eating', facts: { what: at.noun } };
-      const asked = await this.askFor(food);
+      const asked = await this.askFor(food, opts.much);
       if (!asked.ok) return asked;
       const { helping } = asked;
-      const firstBite = helping.facts.litres / helping.bites();
+      // ⭐ …unless they said how much: all of that goes in, or none of it.
+      const firstBite = opts.much ? helping.facts.litres : helping.facts.litres / helping.bites();
       const meal = this.roomFor('solid') >= firstBite - 1e-9 ? this.sitDownTo(helping, opts) : null;
       if (meal === null) return super.eat(food, utensils, opts);
       const eaten = await this.partake(helping, utensils, opts, false);
@@ -233,7 +234,7 @@ export function DiningMixin<
         new MealEngagement({
           actor: this,
           helping,
-          durationMs: this.mealSeconds(helping.facts.kg) * 1000,
+          durationMs: this.mealSeconds(helping.facts.kg, opts.much !== undefined) * 1000,
           onOver: async (how) => {
             sitting.until = nowS();
             if (how === 'finished') await this.finished(helping, sitting, hungry, averse);
@@ -247,11 +248,11 @@ export function DiningMixin<
       return started.note;
     }
 
-    /** Thirteen to twenty game minutes by weight, and in proportion for a scrap. */
-    private mealSeconds(kg: number): number {
+    /** Thirteen to twenty game minutes by weight, in proportion for a scrap, and for more than a sitting's share they `asked` for. */
+    private mealSeconds(kg: number, asked: boolean): number {
       const least = dial(AppSettingKeys.eatingMealMinS, 780);
       const most = dial(AppSettingKeys.eatingMealMaxS, 1200);
-      return (least + (most - least) * Math.min(1, kg / FULL_KG)) * Math.min(1, kg / SCRAP_KG);
+      return (least + (most - least) * (asked ? kg / FULL_KG : Math.min(1, kg / FULL_KG))) * Math.min(1, kg / SCRAP_KG);
     }
 
     /** ⭐ A fight takes the hands a meal had (the fight holds only the body). @hook */

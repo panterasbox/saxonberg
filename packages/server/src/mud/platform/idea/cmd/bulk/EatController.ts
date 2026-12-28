@@ -16,27 +16,51 @@ import type { MqlManyResult, MqlOneResult } from "../../../../api/mql";
 import { MessageApi } from "../../../../api/message";
 import { MixinApi } from "../../../../api/mixin";
 import { Mml } from "../../../../api/mml";
+import { GrammarApi } from "../../../../api/grammar";
+import { QuantityApi } from "../../../../api/quantity";
 import { UTENSIL_PHRASE } from "../../../../lib/bulk/Cutlery";
+import type { HelpingAsked } from "../../../../lib/metabolism/Helping";
 
 const TOPIC = "act.deed";
 
 interface EatModel extends CommandModel {
   target: MqlOneResult;
+  /** `from <whole>`: what the portions named come off. */
+  source?: MqlOneResult;
   with?: MqlManyResult;
   quick?: boolean;
+  /** `--amount 100g`: how much of it, by weight or by volume. */
+  amount?: string;
 }
 
 export default class EatController extends MouthfulController<EatModel> {
   async execute(model: EatModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const target = model.target.stuff;
-    if (!target) {
-      MessageApi.scene(giver)
-        .topic(TOPIC)
-        .toSelf(Mml.compose`You don't see any '${model.target.raw}' to eat.`)
-        .send();
+    const source = model.source?.stuff ?? null;
+    if (model.source && !source) return this.notSeen(context, "source", model.source.raw, "here");
+    // ⭐ *Two slices* are not things until they are taken: the pizza answers
+    // for them, as it does for a hand (`get 2 slices from pizza`).
+    const portions = source && MixinApi.isPortioned(source) ? source.portionsAsked(model.target.raw, model.target.quantity) : null;
+    if (source && portions === null) {
+      const line = Mml.compose`You don't find any '${model.target.raw}' in ${Mml.thing(source)}.`;
+      MessageApi.scene(giver).topic("sense.survey").toSelf(line).send();
       context.note({ kind: "empty-result", field: "target", query: model.target.raw });
       return;
+    }
+    const target = source ?? model.target.stuff;
+    if (!target) return this.notSeen(context, "target", model.target.raw, "to eat");
+    const measure = model.amount === undefined ? null : QuantityApi.measureOf(model.amount);
+    if (model.amount !== undefined && measure === null) {
+      return this.refuse(context, { ok: false, reason: "not-a-measure", facts: { what: model.amount } });
+    }
+    const much: HelpingAsked | undefined = measure
+      ? { kind: "measure", measure }
+      : portions !== null ? { kind: "portions", count: portions } : undefined;
+    // ⭐ `with fingers` is a word, unless something in reach goes by it.
+    const asked = model.with !== undefined && model.with.defaulted !== true;
+    const cutlery = model.with?.stuff ?? [];
+    if (asked && cutlery.length === 0 && !EatController.saysFingers(model.with!.raw)) {
+      return this.notSeen(context, "with", model.with!.raw, "here");
     }
     if (!MixinApi.isEating(giver)) {
       return this.refuse(context, { ok: false, reason: "not-an-eater" });
@@ -44,9 +68,10 @@ export default class EatController extends MouthfulController<EatModel> {
     // ⭐ The ACT is the eater's (`Eating.eat`): the edibility, the
     // portion, the dish arm, the utensil, the crumbs. This verb only reads
     // the request and words what happened.
-    const outcome = await giver.eat(target, model.with?.stuff ?? [], {
+    const outcome = await giver.eat(target, cutlery, {
       quick: model.quick === true,
-      askedWith: model.with !== undefined && model.with.defaulted !== true,
+      askedWith: asked,
+      ...(much ? { much } : {}),
     });
     if (!outcome.ok) {
       if (outcome.reason === "already-eating" || outcome.reason === "not-an-eater") {
@@ -79,6 +104,16 @@ export default class EatController extends MouthfulController<EatModel> {
       ? Mml.compose`${Mml.actor(giver)} eats from ${Mml.thing(target)}${peersWith}.`
       : Mml.compose`${Mml.actor(giver)} eats ${outcome.foodName}${peersWith}.`;
     MessageApi.scene(giver).topic(TOPIC).toSelf(self).toPeers(peers).send();
+  }
+
+  private static saysFingers(raw: string): boolean {
+    const fingers = { value: true, keywords: ["fingers"], title: "fingers" };
+    return GrammarApi.nameAmong(raw, [fingers]).kind === "one";
+  }
+
+  private notSeen(context: CommandContext, field: string, raw: string, where: "here" | "to eat"): void {
+    MessageApi.scene(context.commandGiver).topic(TOPIC).toSelf(Mml.compose`You don't see any '${raw}' ${where}.`).send();
+    context.note({ kind: "empty-result", field, query: raw });
   }
 
   private decline(

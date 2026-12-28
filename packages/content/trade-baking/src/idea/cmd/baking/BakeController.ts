@@ -29,7 +29,7 @@ import type {
   CommandModel,
 } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
+import type { MqlManyResult, MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -42,11 +42,14 @@ interface BakeModel extends CommandModel {
   loaf?: string;
   /** ⭐ The fire, resolved by the BINDER off the view's arg. */
   oven?: MqlOneResult;
+  /** `using <sheet>, …`: which of the kit, when they say. */
+  cookware?: MqlManyResult;
 }
 
 export default class BakeController extends CraftController<BakeModel> {
   async execute(model: BakeModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+    if (this.unseenFire(context, model.oven)) return;
     const recipeRef = await this.recipeNamed(context, model.loaf ?? 'lean-loaf');
     if (recipeRef === null) return;
 
@@ -69,8 +72,14 @@ export default class BakeController extends CraftController<BakeModel> {
     const outcome = await CraftingApi.craft({
       recipeRef,
       makerMode: 'self',
+      // ⭐ An oven they named is where it is baked, fit for it or not.
+      ...(model.oven?.stuff && model.oven.defaulted !== true ? { fire: model.oven.stuff } : {}),
+      kit: model.cookware?.names,
       landing: oven !== null ? { into: oven } : baked ? 'hands' : 'none',
     });
+    if (!outcome.ok && outcome.facts) {
+      return this.refuse(context, { ok: false, reason: outcome.reason, facts: outcome.facts });
+    }
     if (!outcome.ok) {
       this.declineToScene(giver, outcome, context);
       return;

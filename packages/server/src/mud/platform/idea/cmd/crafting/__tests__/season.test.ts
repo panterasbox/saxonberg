@@ -42,6 +42,7 @@ import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__t
 import { installShapes } from '../../../../../lib/spatial/__tests__/size-fixture';
 import { makeBody, type Body } from '../../../../../lib/slot/__tests__/carrying-fixture';
 import { ref } from './branch-fixtures';
+import { typed } from '../../../../../lib/command/__tests__/typed-line';
 
 class CookPot extends ManualBuildMixin(Receptacle) {}
 
@@ -103,7 +104,7 @@ function context(): CommandContext {
 /** `season <food> with <word>`, where `these` are what answers to the word. */
 async function season(food: Stuff, word = '', ...these: Stuff[]): Promise<CommandContext> {
   const c = context();
-  const seasoning = word ? { stuff: these, raw: word } : undefined;
+  const seasoning = word ? { stuff: these, raw: word, names: [{ word, stuff: these }] } : undefined;
   await TestHarnessApi.actAs(me, () =>
     makeStuff(() => new SeasonController()).execute({ food: ref(food, 'it'), seasoning } as never, c));
   return c;
@@ -336,5 +337,83 @@ describe('⭐ every refusal, and nothing is spent on one', () => {
     expect(() => new PinchMeasure({ word: 'pinch', grams: 0 })).toThrow(/grams/);
     expect(() => Recipe.fromData({ inputSlots: [{ slot: 'x', category: 'x' }], outputTemplate: '/x', pinch: { word: 'dollop', grams: 1 } }, '/t/sauce'))
       .toThrow(/pinch/);
+  });
+});
+
+describe('⭐⭐ how much, and of what: the player says (R24)', () => {
+  const VIEW = 'platform/content/platform/cmd/crafting/season.yaml';
+  let bowl: Receptacle;
+  let salt: Receptacle;
+  let vinegar: Receptacle;
+  beforeEach(() => {
+    bowl = stew();
+    bowl.setKeywords(['bowl', 'stew']);
+    salt = holder('sack of salt', `${M}salt`, 1);
+    salt.setKeywords(['salt', 'sack']);
+    vinegar = holder('bottle of vinegar', `${M}vinegar`, 1);
+    vinegar.setKeywords(['vinegar', 'bottle']);
+  });
+  /** The line typed, bound by the shipped view and done. */
+  async function say(line: string): Promise<unknown> {
+    self = [];
+    const got = await typed(line, VIEW, me as unknown as Stuff, room);
+    if (!got.ok) throw new Error(`"${line}": ${got.why}`);
+    await TestHarnessApi.actAs(me, () => makeStuff(() => new SeasonController()).execute(got.model as never, got.ctx));
+    return refusal(got.ctx) ?? self[0];
+  }
+  const grams = async (from: Receptacle, line: string): Promise<[unknown, number]> => {
+    const had = kgOf(from);
+    const said = await say(line);
+    return [said, Math.round((had - kgOf(from)) * 1e6) / 1e3];
+  };
+
+  it.each([
+    ['season stew with salt', 'You add a pinch of salt to the stew.', 2],
+    ['season stew with 3 pinches of salt', 'You add three pinches of salt to the stew.', 6],
+    ['season stew with a pinch of salt', 'You add a pinch of salt to the stew.', 2],
+    // Another hand's measure is still three of its own.
+    ['season stew with 3 splashes of salt', 'You add three pinches of salt to the stew.', 6],
+    ['season stew with 2 salt', 'You add two pinches of salt to the stew.', 4],
+    ['season stew with salt --amount 5g', 'You add 5 g of salt to the stew.', 5],
+    ['season stew with 5 g of salt', 'You add 5 g of salt to the stew.', 5],
+    ['season stew with salt --amount 10ml', 'You add 10 mL of salt to the stew.', 21.6],
+  ])('%s', async (line, words, g) => {
+    expect(await grams(salt, line)).toEqual([words, g]);
+  });
+
+  it('several at once, each by its own count; --amount is for those with none', async () => {
+    expect(await say('season stew with salt and vinegar')).toBe('You add a pinch of salt and a splash of wine vinegar to the stew.');
+    expect(await say('season stew with 2 pinches of salt, a splash of vinegar')).toBe(
+      'You add two pinches of salt and a splash of wine vinegar to the stew.',
+    );
+    expect(await say('season stew with 2 pinches of salt and vinegar --amount 10g')).toBe(
+      'You add two pinches of salt and 10 g of wine vinegar to the stew.',
+    );
+    expect(peers.at(-1)).toMatch(/ adds salt and wine vinegar to the stew\.$/);
+  });
+
+  it('⭐ all or nothing: one that is not to be had, and none goes in', async () => {
+    const had = [kgOf(salt), kgOf(vinegar), kgOf(bowl)];
+    expect(await say('season stew with salt and florb')).toEqual(['seasoning-not-in-reach', { what: 'florb' }]);
+    expect(await say('season stew with vinegar, 3 pinches of florb')).toEqual(['seasoning-not-in-reach', { what: 'florb' }]);
+    expect(await say('season stew with salt --amount florb')).toEqual(['not-a-measure', { what: 'florb' }]);
+    expect([kgOf(salt), kgOf(vinegar), kgOf(bowl)]).toEqual(had);
+  });
+
+  it('the last of a sack is as much as there was, and says so', async () => {
+    slotOf(salt).setAmount(Quantity.of(0.003 / 2.16, 'L'));
+    expect(await say('season stew with 5 pinches of salt')).toBe('You add two pinches of salt to the stew.');
+    slotOf(salt).setMaterial(mat(`${M}salt`));
+    slotOf(salt).setAmount(Quantity.of(0.003 / 2.16, 'L'));
+    expect(await say('season stew with salt --amount 50g')).toBe('You add 3 g of salt to the stew.');
+  });
+
+  it('names are found as anywhere: an ordinal, an id, a chain', async () => {
+    const second = holder('sack of salt', `${M}salt`, 1);
+    second.setKeywords(['salt', 'sack']);
+    expect((await grams(second, 'season stew with second salt'))[1]).toBe(2);
+    expect((await grams(second, `season #${bowl.stuffId} with #${second.stuffId}`))[1]).toBe(2);
+    ContainmentApi.move(second as never, me);
+    expect((await grams(second, 'season stew with me:i:salt'))[1]).toBe(2);
   });
 });

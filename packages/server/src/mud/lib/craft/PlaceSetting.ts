@@ -18,6 +18,10 @@
  * cups on the friend's. Nothing else anybody has title to, nothing on a shop's
  * counter or in a check rack, nothing off another table of the same sort, and
  * nothing a person holds or wears, the one laying it included. A bag they carry is as good as a cupboard.
+ *
+ * ⭐ A piece somebody NAMES goes first, wherever the pattern has a use for it, and
+ * what is in their own hand or on the next table may be named. It must still be
+ * theirs to lay, and clean: one that is not is refused, never swapped for another.
  */
 
 import type { ActRefusal } from './ActPlan';
@@ -31,6 +35,7 @@ import { ContainmentApi } from '../../api/containment';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
+import type { MqlNamed } from '../../api/mql';
 
 /** How much of a table's edge one person takes up, m. */
 const PLACE_EDGE_M = 0.6;
@@ -63,7 +68,15 @@ export type LayAnswer =
   | ActRefusal<'not-a-table', { what: string }>
   | ActRefusal<'table-too-small', { places: string }>
   | ActRefusal<'nothing-to-lay'>
+  | NamedRefusal
   | ActRefusal<'already-laid', { table: string }>;
+
+/** Why a piece somebody named will not be laid. */
+type NamedRefusal =
+  | ActRefusal<'none-in-reach', { what: string; are: string }>
+  | ActRefusal<'not-taken', { dish: string; what: string }>
+  | ActRefusal<'not-yours'>
+  | ActRefusal<'piece-not-clean', { what: string }>;
 
 type Piece = Stuff & Containable;
 type Table = Stuff & Containable & Placing;
@@ -90,9 +103,9 @@ export class PlaceSetting {
   /**
    * ⭐ Lay `table` for so many, or for as many as can sit down there. What is
    * wanted and not found is what it is short of; nothing found at all is a
-   * refusal, and nothing has moved.
+   * refusal, and nothing has moved. What was `named` is laid before anything else.
    */
-  lay(table: Stuff, by: Stuff, asked?: number): LayAnswer {
+  lay(table: Stuff, by: Stuff, asked?: number, named: readonly MqlNamed[] = []): LayAnswer {
     const pieces = [...this.data.perPlace, ...this.data.shared];
     if (!this.isSurface(table, pieces)) {
       return { ok: false, reason: 'not-a-table', facts: { what: table.describeFor(by) } };
@@ -100,6 +113,9 @@ export class PlaceSetting {
     const room = this.roomAt(table);
     const places = asked === undefined ? Math.min(room, Math.max(1, this.seatsBy(table))) : Math.max(1, Math.floor(asked));
     if (places > room) return { ok: false, reason: 'table-too-small', facts: { places: GrammarApi.inWords(room) } };
+
+    const chosen = this.namedPieces(named, table, by, pieces);
+    if (!chosen.ok) return chosen;
 
     const taken = new Set<string>();
     const wanted = pieces.map((p) => {
@@ -122,13 +138,15 @@ export class PlaceSetting {
     const short: { piece: string; count: number }[] = [];
     for (const { p, need } of wanted) {
       let missing = need;
-      for (const kind of p.kinds) {
-        for (const x of about) {
-          if (missing === 0) break;
-          if (taken.has(x.stuffId) || !this.isOf(x, kind) || !table.canPlace(x, p.where).ok) continue;
-          taken.add(x.stuffId);
-          bring.push({ x, where: p.where });
-          missing -= 1;
+      for (const among of [chosen.pieces, about]) {
+        for (const kind of p.kinds) {
+          for (const x of among) {
+            if (missing === 0) break;
+            if (taken.has(x.stuffId) || !this.isOf(x, kind) || !table.canPlace(x, p.where).ok) continue;
+            taken.add(x.stuffId);
+            bring.push({ x, where: p.where });
+            missing -= 1;
+          }
         }
       }
       if (missing > 0) short.push({ piece: p.piece, count: missing });
@@ -187,6 +205,43 @@ export class PlaceSetting {
     return seats;
   }
 
+  /** ⭐ The pieces somebody named, in the order they named them, or why one of them will not do. */
+  private namedPieces(
+    named: readonly MqlNamed[],
+    table: Table,
+    by: Stuff,
+    pieces: readonly SettingPiece[],
+  ): { ok: true; pieces: Piece[] } | NamedRefusal {
+    const out: Piece[] = [];
+    for (const { word, stuff, quantity } of named) {
+      const absent = { ok: false, reason: 'none-in-reach', facts: { what: word, are: /[^s]s$/i.test(word) ? 'are' : 'is' } } as const;
+      if (stuff.length === 0) return absent;
+      const fit = stuff.filter((x): x is Piece => MixinApi.isContainable(x) && pieces.some((p) => this.answers(x, p)));
+      if (fit.length === 0) {
+        const what = stuff[0]!.presentationPhrase().indefinite();
+        return { ok: false, reason: 'not-taken', facts: { dish: `the ${this.nameOf(table)}`, what } };
+      }
+      const near = PerceptionApi.reachableAmong(by, fit) as Piece[];
+      if (near.length === 0) return absent;
+      const theirs = near.filter((x) => !this.isKeptByAnother(x, by) && this.isTheirsToLay(x, table, by));
+      if (theirs.length === 0) return { ok: false, reason: 'not-yours' };
+      const clean = theirs.filter((x) => this.isClean(x));
+      if (clean.length === 0) {
+        return { ok: false, reason: 'piece-not-clean', facts: { what: theirs[0]!.presentationPhrase().definite() } };
+      }
+      const count = quantity?.value.kind === 'count' ? quantity.value.n : Infinity;
+      out.push(...clean.slice(0, count));
+    }
+    return { ok: true, pieces: out };
+  }
+
+  /** On a shop's counter, in a check rack, or on somebody else. */
+  private isKeptByAnother(x: Piece, by: Stuff): boolean {
+    return x
+      .getContainerChain({ shortOf: by })
+      .some((h) => MixinApi.isPricedOffer(h) || MixinApi.isHeldGoodsShelf(h) || (h.isAgent() && h.stuffId !== by.stuffId));
+  }
+
   /** What `by` could lay: seen, in reach, clean, and theirs to lay (the header's rule). What is loose first, then what stands on something. */
   private about(table: Table, by: Stuff): Piece[] {
     const near = PerceptionApi.reachableAmong(by, PerceptionApi.reach(by).map((r) => r.stuff));
@@ -194,9 +249,7 @@ export class PlaceSetting {
     const placed: Piece[] = [];
     for (const x of PerceptionApi.perceived(by, near)) {
       if (!MixinApi.isContainable(x) || x.isAgent() || x.isFixedInPlace() || !this.isClean(x)) continue;
-      const holders = x.getContainerChain({ shortOf: by });
-      if (x.getContainer()?.isAgent()) continue;
-      if (holders.some((h) => MixinApi.isPricedOffer(h) || MixinApi.isHeldGoodsShelf(h) || (h.isAgent() && h.stuffId !== by.stuffId))) continue;
+      if (x.getContainer()?.isAgent() || this.isKeptByAnother(x, by)) continue;
       if (!this.isTheirsToLay(x, table, by)) continue;
       const on = x.getPlacement()?.host ?? null;
       // ⭐ One table is not laid by stripping its twin; a shelf is what a shelf is for.

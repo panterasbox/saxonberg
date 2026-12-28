@@ -61,9 +61,13 @@ const KINDS: Readonly<Record<string, { word: string; tags: readonly string[]; bu
 /** A recipe slot that asks for another recipe's making. */
 const RECIPE_PREFIX = 'recipe:';
 
-/** What came of saying so, or of taking it back. `what` is the word, as it is kept. */
+/** How many foods one person may name. */
+const MOST_NAMED = 16;
+
+/** What came of saying so, or of taking it back. `what` is each of the words, as it is kept. */
 export type DietAnswer =
-  | { ok: true; what: string }
+  | { ok: true; what: readonly string[] }
+  | ActRefusal<'diet-full'>
   | ActRefusal<'no-such-food' | 'diet-already-said' | 'diet-never-said', { what: string }>;
 
 /** What somebody has said, or that they are not here to be asked. `null` for nothing said. */
@@ -72,10 +76,14 @@ export type DietReading =
   | ActRefusal<'diet-not-here', { who: string }>;
 
 export interface Dietary {
-  /** ⭐ They don't eat `word`, and say so. */
-  declare(word: string): Promise<DietAnswer>;
-  /** They eat it again. */
-  withdraw(word: string): Promise<DietAnswer>;
+  /**
+   * ⭐ They don't eat `words`, and say so: one food, or a list of them (`meat, milk
+   * and eggs`). All of them or none, for a word no food answers to; one said
+   * before is no matter when another is new.
+   */
+  declare(words: string): Promise<DietAnswer>;
+  /** They eat `words` again. */
+  withdraw(words: string): Promise<DietAnswer>;
   /**
    * ⭐⭐ What they have said, to whoever may hear it: themself, or `asker`,
    * asking for themself, in the same place. `null` for nothing said. Anybody
@@ -92,6 +100,13 @@ export interface Dietary {
   wouldDecline(food: Stuff): Promise<boolean>;
   /** The same of a dish nobody has made yet: what the plain one is made of. */
   wouldDeclineDish(recipeId: string): Promise<boolean>;
+}
+
+/** One food as it was said: the word it is kept as, what says two words are one food, and where it stands already. */
+interface SaidFood {
+  what: string;
+  key: string;
+  at: number | null;
 }
 
 function placeOf(body: unknown): string | null {
@@ -158,40 +173,59 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
       if (!Array.isArray(value) || value.some((w) => typeof w !== 'string' || w.trim() === '')) {
         throw new TypeError(`declines: expected a list of foods, got ${JSON.stringify(value)}`);
       }
+      if (value.length > MOST_NAMED) throw new RangeError(`declines: at most ${MOST_NAMED} foods, got ${value.length}`);
       this.declines = (value as string[]).map((w) => kindOf(w) ?? w);
     }
 
-    public async declare(word: string): Promise<DietAnswer> {
+    public async declare(words: string): Promise<DietAnswer> {
       AccessApi.requireActor(this as unknown as Stuff);
-      const said = await this.saidAs(word);
+      const said = await this.saidAsList(words);
       if (!said.ok) return said;
-      if (said.at !== null) return { ok: false, reason: 'diet-already-said', facts: { what: said.what } };
-      this.declines = [...this.declines, said.what];
-      return { ok: true, what: said.what };
-    }
-
-    public async withdraw(word: string): Promise<DietAnswer> {
-      AccessApi.requireActor(this as unknown as Stuff);
-      const said = await this.saidAs(word);
-      if (!said.ok) return said;
-      const { what, at } = said;
-      if (at === null) return { ok: false, reason: 'diet-never-said', facts: { what } };
-      this.declines = this.declines.filter((_, i) => i !== at);
+      const what = said.foods.map((f) => f.what);
+      const fresh = said.foods.filter((f) => f.at === null).map((f) => f.what);
+      if (fresh.length === 0) return { ok: false, reason: 'diet-already-said', facts: { what: what[0]! } };
+      if (this.declines.length + fresh.length > MOST_NAMED) return { ok: false, reason: 'diet-full' };
+      this.declines = [...this.declines, ...fresh];
       return { ok: true, what };
     }
 
+    public async withdraw(words: string): Promise<DietAnswer> {
+      AccessApi.requireActor(this as unknown as Stuff);
+      const said = await this.saidAsList(words);
+      if (!said.ok) return said;
+      const held = said.foods.filter((f) => f.at !== null);
+      if (held.length === 0) return { ok: false, reason: 'diet-never-said', facts: { what: said.foods[0]!.what } };
+      this.declines = this.declines.filter((_, i) => !held.some((f) => f.at === i));
+      return { ok: true, what: held.map((f) => f.what) };
+    }
+
+    /** Each food in a list somebody typed, once, however many ways they named it; or the first word that is none. */
+    private async saidAsList(words: string): Promise<{ ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false })> {
+      const named = await GrammarApi.namesIn(words, async (word) => {
+        const said = await this.saidAs(word);
+        return { said, whole: said.ok };
+      });
+      const foods: SaidFood[] = [];
+      for (const { answer } of named) {
+        if (!answer.said.ok) return answer.said;
+        const { said } = answer;
+        if (!foods.some((f) => f.key === said.key)) foods.push(said);
+      }
+      return foods.length > 0 ? { ok: true, foods } : { ok: false, reason: 'no-such-food', facts: { what: words.trim() } };
+    }
+
     /** What a word is kept as, and where in the list the same food already stands: *an olive* is *olives*. */
-    private async saidAs(word: string): Promise<{ ok: true; what: string; at: number | null } | (DietAnswer & { ok: false })> {
+    private async saidAs(word: string): Promise<({ ok: true } & SaidFood) | (DietAnswer & { ok: false })> {
       const typed = GrammarApi.withoutArticle(word.replaceAll('"', '').trim()).toLowerCase();
       const kind = kindOf(typed);
       const at = (i: number): number | null => (i < 0 ? null : i);
-      if (kind !== null) return { ok: true, what: kind, at: at(this.declines.indexOf(kind)) };
+      if (kind !== null) return { ok: true, what: kind, key: kind, at: at(this.declines.indexOf(kind)) };
       const foods = (await foodsNamed(typed)).join();
       if (foods === '') return { ok: false, reason: 'no-such-food', facts: { what: typed } };
       for (const [i, declared] of this.declines.entries()) {
-        if ((await foodsNamed(declared)).join() === foods) return { ok: true, what: typed, at: i };
+        if ((await foodsNamed(declared)).join() === foods) return { ok: true, what: typed, key: foods, at: i };
       }
-      return { ok: true, what: typed, at: null };
+      return { ok: true, what: typed, key: foods, at: null };
     }
 
     @CallSecurity(SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, InTheRoom))

@@ -17,11 +17,16 @@ import type { CompositionEntry } from '../material/Mixture';
 import type { PinchMeasure } from '../material/PinchMeasure';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import { Concentration, type Concentrate } from '../bulk/Concentration';
+import type { Quantity, Unit } from '../quantity';
 import { MakeupFold } from '../material/MakeupFold';
 import { TemplatePaths } from '../paths';
 import { BulkableApi } from '../../api/bulk';
+import { GrammarApi } from '../../api/grammar';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
+
+/** How much of it somebody said, when they did: so many of its own measure, or a weight or a volume of it. */
+export type PinchAsked = { kind: 'count'; n: number } | { kind: 'measure'; measure: Quantity<Unit> };
 
 /** What is in a food that no ingredient names, as a pinch changes it. */
 type Steeped = Pick<ImpartedMatter, 'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics'>;
@@ -34,7 +39,23 @@ export class Pinch {
     /** What the hand takes, kg: the measure, or the last of it. */
     public readonly kg: number,
     private readonly brings: BuildContribution,
+    private readonly asked: PinchAsked = { kind: 'count', n: 1 },
   ) {}
+
+  /** ⭐ How much went in, as a sentence says it: *a pinch*, *three pinches*, *5 g*. The last of a sack is as much as there was. */
+  public howMuch(): string {
+    if (this.asked.kind === 'measure') {
+      const { unit } = this.asked.measure;
+      const weighed = unit === 'g' || unit === 'kg';
+      const n = weighed
+        ? this.kg * (unit === 'g' ? 1000 : 1)
+        : (this.source.material.litresIn(this.kg) / this.asked.measure.to('L').rawValue()) * this.asked.measure.rawValue();
+      const said = Math.round(n * 100) / 100;
+      return `${said} ${unit === 'cup' && said !== 1 ? 'cups' : unit}`;
+    }
+    const n = Math.max(1, Math.ceil(this.kg / this.measure.kilograms() - 1e-6));
+    return n === 1 ? `a ${this.measure.word}` : `${GrammarApi.inWords(n)} ${GrammarApi.pluralWord(this.measure.word)}`;
+  }
 
   /** *salt*, *wine vinegar*. */
   public name(): string {
@@ -43,7 +64,7 @@ export class Pinch {
 
   /** One unit's part of it, over a stack. */
   public sharedOver(units: number): Pinch {
-    return new Pinch(this.source, this.measure, this.kg / units, this.brings);
+    return new Pinch(this.source, this.measure, this.kg / units, this.brings, this.asked);
   }
 
   /** What it is made of, itself included. */

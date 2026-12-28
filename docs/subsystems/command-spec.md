@@ -834,7 +834,8 @@ something answers to is one name (`"bread and butter" and olives` is two).
 ⚠ Only this slot reads *and*; a plain slot's commas are MQL's own union. Every name is
 resolved by itself and the result carries `names: [{ word, stuff }]` in the
 order typed, an empty `stuff` for one nothing answered to, so the act can
-say which. `stuff` is the best of each. A plain `type: objects` slot is
+say which. A name may carry its own count or measure (`3 pinches of salt and
+pepper`): it rides on that name as `quantity`, and `word` is the name alone. `stuff` is the best of each. A plain `type: objects` slot is
 unchanged: plural by its query.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)
@@ -1440,6 +1441,11 @@ to ann` cannot bind `throw-at`, and `throw ball at ann` cannot bind
 `throw-to`. A load-time error without `prepositions:`. The usage line
 shows it bare: `throw <item> to <recipient>` (`[to <recipient>]` when
 optional).
+
+⭐ **Slots that bind only behind their preposition bind in the order typed**, not
+the order declared: `cook stew on range with olives using skillet`, and every
+other way round. So a run of optional phrases at the end of a view should all be
+`prepositionRequired`; one that is not still waits its turn.
 
 ⭐ `throw` is the case it was written for. `throw.yaml`, `throw-to.yaml` and
 `throw-at.yaml` are three views of one word and three controllers, because a pitch,

@@ -24,6 +24,8 @@ import Casting from '../../../thing/Casting';
 import Provision from '../../../thing/Provision';
 import PortionedFood from '../../../thing/PortionedFood';
 import CraftVessel from '../../../thing/CraftVessel';
+import Firebox from '../../../thing/Firebox';
+import Tool from '../../../thing/Tool';
 import Receptacle from '../../../thing/Receptacle';
 import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Ingredient } from '../../../../lib/craft/Ingredient';
@@ -259,6 +261,11 @@ const RECIPES: Record<string, unknown>[] = [
     recipeId: 'dry-biscuit', name: 'Dry Biscuit', keywords: ['dry-biscuit'],
     inputSlots: [pour('flour', 0.4, { category: 'oil' }), pour('water', 0.1, { category: 'water' })],
     outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible', cure: { moisture: 0.2 },
+  },
+  {
+    recipeId: 'fried-egg', name: 'Fried Egg', keywords: ['fried-egg'], toolCapabilities: ['frying', 'turning'],
+    inputSlots: [item('egg', { category: 'egg' })],
+    outputTemplate: PIE, outputMaterial: `${M}egg`, outputApplication: 'tangible', requiresHeatK: 420, maxHeatK: 520,
   },
   {
     recipeId: 'badly-written', name: 'Badly Written', keywords: ['badly-written'],
@@ -726,5 +733,81 @@ describe('⭐ a cut whole is as many as its portions (D31)', () => {
     expect([p.getPortions(), p.getPortionsLeft(), p.getPortionNoun(), p.isCut()]).toEqual([6, 6, 'square', false]);
     food('dough ball', `${M}dough`);
     await expect(make('badly-written')).rejects.toThrow(/not a food that divides/);
+  });
+});
+
+describe('⭐⭐ which fire, and which pan: the cook says (R24)', () => {
+  function fire(name: string, atK: number, lit = true): Firebox {
+    const f = makeStuff(() => new Firebox());
+    f.setShortDescription(name);
+    vi.spyOn(f, 'isLit').mockReturnValue(lit);
+    vi.spyOn(f, 'fuelRemaining').mockReturnValue(1);
+    vi.spyOn(f, 'getHeldTemperatureK').mockReturnValue(atK);
+    ContainmentApi.move(f as never, room as never);
+    return f;
+  }
+  function pan(name: string, ...caps: string[]): Tool {
+    const t = makeStuff(() => new Tool());
+    t.setShortDescription(name);
+    t.setCapabilities(caps);
+    ContainmentApi.move(t as never, room as never);
+    return t;
+  }
+  const egg = (): Provision => food('egg', `${M}egg`);
+  const marks = (t: Tool): unknown => vi.mocked(t.afterUse).mock.calls.length;
+  let first: Tool;
+  let second: Tool;
+  let turner: Tool;
+  beforeEach(() => {
+    cook.fireK = 480;
+    first = pan('iron skillet', 'frying');
+    second = pan('copper skillet', 'frying');
+    turner = pan('turner', 'turning');
+    for (const t of [first, second, turner]) vi.spyOn(t, 'afterUse');
+  });
+
+  it('⭐ the pan they name, and the rest found as ever', async () => {
+    egg();
+    await made('fried-egg', { kit: [{ word: 'copper', stuff: [second] }] });
+    expect([first, second, turner].map(marks)).toEqual([0, 1, 1]);
+  });
+
+  it('⛔ a pan that will do for none of it, or is not there, is refused, and the egg is still an egg', async () => {
+    const e = egg();
+    const ladle = pan('ladle', 'ladling');
+    expect(await make('fried-egg', { kit: [{ word: 'ladle', stuff: [ladle] }] })).toEqual({
+      ok: false, reason: 'not-taken', facts: { dish: 'a fried egg', what: 'a ladle' },
+    });
+    expect(await make('fried-egg', { kit: [{ word: 'griddle', stuff: [] }] })).toMatchObject({
+      reason: 'none-in-reach', facts: { what: 'griddle', are: 'is' },
+    });
+    expect(e.isDestroyed()).toBe(false);
+    expect([first, second, turner].map(marks)).toEqual([0, 0, 0]);
+  });
+
+  it('⭐ the fire they name is the fire: too cold or out is refused, though a better one burns beside it', async () => {
+    const e = egg();
+    fire('range', 480);
+    expect(await make('fried-egg', { fire: fire('embers', 340) })).toMatchObject({ ok: false, reason: 'insufficient-heat' });
+    expect(await make('fried-egg', { fire: fire('cold hearth', 480, false) })).toMatchObject({ ok: false, reason: 'insufficient-heat' });
+    expect(e.isDestroyed()).toBe(false);
+    expect((await make('fried-egg')).ok).toBe(true);
+  });
+
+  it('…and too hot scorches it, where the default would have found the gentler one', async () => {
+    fire('range', 480);
+    const forge = fire('forge', 1200);
+    const scorch = (s: Stuff): number => (s as Provision).getScorchSeconds();
+    egg();
+    const kind = scorch(await made('fried-egg'));
+    egg();
+    const scorched = scorch(await made('fried-egg', { fire: forge }));
+    expect(kind).toBe(0);
+    expect(scorched).toBeGreaterThan(0);
+  });
+
+  it('a dish that wants no fire takes none', async () => {
+    food('cheese', `${M}cheese`); food('cheese', `${M}cheese`); food('cheese', `${M}cheese`);
+    expect(await make('cheese-board', { fire: fire('range', 480) })).toMatchObject({ ok: false, reason: 'not-taken' });
   });
 });

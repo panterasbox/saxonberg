@@ -29,7 +29,7 @@ import { DissolvedToxins } from '../../../lib/metabolism/DissolvedToxins';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Concentration } from '../../../lib/bulk/Concentration';
 import type { MqlQuantity, MqlMatchVia } from '../../../api/mql';
-import { Quantity } from '../../../lib/quantity';
+import { Quantity, type Unit } from '../../../lib/quantity';
 import { Grade, type GradeBand } from '../../../lib/craft/Grade';
 import { MessageApi } from '../../../api/message';
 import { MixinApi } from '../../../api/mixin';
@@ -53,6 +53,11 @@ import type {} from '../../../lib/cleanliness/WaterHardness';
 import { ContentsTitle } from '../../../lib/chattel/ContentsTitle';
 
 const BULK_FIELD = 'bulk';
+
+/** The units a person types that weigh rather than measure (`5g`, `1 kg`). */
+function isWeight(unit: Unit): boolean {
+  return unit === 'g' || unit === 'kg';
+}
 
 // `AnyOf(FromModule, SelfOnly)`: `FromModule` admits the `BulkableApi`
 // facade forwarders; `SelfOnly` admits the intra-singleton self-calls
@@ -272,38 +277,11 @@ export class BulkableLogic extends ApiLogic {
     fallback: TransferAmount,
     exact = false,
   ): TransferAmount {
-    if (typeof raw !== 'string' || raw.trim().length === 0) return fallback;
-    try {
-      // ⚠ `Quantity.parse` wants `<number> <exact-token>` — `2 cup`
-      // parses and `2cups`, `2 cups`, `100ml` and `0.5L` all throw.
-      // That is right for authored data and far too strict for a player
-      // typing an option, so the normalising happens HERE, at the
-      // player boundary, rather than by loosening the parser everything
-      // else depends on.
-      const m = /^([0-9]*\.?[0-9]+)\s*([a-zA-Z]+)$/.exec(raw.trim());
-      if (!m) return fallback;
-      const n = Number(m[1]);
-      const word = m[2]!;
-      const unit =
-        QuantityApi.resolveUnitToken(word) ??
-        // plural → singular, the one form a player reliably types
-        (word.endsWith('s')
-          ? QuantityApi.resolveUnitToken(word.slice(0, -1))
-          : null);
-      if (!unit || !Number.isFinite(n)) return fallback;
-      const litres = Quantity.of(n, unit as 'L').to(BULK_VOLUME_UNIT).rawValue();
-      if (!Number.isFinite(litres) || litres <= 0) return fallback;
-      return {
-        kind: 'measure',
-        litres,
-        mode: exact ? 'strict' : 'lenient',
-      };
-    } catch {
-      // An unparseable measure falls back rather than throwing: the
-      // player typed something, and taking the whole slot is a worse
-      // surprise than saying so — the CALLER reports the miss.
-      return fallback;
-    }
+    const measure = typeof raw === 'string' ? QuantityApi.measureOf(raw) : null;
+    // A weight says nothing of how much to pour: what is drawn is drawn by volume.
+    if (measure === null || isWeight(measure.unit)) return fallback;
+    const litres = measure.to(BULK_VOLUME_UNIT).rawValue();
+    return { kind: 'measure', litres, mode: exact ? 'strict' : 'lenient' };
   }
 
   /** See {@link BulkableApi.amountFromQuantity}. */
@@ -314,7 +292,7 @@ export class BulkableLogic extends ApiLogic {
   ): TransferAmount {
     if (!quantity) return fallback;
     const v = quantity.value;
-    if (v.kind === 'measure') {
+    if (v.kind === 'measure' && !isWeight(v.unit)) {
       const litres = Quantity.of(v.value, v.unit).to('L').rawValue();
       return { kind: 'measure', litres, mode: quantity.mode };
     }

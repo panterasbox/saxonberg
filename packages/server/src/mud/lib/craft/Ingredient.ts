@@ -21,7 +21,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { TemplatePaths } from '../paths';
 import { Grade } from './Grade';
 import type { BuildContribution } from './ManualBuild';
-import { Pinch } from './Pinch';
+import { Pinch, type PinchAsked } from './Pinch';
 import type { PinchMeasure } from '../material/PinchMeasure';
 import { Freshness } from '../material/Freshness';
 import { Contamination } from '../material/Contaminable';
@@ -179,9 +179,10 @@ export class Ingredient implements SlotMatter {
 
   /**
    * ⭐ One seasoning's worth of it: `null` when nobody seasons with it, `'empty'`
-   * when there is none left to take. A hand takes the measure, or the last of it.
+   * when there is none left to take. A hand takes the measure, or as many of them
+   * or as much as was `asked`, or the last of it.
    */
-  public pinch(): Pinch | 'empty' | null {
+  public pinch(asked: PinchAsked = { kind: 'count', n: 1 }): Pinch | 'empty' | null {
     const measure = this.pinchMeasure();
     if (measure === null) return null;
     const { slot, stuff, material } = this;
@@ -189,9 +190,14 @@ export class Ingredient implements SlotMatter {
     const there = slot !== null
       ? material.kilogramsIn(slot.available()) || slot.available()
       : MixinApi.isTangible(stuff) ? stuff.getMass().rawValue() * units : 0;
-    const kg = Math.min(measure.kilograms(), there);
+    const wants = asked.kind === 'count'
+      ? asked.n * measure.kilograms()
+      : asked.measure.unit === 'g' || asked.measure.unit === 'kg'
+        ? asked.measure.to('kg').rawValue()
+        : material.kilogramsIn(asked.measure.to('L').rawValue());
+    const kg = Math.min(wants, there);
     if (!(kg > 0)) return 'empty';
-    return new Pinch(this, measure, kg, this.banked(slot !== null ? material.litresIn(kg) : 0));
+    return new Pinch(this, measure, kg, this.banked(slot !== null ? material.litresIn(kg) : 0), asked);
   }
 
   /** ⭐ A material says its own pinch; a sauce has no material and its recipe says it. */

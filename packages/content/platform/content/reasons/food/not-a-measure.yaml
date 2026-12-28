@@ -1,0 +1,5 @@
+# `--amount` with something that is not a weight or a volume.
+facts:
+  what: text
+says: "\"{{ what }}\" is not an amount — say it like `5g` or `100ml`."
+topic: act.deed

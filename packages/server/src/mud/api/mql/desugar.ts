@@ -22,6 +22,10 @@
  *      (`⊙0.50` → `0.50 zorkmids`): coin is named by VALUE (money-sweep
  *      PG2), and the stack logic reads a cash count as an amount. A
  *      fraction on anything else matches nothing, as it always did.
+ *      ⭐ A measure's *of* goes with it (`5 g of salt`), and a hand's measure
+ *      counts what follows it: `3 pinches of salt` is three of the salt, and
+ *      `pinch of salt` one. Which word was used is not kept: how much a hand
+ *      takes is the seasoning's own to say.
  *
  * The pass is **bypassed entirely** when the input contains any
  * formal-MQL signal character (`:`, `[`, `,`, `'`, `{`). This
@@ -52,6 +56,7 @@
 import { GrammarApi } from '../grammar';
 import { QuantityApi } from '../quantity';
 import { Currency } from '../../lib/banking/Currency';
+import { HAND_MEASURES } from '../../lib/material/PinchMeasure';
 import type { MqlQuantityHint } from './types';
 
 /**
@@ -129,6 +134,11 @@ function signedAmount(tok: string): { n: string; noun: string } | null {
   return record ? { n: m[2]!, noun: record.plural } : null;
 }
 
+/** *pinches of …* at `i`, with something after it. */
+function handMeasures(tokens: readonly string[], i: number): boolean {
+  return i + 2 < tokens.length && HAND_MEASURES.has(tokens[i]!.toLowerCase()) && tokens[i + 1]!.toLowerCase() === 'of';
+}
+
 function isOrdinalToken(tok: string): boolean {
   const lower = tok.toLowerCase();
   if (GrammarApi.ORDINAL_WORDS.has(lower)) return true;
@@ -194,6 +204,7 @@ export function desugar(input: string): DesugarResult {
       };
       quantityClaimed = true;
       i += 2;
+      if (tokens[i]!.toLowerCase() === 'of' && i + 1 < tokens.length) i += 1;
     }
   } else if (isCountToken(tokens[i]!) && i + 1 < tokens.length) {
     const n = Number.parseFloat(tokens[i]!);
@@ -203,8 +214,12 @@ export function desugar(input: string): DesugarResult {
         mode: 'lenient',
       };
       quantityClaimed = true;
-      i += 1;
+      i += handMeasures(tokens, i + 1) ? 3 : 1;
     }
+  } else if (handMeasures(tokens, i)) {
+    quantityHint = { value: { kind: 'count', n: 1 }, mode: 'lenient' };
+    quantityClaimed = true;
+    i += 2;
   } else if (headLower === 'all' && i + 1 < tokens.length) {
     quantityHint = {
       value: { kind: 'all' },

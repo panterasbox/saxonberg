@@ -25,6 +25,9 @@ import type { VetoResult } from '../../errors';
 import { Quantity } from '../../quantity';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
+import { MessageApi } from '../../../api/message';
+import { Mml } from '../../../api/mml';
+import { TestHarnessApi } from '../../../api/test-harness';
 import { MaterialApi } from '../../../api/material';
 import { WorldClockApi } from '../../../api/worldclock';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
@@ -33,6 +36,8 @@ import { makeStuff, makeStuffAtPath, stampIdentityPathForTest } from '../../secu
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installShapes } from '../../spatial/__tests__/size-fixture';
 import { makeBody, tool, hold, type Body } from '../../slot/__tests__/carrying-fixture';
+import { typed } from '../../command/__tests__/typed-line';
+import CutController from '../../../platform/idea/cmd/crafting/CutController';
 import { makeTool } from '../../../platform/idea/cmd/crafting/__tests__/branch-fixtures';
 
 const PIZZA = '/test/idea/material/pizza';
@@ -67,7 +72,7 @@ function pizza(kg = 0.9): PortionedFood {
 
 async function cut(food: PortionedFood, by: Stuff, knife = true): Promise<ReturnType<CutPlan['onComplete']>> {
   const tools = knife ? [makeTool('cutting') as unknown as Stuff & Tooled] : [];
-  const plan = await food.cutPlan({ actor: by, tools, part: null, length: null, options: {} });
+  const plan = await food.cutPlan({ actor: by, tools, part: null, length: null, into: null, options: {} });
   if (!plan.ok) throw new Error(plan.reason);
   return plan.onComplete();
 }
@@ -135,7 +140,7 @@ describe('a whole food in portions', () => {
     it('twice is refused by what it is already in; a slice is refused the same', async () => {
       const p = pizza();
       await cut(p, room);
-      const again = { actor: room, tools: [], part: null, length: null, options: {} };
+      const again = { actor: room, tools: [], part: null, length: null, into: null, options: {} };
       expect(await p.cutPlan(again)).toMatchObject({ ok: false, reason: 'already-cut', facts: { portions: 'slices' } });
       const slice = await take(p, person());
       expect(await slice.cutPlan(again)).toMatchObject({ ok: false, reason: 'already-cut', facts: { portions: 'slices' } });
@@ -143,7 +148,7 @@ describe('a whole food in portions', () => {
 
     it('a food its row gives no portions is not divided', async () => {
       const p = makeStuff(() => new PortionedFood());
-      expect(await p.cutPlan({ actor: room, tools: [], part: null, length: null, options: {} })).toMatchObject({ reason: 'not-cuttable' });
+      expect(await p.cutPlan({ actor: room, tools: [], part: null, length: null, into: null, options: {} })).toMatchObject({ reason: 'not-cuttable' });
       expect(look(p)).not.toMatch(/left|It is in/);
     });
   });
@@ -268,9 +273,9 @@ describe('a whole food in portions', () => {
       p.setShortDescription(whole);
       p.setPortionNoun(noun);
       expect(p.portionPhrase().bare()).toBe(called);
-      expect(p.callsAPortion(noun)).toBe(true);
-      expect(p.callsAPortion(`${noun}s`)).toBe(true);
-      expect(p.callsAPortion('pizza')).toBe(false);
+      expect(p.portionsAsked(noun)).toBe(1);
+      expect(p.portionsAsked(`${noun}s`)).toBe(1);
+      expect(p.portionsAsked('pizza')).toBeNull();
     });
 
     it('⭐ a batch of things already apart is told as what it is: twelve cookies, not something in twelve', async () => {
@@ -402,5 +407,68 @@ describe('a whole food in portions', () => {
       expect(slice.stampedOwner()).toBeNull();
       expect(slice.isStamped()).toBe(false);
     });
+  });
+});
+
+describe('⭐⭐ into how many: the player says (R24)', () => {
+  const VIEW = 'platform/content/platform/cmd/crafting/cut.yaml';
+  let me: Body;
+  let lines: string[];
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    installShapes();
+    matter(PIZZA, 'pizza');
+    room = makeStuff(() => new Location());
+    me = person();
+    lines = [];
+    const chain = { topic: () => chain, toSelf: (m: Mml) => (lines.push(Mml.flatten(String(m))), chain), toPeers: () => chain, send: () => undefined };
+    vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+  async function say(line: string): Promise<string> {
+    lines = [];
+    const got = await typed(line, VIEW, me as unknown as Stuff, room);
+    if (!got.ok) return got.why;
+    await TestHarnessApi.actAs(me, () => makeStuff(() => new CutController()).execute(got.model as never, got.ctx));
+    const no = got.ctx.getNotes().find((n) => n.kind === 'refused') as { reason: string } | undefined;
+    return no?.reason ?? lines.join('|');
+  }
+  const knife = (): void => {
+    const k = makeTool('cutting') as unknown as Stuff & Containable;
+    (k as unknown as { setKeywords(k: string[]): void }).setKeywords(['knife']);
+    ContainmentApi.move(k, room);
+  };
+
+  it('six neat slices, each a sixth of it, and the pizza remembers', async () => {
+    knife();
+    const p = pizza();
+    expect(await say('cut pizza into 6')).toBe('You cut the pizza into six slices.');
+    expect([p.getPortions(), p.getPortionsLeft()]).toEqual([6, 6]);
+    expect(p.portionKg()).toBeCloseTo(0.15, 9);
+    expect(await say('cut pizza into 4')).toBe('already-cut');
+    expect(p.getPortions()).toBe(6);
+  });
+
+  it('any order, any way of naming it, and in as few as two or as many as twenty-four', async () => {
+    knife();
+    const [a, b, c] = [pizza(), pizza(), pizza()];
+    expect(await say(`cut #${a.stuffId} with knife into 2`)).toBe('You cut the pizza into two slices.');
+    expect(await say('cut second pizza into 24 using knife')).toBe('You cut the pizza into twenty-four slices.');
+    expect(b.getPortions()).toBe(24);
+    ContainmentApi.move(c, me);
+    expect(await say('cut me:i:pizza into 3')).toBe('You cut the pizza into three slices.');
+  });
+
+  it('⭐ out of bounds, or a rope’s length, is refused, and it is not cut', async () => {
+    knife();
+    const p = pizza();
+    for (const line of ['cut pizza into 1', 'cut pizza into 25', 'cut pizza into 2.5', 'cut pizza at 3 m', 'cut pizza --tight']) {
+      expect(await say(line), line).toMatch(/^You can't cut .* like that\.$/);
+    }
+    expect(p.isCut()).toBe(false);
+    expect(p.getPortions()).toBe(8);
   });
 });

@@ -18,7 +18,7 @@ import type { Metabolic } from './Metabolic';
 import { BulkableApi } from '../../api/bulk';
 import { MixinApi } from '../../api/mixin';
 import { Freshness } from '../material/Freshness';
-import { Quantity } from '../quantity';
+import { Quantity, type Unit } from '../quantity';
 
 /** What one bite of a meal weighs, kg, as near as a helping divides. */
 const BITE_KG = 0.04;
@@ -26,6 +26,9 @@ const FEWEST_BITES = 3;
 const MOST_BITES = 12;
 /** A film of this much left in a dish goes with the last mouthful, L. */
 const DREGS_L = 1e-6;
+
+/** How much of it somebody said, when they did: so many of its portions, or a measure of it. */
+export type HelpingAsked = { kind: 'portions'; count: number } | { kind: 'measure'; measure: Quantity<Unit> };
 
 /** The words, the weight and the record of one, taken as it is served. */
 export interface HelpingFacts {

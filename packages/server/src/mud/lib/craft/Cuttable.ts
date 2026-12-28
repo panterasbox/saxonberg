@@ -58,6 +58,11 @@ export interface CutRequest {
    * `null` (cordage D4). The target parses it; most targets ignore it.
    */
   length: string | null;
+  /**
+   * How many portions to cut it into (`cut pizza into 6`), or `null`. ⛔ Only a
+   * whole food has portions: every other planner REFUSES a request that says so.
+   */
+  into: number | null;
   /** The verb's options, carried through for the target that reads them. */
   options: CutOptions;
 }

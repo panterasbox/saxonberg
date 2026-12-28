@@ -89,3 +89,19 @@ describe('bake — the forms the help text promises', () => {
     expect(bind('bake flatbread').loaf).toBe('flatbread');
   });
 });
+
+describe('⭐⭐ which oven and which kit, in either order (R24)', () => {
+  const line = (text: string): unknown => {
+    const def = CommandDefinition.fromYaml(readFileSync(VIEW, 'utf8'), 'bake.yaml');
+    return CommandApi.assemble(CommandLineApi.parsePipeline(text).commands[0]!, def, {
+      commandGiver: {} as Stuff & CommandGiver, location: {} as Place,
+    });
+  };
+  it('binds both, and the oven keeps its default when it is not named', () => {
+    const both = { model: { loaf: 'rye sponge', oven: 'brick oven', cookware: 'stone' } };
+    expect(line('bake rye sponge at "brick oven" using stone')).toMatchObject(both);
+    expect(line('bake rye sponge using stone at "brick oven"')).toMatchObject(both);
+    expect(line('bake using #abc')).toMatchObject({ model: { cookware: '#abc', oven: '~reachable:[mixin.BurnerMixin]' } });
+    expect(line('bake in second oven')).toMatchObject({ model: { oven: 'second oven' } });
+  });
+});

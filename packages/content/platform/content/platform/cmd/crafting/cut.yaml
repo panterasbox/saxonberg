@@ -22,7 +22,9 @@ help: |
   portions, where it lies: slices, wedges, pieces. A knife in reach makes them
   neat. Food needs no tool: without a knife you pull it apart, and the
   portions are ragged, crumbs fall and it is a little poorer for it. Eat from
-  it, or `get slice from pizza` to carry one off.
+  it, or `get slice from pizza` to carry one off. Say how many you want
+  before it is cut, from 2 to 24: `cut pizza into 6`. Say nothing and it is
+  cut the way that food usually is.
 
   **Cloth** (`cut linen`): a tailor's shears lay a pattern on a bolt and
   cut the pieces. ⭐ A pattern is a 2D solution to a 3D problem, and cloth
@@ -74,6 +76,13 @@ args:
     required: false
     greedy: true
     prepositions: [at]
+  # ⭐ How many portions of a whole food: `cut pizza into 6`. The food says how
+  # many it will be cut into; anything else refuses the word.
+  - name: into
+    type: number
+    required: false
+    prepositionRequired: true
+    prepositions: [into]
   # ⭐ The tools — DECLARED, not hunted for (`lint:controller-resolution`). The
   # target (or the tool that plans the cut) narrows them by the capability
   # it needs.
@@ -87,6 +96,13 @@ args:
     requires: [ToolMixin]
     validators:
       - /lib/command/validators/canReach
+examples:
+  - cmd: cut pizza
+    note: Into its slices, neat with a knife in reach
+  - cmd: cut pizza into 6
+    note: So many slices, before it is cut
+  - cmd: cut rope at 10 m
+    note: Ten meters off the end
 options:
   for:
     type: object

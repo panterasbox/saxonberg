@@ -35,6 +35,7 @@ import type { Tangible } from '../material/Tangible';
 import type { ArrivalRefusal } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
 import type { Stuff } from '../stuff/Stuff';
+import type { MqlQuantity } from '../../api/mql';
 import type { Cuttable, CutAnswer, CutRequest } from './Cuttable';
 import { Grade } from './Grade';
 import { DirtKinds } from '../cleanliness/DirtKind';
@@ -51,6 +52,9 @@ const PORTION_ROW = '/stuff/thing/items/portion';
 const NOUN_SHAPE = /^[a-z][a-z-]*$/;
 /** A remainder under this share of a portion goes with the one before it. */
 const SCRAP = 0.1;
+/** The fewest and the most a whole may be cut into, by whoever says how many. */
+const FEWEST_CUT = 2;
+const MOST_CUT = 24;
 /** Crumbs, for {@link Soilable.soil}. */
 const CRUMBS = 0.05;
 
@@ -89,8 +93,14 @@ export interface Portioned extends Cuttable {
   isItsPortions(): boolean;
   /** The one word the whole goes by: *pizza*, *loaf*, *wheel*. */
   wholeWord(): string;
-  /** Does `word` name one of its portions (`slice`, `slices`)? */
-  callsAPortion(word: string): boolean;
+  /** …and so many of them: *two slices of red pizza*, *a slice of red pizza*. */
+  portionsPhrase(count: number): string;
+  /**
+   * ⭐ How many of its portions somebody means who asks for `word` of it: `2
+   * slices` is two, `slice` one, `all slices` what is left. `null` when the word
+   * is no portion of this. The one reading, for a hand and for a mouth.
+   */
+  portionsAsked(word: string, quantity?: MqlQuantity): number | null;
   /**
    * Somebody starts on one of its portions, to eat a bite at a time: an uncut
    * whole is pulled ragged for it, and it has been begun. The bites are
@@ -242,10 +252,20 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
       return GrammarApi.phrase(this.portionStem());
     }
 
-    public callsAPortion(word: string): boolean {
+    public portionsPhrase(count: number): string {
+      if (count === 1) return this.portionPhrase().indefinite();
+      const many = this.isItsPortions() ? this.unmeasured() : `${this.portionPlural()} of ${this.unmeasured()}`;
+      return `${GrammarApi.inWords(count)} ${many}`;
+    }
+
+    public portionsAsked(word: string, quantity?: MqlQuantity): number | null {
       // Its noun alone: *pizza* is a word of *slice of red pizza*, and names the whole.
       const one = { value: this, keywords: [this.portionNoun], title: this.portionStem() };
-      return this.portions > 1 && GrammarApi.nameAmong(word, [one]).kind === 'one';
+      // The count is not part of the name.
+      const name = quantity ? word.trim().split(/\s+/).at(-1)! : word;
+      if (this.portions < 2 || GrammarApi.nameAmong(name, [one]).kind !== 'one') return null;
+      const asked = quantity?.value;
+      return asked?.kind === 'count' ? asked.n : asked?.kind === 'all' ? this.getPortionsLeft() : 1;
     }
 
     public wholeWord(): string {
@@ -258,6 +278,13 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
       const portions = GrammarApi.pluralize(this, this.portionNoun);
       if (this.isCut()) return { ok: false, reason: 'already-cut', facts: { portions } };
       if (this.portions < 2) return { ok: false, reason: 'not-cuttable' };
+      const { into } = req;
+      if (into !== null && !(Number.isInteger(into) && into >= FEWEST_CUT && into <= MOST_CUT)) {
+        return { ok: false, reason: 'not-cuttable' };
+      }
+      // A length is a rope's, and a measure cloth's.
+      const { for: whose, tight, generous } = req.options;
+      if (req.length !== null || whose || tight || generous) return { ok: false, reason: 'not-cuttable' };
       const knife = req.tools.some((t) => MixinApi.isTool(t) && t.hasCapability('cutting'));
       return {
         ok: true,
@@ -266,6 +293,11 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
         effortW: 0,
         facts: { kind: 'portions' },
         onComplete: () => {
+          if (into !== null) {
+            // ⭐ What there is of it, shared so many ways, and so from here on.
+            this.setPortions(into);
+            this.portionsLeft = -1;
+          }
           if (knife) this.setDivision('neat');
           else this.pullApart(req.actor);
           return {

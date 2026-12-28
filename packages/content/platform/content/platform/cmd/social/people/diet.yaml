@@ -12,8 +12,9 @@ description: "Say what you don't eat, or see what somebody here has said"
 help: |
   `diet add meat` says you don't eat meat. Name a kind (**meat**, **fish**,
   **milk**, **eggs**, **nuts**, **wheat**, **alcohol**) or any one
-  ingredient, and `diet remove meat` when you eat it again. `diet` alone reads
-  back what you have said.
+  ingredient, and `diet remove meat` when you eat it again. Name several with
+  commas or *and*: `diet add meat, milk and eggs`. You can name sixteen. `diet`
+  alone reads back what you have said.
 
   Anyone in the room with you can read it: the cook may be a friend. `diet
   <person>` reads theirs, if they are here, and they are not told you looked.
@@ -28,10 +29,13 @@ subcommands:
     description: "Say you don't eat something"
     help: |
       Name a kind of food (**meat**, **fish**, **milk**, **eggs**, **nuts**,
-      **wheat**, **alcohol**) or any one ingredient.
+      **wheat**, **alcohol**) or any one ingredient, or several with commas or
+      *and* between. A word that is no food, and none of them is added.
     examples:
       - cmd: diet add meat
         note: Anyone with you can see that
+      - cmd: diet add meat, milk and eggs
+        note: Several at once
     args:
       - name: food
         type: string
@@ -41,7 +45,11 @@ subcommands:
     controller: /platform/idea/cmd/social/people/diet/DietRemoveController
     description: "Say you eat it again"
     help: |
-      Take back one thing you said you don't eat.
+      Take back something you said you don't eat, or several, with commas or
+      *and* between.
+    examples:
+      - cmd: diet remove meat and milk
+        note: You eat them again
     args:
       - name: food
         type: string

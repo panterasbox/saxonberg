@@ -7,6 +7,8 @@
 /** The three measures a hand gives. Closed: a hand has no fourth. */
 export const PINCH_WORDS = ['pinch', 'spoonful', 'splash'] as const;
 export type PinchWord = (typeof PINCH_WORDS)[number];
+/** The same words as somebody types them, one or many: `3 pinches of salt`. */
+export const HAND_MEASURES: ReadonlySet<string> = new Set(['pinch', 'pinches', 'spoonful', 'spoonfuls', 'splash', 'splashes']);
 
 /** One seasoning's worth: *a pinch*, two grams of it. */
 export class PinchMeasure {

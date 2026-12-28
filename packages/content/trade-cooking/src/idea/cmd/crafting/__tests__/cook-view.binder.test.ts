@@ -62,6 +62,25 @@ describe('cook takes a list', () => {
   it('help shows the list', () => {
     expect(COOK.getHelpText()).toContain('cook <dish> [with <ingredient>, <ingredient>…]');
   });
+
+  it('⭐⭐ with, on and using, in whatever order they are said (R24)', () => {
+    const parts = ['with olives, ham and basil', 'on range', 'using skillet, "wooden spoon"'];
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    for (const order of orders) {
+      const line = `cook pizza ${order.map((i) => parts[i]).join(' ')}`;
+      const r = CommandApi.assemble(CommandLineApi.parsePipeline(line).commands[0]!, COOK, {
+        commandGiver: {} as Stuff & CommandGiver, location: {} as Place,
+      });
+      expect(r, line).toMatchObject({
+        model: { dish: 'pizza', ingredient: 'olives, ham and basil', fire: 'range', cookware: 'skillet, wooden spoon' },
+      });
+    }
+    const bound = (line: string): unknown =>
+      CommandApi.assemble(CommandLineApi.parsePipeline(line).commands[0]!, COOK, { commandGiver: {} as Stuff & CommandGiver, location: {} as Place });
+    expect(bound('cook egg using me:i:skillet on second range')).toMatchObject({ model: { cookware: 'me:i:skillet', fire: 'second range' } });
+    expect(bound('cook egg on #abc using second skillet')).toMatchObject({ model: { cookware: 'second skillet', fire: '#abc' } });
+    expect(bound('cook egg on range on hob')).toMatchObject({ error: 'shape' });
+  });
 });
 
 describe('the four refusals', () => {

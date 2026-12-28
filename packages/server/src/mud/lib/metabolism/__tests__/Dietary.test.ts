@@ -146,6 +146,29 @@ describe('the lines', () => {
     expect(await add('iron')).toBe('There\'s no food called "iron".');
   });
 
+  it('⭐⭐ several at once (R24): commas, *and*, or both', async () => {
+    expect(await add('meat, milk and eggs')).toBe("You don't eat meat, milk or eggs. Anyone with you can see that.");
+    // One said already is no matter while another is new; all of them is the shipped line.
+    expect(await add('meat and nuts')).toBe("You don't eat meat or nuts. Anyone with you can see that.");
+    expect(await add('meat and milk')).toBe("You've already said so.");
+    expect(await add('fish, florb and wheat')).toBe('There\'s no food called "florb".');
+    expect(me.declines).toEqual(['meat', 'milk', 'eggs', 'nuts']);
+    expect(await remove('meat, fish and nuts')).toBe('You eat meat and nuts again.');
+    expect(await remove('milk and florb')).toBe('There\'s no food called "florb".');
+    expect(await remove('fish and wheat')).toBe("You never said you didn't eat fish.");
+    expect(me.declines).toEqual(['milk', 'eggs']);
+  });
+
+  it('⭐ sixteen, and a list that would pass it adds none', async () => {
+    me.declines = Array.from({ length: 15 }, (_, i) => `food ${i}`);
+    expect(await add('meat and milk')).toBe("You've named sixteen already. Take one off first.");
+    expect(me.declines).toHaveLength(15);
+    await add('meat');
+    expect(await add('milk')).toBe("You've named sixteen already. Take one off first.");
+    expect(await add('meat')).toBe("You've already said so.");
+    expect(() => me.setDeclines(Array(17).fill('x'))).toThrow(RangeError);
+  });
+
   it('one food is one food, however it is said', async () => {
     await add('an egg');
     expect(await diet()).toBe("You don't eat eggs.");

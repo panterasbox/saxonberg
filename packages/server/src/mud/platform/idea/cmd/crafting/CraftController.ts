@@ -25,6 +25,7 @@ import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { BulkableApi } from '../../../../api/bulk';
+import type { MqlOneResult } from '../../../../api/mql';
 import {
   CraftingDecline,
   type CraftingFailure,
@@ -84,6 +85,14 @@ export abstract class CraftController<
       detail: recipeRef,
     });
     return false;
+  }
+
+  /** They named a fire (`on`, `at`) and nothing here goes by it: said, and the making is off. */
+  protected unseenFire(context: CommandContext, fire: MqlOneResult | undefined): boolean {
+    if (!fire || fire.defaulted === true || fire.stuff !== null) return false;
+    MessageApi.scene(context.commandGiver).topic(TOPIC).toSelf(Mml.compose`You don't see any '${fire.raw}' here.`).send();
+    context.note({ kind: 'empty-result', field: 'fire', query: fire.raw });
+    return true;
   }
 
   /** What a bowl was filled with (*a hearty stew with red wine*); null for a thing that is itself the dish. */

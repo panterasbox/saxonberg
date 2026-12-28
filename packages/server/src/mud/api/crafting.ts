@@ -31,7 +31,7 @@ import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import type { BuildHeat } from '../lib/craft/Recipe';
 import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
-import type { PinchWord } from '../lib/material/PinchMeasure';
+import type { PinchAsked } from '../lib/craft/Pinch';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
@@ -91,6 +91,17 @@ export interface CraftRequest {
    */
   chosen?: readonly { word: string; stuff: readonly Stuff[] }[];
   /**
+   * ⭐ The fire the maker named (`cook stew on range`): the working is done at
+   * that one, too hot or too cold as it may be. Absent ⇒ the one that suits.
+   */
+  fire?: Stuff;
+  /**
+   * ⭐ The kit the maker named (`… using skillet`), each name with everything
+   * that answers to it. It is what the work is done with, wherever it does; the
+   * rest is found as ever. A name that will do for none of it is refused.
+   */
+  kit?: readonly { word: string; stuff: readonly Stuff[] }[];
+  /**
    * ⭐ A SUBTRACTIVE act (carving): the output is its row's own size and
    * the rest of the stock is shavings. Off, the output weighs what went
    * in (a forging conserves its bar). Without it a dowel carved from a
@@ -112,20 +123,20 @@ export interface CraftRequest {
 }
 
 /**
- * `season <food> with <seasoning>` (food-and-drink D32): the food, and the word
- * the person used for the seasoning with everything in reach that answers to
- * it. Whoever does it is the one acting, never passed.
+ * `season <food> with <seasoning>, <seasoning>…` (food-and-drink D32): the food,
+ * and each word the person used for a seasoning with everything in reach that
+ * answers to it, and how much of it they said. Whoever does it is the one acting,
+ * never passed.
  */
 export interface SeasonRequest {
   food: Stuff;
-  /** `word` is `''` when nothing was named. */
-  seasoning: { word: string; stuff: readonly Stuff[] };
+  seasonings: readonly { word: string; stuff: readonly Stuff[]; asked?: PinchAsked }[];
 }
 
 /** What a seasoning came to, or the reason it did not; the reason's row has the words. */
 export type SeasonOutcome =
-  /** *a pinch* of *salt*, to *the stew*. */
-  | ActOutcome<{ measure: PinchWord; seasoning: string; food: string }>
+  /** *a pinch* of *salt* and *three pinches* of *pepper*, to *the stew*. */
+  | ActOutcome<{ added: readonly { amount: string; seasoning: string }[]; food: string }>
   | ActRefusal<'no-seasoning-named'>
   | ActRefusal<'seasoning-not-in-reach', { what: string }>
   | ActRefusal<'not-a-seasoning', { what: string }>
@@ -136,6 +147,8 @@ export type CraftDeclineReason =
   | 'no-recipe'
   | 'no-maker'
   | 'missing-tool'
+  /** Kit the maker named, carried but shut away or packed (`detail` names the next command). */
+  | 'tool-out-of-reach'
   | 'insufficient-input'
   | 'insufficient-heat'
   | 'no-glass'

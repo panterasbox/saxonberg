@@ -174,6 +174,7 @@ export default class SugarLoaf extends PercolatingMixin(
   }
 
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {
+    if (req.into !== null) return { ok: false, reason: 'not-cuttable' };
     const nips = req.tools.find((t) => MixinApi.isTool(t) && t.hasCapability('nipping'));
     if (!nips) return { ok: false, reason: 'no-nips' };
     const loaf = this as unknown as Stuff;

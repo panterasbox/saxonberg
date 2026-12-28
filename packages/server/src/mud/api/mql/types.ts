@@ -347,6 +347,8 @@ export interface MqlNamed {
   /** As typed. */
   word: string;
   stuff: readonly Stuff[];
+  /** How many or how much of it was asked for (`3 pinches of salt`); `word` is then the name alone. */
+  quantity?: MqlQuantity;
 }
 
 

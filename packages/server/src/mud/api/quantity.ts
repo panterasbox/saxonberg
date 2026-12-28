@@ -27,12 +27,14 @@
  * /platform/idea/api/quantity` reloads it.
  */
 
-import type { Unit, ScaleName } from '../lib/quantity';
+import type { Quantity, Unit, ScaleName } from '../lib/quantity';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { QuantityLogic } from '../platform/idea/api/QuantityLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 /**
  * Result of a load / reload run. Surfaces actionable counts for boot
@@ -85,6 +87,17 @@ export class QuantityApi {
    */
   public static isUnitToken(token: string): boolean {
     return logic().isUnitToken(token);
+  }
+
+  /**
+   * ⭐ A measure as somebody types it after `--amount` (`100ml`, `2 cups`,
+   * `5g`, `0.5L`), in the unit they gave; `null` for anything that is not more
+   * than nothing of a known unit. `Quantity.parse` is for authored data and far
+   * stricter.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static measureOf(text: string): Quantity<Unit> | null {
+    return logic().measureOf(text);
   }
 
   /**

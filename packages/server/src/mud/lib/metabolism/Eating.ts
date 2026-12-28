@@ -27,7 +27,7 @@ import { Freshness } from "../material/Freshness";
 import { UTENSIL_KINDS, type UtensilKind } from "../bulk/Cutlery";
 import { METABOLIC_DEFAULTS, type Metabolic } from "./Metabolic";
 import { Bite } from "./Bite";
-import { Helping } from "./Helping";
+import { Helping, type HelpingAsked } from "./Helping";
 import type Material from "../material/Material";
 import { DirtKinds } from '../cleanliness/DirtKind';
 import { GrammarApi } from "../../api/grammar";
@@ -73,8 +73,10 @@ export type NotEaten = Extract<EatOutcome, { ok: false }>;
 export interface EatOptions {
   /** On the go: all of it at once, sitting or not (`--quick`). */
   quick?: boolean;
-  /** They named what to eat it with, rather than taking whatever is in reach. */
+  /** They named what to eat it with, rather than taking whatever is in reach: it is used, clean or not, whatever the food. */
   askedWith?: boolean;
+  /** ⭐ They said how much, and it is that or nothing: a sitting's share otherwise. */
+  much?: HelpingAsked;
 }
 
 /** The public surface: the eater's act. */
@@ -90,15 +92,27 @@ export interface Eating {
    * sits down to it takes it a bite at a time (`DiningMixin`).
    */
   eat(food: Stuff, utensils?: readonly Stuff[], opts?: EatOptions): Promise<EatOutcome>;
-  /** One sitting's share of `food`, and what a sentence calls it; `null` for what is no food. */
-  helpingOf(food: Stuff): Helping | null;
+  /** One sitting's share of `food`, or as `much` as they said and there is, and what a sentence calls it; `null` for what is no food. */
+  helpingOf(food: Stuff, much?: HelpingAsked): Helping | null;
   /** What they would be eating of `food`, or why nothing of it goes in: the first half of {@link eat}. */
-  askFor(food: Stuff): Promise<{ ok: true; helping: Helping } | NotEaten>;
+  askFor(food: Stuff, much?: HelpingAsked): Promise<{ ok: true; helping: Helping } | NotEaten>;
   /**
    * The other half: eat of it, all of it `atOnce` or the first bite of a meal.
    * Tasted once, whole, and touched, spilled and dirtied for either way.
    */
   partake(helping: Helping, utensils: readonly Stuff[], opts: EatOptions, atOnce: boolean): Promise<EatOutcome>;
+}
+
+/** What they asked for, and the room it takes: a measure of it, or what `portionsKg` weighs, and never more than there is. */
+function kilosAsked(much: HelpingAsked, portionsKg: number, heldKg: number, material: Material): { kg: number; litres: number } {
+  const density = material.getDensity().rawValue() || 1000;
+  const weighs = much.kind === 'portions'
+    ? portionsKg
+    : much.measure.unit === 'g' || much.measure.unit === 'kg'
+      ? much.measure.to('kg').rawValue()
+      : (much.measure.to('L').rawValue() * density) / 1000;
+  const kg = Math.min(weighs, heldKg);
+  return { kg, litres: (kg / density) * 1000 };
 }
 
 export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -114,16 +128,20 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
      * The first clean utensil offered — in kind preference order, the
      * caller's order within a kind — used (dirtied) on the way out.
      * ⭐ Cutlery READS, it never gates: none is a perfectly good way to eat.
+     * One they `named` is what they eat with, a used one if no clean one
+     * answers to it.
      */
-    protected claimUtensil(offered: readonly Stuff[]): UtensilKind | null {
-      for (const kind of UTENSIL_KINDS) {
-        for (const candidate of offered) {
-          if (!MixinApi.isCutlery(candidate)) continue;
-          if (candidate.getUtensilKind() !== kind) continue;
-          if (!MixinApi.isServiceable(candidate)) continue;
-          if (!candidate.isClaimable()) continue;
-          candidate.markUsed();
-          return kind;
+    protected claimUtensil(offered: readonly Stuff[], named = false): UtensilKind | null {
+      for (const settling of named ? [false, true] : [false]) {
+        for (const kind of UTENSIL_KINDS) {
+          for (const candidate of offered) {
+            if (!MixinApi.isCutlery(candidate)) continue;
+            if (candidate.getUtensilKind() !== kind) continue;
+            if (!MixinApi.isServiceable(candidate)) continue;
+            if (!settling && !candidate.isClaimable()) continue;
+            candidate.markUsed();
+            return kind;
+          }
         }
       }
       return null;
@@ -143,34 +161,40 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
-    public helpingOf(food: Stuff): Helping | null {
+    public helpingOf(food: Stuff, much?: HelpingAsked): Helping | null {
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a
       // bowl you have finished is a bowl to wash.
-      if (MixinApi.isBulkable(food) && food.holdsFood()) return this.outOfDish(food);
+      if (MixinApi.isBulkable(food) && food.holdsFood()) return this.outOfDish(food, much);
       const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
       if (!MixinApi.isTangible(food) || !material || !MixinApi.hasEdibility(material)) return null;
       // ⭐ A whole is eaten a portion at a time, cut or not; one bigger than a
       // sitting is a bite off it like any other joint.
       const whole = MixinApi.isPortioned(food) && food.getPortions() > 1 ? food : null;
       const heldKg = food.getMass().rawValue();
-      const bite = new Bite(whole?.portionKg() ?? heldKg, material, 'portion');
-      const portion = whole !== null && bite.kg >= whole.portionKg() ? whole : null;
+      const count = much?.kind === 'portions' ? Math.min(much.count, whole?.getPortionsLeft() ?? 1) : 1;
+      const bite = much
+        ? kilosAsked(much, Math.min(heldKg, whole?.portionKg(count) ?? heldKg), heldKg, material)
+        : new Bite(whole?.portionKg() ?? heldKg, material, 'portion');
+      const measured = much?.kind === 'measure';
+      const portion = whole !== null && !measured && bite.kg >= whole.portionKg(count) ? whole : null;
       const phrase = portion?.portionPhrase() ?? food.presentationPhrase();
       const stem = phrase.bare();
+      const said = portion?.portionsPhrase(count) ?? phrase.indefinite();
       // A slice carried off is still *the slice*.
       const cut = MixinApi.isPortioned(food) ? food.getPortionNoun() : '';
-      const noun = portion !== null || (cut !== '' && stem.startsWith(`${cut} of `)) ? cut : stem;
+      const one = portion !== null || (cut !== '' && stem.startsWith(`${cut} of `)) ? cut : stem;
+      const noun = count > 1 ? GrammarApi.pluralize(food, one) : one;
       return new Helping({
         food,
         fromDish: false,
         litres: bite.litres,
         kg: bite.kg,
         hostKg: bite.kg,
-        named: phrase.indefinite(),
+        named: said,
         noun,
-        eaten: portion !== null ? phrase.indefinite() : phrase.definite(),
-        foodName: portion !== null ? phrase.indefinite() : food.getPresentation(),
+        eaten: portion !== null ? said : phrase.definite(),
+        foodName: portion !== null ? said : food.getPresentation(),
         gone: `There's no ${MixinApi.isPortioned(food) && whole !== null ? food.wholeWord() : noun} left.`,
         ofWhole: portion !== null,
         all: bite.kg >= heldKg,
@@ -179,7 +203,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       });
     }
 
-    private outOfDish(dish: Stuff): Helping | null {
+    private outOfDish(dish: Stuff, much?: HelpingAsked): Helping | null {
       const slot = BulkableApi.slotFor(dish, undefined);
       const material: Material | null = slot?.getMaterial() ?? null;
       if (!slot || material === null) return null;
@@ -191,7 +215,10 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const density = material.getDensity().rawValue() || 1000;
       const sitting = statedKg > 0 ? (statedKg / density) * 1000 : METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
       const there = slot.getAmount().rawValue();
-      const litres = Math.min(sitting, there);
+      const litres =
+        much?.kind === 'measure'
+          ? (kilosAsked(much, 0, (there * density) / 1000, material).kg / density) * 1000
+          : Math.min(sitting, there);
       const noun = CraftingApi.blendName(payload, material).toLowerCase() || 'food';
       const vessel = dish.presentationPhrase().bare();
       return new Helping({
@@ -223,11 +250,11 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       utensils: readonly Stuff[] = [],
       opts: EatOptions = {},
     ): Promise<EatOutcome> {
-      const asked = await this.askFor(food);
+      const asked = await this.askFor(food, opts.much);
       return asked.ok ? this.partake(asked.helping, utensils, opts, true) : asked;
     }
 
-    public async askFor(food: Stuff): Promise<{ ok: true; helping: Helping } | NotEaten> {
+    public async askFor(food: Stuff, much?: HelpingAsked): Promise<{ ok: true; helping: Helping } | NotEaten> {
       const self = this as unknown as Stuff & Metabolic;
       // ⭐ A made body runs on no food, and has no mouth for it.
       if (MixinApi.isOrganism(self) && self.isMadeBody()) return { ok: false, reason: 'not-an-eater' };
@@ -237,7 +264,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The mouthful is the palate's (mind D14) — the same read `drink`
       // takes, once the body has room for it: a refusal teaches it nothing.
       if (MixinApi.isPalate(self)) await self.settleMouthful(food);
-      const helping = this.helpingOf(food);
+      const helping = this.helpingOf(food, much);
       return helping === null ? { ok: false, reason: 'not-edible' } : { ok: true, helping };
     }
 
@@ -256,7 +283,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const savor = palate?.takeMouthful(food) ?? null;
       // ⭐ What comes in a dish wants a spoon or a fork. Bread, a slice, a cookie
       // or an apple is held, and leaves nothing to wash, unless they ask.
-      const utensil = fromDish || opts.askedWith ? this.claimUtensil(utensils) : null;
+      const utensil = fromDish || opts.askedWith ? this.claimUtensil(utensils, opts.askedWith) : null;
       // Fingers in the food: what they carry goes in with them, for whoever is next.
       if (utensil === null && MixinApi.isHygienic(self)) self.touchFood(food);
       // Read while it is still in the bowl, and after it has been tasted.

@@ -5,11 +5,13 @@
 
 import { CommandController } from '../../../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../../../api/command';
+import { GrammarApi } from '../../../../../../api/grammar';
 import { MessageApi } from '../../../../../../api/message';
 import { MixinApi } from '../../../../../../api/mixin';
 import { Mml } from '../../../../../../api/mml';
 
 interface DietWordModel extends CommandModel {
+  /** One food, or a list: commas or *and* between. */
   food: string;
 }
 
@@ -19,6 +21,7 @@ export default class DietRemoveController extends CommandController<DietWordMode
     if (!MixinApi.isDietary(giver)) return;
     const said = await giver.withdraw(model.food);
     if (!said.ok) return this.refuse(context, said);
-    MessageApi.scene(giver).topic('shell.result').toSelf(Mml.compose`You eat ${said.what} again.`).send();
+    const foods = GrammarApi.joinList(said.what, { serial: false });
+    MessageApi.scene(giver).topic('shell.result').toSelf(Mml.compose`You eat ${foods} again.`).send();
   }
 }

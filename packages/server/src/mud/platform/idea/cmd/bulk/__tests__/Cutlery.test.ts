@@ -52,6 +52,8 @@ import {
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { typed } from '../../../../../lib/command/__tests__/typed-line';
+import PortionedFood from '../../../../thing/PortionedFood';
 
 // ⭐ `NamedMixin` is composed EXPLICITLY, which is what a class that has
 // a proper name now does — it is off the creature base, because a body
@@ -146,7 +148,7 @@ const cutleryReachableBy = (eater: Stuff, loc: Stuff): MqlManyResult => {
     if (!MixinApi.isContainer(holder)) continue;
     for (const c of holder.getContents()) if (MixinApi.isCutlery(c)) stuff.push(c);
   }
-  return { stuff, raw: "" } as unknown as MqlManyResult;
+  return { stuff, raw: "fingers" } as unknown as MqlManyResult;
 };
 
 describe("eating with cutlery (AC11a)", () => {
@@ -203,14 +205,13 @@ describe("eating with cutlery (AC11a)", () => {
     expect(self!).toContain("with a spoon");
   });
 
-  it("a SOILED utensil is passed over — you do not eat off a dirty spoon", async () => {
+  it("a SOILED utensil is passed over for a clean one, and used when it is the only one they named (R24)", async () => {
     const dirty = utensil("spoon", loc);
     dirty.markUsed();
+    const clean = utensil("table-knife", loc);
     await eat(apple(loc));
-    expect(self!).toContain("with your fingers");
-
-    // Wash it and it is back in the pool.
-    dirty.wash();
+    expect(self!).toContain("with a table knife");
+    expect(clean.isSoiled()).toBe(true);
     await eat(apple(loc));
     expect(self!).toContain("with a spoon");
   });
@@ -387,5 +388,122 @@ describe('⭐ eating a MEAL out of the dish it came in', () => {
         with: cutleryReachableBy(self2, loc2),
       } as never, ctx$)))(ctxFor(self2, loc2));
     expect(self!).toContain('with a spoon');
+  });
+});
+
+describe('⭐⭐ how much, off what, and with what: the player says (R24)', () => {
+  const VIEW = 'platform/content/platform/cmd/bulk/eat.yaml';
+  let me: TestEater;
+  let room: Stuff;
+  let pizza: PortionedFood;
+
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    StuffApi.clearAll();
+    captureScene();
+    makeStuffAtPath(() => {
+      const m = new SolidFood();
+      m.setName('apple');
+      m.setAppearance('an apple');
+      m.setDensity(Quantity.of(1000, 'kg/m³'));
+      return m;
+    }, APPLE);
+    room = makeStuff(() => new Place()) as unknown as Stuff;
+    me = withHands(makeStuff(() => new TestEater()));
+    ContainmentApi.move(me as never, room as never);
+    pizza = whole('red pizza', 'pizza');
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  function whole(name: string, word: string): PortionedFood {
+    const p = makeStuff(() => new PortionedFood());
+    p.setShortDescription(name);
+    p.setKeywords([word]);
+    p.setMaterial(StuffApi.findByTemplatePath<Material>(APPLE)! as never);
+    p.setMass(Quantity.of(0.8, 'kg'));
+    p.setPortions(8);
+    p.setPortionNoun('slice');
+    p.setDivision('neat');
+    ContainmentApi.move(p as never, room as never);
+    return p;
+  }
+  function named(kind: UtensilKind, word: string): Cutlery {
+    const u = utensil(kind, room);
+    u.setShortDescription(word);
+    u.setKeywords([word]);
+    return u;
+  }
+  const kg = (p: PortionedFood): number => Math.round(p.getMass().rawValue() * 1e6) / 1e6;
+  /** The line typed, bound by the shipped view and done: what they read, or why it was refused. */
+  async function say(line: string): Promise<string> {
+    self = null;
+    const got = await typed(line, VIEW, me as unknown as Stuff, room);
+    if (!got.ok) return got.why;
+    await TestHarnessApi.actAs(me as unknown as Stuff, () => makeStuff(() => new EatController()).execute(got.model as never, got.ctx));
+    const no = got.ctx.getNotes().find((n) => n.kind === 'refused') as { reason: string } | undefined;
+    return no ? no.reason : Mml.flatten(self ?? '');
+  }
+
+  it('⭐ two slices off the whole, and one, by the same reading `get` has', async () => {
+    expect(await say('eat 2 slices from pizza')).toBe('You eat two slices of red pizza with your fingers.');
+    expect(kg(pizza)).toBeCloseTo(0.6, 6);
+    expect(pizza.getPortionsLeft()).toBe(6);
+    expect(await say('eat slice from pizza')).toBe('You eat a slice of red pizza with your fingers.');
+    expect(pizza.getPortionsLeft()).toBe(5);
+    expect(await say('eat crust from pizza')).toBe("You don't find any 'crust' in a red pizza.");
+    expect(await say('eat slice from florb')).toBe("You don't see any 'florb' here.");
+    expect(pizza.getPortionsLeft()).toBe(5);
+  });
+
+  it('names the whole as anywhere: an ordinal, an id, a chain; and `with` in either order', async () => {
+    const other = whole('white pizza', 'pizza');
+    expect(await say('eat 2 slices from second pizza')).toContain('two slices of white pizza');
+    expect(await say(`eat 2 slices from #${other.stuffId}`)).toContain('two slices of white pizza');
+    expect(await say('eat slice with fingers from second pizza')).toContain('a slice of white pizza with your fingers');
+    expect(pizza.getPortionsLeft()).toBe(8);
+  });
+
+  it('⭐ by weight or by volume, and not a guess at a word that is neither', async () => {
+    expect(await say('eat pizza --amount 100g')).toMatch(/^You eat the red pizza/);
+    expect(kg(pizza)).toBeCloseTo(0.7, 6);
+    await say('eat pizza --amount 0.05kg');
+    expect(kg(pizza)).toBeCloseTo(0.65, 6);
+    await say('eat pizza --amount 50ml');
+    expect(kg(pizza)).toBeCloseTo(0.6, 6);
+    expect(await say('eat pizza --amount florb')).toBe('not-a-measure');
+    expect(kg(pizza)).toBeCloseTo(0.6, 6);
+  });
+
+  it('⭐ more than there is room for is refused whole, and nothing is touched', async () => {
+    const fork = named('fork', 'fork');
+    vi.spyOn(me, 'roomFor').mockReturnValue(0.15);
+    expect(await say('eat 2 slices from pizza with fork')).toBe('too-full');
+    expect(await say('eat pizza --amount 200g')).toBe('too-full');
+    expect([kg(pizza), fork.isSoiled()]).toEqual([0.8, false]);
+  });
+
+  it('⭐ with fingers, though a clean spoon lies by a bowl; with a named fork, though it is bread', async () => {
+    const spoon = named('spoon', 'spoon');
+    const bowl = makeStuff(() => new CraftVessel());
+    (bowl as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    bowl.setInteriorCapacity(Quantity.of(1, 'L'));
+    bowl.setShortDescription('bowl');
+    bowl.setKeywords(['bowl']);
+    (bowl as unknown as { interiorMaterial: string }).interiorMaterial = APPLE;
+    bowl.getBulk('interior').setAmount(Quantity.of(0.8, 'L'));
+    ContainmentApi.move(bowl as never, room as never);
+    expect(await say('eat bowl with fingers')).toMatch(/with your fingers\.$/);
+    expect(spoon.isSoiled()).toBe(false);
+    expect(await say('eat pizza with spoon')).toMatch(/with a spoon\.$/);
+    expect(spoon.isSoiled()).toBe(true);
+    // Used already, and it is still the one they named.
+    expect(await say('eat pizza with spoon')).toMatch(/with a spoon\.$/);
+    expect(await say('eat pizza with florb')).toBe("You don't see any 'florb' here.");
+    // Something that goes by the name is what they mean.
+    named('fork', 'fingers');
+    expect(await say('eat pizza with fingers')).toMatch(/with a fork\.$/);
   });
 });

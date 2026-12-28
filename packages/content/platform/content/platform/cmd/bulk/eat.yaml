@@ -14,6 +14,11 @@ help: |
                     is a bowl to wash rather than a bowl that has
                     ceased to exist.
 
+  Say how much, if you like: `eat ration --amount 100g`, by weight or by
+  volume. Off a whole food you can name its portions: `eat 2 slices from
+  pizza`. It is that much or, if you are too full for it, nothing. Say
+  nothing and you eat a sensible portion.
+
   Sit down, on anything, and it is a meal: it goes down a bite at a
   time over a few minutes, and you can talk, look about, drink and
   season it while you eat. `cancel`, standing up or walking off leaves
@@ -24,7 +29,9 @@ help: |
   Food in a dish is eaten with a clean spoon, fork or table knife if one
   is in reach, which dirties it. If none is, you eat with your fingers,
   which works exactly as well; cutlery is never a requirement. Bread, a
-  slice of something or an apple you hold in your hand.
+  slice of something or an apple you hold in your hand. Name what to eat
+  with and that is what you use, on any food: `eat bread with fork`, `eat
+  stew with fingers`.
 
   The target has to be edible, or be holding something edible, so you
   can't eat a rock or a lantern. For liquids, reach for `drink` or
@@ -37,6 +44,18 @@ options:
   quick:
     type: boolean
     description: "Eat it all at once, even sitting down"
+  amount:
+    type: string
+    description: "How much to eat — `100g`, `0.2kg`, `1cup`"
+examples:
+  - cmd: eat stew
+    note: A portion, with a clean spoon if there is one
+  - cmd: eat 2 slices from pizza
+    note: Two portions of a whole food
+  - cmd: eat roast --amount 100g
+    note: So much of it, by weight
+  - cmd: eat stew with fingers
+    note: Never mind the spoon
 args:
   - name: target
     type: object
@@ -46,14 +65,27 @@ args:
     validators:
       - /lib/command/validators/mustBeEdible
       - /lib/command/validators/canReach
+  # ⭐ WHAT OFF — a whole food, whose portions are not things until one is
+  # taken: the whole answers for them, as it does for `get` (one reading,
+  # `Portioned.portionsAsked`).
+  - name: source
+    type: object
+    required: false
+    prepositionRequired: true
+    prepositions: [from]
+    scope: "~reachable"
+    requires: PortionedMixin
+    validators:
+      - /lib/command/validators/canReach
   # ⭐ WHAT WITH — DECLARED, not hunted for (`lint:controller-resolution`).
   # Bare, the binder hands over every reachable piece of cutlery and the
   # controller takes the first CLEAN one in its preference order; there
   # being none is a perfectly good way to eat. `eat the stew with the
-  # spoon` names one.
+  # spoon` names one, and *fingers* is a word for none.
   - name: with
     type: objects
     required: false
+    prepositionRequired: true
     prepositions: [with, using]
     default: "~reachable:[mixin.CutleryMixin]"
     scope: ["~reachable"]

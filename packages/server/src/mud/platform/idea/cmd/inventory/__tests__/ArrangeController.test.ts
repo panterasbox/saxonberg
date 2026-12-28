@@ -31,6 +31,7 @@ import { StuffApi } from '../../../../../api/stuff';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { Quantity } from '../../../../../lib/quantity';
+import { typed } from '../../../../../lib/command/__tests__/typed-line';
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installShapes } from '../../../../../lib/spatial/__tests__/size-fixture';
@@ -290,5 +291,59 @@ describe('⭐ a shop window and an altar are rows', () => {
     expect(altar.getPlaced(Placements.ON)).toHaveLength(2);
     // A table takes nothing hung from it.
     expect(TestHarnessApi.actAs(me, () => row.lay(table, me))).toMatchObject({ ok: false, reason: 'not-a-table' });
+  });
+});
+
+describe('⭐⭐ which pieces first: the player says (R24)', () => {
+  const VIEW = 'platform/content/platform/cmd/inventory/arrange.yaml';
+  async function say(line: string): Promise<string> {
+    self = [];
+    const got = await typed(line, VIEW, me as unknown as Stuff, room);
+    if (!got.ok) return got.why;
+    await TestHarnessApi.actAs(me, () => makeStuff(() => new ArrangeController()).execute(got.model as never, got.ctx));
+    const no = got.ctx.getNotes().find((n) => n.kind === 'refused') as { reason: string } | undefined;
+    return no?.reason ?? self.join('|');
+  }
+  const silver = (): Cutlery => {
+    const f = here(utensil('fork'));
+    f.setShortDescription('silver fork');
+    f.setKeywords(['fork', 'silver fork', 'silver']);
+    return f;
+  };
+  const on = (x: Stuff): boolean => (x as Cutlery).getPlacement()?.host === table;
+  beforeEach(() => table.setKeywords(['table']));
+
+  it('the silver goes down before the plain forks that were found first', async () => {
+    plain(2);
+    const forks = [silver(), silver()];
+    expect(await say('arrange table for 2 with silver')).toBe('You lay two places.');
+    expect(forks.every(on)).toBe(true);
+  });
+
+  it('…and the rest is looked for as ever; any order; an ordinal, an id, or what is in hand', async () => {
+    plain(2);
+    const [a, b] = [silver(), silver()];
+    expect(await say('arrange table with second silver for 2')).toBe('You lay two places.');
+    expect([on(a!), on(b!)]).toEqual([false, true]);
+    const c = here(silver(), me);
+    some(1, () => dish('plate'));
+    expect(await say(`arrange table for 3 with #${c.stuffId}`)).toMatch(/^You lay three places\./);
+    expect(on(c)).toBe(true);
+  });
+
+  it('⛔ a named one that may not be used is refused, never swapped, and nothing moves', async () => {
+    plain(2);
+    const fork = silver();
+    const lantern = here(makeStuff(() => new Thing()));
+    lantern.setShortDescription('lantern');
+    lantern.setKeywords(['lantern']);
+    expect(await say('arrange table with florb')).toBe('none-in-reach');
+    expect(await say('arrange table with silver, lantern')).toBe('not-taken');
+    owned(fork, { kind: 'player', templatePath: '/platform/agent/Avatar/somebody-else' });
+    expect(await say('arrange table with silver')).toBe('not-yours');
+    vi.mocked(fork.stampedOwner).mockReturnValue(null);
+    fork.markUsed();
+    expect(await say('arrange table with silver')).toBe('piece-not-clean');
+    expect(table.getPlaced()).toEqual([]);
   });
 });

@@ -32,6 +32,7 @@ interface CutModel extends CommandModel {
   target?: MqlOneResult;
   tools?: MqlManyResult;
   length?: string;
+  into?: number;
   for?: MqlOneResult;
   tight?: boolean;
   generous?: boolean;
@@ -49,6 +50,7 @@ export default class CutController extends ManualBuildController<CutModel> {
       tools,
       part: target === null ? raw : null,
       length: (model.length ?? '').trim() || null,
+      into: model.into ?? null,
       options: {
         for: (model.for?.stuff ?? null) as Stuff | null,
         tight: model.tight === true,

@@ -13,6 +13,15 @@ help: |
   with olives and mushrooms`. Say nothing and you get the plain dish, and nothing
   it could do without is used up. The fat a dish is fried in goes back
   where it came from, tasting a little of what you fried.
+
+  You cook on whichever fire suits the dish, with whatever cookware will do.
+  Say otherwise and that is what you use: `cook egg on range using skillet`.
+  Too fierce a fire scorches the dish, and that is your business.
+examples:
+  - cmd: cook pizza with olives and mushrooms
+    note: What to put on it
+  - cmd: cook stew on hearth using "copper pot"
+    note: Which fire, and which pot
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -28,6 +37,25 @@ args:
     multiple: true
     required: false
     prepositions: [with]
+    prepositionRequired: true
+    scope: ["~reachable"]
+    requires: any
+  # ⭐ WHICH FIRE, when they say: used too hot or too cold, as they please. Bare,
+  # the one in reach that suits the dish (`fireFor`).
+  - name: fire
+    type: object
+    required: false
+    prepositions: [on, at, in]
+    prepositionRequired: true
+    scope: ["~peers", "~person"]
+    requires: [BurnerMixin]
+  # ⭐ WHICH COOKWARE. `requires: any`, as the ingredients: the recipe says what
+  # it wants, so a ladle binds and is refused in its words.
+  - name: cookware
+    type: objects
+    multiple: true
+    required: false
+    prepositions: [using]
     prepositionRequired: true
     scope: ["~reachable"]
     requires: any

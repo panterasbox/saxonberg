@@ -514,3 +514,20 @@ describe('a meal', () => {
     });
   });
 });
+
+describe('⭐ so much of it as they said (R24)', () => {
+  it('two slices are one meal, twice as long as one and more; without room for both, none', async () => {
+    const [one, two] = [diner(), diner()];
+    const p = pizza(2.4);
+    await as(one, () => one.eat(p, [], { much: { kind: 'portions', count: 1 } }));
+    await as(two, () => two.eat(p, [], { much: { kind: 'portions', count: 2 } }));
+    const span = (d: Diner): number => (meal(d) as unknown as { duration: number }).duration;
+    expect(two.currentMeal()?.named).toBe('two slices of red pizza');
+    expect(span(two)).toBeGreaterThan(span(one));
+    const full = diner();
+    vi.spyOn(full, 'roomFor').mockReturnValue(0.4);
+    const had = p.getMass().rawValue();
+    expect(await as(full, () => full.eat(p, [], { much: { kind: 'portions', count: 2 } }))).toMatchObject({ ok: false, reason: 'too-full' });
+    expect(p.getMass().rawValue()).toBe(had);
+  });
+});

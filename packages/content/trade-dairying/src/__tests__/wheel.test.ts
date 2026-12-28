@@ -92,13 +92,13 @@ describe('the wheel', () => {
   it('⭐ it is cut into eight wedges where it stands, with a knife or without', async () => {
     at(0);
     const { wheel: w, room } = wheel(MAT.hardCheese);
-    const plan = await w.cutPlan({ actor: room, tools: [knife()], part: null, length: null, options: {} });
+    const plan = await w.cutPlan({ actor: room, tools: [knife()], part: null, length: null, into: null, options: {} });
     if (!plan.ok) throw new Error(plan.reason);
     expect(await plan.onComplete()).toMatchObject({ ok: true, facts: { what: 'wheel', count: 8, noun: 'wedge', ragged: false } });
     expect(room.getContents()).toEqual([w]);
     expect(w.getMass().rawValue()).toBeCloseTo(4, 6);
     const { wheel: bare } = wheel(MAT.hardCheese);
-    const torn = await bare.cutPlan({ actor: room, tools: [], part: null, length: null, options: {} });
+    const torn = await bare.cutPlan({ actor: room, tools: [], part: null, length: null, into: null, options: {} });
     if (!torn.ok) throw new Error(torn.reason);
     expect(await torn.onComplete()).toMatchObject({ facts: { ragged: true } });
     expect(bare.getGradeBand()).toBe('fair');

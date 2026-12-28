@@ -1,6 +1,6 @@
 /**
- * ArrangeController — `arrange <table> [for <n>] [as <setting>]`: places laid
- * from what is about (food-and-drink D62).
+ * ArrangeController — `arrange <table> [for <n>] [as <setting>] [with <pieces>]`:
+ * places laid from what is about (food-and-drink D62).
  *
  * ⭐ Dumb: which setting is the catalogue's to say, what can be laid and with
  * whose things is the setting's, and a refusal's words are its reason's row.
@@ -9,7 +9,7 @@
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import type { MqlOneResult } from '../../../../api/mql';
+import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import { CraftingApi } from '../../../../api/crafting';
 import { GrammarApi } from '../../../../api/grammar';
 import { MessageApi } from '../../../../api/message';
@@ -21,6 +21,8 @@ interface ArrangeModel extends CommandModel {
   table: MqlOneResult;
   places?: number;
   setting?: string;
+  /** The pieces to lay before any others. */
+  pieces?: MqlManyResult;
 }
 
 export default class ArrangeController extends CommandController<ArrangeModel> {
@@ -34,7 +36,7 @@ export default class ArrangeController extends CommandController<ArrangeModel> {
     }
     const chosen = await CraftingApi.placeSettings().settingFor(table, model.setting);
     if (!chosen.ok) return this.refuse(context, chosen);
-    const laid = chosen.setting.lay(table, giver, model.places);
+    const laid = chosen.setting.lay(table, giver, model.places, model.pieces?.names);
     if (!laid.ok) return this.refuse(context, laid);
     const places = `${GrammarApi.inWords(laid.places)} place${laid.places === 1 ? '' : 's'}`;
     const purpose = laid.occasion ? ` for ${laid.occasion}` : '';

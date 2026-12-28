@@ -24,6 +24,8 @@ import {
 } from '../lib/description/NounPhrase';
 import { MixinApi } from './mixin';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export type PronounKind = 'subj' | 'obj' | 'poss' | 'reflex';
 
@@ -589,6 +591,43 @@ export class GrammarApi {
     const { word = 'and', serial = true } = opts;
     const comma = serial && items.length > 2 ? ',' : '';
     return `${items.slice(0, -1).join(', ')}${comma} ${word} ${items[items.length - 1]}`;
+  }
+
+  /**
+   * The names in a list somebody typed, between its commas (`olives, black
+   * mushrooms`); the *and* of `olives, mushrooms, and basil` is only the comma's.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static listed(text: string): string[] {
+    return text.split(',').map((n) => n.trim().replace(/^and\s+/i, '')).filter((n) => n.length > 0);
+  }
+
+  /**
+   * ⭐ The names in that list, each with what `answer` made of it. *and* between
+   * two names is a comma, unless it is part of one (`olives and mushrooms`;
+   * `bread and butter`): the longest run of words that something answers to
+   * `whole` is one name, and a word nothing answers to stands alone.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static async namesIn<T extends { whole: boolean }>(
+    text: string,
+    answer: (word: string) => Promise<T>,
+  ): Promise<{ word: string; answer: T }[]> {
+    const names: { word: string; answer: T }[] = [];
+    for (const item of GrammarApi.listed(text)) {
+      const parts = item.split(/\s+and\s+/i);
+      for (let from = 0; from < parts.length; ) {
+        for (let to = parts.length; to > from; to--) {
+          const word = parts.slice(from, to).join(' and ');
+          const got = await answer(word);
+          if (!got.whole && to > from + 1) continue;
+          names.push({ word, answer: got });
+          from = to;
+          break;
+        }
+      }
+    }
+    return names;
   }
 
   /**
