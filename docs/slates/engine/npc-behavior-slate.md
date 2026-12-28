@@ -1018,6 +1018,44 @@ the dead off the sheet (the hold does not subtract). Stolen from, she knows by c
 night after night: she gives you the chance to tell her, which nobody gave her. Her payoff: the day she takes your word and
 does not check.
 
+### ⭐⭐⭐ What is data, what is code, and the guide (2026-12-27) **[DECIDED in shape — the owner: "write it down"; the format is a sketch]**
+
+The owner: *"what I'm hoping to have eventually is a pretty solid guide for how to build a new brain such that they really
+build themselves, it's just a matter of reaching for the right prompt when we need to handle a new scenario but most of the
+design is settled and to step outside of the prescribed architecture probably has consequences."*
+
+**Data: one page per notice**, which is what an author fills in and what the guide teaches:
+
+```yaml
+under: somebody-else        # its branch of the fixed tree
+senses: wounds              # one of the senses the engine has
+stages: [limping, bleeding, down, dying]
+matters:                    # what makes a person care, and which way
+  compassion: more
+  they-like-them: more
+  somebody-is-helping: less
+ways:                       # mildest first; ordinary commands only
+  - look away
+  - say "You all right?"
+  - treat {them}
+  - call for help
+bold: starts further down the list
+remembers: who helped
+```
+
+**Code, written once:**
+1. ⭐ **the senses**, most of the work. Today a brain wakes for an arrival, a departure, an emote and speech, and for a
+   fight. Nothing can sense a wound, a fire, the dark, a death, a tune or something missing;
+2. **the chooser**: ships; it needs to read traits, and a socket for the smart one;
+3. **the shared pieces**: hesitate · call · join in · remember · be reminded.
+
+- ⭐ **A new brain is usually a page, not a program.** Code is needed only when NPCs must sense something nothing senses yet.
+- **The consequences are the installer's**: no parent, no trait, an unknown sense, or a command players do not have, and it
+  does not install.
+- **Not known until it runs:** how the caring adds up (does compassion beat a full bladder) · whether about twenty per
+  person is cheap with a whole town awake.
+- The 38 trade brains stay as they are for now.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
