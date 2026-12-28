@@ -1,0 +1,779 @@
+# Religion — books, the kit of tropes, and Jeruelism — implementation plan
+
+Executes [religion-requirements](../requirements/religion-requirements.md) (AGREED 2026-12-28). **Kind:** feature.
+**Leads from:** kernel (first consumers: the Book of Jeruel, and a testbed shelf with one book of every shape). It
+builds a text as stored structure separate from its copies, one reading page for paper and phone, the Books app, the
+kit's situations beside the shipped `trope` rows, chronicle references derived for the viewer, and the first faith as a
+content-only pack. **Starts after `build/food-and-drink` merges.** Planned at `3eebf88845` (master) with the three
+siblings read at their pushed refs; § *Re-check after the siblings land* lists what must be opened again.
+
+## ⛔ Product gaps (P16) — returned to the owner, not decided here
+
+Nothing below is decided by this plan. Each names the wave it blocks; every other wave runs without it.
+
+| # | gap | what the surface says | blocks |
+|---|---|---|---|
+| **G1** | **Handing on the pen over one act or one situation, and taking it back.** No shipped command does either on a document branch. `title subdivide <name>` carves only the zone the actor stands in, one level down, and mints a `FolderZone` there (`TitleSubdivideController.ts:43-85`); `title transfer` resolves the covering parcel, admits a player or `--group` and never an organization; nothing revokes, merges or reclaims a title. So the command (or option) that hands on, who it may name, and the one that takes back are missing from the command sheet. | *"can hand an act or a single situation to somebody else and take it back"*; drive step 25 | W10 only |
+| **G2** | The words a `look` at a shelf copy uses to say where it lies open. | *"looking at it says where"* — no line | one line in W2 |
+| **G3** | The Slight's new chronicle line: how often it is kept (`every` · `once` · `once-per-other`). | the line's words only | one field in W5 |
+| **G4** | Two author fields the transcript implies and the author's surface does not list: the kind-of-book word in `books find` (*"(scripture, 1,180 pages)"*) and the short name a reference uses when two books tell it (*"Jeruel, Judges 7"*, *"the Count, line 3"*); and what each line reads when the field is absent. | transcript only | wording in W3, W6 |
+| **G5** | Lines the sheet has no words for: `read <book> --contents` typed with no reading page (the terminal form of a contents list) · a verse past the end (`read jeruel kings 14:99`) · `--find` or `--contents` on a text whose language you cannot read · `read`/`books` for a kept text that has since been deleted, unpublished or made private · `read <book> --phone` or the fallback when the Books app is uninstalled · more than a screenful of `--find` or `books find` results. | — | wording in W2, W3 |
+| **G6** | The shelf copy after a nightly reset or a content reset. Paper is frozen at mint; the book's binding rides `holder_snapshots` (wiped nightly), so after a wipe the shelf holds a fresh printing of the current text, and its footer date is the first day that wording was frozen. | *"A paper copy never changes."* | nothing; a behavior to accept or change |
+| **G7** | The kit's filing table: which act and situation each of the 36 shipped rows is filed under, the two acts and *who is involved* for each of the 19 situations, which rows are marked manners, and the folder name for each act (the acts are *provisional*). The slates fix 12 situations' endings and no situation's second act. | *"Every shipped one is filed under a situation"* | W5's content half (draft-approval step A2) |
+| **G8** | The prose of the scripture's wiki pages (the faith, each book, who recurs, where each story was heard before) and of each situation page's *writing with it* section. New words for players, never approved. | *"Scripture gets wiki pages too"* | W7's content half (step A3) |
+| **G9** | Where the Constitution's text head lives. Its natural home is the law pack, which the requirements list as *read only*. This plan ships it in the lounge pack beside its paper copy (D5) so the scope line holds. | scope line | nothing; flagged |
+
+Three more items are **not gaps** but decisions the owner may not have registered; they are in *Risks* and the report:
+one reading card separate from the wiki card (D12), the religion pack depending on the lounge pack (D20), and the
+shelf's presence line going stale if a private game drops the religion pack.
+
+## Grounding
+
+Verified this cycle by opening the file, unless marked **(agent)** — read by a read-only subagent this cycle, to be
+opened again by the wave that relies on it. `S/` = `packages/server/src/mud`, `C/` = `packages/content`.
+
+**Reading today**
+- `read` is one view, `C/platform/content/platform/cmd/perception/read.yaml`: a required `target` object
+  (`scope: [$focus, ~reachable]`, `requires: [VisibleMixin, ReadableMixin]`) and an optional `page` number behind the
+  required preposition `page`. No options. `ReadController` (`S/platform/idea/cmd/perception/ReadController.ts`)
+  receives a null target itself (`:58`) and words *You don't see any '…' to read.*; it calls
+  `target.readFor(giver, page)` and words three `Reading` arms (`screen` · `device` · `marks`) and four refusals.
+- The protocol is `ReadableMixin.readFor(viewer, page?: number)` (`S/lib/description/Readable.ts:88`), composed by
+  `MarkedMixin` and `DisplayMixin` only. `Book` overrides it to open at the page first (`S/platform/thing/Book.ts:211`).
+  A non-book given a page answers `not-a-book` (*… has no pages to turn to.*).
+- `Book` keeps `leaves: Leaf[]`, **one record per leaf, persisted** (`Book.ts:66-74, 121, 127-135`), each
+  `{ passages, boundTo, page, torn }`; `pageCount` 16; `openPage` persisted, one per book. A printed row names
+  `edition:`; `seedEdition` (`:168`) binds one leaf per edition page and throws when the edition has no pages. Output is
+  one line: `Page n of N: …`. `tear(by, page)` decides in the book and returns inline lines (`:300`).
+- An **edition** is `{ title, pages: string[], source, hash, frozenAtS, teaches?, validUntilS? }`
+  (`S/lib/document/Edition.ts`), kind `edition` (`ledger: immutable`, `filed: edition`,
+  `shipped: { dir: editions, vanish: keep }`, a paper template over `pages`). `freezeEditionImpl`
+  (`S/platform/idea/api/DocumentLogic.ts:1918`) pins the path to `<source>/editions/<sha1 of the pages, 16 hex>`, derives
+  the owner from the source, and is idempotent by the pages. An edition is read by its exact path whatever the
+  readers (`readsRegardless`, `:190`).
+- `pagesOfImpl` (`:1789`) renders any non-secret kind from its declaration's `paper.template`; there is no closed kind
+  table ([paper.md](../subsystems/paper.md) line 61 is stale; [document-store.md](../subsystems/document-store.md) § *Kinds
+  are declared* is right).
+- The one shipped printed book is the Terminus Directory, in `test-fixtures`
+  (`C/test-fixtures/content/editions/terminus-directory.yaml`, three flat pages; its row
+  `…/gazette/thing/directory.yaml` extends `/platform/thing/book`, `fixedInPlace: true`).
+
+**The document store**
+- A kind is a declaration row. `catalogued` names a service; **a catalogued kind is read regardless of its path's
+  readers** in `read`, `list`, `listOfKind` and `findByKey` (`readsRegardless`, `DocumentLogic.ts:190-205`) — a private
+  draft of a catalogued kind is readable by `cat`. A kind that is not catalogued is reader-gated at every read for free.
+- The card: `keyworded` writes `keys.word` (leaf, the `keywords` field, the title with and without its article);
+  a `fields:` entry with `index:` writes its own key; one compound wildcard index serves `findByKey(kind, key, q)`
+  (`:324`), which skips what the actor may not read.
+- A kind shipped by `dir` is read from `content/<dir>/` and **one folder down** (`content/<x>/<dir>/`), every file below
+  it recursively, keyed by its content-relative path (`S/platform/idea/api/PackLogic.ts:1156-1170`). An `in-tree` kind's
+  path is content-relative with no pack root, so two kinds cannot share one folder tree under a pack root.
+- The `law` kind (`C/compact-law/content/kinds/law.yaml`): `articles: [{ id, title, text?, provisions: [{ id, text, … }] }]`,
+  ids never reused, cited `<leaf>/<id>`; the Constitution is `C/compact-law/content/law/constitution.yaml`.
+- `ParcelApi.isPathPublished(path)` is sync, longest prefix, and an untitled path reads as published
+  (`S/api/parcel.ts:341-357`). `AccessApi.mayRead(path)` is the one reader rule, the reader taken from the context.
+
+**Language**
+- `LinguistMixin` on `Character`: `knowsLanguage(language)` is the one question; `LanguageCatalogue.languageNamed`
+  names a language by handle through the kind's word card. `MarkedMixin.scriptRefusalFor(reader)`
+  (`S/lib/description/Marked.ts:589`) is the script question `read` and `recite` ask. `Scene.inLanguage` removes the
+  words from the frame for a non-knower ([language.md](../subsystems/language.md)).
+
+**Apps and the line**
+- An installed app is a per-person instance of `App` (`S/platform/idea/App.ts`) whose persistent fields ride the host's
+  snapshot; its verbs are its class's `commandContributions.self` (`ClockApp.ts`). `AetherHost.getHostedApp(is)`
+  (`S/lib/augmentation/AetherHost.ts:82`) is the shipped way to find one app on a person. `HasLineMixin.appRefusal(app)`
+  is the carrier/works/license question. Default apps are `installedApps` in
+  `C/platform/content/platform/agent/PrimaryAvatar.yaml:30-36` (five today). Only `Avatar` has a line.
+
+**Cards**
+- `S/lib/connection/Cards.ts`: a card row names its payload producer; `CardPayloadKind` mirrors `CardPayload` in
+  `packages/types/src/index.ts`. The `wiki` card is documented as *"the one reading card"* (a wiki page or a help
+  entry, singleton, whole body with an outline). There is no card with page navigation.
+
+**Tropes and the chronicle**
+- 32 `trope` rows on master, 36 after food-and-drink (**agent**: it adds `tropes/table/` with four rows and moves
+  `the-bad-meal` there; beats go to v6; `TropeCatalogue`, `NarrativeLogic` and `check-tropes.ts` are untouched). The
+  kind is `shipped: { dir: tropes }`, `catalogued … load: whole`, `keyworded: {}`
+  (`C/platform/content/kinds/…/trope.yaml`). A row without a `plot` fails its pack. The digest covers `cast`, `plot`,
+  `repeat`; Schedule C cites `key` and `roster: morality-commons`, never a path
+  (`C/compact-law/content/law/standing-act.yaml:256-262`).
+- A trope telling writes a deed tagged `trope:<key>` (`S/platform/idea/api/NarrativeLogic.ts:377`).
+  `PersonaMixin.chronicleRecord()` (`S/lib/character/Persona.ts:433`) hands `ChronicleController` the entries; the
+  controller renders bio, prologue, deeds as `Mml.li` items (`S/platform/idea/cmd/charactergen/ChronicleController.ts:114-158`).
+- `the-slight` has cast `speaker`/`listener`, closes on the asserted beat `slight`, and has no `telling`.
+- `morality-commons` (`root: /morality`) has no `requires.title`; nothing holds its pen.
+
+**The pen (fork 10)**
+- A pack claim `requires: { title: [{ extent, holder: { organization: <path> } }] }` installs through
+  `ParcelApi.grant`; an organization-held title is written by the organization's staff or whoever holds its
+  appointing authority; `/compact/executive/organization/prime-minister` answers to the office `prime-minister`
+  **(agent)**. `lint:untitled` then requires every shipped path under the root to be covered; one claim on `/morality`
+  covers all **(agent)**.
+- `TitleSubdivideController` (opened): parent = the parcel covering the zone the actor stands in; child =
+  `<parent extent>/<slug>`, slug flattening `/`; it saves a `FolderZone` template at the child. It cannot name a
+  document path. `ParcelApi.subdivide(path, parent, owner)` itself is path-addressed, and `SubjectLogic` calls it with
+  no zone **(agent)**. `parcels` is `reset: wipe`; pack claims are re-granted, runtime subdivisions are not **(agent)**.
+
+**`grep` (fork 11)**
+- `S/platform/idea/cmd/shell/GrepController.ts` never calls `DocumentApi` (opened: zero references). Its content pass
+  is `TemplateApi.rowsUnder(base)` (`:115`), template rows only. `grep -r "stand by or desert" /morality` prints
+  `(no matches)` today.
+
+**The wiki (fork 9)** — all **(agent)**
+- Pack pages are `content/wiki/<namespace>/<slug>.md` with front matter. `<spoiler level="1">` is deleted above the
+  reader's ceiling and folded above their appetite; an ordinary player's ceiling is 1; the public route renders at 0,
+  so level-1 spoilers are deleted there. Live state enters a page only through a component at
+  `S/lib/wiki/components/<name>.ts` (eight ship; `law` reads one document of one kind). A generated page per entity
+  was *rejected, not deferred* ([wiki.md](../subsystems/wiki.md) § gazetteer). Pages may carry `mudcmd:` links.
+- `wiki`'s fallthrough `page` arg is a plain string (`…/cmd/system/wiki.yaml:360-364`, opened), so `wiki the promise`
+  unquoted has a leftover positional and does not bind today.
+
+**The lounge**
+- `C/panterasbox-lounge/content/world/lounge/place/lounge.yaml` is the one row every lounge room clones; after
+  food-and-drink it gains `floor:` and `props: [brass-table]` **(agent)**. The terminal and the check rack are single
+  objects that `seatIn: /world/lounge/idea/warren` and follow the host (`FixtureMixin`,
+  `S/lib/stuff/Fixture.ts`; `Warren.registerFixture`). `Locker` is `PersistableMixin(HeldGoodsMixin(FixtureMixin(Holder)))`
+  (`S/platform/thing/Locker.ts`). food-and-drink's `LoungeWarren.reapMember` moves everything that is not fixed in
+  place from a dying room to the host **(agent)**.
+- ⚠ No literal citation of `/world/lounge/thing/check-rack` was found outside its own row; W9 finds the door that
+  makes it resident before copying it.
+
+## ⭐⭐ New substrate
+
+| # | new | reason | ledger row |
+|---|---|---|---|
+| N1 | document kind **`text`** | a text's head: who wrote it, its language, how it is divided, its parts in order | *a text with numbered parts* — reuses `law`'s shape (ids never reused); genuinely new as a kind: searched `kinds/` for book, chapter, verse, text, scripture — none |
+| N2 | document kind **`text-part`** | the words of one part, in its own document, so a text of hundreds of chapters is not one file and two people edit two chapters | same row |
+| N3 | value class **`Text`** (`S/lib/document/Text.ts`) | what a text IS: parts, states, places, the layout into pages, the place grammar. Pure; the installer and `lint:texts` read it off disk | *rendering a document as pages* — generalizes `DocumentPages` |
+| N4 | catalogue **`TextCatalogue`** (`S/platform/idea/catalogue/`) | serves both kinds per path: `parse`, the memo of a text's layout, `forget` on an edit | the `DocumentCatalogue` family; one catalogue for two kinds because a part has no meaning without its head (C2) |
+| N5 | `catalogued` trait parameter **`readers: path`** | a catalogued kind whose reads still ask its path's readers | none: today every catalogued kind is world-readable; searched `readsRegardless`' two callers |
+| N6 | class **`BooksApp`** (`S/platform/idea/BooksApp.ts`) | the kept list, the place in each, the quiet mark; the `books` verb | *an app with per-person state* — `CalendarApp`/`ClockApp` |
+| N7 | class **`Bookshelf`** (`S/platform/thing/Bookshelf.ts`) | a kept, self-seating holder whose stock does not leave | *a shelf that follows the main room* — `FixtureMixin`; nearest is `Locker` (see P2) |
+| N8 | document kind **`situation`** + value **`Situation`** (`S/lib/narrative/`) + **`SituationCatalogue`** | a trope's situation and its endings, detectable or not | *a situation the game cannot detect* — genuinely new, beside `trope` |
+| N9 | wiki component **`situation`** (`S/lib/wiki/components/situation.ts`) | a situation's facts, live, with their spoilers | the eight shipped components; `law` is the nearest (one kind, one document) |
+| N10 | gate **`lint:texts`** | every shipped text parses whole: its parts exist, a translation's numbers are its original's | none checks cross-document structure for a kind |
+| N11 | card `book` + `CardPayload` arm `textPage` | the reading page | *a page in the client* — cards |
+| N12 | pack **`religion-jeruelism`**, root `/religion/jeruelism` | the first faith; content only | — |
+
+**No new mixin, Api, hook, protocol, logic singleton, module category, exported helper or eslint exemption.**
+`Readable.readFor` keeps its one name and widens its second parameter (D9). Everything else is members on shipped
+hosts, listed below.
+
+### P10–P13, per item
+
+| item | P10 metadata is a document | P11 no caller branches on the destination | P12 no synonym | P13 fits its host's sentence |
+|---|---|---|---|---|
+| `text`, `text-part` | documents; nothing acts on one, nobody queries through one | read through one door, `TextCatalogue.open` | not `edition` (frozen), not `law` (enacted) | — |
+| `Text` | value class over the documents | paper and phone hand it the same ask | generalizes `DocumentPages`; `pagesOf` is unchanged | `lib/document/` |
+| `TextCatalogue` | — | one `open(path)` for a native text and a presented one | the catalogue family's doors | catalogue |
+| `readers: path` | data on the declaration | the read gate asks the kind, callers unchanged | — | `DocumentKind` |
+| `BooksApp` | per-person state of an opt-in app, on the app | `read` asks whichever copy it found the same `readFor` | — | *a piece of software on a person's line* |
+| `Bookshelf` | a thing in the world | `take` asks the container's shipped veto | not `Locker` (held FOR somebody) | *a holder that keeps its stock* |
+| `situation`, `Situation`, catalogue | document + value | found by word through the kind's card | `trope` rows untouched and still the only thing matched | `lib/narrative/` |
+| wiki `situation` | — | — | `law` component reads laws only | `lib/wiki/components/` |
+
+## ⭐⭐⭐ The surface, by kind
+
+### Api statics
+
+No new Api. No new static: every read below goes through shipped `DocumentApi` statics
+(`read`, `list`, `findByKey`, `freezeEdition`) whose gates are unchanged, and through catalogue doors.
+
+### Catalogue doors (the reads) — gate, P34, P35, P36
+
+| door | gate | P34 whose state | P35 kept current by | P36 cost |
+|---|---|---|---|---|
+| `TextCatalogue.open(path): Promise<Text>` — the head, built; a `presents` head reads its source through the head's mapping | asks `AccessApi.mayRead(path)` (and the source's) **on every call**, before the memo answers; throws `document-read-denied` | the text's documents | the write funnel's `forget(path)` for either kind (a part's path forgets its text) | one read when cold, a map get after |
+| `TextCatalogue.layoutOf(path): Promise<TextLayout>` — the turns and the page of each | as `open` | the text's own words | the same `forget` | **one prefix range under the text when cold** (`DocumentApi.list(<text>/)`), proportional to the text asked for and never to the store; a map get after. Honest ceiling: the first open of a text after boot or after an edit reads that whole text once |
+| `TextCatalogue.named(words, opts): one · tie · none` — a published text by a word it answers to | each candidate passes `mayRead` and `ParcelApi.isPathPublished` | the texts' cards | the write funnel deriving the card | ≤ 3 equality reads on the card index (`word`, `subject`, `author`), each capped |
+| `TextCatalogue.translationsOf(path)` | as `open` per result | the translating texts' cards (`translates`) | the card | one equality read on `translates` |
+| `TextCatalogue.telling(situationWord)` — published texts whose head lists the word | as `named` | the texts' cards (`tells`) | the card | one equality read |
+| `TextCatalogue.findIn(path, words)` — every place the words appear | as `open`; refused for a reader who does not know the text's language | the text's words | — (a search) | the text asked for, which is the answer's domain; capped results |
+| `SituationCatalogue.byWord(word)` / `ensure(path)` | none needed: `/morality` is public and the kind is `unique` by word; a situation saved under a home is fenced out of `byWord` (P29, the language roster's rule) | the situation row | `forget` | one card read, a map get after |
+| `BooksApp.kept()`, `placeIn(path)`, `referencesTo(tropeKeys)` | `@CallSecurity`: the app itself, or a caller acting as the person hosting it (`ClockApp.mayBeSetBy`'s rule as a policy). Nobody else, `eval` included, learns what a person keeps | the app's own kept list | `keep` · `drop` · `quiet` (its own writes) and the texts' `forget` | the viewer's kept texts × the parts of each that name a trope; never the texts in the world |
+
+`TextCatalogue` and `SituationCatalogue` are reached as `DocumentApi.catalogueFor('text' | 'situation')`, the shipped
+door; no domain Api grows a forwarding static for them.
+
+### Mixin and class methods
+
+| member | host (rows today) | reason it is here |
+|---|---|---|
+| `readFor(viewer, ask?: ReadAsk)` — parameter widened from `page?: number` | `ReadableMixin` (via `MarkedMixin`, `DisplayMixin`), overridden by `Book` | one protocol; a sign given any ask but none still answers `not-a-book` (P12: no second read verb) |
+| `seedText(path)`, `boundEdition`, sparse `leaves`, `openFor(reader)`, `turn(reader, way)`, `contentsFor(reader)`; look line for the open place | `Book` (about 8 rows today; about 10 added, all testbed but two) | the copy's own state |
+| the kept-copy rule inside `tear` | `Book` | a rule about whose paper it is, beside the made-from rule already there |
+| `bindTo(edition, page)` reading a text edition | `Sheet` | a torn-out page keeps reading what it carried |
+| `canRemoveContainable` answering `belongs-on-shelf` | `Bookshelf` | the container's shipped veto (`Locker`'s shape) |
+| `keep`, `drop`, `quiet`, `kept`, `placeIn`, `turnTo`, `copyNamed(word)`, `referencesTo(keys)` | `BooksApp` | opt-in state on the app (P2's rule) |
+
+**P2 counts for the two new classes** (no new mixin):
+
+| class | rows that compose it | rows that use it | nearest, and why not one |
+|---|---|---|---|
+| `Bookshelf` | 2 (the lounge's; the testbed library's) | 2 | `Locker`: it holds a good FOR a named person, who takes it back with `rack reclaim`, and its refusal is `not-yours`. A shelf's stock is the house's and leaves with nobody; it composes no `HeldGoodsMixin` and contributes no verb |
+| `BooksApp` | 1 app row | 1 | `CalendarApp`: per-person state on an app. A different app, as Clock and Calendar are |
+
+### Protocols / interfaces
+
+None new. `Readable` is the one interface; `Book` and `BooksApp`'s copy both answer it (`BooksApp.copyNamed(word)`
+returns a `Readable` — a small object closing over the app and one kept text, typed by the shipped interface; it is not
+a class in a new category, it is the app's own nested answer and is not exported).
+
+### Value classes
+
+| class | concept | built by |
+|---|---|---|
+| `Text` | a text: its head fields, its part tree, `placeNamed(words)`, `contents()`, `tellsAt()` | `TextCatalogue.parse`; `lint:texts` |
+| `TextLayout` (in `Text.ts`) | the turns of a text in order — each `{ at, label, page, span, state, lines \| description \| note }` — and the total | `Text.layoutOver(words)`; stored as-is in an edition |
+| `TextPage` (in `Text.ts`) | one turn as ONE reader reads it: title, heading, page n of N, body (verses · description · missing note · hands · torn stub · *closed, in <language>*), footer (*printed <date>* or *always current*), `canFind` | `TextLayout.pageFor(reader, where, form)` — **the one place the language question is asked** |
+| `Situation` | name, what happens, the two acts, who is involved, heard before, the choice, endings `[{ name, trope?, mark? }]` | `SituationCatalogue.parse` |
+| `ReadAsk` (type in `Readable.ts`) | what a read asks for: `{ place?: string, turn?: 'next' \| 'back', contents?: true, find?: string, language?: string }` | `ReadController`, from the bound model |
+
+### Documents, kinds and catalogues
+
+| kind | declaration | traits | why a document |
+|---|---|---|---|
+| `text` | `C/platform/content/kinds/paper/text.yaml` | `shipped: { dir: texts }` · `catalogued: { by: …/TextCatalogue, load: per-path, readers: path }` · `keyworded: { keywords: keywords }` (not unique) · `titled: { field: title }` · `tree: { parent: folder }` | nothing acts on it; its mutable state is none; nobody queries through it |
+| `text-part` | `…/kinds/paper/text-part.yaml` | `shipped: { dir: texts }` is not possible for two kinds (one dir, one kind) → **a part is a `text` document too**: see D2 | — |
+| `situation` | `…/kinds/…/situation.yaml` (beside `trope`) | `shipped: { dir: situations }` · `catalogued: { by: …/SituationCatalogue, load: per-path }` · `keyworded: { keywords: keywords, unique: true }` · `titled: { field: name }` | as `trope` |
+
+⚠ **N2 folds into N1 (D2):** one kind, `text`, whose document is either a head (it has `title`) or a part (it has
+`lines` and sits under a head). The table in *New substrate* keeps N2's row so the fold is visible; the build makes one
+kind and one declaration.
+
+### Fields, per host
+
+| field | host | lands in | reset | empty on | names another's thing? (P38) |
+|---|---|---|---|---|---|
+| `title`, `author`, `language`, `complete`, `divisions`, `keywords`, `subjects`, `tells`, `translates`, `presents`, `parts` (+ the two of G4) | a `text` head | `documents` | kept | `author` is a **caption** (P31), never attribution — who wrote the row is the authoring event. `language` empty = the common tongue, on most. `translates`, `presents` empty on most | `language`: a language row, loaded at parse, anyone may name one. `translates`, `presents.path`: another's document — **the reader's own `mayRead` on it is asked at every `open`**, so naming a private document shows its words to nobody who could not already read it, and never copies them |
+| `lines` | a `text` part | `documents` | kept | — | no |
+| `turns`, `head` | an `edition` frozen from a text | `documents` | kept, immutable | every edition not frozen from a text | `source` is pinned by the transport, as today |
+| `text` (seed), `boundEdition`, sparse `leaves`, `openPage` | `Book` | `holder_snapshots` through whatever keeps it | wiped nightly | `text`/`boundEdition` on notebooks; `leaves` empty on an unmarked printed book | `text`: a text path — the freeze is by possession, paper's shipped rule (*printing a private record is the printer's risk*); a row is written by whoever holds the row's path |
+| `_openFor` | `Book` | **memory only** | — | until someone reads it | reader identity paths, never shown |
+| `kept: [{ text, at, page, quiet }]` | `BooksApp` | nested in the host's snapshot | wiped nightly | every character who keeps nothing | `text`: a text path, kept only through `named` (readable and published at the act) and **re-asked at every read** |
+| `name`, `happens`, `acts`, `involved`, `heard`, `choice`, `endings`, `keywords` | a `situation` | `documents` | kept | `endings[].trope` empty on an ending nothing detects — by design | `endings[].trope` is a trope **key**; `lint:tropes` checks it; at runtime an unknown key is simply an ending nothing sees |
+| `manners: true` | a `trope` row | `documents` | kept | every row that is a story | no; outside the digest |
+| `telling` | `the-slight` | `documents` | kept | — | no; outside the digest |
+
+No kept collection mirrors a wiped one: a wiped `Book` points at a kept edition, and a wiped kept list points at kept
+texts; neither direction owes anything.
+
+### Retired
+
+- `Leaf.boundTo`, `Leaf.page` and the dense `leaves` array; `Book.edition` (the row key stays, as one of the two seeds);
+  `Book.bindEdition(path, pages)`.
+- The `page` arg of `read.yaml` (the words `read <book> page <n>` still work: `page <n>` is one form of a place).
+- `ReadController`'s `Number(model.page)` parse and its `no-such-page` wording from a fact count (moves to a reason row).
+- The Terminus Directory's shipped edition (`C/test-fixtures/content/editions/terminus-directory.yaml`): the directory
+  becomes a text; its row names `text:`.
+- `who-you-become.md`'s unlinked sentence (it links to the pages).
+
+### The command layer
+
+| sheet line | view | controller | engineering |
+|---|---|---|---|
+| `read <book>` · `<place>` · `page <n>` · `--next` `--back` · `--contents` · `--find <words>` · `--phone` · `--in <language>` | `read.yaml`: `target` (unchanged), one optional **greedy string `place`**, options `next`, `back`, `contents` (flags), `find` (string), `phone` (flag), `in` (string) | `ReadController` | builds a `ReadAsk`; finds the copy — the object MQL bound, else `giver.getHostedApp(isBooksApp)?.copyNamed(raw)`, and `--phone` skips the object; calls `copy.readFor(giver, ask)`; words the answer and pushes the card. It parses nothing and decides nothing: which copy is the view's stated rule, and a place is resolved by the text |
+| `books` · `books find <words>` · `books keep <title>` · `books drop <title>` · `books quiet <title> [--off]` | `C/platform/content/platform/cmd/device/books.yaml` (category `device`, where `apps.yaml` and the clock's views are) | `BooksController` (one, subcommand-switched; under 3, so no verb folder) | every decision is `BooksApp`'s or `TextCatalogue.named`'s; refusals are reason rows under `reasons/books/` |
+| `wiki the promise` | `wiki.yaml`: the fallthrough `page` arg becomes greedy | unchanged | W7 proves no subcommand word is shadowed |
+| `grep -r "<words>" /morality` | unchanged | `GrepController` | a second pass over `DocumentApi.list(base)` (reader-gated), each document's data through the controller's own line stringifier, same depth rule and the same 200 cap |
+| `take jeruel`, `tear jeruel page 3` | unchanged | unchanged | the shelf's veto and the book's rule answer; reason rows word them |
+
+Affordance: `read` is afforded as today (a `ReadableMixin` in reach) **and** by `BooksApp`'s
+`commandContributions.self`, so a person with the app and nothing written in reach still has the verb. Both name the
+one view; `CommandGiver` already merges sources giving the same view.
+
+### Names — collisions checked
+
+| name | collision | resolution |
+|---|---|---|
+| `Reading` (the read's answer) vs `Reading` rows / `ReadingCatalogue` (instruments) | exists today | not widened in name: the new arm is `{ kind: 'page', page: TextPage }` on the shipped union |
+| `passage` | `Marked`'s `Passage` (a hand's writing) and mortality's `passage` | not used; the kind is `text`, a part is a *part* |
+| `books` | `BooksProjection` and [books.md](../subsystems/books.md) (the real-money books); no game verb `books` exists | the verb is the sheet's; the class is `BooksApp`; the subsystem doc is `texts.md`, never `books.md` |
+| card `book` / payload `textPage` | `wikiPage`, `helpTopic` | distinct |
+| `Bookshelf` | rows named `bakery-shelf`, `shelf consign` (retail) | a class name, no verb |
+| `situation` | none found in `kinds/`, `lib/` | — |
+| `/religion` | none | a new root; see *Convention conformance* |
+
+## ⭐⭐ A shared mechanism changed — the consumer census
+
+**1. `Readable.readFor`'s second parameter** (`number` → `ReadAsk`). Readers and implementers, by grep at plan time
+(the build re-greps `readFor(` across `S/` and every `C/*/src` first; the plan's shell could not expand the glob):
+
+| consumer | drive step that touches it |
+|---|---|
+| `MarkedMixin.readFor` — signs, sheets, the tally board, scrolls, labels | 8 (a sign, a sheet, the tally board read as before) |
+| `DisplayMixin` — screens, the terminal's board, the house tablet | 8 (a screen) |
+| `Book` — notebooks, the directory | 10, 11 |
+| `RegisterBook` — the Gazette's ledger, the register of ships | 8 (a ledger) |
+| `Sheet` bound to an edition; `TravelTicket`, `Ticket` | 12 (a torn-out page) |
+| arcana's `recite` (asks `scriptRefusalFor`, not `readFor`) | unit only |
+| `ReadController` — the one caller | every step |
+
+**2. `Book.leaves`' shape** (dense array → sparse record) and the leaf losing `boundTo`/`page`:
+
+| consumer | touch |
+|---|---|
+| `Book.writePage`, `tear`, `getMissing`, `getLeaf`, `textFor`, `teach`, the look augmenter | 11, 12 |
+| `Sheet.bindTo` / `takePassages` | 12 |
+| the capture/restore of a book in a pack, a hand, a `Locker`, a `Bookshelf` | 26 |
+| trade-printing (`Printer`, `Press`, `Pen`) — bind sheets to editions, never books | unit; grep `bindEdition` |
+| tests that build a `Leaf` literal | W2 lists them by grep for `boundTo` |
+
+**3. The document read gate** (`readsRegardless` learns `readers: path`). Every catalogued kind keeps today's answer
+because none states the parameter; the consumers are the four gated reads (`read`, `list`, `listOfKind`, `findByKey`)
+and the CMS tree. Drive step 24 (a private draft is invisible to a second player by `cat`, `ls`, `books find` and the
+CMS) is the proof; a unit test pins that `subject` and `language` still read regardless.
+
+**4. `EditionData`** gains optional `turns` and `head`. Consumers: `pagesOf` (unchanged: a text edition also stores
+plain `pages`, one per turn), `Sheet`, `Display` (`show … on`), `DocumentApi.diffOf`, bearer receipts, tickets. Step 8
+reads a printed sheet; step 12 a torn page.
+
+**5. The `trope` rows move folders** (P26). Literal citers: none cite a path (the law cites key + roster; chronicle
+tags the key). **Tests that build a trope path from pieces or read the folder flat**: food-and-drink's
+`roster.test.ts` (**agent**), `check-tropes.ts`'s `docsOf('tropes')`, any `join(…, 'tropes', …)` under
+`S/lib/narrative/__tests__`, `S/platform/idea/api/__tests__` and `packages/wire` — W5 greps the segment `tropes`
+(not the full path) and rewrites each to read through the shared pack reader.
+
+**6. `GrepController`'s content pass** now also lists documents. Consumers are its callers only; step 22.
+
+**7. `wiki.yaml`'s greedy fallthrough.** Every `wiki <subcommand> …` form still binds first (subcommands are resolved
+before positionals); W7 runs the view's own examples.
+
+**Walks over an old home (a class that gains a composition):** none. `Bookshelf` is a new class; its books are its
+contents and are reached by `~reachable` through an open holder (W0 proves it).
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** A text sits beside `law` (numbered parts, ids never reused) and `edition` (frozen
+  pages); a `BooksApp` beside `CalendarApp`; a `Bookshelf` beside `Locker`; a `situation` beside `trope`; the book card
+  beside the `wiki` card; `TextCatalogue.named` uses `GrammarApi.nameAmong`, the one naming rule.
+- **C2 — unifying or adding a head.** *Replaces:* the dense leaf array (deleted), the `page` arg (deleted), the
+  directory's shipped edition (deleted). *Survivors:* a row may still name a shipped `edition:` (bearer paper, the
+  Gazette's formes print editions with no text behind them) — a second way to bind a book, kept because an edition
+  with no text is real (a forme's misprints); `seedText` and `seedEdition` end in the same `boundEdition`. *The
+  family:* the catalogue-per-kind family gains two members. Asked whether the family should be one: `TextCatalogue`
+  already serves head and part as one kind (D2); folding `SituationCatalogue` into `TropeCatalogue` would put an
+  unmatched document into the catalogue the matcher loads whole, which is the failure the requirements forbid.
+- **C3 — generic names.** `text` is the requirements' own word and the kind's; `Text` the value. `TextPage`,
+  `TextLayout` say what they are. No `Record`, `State` or `Entry`.
+- **C4 — look-alikes.** Two reading cards (`wiki`, `book`); two catalogues in `lib/narrative`'s family; `law` and
+  `text` both hold numbered parts. See C5.
+- **C5 — deliberate divergence.**
+  - *The book card is not the wiki card.* A wiki page is one scrolled body with an outline; a book has a place, turns
+    and a footer, and its buttons send `read` commands. One singleton would make the wiki replace the book a player is
+    reading. (Flagged for the owner's eye.)
+  - *A law is not a `text`.* It is enacted, versioned and read by `LawCatalogue` for typed clauses. A `text` head
+    **presents** it (D5); nothing is copied and the law kind is untouched.
+  - *A `text` is catalogued and still reader-gated* (N5), unlike every other catalogued kind: it is the first one
+    ordinary players write in private.
+  - *Words inline or in a part document* (D2): one resolver, two homes, because a pamphlet as two files and a Bible as
+    one file are both wrong.
+- **C6 — fault lines** (for api-normalization-slate Part 8): `Book`'s inline refusal lines (`{ ok, reason, line }`)
+  beside the reason-row convention — this build adds its new refusals as rows and leaves the shipped inline ones;
+  `readsRegardless` deciding by kind in the logic rather than the kind answering; `DocumentApi.listMatching` is
+  path-only and CMS-gated, so `grep` and the CMS search are two searches.
+
+## Plan-level decisions
+
+**D1 — A text is a head document and, for large texts, one document per written part under it.** The head carries
+every part in order — its id, and one of: `lines` (written, inline), nothing (written, words at `<head>/<id path>`),
+`described: { pages, through?, text }`, or `missing: { note }` — so contents, states and described page counts are one
+read. Reasons: 25 chapters now and hundreds later do not fit one file that several people edit; the head stays small
+because a written chapter costs it one line; a prefix read under one text costs that text; `lint:folders` holds because
+part documents sit in a folder per top division (`texts/jeruel/kings/14.yaml`). ⚠ A top division with more than 25
+written children (150 psalms) needs grouping folders; nothing shipped reaches it (*Deferred seams*).
+
+**D2 — One kind.** A part document is a `text` document with `lines` and no `title`; `TextCatalogue.parse` tells them
+apart and refuses a part with no head above it. Two kinds cannot ship from one folder tree (*Grounding*), and a part
+filed anywhere else would not be under its head's path, readers or title.
+
+**D3 — Numbers never move.** A part's `id` is authored and is its leaf; a verse's number is its position in `lines`,
+and a removed verse stays as `~`. `parse` refuses a duplicate id; `lint:texts` refuses a shipped text whose ids
+disappeared against the previous commit (census, not ratchet: it compares to `origin/master`'s tree when present).
+
+**D4 — `catalogued … readers: path`.** `DocumentKind` reads the parameter; `readsRegardless` answers false for such a
+kind; the catalogue's own load uses the private implementation and **`open` asks `mayRead` on every call**. The
+alternative — no catalogue — leaves the layout with no `forget`, so every page turn would re-read the text.
+
+**D5 — The Constitution is presented, not copied.** A head may carry
+`presents: { path, parts: <list field>, id, title, lines: <list field>, lineId, lineText }` instead of `parts`; `open`
+reads the source document (asking its readers) and builds the same `Text`. For the Constitution:
+`{ path: /compact/law/constitution, parts: articles, id: id, title: title, lines: provisions, lineId: id, lineText: text }`,
+so `read constitution II.4` is article II, line id `II.4`. **On the head, not the `law` kind's declaration:** being a
+book is an act of publishing one document, not a property of every law (130 laws of nature would otherwise answer
+`books find`); the law pack stays read-only; and a second instance (a guild's charter, a recipe collection) is a head
+row with no kernel or kind change (P25). The mapping repeats per head; at the third head of one kind it becomes a
+trait.
+
+**D6 — Pages.** `Text.layoutOver(words)` lays written lines greedily into pages of `pageRoom` characters (a constant
+of the layout, 1,800), never splitting a verse; a described part takes its declared `pages` and is **one turn**; a
+missing part is a turn of zero pages shown between pages; a part with no divisions below it and no words is one blank
+page. **Phone:** the layout is computed from the current words and memoized; its numbers move when words change; the
+app stores `{ at: <part id>, page: <offset in the part> }`, so the place follows the chapter and clamps if the chapter
+shrinks. **Paper:** the layout is stored.
+
+**D7 — A frozen copy keeps the map.** `DocumentApi.freezeEdition` is called with `pages` = one plain string per turn
+and two new optional request fields, `turns` (the `TextLayout`, with each turn's `at`, `label`, `page`, `span`) and
+`head` (title, author, language, divisions, contents); the hash still covers `pages`. Every shipped reader of an
+edition keeps working on `pages`; a book reads `turns`. Paper's page numbers are data in an immutable document and
+cannot move, whatever the layout rule later becomes. ⚠ The words are in the edition twice (plain and structured); an
+edition above about 6 MB of words cannot be frozen as one document (*Deferred seams*).
+
+**D8 — A book does not keep a record per page.** `Book` keeps `boundEdition` (one path) and
+`leaves: Record<page, { passages?, torn? }>` holding **only** leaves that carry handwriting or are torn. A printed
+page's content is `turns` at the turn covering that page; the page count is the edition's total (or `pageCount` for a
+notebook). A 1,180-page copy with one torn page persists one entry. `tear` writes `{ torn: true }` and the loose sheet
+binds to `(edition, page)`; `writePage` writes one entry. A turn opened at a torn page reads the shipped torn line.
+
+**D9 — One protocol, a wider ask.** `readFor(viewer, ask?)`. `ReadableMixin`'s default answers `not-a-book` to any
+ask but none, exactly as it did to a page; `MarkedMixin` and `DisplayMixin` pass through. `Book.readFor` resolves the
+ask against its bound text (`placeNamed`, a turn, contents), runs the shipped perceive gate (`super.readFor`: light,
+channel), and answers `{ kind: 'page', page }`. `find` on a book answers the refusal `paper-has-no-search`.
+
+**D10 — The shared copy.** `openPage` (persisted) is where the copy lies open: the last page anyone turned to.
+`_openFor` (memory) is each reader's own page in this copy since boot; `--next` moves the reader's and then sets
+`openPage`. A restart forgets `_openFor` and a reader opens where the copy lies (P32). Unbounded growth is bounded by
+readers since boot and holds an integer each.
+
+**D11 — The phone's copy.** `BooksApp.copyNamed(word)` names among the kept texts by their words (`nameAmong`), else
+answers `not-kept` with the published title when `TextCatalogue.named` finds one (the sheet's *You don't have…*
+line), else null and `ReadController` says the shipped *You don't see any…*. Its `readFor` asks
+`host.appRefusal(app)` first (the answer *every app gives today*), then `TextCatalogue.open` (the reader's own
+`mayRead`), then builds the page from the live layout and stores the place. `find` runs `findIn`.
+
+**D12 — One reading page.** `Cards.ts` gains `book` (`source: { kind: 'payload', producer: 'textPage' }`, singleton,
+`command: 'read <book>'`); `CardPayload` gains `{ kind: 'textPage'; page: TextPageFrame }`. The frame is `TextPage`
+plus the two command lines the buttons send (`turn`, `contents`, built server-side as `read <word> …`, with `--phone`
+when the copy is the phone's) — the client composes no command and the frame says nothing about a phone beyond
+`canFind` and the footer words. Pushed by the door the wiki card uses; **to the connection that asked** where that
+door allows it (P30: a kept text may be private).
+
+**D13 — Language, asked once.** `TextLayout.pageFor(reader, …)` asks
+`MixinApi.isLinguist(reader) && reader.knowsLanguage(language)` — the question speech asks. A reader who does not
+know it gets a `TextPage` whose body is `{ closed: <language's name> }`: **the words are never put in the page**, so
+they are in no line, no frame, no card and no `recall` (B9). Title, page count and turning still answer. Contents and
+`find` for such a reader answer the same closed fact (G5 words them). An animal or anything that is not a Linguist is
+a non-knower. Marks in a script (`scriptRefusalFor`) stay `Marked`'s and are asked first, as today.
+
+**D14 — The place grammar is the text's.** `Text.placeNamed(words)` tries, in order: `page <n>`; a top division by a
+word it answers to, then a child number, then `:<line>`; a single token that is a line id anywhere (`II.4`); an entry
+by name (`nameAmong` over leaf titles). It answers a place or one of `no-such-part { typed, title }`,
+`part-past-end { part, count, noun }`, `no-such-page { pages }`. Nothing in the controller or the binder knows a
+chapter from a verse.
+
+**D15 — Situations beside tropes.** `situation` documents under `situations/`; `trope` rows keep kind, key, cast,
+plot and digest. **Layout, one folder down** (the cultures pack's precedent, the only depth the installer reads):
+`content/<act>/situations/<situation>.yaml` and `content/<act>/tropes/<situation>/<ending>.yaml`, landing at
+`/morality/<act>/situations/<situation>` and `/morality/<act>/tropes/<situation>/<ending>`. One act is one folder —
+one extent for whoever holds its pen. Rows marked `manners: true` stay in `content/tropes/` where they are. A
+situation names both its `acts`, so it is filed under one and found by `grep` under either.
+
+**D16 — Citations are words, checked by `lint:tropes`.** A part's `tells:` and a head's `tells:` are situation
+**words**; an ending's `trope:` is a trope **key**. At runtime an unknown word reads as nothing (a text reads normally
+with no roster installed). `check-tropes.ts` gains rule 5 — every situation parses, every ending's `trope` is a
+shipped key, every shipped trope is one ending of exactly one situation or carries `manners: true` — and rule 6 —
+every `tells:` in any pack's shipped text names a shipped situation. The script reads content off disk across packs;
+**no pack's `pack.yaml` or `package.json` names `morality-commons`**, so rule 3 holds and gains no exemption.
+
+**D17 — References are derived for the viewer.** `ChronicleController`, after `chronicleRecord()`, collects the
+deeds' `trope:<key>` tags and asks the **actor's** `BooksApp.referencesTo(keys)`. For each kept, un-quieted text the
+app opens it, takes its parts that name a situation, asks `SituationCatalogue.byWord` for each word and matches the
+ending keys. Nothing is stored on a line; the subject's app is never asked; a viewer with no app gets none. A
+reference is worded `<place label>` for one book and `<short name>, <place label>` for several, each a
+`mudcmd:read <word> <place> --phone` link. A head's top-level `tells:` is the index the wiki's *where it is told*
+reads; `parse` refuses a word there that no part of the text tells.
+
+**D18 — Finding.** `books find` is `TextCatalogue.named` in list form: the typed words, whole and one by one,
+against `word`, `subject` and `author` on the card, each read capped at 20, results merged by path, then
+`mayRead` (done by `findByKey`) and `isPathPublished`. No kind is listed whole and no document outside the hits is
+read. The page count in a result opens that text's layout, so a result list of *n* texts may read *n* texts once
+(P36: proportional to the answer; capped at 20).
+
+**D19 — The pen.** `morality-commons`' `pack.yaml` gains
+`requires: { title: [{ extent: /morality, holder: { organization: /compact/executive/organization/prime-minister } }] }`
+(the platform ships the row; the pack already depends on platform). The religion pack claims `/religion/jeruelism`
+for the same organization. Delegation is G1; W10 is the wave it unblocks.
+
+**D20 — Who ships the shelf.** The lounge pack ships the `Bookshelf` row (`seatIn` the warren, fixed in place, its
+presence line the requirements' sentence) and the Constitution's head and paper copy. The religion pack ships the
+Book of Jeruel's paper copy, placed on the lounge's shelf by its own row, and so **depends on `panterasbox-lounge`**;
+the lounge does not depend on the faith. A private game that drops the religion pack keeps the lounge whole, with one
+book on a shelf whose line says two.
+
+## ⭐⭐ Host placement
+
+| new thing | host | what it claims about everything else on that host | answers yes on |
+|---|---|---|---|
+| sparse `leaves`, `boundEdition`, `seedText` | `Book` | every book is bound to at most one edition and marks only the leaves that differ | all books; `boundEdition` empty on notebooks (authored/derived data) |
+| `_openFor`, `openFor`, `turn` | `Book` | every book remembers, in memory, each reader's page | ⚑ **P2 flag 1:** meaningful only on a copy two people read — the 2 shelves' books, about 8 of about 18 rows; on a notebook in a hand it holds one entry |
+| the kept-copy rule in `tear` | `Book` | a book kept by a container whose title is not the tearer's does not lose pages to them | ⚑ **P2 flag 2:** fires on shelf copies only (about 8 of about 18 rows); the chained directory on a counter, kept by nothing, tears as today. No guard re-narrows it: it reads the shipped `isKept` and title |
+| `Bookshelf` | new class | nothing else composes it | ⚑ **P2 flag 3:** 2 of 2 rows; a class for two rows |
+| `kept`, places, quiet, references | `BooksApp` | nothing: a person without the app holds no field, method or predicate of it (P2's opt-in rule) | every instance |
+| language gate | `TextLayout.pageFor` | every text has a language, common by default | every text answers; closed on the few not in the common tongue |
+| `telling` | `the-slight` row | — | — |
+| `manners` | `trope` rows | authored data, empty on stories | the rows G7 names |
+| `readers: path` | the `catalogued` trait | every catalogued kind may ask for its readers | 1 of about 50 today |
+
+**P13, body or person:** nothing here is a state of a body. A kept book is an app's; a paper copy is a thing's;
+*faith is not a state of anyone* and no field anywhere says who keeps what. NPCs have no line and are given no books
+(the requirements' *Who carries it*); a `Book` in an NPC's reach reads for it like any `Readable`.
+
+**P21:** `Book` gains about ten members for one concern (being a copy of a text). It is a class that is its own
+subsystem's home, not a stack of mixins; the text logic is in `Text`, and the book holds only its binding and marks.
+
+## Convention conformance
+
+- **`props:` / `cast:`** — the shelf's books are its `props:`; nothing uses `container:` or `populates:`.
+- **Locations, not rooms** — the testbed library and its dark room are `Location` rows extending shipped kinds.
+- **Namespace** — `/religion/<institution>` is a new root on the *who makes · who owns* axis (beside `/corpo`,
+  `/guild`): an institution held by its own. It holds documents (`texts/`, `wiki/`) and thing rows
+  (`/religion/jeruelism/thing/…`), and **no classes** (the pack has no `src/`). The `CLAUDE.md` table row and
+  `content-packs.md`'s pack table are index lines left to the sweep.
+- **Module scope, imports, categories** — `Text.ts` is a value class in `lib/document/`; catalogues in
+  `platform/idea/catalogue/`; `BooksApp`, `Bookshelf` instanceable in `platform/`; a wiki component in its shipped
+  folder; no free helper.
+- **Verbs on objects** — no Api static takes a world object.
+- **P3** refuse · skip · throw: every new refusal is a reason row (`reasons/books/`, `reasons/sense/`); a `tells:`
+  naming nothing is a skip; a text that does not parse is refused at save and install by `parse`, and a part whose
+  head is gone throws `DocumentNotResidentError`'s sibling refusal `invalid-document`. **P4** no pack imports a pack;
+  the religion pack has no code. **P5** the controllers build an ask and word an answer. **P6** table above.
+  **P7** a book follows `text:`/`boundEdition`; the app follows its kept paths; nothing is booted, nothing scanned.
+- **P17** no new event or broadcast. The card push is to one connection.
+- **P18, P20** no value moves off a row. **P19** `Bookshelf` copies `Locker`'s *kept + self-seating* for `Locker`'s
+  reason (the inside keeps while the room restages); it does not copy custody, whose reason is absent.
+- **P22** no shim: the leaf shape just changes. `holder_snapshots` wipes nightly; **deploy: content reset** (the
+  tropes move paths, the directory's edition is deleted, the title claims are new) — on the MR.
+- **P23** a text under a home is the member's alone: the read gate is asked at `open`, and a `readers` setting above
+  a home already cannot open one (privacy-holes). A `text` under `/ops` is not possible to publish (private by rule).
+- **P24** `BooksApp`'s writes change one entry of its own list, in its own instance; freezing is the shipped
+  transport. **P25** no code table: divisions, genres, acts, situations are rows or fields. The second instance for
+  each: a second faith (step 21), a second presented document (a charter), a sixteenth act (a folder).
+- **P27** not applicable (no outside input). **P28** no rule narrows how a state is reached; `tear`'s new refusal
+  lists its producers above. **P29** a text is authorable by anyone with a path: it reaches no office, crawl, law,
+  standing or money; what it can reach is **somebody else's chronicle view** (a reference line) and the wiki's *where
+  it is told* — both only for a reader who kept it, or once published; a text's `tells:` pays nothing and is never
+  matched. Write doors: `save`, the installer, `delete`; all the title's. **P30** D12. **P31** `author` is a caption.
+  **P32** D10. **P33** a draft in a home is private from the write, because the kind is reader-gated and a home is
+  private by default. **P37** nothing a premises says is added to `Location`; the shelf's rule is the container's
+  veto. **P38** *Fields* table.
+- **Gates this build must satisfy:** `lint:texts` (new) · `lint:tropes` (two rules added) · `lint:folders` ·
+  `lint:document-kinds` · `lint:untitled` · `lint:instanceable` · `lint:command-views` · `lint:view-keys` ·
+  `lint:one-word` · `lint:verb-collisions` · `lint:row-repeats` · `lint:imports` · `lint:module-scope` ·
+  `lint:mixin-names` (no new mixin) · `lint:reachability` · `lint:schema` · `lint:test-bootstrap` ·
+  `lint:lib-statics` and `lint:whole-table` (no rise) · `lint:no-degree` (untouched: nothing reads a culture).
+
+## Waves
+
+Every wave ends at a commit, pushed, with `pnpm test:near` and the named lints green.
+
+**A — the approval track (starts with W0, blocks only what it names).** Drafts go to the owner; nothing unapproved
+reaches a pack.
+- **A1 — descriptions, one book at a time.** For each of the seven books and the Psalms: every unwritten chapter's
+  description (or run), its page count, and *The Names*' one line. Drafted in `docs/plans/religion-descriptions.md`
+  (a build-lifetime file), sent a book at a time. Page counts are fitted so the transcript's numbers hold: 1,180
+  pages in all, Judges 7 opening on 381, Kings 1 on 398, Kings 14 on 412. A description settles nothing important
+  (lists, measures, family trees). **Blocks W8b for that book only.**
+- **A2 — the filing table** (G7). **Blocks W5b.**
+- **A3 — wiki prose** (G8). **Blocks W7b.**
+
+**W0 — proofs and the drive's skeleton.** (1) The binder: a unit matrix over `read.yaml` with a greedy `place` and
+six options — every sheet form, `read sign`, `read sign extra` (must answer `not-a-book`), a quoted two-word target,
+`read "city directory" page 3`. If a greedy arg cannot follow an object arg in this binder, stop and re-plan D14
+in place. (2) `~reachable` reaches a book on a `Holder` standing in the room. (3) `readers: path` in a unit test over
+`DocumentLogic`. (4) The check rack's door to residence. (5) `packages/wire/…/religion.wire.test.ts` with 26 pending
+steps. (6) Re-check list below. *Commit:* `plan(religion): W0 proofs`.
+
+**W1 — texts in the store.** D1–D7, D14. `text.yaml`; `DocumentKind` `readers`; `readsRegardless`; `Text.ts`
+(+ tests: layout arithmetic, numbers never move, every place form and refusal, a presented law, a translation's ids);
+`TextCatalogue`; `EditionRequest`/`EditionData` `turns`, `head`; `lint:texts` (`scripts/check-texts.ts`, a
+`package.json` script). Testbed texts under `C/test-fixtures/content/texts/`: a pamphlet (inline, no divisions), a
+novel (24 chapters, each its own document, ≥ 3 pages), the directory (entries, inline), *The Count of the Fourth
+Hall* (`language:` the hold tongue) and its translation, a manuscript with missing parts. *Acceptance:* `lint:texts`,
+`lint:document-kinds`, `lint:folders`; the unit suites. *Commit:* `feat(texts): a text in the store`.
+
+**W2 — paper.** D8–D10, the paper half of D13. `Book` (sparse leaves, `seedText`, `readFor(ask)`, per-reader page,
+the look line — **G2's words**), `Sheet`, `Readable.ts` (`ReadAsk`, the `page` arm), `Marked`/`Display` pass-through,
+`read.yaml` (`place`, `next`, `back`, `contents`), `ReadController` (the `page` arm's lines — header, then verses or
+the italic description or the missing note — and the card push stubbed), `Bookshelf`, the kept-copy rule, reason
+rows. Testbed: a library `Location` with a `Bookshelf` holding the five printed test books and a notebook, and a dark
+room; the directory row names `text:`; its edition file is deleted. *Acceptance:* census 1, 2, 4 unit-proved; drive
+steps 10–13 and the paper half of 14 green; `lint:instanceable`, `lint:view-keys`. *Commit:* `feat(texts): paper`.
+
+**W3 — the phone.** D11, D13, D18. `BooksApp`, its row `/platform/idea/app/books`, its listing
+`content/apps/books.yaml` (free), `PrimaryAvatar.yaml`'s sixth line, `books.yaml`, `BooksController`, reason rows,
+`read.yaml`'s `find`, `phone`, `in`, `ReadController`'s second copy. *Acceptance:* steps 6, 7, 8, 14, 15, 20 green on
+testbed texts; a frame search proves a closed page carries no word of the text. *Commit:* `feat(texts): Books`.
+
+**W4 — the reading page.** D12. `packages/types` (`TextPageFrame`, the arm), `Cards.ts`, `CardBodies.tsx`
+(`TextPageBody`: header, contents drawer, body by state, turn bar, footer), the client's card registry. Then B8:
+seeded with the novel's longest chapter, a described run, a notebook in two hands, a closed page, a torn page;
+screenshots at a wide window, a laptop and a phone, judged in writing, fixed, repeated. *Acceptance:* the walk spec
+`e2e/tests/religion-walk.spec.ts` reaches Kings 14 by clicks alone. *Commit:* `feat(client): the reading page`.
+
+**W5 — the kit.** D15, D16, D19, fork 11. **W5a (unblocked):** `situation.yaml`, `Situation`, `SituationCatalogue`,
+`check-tropes.ts` rules 5–6, `GrepController`'s document pass, the `/morality` title claim, `the-slight`'s telling
+(**G3's field**). **W5b (after A2):** the 19 situation rows, the refile of the 36 rows, the manners marks, both acts
+and who is involved on each. Before the move: record every paid trope's digest; after: `lint:tropes` rule 4 shows all
+seven pins unchanged. *Acceptance:* `lint:tropes`, `lint:untitled`, `lint:folders`; step 22. *Commit:* two.
+
+**W6 — the chronicle's references.** D17. `BooksApp.referencesTo`, `ChronicleController`. A testbed text that tells
+*The Promise* proves it before Jeruel exists. *Acceptance:* steps 16–19, 21, 24; a unit test that a subject's app is
+never called and that a quieted or dropped book yields nothing. *Commit:* `feat(chronicle): references`.
+
+**W7 — the wiki.** **W7a:** the `situation` component (what happens open; endings, what the game sees and pays —
+read from the ending's trope row and `StandingApi`'s published terms — where it is told, and the file's path, each
+`level="1"`); `wiki.yaml`'s greedy page. **W7b (after A3):** `content/wiki/main/<situation>.md` in
+`morality-commons` — front matter, the author's prose, one component tag — for all 19, the kit's own page, the
+`who-you-become` link; the religion pack's pages. `check-tropes.ts` rule 5 also requires a page per situation.
+*Acceptance:* step 23, including the public route at level 0. *Commit:* two.
+
+**W8 — Jeruelism.** **W8a (unblocked):** the pack (`pack.yaml` root `/religion/jeruelism`, the title claim,
+`package.json`, the root `package.json` line and lockfile), the head with all seven books and the Psalms, the 25
+approved chapters and Psalm 14 as part documents, Wandering 6 missing with its approved note, *The Names* last with
+its one line. A pack test extracts each approved chapter from
+[scripture-slate](../slates/society/scripture-slate.md) and compares verse by verse; zero difference, then the digests
+are pinned in the test so the slate's later compaction cannot loosen it (B5). **W8b (per book, after A1):** that
+book's descriptions and page counts. *Acceptance:* `lint:texts`, `lint:tropes` rule 6, `lint:untitled`; the three
+page anchors hold once every book is in. *Commit:* one per book.
+
+**W9 — the shelf** (launch content; after W2, W8a). The lounge pack: `thing/bookshelf.yaml`, the Constitution's head
+(`texts/constitution`, `presents`) and paper copy; the religion pack: the Book of Jeruel's copy on the shelf. One
+line in no room description: the shelf's own presence line is the sentence. *Acceptance:* steps 1–5, 9, 26;
+`LoungeWarren`'s host migration and food-and-drink's `reapMember` both leave the shelf and its books in the host
+(the books are the shelf's contents, and the shelf is fixed and registered). *Commit:* `content(lounge): the shelf`.
+
+**W10 — handing on the pen.** Blocked on G1. Ready when it is ruled: `ParcelApi.subdivide` is path-addressed and
+ships; a take-back does not exist in any form. Step 25 is recorded as *not driven, G1* until then.
+
+**W11 — words, docs, the drive.** `help` for `read` and `books`; `docs/subsystems/texts.md` (new);
+[paper.md](../subsystems/paper.md) (the stale line, the leaf shape), [narrative.md](../subsystems/narrative.md),
+[chronicle.md](../subsystems/chronicle.md), [exchange.md](../subsystems/exchange.md) (six default apps),
+[document-store.md](../subsystems/document-store.md) (`readers: path`), [lint-family.md](../lint-family.md); the
+blocking drive whole; the walk; `religion.soak` handed to the lane.
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| read a paper book at a place | `read` | `ReadableMixin` in reach (shipped) | the row's `text:` → `boundEdition` | the book's seed freezes and binds at mint; the edition is read by exact path | `requires: [VisibleMixin, ReadableMixin]`, `canReach` (shipped) |
+| read a kept text | `read` | `BooksApp.commandContributions.self` | `kept` on the app | `TextCatalogue.open` on use | the object arg may bind nothing; the controller's shipped null branch is the phone's door |
+| `books …` | `books` | `BooksApp` self contribution; gated by `appRefusal` at the match (shipped) | listing + app row + `PrimaryAvatar` line | on install | subcommands |
+| take / tear refused | `take`, `tear` | shipped | `Bookshelf` row; the book's title | — | — |
+| a reference | `chronicle` | `PersonaMixin` (shipped) | part `tells:` → situation word → ending `trope:` | `byWord` on use | — |
+| a situation's page | `wiki` | shipped | `wiki/main/<slug>.md` + the component | the component's `byWord` | greedy `page` |
+| find a situation | `grep` | `WorkspaceMixin` (every Avatar) | the situation's `acts` | `DocumentApi.list` | — |
+| the pen | `cat`/CMS save | title | the pack claim | install | — |
+
+Each fails closed and silent if a link is missing; W11's drive types every row's verb.
+
+## Acceptance-criteria coverage
+
+| criterion | waves | proof |
+|---|---|---|
+| shelf to Kings 14 without being told how | W2, W4, W9 | the walk, by clicks; step 2 |
+| nothing new to read it on a phone | W3, W4 | steps 6–7; one card body for both |
+| every approved chapter and the psalm exactly as approved | W8a | the pinned comparison test |
+| nothing in play names a trope, except the pay list | W5, W6 | a reference names a chapter, never a trope; a grep of every new reason row and line for a situation or trope title |
+| everything about a trope from the wiki alone; never more than the story shown unasked | W7 | step 23 at appetite 0 and 1, and the public route |
+| from a chronicle line to a written telling | W6, W7 | step 24 |
+| nothing shows, counts or hints who keeps which book | W3, W6 | `BooksApp`'s gate test; no field on a person; no line to peers on keep, drop, quiet or a phone read |
+| a second faith and a book of every shape with no code | W1, W6 | steps 10, 21; the religion pack has no `src/` |
+| every sign, screen, sheet and ledger reads as before | W2 | census 1; step 8's unchanged lines pinned in unit tests before the change |
+
+**Unmapped:** drive step 25 (G1). Nothing else.
+
+## Test & gate strategy
+
+- **Unit:** `Text` (layout, places, numbers), `TextCatalogue` (gate on every call, `forget` by a part's path),
+  `DocumentKind` (`readers`), `Book` (sparse leaves, per-reader pages, torn turn, kept-copy rule), `BooksApp`
+  (gate, place follows the chapter through an edit, references), `Situation`, the binder matrix, `GrepController`.
+- **Only the drive proves:** the shelf following the host, a restart, two connections on one copy, the card.
+- **Pace of every blocking step:** 1–14, 17–19, 22, 23 `instant`; 15, 16, 20, 21, 24, 25, 26 `staged`. Staging tools,
+  all shipped: `TestHarnessApi.stage(<person>, 'addLanguage', [path])` (15); a testbed job and its lapse (16, as the
+  tropes drives do); a CMS save as a pen-holder (20, 21, 24); a world restart (26). **No step is `span`**, so no
+  staged twin is owed. 25 is not driven (G1).
+- **Older drives this build leans on, run on the branch during W2 and W5:** the paper drive (notebook, tear, the
+  directory), the culture-language drive (the tally board), the tropes and standing drives (paid tropes still pay
+  after the refile). Each mapped step names the test that types it (B2) in the drive record.
+- **Soak drive:** `religion.soak` — a game month: a reader keeps a text through several edits and never loses their
+  place; paid tropes go on paying under the filed kit; the shelf survives the main room changing many times. The
+  place-through-edits arithmetic is proved in `BooksApp`'s unit test here.
+- **`pnpm test`** runs at code-complete and at `/finalize`, never between.
+
+## Re-check after the siblings land
+
+| sibling | what to open again | why |
+|---|---|---|
+| **food-and-drink** (merges first) | `lounge.yaml` (`floor:`, `props:`), `LoungeWarren.reapMember`, the trope tree (36 rows, `tropes/table/`), `roster.test.ts`, `Beat.ts` v6, `Persona.raiseIn` | the shelf must survive `reapMember`; the refile moves its five rows and its flat-folder test; W5 counts 36 |
+| **sweep-2** | `DocumentLogic.ts` (`requireReadable`, `listable`, `findByKey` now refusing an unreadable `prefix`, `documentsIn`, `KeptApi.rowWritten`), the catalogues' `static boundaryRole`, `HasLine.getWorks`, `chronicles.yaml` | N5 lands in the read helpers it rewrote; the two new catalogues need `boundaryRole`; D18 must not pass a `prefix` it cannot read; its kept-index layer may be the better home for *texts that tell a word* than a card key — decide in W1, record it |
+| **inbox** (at plan, on hold for this plan) | `HasLine.ts`, `AetherHost.ts`, `AetherHosted.ts`, `App.ts`, `MessagesApp.ts`, `CalendarApp.ts`, `Comms.ts`, `Cards.ts`, `packages/types`, `PrimaryAvatar.yaml`, app rows | see below |
+
+**What this plan changes in the files inbox changes: nothing in `HasLine`, `AetherHost`, `AetherHosted`, `App`,
+`MessagesApp`, `CalendarApp` or `Comms`.** `BooksApp` is a new file extending `App` as it stands, sends no
+notification, declares none on its row, and is found through the shipped `getHostedApp`. The shared touch points are
+additive and mechanical: one line in `PrimaryAvatar.yaml`'s `installedApps`, one new app row and listing, one new row
+in `Cards.ts`, one new arm in `CardPayload`. If inbox lands first, `BooksApp` inherits `notify` and the two fields
+`App` gains and uses neither. inbox's verbs (`notifications`, `messages`, `log`) collide with none of ours.
+
+## Risks & opens
+
+1. **The read gate change (D4)** is a security path sweep-2 has just rewritten. A mistake opens private drafts or
+   closes a catalogued kind. Mitigation: the parameter defaults to today's answer, a test pins three shipped kinds,
+   and step 24 reads as a second player through four doors.
+2. **`read`'s grammar (D14, W0).** A greedy string after an object arg is unproven in this binder, and `read` is the
+   verb every written thing shares. W0 stops the build if the matrix fails.
+3. **The frozen form (D7, D8)** changes what a `Book` persists and what an edition holds; a restart is the only real
+   proof (step 26) and the leaf shape has no shim.
+4. **One human gate inside the build.** `/build` does not stop, but W8b, W5b and W7b each wait on an approval. The MR
+   cannot be READY with a book undescribed. The build runs every unblocked wave first and reports what is waiting.
+5. **Page anchors.** Three numbers in the transcript must come out of content arithmetic; if the approved chapters
+   paginate so that Kings 1–13 cannot fit between 398 and 412, that is a product line to return (B5), not to adjust.
+6. **The shelf's presence line** is static and says two books whatever is on it.
+7. **The first open of a large text** reads the whole text once (P36 row). At Jeruel's size this is about 100 KB.
+8. **Editions accumulate**: every wording frozen is a kept document. Slow; no retirement exists for editions.
+9. **`wiki/main`** holds 20 of the pack's pages against `lint:folders`' 25.
+10. **G6** above: the shelf's copy is a fresh printing after a wipe.
+11. **Stop and ask rather than guess:** any transcript line that cannot ship word for word; any G-row a wave reaches
+    with no ruling.
+
+## Deferred seams
+
+| deferred | attach point | leaves as |
+|---|---|---|
+| margin notes; selling, printing, binding | a leaf's `passages` on a printed page (refused today); `seedText` | [printing-slate](../slates/trades/printing-slate.md) |
+| a tablet, a wall | `TextPageFrame` names no phone; a `DisplaySource` arm `text` | [screens-and-channels-slate](../slates/client/screens-and-channels-slate.md) |
+| spellbooks, a cook's recipe book | a head that `presents`; `Readable` | their slates |
+| a text too large for one edition; more than 25 written children of one division | an edition per top division; grouping folders in the part path | scripture-slate (one paragraph, added at the sweep) |
+| the `presents` mapping as a kind trait | the third head presenting one kind | document-store.md § Deferred |
+| references on the person card | `BooksApp.referencesTo` | card-surface slate |
+| a shade's or wire body's kept books | `ForkableMixin` on `BooksApp` | exchange.md § Deferred |
+| nothing measures devotion: a gate that holds it | a census of readers of `BooksApp.kept` | faith-slate § 2 |
+| the pen's delegation | `ParcelApi.subdivide` by path | executive-slate Part 10 (G1) |
+
+## Critical files
+
+- `docs/requirements/religion-requirements.md` · `docs/slates/society/scripture-slate.md` ·
+  `docs/slates/society/trope-book-slate.md` · `docs/slates/engine/tropes-slate.md` § 6b
+- `packages/server/src/mud/platform/thing/Book.ts` · `Sheet.ts` · `Locker.ts`
+- `packages/server/src/mud/lib/description/Readable.ts` · `Marked.ts`
+- `packages/server/src/mud/platform/idea/cmd/perception/ReadController.ts` and
+  `packages/content/platform/content/platform/cmd/perception/read.yaml`
+- `packages/server/src/mud/platform/idea/api/DocumentLogic.ts` (`readsRegardless`, `findByKeyImpl`, `renderPages`,
+  `freezeEditionImpl`) · `lib/document/DocumentKind.ts` · `Edition.ts` · `DocumentCatalogue.ts`
+- `packages/server/src/mud/platform/idea/api/PackLogic.ts:1145-1215` (how a kind's files are read)
+- `packages/server/src/mud/platform/idea/App.ts` · `ClockApp.ts` · `lib/augmentation/AetherHost.ts` · `HasLine.ts`
+- `packages/server/src/mud/lib/connection/Cards.ts` · `packages/types/src/index.ts` (`CardPayload`) ·
+  `packages/client/src/components/cards/CardBodies.tsx`
+- `packages/server/src/mud/platform/idea/catalogue/TropeCatalogue.ts` · `LanguageCatalogue.ts` ·
+  `platform/idea/api/NarrativeLogic.ts` · `lib/character/Persona.ts` ·
+  `platform/idea/cmd/charactergen/ChronicleController.ts`
+- `packages/server/scripts/check-tropes.ts` · `check-folders.ts` · `check-untitled-paths.ts`
+- `packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts` · `lib/wiki/components/law.ts`
+- `packages/content/morality-commons/` · `packages/content/cultures/pack.yaml` (the claim's shape) ·
+  `packages/content/panterasbox-lounge/content/world/lounge/` · `packages/server/src/mud/world/lounge/idea/LoungeWarren.ts`
+- `packages/content/compact-law/content/law/constitution.yaml` · `kinds/law.yaml`
+
+## Drive record
+
+*(appended at build time)*
