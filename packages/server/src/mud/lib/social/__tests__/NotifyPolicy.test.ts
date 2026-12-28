@@ -106,3 +106,12 @@ describe("NotifyPolicyMixin", () => {
     expect(o.reorderNotifyRule("a", "z", "above")).toBe(false); // no anchor
   });
 });
+
+describe('notify rules are bounded', () => {
+  it('⭐ in the group a rule names, and in number', () => {
+    const o = makeStuff(() => new NotifyOwner());
+    expect(() => o.setNotifyRule(`mql:${'x'.repeat(600)}`, {})).toThrow('kept-too-long');
+    for (let i = o.notifyRules().length; i < 200; i++) o.setNotifyRule(`contacts:l${i}`, {});
+    expect(() => o.setNotifyRule('contacts:one-more', {})).toThrow('kept-full');
+  });
+});

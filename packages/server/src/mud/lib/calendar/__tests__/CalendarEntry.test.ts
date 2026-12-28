@@ -146,6 +146,13 @@ describe('Agenda — adding, removing, the coming occurrences', () => {
     expect(new Agenda([]).nextOccurrenceAfter(now)).toBeNull();
   });
 
+  it('⭐ a calendar is bounded: a label, and how many entries', () => {
+    expect(() => new Agenda([]).adding(words('2026-12-05', 'x'.repeat(501)), 0)).toThrow('kept-too-long');
+    const full = new Agenda(Array.from({ length: 500 }, (_, i) => ({ id: `e${i}`, label: 'x', source: 'm', addedAtS: 0, whenGameS: i })));
+    expect(() => full.adding(words('2026-12-05', 'one more'), 0)).toThrow('kept-full');
+    expect(full.without('e0').adding(words('2026-12-05', 'one more'), 0).agenda.getEntries()).toHaveLength(500);
+  });
+
   it('applying one change: add or remove, the same rule for every holder', () => {
     const added = new Agenda([]).applying({ kind: 'add', words: words('2026-12-05', 'x') }, 0);
     expect(added.getEntries()).toHaveLength(1);

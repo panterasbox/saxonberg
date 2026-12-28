@@ -1,0 +1,6 @@
+# A list you keep on yourself (contacts, notify rules, a calendar) is as long
+# as it may be.
+facts:
+  limit: number
+says: "You keep {{ limit }} of those already; take one off first."
+topic: shell.error

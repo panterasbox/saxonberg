@@ -27,7 +27,7 @@ import type { ParLine } from "../ParLine";
 import { makeStuffAtPath, asSystem } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Collections } from "../../persistence/Collections";
-import { installBankingHarness, teardownBankingHarness, col } from "../../banking/__tests__/banking-test-harness";
+import { installBankingHarness, teardownBankingHarness, col, seedRow } from "../../banking/__tests__/banking-test-harness";
 
 class Stock extends StockBase {}
 class Room extends ContainerMixin(Idea) {
@@ -68,6 +68,7 @@ function standUp(opts: { advance: number; orders: Array<{ category: string; piec
     return s;
   }, SUPPLIER_COUNTER);
   ContainmentApi.move(counter as never, room as never);
+  seedRow({ path: HOUSE, class: "/platform/idea/Business", sourcePack: "test-pack" });
   const house = makeStuffAtPath(() => {
     const b = new BusinessEntity();
     b.banksAt = "goodkin";

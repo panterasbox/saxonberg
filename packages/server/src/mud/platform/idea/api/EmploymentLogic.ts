@@ -767,7 +767,7 @@ async function seatsOfImpl(organization: OrganizationStuff, actor: Stuff & Emplo
   for (const position of organization.getPositions()) {
     if (position.roll === undefined) {
       if (keys.has(position.key)) out.push(position);
-    } else if (who !== '' && (await GroupApi.isMember(who, position.roll))) {
+    } else if (who !== '' && keepsRoll(organization, position.roll) && (await GroupApi.isMember(who, position.roll))) {
       out.push(position);
     }
   }
@@ -1058,6 +1058,28 @@ async function housesAttachedTo(path: string): Promise<void> {
 }
 
 /**
+ * ⭐ **An organization reads and writes only the rolls kept under its own path** —
+ * the guild at `/guild/moderators` its `/guild/moderators/members`. A
+ * seat's `roll:` is a path typed on a row; the group anywhere else has its
+ * own holder, who was not asked. Compared as a normalized path.
+ */
+function keepsRoll(organization: OrganizationStuff, roll: string): boolean {
+  const own = organization.getOrganizationPath().replace(/\/+$/, '');
+  if (own === '' || roll.split('/').some((s) => s === '.' || s === '..')) return false;
+  return roll.replace(/\/{2,}/g, '/').startsWith(`${own}/`);
+}
+
+/** Tell the row's author that its seat names a group it does not keep. */
+function reportForeignRoll(organization: OrganizationStuff, positionKey: string, roll: string): void {
+  void DiagnosticApi.record({
+    path: organization.getOrganizationPath(),
+    severity: 'error',
+    channel: 'employment',
+    message: `the seat '${positionKey}' names the roll '${roll}', which is not under this organization's own path; nobody was admitted`,
+  }).catch((err: unknown) => console.warn('EmploymentLogic: recording a foreign roll failed:', err));
+}
+
+/**
  * Hire `actor` into `business`'s `positionKey`. Returns the record and the
  * lines the seat's issuers asked to tell the holder (told by `appoint`,
  * after the admission notice), or null.
@@ -1075,6 +1097,10 @@ async function hireImpl(
   // is admitted to one.
   const roll = organization.getPosition(positionKey)?.roll;
   if (roll !== undefined) {
+    if (!keepsRoll(organization, roll)) {
+      reportForeignRoll(organization, positionKey, roll);
+      return null;
+    }
     const member = actor.getIdentityPath() ?? '';
     if (!PlayerApi.isAvatarIdentityPath(member)) return null;
     await GroupApi.ensureMember(roll, member, 'member');
@@ -1298,7 +1324,8 @@ async function endEmploymentImpl(
   const who = actor.getIdentityPath() ?? '';
   if (organization && MixinApi.isOrganization(organization) && who !== '') {
     for (const position of organization.getPositions()) {
-      if (position.roll !== undefined && (await GroupApi.dropMember(position.roll, who))) leftRoll = true;
+      if (position.roll === undefined || !keepsRoll(organization, position.roll)) continue;
+      if (await GroupApi.dropMember(position.roll, who)) leftRoll = true;
     }
   }
   if ((actor as EmployedActor).getEmployment(organizationPath) === undefined) {
@@ -4596,7 +4623,7 @@ export class EmploymentLogic extends ApiLogic {
     // wanted, never whether they are on.
     const roll = organization.getPosition(positionKey)?.roll;
     if (roll !== undefined) {
-      const members = await GroupApi.rollOf(roll);
+      const members = keepsRoll(organization, roll) ? await GroupApi.rollOf(roll) : [];
       const latest = new Map<string, HireRow>();
       for (const row of rowsOf(await hiresOfOrganization(path))) {
         if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;

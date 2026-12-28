@@ -32,6 +32,7 @@
  * session never starts (an NPC) holds none.
  */
 
+import { Refusal } from '../errors';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
@@ -43,6 +44,11 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import type { GroupChangeHandle } from './GroupProvider';
+
+/** The longest list label kept. */
+const LABEL_MAX = 200;
+/** The most entries one person's contacts keep. */
+const CONTACTS_MAX = 2_000;
 
 /**
  * Per-entry source of provenance. `self` = added by the owner via
@@ -219,6 +225,8 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
           e.label === entry.label,
       );
       if (exists) return false;
+      if (entry.label.length > LABEL_MAX) throw new Refusal('kept-too-long', { limit: LABEL_MAX });
+      if (this._contacts.length >= CONTACTS_MAX) throw new Refusal('kept-full', { limit: CONTACTS_MAX });
       this._contacts.push(entry);
       return true;
     }

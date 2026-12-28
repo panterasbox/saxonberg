@@ -1,0 +1,5 @@
+# A name, label or rule longer than one that is kept.
+facts:
+  limit: number
+says: "That's too long to keep: {{ limit }} characters at most."
+topic: shell.error
