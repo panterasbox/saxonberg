@@ -511,6 +511,30 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 
 - **Trope:** *Somebody's Shame*. The bees are Baruch's, from chapter 2, so this falls after he lost his pen.
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 14 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** There was a catfolk named Naaman who had a coat of wyvern hide. It had cost him ninety zorkmids, and people were
+> told this.
+> **2** One night in deep snow he met a gnome named Eliab on the road, in his shirt, blowing on his hands. Eliab did not
+> ask him for anything.
+> **3** Naaman took off the coat and put it on him. It dragged on the ground.
+> **4** It was a good thing to do, and he did it without thinking.
+> **5** Then he thought about it.
+> **6** He mentioned it at the inn. By the end of the week they were saying that it had been his only coat, and that he
+> had walked home barefoot.
+> **7** Naaman was wearing his other coat when he heard this, and he let it stand.
+> **8** Before the month was out he saw the wyvern coat in a shop window, for a hundred zorkmids.
+> **9** He went to Eliab's house, and he was very angry, and several people came along to watch.
+> **10** "I gave you that coat!" said Naaman. "You did," said Eliab. "I sold it for eighty zorkmids."
+> **11** "And what did you buy with it?" "Coal," said Eliab, and he opened the door. There were nine of them living in
+> there, and the drake was asleep, and it was warm.
+> **12** Now eighty zorkmids is twenty stone of coal, and a drake eats two stone in a week.
+> **13** Naaman stood in the doorway and worked it out. "Ten weeks," he said.
+> **14** "It was a very good coat," said Eliab.
+
+- **Trope:** *The Gift*. ⚠ **The arithmetic is checkable** against Wandering 5 (coal at four zorkmids a stone, two stone a
+  week); keep the three numbers in step.
+
 **Chapter 2, against its skeleton:**
 
 - **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a

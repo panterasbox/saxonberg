@@ -155,6 +155,18 @@ a third.
 - **Told in:** Prophets 2.
 - **Can the game see it? Half.** Being rude to someone ships (The Slight). Learning later who they were does not.
 
+### The Gift
+*You give somebody something, and then you find out what you wanted for it.*
+- **Heard before:** the widow's two coins (Mark 12:41–44) · not letting your left hand know what your right is doing
+  (Matthew 6:3).
+- **The choice:** what you do after you have already done the good thing.
+- **How it ends:** it is gone and you are glad · you want to be thanked · you want a say in what they do with it · it
+  comes back · it goes on to somebody else.
+- **Told in:** Kings 14, which is *The Coat* ([npc-behavior-slate](../engine/npc-behavior-slate.md)) with its default
+  ending, he sells it.
+- **Can the game see it? Yes**, for the giving (The Gift, Answering the Call). What becomes of it needs *The Coat*'s
+  pieces.
+
 ## Found, not yet written up
 
 *Because She Said So* (Judges 9) · *You're Better at It* (Kings 2) · *I Told You So* (Prophets 4) · *Standing a Round* ·
