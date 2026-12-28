@@ -249,6 +249,13 @@ left `rearmRodney()` in `PrimaryAvatar`: *"why avatar should have anything to do
 with rodney"*. The stream moved onto the per-person Rodney app, and the line
 raises generic app hooks.
 
+⭐ **Answer with a count, for every new mixin** (2026-12-28). Beside each new mixin in the plan's *Surface, by kind*,
+write three things: how many classes or rows compose it, how many of those will ever use it, and the nearest existing
+mixin with the reason the two cannot be one. *"It fits the host"* is an argument, not an answer. *Evidence:* wearables
+!933 put `HoovedMixin` on every creature for the few that have hooves, and gave timers and alarms a mixin each; the
+owner: *"wow so many new mixins … do they all earn their keep?"* Hooves folded into `FootingMixin`, timers and alarms
+into one `RemindingMixin`.
+
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
 nothing → a skip; code asked the impossible → a typed throw, checked first.
@@ -480,6 +487,12 @@ vocabulary"* is the excuse to test, not the answer. *Evidence:* floor !857. The 
 in a code table (`HOUSES`) and called them "the engine's own vocabulary"; at review the owner asked what a guild that
 runs its own government would get from it — nothing — and the legislature was rebuilt as bodies, documents at paths
 that declare their houses as data (a day of rework).
+
+⭐ **The same mistake without a table: a general class that names one feature's subject.** If the law, the ledger or
+any class many features share has to learn a feature's own word to work, the feature should **declare** it and the
+general class only store it. The test: could a pack add the next one with no kernel change? *Evidence:* wearables !933
+wrote footwear into `Law.ts`; the owner: *"just editing a singular Law.ts for footwear probably is wrong in the long
+term."* Whatever judges a house rule now declares a `NormSubject`, and the law does not know what a shoe is.
 
 ### P26. When a build moves files, does the plan list the tests that build those paths from pieces?
 
