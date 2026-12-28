@@ -27,7 +27,6 @@ import type { Stuff } from '../stuff/Stuff';
 import { SOIL_BANDS } from '../cleanliness/Soilable';
 import { UNBOUNDED_CAPACITY } from '../slot/Slotted';
 import { Postures } from '../slot/Postured';
-import { Placements } from '../spatial/Placement';
 import { ContainmentApi } from '../../api/containment';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';

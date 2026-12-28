@@ -2,7 +2,7 @@
  * ThermalDose — **how much cooking a thing has had**, as an integral over
  * time and temperature rather than a flag set by the verb that made it.
  *
- * ⭐⭐ The distinction this gauge exists for: `resolveSpoilage` already
+ * ⭐⭐ The distinction this gauge exists for: `Batch` already
  * models the *microbial* consequence of heat, but nothing modelled the
  * *culinary* one. A loaf was done because `bake` said so, and then stayed
  * done forever inside a 500 K oven. Doneness is a **dose**: the food
@@ -167,7 +167,7 @@ const RUINED_BAND = 'poor';
  * D15): a minute at a black heat. One fact, so a thing that reads *burnt
  * through, black and bitter* tastes it, and goes on tasting it when it is
  * scraped into the next pot. The mint applies it to a working that scorched
- * (`stampBatch`), the gauge to a thing left on too long.
+ * (`Batch`), the gauge to a thing left on too long.
  */
 export const BLACKENING = new Piecewise([
   { fromS: 0, toS: DOSE_DEFAULTS.SCORCHED_AT_S, startValue: 900, target: 900, tau: 0 },

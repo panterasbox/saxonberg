@@ -1017,7 +1017,7 @@ export interface Fresh {
   /** ⭐ What is in it that no ingredient names ({@link ImpartedMatter}). */
   getImparted(): Readonly<ImpartedMatter>;
   /**
-   * Write that outright: the making's (`stampBatch`). An empty record is none.
+   * Write that outright: the making's (`Batch.intoPiece`). An empty record is none.
    * `poured` is for a food that set out of a pour (a block of frozen milk): what was
    * true of it there that a piece has no word for, kept until it melts.
    */

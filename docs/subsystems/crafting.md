@@ -64,6 +64,14 @@ with a diegetic reason, not a flag flip.
   across input grades), `fair` fallback for an ungraded craft; `_control`
   is the deferred skill seam (ignored in v1). A plain value-object, **not**
   a `Quantity` (grade is ordinal-categorical, not a measured scalar).
+- **`Batch`** (`Batch.ts`) — ⭐ **the record of one making**: what went in, how spoiled it was, what the heat did to it, who
+  made it and how well. Both routes use it, in the order a thing is made: what goes in is read as it goes in (`pour` a
+  vessel's, `put` a thing, `bank` a build's contribution); `asPool(material)` / `asPiece(material, food)` say what it comes
+  to; `intoPool(slot)` / `intoPiece(piece)` write it. `topUp` folds in what a vessel already held, `warm` heats the bowl it is
+  ladled into, `flavorLeftIn` is what the frying fat keeps. It chooses, matches, spends and mints nothing: that is
+  `CraftingLogic`'s. ⚠ A new fact about a made thing is a member here, never a second writer beside it.
+- **`PlaceSetting`** (`PlaceSetting.ts`) — a recipe that uses nothing up: what makes a place at a table. See
+  [spatial § `arrange`](./spatial.md#arrange-a-surface-laid-to-a-pattern).
 - **`ToolCapability`** (`ToolCapability.ts`) — the capability
   **contract**: an **open** vocabulary (any kebab name a recipe's
   `toolCapabilities` and a tool row's `capabilities` agree on — the
@@ -717,7 +725,7 @@ length costs when the length LANDS, never before the engagement could refuse.
 roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answer *cannot be cut* forever.
 
 - **What a row or a recipe says:** `portions` and `portionNoun` (*slice*, *wedge*, *piece*). A recipe's win over its output's row
-  (`stampBatch`), and a recipe that states them over a class that does not divide throws. A food that comes out of the oven divided
+  (`Batch.intoPiece`), and a recipe that states them over a class that does not divide throws. A food that comes out of the oven divided
   (a tray of cookies) states `division: neat`. ⭐ A whole that is nothing but its portions is named for them (`batch of oat cookies`,
   noun `cookie`): `look` says *Twelve cookies.* and one taken away is *an oat cookie*.
 - ⭐⭐ **One number, so bites and portions never double-count.** What is left is kept in portions (`5.9` of eight) and a portion weighs
@@ -1127,7 +1135,7 @@ kernel module may not name a trade pack's row.
 `Recipe` gained `maxHeatK` — the heat a working must **not** exceed
 (sentinel `0` = states none). Enforced twice and never as a decline:
 
-1. **At the mint.** `donenessAtMint` stamps the dose the recipe asked for
+1. **At the mint.** `Batch` (`doneness`) stamps the dose the recipe asked for
    onto the output (so every dish comes out of its own working `done`),
    plus scorch time when the delivered heat was over the ceiling.
 2. **After the mint.** `ThermalDoseMixin` keeps integrating on the object
@@ -1180,7 +1188,7 @@ both the shaker and the mixing glass — `capabilities` decide which recipe
 tool it satisfies). At `strain`, **`CraftingApi.mintFromBuild`**
 reverse-matches the accumulated contributions to a recipe and mints the
 graded, maker's-marked drink into the glass, **reusing the one quality
-model** (weakest-link `Grade`, the `applyBulkOutput` fill). The mark is the
+model** (weakest-link `Grade`, one `Batch`). The mark is the
 drink's payload's, never the shaker's or the glass's (D2), so the vessel
 need not be Crafted.
 
@@ -1235,7 +1243,7 @@ poured on a batch at work is the batch's: a leaven on a dough is pitched.
 `Ingredient.banked()` is the one record of a thing going in.
 
 ⭐ **Both routes are one dish**: a matched build is held at the recipe's own heat
-(`demandOf`), as the one-shot's is, so `cookedAtK`, the kill and the warmth of
+(`Batch.held`), as the one-shot's is, so `cookedAtK`, the kill and the warmth of
 the bowl agree; only the scorch reads what the fire really gave.
 
 An off-spec

@@ -1634,7 +1634,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * stretch this reconcile has just drifted — a pan left on the hob, a loaf
      * left in the oven. Every hot second is billed once, by the body's own
      * clock, because this is the one place that clock moves; so nothing else
-     * is stored. The making's own heat is the mint's (`stampBatch`).
+     * is stored. The making's own heat is the mint's (`Batch`).
      *
      * ⭐ A pool with water in it stops at the boil, whatever the fire under it
      * is: which is all of why nothing ever browned in a pot of soup.
