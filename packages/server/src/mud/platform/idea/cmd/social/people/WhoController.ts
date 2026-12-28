@@ -3,8 +3,8 @@
  *
  * Lists every connected player (presence is a public fact — there is no
  * "appear offline"), each row lensed per-viewer via
- * `SocialApi.composeRow`: known people by name, strangers by salient
- * features, country always appended, a notable presence status badged.
+ * `SocialApi.composeRow`: known people by name wherever they stand,
+ * strangers by salient features, country always appended, a notable presence status badged.
  * Filters narrow only on already-public facts (`--here` / `--friends` /
  * `--country`) — never a private attribute, so `--country` is legitimate
  * precisely because country is unconditionally public.
@@ -77,7 +77,9 @@ export default class WhoController extends CommandController<WhoModel> {
     let rows: RosterRow[];
     const release = PerceptionApi.holdLightSteady();
     try {
-      rows = people.map((p) => viewer.composeRosterRow(p));
+      // `--here` is a look at the room; without it, the list names whoever
+      // the viewer recognizes, wherever they stand.
+      rows = people.map((p) => viewer.composeRosterRow(p, model.here === true));
     } finally {
       release();
     }

@@ -76,12 +76,12 @@ function handleOf(target: Stuff): string {
  */
 function addressOf(viewer: Stuff, target: Stuff): string | undefined {
   if (!PlayerApi.isAvatarStuff(target)) return undefined;
-  const self = viewer.stuffId === target.stuffId;
-  const masked =
-    !self &&
-    MixinApi.isDisguisable(target) &&
-    !!target.getDisguise()?.masksIdentity;
-  return masked ? undefined : `@${target.getPlayerId()}`;
+  return maskedFrom(viewer, target) ? undefined : `@${target.getPlayerId()}`;
+}
+
+/** Does a disguise hide from `viewer` who `target` is? Nobody is masked from themself. */
+function maskedFrom(viewer: Stuff, target: Stuff): boolean {
+  return viewer.stuffId !== target.stuffId && MixinApi.isDisguisable(target) && !!target.getDisguise()?.masksIdentity;
 }
 
 /** Map a regard scalar to a qualitative line, or undefined when neutral. */
@@ -150,11 +150,11 @@ function mayHaveSeenNamed(viewer: Stuff, body: Stuff): boolean {
 export class ProfileLogic extends ApiLogic {
   /** See {@link SocialApi.composeRow}. */
   @CallSecurity(ProfileViewerCallers)
-  public composeRow(viewer: Stuff, target: Stuff): RosterRow {
+  public composeRow(viewer: Stuff, target: Stuff, asSeen = false): RosterRow {
     // The roster row IS the per-viewer projection of a person — the
     // same category as naming, and the same read aperture.
     return SecurityApi.projectAcross(viewer, target, () =>
-      this.composeRowImpl(viewer, target),
+      this.composeRowImpl(viewer, target, asSeen),
     this);
   }
 
@@ -163,17 +163,26 @@ export class ProfileLogic extends ApiLogic {
    * roster of thirty composed in ONE synchronous frame walks each place's
    * light once under `holdLightSteady` — an `await` per row walked it
    * thirty times, a quarter of a login into a crowd.
+   *
+   * ⭐⭐ A list of who is online is not a look at them (sweep-2 review):
+   * somebody the viewer recognizes is named wherever they stand, in the dark
+   * too. A stranger reads as a look reads them, and so does anybody under a
+   * disguise that hides who they are — known or not, and never as recognized.
+   * `asSeen` is the list that IS a look, at the room (`who --here`): it names
+   * nobody the viewer could not make out there.
    */
   private composeRowImpl(
     viewer: Stuff,
     target: Stuff,
+    asSeen: boolean,
   ): RosterRow {
     const self = viewer.stuffId === target.stuffId;
     const recognized =
-      self || (MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
+      self || (!maskedFrom(viewer, target) && MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
+    const known = recognized && !self && !asSeen && MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(handleOf(target)) : null;
     const row: RosterRow = {
       handle: handleOf(target),
-      header: self ? target.getPresentation() : target.describeFor(viewer),
+      header: self ? target.getPresentation() : (known ?? target.describeFor(viewer)),
       recognized,
     };
     const address = addressOf(viewer, target);
