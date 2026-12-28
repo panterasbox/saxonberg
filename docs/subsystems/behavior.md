@@ -55,20 +55,21 @@ inherits it visibly and one who must not says `{ remove:
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
 - ⭐⭐ **What they have is what they expect to like** (food-and-drink D59).
-  `chooseFare` asks every board of a place at once for its `fare()` — a
-  counter's food, a menu's priced dishes — and takes the highest
-  `Palate.expectedLiking` at or under a quarter of what they have in the bank,
+  The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the buying. `chooseFare` asks every board of a place at once for its `fare()` — a
+  counter's food, a menu's priced dishes — and takes what the palate says it
+  would like best (`Palate.likesBest`) at or under a quarter of what they have,
   the cheaper of two they like alike. Raw food and a beast's are had only when
   there is nothing else, a seasoning never. A made body chooses nothing. Then
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
-  for a game hour. ⭐ They pay their own way (`payOwnWay`): an authored person
-  has wages in the bank and no line to pay by, so it is a bank's card, turned to
-  their own account or issued on it. ⚠ `order` is the one verb here that is not
+  for a game hour. ⭐ They pay with their own card or in coin (R28): a
+  `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
+  them one, and the house's card never buys their supper: one with neither buys
+  nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
   forced: it finds its patron and its maker through the acting author.
 - ⭐ **A regular has one round** (D60). `frequents`, seated where something is
-  sold, orders by the same choice (`NPC.orderRound`), has it on the next beat
-  (`haveServing`), sets the glass down, and orders no second in that visit. ⭐ Food had sitting is a meal
+  sold, orders by the same choice (`Patron.orderRound`), has it on the next beat
+  (`haveServing`), puts the glass on the bar, and orders no second in that visit. ⭐ Food had sitting is a meal
   ([metabolism.md](./metabolism.md) § A meal): the plate is cleared when it is over (`onMealOver`), and eating is not hungry. A
   hand at its work eats `--quick`, on its feet, and lets a scalding dish stand first.
 - **Sleep's three rungs** (`seeTo('sleep')`): already resting on a BED
@@ -871,7 +872,8 @@ dangling brain path is caught at author time, not silently at spawn. A house's
 what is owed. A member of the warren it `serves` with a person in it who could eat, and none of the seat's
 `dishes`, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
 owed one (else back to the kitchen); a stale one of its own is carried to the bin; a room owed one gets one baked
-and walked out.
+and walked out; ⭐ and last, once in `houseEveryS`, the house's own get one, left on the kitchen counter (R31): the hungry of
+the house find it by `Patron.setOutAtWork`. While one there is good he bakes no second, and it goes out to no room.
 
 - **`critical` with a pie in hand, `pressing` when one is owed, else `idle`**, so the cleaning seat's `tidies`
   (`wanted`) has the body the rest of the time. While a place in `first` is past its house rule it asks for

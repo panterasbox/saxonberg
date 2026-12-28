@@ -10,7 +10,11 @@
  *    if nobody is owed one any more, back to the kitchen counter; a stale one
  *    goes in the bin;
  * 2. a pie of its own gone stale in a room is carried off to the bin;
- * 3. a room is owed a pie: bake, and take it out.
+ * 3. a room is owed a pie: bake, and take it out;
+ * 4. ⭐ the house's own are owed theirs, once in `houseEveryS` (R31): bake, and leave
+ *    it on the kitchen counter, free as any other. The hungry of the house find it
+ *    there themselves (`Patron.setOutAtWork`). While one there is still good he bakes
+ *    no second, and he takes it to no room.
  *
  * ⭐ **The restroom comes first.** While the places in `first` are past what
  * the house keeps them to, this asks for nothing and the cleaning seat has the
@@ -42,6 +46,7 @@
  *  - `pantry`: what the kitchen works from, by material tag, and the kilograms it
  *    should have of each before it bakes again; `house`: whose shelf it comes off;
  *  - `first`, `patienceS`, `retryS`, `staleAfterS`: game seconds;
+ *  - `houseEveryS`: how often the house's own get one; absent, never;
  *  - `lines`: `serves` (`{{ dish }}`, `{{ table }}`).
  */
 
@@ -90,6 +95,9 @@ interface CookState {
   retryAtS?: number;
   /** Since when it has stood aside for the restroom, game seconds. */
   asideSinceS?: number;
+  /** When he last left one for the house's own, game seconds, and which it was. */
+  houseAtS?: number;
+  housePie?: string;
   /** An errand is under way: a second beat starts none beside it. */
   busy?: boolean;
 }
@@ -104,7 +112,7 @@ export const brain = class {
   static kind: TaskKind = 'work';
   static summary =
     'Bakes the next dish in turn for a room that has people in it and none, walks it there and sets it ' +
-    'down, and carries off one gone stale. Stands aside while the places its house keeps first need seeing to.';
+    'down, leaves the house its own now and then, and carries off one gone stale. Stands aside while the places its house keeps first need seeing to.';
   static claims: readonly EngagementSlot[] = ['hands', 'body'];
   static produces: readonly string[] = ['food'];
   static consumes: readonly string[] = ['stock'];
@@ -119,7 +127,7 @@ export const brain = class {
     if (await standsAside(ctx, state)) return new Urgency('idle');
     if (staleIn(ctx, cook) !== null) return new Urgency('pressing');
     if (nowS() < (state.retryAtS ?? 0)) return new Urgency('idle');
-    return new Urgency(owedRooms(ctx, cook).length > 0 ? 'pressing' : 'idle');
+    return new Urgency(owedRooms(ctx, cook).length > 0 || houseIsOwed(ctx, state) ? 'pressing' : 'idle');
   }
 
   static async act(ctx: BrainContext): Promise<void> {
@@ -132,8 +140,8 @@ export const brain = class {
       if (held) return await carry(ctx, cook, held);
       const stale = staleIn(ctx, cook);
       if (stale) return await clear(ctx, cook, stale);
-      const room = owedRooms(ctx, cook)[0];
-      if (!room) return;
+      const room = owedRooms(ctx, cook)[0] ?? null;
+      if (room === null && !houseIsOwed(ctx, state)) return;
       const pie = await bake(ctx, cook, room);
       if (pie) await carry(ctx, cook, pie);
     } finally {
@@ -145,12 +153,25 @@ export const brain = class {
 // ───────────────────────── what is owed ─────────────────────────
 
 /**
- * ⭐ Which pie: the next in turn, whoever is in `room`. The one place that is
+ * ⭐ Which pie: the next in turn, whoever is in `room` (`null` for the house's own). The one place that is
  * decided. It takes the room so that what a pie means there can be read later;
  * it means nothing now (R17).
  */
-function nextDish(dishes: readonly Dish[], _room: Room, served: number): Dish | null {
+function nextDish(dishes: readonly Dish[], _room: Room | null, served: number): Dish | null {
   return dishes.length > 0 ? dishes[served % dishes.length]! : null;
+}
+
+/** ⭐ Are the house's own owed one: none left in a while, and none in the kitchen anybody would eat? */
+function houseIsOwed(ctx: BrainContext, state: CookState): boolean {
+  const everyS = positive(ctx.config.houseEveryS);
+  if (everyS === 0 || (state.houseAtS !== undefined && nowS() - state.houseAtS < everyS)) return false;
+  const kitchen = typeof ctx.config.kitchen === 'string' ? StuffApi.findByTemplatePath(ctx.config.kitchen) : null;
+  return !(kitchen && MixinApi.isContainer(kitchen) && kitchen.getContents().some((t) => isPie(ctx, t) && isGood(t)));
+}
+
+/** Some of it left, and none of it turned: how long it has stood is nothing to somebody hungry. */
+function isGood(pie: Pie): boolean {
+  return pie.getPortionsLeft() > 0 && !(MixinApi.isFresh(pie) && pie.getFreshnessBand() !== 'fresh');
 }
 
 /** The rooms with somebody in them and no pie, the nearest first: the one it is in, the first room, the rest. */
@@ -229,6 +250,12 @@ async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
   const kitchen = await kitchenOf(ctx);
   if (!kitchen || !(await walkTo(ctx, cook, kitchen))) return;
   if (isStale(ctx, cook, pie) && (await throwOut(ctx, kitchen, pie))) return;
+  const state = ctx.state as CookState;
+  if (houseIsOwed(ctx, state)) {
+    state.houseAtS = nowS();
+    state.housePie = pie.stuffId;
+    state.served = (state.served ?? 0) + 1;
+  }
   ContainmentApi.move(pie, surfaceIn(kitchen, ctx.config.counter) ?? kitchen);
   await setOut(cook, pie);
 }
@@ -269,13 +296,15 @@ async function throwOut(ctx: BrainContext, kitchen: Room, thing: Stuff): Promise
 // ───────────────────────── baking ─────────────────────────
 
 /** 3 — the next pie in turn, made in the kitchen; `null` when there is nothing to make it of. */
-async function bake(ctx: BrainContext, cook: Cook, room: Room): Promise<Pie | null> {
+async function bake(ctx: BrainContext, cook: Cook, room: Room | null): Promise<Pie | null> {
   const state = ctx.state as CookState;
   const kitchen = await kitchenOf(ctx);
   const dish = nextDish(dishesOf(ctx), room, state.served ?? 0);
   if (!kitchen || !dish || !(await walkTo(ctx, cook, kitchen))) return null;
-  // One that came back for want of anybody to eat it is still a pie.
-  const kept = kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t));
+  // One that came back for want of anybody to eat it is still a pie; the house's own is theirs.
+  const ready = (): Pie | undefined =>
+    kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t) && t.stuffId !== state.housePie);
+  const kept = ready();
   if (kept) {
     ContainmentApi.move(kept, cook);
     return pieInHand(ctx, cook);
@@ -284,7 +313,7 @@ async function bake(ctx: BrainContext, cook: Cook, room: Room): Promise<Pie | nu
   for (let tries = 0; tries < MOST_TRIES; tries++) {
     // The trade's own command, as anybody at that oven would type it.
     await cook.executeCommand(dish.by);
-    const made = pieInHand(ctx, cook) ?? kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t));
+    const made = pieInHand(ctx, cook) ?? ready();
     if (made) {
       // Hands full, it was set down where he stood.
       if (made.getContainer() !== cook) ContainmentApi.move(made, cook);

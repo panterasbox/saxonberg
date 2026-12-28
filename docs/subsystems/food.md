@@ -104,15 +104,15 @@ table is only the pieces standing on it. See [spatial § `arrange`](./spatial.md
 ## Who eats what
 
 An authored person who is hungry, or off shift with company, ranks what the boards in reach sell by what they expect to
-like, at no more than a quarter of what they have in the bank, and pays for it themself (`NPC.chooseFare`,
-[behavior](./behavior.md)).
+like, at no more than a quarter of what they have, and pays with their own card or coin (`Patron`,
+[behavior](./behavior.md)). What they learn to like lasts until a restart; a usual drink is `favorites` on the row.
 
 ## Stew's kitchen
 
 Dave's Bar has a kitchen, and its cook is Stew's second seat. Nobody orders: a room of the lounge with somebody in it
 and no pie is owed one, and he bakes the next in turn and carries it there. The restroom comes first. A pie is
 nobody's once he sets it down (`Chattel.setOutBy`), so `look` names no owner, and a hungry hand of the house may have a
-portion of one standing in the kitchen. What he bakes
+portion of one standing in the kitchen. ⭐ Once a game day he leaves one there for them, whoever is in the lounge (R31). What he bakes
 with is on the bar's par sheet like the gin, so a bare shelf is a night with no pizza. The brain is `caters` ([behavior
 § `caters`](./behavior.md#caters-food-taken-to-people-food-and-drink-w18)); every word and place in it is the seat's
 row, so another house's cook is rows.

@@ -20,7 +20,7 @@ import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
 import type { Exitable } from '../../boundary/Exitable';
 import Fitting from '../../../platform/thing/Fitting';
-import Midden from '../../../platform/thing/Midden';
+import KitchenBin from '../../../platform/thing/KitchenBin';
 import Receptacle from '../../../platform/thing/Receptacle';
 import Material from '../../material/Material';
 import PortionedFood from '../../../platform/thing/PortionedFood';
@@ -212,7 +212,7 @@ beforeEach(() => {
   kitchen.ways.set('west', bar);
   bar.ways.set('east', kitchen);
   at(makeStuff(() => new Fitting()), COUNTER, kitchen);
-  at(makeStuff(() => new Midden()), BIN, kitchen).setTakesScraps(true);
+  at(makeStuff(() => new KitchenBin()), BIN, kitchen);
   warren = at(makeStuff(() => new Rooms()), WARREN);
   stew = makeStuff(() => new Cook());
   stampTemplatePathForTest(stew, COOK);
@@ -393,5 +393,60 @@ describe('caters', () => {
     mine.stamp({ maker: '/test/somebody', grade: Grade.of('fair'), recipe: 'pizza', craftedAt: 0 } as never);
     ContainmentApi.move(mine as never, lounge as never);
     expect(await beat(c)).toBe('idle');
+  });
+
+  describe('⭐⭐ the house’s own (R31)', () => {
+    const forHouse = (): BrainContext => {
+      const c = ctx();
+      c.config.houseEveryS = DAY;
+      return c;
+    };
+
+    it('nobody in the lounge: one on the kitchen counter, free, and nothing said', async () => {
+      openRoom();
+      const setOut = vi.spyOn(PortionedFood.prototype, 'setOutBy');
+      const c = forHouse();
+      expect(await beat(c)).toBe('pressing');
+      expect(names(kitchen)).toEqual(['red pizza']);
+      expect(pies(kitchen)[0]!.getPlacement()?.host.getTemplatePath()).toBe(COUNTER);
+      expect(setOut).toHaveBeenCalledWith(stew);
+      expect(c.emoteFree).not.toHaveBeenCalled();
+      expect(await beat(c)).toBe('idle');
+      expect(made).toHaveLength(1);
+    });
+
+    it('a second day with the first uneaten and good, no second; gone off or eaten, the next in turn', async () => {
+      openRoom();
+      const c = forHouse();
+      await beat(c);
+      clock += DAY + 60;
+      expect(await beat(c)).toBe('idle');
+      vi.spyOn(pies(kitchen)[0]!, 'getFreshnessBand').mockReturnValue('rotten' as never);
+      vi.spyOn(KitchenBin.prototype, 'takeRefuse').mockImplementation(async (thing) => {
+        await StuffApi.destruct(thing);
+        return { ok: true, name: 'pie' };
+      });
+      expect(await beat(c)).toBe('pressing');
+      expect(made).toEqual(['cook pizza', 'cook pizza with olives']);
+      for (const pie of pies(kitchen)) await StuffApi.destruct(pie);
+      // Eaten the same day, they wait for tomorrow's.
+      expect(await beat(c)).toBe('idle');
+      clock += DAY;
+      await beat(c);
+      expect(names(kitchen)).toEqual(['white pizza']);
+    });
+
+    it('⭐ the lounge first when both are owed, and theirs is never taken out to a room', async () => {
+      const lounge = openRoom();
+      enter(lounge);
+      const c = forHouse();
+      await beat(c);
+      expect([names(lounge), names(kitchen)]).toEqual([['red pizza'], []]);
+      await beat(c);
+      expect([names(lounge), names(kitchen)]).toEqual([['red pizza'], ['red pizza with olives']]);
+      await StuffApi.destruct(pies(lounge)[0]!);
+      await beat(c);
+      expect([names(lounge), names(kitchen)]).toEqual([['white pizza'], ['red pizza with olives']]);
+    });
   });
 });

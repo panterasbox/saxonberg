@@ -246,6 +246,9 @@ data:
             patienceS: 3600
             retryS: 1800
             staleAfterS: 86400
+            # ⭐ One a day for the staff, on the kitchen counter, whoever is in the
+            # lounge (food-and-drink R31): free, like the rest.
+            houseEveryS: 86400
             lines:
               serves: 'sets {{ dish }} down on {{ table }}. "Mind. It is hot."'
 
