@@ -4,7 +4,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 330000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/food/herbs, strength: 30 }]
   tastes: [{ type: bitter, amount: 0.05 }]
   name: ward-water

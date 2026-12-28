@@ -1,0 +1,13 @@
+# Garrick — the farrier at the testbed works' shoeing shed. He trims and shoes
+# whatever stands on hooves, a carthorse or a customer. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/unseated
+data:
+  name: Garrick
+  pronouns: he
+  keywords: [farrier, garrick, person]
+  shortDescription: farrier
+  longDescription: |
+    A thick-backed man in a split leather apron, one trouser leg singed to the knee. He runs a hand down a foreleg the way other people shake hands.
+  archetype: smith
+  competence:
+    - { discipline: smithing, asserting: competent }

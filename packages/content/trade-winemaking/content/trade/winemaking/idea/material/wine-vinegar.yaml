@@ -7,7 +7,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 314000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   pinch: { word: splash, grams: 5 }
   smells: [{ aroma: /base-library/aromas/food/souring/vinegar, strength: 3000 }]
   tastes: [{ type: sour, amount: 50 }]

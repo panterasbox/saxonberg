@@ -1,0 +1,12 @@
+# body — a reading channel: all a watch knows of whoever wears it. Pulse, warmth,
+# drink and calm now; the last day's sleep; today's walking.
+class: /platform/idea/reading/BodyReading
+data:
+  channel: body
+  scope: [subject]
+  instrument: vitals
+  instrumentNoun: a watch that reads the body
+  improves: >-
+    whether to eat, drink, sleep or stop
+  stakes: >-
+    a day's work done on a body that had none left

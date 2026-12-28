@@ -1,0 +1,5 @@
+# `calendar snooze [<span>]`: the last reminder, put off.
+facts:
+  span: text
+says: "Reminded again in {{ span }}."
+topic: act.deed

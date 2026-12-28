@@ -5,7 +5,7 @@
 > template-derived candidates, draw-until-decline per region, on a
 > recurring game-time cadence (not a one-shot boot fill) →
 > [residency.md](../../subsystems/residency.md)
-> **Left:** the creature half — a procgen-NPC generator over the NameBank
+> **Left:** a rule for hazards and traps in an extent (§ the last) · the creature half — a procgen-NPC generator over the NameBank
 > / species dossier / `PersonaMixin` · create-monster · creature respawn
 > economics · a true weighted-rarity draw with depth/biome/tag
 > eligibility (shipped item half is region-scoped counts, not this) ·
@@ -107,3 +107,12 @@ which is why it's spun out.
 - A **hollow bestiary** or any large creature-population content (waits on combat
   + the [presence-hollowing](./presence-hollowing-slate.md) substrate for what
   the spawned things *are*).
+
+## Hazards have no spawn protocol (2026-12-27, from wearables, MR !933)
+
+A hazard ([hazard.md](../../subsystems/hazard.md)) is in the world because a place lists it, a person set it or something
+broke. Nothing says *put hazards or traps in this extent, by this rule*, and none is designed. The owner ruled one out of
+that build.
+
+**A spawned animal's size.** A creature told from the next of its kind by nothing (no minted name, no line of a place's
+`cast:`) has its kind's mean height. Whatever spawns creatures stamps each with a line of its own (`bornLine`), and they differ.

@@ -48,6 +48,7 @@ import Clade from '../../platform/idea/species/Clade';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from '../material/Material';
 import type { FieldMeta } from '../mixin';
+import { FOOT_SHARE, KindMeasures, Said } from './Inheritance';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { SpeciesApi } from '../../api/species';
@@ -691,6 +692,59 @@ export default class Species extends VisibleMixin(
       );
     }
     this.stature = value;
+    this.remeasure();
+  }
+
+  /** What {@link getMeasures} last answered; retired by {@link remeasure}. */
+  private measures: KindMeasures | null = null;
+
+  /**
+   * ⭐ How this kind's members measure — the means a body is drawn round. The
+   * same value until the kind is told otherwise ({@link remeasure}), or the
+   * body plan it leaves its height to is.
+   */
+  public getMeasures(): KindMeasures {
+    if (this.measures?.isCurrent() !== true) this.measures = this.measuresNow();
+    return this.measures!;
+  }
+
+  /**
+   * What the body plan has said of its height, for a kind that states none of
+   * its own; `null` for one that does. A plan that is not here has said nothing
+   * that will stand.
+   */
+  protected planHeight(): Said | null {
+    if (this.stature > 0) return null;
+    const said = this.getBodyPlan()?.getHeightSaid();
+    if (said !== undefined) return said;
+    const nothing = new Said();
+    nothing.retire();
+    return nothing;
+  }
+
+  /** The means as they stand; a kind of living things adds how they vary. */
+  protected measuresNow(): KindMeasures {
+    const fixed = { spread: 0, heritability: 0 };
+    return new KindMeasures({ mean: this.getStature(), ...fixed }, { mean: this.getFootMean(), ...fixed, withStature: 0 }, this.planHeight());
+  }
+
+  /** ⭐ Something {@link getMeasures} is made of was set, or the kind is gone: no body goes on by the old value. */
+  protected remeasure(): void {
+    this.measures?.retire();
+    this.measures = null;
+  }
+
+  public override onDestruct(): void {
+    this.remeasure();
+    super.onDestruct();
+  }
+
+  /**
+   * Typical adult foot in metres — the usual share of the height, unless the
+   * kind states its own (`Physiology`'s `bodyLoci.foot.mean`).
+   */
+  public getFootMean(): number {
+    return this.getStature() * FOOT_SHARE;
   }
 
   /**
@@ -808,6 +862,15 @@ export default class Species extends VisibleMixin(
   public applyVariants(value: SpeciesVariants | null): void {
     this.variants = value ?? {};
     this.bodies = { of: null, byKey: new Map() };
+  }
+
+  /**
+   * May one of these have a body its plan does not — an adjustment of the
+   * kind's own, or a form or a stage of its own? `false` for a person: every
+   * one of them has the plan's body whatever their sex and age.
+   */
+  public shapesBodies(): boolean {
+    return this.body !== null || Object.keys(this.variants).length > 0 || Object.keys(this.development).length > 0;
   }
 
   /**
@@ -966,6 +1029,7 @@ export default class Species extends VisibleMixin(
 
   public setBodyPlan(value: BodyPlan | null): void {
     this._bodyPlanPath = value?.getTemplatePath() ?? null;
+    this.remeasure();
   }
 
   /**

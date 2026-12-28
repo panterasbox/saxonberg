@@ -1,0 +1,13 @@
+# A tanned hide — a whole skin out of the pit and leather through, as a
+# tanner sells it: what a saddler or a shoemaker lays out and cuts. The same
+# class a green skin is, so a player's own hide, tanned, is the same thing.
+class: /trade/tanning/thing/Hide
+data:
+  shortDescription: tanned hide
+  keywords: [leather, hide, skin, tanned]
+  longDescription: >-
+    A whole hide the color of strong tea, dressed and rolled flesh side in,
+    supple enough to fold and stiff enough to stand on its edge.
+  _tannage: 1
+  _materialPath: /stuff/idea/material/organic/leather
+  mass: 11

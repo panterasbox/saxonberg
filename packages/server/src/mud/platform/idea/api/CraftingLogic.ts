@@ -18,7 +18,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import type { Bulkable } from '../../../lib/bulk/Bulkable';
-import { ContentError } from '../../../lib/errors';
+import { ContentError, Refusal } from '../../../lib/errors';
 import { Grade } from '../../../lib/craft/Grade';
 import {
   Texture,
@@ -3419,7 +3419,7 @@ async function matchCraft(
         (MixinApi.isPortioned(c.stuff) && c.stuff.isCut() ? c.stuff.getPortionsLeft() : c.quantity) - (claimedUnits.get(c.stuff) ?? 0);
       const said = fill.count === undefined ? 0 : Math.min(fill.count, open.reduce((n, c) => n + units(c), 0));
       if (fill.count !== undefined && Number.isFinite(fill.count) && said < fill.count) return short(fill);
-      const picks = pickItemInputs(
+      const pick = (): MatchedItemInput[] | null => pickItemInputs(
         fill.count === undefined ? inSlot : { isFilledBy: (pieces) => pieces >= said, cutFrom: () => 0 },
         open,
         claimedUnits,
@@ -3428,6 +3428,7 @@ async function matchCraft(
         // A cure is worked on the thing itself, whole: a salted wheel is that wheel.
         recipe.getCure() === null,
       );
+      const picks = pick();
       if (!picks) return short(fill);
       matchedItems.push(...picks.map((p) => ({ ...p, slotName: inSlot.slot })));
       for (const p of picks) {
@@ -3435,6 +3436,8 @@ async function matchCraft(
         const matter = offered.find((c) => c.stuff === p.stuff)!.offers;
         went.push({ slot: inSlot, matter, word: matter.word() });
       }
+      // The rest of a job of several, claimed and not taken.
+      for (let more = (req.enoughFor ?? 1) - 1; more > 0; more--) if (pick() === null) return short(fill);
       continue;
     }
     // ⭐ Two passes, and the second is what makes the DECLINE honest.
@@ -3446,12 +3449,14 @@ async function matchCraft(
     // over a full bottle.
     const need = inSlot.measureL ?? 0;
     const offered = drawable(fill, bottles, maker, carried);
-    const cand =
-      pickCandidate(need, offered, claimed, brandPath, stages) ??
-      pickCandidate(need, offered, claimed, brandPath);
+    const pour = (): BottleCandidate | null =>
+      pickCandidate(need, offered, claimed, brandPath, stages) ?? pickCandidate(need, offered, claimed, brandPath);
+    const cand = pour();
     if (!cand) {
-      const set = pickSet(fill, need, items, claimedUnits, brandPath, maker, carried);
+      const gather = (): ReturnType<typeof pickSet> => pickSet(fill, need, items, claimedUnits, brandPath, maker, carried);
+      const set = gather();
       if (!set) return short(fill);
+      for (let more = (req.enoughFor ?? 1) - 1; more > 0; more--) if (!gather()) return short(fill);
       matchedItems.push(...set);
       for (const { stuff, material, grade } of set) {
         grades.push(grade);
@@ -3470,6 +3475,11 @@ async function matchCraft(
     grades.push(cand.grade);
     const matter = cand.offers!;
     went.push({ slot: inSlot, matter, word: matter.word() });
+    for (let more = (req.enoughFor ?? 1) - 1; more > 0; more--) {
+      const next = pour();
+      if (!next) return short(fill);
+      claimed.set(next.stuff, (claimed.get(next.stuff) ?? 0) + need);
+    }
   }
 
   // Match required tools by capability.
@@ -4949,6 +4959,18 @@ function lineNoun(l: PartLine, n: number): string {
   return l.plural && l.plural.length > 0 ? l.plural : `${l.part}s`;
 }
 
+/** What is said of a shoe nailed to a hoof, `which` of them as a farrier says it. */
+function nailedOn(shoe: Stuff, whole: Stuff, which: string, by: Stuff): { self: Mml; peers: Mml } {
+  const what = shoe.presentationPhrase().definite();
+  const phrase = whole.presentationPhrase();
+  const whose = (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
+  const own = whole.stuffId === by.stuffId;
+  return {
+    self: Mml.compose`You fit ${Mml.text(what)} to ${Mml.text(`${own ? 'your' : whose} ${which}`)} and nail it home.`,
+    peers: Mml.compose`${Mml.actor(by).capitalized()} fits ${Mml.text(what)} to ${Mml.text(`${own ? GrammarApi.possessive(by) : whose} ${which}`)} and nails it home.`,
+  };
+}
+
 /**
  * ⭐⭐ Fit (assembly D5). The raise arm is an ordinary craft — its mint keeps
  * the parts' identity — after every joint the kind's bill names has been
@@ -5019,6 +5041,23 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   }
   const part = req.part ?? byLine;
   if (!whole || !part) return { ok: false, reason: 'insufficient-input', detail: 'nothing-to-fit' };
+  // ⭐ On a living whole it goes to the hoof that wants it, a bare one before
+  // one whose shoe is loose, nailed with whatever strikes; no joint is made.
+  if (MixinApi.isAttired(whole)) {
+    const body = MixinApi.isOrganism(whole) ? whole.getBody() : null;
+    if (body === null || body.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
+    const may = whole.mayBeFittedBy(maker);
+    if (!may.ok) throw new Refusal(may.reason);
+    if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
+    const slot = MixinApi.isSlottable(part) ? whole.footSlotFor(part) : null;
+    if (slot === null || !MixinApi.isSlottable(part) || !MixinApi.isContainable(part)) {
+      return { ok: false, reason: 'no-line', detail: '' };
+    }
+    const off = whole.reseat(part, slot, maker);
+    const hoof = body.standingParts().find((p) => body.moduleSlotAt(p)?.name === slot) ?? '';
+    const words = nailedOn(part, whole, body.whichFoot(hoof, 'hoof'), maker);
+    return { ok: true, arm: 'replace', whole, part: 'shoe', replaced: 1, returned: off, words };
+  }
   if (!MixinApi.isAssembled(whole)) {
     return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
   }

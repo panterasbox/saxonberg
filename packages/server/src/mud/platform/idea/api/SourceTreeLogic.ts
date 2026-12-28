@@ -4,7 +4,7 @@
 
 import { promises as fs, readFileSync, readdirSync } from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -12,13 +12,18 @@ import { SourceTreeSandboxError } from '../../../lib/shell/SourceTreeSandboxErro
 import { SerialQueue } from '../../../lib/SerialQueue';
 import { ContentVersion } from '../../../lib/persistence/ContentVersion';
 import YAML from 'yaml';
+import { ModuleApi } from '../../../api/module';
 
 /** Search limits (controller-liquidity C86): the defaults a caller may lower. */
 const SEARCH_MAX_MATCHES = 200;
 const SEARCH_MAX_BYTES = 8 * 1024 * 1024;
 const SEARCH_DEADLINE_MS = 2000;
 const SEARCH_MAX_PATTERN = 200;
+/** How many source files `declared` reads before it gives the world a turn. */
+const SOURCES_AT_ONCE = 100;
 import type {
+  Declared,
+  DeclaredKind,
   DirEntry,
   SearchMatch,
   SearchOptions,
@@ -266,6 +271,38 @@ export class SourceTreeLogic extends ApiLogic {
   @CallSecurity(SourceTreeApiCallers)
   public compilePattern(pattern: string, ignoreCase: boolean): SearchPattern {
     return this._compile(pattern, ignoreCase);
+  }
+
+  /** See {@link SourceTreeApi.declared}. */
+  @CallSecurity(SourceTreeApiCallers)
+  public async declared<T>(kind: DeclaredKind<T>): Promise<Array<Declared<T>>> {
+    const made = `new ${kind.name}`;
+    const declares = new RegExp(`^export const \\w+[^=;]*= ${made}\\b`, 'm');
+    // A pack's one `src/` may back several roots.
+    const roots = new Set([mudRoot(), ...ModuleApi.packSources().map((p) => path.resolve(p.dir))]);
+    const declaring: string[] = [];
+    // Read whole, a slice at a time: ten times the speed of a promise a file,
+    // and the world gets its turn between slices.
+    const files = [...roots].flatMap((r) => sourceFilesUnder(r));
+    for (let i = 0; i < files.length; i += SOURCES_AT_ONCE) {
+      for (const file of files.slice(i, i + SOURCES_AT_ONCE)) {
+        const source = readFileSync(file);
+        if (source.includes(made) && declares.test(source.toString('utf-8'))) declaring.push(file);
+      }
+      await new Promise((turn) => setImmediate(turn));
+    }
+    const out: Array<Declared<T>> = [];
+    for (const file of declaring.sort()) {
+      const module = ModuleApi.moduleIdOfUrl(file);
+      try {
+        const exported = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+        for (const value of Object.values(exported)) if (value instanceof kind) out.push({ value, module });
+      } catch (err) {
+        const { DiagnosticApi } = await import('../../../api/diagnostics');
+        await DiagnosticApi.record({ path: module, severity: 'error', message: `what it declares was not read: ${(err as Error).message}` });
+      }
+    }
+    return out;
   }
 
   /**
@@ -570,6 +607,20 @@ function resolveResource(moduleUrl: string, relativePath: string): string {
     );
   }
   return absolute;
+}
+
+/** Every source module under `dir`: no test, no declaration file, no hidden directory. */
+function sourceFilesUnder(dir: string): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name !== '__tests__' && e.name !== 'node_modules' && !e.name.startsWith('.')) out.push(...sourceFilesUnder(full));
+    } else if (/\.[jt]s$/.test(e.name) && !/\.d\.ts$/.test(e.name)) {
+      out.push(full);
+    }
+  }
+  return out;
 }
 
 /**

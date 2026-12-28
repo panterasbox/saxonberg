@@ -10,17 +10,11 @@
 # reason the pit pony ships in the mining trade: a draft animal is a need
 # every ROAD has, and the functional half of an ecology belongs with the
 # system that needs it. A realm's own beasts belong to the realm.
-extends: /stuff/idea/species/kind/mammal
-class: /platform/idea/species/Domesticate
+extends: /stuff/idea/species/kind/equine
 data:
-  sleepNeed: 3
-  sleepBout: 0.25
-  sleepsStanding: true
-  cover: [straw]
   smells: [{ aroma: /base-library/aromas/living/animal/horse, strength: 15 }]
   binomial: Equus caballus major
   commonNames: ["draft horse", "carthorse", "horse", "shire"]
-  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Its height (size and carrying W6): seventeen hands at the withers. A
   # mounted pair is the horse's height plus the rider's seated share, so
   # a low door asks the rider to dismount (D19).
@@ -37,10 +31,6 @@ data:
     spo2: { baseline: 97, survivableMin: 50, survivableMax: 100 }
     bloodVolume: { baseline: 55, survivableMin: 34, survivableMax: 55 }
   lifespanMax: 28
-  circadianBand: diurnal
-  diet: herbivore
   temperament:
     - { disposition: patience, valence: 30 }
     - { disposition: boldness, valence: -30 }
-  # Its rung of the living tree (species W5, D11).
-  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

@@ -1364,6 +1364,10 @@ content until a playtest says otherwise.
 
 ### The genetics — a handful of loci, real rules
 
+- ⭐ **Two loci ship already, waiting for real parents** (wearables, MR !933): height and foot length blend two
+  implicit parents drawn from the species (`lib/species/Inheritance.ts`). One parent record fills both seams that
+  answer `null` today, `Organism.bodyHeritage()` and the palate's `Palate.heritage()`, and nothing in sizing or taste
+  changes. → [race.md](../../subsystems/race.md) § *Size*.
 - **Species is the outermost layer** — both parents one species (§ *decision A*), so you inherit its
   body plan unchanged.
 - **Loci are authored on the species**, each with alleles at frequencies and an expression rule —

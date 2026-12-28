@@ -23,6 +23,7 @@
  */
 
 import type { ApiNeed } from './security';
+import type { Mml } from './mml';
 import { TemplatePaths } from '../lib/paths';
 import type { PricedOffer } from '../lib/commerce/PricedOffer';
 import type { Stuff } from '../lib/stuff/Stuff';
@@ -102,6 +103,11 @@ export interface CraftRequest {
    * rest is found as ever. A name that will do for none of it is refused.
    */
   kit?: readonly { word: string; stuff: readonly Stuff[] }[];
+  /**
+   * ⭐ Refuse unless what is here would make this many of it, one after
+   * another. Makes one. For a job that is no use half done: four shoes.
+   */
+  enoughFor?: number;
   /**
    * ⭐ A SUBTRACTIVE act (carving): the output is its row's own size and
    * the rest of the stock is shavings. Off, the output weighs what went
@@ -555,6 +561,8 @@ export interface FitReplaced {
    * own kind: it dropped into the old joint, with no joint re-made.
    */
   interchangeable?: boolean;
+  /** Its own words, where a part replaced would not say it (a shoe nailed to a hoof). */
+  words?: { readonly self: Mml; readonly peers: Mml };
 }
 
 export interface FitRaised {

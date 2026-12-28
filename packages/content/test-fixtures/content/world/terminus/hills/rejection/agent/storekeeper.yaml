@@ -13,6 +13,7 @@ data:
   costume:
     - /stuff/thing/clothes/tweed-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  bornStature: 1.58
   keywords: [storekeeper, keeper, shopkeeper]
   shortDescription: storekeeper
   register: definite

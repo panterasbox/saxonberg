@@ -8,6 +8,7 @@ data:
   keywords: [pruitt, doorman, porter, door]
   pronouns: he
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.87
   shortDescription: Mr Pruitt the doorman
   register: proper
   longDescription: |

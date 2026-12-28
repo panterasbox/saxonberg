@@ -9,7 +9,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 264000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   thermalConductivity: 0.5
   specificHeat: 3700
   nutrients: ["water", "sugar"]

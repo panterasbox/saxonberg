@@ -820,7 +820,7 @@ landing first.
   `command` → `cmd`); wave 4b (2026-08-27, MR !204) made the lounge
   ONE pack, minted the `hearthworks` venue pack and `trade-hospitality`
   (twenty ship; generic-objects ships no recipes), graduated
-  `Offstage` / `MechanicalMovement` to `lib/` and the composition-only
+  `Offstage` and the clock's movement to `lib/` and the composition-only
   classes to `platform/thing/`; **capability packs** (2026-08-28,
   MR !205) made a pack able to ship `src/` — the class-source table,
   file-URL imports, the server's `exports` map as the pack import

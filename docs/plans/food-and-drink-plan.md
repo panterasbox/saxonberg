@@ -2804,6 +2804,38 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 | ~~review R24, R25~~ | done | ~3 h 30 min | measured at load 15–30: server `tsc` 8 min twice, twelve packs' vitest 22 min one after another, a boot 14 min 21 s, the census 3 min; a wire session that meets `which …?` twice hangs until its socket closes, so name things by id in a probe |
 
+### Master merged: wearables (2026-12-28)
+
+```
+master 9359eccfd9..c1b801781b: brings feet, sizes and shoes (Footing, SizeChart, Inheritance, hazards underfoot), clocks (drift and winding apart; alarm, timer,
+  stopwatch), house-rule subjects declared by their judge, traces of a day's sleep, `buy --size`, `order boots`; no client source, no wire harness but one scaffold read
+  · drive: touched 4, 9 (the matcher claims for a job of several), 19 to 23 (who a body is born: a staged copy is seeded by its line), 24 (`eat 3 olives` is
+    the eater's now), 27, 34 (the setting is read as a subject), 30, 31 (the grocer's counter and Stock), 35 (sleep keeps its runs), 36 (all of it over a restart).
+    Untouched: the rest go through cooking, heat and the palate's sums, which neither side of the merge moved
+  · walk: untouched (no file under packages/client changed); station e lays a table, which step 27 reads on the wire
+  · suite: re-runs at its next moment, not now · cost: about 45 min of drive steps
+```
+
+**The ceilings**, each what the merged tree measures; the most it may be is the base plus both approved changes:
+
+| gate | base | here | there | most | measured |
+|---|---|---|---|---|---|
+| subcommand-words | 70 | +1 | +2 | 73 | 73 |
+| material-classes | 6987 | −889 | +13 (`gravel`) | 6111 | **6105**: granite has a kind now, which says six of gravel's thirteen |
+| row-repeats, idea | 1742 | −20 | −17 | 1705 | 1705 |
+| mixin-shadows · mass · restrooms · act-nulls · api-gates | 50 · 183 · 144 · 160 · 1527 | 0 | −2 · −1 · −1 · −1 · −1 | 48 · 182 · 143 · 159 · 1526 | the same |
+| boundary-roles · characterization · wire-content | 52 · 7 · 145 | +2 · +1 · +2 | 0 | 54 · 8 · 147 | the same |
+| lib-statics · silent-catch · species-classes · reason-rows · unnameable · subject folders · pure repeats | 326 · 958 · 484 · 955 · 68 · 288 · 45 | −1 · −1 · −1 · −2 · −1 · −25 · −1 | 0 | 325 · 957 · 483 · 953 · 67 · 263 · 44 | the same |
+| controller-decisions | 487 | 0 | −1 | 486 | 486, after a fix: it read **488** |
+| folders over 25 | 0 | 0 | 0 | 0 | 0, after a fix: it read **1** |
+
+- *controller-decisions*: two were ours and red before the merge (R26's counts in `EatController`). What a count of a thing means is the eater's: `Eating.askFor` reads one of a thing as that thing, and refuses a count of what is in a bowl.
+- *folders*: each side put a row in `/stuff/thing`, and the two made twenty-six. Ours moved, to `/stuff/thing/items/frozen-food`.
+- *The species goldens*, compared field by field against the base and both sides: every change is one side's or the other's. The ox alone has both: horns and hooves, and 4.9 kg of horn off a carcass.
+
+**Where the two builds met and neither was wrong alone:** `Thermal.settled()` (ours, public) and Battery's private `settled(…)` (theirs) were one name on any body with both, so awaiting the first would have run the second. Battery's is
+`chargeThen` now. A job of several (`enoughFor`: four shoes) claims for the rest by the same rules as for the first: what the maker may draw on, the count they said, the set of solids that pours.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |

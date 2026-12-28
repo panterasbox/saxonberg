@@ -1,16 +1,14 @@
 /**
  * Watch — the drifting pocket watch. Reading is null with the lid shut;
- * open, it shows `setTo + running-elapsed * rate`, so it runs a touch
- * slow and drifts off true time. The mainspring `Reserve` depletes
- * against game-time: drained, the hands freeze at the stop-time; wound,
+ * open, it shows what it was set to and what its movement has made of the
+ * time since (`ClockDrifting.test.ts`). Its winding runs down
+ * against game-time: spent, the hands freeze at the stop-time; wound,
  * the watch resumes.
  */
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Watch from '../Watch';
-import { Reserve, type Reserved } from '../../../lib/reserve/Reserved';
-import { Quantity } from '../../../lib/quantity';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../../lib/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -37,13 +35,12 @@ describe('Watch', () => {
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
-  it('composes Sealable, MechanicalMovement (Timekeeping + Reserved), Detailed', () => {
+  it('keeps its own time (so it tells one), is wound, has a lid and details', () => {
     const w = watch();
     expect(MixinApi.isSealable(w as never)).toBe(true);
-    expect(MixinApi.hasMixin(w as never, Mixins.MechanicalMovement)).toBe(true);
-    // MechanicalMovement folds in the read + reserve capabilities.
+    expect(MixinApi.isClockDrifting(w)).toBe(true);
+    expect(MixinApi.isWindable(w)).toBe(true);
     expect(MixinApi.isTimekeeping(w as never)).toBe(true);
-    expect(MixinApi.hasMixin(w as never, Mixins.Reserved)).toBe(true);
     expect(MixinApi.hasMixin(w as never, Mixins.Detailed)).toBe(true);
   });
 
@@ -60,44 +57,35 @@ describe('Watch', () => {
     const w = watch();
     w.open();
     w.setTime(600); // set to 10:00 at t0
+    w.wearError = 432; // half a percent of a day
+    w.setCondition(0);
     tick(12000); // 200 game-minutes elapse
-    const reading = w.currentReading();
-    // rate 0.995 → advances 199 min not 200, so it reads 13:19 not 13:20.
-    expect(reading?.minutes).toBe(600 + 199);
-    expect(reading?.minutes).toBeLessThan(600 + 200);
+    // It advances 199 minutes, not 200, so it reads 13:19 and not 13:20.
+    expect(w.currentReading()?.minutes).toBe(600 + 199);
   });
 
-  it('freezes at its stop-time when the mainspring drains, and resumes on wind', () => {
+  it('freezes at its stop-time when it has run down, and resumes on wind', () => {
     const w = watch();
     w.open();
-    // Small mainspring: 600 game-seconds of run capacity.
-    (w as unknown as Reserved).setReserve(
-      new Reserve(
-        'mainspring',
-        Quantity.of(600, 's'),
-        Quantity.of(600, 's'),
-        'mechanical',
-        'stopped',
-      ),
-    );
+    w.setWindingRunsS(600);
     w.setTime(600); // 10:00
 
-    tick(300); // runs 300s → 5 min * 0.995
+    tick(300); // runs 300s → 5 min
     const running = w.currentReading();
-    expect(running?.minutes).toBe(600 + Math.floor((300 * 0.995) / 60)); // 604
+    expect(running?.minutes).toBe(605);
 
     tick(600); // only 300s of spring left → floors here
     const stopped = w.currentReading();
-    expect(w.mainspringRemaining()).toBe(0);
-    // Full 600s consumed (300 + 300) → advanced ~9 min.
-    expect(stopped?.minutes).toBe(600 + Math.floor((600 * 0.995) / 60)); // 609
+    expect(w.runLeftS()).toBe(0);
+    // Full 600s consumed (300 + 300) → advanced ten minutes.
+    expect(stopped?.minutes).toBe(610);
 
     tick(3000); // more game-time, but the spring is dead
     const frozen = w.currentReading();
     expect(frozen?.minutes).toBe(stopped?.minutes); // held at stop-time
 
-    w.wind(); // refill the mainspring
-    expect(w.mainspringRemaining()).toBe(600);
+    w.wind(); // wind it full
+    expect(w.runLeftS()).toBe(600);
     tick(300); // ticks again from where it stopped
     const resumed = w.currentReading();
     expect(resumed?.minutes).toBeGreaterThan(frozen?.minutes ?? 0);

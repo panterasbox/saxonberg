@@ -46,6 +46,15 @@ settings are its projection. Today nothing reads a law document at all.
   case and striking code (access-act/6.3).
 - **House rules** (house-rules-act/1.3, /0.2): a moderation act may cite a house rule; house rules are public even
   in a home.
+- **Writing them in the game**: a house-rules document can only be authored in a pack; nobody who holds a place can
+  write or change its rules from inside the game.
+- **Telling a guest**: a rule a place keeps (*shoes off at the door*) is on file and in the place's prose if its author
+  put it there; nothing says it to somebody coming in (harm-act/1.3's *anyone reads it beforehand*, for house rules).
+- **Negligence is not a crime** (harm-act/0.3; owner, 2026-12-27: *"leave the glass for the law build"*): since
+  wearables !933 a cut on glass somebody dropped is on the record of harm in their name, unconsented, and the record's
+  one rule reads every unconsented harm to a person as a **crime**. The record needs degrees — crime, negligence,
+  privilege — and this and the bouncer below are the same gap. Until then a dropped bottle that cuts someone counts as
+  the dropper's crime, so it wants settling before alpha.
 - **Harm** (harm-act/1.3, /3.6, /0.4): a place declares its rule on violence and anyone reads it beforehand;
   **privilege** — reasonable force to remove one told to leave reads as no crime (today Dave's throw-out is his
   crime); a person reads the harms done to them and by them.

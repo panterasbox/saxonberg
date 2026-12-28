@@ -1,0 +1,12 @@
+# calm — a reading channel: how steady your own mind is, of a hundred. It is the
+# wearer's own and nobody else's; anybody else has your face to go by.
+class: /platform/idea/reading/BodyReading
+data:
+  channel: calm
+  scope: [subject]
+  instrument: vitals
+  instrumentNoun: a watch that reads the body
+  improves: >-
+    whether you are fit for close work, a fight, or a hard conversation
+  stakes: >-
+    a nerve you did not know was going

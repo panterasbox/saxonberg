@@ -38,6 +38,7 @@ import type { Containable } from '../spatial/Containable';
 import type { Container } from '../spatial/Container';
 import { PlacementOffers } from '../spatial/PlacementOffers';
 import { PerceptionApi } from '../../api/perception';
+import { SpeciesApi } from '../../api/species';
 import type { MarkupAugmenter } from '../../api/mml';
 import {
   SubscriptionApi,
@@ -409,9 +410,13 @@ export function SlottedMixin<TBase extends MixinConstructor<Stuff>>(
       // slottable, so a ration put in the handcart took its bed (the drive,
       // step 18). Only a body that takes postures is offered one here.
       const postured = MixinApi.isPosed(item);
+      const plan = SpeciesApi.tryGetBodyPlanPath(host) ?? '';
       for (const name of this.getSlotNames()) {
         if (this.isSlotFull(name)) continue;
         if (!postured && (this.getSlotSpec(name)?.postures?.length ?? 0) > 0) continue;
+        // Tack goes on by the slots it claims on this body; what claims none
+        // (a horseshoe) is nailed on, never put there.
+        if (beast && MixinApi.isWearable(item) && !item.getSlotClaim(plan).includes(name)) continue;
         if (this.canOccupy(item, name)) return name;
       }
       return null;

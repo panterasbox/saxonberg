@@ -204,10 +204,10 @@ export function DiningMixin<
       if (at !== null) return { ok: false, reason: 'already-eating', facts: { what: at.noun } };
       const asked = await this.askFor(food, opts.much);
       if (!asked.ok) return asked;
-      const { helping } = asked;
+      const { helping, much } = asked;
       // ⭐ …unless they said how much: all of that goes in, or none of it.
-      const firstBite = opts.much ? helping.facts.litres : helping.facts.litres / helping.bites();
-      const meal = this.roomFor('solid') >= firstBite - 1e-9 ? this.sitDownTo(helping, opts) : null;
+      const firstBite = much ? helping.facts.litres : helping.facts.litres / helping.bites();
+      const meal = this.roomFor('solid') >= firstBite - 1e-9 ? this.sitDownTo(helping, { ...opts, much }) : null;
       if (meal === null) return super.eat(food, utensils, opts);
       const eaten = await this.partake(helping, utensils, opts, false);
       return eaten.ok ? { ...eaten, meal } : eaten;

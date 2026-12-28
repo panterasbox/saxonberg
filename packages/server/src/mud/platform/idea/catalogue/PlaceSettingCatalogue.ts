@@ -12,7 +12,7 @@ import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { ActRefusal } from '../../../lib/craft/ActPlan';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import { PlaceSetting, type SettingPiece } from '../../../lib/craft/PlaceSetting';
+import { PlaceSetting, TABLE_SETTING, type SettingPiece } from '../../../lib/craft/PlaceSetting';
 import { Placements } from '../../../lib/spatial/Placement';
 import { GrammarApi } from '../../../api/grammar';
 import { MixinApi } from '../../../api/mixin';
@@ -87,17 +87,9 @@ export default class PlaceSettingCatalogue extends DocumentCatalogue<PlaceSettin
       import('../../../lib/place/Location'),
       import('../../../lib/cleanliness/Commons'),
     ]);
-    const word = place instanceof Location ? await new Commons(place).setting() : null;
-    if (word !== null) {
-      const [found] = await this.byWord(word);
-      if (found) return found.value;
-      const { DiagnosticApi } = await import('../../../api/diagnostics');
-      await DiagnosticApi.record({
-        path: place?.getTemplatePath() ?? surface.stuffId,
-        severity: 'warning',
-        message: `the house rules here lay a table as '${word}', and no setting goes by that; it is laid plain`,
-      });
-    }
-    return this.ensure(PLAIN);
+    // A word no setting goes by has been said already, where the rule's author reads.
+    const word = place instanceof Location ? await new Commons(place).rule(TABLE_SETTING) : null;
+    const [ruled] = word === null ? [] : await this.byWord(word);
+    return ruled?.value ?? this.ensure(PLAIN);
   }
 }

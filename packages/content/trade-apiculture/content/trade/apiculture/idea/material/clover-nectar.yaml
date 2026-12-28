@@ -14,7 +14,7 @@ data:
   # Three fifths water or so, and it freezes as that does.
   meltingPoint: 273
   latentHeatOfFusion: 200000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/living/floral, strength: 100 }]
   tastes: [{ type: sweet, amount: 200 }]
   name: clover nectar

@@ -1,0 +1,4 @@
+# `calendar add … --remind` on a calendar that is not a person's: it has nobody to remind.
+facts: {}
+says: "Only your own calendar can remind you."
+topic: act.deed

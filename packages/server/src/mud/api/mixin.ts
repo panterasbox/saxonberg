@@ -50,7 +50,6 @@ import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
 import type { Forums } from '../lib/forum/Forums';
 import type { CalendarKeeping } from '../lib/calendar/Calendar';
-import type { CalendarAppSurface } from '../lib/calendar/CalendarApp';
 import type { Prescription } from '../lib/vitals/Prescription';
 import type { Named } from '../lib/description/Named';
 import type { Gendered } from '../lib/character/Gendered';
@@ -78,6 +77,10 @@ import type { Lockable } from '../lib/boundary/Lockable';
 import type { Foldable } from '../lib/slot/Foldable';
 import type { Tearable } from '../lib/material/Tearable';
 import type { Timekeeping } from '../lib/time/Timekeeping';
+import type { ClockDrifting } from '../lib/time/ClockDrifting';
+import type { Windable } from '../lib/time/Windable';
+import type { Reminding } from '../lib/time/Reminding';
+import type { Stopwatch } from '../lib/time/Stopwatch';
 import type { CartesianCoordinates } from '../lib/place/CartesianCoordinates';
 import type { SphericalCoordinates } from '../lib/place/SphericalCoordinates';
 import type { AroundSaveHook } from '../lib/persistence/AroundSaveHook';
@@ -140,6 +143,7 @@ import type { Dietary } from '../lib/metabolism/Dietary';
 import type { Dining } from '../lib/metabolism/Dining';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
+import type { Footing } from '../lib/ground/Footing';
 import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
@@ -656,11 +660,15 @@ export class MixinApi {
    * kernel's {@link MixinRefusals} map answers for a kernel one. A
    * caller with neither should fall back to a usable generic sentence
    * rather than a placeholder — worse copy, never a broken verb.
+   *
+   * `verb` is the verb that wanted it, for a mixin whose sentence depends on
+   * what was asked of it.
    */
-  public static refusalFor(name: string): string | undefined {
+  public static refusalFor(name: string, verb?: string): string | undefined {
     const declared = MixinApi.#declaredMixins.get(name);
     if (declared?.refusal !== undefined) return declared.refusal;
-    return MixinRefusals[name as MixinName];
+    const own = MixinRefusals[name as MixinName];
+    return typeof own === 'object' ? own[verb ?? ''] : own;
   }
 
   /**
@@ -1276,10 +1284,6 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.Calendar);
   }
 
-  public static isCalendarApp(obj: Stuff): obj is Stuff & CalendarAppSurface {
-    return this.hasMixin(obj, Mixins.CalendarApp);
-  }
-
   public static isPrescription(obj: Stuff): obj is Stuff & Prescription {
     return this.hasMixin(obj, Mixins.Prescription);
   }
@@ -1339,6 +1343,12 @@ export class MixinApi {
   /** Is `obj` a self-resolving trap/hazard (springs at a traverse/interact)? */
   public static isHazard(obj: Stuff): obj is Stuff & Hazard {
     return this.hasMixin(obj, Mixins.Hazard);
+  }
+
+  /** Does `obj` stand on the ground — has it a step to take and a fall to have? */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isFooting(obj: Stuff): obj is Stuff & Footing {
+    return this.hasMixin(obj, Mixins.Footing);
   }
 
   public static isDetailed(obj: Stuff): obj is Stuff & Detailed {
@@ -1412,6 +1422,30 @@ export class MixinApi {
 
   public static isTimekeeping(obj: Stuff): obj is Stuff & Timekeeping {
     return this.hasMixin(obj, Mixins.Timekeeping);
+  }
+
+  /** Keeps its own time, and so goes wrong. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isClockDrifting(obj: Stuff): obj is Stuff & ClockDrifting {
+    return this.hasMixin(obj, Mixins.ClockDrifting);
+  }
+
+  /** Runs down until it is wound. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isWindable(obj: Stuff): obj is Stuff & Windable {
+    return this.hasMixin(obj, Mixins.Windable);
+  }
+
+  /** Goes off when what it was asked for comes due: a span run down, or an hour. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isReminding(obj: Stuff): obj is Stuff & Reminding {
+    return this.hasMixin(obj, Mixins.Reminding);
+  }
+
+  /** Counts up from a start. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isStopwatch(obj: Stuff): obj is Stuff & Stopwatch {
+    return this.hasMixin(obj, Mixins.Stopwatch);
   }
 
   public static isCartesianCoordinates(obj: Stuff): obj is Stuff & CartesianCoordinates {

@@ -33,7 +33,6 @@ import {
   LAW_LOCALS,
   Law,
   LawParameter,
-  NORM_DIMENSIONS,
   NormClause,
   ScheduleEntry,
   TROPE_PAYS,
@@ -41,12 +40,14 @@ import {
   type LawLocal,
   type LawLine,
   type LawRange,
-  type NormDimension,
   type CountingKind,
   type ProvisionRef,
   type TropePays,
 } from '../../../lib/governance/Law';
-import { SOIL_BANDS, type SoilBand } from '../../../lib/cleanliness/Soilable';
+import { NormSubject } from '../../../lib/governance/NormSubject';
+import { HotReloadApi } from '../../../api/hot-reload';
+import { ModuleApi } from '../../../api/module';
+import { SourceTreeApi } from '../../../api/source-tree';
 
 /** The Compact's laws root — the legislature body's `laws:`. */
 const COMPACT_LAWS = '/compact/law';
@@ -69,19 +70,6 @@ const QUANTITY = /^(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?:\s+\S.*|[^\w\s.].*)$/u;
 
 /** The chambers an award may pay in. */
 const AWARD_CHAMBERS: ReadonlySet<string> = new Set(['play', 'make']);
-
-/** The keys a provision's `norm:` block may hold (sanitation D143). */
-const NORM_KEYS: ReadonlySet<string> = new Set([...NORM_DIMENSIONS, 'at']);
-
-/** What a place's house rules expect, on each dimension (sanitation D144). */
-export interface NormAnswer {
-  /** The worst band a user may leave it in, or null where no house rule says. */
-  upkeep: SoilBand | null;
-  /** Whether staff wash there — false where no house rule says. */
-  staffWash: boolean;
-  /** How a table is laid there, by the setting's word, or null where no house rule says. */
-  setting: string | null;
-}
 
 /** What the index holds — the Compact's law, read once. */
 interface LawIndex {
@@ -108,6 +96,12 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
    * {@link forget}.
    */
   private houseNorms = new Map<string, Promise<NormClause[]>>();
+
+  /** The subjects a house rule can speak of, by their word — found on first need, and again once the source has changed. */
+  private subjects = new Map<string, NormSubject<unknown>>();
+
+  /** The read {@link subjects} came of, and the source it was of (its reloads, its packs); `null` when it is to be read. */
+  private subjectsRead: { readonly source: string; readonly done: Promise<void> } | null = null;
 
   /** The Compact's laws root (P29) — the only root this catalogue indexes. */
   public getCompactRoot(): string {
@@ -166,48 +160,45 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   }
 
   /**
-   * ⭐⭐ **What the house rules over a place expect** (sanitation D144) —
-   * the one norm read. `paths` name one place (its premises path first,
-   * then its template path): from the parcel covering the first, and each
-   * `parentParcel` above it, the norms its holder's house rules state at
+   * ⭐⭐ **What the house rules over a place say on one subject** (sanitation
+   * D144) — the one norm read. `paths` name one place (its premises path
+   * first, then its template path): from the parcel covering the first, and
+   * each `parentParcel` above it, the norms its holder's house rules state at
    * `<extent>/law/`. A clause applies when its `at` covers any of `paths`;
-   * on each dimension the longest `at` wins and the nearer parcel stands
-   * before the farther. Two clauses tied on one dimension are said once in
-   * `errors`, and the first in path order stands. Nothing anywhere: no
-   * upkeep expected, no staff wash — the restroom default is the
-   * commons', never the law's.
+   * the longest `at` wins and the nearer parcel stands before the farther.
+   * Two clauses tied are said once in `errors`, and the first in path order
+   * stands. Nothing anywhere: what the subject says silence means.
    *
    * P29 holds: a norm sets no setting, pays nothing and schedules nothing.
    */
-  public async normAt(paths: readonly string[]): Promise<NormAnswer> {
+  public async normAt<T>(subject: NormSubject<T>, paths: readonly string[]): Promise<T> {
+    // The asker's own declaration needs no finding.
+    this.subjects.set(subject.getKey(), subject);
+    const clause = await this.standing(subject.getKey(), paths);
+    const read = clause === null ? undefined : await subject.read(clause.getStated(subject.getKey()));
+    return read === undefined ? subject.getUnstated() : read;
+  }
+
+  /** The clause that stands on `subject` at a place, or null where none speaks of it. */
+  private async standing(subject: string, paths: readonly string[]): Promise<NormClause | null> {
     const first = paths[0];
-    if (first === undefined) return { upkeep: null, staffWash: false, setting: null };
+    if (first === undefined) return null;
     const { ParcelApi } = await import('../../../api/parcel');
     const covers = (at: string): boolean => paths.some((p) => p === at || p.startsWith(`${at}/`));
-    const decided: Partial<Record<NormDimension, NormClause>> = {};
     let record = ParcelApi.coveringParcelOfSync(first);
     const seen = new Set<string>();
     while (record !== null && !seen.has(record.getExtent())) {
       const extent = record.getExtent();
       seen.add(extent);
-      // This parcel's clauses decide a dimension a nearer one left open.
-      const near: Partial<Record<NormDimension, NormClause>> = {};
+      let near: NormClause | null = null;
       for (const clause of await this.normsOf(extent)) {
-        if (!covers(clause.getAt())) continue;
-        for (const d of NORM_DIMENSIONS) {
-          if (decided[d] === undefined && clause.getStates()[d] !== null) near[d] = this.nearer(near[d] ?? null, clause);
-        }
+        if (clause.getStated(subject) !== undefined && covers(clause.getAt())) near = this.nearer(near, clause);
       }
-      Object.assign(decided, near);
-      if (NORM_DIMENSIONS.every((d) => decided[d] !== undefined)) break;
+      if (near !== null) return near;
       const parent = record.getParentParcel();
       record = parent === null ? null : ParcelApi.coveringParcelOfSync(parent);
     }
-    return {
-      upkeep: decided.upkeep?.getStates().upkeep ?? null,
-      staffWash: decided.staffWash?.getStates().staffWash ?? false,
-      setting: decided.setting?.getStates().setting ?? null,
-    };
+    return null;
   }
 
   /** The clause with the longer `at` (an extent's ties were settled when it was read). */
@@ -238,7 +229,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
       .filter((d) => d.getKind() === this.kind && d.getPath().startsWith(`${root}/`))
       .sort((a, b) => a.getPath().localeCompare(b.getPath()));
     const out: NormClause[] = [];
-    // Two clauses at one place on one dimension: said once, the first stands.
+    // Two clauses at one place on one subject: said once, the first stands.
     const stated = new Map<string, NormClause>();
     for (const doc of docs) {
       let norms: readonly NormClause[];
@@ -255,24 +246,97 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         continue;
       }
       for (const clause of norms) {
-        const states = { ...clause.getStates() };
-        for (const d of NORM_DIMENSIONS) {
-          if (states[d] === null) continue;
-          const first = stated.get(`${d} ${clause.getAt()}`);
+        const stands: string[] = [];
+        for (const subject of await this.understood(clause, doc.getPath())) {
+          const first = stated.get(`${subject} ${clause.getAt()}`);
           if (first === undefined) {
-            stated.set(`${d} ${clause.getAt()}`, clause);
+            stated.set(`${subject} ${clause.getAt()}`, clause);
+            stands.push(subject);
             continue;
           }
           await this.diagnose(
             doc.getPath(),
-            `${d} at ${clause.getAt()} is stated by ${first.getCitation()} and again by ${clause.getCitation()}; ${first.getCitation()} stands`,
+            `${subject} at ${clause.getAt()} is stated by ${first.getCitation()} and again by ${clause.getCitation()}; ${first.getCitation()} stands`,
           );
-          states[d] = null;
         }
-        if (NORM_DIMENSIONS.some((d) => states[d] !== null)) out.push(new NormClause(clause.getRef(), states, clause.getAt()));
+        if (stands.length > 0) out.push(clause.only(stands));
       }
     }
     return out;
+  }
+
+  /**
+   * The subjects of `clause` that somebody can judge, their values read by
+   * their own declarations. One nobody declares (a pack this server does not
+   * ship, a word misspelled) and a value its judge cannot read are each said
+   * in `errors` and count for nothing; the rest of the house rules stand.
+   */
+  private async understood(clause: NormClause, path: string): Promise<string[]> {
+    const out: string[] = [];
+    if (clause.getSubjects().length === 0) {
+      await this.findSubjects();
+      await this.diagnose(path, `law ${clause.getCitation()}: norm states none of ${this.subjectWords()}`);
+    }
+    for (const key of clause.getSubjects()) {
+      const subject = await this.subjectOf(key);
+      if (subject === null) {
+        await this.diagnose(
+          path,
+          `law ${clause.getCitation()}: norm: '${key}' is not a dimension a house rule sets (${this.subjectWords()}, at) — nothing is expected of it`,
+        );
+      } else if ((await subject.read(clause.getStated(key))) === undefined) {
+        await this.diagnose(path, `law ${clause.getCitation()}: norm ${key} ${subject.getLegal()} — it says nothing of ${key} until it is fixed`);
+      } else {
+        out.push(key);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The subject `key` names, or null when nobody declares it. ⭐ Found where
+   * it is declared — the kernel's source and every discovered pack's — never
+   * by what happens to have loaded. A word nobody declares stays unknown until
+   * the source changes: a pack that arrives later brings its subjects, and a
+   * law written again reads nothing it has read.
+   */
+  private async subjectOf(key: string): Promise<NormSubject<unknown> | null> {
+    if (!this.subjects.has(key)) await this.findSubjects();
+    return this.subjects.get(key) ?? null;
+  }
+
+  /** A pack was installed: the next word not known is looked for in the source again. */
+  public forgetSubjects(): void {
+    this.subjectsRead = null;
+  }
+
+  /** {@link subjects}, as the source declares them now: read once, and again only when it has changed. */
+  private findSubjects(): Promise<void> {
+    const source = [HotReloadApi.generation(), ...ModuleApi.packSources().map((p) => p.dir)].join();
+    if (this.subjectsRead?.source !== source) {
+      const read = { source, done: this.readSubjects() };
+      this.subjectsRead = read;
+      read.done.catch(() => {
+        // @quiet the asker awaiting it sees the failure; this only forgets it.
+        if (this.subjectsRead === read) this.subjectsRead = null;
+      });
+    }
+    return this.subjectsRead!.done;
+  }
+
+  /** Read the declared subjects off the source, the first in path order standing for a word declared twice. */
+  private async readSubjects(): Promise<void> {
+    const found = new Map<string, NormSubject<unknown>>();
+    for (const { value, module } of await SourceTreeApi.declared<NormSubject<unknown>>(NormSubject)) {
+      if (!found.has(value.getKey())) found.set(value.getKey(), value);
+      else await this.diagnose(module, `the house-rule subject '${value.getKey()}' is declared twice; the first in path order stands`);
+    }
+    this.subjects = found;
+  }
+
+  /** The subjects that exist, in words. */
+  private subjectWords(): string {
+    return [...this.subjects.keys()].sort().join(', ');
   }
 
   /**
@@ -524,11 +588,13 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   }
 
   /**
-   * `norm: { upkeep?, staffWash?, at? }` (sanitation D143) — only on a
+   * `norm: { <subject>: <value>, …, at? }` (sanitation D143) — only on a
    * provision whose `enforcement` is `norm` (an expectation, never a wall),
    * of a proprietary instrument (house rules), and never reaching past the
    * holder's extent (house-rules-act/1.2): the path before `/law/`. `at`
-   * omitted is the whole extent.
+   * omitted is the whole extent. What a subject is, and what may be written
+   * under it, is its judge's and is asked as the house rules are read
+   * ({@link understood}).
    */
   private normOf(
     raw: unknown,
@@ -539,25 +605,16 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     bad: (why: string) => never,
   ): NormClause {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('norm must be a map');
-    const n = raw as Record<string, unknown>;
-    for (const key of Object.keys(n)) {
-      if (!NORM_KEYS.has(key)) bad(`norm: '${key}' is not a dimension a house rule sets (${[...NORM_KEYS].join(', ')})`);
-    }
+    const { at: where, ...states } = raw as Record<string, unknown>;
     if (enforcement !== 'norm') bad('a norm is stated with enforcement: norm');
     if ((enactment as { process?: unknown } | null)?.process !== 'proprietary') bad('a norm is a house rule: enactment.process must be proprietary');
     const cut = path.indexOf('/law/');
     if (cut <= 0) bad('a norm stands in house rules at <extent>/law/');
     const extent = path.slice(0, cut);
-    const upkeep = n.upkeep === undefined ? null : (SOIL_BANDS.find((b) => b === n.upkeep) ?? null);
-    if (n.upkeep !== undefined && upkeep === null) bad(`norm upkeep is one of ${SOIL_BANDS.join(' · ')}`);
-    if (n.staffWash !== undefined && typeof n.staffWash !== 'boolean') bad('norm staffWash is true or false');
-    if (n.setting !== undefined && (typeof n.setting !== 'string' || !SLUG.test(n.setting))) bad('norm setting is the word of a place setting');
-    if (upkeep === null && n.staffWash === undefined && n.setting === undefined) bad('norm states neither upkeep nor staffWash nor setting');
-    if (n.at !== undefined && (typeof n.at !== 'string' || !n.at.startsWith('/'))) bad('norm at must be an absolute path');
-    const at = (n.at as string | undefined) ?? extent;
+    if (where !== undefined && (typeof where !== 'string' || !where.startsWith('/'))) bad('norm at must be an absolute path');
+    const at = (where as string | undefined) ?? extent;
     if (at !== extent && !at.startsWith(`${extent}/`)) bad(`norm at ${at} reaches past the holder's extent ${extent}`);
-    const staffWash = (n.staffWash as boolean | undefined) ?? null;
-    return new NormClause(ref, { upkeep, staffWash, setting: (n.setting as string | undefined) ?? null }, at);
+    return new NormClause(ref, states, at);
   }
 
   /** A non-negative number, or null when absent. */

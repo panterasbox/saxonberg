@@ -1207,7 +1207,7 @@ point has counted what is in it (the sea, a bought brine); a metal, a glass, and
 beer, wash, wine, soda), its latent heat by its share of water, and what it sets as. Milk sets near 272.7 K, juice a little under
 it, wine near 268.6.
 
-- **One frozen thing for all of them**, `/stuff/thing/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
+- **One frozen thing for all of them**, `/stuff/thing/items/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
   `Provision`), named as it sets by what it is made of: *a block of frozen milk*. A material whose frozen form is a thing of
   its own names that row instead (ice cream), so ⭐ a sorbet is two rows and no code: the syrup, and what it sets as.
 - **The grain is the hand's, for a food meant to be eaten set** (one with a row of its own): `stir` while it is setting stamps

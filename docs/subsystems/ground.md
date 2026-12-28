@@ -474,9 +474,8 @@ kinds, strewing, the sweep, the byre's stalls (the one calendar accrual),
 pests derived from debris. An earth floor refuses the scrub in words. See
 [cleanliness.md](./cleanliness.md).
 
----
+## The ground on the foot
 
-- **2026-10-18 (storage-and-ice, MR !378).** The floor support protocol
-  (`bears` / `supportIsSlotted` / `giveWay` …), `WaterSurface` as the
-  pool's default floor, the eleventh kind `ice`, and the per-area snow
-  seam on the ice sheet.
+What a floor does to whoever crosses it on their own feet — the sole it wears, the foot it rubs, chills or fouls,
+the hoof it takes horn from — is `Footing.tread`, on `Floor.roughness()`, `isIcyUnderfoot()` and
+`foulBareFeetOf()`: [footing.md](./footing.md).

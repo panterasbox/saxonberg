@@ -5,6 +5,7 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.84
   name: Agnes Corrie
   keywords: [agnes, corrie, master, skipper, captain]
   pronouns: she

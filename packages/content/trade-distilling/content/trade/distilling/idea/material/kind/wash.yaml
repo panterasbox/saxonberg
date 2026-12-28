@@ -9,7 +9,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 309000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   # Thin, and nearly all water a microbe can use.
   waterActivity: 0.98
   density: 1010

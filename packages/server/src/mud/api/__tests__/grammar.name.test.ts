@@ -18,7 +18,9 @@ const QUAYS = [
 
 describe('GrammarApi.nameAmong', () => {
   it('⚠ the class keeps its own `name` — a static `name` shadowed Function.prototype.name and broke `eval`\'s Api binding', () => {
-    expect(GrammarApi.name).toBe('GrammarApi');
+    // The build may put one `_` before a decorated class that names itself, as
+    // it does to `StuffApi`; `eval` binds that (`EvalScript`). Nothing else.
+    expect(GrammarApi.name).toMatch(/^_?GrammarApi$/);
   });
 
   it('names one by its whole keyword, case and a leading article aside', () => {

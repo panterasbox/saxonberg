@@ -1,5 +1,5 @@
 # Calendar — the personal calendar app, installed on the person by the
-# default loadout. The entries live on the person, not here.
+# default loadout. It keeps their entries and follows while it is installed.
 class: /platform/idea/CalendarApp
 data:
   appName: Calendar

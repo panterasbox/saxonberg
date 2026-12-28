@@ -462,6 +462,7 @@ describe('⚠⚠ the spoiler gate DELETES, it does not flag', () => {
 describe('⚠⚠ every equip view has something that affords it', () => {
   const EQUIP_VIEWS = [
     'platform/cmd/inventory/wearing/wear.yaml',
+    'platform/cmd/inventory/wearing/remove-carefully.yaml',
     'platform/cmd/inventory/wearing/remove.yaml',
     'platform/cmd/inventory/wearing/wield.yaml',
     'platform/cmd/inventory/wearing/unwield.yaml',
@@ -469,7 +470,7 @@ describe('⚠⚠ every equip view has something that affords it', () => {
     'platform/cmd/inventory/wearing/unequip.yaml',
   ] as const;
 
-  it('WearableMixin and WieldableMixin between them contribute all six', () => {
+  it('WearableMixin and WieldableMixin between them contribute them all', () => {
     const contributed = new Set<string>();
     for (const m of [WearableMixin, WieldableMixin]) {
       const host = m(

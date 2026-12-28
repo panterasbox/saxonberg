@@ -20,8 +20,6 @@
  * sits, and an id is never reused.
  */
 
-import type { SoilBand } from '../cleanliness/Soilable';
-
 /** How often a scheduled trope pays its chooser (standing-mint Part 14). */
 export type TropePays = 'every' | 'once' | 'once-per-other';
 
@@ -354,37 +352,24 @@ export class CountingMethod {
   }
 }
 
-/** What a house rule can speak to, one dimension at a time. */
-export const NORM_DIMENSIONS = ['upkeep', 'staffWash', 'setting'] as const;
-export type NormDimension = (typeof NORM_DIMENSIONS)[number];
-
-/** What one norm says on each; null where it says nothing. */
-export interface NormStates {
-  /** The worst band a user may leave the place in. */
-  upkeep: SoilBand | null;
-  /** Whether staff wash. */
-  staffWash: boolean | null;
-  /** How a table is laid there: the word of a place setting. */
-  setting: string | null;
-}
-
 /**
  * ⭐ A NORM — what a holder's house rule expects of the people who use a
- * place it covers (sanitation D143; requirements pattern 2): the worst
- * soil band a user may leave it in (`upkeep`), whether the staff of a
- * Business operating there wash (`staffWash`), and how a table is laid there
- * when nobody says (`setting`, food-and-drink D62). Read from a provision's
- * `norm:` block on a proprietary instrument whose `enforcement` is `norm`.
+ * place it covers (sanitation D143; requirements pattern 2): one or more
+ * subjects, each a word and the plain value stated under it. Read from a
+ * provision's `norm:` block on a proprietary instrument whose `enforcement`
+ * is `norm`.
  *
- * ⭐⭐ Never a refusal: the commons beats read it (`soil`, `tidy`), so the
- * same unflushed bowl is a trope in the lounge and nothing in the Sump.
- * `at` is where it applies — the instrument's whole extent when the
- * provision names no place.
+ * ⭐⭐ The law does not know what a subject means. Whoever can judge one
+ * declares it (`NormSubject`) and reads its value; here it is a word.
+ *
+ * ⭐⭐ Never a refusal: the beats read it, so the same act is a trope in one
+ * house and nothing in the next. `at` is where it applies — the instrument's
+ * whole extent when the provision names no place.
  */
 export class NormClause {
   constructor(
     private readonly _ref: ProvisionRef,
-    private readonly _states: NormStates,
+    private readonly _states: Readonly<Record<string, unknown>>,
     private readonly _at: string,
   ) {}
 
@@ -398,9 +383,19 @@ export class NormClause {
     return this._ref;
   }
 
-  /** What it says on each dimension; null where it says nothing. */
-  getStates(): NormStates {
-    return this._states;
+  /** The subjects it speaks to, in the order written. */
+  getSubjects(): string[] {
+    return Object.keys(this._states);
+  }
+
+  /** What it says on a subject, as written; undefined when it says nothing of it. */
+  getStated(subject: string): unknown {
+    return Object.hasOwn(this._states, subject) ? this._states[subject] : undefined;
+  }
+
+  /** The same clause saying only these of the things it says. */
+  only(subjects: readonly string[]): NormClause {
+    return new NormClause(this._ref, Object.fromEntries(Object.entries(this._states).filter(([s]) => subjects.includes(s))), this._at);
   }
 
   /** The path it covers, and everything under it. */

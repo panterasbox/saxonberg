@@ -9,7 +9,7 @@ data:
   # It freezes as its water does, at that share of what water gives up.
   meltingPoint: 273
   latentHeatOfFusion: 302000
-  castTemplate: /stuff/thing/frozen-food
+  castTemplate: /stuff/thing/items/frozen-food
   # A tenth sugar hardly ties up any of the water: everything grows in it.
   waterActivity: 0.985
   nutrients: ["water", "sugar"]

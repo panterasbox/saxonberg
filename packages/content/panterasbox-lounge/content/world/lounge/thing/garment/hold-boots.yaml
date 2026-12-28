@@ -1,5 +1,5 @@
 # Tolla's boots (daves-bar-slate § 8, her work clothes) — the hold's cut of
-# a stout leather boot.
+# a stout leather boot, made on a last of her own foot.
 extends: /stuff/thing/armor/leather-boots
 data:
   shortDescription: pair of hold boots
@@ -7,3 +7,7 @@ data:
   longDescription: >-
     Low, broad boots of thick leather with hobnailed soles and a stiff toe,
     the cut the cutters of the holds wear underground.
+  # Cut to one dwarf's foot, so they are no size: hers.
+  cutToBodyPlan: /stuff/idea/species/BodyPlan/biped
+  cutToFoot: 0.2
+  cutForSpecies: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus

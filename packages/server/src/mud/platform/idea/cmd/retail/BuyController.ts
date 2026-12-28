@@ -1,5 +1,5 @@
 /**
- * BuyController — `buy <thing> [<count>]`.
+ * BuyController — `buy <thing> [<count>] [--size <size>]`.
  *
  * ⭐ `buy` speaks ONE protocol (`ForSaleMixin`): the thing
  * in front of you that has something for sale. The view binds it; the
@@ -38,6 +38,8 @@ interface BuyModel extends CommandModel {
   thing: string;
   /** `buy flour 2` — how many; the raw word (a positional number binds as text). */
   count?: string | number;
+  /** `--size 4` — the size asked for, as typed. */
+  size?: string;
 }
 
 export default class BuyController extends CommandController<BuyModel> {
@@ -75,6 +77,7 @@ export default class BuyController extends CommandController<BuyModel> {
       buyer: giver,
       word: model.thing,
       count,
+      ...(model.size ? { size: String(model.size) } : {}),
       ask: interactive ? (question: string) => interactive.promptText(question) : null,
     });
     if (out.ok) {

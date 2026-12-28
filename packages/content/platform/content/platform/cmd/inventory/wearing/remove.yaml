@@ -1,10 +1,14 @@
 # The precise act: take ONE worn thing off. `unequip` strips the lot.
+# `remove <item> carefully` is remove-carefully.yaml, tried first. This one
+# takes a name and nothing after it, so a word left over is the rest of the
+# name, and the line is told to quote it, as `wear` and `drop` are.
 verbs: [remove]
 category: inventory
 controller: /platform/idea/cmd/inventory/wearing/RemoveController
 description: "Take off a worn item"
 help: |
-  Take off something you are wearing.
+  Take off something you are wearing. A name with a space in it is
+  quoted: `remove "canvas shoes"`.
 
   ⭐ It takes as long to get out of as it took to get into, which is
   worth remembering before you go into deep water in mail.
@@ -23,6 +27,11 @@ help: |
   look in and reach into if it is open (`close` it), and taking from it
   is taking. A body with no hands (a mule) sets it down. In a fight,
   taking off a pack costs the switch's beats.
+examples:
+  - cmd: remove "canvas shoes"
+    note: A name of more than one word
+  - cmd: remove gloves carefully
+    note: Slower, and your hands stay clean
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -36,8 +45,3 @@ args:
     requires: WearableMixin
     validators:
       - /lib/command/validators/mustBeInInventory
-  # ⭐ The MANNER of taking it off (cleanliness D5): `carefully` peels a
-  # dirty thing off by its inside, slower, and keeps your hands clean.
-  - name: manner
-    type: string
-    required: false

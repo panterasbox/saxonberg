@@ -1,0 +1,10 @@
+# A two-piece shoe — for a cloven hoof, whose two toes spread as it takes the
+# weight: one half to each, so neither is held. An ox's, and a satyr's.
+extends: /trade/smithing/thing/horseshoe/horseshoe
+data:
+  shortDescription: two-piece shoe
+  keywords: ["two-piece shoe", "ox shoe", halves, shoe]
+  longDescription: >-
+    Two thin comma-shaped plates of iron, a mirrored pair, each with five nail
+    holes along its outer edge and none along the inner.
+  goesOn: cloven-hoof

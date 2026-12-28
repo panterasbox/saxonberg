@@ -1,0 +1,8 @@
+# One step down where the floor looks level.
+extends: /stuff/thing/kind/footing
+data:
+  shortDescription: step down
+  keywords: [step, drop, edge]
+  longDescription: The floor drops by one low step here, in the same stone as the rest.
+  mass: 150
+  difficulty: 0.75

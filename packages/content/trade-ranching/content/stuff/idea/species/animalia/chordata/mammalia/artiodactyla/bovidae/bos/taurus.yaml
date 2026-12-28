@@ -55,6 +55,11 @@ data:
   body:
     add:
       - { module: /species-and-names/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      # A cloven hoof at the end of each leg: an ox is shod in two halves.
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearRight.hoof], at: body.leg.rearRight }
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
     heartRate: { baseline: 65, survivableMin: 35, survivableMax: 160 }

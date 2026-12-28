@@ -938,7 +938,7 @@ export class BulkableLogic extends ApiLogic {
 
 /**
  * ⭐ A receiver that could not survive a pour (ceramics S13). A melting one
- * slumps into its material's broken form where it stood; a burning one
+ * slumps into its material's cast form where it stood; a burning one
  * catches — through its own `light` when it is fuel, else it chars away.
  * Fire-and-forget: the transfer is synchronous and the clone is not.
  */
@@ -949,7 +949,7 @@ function loseReceiver(receiver: Stuff, how: 'melts' | 'burns'): void {
   }
   const mat = MixinApi.isTangible(receiver) ? receiver.getMaterial() : null;
   const massKg = MixinApi.isTangible(receiver) ? receiver.getMass().rawValue() : 0;
-  const row = how === 'melts' && mat !== null && MixinApi.hasSolidity(mat) ? mat.getBrokenTemplate() : '';
+  const row = how === 'melts' && mat !== null && MixinApi.hasFusion(mat) ? mat.getCastTemplate() : '';
   const where = MixinApi.isContainable(receiver) ? receiver.getContainer() : null;
   // Gone NOW — the pour is on the floor in the same breath.
   StuffApi.destruct(receiver);

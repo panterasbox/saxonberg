@@ -53,6 +53,7 @@ declareFile({
     'trade-tanning',
     'trade-tailoring',
     'trade-shopkeeping',
+    'trade-rubber',
     'generic-objects',
     'base-library',
     'test-fixtures',
@@ -65,7 +66,9 @@ const STORE = '/world/terminus/city/general-store/shop-floor';
 const SHED = '/world/terminus/hills/rejection/place/provisioning';
 const SMELTER = '/world/terminus/hills/rejection/place/smelter';
 const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
-const COBBLER = '/world/terminus/city/mayfield-row/cobbler/place/shop';
+const COBBLER = '/world/testbed/cobbler/place/shop';
+/** The testbed shop, which sells the boots. */
+const BOOT_SHOP = '/world/testbed/building/place/shop';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
@@ -107,16 +110,24 @@ async function examine(s: Session, keyword: string): Promise<string> {
 
 /**
  * ⭐ The founder holds every office but sits on NO committee (wizard-axis
- * D13): seated on the three whose ground this drive stages on — its
- * `eval --parcel /world/terminus` reaches into the smithy (Hearthworks),
- * the smelter (Rejection) and the cobbler (Terminus), and `clone` asks
+ * D13): seated on the four whose ground this drive stages on — its
+ * `eval --parcel` reaches into the smithy (Hearthworks),
+ * the smelter (Rejection) and the cobbler (the testbed), and `clone` asks
  * title over the glowcap row's path (Rejection's).
  */
 const FOUNDER_SEATS = [
   '/world/terminus',
   '/world/terminus/city/hearthworks',
   '/world/terminus/hills/rejection',
+  '/world/testbed',
 ];
+
+/** The pair of boots a player carries, by id: the cobbler has others on her shelves. */
+async function ownBoots(s: Session): Promise<string> {
+  const [row] = (await s.query('me:i:boots', { fields: 'ref' })) as Array<{ stuffId: string }>;
+  expect(row, 'the player has a pair of boots').toBeTruthy();
+  return `#${row!.stuffId}`;
+}
 
 /** Into the ROOM, by the founder, who holds the title. */
 async function cloneHere(where: string, path: string, count = 1): Promise<void> {
@@ -130,7 +141,7 @@ async function cloneHere(where: string, path: string, count = 1): Promise<void> 
 
 /**
  * Setup by a wizard: run `code` against the thing called `keyword` lying in
- * `where`, governed by the realm's parcel (writes are real). The thing
+ * `where`, governed by the parcel it lies in (writes are real). The thing
  * must be on the FLOOR — `--on` reaches what the founder can.
  */
 async function evalOn(where: string, keyword: string, code: string): Promise<string> {
@@ -138,7 +149,8 @@ async function evalOn(where: string, keyword: string, code: string): Promise<str
   // hides the smith (the dark-room binding trap).
   const f = await goTo('founder', where);
   try {
-    const r = await f.cmd(`eval --parcel /world/terminus --on ${keyword} return ${code}`);
+    const extent = where.startsWith('/world/testbed/') ? '/world/testbed' : '/world/terminus';
+    const r = await f.cmd(`eval --parcel ${extent} --on ${keyword} return ${code}`);
     return `${(await r.said()).trim()} ${JSON.stringify(r.notes ?? [])}`;
   } finally {
     f.close();
@@ -192,7 +204,7 @@ async function practise(s: Session, discipline: string, n: number): Promise<void
  * ⚠ A jump of most of a day makes the world catch up every house's
  * roster ticks and every counter's restock at once, and the next command
  * can outlast the wire's 30 s — drive 7's `buy boots`, the first act at
- * the general store after drive 6's 21-hour jump, timed out in runs 16
+ * the shop after drive 6's 21-hour jump, timed out in runs 16
  * and 18 and passed in 17 by timing alone. A live world never jumps a
  * day; this is the harness's settling, not a retry of a checkpoint.
  */
@@ -457,7 +469,7 @@ suite('⭐⭐ drive 6 — the tinker on his round (AC 8, 9)', () => {
     } finally {
       at.close();
       await toHour(12);
-      await settle(STORE); // a 21-hour jump; drive 7 starts at the store
+      await settle(BOOT_SHOP); // a 21-hour jump; drive 7 starts at the shop
       // In the finally: a failure here must not leave the later drives a
       // closed session (run 16's drive 9 cascaded from exactly that).
       mender = await goTo(pickHandle, SMITHY);
@@ -469,20 +481,21 @@ let wearer = '';
 
 suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => {
   it('drive 7 — a worn sole, re-soled sound', async () => {
-    const s = await newPlayer('wearer', STORE);
+    const s = await newPlayer('wearer', BOOT_SHOP);
     wearer = s.handle;
     await buy(s, 'boots');
     s.close();
     const at = await goTo(wearer, COBBLER);
     try {
-      await say(at, 'drop boots');
-      await evalOn(COBBLER, 'boots', "(this.ensureParts(), this.wearLine('sole', 0.5), this.getCondition())");
-      await say(at, 'get boots');
+      const pair = await ownBoots(at);
+      await say(at, `drop ${pair}`);
+      await evalOn(COBBLER, pair, "(this.ensureParts(), this.wearLine('sole', 0.5), this.getCondition())");
+      await say(at, `get ${pair}`);
       await say(at, 'look');
-      const said = await orderAnswering(at, 'order repair for boots', true);
+      const said = await orderAnswering(at, 'order resole for boots', true);
       expect(said, `cobbler: ${said}`).toMatch(/sole is worn/i);
       expect(said).toMatch(/sound/i);
-      const boots = await examine(at, 'boots');
+      const boots = await examine(at, pair);
       expect(boots, `re-soled: ${boots}`).toMatch(/mended by Ottilie/i);
     } finally {
       at.close();
@@ -498,7 +511,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
     const at = await goTo(wearer, COBBLER);
     try {
       await say(at, 'look');
-      const said = await say(at, 'order repair for boots');
+      const said = await say(at, 'order resole for boots');
       expect(said, `off shift: ${said}`).toMatch(/nobody here to do the work/i);
     } finally {
       at.close();
@@ -527,20 +540,21 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
       expect(on, `clock on: ${on}`).not.toMatch(/can'?t|cannot|not/i);
       const customer = await goTo(wearer, COBBLER);
       try {
-        await say(customer, 'drop boots');
-        await evalOn(COBBLER, 'boots', "(this.wearLine('sole', 0.4), this.getCondition())");
+        const pair = await ownBoots(customer);
+        await say(customer, `drop ${pair}`);
+        await evalOn(COBBLER, pair, "(this.wearLine('sole', 0.4), this.getCondition())");
         // Who the shop floor holds, and whether each is a hand here — the
         // record of a failure if the order finds nobody.
         const floor = await evalOn(
           COBBLER,
-          'boots',
+          pair,
           "this.getContainer().getContents().filter(c => MixinApi.isEmployed(c)).map(c => [c.getPresentation(), c.isFulfilling('leatherwork'), JSON.stringify(c.employments)].join(' ; ')).join(' // ')",
         );
         console.log(`[repair drive] the cobbler's floor: ${floor}`);
-        await say(customer, 'get boots');
-        const said = await orderAnswering(customer, 'order repair for boots', true);
+        await say(customer, `get ${pair}`);
+        const said = await orderAnswering(customer, 'order resole for boots', true);
         expect(said, `the player's mend: ${said}`).toMatch(/serviceable|sound/i);
-        const boots = await examine(customer, 'boots');
+        const boots = await examine(customer, pair);
         expect(boots, `mended by the player: ${boots}`).toMatch(/mended by/i);
       } finally {
         customer.close();

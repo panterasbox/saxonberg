@@ -236,9 +236,10 @@ export interface Carrying {
   bringToHand(item: Stuff): ReadiedOutcome | ReadyRefusal;
   /**
    * ⭐ Let go (D13): each occupant of `slots` (default: the hands) goes to
-   * the enclosing place, with a line to the room. Worn things stay.
+   * the enclosing place, with a line to the room — `unsaid` when the caller
+   * tells it (a fall). Worn things stay.
    */
-  releaseHeld(slots?: readonly string[]): Stuff[];
+  releaseHeld(slots?: readonly string[], unsaid?: boolean): Stuff[];
   /**
    * ⭐ Wielding `item` by `claim` on THIS body (D10): the slots it takes —
    * its authored claim, widened by a free hand when its weight or length
@@ -1150,7 +1151,7 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
 
     // ── letting go (D13) ──
 
-    public releaseHeld(slots?: readonly string[]): Stuff[] {
+    public releaseHeld(slots?: readonly string[], unsaid = false): Stuff[] {
       const self = this as unknown as Stuff & Slotted;
       const which = slots ?? this.asBody().handSlots();
       const place = MixinApi.isContainable(self) ? self.getContainer() : null;
@@ -1167,7 +1168,7 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
           }
         }
       }
-      if (dropped.length > 0 && place !== null) {
+      if (!unsaid && dropped.length > 0 && place !== null) {
         const things = GrammarApi.joinList(dropped.map((d) => d.presentationPhrase().indefinite()));
         const scene = MessageApi.scene(self)
           .topic('act.deed')

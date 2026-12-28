@@ -9,3 +9,7 @@
 abstract: true
 extends: /stuff/idea/species/kind/animal
 class: /platform/idea/species/Insect
+data:
+  # How the members of a kind differ in size: a grown insect grows no more, and
+  # what it ate as a larva is the whole of it.
+  bodyLoci: { stature: { spread: 0.06 } }

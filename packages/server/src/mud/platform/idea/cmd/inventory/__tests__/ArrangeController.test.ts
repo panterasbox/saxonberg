@@ -259,7 +259,7 @@ describe('⭐⭐ whose things', () => {
 
 describe('⭐ which setting, when nobody says', () => {
   const house = (setting: string | null): void => {
-    vi.spyOn(LawCatalogue.prototype, 'normAt').mockResolvedValue({ upkeep: null, staffWash: false, setting });
+    vi.spyOn(LawCatalogue.prototype, 'normAt').mockResolvedValue(setting);
   };
 
   it('the house’s, else plain', async () => {

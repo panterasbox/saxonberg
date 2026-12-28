@@ -1,0 +1,5 @@
+# Clothes and shoes in sizes, none of them cut for the buyer's own people.
+facts:
+  people: text
+says: "Nothing here is cut for {{ people }}."
+topic: act.deed

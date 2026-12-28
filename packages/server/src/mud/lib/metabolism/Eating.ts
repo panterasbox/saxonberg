@@ -46,6 +46,8 @@ export type EatOutcome =
   | { ok: false; reason: 'too-full'; facts: { food: string } }
   /** One thing at a time; `what` is the one they are at (`DiningMixin`). */
   | { ok: false; reason: 'already-eating'; facts: { what: string } }
+  /** *Three stews* are no amount of what is in a bowl; `what` is the count they said. */
+  | { ok: false; reason: 'not-a-measure'; facts: { what: string } }
   /** The body's own words for why nothing goes in by mouth now. */
   | { ok: false; reason: 'airway'; line: string }
   | {
@@ -97,8 +99,12 @@ export interface Eating {
   eat(food: Stuff, utensils?: readonly Stuff[], opts?: EatOptions): Promise<EatOutcome>;
   /** One sitting's share of `food`, or as `much` as they said and there is, and what a sentence calls it; `null` for what is no food. */
   helpingOf(food: Stuff, much?: HelpingAsked): Helping | null;
-  /** What they would be eating of `food`, or why nothing of it goes in: the first half of {@link eat}. */
-  askFor(food: Stuff, much?: HelpingAsked): Promise<{ ok: true; helping: Helping } | NotEaten>;
+  /**
+   * What they would be eating of `food`, or why nothing of it goes in: the first
+   * half of {@link eat}. `much` comes back when it says how much: one of a thing
+   * is that thing, eaten as anybody eats one.
+   */
+  askFor(food: Stuff, much?: HelpingAsked): Promise<{ ok: true; helping: Helping; much?: HelpingAsked } | NotEaten>;
   /**
    * The other half: eat of it, all of it `atOnce` or the first bite of a meal.
    * Tasted once, whole, and touched, spilled and dirtied for either way.
@@ -203,9 +209,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public helpingOf(food: Stuff, much?: HelpingAsked): Helping | null {
-      if (much?.kind === 'several') {
-        return MixinApi.isBulkable(food) && food.holdsFood() ? null : this.severalOf(food, much);
-      }
+      if (much?.kind === 'several') return this.severalOf(food, much);
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a
       // bowl you have finished is a bowl to wash.
@@ -298,18 +302,22 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       return asked.ok ? this.partake(asked.helping, utensils, opts, true) : asked;
     }
 
-    public async askFor(food: Stuff, much?: HelpingAsked): Promise<{ ok: true; helping: Helping } | NotEaten> {
+    public async askFor(food: Stuff, said?: HelpingAsked): Promise<{ ok: true; helping: Helping; much?: HelpingAsked } | NotEaten> {
+      const much = said?.kind === 'several' && said.count === 1 ? undefined : said;
       const self = this as unknown as Stuff & Metabolic;
       // ⭐ A made body runs on no food, and has no mouth for it.
       if (MixinApi.isOrganism(self) && self.isMadeBody()) return { ok: false, reason: 'not-an-eater' };
       // ⭐ Under the water nothing goes in by mouth but the water (D29).
       const ingest = self.canIngest();
       if (!ingest.ok) return { ok: false, reason: 'airway', line: ingest.line };
+      if (much?.kind === 'several' && MixinApi.isBulkable(food) && food.holdsFood()) {
+        return { ok: false, reason: 'not-a-measure', facts: { what: much.said } };
+      }
       // ⭐ The mouthful is the palate's (mind D14) — the same read `drink`
       // takes, once the body has room for it: a refusal teaches it nothing.
       if (MixinApi.isPalate(self)) await self.settleMouthful(food);
       const helping = this.helpingOf(food, much);
-      return helping === null ? { ok: false, reason: 'not-edible' } : { ok: true, helping };
+      return helping === null ? { ok: false, reason: 'not-edible' } : { ok: true, helping, ...(much ? { much } : {}) };
     }
 
     public async partake(

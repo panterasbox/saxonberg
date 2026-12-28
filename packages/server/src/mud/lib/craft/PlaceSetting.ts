@@ -29,6 +29,7 @@ import type { Containable } from '../spatial/Containable';
 import type { Placing } from '../spatial/Placing';
 import type { Stuff } from '../stuff/Stuff';
 import { SOIL_BANDS } from '../cleanliness/Soilable';
+import { NormSubject } from '../governance/NormSubject';
 import { UNBOUNDED_CAPACITY } from '../slot/Slotted';
 import { Postures } from '../slot/Postured';
 import { ContainmentApi } from '../../api/containment';
@@ -39,6 +40,22 @@ import type { MqlNamed } from '../../api/mql';
 
 /** How much of a table's edge one person takes up, m. */
 const PLACE_EDGE_M = 0.6;
+
+/**
+ * ⭐ What a house rule says of its tables: the word of the setting one is laid
+ * to when nobody says (the lounge's article 1.4, *shared*). A word no setting
+ * goes by is said where the rule's author reads it, and lays nothing.
+ */
+export const TABLE_SETTING = new NormSubject<string | null>('setting', {
+  unstated: null,
+  legal: 'is the word of a place setting',
+  read: async (stated) => {
+    if (typeof stated !== 'string') return undefined;
+    // ⚠ Imported on use: the Api that serves the settings stands on this module.
+    const { CraftingApi } = await import('../../api/crafting');
+    return (await CraftingApi.placeSettings().byWord(stated)).length > 0 ? stated : undefined;
+  },
+});
 
 /** One piece of a pattern. */
 export interface SettingPiece {

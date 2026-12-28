@@ -1,34 +1,41 @@
 /**
- * CalendarMixin — how a BODY holds its calendar (clinical-medicine D12;
- * front-page-sources W8 made it the one calendar).
+ * CalendarMixin — *a calendar somebody keeps*: its dated entries, the public
+ * calendars followed on it, and what it says when something on it comes.
  *
  * ⭐ The calendar is one thing held by anything — an {@link Agenda} of
  * {@link CalendarEntry} lines, on the game clock or the wall clock. This
- * mixin is the body's hold on one: its entries ride the holder's snapshot.
- * A publishing organization keeps the same Agenda in its `calendar`
- * document and a program inside its own record (W8 C1a) — neither is a
- * Stuff with a runtime store.
+ * mixin is a Stuff's hold on one, kept with the host's own record. A
+ * publishing organization keeps the same Agenda in its `calendar` document
+ * and a program inside its own record — neither is a Stuff with a runtime
+ * store.
  *
- * Dated entries a person keeps and reads on demand — the honest home for
- * *"come back in two weeks"*, which is a clinician's PROGNOSIS communicated
- * to you, not something a wound reveals. Composed on `Avatar` (a played
- * person keeps a calendar; an NPC does not); the aether-implant surface is
- * the `CalendarApp` hosted app (`CalendarAppMixin`), which reads its
- * host's entries through the hosted-app `getOperator` seam.
+ * It is the honest home for *"come back in two weeks"*, which is a
+ * clinician's PROGNOSIS communicated to you, not something a wound reveals.
  *
- * ⚠ **`addCalendarEntry` is the author seam — `@Final @Unshadowable` and
- * UNGATED** (the `creditDeed` precedent). The writer set is every acting
- * controller (medicine now; contract/employment/banking later); who may
- * write is the calendar slate's open question, deferred.
+ * ⭐ It does not know what it is kept in: the host says who it tells
+ * ({@link CalendarKeeping.calendarKeeper}). Composed on `CalendarApp`, the
+ * Calendar on a person's line, so an NPC keeps none and uninstalling the app
+ * forgets it; a diary, or somebody who minds their own, could compose it as
+ * it is.
  *
- * ⭐ **Follows** (front-page D9–D11): a body also follows public calendars —
- * an organization's, a program's, a body's — by path. Only the DEVIATIONS
+ * ⭐ **Who writes on it**: the keeper, acting. One thing more: whoever has the
+ * keeper to hand may add a date (`addCalendarEntry`), which is how a clinician
+ * writes *remove stitches* on the calendar of the person they stitched.
+ *
+ * ⭐ **Follows**: a calendar also follows public ones —
+ * an organization's, a program's, a floor body's — by path. Only the DEVIATIONS
  * are kept (`calendarFollowed`, `calendarUnfollowed`); the effective follows
  * are the defaults the reader passes in, less what was unfollowed, plus what
  * was followed — computed at the read, so a default applies at the first
  * read and a newly stocked default is followed unless unfollowed before.
  * Nothing a followed calendar holds is copied here. The two lists travel to
- * a shade or a wire body by the fork slice (never merged back).
+ * the same calendar on another body (a shade, a wire body) by the fork slice
+ * (never merged back).
+ *
+ * ⭐ **What says something when it comes**: a game entry, at its moment, and a
+ * wall entry its keeper asked to be reminded of (`calendar add … --remind`),
+ * that long before. Nothing else does, and nothing followed ever does. One
+ * that comes while nobody is there waits for them.
  *
  * The ping is TIMELINESS, never VALIDITY: `calendar` lists overdue entries
  * regardless of whether the one-shot fired, so correctness never depends on
@@ -38,17 +45,36 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
-import { Final, Unshadowable } from '../security/decorators';
+import { CallSecurity, Final, Unshadowable } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { PerceptionApi } from '../../api/perception';
 import { WorldClockApi } from '../../api/worldclock';
-import type { ClockHandle } from '../../api/worldclock';
+import { GrammarApi } from '../../api/grammar';
+import { MixinApi } from '../../api/mixin';
 import { SecurityApi } from '../../api/security';
+import { Refusal } from '../errors';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
-import { Quantity } from '../quantity';
+import { Waits } from '../time/Waits';
 import { Agenda, type CalendarChange } from './Agenda';
 import { CalendarEntry, type CalendarEntryStored } from './CalendarEntry';
 
 export type { CalendarEntryStored } from './CalendarEntry';
+
+/** Who is acting, when it is this calendar's own keeper, or when `also` lets them write on somebody's. */
+const written = (also: (actor: Stuff, keeper: Stuff) => boolean, name: string): SecurityPolicy =>
+  SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.NobodyActing,
+    SecurityPolicies.Custom((_caller, target) => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      const keeper = (target as CalendarKeeping).calendarKeeper();
+      return actor !== null && keeper !== null && (actor.stuffId === keeper.stuffId || also(actor, keeper));
+    }, name),
+  );
+const ByItsKeeper = written(() => false, 'ByItsKeeper');
+const ByWhoeverHasThemToHand = written((actor, keeper) => PerceptionApi.canReach(actor, keeper), 'ByWhoeverHasThemToHand');
 
 export interface CalendarKeeping {
   /** A game-clock entry (medicine's return date) — the author seam. */
@@ -71,8 +97,22 @@ export interface CalendarKeeping {
   removeCalendarEntry(id: string): void;
   /** Game entries due at/before `nowS` that have not yet pinged. */
   dueCalendarEntries(nowS: number): CalendarEntryStored[];
-  /** (Re)book the one-shot ping at the next unfired game entry. Idempotent. */
+  /** (Re)book the one-shot pings: the next unfired game entry, and the next reminder. Idempotent. */
   rescheduleCalendarPing(): void;
+  /**
+   * Whose calendar it is: who is told when something on it comes. `null` when
+   * it is nobody's now, and what comes then waits.
+   *
+   * @hook Default: the host itself.
+   */
+  calendarKeeper(): Stuff | null;
+  /** Tell the keeper whatever has come due, if they are there to be told. */
+  tellDueCalendarEntries(): void;
+  /**
+   * ⭐ Put off the last reminder: it comes again in `spanS` real seconds.
+   * Throws `calendar-nothing-to-snooze` when nothing has reminded them.
+   */
+  snoozeReminder(spanS: number): void;
   /**
    * ⭐ Follow the public calendar at `path` (front-page D9). `defaults` are
    * the calendars everyone follows unless they unfollow one. Answers false
@@ -109,7 +149,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       calendarUnfollowed: { persistent: true, runtimeState: true },
     };
 
-    /** The dated entries. Persisted; rides the Avatar snapshot. */
+    /** The dated entries. Persisted, with the host. */
     public calendarEntries: CalendarEntryStored[] = [];
 
     /** Calendars followed beyond the defaults, by path. Persisted. */
@@ -118,6 +158,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     /** Default calendars unfollowed, by path. Persisted. */
     public calendarUnfollowed: string[] = [];
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public followCalendar(path: string, defaults: readonly string[]): boolean {
@@ -127,6 +168,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return true;
     }
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public unfollowCalendar(path: string, defaults: readonly string[]): boolean {
@@ -160,9 +202,10 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       this.calendarUnfollowed = paths(s.unfollowed);
     }
 
-    /** The live one-shot ping handle — transient, re-armed in onCreate. */
-    private calendarPingHandle: ClockHandle | null = null;
+    /** The waits for the next game entry and the next reminder. Runtime: asked for again when the host is back. */
+    private _calendarWaits = new Waits();
 
+    @CallSecurity(ByWhoeverHasThemToHand)
     @Final
     @Unshadowable
     public addCalendarEntry(spec: {
@@ -183,6 +226,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return entry;
     }
 
+    @CallSecurity(ByItsKeeper)
     @Final
     @Unshadowable
     public amendCalendar(change: CalendarChange): Agenda {
@@ -200,6 +244,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return this.calendarEntries;
     }
 
+    @CallSecurity(ByItsKeeper)
     public removeCalendarEntry(id: string): void {
       this.calendarEntries = this.getCalendar().without(id).toData();
       this.rescheduleCalendarPing();
@@ -213,36 +258,77 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public rescheduleCalendarPing(): void {
-      this.calendarPingHandle?.cancel();
-      this.calendarPingHandle = null;
-      // ⚠ Game entries only: a wall entry never pings (W8 C2 — there is no
-      // wall-clock scheduler, and an organization has nobody to ping).
-      const pending = this.calendarEntries
+      const game = this.calendarEntries
         .filter((e) => e.firedAtS === undefined)
         .map((e) => new CalendarEntry(e).getWhenGameS())
         .filter((when): when is number => when !== null)
-        .sort((a, b) => a - b);
-      const next = pending[0];
-      if (next === undefined) return;
-      const self = this as unknown as Stuff;
-      this.calendarPingHandle = WorldClockApi.at(
-        Quantity.of(next, 's'),
-        () => this.onCalendarPing(),
-        { host: self },
+        .sort((a, b) => a - b)[0];
+      const real = this.nextReminders()[0]?.dueMs;
+      // What has come and can be told to nobody waits for them, not for the clock.
+      const owed = this.keeperToTell() === null;
+      this._calendarWaits.until(
+        this as unknown as Stuff,
+        {
+          gameS: game === undefined || (owed && game <= WorldClockApi.getNow().rawValue()) ? null : game,
+          realMs: real === undefined || (owed && real <= WorldClockApi.wallNowMs()) ? null : real,
+        },
+        () => {
+          this.tellDueCalendarEntries();
+          this.rescheduleCalendarPing();
+        },
       );
     }
 
-    /** The ping fired (or a re-arm found overdue entries): stamp and tell. */
-    private onCalendarPing(): void {
-      const self = this as unknown as Stuff;
+    static cleanupOnDestruct(host: Stuff): void {
+      (host as unknown as { _calendarWaits: Waits })._calendarWaits.drop();
+    }
+
+    public calendarKeeper(): Stuff | null {
+      return this as unknown as Stuff;
+    }
+
+    /** The keeper, when they can be told: nobody at the other end of a dropped line is told anything. */
+    private keeperToTell(): Stuff | null {
+      const keeper = this.calendarKeeper();
+      return keeper !== null && MixinApi.isHasInteractive(keeper) && !keeper.isConnected() ? null : keeper;
+    }
+
+    /** The reminders to come or owed, soonest first. */
+    private nextReminders(): { entry: CalendarEntry; dueMs: number }[] {
+      return this.getCalendar()
+        .getEntries()
+        .map((entry) => ({ entry, dueMs: entry.nextReminderMs() }))
+        .filter((r): r is { entry: CalendarEntry; dueMs: number } => r.dueMs !== null)
+        .sort((a, b) => a.dueMs - b.dueMs);
+    }
+
+    public tellDueCalendarEntries(): void {
+      const keeper = this.calendarEntries.length === 0 ? null : this.keeperToTell();
+      if (keeper === null) return;
       const nowS = WorldClockApi.getNow().rawValue();
-      for (const e of this.dueCalendarEntries(nowS)) {
-        e.firedAtS = nowS;
-        MessageApi.scene(self)
-          .topic(TOPIC)
-          .toSelf(Mml.fromMarkup(`Your calendar: ${Mml.escape(e.label)}.`))
-          .send();
+      const nowMs = WorldClockApi.wallNowMs();
+      const come = this.dueCalendarEntries(nowS).map((e) => new CalendarEntry(e).firedAt(nowS));
+      const reminders = this.nextReminders().filter((r) => r.dueMs <= nowMs).map((r) => r.entry);
+      if (come.length === 0 && reminders.length === 0) return;
+      for (const entry of [...come, ...reminders]) {
+        this.calendarEntries = this.calendarEntries.map((e) =>
+          e.id === entry.getId() ? entry.remindedAt(nowMs).toData() : e,
+        );
+        const lead = entry.leadS(nowMs);
+        const about =
+          lead === null ? entry.getLabel() : `${entry.getLabel()}, in ${GrammarApi.exactSpan(Math.max(60, Math.round(lead / 60) * 60))}`;
+        MessageApi.scene(keeper).topic(TOPIC).toSelf(Mml.compose`Your calendar: ${about}.`).send();
       }
+      this.rescheduleCalendarPing();
+    }
+
+    @CallSecurity(ByItsKeeper)
+    public snoozeReminder(spanS: number): void {
+      const last = this.getCalendar().lastReminded();
+      if (last === null) throw new Refusal('calendar-nothing-to-snooze', {});
+      this.calendarEntries = this.getCalendar()
+        .with(last.snoozedUntil(WorldClockApi.wallNowMs() + spanS * 1000))
+        .toData();
       this.rescheduleCalendarPing();
     }
   }

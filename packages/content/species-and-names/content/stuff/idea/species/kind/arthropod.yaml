@@ -9,3 +9,5 @@ data:
   sleepBout: 0.5
   sleepsStanding: true
   thermalStrategy: ectotherm
+  # How the members of a kind differ in size: size goes by the moults behind it.
+  bodyLoci: { stature: { spread: 0.1 } }

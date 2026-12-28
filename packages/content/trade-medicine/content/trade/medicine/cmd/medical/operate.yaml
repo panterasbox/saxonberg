@@ -29,6 +29,8 @@ args:
     required: false
     scope: "~reachable"
     requires: VitalsMixin
+    validators:
+      - /lib/command/validators/canReach
   # ⭐ `for` is the marker, not content — declare it so `operate alice for
   # extraction` consumes "for" and binds the OPERATION to "extraction".
   # Without it the parser bound `for` = the literal word "for", shifted the

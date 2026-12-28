@@ -1,0 +1,14 @@
+# pulse — a reading channel: how fast a heart is going. Yours off a watch you
+# wear, in beats a minute; anybody's with two fingers on a wrist, in a word and
+# a round number, rounder the less you know what you are feeling for.
+class: /platform/idea/reading/BodyReading
+data:
+  channel: pulse
+  scope: [subject]
+  discipline: medicine
+  instrument: vitals
+  instrumentNoun: a watch that reads the body
+  improves: >-
+    whether a body is working hard, resting, or in trouble
+  stakes: >-
+    somebody pushed on when their heart was already racing

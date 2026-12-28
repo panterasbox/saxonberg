@@ -19,7 +19,7 @@ data:
       opening: { width: 0.9, height: 1.4 }
   props:
     - /world/testbed/thing/tpa-terminal/works-terminal
-    - /world/testbed/thing/forge
+    - /world/testbed/thing/firebox/forge
     - /world/testbed/thing/basin
     - /world/testbed/thing/cistern
     - /world/testbed/thing/lamp

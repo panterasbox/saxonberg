@@ -13,8 +13,8 @@
  * brought up to the present from its stamp — by whoever reads it for an
  * act, and the stamp is reset:
  *
- * - **draw**: `standbyW` while switched on and drawn by a live body. The
- *   draw is named by the caller (`settleBattery(now, drawer)`); a new
+ * - **draw**: `standbyW` while switched on and drawn by a live body. Who
+ *   that is, the thing itself says (`drawnBy`); a new
  *   drawer starts a fresh interval with no back-charge, so a body that was
  *   offline drew nothing by construction — no guard, no reverse search.
  * - **charge**: when the thing it rests in or on answers the kernel
@@ -32,6 +32,7 @@
 
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { Containable } from '../spatial/Containable';
 import type { Reserved } from '../reserve/Reserved';
 import { Reserve } from '../reserve/Reserved';
 import { Quantity } from '../quantity';
@@ -88,12 +89,22 @@ export interface Battery {
   /**
    * Settle across what it rested on BEFORE the move just made (a phone
    * lifted off its charger keeps what it took), then remember what it
-   * rests on now. Called by the host's `onMoved`.
+   * rests on now. Setting it down on something and lifting it off do this
+   * already; a host whose container changes calls it from its `onMoved`.
    */
-  settleAfterMove(nowS: number): void;
+  settleAfterMove(nowS?: number): void;
+  /**
+   * The live body running it down now, or `null` for nobody.
+   *
+   * @hook Default: nobody. A phone's is whoever bears it switched on, a
+   *   watch's whoever wears it.
+   */
+  drawnBy(): Stuff | null;
+  /** Bring the battery up to now, for whoever is running it down; the game second it is now true as of. */
+  settleNow(): number;
 }
 
-export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(Base: TBase) {
+export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & Containable>>(Base: TBase) {
   return class BatteryMixin extends Base implements Battery {
     static _mixinName = 'BatteryMixin';
 
@@ -142,16 +153,16 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(B
     }
 
     chargeWh(nowS: number, drawer: string | null = this._drawer): number {
-      return this.settled(nowS, drawer);
+      return this.chargeThen(nowS, drawer);
     }
 
     chargeFraction(nowS: number, drawer: string | null = this._drawer): number {
       const cap = this.capacityWh;
-      return cap > 0 ? this.settled(nowS, drawer) / cap : 0;
+      return cap > 0 ? this.chargeThen(nowS, drawer) / cap : 0;
     }
 
     isDead(nowS: number, drawer: string | null = this._drawer): boolean {
-      return this.settled(nowS, drawer) <= 0;
+      return this.chargeThen(nowS, drawer) <= 0;
     }
 
     settleBattery(nowS: number, drawer: string | null, restingOn?: Stuff | null): void {
@@ -163,7 +174,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(B
       // stamp; the settle after it lands charges the whole gap.
       const under = restingOn !== undefined ? restingOn : this.restingOn();
       if (this.inLimbo(this as unknown as Stuff) || (under !== null && this.inLimbo(under))) return;
-      this.writeStored(this.settled(nowS, drawer, restingOn));
+      this.writeStored(this.chargeThen(nowS, drawer, restingOn));
       this.batteryStampS = nowS;
       this._drawer = drawer;
       this._restedOn = this.restingOn();
@@ -174,7 +185,26 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(B
       return MixinApi.isContainable(thing) && thing.getContainer() === null;
     }
 
-    settleAfterMove(nowS: number): void {
+    drawnBy(): Stuff | null {
+      return null;
+    }
+
+    settleNow(): number {
+      const nowS = Math.floor(WorldClockApi.getNow().value);
+      this.settleBattery(nowS, this.drawnBy()?.stuffId ?? null);
+      return nowS;
+    }
+
+    /**
+     * Set on a charger, or lifted off one. The placement is stamped after the
+     * move itself, so what it now rests on is known only here.
+     */
+    public placementChanged(was: string, now: string): void {
+      super.placementChanged(was, now);
+      this.settleAfterMove();
+    }
+
+    settleAfterMove(nowS: number = Math.floor(WorldClockApi.getNow().value)): void {
       if (this._restedOn === undefined) {
         // Stood up from its record (or freshly made): keep the stamp, learn
         // what it rests on now — the next settle charges the whole interval.
@@ -210,7 +240,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(B
     }
 
     /** The charge at `nowS` for `drawer`, from the stored charge and the stamp. Pure. */
-    private settled(nowS: number, drawer: string | null, restingOn?: Stuff | null): number {
+    private chargeThen(nowS: number, drawer: string | null, restingOn?: Stuff | null): number {
       const from = this.batteryStampS;
       let charge = this.stored();
       if (from === null || !(nowS > from)) return charge;

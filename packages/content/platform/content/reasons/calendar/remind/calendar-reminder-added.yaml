@@ -1,0 +1,8 @@
+# `calendar add … --remind <span>`: what was added, and when you will be told.
+facts:
+  label: text
+  day: text
+  time: text?
+  span: text
+says: "Added: {{ label }}, {{ day }}{% if time %} at {{ time }}{% endif %} — reminder {{ span }} before."
+topic: act.deed

@@ -199,18 +199,20 @@ suite('the public calendar — follow, unfollow, a body\'s elections, the broadc
     await new Promise((r) => setTimeout(r, 3_000));
     const wiz = await Session.open(uniqueHandle('cal-wiz'), { startLocation: PLAZA, wizard: true, committees: [TESTBED] });
     try {
+      // A shade types no `calendar`, so its two lists are read off the app on its line.
       const r = await wiz.cmd(
         `eval --parcel ${TESTBED} JSON.stringify((() => { const b = PlayerApi.findAvatarByPlayerId('${reader.playerId}'); ` +
-          `return { path: b.getTemplatePath(), follows: b.calendarFollows(['${COMPACT}', '/compact/executive/organization/prime-minister']) }; })())`,
+          `const c = b.getHostedApp((a) => MixinApi.isCalendarKeeping(a)); ` +
+          `return { path: b.getTemplatePath(), followed: c.calendarFollowed, unfollowed: c.calendarUnfollowed }; })())`,
       );
       const said = (await r.said()).trim();
       const m = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m.exec(said);
       expect(m, `eval answered no value: ${said.slice(-400)}`).toBeTruthy();
-      const read = JSON.parse(JSON.parse(m![1]!) as string) as { path: string; follows: string[] };
+      const read = JSON.parse(JSON.parse(m![1]!) as string) as { path: string; followed: string[]; unfollowed: string[] };
       expect(read.path, 'the body is a shade').toMatch(/Shade/);
       // The Compact stays unfollowed, the Guild followed: the body's two lists, forked.
-      expect(read.follows).toEqual(['/compact/executive/organization/prime-minister', GUILD]);
-      record.push(`5 green: the shade (${read.path}) follows ${read.follows.join(', ')}`);
+      expect(read).toMatchObject({ followed: [GUILD], unfollowed: [COMPACT] });
+      record.push(`5 green: the shade (${read.path}) follows ${read.followed.join(', ')}, and not ${read.unfollowed.join(', ')}`);
     } finally {
       wiz.close();
     }

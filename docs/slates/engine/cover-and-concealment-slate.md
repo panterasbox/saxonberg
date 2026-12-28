@@ -52,6 +52,8 @@ contributing its term.
 - **Your band** at a spot = the spot's cover × your stealth × darkness × stillness × what you
   wear; ⭐ **noise masks** (the privacy slate) — breathing is unheard in a loud tavern, obvious
   in a silent chapel.
+- **Footsteps** — a mode, a bare foot and loose gear already say how loud a step is
+  (`LocomotionApi.emissionAt`), and nothing in the game listens: no sleeper, guard or hider is given away by one.
 
 ## 2. ⭐⭐⭐ Concealment and cover — one query, different channels **[DECIDED — lens 1]**
 

@@ -31,6 +31,7 @@ import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { GrammarApi } from '../../../api/grammar';
+import { ContainmentApi } from '../../../api/containment';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
@@ -368,6 +369,30 @@ export interface ReserveReport {
   readonly body: string;
   readonly key: string;
   readonly pct: number;
+}
+
+/** What `testharness hazard` laid: one hazard on the floor, and who it says left it. */
+export interface HazardReport {
+  readonly id: string;
+  readonly hazard: string;
+  readonly leftBy: string | null;
+}
+
+/** What `testharness garment` made: one piece, in one size of a people. */
+export interface GarmentReport {
+  readonly id: string;
+  readonly garment: string;
+  readonly size: string;
+  readonly people: string;
+}
+
+/** What `testharness body-measure` read, or left: one body's own size. */
+export interface MeasureReport {
+  readonly body: string;
+  /** Its height and foot, metres; `null` where there is none to read. */
+  readonly statureM: number | null;
+  readonly footM: number | null;
+  readonly massKg: number | null;
 }
 
 /** What `testharness beat` fired (culture-language W9a). */
@@ -1116,6 +1141,60 @@ export class TestHarnessLogic extends ApiLogic {
     return { body: body.getPresentation(), food: food.getPresentation(), times, over: over || 'one sitting' };
   }
 
+  /**
+   * See {@link TestHarnessApi.measureBody}: a stated size, and the mass
+   * re-seeded from it (`setSpecies`'s rule).
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async measureBody(handle: string, statureM: number | null, footM: number | null): Promise<MeasureReport> {
+    const body = await this.bodyByHandle(handle, 'body-measure');
+    if (!MixinApi.isOrganism(body)) throw new Error(`testharness body-measure: '${body.getPresentation()}' is not a body`);
+    if (footM !== null) body.setBornFoot(footM);
+    if (statureM !== null) {
+      body.setBornStature(statureM);
+      if (MixinApi.isTangible(body)) body.setMass(Quantity.of(0, 'kg'));
+    }
+    return {
+      body: body.getPresentation(),
+      statureM: body.bornMeasure('stature'),
+      footM: body.bornMeasure('foot'),
+      massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+    };
+  }
+
+  /** See {@link TestHarnessApi.layHazard}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async layHazard(handle: string, row: string, by: string | null): Promise<HazardReport> {
+    const body = await this.bodyByHandle(handle, 'hazard');
+    const place = MixinApi.isContainable(body) ? body.getContainer() : null;
+    if (place === null) throw new Error(`testharness hazard: '${body.getPresentation()}' stands nowhere to lay it`);
+    const leaver = by === null ? null : (await this.bodyByHandle(by, 'hazard')).getIdentityPath();
+    const hazard = await StuffApi.clone<Stuff>(row);
+    if (!MixinApi.isHazard(hazard) || !MixinApi.isContainable(hazard)) {
+      StuffApi.destruct(hazard);
+      throw new Error(`testharness hazard: '${row}' is no hazard`);
+    }
+    if (leaver !== null) hazard.setPlacedBy(leaver);
+    ContainmentApi.move(hazard, place);
+    return { id: hazard.stuffId, hazard: hazard.getPresentation(), leftBy: leaver };
+  }
+
+  /** See {@link TestHarnessApi.garmentInSize}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async garmentInSize(handle: string, row: string, size: string): Promise<GarmentReport> {
+    const body = await this.bodyByHandle(handle, 'garment');
+    const people = MixinApi.isOrganism(body) ? body.getSpeciesPath() : null;
+    if (people === null || !MixinApi.isContainer(body)) throw new Error(`testharness garment: '${body.getPresentation()}' is nobody to make it for`);
+    const garment = await StuffApi.clone<Stuff>(row);
+    if (!MixinApi.isWearable(garment) || !MixinApi.isContainable(garment)) {
+      StuffApi.destruct(garment);
+      throw new Error(`testharness garment: '${row}' is nothing to wear`);
+    }
+    await garment.cutToBand(people, size);
+    ContainmentApi.move(garment, body);
+    return { id: garment.stuffId, garment: garment.getPresentation(), size, people };
+  }
+
   /** See {@link TestHarnessApi.woundBody}. */
   @CallSecurity(TestHarnessApiCallers)
   public async woundBody(handle: string, part: string, channel: string, magnitude: number): Promise<BodyWoundReport> {
@@ -1363,6 +1442,16 @@ export class TestHarnessLogic extends ApiLogic {
     if (!(species instanceof Species)) throw new Error(`testharness species: '${speciesPath}' is not a species`);
     if (!MixinApi.isOrganism(body) || !MixinApi.isTangible(body)) {
       throw new Error(`testharness species: '${handle}' is not a body`);
+    }
+    // What the new shape has nowhere to wear lies at its feet.
+    const keeps = new Set(species.bodyFor()?.getSlots().map((s) => s.name) ?? []);
+    const at = MixinApi.isContainable(body) ? body.getContainer() : null;
+    for (const [slot, worn] of MixinApi.isSlotted(body) ? [...body.getAllOccupants()] : []) {
+      if (keeps.has(slot)) continue;
+      for (const thing of [...worn]) {
+        if (MixinApi.isSlotted(body)) body.vacate(slot, thing);
+        if (at !== null && MixinApi.isContainable(thing)) ContainmentApi.move(thing, at);
+      }
     }
     body.setSpecies(species);
     body.setMass(Quantity.of(0, 'kg'));

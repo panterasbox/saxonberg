@@ -8,9 +8,9 @@
  * grants (`_grantsModalities`, future `_grantsLanguages`, etc.).
  * Decentralized declarations beat coupled lists.
  *
- * Subclasses override `confers()` to declare what they activate.
- * The default returns an empty array — an augment that confers
- * nothing is a no-op but legal.
+ * A subclass says what it activates (`grants`), and what can stop it
+ * (`conferralRefusal`); it confers the one while nothing answers the other.
+ * An augment that grants nothing is a no-op but legal.
  *
  * The active-mixin substrate (`MixinApi.getActiveMixins` /
  * `MixinApi.isActive`) walks every augment a body BEARS (aether-devices
@@ -51,9 +51,11 @@ export function AugmentMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class AugmentMixin extends Base implements Augment {
     static _mixinName = 'AugmentMixin';
 
-    /** Default — subclasses override to declare grants. */
+    /** What it activates while nothing stops it — a subclass's to say. */
+    protected readonly grants: readonly string[] = [];
+
     confers(): readonly string[] {
-      return [];
+      return this.conferralRefusal() === null ? this.grants : [];
     }
 
     /** @nothing an augment with no conditions of its own always confers. */

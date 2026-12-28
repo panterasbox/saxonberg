@@ -122,7 +122,7 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 | `Combustion` | heatOfCombustion · autoignitionTemperature · flammableLimit · combustionImparts · combustionProducts · ashFraction · alkaliShare · smokePoint · burning |
 | `Fusion` | meltingPoint (= the freezing point, read both ways) · latentHeatOfFusion · castTemplate · chillsTo · ruinedByFreezing (+ castShrinkage) |
 | `Volatility` | boilingPoint · latentHeatOfVaporization · vapourLPerLPerHour · vapourMaterial · vaporizesAboveK |
-| `Solidity` | hardness · toughness · elasticity · cleavability · thermalExpansion · brokenTemplate |
+| `Solidity` | hardness · toughness · elasticity · cleavability · thermalExpansion · brokenTemplate · grip (dry and wet: how its surface holds a foot, [footing.md](./footing.md)) |
 | `Porosity` | waterAbsorptionCapacity · wetStrength · soddenTemplate (+ the wet law) |
 | `Edibility` | tastes · nutrients · nutrientAmounts · servingKg — composing it IS "edible" |
 | `Toxicity` | toxicity |
@@ -839,6 +839,20 @@ defaulting to `0` = *inherit the body plan*, and both read through
 species massed 70 kg — a halfling and a dragonborn carried the same
 weight, punched with the same energy, ate the same and cooled at the
 same rate. Fit cannot key on a constant, which is what forced the fix.
+
+⭐⭐ **They are the KIND's; a body has its own.** `Organism.bornMeasure('stature' | 'foot')` is what one body
+was born with: stated on its row (`bornStature`, `bornFoot`), else inherited (`lib/species/Inheritance.ts`: two
+parents' scores and its own luck, by the kind's spread and heritability), seeded on `bornKey()` and never stored.
+A minted identity and a row there is one of are somebody by their path; a copy staged by a place's `cast:` is told
+from the next by its line (`bornLine`); a body nothing tells apart is its kind's mean. `bodyLoci` on the species
+(`PhysiologyMixin`) says how members vary, and a row states only what differs. ⭐ So **ask the body**
+(`Creature.getStature()`, `getFootLength()`) for how tall somebody is, and the species only for the kind's mean.
+Mass is seeded by the square of the height against that mean, so a short person is not read as a fat one.
+
+The draw is kept on the body, transient, with the `KindMeasures` it was drawn by. A species hands out one of those
+and retires it whenever it is told otherwise (`setStature`, `setBodyLoci`, its own destruction), so a kept size is
+never past a restated kind; a kind that leaves its height to its body plan goes by what the plan has said
+(`BodyPlan.getHeightSaid`), and only while it stands. Another species, line or stated height on the body itself is seen on the next read.
 
 ⭐ **`stature` is deliberately a SCALAR**, not two axes. Lineage's body
 budget already owns *build* via the fat/muscle/bone split at one mass, so

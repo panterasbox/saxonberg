@@ -59,7 +59,9 @@ export const REGARD_EFFECT_ROW_CEILING = 13; // master merge (sanitation !918, 2
  *     `soil` when the next body in finds it past the place's norm, `tidy`
  *     when somebody else cleans it;
  *   - lib/cleanliness/Hygiene.ts — hands carrying their own restroom dirt out
- *     of a restroom, seen (`soil`, what: hands);
+ *     of a restroom, seen (`soil`, what: hands), and shoes on or off where a
+ *     house rule speaks of them (`entered-shod`, `entered-unshod`): the body
+ *     at the door is where both facts are, and the file was a seat already;
  *   - lib/vitals/Vitals.ts — an infection that remembers whose hands carried
  *     it, at symptom onset (`trace`);
  *   - lib/employment/Employed.ts — ⚠ raised 6 → 7 by sanitation W7 (D21): a

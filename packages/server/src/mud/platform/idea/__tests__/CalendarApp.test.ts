@@ -1,0 +1,133 @@
+/**
+ * The Calendar on a line: what it keeps rides the person's record under the
+ * app and goes with it; another body of theirs follows the same calendars and
+ * holds none of the entries; what came due while they were away is told once.
+ */
+
+import '../../../../test-bootstrap';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import CalendarApp from '../CalendarApp';
+import ClockApp from '../ClockApp';
+import { HasLineMixin } from '../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../lib/credential/CredentialWallet';
+import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
+import Good from '../../../lib/stuff/Good';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+import type { AppsSlice, CaptureContext, HydrateContext } from '../../../lib/persistence/PersistenceSlice';
+import { EventApi } from '../../../api/event';
+import { MessageApi } from '../../../api/message';
+import { MixinApi } from '../../../api/mixin';
+import { StuffApi } from '../../../api/stuff';
+import { WorldClockApi } from '../../../api/worldclock';
+import { makeStuff, stampTemplatePathForTest } from '../../../lib/security/__tests__/test-setup';
+
+const CALENDAR = CalendarApp.TEMPLATE_PATH;
+const CLOCK = '/platform/idea/app/clock';
+const GUILD = '/guild/moderators';
+
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInteractiveMixin(Good)))) {
+  there = true;
+  override isConnected(): boolean {
+    return this.there;
+  }
+  calendar(): CalendarApp {
+    return this.getHostedApp((a) => MixinApi.isCalendarKeeping(a)) as unknown as CalendarApp;
+  }
+}
+
+let nowMs = 0;
+let told: { who: unknown; line: string }[];
+
+beforeEach(() => {
+  nowMs = 1_000_000;
+  told = [];
+  WorldClockApi._resetForTesting();
+  WorldClockApi._setNowProviderForTesting(() => nowMs);
+  vi.spyOn(EventApi, 'on').mockReturnValue({ cancel: () => {}, unsubscribe: () => {} } as never);
+  vi.spyOn(MessageApi, 'scene').mockImplementation((who: unknown) => {
+    const b: Record<string, unknown> = {};
+    b.topic = () => b;
+    b.toSelf = (line: unknown) => (told.push({ who, line: String(line) }), b);
+    b.send = () => {};
+    return b as never;
+  });
+  vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
+    const app = makeStuff((): Stuff => (path === CALENDAR ? new CalendarApp() : new ClockApp()));
+    stampTemplatePathForTest(app, path);
+    return app;
+  }) as never);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  WorldClockApi._resetForTesting();
+  StuffApi.clearAll();
+});
+
+async function person(apps: string[] = [CALENDAR]): Promise<Person> {
+  const p = makeStuff(() => new Person());
+  await p.setInstalledApps(apps);
+  return p;
+}
+const laterS = (s: number): number => WorldClockApi.getNow().rawValue() + s;
+
+/** The person on their next login, from what their record kept. */
+async function back(first: Person): Promise<Person> {
+  const fields = (app: Stuff): Record<string, unknown> =>
+    app instanceof CalendarApp
+      ? { calendarEntries: app.calendarEntries, calendarFollowed: app.calendarFollowed, calendarUnfollowed: app.calendarUnfollowed }
+      : {};
+  const slice = JSON.parse(
+    JSON.stringify(Person.captureSlice(first, { runtimeFields: fields } as unknown as CaptureContext)),
+  ) as AppsSlice;
+  const again = await person([...first.getInstalledApps()]);
+  again.there = false;
+  await Person.hydrateSlice(again, slice as never, {
+    applyFields: async (app: Stuff, kept: Record<string, unknown>) => void Object.assign(app, kept),
+  } as unknown as HydrateContext);
+  again.notifyAppsRestored();
+  return again;
+}
+
+describe('the Calendar app', () => {
+  it('⭐ a date that came while they were away is told at their next login, once, to them', async () => {
+    const me = await person();
+    me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(3_600), source: 'medicine' });
+    expect(told).toEqual([]);
+    nowMs += 100_000_000;
+    const again = await back(me);
+    expect(told, 'back in the world, and nobody there yet').toEqual([]);
+    again.there = true;
+    again.notifyAppsReached();
+    again.notifyAppsReached();
+    expect(told).toEqual([{ who: again, line: 'Your calendar: Remove stitches.' }]);
+    expect(again.calendar().getCalendarEntries()).toHaveLength(1);
+  });
+
+  it('⭐ uninstalled it is forgotten, and a line without one keeps none', async () => {
+    const me = await person([CALENDAR, CLOCK]);
+    me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
+    me.uninstallApp(CALENDAR);
+    expect(me.calendar()).toBeNull();
+    nowMs += 100_000_000;
+    me.notifyAppsReached();
+    expect(told).toEqual([]);
+    await me.installApp(CALENDAR);
+    expect(me.calendar().getCalendarEntries()).toEqual([]);
+  });
+
+  it('⭐ another body of theirs follows what they follow, and has none of their dates', async () => {
+    const me = await person([CALENDAR, CLOCK]);
+    me.calendar().followCalendar(GUILD, []);
+    me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
+    const shade = makeStuff(() => new Person());
+    await shade.mergeSlice_Line(me.forkSlice_Line());
+    expect(shade.getInstalledApps()).toEqual([CALENDAR, CLOCK]);
+    expect(shade.calendar().calendarFollows([])).toEqual([GUILD]);
+    expect(shade.calendar().getCalendarEntries()).toEqual([]);
+  });
+
+  it('the verb is the app\'s, so a line without it has none', async () => {
+    expect(CalendarApp.commandContributions.self).toEqual(['platform/cmd/social/gathering/calendar.yaml']);
+  });
+});

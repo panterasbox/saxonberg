@@ -1,0 +1,4 @@
+# `stopwatch start`.
+facts: {}
+says: "The stopwatch is running."
+topic: act.deed

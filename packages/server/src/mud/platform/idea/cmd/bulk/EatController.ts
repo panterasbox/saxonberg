@@ -55,19 +55,19 @@ export default class EatController extends MouthfulController<EatModel> {
       return this.refuse(context, { ok: false, reason: "not-a-measure", facts: { what: model.amount } });
     }
     const said = model.target.quantity?.value;
-    const several = portions !== null ? 1 : said?.kind === "all" ? Infinity : said?.kind === "count" ? said.n : 1;
-    if (several > 1 && !measure && MixinApi.isBulkable(target) && target.holdsFood()) {
-      // *Three stews* are no amount of what is in a bowl.
-      return this.refuse(context, { ok: false, reason: "not-a-measure", facts: { what: EatController.counted(model.target.raw) } });
-    }
     const much: HelpingAsked | undefined = measure
       ? { kind: "measure", measure }
       : portions !== null
         ? { kind: "portions", count: portions }
         : said?.kind === "measure"
           ? { kind: "measure", measure: Quantity.of(said.value, said.unit) }
-          : several > 1
-            ? { kind: "several", count: several, others: model.target.others ?? [] }
+          : said
+            ? {
+                kind: "several",
+                count: said.kind === "count" ? said.n : Infinity,
+                said: EatController.counted(model.target.raw),
+                others: model.target.others ?? [],
+              }
             : undefined;
     // ⭐ `with fingers` is a word, unless something in reach goes by it.
     const asked = model.with !== undefined && model.with.defaulted !== true;
@@ -87,7 +87,7 @@ export default class EatController extends MouthfulController<EatModel> {
       ...(much ? { much } : {}),
     });
     if (!outcome.ok) {
-      if (outcome.reason === "already-eating" || outcome.reason === "not-an-eater" || outcome.reason === "too-full") {
+      if (outcome.reason === "already-eating" || outcome.reason === "not-an-eater" || outcome.reason === "too-full" || outcome.reason === "not-a-measure") {
         return this.refuse(context, outcome);
       }
       if (outcome.reason === "airway") {

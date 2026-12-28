@@ -249,6 +249,13 @@ left `rearmRodney()` in `PrimaryAvatar`: *"why avatar should have anything to do
 with rodney"*. The stream moved onto the per-person Rodney app, and the line
 raises generic app hooks.
 
+⭐ **Answer with a count, for every new mixin** (2026-12-28). Beside each new mixin in the plan's *Surface, by kind*,
+write three things: how many classes or rows compose it, how many of those will ever use it, and the nearest existing
+mixin with the reason the two cannot be one. *"It fits the host"* is an argument, not an answer. *Evidence:* wearables
+!933 put `HoovedMixin` on every creature for the few that have hooves, and gave timers and alarms a mixin each; the
+owner: *"wow so many new mixins … do they all earn their keep?"* Hooves folded into `FootingMixin`, timers and alarms
+into one `RemindingMixin`.
+
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
 nothing → a skip; code asked the impossible → a typed throw, checked first.
@@ -481,6 +488,12 @@ in a code table (`HOUSES`) and called them "the engine's own vocabulary"; at rev
 runs its own government would get from it — nothing — and the legislature was rebuilt as bodies, documents at paths
 that declare their houses as data (a day of rework).
 
+⭐ **The same mistake without a table: a general class that names one feature's subject.** If the law, the ledger or
+any class many features share has to learn a feature's own word to work, the feature should **declare** it and the
+general class only store it. The test: could a pack add the next one with no kernel change? *Evidence:* wearables !933
+wrote footwear into `Law.ts`; the owner: *"just editing a singular Law.ts for footwear probably is wrong in the long
+term."* Whatever judges a house rule now declares a `NormSubject`, and the law does not know what a shoe is.
+
 ### P26. When a build moves files, does the plan list the tests that build those paths from pieces?
 
 A move's proof greps every old path as a whole literal. A test that builds the path from pieces cannot be found that
@@ -596,6 +609,15 @@ new field on `Location`, `SpatialZone` or `Exit`. The reuse ledger misses this b
 search **law** and **parcel** for the concept's words too. *Evidence:* sanitation !918. Norms and the restroom answer
 were authored on every place, zone and exit (P2, twice in one build); review moved norms to house rules (`norm:`,
 `enforcement: norm`) and amenities to the claim (`amenities:` / `amenitiesAt:`, `ParcelApi.amenityOf`).
+
+### P38. When a row names somebody else's thing, who holds it, and where are they asked?
+
+A row's fields are typed by whoever wrote the row. For every new or widened field that names a **path, group, account,
+person or amount**, say in the plan's *Fields* table: who may write such a row, who holds the thing it names, and the
+line of code that asks. "The row says so" is no answer. Three shapes that are: the thing must lie under the row's own
+path; the row must be one a pack ships; the act asks the holder. Ask it of the **reads** as well as the writes, and of
+every other door to the same record. *Evidence:* hotfix !939. Several fields were safe while only packs wrote rows, and
+nobody asked again when players could write them too; the first fix closed the writes and left the read open.
 
 ## B — build
 
