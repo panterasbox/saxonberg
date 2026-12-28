@@ -53,8 +53,9 @@ in the owner's review; here is cheaper.
 ⛔ **The audit comes first; the long checks wait for it.** Start the lint family, the drives and the suite only once
 the audit is back and its fixes are committed. Meanwhile run nothing the fixes would stale. After the last fix, run the
 cheap gates that read what it touched **by name** (a moved row: `lint:folders`; a line near a mixin factory:
-`lint:mixin-order`), then the family, then the suite: each once. *Evidence:* hotfix !939. A drive and a suite run were
-spent on source the audit then changed, and two gates that take seconds went red after the 54-minute family run.
+`lint:mixin-order`), then the family, then the suite: each once. *Evidence:* hotfix !939. A 51-minute family run was
+spent on source the audit then changed; the next one ended red on two gates that take seconds each, and the suite was
+stopped an hour in to fix them.
 
 ⭐⭐ **And spawn an independent audit — every time, unprompted.** The session
 that built the branch reads it anchored on its own intent; a fresh reader does
