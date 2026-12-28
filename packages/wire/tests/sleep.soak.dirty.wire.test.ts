@@ -71,6 +71,9 @@ suite.skipIf(!SOAK)('sleep — the soak drive', () => {
     expect(r.hunger).toBe('hungry');
     expect(r.thirst).toBe('thirsty');
     expect(await say(wiz, `testharness body ${handle}`)).not.toMatch(/dying/);
+    // ⚠ (#240) Up, and out: the hall has the one bed, and S2 lies down in it.
+    await say(back, 'stand');
+    back.close();
   }, 3_600_000);
 
   it('S2 · a week of unwashed nights soils the bed', async () => {

@@ -33,7 +33,11 @@ async function stage(target: string, code: string): Promise<string> {
   const r = await wiz.cmd(`eval --parcel ${TESTBED} --on ${target} return ${code}`);
   const said = (await r.said()).trim();
   expect(r.status, `eval --on ${target}: ${said}`).toBe('ok');
-  return said;
+  // ⚠ (#236) The line names whose act it was — `Hedda: true` — and the value
+  // is what follows; a line of the room's may stand beside it.
+  const value = /^[^:\n]+: (.*)$/m.exec(said)?.[1]?.trim();
+  expect(value, `eval --on ${target} answered no value: ${said}`).toBeDefined();
+  return value!;
 }
 
 async function hour(): Promise<number> {
@@ -44,7 +48,9 @@ async function hour(): Promise<number> {
 
 async function advanceTo(h: number): Promise<void> {
   const by = (h - (await hour()) + 24) % 24 || 24;
-  await advanceWorldClock(`${by}h`);
+  // In words the harness can cut into lived quarter-days: a jump it cannot
+  // read goes whole, and a full water bar lasts about eleven hours.
+  await advanceWorldClock(`${by} hours`);
 }
 
 beforeAll(async () => {
@@ -66,5 +72,5 @@ suite('12 — a week of shifts', () => {
       await advanceTo(20);
       expect(await stage('smith', `this.isOnShiftFor('${WORKS_HOUSE}')`), `day ${day} 20:00`).toBe('false');
     }
-  });
+  }, 1_800_000);
 });
