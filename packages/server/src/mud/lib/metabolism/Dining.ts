@@ -427,7 +427,7 @@ export function DiningMixin<
       const averse = this.averseTo(food);
       palate?.takeMouthful(food, { helping: false });
       // ⭐ It is the hand that held it out that touched it.
-      if (MixinApi.isHygienic(from)) from.touchFood(food);
+      helping.touchedBy(from);
       await helping.swallow(this, 1 / helping.bites(), false);
       await helping.leave();
       this.tellOf([await this.providedBy(idOf(from), hungry, helping.facts.dish, averse)]);

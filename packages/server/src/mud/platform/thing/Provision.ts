@@ -13,6 +13,9 @@
  */
 
 import Good from '../../lib/stuff/Good';
+import { StuffApi } from '../../api/stuff';
+import { TemplatePaths } from '../../lib/paths';
+import type { TasteModality } from '../idea/modalities/TasteModality';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
 import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
@@ -91,6 +94,14 @@ function biteAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: Augment
   return text ? `${text}\n\n${line}` : line;
 }
 
+/** …and its heat, when that matters to whoever would eat it (`TasteModality.heatLine`). */
+function heatAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: AugmentOpts): string {
+  if (opts?.filter && !opts.filter.includes('vision')) return text;
+  const line = StuffApi.findByTemplatePath<TasteModality>(TemplatePaths.tasteModality)?.heatLine(host);
+  if (!line) return text;
+  return text ? `${text}\n\n${line}` : line;
+}
+
 /**
  * ⚠ TS drops an inner mixin's surface through a nested generic mixin:
  * `CraftedMixin` composes `GradedMixin` internally, and swapping the base
@@ -108,7 +119,7 @@ class Provision extends ProvisionBase {
   };
 
   /** A bite that was tasted shows on it. */
-  static markupAugmenters: MarkupAugmenter[] = [biteAugmenter];
+  static markupAugmenters: MarkupAugmenter[] = [biteAugmenter, heatAugmenter];
 
   /** How many times somebody has tasted this. */
   public bites = 0;

@@ -153,16 +153,16 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & C
     }
 
     chargeWh(nowS: number, drawer: string | null = this._drawer): number {
-      return this.chargeThen(nowS, drawer);
+      return this.settled(nowS, drawer);
     }
 
     chargeFraction(nowS: number, drawer: string | null = this._drawer): number {
       const cap = this.capacityWh;
-      return cap > 0 ? this.chargeThen(nowS, drawer) / cap : 0;
+      return cap > 0 ? this.settled(nowS, drawer) / cap : 0;
     }
 
     isDead(nowS: number, drawer: string | null = this._drawer): boolean {
-      return this.chargeThen(nowS, drawer) <= 0;
+      return this.settled(nowS, drawer) <= 0;
     }
 
     settleBattery(nowS: number, drawer: string | null, restingOn?: Stuff | null): void {
@@ -174,7 +174,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & C
       // stamp; the settle after it lands charges the whole gap.
       const under = restingOn !== undefined ? restingOn : this.restingOn();
       if (this.inLimbo(this as unknown as Stuff) || (under !== null && this.inLimbo(under))) return;
-      this.writeStored(this.chargeThen(nowS, drawer, restingOn));
+      this.writeStored(this.settled(nowS, drawer, restingOn));
       this.batteryStampS = nowS;
       this._drawer = drawer;
       this._restedOn = this.restingOn();
@@ -240,7 +240,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & C
     }
 
     /** The charge at `nowS` for `drawer`, from the stored charge and the stamp. Pure. */
-    private chargeThen(nowS: number, drawer: string | null, restingOn?: Stuff | null): number {
+    private settled(nowS: number, drawer: string | null, restingOn?: Stuff | null): number {
       const from = this.batteryStampS;
       let charge = this.stored();
       if (from === null || !(nowS > from)) return charge;

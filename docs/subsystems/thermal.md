@@ -1198,8 +1198,9 @@ point has counted what is in it (the sea, a bought brine); a metal, a glass, and
   to it. Put in a shut icebox it is the coldest thing there, and so the air of it.
 - **Sweet cream** sets near 271 K, so in salted ice and not in plain.
 - **A food that sets, and one that melts, is the same food**: maker, grade, load, pathogens, doses and owner cross both ways
-  (`setFoodRecord` / `meltedFoodRecord`), and what a piece has no word for it keeps for the melt
-  (`Fresh.getPoured`), or a freezer would launder a bad cream.
+  (`FrozenFood.setFrom` / `meltedInto`), and what a piece has no word for it keeps for the melt
+  (`Fresh.getPoured`), or a freezer would launder a bad cream. ⭐ Heat says WHEN: `Thermal` calls the two hooks of `Meltable`, which
+  keep nothing by default, and knows no food.
 
 ### ⭐⭐ Any drinkable food freezes (food-and-drink, review ruling, 2026-12-27)
 

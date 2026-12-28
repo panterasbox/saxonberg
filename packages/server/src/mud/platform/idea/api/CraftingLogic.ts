@@ -781,7 +781,7 @@ async function collectCandidate(
 ): Promise<void> {
   // ⭐ Its heat first: what it holds may have set since anybody looked, and a
   // recipe that matched it as a pour would find nothing there to draw.
-  if (MixinApi.isBulkable(c) && MixinApi.isThermal(c)) await c.settled();
+  if (MixinApi.isBulkable(c) && MixinApi.isThermal(c)) await c.awaitSetting();
   // …and what set in a crock is still in the crock.
   if (MixinApi.isCrafted(c) && MixinApi.isBulkable(c) && MixinApi.isContainer(c) && c.isBulkEmpty('interior')) {
     for (const lump of c.getContents()) {
@@ -3134,7 +3134,7 @@ function stirIntoPool(slot: BulkSlot, material: Material, pinch: Pinch): void {
   const kg = material.kilogramsIn(litres) || litres;
   new Freshness(slot).steepIn(pinch, kg);
   new Contamination(slot).catchFrom(pinch, kg);
-  slot.stirIn(pinch, kg);
+  pinch.stirInto(slot, kg);
 }
 
 /** The pinch into a piece: a loaf, a cut, a slice; over a stack, shared out. The same order. */

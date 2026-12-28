@@ -595,7 +595,13 @@ learner *"a veiling draught"* — [magic-items.md § Potions ride the
 MATERIAL](./magic-items.md)); otherwise the blend payload's `appearance`
 first (a mixed drink names itself, not its base material), then the
 material's own. It reads the payload, not `BlendIdentity`, because
-`lib/bulk` may not import `lib/craft`. Amount-aware phrasing (*a splash /
+`lib/bulk` may not import `lib/craft`. ⭐ A vessel with no pour that holds
+something else is not empty: `holdsMoreThanPour(viewer)` finds the things
+standing in it, and a vessel with contents of its own kind answers for them
+(`CookPot`, `DoughTrough`: what a cook has put in). ⭐ **Food says how it stands**
+after that (`foodStateAugmenter`): burnt off its record (`BlendLabel.isBurnt`),
+and *It is too hot to eat in a hurry.* or *It has gone cold.* from the tongue
+(`TasteModality.heatLine`), as a piece says it of itself. Amount-aware phrasing (*a splash /
 a glass / a pool*) is not built — the slate's open tail.
 
 ### `BulkPayload` — what a blend IS, and nothing else

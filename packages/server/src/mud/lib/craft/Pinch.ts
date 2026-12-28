@@ -2,7 +2,7 @@
  * Pinch — ⭐ **one seasoning's worth, in the hand**: how much of what, and
  * everything it brings to the food it goes in (food-and-drink D32). A thing
  * says what a pinch of it is ({@link Ingredient.pinch}); the food takes it in
- * (`Freshness.steepIn`, `Contamination.catchFrom`, `BulkSlot.stirIn`,
+ * (`Freshness.steepIn`, `Contamination.catchFrom`, {@link Pinch.stirInto},
  * `Builds.takePinch`), and its source gives it up ({@link Pinch.leaveSource}).
  *
  * By weight, both ways: what leaves the sack is what the food gains.
@@ -17,7 +17,8 @@ import type { CompositionEntry } from '../material/Mixture';
 import type { PinchMeasure } from '../material/PinchMeasure';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import { Concentration, type Concentrate } from '../bulk/Concentration';
-import type { Quantity, Unit } from '../quantity';
+import type { BulkSlot } from '../bulk/Bulkable';
+import { Quantity, type Unit } from '../quantity';
 import { MakeupFold } from '../material/MakeupFold';
 import { TemplatePaths } from '../paths';
 import { BulkableApi } from '../../api/bulk';
@@ -127,6 +128,17 @@ export class Pinch {
     for (const e of generic ? makeup ?? [] : MaterialApi.makeupOf(material, makeup)) fold.add(e, kg);
     for (const e of this.makeup()) fold.add(e, this.kg);
     return fold.entries(kg + this.kg);
+  }
+
+  /**
+   * ⭐ Stirred into the `kg` a vessel holds: its makeup and its weight, at the
+   * density of what is in the bowl. A bowl full to the brim loses a drop over the side.
+   */
+  public stirInto(slot: BulkSlot, kg: number): void {
+    const held = slot.getPayload() ?? {};
+    const litres = slot.getAmount().rawValue();
+    slot.setPayload({ ...held, makeup: this.recordIn(slot.getMaterial(), held.makeup, kg) });
+    slot.setAmount(Quantity.of(litres + Math.min(litres * (this.kg / kg), slot.remaining()), 'L'));
   }
 
   /** ⭐ It comes out of the sack, the bottle or the stack it was taken from. */

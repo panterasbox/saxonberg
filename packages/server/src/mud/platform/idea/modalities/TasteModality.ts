@@ -166,21 +166,49 @@ export class TasteModality extends Modality {
   }
 
   /**
+   * ⭐ What `look` says of a food's heat (food and drink, § The screen): at the line
+   * where it burns a tongue, and at the one where a hot dish is stone cold; `''`
+   * between, and `''` for a drink, which nobody eats. What is meant to be
+   * eaten cold has never gone cold.
+   */
+  public heatLine(food: Stuff): string {
+    const { payload, material } = this.recordOf(food);
+    if (material === null || !MaterialApi.blendEdibility(payload, material)) return '';
+    const drunk = material.getTemplatePath() === TemplatePaths.genericBlend || MixinApi.hasSolution(material);
+    if (!drunk && this.scalds(food)) return 'It is too hot to eat in a hurry.';
+    return this.underStoneCold(food) > 0 && this.comesHot(food, payload, material) ? 'It has gone cold.' : '';
+  }
+
+  /**
    * ⭐ Scalding, or stone cold: said only of a dish its recipe serves hot (or
    * a cooked one that is nobody's recipe), so an ice is not stone cold and a
    * loaf on the shelf is only a loaf.
    */
   private temperatureNote(food: Stuff, payload: BulkPayload | null, material: Material | null): TasteNote | null {
-    if (!MixinApi.isThermal(food)) return null;
-    // A dish's recipe rides what it holds, a pizza's the pizza.
-    const recipeId = payload?.recipeId ?? (payload === null && MixinApi.isCrafted(food) ? food.getRecipe() : '');
-    const servedHot = recipeId
-      ? CraftingApi.recipes().getRecipe(recipeId)?.isServedHot() === true
-      : material?.getTemplatePath() === TemplatePaths.genericCooked;
-    if (!servedHot) return null;
+    if (!MixinApi.isThermal(food) || !this.comesHot(food, payload, material)) return null;
     const over = food.getTemperature().rawValue() - this.scaldingK();
     if (over >= 0) return { type: KernelSensations.SCALDING, ou: TEMPERATURE_OU + over };
-    const under = dial(AppSettingKeys.eatingStoneColdK, 283) - food.getTemperature().rawValue();
+    const under = this.underStoneCold(food);
     return under > 0 ? { type: KernelSensations.STONE_COLD, ou: TEMPERATURE_OU + under } : null;
+  }
+
+  /** Whether it is a dish that should be hot. A dish's recipe rides what it holds, a pizza's the pizza. */
+  private comesHot(food: Stuff, payload: BulkPayload | null, material: Material | null): boolean {
+    const recipeId = payload?.recipeId ?? (payload === null && MixinApi.isCrafted(food) ? food.getRecipe() : '');
+    return recipeId
+      ? CraftingApi.recipes().getRecipe(recipeId)?.isServedHot() === true
+      : material?.getTemplatePath() === TemplatePaths.genericCooked;
+  }
+
+  /** How far below stone cold it is, K; nothing or less, it is not. */
+  private underStoneCold(food: Stuff): number {
+    return MixinApi.isThermal(food) ? dial(AppSettingKeys.eatingStoneColdK, 283) - food.getTemperature().rawValue() : 0;
+  }
+
+  /** What is in the vessel, or what the piece is; a piece's own mark is on the piece. */
+  private recordOf(food: Stuff): { payload: BulkPayload | null; material: Material | null } {
+    return MixinApi.isBulkable(food) && food.hasInteriorBulk() && !food.isBulkEmpty('interior')
+      ? { payload: food.getBulkPayload('interior'), material: food.getBulkMaterial('interior') }
+      : { payload: null, material: MixinApi.isTangible(food) ? food.getMaterial() : null };
   }
 }

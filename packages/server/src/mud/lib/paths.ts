@@ -112,6 +112,7 @@ export const TemplatePaths = {
   // drink and a plate. What it really is rides its payload (`BlendLabel`).
   genericBlend: "/platform/idea/material/blend",
   genericCooked: "/platform/idea/material/cooked",
+  tasteModality: "/platform/idea/modalities/taste",
   // What a cure is packed in, and what a cured piece brings to a dish.
   salt: "/stuff/idea/material/mineral/salt",
   // The one species every shade is (aether-devices): tuned by nature.

@@ -15,7 +15,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
@@ -37,7 +37,6 @@ import { Idea } from '../../stuff/Idea';
 import Material from '../../material/Material';
 import CraftVessel from '../../../platform/thing/CraftVessel';
 import Provision from '../../../platform/thing/Provision';
-import { ManualBuildMixin } from '../../craft/ManualBuild';
 import { ContainmentApi } from '../../../api/containment';
 import { Stuff } from '../../stuff/Stuff';
 import { Quantity } from '../../quantity';
@@ -50,10 +49,6 @@ class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
 class TestVessel extends BulkableMixin(ContainableMixin(NamedMixin(Idea))) {}
 /** The potion shape: identity rides the MATERIAL, not the flask. */
 class TestDraught extends IdentifiableMixin(Material) {}
-/** A pot a cook is putting things in. */
-class TestPot extends ManualBuildMixin(CraftVessel) {
-  static _mixinName = 'TestPotContents';
-}
 /** A thing with no bulk at all — the `null` case. */
 class Rock extends ContainableMixin(NamedMixin(Idea)) {}
 
@@ -275,18 +270,6 @@ describe('a vessel with no pour in it', () => {
     const block = makeStuff(() => new Provision());
     block.setShortDescription('block of frozen milk');
     ContainmentApi.move(block, jug);
-    expect(read()).not.toContain('is empty');
-  });
-
-  it('nor is a pot somebody is filling', () => {
-    const viewer = makeStuff(() => new Viewer());
-    const pot = makeStuff(() => new TestPot());
-    (pot as unknown as { interiorBulk: boolean }).interiorBulk = true;
-    pot.setInteriorCapacity(Quantity.of(1, 'L'));
-    pot.setCategory('pot');
-    const read = (): string => MixinApi.getAllMarkupAugmenters(TestPot).reduce((t, f) => f(t, pot, viewer), '');
-    expect(read()).toContain('The pot is empty.');
-    vi.spyOn(pot, 'isBuildEmpty').mockReturnValue(false);
     expect(read()).not.toContain('is empty');
   });
 });

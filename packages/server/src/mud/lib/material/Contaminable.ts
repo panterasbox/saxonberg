@@ -64,6 +64,8 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from './Material';
 import type { Pinch } from '../craft/Pinch';
+import { CarriedLoads } from '../cleanliness/CarriedLoads';
+import { ExecutionContextApi } from '../../api/execution-context';
 import type Condition from '../../platform/idea/Condition';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
@@ -196,6 +198,13 @@ function advanceContaminationOverHost(
 
 /** The pH of a surface nobody said anything about: a knife, a board. */
 const NO_ACID_PH = 7;
+
+/** What hands carry, on top of what is there: contact adds, held to 1. */
+function withHands(here: PathogenLoads, hands: CarriedLoads): PathogenLoads {
+  const out: PathogenLoads = { ...here };
+  for (const [organism, load] of Object.entries(hands.loads())) out[organism] = clamp01((out[organism] ?? 0) + (load ?? 0));
+  return out;
+}
 
 function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -588,6 +597,22 @@ export class Contamination {
     this.stampLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
   }
 
+  /**
+   * ⭐ Bare hands were in the food here: what they carry goes in, and the dish
+   * remembers WHOSE hands (`handCarried`), not whose gut it first left.
+   */
+  catchFromHands(hands: CarriedLoads, whose: string): void {
+    if (this.slot.getMaterial() === null) return;
+    this.stampLoads(withHands(this.loads(), hands));
+    const actId = ExecutionContextApi.getCurrentAct()?.actId ?? null;
+    const theirs = Object.fromEntries(
+      Object.entries(hands.record()).map(([organism, c]) => [organism, { load: c.load, from: whose, actId }]),
+    );
+    const payload = this.slot.getPayload() ?? {};
+    const handCarried = new CarriedLoads(payload.handCarried).merge(new CarriedLoads(theirs)).record();
+    this.slot.setPayload({ ...payload, handCarried });
+  }
+
   /** Stamp a blend's loads outright — the craft's kill, the pour's blend. */
   stampLoads(loads: PathogenLoads): void {
     if (this.slot.getMaterial() === null) return;
@@ -628,6 +653,8 @@ export interface Contaminable {
   transferContaminationTo(other: Stuff, fraction?: number): void;
   /** What lives in a pinch goes into the `kg` it weighs: {@link Contamination.catchFrom}, for a piece. */
   catchFrom(pinch: Pinch, kg: number): void;
+  /** Bare hands were on it, and what they carry goes in ({@link Contamination.catchFromHands}, for a piece). */
+  catchFromHands(hands: CarriedLoads): void;
   /** Clear every population — what `wash` does to an implement. */
   clearContamination(): void;
   /** Reconcile the elapsed growth / die-off (sync). */
@@ -728,6 +755,11 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
       const here = this.getPathogenLoads();
       if (Contamination.isClean(pinch.pathogens())) return;
       this.setPathogenLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
+    }
+
+    public catchFromHands(hands: CarriedLoads): void {
+      if (hands.isEmpty()) return;
+      this.setPathogenLoads(withHands(this.getPathogenLoads(), hands));
     }
 
     public clearContamination(): void {

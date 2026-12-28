@@ -66,6 +66,11 @@ export default class DoughTrough extends KneadVesselMixin(ManualBuildMixin(Vat))
     this.setInteriorCapacity(Quantity.of(20, 'L'));
   }
 
+  /** A trough being filled is not empty: what has gone in says so itself. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return !this.isBuildEmpty() || super.holdsMoreThanPour(viewer);
+  }
+
   /**
    * ⭐⭐ **A knead in a trough is a mix method AND the build's terminal.**
    *

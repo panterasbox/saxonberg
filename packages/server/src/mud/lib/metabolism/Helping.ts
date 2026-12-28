@@ -17,6 +17,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Metabolic } from './Metabolic';
 import { BulkableApi } from '../../api/bulk';
 import { MixinApi } from '../../api/mixin';
+import { Contamination } from '../material/Contaminable';
 import { Freshness } from '../material/Freshness';
 import { Quantity, type Unit } from '../quantity';
 
@@ -101,6 +102,19 @@ export class Helping {
   public async swallow(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
     if (this.pieces.length > 0) return this.oneByOne(eater, share, last);
     return this.facts.fromDish ? this.outOfDish(eater, share, last) : this.offSolid(eater, share, last);
+  }
+
+  /**
+   * ⭐ `toucher`'s hands are in it (food-and-drink R8): what they carry, the food
+   * catches, for whoever eats from it next. Clean hands leave nothing.
+   */
+  public touchedBy(toucher: Stuff): void {
+    const hands = MixinApi.isHygienic(toucher) ? toucher.handInoculum() : null;
+    if (hands === null || hands.isEmpty()) return;
+    const { food, fromDish } = this.facts;
+    const slot = fromDish ? BulkableApi.slotFor(food, undefined) : null;
+    if (slot) new Contamination(slot).catchFromHands(hands, toucher.getIdentityPath() ?? '');
+    else if (MixinApi.isContaminable(food)) food.catchFromHands(hands);
   }
 
   /** Left unfinished: a portion of a whole has been bitten, and shows it. */

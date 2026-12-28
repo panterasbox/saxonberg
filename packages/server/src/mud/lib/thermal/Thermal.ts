@@ -77,10 +77,7 @@ import type { MarkupAugmenter } from "../../api/mml";
 import type { Composition } from "../material/Composition";
 import type { CompositionEntry } from "../material/Mixture";
 import { Grade } from "../craft/Grade";
-import { Freshness } from "../material/Freshness";
-import { Contamination } from "../material/Contaminable";
 import { Evaporation } from "../material/Evaporation";
-import { BlendLabel } from "../metabolism/BlendLabel";
 import { DetachedError } from "../errors";
 import {
   Piecewise,
@@ -462,7 +459,7 @@ export interface Thermal {
    * is empty at once and its lump is a moment behind, so whoever reads
    * a crock for what it HOLDS asks this first.
    */
-  settled(): Promise<void>;
+  awaitSetting(): Promise<void>;
   /** Resolve fresh ambient, freeze current T under the old ambient, re-stamp. */
   restamp(): Promise<void>;
   /**
@@ -1505,7 +1502,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.thermalClockStamp === 0 && this.thermalLog.length === 0;
     }
 
-    public async settled(): Promise<void> {
+    public async awaitSetting(): Promise<void> {
       this.getTemperature();
       await settingIn.get(this.thermalHost.stuffId);
     }
@@ -2560,16 +2557,7 @@ function boilingAmong(parts: readonly CompositionEntry[]): number {
   return ceilingK;
 }
 
-/** What a burnt dish says of itself: a burnt piece's own words (`ThermalDose`), of what is in the bowl. */
-const BURNT_CONTENTS = "What is in it is burnt through, black and bitter.";
-
-/** Is what stands in it burnt, by the changes heat has made in its parts? A working that scorched it made them too. */
-function holdsBurnt(host: Stuff): boolean {
-  if (!MixinApi.isBulkable(host) || !host.hasInteriorBulk() || host.isBulkEmpty("interior")) return false;
-  return new BlendLabel(host.getBulkPayload("interior"), host.getBulkMaterial("interior")).isBurnt();
-}
-
-/** `look` reads each change in words, through the senses its row names; and what a vessel holds, when it is burnt. */
+/** `look` reads each change in words, through the senses its row names */
 function kineticAugmenter(
   text: string,
   host: Stuff,
@@ -2582,7 +2570,6 @@ function kineticAugmenter(
     .filter((p) => !opts?.filter || !p.senses || p.senses.some((c) => opts.filter!.includes(c)))
     .map((p) => p.phrase)
     .filter((l) => l !== "");
-  if ((!opts?.filter || opts.filter.includes("vision")) && holdsBurnt(host)) lines.push(BURNT_CONTENTS);
   if (lines.length === 0) return text;
   const block = lines.join(" ");
   return text && text.length > 0 ? `${text}\n\n${block}` : block;
@@ -2911,36 +2898,16 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   const litres = massToLitres(massKg, mat);
   // Checked first: a melt with no place throws before anything is destroyed.
   const dest = meltDestination(solid, mat);
-  // ⭐ What was dissolved in the piece goes with it into the pool.
-  const dissolved = MixinApi.isComposition(solid) ? [...solid.getMakeup()] : [];
-  const food = meltedFoodRecord(solid);
+  // ⭐ What was dissolved in the piece goes with it into the pool, and whatever
+  // else the piece says it was (`Meltable.meltedInto`): asked while it is there.
+  const held = dest === null ? 0 : dest.into.getBulkAmount(dest.aff).rawValue();
+  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, litres) : {};
   void StuffApi.destruct(solid);
   if (dest === null || litres <= 0) return;
   const { into, aff } = dest;
-  const cur = into.getBulkAmount(aff).rawValue();
-  const payload = into.getBulkPayload(aff);
-  if (cur <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
-  into.setBulkAmount(aff, Quantity.of(cur + litres, "L"));
-  if (aff === "interior") {
-    const folded = BulkableApi.blendPayloads(
-      dissolved.length > 0 ? { ...food, makeup: dissolved } : food,
-      litres,
-      payload,
-      cur,
-    );
-    if (cur <= 0) Object.assign(folded, { ...food, ...folded });
-    else {
-      const held = payload?.freshness?.load ?? 0;
-      const load = Freshness.blendLoads(food.freshness?.load ?? 0, litres, held, cur);
-      if (load > 0) folded.freshness = { load, stamp: food.freshness?.stamp ?? payload?.freshness?.stamp ?? 0 };
-      const pathogens = Contamination.blend(food.pathogens ?? {}, litres, payload?.pathogens ?? {}, cur);
-      if (!Contamination.isClean(pathogens)) {
-        folded.pathogens = pathogens;
-        folded.pathogenStamp = food.pathogenStamp ?? payload?.pathogenStamp;
-      }
-    }
-    into.setBulkPayload(aff, Object.keys(folded).length > 0 ? folded : null);
-  }
+  if (held <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
+  into.setBulkAmount(aff, Quantity.of(held + litres, "L"));
+  if (aff === "interior") into.setBulkPayload(aff, Object.keys(pool).length > 0 ? pool : null);
 }
 
 /**
@@ -3383,75 +3350,20 @@ async function setLump(
     await StuffApi.destruct(cast);
     throw new TypeError(`Thermal: '${mat.getCastTemplate()}' is not a thing a pool could set as`);
   }
+  cast.setMass(Quantity.of(massKg, 'kg'));
+  // ⭐ The piece says first what it keeps of the pour, and what it is called.
+  if (MixinApi.isMeltable(cast)) cast.setFrom(mat, setPayload, setsAtK);
   // Stamp material/prose/keywords only when the row authored no material of
-  // its own (the generic cast, the generic frozen drink) — ice-block rows ship their own.
-  const generic = cast.getMaterial() === null;
-  if (generic) {
-    const [shape, state, name] = MixinApi.isFresh(cast)
-      ? ['block', 'frozen', `block of frozen ${mat.getName()}`]
-      : ['lump', 'cast', `cast lump of ${mat.getName()}`];
-    cast.setShortDescription(name);
-    cast.setKeywords([shape, state, ...mat.getName().split(/\s+/)]);
+  // its own (the generic cast) — ice-block rows ship their own.
+  if (cast.getMaterial() === null) {
+    cast.setShortDescription(`cast lump of ${mat.getName()}`);
+    cast.setKeywords(['lump', 'cast', ...mat.getName().split(/\s+/)]);
     cast.setMaterial(mat);
   }
-  cast.setMass(Quantity.of(massKg, 'kg'));
   // ⭐ The pool's composition sets into the lump (ceramics ruling C).
   const dissolved = setPayload?.makeup;
   if (dissolved && dissolved.length > 0 && MixinApi.isComposition(cast)) cast.setMakeup(dissolved);
-  setFoodRecord(cast, setPayload, setsAtK, !generic);
   ContainmentApi.move(cast as Stuff & Containable, scope);
-}
-
-/**
- * ⭐⭐ **A food that sets is the same food** (food-and-drink D37): its cook, its
- * grade, what lives in it and what was in it that no ingredient names all go
- * with it, or a freezer would be a way to clean a bad cream. It comes out as
- * cold as it set. What a piece has no word for it keeps by, for the melt; and what
- * was somebody's is still theirs.
- *
- * ⭐ `eatenSet` is a food meant to be frozen (it has a frozen form of its own), and
- * the GRAIN of one is the hand's: worked while it was setting (`nucleated`) it is
- * fine; left alone it grows a few long crystals and comes out a band poorer. Milk
- * that froze in its pail is only milk that froze.
- */
-function setFoodRecord(cast: Stuff, payload: BulkPayload | null, setsAtK: number, eatenSet: boolean): void {
-  if (!MixinApi.isFresh(cast)) return;
-  if (MixinApi.isThermal(cast)) cast.setContentsTemperature(setsAtK);
-  if (payload === null) return;
-  const { latentRemovedJ: _j, nucleated: _n, contentsOwner, ...rest } = payload;
-  cast.setImparted(payload, rest);
-  if (payload.freshness) cast.setMicrobialLoad(payload.freshness.load);
-  if (payload.pathogens && MixinApi.isContaminable(cast)) cast.setPathogenLoads({ ...payload.pathogens });
-  if (MixinApi.isGraded(cast)) {
-    const made = Grade.of(payload.grade ?? 'fair');
-    cast.setGrade(payload.nucleated || !eatenSet ? made : Grade.fromOrdinal(made.getOrdinal() - 1));
-  }
-  if (contentsOwner !== undefined && MixinApi.isMadeFrom(cast)) cast.recordMadeBy(contentsOwner);
-  if (!MixinApi.isCrafted(cast)) return;
-  if (payload.maker) cast.setMaker(payload.maker);
-  if (payload.craftedAt !== undefined) cast.setCraftedAt(payload.craftedAt);
-  if (payload.recipeId) cast.setRecipe(payload.recipeId);
-}
-
-/** …and one that melts is still that food: {@link setFoodRecord}, the other way. */
-function meltedFoodRecord(solid: Stuff): BulkPayload {
-  if (!MixinApi.isFresh(solid)) return {};
-  const load = solid.getMicrobialLoad();
-  const pathogens = MixinApi.isContaminable(solid) ? solid.getPathogenLoads() : {};
-  const nowS = freezeNowSeconds();
-  // What it was as a pour, first: whatever has changed since is said over it.
-  const { freshness: _f, pathogens: _p, pathogenStamp: _s, makeup: _m, ...poured } = solid.getPoured() ?? {};
-  const owner = MixinApi.isChattel(solid) ? solid.stampedOwner() : null;
-  return {
-    ...poured,
-    ...(owner !== null ? { contentsOwner: owner } : {}),
-    ...solid.getImparted(),
-    ...(load > 0 ? { freshness: { load, stamp: nowS } } : {}),
-    ...(Object.keys(pathogens).length > 0 ? { pathogens, pathogenStamp: nowS } : {}),
-    ...(MixinApi.isGraded(solid) ? { grade: solid.getGrade().getBand() } : {}),
-    ...(MixinApi.isCrafted(solid) && solid.getMaker() ? { maker: solid.getMaker() } : {}),
-    ...(MixinApi.isCrafted(solid) && solid.getRecipe() ? { recipeId: solid.getRecipe() } : {}),
-  };
 }
 
 /**

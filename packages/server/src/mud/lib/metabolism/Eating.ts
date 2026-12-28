@@ -338,7 +338,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       // or an apple is held, and leaves nothing to wash, unless they ask.
       const utensil = fromDish || opts.askedWith ? this.claimUtensil(utensils, opts.askedWith) : null;
       // Fingers in the food: what they carry goes in with them, for whoever is next.
-      if (utensil === null && MixinApi.isHygienic(self)) self.touchFood(food);
+      if (utensil === null) helping.touchedBy(self);
       // Read while it is still in the bowl, and after it has been tasted.
       const burnt = atOnce && palate?.scaldTongue(food) === true;
       await helping.swallow(self, share, atOnce);

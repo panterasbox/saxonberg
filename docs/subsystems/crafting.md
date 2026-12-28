@@ -756,7 +756,7 @@ one that states none is no seasoning: a new seasoning is a row.
 - **Whose decision.** The seasoning says how much a pinch of it is (`Ingredient.pinch()`), and what it brings is a `Pinch`
   (`lib/craft/Pinch.ts`), the seasoning in the hand. The food takes it in, each part of it its own share: what it is steeped in
   and how far gone it is (`steepIn`: `Freshness(slot)`, or a piece's own), what lives in it (`catchFrom`: `Contamination(slot)`,
-  likewise), and its makeup and weight (`BulkSlot.stirIn`; `absorbMakeup` for a piece). `CraftingLogic` finds the food and the
+  likewise), and its makeup and weight (`Pinch.stirInto` a vessel; `absorbMakeup` for a piece). `CraftingLogic` finds the food and the
   seasoning, says what is wrong, and has the source give the pinch up (`Pinch.leaveSource`).
 - **By weight, both ways.** The sack loses what the food gains; the makeup folds by mass, so `taste`, nutrition, spoilage
   and later cooking all read it with nothing told about seasoning. The food's heat is brought up to date first, so what

@@ -815,7 +815,7 @@ export class Freshness {
   /**
    * ⭐ A pinch goes into the `kg` of food here: what the seasoning was steeped in,
    * and how far gone it was. ⚠ Before the pinch joins the makeup
-   * (`BulkSlot.stirIn`): what lives here is brought up to now as what it was.
+   * (`Pinch.stirInto`): what lives here is brought up to now as what it was.
    */
   steepIn(pinch: Pinch, kg: number): void {
     const load = this.load();

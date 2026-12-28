@@ -148,7 +148,7 @@ describe('the honest freeze', () => {
       pit.reconcilePhase();
       // ⭐ Empty at once, and the lump a moment behind: `settled` is how a cook waits for it.
       expect(pit.getBulkAmount('interior').rawValue()).toBe(0);
-      await pit.settled();
+      await pit.awaitSetting();
       expect(pit.getContents()).toHaveLength(1);
       expect(shed.getContents()).toEqual([pit]);
     } finally {
