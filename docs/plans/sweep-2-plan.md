@@ -1169,6 +1169,24 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D155 — two gates this branch had left red (build W12).** `lint:actor-claims`: W9's `buysFor` asked the Prime Minister's office of its actor in the open, beside `isProprietorOf`, which decides it. The override
   is one yes-or-no question asked in one place now (`standsInForAny`), and both ask it; `buysFor` still lists candidates and decides nothing. `lint:test-bootstrap`: a gate's own test. Neither was in a wave's list. The
   whole roster but `family` was run by name at the end of W12a, for the first time on this branch.
+- **D156 — an event that names one object is sent only when somebody watches it (review).** The owner, 2026-12-27, on `ShadowChangedEvent`: *"you have no idea what kind of shadows people are
+  going to build and when and where they'll be applied"*; then *"yes build it, cover both shadow and field changes"*. It belongs to the event bus: `on(kind, fn, { about })`, `watch` / `unwatch` on the handle, and a table
+  of object → listeners (`lib/events/EventAudience`) owned by `EventSubscriptions`, which `fire` asks before any gate. Three kinds carry one `target` (`TargetedEvents`): field, shadow, and property, which came with it
+  because nobody at all listens to it and every `setProp` paid for a full emit. `events.md` § Events that name one object has the numbers.
+  ⚠ Measured both ways. Per event it pays: 20–60 µs down to 0.3–4 µs when nobody watches the object, nothing gained when somebody does, no measurable change to a re-resolve. In the live count it is small: under three field
+  changes a second with six people on, no shadow event at all in ten minutes and a ten-hour jump, and 94,000 field changes in a boot (about two seconds). It is there for content nobody has written.
+  ⚠ Seen on the way and not changed: a card lists a thing's shadows only for what it is open ON. A shadow put on a cup wakes the card on the cup, not the room's card that lists the cup.
+- **D157 — a listener that names nothing still hears everything (review).** While a kind has one, nothing of that kind is passed over. A payload without a target goes to everybody. What is lost, and said in the docs: `history`
+  and `lastPayload` of these three kinds hold only what was sent. Nobody reads either (grep, 27 December), and anybody may emit all three, so no refusal is skipped.
+- **D158 — the shared read compares the bus's stamp, not the registry's own counter (review).** The registry is no longer told of every change, so its counter could not be right; `EventApi.firesOf` moves at every fire. ⭐ The
+  old one was already wrong when no card was open, because the registry had no listener then: open a box, close it, put something in, open it, and the first answer could come back. The new test is red on that rule.
+- **D159 — watch, then read (review).** `WhereaboutsSource` and `WhichSource` awaited their read and named what they watch afterwards, so a change to a place just walked into, inside the read, was lost, and so was
+  any change during the first read. That was so before this change too. They watch first, look again after, and re-read what moved; what an opening subscription missed goes out after its snapshot. The MQL
+  source reads and names in one synchronous turn. For any listener, an object named in the same turn as a fire is still told of it.
+- **D160 — step 16 of the drive: the founder had starved (review; the drive's).** Not the re-open: C introduces, the founder is opened again with `startLocation`, closed and returned, and ten hours go by, and each time C is
+  known by name and hired (a probe on a fresh database). On the drive's own steps the log has `[death] founder … died of starvation` inside *step 10, the death*, and from the next line on the founder sees no C: a shade
+  knows nobody (parked 15, on master). D134 fed the founder before step 21's clock and not before the eleven hours of step 10; it was D, introduced again in step 15, who hid it. All three eat before each of step 10's two halves
+  now, and the drive says who died where they die.
 
 ## Host placement
 
@@ -1559,10 +1577,7 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    `infrastructure` and catalogues `commons`; twelve singletons built since never did, and no gate asks. The fix is those
    declarations, one ceiling raised, and a gate that a new registry or catalogue must say what it is. It widens the sandbox's
    boundary, so it needs your word. #378 stays open for it.
-8. **One gate is red, for one line (W11 closed the rest).** `lint:template-scans`, `MagicLogic.ts:329`: the keeper of the cursed kinds' names reads
-   every row that states one, once, when it is first asked (W3). It is the same warm-up twelve dictionaries have a line for, and there is no
-   narrower read. It wants one entry in that list, in your words. `GroupLogic`, `Behaved`, `Persona`, `Cast`, `ForumsLogic`, `SubjectLogic`, `PackLogic`,
-   `ContractLogic` and `check-set-scans.ts` are green with no ceiling raised (D135–D139).
+8. ✅ **Settled by the owner, 2026-12-27 (`c0aa718832`).** `lint:template-scans` lists the keeper of the cursed kinds' names (`MagicLogic`, 25 → 26); the gate is green.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
 10. **Your house is on the wrong page of your map (D94, on master since 6 December).** The rooms of a Hinkley lot are on the map of

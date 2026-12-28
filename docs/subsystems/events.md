@@ -318,9 +318,9 @@ It holds ids, never objects. A destructed store marks its table retired, and
 **Measured** (sweep-2 review; medians of 11 × 4,000, four runs, box load 7–23,
 so read the ratios and not the digits). Microseconds, before → after:
 
-| who listens | one shadow event | one field change | a shadow on and off (55–80 with no event at all) |
+| who listens | one shadow event | one field change | a shadow on and off (57–82 with no event at all) |
 |---|---|---|---|
-| nobody | 21–23 → 0.3 | 19–24 → 2 | 113–143 → 69–72 |
+| nobody | 20–23 → 0.3–2 | 19–24 → 2 | 112–143 → 64–72 |
 | 5,000 other objects watched | 45–62 → 0.4–1 | 49–60 → 1–4 | 199–224 → 68–92 |
 | this object watched | 49–68 → 46–71 | 50–57 → 58–75 | 173–221 → 201–253 |
 
@@ -328,7 +328,17 @@ A call stack 25 frames deep changes none of it beyond the noise. ⚠ **A fire
 about a watched object is not cheaper**, and the re-resolve it causes costs far
 more than the event: 8–10 ms of processor for one card on a room of 40. Keeping
 the bus told what each card reads did not measurably change that (three runs
-each way, interleaved).
+before and two after, alternating). The watched row's upper ends are the box: in
+one process, old path beside new, neither was the slower.
+
+⚠ **And counted in a live world, 27 December: little of this is runtime cost
+today.** With the test world and the lounge running and six people signed in,
+four live subscriptions each, ten and a half minutes fired 1,794 field changes
+(1,484 passed over, 310 heard; `engagements`, `contents` and `container` most)
+and no property or shadow event at all. A ten-hour jump of the clock fired
+943 more. The boot fired some 94,000, none heard: about two seconds of
+processor. What this buys is that a common event nobody foresaw, a shadow that
+goes on and off with every step, say, costs a lookup and not an emit.
 
 ### Custom events
 
