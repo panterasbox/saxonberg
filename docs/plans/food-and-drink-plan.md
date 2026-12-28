@@ -2733,6 +2733,37 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
 7. **2026-12-27, the open questions** (R25). The butcher is told where the blood went at the first cut. A diet holds sixteen, a rule of `declines` itself. A pie is titled to nobody once its cook sets it down (`Chattel.setOutBy`, which only its owner,
    acting, may call, so an ordered dish keeps its patron), so `look` names no owner. A hungry hand looks first for a made, untitled, fresh whole standing where its house works, the kitchen included, then at the boards as before.
    Aromas *herbal*, *sour* and *green* are now *herbs*, *souring* and *cut-leaves*, rows only.
+   ⚠ A body's inborn nose is drawn on an aroma's path, so the rename re-rolled how strongly each taster gets those three and everything filed under them (basil, thyme, cucumber), and how much they like it. The census taster is
+   one such body: its strengths and scores moved a little with the words (`flavor-census-after-review-3.md`). At the bar one line reads differently, the Negroni: *faintly of herbal* → *faintly of herbs*.
+
+   **Typed in a world** (2026-12-27, booted from `reset:db`):
+
+   | typed | read |
+   |---|---|
+   | `season stew with 3 pinches of salt` | *You add three pinches of salt to the stew.* |
+   | `season stew with 3 splashes of salt` | *You add three pinches of salt to the stew.* |
+   | `season stew with salt --amount 5g` | *You add 5 g of salt to the stew.* |
+   | `season stew with salt and pepper` | *You add a pinch of salt and a pinch of black pepper to the stew.* |
+   | `season stew with salt and florb` | *There's no florb in reach.* |
+   | `cut pizza into 6` · `into 25` | *You cut the pizza into six slices.* · *You can't cut a red pizza like that.* |
+   | `eat 2 slices from pizza --quick` | *You eat two slices of red pizza with your fingers. It is delicious.* |
+   | `eat 2 slices with fingers from second pizza` | *You eat two slices of red pizza with your fingers. It is delicious.* |
+   | `eat pizza --amount 50g` | *You eat the red pizza with your fingers. It is delicious.* |
+   | `eat loaf with fork` · `eat stew with fingers` | *You eat a slice of bread with a fork.* · *You eat a thick brown stew of roots and meat with your fingers.* |
+   | `cook pizza on "clay oven"` (cold, beside a hot one) | *Nothing here runs hot enough for that — the forge is cold, or there is no fire at all.* |
+   | `cook pizza on "domed oven" with olives` | *You cook a red pizza with olives.* |
+   | `cook fried-potatoes using second skillet on oven` | *You cook fried potatoes.* |
+   | `cook pizza using basil` | *A pizza doesn't take a bunch of basil.* |
+   | `bake flatbread at "clay oven"` (cold) | *Nothing here runs hot enough for that …* |
+   | `arrange table for 2 with silver` | *You lay two places.* |
+   | `arrange table for 2 with #<lantern>` | *The table doesn't take a storm lantern.* |
+   | `diet add meat, milk and eggs` | *You don't eat meat, milk or eggs. Anyone with you can see that.* |
+   | `diet remove meat and milk` | *You eat meat and milk again.* |
+   | `diet add onion`, the seventeenth | *You've named sixteen already. Take one off first.* |
+   | `butcher body for liver` · `butcher last body into pail` | *The blood runs out on the ground: you had nothing to catch it in.* · *The blood runs into the pail.* |
+   | `look pizza`, Stew's | no *Owned by* |
+
+   ⛔ **Words for the owner to read**: *"florb" is not an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.* (`arrange … with` a dirty one).
 
 
 ## Time to merge (updated 2026-12-25, build start)
@@ -2765,6 +2796,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | W19b: the blocking drive's file, the walk, `pnpm test`, the MR | W19a | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
+| ~~review R24, R25~~ | done | ~3 h 30 min | measured at load 15–30: server `tsc` 8 min twice, twelve packs' vitest 22 min one after another, a boot 14 min 21 s, the census 3 min; a wire session that meets `which …?` twice hangs until its socket closes, so name things by id in a probe |
 
 ## Reachability wiring
 
