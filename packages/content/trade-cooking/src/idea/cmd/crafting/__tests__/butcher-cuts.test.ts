@@ -21,6 +21,7 @@ import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { Mml } from '@saxonberg/server/mud/api/mml';
 import { SpeciesApi } from '@saxonberg/server/mud/api/species';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -367,7 +368,12 @@ describe('⭐⭐ the first cut bleeds it (food-and-drink W11)', () => {
     return body;
   }
 
+  /** What the butcher is told first: where the blood went, or that the body is open. */
+  let told: string[] = [];
   async function butcher(body: Corpse, vessels: Stuff[]): Promise<void> {
+    const chain: Record<string, unknown> = {};
+    Object.assign(chain, { topic: () => chain, toPeers: () => chain, send: () => undefined, toSelf: (m: unknown) => (told.push(Mml.flatten(String(m)).split('\n')[0]!), chain) });
+    vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
     const ctrl = makeStuff(() => new ButcherController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute(model(body, { vessel: { stuff: vessels } as unknown as MqlManyResult }), ctx$)))(ctx());
   }
@@ -378,6 +384,7 @@ describe('⭐⭐ the first cut bleeds it (food-and-drink W11)', () => {
   ];
 
   beforeEach(() => {
+    told = [];
     WorldClockApi._setNowProviderForTesting(() => NOW);
   });
 
@@ -386,18 +393,23 @@ describe('⭐⭐ the first cut bleeds it (food-and-drink W11)', () => {
     const had = body.getVitalSign('bloodVolume').rawValue();
     expect(had).toBeGreaterThan(1);
     const [cup, pail] = [vessel(0.3), vessel(10)];
+    pail.setShortDescription('tin pail');
+    pail.setKeywords(['pail']);
     await butcher(body, [cup, pail]);
     expect(held(pail)).toEqual([BLOOD, Number(had.toFixed(2))]);
     expect(held(cup)[1]).toBe(0);
     expect(body.getVitalSign('bloodVolume').rawValue()).toBe(0);
     const second = vessel(10);
     await butcher(body, [second]);
+    // ⭐ Said once, at the first cut, by the vessel's own word.
+    expect(told.filter((l) => l.startsWith('The blood'))).toEqual(['The blood runs into the pail.']);
     expect(held(second)[1]).toBe(0);
   });
 
   it('⚠ with nothing to catch it in it is lost, and a small cup catches a cup', async () => {
     const lost = dead(60);
     await butcher(lost, []);
+    expect(told[0]).toBe('The blood runs out on the ground: you had nothing to catch it in.');
     expect(lost.getVitalSign('bloodVolume').rawValue()).toBe(0);
     StuffApi.clearAll();
     room = makeStuff(() => new TestRoom());
@@ -415,6 +427,7 @@ describe('⭐⭐ the first cut bleeds it (food-and-drink W11)', () => {
     const body = dead(2 * 3600);
     const pail = vessel(10);
     await butcher(body, [pail]);
+    expect(told.join()).not.toContain('blood');
     expect(held(pail)[1]).toBe(0);
     expect(body.getVitalSign('bloodVolume').rawValue()).toBeGreaterThan(1);
   });

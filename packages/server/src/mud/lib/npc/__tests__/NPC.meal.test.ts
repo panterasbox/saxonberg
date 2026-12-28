@@ -10,6 +10,9 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NPC } from '../NPC';
 import Dish from '../../../platform/thing/Dish';
+import Business from '../../../platform/idea/Business';
+import PortionedFood from '../../../platform/thing/PortionedFood';
+import { Grade } from '../../craft/Grade';
 import Provision from '../../../platform/thing/Provision';
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import type Material from '../../material/Material';
@@ -326,5 +329,73 @@ describe('⭐ and how they eat it (food-and-drink W16)', () => {
     hot = false;
     expect(await p.seeTo('hunger')).toBe(true);
     expect(lines[0]).toBe(`eat #${bowl.stuffId} --quick`);
+  });
+});
+
+describe('⭐ a pizza standing in the house’s kitchen (R25)', () => {
+  const KITCHEN = '/test/npc-setout/place/kitchen';
+  let kitchen: Location;
+  let hand: NPC;
+  let lines: string[];
+
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    buildAllModalities();
+    const bar = makeStuffAtPath(() => new Location(), '/test/npc-setout/place/bar');
+    kitchen = makeStuffAtPath(() => new Location(), KITCHEN);
+    const house = makeStuffAtPath(() => new Business(), '/test/npc-setout/idea/house');
+    vi.spyOn(house, 'getOperatingLocations').mockReturnValue(['/test/npc-setout/place/bar']);
+    // The kitchen is the cook's station, and no place of this hand's own.
+    vi.spyOn(house, 'getRosterAssignments').mockReturnValue([{ assignee: '/test/the-cook', station: KITCHEN }] as never);
+    hand = makeStuffAtPath(() => new NPC(), HAND) as NPC;
+    hand.setMass(Quantity.of(70, 'kg'));
+    vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: '/test/npc-setout/idea/house' }] as never);
+    ContainmentApi.move(hand as never, bar as never);
+    lines = [];
+    vi.spyOn(hand, 'forceCommand').mockImplementation(async (line: string) => (lines.push(line), { ok: true }) as never);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  function pizza(maker = '/test/the-cook'): PortionedFood {
+    const m = makeStuffAtPath(() => {
+      const f = new SolidFood();
+      f.setName('pizza');
+      f.setTags(['food', 'pizza']);
+      return f;
+    }, `/test/npc-setout/idea/material/pizza-${maker.length}`);
+    const p = makeStuff(() => new PortionedFood());
+    p.setShortDescription('red pizza');
+    p.setMaterial(m as never);
+    p.setMass(Quantity.of(0.8, 'kg'));
+    p.setPortions(8);
+    p.setPortionNoun('slice');
+    if (maker) p.stamp({ maker, grade: Grade.of('fair'), recipe: 'pizza', craftedAt: 0 } as never);
+    ContainmentApi.move(p as never, kitchen as never);
+    return p;
+  }
+
+  it('a hungry hand goes through and has a portion of it, and pays nobody', async () => {
+    const p = pizza();
+    expect(await hand.seeTo('hunger')).toBe(true);
+    expect(lines[0]).toMatch(new RegExp(`^eat #${p.stuffId}`));
+    expect(lines).toHaveLength(1);
+    expect(hand.getContainer()).toBe(kitchen);
+  });
+
+  it('⛔ not one that is somebody’s, nor stock nobody made, nor what they say they don’t eat', async () => {
+    const p = pizza();
+    const owner = vi.spyOn(p, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: '/test/a-patron' });
+    await hand.seeTo('hunger');
+    owner.mockReturnValue(null);
+    vi.spyOn(hand as unknown as { wouldDecline(): Promise<boolean> }, 'wouldDecline').mockResolvedValue(true);
+    await hand.seeTo('hunger');
+    vi.mocked((hand as unknown as { wouldDecline(): Promise<boolean> }).wouldDecline).mockResolvedValue(false);
+    await StuffApi.destruct(p);
+    pizza('');
+    await hand.seeTo('hunger');
+    expect(lines).toEqual([]);
   });
 });

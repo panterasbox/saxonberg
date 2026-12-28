@@ -8,7 +8,7 @@ data:
   density: 1000
   hardness: 3.5
   toughness: 1.5
-  smells: [{ aroma: /base-library/aromas/living/green/leaf, strength: 10 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 10 }]
   tastes: [{ type: bitter, amount: 0.08 }, { type: sweet, amount: 8 }]
   nutrients: [water, fibre]
   # A quarter of it is inulin, which is no sugar until it breaks: slowly at 373 K,

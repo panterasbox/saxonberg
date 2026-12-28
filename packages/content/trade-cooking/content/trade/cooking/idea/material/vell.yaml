@@ -5,7 +5,7 @@
 # The `vell` tag is what the dairying trade's rennet recipe asks for.
 extends: /stuff/idea/material/kind/soft-tissue
 data:
-  smells: [{ aroma: /base-library/aromas/food/sour, strength: 100 }]
+  smells: [{ aroma: /base-library/aromas/food/souring, strength: 100 }]
   name: vell
   keywords: [vell, stomach]
   density: 1050

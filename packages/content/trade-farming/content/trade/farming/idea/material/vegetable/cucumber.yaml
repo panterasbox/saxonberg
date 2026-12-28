@@ -8,7 +8,7 @@ data:
   appearance: "a dark green ridged cucumber, cool and heavy with water"
   density: 960
   hardness: 0.5
-  smells: [{ aroma: /base-library/aromas/living/green/cucumber, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/cucumber, strength: 20 }]
   tastes: [{ type: sweet, amount: 15 }, { type: bitter, amount: 0.006 }]
   waterActivity: 0.99
   nutrientAmounts: { water: 952000, sugar: 17000, carb: 14000, fibre: 5000, protein: 6500, fat: 1000, vitamin-c: 28 }

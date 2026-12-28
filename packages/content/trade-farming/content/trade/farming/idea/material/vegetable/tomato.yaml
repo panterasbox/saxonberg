@@ -9,7 +9,7 @@ data:
   density: 1000
   hardness: 0.2
   toughness: 0.03
-  smells: [{ aroma: /base-library/aromas/food/vegetables/tomato, strength: 40 }, { aroma: /base-library/aromas/living/green/leaf, strength: 5 }]
+  smells: [{ aroma: /base-library/aromas/food/vegetables/tomato, strength: 40 }, { aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 5 }]
   tastes: [{ type: sweet, amount: 26 }, { type: sour, amount: 4.5 }, { type: umami, amount: 2 }]
   waterActivity: 0.99
   nutrientAmounts: { water: 945000, sugar: 26000, carb: 1000, fibre: 12000, protein: 9000, fat: 2000, vitamin-c: 137 }
@@ -25,7 +25,7 @@ data:
       order: 1
       rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
       flavor:
-        fades: [/base-library/aromas/living/green/leaf]
+        fades: [/base-library/aromas/living/cut-leaves/leaf]
         gains:
           - { taste: sweet, amount: 8 }
           - { taste: umami, amount: 1.5 }

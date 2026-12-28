@@ -202,7 +202,7 @@ describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
 
   it('⭐ hops: boiled an hour they are bitter and smell of nothing much; put in last, the other way', () => {
     const HOPS = `${FARM}/kitchen-herb/hops`;
-    const NOSE = '/base-library/aromas/living/green/hops';
+    const NOSE = '/base-library/aromas/living/cut-leaves/hops';
     const [first, last] = [held(HOPS, 373, 60), held(HOPS, 373, 5)];
     expect(first.taste('bitter')).toBeGreaterThan(last.taste('bitter') * 5);
     expect(last.smell(NOSE)).toBeGreaterThan(first.smell(NOSE) * 5);

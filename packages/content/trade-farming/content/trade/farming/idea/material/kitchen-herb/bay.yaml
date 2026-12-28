@@ -5,7 +5,7 @@ data:
   name: bay leaf
   keywords: [bay, laurel, "bay leaf"]
   appearance: "a stiff, pointed leaf with a dull shine"
-  smells: [{ aroma: /base-library/aromas/living/green/bay, strength: 1000 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/bay, strength: 1000 }]
   tastes: [{ type: bitter, amount: 0.06 }]
   hardness: 1.5
   toughness: 0.7

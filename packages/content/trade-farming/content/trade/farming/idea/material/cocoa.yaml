@@ -5,7 +5,7 @@ data:
   name: cocoa beans
   keywords: [cocoa, cacao, beans, "cocoa beans"]
   appearance: "brown almond-shaped beans in a papery shell"
-  smells: [{ aroma: /base-library/aromas/food/sour, strength: 4 }, { aroma: /base-library/aromas/food/chocolate, strength: 2 }]
+  smells: [{ aroma: /base-library/aromas/food/souring, strength: 4 }, { aroma: /base-library/aromas/food/chocolate, strength: 2 }]
   tastes: [{ type: bitter, amount: 0.4 }, { type: sour, amount: 4 }]
   nutrients: [fat, protein, fibre, caffeine]
   # Fermented beans, 5.2 to 5.8.
@@ -17,7 +17,7 @@ data:
       order: 1
       rate: [[385, 0], [395, 1.5], [410, 5], [430, 12], [450, 25], [480, 90], [520, 700], [600, 3000]]
       flavor:
-        fades: [sour, /base-library/aromas/food/sour]
+        fades: [sour, /base-library/aromas/food/souring]
         gains:
           - { taste: umami, amount: 0.4 }
           - { aroma: /base-library/aromas/food/chocolate, amount: 1500 }

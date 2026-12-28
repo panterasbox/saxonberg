@@ -8,7 +8,7 @@ data:
   meltingPoint: 273
   latentHeatOfFusion: 310000
   castTemplate: /stuff/thing/frozen-food
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 300 }]
   tastes: [{ type: bitter, amount: 0.5 }]
   name: grey-draught
   keywords: [grey-draught, draught, anaesthetic, greywort]

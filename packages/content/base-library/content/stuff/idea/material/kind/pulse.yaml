@@ -24,7 +24,7 @@ data:
   # One serving: 35 g dry, the label's figure.
   servingKg: 0.035
   nutrients: [carb, protein, fibre]
-  smells: [{ aroma: /base-library/aromas/living/green, strength: 6 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 6 }]
   # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
   # ⭐ A pulse is slow: at the boil an eighth of the pace of a carrot, so ten
   # minutes leaves it raw and it wants the better part of two hours.

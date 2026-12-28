@@ -5,7 +5,7 @@ data:
   name: oregano
   keywords: [oregano, marjoram]
   appearance: "small furred leaves in pairs"
-  smells: [{ aroma: /base-library/aromas/living/green/oregano, strength: 800 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/oregano, strength: 800 }]
   tastes: [{ type: sweet, amount: 2 }, { type: bitter, amount: 0.04 }]
   nutrientAmounts: { water: 780000, fibre: 104000, carb: 55000, sugar: 10000, protein: 22000, fat: 10500, vitamin-c: 450 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare, tissueType: leaf }

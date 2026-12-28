@@ -191,6 +191,8 @@ export interface ButcherDressed {
   wanting: readonly ButcherWant[];
   /** Lines already off it (their stems). */
   alreadyGone: readonly string[];
+  /** Where the blood went at the first cut, `null` for the ground; absent when none ran. */
+  bled?: { into: Stuff | null };
 }
 
 export type ButcherAnswer = ActAnswer<undefined, ButcherDressed, ButcherRefusal>;
@@ -361,7 +363,7 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
         }
       }
 
-      await catchBlood(body, kit.vessels);
+      const bled = await catchBlood(body, kit.vessels);
 
       const cuts: Stuff[] = [];
       const wanting: ButcherWant[] = [];
@@ -456,7 +458,7 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       const called = body.getPresentation();
       const left = await ledger.onComplete();
       if (left.ok && left.facts.spent) await StuffApi.destruct(body);
-      return { ok: true, facts: { body, called, blade, cuts, wanting, alreadyGone } };
+      return { ok: true, facts: { body, called, blade, cuts, wanting, alreadyGone, ...(bled ? { bled } : {}) } };
     }
 
     /** @hook The body's ledger; the default keeps none and is spent at once. */
@@ -478,11 +480,11 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
  * the first hour it has set in the body and nothing runs; a carcass with no hour
  * of death on it was bled and dressed by whoever hung it.
  */
-async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<void> {
-  if (!MixinApi.isPostmortem(body) || !MixinApi.isVitals(body) || !body.hasVitalSign('bloodVolume')) return;
-  if (body.sinceDeath() === null || body.getDecayStage() !== 'fresh') return;
+async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<ButcherDressed['bled']> {
+  if (!MixinApi.isPostmortem(body) || !MixinApi.isVitals(body) || !body.hasVitalSign('bloodVolume')) return undefined;
+  if (body.sinceDeath() === null || body.getDecayStage() !== 'fresh') return undefined;
   const litres = body.getVitalSign('bloodVolume').rawValue();
-  if (!(litres > 0)) return;
+  if (!(litres > 0)) return undefined;
   body.loseBlood(litres, { site: 'body.torso', severity: 1, external: false });
   const blood = await MaterialApi.materials().ensure(BLOOD);
   const into = vessels
@@ -490,7 +492,7 @@ async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<void>
     .flatMap((v) => BulkableApi.slotFor(v, undefined) ?? [])
     .filter((slot) => slot.isEmpty() || slot.getMaterial() === blood)
     .sort((a, b) => b.remaining() - a.remaining())[0];
-  if (into === undefined) return;
+  if (into === undefined) return { into: null };
   const source = await StuffApi.clone<Stuff & Bulkable>(UNBOUNDED_RECEPTACLE);
   try {
     source.setBulkMaterial('interior', blood);
@@ -503,6 +505,7 @@ async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<void>
   }
   const holder = into.getHolder();
   if (MixinApi.isContaminable(body) && MixinApi.isContaminable(holder)) body.transferContaminationTo(holder);
+  return { into: holder };
 }
 
 /** The competence rank a difficulty needs for the joint rather than trim. */

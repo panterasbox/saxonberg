@@ -57,10 +57,16 @@ where it is. `Bite` is the one arithmetic of how much, for people and animals bo
 portions](./crafting.md#a-whole-food-in-portions-food-and-drink-2026-12-26) and [metabolism § A
 bite](./metabolism.md#a-bite-takes-its-own-weight).
 
+Whatever the kitchen picks for you, you can say yourself: the fire and the cookware (`cook … on <fire> using <pan>`), how
+many portions (`cut pizza into 6`, from 2 to 24, before it is cut), how much (`eat 2 slices from pizza`, `eat roast
+--amount 100g`) and what with (`with fingers`, `with fork`). What is named is used, or refused, and never swapped. How many
+portions a word means is `Portioned.portionsAsked`, for a hand and for a mouth.
+
 ## Seasoning
 
 `season` adds a pinch of whatever says it is a seasoning to a dish, a piece or a pot being filled. It is still the same
-dish by the same cook. Too much salt can be tasted and not taken out. See [crafting §
+dish by the same cook. Too much salt can be tasted and not taken out. `3 pinches of salt` counts the seasoning's own
+measure, `--amount 5g` weighs it, and several go in at once or none does. See [crafting §
 Seasoning](./crafting.md#seasoning-food-and-drink-2026-12-26).
 
 ## Keeping
@@ -87,12 +93,12 @@ meal](./metabolism.md#a-meal) and [narrative](./narrative.md).
 ## Diet
 
 `diet` keeps what a person says they don't eat. Somebody in the same place may ask; nobody else is answered. It stops no
-mouth. An authored person passes over what they decline. See [metabolism § What a person says they don't
+mouth. An authored person passes over what they decline. Several may be named at once, and sixteen in all. See [metabolism § What a person says they don't
 eat](./metabolism.md#what-a-person-says-they-dont-eat).
 
 ## Settings
 
-`arrange` lays a table to a pattern: a `place-setting` document, chosen by name, by the house's rule or plain. A laid
+`arrange` lays a table to a pattern, any pieces somebody names (`with "silver forks"`) before the rest: a `place-setting` document, chosen by name, by the house's rule or plain. A laid
 table is only the pieces standing on it. See [spatial § `arrange`](./spatial.md#arrange-a-surface-laid-to-a-pattern).
 
 ## Who eats what
@@ -104,7 +110,9 @@ like, at no more than a quarter of what they have in the bank, and pays for it t
 ## Stew's kitchen
 
 Dave's Bar has a kitchen, and its cook is Stew's second seat. Nobody orders: a room of the lounge with somebody in it
-and no pie is owed one, and he bakes the next in turn and carries it there. The restroom comes first. What he bakes
+and no pie is owed one, and he bakes the next in turn and carries it there. The restroom comes first. A pie is
+nobody's once he sets it down (`Chattel.setOutBy`), so `look` names no owner, and a hungry hand of the house may have a
+portion of one standing in the kitchen. What he bakes
 with is on the bar's par sheet like the gin, so a bare shelf is a night with no pizza. The brain is `caters` ([behavior
 § `caters`](./behavior.md#caters-food-taken-to-people-food-and-drink-w18)); every word and place in it is the seat's
 row, so another house's cook is rows.

@@ -222,7 +222,7 @@ async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
       // Refused a way, it holds the pie and tries again.
       if (!(await walkTo(ctx, cook, room))) return;
       // ⚠ They may have left, or been brought one, while it walked.
-      if (owedRooms(ctx, cook).includes(room)) return setDown(ctx, room, pie);
+      if (owedRooms(ctx, cook).includes(room)) return setDown(ctx, cook, room, pie);
       return;
     }
   }
@@ -230,14 +230,21 @@ async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
   if (!kitchen || !(await walkTo(ctx, cook, kitchen))) return;
   if (isStale(ctx, cook, pie) && (await throwOut(ctx, kitchen, pie))) return;
   ContainmentApi.move(pie, surfaceIn(kitchen, ctx.config.counter) ?? kitchen);
+  await setOut(cook, pie);
 }
 
-function setDown(ctx: BrainContext, room: Room, pie: Pie): void {
+/** ⭐ The house gives it away: once it is set down it is nobody's, and anybody's to eat. */
+async function setOut(cook: Cook, pie: Pie): Promise<void> {
+  if (MixinApi.isChattel(pie)) await pie.setOutBy(cook);
+}
+
+async function setDown(ctx: BrainContext, cook: Cook, room: Room, pie: Pie): Promise<void> {
   const state = ctx.state as CookState;
   const table = surfaceIn(room, ctx.config.setsOn);
   ContainmentApi.move(pie, table ?? room);
   state.served = (state.served ?? 0) + 1;
   delete state.asideSinceS;
+  await setOut(cook, pie);
   if (!table || pie.getPlacement()?.host !== table) return;
   const line = lineOf(ctx, 'serves')
     .replace('{{ dish }}', pie.presentationPhrase().indefinite())

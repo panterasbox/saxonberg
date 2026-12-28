@@ -2,7 +2,7 @@
 # 130 grams of sugar in a liter: three quarters of what the heart had in it.
 extends: /stuff/idea/material/kind/wort
 data:
-  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 60 }, { aroma: /base-library/aromas/living/green/leaf, strength: 10 }]
+  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 60 }, { aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 10 }]
   tastes: [{ type: sweet, amount: 130 }, { type: bitter, amount: 0.02 }]
   name: agave wort
   keywords: [wort, agave, "agave wort"]

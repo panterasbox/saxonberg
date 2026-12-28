@@ -77,6 +77,16 @@ const NPCBase = PropsMixin(
   ),
 );
 
+/** What stands at `path` now, or nothing. */
+function standing(path: string): Stuff | null {
+  try {
+    return StuffApi.findByTemplatePath(path) ?? null;
+  } catch {
+    // @quiet a path standing twice is no one place — skip it
+    return null;
+  }
+}
+
 /** A behavior entry's identity — `as`, else the brain (the merge's rule). */
 function dutyKey(spec: { as?: string; brain: string }): string {
   return typeof spec.as === 'string' && spec.as.length > 0 ? spec.as : spec.brain;
@@ -629,6 +639,12 @@ export class NPC extends NPCBase {
       await self.forceCommand(`drink from ${word} --amount 500ml`);
       return true;
     }
+    // What the house has set out for anybody: a portion off it, where it stands.
+    if (await this.wouldHelpItselfTo(target)) {
+      if (this.wouldScald(target)) return false;
+      await self.forceCommand(`eat #${target.stuffId}${this.shiftState() === 'on-shift' ? ' --quick' : ''}`);
+      return true;
+    }
     const choice = await this.chooseFare([target], { eaten: true });
     const meal = choice ? await this.obtain(choice) : null;
     if (!meal) return false;
@@ -978,14 +994,6 @@ export class NPC extends NPCBase {
     const add = (p: Stuff | null | undefined): void => {
       if (p && MixinApi.isContainer(p) && !p.isThing() && !out.includes(p)) out.push(p);
     };
-    const standing = (path: string): Stuff | null => {
-      try {
-        return StuffApi.findByTemplatePath(path) ?? null;
-      } catch {
-        // @quiet a path standing twice is no one place — skip it
-        return null;
-      }
-    };
     const me = self.getIdentityPath();
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
@@ -1055,6 +1063,8 @@ export class NPC extends NPCBase {
       }
       return best;
     }
+    const setOut = kind === 'hunger' ? await this.setOutAtWork() : null;
+    if (setOut !== null) return setOut;
     for (const place of ordered) {
       if (!MixinApi.isContainer(place)) continue;
       // Every board of a place at once: the shelf and the menu are one choice.
@@ -1104,6 +1114,36 @@ export class NPC extends NPCBase {
         } catch {
           // @quiet the pegs row standing twice is no one peg board — none
         }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ Is this a whole food somebody made and set out, with some of it left: nobody's,
+   * fresh, and nothing this person says they don't eat? What a hand's own
+   * house has standing about unmade (a wheel, a ham) is its stock.
+   */
+  private async wouldHelpItselfTo(thing: Stuff): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (MixinApi.isOrganism(self) && self.isMadeBody()) return false;
+    if (!MixinApi.isPortioned(thing) || thing.getPortions() < 2 || thing.getPortionsLeft() === 0) return false;
+    if (!MixinApi.isCrafted(thing) || thing.getMaker() === '') return false;
+    if (MixinApi.isChattel(thing) && thing.stampedOwner() !== null) return false;
+    if (MixinApi.isFresh(thing) && thing.getFreshnessBand() !== 'fresh') return false;
+    return !(await this.wouldDecline(thing));
+  }
+
+  /** ⭐ A whole food standing about where its house works, the kitchen as much as the bar (R25): it costs nothing. */
+  private async setOutAtWork(): Promise<Stuff | null> {
+    for (const e of this.getActiveEmployments()) {
+      const house = standing(e.organizationPath);
+      if (!house || !MixinApi.isBusiness(house)) continue;
+      const stations = house.getRosterAssignments().flatMap((a) => a.station ?? []);
+      for (const path of new Set([...house.getOperatingLocations(), ...stations])) {
+        const place = standing(path);
+        if (!place || !MixinApi.isContainer(place) || place.isThing()) continue;
+        for (const thing of place.getContents()) if (await this.wouldHelpItselfTo(thing)) return thing;
       }
     }
     return null;

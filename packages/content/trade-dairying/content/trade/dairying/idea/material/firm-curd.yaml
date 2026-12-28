@@ -5,7 +5,7 @@
 # out.
 extends: /trade/dairying/idea/material/kind/cheese
 data:
-  smells: [{ aroma: /base-library/aromas/food/sour/cheese, strength: 200 }]
+  smells: [{ aroma: /base-library/aromas/food/souring/cheese, strength: 200 }]
   tastes: [{ type: sour, amount: 3 }, { type: salty, amount: 2 }]
   name: "firm curd"
   keywords: [curd, "firm curd"]

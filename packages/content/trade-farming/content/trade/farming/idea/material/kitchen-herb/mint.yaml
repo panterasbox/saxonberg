@@ -1,7 +1,7 @@
 # Mint — produce's food material; tag `mint` is the recipe category (a garnish slot, a press's item slot, the par sheet).
 extends: /trade/farming/idea/material/kind/kitchen-herb
 data:
-  smells: [{ aroma: /base-library/aromas/living/green/mint, strength: 1000 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/mint, strength: 1000 }]
   name: mint
   keywords: [mint]
   appearance: "a sprig of fresh mint"

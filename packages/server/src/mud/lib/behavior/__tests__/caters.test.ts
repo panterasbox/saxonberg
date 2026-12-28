@@ -28,6 +28,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { CraftingApi } from '../../../api/crafting';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
+import { TestHarnessApi } from '../../../api/test-harness';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Grade } from '../../craft/Grade';
 import { Quantity } from '../../quantity';
@@ -192,7 +193,7 @@ function cookPie(line: string): void {
 /** One beat: what the arbiter does with this brain alone. */
 async function beat(c: BrainContext): Promise<string> {
   const { band } = await caters.urgency(c);
-  if (band !== 'idle') await caters.act(c);
+  if (band !== 'idle') await TestHarnessApi.actAs(c.host as never, () => caters.act(c));
   return band;
 }
 
@@ -311,8 +312,11 @@ describe('caters', () => {
     const lounge = openRoom();
     const c = ctx();
     cookPie('cook pizza');
+    const setOut = vi.spyOn(PortionedFood.prototype, 'setOutBy');
     await beat(c);
     expect(names(kitchen)).toEqual(['red pizza']);
+    // ⭐ Set down, it is nobody's (R25): asked by the cook who set it down.
+    expect(setOut).toHaveBeenCalledWith(stew);
     enter(lounge);
     await beat(c);
     expect(names(lounge)).toEqual(['red pizza']);

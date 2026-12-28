@@ -5,5 +5,5 @@ data:
   name: pale malt
   keywords: [malt, pale, "pale malt"]
   appearance: malted barley the color of straw, smelling of hay
-  smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 90 }, { aroma: /base-library/aromas/living/green/hay, strength: 30 }]
+  smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 90 }, { aroma: /base-library/aromas/living/cut-leaves/hay, strength: 30 }]
   tags: [solid, food, grain, malt, pale-malt]

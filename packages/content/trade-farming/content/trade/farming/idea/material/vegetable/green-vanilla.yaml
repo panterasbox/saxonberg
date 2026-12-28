@@ -6,7 +6,7 @@ data:
   keywords: [vanilla, "green vanilla", pod]
   appearance: "a long green pod, three-sided and faintly waxy"
   density: 950
-  smells: [{ aroma: /base-library/aromas/living/green/leaf, strength: 6 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 6 }]
   tastes: [{ type: bitter, amount: 0.15 }, { type: sweet, amount: 6 }]
   nutrients: [water, fibre]
   # ⭐⭐ Nothing in a green pod smells of vanilla. Its own enzymes make it, slowly in

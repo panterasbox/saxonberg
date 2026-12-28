@@ -7,7 +7,7 @@ abstract: true
 class: /platform/idea/material/Spirit
 data:
   autoignitionTemperature: 638
-  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/food/herbal, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 300 }, { aroma: /base-library/aromas/food/herbs, strength: 300 }]
   tastes: [{ type: sweet, amount: 100 }, { type: bitter, amount: 1 }]
   # By its share of water (2.26 MJ/kg) and of alcohol (0.84). It says how much heat
   # a boil would take, never that it boils: that is `boilingPoint`, left to the row.

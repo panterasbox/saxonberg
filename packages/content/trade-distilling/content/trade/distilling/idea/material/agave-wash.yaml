@@ -1,7 +1,7 @@
 # Agave wash — the fermented juice, sour and cloudy, waiting on the still.
 extends: /trade/distilling/idea/material/kind/wash
 data:
-  smells: [{ aroma: /base-library/aromas/food/alcohol, strength: 80 }, { aroma: /base-library/aromas/living/green/leaf, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/food/alcohol, strength: 80 }, { aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 20 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 4 }]
   name: agave wash
   keywords: [wash, agave, "agave wash"]
