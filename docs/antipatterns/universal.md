@@ -512,7 +512,7 @@ caused by any user command).
 ### BAD (raw Node timer)
 
 ```ts
-class Avatar extends Shell {
+class PrimaryAvatar extends Avatar {
   private _periodicSaveHandle: ReturnType<typeof setInterval> | null = null;
 
   startAutoSave(): void {
@@ -542,7 +542,7 @@ show up in any introspection / debug surface that wraps
 ```ts
 import { ScheduleApi, type ScheduleHandle } from '../api/schedule';
 
-class Avatar extends Shell {
+class PrimaryAvatar extends Avatar {
   private _periodicSaveHandle: ScheduleHandle | null = null;
 
   startAutoSave(): void {

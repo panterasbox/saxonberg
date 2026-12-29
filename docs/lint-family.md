@@ -308,7 +308,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   World-level logic (what `Freshness.growthRate` and `CombatNarration.narrate` were)
   belongs on a `platform/idea/api/<X>Logic.ts` logic singleton with the
   subsystem's Api forwarding — the split `CLAUDE.md` already calls
-  mandatory. Census-then-ratchet, **ceiling 334** (opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above — `LIB_STATICS_CEILING`) across the kernel's
+  mandatory. Census-then-ratchet, `LIB_STATICS_CEILING` in the script (464 on 2026-12-29: 320, and the 144 tagged ones W11 began to count; opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above) across the kernel's
   `lib/` and `platform/` plus every pack's `src/`: the population may not
   grow while the sweep moves the world-level half out. ⚠ Statics inside a
   mixin factory's returned class expression are out of scope by
@@ -2933,7 +2933,7 @@ changes, and put it there ([review questions P34–P36](./review-questions.md)).
 |---|---|---|---|
 | `lint:set-scans` (G1, G2) | a read that walks every live object, a whole kept map (its methods, a spread, `Array.from`, a copy), a whole tracker (`TrackedApi.members(X)` with no key) or a collection with no index; and a writer of a field a tracker reads that does not report it, after the write and on every road it is on | its cost grows with the world while its answer is a handful; nobody sees it until there are players. A tracker on `TrackedApi`, or an index the schema doc declares, answers in proportion | a collection handed whole to a helper that walks it, or returned by a getter not called `all*`; a tracker's own `rebuild()` called straight from a command; a key that holds everything. In the reporting half: a write from outside the class, or through a helper handed the array |
 | `lint:mixin-clusters` (G3, every class since W11) | a member on a class it has nothing to do with | see *the interface-shape test* below | a read nobody needs, added to tie the member in; an outlier under six lines or given a name used elsewhere; one member that touches everything |
-| `lint:host-branches` (G4) | a general mixin asking what KIND of host it is, and `lib/` naming a `platform/` class | the branch is one host's code carried by all of them, and the next host needs an edit to the general mixin instead of an override of its own | a helper that hands the host on to another helper, or that another file declares (the branch methods and a helper beside the mixin are counted since 2026-12-27, 327 → 388) |
+| `lint:host-branches` (G4) | a general mixin asking what KIND of host it is, and `lib/` naming a `platform/` class | the branch is one host's code carried by all of them, and the next host needs an edit to the general mixin instead of an override of its own | a helper that hands the host on to another helper, or that another file declares (the branch methods and a helper beside the mixin are counted since 2026-12-27, 327 → 388; 395 with wearables') |
 | `lint:kernel-content` (G5) | a material's tag, a trade pack's name or a content path in kernel `lib/` | trade physics in the kernel: a second pack wanting the same behavior needs a kernel edit | a tag in a const LIST, or in a const another file declares (a tag in a file's own const is counted since 2026-12-27, 80 → 84) |
 | `lint:lib-statics` (G6) | a static on a `lib/` class, **tagged `@internal` or not** | a person searches objects and Apis; a static elsewhere is found by nobody. The tag took 144 of them out of the count without moving one | the static turned into an instance method that touches nothing (G3's stranger arm sees most) |
 | `lint:hook-chains` (G7) | an override of a witness hook that never, or not always, calls `super` | every layer beneath it stops hearing the event, silently: a leak, a tracker gone stale | a chain through a helper method. Counted by SITE since 2026-12-29 (one mended used to pay for another broken), and the witnesses are a list checked against the tree both ways, so a hook whose doc is reworded cannot leave the gate unsaid |
@@ -2974,7 +2974,7 @@ methods for one thing and 6 for another."* Run it on any class you are about to 
 2. List what the new member reads and changes on this object. Nothing? Then it is not this object's.
 3. *"Only players have it"* or *"it is where the caller is"* says who carries it, not what it is.
 
-`cohesion-baseline.txt` holds a number per class (215 today), so a class that comes together never pays for one that
+`cohesion-baseline.txt` holds a number per class that stands over one (217 on 2026-12-29), so a class that comes together never pays for one that
 falls apart. The gate's groups are a candidate and not a verdict: a row class of independent properties, or a subclass
 whose members meet only through its base, is honestly several groups.
 

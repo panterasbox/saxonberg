@@ -345,7 +345,8 @@ changes** — not whoever happens to hold the table. And a narrow read must
 cost in proportion to the ANSWER: **name the event that keeps it
 current** (a connection or presence event, a subscribe/unsubscribe, the
 write that changes the relation), or it is still a scan behind a new
-name.
+name. ⭐ The layer that keeps such an answer is `TrackedApi`
+([tracked-collections.md](../subsystems/tracked-collections.md)); do not build another.
 
 Worked example — a forum's followers. The wrong fix added
 `PlayerApi.followersOf(subject)`, which met the gate's letter and walked
@@ -358,7 +359,7 @@ read is a keyed lookup on that record.
 
 1. **Does it grow with the world, or with something bounded?** The
    avatar roster grows with *concurrency* and a channel broadcast
-   genuinely wants all of it, so `PlayerApi.getAllAvatars()` stays. The
+   genuinely wants all of it, so `PlayerApi.connectedAvatars()` stays. The
    parcel table grows with how much land has ever been titled.
 2. **Is it keyed without taking a key?** `BankingApi.accountsOf()` and
    `ContractApi.activeClaims()` look unkeyed and are not — both derive
@@ -413,6 +414,6 @@ preference order:
    (`canX` hooks) stay the extension points.
 
 Enforced by `pnpm lint:object-verbs` (CI-gating since the sweep): a new
-subject-first static on a non-exempt Api fails the build; the
-`EXEMPT_APIS` table carries a one-line mandate reason per surviving
-Api, and widening it is a deliberate, reviewable diff.
+subject-first static fails the build on any Api but `MixinApi`; each method a
+mandate keeps has its own line and reason in `object-verbs-allowlist.txt`, and a new
+line is a ceiling rise that quotes the owner.
