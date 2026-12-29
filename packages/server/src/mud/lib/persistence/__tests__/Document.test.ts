@@ -432,6 +432,14 @@ describe("a row's turn — amend (sweep-2 W11)", () => {
     expect(rows.get('w1')!.count).toBe(2);
   });
 
+  it('⭐ a row taken since it was read is gone: the change is refused, and nothing files it again', async () => {
+    const rows = storeOf({ _id: 'w1', name: 'a', count: 0 });
+    const w = (await Widget.findById<Widget>('w1'))!;
+    rows.delete('w1'); // the nightly wipe
+    await expect(w.amend((fresh) => { fresh.count = 1; })).rejects.toThrow(/no longer there/);
+    expect(rows.size).toBe(0);
+  });
+
   it('a change that throws writes nothing, and the next one still runs', async () => {
     const rows = storeOf({ _id: 'w1', name: 'a', count: 0 });
     const w = (await Widget.findById<Widget>('w1'))!;

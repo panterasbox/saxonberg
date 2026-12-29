@@ -10,6 +10,7 @@ import '../../../../../test-bootstrap';
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DocumentApi } from '../../../../api/document';
+import { KeptApi } from '../../../../api/kept';
 import { AccessApi } from '../../../../api/access';
 import { StuffApi } from '../../../../api/stuff';
 import { CultureApi } from '../../../../api/culture';
@@ -76,6 +77,18 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('the write funnel', () => {
+  it('⭐ every write and every delete of a document says its kind, the two transports\' own deletes too (sweep-2 D215)', async () => {
+    const said = vi.spyOn(KeptApi, 'kindWritten').mockImplementation(() => undefined);
+    const hash = 'a'.repeat(64);
+    rows = [
+      { _id: 's', kind: 'stream-token', path: `/platform/stream-tokens/${hash}`, owner: '/platform/stream-tokens', data: {}, keys: {} },
+      { _id: 'r', kind: 'readers', path: '/platform/readers/home/ann', owner: '/home/ann', data: { mode: 'private', allow: [] }, keys: {} },
+    ];
+    expect(await asModule('/platform/idea/api/StreamLogic#StreamLogic', () => DocumentApi.deleteStreamToken(hash))).toBe(true);
+    expect(await asModule('/platform/idea/registry/AccessRegistry', () => DocumentApi.deleteReaders('/home/ann'))).toBe(true);
+    expect(said.mock.calls.map(([kind]) => kind)).toEqual(['stream-token', 'readers']);
+  });
+
   it('refuses a kind nobody declares', async () => {
     const r = await refusalOf(runAs(() => DocumentApi.save('/home/ann/x', 'sonnet', { lines: [] })));
     expect(r.reason).toBe('document-kind-undeclared');

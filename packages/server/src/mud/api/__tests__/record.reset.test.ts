@@ -20,6 +20,7 @@ import { RecordApi } from '../record';
 import { PackApi } from '../pack';
 import { BankingApi } from '../banking';
 import { AccessApi } from '../access';
+import { ParcelApi } from '../parcel';
 import { Collections } from '../../lib/persistence/Collections';
 import { RESET_DISPOSITIONS } from '../../lib/persistence/ResetPolicy';
 import { RELEASE_DOCUMENT_KIND } from '../../lib/press/Release';
@@ -58,6 +59,7 @@ beforeEach(() => {
   // The re-seed is a separate concern with its own suite; stub it so a
   // failure there cannot be mistaken for a failure of the wipe.
   vi.spyOn(AccessApi, 'reseedSystemGroups').mockResolvedValue(undefined);
+  vi.spyOn(ParcelApi, 'rebuildCoverageIndex').mockResolvedValue(undefined);
   // ...and the packs' groups + titles are re-granted from the install records.
   vi.spyOn(PackApi, 'reprovision').mockResolvedValue([]);
   vi.spyOn(BankingApi, 'rewarm').mockResolvedValue(undefined);
@@ -170,6 +172,11 @@ describe('an enforced run', () => {
     expect(PackApi.reprovision).toHaveBeenCalledTimes(1);
     // ⭐ The money's warmed mirrors re-load from the emptied rows.
     expect(BankingApi.rewarm).toHaveBeenCalledTimes(1);
+    // ⭐ So do the kept titles and leases, before the titles are granted again:
+    // a grant that finds the old one standing files nothing (sweep-2 D213).
+    expect(ParcelApi.rebuildCoverageIndex).toHaveBeenCalledTimes(1);
+    const order = (m: unknown): number => vi.mocked(m as () => unknown).mock.invocationCallOrder[0]!;
+    expect(order(ParcelApi.rebuildCoverageIndex)).toBeLessThan(order(PackApi.reprovision));
   });
 
   it('does NOT re-seed on a dry run', async () => {

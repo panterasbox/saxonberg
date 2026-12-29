@@ -141,6 +141,9 @@ type House = BodyHouse;
 /** The system a body's wake runs as (front-page D3; one wake per body, replaced on every arm). */
 const WAKE_SYSTEM = 'floor';
 
+/** How soon an enactment whose law could not be written is tried again, seconds. */
+const ENACTMENT_RETRY_S = 300;
+
 /**
  * ⭐ One body's floor (D2, D11, D74, D101, D102; bodies D134, D135): its
  * last reading, the reconcile queued and not yet started,
@@ -282,7 +285,7 @@ export class FloorLogic extends ApiLogic {
   static readonly SEATS: KeptDeclaration<unknown, SeatRecord> = {
     name: 'floor.seatHolder',
     storage: 'values',
-    feed: { kind: 'rows', under: [], within: ['/elections'] },
+    feed: { kind: 'rows', under: [], kinds: [ELECTION_KIND] },
     lifetime: 'relation',
     async rebuild() {
       const elections = (await asFloorWorld(() => DocumentApi.listOfKind(ELECTION_KIND)))
@@ -1694,8 +1697,13 @@ export class FloorLogic extends ApiLogic {
       if (subject === undefined) throw new Error(`FloorLogic: vote ${vote} has no answer ${answer}`);
       return subject;
     };
-    const winner = result.winner !== null ? subjectOf(result.winner) : null;
-    const tied = result.tied.map(subjectOf);
+    // ⭐ Who left while the vote was open is out of a tie too (sweep-2 D214): their
+    // account closed, and a runoff with them in it could only elect nobody. One
+    // left standing has won it.
+    const tiedAll = result.tied.map(subjectOf);
+    const stayed = tiedAll.filter((s) => !new ElectionLedger(record).hasLeft(s));
+    const winner = result.winner !== null ? subjectOf(result.winner) : stayed.length === 1 ? stayed[0]! : null;
+    const tied = winner === null ? stayed : [];
     const counted: ElectionEvent = { kind: 'counted', vote, atS, winner, tied };
     if (winner !== null) {
       const playerId = winner.split('/').filter(Boolean).pop() ?? '';
@@ -1718,6 +1726,10 @@ export class FloorLogic extends ApiLogic {
     if (tied.length > 0) {
       await this.appendElection(body, record, [counted]);
       await this.openVote(body, house, await this.electionNumbered(body, house, record.n), 'runoff-opened', tied, atS);
+      return;
+    }
+    if (tiedAll.length > 0) {
+      await this.appendElection(body, record, [counted, { kind: 'reopened', atS, why: 'winner-ineligible', subject: tiedAll[0]! }]);
       return;
     }
     await this.appendElection(body, record, [
@@ -1961,7 +1973,9 @@ export class FloorLogic extends ApiLogic {
             out.push(worded.line);
             told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
           }
-          if (told.length > 0) await this.refile(body, { ...bill, events: [...bill.events, ...told] });
+          // An enactment still to be finished stays on the open list ({@link finishEnactment}).
+          const unfinished = (bill as { open?: boolean }).open === true && bill.events.some((e) => e.kind === 'enacted');
+          if (told.length > 0) await this.refile(body, { ...bill, events: [...bill.events, ...told] }, unfinished);
         }
       });
     }
@@ -2034,12 +2048,41 @@ export class FloorLogic extends ApiLogic {
   private async reconcileBill(body: Body, bill: BillRecord, now: number, windows: FloorWindows): Promise<number | null> {
     const ledger = this.ledgerOf(body, bill);
     const state = ledger.stateAt(now, windows);
-    if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) return null;
+    // ⭐ Enacted, and still on the open list: its law was never seen to land.
+    if (state.enacted !== null) return this.finishEnactment(body, bill, now);
+    if (bill.events.some((e) => e.kind === 'lapsed')) return null;
     const counts =
       state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote, await this.countingOf(body, ledger, state.onFloor.second)) : null;
     const due = ledger.due(now, windows, counts, this.notBefore(body, bill.events));
     if (due.events.length > 0) await this.append(body, bill, due.events);
     return due.nextS;
+  }
+
+  /**
+   * ⭐⭐ The rest of an enactment the server stopped in the middle of (sweep-2
+   * D214): the bill says enacted, and the law, the vote's close, the crawl and
+   * the author's notice may not have followed. Each is done again as if for the
+   * first time — the law only when the one at its path is not this bill's — and
+   * the bill then leaves the open list, so it is done once. One that fails is
+   * said aloud and tried again; it holds up nothing else before the body.
+   */
+  private async finishEnactment(body: Body, bill: BillRecord, now: number): Promise<number | null> {
+    const enacted = bill.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1);
+    if (enacted === undefined) throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} reads enacted with no enactment`);
+    try {
+      await this.assertEnactable(body, bill);
+      await this.entail(body, bill, [enacted]);
+      return null;
+    } catch (err) {
+      console.error(`FloorLogic: bill ${bill.n} of ${body.getPath()} is enacted and its law could not be written; it is tried again`, err);
+      void DiagnosticApi.record({
+        path: body.billPath(bill.n),
+        channel: 'content-error',
+        severity: 'error',
+        message: `the bill is enacted and its law could not be written: ${err instanceof Error ? err.message : String(err)}`,
+      }).catch(() => undefined);
+      return now + ENACTMENT_RETRY_S;
+    }
   }
 
   /** The next deadline across the floor, without appending — for the wake after an act. */
@@ -2256,19 +2299,27 @@ export class FloorLogic extends ApiLogic {
   private async append(body: Body, bill: BillRecord, events: BillEvent[]): Promise<BillRecord> {
     // ⭐ D215 (floor audit #2): an enactment is never recorded that cannot land.
     if (events.some((e) => e.kind === 'enacted')) await this.assertEnactable(body, bill);
-    let record: BillRecord = { ...bill, events: [...bill.events, ...events] };
-    await this.refile(body, record);
+    const record: BillRecord = { ...bill, events: [...bill.events, ...events] };
+    // ⭐ An enactment stays on the open list until all it entails is done
+    // (sweep-2 D214): filed off it here, a server that stopped before the law was
+    // written left a bill that said enacted, and nothing ever asked again.
+    await this.refile(body, record, events.some((e) => e.kind === 'enacted'));
+    return this.entail(body, record, events);
+  }
+
+  /** Do what each of `events`, already on the record, entails; and say on it what the author was told. */
+  private async entail(body: Body, bill: BillRecord, events: readonly BillEvent[]): Promise<BillRecord> {
+    let record = bill;
     const told: BillEvent[] = [];
     for (const e of events) {
       const notice = await this.consequenceOf(body, record, e);
-      if (notice !== null && (await this.tellAuthor(body, record, notice))) {
+      // One already told keeps to it: an enactment finished later says nothing twice.
+      if (notice !== null && !this.ledgerOf(body, record).told(notice.what) && (await this.tellAuthor(body, record, notice))) {
         told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
       }
     }
-    if (told.length > 0) {
-      record = { ...record, events: [...record.events, ...told] };
-      await this.refile(body, record);
-    }
+    if (told.length > 0) record = { ...record, events: [...record.events, ...told] };
+    if (told.length > 0 || events.some((e) => e.kind === 'enacted')) await this.refile(body, record);
     return record;
   }
 
@@ -2289,6 +2340,13 @@ export class FloorLogic extends ApiLogic {
     if (there !== null && there.getKind() !== LAW_KIND) {
       throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} would enact ${bill.target}, which holds a ${there.getKind()}`);
     }
+  }
+
+  /** Is the law standing at the bill's target the one this bill enacted? */
+  private async isLawAlready(body: Body, bill: BillRecord): Promise<boolean> {
+    const there = await this.asWorld(() => DocumentApi.read(bill.target));
+    const by = (there?.getData().enactment as { deliberation?: unknown } | undefined)?.deliberation;
+    return Array.isArray(by) && by.includes(body.billPath(bill.n));
   }
 
   /** What an event does beyond the record — and the notice it owes the author, if any. */
@@ -2322,7 +2380,7 @@ export class FloorLogic extends ApiLogic {
       case 'enacted': {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
         if (second !== undefined) await VoteApi.closeOwned(second.vote);
-        await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
+        if (!(await this.isLawAlready(body, bill))) await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
         // ⭐ The law's numbers go live with the law (standing plan D2); a
         // body's own laws project nothing (P29 — the catalogue reads only
         // the Compact's root).
@@ -2551,16 +2609,19 @@ export class FloorLogic extends ApiLogic {
     return bill;
   }
 
-  /** The body's bills still before it — neither enacted nor lapsed — lowest number first. */
+  /** The body's bills still before it — neither lapsed nor enacted into law — lowest number first. */
   private async openBills(body: Body): Promise<BillRecord[]> {
     return (await this.asWorld(() => DocumentApi.findByKey(BILL_KIND, 'open', { eq: true, prefix: body.billsPath() })))
       .map((d) => d.getData() as unknown as BillRecord)
       .sort((a, b) => a.n - b.n);
   }
 
-  /** A bill as filed: its record, and on its card whether it is still before the body. */
-  private filedBill<T extends Omit<BillRecord, 'n'>>(bill: T): Record<string, unknown> {
-    return { ...bill, open: !bill.events.some((e) => e.kind === 'enacted' || e.kind === 'lapsed') };
+  /**
+   * A bill as filed: its record, and on its card whether it is still before the
+   * body — `unfinished`, for one enacted whose law is still to be written.
+   */
+  private filedBill<T extends Omit<BillRecord, 'n'>>(bill: T, unfinished = false): Record<string, unknown> {
+    return { ...bill, open: unfinished || !bill.events.some((e) => e.kind === 'enacted' || e.kind === 'lapsed') };
   }
 
   /** Every bill filed in the body, lowest number first — the docket lists them all. */
@@ -2577,9 +2638,9 @@ export class FloorLogic extends ApiLogic {
    * again when only its growing lists changed (the kind's ledger refuses
    * anything else).
    */
-  private async refile(body: Body, bill: BillRecord): Promise<void> {
+  private async refile(body: Body, bill: BillRecord, unfinished = false): Promise<void> {
     // paths W2: filed again at its number through the kept transport (D3).
-    await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(bill), { n: bill.n });
+    await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(bill, unfinished), { n: bill.n });
     this.written(body);
   }
 

@@ -340,8 +340,7 @@ export default class GridCatalogue
    * the grid they had (never a dark window for a row write).
    */
   private async index(): Promise<CompiledGrid> {
-    await KeptApi.ready(GridCatalogue.ROWS);
-    const rows = KeptApi.value(GridCatalogue.ROWS, '') ?? [];
+    const rows = (await KeptApi.settled(GridCatalogue.ROWS, '')) ?? [];
     const inFlight = this.loading;
     if (inFlight !== null && rows === this.compiledFrom) return inFlight;
     this.compiledFrom = rows;

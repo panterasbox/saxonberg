@@ -154,6 +154,8 @@ export default class KeptRegistry extends Idea {
   private rowsWithin = new KeptIndex<string>();
   /** a document kind → the `rows` keepers its documents stale, wherever they lie. */
   private rowsOfKind = new KeptIndex<string>();
+  /** The `derived` keepers of a RELATION, under one key: whom the records are asked about. */
+  private relations = new KeptIndex<string>();
   /** The generation of the class marks (flipped when a derived declaration enrolls). */
   private drawEpoch = new KeptEpoch();
 
@@ -324,7 +326,17 @@ export default class KeptRegistry extends Idea {
     this.chill(this.rowsOfKind.members(kind));
   }
 
-  /** These `rows` keepers go cold: each rebuilds on its next read. */
+  /**
+   * ⭐ The bodies' records were taken together (the nightly wipe): a relation
+   * keeps somebody unloaded because their record stands (D6), and none does now.
+   * Each such keeper goes cold and is worked out from whoever is in the world.
+   */
+  @CallSecurity(KeptLogicCallers)
+  public staleRelations(): void {
+    this.chill(this.relations.members(''));
+  }
+
+  /** These keepers go cold: each rebuilds on its next read. */
   private chill(ids: Iterable<string>): void {
     for (const id of ids) {
       const k = this.keepers.get(id);
@@ -345,9 +357,10 @@ export default class KeptRegistry extends Idea {
   }
 
   /** File a keeper's feed in the lookup it is found by. */
-  private file({ id, decl: { feed } }: Keeper): void {
+  private file({ id, decl: { feed, lifetime } }: Keeper): void {
     if (feed.kind === 'derived') {
       this.derivedFrom.set(id, [feed.from]);
+      if (lifetime === 'relation') this.relations.set(id, ['']);
       this.redraw();
     } else if (feed.kind === 'rows') {
       this.rowsUnder.set(id, feed.under.map(normalPrefix));
@@ -359,6 +372,7 @@ export default class KeptRegistry extends Idea {
   /** Take a keeper out of the lookups (its declaration is being replaced). */
   private unfile({ id, decl }: Keeper): void {
     this.derivedFrom.drop(id);
+    this.relations.drop(id);
     this.rowsUnder.drop(id);
     this.rowsWithin.drop(id);
     this.rowsOfKind.drop(id);

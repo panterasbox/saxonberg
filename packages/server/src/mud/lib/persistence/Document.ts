@@ -278,15 +278,23 @@ export class Document {
    * change at once is written only this way: a save of a copy read earlier
    * writes back whatever another turn changed since. A refusal thrown by
    * `change` writes nothing. Answers the row as saved.
+   *
+   * ⚠ A row that went since the caller read it (the nightly wipe) is GONE
+   * (sweep-2 D215): saving the caller's copy would file it again.
    */
   public amend(change: (fresh: this) => void | Promise<void>): Promise<this> {
     return this.inTurn(async () => {
       const fresh = (await (this.constructor as typeof Document).findById(this._id!)) as this | null;
-      const row = fresh ?? this;
-      await change(row);
-      await row.save();
-      return row;
+      if (fresh === null) throw this.goneRefusal();
+      await change(fresh);
+      await fresh.save();
+      return fresh;
     });
+  }
+
+  /** @hook What a change to a row that is no longer there answers. **Override** with a refusal a player reads. */
+  protected goneRefusal(): Error {
+    return new Error(`${this.getCollectionName()}/${this._id ?? '?'} is no longer there to change`);
   }
 
   /**

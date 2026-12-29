@@ -229,9 +229,18 @@ function standing(self: KeptLogic, k: Keeper): Keeper {
   return k;
 }
 
-/** `k` once it stands — rebuilt again if what it rests on was written while it was. */
+/** How many times {@link stand} goes round before it answers with what it last read. */
+const MOST_ROUNDS = 6;
+
+/**
+ * `k` once it stands — rebuilt again if what it rests on was written while it
+ * was. ⚠ Not for ever (sweep-2 D215): while rows land faster than they are read,
+ * the last round's answer is handed over as it is. It was read whole after the
+ * caller asked, so it is no older than their question; the keeper stays cold,
+ * and the next to ask reads again.
+ */
 async function stand(self: KeptLogic, k: Keeper): Promise<Keeper> {
-  while (k.state !== 'ready') {
+  for (let round = 0; k.state !== 'ready' && round < MOST_ROUNDS; round++) {
     await (k.state === 'building' && k.building !== null ? k.building : build(self, registry(), k));
   }
   return k;
@@ -419,6 +428,12 @@ export class KeptLogic extends ApiLogic {
   @CallSecurity(KeptApiCallers)
   public kindWritten(kind: string): void {
     registry().staleOfKind(kind);
+  }
+
+  /** See {@link KeptApi.recordsTaken}. */
+  @CallSecurity(KeptApiCallers)
+  public recordsTaken(): void {
+    registry().staleRelations();
   }
 
   /** See {@link KeptApi.auditNamed}. */

@@ -1902,8 +1902,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * callers coalesce onto one promise.
    */
   private async index(): Promise<CompiledIndex> {
-    await KeptApi.ready(WatercourseCatalogue.ROWS);
-    const rows = KeptApi.value(WatercourseCatalogue.ROWS, '') ?? NO_ROWS;
+    const rows = (await KeptApi.settled(WatercourseCatalogue.ROWS, '')) ?? NO_ROWS;
     const inFlight = this.loading;
     if (inFlight !== null && rows === this.compiledFrom) return inFlight;
     if (this.compiledFrom !== null && rows !== this.compiledFrom) this.forgetReads();

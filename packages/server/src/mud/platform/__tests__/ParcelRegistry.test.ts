@@ -1413,6 +1413,24 @@ describe("ParcelRegistry — the kept extents (sweep-2 K14)", () => {
     expect(asked).toEqual(["group"]);
   });
 
+  it("⭐ an institution granted land while the others are asked keeps its place on the list", async () => {
+    const guild: ParcelOwner = { kind: "organization", templatePath: "/guild/masons" };
+    seedParcel({ extent: "/yard", owner: guild });
+    seedParcel({ extent: "/hall", owner: DUNCAN });
+    await boot();
+    const ACCESS = "/platform/idea/registry/AccessRegistry";
+    // Read once, so what follows is kept and not found.
+    await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async () => false));
+    // The guild sells its yard: it holds nothing, and is dropped when next read…
+    await ParcelApi.transfer("/yard", { kind: "player", templatePath: BOB });
+    await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async () => {
+      // …and is given it back while somebody else is asked.
+      if ((await ParcelApi.ownerOf("/yard"))?.kind !== "organization") await ParcelApi.transfer("/yard", guild);
+      return true;
+    }));
+    expect((await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async () => true))).sort()).toEqual(["/hall", "/yard"]);
+  });
+
   it("a re-cited reach moves its key (it went stale on an already-covered row)", async () => {
     seedParcel({ extent: "/bank/lot", owner: DUNCAN });
     await boot();

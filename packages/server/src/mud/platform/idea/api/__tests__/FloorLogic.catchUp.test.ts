@@ -14,6 +14,7 @@ import '../../../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../api/stuff';
+import { AppApi } from '../../../../api/app';
 import { DocumentApi } from '../../../../api/document';
 import { RecordApi } from '../../../../api/record';
 import { FloorApi } from '../../../../api/floor';
@@ -217,6 +218,64 @@ describe('FloorApi.catchUp — a vote that ended while the server was down', () 
     ]);
     expect(String(said.mock.calls[0]?.[0])).toContain('/guild/broken');
     expect(await holder()).toBe(ASH);
+  });
+
+  it('⭐⭐ a tie with somebody gone in it: the one still standing has won, and no runoff is opened for the dead', async () => {
+    const vote = await openVote(GUILD, nowS + DAY);
+    await cast(ASH, vote, 1);
+    await cast(MOSS, vote, 2);
+    const election = (): { events: ElectionEvent[] } =>
+      (db.all(Collections.Documents) as Array<{ kind: string; data: { events: ElectionEvent[] } }>).find((d) => d.kind === 'election')!.data;
+    await file(GUILD, 1, [...election().events, { kind: 'withdrew', subject: ASH, atS: nowS, why: 'account-closed' } as never]);
+    nowS += 2 * DAY;
+    await boot();
+    expect(election().events.some((e) => e.kind === 'runoff-opened')).toBe(false);
+    expect(await holder()).toBe(WREN);
+  });
+
+  it('⭐⭐ a bill enacted by a server that stopped before its law was written: the law is written at the next boot, once', async () => {
+    const vote = (await asModule(FLOOR, () =>
+      VoteApi.askOwned({
+        question: 'Bill 1, version 1',
+        answers: ['support', 'oppose'],
+        where: { under: `${GUILD}/bills/1`, as: { folder: 'votes', n: 1 } },
+        secrecy: 'public',
+        counting: 'standing',
+        electorate: 'account',
+        wipedWithAccounts: true,
+      } as never),
+    )) as string;
+    const bill = {
+      n: 1, title: 'Lamps', target: `${GUILD}/rules/lamps`, author: ASH, filedAtS: nowS, open: true, wipedWithAccounts: true,
+      versions: [{ version: 1, author: ASH, atS: nowS, body: {} }],
+      events: [
+        { kind: 'seconded', version: 1, by: MOSS, atS: nowS, vote },
+        { kind: 'crossed', version: 1, house: 'members', atS: nowS + 1 },
+        { kind: 'certified', version: 1, house: 'members', atS: nowS + 2, by: WREN, support: 100, oppose: 0 },
+      ],
+    };
+    await asModule(FLOOR, () => DocumentApi.fileKept('bill', GUILD, bill as never, { n: 1 }));
+    const filed = (): { open: boolean; events: Array<{ kind: string }> } =>
+      (db.all(Collections.Documents) as Array<{ kind: string; data: never }>).find((d) => d.kind === 'bill')!.data;
+    const enact = vi.spyOn(DocumentApi, 'enactLaw').mockRejectedValue(new Error('the server stopped here'));
+    vi.spyOn(AppApi, 'projectLaw').mockResolvedValue(undefined as never);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    nowS += DAY; // certified while the server was down, and with no executive that makes it law
+    await boot();
+    expect(filed().events.map((e) => e.kind)).toContain('enacted');
+    expect(filed().open, 'said enacted, and its law is still owed').toBe(true);
+
+    goDown();
+    enact.mockClear();
+    enact.mockResolvedValue(bill.target);
+    await boot();
+    expect(enact).toHaveBeenCalledTimes(1);
+    expect(filed().open).toBe(false);
+    expect(filed().events.filter((e) => e.kind === 'enacted')).toHaveLength(1);
+
+    goDown();
+    await boot();
+    expect(enact, 'done once').toHaveBeenCalledTimes(1);
   });
 
   it('⭐ a body with nothing under way costs nothing: it is not read', async () => {

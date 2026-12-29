@@ -25,6 +25,7 @@ import { PersistableMixin } from '../../lib/persistence/Persistable';
 import { DetailedMixin } from '../../lib/description/Detailed';
 import DomainHook from '../../platform/idea/hooks/DomainHook';
 import {
+  asModule,
   makeStuff,
   makeStuffAtPath,
   withRootContext,
@@ -72,6 +73,8 @@ function keeping(module: string) {
     drop: <M>(d: KeptDeclaration<M>, member: M) => as(d, () => KeptApi.drop(d, member)),
   };
 }
+/** Whoever files documents. */
+const STORE = '/platform/idea/api/DocumentLogic#DocumentLogic';
 const OWNER = '/platform/idea/api/KeptTestLogic#KeptTestLogic';
 let own: ReturnType<typeof keeping>;
 
@@ -287,10 +290,10 @@ describe('KeptApi — rows feed', () => {
     own.countOf(decl);
     const hook = makeStuff(() => new DomainHook());
     withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/home/ana/garden'));
-    withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('law'));
+    asModule(STORE, () => KeptApi.kindWritten('law'));
     own.countOf(decl);
     expect(rebuilds).toBe(1);
-    withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('subject'));
+    asModule(STORE, () => KeptApi.kindWritten('subject'));
     own.countOf(decl);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
@@ -348,6 +351,57 @@ describe('KeptApi — rows feed', () => {
     await own.ready(decl);
     expect(own.value(decl, 'k')).toBe('last');
     expect(await own.settled(decl, 'nothing')).toBeUndefined();
+  });
+});
+
+describe('KeptApi — what is never waited for, and what goes with the records', () => {
+  it('⭐ rows written faster than they are read end in an answer no older than the question, and the next read asks again', async () => {
+    const hook = makeStuff(() => new DomainHook());
+    let row = 0;
+    const decl: KeptDeclaration<unknown, number> = {
+      name: unique('test.storm'),
+      storage: 'values',
+      feed: { kind: 'rows', under: ['/stuff/test/storm/'] },
+      lifetime: 'live',
+      async rebuild() {
+        rebuilds += 1;
+        const read = row;
+        await Promise.resolve();
+        row += 1;
+        withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/storm/a'));
+        return [{ key: '', value: read }];
+      },
+      readers: SecurityPolicies.Public,
+    };
+    row = 10;
+    const told = await own.settled(decl, '');
+    expect(told).toBeGreaterThanOrEqual(10);
+    const rounds = rebuilds;
+    expect(rounds).toBeLessThan(20);
+    expect(await own.settled(decl, '')).toBeGreaterThan(told!);
+    expect(rebuilds).toBeGreaterThan(rounds);
+  });
+
+  it('⭐ the wipe took the bodies\' records: whoever is unloaded is forgotten, whoever is here is not', () => {
+    const hosts: Kept[] = [];
+    const decl: KeptDeclaration<unknown> = {
+      name: unique('test.kept.wiped'),
+      storage: 'index',
+      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: () => ['kept'] },
+      lifetime: 'relation',
+      rebuild: () => hosts.filter((h) => !h.isDestroyed()).map((member) => ({ member })),
+      readers: SecurityPolicies.Public,
+    };
+    const away = makeStuffAtPath(() => new Kept(), '/test/kept/away', unique('/test/id/away'));
+    const here = makeStuffAtPath(() => new Kept(), '/test/kept/here', unique('/test/id/here'));
+    hosts.push(away, here);
+    const [awayId, hereId] = [away.getIdentityPath()!, here.getIdentityPath()!];
+    own.countOf(decl, 'kept');
+    StuffApi.destruct(away);
+    expect(own.has(decl, 'kept', awayId), 'their record stands').toBe(true);
+    asModule('/platform/idea/api/RecordLogic#RecordLogic', () => KeptApi.recordsTaken());
+    expect(own.has(decl, 'kept', awayId)).toBe(false);
+    expect(own.has(decl, 'kept', hereId)).toBe(true);
   });
 });
 

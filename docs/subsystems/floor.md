@@ -563,6 +563,14 @@ read is the truth**: a wake that is late, lost or never armed changes
 nothing but how soon the notices go out. Nothing is persisted but the
 events.
 
+⭐ **An enactment is on the open list until its law is written** (sweep-2 D214). The
+bill's `enacted` is filed first, then the law, the vote's close and the notices; a
+server that stopped between the two left a bill that said enacted and no law, and
+nothing asked again. Now the next reconcile finds it (the boot's catch-up first of all)
+and finishes it once. A write that keeps failing is a diagnostic and is tried again
+every five minutes. In an election, somebody whose account closed during the vote is out
+of a tie too: one left standing has won.
+
 ⭐⭐ **The floor catches up before the doors open** (#319, sweep-2).
 `FloorApi.catchUp` reconciles every `body` document once per boot, on
 `AppBootstrap`'s line after the money's audit, while no person can act: what

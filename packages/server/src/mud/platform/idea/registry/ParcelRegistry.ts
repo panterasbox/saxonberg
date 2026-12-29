@@ -468,7 +468,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       if (!(await admits(owner))) continue;
       for (const extent of extents) out.add(extent);
     }
-    for (const key of gone) KeptApi.drop(ParcelRegistry.INSTITUTIONS, key);
+    // ⚠ Asked again: each `admits` above is awaited, and one granted land
+    // meanwhile was put back on the list by that act — dropped here, its people
+    // lost the land from their extents until its next title act or a restart.
+    for (const key of gone) {
+      if (KeptApi.countOf(ParcelRegistry.EXTENTS, `owner:${key}`) === 0) KeptApi.drop(ParcelRegistry.INSTITUTIONS, key);
+    }
     return [...out];
   }
 
@@ -991,27 +996,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     if (record.grants.length === before) return false;
     await record.save();
     this.keep(extent, record);
-    // Sandbox witness (a direct call, no new global event): a guest
-    // revoked while INSIDE the extent's circle is reaped — their wire
-    // body exits, re-attaching at their parked avatar (the non-event
-    // eviction the wire-body model makes free). Dynamic import: the
-    // sandbox facade sits above this registry in the module graph.
-    try {
-      const { SandboxApi } = await import('../../../api/sandbox');
-      const session = SandboxApi.sessionForScope(extent);
-      if (session) {
-        const key = holder.split('/').filter(Boolean).pop() ?? holder;
-        const wireBody = SandboxApi.activeBodyFor(key);
-        if (
-          wireBody &&
-          SandboxApi.liveSessionForPlayer(key)?.scope === extent
-        ) {
-          await SandboxApi.exit(wireBody);
-        }
-      }
-    } catch (err) {
-      console.warn('[sandbox] revoke-while-inside reap failed:', err);
-    }
+    await this.leaveCircleAt(extent, holder);
     return true;
   }
 
@@ -1096,11 +1081,14 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
     // shared state; denied under circle scope with a receipt.
     SecurityApi.assertFieldMutation(this, 'retire');
+    const holders = (await this.recordFor(extent))?.getGrants().map((g) => g.holder) ?? [];
     await ParcelRecord.deleteByExtent(extent);
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);
     }
     KeptApi.drop(ParcelRegistry.EXTENTS, extent);
+    // Its leases ended with it.
+    for (const holder of holders) await this.leaveCircleAt(extent, holder);
   }
 
   /** Drop + rebuild the coverage index from the `parcels` collection. */
@@ -1112,6 +1100,32 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   // ── Private helpers (ungated — internal callers route here, never the
   // gated public methods, since an intra-singleton self-call resolves the
   // caller to this Registry, outside the ParcelApi allowlist) ──
+
+  /**
+   * Sandbox witness (a direct call, no new global event): somebody whose lease
+   * of `extent` ended while they were INSIDE its circle is reaped — their wire
+   * body exits, re-attaching at their parked avatar (the non-event eviction the
+   * wire-body model makes free). Dynamic import: the sandbox facade sits above
+   * this registry in the module graph.
+   */
+  private async leaveCircleAt(extent: string, holder: string): Promise<void> {
+    try {
+      const { SandboxApi } = await import('../../../api/sandbox');
+      const session = SandboxApi.sessionForScope(extent);
+      if (session) {
+        const key = holder.split('/').filter(Boolean).pop() ?? holder;
+        const wireBody = SandboxApi.activeBodyFor(key);
+        if (
+          wireBody &&
+          SandboxApi.liveSessionForPlayer(key)?.scope === extent
+        ) {
+          await SandboxApi.exit(wireBody);
+        }
+      }
+    } catch (err) {
+      console.warn('[sandbox] revoke-while-inside reap failed:', err);
+    }
+  }
 
   private coveringImpl(path: string): ParcelRecord | null {
     return this.coverage.longestPrefix(path)[0] ?? null;
@@ -1261,9 +1275,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * longer hold dropped (a reset store, a test's fresh rows).
    */
   private async rebuildIndex(): Promise<void> {
+    // Read first: with the trie emptied before it, every path was nobody's while
+    // the rows came back.
+    const rows = await ParcelRecord.findAll();
     this.coverage.clear();
     const seen = new Set<string>();
-    for (const record of await ParcelRecord.findAll()) {
+    for (const record of rows) {
       const extent = record.getExtent();
       if (extent.length === 0) continue;
       this.coverage.insert(extent, record);

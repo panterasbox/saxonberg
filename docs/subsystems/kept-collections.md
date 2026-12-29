@@ -108,16 +108,17 @@ order of registration).
   object, which nothing would take out when it unloads (a `derived` keeper's). ⚠ **The act changes its source of truth
   first**: a keeper that has not been built yet ignores the write, because its
   first read rebuilds from that source.
-- **`rows`** — derived from content: `under` names path prefixes, and a template
-  row or stored document written or deleted under one marks the keeper cold; its
-  next read rebuilds. `within` names a **branch under any root**
+- **`rows`** — derived from content: `under` names path prefixes, and a **template
+  row** written or deleted under one marks the keeper cold; its next read rebuilds. `within` names a **branch under any root**
   (`'/idea/grid'`): a write whose path holds that run of segments anywhere
   stales it — a roster found by path infix is kept without a list of roots
   (each run of a written path's segments is one keyed read; a path is a
   handful). `under: ['/']` hears every row (the identifiable kinds, which may
   sit under any root). `kinds` names document KINDS (`['subject']`): a stored
   document of one written, deleted, installed or wiped stales it wherever it
-  lies, for a kind whose documents live where their holders put them.
+  lies. ⭐ That is the only way a DOCUMENT is heard (sweep-2 D215): an install knows
+  the kind it changed and not always a path, and a keeper under `/` that heard
+  documents went cold at every step of every player's map.
 
 ### Lifetime — eviction is not death (D6)
 
@@ -142,8 +143,9 @@ order of registration).
 | `set(decl, member, keys \| value)`, `drop(decl, member)` | `decl.writers` (absent → nobody) | a written keeper |
 | `touch(member)` | the member itself, `StuffApi`, `TemplateLogic` | ⭐ re-evaluate this member |
 | `forget(member, dormant)` | `StuffApi` | this member unregistered |
-| `rowWritten(path)` | `DomainHook`, `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store) | a row under `path` changed |
-| `kindWritten(kind)` | the same, and `PackLogic` (an install) | a document of `kind` changed, wherever it lies |
+| `rowWritten(path)` | `DomainHook` | a template row at `path` changed |
+| `kindWritten(kind)` | `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store), `PackLogic` (an install) | a document of `kind` changed, wherever it lies |
+| `recordsTaken()` | `RecordLogic` (the wipe) | nobody unloaded has a standing record: the derived relations are worked out from the world again |
 | `auditNamed(name)` | `TestHarnessLogic` | recount one keeper against a fresh rebuild (the soak's route); two of one name is an error |
 
 The readers and writers are the ENROLLED declaration's own policies, asked by the
@@ -157,7 +159,17 @@ until `await KeptApi.ready(decl)` has settled it. Writes and reports heard while
 an asynchronous rebuild runs are held and replayed once it lands. ⭐ A **row**
 written while a `rows` keeper's rebuild reads makes what it brings back stale at
 once (sweep-2 W10): `ready` and `settled` go round again. Before that, a seating
-filed in the middle of a rebuild was lost until the next election.
+filed in the middle of a rebuild was lost until the next election. ⚠ Six rounds at
+most (D215): under rows that land faster than they are read, `settled` hands over the
+last read, which began after it was asked, and the keeper stays cold for the next.
+⭐ An asynchronous keeper's value is read with `settled`, never `ready` then `value`: a
+row written between the two makes `value` throw.
+
+⭐ **What the nightly wipe tells.** The accounts are read again (`BankingApi.rewarm`),
+the titles and leases (`ParcelApi.rebuildCoverageIndex`, before the packs' titles are
+granted again), the roll (`StandingApi.refoldLedger`), the seats and the subjects (their
+kinds), the rosters (`recordsTaken`). The moderation record is not wiped; every other
+keeper is of the loaded world or of content.
 
 ### The funnels — the closed list of callers
 
@@ -169,7 +181,7 @@ filed in the middle of a rebuild was lost until the next election.
 | moved | `ContainableMixin.setContainer` — `move` and `placeDirect` both end in it | `touch(this)` |
 | a declared field changed | **every method that writes a field some `derived` declaration `reads`** | `touch(this)` — **enforced by `lint:set-scans`' D5 half** |
 | a relation changed | the act | `set` / `drop` |
-| content changed | `DomainHook` (every template row save and delete — the real chokepoint, including the pack installer) and `DocumentLogic`'s save and the two deletes, beside each `catalogue.forget` | `rowWritten(path)` |
+| content changed | `DomainHook` (every template row save and delete — the real chokepoint, including the pack installer); `DocumentLogic`'s one save and its four deletes | `rowWritten(path)`; `kindWritten(kind)` |
 
 ⚠ **Called directly, never through `EventApi`** (D4): an event lands on a
 microtask, and a read later in the same turn would be stale.
@@ -283,7 +295,7 @@ Each tells the layer's one story; copy the one nearest your read.
 | `employment.businesses` | `EmploymentLogic` | index · derived from `BusinessMixin` · live | a house standing up, going or re-pointed — `''`, `loc:`, `prop:`, `headed` (W9) |
 | ⭐ `employment.roster` | `EmploymentLogic` | index · derived from `EmployedMixin` · **relation** | every write of a worker's records — `<org>`, `<org>#<position>` (W9) |
 | `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, a roster, an arrival, a going — `w:<first letters>`, `p:<last segment>`, `hand:<person its roster names>` (W9, W10) |
-| ⭐ `floor.seatHolder` | `FloorLogic` | values · rows `within: ['/elections']` | any election filed, filed again, struck or wiped — a house's elections folder → its holder, its latest election, its latest decided one (W10) |
+| ⭐ `floor.seatHolder` | `FloorLogic` | values · rows `kinds: ['election']` | any election filed, filed again, struck or wiped — a house's elections folder → its holder, its latest election, its latest decided one (W10) |
 | `standing.roll` | `StandingLogic` | index · written · **relation** | every line written, an account's holders re-answered, a refold, a stage — a ledger holder under `<stock>` and `<stock>\|<who it answers to>`; it says who to weigh, never what they weigh (W10) |
 | ⭐ `subject.byHome` | `SubjectCatalogue` (`listedAt`) | values · rows `kinds: ['subject']` | any subject filed, struck, installed or wiped — the subjects under each home, on nobody's ground, and all; it says where to look, and the read rule is asked of each one (W10) |
 | `moderation.open` | `ModerationLogic` | index · written · **relation** | the record's one writer: a report or a flag opens an entry under every node that covers it, the act or the resolution that refers to it closes it (W10) |

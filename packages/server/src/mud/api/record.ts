@@ -49,6 +49,7 @@ import { HotReloadApi } from './hot-reload';
 import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { PackApi } from './pack';
+import { ParcelApi } from './parcel';
 import { StandingApi } from './standing';
 import { AccessApi } from './access';
 import { BankingApi } from './banking';
@@ -286,6 +287,11 @@ export class RecordApi {
         // reserve reads last night's supply and the treasury cannot pay a
         // returning character's Arrival Note (found by !778's drive).
         await BankingApi.rewarm();
+        // ⭐ The titles and the leases are kept in memory (the coverage trie,
+        // `parcel.extents`): read them again, or a tenant wiped tonight still
+        // holds the unit, and the re-grant below finds each title standing and
+        // files nothing (sweep-2 D213).
+        await ParcelApi.rebuildCoverageIndex();
         await AccessApi.reseedSystemGroups();
         // The wipe took `parcels` and `groups`: re-grant every applied
         // pack's `requires` (content-packs wave 3 — with no state default,

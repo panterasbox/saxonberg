@@ -776,8 +776,8 @@ export class RecordLogic extends ApiLogic {
           const n = await PersistApi.deleteMany(name, filter);
           // ⭐ Whatever is kept from the documents (who holds a seat) is told
           // each one went: the wipe takes them past their store.
-          for (const row of doomed) if (typeof row.path === 'string') KeptApi.rowWritten(row.path);
           for (const kind of new Set(doomed.map((row) => row.kind))) if (typeof kind === 'string') KeptApi.kindWritten(kind);
+          if (name === Collections.HolderSnapshots) KeptApi.recordsTaken();
           lines.push({ collection: name, verb: d.verb, count: n });
         }
       } catch (err) {

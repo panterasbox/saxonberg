@@ -571,6 +571,37 @@ describe('unprovision — revert + free slot; re-provision = default look', () =
     expect(shortDesc(reborn)).toBe('dorm room');
   });
 
+  it.each([
+    ['the landing will not stand', () => vi.spyOn(DormWarren.prototype as never as { ensureNode(n: string): Promise<unknown> }, 'ensureNode').mockRejectedValueOnce(new Error('no landing'))],
+    ['the unit\'s records will not go', () => vi.spyOn(PersistableApi, 'deleteAllFor').mockRejectedValueOnce(new Error('no delete'))],
+    ['the lease\'s row will not go', () => vi.spyOn(ParcelApi, 'retire').mockRejectedValueOnce(new Error('no retire'))],
+  ] as const)('⭐⭐ an end-let that fails because %s leaves the let whole, and asked again it finishes, each good boxed once', async (_why, fail) => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    await ParcelApi.grantUse(k1, '/platform/agent/Avatar/iris', null);
+    const iris = makeAvatar('iris');
+    const room = await w.admit(k1);
+    ContainmentApi.move(iris, room);
+    ContainmentApi.move(await StuffApi.clone<Stuff & Containable>(CUP), room);
+    const op = makeAvatar('op');
+    const end = (): ReturnType<DormWarren['endLet']> =>
+      ExecutionContextApi.runRoot(op, 'test', () => w.endLet(op, iris), { acting: { actor: op } });
+
+    fail();
+    await expect(end()).rejects.toThrow();
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/iris'), 'still their let').toBe(true);
+
+    expect(await end()).toMatchObject({ ok: true, unitExtent: k1, lost: [] });
+    expect(await ParcelRecordFor(k1)).toBeNull();
+    expect(await ParcelApi.heldUnitOf('/platform/agent/Avatar/iris')).toBeNull();
+    const lobby = await StuffApi.singleton<Stuff & Container>(DormWarren.LOBBY_PATH);
+    const store = lobby.getContents().find((c) => c.getTemplatePath() === STOREROOM) as (Stuff & Container) | undefined;
+    expect(store?.getContents().map((c) => c.getTemplatePath())).toEqual([CUP]);
+    expect(snapshots().filter((s) => String(s.owner).startsWith(k1))).toEqual([]);
+  });
+
   it('provision stamps the domicile; unprovision leaves it standing', async () => {
     await bootRegistries();
     await warren();

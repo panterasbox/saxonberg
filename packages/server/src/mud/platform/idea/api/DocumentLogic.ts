@@ -644,7 +644,6 @@ async function writeDocument(req: {
   await doc.save();
   await residentService(kind)?.forget([path]);
   await forgetLaw(kind.getName(), path);
-  KeptApi.rowWritten(path);
   KeptApi.kindWritten(kind.getName());
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
@@ -958,6 +957,7 @@ async function deleteStreamTokenImpl(hash: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(path);
   if (!doc || doc.getKind() !== STREAM_TOKEN_KIND) return false;
   await doc.delete();
+  KeptApi.kindWritten(STREAM_TOKEN_KIND);
   return true;
 }
 
@@ -1516,7 +1516,6 @@ async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
   });
   if (!gone) return false;
   await catalogueForImpl(kind)?.forget([at]);
-  KeptApi.rowWritten(at);
   KeptApi.kindWritten(kind);
   return true;
 }
@@ -1570,6 +1569,7 @@ async function deleteReadersImpl(path: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(at);
   if (!doc || doc.getKind() !== READERS_KIND) return false;
   await doc.delete();
+  KeptApi.kindWritten(READERS_KIND);
   return true;
 }
 
@@ -1769,7 +1769,6 @@ async function deleteImpl(path: string): Promise<boolean> {
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
   await forgetLaw(kind, path);
-  KeptApi.rowWritten(path);
   KeptApi.kindWritten(kind);
   return true;
 }

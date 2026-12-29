@@ -29,6 +29,7 @@
  * edit lands.
  */
 
+import { Refusal } from '../errors';
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
@@ -324,5 +325,10 @@ export default class Entry extends Document {
   /** Net popularity score (`up − down`). */
   getScore(): number {
     return this.up - this.down;
+  }
+
+  /** @hook An entry gone since it was read is no entry (sweep-2 D215). */
+  protected override goneRefusal(): Error {
+    return new Refusal('forum-no-such-entry', { entry: this._id ?? '' });
   }
 }

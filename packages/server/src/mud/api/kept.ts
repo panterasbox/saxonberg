@@ -101,19 +101,21 @@ export type KeptFeed =
   | { readonly kind: 'written' }
   | {
       readonly kind: 'rows';
-      /** Template-path or document-path prefixes whose writes stale it. */
+      /** Path prefixes: a TEMPLATE row written or deleted under one stales it. */
       readonly under: readonly string[];
       /**
        * A BRANCH under any root (`'/idea/grid'`): a write whose path holds
        * these segments, in a run, anywhere, stales it — how a roster found
        * by path infix (`Template.findByPathInfix`) is kept without a list
-       * of roots.
+       * of roots. Template rows, as `under`.
        */
       readonly within?: readonly string[];
       /**
-       * Document KINDS: a stored document of one of them written or deleted,
-       * at any path, stales it — for a kind whose documents live wherever
-       * their holders put them (a `subject`).
+       * Document KINDS: a stored document of one of them written, deleted,
+       * installed or wiped, at any path, stales it. ⭐ The one way a document
+       * is heard (sweep-2 D215): an install knows the kind it changed and not
+       * always a path, and a keeper of rows under `/` heard every map a player
+       * walked.
        */
       readonly kinds?: readonly string[];
     };
@@ -226,13 +228,10 @@ const TouchCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * The content write funnels: every template row, every stored document, and
- * the nightly wipe and an install, which change documents past their store —
- * by their classes' code (a hook is cloned at its row's path, and a test stands
- * one up bare).
+ * Whoever changes stored documents: their store, and the nightly wipe and an
+ * install, which change them past it.
  */
-const RowWriters = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'),
+const DocumentWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
@@ -331,20 +330,25 @@ export class KeptApi {
     logic().forget(member, dormant);
   }
 
-  /** A template row or stored document at `path` was written or deleted. */
-  @CallSecurity(RowWriters)
+  /** A template row at `path` was written or deleted. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'))
   public static rowWritten(path: string): void {
     logic().rowWritten(path);
   }
 
-  /**
-   * A stored document of `kind` was written or deleted, wherever it lies —
-   * said beside {@link rowWritten}, and alone by an install, which knows the
-   * kind it changed and not always every path.
-   */
-  @CallSecurity(RowWriters)
+  /** A stored document of `kind` was written, deleted, installed or wiped, wherever it lies. */
+  @CallSecurity(DocumentWriters)
   public static kindWritten(kind: string): void {
     logic().kindWritten(kind);
+  }
+
+  /**
+   * The nightly wipe took the bodies' records: nobody unloaded has one that
+   * stands, so a keeper of relations forgets them (sweep-2 D213).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'))
+  public static recordsTaken(): void {
+    logic().recordsTaken();
   }
 
   /**

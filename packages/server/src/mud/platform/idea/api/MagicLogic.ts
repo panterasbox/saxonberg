@@ -2009,8 +2009,7 @@ async function execMisidentify(ctx: EffectContext, target: Stuff | undefined): P
  * one keyed value: no walk of the world's items (sweep-2 Q10).
  */
 async function decoyNameFor(signature: string): Promise<string> {
-  await KeptApi.ready(MagicLogic.DECOY_KINDS);
-  const kinds = KeptApi.value(MagicLogic.DECOY_KINDS, '') ?? [];
+  const kinds = (await KeptApi.settled(MagicLogic.DECOY_KINDS, '')) ?? [];
   const n = kinds.length;
   if (n === 0) return 'something entirely harmless';
   let at = Seeded.ofString(signature) % n;
