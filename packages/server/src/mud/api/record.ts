@@ -62,13 +62,14 @@ import {
   type RetractResult,
   type AmendResult,
   type WipeReport,
+  type LogRead,
   type LogSaved,
 } from '../platform/idea/api/RecordLogic';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
-export type { LogSaved, WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
+export type { LogRead, LogSaved, WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
 
 /** A day. The reset is nightly by name and by default. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
@@ -220,11 +221,11 @@ export class RecordApi {
    * ⭐ **The acting player's log of this session**, oldest first: what
    * `MudlogApi` said to them, printed or not, and the commands of theirs that
    * broke. What went wrong is under a broken one only for somebody `errors`
-   * would show it to. A guest has none: their frames are not kept.
+   * would show it to. A guest is answered `log-guest`: their frames are not kept.
    */
   @CallSecurity(SecurityPolicies.Public)
-  public static async sessionLog(): Promise<LogCardLine[]> {
-    return logic().sessionLog(actingOwner());
+  public static async sessionLog(): Promise<LogRead> {
+    return logic().sessionLog(actingOwner(), ExecutionContextApi.getActingAuthor() as Stuff | null);
   }
 
   /** Keep a copy of that log in the acting player's home, under `name`. */

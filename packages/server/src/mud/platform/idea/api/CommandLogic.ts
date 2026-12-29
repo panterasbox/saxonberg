@@ -1125,7 +1125,7 @@ export class CommandLogic extends ApiLogic {
       record(where ?? null, `${where ?? '?'}: ${message}`, undefined, ref);
       line = await this.sentence('went-wrong', {});
     }
-    if (ref !== undefined) line = `${line} ${await this.sentence('broke-reference', { ref })}`;
+    if (ref !== undefined) line = `${line} ${await this.sentence('broke-reference', { ref, log: person instanceof Stuff && MixinApi.isWorkspace(person) && person.getHomePath() !== null ? 'log' : '' })}`;
     if (context) {
       context.note({ kind: 'controller-error', controller: where ?? '?', detail: line, ...(ref !== undefined ? { ref } : {}) });
     } else {

@@ -472,8 +472,11 @@ describe('⭐ the session\'s log (the inbox build)', () => {
   const signIn = (a: Avatar): void => asAvatar(() => RecordApi.sessionStarts(a));
   const signOut = (a: Avatar): void => asAvatar(() => RecordApi.sessionEnds(a));
   const as = <T>(a: Avatar, fn: () => Promise<T>): Promise<T> => TestHarnessApi.actAs(a, fn);
-  const log = async (a: Avatar): Promise<string[]> =>
-    (await as(a, () => RecordApi.sessionLog())).map((l) => `${l.level} ${l.category}: ${l.text}`);
+  const log = async (a: Avatar): Promise<string[]> => {
+    const read = await as(a, () => RecordApi.sessionLog());
+    if (!read.ok) throw new Error(`no log: ${read.reason}`);
+    return read.lines.map((l) => `${l.level} ${l.category}: ${l.text}`);
+  };
 
   it('is the lines tagged for it, printed or not, stored or still to be; never the echo or an answer', async () => {
     const a = makeAvatar('p1');
@@ -539,7 +542,7 @@ describe('⭐ the session\'s log (the inbox build)', () => {
   it('a guest has none, and nobody else begins or ends one', async () => {
     const guest = makeAvatar('');
     signIn(guest);
-    expect(await log(guest)).toEqual([]);
+    expect(await as(guest, () => RecordApi.sessionLog())).toEqual({ ok: false, reason: 'log-guest', facts: {} });
     const a = makeAvatar('p1');
     expect(() => asModule('/test/x#X', () => RecordApi.sessionEnds(a))).toThrow(/denied/i);
   });

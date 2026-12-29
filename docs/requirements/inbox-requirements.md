@@ -253,6 +253,8 @@ Your log this session
         <what went wrong, in the detail this person may see>
 > log                     (nothing)
 Your log is empty. It keeps what the game told you about its own workings since you signed in.
+> log                     (a guest)
+A guest has no log.
 > log save wear-broke
 Saved your log to ~/logs/wear-broke.
 > log save wear-broke     (again)
@@ -263,7 +265,8 @@ Your log is empty; there is nothing to save.
 A guest has no home to keep a log in.
 ```
 
-A command that breaks prints its shipped sentence and then `Reference 7QF2. (`log`)`.
+A command that breaks prints its shipped sentence and then `Reference 7QF2. (`log`)`; a guest, who has no log, reads
+`Reference 7QF2.`
 
 **Settings.**
 

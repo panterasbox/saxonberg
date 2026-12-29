@@ -194,7 +194,8 @@ command that broke. `RecordApi.saveSessionLog` writes the copy `log save` keeps,
   from memory first, so a line said a moment ago is there.
 - **It shares the window.** A long busy session can push its first log lines out
   with the rest of the scrollback (owner, 2026-12-29).
-- **A guest has no log**: their frames are not kept.
+- **A guest has no log**: their frames are not kept. `log` says so (`log-guest`), and a
+  broken command's reference does not point them at it.
 - What went wrong under a broken command's reference is asked of the diagnostics
   as it reads, by `errors`' own rule, and is on no stored frame
   ([diagnostics.md](./diagnostics.md)).

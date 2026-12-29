@@ -1263,9 +1263,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(peeked.r.status, peeked.text).not.toBe('ok');
     expect(peeked.text, peeked.text).not.toContain('w9hushed');
     const guest = await Session.guest();
-    expect((await run(guest, 'log')).text).toContain(
-      'Your log is empty. It keeps what the game told you about its own workings since you signed in.',
-    );
+    expect((await run(guest, 'log')).text).toContain('A guest has no log.');
     expect((await run(guest, 'log save x')).text).toContain('A guest has no home to keep a log in.');
     guest.close();
     const fresh = await Session.open(uniqueHandle('inbox-log'), { startLocation: PLAZA, accountAgeS: DAY_S });

@@ -107,6 +107,11 @@ export interface WipeReport {
   readonly ms: number;
 }
 
+/** What `log` answers: the session's lines, or that this person has no log. */
+export type LogRead =
+  | { ok: true; lines: LogCardLine[] }
+  | { ok: false; reason: 'log-guest'; facts: Record<string, string> };
+
 /** What `log save` answers: where the copy is, or why there is none. */
 export type LogSaved =
   | { ok: true; path: string }
@@ -590,14 +595,20 @@ export class RecordLogic extends ApiLogic {
 
   /** See {@link RecordApi.sessionLog}. */
   @CallSecurity(RecordApiCallers)
-  public async sessionLog(owner: string): Promise<LogCardLine[]> {
-    return this.readLog(owner);
+  public async sessionLog(owner: string, person: Stuff | null): Promise<LogRead> {
+    if (this.homeOf(person) === null) return { ok: false, reason: 'log-guest', facts: {} };
+    return { ok: true, lines: await this.readLog(owner) };
+  }
+
+  /** Where `person` keeps things; a guest, whose frames are not kept either, has nowhere. */
+  private homeOf(person: Stuff | null): string | null {
+    return person !== null && MixinApi.isWorkspace(person) ? person.getHomePath() : null;
   }
 
   /** See {@link RecordApi.saveSessionLog}. */
   @CallSecurity(RecordApiCallers)
   public async saveSessionLog(owner: string, person: Stuff | null, name: string): Promise<LogSaved> {
-    const home = person !== null && MixinApi.isWorkspace(person) ? person.getHomePath() : null;
+    const home = this.homeOf(person);
     if (home === null) return { ok: false, reason: 'log-no-home', facts: {} };
     const lines = await this.readLog(owner);
     if (lines.length === 0) return { ok: false, reason: 'log-nothing-to-save', facts: {} };

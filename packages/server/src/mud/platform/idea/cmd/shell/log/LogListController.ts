@@ -1,6 +1,6 @@
 /**
  * LogListController — bare `log`: this session's log, oldest first, every line
- * whether it printed or not (`RecordApi.sessionLog`: the giver's own).
+ * whether it printed or not (`RecordApi.sessionLog`: the giver's own). A guest has none, and is told so.
  */
 
 import { CommandController } from '../../../../../lib/command/CommandController';
@@ -13,7 +13,9 @@ import { RecordApi } from '../../../../../api/record';
 export default class LogListController extends CommandController<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const lines = await RecordApi.sessionLog();
+    const read = await RecordApi.sessionLog();
+    if (!read.ok) return this.refuse(context, read);
+    const { lines } = read;
     const printed = lines.map(({ at, level, category, text }) => {
       // Whoever reads it reads their own clock; no level's word is longer than `fatal`.
       const head = Mml.compose`${Mml.when(at, 'clock')}  ${level.padEnd('fatal'.length)}  ${category === undefined ? '' : `${category}: `}`;

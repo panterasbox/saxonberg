@@ -343,7 +343,7 @@ describe('⭐ a command that broke gives the person it broke for a reference (th
     giver = makeStuff(() => new PlayedGiver());
     ContainmentApi.move(giver, makeStuff(() => new Place()));
     standRow(WENT_WRONG, { says: 'Something went wrong there.', topic: 'shell.error', catchable: false });
-    standRow('/platform/reasons/command/broke-reference', { facts: { ref: 'text' }, says: 'Reference {{ ref }}. (`log`)' });
+    standRow('/platform/reasons/command/broke-reference', { facts: { ref: 'text', log: 'text' }, says: "Reference {{ ref }}.{% if log != '' %} (`log`){% endif %}" });
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -361,7 +361,9 @@ describe('⭐ a command that broke gives the person it broke for a reference (th
     expect(errors).toHaveLength(1);
     // ⭐ Its line in their log is that very frame, on a topic no level of theirs turns down.
     expect(errors[0]!.topic).toBe('shell.error');
-    expect(errors[0]!.body).toContain(`Something went wrong there. Reference ${ref}. (`);
+    expect(errors[0]!.body).toContain(`Something went wrong there. Reference ${ref}.`);
+    // This giver has no home, so no log to be sent to (a guest).
+    expect(errors[0]!.body).not.toContain('log');
     expect(errors[0]!.tags).toEqual(expect.arrayContaining(['level:error', 'category:command', `ref:${ref}`, 'log:line']));
     expect(errors[0]!.tags).not.toContain('attention:quiet');
     // ⭐ B9: nothing they were sent says what it was or where.

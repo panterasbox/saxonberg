@@ -2,6 +2,8 @@
 # diagnostic carry (the inbox build, D18).
 facts:
   ref: text
-says: "Reference {{ ref }}. (`log`)"
+  # `log` when the person has one to look in; empty for a guest.
+  log: text
+says: "Reference {{ ref }}.{% if log != '' %} (`log`){% endif %}"
 topic: shell.error
 catchable: false

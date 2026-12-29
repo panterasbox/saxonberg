@@ -61,6 +61,9 @@ the phone's list, feeds and the session log — set with one verb and told on on
     line. Same words, times and people. *How it was built:* one call with a list of whoever holds a connection. A line said
     to a list is not private, so a streamer's screen shows these as it did.
 
+22. **In `log`, a broken command reads as the sentence printed**, not *wear broke*. **A guest typing `log` reads "A guest
+    has no log."**, and their reference carries no "(`log`)".
+
 Placements: **H1** the session log on every played body, never an NPC (replaced by ruling 20) · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 
