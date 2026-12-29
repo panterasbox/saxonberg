@@ -177,7 +177,7 @@ export const brain = class {
         );
       }
     }
-    if (benchHolds(home, benchPath) || (home.getContents() as Stuff[]).some((t) => isGlass(t) && isSoiledEmpty(t))) {
+    if (onBench(home, benchPath).length > 0 || (home.getContents() as Stuff[]).some((t) => isGlass(t) && isSoiledEmpty(t))) {
       return new Urgency('wanted', 'starts gathering the empties');
     }
     return new Urgency('idle');
@@ -231,57 +231,46 @@ export const brain = class {
       delete ctx.state[ORDERABLE];
     }
 
-    // ⭐ **Receive.** Anything a hauler put on the bench is the bar's
-    // now — take it off and shelve it exactly as a purchase used to be
-    // shelved. This is the whole of what "the keeper became a receiver"
-    // means, and it is the same six lines as before with a different
-    // source.
-    const bought = await unpackBench(keeper, home, benchPath, batch);
-
-    // Shelve what came in: ice into the bin, glasses into the rack,
-    // everything else onto the shelf.
+    // ⭐ **Receive.** Anything a hauler put on the bench is the bar's now: ice
+    // into the bin, glasses into the rack, everything else onto the shelf.
+    // ⚠⚠ One at a time and by its own id. She has two hands, and a third thing
+    // taken up goes into whatever bag the first two are; and `bottle` or `bag`
+    // is any on the shelf as much as the one on the bench. A house's whole rail
+    // went into a bag of limes that way.
     const shelfKw = fixtureKeyword(home, shelfPath);
     const rackKw = fixtureKeyword(home, ctx.config.rack);
     const binKw = fixtureKeyword(home, ctx.config.bin);
     const coldKw = fixtureKeyword(home, ctx.config.cold);
-    for (const item of bought) {
-      const kw = keywordOf(item);
-      if (!kw) continue;
+    for (const item of onBench(home, benchPath).slice(0, batch)) {
+      const it = `#${item.stuffId}`;
+      await keeper.forceCommand(`get ${it}`);
+      if (!MixinApi.isContainable(item) || item.getContainer() !== (keeper as Stuff)) continue;
       // ⭐ Ice goes in the cold box, and the box is shut again
       // (storage-and-ice D21).
       if (coldKw && isSolidIce(item)) {
-        await unpackIntoCold(keeper, kw, coldKw);
-        continue;
-      }
-      if (isIce(item) && binKw) {
-        await keeper.forceCommand(`pour ${kw} into ${binKw}`);
+        await unpackIntoCold(keeper, it, coldKw);
+      } else if (isIce(item) && binKw) {
+        await keeper.forceCommand(`pour ${it} into ${binKw}`);
       } else if (isGlass(item) && rackKw) {
-        await keeper.forceCommand(`put ${CommandLineApi.word(kw)} in ${CommandLineApi.word(rackKw)}`);
+        await keeper.forceCommand(`put ${it} in ${CommandLineApi.word(rackKw)}`);
       } else if (shelfKw) {
-        await keeper.forceCommand(`put ${CommandLineApi.word(kw)} on ${CommandLineApi.word(shelfKw)}`);
+        await keeper.forceCommand(`put ${it} on ${CommandLineApi.word(shelfKw)}`);
       }
     }
 
     // The bussing beat: a used, empty glass loose in the room is
     // collected, washed and racked.
     //
-    // ⚠⚠ `get 1 <kw>`, never a bare `get <kw>` — and this one WAS bare
-    // until the logistics build's structural assertion caught it. `get`
-    // binds GREEDILY, so a bar with six dirty coupes on it put all six
-    // in the keeper's hands on the first pass of a loop that then washed
-    // and racked one of them per iteration, five of them out of her
-    // hands rather than off the bar. The sibling `consigns` brain
-    // carries a long comment about exactly this failure, found by
-    // driving; the bussing beat kept it.
+    // ⚠⚠ By its id: `get` binds GREEDILY, so a word would put all six dirty
+    // coupes in her hands at once, or a clean one out of the rack.
     if (rackKw) {
       for (const item of home.getContents() as Stuff[]) {
         if (!isGlass(item) || !isSoiledEmpty(item) || !MixinApi.isContainable(item)) continue;
-        const kw = keywordOf(item);
-        if (!kw) continue;
-        await keeper.forceCommand(`get 1 ${CommandLineApi.word(kw)}`);
+        const it = `#${item.stuffId}`;
+        await keeper.forceCommand(`get ${it}`);
         if (item.getContainer() !== keeper) continue;
-        await keeper.forceCommand(`wash ${CommandLineApi.word(kw)}`);
-        await keeper.forceCommand(`put ${CommandLineApi.word(kw)} in ${CommandLineApi.word(rackKw)}`);
+        await keeper.forceCommand(`wash ${it}`);
+        await keeper.forceCommand(`put ${it} in ${CommandLineApi.word(rackKw)}`);
       }
     }
   }
@@ -352,13 +341,13 @@ function shortBySupplier(business: Stuff & Business, keeper: Keeper): Map<string
   return bySupplier;
 }
 
-/** Whether anything a hauler left waits on the receiving bench. */
-function benchHolds(home: Stuff & Container, benchPath: unknown): boolean {
-  if (typeof benchPath !== 'string' || benchPath === '') return false;
+/** What a hauler left on the receiving bench: a surface if it is one, a container otherwise. */
+function onBench(home: Stuff & Container, benchPath: unknown): Stuff[] {
+  if (typeof benchPath !== 'string' || benchPath === '') return [];
   const bench = (home.getContents() as Stuff[]).find((c) => c.getTemplatePath() === benchPath);
-  if (!bench) return false;
-  if (MixinApi.isPlacing(bench)) return [...bench.getPlaced()].length > 0;
-  return MixinApi.isContainer(bench) && bench.getContents().length > 0;
+  if (!bench) return [];
+  if (MixinApi.isPlacing(bench)) return [...bench.getPlaced()];
+  return MixinApi.isContainer(bench) ? [...(bench.getContents() as Stuff[])] : [];
 }
 
 /** The business the keeper buys for that operates in `room`, else her only one. */
@@ -420,9 +409,9 @@ function isSolidIce(thing: Stuff): boolean {
  * with a plain `cold:` config option, so a move of the receive step onto
  * the business carries it whole (the repair build's W7).
  */
-async function unpackIntoCold(keeper: Keeper, kw: string, coldKw: string): Promise<void> {
+async function unpackIntoCold(keeper: Keeper, it: string, coldKw: string): Promise<void> {
   await keeper.forceCommand(`open ${CommandLineApi.word(coldKw)}`);
-  await keeper.forceCommand(`put ${CommandLineApi.word(kw)} in ${CommandLineApi.word(coldKw)}`);
+  await keeper.forceCommand(`put ${it} in ${CommandLineApi.word(coldKw)}`);
   await keeper.forceCommand(`close ${CommandLineApi.word(coldKw)}`);
 }
 
@@ -686,48 +675,6 @@ async function pendingKinds(
   }
   return kinds;
 }
-
-/**
- * Take everything a hauler left on the receiving bench, so the shelving
- * pass can put it away.
- *
- * ⚠⚠ `get 1 <kw>`, never a bare `get <kw>` — `get` binds GREEDILY, and a
- * bench holding six of one thing would otherwise put all six in the
- * keeper's arms in one call and make every bound above it meaningless.
- * The `consigns` brain learned this the expensive way.
- */
-async function unpackBench(
-  keeper: Keeper,
-  home: Stuff & Container,
-  benchPath: unknown,
-  batch: number,
-): Promise<Stuff[]> {
-  if (typeof benchPath !== 'string' || benchPath === '') return [];
-  const bench = (home.getContents() as Stuff[]).find(
-    (c) => c.getTemplatePath() === benchPath,
-  );
-  if (!bench) return [];
-
-  // A bench is a surface if it is one, and a container otherwise —
-  // whichever it is, what a hauler put down is what comes off it.
-  const landed: Stuff[] = MixinApi.isPlacing(bench)
-    ? [...bench.getPlaced()]
-    : MixinApi.isContainer(bench)
-      ? (bench.getContents() as Stuff[])
-      : [];
-
-  const taken: Stuff[] = [];
-  for (const item of landed.slice(0, batch)) {
-    if (!MixinApi.isContainable(item)) continue;
-    const kw = keywordOf(item);
-    if (!kw) continue;
-    await keeper.forceCommand(`get 1 ${CommandLineApi.word(kw)}`);
-    if (item.getContainer() !== (keeper as unknown as Stuff)) continue;
-    taken.push(item);
-  }
-  return taken;
-}
-
 
 /**
  * A unit of this line already on the rail — what `job post` names.

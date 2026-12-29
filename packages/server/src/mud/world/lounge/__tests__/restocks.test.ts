@@ -380,7 +380,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       const here = who.getContainer() as Place;
       const [verb, ...rest] = text.split(' ');
       const find = (kw: string, from: Stuff[]): Stuff | undefined =>
-        from.find((c) => MixinApi.isPerceptible(c) && c.hasKeyword(kw));
+        from.find((c) => (kw.startsWith('#') ? c.stuffId === kw.slice(1) : MixinApi.isPerceptible(c) && c.hasKeyword(kw)));
       if (verb === 'wallet') {
         const c = ctx(who, here, null, text);
         await asPrincipal(who, () => TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new WalletUseController()).execute({ subcommand: 'use', corpo: 'house' } as never, c)));
@@ -424,9 +424,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
         return;
       }
       if (verb === 'get') {
-        // ⚠ `get 1 <kw>` — the count is the first token, and it is there
-        // because `get` binds greedily (see the brain). One at a time.
-        const kw = /^\d+$/.test(rest[0] ?? '') ? rest[1]! : rest[0]!;
+        const kw = rest[0]!;
         const item = find(kw, [
           ...(here.getContents() as Stuff[]),
           ...(here.getContents() as Stuff[]).flatMap((c) =>
@@ -774,6 +772,20 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     });
   });
 
+  it('⭐⭐ what is on the bench is shelved one at a time, itself, and nothing off the rail is picked up for it', async () => {
+    barBiz.removeParLine('gin');
+    const onRail = ginBottle();
+    ContainmentApi.move(onRail as never, bar as never);
+    const came = [ginBottle(), ginBottle(), ginBottle()];
+    for (const b of came) ContainmentApi.move(b as never, bench as never);
+    const lines = installDispatcher();
+    await restocks.act(brainCtx());
+    const shelved = lines.map((l) => l.replace(/^(get #\S+|put #\S+).*$/, '$1'));
+    expect(shelved).toEqual(came.flatMap((b) => [`get #${b.stuffId}`, `put #${b.stuffId}`]));
+    expect(onRail.getContainer()).toBe(bar);
+    expect((bench as unknown as Place).getContents()).toEqual([]);
+  });
+
   it('the bussing beat: a soiled, empty glass loose in the bar is collected, washed and racked', async () => {
     barBiz.removeParLine('gin'); // nothing to order this beat — only the glass line
     const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
@@ -791,10 +803,10 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     const lines = installDispatcher();
     await restocks.act(brainCtx());
     // Nothing to order (no supplier on the glass line); the dirty glass
-    // cycles. ⚠⚠ `get 1 coupe`, never a bare `get coupe` — `get` binds
-    // greedily and a bar with six dirty coupes would put all six in her
-    // hands on the first pass.
-    expect(lines).toEqual(['get 1 coupe', 'wash coupe', 'put coupe in rack']);
+    // cycles. ⚠⚠ By its id, never `get coupe`: `get` binds greedily and a
+    // bar with six dirty coupes would put all six in her hands at once.
+    const it = `#${dirty.stuffId}`;
+    expect(lines).toEqual([`get ${it}`, `wash ${it}`, `put ${it} in rack`]);
     expect(dirty.getContainer()).toBe(rack);
     expect(dirty.isSoiled()).toBe(false);
     expect(clean.getContainer()).toBe(rack);
@@ -821,7 +833,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     ContainmentApi.move(block as never, bench as never);
     const lines = installDispatcher();
     await restocks.act({ ...brainCtx(), config: { ...brainCtx().config, cold: ICEBOX } } as BrainContext);
-    expect(lines).toEqual(['get 1 block', 'open icebox', 'put block in icebox', 'close icebox']);
+    expect(lines).toEqual([`get #${block.stuffId}`, 'open icebox', `put #${block.stuffId} in icebox`, 'close icebox']);
     expect(block.getContainer()).toBe(box);
     expect(box.isOpen()).toBe(false);
   });
