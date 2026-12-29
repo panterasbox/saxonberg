@@ -12,6 +12,7 @@
  *   could catch nothing fails at once.
  * - ⭐ B2: `FOOD_B2=1` appends a mark to every approved line and checks them softly, so
  *   such a run must fail every line of every step. A step that passes one is blind.
+ * - Two steps stand *beside* one of the doc's: rulings made at review (R31, and Dave's cover).
  * - Every step stands alone (`vitest -t '^.*step 11 '`), but 36, which restarts the world
  *   and so comes last. 23 and 32 want a fresh world. The record, how to run it and what
  *   bites: `docs/plans/food-and-drink-plan.md` § *Drive record*.
@@ -87,6 +88,8 @@ const RESTROOM = '/world/lounge/place/restroom';
 const WARREN = '/world/lounge/idea/warren';
 const STEW = '/world/lounge/agent/stew';
 const TOLLA = '/world/lounge/agent/tolla';
+const DAVE = '/world/lounge/agent/dave';
+const HOUSE = '/world/lounge/idea/business';
 const GROCER = '/world/eternal-city/grocer';
 
 const TERMINUS = '/world/terminus';
@@ -462,7 +465,20 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     }
     // Five drinks, five different mouthfuls.
     expect(new Set(read).size, read.join('\n')).toBe(drinks.length);
-    await leaves(s);
+    // Somebody else's card pays for nothing (R28): the patron's, with money behind it, lent to somebody who has none.
+    const finder = await person('finder', BAR);
+    const card = await hand(s, '/stuff/thing/PaymentCard');
+    const mine = `BankingApi.primaryAccountIdOf(${byId(await idOf(s))}.getIdentityPath())`;
+    expect(await ev(`${mine}.then((id) => { ${byId(card)}.getCredential('payment').linkAccount(id); return ${byId(card)}.getCredential('payment').hasAccount(id); })`)).toBe(true);
+    expectOk((await say(s, `give #${card} to #${await idOf(finder)}`)).r);
+    expect(await carried(finder)).toContain(card);
+    const refused = await getting(finder, 'order pint');
+    check(refused.r.status).toBe(B2 ? 'never' : 'declined');
+    expect(refused.id, refused.text).toBe('');
+    says(refused.text, "That's ⊙3.00 — you have ⊙0.00.");
+    // …and there was money on it: whose it is buys another.
+    expectOk((await say(s, 'order pint')).r);
+    await leaves(s, finder);
   }, 900_000);
 
   it('step 3 [player] · syrup of their own making goes into the daiquiri they mix', async () => {
@@ -618,9 +634,9 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 9 [player] · a pizza with toppings, plain, and each thing it will not do', async () => {
     const s = await person('pizza', BAKERY);
     await cook(s, ['pizza', 'baked-custard'], 'baking', 'cooking');
-    await pizzeria(s, 4);
+    await pizzeria(s, 5);
     const jar = await put(s, '/world/eternal-city/greengrocer/thing/jar/olives', { open: true });
-    for (const f of ['mushroom', 'mushroom', 'mushroom', 'sweet-pepper', 'apple']) await put(s, `${FARM}provision/${f}`);
+    for (const f of ['mushroom', 'mushroom', 'mushroom', 'mushroom', 'sweet-pepper', 'apple']) await put(s, `${FARM}provision/${f}`);
     const with2 = await getting(s, 'cook pizza with olives, mushrooms');
     says(with2.text, 'You cook a red pizza with olives and mushrooms.');
     await say(s, `drop #${with2.id}`);
@@ -645,6 +661,9 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const short = await say(s, 'cook pizza with 30 olives');
     expect(short.r.status).not.toBe('ok');
     expect(had - (await olives())).toBe(3);
+    // A comma parts two names with a space after it or without; and more olives, for the jar is low.
+    await put(s, '/world/eternal-city/greengrocer/thing/jar/olives', { open: true });
+    says((await say(s, 'cook pizza with olives,mushrooms')).text, 'You cook a red pizza with olives and mushrooms.');
     await leaves(s);
   }, 900_000);
 
@@ -1169,6 +1188,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       }
       expect(heard).toMatch(/is served/);
       expect(heard).toMatch(/drinks from/);
+      // The glass goes on the bar as anybody's does (R29), and nothing is said of it but `put`'s own line.
+      for (let i = 0; i < 4 && !/puts [^.]* on /.test(heard); i++) heard += ` ${await hears(eye, 5_000)}`;
+      log('23 the whole round', heard);
+      check(heard).toMatch(B2 ? /never/ : new RegExp(`${WHO} puts an? [^.]* on the bar\\.`));
+      never(heard, /sets an? [^.]* on the bar/, 'Wren sets a wine glass on the bar.');
       const after = await ev<number>(`BankingApi.primaryAccountIdOf(${at(them)}.getIdentityPath()).then((id) => (id ? BankingApi.balanceOf(id).minor : 0))`);
       const had = await ev<string[]>(`Object.entries(${at(them)}.getExposures()).filter(([k, x]) => k.startsWith('dish:') && x.at > ${(await worldClockNow()) - 7_200}).map(([k]) => k.slice(5))`);
       log('23 would like · could have · had · paid', JSON.stringify([favorite, could.slice(0, 3), had, (purse - after) / zorkmid]));
@@ -1180,6 +1204,40 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     }
     await leaves(eye);
   }, 900_000);
+
+  it('beside step 23 [staged] · nobody behind the bar and the cook in his kitchen: Dave comes out and pours', async () => {
+    const handle = uniqueHandle('food-late');
+    await fundedAccount(handle, 20, 'food drive: a pint off Dave');
+    await founderAt(BAR);
+    const s = await Session.open(handle, { startLocation: BAR });
+    opened.push(s);
+    await s.drainProse();
+    const seatOf = (who: string): Promise<string> => ev<string>(`((e) => (e ? e.positionKey + ' ' + e.status : ''))(${at(who)}?.getEmployment('${HOUSE}'))`);
+    const slots = await ev<Array<{ positionKey: string; schedule: unknown[] }>>(`${at(HOUSE)}.rosterSlots`);
+    const roster = async (to: unknown): Promise<void> => {
+      await ev(`(${at(HOUSE)}.rosterSlots = ${JSON.stringify(to)}, true)`);
+      // The house looks at its roster every game hour.
+      await jump('70 minutes');
+      await s.listen(4_000);
+    };
+    // Staged: no bartender has an hour to work today. Stew's seat is left as it is.
+    expect(slots.some((x) => /bartender/.test(x.positionKey) && x.schedule.length > 0), 'the roster is as it ships').toBe(true);
+    try {
+      await roster(slots.map((x) => (/bartender/.test(x.positionKey) ? { ...x, schedule: [] } : x)));
+      const seats = [await seatOf(DAVE), await seatOf(STEW)];
+      log('beside 23 Dave · Stew', JSON.stringify(seats));
+      expect(seats[0]).toBe(B2 ? 'never' : 'bartender on-shift');
+      expect(seats[1]).toMatch(/^(?:cook|cleaner) on-shift$/);
+      const pint = await getting(s, 'order pint', { ms: 3_000 });
+      expectOk(pint.r);
+      expect(pint.id, pint.text).not.toBe('');
+      expect(await ev<string>(`${at(DAVE)}.getContainer().getTemplatePath()`)).toBe(BAR);
+    } finally {
+      await roster(slots);
+    }
+    expect(await seatOf(DAVE)).not.toMatch(/^bartender/);
+    await leaves(s);
+  }, 600_000);
 
   // ── the café ───────────────────────────────────────────────────────────────
 
@@ -1245,6 +1303,15 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 25 [player] · stew straight off the fire, in a hurry: a burnt tongue, and it tastes of little', async () => {
     const s = await person('scald', CAFE);
     const bowl = await bowlOfStew(s, { stampedTemperatureK: 352, interiorStampedTemperatureK: 352 });
+    // What `look` says of its heat: too hot, gone cold, and nothing between.
+    const HOT = 'It is too hot to eat in a hurry.';
+    const COLD = 'It has gone cold.';
+    says((await say(s, `look #${bowl}`)).text, HOT);
+    const heatOf = async (kelvin: number): Promise<string> => (await say(s, `look #${await bowlOfStew(s, { stampedTemperatureK: kelvin, interiorStampedTemperatureK: kelvin })}`)).text;
+    const [cold, warm] = [await heatOf(275), await heatOf(310)];
+    says(cold, COLD);
+    never(cold, /too hot/, HOT);
+    never(warm, /too hot|gone cold/, COLD);
     await say(s, 'sit on chair');
     const said = await say(s, `eat #${bowl} --quick`);
     says(said.text, 'You hurry a mouthful of the hearty stew, and it burns your tongue.');
@@ -1549,6 +1616,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       check(look).toMatch(B2 ? /never/ : /A narrow kitchen, white tile to the shoulder and brown paint above it/);
       never(look, /Shapes and edges|too dark|pitch/i, 'Shapes and edges, no more.');
     }
+    // The bin takes food, though it is not refuse yet.
+    const crust = await hand(s, `${BAKE}lean-loaf`);
+    const binned = await say(s, `put #${crust} in bin`);
+    check(binned.r.status).toBe(B2 ? 'never' : 'ok');
+    expect(await carried(s)).not.toContain(crust);
     const door = await say(s, 'open "back door"');
     expect(door.r.status).not.toBe('ok');
     expect((await say(s, 'look "back door"')).text).toMatch(/bar/i);
@@ -1595,6 +1667,51 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     } finally {
       await rooms({ budThreshold: 10, mergeWatermark: 3, reapGraceMs: 60_000 });
     }
+  }, 1_800_000);
+
+  it('beside step 32 [staged] · nobody in the lounge: a pie on the kitchen counter for the staff, nobody’s, and a hungry bartender eats off it', async () => {
+    const eye = await person('staff-eye', KITCHEN);
+    type Pie = { id: string; left: number; on: string; owned: boolean };
+    const pies = (): Promise<Pie[]> =>
+      ev<Pie[]>(
+        `${at(KITCHEN)}.getContents().filter((t) => /-pizza$/.test(t.getTemplatePath() ?? '')).map((t) => ({ id: t.stuffId, left: t.getPortionsLeft(), on: t.getPlacement?.()?.host?.getTemplatePath?.() ?? '', owned: t.stampedOwner() !== null }))`,
+      );
+    // Whatever he has left there already is what this is about; else one a game day, and his last may be hours old.
+    let made = await pies();
+    for (let i = 0; i < 40 && made.length === 0; i++) {
+      if (i > 0 && i % 6 === 0) await jump('6 hours');
+      await founder.cmd('testharness beat stew caters', { timeoutMs: 120_000 }).catch(() => undefined);
+      await founder.listen(8_000).catch(() => '');
+      made = await pies();
+    }
+    log('beside 32 the staff pie', JSON.stringify(made));
+    check(made.length - (B2 ? 9 : 0), 'a pie for the staff').toBeGreaterThan(0);
+    const [pie] = made;
+    // A second is not baked beside a good one.
+    for (let i = 0; i < 4; i++) {
+      await founder.cmd('testharness beat stew caters', { timeoutMs: 120_000 }).catch(() => undefined);
+      await founder.listen(3_000).catch(() => '');
+    }
+    expect((await pies()).map((p) => p.id)).toEqual(made.map((p) => p.id));
+    expect(pie!.owned).toBe(false);
+    never((await say(eye, `look #${pie!.id}`)).text, /Owned by|belongs to/i, 'Owned by Stew.');
+    // Whoever is behind the bar, hungry.
+    const hand = await ev<string>(
+      `['tolla', 'bev', 'wren', 'jory', 'ambrose'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).find((b) => b?.getEmployment('${HOUSE}')?.status === 'on-shift')?.stuffId ?? ''`,
+    );
+    expect(hand, 'nobody on shift').not.toBe('');
+    expectOk(await founder.cmd(`testharness pool #${hand} satiation 15`));
+    await eye.drainProse();
+    let heard = '';
+    for (let i = 0; i < 12 && !/eats? /.test(heard); i++) {
+      await founder.cmd(`testharness beat #${hand} fends`, { timeoutMs: 120_000 }).catch(() => undefined);
+      heard += ` ${await hears(eye, 6_000)}`;
+    }
+    log('beside 32 the bartender', heard);
+    check(heard).toMatch(B2 ? /never/ : /eats a slice of [^.]*pizza/);
+    const slices = (of: Pie[]): number => of.reduce((n, p) => n + p.left, 0);
+    expect(slices(await pies())).toBeLessThan(slices(made));
+    await leaves(eye);
   }, 1_800_000);
 
   it('step 32 [staged] · two lounge rooms with somebody in them and one with nobody: a pie to each of the two, not the same pie; and none without flour', async () => {
