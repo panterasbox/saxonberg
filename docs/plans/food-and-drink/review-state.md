@@ -1,6 +1,6 @@
 # Food and drink: where the review stands (2026-12-28, 20:30)
 
-MR !936, `.build-phase` = `review`. **Merge order, ruled: this build, then sweep-2 (!937).** The owner starts `/finalize` and `/merge`; nobody else does.
+MR !936, `.build-phase` = `review`. **Merge order, changed by the owner 2026-12-29: sweep-2 (!937) first, then this build.** Then the food moves to its own pack ([food-pack-move.md](./food-pack-move.md), [the list](./food-pack-list.md)), then one full week in the lounge, then `/finalize`. The owner starts `/finalize` and `/merge`; nobody else does.
 
 ## The owner's review
 - Done: mixins, food and material classes, crafting code, player commands, MQL, the palates collection, NPC, **all the TypeScript**.
