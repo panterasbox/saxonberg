@@ -18,6 +18,18 @@
  *     every morning and sets neither.
  * - **S1's other half** — a month in shoes, and the soles are soft again.
  *
+ * ⭐ **What is walked and what is staged.** Every metre is gone over by a real
+ * `walk`, through the crossing's own `Footing.tread`; nothing writes a callus,
+ * a sole or a hoof. What is staged is how LONG the ground is: the lane and the
+ * market beyond it are stretched from their 4 m cell to 45 m, the gravel drive
+ * and its turning circle to 34 m (`Location.setExtent`, which the crossing
+ * reads its metres from), so a day is 24, 7 and 20 crossings and not 270, 60
+ * and 170: 1,080 m barefoot, 238 m in the boots, 680 m of leading. The body's own count of
+ * the day (`walkedTodayM`) is held to the barefoot kilometre. Not claimed, so:
+ * what a kilometre of 4 m crossings costs in EFFORT, which is by the crossing.
+ * Also staged: the boots start with 0.15 of a sole left, and the walkers are
+ * given food and water, a morning's for each and more for the centaur.
+ *
  * ⚠ Whoever walks is opened for the day's walk and closed before the night's
  * jump; only the one who wears the watches lives through it. The air and the
  * sky are pinned mild and clear after S2, so nobody freezes and no ice throws
@@ -27,7 +39,7 @@
  * shoes and has the cobbler paid for a pair of soles.
  */
 
-import { describe as suite, it, expect, afterAll } from 'vitest';
+import { describe as suite, it, expect, afterAll, vi } from 'vitest';
 import {
   Session,
   advanceToHour,
@@ -44,6 +56,15 @@ import {
   uniqueHandle,
 } from '../src/harness';
 
+/**
+ * ⚠ The world is still working off a night when the first of the day signs in (#406, #421: a jump of six hours took
+ * over a minute to settle on a busy box), so an answer is waited for as long as three minutes and not thirty seconds.
+ * How long an answer takes is not this file's claim. Hoisted: the harness reads it as it loads.
+ */
+vi.hoisted(() => {
+  process.env.WIRE_FRAME_TIMEOUT ??= '180000';
+});
+
 export const DIRTY_REASON =
   "passes five months, pins the testbed's weather, wears out a pair of boots and the mare's shoes, stages a species, and pays the cobbler";
 
@@ -55,8 +76,10 @@ declareFile({
 
 const TESTBED = '/world/testbed';
 const LANE = `${TESTBED}/place/lane`;
+const MARKET = `${TESTBED}/place/market`;
 const SETTS = `${TESTBED}/place/setts`;
 const DRIVE = `${TESTBED}/place/gravel-drive`;
+const TURN = `${TESTBED}/place/gravel-turn`;
 const SHED = `${TESTBED}/place/shoeing-shed`;
 const COBBLER = `${TESTBED}/cobbler/place/shop`;
 const MARE = `${TESTBED}/agent/draft-animal/mare`;
@@ -93,7 +116,14 @@ async function at<T>(handle: string, where: string, act: (s: Session) => Promise
   }
 }
 /** One expression, evaluated in the testbed by a wizard seated on it. */
-async function ev<T = unknown>(expr: string): Promise<T> {
+let lastRead: Promise<unknown> = Promise.resolve();
+function ev<T = unknown>(expr: string): Promise<T> {
+  // ⚠ One at a time: two at once share the wizard, and each hears the other's answer.
+  const mine = lastRead.then(() => read<T>(expr));
+  lastRead = mine.catch(() => undefined);
+  return mine;
+}
+async function read<T>(expr: string): Promise<T> {
   const wiz = await Session.open(wizard, { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
   try {
     const r = await wiz.cmd(`eval --parcel ${TESTBED} JSON.stringify(${expr})`);
@@ -129,6 +159,12 @@ async function shod(s: Session, row: string, size: string): Promise<string> {
   await dressing(s, `wear #${id}`);
   return id;
 }
+/** This walker's boots, by the id they have today: a night signed out gives everything a new one. */
+async function bootsOn(s: Session): Promise<string> {
+  const [on] = (await s.query('me:i:boots', { fields: 'ref' })) as Array<{ stuffId: string }>;
+  if (!on) throw new Error(`${s.handle} has no boots`);
+  return byId(on.stuffId);
+}
 /** A coil in hand, whatever the last leading left there. */
 async function coil(s: Session): Promise<void> {
   if ((await s.query('me:i:coil', { fields: ['displayName'] }).catch(() => [])).length === 0) await hand(s, ROPE);
@@ -140,7 +176,13 @@ async function unrope(s: Session): Promise<void> {
   // The held end and the spare coil stay in the hands, and tying wants one free: tomorrow's rope is a fresh one.
   for (let i = 0; i < 4 && (await s.query('me:i:rope', { fields: ['displayName'] }).catch(() => [])).length > 0; i++) await s.cmd('drop rope');
 }
-/** Up and down between two places, `laps` crossings of 4 m. What was said comes back. */
+/** Two places made `metres` across, for as long as they stay loaded: a crossing goes that far. */
+async function stretch(there: string, back: string, metres: number): Promise<void> {
+  for (const place of [there, back]) {
+    expect(await ev<number | null>(`((p) => p ? (p.setExtent(${metres}), p.getLinearExtent()) : null)(${byPath(place)})`), `${place} is loaded`).toBe(metres);
+  }
+}
+/** Up and down between two places, `laps` crossings. What was said comes back. */
 async function walk(s: Session, there: string, back: string, laps: number): Promise<string> {
   await s.drainProse();
   for (let i = 0; i < laps; i++) {
@@ -150,13 +192,19 @@ async function walk(s: Session, there: string, back: string, laps: number): Prom
   }
   return squash(await s.listen(500, { sinceDrain: true }));
 }
+/** The ground, and how many crossings of it are a day: 1,080 m of earth, 238 m and 680 m of gravel. */
+const LANE_M = 45;
+const DRIVE_M = 34;
+const BARE_DAY = 24;
+const BOOT_DAY = 7;
+const LEAD_DAY = 20;
 /**
- * How far the centaur walks between drinks. A body of half a tonne empties the same water bar a person has some eight
- * times as fast: 13 to 37 % of it in thirty crossings, and the bar in under an hour and a half.
+ * How far the centaur walks between drinks, in crossings. A body of half a tonne empties the same water bar a person
+ * has some eight times as fast, in under an hour and a half.
  * ⚠ And a thirst kills in minutes, not in its 61 hours: `Vitals.progressAffliction` counts the dehydration record's
  * `elapsed` in milliseconds and `Metabolic.reconcileCascade` reads it as seconds. Nobody here is meant to be thirsty.
  */
-const DRINK_EVERY = 30;
+const DRINK_EVERY = 10;
 const reserve = (body: string, key: string): Promise<number> => ev<number>(`((b) => b.hasReserve('${key}') ? b.getReserve('${key}').current.rawValue() : null)(${body})`);
 const itself = async (s: Session): Promise<string> => String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
 
@@ -195,7 +243,6 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
   const booted = uniqueHandle('wearsoak-boots');
   const centaur = uniqueHandle('wearsoak-centaur');
   const wrist = uniqueHandle('wearsoak-wrist');
-  let boots = '';
   let keeper: Session;
   const watches: Record<string, { id: string; reckoned: number }> = {};
   const month: { hardOn: number | null; brokenOn: number | null; horn: number[]; thrown: string } = { hardOn: null, brokenOn: null, horn: [], thrown: '' };
@@ -219,7 +266,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
     // are the end of it. The whole sixty are `Footing.tread.test.ts`'s.
     await at(booted, DRIVE, async (s) => {
       await measure(s, 'me', 1.75, 0.266);
-      boots = await shod(s, BOOTS, '3');
+      const boots = await shod(s, BOOTS, '3');
       // ⚠ Short of the broken line (0.1): at it one sole of the two goes, and the line reads whole again for the other.
       const left = await ev<number>(`((b) => { b.ensureParts(); b.wearLine('sole', 0.85); return b.getLine('sole').condition; })(${byId(boots)})`);
       expect(left).toBeCloseTo(0.15, 2);
@@ -253,10 +300,12 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
     }
   }, 1_800_000);
 
-  // span: 30 game days, some 480 crossings of 4 m a day between the three of them.
+  // span: 30 game days, 51 crossings a day between the three of them.
   it('thirty days of it', async () => {
     for (let day = 1; day <= MONTH; day++) {
       const began = Date.now();
+      // ⚠ Into the night first: a day's walking is over inside the hour, and asked for the hour it is, no clock moves.
+      await advanceWorldClock('12 hours');
       await advanceToHour(9);
       for (const beast of [MARE, FARRIER]) await nourishCast(beast);
       await keeper.cmd('wake');
@@ -265,24 +314,36 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
         expectOk(await keeper.cmd(`wind ${word}`));
         w.reckoned += ((await ev<number>(`${byId(w.id)}.rateNow()`)) - 1) * 86_400;
       }
+      await at(uniqueHandle('wearsoak-road'), DRIVE, async (s) => {
+        await walk(s, 'west', 'east', 2);
+        await stretch(DRIVE, TURN, DRIVE_M);
+      });
+      const slept = (Date.now() - began) / 1000;
       const [, , said] = await Promise.all([
         at(bare, LANE, async (s) => {
           // Breakfast: a night signed out leaves a body at 15 % of its food and water (`sleep.nightFloorPct`).
           await nourish(s);
-          return walk(s, 'east', 'west', 270);
+          // The first there and back loads the market, at the 4 m it is authored; the day's own are stretched.
+          await walk(s, 'east', 'west', 2);
+          await stretch(LANE, MARKET, LANE_M);
+          const heard = await walk(s, 'east', 'west', BARE_DAY);
+          const gone = await ev<number>(`${byId(await itself(s))}.walkedTodayM()`);
+          expect(gone, `day ${day}, metres on bare feet`).toBeGreaterThanOrEqual(LANE_M * BARE_DAY);
+          expect(gone, `day ${day}, metres on bare feet`).toBeLessThanOrEqual(LANE_M * (BARE_DAY + 2));
+          return heard;
         }),
         at(booted, DRIVE, async (s) => {
           await nourish(s);
-          return walk(s, 'west', 'east', 60);
+          return walk(s, 'west', 'east', BOOT_DAY);
         }),
         at(centaur, DRIVE, async (s) => {
           await s.cmd('stand');
           await coil(s);
           expectOk(await s.cmd('tie coil to mare'));
           let heard = '';
-          for (let gone = 0; gone < 170; gone += DRINK_EVERY) {
+          for (let gone = 0; gone < LEAD_DAY; gone += DRINK_EVERY) {
             await nourish(s);
-            heard += ` ${await walk(s, 'west', 'east', Math.min(DRINK_EVERY, 170 - gone))}`;
+            heard += ` ${await walk(s, 'west', 'east', Math.min(DRINK_EVERY, LEAD_DAY - gone))}`;
           }
           await unrope(s);
           return heard;
@@ -291,14 +352,12 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       if (/throws? a shoe/.test(said)) month.thrown += ` day ${day}: ${said}`;
       const hard = await at(bare, LANE, async (s) => /hard as leather/.test(squash(await s.prose('look me'))));
       if (hard) month.hardOn ??= day;
-      const [sole, horn] = await Promise.all([
-        // The first of the pair to wear through is the end of the sole.
-        at(booted, DRIVE, () => ev<number>(`((l) => l.failed > 0 ? 0 : l.condition)(${byId(boots)}.getLine('sole'))`)),
-        at(centaur, DRIVE, async (s) => reserve(byId(await itself(s)), 'horn')),
-      ]);
+      // The first of the pair to wear through is the end of the sole.
+      const sole = await at(booted, DRIVE, async (s) => ev<number>(`((l) => l.failed > 0 ? 0 : l.condition)(${await bootsOn(s)}.getLine('sole'))`));
+      const horn = await at(centaur, DRIVE, async (s) => reserve(byId(await itself(s)), 'horn'));
       if (sole <= 0) month.brokenOn ??= day;
       month.horn.push(horn);
-      console.log(`day ${day}: hard since ${month.hardOn}, sole ${sole.toFixed(3)}, horn ${horn.toFixed(1)} (${((Date.now() - began) / 1000).toFixed(0)} s)`);
+      console.log(`day ${day}: hard since ${month.hardOn}, sole ${sole.toFixed(3)}, horn ${horn.toFixed(1)} (${((Date.now() - began) / 1000).toFixed(0)} s, ${slept.toFixed(0)} of it the night)`);
     }
   }, 25_200_000);
 
@@ -332,7 +391,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       const said = squash(await (await pending).said());
       console.log(`S4: ${said}`);
       expect(said).toMatch(/sound/i);
-      expect(await ev<number>(`${byId(boots)}.getCondition()`)).toBeGreaterThan(0.9);
+      expect(await ev<number>(`${await bootsOn(s)}.getCondition()`)).toBeGreaterThan(0.9);
     });
   }, 300_000);
 
@@ -367,6 +426,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
     expect(after / before).toBeGreaterThan(0.25);
     expect(after / before).toBeLessThan(0.45);
     expect(squash(await s.prose('look me'))).not.toMatch(/hard as leather/);
+    for (const place of [LANE, MARKET, DRIVE, TURN]) await ev(`((p) => p ? (p.setExtent(null), 1) : 0)(${byPath(place)})`);
     for (const where of [LANE, SETTS, DRIVE]) {
       await at(uniqueHandle('wearsoak-sky'), where, async (x) => {
         await x.cmd('testharness light clear');
