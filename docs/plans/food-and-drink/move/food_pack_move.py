@@ -123,12 +123,17 @@ FIXES = [
     ("packages/content/trade-quarrying/src/__tests__/salt.test.ts", "'../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml",
      f"'../../../{NEW}/', import.meta.url))}}content{T}/larder/salt-sack.yaml"),
     (TF + "general-store-content.test.ts", HOME, CUISINE_HOME),
+    (TF + "general-store-content.test.ts", "toMatch(/^\\/stuff\\/idea\\/material\\/food\\//)", "toMatch(/^\\/goods\\/cuisine\\/idea\\/material\\//)"),
     (TF + "general-store-standup.integration.test.ts", HOME, CUISINE_HOME),
     ("packages/content/test-fixtures/src/hills/hinkley-hills/__tests__/HinkleyHills.test.ts", "/trade/farming/thing/crop/", f"{T}/crop/"),
     (FT + "larder.test.ts", "['trade-farming', 'base-library', 'trade-forestry']", f"['{NEW}', 'trade-farming', 'base-library', 'trade-forestry']"),
     (FT + "larder.test.ts", "join(PACKS, 'trade-farming', 'content', path)", f"join(PACKS, '{NEW}', 'content', path)"),
     (FT + "larder.test.ts", "/trade/farming/thing/plant/", f"{T}/plant/"),
-    (FT + "larder.test.ts", "const FARM = '/trade/farming/idea/material';", f"const FARM = '{M}';"),
+    (FT + "larder.test.ts", "`${FARM}/${other}`", f"`{M}/${{other}}`"),
+    (FT + "larder.test.ts", "['cocoa',", "['oilseed/cocoa',"),
+    (FT + "curing.test.ts", "'spice/tea-leaf', 'coffee-cherry', 'coffee-bean']) shipped(`${FARM}/${row}`)", f"'spice/tea-leaf', 'fruit/coffee-cherry', 'coffee-bean']) shipped(`{M}/${{row}}`)"),
+    (FT + "fibre-and-dye-rows.test.ts", 'data(join(FARMING, "thing", "plant", "carrot.yaml"))', f'data(join(here, "..", "..", "..", "{NEW}", "content", "goods", "cuisine", "thing", "plant", "carrot.yaml"))'),
+    ("packages/content/test-fixtures/src/__tests__/fishing-content.test.ts", "expect(tackle).toHaveLength(10);", "expect(tackle).toHaveLength(9);"),
     (FT + "produce-nutrition.test.ts", 'join(here, "..", "..", "content", "trade", "farming", "idea", "material")', f'join(here, "..", "..", "..", "{NEW}", "content", "goods", "cuisine", "idea", "material")'),
     (FT + "produce-nutrition.test.ts", '"/trade/farming/idea/material/"', f'"{M}/"'),
     (FT + "produce-nutrition.test.ts", '["orange", "lemon", "lime", "grapefruit"]', '["fruit/orange", "fruit/lemon", "fruit/lime", "fruit/grapefruit"]'),
@@ -193,7 +198,7 @@ FIXES = [
     ("packages/server/src/mud/world/hearthworks/__tests__/hearthworks-props.content.test.ts",
      "'/stuff/thing/items/ration-stock', '/stuff/thing/items/root-vegetables', '/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',\n    ]);\n",
      "'/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',\n    ]);\n"
-     f"    expect([...seen].filter((p) => p.startsWith('{NEW_ROOT}/')).sort()).toEqual([\n      '{T}/larder/ration-stock', '{T}/larder/root-vegetables',\n    ]);\n"),
+     f"    expect([...seen].filter((p) => p.startsWith('{NEW_ROOT}/')).sort()).toEqual([\n      '{T}/larder/kitchen-salt', '{T}/larder/ration-stock', '{T}/larder/root-vegetables',\n    ]);\n"),
     *[(HV, a, b) for a, b in (
         ("content/${pack}/content/recipes/`", f"content/${{pack}}/content/recipes/${{pack === '{NEW}' ? 'hearth/' : ''}}`"),
         ("class TestRoom extends ContainerMixin(Idea) {", f"const CUISINE_MATERIALS = fileURLToPath(\n  new URL('../../../../../../content/{NEW}/content{M}/', import.meta.url),\n);\n\nclass TestRoom extends ContainerMixin(Idea) {{"),
@@ -486,7 +491,7 @@ class Rewriter:
         hits, hand = [], []
         out = []
         # `${ROOT}/thing/x`, where the file itself says what ROOT is
-        roots = dict(re.findall(r"""^(?:export )?const ([A-Z][A-Z_]*) = ["'](/[a-z][\w/-]*)["'];""", text, re.M)) if f.endswith(".ts") else {}
+        roots = dict(re.findall(r"""^\s*(?:export )?const ([A-Z][A-Z_]*) = ["'](/[a-z][\w/-]*)["'];""", text, re.M)) if f.endswith(".ts") else {}
         for n, line in enumerate(text.split("\n"), 1):
             spans = []
             for m in re.finditer(r"\$\{([A-Z][A-Z_]*)\}(/[\w/-]*\w)(?![\w/$-])", line) if roots else ():

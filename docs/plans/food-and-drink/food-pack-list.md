@@ -1,153 +1,177 @@
-# The food-and-drink pack: the list (2026-12-29)
+# The cuisine pack: the list (2026-12-29)
 
-What [food-pack-move.md](food-pack-move.md) rules, carried out on paper. Every row is a line in [move/mapping.tsv](move/mapping.tsv); the rules that wrote it are at the top of
-[move/food_pack_move.py](move/food_pack_move.py). Counted at `e91dfef13b`. **Nothing has moved.**
+What [food-pack-move.md](food-pack-move.md) rules, carried out on paper. Every file is a line in [move/mapping.tsv](move/mapping.tsv); the rules that wrote it are at the top of
+[move/food_pack_move.py](move/food_pack_move.py). Counted at `01bd3a6a39`. **Nothing has moved.**
 
-**571 files move: 424 to the new pack, 139 to species-and-names, 6 to the cultures, 2 to sugar.** 416 of them change their path; the rest change only which pack ships them.
+**571 files move: 424 to the new pack, 139 to species-and-names, 6 to the cultures, 2 to sugar.** 432 of them change their path; the 139 species change only which pack ships them. Three more files go because they said a thing twice, and six
+small ones are written.
+
+## The tree
+One root, one claim: `/goods/cuisine`, held by the Ministry of Trade, as every trade's is. The words are the same on both sides where the thing is the same.
+
+```
+/goods/cuisine
+  idea/material/          19   what is cooked, brewed or keeps: coffee, tea, sausage, kimchi, pizza, cake, trail ration …
+    cereal/ 5   fruit/ 12   vegetable/ 18   pulse/ 4   oilseed/ 3   spice/ 10   kitchen-herb/ 7   kind/ 7
+  thing/
+    plant/                16   field-crop/ 7   garden-crop/ 25   orchard-tree/ 7   kind/ 3
+    seed/                 16   field-seed/ 7   garden-seed/ 24   tree-seed/ 7      kind/ 3
+    crop/                 20   what a field gives whole: a sheaf, a root, a head
+    produce/              22   what is picked: an apple, a tomato       kitchen-herb/ 7   spice/ 7   kind/ 2
+    crate/                11   a crate of a crop
+    food/                 21   loaves, cakes, pizza, ham, sausage, a sandwich
+    drink/                 5   the coffee urn, coffee, tea, a can of cola   spirit-bottle/ 13   mixer-bottle/ 7
+    larder/                9   salt, syrup, coffee and tea sacks, rations, prunes, fish food
+  recipes/
+    baking/ 13  breakfast/ 3  butchery/ 4  grinding/ 7  hearth/ 21  larder/ 7  supper/ 14
+    cocktail/ 20  hot/ 6  poured/ 5
+```
+No folder holds more than 25. `garden-crop` is full: the next garden plant splits it.
 
 ## What moves
 
 | What | Files | From | To | Ruling |
 |---|---|---|---|---|
-| Food crops as substances (tomato, wheat, hops, grapes, coffee beans, cane) | 60 | farming 59, sugar 1 | `/stuff/idea/material/food/{garden,orchard,cereal,pulse,spice,…}` | 5 |
-| Food plants | 55 | farming 54, sugar 1 | `/stuff/thing/plant/…` | 5 |
-| Their seeds | 54 | farming | `/stuff/thing/seed/…` | 5 |
-| What is picked, dug or cut (dried oregano too) | 56 | farming 55, sugar 1 | `/stuff/thing/{crop,produce}/…` | 5 |
-| Crates of a crop | 11 | farming | `/stuff/thing/crate/…` | 5 |
-| Crop kinds whose every member moves (garden crop, pulse, spice) | 15 | farming 12, base-library 3 | a `kind/` folder beside each | 5 |
-| Loaves, cakes, pizza, sausage, ham, noodles, sandwich, smoked fish | 21 | baking 15, cooking 5, fishing 1 | `/stuff/thing/food/…` | 1, 3 |
-| Substances only a food's recipe makes (pizza, cake, kimchi, sausage, syrup, dog bread) | 12 | baking 6, cooking 5, base-library 1 | `/stuff/idea/material/food/…` | 3, case 2 |
-| Food recipes | 69 | cooking 54, baking 13, fishing 1, wine 1 | `/food-and-drink/recipes/…` | 3 |
-| Drink recipes (cocktails, pint, the pours, coffee, tea) | 31 | hospitality 26, wine 3, brewing 1, bottling 1 | `/food-and-drink/recipes/{cocktail,hot,poured}` | 2 |
-| Filled bottles, the can of cola, roasted coffee, grounds, the coffee urn | 25 | distilling 13, bottling 8, hospitality 2, cooking 1, generic-objects 1 | `/stuff/thing/drink/…` | 2, 3 |
-| Coffee and tea, brewed | 2 | cooking | `/stuff/idea/material/food/prepared` | 2, case 2 |
-| The pantry (salt, coffee and tea sacks, a twist of fish food) | 6 | cooking 5, fishing 1 | `/stuff/thing/food/larder` | 3 |
-| Prunes, rations, root vegetables, and what they are made of | 7 | base-library 4, generic-objects 3 | same, substances keep their path | 1 |
-| **Crop species and the plant tree above them** | 139 | farming | **species-and-names**, same paths | case 4 |
+| Food crops as substances | 60 | farming 59, sugar 1 (cane) | `idea/material/{vegetable,fruit,cereal,…}` | 5 |
+| Food plants, their seeds, what is picked, crates | 176 | farming 174, sugar 2 | `thing/{plant,seed,crop,produce,crate}` | 5 |
+| Crop kinds whose every member moves | 15 | farming 12, base-library 3 | a `kind/` folder beside each | 5 |
+| Loaves, cakes, pizza, sausage, ham, noodles, smoked fish | 21 | baking 15, cooking 5, fishing 1 | `thing/food` | 1, 3 |
+| Substances only a food's recipe makes | 12 | baking 6, cooking 5, base-library 1 | `idea/material` | 3, case 1 |
+| Food recipes | 69 | cooking 54, baking 13, fishing 1, wine 1 | `recipes/…` | 3 |
+| Drink recipes | 31 | hospitality 26, wine 3, brewing 1, bottling 1 | `recipes/{cocktail,hot,poured}` | 2 |
+| Filled bottles, the can of cola, coffee, tea, the urn | 27 | distilling 13, bottling 8, hospitality 2, cooking 3, generic-objects 1 | `thing/drink`, `idea/material` | 2, 3 |
+| The pantry's sacks, rations, prunes, root vegetables and what those are made of | 13 | cooking 5, fishing 1, base-library 4, generic-objects 3 | `thing/larder`, `idea/material` | 1, 3 |
+| **Crop species and the plant tree above them** | 139 | farming | **species-and-names**, same paths | 10 |
 | Brakk: the beer, its wort, both recipes, its ferment | 5 | brewing | cultures, `/culture/ninefold-hold/…` | 6 |
-| The Hold's place setting | 1 | base-library | cultures | 6, case 6 |
-| Sugar and the sugar sack | 2 | cooking | trade-sugar | 3 |
+| The Hold's place setting | 1 | base-library | cultures | 6 |
+| Sugar and the sugar sack | 2 | cooking | trade-sugar | 10 |
+
+**Two substances become one each** (ruling 10):
+- **Orange juice**: hospitality's pressed juice stays; the carton holds it. What changes for a player: the carton now goes off once opened, as the pressed juice does, and a glass drunk from it counts as a 30 g squeeze where the old row said
+  250 g. One line on the pressed row (`servingKg`) would settle that; it is a person's call.
+- **Spent grain**: **brewing's stays.** A distiller mashes as a brewer does, mashing is the brewer's craft, and brewing needs nothing from distilling, so the arrow points one way. Distilling's own leaving is its stillage, which it keeps.
+  The two sacks were the same word for word, so distilling's sack goes too.
+
+**Six rungs of the plant tree are written** (the citruses' order, family and genus; the vine's), as this build did for every other crop, and five species name theirs. That is what keeps the folder gate under its limit (below).
 
 ## What stays, and why
-- **Every trade's process and its vessels**: dough, mash, must, wash, salting, smoking, rendering, the presses, bottling's fizz; troughs, tuns, crocks, empty bottles, flour and grist sacks (the mill fills them). Rulings 3 and 7.
+- **Every trade's process and its vessels**: dough, mash, must, wash, salting, smoking, rendering, the presses, bottling's fizz; troughs, tuns, crocks, empty bottles, flour and grist sacks. Rulings 3 and 7.
 - **Every trade's substances**: bread, doughs, flours, ale, wines, spirits, sodas, butter, cheese, honey, olive oil, lard, tallow, salted cabbage, pressed juices.
-- **What a body gives**: cuts, muscles, blood, offal, gut, fillets, roe, eggs, milk (case 5).
-- **What nobody eats**: flax, hemp, madder, woad, weld, kermes, clover, hay, the rubber dandelion, the house plants. Ruling 5.
-- **Crockery, glasses, cutlery, cookware**: they are not food, and 20 trade rows name them.
-- **Kinds a trade's substance also extends**: vegetable, fruit, cereal, flour, oilseed, sugar, dairy, leaf, animal fat (case 3).
-- **Malt**: maltings' by ruling 3, but moving it out of base-library makes a circle (distribution's malt sack → malting → farming → distribution).
-- **Ice cream**: dairying's cream names it as what it freezes into, as every drink names its own ice.
+- **What a body gives**: cuts, muscles, blood, offal, gut, fillets, roe, eggs, milk. **What nobody eats**: flax, hemp, madder, woad, weld, kermes, clover, hay, the rubber dandelion, house plants.
+- **Crockery, glasses, cutlery, cookware**: not food, and 20 trade rows name them. Place settings with them, but for the Hold's.
+- **Kinds a trade's substance also extends**: vegetable, fruit, cereal, flour, oilseed, sugar, dairy, leaf, animal fat. A kind moves when every row under it moves, and only then; the script works it out.
+- **Malt**: maltings' by ruling 3, but moving it out of base-library makes a circle. **Ice cream**: dairying's cream names it as what it freezes into.
 
-## Hard cases
+Case 1. *A substance lives with whatever makes it: a field, a body, a trade's process, or a recipe.* So kimchi, sausage, syrup and cake go with their recipes; bread stays with baking because you named it.
 
-1. **Where it lives.** *A root of its own:* rows and recipes at one address, and the folder gate is happier. *`/stuff`:* the axes ask "what things are", and food is exactly that; a root of its own is needed only by a
-   pack with code, and each pack that thins out `generic-objects` would claim another one. **`/stuff` for the rows. Recipes are documents and sit under the pack's document root whatever we choose, so
-   `/food-and-drink/recipes`**, the way base-library's smells do. Cost: eight new folders named for a subject and not a class, and the ceiling on those (263) needs your yes to be 271.
-2. **A substance no trade makes** (kimchi, sausage, black pudding, simple syrup, brewed coffee). *With the trade:* somebody cooked it. *With the recipe:* the recipe is the only thing that makes it. **With the recipe.** The rule
-   in one line: *a substance lives with whatever makes it: a field, a body, a trade's process, or a recipe.* Bread stays with baking because you named it; cake, cookie, hardtack, pastry, pizza and sandwich go.
-   Tomato sauce has no row of its own (it is its recipe).
-3. **Shared kinds.** **A kind moves when every row under it moves, and only then**; the script works it out. Today: allium, pulse, grain. Vegetable stays because salted cabbage and a medicinal root extend it; pork stays with the muscles.
-4. **Species.** *With the crop:* seed to harvest. *With the other species:* barley is named by ale, malt, gin and whiskey as what they came from. If crop species moved to the food pack, **109 rows in trades and the shared packs
-   would point at it**. **All of farming's plant tree goes to species-and-names**, flax and madder too, since the rungs above them are shared. A species is neither the seed nor the harvest. ⚠ This is the one place I read
-   ruling 5 narrowly.
-5. **Cuts, muscles, blood, offal, fish, eggs, milk.** *Food:* you eat them. *The body:* the anatomy rows name each piece a carcass gives. Moving them would make 91 lines point the wrong way, two of them kernel code. **They stay.**
-   Ham, sausage and black pudding are recipes' goods and go. ⚠ So cooking still ships meat, which strains "they don't ship with any food".
-6. **Place settings.** *Food:* a table is laid for a meal. *Not:* they list crockery, and the kernel names `plain` by path. **They stay in base-library, except the Hold's, which goes with its culture.** Cultures do not
-   read them; `arrange` and the lounge's house rule find them by word, so no reference changes.
-7. **Brakk.** The cultures pack can hold it today: rows at `/culture/ninefold-hold/idea/material/`, recipes and the ferment in their own folders beside the language. It is found the same way as any beer. Three things follow: five gates must learn to look there (the proof run), that pack
-   now depends on brewing, and **brewing's own board must drop its brakk line**, or a trade names a culture. The keg stays on Market Street. Ale yeast's leavings stay brewing's.
-8. **Market Street's goods.** **They stay and re-point**: 37 lines of it name a food row, and only the path changes. That is ruling 3's second half already working.
-9. **Sugar.** The recipe that pounds a loaf and the refiner's code both fill cooking's sugar sack. **The substance and the sack go to the sugar trade**, which makes the one and fills the other.
-10. **Cane** is grown to be eaten, so it goes with the food as agave does. The sugar trade asks for it by tag and never notices.
+## What the script does, and what is left
+`--apply` now also writes `pack.yaml` (root, description, the one claim) and `package.json` (no `src/`), adds the pack to the root list, adds and drops lines in eight other packs, drops brakk's mash from brewing's board, merges the two
+substances, gives 21 wire drives the new pack, and makes 85 single edits in 38 files, mostly tests that build a path from pieces. A second run says so and changes nothing.
 
-## Trades that would still need the food pack
-Run over the moved tree, rows and code: **none names it by path.** Four would have, and this is what ends each:
+- **References rewritten:** 1,046 in 451 files. **Collisions, leaves renamed, folders over 25, rows pointing the wrong way, circles between packs:** 0.
+- **package.json**: cultures gains base-library, cuisine, brewing, malting; eternal-city gains cuisine, cultures, sugar and drops distilling and farming; the lounge gains cuisine and drops farming; Saxonberg gains cuisine and drops cooking; the
+  test fixtures gain cuisine; distilling gains brewing; malting drops farming; sugar drops cooking.
+- ⭐ **It runs the same on top of sweep-2**, whichever lands first. Tried on a trial merge of the two branches: the same 571 lines, no new row caught by a default, every single edit still finding its text, and the patch applying.
 
-| Who | Named | What ends it |
+**Left for a person:**
+
+| What | Why a script cannot |
+|---|---|
+| `libations-annexes.test.ts`, two assertions | They say each trade ships floor product and that the annexes' recipe folders hold six serving recipes. Ruling 3 made both false: the product and the recipes are cuisine's now. What the test should say instead is a decision |
+| `PackLogic.discover.test.ts` | the number of packs, 72 → 73 |
+| `species-capabilities` golden | run it with `-u`: exactly five lines change, the five species that name their rung |
+| `row-folders.dirty.wire.test.ts:519` | plants a 26th recipe in hospitality's folder of 25, which keeps few recipes now; it needs another full folder of recipes, or a planted plant in `garden-crop` |
+| `row-repeats`, `folders`, `material-classes`, `mass` | their counts fell, and a ratchet that is not re-pinned stops ratcheting (below) |
+| The glass of orange juice | 30 g or 250 g, above |
+| Words | the manifests and READMEs of cooking, baking, hospitality, farming, bottling, distilling, winemaking and brewing still say they ship the food; `docs/subsystems/templates.md:369`; `deploy/needs`' reason; the pack count in the docs |
+| Where the trades' food tests live | Some 15 test files in eight trades now read cuisine. They pass, but a trade's test leans on food. A test of a crop or a dish belongs with the kernel's content tests; a test of a mechanism wants a small row of its own |
+
+The script also prints about 85 lines where a test or a comment names a pack's folder. All but the ones above are false alarms (a test that reads base-library's wood); the tests run for this say which.
+
+## `/goods` in the code
+Searched: the server, its gates, the tools, the client, the wire harness and the docs.
+
+**Works as it is:**
+
+| Where | Why |
+|---|---|
+| Pack discovery, the installer, the boot union | a pack's root is read from its manifest; the content walk takes any folder that is not a document kind's |
+| Title, the untitled check, access, committees | the roots are worked out from the claims; the longest claim wins. One claim covers rows and recipes, as wanted |
+| Class lookup | the longest pack root wins. Cuisine has no code; a later `/goods` pack with some would work |
+| Materials | found by `/idea/material/` anywhere in the path, never by a list of roots |
+| Recipes, maturation, place settings | found by kind |
+| Species | found under `/stuff/idea/species/`, where they stay. ⚠ That one **is** a fixed prefix: moving species to `/nature` will need code |
+| MQL, the CMS tree, git, images, search | take any path; the CMS shows whatever levels exist, so `goods` appears by itself |
+| The author surface | reads classes, not rows |
+| Folders gate | a pack's root and what is above it count as addresses |
+
+**Needs a line** ([move/goods-root-and-gates.patch](move/goods-root-and-gates.patch), 14 files; it applies before or after the move):
+
+| Where | Without it | With it |
 |---|---|---|
-| Generic objects' coffee urn | coffee | the urn is a coffee urn: it goes |
-| Fishing's fish food | the ration it is crumbs of | it goes to the larder, as the dog's loaf does |
-| Sugar's recipe and its refiner | the sugar sack | the sack is sugar's own (case 9) |
-| **Brewing's board** | brakk's mash | **by hand: drop the line** |
+| Script limits (`ScriptLogic`) | a script shipped under `/goods` gets a player's small budget | the content budget, as `/trade` |
+| `lint:instanceable` | a row outside `thing/` or `idea/` passes unseen | refused, as under `/trade` |
+| `lint:boot-entries` | a `/goods` boot entry is not held to a reason | it is |
+| The wire harness's list of roots | a `/goods` path sent where none should be goes unnoticed | noticed |
 
-**Tests are the real tail.** 15 test files in seven trades name food rows: farming 7, milling 2, sugar 2, and one each in cooking, hospitality, apiculture and quarrying. Each is a trade's test leaning on food. A test of a crop or a dish moves to the kernel's content tests (`packages/server/src/mud/world/__tests__`, where the farming families and the bar makers already are); a test of a mechanism gets a small row of its own.
-Archetypes and the kitchen and bar rooms name tools only. No outfit, concept or wiki page in a trade names a row that moves.
+**Two left alone, on purpose.** `lint:descriptors` keeps the words of materials under `/stuff` out of magic's disguises. It never read a trade's materials and will not read cuisine's, so five cereals drop out of it; reading them all would forbid *straight*
+because a carrot is. And `lint:row-repeats` offers a kind under `/stuff` to every row and any other kind only to its neighbors, so cuisine's kinds are treated as a trade's are. Offering them to everybody finds eight more pasted lines. Mend
+those first, then widen it.
 
-## The dry run's totals
-- **To move:** 571. **Collisions:** 0. **Folders over 25:** 0 (`garden-crop` is full: the next garden plant splits it).
-- **References to rewrite:** 965 in 424 files.
+**The gates that look only in a pack's top folder** and so would never read brakk are eight, not five: bills, content-refs, template census (twice: menus, and the ferment's citations), menu-staff, reachability, aromas, doneness, producers.
+The fix is one shared reader in `pack-roots.ts`, `shippedDocumentFiles(content, kind)`, which looks where the installer looks: the root's folder and one folder down. All eight use it in the patch (the census and menu-staff by the same rule).
 
-| Rows | Pack tests | Drives | Gate scripts | Kernel tests | Browser walks | Docs | Code and READMEs |
-|---|---|---|---|---|---|---|---|
-| 773 in 357 | 56 in 15 | 60 in 23 | 30 in 2 | 27 in 12 | 11 in 7 | 5 in 5 | 3 in 3 |
+## The proof
+On a throwaway copy, with the script and the patch applied and `pnpm install` run; then removed.
 
-- **Left for a person:** 76 lines in 45 files, printed by the script: a test that reads a pack's own folder, or builds a path from pieces. Many are false alarms (a test that reads base-library's wood).
-- **21 drives** list their packs and need `food-and-drink` added.
-- **Bare recipe words** (`cook pizza`, `recipe:tomato-sauce`) change nowhere: no recipe is renamed and no two share a word.
-- **Dependencies:** the food pack needs 13 packs. Five name it, and should: the cultures, Market Street, the lounge, Saxonberg, the test fixtures.
+- **Rows.** Every row was resolved before and after, and compared with the paths renamed. **Nothing differs but what was meant**: six rungs added, five species naming theirs, brakk gone from the brewery's board, three doubled rows merged.
+- **References.** No old path is left anywhere in the tree. The one citation that names no row (the Ostrander's wood) is not new.
+- **Types.** The server's `tsc`, which takes in every pack's code and tests: clean.
+- **Gates.** 58 that read content, run on the moved copy. 43 of them were run on today's tree too, all clean. **54 pass as they are; four say their count fell and want the limit lowered. None goes over a limit.**
 
-## The proof run
-Applied to a throwaway copy of `e91dfef13b`, checked, and removed.
+| Gate | Today | Moved | What to do |
+|---|---|---|---|
+| `folders`, subject folders | 263 of 263 | 262 | lower to 262. ⚠ Without the six rungs it would be 268: cuisine's food, drink, larder and produce folders, and the Hold's own, are named for no class |
+| `row-repeats`, idea lines | 1705 of 1705 | 1704 | lower |
+| `material-classes`, data gaps | 6105 of 6105 | 6090 | lower |
+| `mass`, rows with neither mass nor material | 182 of 182 | 181 | lower |
 
-**Left dangling: one path and no citation.** `trade-quarrying`'s salt test still reads cooking's salt sack by its file (one of the 76). Every path a moved row or its readers state names a row that ships. (`/stuff/idea/material/wood` on the
-Ostrander's hull names no row today either.) Built paths in tests, the 76 lines, would also fail when their tests run; no test was run.
+Run: folders, instanceable, untitled, row-repeats, template-census, menu-staff, producers, perishable, aromas, pack-extends, reachability, shopfronts, cultures, laws, bills, content-refs, doneness, descriptors, commons, boot-entries,
+material-classes, species-classes, mass, anatomy, acidity, pathogens, toxin-keys, test-content, wire-content, light-sources, ground, biome, biome-sky, locations, location-graph, fraction-schedules, capabilities, presentation, authored-prose,
+kept-animals, identity, dossiers, counters, openings, the three water gates, template-scans, document-kinds, roster-stations, reason-rows, no-degree, tropes, committees-are-players, controller-resolution, command-views, deploy-needs, schema.
 
-**22 content gates run on the moved copy: 18 pass, 4 fail**, all four clean today:
+- **Tests.** About 140 kernel and gate test files, and the content-reading tests of 13 trades and the test fixtures. All pass but the three assertions left to a person above (two in `libations-annexes`, the pack count); the golden was rewritten and shows its five
+  lines. Six fixture tests timed out while the machine was busy and pass with a longer limit.
 
-| Gate | What it says | What it needs |
-|---|---|---|
-| folders | 271 subject folders, ceiling 263 | your yes (case 1), or a root of its own |
-| row-repeats | idea lines 1711, ceiling 1705 | six pasted lines: crop kinds are now shared, so more rows are asked to extend them. Mend, do not raise |
-| template-census | brakk's recipe is no recipe | **the gate's own gap**, below |
-| menu-staff | brewing's board offers brakk's mash | the board drops the line |
+**Not proven:** a boot (so: the real install order, the titles and the citations in a live store), any wire drive or browser walk, the client, the full suite. Recipes were checked by the gates and by the kitchens' tests, not by the row comparison,
+which reads rows only.
 
-⚠ **Five gates look for recipes only in a pack's top `recipes/` folder**, and a culture keeps its own one folder down, where the installer does find them. The template census fails brakk outright; the bills, content-refs, menu-staff and
-reachability gates would just never read it. They should all use the reader the cultures gate uses. Until then brakk would go unchecked.
+## The note for CLAUDE.md and content-packs.md, when the move lands
+In CLAUDE.md, *The five namespace axes* becomes six, with this row after `/trade`:
 
-Not proven: a boot, `tsc`, any test, and `pnpm install`.
+> | **what you get** | **`/goods/<pack>`** | what is made or grown for people to use: a pack of goods, its rows at `/goods/<pack>/<branch>/…` and its documents at `/goods/<pack>/<kind>/…`, under one claim. It depends on the trades; no trade depends on it |
+
+and beside it: *a substance has one owner, the trade whose process makes it (or the pack that grows it); as many goods are made of it as anybody likes.* In *Instanceable Lives in…*, `/goods/<pack>/<branch>/…` joins the list of roots. In
+content-packs.md: the same row in *The shape of a pack*, cuisine in *The shipped packs*, the count (73), and "goods" on the *who makes · who owns* line of the claims. `document-store.md`'s table of namespaces wants the row too, and the
+comment on the Ministry of Trade's own row (`/trade/*` and `/stuff/*`).
 
 ## Two gates, proposed
-**1. A trade never depends on the food pack.** Reads every row's data, `extends:`, class and `recipe:` word, and every path in shipped code, of any pack that is not a place, a people or the test scaffold; and its `package.json`. Ceiling
-zero from the first day. **Today, as if the pack existed: 2** (the coffee urn, the fish food). Brewing's board naming brakk is the same mistake about a culture: **1 more**.
+**1. A trade never depends on a pack of goods.** Reads every row's data, `extends:`, class and `recipe:` word, every path in shipped code, and `package.json`. Ceiling zero from the first day: **0 on the moved tree.**
 
-**2. A substance is defined once.** Two substance rows, neither a kind, with one name. **Today: 3 names shared across packs, 2 more inside one.**
+**2. A substance is defined once.** Two substance rows, neither a kind, with one name. **3 on the moved tree**: plaster (base-library's and ceramics' cast plaster: two things, one needs its own name), ash (the wood and the residue) and blood (a
+person's and the kitchen's). It may only fall. ⚠ It compares names, so two names for one substance pass it.
 
-| Name | Rows | My reading |
-|---|---|---|
-| orange juice | bottling's · hospitality's | a real breach of ruling 3: keep the pressed one, and the carton extends it or goes |
-| spent grain | brewing's · distilling's | a real breach: one row, which both name |
-| plaster | base-library's · ceramics' cast plaster | two things; one needs its own name |
-| ash (one pack) | the wood · the residue | two things; "ash wood" |
-| blood (one pack) | a person's · the kitchen's | two things on purpose; name the kitchen's |
+## The move, in order
+1. `python3 docs/plans/food-and-drink/move/food_pack_move.py`. Read what a default rule caught and any single edit whose text is gone. Commit the mapping.
+2. `--apply --root .` on a clean tree; `git apply docs/plans/food-and-drink/move/goods-root-and-gates.patch`; `pnpm install`. Commit the move alone first, so the diff reads as renames.
+3. `--dangling`: it must find no old path. (`/stuff/idea/material/wood` on the Ostrander's hull names no row today either.)
+4. What is left for a person, above. The goldens: `species-capabilities` again (five species gain a rung, nothing else may change), then the resolved-rows diff: after renaming paths, no row may resolve to anything different but those five.
+5. Lower the four limits that fell (the gates print the numbers).
+6. The two new gates. `tsc`, the content gates, the touched packs' tests, `test:near`.
+7. One boot after a reset (`deploy/needs` already says reset; its reason wants the move in it), then the drive and the walk again.
 
-It starts at 5 and may only fall. ⚠ It compares names, so two names for one substance pass it.
-
-## The move itself, in order
-1. Sweep-2 merges; this branch takes it; `pnpm install`.
-2. Run the script. Read what a default rule caught (new rows) and any new wrong-way line; fix the rules, not the mapping. Commit the mapping.
-3. Apply, on a clean tree. Commit it alone, so the diff reads as renames.
-4. `pnpm install` for the lock file. By hand: brewing's board, the 76 lines, the 21 pack lists, a README, the manifests' descriptions that still claim the food, the pack counts in the docs, and `deploy/needs`: **a reset**, because a
-   saved thing remembers the path it was made from.
-5. Regenerate the baselines and goldens (their keys hold paths and their order changes), then the resolved-rows diff: **after renaming paths, no row may resolve to anything different.** That is the strongest check there is, and it is cheap.
-6. The two gates, with their tests, and the five that miss a culture's recipes. Move the trades' food tests.
-7. Checks: every content gate (rows changed root), server `tsc` (tests and one line of code changed), the flavor census (it lists rows by path), every touched pack's tests, `test:near`.
-8. One boot after a reset: only the installer proves that the pack order, the titles and the citations hold. Then the drive and the walk again: the food drive cooks, grows, pours and buys rows whose paths all changed.
-9. The full suite once, at `/finalize`.
-
-**Time**, from this build's own ledger (box at load 15 to 30):
-
-| Step | Measured before | Here |
-|---|---|---|
-| Merge sweep-2 | 2 h 40 min with three joins | 1 to 2 h |
-| Script, by-hand list, goldens, tests, gates | — | 1 h 30 min |
-| Gates, one by one | 11 min for 28 | 30 min |
-| `tsc`, twice or three times | 3 to 9 min each | 20 min |
-| Packs' tests, `test:near` | 12 to 22 min · 25 to 59 min | 1 h |
-| Boot, all 36 drive steps, the walk | 5 to 17 min · 14 steps in 40 min · 15 min | 2 h 30 min |
-| **After the merge of sweep-2** | | **about 6 hours, most of it waiting** |
+**Time:** the script, the patch and the install take 3 minutes; the by-hand list and goldens about an hour; checks as before, about 4 hours, most of it waiting.
 
 ## Where this strains a ruling
-- **"They don't ship with any food"**: cooking keeps the cuts of meat, and baking keeps bread as a substance (cases 2, 5).
-- **"Seed to harvest"**: not the species (case 4).
-- **"The good belongs to the food pack, and so does its recipe"**: a trade's technique is written as a recipe too (dough, mash, salt-cure, the presses, vermouth, gin). Those stay, by ruling 7.
-- `review-state.md` still says this build merges before sweep-2. The newer ruling says after.
+- **"They don't ship with any food"**: cooking keeps the cuts of meat, and baking keeps bread as a substance. You have seen both (ruling 10).
+- **One root for content and documents**: true of cuisine. Not of the cultures, whose brakk is written at `/culture/ninefold-hold/…` for both but sits in two folders of the pack; the path is one, which is what a committee is given.
