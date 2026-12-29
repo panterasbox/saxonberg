@@ -816,7 +816,10 @@ never called and that a quieted or dropped book yields nothing. *Commit:* `feat(
 > it was). And ⭐ **W4 was right about translations**: `--next --in` turned the ORIGINAL's page and showed what stood beside it, so where one original
 > page is three of the translation's two were never shown, and where it is a third of one the same page came back three times (a test did
 > both). The app turns the translation's own pages now and the copy goes with them; it remembers which until the world restarts.
-> **Drives.** Steps 15 (every line of the *Count*'s translation, once each, by turning), 16, 17, 18, 19, 21, 22, 24 and 25.
+> **Paid tropes still pay** (each drive on its own fresh world): `tropes.dirty` 12 of 12; `standing-make-play.dirty` 23 of 23, *The Word Kept*,
+> *The Broken Promise*'s debt, *Making an Acquaintance* and *Keeping the Peace* among them. Its first run lost step 9, and 10 with it, to a name that did
+> not resolve with the box at load 25; the same code passed on a quieter one. ⚠ It needs `pnpm gen:authorship` once in a new worktree.
+> **Drives.** `religion.dirty` whole on a fresh world: 33 passed, 8 are later waves'. New here: steps 15 (every line of the *Count*'s translation, once each, by turning), 16, 17, 18, 19, 21, 22, 24 and 25.
 > **For W7:** *where it is told* is `TextCatalogue`'s to add (a card read on `tells`). `Situation` has every fact the component needs; an ending's
 > trope row is found by key. **For W8:** steps 16 to 19 are typed at the testbed's faith; the marker over the suite says so. Jeruel's head needs
 > `short: Jeruel`, and each part document's `tells:` belongs on the head's entry for it.

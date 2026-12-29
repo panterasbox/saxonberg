@@ -48,6 +48,12 @@ async function say(s: Session, line: string): Promise<string> {
   return flat(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
 }
 
+/** Dress somebody, and hear out the coat: its last line comes after the act is over, and would open their next answer. */
+async function dressed(s: Session): Promise<void> {
+  await dress(s);
+  await s.listen(1_500).catch(() => '');
+}
+
 /** The CMS's answer to a person, by route. */
 async function cms(s: Session, route: string, query: Record<string, string>): Promise<{ status: number; text: string }> {
   const res = await fetch(`${URL_()}/api/cms/${route}?${new URLSearchParams(query).toString()}`, { headers: { cookie: s.cookie } });
@@ -139,7 +145,7 @@ suite('paper, in the testbed (W2)', () => {
     await stage(`#${String(me!.stuffId)}`, 'addLanguage', HOLD);
     await hand(ana, INK);
     // The clock runs, and a cold reader's own shivering is a line of its own.
-    for (const s of [ana, ben, kay]) await dress(s);
+    for (const s of [ana, ben, kay]) await dressed(s);
   }, 180_000);
   afterAll(() => {
     for (const s of [ana, ben, kay]) s?.close();
@@ -314,7 +320,7 @@ suite('the phone (W3)', () => {
     kay = await open('kay3');
     const [me] = await kay.query('me', { fields: ['displayName'] });
     await stage(`#${String(me!.stuffId)}`, 'addLanguage', HOLD);
-    for (const s of [ana, ben, kay]) await dress(s);
+    for (const s of [ana, ben, kay]) await dressed(s);
   }, 180_000);
   afterAll(() => {
     for (const s of [ana, ben, kay]) s?.close();
