@@ -31,6 +31,8 @@ import { PerceptibleMixin } from '../../lib/description/Perceptible';
 import Subject from '../../lib/forum/Subject';
 import { makeStuff, asModule } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ChatLogic } from '../idea/api/ChatLogic';
 import { PlayerApi } from '../../api/player';
 import { SubjectApi } from '../../api/subject';
 import { EventApi } from '../../api/event';
@@ -152,6 +154,37 @@ describe('a plain post introduces its speaker (the default on)', () => {
     await channels.postToChannel(bobalu, LOUNGE, 'Anyone know when the TPA reopens?', { anonymous: true });
     expect(lastLine(iffy)).toBe('[lounge] Someone: Anyone know when the TPA reopens?');
     expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it("⭐⭐ the ring's frame of a line signed by a handle has no speaker beside it, and a pin of it still knows it was not anonymous (sweep-2 D231)", async () => {
+    const channels = await world.catalogue();
+    const bobalu = person('p1', 'Bobalu');
+    person('p2', 'Iffy');
+    const rings = (channels as unknown as { history: Map<string, MessageFrame[]> }).history;
+    vi.spyOn(SubjectApi, 'resolve').mockImplementation(async (_r: unknown, word: unknown) => ({ ok: true, subject: word === HALL.getPath() ? HALL : LOUNGE }) as never);
+    vi.spyOn(channels as unknown as { mayCallWhole(): Promise<boolean> }, 'mayCallWhole').mockResolvedValue(true);
+    // (The fixture's people answer to an identity the registry does not file them by.)
+    vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([bobalu] as never);
+    const pinned = vi.spyOn(SubjectApi, 'setChatPins').mockResolvedValue(undefined as never);
+    const post = async (id: string, to: Subject, anonymous: boolean): Promise<void> => {
+      vi.spyOn(ExecutionContextApi, 'getCurrentCommandContext').mockReturnValue({ commandId: id } as never);
+      await channels.postToChannel(bobalu, to, 'Is the bar open?', { anonymous });
+      vi.mocked(ExecutionContextApi.getCurrentCommandContext).mockRestore();
+      await ExecutionContextApi.runRoot(makeStuff(() => new ChatLogic()), 'test', () => channels.pinLine(bobalu, { number: 1, commandId: id }, true), {
+        acting: { actor: bobalu },
+      });
+    };
+    await post('plain', LOUNGE, false);
+    await post('anon', LOUNGE, true);
+    await post('named', HALL, false);
+
+    expect(JSON.stringify(rings.get(LOUNGE.getPath()))).not.toContain(bobalu.stuffId);
+    expect(rings.get(LOUNGE.getPath())!.map((f) => (f.payload as { speaker?: unknown }).speaker)).toEqual([undefined, undefined]);
+    expect(rings.get(HALL.getPath())![0]!.payload).toMatchObject({ speaker: { stuffId: bobalu.stuffId, displayName: 'Bobalu' } });
+    const pin = (i: number): { by?: string; handle: string } => pinned.mock.calls[i]![1].at(-1)!;
+    expect(pin(0)).toMatchObject({ by: bobalu.getIdentityPath(), handle: 'Someone' });
+    expect(pin(1).by).toBeUndefined();
+    expect(pin(2)).toMatchObject({ by: bobalu.getIdentityPath(), handle: 'Bobalu' });
   });
 
   it('⭐ an NPC posting `--anon` is signed by her handle — *A smith*, never her name or a species', async () => {

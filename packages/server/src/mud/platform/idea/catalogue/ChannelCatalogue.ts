@@ -159,11 +159,12 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   private history: Map<string, MessageFrame[]> = new Map();
   /**
    * ⭐ Who wrote each line still in a ring (forums D17): `commandId` →
-   * identity path, trimmed with the ring. An anonymous line's payload names
-   * nobody, and its author must still be able to edit it — so the author is
-   * kept HERE, where no client ever reads it.
+   * identity path, and whether they signed it anonymously; trimmed with the
+   * ring. The ring's own frame says neither of a line signed by a handle
+   * (sweep-2 D231), and its author must still be able to edit it — so both
+   * are kept HERE, where no client ever reads them.
    */
-  private lineAuthors: Map<string, string> = new Map();
+  private lineAuthors: Map<string, LineAuthor> = new Map();
   /**
    * The rings each line still in one sits in: `commandId` → channel ids,
    * kept beside {@link lineAuthors} as a line is appended and trimmed — so
@@ -501,7 +502,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     if (commandId) {
       ReactionApi.noteReactableAct({ commandId, subject: speaker, scope: `channel:${ad.handle}` });
       const author = speaker.getIdentityPath();
-      if (author) this.lineAuthors.set(commandId, author);
+      if (author) this.lineAuthors.set(commandId, { who: author, anonymous: false });
     }
     const span = Mml.msg(body);
     for (const m of ad.members) {
@@ -651,7 +652,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // ignore check reads a channel line's speaker off its payload only.
     // ⭐ Who wrote the line, kept where no client reads it (D17).
     const author = speaker.getIdentityPath();
-    if (commandId && author) this.lineAuthors.set(commandId, author);
+    if (commandId && author) this.lineAuthors.set(commandId, { who: author, anonymous });
     if (commandId) {
       ReactionApi.noteReactableAct({
         commandId,
@@ -687,12 +688,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const basePayload = {
       channelId,
       channelName,
-      // ⚠ The speaker REF is omitted entirely for an anonymous post, not
-      // blanked: a `StuffRef` carries a `stuffId`, and a client that has
+      // ⚠ No speaker REF here, and none added for an anonymous post — omitted,
+      // not blanked: a `StuffRef` carries a `stuffId`, and a client that has
       // one can ask the world about it. The rendered line is not the only
       // place a name can leak. `chatTemplate` already tolerates an absent
       // speaker (`App.tsx:67`).
-      ...(anonymous ? {} : { speaker: MessageApi.refOf(speaker) }),
       text: body,
     };
 
@@ -739,9 +739,12 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       tags: ['audience:witness', channelTag, ...privacyTags],
       body: ringBody.toString(),
       meta: { ...baseMeta },
-      payload: anonymous
-        ? basePayload
-        : { ...basePayload, speaker: { stuffId: speaker.stuffId, displayName: Mml.flatten(ringName.toString()) } },
+      // ⭐ A handle's line has no speaker beside it (sweep-2 D231): `Mml` puts no
+      // id in a handle's tag, and the id here said whose handle it was.
+      payload:
+        ringForm === 'handle'
+          ? basePayload
+          : { ...basePayload, speaker: { stuffId: speaker.stuffId, displayName: Mml.flatten(ringName.toString()) } },
     });
 
     // ⭐ Who the line names is told — after it landed (forums D8): each
@@ -910,7 +913,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     }
     if (channel !== null && stamped !== null) {
       const before = mentionsIn(oldSpan);
-      const anonymous = !hasSpeaker(found.frame);
+      const anonymous = this.lineAuthors.get(found.commandId)?.anonymous === true;
       const form: PresentationForm = anonymous ? 'handle' : channel.permitsAnonymity() ? 'acquainted' : 'bare';
       await this.noticeNamed(
         editor,
@@ -969,13 +972,14 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const oldSpan = msgSpanOf(found.frame.body) ?? '';
     const pins = channel.chatPins().filter((p) => p.commandId !== found.commandId);
     if (on) {
-      const by = hasSpeaker(found.frame) ? this.lineAuthors.get(found.commandId) : undefined;
+      const author = this.lineAuthors.get(found.commandId);
+      const by = author !== undefined && !author.anonymous ? author.who : undefined;
       const pinner = actor.getIdentityPath() ?? '';
       pins.push({
         commandId: found.commandId,
         text: innerOf(oldSpan).replace(/ \(edited\)$/, ''),
         ...(by !== undefined ? { by } : {}),
-        handle: awaySignature(found.frame, this.lineAuthors.get(found.commandId), channel),
+        handle: awaySignature(author, channel),
         at: Date.now(),
         pinnedBy: pinner,
         pinnedByName: nameOf(actor),
@@ -1061,7 +1065,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   /** Did `who` write the line `commandId` (D17's side map, by identity)? */
   private wrote(who: Stuff, commandId: string): boolean {
     const author = this.lineAuthors.get(commandId);
-    return author !== undefined && author === who.getIdentityPath();
+    return author !== undefined && author.who === who.getIdentityPath();
   }
 
   /** The admission question a line is asked (moderation-go-live D2), for an edit's new text. */
@@ -1359,6 +1363,12 @@ function signatureFor(speaker: Stuff, form: PresentationForm, who: string): stri
   return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
 }
 
+/** Who wrote a line: their identity path, and whether they asked to sign it anonymously. */
+interface LineAuthor {
+  readonly who: string;
+  readonly anonymous: boolean;
+}
+
 /** A refusal handed on as a line answer. */
 function refusedBy(r: Refusal): { ok: false; reason: string; facts: Record<string, unknown> } {
   return { ok: false, reason: r.reason, facts: (r.facts ?? {}) as Record<string, unknown> };
@@ -1387,11 +1397,6 @@ function spanOf(inner: string, pinned: boolean): string {
 /** The people a span mentions (`<mention who>`), by identity path. */
 function mentionsIn(span: string): Set<string> {
   return new Set([...span.matchAll(/<mention\s[^>]*\bwho="([^"]*)"/g)].map((m) => m[1]!));
-}
-
-/** Did the line name its speaker (an anonymous line's payload has no speaker ref)? */
-function hasSpeaker(frame: MessageFrame): boolean {
-  return (frame.payload as { speaker?: unknown } | undefined)?.speaker !== undefined;
 }
 
 /** The line's text as its writer typed it, from the ring frame's payload. */
@@ -1456,10 +1461,10 @@ function amendInRings(
  * for: the name on a channel that names everyone, else the handle — never
  * a name the line would not have shown (D19).
  */
-function awaySignature(frame: MessageFrame, author: string | undefined, channel: Subject): string {
-  const speaker = author !== undefined ? (StuffApi.findByIdentityPath(author)[0] ?? null) : null;
+function awaySignature(author: LineAuthor | undefined, channel: Subject): string {
+  const speaker = author !== undefined ? (StuffApi.findByIdentityPath(author.who)[0] ?? null) : null;
   if (speaker === null) return 'Someone';
-  if (hasSpeaker(frame) && !channel.permitsAnonymity() && MixinApi.isNamed(speaker) && speaker.getName()) {
+  if (author?.anonymous === false && !channel.permitsAnonymity() && MixinApi.isNamed(speaker) && speaker.getName()) {
     return speaker.getName();
   }
   return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
