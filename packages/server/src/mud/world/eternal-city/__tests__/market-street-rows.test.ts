@@ -73,15 +73,6 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
 };
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
-  it('⭐ one thing in the street is for anybody: the waterskin on the rail by the grocer’s door', () => {
-    const skin = '/world/eternal-city/grocer/thing/waterskin';
-    const rail = row('grocer/thing/waterskin-rail.yaml');
-    expect(rail.class).toBe('/trade/shopkeeping/thing/Stock');
-    expect(rail.data?.tradeOnly).toBeUndefined();
-    expect(rail.data?.stockLines).toEqual([{ itemTemplatePath: skin, par: 2 }]);
-    expect(rail.data?.prices).toEqual({ [skin]: 3 });
-  });
-
   it('the trade counter kind is a trade-only Stock', () => {
     const kind = row('thing/kind/trade-counter.yaml');
     expect(kind.class).toBe('/trade/shopkeeping/thing/Stock');

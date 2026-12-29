@@ -18,7 +18,7 @@
  *   bites: `docs/plans/food-and-drink-plan.md` § *Drive record*.
  *
  * ⚠ It names the bar, the lounge and its kitchen, Market Street's grocer, and the
- * testbed's market, cookhouse and bakery: the menu, the free pizza, the waterskin and
+ * testbed's market, cookhouse and bakery: the menu, the free pizza and
  * the cookhouse are the subject, and the scaffold has no copy (`lint:wire-content`).
  */
 
@@ -49,7 +49,7 @@ import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   "drinks the bar's rail down and spends its kitchen's flour, burns the cookhouse's and the bakery's logs and dirties their crockery, " +
-  "teaches Tolla's palate, orders a regular's round, leaves pies on the lounge's table, and buys a waterskin off the grocer";
+  "teaches Tolla's palate, orders a regular's round, and leaves pies on the lounge's table";
 
 declareFile({
   file: 'food-and-drink.dirty.wire.test.ts',
@@ -91,6 +91,7 @@ const TOLLA = '/world/lounge/agent/tolla';
 const DAVE = '/world/lounge/agent/dave';
 const HOUSE = '/world/lounge/idea/business';
 const GROCER = '/world/eternal-city/grocer';
+const SKIN = '/world/terminus/city/general-store/thing/waterskin';
 
 const TERMINUS = '/world/terminus';
 const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
@@ -1545,24 +1546,15 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await leaves(...eaters);
   }, 900_000);
 
-  it('step 31 [staged] · a waterskin off the grocer; foul water makes you ill and boiled does not; salted broth mends a sweated body better than water', async () => {
-    // Bought by a person on their own money.
-    const handle = uniqueHandle('food-skin');
-    await fundedAccount(handle, 20, 'food drive: a waterskin');
-    const buyer = await Session.open(handle, { startLocation: `${GROCER}/place/grocer` });
-    opened.push(buyer);
-    const bought = await getting(buyer, 'buy waterskin');
-    expect(bought.text).toMatch(/for 3 zorkmids/);
-    expect(bought.id).not.toBe('');
-    await leaves(buyer);
+  it('step 31 [staged] · foul water makes you ill and boiled does not; salted broth mends a sweated body better than water', async () => {
     // ⚠ The river runs clean in spring, so the skin comes already filled from it in a dry month.
     const [foul, boiled] = [await person('foul', COOKHOUSE), await person('boiled', COOKHOUSE)];
     const FOULED = `${MATTER}bulk/fouled-water`;
     const skin = { interiorMaterial: FOULED, interiorAmount: 1 };
     await lit(boiled, 'oven');
     for (const s of [foul, boiled]) expectOk(await s.cmd('testharness pool me hydration 40'));
-    expectOk((await say(foul, `drink #${await hand(foul, `${GROCER}/thing/waterskin`, skin)}`)).r);
-    const other = await hand(boiled, `${GROCER}/thing/waterskin`, skin);
+    expectOk((await say(foul, `drink #${await hand(foul, SKIN, skin)}`)).r);
+    const other = await hand(boiled, SKIN, skin);
     const kettle = await put(boiled, `${COOK}cookware/kettle`);
     expectOk((await say(boiled, `pour #${other} into #${kettle}`)).r);
     await say(boiled, `drop #${other}`);

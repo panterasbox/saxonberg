@@ -34,4 +34,3 @@ data:
       media: [ground]
   props:
     - /world/eternal-city/grocer/thing/grocer-counter
-    - /world/eternal-city/grocer/thing/waterskin-rail

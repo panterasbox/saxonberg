@@ -350,7 +350,6 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 
 - **Pizza is free, always**; its ingredients are the bar's expense.
 - **Water is free** at the bar, the lounge and any town's commons.
-- ⟡ **A waterskin** goes on the grocer's shelf on Market Street at 3 zorkmids.
 - **The new ingredients** go on Market Street at prices the plan sets from their making, only where the pizza or the bar needs
   them: flour, yeast, olive oil, cheese, tomatoes, basil.
 - Anyone may season, cut or eat a dish in reach, as today. Ruining someone else's supper is possible, and people saw you do it.
@@ -544,6 +543,7 @@ and whether it is hot, in words.
 - **R34 · The kitchen's bin** (owner, 2026-12-28): *You throw a loaf of bread in the bin.*, and no word of a field. A yard's midden keeps its own line.
 - **R35 · Garlic keeps** (owner, 2026-12-29: *"well we should fix the garlic shouldn't we?"*): a raw bulb, tuber or root is a plant's own winter store. A head of garlic or an onion keeps about a season on a shelf, a potato two months, a carrot about a week.
 - **R36 · The bar's oregano is dried** (owner, 2026-12-29): the greengrocer's bag holds dried bunches, at the price the fresh was.
+- **R37 · No waterskin on Market Street** (owner, 2026-12-29): the street serves the bar and the lounge and nothing else. The test world's general store has always sold one.
 
 ## Lens pass
 
@@ -597,7 +597,7 @@ and whether it is hot, in words.
 | 28 | Three people eat from one platter on the ground by a campfire; one with filthy hands: illness can follow | short | staged |
 | 29 | `offer soup` to a player (yes, no, silence), a full person, a sleeper, Stew and a cat: each line, the cat's unchanged | instant | player |
 | 30 | `diet add`, list, read another's, remove; read someone in another room: refused; eat it anyway: nothing is said | instant | player |
-| 31 | Buy the waterskin on Market Street, fill it from the testbed's dirty river, drink: ill later; boiled: not. Hard work in heat, then salted broth: recovers better than on water | short | staged |
+| 31 | Fill a waterskin from the testbed's dirty river, drink: ill later; boiled: not. Hard work in heat, then salted broth: recovers better than on water | short | staged |
 | 32 | Two lounge rooms with people and no pie, one empty room: Stew bakes, walks one to each occupied room and none to the empty one, and the pies differ; four people eat from one, and one takes a slice next door; the restroom is still clean. Out of flour: no pie comes; restocked: it does | short | staged |
 | 33 | `look` in the kitchen by its own light, day and night; the back door stays barred | instant | player |
 | 34 | The lounge, day and night, in the first room and one that opened later: `look`, `look cushions`, `look table`; sit on the floor and eat a slice as a meal | instant | player |

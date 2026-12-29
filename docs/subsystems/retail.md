@@ -407,9 +407,6 @@ settles:
 - `skin.sale` (*The register rings.*) is prepended to the buyer's sale line
   when the row writes one.
 
-⭐ A trade-only shop that sells a person one thing has a second counter for it: the grocer's rail by the door, with the
-waterskins on it, an ordinary `Stock` of the same house (food-and-drink W18).
-
 A row with `tradeOnly: true` and no `skin.tradeOnly` is a `ContentError`
 (`requireTradeLine`, asked at `Stock.onCreate` and at every sale) — never a
 silent default. The carter buys at these counters on his carrier's account
