@@ -361,6 +361,8 @@ describe('⭐ a command that broke leaves its details with the person it broke f
     expect(asked).toHaveBeenCalledWith({ path: '/world/somebody/Thing' });
     expect(said(giver)).toContain(`Something went wrong there. Reference ${ref}. (`);
     expect(giver.sessionLog().map((l) => `${l.level} ${l.category}: ${l.said}`)).toEqual([`error command: Reference ${ref}.`]);
+    // ⭐ The log's line is kept, not printed beside it: they are told once.
+    expect(giver.received).toHaveLength(1);
     // ⭐ B9: nothing they were sent, or keep, says what it was or where.
     expect(JSON.stringify([giver.received, giver.sessionLog()])).not.toMatch(/late-secret|somebody/);
   });

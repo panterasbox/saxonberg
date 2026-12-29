@@ -177,6 +177,8 @@ test.describe('how the game reaches you, in a browser', () => {
       await snap(a.page, '06-the-phone');
       await rows(a.page).filter({ hasText: 'bring the limes' }).click();
       await expect.soft(a.page.getByTestId('terminal').first()).toContainText('ago: bring the limes');
+      // Said once: its list is not run after it.
+      await expect.soft(a.page.getByTestId('terminal').first()).not.toContainText('Messages — ');
       await expect.soft(tile(a.page, 'Messages').getByTestId('app-unread')).toHaveText('1');
       await expect.soft(a.page.getByTestId('bell-count')).toHaveText('2');
 

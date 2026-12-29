@@ -1177,6 +1177,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
       expect(r.status, text).toBe('error');
       const ref = new RegExp(`Something is wrong with the ${word} recipe\\. Whoever keeps it has been told\\. Reference ([2-9A-Z]{4})\\. \\(\`log\`\\)`).exec(text)?.[1];
       expect(ref, text).toBeDefined();
+      expect(s.diagnostics(), 'told once: the log keeps its line and prints none').not.toContain('fit broke');
       return { ref: ref!, log: (await run(s, 'log')).text };
     };
     // ⭐ A keeps nothing there: the reference alone, and nothing they were sent says more.

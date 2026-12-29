@@ -1142,15 +1142,16 @@ export class CommandLogic extends ApiLogic {
   /**
    * The line a broken command leaves in the log of whoever ran it: which
    * command and its reference; and what went wrong, only for somebody
-   * `errors` would show that to. Never throws: it is said on the way out of
-   * a failure.
+   * `errors` would show that to. Kept and not printed: the failure's own
+   * sentence is what they see, and it names the reference. Never throws: it is
+   * said on the way out of a failure.
    */
   private async logBroken(ref: string, verb: string | undefined, broke: { path: string | null; message: string; channel?: string }): Promise<void> {
     try {
       const said = await this.wordReason('log-command-broke', { ref, ...(verb ? { verb } : {}) });
       if (said === null) return;
       const detailed = await DiagnosticApi.shownToReader({ path: broke.path, ...(broke.channel ? { channel: broke.channel } : {}) });
-      MudlogApi.error('command', detailed ? Mml.compose`${said.line}\n${broke.message}` : said.line);
+      MudlogApi.error('command', detailed ? Mml.compose`${said.line}\n${broke.message}` : said.line, { told: true });
     } catch (err: unknown) {
       // @quiet the failure itself is recorded: reporting this one would come back here.
       console.error(`[dispatch] could not log the broken command ${ref}`, err);

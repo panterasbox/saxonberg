@@ -26,7 +26,7 @@ function entry(n: number, over: Partial<NoticeRow> = {}): NoticeRow {
 function phone(over: Partial<Screen> = {}): Screen {
   return {
     heading: "Hollis Pal",
-    entries: [entry(1, { app: "Messages", text: "Remy: you coming tonight?", reads: "notifications read 1", opens: { runs: "messages" } })],
+    entries: [entry(1, { app: "Messages", text: "Remy: you coming tonight?", reads: "notifications read 1" })],
     readsAll: "notifications read all",
     apps: [
       { name: "Messages", unread: 1, opens: "messages", commands: [{ verb: "dm", description: "Send a direct message" }] },

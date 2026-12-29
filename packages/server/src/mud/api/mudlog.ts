@@ -46,6 +46,8 @@ export interface MudlogOptions {
   /** Who it is for, from the two modules that may say; see the header. */
   to?: SensorStuff | SensorStuff[];
   payload?: unknown;
+  /** The person has been told this another way: kept in their log, and not printed there and then. */
+  told?: boolean;
 }
 
 /**

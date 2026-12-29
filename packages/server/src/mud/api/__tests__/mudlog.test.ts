@@ -97,6 +97,13 @@ describe('⭐ a person’s log (the inbox build, D16)', () => {
     expect(lines(giver)).toHaveLength(3);
   });
 
+  it('⭐ a line they were told another way is kept and not printed, whatever their level', () => {
+    const giver = makeStuff(() => new Logged());
+    inCommandOf(giver, () => MudlogApi.error('command', Mml.compose`wear broke.`, { told: true }));
+    expect(lines(giver)).toEqual(['error command: wear broke.']);
+    expect(giver.received).toEqual([]);
+  });
+
   it('somebody with no log, an NPC, is shown it as ever and keeps nothing', () => {
     const npc = makeStuff(() => new CapSensor());
     inCommandOf(npc, () => MudlogApi.info(Mml.compose`hm`));

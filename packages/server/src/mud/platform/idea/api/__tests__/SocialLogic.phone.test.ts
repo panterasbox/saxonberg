@@ -354,16 +354,18 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     ava.app(MESSAGES)._forwardedSince = 0;
     await hired();
     const card = await asSelf(ava, () => ava.notificationsCard('phone'));
-    const row = { app: 'Messages', text: "Dave's Bar: You've been appointed.", unread: true, opens: { runs: 'messages' } };
+    const row = { app: 'Messages', text: "Dave's Bar: You've been appointed.", unread: true };
     expect(card.shows).toBe('phone');
     expect(card.inbox).toMatchObject({
       waiting: [{ text: "You've been appointed.", runs: 'house applications' }],
-      entries: [{ ...row, n: 1, reads: 'inbox read 1' }],
+      entries: [{ ...row, n: 1, reads: 'inbox read 1', opens: { runs: 'messages' } }],
       readsAll: 'inbox read all',
     });
     // Reached by nature, there is no screen to name; the apps stand in the order they were installed.
     expect(card.phone.heading).toBeUndefined();
     expect(card.phone.entries).toMatchObject([{ ...row, reads: 'notifications read 1' }]);
+    // ⭐ Read by its number it is said whole, so a click runs nothing after it that would say it again.
+    expect(card.phone.entries[0]).not.toHaveProperty('opens');
     expect(card.phone.apps).toMatchObject([
       { name: 'Messages', unread: 1, opens: 'messages' },
       { name: 'Nudge', unread: 0, commands: [] },

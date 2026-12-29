@@ -1671,7 +1671,9 @@ function rowOf(holder: Stuff, entry: Notice, i: number, list: "inbox" | "notific
   const { opens, app, excerpt } = entry.toRecord();
   const from = app === undefined ? null : (apps.get(app) ?? null);
   const runs = from === null ? null : runsOf(from, entry);
-  const about = opens ?? (runs === null ? null : { runs });
+  // A message read by its number is said whole: running its list after it would say it again.
+  const said = list === "notifications" && entry.getSender() !== null;
+  const about = said ? null : (opens ?? (runs === null ? null : { runs }));
   return {
     n: i + 1,
     ...(app !== undefined ? { app: MixinApi.isHasLine(holder) ? holder.nameOf(app) : app } : {}),

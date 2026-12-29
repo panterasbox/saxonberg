@@ -83,7 +83,7 @@ function emit(
     if (opts?.payload !== undefined) frame.payload = opts.payload;
     if (MixinApi.isLog(recipient)) {
       recipient.keepLogLine({ id: frame.id, at: meta.timestamp, level, category: category ?? null, said: frame.body });
-      if (!recipient.logShows(level)) continue;
+      if (opts?.told === true || !recipient.logShows(level)) continue;
     }
     recipient.onMessage(frame);
   }
