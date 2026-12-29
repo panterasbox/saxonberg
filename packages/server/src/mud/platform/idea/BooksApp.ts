@@ -331,7 +331,11 @@ export default class BooksApp extends App {
     return StuffApi.singletonSync(TEXT_CATALOGUE, () => new TextCatalogue());
   }
 
-  /** The kept text some words name, or why they name none of them; null when no text answers to them. */
+  /**
+   * The kept text some words name, or why they name none of them.
+   *
+   * @nothing no text answers to them: `read` looks elsewhere, and `books` says there is no such text.
+   */
   @CallSecurity(SecurityPolicies.SelfOnly)
   private async keptNamed(words: string): Promise<{ ok: true; kept: KeptText } | BooksRefusal | null> {
     const mine = GrammarApi.nameAmong(words, this.keptTexts.map((k) => ({ value: k, keywords: k.keywords, title: k.title })));

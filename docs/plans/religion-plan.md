@@ -1112,3 +1112,10 @@ opened alone, the chapter that tells it opened from there, and a covered fold wh
 
   Steps 17, 18, 34 and 35, which touch what this build changed, are green, and so is 31–32. ⚑ The drive wants a rewrite of its mill and press halves; that is a paper drive's own work.
 
+### Code-complete (2026-12-29)
+
+`lint:family` whole: 146 of 147 green. ⛔ `lint:boundary-roles` stays red at 54 over 53 (`SituationCatalogue`) for the owner.
+It first found six more, all ours and all fixed: four act nulls that mean *nothing here* now say so (`@nothing`); the census learned
+that a book's `text:` names a document; `Book.openAt` is declared a place and not a time; `lint:texts` is listed as reading no
+rows; the testbed library and stacks say they have no restroom; and *what a reader would type to name this thing* left
+`ReadController` for `CommandGiver.wordsNaming`, since naming is the binder's job run backward.

@@ -573,6 +573,13 @@ export interface CommandGiver {
    * chokepoint). A read of the stack; the `'self'` sentinel is excluded.
    */
   getCommandSources(bucket: RecencyBucket): Stuff[];
+  /**
+   * ⭐ What this giver would type to name `thing` in a line — binding, run
+   * backward. The `typed` words when they are words (they found it already);
+   * for one that was clicked, or a seed (`$focus`), the thing's own word, when
+   * that finds it and nothing else in reach; else its id.
+   */
+  wordsNaming(thing: Stuff, typed: string): string;
   forceCommand(commandText: string, opts?: ExecuteCommandOpts): Promise<void>;
   pushCommandSource(
     source: RecencySource,
@@ -869,6 +876,18 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
      */
     getAvailableCommands(): CommandDefinition[] {
       return this.getAffordances().map((a) => a.command);
+    }
+
+    /** See {@link CommandGiver.wordsNaming}. */
+    wordsNaming(thing: Stuff, typed: string): string {
+      const words = typed.trim();
+      if (/^[\p{L}\p{N}]/u.test(words)) return words;
+      const own = MixinApi.isPerceptible(thing) ? thing.getPrimaryKeyword() : undefined;
+      if (own !== undefined) {
+        const { stuff } = MqlApi.resolveMany(own, { commandGiver: this as unknown as Stuff & CommandGiver, scope: '~reachable' });
+        if (stuff.length === 1 && stuff[0]!.stuffId === thing.stuffId) return own;
+      }
+      return `#${thing.stuffId}`;
     }
 
     /**

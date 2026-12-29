@@ -20,12 +20,14 @@ import type { ReadAsk, Reading } from '../../../../../lib/description/Readable';
 import type { TextBody, TextPage } from '../../../../../lib/document/Text';
 import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import { MarkedMixin } from '../../../../../lib/description/Marked';
+import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import Good from '../../../../../lib/stuff/Good';
 import { TextStanding } from '../../../../../lib/document/Text';
 import { DefaultCalendar } from '../../../../../lib/time/DefaultCalendar';
 import Book from '../../../../thing/Book';
 
 class Sign extends MarkedMixin(Good) {}
+class Reader extends CommandGiverMixin(Good) {}
 
 let said: string[];
 let notes: Array<Record<string, unknown>>;
@@ -60,7 +62,7 @@ async function type(model: Record<string, unknown>, facts: Reading | null): Prom
     asked = ask;
     return { ok: true, facts: facts! };
   });
-  const reader = makeStuff(() => new Good());
+  const reader = makeStuff(() => new Reader());
   const context = {
     commandGiver: reader,
     note: (n: Record<string, unknown>) => notes.push(n),

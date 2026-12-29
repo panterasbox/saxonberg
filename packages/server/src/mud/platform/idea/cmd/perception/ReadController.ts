@@ -44,7 +44,7 @@
 
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
-import { MqlApi, type MqlOneResult } from '../../../../api/mql';
+import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { GrammarApi } from '../../../../api/grammar';
@@ -373,25 +373,14 @@ export default class ReadController extends CommandController<ReadModel> {
   /**
    * What a reader types to have this copy open: the words they named it by,
    * which found it, and what goes at the end of the line to have the same copy
-   * again. ⭐ One that was clicked, or is a seed (`$focus`), is called by its own
-   * word, so the buttons show a line somebody could type — unless that word finds
-   * anything else in reach, when it is named exactly.
+   * again. ⭐ One that was clicked is called as the reader would name it, so the
+   * buttons show a line somebody could type (`CommandGiver.wordsNaming`).
    */
   private typedFor(giver: CommandContext['commandGiver'], model: ReadModel, target: Stuff | null, kind: 'page' | 'contents' | 'places'): { open: string; tail: string } {
-    const raw = model.target?.raw?.trim() ?? '';
-    const word = target === null || /^[\p{L}\p{N}]/u.test(raw) ? raw : this.ownWord(giver, target);
+    const typed = model.target?.raw ?? '';
+    const word = target === null ? typed.trim() : giver.wordsNaming(target, typed);
     const translated = kind === 'page' && model.language !== undefined ? ` --in ${model.language}` : '';
     return { open: `read ${/\s/.test(word) ? `"${word}"` : word}`, tail: `${target === null ? ' --phone' : ''}${translated}` };
-  }
-
-  /** A thing by its own word when that finds it and nothing else in reach, else by its id. */
-  private ownWord(giver: CommandContext['commandGiver'], target: Stuff): string {
-    const word = MixinApi.isPerceptible(target) ? target.getPrimaryKeyword() : undefined;
-    if (word !== undefined) {
-      const { stuff } = MqlApi.resolveMany(word, { commandGiver: giver, scope: '~reachable' });
-      if (stuff.length === 1 && stuff[0]!.stuffId === target.stuffId) return word;
-    }
-    return `#${target.stuffId}`;
   }
 
   /**

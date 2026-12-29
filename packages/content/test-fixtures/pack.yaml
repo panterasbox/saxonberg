@@ -69,12 +69,14 @@ requires:
   title:
     # ⭐ The works' basin draws on the testbed's own cistern (the lounge
     # precedent) — a premises with no citation reads unplumbed for ever.
-    # ⭐ Three trade premises with nowhere to go, each saying so itself: a shop
-    # and two sheds. The rest of the testbed has not been asked.
+    # ⭐ Premises with nowhere to go, each saying so itself: a shop, two sheds,
+    # and the library with its stacks. The rest of the testbed has not been asked.
     - extent: /world/testbed
       holder: { group: /world/terminus/groups/testbed }
       waterSource: /world/testbed/thing/cistern
       amenitiesAt:
+        /world/testbed/building/place/library: { restroom: none }
+        /world/testbed/building/place/stacks: { restroom: none }
         /world/testbed/cobbler/place/shop: { restroom: none }
         /world/testbed/place/bottle-store: { restroom: none }
         /world/testbed/place/shoeing-shed: { restroom: none }

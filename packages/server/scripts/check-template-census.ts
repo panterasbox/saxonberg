@@ -1171,6 +1171,9 @@ function checkFieldRefs(rows: Map<string, string>): number {
 const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', 'constructionForm']);
 
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
+  // The text a printed book is a copy of (`/world/lounge/texts/constitution`):
+  // a `text` document, printed as the book is made.
+  text: 'texts',
   // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
   offeredRecipes: 'recipes',
   patterns: 'recipes',

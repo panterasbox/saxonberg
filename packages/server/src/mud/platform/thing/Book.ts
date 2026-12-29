@@ -132,7 +132,8 @@ export default class Book extends BookBase {
     // Authorable: a row may ship a book with pages already gone.
     leaves: { persistent: true, authorable: true },
     boundEdition: { persistent: true },
-    openAt: { persistent: true },
+    // A place in the book, never a time.
+    openAt: { persistent: true, clock: false },
     // ⭐ A printed book on a row: the text it is a copy of, printed at mint —
     // or an edition frozen already, of a thing that is no text (a forme's).
     text: { authorable: true, seed: true },

@@ -978,7 +978,11 @@ export class TextLayout {
     return parent.parts.find((p) => p.through !== null && n >= Number(p.id) && n <= p.through) ?? null;
   }
 
-  /** The place `tokens` name below `parent`, the refusal of a number past its end, or null. */
+  /**
+   * The place `tokens` name below `parent`, or the refusal of a number past its end.
+   *
+   * @nothing the words name nothing below it: the caller tries the next reading of them, and says so when none fits.
+   */
   private descend(parent: TextPart, tokens: readonly string[], line: string | null): TextPlace | TextPlaceRefusal | null {
     if (tokens.length === 0) return parent.at === '' && parent.parts.length > 0 ? null : this.lineIn(parent, line);
     if (parent.parts.length === 0) {
@@ -1011,7 +1015,11 @@ export class TextLayout {
     return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
   }
 
-  /** `line` of `part` — the part's own first turn when none is asked for. */
+  /**
+   * `line` of `part` — the part's own first turn when none is asked for.
+   *
+   * @nothing the words name no line of it: the caller tries the next reading of them, and says so when none fits.
+   */
   private lineIn(part: TextPart, line: string | null): TextPlace | TextPlaceRefusal | null {
     const first = this.firstTurnOf(part);
     const here = this.turns[first];
