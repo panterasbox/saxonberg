@@ -147,10 +147,14 @@ describe('a smartwatch', () => {
     vi.spyOn(me, 'equanimityLevelPct').mockReturnValue(60);
     iffy.seatInSlots(hers, ['wrist:left']);
     const none = /It wants a watch that reads the body\./;
+    // The body says which side it wears a thing on; what another wears, or a hand holds, it does not.
+    expect(iffy.sideWearing(hers)).toEqual({ part: 'wrist', side: 'left' });
+    expect(me.sideWearing(hers)).toBeNull();
     expect((await read('measure', 'body', me)).said, 'none at all').toMatch(none);
     expect((await read('measure', 'body', me, { with: [hers] })).said, 'on her').toMatch(none);
     me.seatInSlots(mine, ['hand:left']);
     expect((await read('measure', 'body', me, { with: [mine] })).said, 'in the hand').toMatch(none);
+    expect(me.sideWearing(mine)).toBeNull();
     me.seatInSlots(mine, ['wrist:right']);
     for (const channel of ['pulse', 'calm', 'body']) {
       const r = await read('measure', channel, me, { of: iffy, with: [hers, mine] });
