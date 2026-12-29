@@ -1,6 +1,7 @@
 # The cuisine pack: what moves, what stays (owner, 2026-12-29)
 
-⛔ **Nothing moves until sweep-2 (!937) has merged and this branch has taken it.** Until then: the list and a script that can be run again.
+⭐ **It does not wait for sweep-2 (!937)** (owner, 2026-12-29: *"why do we have to wait on sweep-2?"*). Measured: the two builds share 82 files, 17 of them in conflict, and none of the rows that move. Neither depends on the other; whichever merges
+second takes the 17 files, an hour or two.
 
 ## The rulings
 1. **Food is a pack of its own**, named **`cuisine`** (first called `food-and-drink`; *that name is out*): content only, no `src/`. *"the cooking and baking trades stay what they are but they don't ship with any food."* `base-library` and `generic-objects` are to shrink to
