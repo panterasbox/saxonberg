@@ -2432,8 +2432,8 @@ interface WageOptions {
 
 /**
  * ⭐⭐ `house payroll` (money-sweep Q3): the house pays only someone on its
- * roster, and only up to what it owes them — the wages on its book in
- * arrears. Paying more than is owed is a bonus, and a bonus is for whoever
+ * roster or somebody it still owes, and only up to what it owes them — the
+ * wages on its book in arrears. Paying more than is owed is a bonus, and a bonus is for whoever
  * appointed the payer, not the payer's own say-so. Only whoever keeps the
  * house pays from it. Refusals THROW, worded by their rows: `not-keeper`,
  * `payroll-not-on-roster`, `payroll-over-owed`.
@@ -2876,8 +2876,11 @@ export class EmploymentLogic extends ApiLogic {
    *
    * Kept current by the worker: every write of their records reports them. ⚠ A
    * RELATION: somebody who is not loaded has not left. Their entry stands
-   * while their record does (D6), and one with no record leaves when they
-   * unload and is back when their place stands them up again.
+   * when they unload (D6), if they have a record to come back from; one with
+   * none leaves, and is back when their place stands them up again. ⚠ Until the
+   * next restart: the rebuild walks who is loaded, so somebody unloaded when it
+   * ran is listed once they load. The nightly wipe takes the records, and every
+   * unloaded entry with them (D213).
    */
   static readonly ROSTER: TrackedDeclaration<Stuff | string> = {
     name: 'employment.roster',
