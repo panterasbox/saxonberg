@@ -1083,10 +1083,9 @@ export class NPC extends NPCBase {
     await this.clearAway(food);
   }
 
-  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it; what it says it doesn't eat, never. */
+  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it. */
   public override async wouldTake(food: Stuff, _from: Stuff, _named: string): Promise<OfferAnswer> {
     const self = this as unknown as Stuff;
-    if (await this.wouldDecline(food)) return 'refused';
     if (this.discomfort('hunger').band !== 'idle') return 'taken';
     if (!MixinApi.isPalate(self)) return 'refused';
     await self.settleMouthful(food);

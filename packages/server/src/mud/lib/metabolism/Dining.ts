@@ -18,8 +18,7 @@
  * raised here: `share-meal` for each person who ate with them, `finish-plate`
  * to a cook who is there to see it, `provide` from whoever fed them, and
  * `leave-place` for whoever laid the table for one more than sat at it. ⛔ No
- * reading here. Eating alone, leaving food and eating what you said you don't
- * play nothing.
+ * reading here. Eating alone and leaving food play nothing.
  */
 
 import type { Stuff } from '../stuff/Stuff';

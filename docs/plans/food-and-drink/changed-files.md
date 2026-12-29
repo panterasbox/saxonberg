@@ -114,16 +114,15 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 9 | +1/-1 | `packages/server/scripts/check-species-classes.ts` | ceiling down one |
 | 10 | +5/-0 | `platform/idea/api/ContainmentLogic.ts` | the heat a thing had on the fire is read before it is moved off |
 | 10 | +1/-0 | `platform/thing/Rope.ts` | a rope answers `cut … into 6`: no |
-| 11 | +18/-6 | `api/grammar.ts` | *tomatoes*, *loaves*; `joinList` joins with *or*; grammar's own tables |
+| 11 | +18/-6 | `api/grammar.ts` | *tomatoes*, *loaves*; `joinList` can leave the last comma out; grammar's own tables |
 | 11 | +10/-6 | `lib/metabolism/Elimination.ts` | who put it in the food is read off the payload once, for a shared platter |
 | 12 | +5/-0 | `platform/idea/api/LocomotionLogic.ts` | walking off ends a meal, said before the crossing |
 | 13 | +4/-4 | `lib/mind/Equanimity.ts` | passes two new arguments through its overrides |
-| 13 | +1/-1 | `packages/server/scripts/check-subcommand-words.ts` | `diet remove` (approved) |
 | 13 | +8/-1 | `platform/idea/Condition.ts` | hunger and thirst count their lethal hours in a field of their own (R30); one more optional fact on the record |
 | 14 | +15/-3 | `api/command.ts` | documents a list slot; `measures` |
 | 14 | +8/-1 | `platform/idea/cmd/perception/LookController.ts` | `look` shows a dish's own state |
 | 16 | +12/-5 | `lib/spatial/Container.ts` | `canRemoveContainable` has a default, so a slice off a kept pie asks what the pie does |
-| 17 | +24/-9 | `lib/character/Character.ts` | a person dines and may say what they don't eat; *You slept all right.* |
+| 17 | +24/-9 | `lib/character/Character.ts` | a person dines; *You slept all right.* |
 | 18 | +10/-0 | `lib/paths.ts` | paths of the rows this build cites by name |
 | 19 | +13/-1 | `lib/retail/Stock.ts` | answers `fare()` with the food on its shelf |
 | 22 | +279/-72 | `lib/thermal/Thermal.ts` | what is hot goes on cooking (D13); a melt banks heat by time as a freeze does; a dry pan is the holder of what is in it; two calls to `Meltable` when a thing sets or melts, and no food in it (cleanup item 3) |
@@ -144,7 +143,7 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 38 | +2/-0 | `packages/server/package.json` | `lint:producers` and the flavor census |
 | 40 | +18/-0 | `pnpm-lock.yaml` | two packs now depend on the packs whose rows they name |
 | 41 | +15/-2 | `packages/server/scripts/check-row-repeats.ts` | ceilings down |
-| 45 | +21/-0 | `api/mixin.ts` | `isDining` · `isDietary` · `isPortioned`; the predicate every mixin gets |
+| 45 | +21/-0 | `api/mixin.ts` | `isDining` · `isPortioned`; the predicate every mixin gets |
 | 47 | +7/-1 | `lib/vitals/Vitals.ts` | lying on nothing is lying on the floor, and the lounge's is cushions |
 | 49 | +9/-0 | `lib/mixin.ts` | the new mixins' names |
 | 56 | +42/-2 | `lib/config/AppSettings.ts` | the dials of eating, salt and a fair night, each named |

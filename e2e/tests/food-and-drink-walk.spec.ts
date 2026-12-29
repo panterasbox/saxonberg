@@ -14,7 +14,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *      held out to them, answered in the prompt
  *   d  the cookhouse: a stew by hand and in one act, salted by the pinch, eaten
  *      with fingers; one refusal of each kind
- *   e  a table laid, and what a person says they don't eat, read across the room
+ *   e  a table laid, read across the room
  *   f  the card of a pizza, a stew and a loaf half eaten
  *   g  out by the account menu and in again, on the lounge's cushions
  *
@@ -332,28 +332,19 @@ test.describe('food and drink — walked', () => {
     await shot(page, 'd5-with-fingers');
   });
 
-  test("e · a table laid, and what somebody doesn't eat, read across the room", async ({ browser }) => {
+  test("e · a table laid, read across the room", async ({ browser }) => {
     const wren = await person(browser, 'Corin', CAFE);
     const iffy = await person(browser, 'Tamsin', CAFE);
     for (let i = 0; i < 2; i++) {
       for (const piece of [`${ITEMS}plated-dish`, '/stuff/thing/cutlery/table-fork', '/stuff/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) await put(wren, piece);
     }
-    let from = await mark(iffy);
+    const from = await mark(iffy);
     await type(wren.page, 'arrange table for 2', 'You lay two places.');
     await reads(iffy.page, '{who} lays the table.', from);
     await type(iffy.page, 'look 1st table', /On it: [^.]*(?:dish|fork|mug)/);
     await shot(iffy.page, 'e1-laid');
     await type(wren.page, 'arrange table for 2', 'The table is already laid.');
     await type(wren.page, 'arrange 2nd table as banquet', 'You don\'t know how to lay a table as "banquet". You know plain, bar, shared, hold and tea.');
-    await type(wren.page, 'diet', "You haven't said there's anything you don't eat.");
-    await type(wren.page, 'diet add meat', "You don't eat meat. Anyone with you can see that.");
-    await type(wren.page, 'diet add milk and eggs', /You don't eat [^.]*milk or eggs\. Anyone with you can see that\./);
-    await type(wren.page, 'introduce', /introduce/i);
-    from = await mark(wren);
-    await type(iffy.page, `diet ${wren.name}`, /doesn't eat meat, milk or eggs\./);
-    await shot(iffy.page, 'e2-diet');
-    await wren.page.waitForTimeout(2_000);
-    expect((await transcript(wren.page)).slice(from)).not.toMatch(/diet|looks/i);
   });
 
   test('f · the card of a pizza, a stew and a loaf half eaten', async ({ browser }) => {

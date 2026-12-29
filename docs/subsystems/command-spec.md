@@ -851,7 +851,7 @@ words (food-and-drink review, 2026-12-28).
   the order typed: its `raw`, its `stuff` (empty when nothing answered, so the act can
   say which) and its `quantity`. `CommandController.namesListed` reads them as plain
   `{ word, stuff, asked? }`, the word without its count.
-- **`type: string`**: `string[]` (`diet add meat, milk and eggs`).
+- **`type: string`**: `string[]`, each a plain word.
 - ⭐ ***and* inside a name wins it back** (`bread and butter`): bare words joined by
   one are asked for together first, by the ordinary query, and the longest run some
   thing answers to by its whole name is one name. Plain words have no world to ask, so

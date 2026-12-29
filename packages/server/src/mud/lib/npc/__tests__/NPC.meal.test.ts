@@ -24,8 +24,6 @@ import { PerceptionApi } from '../../../api/perception';
 import { BankingApi } from '../../../api/banking';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { ContainmentApi } from '../../../api/containment';
-import { CraftingApi } from '../../../api/crafting';
-import { MaterialApi } from '../../../api/material';
 import { WorldClockApi } from '../../../api/worldclock';
 import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
 import { PricedOfferMixin, type Fare } from '../../commerce/PricedOffer';
@@ -266,23 +264,10 @@ describe('⭐⭐ what they would have', () => {
     expect(lines).toEqual([]);
   });
 
-  it('⭐ nothing it says it doesn’t eat (D61): not off a menu, not off a shelf, however much it likes it', async () => {
+  it('out of somebody’s hand, when it is hungry', async () => {
     const supper = plate();
-    supper.getMaterial()!.setTags(['food', 'meat']);
-    menu.selling = [dish('hearty-stew', 6), { kind: 'good', good: supper, price: 5 }, drink('coffee', 3)];
     const p = patron();
-    p.recordExposure([], { dish: 'hearty-stew', liked: 1 });
-    p.recordExposure([], { dish: 'coffee', liked: 0.1 });
-    p.setDeclines(['meat']);
-    const stew = { getInputSlots: () => [{ isOptional: () => false, category: 'meat' }] };
-    vi.spyOn(CraftingApi, 'recipes').mockReturnValue({ getRecipe: (id: string) => (id === 'hearty-stew' ? stew : null) } as never);
-    vi.spyOn(MaterialApi, 'findByTag').mockResolvedValue([supper.getMaterial()!]);
-    await p.orderRound();
-    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
-    // Nor out of anybody's hand, hungry or not.
     p.adjustReserve('satiation', Quantity.of(-90, '%'));
-    expect(await p.wouldTake(supper, p, 'a chop')).toBe('refused');
-    p.setDeclines([]);
     expect(await p.wouldTake(supper, p, 'a chop')).toBe('taken');
   });
 
@@ -420,14 +405,11 @@ describe('⭐ a pizza standing in the house’s kitchen (R25)', () => {
     expect([hand.getContainer(), dave.getContainer()]).toEqual([kitchen, kitchen]);
   });
 
-  it('⛔ not one that is somebody’s, nor stock nobody made, nor what they say they don’t eat', async () => {
+  it('⛔ not one that is somebody’s, nor stock nobody made', async () => {
     const p = pizza();
     const owner = vi.spyOn(p, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: '/test/a-patron' });
     await hand.seeTo('hunger');
     owner.mockReturnValue(null);
-    vi.spyOn(hand as unknown as { wouldDecline(): Promise<boolean> }, 'wouldDecline').mockResolvedValue(true);
-    await hand.seeTo('hunger');
-    vi.mocked((hand as unknown as { wouldDecline(): Promise<boolean> }).wouldDecline).mockResolvedValue(false);
     await StuffApi.destruct(p);
     pizza('');
     await hand.seeTo('hunger');

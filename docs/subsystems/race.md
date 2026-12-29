@@ -254,10 +254,7 @@ material becomes resident by one of four doors:
    themselves (`ensureRoster()` → `roster()` / `byTag`); no caller
    readies it, and it is NOT among `MaterialApi`'s boot `needs`. The roster is every
    root's `/idea/material/` subtree filtered to rows whose class extends
-   `Material` — never an allowlist of roots;
-5. **a word** — what somebody typed (*I don't eat olives*) finds the rows
-   whose own name or keywords it is, one or several of it, by an indexed
-   read of the store, and loads only those (`called(word)`).
+   `Material` — never an allowlist of roots.
 
 ⭐ **A material a class used to hard-code is content now** (owner,
 2026-11-11): `PipeRun.carries`, the sugar copper's `boilsTo`/`skimsTo`,

@@ -53,7 +53,7 @@ reserve seed and sweat on the hominid kind (D63) — confirm that is what was me
 
 | # | member | host | who answers yes | alternative |
 |---|---|---|---|---|
-| **H1** | *Dissolved at the lead's review.* `declines` and its three methods live on `DietaryMixin`, composed by `Character` (every person: player, `Cast`, `Extra`), not on `EatingMixin`/`Creature`, where two thirds of the rows would have carried an empty list. | — | every host means it | — |
+| **H1** | *Dissolved at the lead's review.* `declines` and its three methods live on `DietaryMixin`, composed by `Character` (every person: player, `Cast`, `Extra`), not on `EatingMixin`/`Creature`, where two thirds of the rows would have carried an empty list. | — | every host means it | — ⛔ **Removed (R38, 2026-12-29).** |
 | **H2** | `childhood` + `seedChildhood` (the raised palate) | `PalateMixin` on `Creature` | players and a `Cast` with `upbringing:` (today: the lounge staff); never an `Extra`, an animal or a construct | none better: liking reads it beside `exposures`, which lives here |
 | **H3** | `changes` on a makeup entry (what heat did to one ingredient) | `CompositionEntry`, read by every `CompositionMixin` host and pool | food only: `Provision` family and food pools; `Casting`, `Brick`, `Alloyed`, `Ash`, `Clay`, glass never write it (8 composer classes, 1 answers) | a parallel map on `Provision` and on the payload — two records, which the owner asked not to have |
 | **H4** | the `posture-changed` hook in `Posed.setPosture` | `PosedMixin` on `Creature` | only a body with an engagement that opted in (a meal); every other posture change runs one loop over at most four engagements | override `setPosture` in `EatingMixin` — a same-name member on two mixins of one class (`lint:mixin-shadows`) |
@@ -240,7 +240,7 @@ it reuses or generalizes.
 | N6 | abort reason `posture-changed`, raised by `Posed.setPosture` | one registry member + one call | *stopping a meal* | activity.md lists it as a reason a subsystem would add; nothing declares it (grep `posture-changed` in `S`) |
 | N7 | ~~`PalateRecord` + collection `palates`~~ | — | — | Gone (R27, cleanup item 8): an NPC's learned tastes last until a restart |
 | N8 | culture field `foodways`; step 4 of `Persona.raiseIn`; `Palate.seedChildhood` | one field, one step, one method | *raised taste* | the ledger's own answer |
-| N9 | `DietaryMixin` (`S/lib/metabolism/Dietary.ts`) on `Character`: `declines` + `declare` · `withdraw` · `declaredTo`; view `diet` | mixin (one field, 3 methods) + view | *declaring what you don't eat* | *genuinely new* (the slate searched code, content, slates) |
+| ~~N9~~ | ~~`DietaryMixin` on `Character`; view `diet`~~ | — | — | removed whole (R38, 2026-12-29) |
 | N10 | `place-setting` document kind + `PlaceSetting` value (`S/lib/craft/PlaceSetting.ts`, reached as `CraftingApi.placeSettings()`; it was `lib/spatial`'s until review ruling 3); view `arrange` | document kind + value + view | none (requirements) | *genuinely new.* Searched `Placement` documents (where one thing sits), `C/platform/content/kinds`, furnishing.md: nothing names a pattern of pieces. P10: a vocabulary nothing writes → a document. |
 | N11 | brain `S/lib/behavior/caters.ts`; seat `cook` in `business.yaml` | brain + seat row | *ordering across rooms* | dropped with ordering. *Genuinely new* as a brain: `tidies` cleans, `restocks` buys; none carries a made dish to a room (read `S/lib/behavior`) |
 | N12 | `salt` reserve; nutrient route `sodium`; sweat's salt cost | reserve + route | none (slate Part 7, *Water* 4) | two more entries on shipped tables (`Reserved.ts:79`, `NUTRIENT_ROUTING`); the `vitamin-c` precedent |
@@ -260,7 +260,7 @@ it reuses or generalizes.
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; `Fusion` on `LiquidFood`; the thing `/platform/thing/FrozenFood`; `Fresh.getPoured` (review ruling 2; it was a material class `FrozenFood` and `trade-dairying`'s `IceCream`) | instance methods · a static the ceiling does not count · fields · class | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `KineticMixin` on `EdibleHerb` (review ruling 1: `PungentHerb` is gone) | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that |
 | N29 | `DiningMixin` (`S/lib/metabolism/Dining.ts`) on `Character`, `MixinApi.isDining` (gated `Public`); `Helping` (`S/lib/metabolism/Helping.ts`); `Eating.helpingOf` · `askFor` · `partake`; `Dining.sitDownTo` · `currentMeal` (review ruling 1); `Portioned.beginPortion`; `Helping.touchedBy` · `catchFromHands` on `Contamination` and `ContaminableMixin` (was `Hygiene.touchFood`); `share` on `Metabolic.ingest`; `PromptOpts.lapsesInMs`; `ToxinBehavior.harmlessUnder`; settings `eating.mealMinS` · `mealMaxS` · `body.sweatSaltPerL`; `offer` conferred on a person | mixin · value class · methods · keys | *stopping a meal* | W16. `DiningMixin` is the plan's `MealingMixin`: a cat never sits to a meal (P2). `Helping` replaces the two arms of `eat`, so a bite and a meal cannot differ. `lapsesInMs` because nothing could withdraw a question; searched `api/prompt.ts`, `Interactive` |
-| N30 | W17's additions to N9, N10 and N21: `Dietary.dietOf` · `wouldDecline` · `wouldDeclineDish`, `MixinApi.isDietary` (gated `Public`); `Palate.partsOf`; `Dining.hasLaid` · `leftAPlace`; ~~`placeSetting` on `PlacingMixin`~~ (deleted, review ruling 3); `NormStates` / `NORM_DIMENSIONS` (`Law.ts`), `Commons.setting()`; `joinList`'s last word and comma | methods · one authored field · a refactor | — | W17. No new Api, singleton or class but the two listed |
+| N30 | W17's additions to N10 and N21 (N9's went with it, and `Palate.partsOf`): `Dining.hasLaid` · `leftAPlace`; ~~`placeSetting` on `PlacingMixin`~~ (deleted, review ruling 3); `NormStates` / `NORM_DIMENSIONS` (`Law.ts`), `Commons.setting()`; `joinList`'s last comma | methods · one authored field · a refactor | — | W17. No new Api, singleton or class but the two listed |
 | N31 | `Batch` (`S/lib/craft/Batch.ts`); `Material.kilogramsIn` · `litresIn` · `heatCeilingK` | value class · three methods | — | Review ruling 4. `Batch` is not new: it is the record D4 kept in `CraftingLogic` as thirty functions over an interface, made one class. The three reads were the logic's `bulkPartKg`, `litresOf`/`iceLitres` and `mediumCapK`: facts about one material, asked by the craft, the batch and the pinch |
 | N34 | `PatronMixin` (`S/lib/npc/Patron.ts`) on `NPC`: `orderRound` · `haveServing`, and what `NPC` asks of it; `Palate.likesBest` | mixin (one host: `NPC`) · method | — | Cleanup item 10. Nothing new in it: it is what this build had put in `NPC`, moved to the thing it is about |
 | N35 | `Meltable.setFrom` · `meltedInto` (hooks, no-op and makeup-only by default), answered by `FrozenFood`; `Thermal.awaitSetting` (was `settled`); `Bulkable.holdsMoreThanPour` (hook), answered by `CookPot` and `DoughTrough`; `TasteModality.heatLine`; `on` in `PostureAnswer`; `Midden.heaps` | hooks · one read · one optional fact | — | Cleanup items 1, 3, 4, 6, 12. Each lets the general thing ask without knowing the particular one |
@@ -293,7 +293,7 @@ of `SplitController` and its reasons `wheel-spent`/`no-edge` · the discrete arm
 | N5 `MealEngagement` | n/a | n/a | `cancel` ends it; no `stop eating` verb | — |
 | N6 `posture-changed` | n/a | n/a | not `preconditions-changed` (that is the engagement's own failed check) | on `Posed`: *the body's posture* |
 | N8 `foodways` | ✔ a field of a document | n/a | — | `Persona.raiseIn`: *the upbringing* |
-| N9 `declines` | n/a (per-person state; authored on a row for an NPC) | n/a | not an aversion (a body's reaction) | **H1** |
+| N9 `declines` | n/a (per-person state; authored on a row for an NPC) | n/a | not an aversion (a body's reaction) | **H1** ⛔ **Removed (R38, 2026-12-29).** |
 | N10 `place-setting` | ✔ | `arrange` moves pieces with `ContainmentApi.move(piece, table, 'on')` only | not a `Placement` (one thing, one relation) | — |
 | N11 `caters` | n/a (its config is the seat's row) | the brain asks the rooms; nobody branches | not `tidies`, not `callFor` | *carries what a kitchen makes to the rooms it serves* |
 | N12 `salt` | ✔ species row | n/a | — | `MetabolicMixin`: *the slow stocks* |
@@ -327,7 +327,7 @@ No new read is added to any Api but the two catalogue accessors (W0 probe 3). Th
 | `Portioned.takePortion(): { kg } | null` (write) | same | — | — | O(1); destructs the whole at zero through `StuffApi.destruct` |
 | `Eating.eat(food, utensils, opts?: { quick?: boolean })` (changed) | `EatingMixin` (`Creature`) | the eater's | — | O(utensils) |
 | `Dining.currentMeal(): MealView | null` | same | the eater's engagement | `SchedulerApi.start` / terminate | O(1) (`getEngagementByType`) |
-| `Dietary.declare(word)` · `withdraw(word)` (writes) · `declaredTo(asker): readonly string[] | null` | `DietaryMixin` (`Character`) | the declarer's | `declare` / `withdraw` | O(declared), capped at 16 |
+| `Dietary.declare(word)` · `withdraw(word)` (writes) · `declaredTo(asker): readonly string[] | null` | `DietaryMixin` (`Character`) | the declarer's | `declare` / `withdraw` | O(declared), capped at 16 ⛔ **Removed (R38, 2026-12-29).** |
 | `Eating.acceptOffer(food, from)` (write; the person twin of `Bonded.eatFood`'s decision) | same | the fed body's | — | one bite |
 | `Palate.expectedLiking(foodKey, flavor?): number` | `PalateMixin` (`Creature`) | the taster's | `recordExposure` writes | O(notes in the flavor), no walk of the whole map |
 | `Palate.seedChildhood(foods)` (write, once) | same (**H2**) | — | — | O(foods × notes), once per person |
@@ -338,6 +338,7 @@ No new read is added to any Api but the two catalogue accessors (W0 probe 3). Th
 
 `declaredTo(asker)` is the privacy-bearing read (item 8 of the brief; B6, B9, P33):
 
+- ⛔ **All of this went with the command (R38, 2026-12-29); kept as the record of how it was gated.**
 - **Gate, on the model:** `@CallSecurity(AnyOf(SelfOnly, FromMixin(Mixins.Dietary, { where: sameContainer })))` — the
   caller is the declarer, or a body whose `getContainer()` is the declarer's. Anything else gets the gate's refusal,
   never an empty list. It returns `null` for *has said nothing*. The controller adds no check of its own (P5).
@@ -385,7 +386,7 @@ crafting's item gather as a countable source (D31) through the shipped `ItemCand
 | `sensations: [{ type, amount }]`, `pinch?: { word, grams }` | `EdibilityMixin` (material) | most food rows; authored data |
 | `portions`, `portionNoun`, `portionsLeft`, `cut` (`null` · `neat` · `ragged`) | `PortionedMixin` | never (every host is a whole) |
 | `exposures` (key widened), `aversions`, `childhood`, `favorites` | `PalateMixin` | `childhood`: **H2**; `favorites`: all but authored NPC rows |
-| `declines` | `DietaryMixin` (persons) | whoever has declared nothing: a real answer (*hasn't said*) |
+| `declines` | `DietaryMixin` (persons) | whoever has declared nothing: a real answer (*hasn't said*) ⛔ **Removed (R38, 2026-12-29).** |
 | `foodways: [{ food, expresses }]` | `culture` document | Terminus states a broad list; future cultures as built |
 | `restQuality`, `shedsSoil` on the lounge's floor row | the lounge's own floor row (class per W0 probe 8) | — |
 | `salt` reserve seed | hominid species kind | **H5** |
@@ -403,7 +404,7 @@ crafting's item gather as a countable source (D31) through the shipped `ItemCand
 | `order tasting flight` | unchanged | unchanged | a recipe row and a menu line (D70) |
 | `season <food> with <seasoning>` | **new** `P/cmd/crafting/season.yaml` | **new** `S/platform/idea/cmd/crafting/SeasonController.ts` | `with` optional so the model can say *Season it with what?* (antipattern: a required arg with no default fails silent) |
 | `arrange <table> [for <n>] [as <setting>]` | **new** `P/cmd/inventory/arrange.yaml` | **new** `S/platform/idea/cmd/inventory/ArrangeController.ts` | `for` integer, `as` string resolved by the catalogue |
-| `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | **new** `P/cmd/social/diet.yaml`, subcommands `add`, `remove`; bare form takes an optional `person` object arg, scope `~peers` | **new** `S/platform/idea/cmd/social/Diet{,Add,Remove}Controller.ts` (a verb folder: three controllers) | `add`/`remove` are subcommand words (`lint:subcommand-words`); a person named `add` is the known cost |
+| `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | **new** `P/cmd/social/diet.yaml`, subcommands `add`, `remove`; bare form takes an optional `person` object arg, scope `~peers` | **new** `S/platform/idea/cmd/social/Diet{,Add,Remove}Controller.ts` (a verb folder: three controllers) | `add`/`remove` are subcommand words (`lint:subcommand-words`); a person named `add` is the known cost ⛔ **Removed (R38, 2026-12-29).** |
 
 Every refusal line in the transcript is a **reason row** under `P/reasons/` worded at emit (`lint:reason-rows`); the
 controllers return `void` and call `this.refuse(context, answer)`. Crafting's declines add four reasons to
@@ -873,7 +874,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   — *the same limits as a player's*); depends on no other collection (a stale key names a note nobody serves and is
   evicted by the cap); written for Cast rows only. **P24:** one writer (the host's own palate, whose in-memory map
   is authoritative), so a whole-document replace cannot race another writer.
-- **D57 — Authored tastes.** `favorites: [<food>…]` and `declines:` on an NPC row; a favorite is a standing +0.3 on
+- **D57 — Authored tastes.** `favorites: [<food>…]` on an NPC row (`declines:` went, R38); a favorite is a standing +0.3 on
   that dish key. Absent, a Cast's tastes are its born draws and its upbringing's foodways.
 - **D58 — Cost per mouthful (P36).** `liking` is O(notes in the mouthful): one map lookup per note in `exposures`
   and `childhood`, one curve read, no walk of either map. A meal reads it once. `expectedLiking` for a menu is
@@ -898,7 +899,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 - ⚠ *D61 as built: the gate is on `declaredTo`, reached by the asker's own `dietOf(person)`, because a controller is no body and could not pass a gate that asks who is standing there. A word is kept as it is said, and a food is its name,
   the last word of it, or a keyword its row also files it under as a tag; `lint:producers` has no say, a test reads the shipped rows. ⛔ **No cap**: a seventeenth would need a line nobody has approved.*
-- **D61 — Diet.** `declare(word)` accepts one of the kinds *meat, fish, milk, eggs, nuts, wheat, alcohol* (each a
+- **D61 — Diet.** ⛔ **Superseded by R38 (2026-12-29): removed.** `declare(word)` accepts one of the kinds *meat, fish, milk, eggs, nuts, wheat, alcohol* (each a
   material tag; the list is the requirements' and lives in the `diet` view's help and a reason row, checked against
   tags by `lint:producers` arm T's tag index) or any word that resolves to one food material by keyword; anything
   else is `no-such-food`. Capped at 16. Eating a declared food does nothing and says nothing. An animal's
@@ -969,7 +970,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 | `servedHot` | `Recipe` (W5) | a dish's kind is its recipe |
 | `PortionedMixin` | `PortionedFood`, `Loaf`, `Wheel` | **not `Provision`**: an egg or a lime would answer *cannot be cut* forever. No guard re-narrows: every host is a whole. |
 | meal start, bites, `currentMeal`, the `look` line | `DiningMixin` on `Character` (W16; the last of it moved off `EatingMixin` by review ruling 1) | an animal answered *no meal* forever |
-| `declines` and its three methods | `DietaryMixin` on `Character` | every person may say so; an animal's diet is its species' and stays there |
+| `declines` and its three methods | `DietaryMixin` on `Character` | every person may say so; an animal's diet is its species' and stays there ⛔ **Removed (R38, 2026-12-29).** |
 | `exposures` (widened), `childhood`, `favorites`, `expectedLiking`, `hydrationSource` | `PalateMixin` on `Creature` | animals keep learning as shipped; `childhood` **H2** |
 | `posture-changed` call | `PosedMixin` (**H4**) | every posture change of every body |
 | `salt` reserve | species rows; routed in `MetabolicMixin` | **H5**; a host lacking the reserve is a no-op, the shipped rule for every slow stock |
@@ -980,8 +981,8 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 **P21 check.** `EatingMixin` goes from 3 members to about 14 with one persisted field. It is one concern (the act of
 eating) and already a mixin of its own; `lint:mixin-clusters` is the tripwire, and if it splits the mixin the
-honest cut is the meal's members onto their own `Character` mixin. Diet is already off it (`DietaryMixin`), so the cluster
-is about ten. `Eating.acceptOffer` asks `MixinApi.isDietary(self)` for what an NPC declines.
+honest cut is the meal's members onto their own `Character` mixin. The cluster
+is about ten.
 
 ## Convention conformance
 
@@ -2833,6 +2834,9 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
     is the one new static: why whoever is acting cannot pay, asked by the menu before it makes a drink and by `settle` itself; it replaces the menu's own copy of the short-of-coin words, and a stranger's card is refused before the bar spends its stock. `Midden.thrownLines`
     words the throw, and `KitchenBin` answers in its own; its bystander's line follows the same shape (*throws a loaf of bread in the bin*).
 
+15. **2026-12-29, no `diet` command** (R38: *"yes take the diet command out"*). Gone whole: the view and its three controllers, `DietaryMixin` and its field `declines`, `MixinApi.isDietary`, the four reason rows `food/diet-*`, drive step 30, and what only it used
+    (`Palate.partsOf`, `joinList`'s *or*). An `NPC` chooses by its palate and its purse as before. The list slot stays: `cook`, `bake`, `season`, `arrange` and `job apply --for` use it. Supersedes R3, R32, D61 and the sixteen foods of ruling 7.
+
 ### Lead, before the final drive (2026-12-28)
 
 R24 and R25 are in (`ef5556f199`). First in the drive's batch: *tomatoes* and *potatoes* must be what grammar makes of *tomato* and *potato* (`diet add tomatoes` answers *There's no food called "tomatoes".*), and a plural dish takes a plural verb (*Fried potatoes don't take
@@ -2914,7 +2918,7 @@ master 9359eccfd9..c1b801781b: brings feet, sizes and shoes (Footing, SizeChart,
 | portions | `cut` | `PortionedMixin.commandContributions` (`environment`, `peers`: `cut.yaml`) — ⚠ without this a pizza on a table affords no `cut` to someone holding no rope | `portions:` on the recipe or row | — | target `requires: any` (shipped) |
 | seasoning | `season` | `EatingMixin.commandContributions.self` adds `season.yaml` | `pinch:` on the material | the source's material is resident when held | `food` and `with` objects, `~reachable`, `with` **optional** |
 | arranging | `arrange` | `DiningMixin.commandContributions.self` (⚠ not `Character`'s: a class's own list is hidden by its subclass's, and `Avatar` has one) | `place-setting` rows; a `norm: { setting }` clause | the catalogue on first use | `table`: object, scope `~here`/`~peers`, `requires: any` — the model refuses a non-surface with the approved *You can't lay places on a lantern.*, which a `requires: PlacingMixin` gate would swallow |
-| diet | `diet` | `DietaryMixin.commandContributions.self`: `diet.yaml` | `declines` | — | bare form's `person` optional, `~peers`, falls to a handle so *Iffy isn't here.* can be said |
+| diet | `diet` | `DietaryMixin.commandContributions.self`: `diet.yaml` | `declines` | — | bare form's `person` optional, `~peers`, falls to a handle so *Iffy isn't here.* can be said ⛔ **Removed (R38, 2026-12-29).** |
 | offering to a person | `offer` | shipped (`inventory`) | — | — | recipient no longer `BondedMixin`-only (probe 10) |
 | carrying a portion | `get` (shipped) | shipped | `portions:` on the whole | — | probe 16 |
 | the tasting flight | `order` (shipped) | the bar's `Menu` (shipped) | the recipe with `pours`; its menu line and price | `RecipeCatalogue` | — |
@@ -3012,7 +3016,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. 19's flight → W12. **Unmap
 | deferred | attach point | leaves as |
 |---|---|---|
 | real parents' taste loci | `Organism.bodyHeritage()` (one seam after D52) | lineage-slate § *The demo* |
-| an allergy that harms; lactase, alcohol flush | `declines` (declared) and a locus on the palate's `Inheritance` | apiculture-slate § *The allergy seam* |
+| an allergy that harms; lactase, alcohol flush | a locus on the palate's `Inheritance` | apiculture-slate § *The allergy seam* |
 | a cook reading a regular's plate | `finish-plate`'s params | the slate, Part 6 *NPCs* |
 | what a pie means, ordering one, rooms composed by pie, screen and game | `caters`' `nextDish(dishes, room)` | lounge-slate § *The room as an arrangement* |
 | tastes as rows; `SugarLoaf` on `PortionedMixin`; a cooking logic singleton | C6 | api-normalization-slate Part 8 |

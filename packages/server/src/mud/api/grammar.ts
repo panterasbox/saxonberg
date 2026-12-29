@@ -585,15 +585,14 @@ export class GrammarApi {
    * use `Array.join` directly; this method exists for natural-prose
    * sentences ("Added Iffy, Bobalu, and Jane to your friends list.").
    *
-   * `word` joins the last by another word (*meat or milk*), and `serial: false`
-   * leaves the comma before it out (*plain, bar and tea*).
+   * `serial: false` leaves the comma before the last out (*plain, bar and tea*).
    */
-  static joinList(items: readonly string[], opts: { word?: 'and' | 'or'; serial?: boolean } = {}): string {
+  static joinList(items: readonly string[], opts: { serial?: boolean } = {}): string {
     if (items.length === 0) return '';
     if (items.length === 1) return items[0]!;
-    const { word = 'and', serial = true } = opts;
+    const { serial = true } = opts;
     const comma = serial && items.length > 2 ? ',' : '';
-    return `${items.slice(0, -1).join(', ')}${comma} ${word} ${items[items.length - 1]}`;
+    return `${items.slice(0, -1).join(', ')}${comma} and ${items[items.length - 1]}`;
   }
 
   /**

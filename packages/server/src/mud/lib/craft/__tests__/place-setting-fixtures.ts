@@ -1,4 +1,4 @@
-/** Stand the SHIPPED place settings and the refusals of `arrange` and `diet` up, with no document store behind them. */
+/** Stand the SHIPPED place settings and the refusals of `arrange` up, with no document store behind them. */
 
 import { readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';

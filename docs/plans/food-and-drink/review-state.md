@@ -5,7 +5,7 @@ MR !936, `.build-phase` = `review`. **Merge order: whichever of sweep-2 (!937) a
 ## The owner's review
 - Done: mixins, food and material classes, crafting code, player commands, MQL, the palates collection, NPC, **all the TypeScript**.
 - Now: the **content** changes. They review from the file list and ask *why is this file changing for a food build, and does the change fit that thing's own design?*
-- Rulings are R21-R29 in the requirements, and *Review rulings* in the plan.
+- Rulings are R21-R38 in the requirements, and *Review rulings* in the plan.
 - NPC brains are rubber-stamped until the owner's deep dive on brains.
 
 ## Running and next, in order (one agent at a time in this worktree)
@@ -14,7 +14,7 @@ MR !936, `.build-phase` = `review`. **Merge order: whichever of sweep-2 (!937) a
 3. **The retest**: DONE at `f262747cac`. All 36 steps green since the batch (34 in one run, 23 and 33 re-run after fixes); the walk's bar, eating and offer stations green. The step-by-step
    record is in the plan's Drive record. `.suite/drive-green` is NOT written.
 4. **The MR description**: rewritten 2026-12-28.
-5. **Waiting for the owner**: `diet add` takes any word, or not; the words for a card that is not yours; the kitchen bin's line. Then small fixes and `/finalize`.
+5. **Waiting for the owner**: the words for a card that is not yours; the kitchen bin's line. Then small fixes and `/finalize`.
 
 ## Owed after the merge
 - ⭐ **The rest of the pack reorg**: [pack-reorg-slate](../../slates/platform/pack-reorg-slate.md) (owner, 2026-12-29: *"I dont wanna forget"*). At `/finalize`: run `./tools/slate-index`, and move the script out of this folder to `tools/`.

@@ -1,6 +1,0 @@
-# What somebody doesn't eat is for whoever is with them (food-and-drink D61). ⚠ `who`
-# is the word that was typed, and never whose it is.
-facts:
-  who: text
-says: "{{ who | cap }} isn't here."
-topic: act.deed

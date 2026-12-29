@@ -29,7 +29,6 @@ const COOK = 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml';
 const BAKE = 'trade-baking/content/trade/baking/cmd/baking/bake.yaml';
 const SEASON = 'platform/content/platform/cmd/crafting/season.yaml';
 const ARRANGE = 'platform/content/platform/cmd/inventory/arrange.yaml';
-const DIET = 'platform/content/platform/cmd/social/people/diet.yaml';
 const viewAt = (view: string): CommandDefinition => CommandDefinition.fromYaml(readFileSync(CONTENT + view, 'utf8'), view);
 
 class Food extends Good {}
@@ -171,23 +170,10 @@ describe('⭐⭐ what the binder makes of a list', () => {
     [BAKE, 'bake flatbread using baking stone, sheet', 'bake flatbread using "baking stone", sheet'],
     [SEASON, 'season stew with 3 pinches of sea salt', 'season stew with 3 pinches of "sea salt"'],
     [ARRANGE, 'arrange table with silver forks, blue plates', 'arrange table with "silver forks", "blue plates"'],
-    [DIET, 'diet add hard cheese', 'diet add "hard cheese"'],
-    [DIET, 'diet add hard cheese, olives', 'diet add "hard cheese", olives'],
   ])('forgotten quotes are offered back: %s %s', (view, line, quoted) => {
     expect(bind(line, view)).toMatchObject({ error: 'shape', quoteLine: quoted });
     // …and the line offered is one that binds.
     expect(bind(quoted, view)).toHaveProperty('model');
-  });
-
-  it('the diet’s are plain words: there an *and* is always a comma', () => {
-    const food = (line: string): unknown => bind(line, DIET).model?.food;
-    expect(food('diet add meat')).toEqual(['meat']);
-    expect(food('diet add meat, milk and eggs')).toEqual(['meat', 'milk', 'eggs']);
-    expect(food('diet add meat,milk')).toEqual(['meat', 'milk']);
-    expect(food('diet remove "hard cheese", olives')).toEqual(['hard cheese', 'olives']);
-    expect(food('diet add "bread and butter" and an egg')).toEqual(['bread and butter', 'egg']);
-    expect(bind('diet add', DIET)).toMatchObject({ error: 'shape' });
-    expect(viewAt(DIET).getHelpText()).toContain('<food>, <food>…');
   });
 
   it('⛔ MQL finds objects: nothing in it knows a food word', () => {

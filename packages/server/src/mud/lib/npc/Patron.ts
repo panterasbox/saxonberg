@@ -15,7 +15,6 @@ import type { MixinConstructor } from '../mixin';
 import type { Posed } from '../character/Posed';
 import type { Fare, PricedOffer } from '../commerce/PricedOffer';
 import type { Flavor } from '../perception/Flavor';
-import type { Dietary } from '../metabolism/Dietary';
 import type { Dining } from '../metabolism/Dining';
 import type { Employed } from '../employment/Employed';
 import type { Palate } from '../metabolism/Palate';
@@ -57,7 +56,7 @@ export interface Serving {
 }
 
 /** A person with a tongue, a seat to hold and a purse: what the buying is done by. */
-type PatronHost = Stuff & Container & Dietary & Dining & Employed & Palate & Posed;
+type PatronHost = Stuff & Container & Dining & Employed & Palate & Posed;
 
 export interface Patron {
   /**
@@ -94,18 +93,17 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     }
 
     /**
-     * ⭐ Is this a whole food somebody made and set out, with some of it left: nobody's,
-     * fresh, and nothing this person says they don't eat? What a hand's own
+     * ⭐ Is this a whole food somebody made and set out, with some of it left: nobody's
+     * and fresh? What a hand's own
      * house has standing about unmade (a wheel, a ham) is its stock.
      */
-    private async wouldHelpItselfTo(thing: Stuff): Promise<boolean> {
+    private wouldHelpItselfTo(thing: Stuff): boolean {
       const self = this as unknown as Stuff;
       if (MixinApi.isOrganism(self) && self.isMadeBody()) return false;
       if (!MixinApi.isPortioned(thing) || thing.getPortions() < 2 || thing.getPortionsLeft() === 0) return false;
       if (!MixinApi.isCrafted(thing) || thing.getMaker() === '') return false;
       if (MixinApi.isChattel(thing) && thing.stampedOwner() !== null) return false;
-      if (MixinApi.isFresh(thing) && thing.getFreshnessBand() !== 'fresh') return false;
-      return !(await this.patron.wouldDecline(thing));
+      return !MixinApi.isFresh(thing) || thing.getFreshnessBand() === 'fresh';
     }
 
     /** ⭐ A whole food standing about where its house works, the kitchen as much as the bar (R25): it costs nothing. */
@@ -117,7 +115,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
         for (const path of new Set([...house.getOperatingLocations(), ...stations])) {
           const place = theOne(path);
           if (!place || !MixinApi.isContainer(place) || place.isThing()) continue;
-          for (const thing of place.getContents()) if (await this.wouldHelpItselfTo(thing)) return thing;
+          for (const thing of place.getContents()) if (this.wouldHelpItselfTo(thing)) return thing;
         }
       }
       return null;
@@ -145,8 +143,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
      * what their palate would like best, and the cheaper of two it likes alike.
      * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
      * no food. ⚠ A thing sold raw, or for a beast, is had only when there is nothing
-     * else; a seasoning is not a meal at all, and what they say they don't eat is
-     * nothing they would have (D61).
+     * else, and a seasoning is not a meal at all.
      */
     private async chooseFare(boards: readonly Stuff[], want: { eaten: boolean }): Promise<Choice | null> {
       const self = this as unknown as Stuff;
@@ -170,10 +167,10 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     /** What `fare` is to a palate, or `null` for what this person would not have. */
     private async offerOf(board: Choice['board'], fare: Fare): Promise<Offer | null> {
       const self = this as unknown as Stuff & Palate;
-      if (fare.kind === 'dish') return this.patron.wouldDeclineDish(fare.recipeId) ? null : { board, fare, dish: fare.recipeId, meal: true };
+      if (fare.kind === 'dish') return { board, fare, dish: fare.recipeId, meal: true };
       const { good } = fare;
       const material = MixinApi.isTangible(good) ? good.getMaterial() : null;
-      if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null) || (await this.patron.wouldDecline(good))) return null;
+      if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null)) return null;
       await self.settleMouthful(good);
       return { board, fare, dish: self.dishOf(good), flavor: tasteOf().flavorOf(good), meal: !material.hasTag('raw') && !material.hasTag('feed') };
     }

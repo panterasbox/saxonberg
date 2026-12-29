@@ -44,7 +44,7 @@ and drive the same dishes twice.
 in one act forgets its liquids; every loaf tastes alike; nothing in a recipe can be a choice; no tomato, onion, garlic, potato,
 rice, bean, mushroom, chili or pepper exists.
 
-**Therefore what is genuinely new here is** the meal, seasoning, arranging a table, saying what you don't eat, taste that comes
+**Therefore what is genuinely new here is** the meal, seasoning, arranging a table, taste that comes
 from upbringing, choices in a recipe, the larder, the kitchen, and the check that every ingredient can really be got.
 
 ## Goals
@@ -81,8 +81,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 
 ## Placement
 
-- **Kernel**: what a dish remembers, how it tastes and feeds, the palate, the meal, recipe choices, seasoning, arranging, what a
-  person doesn't eat. A private copy of the game wants all of them, and no one trade owns them.
+- **Kernel**: what a dish remembers, how it tastes and feeds, the palate, the meal, recipe choices, seasoning, arranging. A private copy of the game wants all of them, and no one trade owns them.
 - **The trades**: each new crop, process and recipe belongs to the trade that makes it. A second kitchen, bar or café needs no
   code.
 - **Settings for a table, sensations and seasonings are rows** any pack can add.
@@ -121,7 +120,6 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | `order "tasting flight"` | four small pours, at the bar | as shipped, new menu line |
 | `season <food> with <seasoning>` | adds a pinch, a spoonful or a splash | **new** |
 | `arrange <table> [for <n>] [as <setting>]` | lays places from what is on hand | **new** ⟡ |
-| `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | what you don't eat, or what someone here has said | **new** |
 
 - ⟡ **`arrange` replaces `set table`** (the owner: *"probably needs to be retought"*). `set` reads as a setting, and `lay` is the
   fisher's. Arranging pieces on a surface to a pattern is one act, so a shop window or an altar can use it later as rows.
@@ -132,7 +130,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 
 | verb | from | without it |
 |---|---|---|
-| `eat`, `season`, `arrange`, `offer`, `diet` | every person has them, anywhere | animals, and Stew for `eat`: *You can't eat.* (shipped) |
+| `eat`, `season`, `arrange`, `offer` | every person has them, anywhere | animals, and Stew for `eat`: *You can't eat.* (shipped) |
 | `cook` | the hearth or stove, as today | as today |
 | `cut` | as today; food needs no tool | — |
 | `order "tasting flight"` | the bar's menu | elsewhere: *There's nowhere to order from here.* (shipped) |
@@ -234,29 +232,6 @@ Iffy takes a mouthful.                 You take a mouthful of the soup.
 | Stew | *"I have no use for it," Stew says. "Thank you."* |
 | an animal | every shipped line, unchanged |
 
-**What you don't eat**
-```
-> diet add meat
-You don't eat meat. Anyone with you can see that.
-> diet
-You don't eat meat or milk.
-> diet Iffy
-Iffy doesn't eat meat.
-> diet remove meat
-You eat meat again.
-```
-
-| when | line |
-|---|---|
-| nothing declared | *You haven't said there's anything you don't eat.* |
-| they have declared nothing | *Iffy hasn't said.* |
-| not in the room | *Iffy isn't here.* |
-| already declared | *You've already said so.* |
-| wasn't declared | *You never said you didn't eat meat.* |
-| an unknown word | taken like any other (R32) |
-
-You may name a kind (*meat, fish, milk, eggs, nuts, wheat, alcohol*) or any one ingredient. Eating it anyway says nothing.
-
 **Taking a portion** ◆
 ```
 > get slice from pizza
@@ -324,11 +299,9 @@ A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the
 | someone logs out in the lounge | *Iffy stretches out on the cushions and drifts off.* |
 | someone logs in there | *Iffy stirs on the cushions and sits up.* |
 
-`diet` is private to the asker: nobody is told you looked.
-
 ### Names
 
-`season` · `arrange` · `diet` · `--quick` · **the settings** *plain · bar · shared · hold* · **the dish** *red pizza*, *red pizza with olives*, *white pizza*, a *slice* · *tasting flight* ·
+`season` · `arrange` · `--quick` · **the settings** *plain · bar · shared · hold* · **the dish** *red pizza*, *red pizza with olives*, *white pizza*, a *slice* · *tasting flight* ·
 **the place** *the kitchen* · **Stew's seat** *cook*. · **the lounge's** *cushions* and *low brass table*. ⚠ *Meal*, *palate* and *upbringing* are never printed. ⟡ *tea* above is an
 example an author adds; it ships in the testbed so `as` has something to choose.
 
@@ -344,7 +317,6 @@ example an author adds; it ships in the testbed so `as` has something to choose.
   laundry at launch. Crumbs and pie do not stay on them; what lands on the table does, until Stew clears it.
 - **A lounge logout or login** reads as dozing off or waking. Elsewhere the lines are unchanged, and so is where you arrive.
 - **Bare `cook`** uses the plain recipe and never spends an optional ingredient.
-- **Nothing is declared** on anybody's diet, NPCs included unless their row says so.
 
 ### Costs and who may
 
@@ -353,7 +325,6 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 - **The new ingredients** go on Market Street at prices the plan sets from their making, only where the pizza or the bar needs
   them: flour, yeast, olive oil, cheese, tomatoes, basil.
 - Anyone may season, cut or eat a dish in reach, as today. Ruining someone else's supper is possible, and people saw you do it.
-- **`diet <person>`**: anyone in the room with them (R3).
 
 ### What happens on its own
 
@@ -381,7 +352,7 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 | **The Empty Chair** | who laid the place · who is gone | a table laid for one more than sits | *leave a place* (new) | loyalty; nothing is announced |
 | **The Bad Meal** (shipped for animals) | cook · the one made ill | where food is served, the norm is a clean kitchen | *provide*, sickened | regard lost; harm is the Harm Act's |
 
-Eating alone, leaving food and breaking your own diet play **nothing**.
+Eating alone and leaving food play **nothing**.
 
 ### The law's notes
 
@@ -401,7 +372,7 @@ An author can write each of these as a row, with no code:
 - **A sensation** a food gives, and how strongly.
 - **A table setting**: its pieces and where each goes.
 - **What a culture grows up eating**, each food citing the condition that explains it.
-- **What an NPC doesn't eat**, and a favorite if the story needs one; otherwise their tastes come from who they are.
+- **An NPC's favorite**, if the story needs one; otherwise their tastes come from who they are.
 - **A place that brings food to other rooms**, as the lounge's kitchen does.
 
 A recipe **never states what its dish tastes like**. An author who names an ingredient nobody can produce is told so before it
@@ -415,7 +386,6 @@ ships.
 | childhood foods | yes | when raised in a built culture | no: an Extra has no past | no | no |
 | tastes learned since | yes | yes, until a restart (R27) | while it exists | as shipped | no |
 | a meal in progress | yes | yes | yes | eats at once, as today | no |
-| what it doesn't eat | yes | by its row | by its row | its species' | no |
 
 ### The examples it ships
 
@@ -460,9 +430,9 @@ and whether it is hot, in words.
 ## Surface decisions
 
 - **R1 · Does sitting make it a meal?** Yes; `--quick` is the way out. *(owner)*
-- **R2 · Does a real allergy harm you?** No, it is only declared. Harming a new player through a trait they never chose is a poor
+- **R2 · Does a real allergy harm you?** No. Harming a new player through a trait they never chose is a poor
   welcome. *(owner)*
-- **R3 · Who can read your diet?** Anyone in the room with you, because the cook may be a friend. *(owner)*
+- **R3 · Who can read your diet?** Anyone in the room with you, because the cook may be a friend. *(owner)* ⛔ *Superseded by R38.*
 - **R4 · Do all the mouth's sensations arrive now?** Yes: chili's heat, cool, dryness, fizz, alcohol's burn, richness, temperature.
   Each changes how every dish is liked, so adding one later retunes everything. *(owner)*
 - **R5 · Does an NPC think better of someone who feeds them well?** Yes, a little, and less each time. *(owner)* · **R5a** Their
@@ -517,15 +487,14 @@ and whether it is hot, in words.
   | `season <food> with <n> pinches of <seasoning>` · `--amount 5g` | how much | *You add three pinches of salt to the stew.* · *You add 5 g of salt to the stew.* |
   | `season <food> with salt and pepper` | several at once | *You add a pinch of salt and a pinch of pepper to the stew.* |
   | `arrange <table> … with <pieces>` | which pieces, before any others | the approved lines |
-  | `diet add meat, milk and eggs` · `diet remove …` | several at once | *You don't eat meat, milk or eggs. Anyone with you can see that.* |
   | `cut <whole> into <n>` | how many portions | *You cut the pizza into six slices.* |
 - **R25 · The open questions, all yes** (owner, 2026-12-27):
   - **Blood**: *The blood runs into the pail.* · *The blood runs out on the ground: you had nothing to catch it in.*
-  - **A diet holds sixteen**: *You've named sixteen already. Take one off first.*
+  - **A diet holds sixteen**: *You've named sixteen already. Take one off first.* ⛔ *Superseded by R38.*
   - **Hungry bar staff** may eat from a pizza standing in the kitchen.
   - **`look pizza`** no longer says who owns it: food the house gives away is not marked as somebody's.
   - **Smell words**: *herbal* → *herbs*, *sour* → *souring*, *green* → *cut leaves*.
-  - `lint:subcommand-words` stands at 71, for `diet remove`.
+  - `lint:subcommand-words` stands at 71, for `diet remove`. ⛔ *Superseded by R38; it fell with it.*
 - **R26 · A count means that many** (owner, 2026-12-27): `eat 3 olives` eats three, `cook pizza with 3 olives` puts three on. Also approved: *"florb" is not
   an amount — say it like `5g` or `100ml`.* · *The fork isn't clean.*
 - **R27 · No collection for what NPCs learn to like** (owner, at review, 2026-12-28; reverses R5a's *kept over a restart*). An NPC's tastes are born,
@@ -538,12 +507,13 @@ and whether it is hot, in words.
   the bar.*
 - **R30 · Hunger and thirst kill as slowly as they were designed to** (owner, 2026-12-28): twenty-one game days without food, sixty-one game hours without water. The condition still worsens hour by hour.
 - **R31 · The staff's pie** (owner, 2026-12-28): Stew leaves one on the kitchen counter once a game day, whoever is in the lounge, free to the house's own. If the last is still good he bakes no second; a lounge room comes first. Nothing new is said.
-- **R32 · Any word is a food you may say you don't eat** (owner, 2026-12-28): `diet add carrot` is taken whether or not the game has met a carrot, and *There's no food called …* is gone.
+- **R32 · Any word is a food you may say you don't eat** (owner, 2026-12-28): `diet add carrot` is taken whether or not the game has met a carrot, and *There's no food called …* is gone. ⛔ *Superseded by R38.*
 - **R33 · A card that is not yours says so** (owner, 2026-12-28): *That card doesn't draw on an account you can spend from.*, whatever is behind it, and before anything is made.
 - **R34 · The kitchen's bin** (owner, 2026-12-28): *You throw a loaf of bread in the bin.*, and no word of a field. A yard's midden keeps its own line.
 - **R35 · Garlic keeps** (owner, 2026-12-29: *"well we should fix the garlic shouldn't we?"*): a raw bulb, tuber or root is a plant's own winter store. A head of garlic or an onion keeps about a season on a shelf, a potato two months, a carrot about a week.
 - **R36 · The bar's oregano is dried** (owner, 2026-12-29): the greengrocer's bag holds dried bunches, at the price the fresh was.
 - **R37 · No waterskin on Market Street** (owner, 2026-12-29): the street serves the bar and the lounge and nothing else. The test world's general store has always sold one.
+- **R38 · No `diet` command** (owner, 2026-12-29: *"yes take the diet command out"*). Tastes are the palate's, and what a body can eat is its species'; nothing used the rest. A build with a use for it can bring it back from git. Supersedes R3, R32 and the sixteen foods of R25.
 
 ## Lens pass
 
@@ -558,8 +528,7 @@ and whether it is hot, in words.
    once anyone can buy supper. *Invariant.*
 6. **Economy** — demand is hunger and thirst, which were there first. It adds work for growers, millers, dairies, potters and
    whoever washes up. Free pizza is a cost the bar pays. *Title, for the pizza.*
-7. **Governance** — a house sets its own table's customs; the engine never blocks a mouth. A person's diet is theirs to state and
-   withdraw. *Grain.*
+7. **Governance** — a house sets its own table's customs; the engine never blocks a mouth. *Grain.*
 
 ## The drive
 
@@ -596,13 +565,13 @@ and whether it is hot, in words.
 | 27 | `arrange table for 4`; short of pieces; `as tea`; unknown setting; then two people eat at it and the dishes need washing | instant | player |
 | 28 | Three people eat from one platter on the ground by a campfire; one with filthy hands: illness can follow | short | staged |
 | 29 | `offer soup` to a player (yes, no, silence), a full person, a sleeper, Stew and a cat: each line, the cat's unchanged | instant | player |
-| 30 | `diet add`, list, read another's, remove; read someone in another room: refused; eat it anyway: nothing is said | instant | player |
+| 30 | removed (R38) | | |
 | 31 | Fill a waterskin from the testbed's dirty river, drink: ill later; boiled: not. Hard work in heat, then salted broth: recovers better than on water | short | staged |
 | 32 | Two lounge rooms with people and no pie, one empty room: Stew bakes, walks one to each occupied room and none to the empty one, and the pies differ; four people eat from one, and one takes a slice next door; the restroom is still clean. Out of flour: no pie comes; restocked: it does | short | staged |
 | 33 | `look` in the kitchen by its own light, day and night; the back door stays barred | instant | player |
 | 34 | The lounge, day and night, in the first room and one that opened later: `look`, `look cushions`, `look table`; sit on the floor and eat a slice as a meal | instant | player |
 | 35 | A second player watches you sign out and in again: dozing off, then waking. After a staged night away: *You slept all right.*; in a clean bed, *You slept well.* | short | staged |
-| 36 | **Restart.** A half-eaten pie, a seasoned stew's taste, a pickle's age, your tastes, Tolla's tastes, your diet and a laid table are all as they were; nobody is stuck mid-meal | short | player |
+| 36 | **Restart.** A half-eaten pie, a seasoned stew's taste, a pickle's age, your tastes, Tolla's tastes and a laid table are all as they were; nobody is stuck mid-meal | short | player |
 
 ### Soak drive
 

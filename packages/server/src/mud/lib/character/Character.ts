@@ -58,7 +58,6 @@ import { HidingMixin } from '../concealment/Hiding';
 import type { FieldMeta } from '../mixin';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Stuff } from '../stuff/Stuff';
-import { DietaryMixin } from '../metabolism/Dietary';
 import { DiningMixin } from '../metabolism/Dining';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
@@ -131,8 +130,6 @@ const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
 //   (`arrivalFor`). It composes only on the classes that carry.
 // - DiningMixin (food-and-drink D46) is a person at a meal: it wraps
 //   `Creature`'s `EatingMixin`, so an animal eats where it stands.
-// - DietaryMixin (food-and-drink D61) is what a person says they don't eat; an
-//   animal's diet is its species'.
 // The stack is in the canonical mixin order (cms D18): no two of these
 // layers define one member, so where each sits is the order's, not a
 // choice.
@@ -148,14 +145,12 @@ const CharacterBase = VocalMixin(
                   GenderedMixin(
                     EmployedMixin(
                       DiningMixin(
-                        DietaryMixin(
-                          CommandGiverMixin(
-                            CasterMixin(
-                              CarryingMixin(
-                                BeliefStoreMixin(
-                                  AdvancementMixin(
-                                    AcquaintanceMixin(Actor),
-                                  ),
+                        CommandGiverMixin(
+                          CasterMixin(
+                            CarryingMixin(
+                              BeliefStoreMixin(
+                                AdvancementMixin(
+                                  AcquaintanceMixin(Actor),
                                 ),
                               ),
                             ),

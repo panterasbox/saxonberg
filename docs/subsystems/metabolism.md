@@ -171,23 +171,6 @@ there, and `provide` from whoever's food it was ([narrative.md](./narrative.md))
 (`Palate.rememberFondly`). Left, or eaten alone, it raises nothing. ⭐ The one that may be raised for somebody alone is `leave-place`:
 whoever laid the table (`arrange`, `DiningMixin.hasLaid`, runtime) for exactly one more than sat down to it, and ate there.
 
-### ⭐ What a person says they don't eat
-
-`DietaryMixin` (`lib/metabolism/Dietary.ts`, on `Character`; food-and-drink D61) keeps `declines`: words a person said (`diet add meat`)
-or a row states. It blocks no mouth and eating the thing says nothing. An animal's diet is its species' and unrelated.
-
-- **A word** is one of seven kinds, each a set of material tags (meat · fish · milk · eggs · nuts · wheat · alcohol), or a food by its
-  name, the last word of that, a keyword its row files it under as a tag (*olives*, *cheese*, *pork*), or what a recipe asks for it as
-  (*fruit*). ⛔ The word is kept as typed and compared with a dish's parts when a dish is read; nothing looks it up, so
-  any word is taken (R32). A kind is true of a dish by what
-  went into it (`Palate.partsOf`): lard is meat, a rice loaf is not wheat, a loaf nobody recorded is.
-- ⛔ **Who may read it**: `declaredTo(asker)` answers the declarer, or a person in the same place asking for themself, and throws for
-  anybody else, never an empty answer. The road to it is the asker's own `dietOf(person)`, which only the one acting may call; so are
-  `declare` and `withdraw`. `wouldDecline` is the person's own to ask, or it could be read a food at a time. Nobody is told, nothing is
-  witnessed, and the refusal carries the typed word alone. The field is `spoiler: 2` by value and by name.
-- **An `NPC`** passes over what it declines: in `Patron.chooseFare` (a good by its parts; a dish by what the plain recipe asks for, by
-  its word and by any food in memory that would fill it) and in `wouldTake`, hungry or not.
-
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.
 Both accept an optional **`BulkPayload`** (a derived blend's

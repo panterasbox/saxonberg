@@ -1061,7 +1061,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
         liked.push(likingOf(text));
       }
       read.push(liked);
-      for (const page of ['look me', 'assess me', 'inventory', 'chronicle', 'diet']) pages.push((await say(s, page)).text);
+      for (const page of ['look me', 'assess me', 'inventory', 'chronicle']) pages.push((await say(s, page)).text);
       await leaves(s);
     }
     log('19 what each made of the four', JSON.stringify(read));
@@ -1469,40 +1469,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await leaves(plaza);
   }, 900_000);
 
-  it('step 30 [player] · what you don’t eat: said, read by who is in the room, taken back, and eaten all the same', async () => {
-    const s = await person('diet', CAFE);
-    const other = await person('asker', CAFE);
-    const me = await idOf(s);
-    says((await say(s, 'diet')).text, "You haven't said there's anything you don't eat.");
-    says((await say(other, `diet #${me}`)).text, "{who} hasn't said.");
-    says((await say(s, 'diet add meat')).text, "You don't eat meat. Anyone with you can see that.");
-    says((await say(s, 'diet add meat')).text, "You've already said so.");
-    says((await say(s, 'diet add milk')).text, "You don't eat milk. Anyone with you can see that.");
-    says((await say(s, 'diet')).text, "You don't eat meat or milk.");
-    says((await say(s, 'diet remove fish')).text, "You never said you didn't eat fish.");
-    // Any word is taken, whether or not the game has met it.
-    says((await say(s, 'diet add carrot')).text, "You don't eat carrot. Anyone with you can see that.");
-    says((await say(s, 'diet remove carrot')).text, 'You eat carrot again.');
-    says((await say(s, 'diet remove milk')).text, 'You eat milk again.');
-    const asked = await seen(s, other, `diet #${me}`);
-    says(asked.text, "{who} doesn't eat meat.");
-    // Nobody is told you looked.
-    never(asked.peer, /diet|eat|looks/i, 'A human reads what you eat.');
-    const bowl = await bowlOfStew(s);
-    const ate = await seen(other, s, `eat #${bowl} --quick`);
-    says(ate.text, 'You eat a thick brown stew of roots and meat with ');
-    for (const told of [ate.text, ate.peer]) never(told, /don't eat|doesn't eat|diet|said/i, "You said you don't eat meat.");
-    expectOk((await say(other, 'go northwest')).r);
-    says((await say(other, `diet ${s.handle}`)).text, "isn't here.");
-    says((await say(s, 'diet remove meat')).text, 'You eat meat again.');
-    // Several at once, and sixteen in all.
-    says((await say(s, 'diet add meat, milk and eggs')).text, "You don't eat meat, milk or eggs. Anyone with you can see that.");
-    says((await say(s, 'diet remove milk and eggs')).text, 'You eat milk and eggs again.');
-    says((await say(s, 'diet add tomatoes and potatoes')).text, "You don't eat tomatoes or potatoes. Anyone with you can see that.");
-    expectOk((await say(s, 'diet add fish, nuts, wheat, alcohol, olives, sugar, lard, cabbage, honey, salt, butter, basil and mushroom')).r);
-    says((await say(s, 'diet add onion')).text, "You've named sixteen already. Take one off first.");
-    await leaves(s, other);
-  }, 600_000);
+  // 30: removed (R38).
 
   it('step 28 [staged] · three eat off one platter by a fire, one of them with filthy hands: somebody is ill by morning', async () => {
     const eaters = [await person('camp-a', YARD), await person('camp-b', YARD), await person('camp-c', YARD)];
@@ -1843,7 +1810,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
 
   // ── last, because it takes the world down ──────────────────────────────────
 
-  it('step 36 [player] · restarted: a half-eaten pie, a salted stew, a pickle, tastes, a diet and a laid table are as they were, and nobody is mid-meal', async () => {
+  it('step 36 [player] · restarted: a half-eaten pie, a salted stew, a pickle, tastes and a laid table are as they were, and nobody is mid-meal', async () => {
     const handle = uniqueHandle('food-keeper');
     const s = await Session.open(handle, { startLocation: COOKHOUSE, committees: [TESTBED] });
     opened.push(s);
@@ -1862,7 +1829,6 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const cheese = await put(s, `${DAIRY}wheel`, { keywords: [`cheese${own}`] });
     expectOk((await say(s, `testharness palate-stage me #${cheese} 60 over 28d`)).r);
     expectOk((await say(s, `testharness palate-stage ${TOLLA} #${cheese} 4 over 7d`)).r);
-    says((await say(s, 'diet add milk')).text, "You don't eat milk. Anyone with you can see that.");
     for (const row of [`${W}plated-dish`, '/stuff/thing/cutlery/table-fork', '/stuff/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) {
       for (let i = 0; i < 2; i++) await put(s, row);
     }
@@ -1878,7 +1844,6 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       stew: tongue((await say(x, `taste bowl${own}`)).text),
       pickle: tongue((await say(x, `taste jar${own}`)).text),
       cheese: tongue((await say(x, `taste cheese${own}`)).text),
-      diet: (await say(x, 'diet')).text,
       table: (await say(x, 'arrange table for 2')).text,
     });
     const kept = async (x: Session): Promise<unknown> => [

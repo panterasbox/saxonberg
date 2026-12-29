@@ -139,7 +139,6 @@ import type { LoadBearing } from '../lib/encumbrance/LoadBearing';
 import type { Metabolic } from '../lib/metabolism/Metabolic';
 import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
-import type { Dietary } from '../lib/metabolism/Dietary';
 import type { Dining } from '../lib/metabolism/Dining';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
@@ -1835,12 +1834,6 @@ export class MixinApi {
   @CallSecurity(SecurityPolicies.Public)
   public static isDining(obj: Stuff): obj is Stuff & Dining {
     return this.hasMixin(obj, Mixins.Dining);
-  }
-
-  /** ⭐ A person, who may say what they don't eat (`DietaryMixin`). */
-  @CallSecurity(SecurityPolicies.Public)
-  public static isDietary(obj: Stuff): obj is Stuff & Dietary {
-    return this.hasMixin(obj, Mixins.Dietary);
   }
 
   public static isMetabolic(obj: Stuff): obj is Stuff & Metabolic {

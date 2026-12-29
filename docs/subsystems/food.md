@@ -90,12 +90,6 @@ or with `--quick`, it goes down at once. The two feed exactly alike, so nobody l
 finished in company is remembered more fondly, and is what the table's tropes read. See [metabolism § A
 meal](./metabolism.md#a-meal) and [narrative](./narrative.md).
 
-## Diet
-
-`diet` keeps what a person says they don't eat. Somebody in the same place may ask; nobody else is answered. It stops no
-mouth. An authored person passes over what they decline. Several may be named at once, and sixteen in all. See [metabolism § What a person says they don't
-eat](./metabolism.md#what-a-person-says-they-dont-eat).
-
 ## Settings
 
 `arrange` lays a table to a pattern, any pieces somebody names (`with "silver forks"`) before the rest: a `place-setting` document, chosen by name, by the house's rule or plain. A laid
