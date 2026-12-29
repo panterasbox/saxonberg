@@ -95,6 +95,12 @@ async function fileBill(page: Page, title: string): Promise<string> {
   return /Filed bill (\d+)/.exec(await say(page, `bill file ${at[2]!}`, /Filed bill \d+/))![1]!;
 }
 
+/** Keep `handle` as a friend, once their introduction has arrived: before it, their name finds nobody. */
+async function befriend(page: Page, handle: string): Promise<void> {
+  await expect(page.getByTestId('terminal').first()).toContainText(`introduces themselves as ${handle}`, { timeout: 20_000 });
+  await say(page, `contacts add ${handle} friends`, /Added .* to your friends list/);
+}
+
 async function person(browser: Browser, prefix: string, over: Parameters<typeof mintSession>[0] = {}, contextOptions = {}): ReturnType<typeof enterPerson> {
   return enterPerson(browser, uniqueHandle(prefix), over, contextOptions);
 }
@@ -124,8 +130,8 @@ test.describe('how the game reaches you, in a browser', () => {
         await runCommand(p.page, 'introduce');
         await say(p.page, 'chat join help', /Tuned in|already/i);
       }
-      await say(a.page, `contacts add ${b.handle} friends`, /friends/);
-      await say(b.page, `contacts add ${a.handle} friends`, /friends/);
+      await befriend(a.page, b.handle);
+      await befriend(b.page, a.handle);
       await say(a.page, 'chat help hello from a', /hello from a/);
       await say(b.page, 'chat help hello from b', /hello from b/);
       await snap(a.page, '01-nothing-yet');
@@ -295,7 +301,7 @@ test.describe('how the game reaches you, in a browser', () => {
     const b = await person(browser, 'inbox-friend');
     try {
       for (const p of [host, b]) await runCommand(p.page, 'introduce');
-      await say(b.page, `contacts add ${host.handle} friends`, /friends/);
+      await befriend(b.page, host.handle);
       await say(host.page, 'notify level messages quiet', /waits in your notifications/);
       await say(b.page, `dm ${host.handle} the vault opens at nine`, /the vault opens at nine/);
       await expect(host.page.getByTestId('bell-count')).toHaveText('1', { timeout: 10_000 });
@@ -328,8 +334,7 @@ test.describe('how the game reaches you, in a browser', () => {
     const phone = await person(browser, 'inbox-phone', {}, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {
       for (const p of [phone, b]) await runCommand(p.page, 'introduce');
-      await b.page.waitForTimeout(1_500);
-      await say(b.page, `contacts add ${phone.handle} friends`, /friends/);
+      await befriend(b.page, phone.handle);
       await runCommand(phone.page, 'notify level messages quiet');
       await phone.page.waitForTimeout(1_000);
       await say(b.page, `dm ${phone.handle} you coming tonight?`, /you coming tonight/);

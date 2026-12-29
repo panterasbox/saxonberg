@@ -1162,3 +1162,6 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 - **2026-12-29, two older drives compared with master** (the soak lane, 3eebf88845, a fresh database each): `moderation-go-live.dirty` step 12 is
   red there too, a bare `wave`; the step types `;wave` here now. `economic-bootstrap.dirty` step 2 times out there too; sweep-2 carries its repair,
   so the file is left to them, and its estate step (10) has not run on this branch.
+- **2026-12-29, after the review rounds** (4ecf863c0f: LogMixin gone, the reboot's lines at `fatal`), on a fresh world: the whole
+  `inbox.dirty` **37 of 37**, 24 min at load 15. The walk 2 of 3: the phone station added a contact before their introduction had arrived, so its
+  `dm` was refused. The test's own race, in three places; it waits for the introduction now, and is owed a run after the master merge.
