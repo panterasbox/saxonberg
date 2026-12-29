@@ -196,10 +196,10 @@ packages/server/src/mud/platform/idea/Login.ts#Login 2
 packages/server/src/mud/platform/idea/modalities/SmellModality.ts#SmellModality 2
 packages/server/src/mud/platform/idea/modalities/VisionModality.ts#VisionModality 2
 packages/server/src/mud/platform/idea/registry/AccessRegistry.ts#AccessRegistry 2
-packages/server/src/mud/platform/idea/registry/KeptRegistry.ts#KeptRegistry 2
 packages/server/src/mud/platform/idea/registry/ModerationRegistry.ts#ModerationRegistry 10
 packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts#MqlSubscriptionRegistry 2
 packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts#InteractiveReactionSink 2
+packages/server/src/mud/platform/idea/registry/TrackedRegistry.ts#TrackedRegistry 2
 packages/server/src/mud/platform/idea/registry/WikiRegistry.ts#WikiRegistry 2
 packages/server/src/mud/platform/idea/species/BodyPlan.ts#BodyPlan 4
 packages/server/src/mud/platform/idea/species/Clade.ts#Clade 2
