@@ -877,21 +877,6 @@ export default class LocationGraphRegistry extends Idea {
     return PlaceNode.find<PlaceNode>({ crossesZone: true });
   }
 
-  @CallSecurity(NavigationLogicOnly)
-  public async edgesIntoUnpublished(): Promise<PlaceNode[]> {
-    await this.ensureWarm();
-    const all = await this.allNodes();
-    const byIdentity = new Map(all.map((n) => [n.identity, n]));
-    return all.filter(
-      (n) =>
-        n.published &&
-        n.edges.some((e) => {
-          const far = e.to ? byIdentity.get(e.to) : undefined;
-          return far !== undefined && !far.published;
-        }),
-    );
-  }
-
   /** Run the shared invariants over the projected nodes. */
   @CallSecurity(NavigationLogicOnly)
   public async checkGraph(scope?: string): Promise<GraphFinding[]> {

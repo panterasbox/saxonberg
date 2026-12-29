@@ -82,6 +82,11 @@ say yes opened every account, and its `writers` raised a balance.
 | `index` | `lib/collections/KeptIndex` | members under keys, with the reverse map (a set is one key, `''`; a count is a bucket's size) |
 | `values` | `lib/persistence/WarmedIndex` (reused) | one value per key, replaced atomically |
 
+⭐ **Names are not a keeper either.** What a player names a thing out of is a
+`NameIndex` (`lib/collections/NameIndex`) its catalogue holds: members by the
+letters their words begin with, handed to `GrammarApi.nameAmong`
+([mql.md](./mql.md)).
+
 ⭐ **A schedule is not a keeper** (sweep-2 K12, K13). What is due next is a
 heap — `lib/collections/KeptDeadlines`: `earliest`, `due(now)`, which walks
 only what is due — and the registry that owns the entries holds it itself:
@@ -273,8 +278,11 @@ under 10 % is real): move +3.4 % / +4.1 %, create −4.2 % / +6.1 %, sync create
 ## Guards
 
 - `lint:set-scans` — a whole-set read passes only inside a declaration's
-  `rebuild` or with an allowlist line; and (D5) every writer of a field a derived
-  declaration reads calls `KeptApi.touch(this)`. No allowlist for the D5 half.
+  `rebuild` or with an allowlist line, and `KeptApi.members(X)` with no key is
+  one: the whole of a keeper costs what the scan it replaced cost. And (D5)
+  every writer of a field a derived declaration reads calls
+  `KeptApi.touch(this)` AFTER the write and on every road the write is on, in
+  the class or in one that stands on it. No allowlist for the D5 half.
 - `lint:logic-state` (G8) — no state on a logic singleton or an Api: the
   storage is on `KeptRegistry` because of it.
 

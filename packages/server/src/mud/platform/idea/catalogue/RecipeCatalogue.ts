@@ -26,7 +26,8 @@ import { CommandApi } from '../../../api/command';
 import type { CarvePlan, CarveRefusal, CarveRequest } from '../../../lib/craft/Carvable';
 import { CraftingApi } from '../../../api/crafting';
 import { MixinApi } from '../../../api/mixin';
-import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import type { NameAnswer } from '../../../api/grammar';
+import { NameIndex } from '../../../lib/collections/NameIndex';
 import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -112,6 +113,9 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   /** recipeId → Recipe. `null` = not yet warmed. */
   private cache: Map<string, Recipe> | null = null;
 
+  /** The same recipes, by the words they answer to; loaded with {@link cache}. */
+  private named = new NameIndex<Recipe>((a, b) => a.getRecipeId().localeCompare(b.getRecipeId()));
+
   /**
    * outputTemplate → recipeId, the first by id when several recipes make
    * one row (repair D1). Built in `warm`, never a scan at the read.
@@ -120,6 +124,9 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
   /** recipeId → where it stands among them all (the tiebreak everything shares). */
   private rank: Map<string, number> = new Map();
+
+  /** Discipline → the recipes of that trade, in the catalogue's order. */
+  private byDiscipline: Map<string, Recipe[]> = new Map();
 
   /** Document path → word. */
   private byPath: Map<string, string> = new Map();
@@ -162,19 +169,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   public recipeNamed(text: string, among?: (recipe: Recipe) => boolean): NameAnswer<Recipe> {
     this.ensureCache();
     this.refuseBroken(text.trim());
-    const pool = [...this.cache!.values()]
-      .filter((r) => among === undefined || among(r))
-      .sort((a, b) => a.getRecipeId().localeCompare(b.getRecipeId()));
-    return GrammarApi.nameAmong(
-      text,
-      pool.map((r) => ({
-        value: r,
-        keywords: [r.getRecipeId(), r.getName(), ...r.getKeywords()]
-          .filter((k) => k !== '')
-          .map((k) => k.toLowerCase()),
-        title: r.getName() || r.getRecipeId(),
-      })),
-    );
+    return this.named.named(text, among);
   }
 
   /**
@@ -214,6 +209,12 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   public recipesTaking(categories: readonly string[]): Recipe[] {
     this.ensureCache();
     return this.inOrder(new Set(categories.flatMap((c) => [...KeptApi.members(RecipeCatalogue.BY_INPUT, c)])));
+  }
+
+  /** The recipes of one trade, in the catalogue's order: what a room of that trade is asked to answer. */
+  public recipesOf(discipline: string): readonly Recipe[] {
+    this.ensureCache();
+    return this.byDiscipline.get(discipline) ?? [];
   }
 
   /** Recipes by id, as the catalogue lists them. */
@@ -333,7 +334,9 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
    */
   public invalidateCache(): void {
     this.cache = null;
+    this.named.replaceWith([]);
     this.byOutput = new Map();
+    this.byDiscipline = new Map();
     this.byPath = new Map();
     this.broken = new Map();
   }
@@ -377,6 +380,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     const cache = new Map<string, Recipe>();
     const byOutput = new Map<string, string>();
     const byPath = new Map<string, string>();
+    const byDiscipline = new Map<string, Recipe[]>();
     for (const recipe of recipes) {
       const id = recipe.getRecipeId();
       if (!id) continue;
@@ -389,9 +393,24 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
       const prior = out ? byOutput.get(out) : undefined;
       if (out && (prior === undefined || id < prior)) byOutput.set(out, id);
     }
+    for (const recipe of cache.values()) {
+      const trade = byDiscipline.get(recipe.getDiscipline()) ?? [];
+      trade.push(recipe);
+      byDiscipline.set(recipe.getDiscipline(), trade);
+    }
     this.cache = cache;
+    this.named.replaceWith(
+      [...cache.values()].map((r) => ({
+        value: r,
+        keywords: [r.getRecipeId(), r.getName(), ...r.getKeywords()]
+          .filter((k) => k !== '')
+          .map((k) => k.toLowerCase()),
+        title: r.getName() || r.getRecipeId(),
+      })),
+    );
     this.broken = broken;
     this.byOutput = byOutput;
+    this.byDiscipline = byDiscipline;
     this.byPath = byPath;
     this.rank = new Map([...cache.keys()].map((id, n) => [id, n]));
     this.keepIndexes(recipes);

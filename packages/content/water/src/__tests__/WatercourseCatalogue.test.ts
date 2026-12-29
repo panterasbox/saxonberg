@@ -276,7 +276,7 @@ describe('⚠ the parse refuses a world water cannot run downhill in', () => {
     fragment: string,
   ): Promise<void> => {
     installCourses(specs);
-    await expect(catalogue().allReaches()).rejects.toThrow(fragment);
+    await expect(catalogue().reachOf('any:reach')).rejects.toThrow(fragment);
   };
 
   it('a mouth above its source fails, NAMING both control points', async () => {
@@ -377,8 +377,8 @@ describe('⚠ the parse refuses a world water cannot run downhill in', () => {
       { key: 'bad', basin: 'bad', nodes: [{ name: 'a' }, { name: 'b', elevation: 0 }] },
     ]);
     const c = catalogue();
-    await expect(c.allReaches()).rejects.toThrow('authors no elevation');
-    await expect(c.allReaches()).rejects.toThrow('authors no elevation');
+    await expect(c.reachOf('bad:a')).rejects.toThrow('authors no elevation');
+    await expect(c.reachOf('bad:a')).rejects.toThrow('authors no elevation');
   });
 });
 
@@ -386,26 +386,27 @@ describe('the catalogue is lazy, never warmed', () => {
   it('the FIRST read loads it — there is no warm step to forget', async () => {
     installCourses([KESTREL]);
     const c = catalogue();
-    expect(await c.allReaches()).toHaveLength(5);
+    expect(await c.reachesOf('kestrel')).toHaveLength(5);
   });
 
   it('⭐ the rows are kept: a watercourse row written recompiles the drainage (sweep-2)', async () => {
     installCourses([KESTREL]);
     const c = catalogue();
-    expect(await c.allReaches()).toHaveLength(5);
+    expect(await c.reachesOf('kestrel')).toHaveLength(5);
     installCourses([
       KESTREL,
       { key: 'mirror', basin: 'mirror', nodes: [{ name: 'lake', elevation: 700 }] },
     ]);
-    expect(await c.allReaches()).toHaveLength(5); // nobody said: the kept rows stand
+    expect(await c.reachesOf('mirror')).toEqual([]); // nobody said: the kept rows stand
     // `invalidateCache` (HMR, a test world's staging) recompiles the SAME rows.
     c.invalidateCache();
-    expect(await c.allReaches()).toHaveLength(5);
+    expect(await c.reachesOf('mirror')).toEqual([]);
     // The template write funnel reports the row: the next read reads the rows again.
     asModule('/platform/idea/hooks/DomainHook', () =>
       KeptApi.rowWritten(`${WATERCOURSE_PATH_PREFIX}/mirror`),
     );
-    expect(await c.allReaches()).toHaveLength(6);
+    expect(await c.reachesOf('mirror')).toHaveLength(1);
+    expect(await c.reachesOf('kestrel')).toHaveLength(5);
   });
 });
 

@@ -1464,7 +1464,7 @@ async function endEmploymentImpl(
     else if (wage?.ok && wage.paidMinor > 0) {
       MessageApi.scene(actor)
         .topic('act.deed')
-        .toSelf(Mml.compose`You clock off at ${house.label()}. ${(actor as EmployedActor).wageLine(settledAs(wage))}`)
+        .toSelf(Mml.compose`You clock off at ${house.label()}. ${wageLineImpl(settledAs(wage))}`)
         .send();
     }
   }
@@ -1498,6 +1498,14 @@ async function endEmploymentImpl(
 function settledAs(wage: WagePayment | null): { paidInCoinMinor?: number; settledMinor?: number } {
   if (!wage?.ok || wage.paidMinor <= 0) return {};
   return wage.inCoin ? { paidInCoinMinor: wage.paidMinor } : { settledMinor: wage.paidMinor };
+}
+
+/** What a settled wage did, in words; empty when nothing settled. */
+function wageLineImpl(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+  if (wage.paidInCoinMinor !== undefined) {
+    return `Your wage, ${Money.of(wage.paidInCoinMinor, BankingApi.compactCurrency()).renderSign()}, is paid to you in coin.`;
+  }
+  return wage.settledMinor !== undefined ? 'The wage settles to your account — `bank` reads it.' : '';
 }
 
 /**
@@ -5169,6 +5177,12 @@ export class EmploymentLogic extends ApiLogic {
     amountMinor: number,
   ): Promise<RemittanceSplit[]> {
     return flowSplitsForImpl(business, amountMinor);
+  }
+
+  /** See {@link EmploymentApi.wageLine}. */
+  @CallSecurity(EmploymentApiCallers)
+  public wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+    return wageLineImpl(wage);
   }
 
   /** See {@link EmploymentApi.payHouseWage}. */

@@ -188,8 +188,8 @@ async function writeReleaseImpl(
  * refusal into a downgrade. The per-publisher check in `publishImpl`
  * stays authoritative.
  *
- * Publishers are enumerated viewer-blind over the `PublisherMixin`
- * marker (the `allBusinesses` precedent) — whether you hold a job is not
+ * The houses asked are the ones the person's own records name and the ones
+ * whose roster names them, read as the world: whether you hold a job is not
  * a question about what you can see.
  */
 function holdsAnyPublishingPositionImpl(principal: Stuff | null): boolean {

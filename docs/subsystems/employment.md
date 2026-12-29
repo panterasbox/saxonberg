@@ -1750,7 +1750,7 @@ plan. Notable design→implementation shifts:
 > Businesses.
 - **2026-11-28 — the agents pass** (MR !695): a seat carries `duties`, `kit` and `coveredBy`; `NPC.reconcileSeats` is the one join; 57 people's job work and 22 job garments moved from their rows to 46 houses' seats; the lounge's keeper seat became the head-bartender seat and Dave's hiring branch went.
 
-## ⭐ The employee roster — a memo, never a warm
+## ⭐ The employee roster — kept by the worker
 
 *Who works at this organization* used to be answered by reading **every
 object in the world** and asking each one whether it held a record here.
@@ -1758,37 +1758,31 @@ It ran on the two hottest money paths — `holdersOf` (every position read)
 and `flowSplitsFor` (every revenue moment) — so the cost was the size of
 the realm multiplied by how often anybody got paid.
 
-`EmploymentLogic` keeps `organizationPath → the durable identities of
-everyone with a record there`, and `EmploymentApi.employeesOf(path)` is
-the read. Four properties, each load-bearing:
+`EmploymentLogic.ROSTER` is a keeper on the
+[kept-collection layer](./kept-collections.md): identities by the
+organization they hold a record at, and by the seat they hold now
+(`<organization>#<position>`). `EmploymentApi.employeesOf(path)` is the
+read. What is load-bearing about it:
 
 - **Terminal records stay in.** An exit has to be *visible* for
   `holdersByPosition` to suppress the matching authored roster entry, so
   the contract is *everyone with a record*, not *everyone employed*.
-- **Filled lazily, and ALL AT ONCE.** One enumeration fills every
-  organization's set and flips a `rostersFilled` flag, so a second
-  organization's first read costs nothing — and an organization absent
-  from the map afterwards genuinely has nobody, which an empty set alone
-  could not distinguish from a miss.
-- **Never warmed.** Nothing at boot is responsible for it; a logic
-  reload costs one re-derivation. (A roster nothing warms reading empty
-  forever is a mistake this codebase has made three times.)
-- **Maintained by a witness, and safe when stale.** `EmployedMixin`'s
-  `employments` is an **accessor pair**, so every write lands on the
-  setter — a hire, an exit, the Hydrator's bracket-assign, the
-  persistence spine's restore. Nothing is ever removed: a leftover entry
-  resolves to no record and every reader skips it.
+- **It is a relation.** Somebody who is not loaded has not left: their entry
+  stands while their record does. ⚠ A restart forgets the unloaded, and so
+  does the nightly wipe (`KeptApi.recordsTaken`), because the rebuild reads
+  the bodies that are here; a reader that must be right about somebody asks
+  the live body.
+- **Kept by its writers.** `EmployedMixin`'s `employments` is an accessor
+  pair, so every write lands on the setter — a hire, an exit, the applier's
+  bracket-assign, the persistence spine's restore — and the setter reports
+  the worker (`KeptApi.touch(this)`), as every write of the records does.
+  `_noteEmploymentChange()` is the witness beside it, for whoever stands on
+  the mixin (an NPC reconciles its seats).
 
-⚠ **The setter calls a METHOD (`_noteEmploymentChange`), not the logic
-directly.** The witness is gated on *the actor writing its own
-relationship*, and an accessor is not a dispatched frame — a bare call
-out of the setter is attributed to whoever did the assigning (a test,
-the Hydrator) and denied.
-
-Businesses are found the same way: `businessByLocation` and
-`businessByProprietor`, filled by the one enumeration that fills the
-business cache, with today's rebuild-and-retry on a miss for a business
-that post-dates the memo.
+Houses are found the same way: `EmploymentLogic.BUSINESSES` keeps every
+Business by where it operates and by who proprietors it, and
+`ORGANIZATIONS` by the letters of its name and by the people its roster
+names (`hand:<path>`).
 
 ## Blood-economy build — a Business may publish; a fixture-operated house
 

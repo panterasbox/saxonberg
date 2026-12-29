@@ -346,12 +346,6 @@ export interface Employed {
    * `null` when there was none, or when another ask is settling it.
    */
   leaveShift(organizationPath: string, there?: boolean): Promise<WagePayment | null>;
-  /**
-   * ⭐ What a wage DID, said to the worker (money-sweep Q2): paid in coin into
-   * their hands, landed in their account, or nothing settled (empty) — never
-   * "settles" when it didn't.
-   */
-  wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string;
   buysFor(): Promise<BusinessStuff[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
   shiftState(): 'on-shift' | 'off-shift';
@@ -989,14 +983,6 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       const houses = new Set([...this.leaving.keys(), ...open.map((e) => e.organizationPath)]);
       // A wage that did not settle was logged where it failed; the body goes.
       await Promise.all([...houses].map((path) => this.leaveShift(path).catch(() => null)));
-    }
-
-    /** See {@link Employed.wageLine}. */
-    public wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
-      if (wage.paidInCoinMinor !== undefined) {
-        return `Your wage, ${Money.of(wage.paidInCoinMinor, BankingApi.compactCurrency()).renderSign()}, is paid to you in coin.`;
-      }
-      return wage.settledMinor !== undefined ? 'The wage settles to your account — `bank` reads it.' : '';
     }
 
     /**

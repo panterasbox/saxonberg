@@ -312,16 +312,6 @@ export default class LaneCatalogue extends WayIndexMixin(Idea) {
 
   /* ─────────────────────────── reads ─────────────────────────── */
 
-  /**
-   * Every compiled lane in the realm — **private**. The realm's ways
-   * grow with what gets authored, and a caller narrowing the whole list
-   * at the call site is what makes that everybody's cost. `lanesAt` is
-   * the read consumers actually want.
-   */
-  private async allLanes(): Promise<CompiledLane[]> {
-    return [...(await this.index()).lanes.values()];
-  }
-
   /** One lane by its durable key, or `null`. */
   public async laneOf(key: string): Promise<CompiledLane | null> {
     return (await this.index()).lanes.get(key) ?? null;

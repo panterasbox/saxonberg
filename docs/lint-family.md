@@ -2931,20 +2931,35 @@ changes, and put it there ([review questions P34–P36](./review-questions.md)).
 
 | gate | the sin it stops | why it is a sin | what it still cannot see |
 |---|---|---|---|
-| `lint:set-scans` (G1, G2) | a read that walks every live object, a whole kept map or a collection with no index | its cost grows with the world while its answer is a handful; nobody sees it until there are players. A keeper on `KeptApi`, or an index the schema doc declares, answers in proportion | an array field handed to a helper that walks it; a keeper's own `rebuild()` called straight from a command; a sweep behind a new accessor |
+| `lint:set-scans` (G1, G2) | a read that walks every live object, a whole kept map (its methods, a spread, `Array.from`, a copy), a whole keeper (`KeptApi.members(X)` with no key) or a collection with no index; and a writer of a field a keeper reads that does not report it, after the write and on every road it is on | its cost grows with the world while its answer is a handful; nobody sees it until there are players. A keeper on `KeptApi`, or an index the schema doc declares, answers in proportion | a collection handed whole to a helper that walks it, or returned by a getter not called `all*`; a keeper's own `rebuild()` called straight from a command; a key that holds everything. In the reporting half: a write from outside the class, or through a helper handed the array |
 | `lint:mixin-clusters` (G3, every class since W11) | a member on a class it has nothing to do with | see *the interface-shape test* below | a read nobody needs, added to tie the member in; an outlier under six lines or given a name used elsewhere; one member that touches everything |
 | `lint:host-branches` (G4) | a general mixin asking what KIND of host it is, and `lib/` naming a `platform/` class | the branch is one host's code carried by all of them, and the next host needs an edit to the general mixin instead of an override of its own | a helper that hands the host on to another helper, or that another file declares (the branch methods and a helper beside the mixin are counted since 2026-12-27, 327 → 388) |
 | `lint:kernel-content` (G5) | a material's tag, a trade pack's name or a content path in kernel `lib/` | trade physics in the kernel: a second pack wanting the same behavior needs a kernel edit | a tag in a const LIST, or in a const another file declares (a tag in a file's own const is counted since 2026-12-27, 80 → 84) |
 | `lint:lib-statics` (G6) | a static on a `lib/` class, **tagged `@internal` or not** | a person searches objects and Apis; a static elsewhere is found by nobody. The tag took 144 of them out of the count without moving one | the static turned into an instance method that touches nothing (G3's stranger arm sees most) |
-| `lint:hook-chains` (G7) | an override of a witness hook that never, or not always, calls `super` | every layer beneath it stops hearing the event, silently: a leak, a keeper gone stale | a chain through a helper method |
+| `lint:hook-chains` (G7) | an override of a witness hook that never, or not always, calls `super` | every layer beneath it stops hearing the event, silently: a leak, a keeper gone stale | a chain through a helper method. Counted by SITE since 2026-12-29 (one mended used to pay for another broken), and the witnesses are a list checked against the tree both ways, so a hook whose doc is reworded cannot leave the gate unsaid |
 | `lint:logic-state` (G8) | a logic singleton or an Api that holds state | a logic is rebuilt on a reload, so its state is lost, or two of it stand at once; an Api never reloads, so its state outlives the fix | a `lib/` module exporting an instance a logic imports; a property hung on a function |
 | `lint:turns` (sweep-2 review) | a private queue for a saved row or a saved document: a `SerialQueue` made, or a promise chained by hand on the one before, anywhere but the sites its closed list names and explains (30 at first) | a writer who does not know the queue writes round it, which is how seven writes to a contract's row were lost and two paid twice; a reload starts a second one; a planned stop waits for none. A row's line is `row.inTurn` / `amend`, a document's `DocumentApi.keptTurns` (persistence.md, document-store.md) | a `busy` flag beside a list of waiting work; a chain two files make together; a queue handed over by a function another file declares; a lock from a package; and **a write of a found row outside its turn**, which is the bug itself: a save after a `find` in one function says nothing of who else writes that row. Tried and closed: an alias, a rebinding, a namespace or dynamic import, a subclass in another file, a map of promises, an async function that awaits the old one, a helper that chains, a promise released by hand |
 | `lint:payload-folds` (G9) | a `BulkPayload` field the pour never blends | the field is lost or doubled the first time two liquids meet | prints only, until sweep-4 |
-| `lint:ceiling-rises` (G10) | a ceiling raised beside the work that needed it | a rise is a decision about the whole codebase, so it is a commit of its own that quotes the owner | a quote nobody said; a gate edited to look away; a list deleted in one commit and written again in another. `/finalize` reads the diff of `packages/server/scripts/` for those |
+| `lint:ceiling-rises` (G10) | a ceiling raised beside the work that needed it | a rise is a decision about the whole codebase, so it is a commit of its own that quotes the owner | a quote nobody said; a gate edited to look away (an `if` that skips a file by name); a list line called data that is not; one entry swapped for another; a list deleted in one commit and written again in another. `/finalize` reads the diff of `packages/server/scripts/` for those |
+
+⭐ **A limit is found by what it is** (2026-12-29). `ceiling-rises` first knew an exemption list by its name, and this
+build's own `TURNS` (thirty private queues) matched none of the words. It now counts every number and every list a gate's
+script declares, however written; the 123 that let nothing off are named one by one in `ceiling-rises-data.txt`, each with what
+it is, and naming a constant that was counted is itself a rise. A list of what a gate LOOKS FOR rises when it shrinks. It
+replays merges too: a merge may say what its two sides say together and nothing more. `--census` prints what it counts and
+what it could not read.
+
+⭐⭐ **A gate that reads nothing fails** (2026-12-29). CI's `lint` job had a shallow clone and no `origin/master`, and
+`ceiling-rises` answered *"nothing to replay"* and passed; with the tree moved, `lib-statics`, `mixin-order` and
+`thin-forwarder` counted zero and passed. Now the job clones whole and fetches master, the gate fails without its base, the
+readers the gates share (`packSources`, `packSrcFiles`, `commandViewFiles`) refuse an empty tree, and a ceiling above its
+count fails in `lib-statics` as in every other. **Ask it of any new gate: what does it say when its input is not there?**
 
 **Changed beside them.** `lint:object-verbs` exempts a method with its mandate
 (`object-verbs-allowlist.txt`), where 56 whole Apis had been exempt and any new object verb on them passed unread;
-only `MixinApi`'s predicates stay whole. `lint:thin-forwarder` follows a body that only hands its parameters to an
+only `MixinApi`'s predicates stay whole. Each line says why THAT method is not its first parameter's (until 2026-12-29 it
+gave its Api's reason, true or not). `lint:laws` fails a law whose `deliberation` cites code that is gone: nothing read
+those citations, and fifteen named nothing. `lint:thin-forwarder` follows a body that only hands its parameters to an
 `Impl` in the same file. `lint:world-scan` pins the callers `RegistryWideReaders` admits.
 
 **A tag reads only as `@internal — <reason>`**, and a bare one on a public method of a `Stuff` or mixin class fails,

@@ -309,10 +309,11 @@ export class FloorLogic extends ApiLogic {
   };
 
   /**
-   * ⭐ Each body's floor, by its path (bodies plan D134) — its write turn,
-   * its readings, its settled walk, its rolls and positions — made on first
+   * ⭐ Each body's floor, by its path (bodies plan D134) — its readings,
+   * its settled walk, its rolls and positions — made on first
    * use. One logic for every body; a body's state is its own, so one body's
-   * write never unsettles another's walk.
+   * write never unsettles another's walk. (Its write turn is the document
+   * store's, by the path written: `DocumentApi.keptTurns`.)
    */
   private floors = new Map<string, FloorState>();
 

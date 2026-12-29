@@ -74,8 +74,8 @@ citation shape as `reach`, for the same reason. `ParcelApi.powerOf(path)` →
 the consumption boundary: a thing draws power because its covering parcel's
 line is live, never by walking the interior. `premises` is the extent of the
 first row on the walk that declares a band, a feeder or a source — the
-premises a meter belongs to. `ParcelRegistry.byFeeder` indexes them;
-`parcelsOnFeeder`/`citeFeeder` round it out. `off-grid` is a first-class
+premises a meter belongs to. The registry keeps
+them by feeder; `parcelsOnFeeder`/`citeFeeder` round it out. `off-grid` is a first-class
 declaration and `lint:power-posture` catches a premises that declares nothing
 (a claim's `powerSource` counts as a supply, alone or beside a feeder).
 See [energy.md](./energy.md) for the grid the feeder node names.
@@ -494,17 +494,19 @@ parcels. See [access.md](./access.md) for the consumer side. In brief:
   `resolveOwnerGroupName`, `cachedOwnerNameRefs` (the mint-or-find moved to
   `ParcelRegistry`).
 
-### The registry's two derived indexes
+### The registry's kept extents
 
-`ParcelRegistry` keeps `byOwner` (`ownerKey → the extents it holds`) and
-`byReach` (`reach → the parcels citing it`) beside the coverage trie,
-maintained by the same writes — `rebuildIndex`, `reindex`, `retire` —
-so there is no second lifecycle and no invalidation to forget.
+`ParcelRegistry.EXTENTS` is one keeper ([kept-collections](./kept-collections.md))
+of every titled extent, by its owner, by each lease holder, and by the
+reach, the feeder and the water source its row cites. The writes that
+move the coverage trie write it, so there is no second lifecycle and no
+invalidation to forget; `INSTITUTIONS` beside it is every group, office
+and organization that holds land.
 
-`byOwner` is keyed by a **string** rather than the owner object, because
+The owner's key is a **string** rather than the owner object, because
 a `ParcelOwner` is a value and not an identity: two rows held by the
 same group are two distinct objects naming one holder, and asking that
-holder once is the entire point. `byReach` is what
+holder once is the entire point. The key by reach is what
 `parcelsOnReach(ref)` answers — the bank-holders of a reach, from which
 riparian rights are derived with no record at all
 (see [watershed.md](./watershed.md)).

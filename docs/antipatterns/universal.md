@@ -661,7 +661,7 @@ back."**
 ```ts
 // WRONG — the row is `breached` for good, so this bars forever
 async function defaultedLoansOf(key: string): Promise<number> {
-  const rows = await ContractRecord.findByKind("loan", "breached");
+  const rows = await ContractRecord.find({ kind: "loan", state: "breached" });
   return rows.filter((r) => r.issuer.templatePath === key).length;
 }
 

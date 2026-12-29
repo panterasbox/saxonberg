@@ -99,7 +99,7 @@ export default class ClockController extends CommandController<ClockModel> {
       const keys =
         handed === 0 ? '' : handed === 1 ? ' You are handed the key that goes with it.' : ' You are handed the keys that go with it.';
       // A wage owed you while you were away, paid in coin as you clock on (PG6).
-      const owedInCoin = result.paidInCoinMinor !== undefined ? ` ${giver.wageLine(result)}` : '';
+      const owedInCoin = result.paidInCoinMinor !== undefined ? ` ${EmploymentApi.wageLine(result)}` : '';
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(Mml.compose`You clock on at ${name}.${rate}${grant}${keys}${owedInCoin}`)
@@ -107,7 +107,7 @@ export default class ClockController extends CommandController<ClockModel> {
         .send();
       return;
     }
-    const did = giver.wageLine(result);
+    const did = EmploymentApi.wageLine(result);
     const line = did
       ? Mml.compose`You clock off at ${name}. ${did}`
       : Mml.compose`You clock off at ${name}.`;

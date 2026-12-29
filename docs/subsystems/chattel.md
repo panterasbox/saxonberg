@@ -249,7 +249,9 @@ See `ShelfConsignController`.
   / `chattel_events`. Every method gated
   `AnyOf(FromModule('/api/chattel#ChattelApi'), FromTemplate('/platform/idea/api/chattel'))`.
   Warmed at boot via a `bootstrapManifest` entry (`onCreate` rebuilds
-  the index from the collection).
+  the index from the collection), and read again after the nightly wipe
+  (`ChattelApi.rebuildIndex`), or a good would stay a wiped owner's until a
+  restart.
 
 ## A bound title (aether-devices, 2026-11)
 

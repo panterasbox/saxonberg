@@ -786,7 +786,7 @@ already up it **rebinds** — a new `subjectId`, a fresh subscription, and
 one `card-touched` carrying `subjectId`, `subjectKind`, `title`, `prose`,
 `segments`, `result`, `role` and `live` — so walking twenty rooms at a run
 leaves one room card, not twenty (#53/#92). Arrival forces `look`
-(`Mobile.autoLookOnArrival`), which is what drives the rebind as you walk.
+(`Focused.autoLookOnArrival`), which is what drives the rebind as you walk.
 A new place you cannot subscribe to (not perceived) is resolved once as a
 snapshot.
 

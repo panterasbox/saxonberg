@@ -127,7 +127,7 @@ export default class ChattelRegistry extends ChattelRegistryBase {
     this.boundIds.delete(chattelId);
   }
 
-  /** Rebuild the in-memory index from the `chattel` collection (boot / reload). */
+  /** Read the index again from the `chattel` rows (after the wipe). */
   @CallSecurity(ChattelApiCallers)
   public async rebuildIndexNow(): Promise<void> {
     await this.rebuildIndex();
@@ -195,9 +195,11 @@ export default class ChattelRegistry extends ChattelRegistryBase {
   }
 
   private async rebuildIndex(): Promise<void> {
+    // Read first: emptied before it, everything was nobody's while the rows came back.
+    const rows = await ChattelRecord.findAll();
     this.index.clear();
     this.boundIds.clear();
-    for (const record of await ChattelRecord.findAll()) {
+    for (const record of rows) {
       const id = record.getChattelId();
       const owner = record.getOwner();
       if (id.length > 0 && owner) this.index.set(id, owner);

@@ -441,6 +441,13 @@ export class ChattelLogic extends ApiLogic {
     return id ? (lookupRegistry()?.isBound(id) ?? false) : false;
   }
 
+  /** See {@link ChattelApi.rebuildIndex}. */
+  @CallSecurity(ChattelApiCallers)
+  public async rebuildIndex(): Promise<void> {
+    const reg = lookupRegistry();
+    if (reg) await reg.rebuildIndexNow();
+  }
+
   /** Reset the memoized registry ref (hot-reload seam). */
   @CallSecurity(ChattelApiCallers)
   public _resetRegistryRefForReload(): void {

@@ -57,6 +57,11 @@ export class ChattelApi {
     return logic().release(chattelId);
   }
 
+  /** Read who owns what again from the `chattel` rows: the wipe took them. */
+  public static async rebuildIndex(): Promise<void> {
+    return logic().rebuildIndex();
+  }
+
   /** Reset the memoized registry ref (hot-reload seam). */
   public static _resetRegistryRefForReload(): void {
     logic()._resetRegistryRefForReload();

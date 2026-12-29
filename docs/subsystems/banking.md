@@ -1207,16 +1207,17 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
 
 ## Reads that do not reach the database (db-performance, 2026-11)
 
-**Which accounts a person holds is answered from the warmed index.** The
-balance index (`AccountBalance`, warmed at boot with every account) keeps
-each row's meta beside its balance — owner, bank, primary, active. Every
-account row is written through `AccountBalance.save`, which keeps that copy
+**Which accounts a person holds is answered from two keepers**
+([kept-collections](./kept-collections.md)): `BankingLogic.ACCOUNTS`, each
+account's balance with its row's meta beside it (owner, bank, primary,
+active), and `ACCOUNTS_BY_OWNER`, its ids by who holds them. Every account
+row is written through the logic's one `saveAccount`, which keeps both
 current and never pushes a row's balance over the posted one (a posting
 keeps the index fresher than any row an earlier read handed out). So
-`accountsOf` / `accountAt` / `accountById` cost no round trip once warm; a
-cold or incomplete index asks the database as before. ⚠ A path that wrote
-an account row without `AccountBalance.save` would leave the index stale —
-there is none today; keep it so.
+`accountsOf` / `accountAt` / `accountById` cost no round trip once warm. ⚠
+A path that saved an account row any other way would leave them stale —
+there is none today; keep it so. The nightly wipe reads both again
+(`BankingApi.rewarm`).
 
 The employment layer's "has this venue had its opening advance?" check
 remembers a venue account it has seen with ledger rows (a ledger is

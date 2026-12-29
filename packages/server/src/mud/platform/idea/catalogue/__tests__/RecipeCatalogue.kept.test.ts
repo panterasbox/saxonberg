@@ -82,6 +82,20 @@ describe('the recipes by what they ask for', () => {
     await recount();
   });
 
+  it('⭐ a trade\'s recipes and a recipe\'s name follow the load too (sweep-2 D219)', async () => {
+    rows.find((r) => r.path === '/test/recipes/stew')!.data.discipline = 'cooking';
+    await catalogue.forget([]);
+    expect(ids(catalogue.recipesOf('cooking'))).toEqual(['stew']);
+    expect(catalogue.recipesOf('alchemy')).toEqual([]);
+    const named = catalogue.recipeNamed('bone');
+    expect(named.kind === 'one' && named.one.getRecipeId()).toBe('bone-meal');
+    expect(catalogue.recipeNamed('anvil')).toEqual({ kind: 'none', offered: expect.arrayContaining(['spoon', 'stew']) });
+    expect(catalogue.recipeNamed('bone', (r) => r.getRecipeId() === 'spoon').kind).toBe('none');
+    rows = rows.filter((r) => r.path !== '/test/recipes/bone-meal');
+    await catalogue.forget([]);
+    expect(catalogue.recipeNamed('bone').kind).toBe('none');
+  });
+
   it('the stones take what a recipe row says they take, and no other', async () => {
     expect((await CraftingApi.recipeTaking('millstone', ['hard', 'bone']))?.recipeId).toBe('bone-meal');
     expect(await CraftingApi.recipeTaking('millstone', ['wood'])).toBeNull();

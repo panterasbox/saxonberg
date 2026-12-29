@@ -30,11 +30,11 @@
  * eager insert and a Locality's own self-registration converge.
  */
 
-import { GrammarApi } from '../../../api/grammar';
 import { Idea } from '../../../lib/stuff/Idea';
 import { SecurityApi } from '../../../api/security';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { NameIndex } from '../../../lib/collections/NameIndex';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { StuffApi } from '../../../api/stuff';
 import { Template } from '../../../lib/stuff/Template';
@@ -97,11 +97,14 @@ export default class AddressRegistry extends AddressRegistryBase {
    * naming a place they are not standing in means the big one: a bill
    * consigned "to Terminus" means the town, not one district of it.
    */
-  private named = new Set<Locality>();
+  private named = new NameIndex<Locality>(
+    (a, b) => a.getAddress().length - b.getAddress().length || a.getAddress().localeCompare(b.getAddress()),
+  );
 
   /** Keep `locality` to be named (naming overhaul D-C5: by the one rule). */
   private indexName(locality: Locality): void {
-    if (locality.getName().trim().length > 0) this.named.add(locality);
+    const name = locality.getName();
+    if (name.trim().length > 0) this.named.set({ value: locality, keywords: [name.toLowerCase()], title: name });
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
@@ -127,7 +130,7 @@ export default class AddressRegistry extends AddressRegistryBase {
   public deregisterLocality(locality: Locality): void {
     const addr = locality.getAddress();
     if (addr.length > 0) this.coverage.remove(addr, locality);
-    this.named.delete(locality);
+    this.named.drop(locality);
   }
 
   /** Drop + rebuild the index from the cloned Locality roster. */
@@ -181,13 +184,7 @@ export default class AddressRegistry extends AddressRegistryBase {
    */
   @CallSecurity(AddressLogicCaller)
   public findByName(name: string): Locality | null {
-    const pool = [...this.named].sort(
-      (a, b) => a.getAddress().length - b.getAddress().length || a.getAddress().localeCompare(b.getAddress()),
-    );
-    const answer = GrammarApi.nameAmong(
-      name,
-      pool.map((l) => ({ value: l, keywords: [l.getName().toLowerCase()], title: l.getName() })),
-    );
+    const answer = this.named.named(name);
     return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
   }
 
@@ -198,7 +195,7 @@ export default class AddressRegistry extends AddressRegistryBase {
    */
   private async rebuildIndex(): Promise<void> {
     this.coverage.clear();
-    this.named.clear();
+    this.named.replaceWith([]);
     const templates = await Template.findDescendants(ADDRESS_ROOT);
     for (const t of templates) {
       if (t.abstract === true || t.class !== LOCALITY_CLASS) continue; // a kind is never stood up (idea-rows D2.1)

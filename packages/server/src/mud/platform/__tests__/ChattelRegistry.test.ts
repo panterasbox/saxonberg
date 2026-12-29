@@ -478,6 +478,18 @@ describe("a bound title (aether-devices D10)", () => {
     expect(pal.isTitleBound()).toBe(true);
   });
 
+  it("⭐ the rows wiped, nobody owns what they owned, with no restart (sweep-2 D211's leftover)", async () => {
+    const torch = makeTorch();
+    expect((await torch.stampChattel(makeOwner("alice"), { bound: true })).ok).toBe(true);
+    expect(torch.stampedOwner()).not.toBeNull();
+    for (const row of await ChattelRecord.findAll()) await row.delete();
+    // the index still answers for the rows that are gone…
+    expect(torch.stampedOwner()).not.toBeNull();
+    await ChattelApi.rebuildIndex();
+    expect(torch.stampedOwner()).toBeNull();
+    expect(torch.isTitleBound()).toBe(false);
+  });
+
   it("an unbound title still transfers", async () => {
     const torch = makeTorch();
     await torch.stampChattel(makeOwner("alice"));

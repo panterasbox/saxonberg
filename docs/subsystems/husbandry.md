@@ -714,7 +714,7 @@ band is read by instruments, not by the plant.
 - **No sun→light driver.** Room ambient light is authored data here;
   deriving it from `CelestialApi` is phase 4's, and the front steps' static
   value is a placeholder awaiting it.
-- **No general autosave mixin.** `Avatar.startAutoSave` is still the only
+- **No general autosave mixin.** `PrimaryAvatar.startAutoSave` is still the only
   periodic capture in the tree; `captureHostOf` after a mutating act covers
   this build, and the general version should be designed against several
   hosts.

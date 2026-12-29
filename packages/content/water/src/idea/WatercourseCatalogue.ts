@@ -812,11 +812,6 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     return refs.map((r) => index.reaches.get(r)!);
   }
 
-  /** Every compiled reach in the realm. */
-  public async allReaches(): Promise<CompiledReach[]> {
-    return [...(await this.index()).reaches.values()];
-  }
-
   /**
    * How `a` sits relative to `b`. Two integer-cheap set lookups; the
    * work was done at load.

@@ -112,7 +112,6 @@ function governments(): void {
     standards: [],
     shipRegister: reg,
   });
-  vi.spyOn(GovernmentApi, 'listGovernments').mockReturnValue([gov('test-city', REG_A), gov('test-isle', REG_B)]);
   vi.spyOn(GovernmentApi, 'getGovernment').mockImplementation((k: string) =>
     k === 'test-city' ? gov('test-city', REG_A) : k === 'test-isle' ? gov('test-isle', REG_B) : null,
   );
@@ -176,7 +175,6 @@ describe('ShipRegister — a government keeps a book of ships (harbors B2)', () 
     doc.kind = SHIP_ENTRY_KIND;
     doc.data = { name: 'Gull', key: `${SMACK}#1`, kind: SMACK, flag: 'test-city', owner: '/home/iris' };
     await doc.save();
-    expect(await a.entries()).toEqual([]);
     expect(await a.entryNamed('Gull')).toBeNull();
   });
 

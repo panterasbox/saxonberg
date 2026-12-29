@@ -651,6 +651,15 @@ export class EmploymentApi {
   }
 
   /**
+   * ⭐ What a wage DID, said to the worker (money-sweep Q2): paid in coin into
+   * their hands, landed in their account, or nothing settled (empty) — never
+   * "settles" when it didn't.
+   */
+  public static wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+    return logic().wageLine(wage);
+  }
+
+  /**
    * ⭐ `house payroll` (money-sweep Q3): pay `worker` from the house's
    * account — only someone on its roster, and only up to what the house
    * owes them (its wages in arrears), and only by whoever keeps it (its

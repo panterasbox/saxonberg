@@ -104,6 +104,9 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   /** The subjects a house rule can speak of, by their word — found on first need, and again once the source has changed. */
   private subjects = new Map<string, NormSubject<unknown>>();
 
+  /** The subjects that exist, in words: said when a law names none of them, and written with {@link subjects}. */
+  private subjectWords = '';
+
   /** The read {@link subjects} came of, and the source it was of (its reloads, its packs); `null` when it is to be read. */
   private subjectsRead: { readonly source: string; readonly done: Promise<void> } | null = null;
 
@@ -279,14 +282,14 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     const out: string[] = [];
     if (clause.getSubjects().length === 0) {
       await this.findSubjects();
-      await this.diagnose(path, `law ${clause.getCitation()}: norm states none of ${this.subjectWords()}`);
+      await this.diagnose(path, `law ${clause.getCitation()}: norm states none of ${this.subjectWords}`);
     }
     for (const key of clause.getSubjects()) {
       const subject = await this.subjectOf(key);
       if (subject === null) {
         await this.diagnose(
           path,
-          `law ${clause.getCitation()}: norm: '${key}' is not a dimension a house rule sets (${this.subjectWords()}, at) — nothing is expected of it`,
+          `law ${clause.getCitation()}: norm: '${key}' is not a dimension a house rule sets (${this.subjectWords}, at) — nothing is expected of it`,
         );
       } else if ((await subject.read(clause.getStated(key))) === undefined) {
         await this.diagnose(path, `law ${clause.getCitation()}: norm ${key} ${subject.getLegal()} — it says nothing of ${key} until it is fixed`);
@@ -336,11 +339,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
       else await this.diagnose(module, `the house-rule subject '${value.getKey()}' is declared twice; the first in path order stands`);
     }
     this.subjects = found;
-  }
-
-  /** The subjects that exist, in words. */
-  private subjectWords(): string {
-    return [...this.subjects.keys()].sort().join(', ');
+    this.subjectWords = [...found.keys()].sort().join(', ');
   }
 
   /**

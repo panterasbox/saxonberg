@@ -110,7 +110,7 @@ export class CardApi {
      * forced command.**
      *
      * `context.interactive` is *the connection that originated the
-     * command*, and it is genuinely optional: `Mobile.autoLookOnArrival`
+     * command*, and it is genuinely optional: `Focused.autoLookOnArrival`
      * forces a `look` from inside the traverse, so nothing originated it
      * from a socket. Read literally, that made every room card born of
      * WALKING return `null` — silently, because a null open is how a

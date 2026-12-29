@@ -117,7 +117,7 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 
 The owner, 2026-12-27, on the retrofits below: *"just make sure it's documented but I'm fine with doing this as a follow
 on item."* The layer they use is [kept-collections](../../subsystems/kept-collections.md). Every scan still standing has a
-line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 73 of them): most are bounded
+line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 72 of them, and four more asked of the owner on 2026-12-29): most are bounded
 and may simply become `LEGIT`; about twenty are worth work, and several of those want a database index or a reverse map in
 their own registry, not a keeper.
 
@@ -125,18 +125,25 @@ their own registry, not a keeper.
 
 1. **Land held by institutions.** `ParcelApi.institutionExtentsHeldBy` asks every title-holding group, office and
    organization in turn whether the person belongs, and access checks reach it through `AccessApi.heldExtents`. A keyed
-   answer needs an index from authority to institution that also covers organizations not loaded. The gate cannot see this
-   loop, because it iterates a keeper.
+   answer needs an index from authority to institution that also covers organizations not loaded.
 2. **Which bodies a person belongs to** (`FloorLogic.myBodies`) and **which private channels they can see**
    (`ChannelCatalogue.visibleChannels`): kept by member.
 3. **Herds** (`HerdRegistry.all`, `reapStrays`): by name, and live animals by herd.
-4. **Finding a person by part of a name** (`findAvatarByName`) still ranks everybody loaded. It iterates a keeper too, so
-   the gate cannot see it either. `EmploymentApi.organizations` (a name read by its first letters) is the pattern.
+4. **Finding a person by part of a name** (`findAvatarByName`) still ranks everybody loaded. `NameIndex`
+   (`lib/collections/`, a name read by its letters: localities, spells, recipes and readings use it) is the pattern, and
+   `EmploymentApi.organizations` and `LaneCatalogue.laneLabelFor` could stand on it too.
 
 **Survey the catalogues first, then decide.** The kernel has 47 (`platform/idea/catalogue/`), and sweep-2 found five
 caches elsewhere that filled once and never refreshed. Nobody has checked how each catalogue loads and what makes it load
 again. The questions: does an installed, edited or struck row reach it; does a hot reload; and would a `rows` feed replace
 its hand-written warm-up? No claim is made here that any of them is stale.
+
+**One write, two go-live channels.** A document written, removed or installed is told twice at the same lines: to its kind's
+catalogue (`DocumentCatalogue.forget(paths)`, by `catalogued.by`) and to the kept layer (`KeptApi.kindWritten`). They are not
+yet one, because they promise different things. `forget` is AWAITED and names the paths, so a catalogue whose reads cannot wait
+(recipes, emotes, topics) has read the row again before the save returns; `kindWritten` only marks a keeper stale, to be built
+at the next read that can wait. One can go when the catalogues are keepers of the `rows` feed, which is the survey above; then
+the funnel is one call, made inside `StoredDocument`'s own write and delete.
 
 **Not for `KeptApi`:** a schedule (`KeptDeadlines` in the registry that owns it), and a short list that is cheap to read.
 
@@ -168,7 +175,8 @@ one re-resolve before and after, because the owner's concern is that shadows may
   `AppSettings`, `WorldClockState` and the rest).
 - `@internal` (#286): 144 statics count now. Four say plainly that they have no honest reason: `EmbodyController.loadConfig`,
   `QueryController.ledger`, `LaneCatalogue.exitBetween`, and the fixture `Realtor.offers`.
-- `object-verbs-allowlist.txt`: 316 methods carry their Api's old reason unread. Read them one by one.
+- `object-verbs-allowlist.txt`: 316 methods, each with its own reason since 2026-12-29. Those that say *an index*, *arithmetic* or
+  *its first parameter is …* never were verbs on an object, and a gate that read the parameter better would need no line for them.
 - `Freshness.nowSeconds` belongs on `WorldClockApi`, but any new import in `Contaminable.ts` breaks module load. Untangle that
   cycle first.
 - `ConditionLogic.playerBodyOf` is a structural probe (P4).
@@ -177,7 +185,6 @@ one re-resolve before and after, because the owner's concern is that shadows may
 - **A little out of place** (2026-12-28): `takeAlong` in `Player.ts` (who comes along when a person is moved is not about their
   session) and `getPortraitUrl` in `HasInteractive.ts` (a face is not a socket's). And **food sits on the base `Material`**:
   servings and water activity are asked of iron and glass too, where an edible material's own class would carry them.
-- `Archetype.effectiveRows` still walks every recipe for one industry.
 
 ## 4. The guards (owner: all ten; built in sweep-2)
 

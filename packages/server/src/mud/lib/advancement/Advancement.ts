@@ -181,7 +181,7 @@ type RowFields = Pick<
 function catalogue(): {
   getConferrals(discipline: string): { band: CompetenceBandName; verbs: string[] }[];
   getStock(discipline: string): string;
-  allDisciplines(): { key: string; stock: string }[];
+  readOffTheBody(): ReadonlyArray<{ key: string; stock: string }>;
 } {
   const cat = StuffApi.findByTemplatePath(
     TemplatePaths.disciplineCatalogue
@@ -190,7 +190,7 @@ function catalogue(): {
       discipline: string
     ): { band: CompetenceBandName; verbs: string[] }[];
     getStock(discipline: string): string;
-    allDisciplines(): { key: string; stock: string }[];
+    readOffTheBody(): ReadonlyArray<{ key: string; stock: string }>;
   } | null;
   if (!cat) {
     throw new DocumentNotResidentError(
@@ -222,8 +222,8 @@ function conditioned(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
   }
   const cat = catalogue();
   const out = new Map<string, DisciplineBand>(rows.map((r) => [r.discipline, r]));
-  for (const { key, stock } of cat.allDisciplines()) {
-    if (!stock || !owner.hasReserve(stock)) continue;
+  for (const { key, stock } of cat.readOffTheBody()) {
+    if (!owner.hasReserve(stock)) continue;
     const band = owner.conditioningBand(stock);
     // ⭐ The floor is implicit, as it is for the transcript fold: a stock
     // at `untrained` is not listed. The browser drive's `competence` on a

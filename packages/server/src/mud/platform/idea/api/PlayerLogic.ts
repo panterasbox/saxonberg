@@ -822,8 +822,7 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.onlineIn}. */
   @CallSecurity(PlayerApiCallers)
   public onlineIn(placeId: string): Avatar[] {
-    const online = KeptApi.members(PlayerLogic.ONLINE);
-    return ConnectionApi.bodiesIn(placeId).filter((b) => online.has(b)) as Avatar[];
+    return ConnectionApi.bodiesIn(placeId).filter((b) => KeptApi.has(PlayerLogic.ONLINE, '', b)) as Avatar[];
   }
 
   /** See {@link PlayerApi.connectedCount}. */

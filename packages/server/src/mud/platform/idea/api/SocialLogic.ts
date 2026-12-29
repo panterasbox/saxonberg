@@ -53,10 +53,6 @@ const SocialViewerCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * The tap install is also callable by the self-warming `PresenceRelay`
- * singleton (the boot()-retirement shape).
- */
-/**
  * Code-side baseline fallback — used only when AppSettings isn't warmed
  * (pre-boot / unit fixtures). The live defaults are seeded from
  * `social.baselineRules` in the platform pack's `content/settings/social/social.yaml` (the renown

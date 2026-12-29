@@ -517,12 +517,6 @@ export class NavigationLogic extends ApiLogic {
     return (await registry()?.interzoneSkeleton()) ?? [];
   }
 
-  /** See {@link NavigationApi.edgesIntoUnpublished}. */
-  @CallSecurity(NavigationApiCallers)
-  public async edgesIntoUnpublished(): Promise<PlaceNode[]> {
-    return (await registry()?.edgesIntoUnpublished()) ?? [];
-  }
-
   /** See {@link NavigationApi.checkGraph}. */
   @CallSecurity(NavigationApiCallers)
   public async checkGraph(scope?: string): Promise<GraphFinding[]> {
