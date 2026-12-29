@@ -386,8 +386,13 @@ interface Day {
   taken: number;
   kitchenPaid: number;
   barPaid: number;
+  /** Each order the keeper had on the board, with what it paid: `cheese 12`. */
   ordered: string[];
   unfilled: string[];
+  /** What the patron asked for and did not get, in the bar's words. */
+  refused: string[];
+  /** The bar's highballs, on the rack or standing about: clean, dirty, and with something in them. */
+  highballs: { clean: number; dirty: number; full: number };
   /** What stands in the lounge, and what is good of each thing a pie is made of: in the kitchen, then behind the bar. */
   pies: string[];
   larder: Record<string, string>;
@@ -443,15 +448,26 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         `MixinApi.isTangible(t) && t.getMaterial()?.hasTag(k) && !(MixinApi.isFresh(t) && t.getFreshnessBand() !== 'fresh') ? 1 : 0), 0).toFixed(2)))`,
     );
 
+  const highballs = (): Promise<Day['highballs']> =>
+    ev(
+      `((all) => ({ clean: all.filter((g) => !g.isSoiled() && g.isBulkEmpty('interior')).length, dirty: all.filter((g) => g.isSoiled() && g.isBulkEmpty('interior')).length, ` +
+        `full: all.filter((g) => !g.isBulkEmpty('interior')).length }))` +
+        `(${at(BAR)}.getContents().flatMap((t) => [t, ...(MixinApi.isContainer(t) ? t.getContents() : [])]).filter((t) => /\\/highball$/.test(t.getTemplatePath() ?? '')))`,
+    );
+
   /** Three drinks at the bar, had and set down; what they cost. */
-  async function sitting(n: number): Promise<number> {
+  async function sitting(n: number, refused: string[]): Promise<number> {
     const s = await visitor(patron, BAR);
     let paid = 0;
     for (let i = 0; i < DRINKS_A_SITTING; i++) {
-      const got = await getting(s, `order ${ROUND[(n * DRINKS_A_SITTING + i) % ROUND.length]}`);
+      const drink = ROUND[(n * DRINKS_A_SITTING + i) % ROUND.length]!;
+      const got = await getting(s, `order ${drink}`);
       paid += Number(/\((\d+) zorkmids?\)/.exec(got.text)?.[1] ?? 0);
       const glass = got.ids[0];
-      if (!glass) continue;
+      if (!glass) {
+        refused.push(`${drink}: ${got.text.slice(0, 160)}`);
+        continue;
+      }
       await say(s, `drink #${glass}`, 100);
       await say(s, `put #${glass} on bar`, 100);
     }
@@ -468,7 +484,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     const out: Pick<Day, 'kitchenPaid' | 'barPaid' | 'ordered' | 'unfilled'> = { kitchenPaid: 0, barPaid: 0, ordered: [], unfilled: [] };
     const listed = plain(await (await s.cmd('job')).said());
     for (const [, n, category, pay] of listed.matchAll(/\[(\d+)\]\s+deliver (\S+) to the receiving bench — (\d+) zorkmids?/g)) {
-      out.ordered.push(category!);
+      out.ordered.push(`${category!} ${pay!}`);
       const piece = pieces[category!];
       let done = false;
       for (let i = 0; piece && i < 12 && !done; i++) {
@@ -550,9 +566,10 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     await nourish(s);
     const me = String((await s.queryOne('me', 'ref'))?.stuffId);
     const cheese = await hand(s, CHEESE);
-    const chilies = [await hand(s, CHILI)];
+    // ⚠ One each time: a chili is gone at a taste.
+    const chilies = [await hand(s, CHILI), await hand(s, CHILI), await hand(s, CHILI)];
     await say(s, `taste #${cheese}`);
-    const said = (await say(s, `taste #${chilies[0]}`)).text;
+    const said = (await say(s, `taste #${chilies.shift()}`)).text;
     if (day % 7 === 1 || day === MONTH_DAYS) {
       // ⚠ A read of the body's own state is refused to a founder standing under somebody else's title.
       await founderAt(HALL);
@@ -564,9 +581,9 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     // Twice more that day, an hour apart: a taste teaches once an hour, and never palls.
     for (let i = 0; i < 2; i++) {
       await advanceWorldClock('65 minutes');
-      for (const id of [cheese, ...chilies]) await say(s, `taste #${id}`, 100);
+      for (const id of [cheese, chilies.shift()]) await say(s, `taste #${id}`, 100);
     }
-    for (const id of [cheese, ...chilies]) await say(s, `drop #${id}`, 100);
+    await say(s, `drop #${cheese}`, 100);
     s.close();
   }
 
@@ -593,7 +610,8 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
       await advanceToHour(9);
       for (const who of [...BAR_PEOPLE, BAKER, ...HANDS]) await nourishCast(who).catch((err: unknown) => log(`feeding ${who}`, errorOf(err)));
       const filled = await fillTheBoard();
-      let taken = await sitting(day * 2);
+      const refused: string[] = [];
+      let taken = await sitting(day * 2, refused);
       const pie = await waitForPie();
       const restroomSoiled = await restroom();
       await dinner(day);
@@ -610,7 +628,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         await breadSales();
       }
       await advanceWorldClock('6 hours');
-      taken += await sitting(day * 2 + 1);
+      taken += await sitting(day * 2 + 1, refused);
       await founderAt(BAR);
       const read: Day = {
         day,
@@ -618,6 +636,8 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         restroomSoiled,
         taken,
         ...filled,
+        refused,
+        highballs: await highballs(),
         pies: await piesNow(),
         larder: await larder(),
         balance: await balance(),

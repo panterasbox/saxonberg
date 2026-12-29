@@ -102,10 +102,10 @@ const DELIGHT = '/world/terminus/country/hearts-delight';
 const CAFE = '/world/terminus/city/market/cafe';
 const SQUARE = '/world/terminus/city/market/square';
 
+const FOOD = '/goods/cuisine/thing/';
+const FOODSTUFF = '/goods/cuisine/idea/material/';
 const W = '/stuff/thing/items/';
 const COOK = '/trade/cooking/thing/';
-const FARM = '/trade/farming/thing/';
-const BAKE = '/trade/baking/thing/';
 const DAIRY = '/trade/dairying/thing/';
 const MATTER = '/stuff/idea/material/';
 const COOKED = '/platform/idea/material/cooked';
@@ -261,7 +261,7 @@ const pailOf = (s: Session, material: string, litres: number): Promise<string> =
 
 const STEW_MAKEUP = [
   { materialPath: `${MATTER}bulk/water`, fraction: 0.4 },
-  { materialPath: `${MATTER}food/root-vegetable`, fraction: 0.35, changes: { cooking: 1 } },
+  { materialPath: `${FOODSTUFF}vegetable/root-vegetable`, fraction: 0.35, changes: { cooking: 1 } },
   { materialPath: `${MATTER}food/meat/stew-meat`, fraction: 0.25, changes: { cooking: 1 } },
 ];
 /** A bowl of the stew somebody else made, at `kelvin`. */
@@ -346,7 +346,7 @@ async function pizzeria(s: Session, pies: number, opts: { sauce?: boolean } = {}
   }
   await put(s, `${DAIRY}wheel`);
   await put(s, `${COOK}oil-bottle`, { interiorMaterial: '/trade/cooking/idea/material/olive-oil', interiorAmount: 0.5 });
-  for (let i = 0; i < pies; i++) await put(s, `${FARM}provision/kitchen-herb/basil`);
+  for (let i = 0; i < pies; i++) await put(s, `${FOOD}produce/kitchen-herb/basil`);
 }
 
 /** The id of what `name` is, where they stand. */
@@ -486,7 +486,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 3 [player] · syrup of their own making goes into the daiquiri they mix', async () => {
     const s = await person('syrup', COOKHOUSE);
     await lit(s, 'oven');
-    const [sugar, bottle] = [await put(s, `${COOK}package/sugar-sack`), await put(s, `${COOK}syrup-bottle`)];
+    const [sugar, bottle] = [await put(s, '/trade/sugar/thing/sugar-sack'), await put(s, `${COOK}syrup-bottle`)];
     expectOk((await say(s, `pour #${sugar} into pot --amount 0.25L`)).r);
     expectOk((await say(s, 'pour butt into pot --amount 0.25L')).r);
     await say(s, 'heat pot');
@@ -517,11 +517,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, []);
     await lit(s, 'oven');
     // `cook` takes whatever will do: no other step's potatoes.
-    await aside(`[${at(COOKHOUSE)}]`, `(x) => (x.getTemplatePath() ?? '').includes('/provision/')`, SQUARE, TERMINUS);
+    await aside(`[${at(COOKHOUSE)}]`, `(x) => (x.getTemplatePath() ?? '').startsWith('/goods/cuisine/thing/')`, SQUARE, TERMINUS);
     const wine = await put(s, '/world/eternal-city/merchant/thing/wine-bottle/red-wine');
     const twice = [];
     for (let i = 0; i < 2; i++) {
-      twice.push({ roots: [await put(s, `${W}root-vegetables`), await put(s, `${W}root-vegetables`)], meat: await put(s, `${W}stew-meat`), bowl: await put(s, `${W}bowl`) });
+      twice.push({ roots: [await put(s, `${FOOD}larder/root-vegetables`), await put(s, `${FOOD}larder/root-vegetables`)], meat: await put(s, `${W}stew-meat`), bowl: await put(s, `${W}bowl`) });
     }
     const [mine] = twice;
     await say(s, 'pour butt into pot --amount 0.5L');
@@ -600,7 +600,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await lit(s, 'oven');
     for (let i = 0; i < 2; i++) await put(s, '/trade/ranching/thing/egg');
     await pailOf(s, `${MATTER}food/milk`, 0.6);
-    await put(s, `${COOK}package/sugar-sack`);
+    await put(s, '/trade/sugar/thing/sugar-sack');
     await put(s, `${W}bowl`);
     const made = await getting(s, 'cook baked-custard');
     expectOk(made.r);
@@ -616,7 +616,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await lit(s, 'oven');
     // A low fire: onions sweat for an hour, and burn on a high one.
     await say(s, 'draught banked at oven');
-    const onions = await hand(s, `${FARM}crop/onion`);
+    const onions = await hand(s, `${FOOD}crop/onion`);
     const raw = (await say(s, `taste #${onions}`)).text;
     const pan = await hand(s, `${COOK}cookware/skillet`);
     expectOk((await say(s, `put #${onions} in #${pan}`)).r);
@@ -638,7 +638,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['pizza', 'baked-custard'], 'baking', 'cooking');
     await pizzeria(s, 5);
     const jar = await put(s, '/world/eternal-city/greengrocer/thing/jar/olives', { open: true });
-    for (const f of ['mushroom', 'mushroom', 'mushroom', 'mushroom', 'sweet-pepper', 'apple']) await put(s, `${FARM}provision/${f}`);
+    for (const f of ['mushroom', 'mushroom', 'mushroom', 'mushroom', 'sweet-pepper', 'apple']) await put(s, `${FOOD}produce/${f}`);
     const with2 = await getting(s, 'cook pizza with olives, mushrooms');
     says(with2.text, 'You cook a red pizza with olives and mushrooms.');
     await say(s, `drop #${with2.id}`);
@@ -672,15 +672,15 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 10 [player] · cutting: with a knife, without, twice, and a portion carried off', async () => {
     const s = await person('cut', HALL);
     const watcher = await person('cut-eye', HALL);
-    const pie = () => put(s, `${BAKE}red-pizza`, PIE);
+    const pie = () => put(s, `${FOOD}food/red-pizza`, PIE);
     const [whole, uncut] = [await pie(), await pie()];
     const before = tongue((await say(s, `taste #${whole}`)).text);
     // Without a knife.
-    const loaf = await put(s, `${BAKE}lean-loaf`);
+    const loaf = await put(s, `${FOOD}food/lean-loaf`);
     const torn = await seen(watcher, s, `cut #${loaf}`);
     says(torn.text, 'You pull the loaf apart into eight ragged slices.');
     says(torn.peer, '{who} pulls the loaf apart.');
-    const roast = await put(s, `${COOK}provision/roast-loin`, { portions: 4, portionNoun: 'piece' });
+    const roast = await put(s, `${FOOD}food/roast-loin`, { portions: 4, portionNoun: 'piece' });
     const rough = await seen(watcher, s, `cut #${roast}`);
     says(rough.text, 'You tear the roast into rough pieces.');
     says(rough.peer, '{who} tears the roast into pieces.');
@@ -715,7 +715,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const bowl = await bowlOfStew(s);
     await say(s, `drop #${bowl}`);
     says((await say(s, `season #${bowl} with salt`)).text, "There's no salt in reach.");
-    await put(s, `${COOK}package/kitchen-salt`);
+    await put(s, `${FOOD}larder/kitchen-salt`);
     const salty: number[] = [];
     const liked: string[] = [];
     const read = async (): Promise<void> => {
@@ -749,7 +749,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     // How much, and several at once.
     const plate = await bowlOfStew(s);
     await say(s, `drop #${plate}`);
-    await put(s, `${FARM}provision/spice/black-pepper`);
+    await put(s, `${FOOD}produce/spice/black-pepper`);
     says((await say(s, `season #${plate} with 3 pinches of salt`)).text, 'You add three pinches of salt to the stew.');
     says((await say(s, `season #${plate} with salt --amount 5g`)).text, 'You add 5 g of salt to the stew.');
     says((await say(s, `season #${plate} with salt and pepper`)).text, 'You add a pinch of salt and a pinch of black pepper to the stew.');
@@ -761,8 +761,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['tomato-sauce', 'pizza'], 'cooking', 'baking');
     await pizzeria(s, 1, { sauce: false });
     await put(s, `${COOK}cook-pot`);
-    for (let i = 0; i < 6; i++) await put(s, `${FARM}provision/tomato`);
-    await put(s, `${FARM}crop/garlic`);
+    for (let i = 0; i < 6; i++) await put(s, `${FOOD}produce/tomato`);
+    await put(s, `${FOOD}crop/garlic`);
     await put(s, `${W}bowl`);
     const sauce = await getting(s, 'cook tomato-sauce');
     says(sauce.text, 'You cook a tomato sauce.');
@@ -783,7 +783,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['fried-potatoes']);
     await lit(s, 'oven');
     const crock = await pailOf(s, '/trade/cooking/idea/material/olive-oil', 0.8);
-    for (let i = 0; i < 6; i++) await put(s, `${FARM}crop/potato`);
+    for (let i = 0; i < 6; i++) await put(s, `${FOOD}crop/potato`);
     for (let i = 0; i < 3; i++) await put(s, `${W}plated-dish`);
     const oil = async (): Promise<number> => ev<number>(`${byId(crock)}.getBulkAmount('interior').rawValue()`, TERMINUS);
     const before = (await say(s, `look #${crock}`)).text;
@@ -815,7 +815,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       expectOk((await say(s, `pour #${pail} into #${floor}`)).r);
       await s.cmd(`drop #${pail}`);
     }
-    const barley = await put(s, `${FARM}crop/barley`);
+    const barley = await put(s, `${FOOD}crop/barley`);
     const steeped = await say(s, `steep #${barley} in #${floor}`, { ms: 2_000, jump: '10 minutes' });
     says(steeped.text, 'You set a sack of barley to steep in the malting floor.');
     // Nobody taught them: the hands learn it by doing it.
@@ -868,14 +868,14 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('pickle', HALL);
     await cook(s, ['pickled-cucumbers']);
     await put(s, `${COOK}cook-pot`);
-    for (let i = 0; i < 3; i++) await put(s, `${FARM}provision/cucumber`);
+    for (let i = 0; i < 3; i++) await put(s, `${FOOD}produce/cucumber`);
     await pailOf(s, '/trade/winemaking/idea/material/wine-vinegar', 0.5);
     await pailOf(s, `${MATTER}bulk/water`, 0.5);
-    for (const x of [`${COOK}package/kitchen-salt`, `${COOK}package/sugar-sack`, `${FARM}crop/garlic`, `${FARM}provision/spice/mustard`]) await put(s, x);
+    for (const x of [`${FOOD}larder/kitchen-salt`, '/trade/sugar/thing/sugar-sack', `${FOOD}crop/garlic`, `${FOOD}produce/spice/mustard`]) await put(s, x);
     // Held: glass set down on a floor is glass broken.
     const jar = await hand(s, `${COOK}preserve-jar`);
     expectOk((await say(s, 'cook pickled-cucumbers')).r);
-    const fresh = await put(s, `${FARM}provision/cucumber`);
+    const fresh = await put(s, `${FOOD}produce/cucumber`);
     await stands(jar, 14);
     await stands(fresh, 14);
     const pickled = (await say(s, `taste #${jar}`)).text;
@@ -891,8 +891,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await cook(s, ['kimchi']);
     expectOk(await s.cmd('testharness air-pin 293'));
     await put(s, `${COOK}cook-pot`);
-    for (let i = 0; i < 3; i++) await put(s, `${FARM}provision/spice/chili`);
-    for (const x of [`${FARM}crop/garlic`, `${FARM}crop/ginger`, '/stuff/thing/vessel/pail']) await put(s, x);
+    for (let i = 0; i < 3; i++) await put(s, `${FOOD}produce/spice/chili`);
+    for (const x of [`${FOOD}crop/garlic`, `${FOOD}crop/ginger`, '/stuff/thing/vessel/pail']) await put(s, x);
     await pailOf(s, '/trade/cooking/idea/material/salted-cabbage', 1.4);
     const pail = await getting(s, 'cook kimchi');
     expectOk(pail.r);
@@ -922,7 +922,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const cream = { interiorMaterial: '/trade/dairying/idea/material/sweet-cream', interiorAmount: 0.8, interiorPayload: { grade: 'fair', makeup: SWEET_CREAM } };
     await put(s, `${COOK}cook-pot`);
     const jugs = [await hand(s, `${DAIRY}jug`, cream), ''];
-    await put(s, `${COOK}package/kitchen-salt`, { interiorAmount: 1 });
+    await put(s, `${FOOD}larder/kitchen-salt`, { interiorAmount: 1 });
     await put(s, '/stuff/thing/casting/ice-block');
     const salted = await getting(s, 'cook salted-ice');
     expectOk(salted.r);
@@ -975,7 +975,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('chili', HALL);
     // A chili dish: chili into the stew by the pinch, until it says so.
     const bowl = await put(s, `${W}bowl`, stewData());
-    for (let i = 0; i < 4; i++) await put(s, `${FARM}provision/spice/chili`);
+    for (let i = 0; i < 4; i++) await put(s, `${FOOD}produce/spice/chili`);
     const HEAT = ['barely spicy', 'faintly spicy', 'clearly spicy', 'hot enough to make your eyes water'];
     const heat = (t: string): number => HEAT.findIndex((w) => t.includes(w));
     let first = '';
@@ -1000,7 +1000,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const before = await say(s, 'bake at "clay oven"');
     expect(before.r.status).not.toBe('ok');
     const trough = await put(s, '/trade/baking/thing/dough-trough');
-    const [flour, salt] = [await hand(s, '/trade/milling/thing/flour-sack', { interiorAmount: 5 }), await hand(s, `${COOK}package/kitchen-salt`)];
+    const [flour, salt] = [await hand(s, '/trade/milling/thing/flour-sack', { interiorAmount: 5 }), await hand(s, `${FOOD}larder/kitchen-salt`)];
     const mix = async (): Promise<string> => {
       expectOk((await say(s, `pour #${flour} into #${trough} --amount 2L`)).r);
       expectOk((await say(s, `pour butt into #${trough} --amount 1.2L`)).r);
@@ -1132,7 +1132,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const liked: number[] = [];
     const bread = async (): Promise<number> => {
       expectOk(await s.cmd('testharness pool me satiation 80'));
-      const { text } = await say(s, `eat #${await hand(s, `${BAKE}flatbread`, { mass: 0.06 })}`);
+      const { text } = await say(s, `eat #${await hand(s, `${FOOD}food/flatbread`, { mass: 0.06 })}`);
       return likingOf(text);
     };
     for (let i = 0; i < 6; i++) liked.push(await bread());
@@ -1292,13 +1292,13 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     says(quick.text, 'You eat a thick brown stew of roots and meat with a');
     expect(quick.r.notes.some((n) => n.kind === 'engagement-started')).toBe(false);
     // How much, and with what: as they say.
-    const pie = await put(s, `${BAKE}red-pizza`, PIE);
+    const pie = await put(s, `${FOOD}food/red-pizza`, PIE);
     says((await say(s, `eat 2 slices from #${pie} --quick`)).text, 'You eat two slices of red pizza with your fingers.');
     says((await say(s, `eat #${pie} --amount 100g --quick`)).text, 'You eat the red pizza with your fingers.');
     expect((await say(s, `look #${pie}`)).text).toMatch(/left/);
     says((await say(s, `eat #${await bowlOfStew(s)} with fingers --quick`)).text, 'You eat a thick brown stew of roots and meat with your fingers.');
     const olives: string[] = [];
-    for (let i = 0; i < 5; i++) olives.push(await put(s, `${FARM}provision/olive`));
+    for (let i = 0; i < 5; i++) olives.push(await put(s, `${FOOD}produce/olive`));
     says((await say(s, 'eat 3 olives --quick')).text, 'You eat three olives with your fingers.');
     const left = await ev<number>(`[${olives.map(byId).join(', ')}].filter((o) => o).length`, TERMINUS);
     check(left + (B2 ? 9 : 0)).toBe(2);
@@ -1456,7 +1456,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await leaves(s, iffy, eye);
     // Stew has no use for it; a cat's lines are as they were.
     const bar = await person('wren', BAR);
-    const loaf = await hand(bar, `${BAKE}lean-loaf`);
+    const loaf = await hand(bar, `${FOOD}food/lean-loaf`);
     const stew = await ev<string>(`${at(STEW)}.getContainer()?.getTemplatePath() ?? ''`);
     await say(bar, 'look');
     log('29 Stew is in', stew);
@@ -1464,7 +1464,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     says(met.text, '"I have no use for it," {who} says. "Thank you."');
     await leaves(bar);
     const plaza = await person('wren', '/world/testbed/place/plaza');
-    const crust = await hand(plaza, `${BAKE}lean-loaf`);
+    const crust = await hand(plaza, `${FOOD}food/lean-loaf`);
     says((await say(plaza, `offer #${crust} to cat`)).text, 'You set a loaf of bread down. It waits until you step back.');
     await leaves(plaza);
   }, 900_000);
@@ -1475,11 +1475,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const eaters = [await person('camp-a', YARD), await person('camp-b', YARD), await person('camp-c', YARD)];
     const [filthy] = eaters;
     await put(filthy!, '/stuff/thing/firebox/Campfire').catch((err: unknown) => log('28 no campfire', String(err)));
-    const platter = await put(filthy!, `${COOK}provision/shared-platter`, {
+    const platter = await put(filthy!, `${FOOD}food/shared-platter`, {
       portions: 4,
       makeup: [
         { materialPath: `${MATTER}food/bread`, fraction: 0.4 },
-        { materialPath: `${MATTER}food/cereal/lentil`, fraction: 0.4 },
+        { materialPath: `${FOODSTUFF}pulse/lentil`, fraction: 0.4 },
         { materialPath: TOMATO, fraction: 0.2 },
       ],
     });
@@ -1584,7 +1584,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       never(look, /Shapes and edges|too dark|pitch/i, 'Shapes and edges, no more.');
     }
     // The bin takes food, though it is not refuse yet.
-    const crust = await hand(s, `${BAKE}lean-loaf`);
+    const crust = await hand(s, `${FOOD}food/lean-loaf`);
     const binned = await say(s, `dispose #${crust} in bin`);
     check(binned.r.status).toBe(B2 ? 'never' : 'ok');
     check(binned.text).toMatch(B2 ? /never/ : /You throw .+ in the bin\./);
@@ -1622,7 +1622,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
             await say(s, `get #${platter} from table`);
           }
           says((await say(s, 'sit')).text, 'You sit down on the cushions.');
-          const pie = await hand(s, `${BAKE}red-pizza`, PIE);
+          const pie = await hand(s, `${FOOD}food/red-pizza`, PIE);
           await say(s, `put #${pie} on table`);
           const meal = await say(s, `eat #${pie}`, { actMs: 330_000, begins: hour === 7 || i === 1 });
           says(meal.text, 'You settle in with a slice of red pizza.');
@@ -1819,12 +1819,12 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await clearTables(COOKHOUSE);
     // Words of this run's own: whatever is found by them after the restart is what was left here now.
     const own = String(Date.now()).slice(-5).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!);
-    const pie = await put(s, `${BAKE}red-pizza`, { ...PIE, keywords: [`pie${own}`, 'pizza'] });
+    const pie = await put(s, `${FOOD}food/red-pizza`, { ...PIE, keywords: [`pie${own}`, 'pizza'] });
     await say(s, `eat #${pie} --quick`);
     await say(s, `eat #${pie} --quick`);
     const bowl = await bowlOfStew(s, { keywords: [`bowl${own}`, 'bowl'] });
     await say(s, `drop #${bowl}`);
-    await put(s, `${COOK}package/kitchen-salt`);
+    await put(s, `${FOOD}larder/kitchen-salt`);
     for (let i = 0; i < 6; i++) await s.cmd(`season #${bowl} with salt`);
     const cheese = await put(s, `${DAIRY}wheel`, { keywords: [`cheese${own}`] });
     expectOk((await say(s, `testharness palate-stage me #${cheese} 60 over 28d`)).r);

@@ -68,7 +68,7 @@ const STEW = {
     grade: 'fair',
     makeup: [
       { materialPath: `${MATTER}bulk/water`, fraction: 0.4 },
-      { materialPath: `${MATTER}food/root-vegetable`, fraction: 0.35, changes: { cooking: 1 } },
+      { materialPath: '/goods/cuisine/idea/material/vegetable/root-vegetable', fraction: 0.35, changes: { cooking: 1 } },
       { materialPath: `${MATTER}food/meat/stew-meat`, fraction: 0.25, changes: { cooking: 1 } },
     ],
   },
@@ -289,7 +289,7 @@ test.describe('food and drink — walked', () => {
     const lots: { roots: string[]; meat: string; bowl: string }[] = [];
     for (let i = 0; i < 2; i++) {
       lots.push({
-        roots: [await put(cook, `${ITEMS}root-vegetables`), await put(cook, `${ITEMS}root-vegetables`)],
+        roots: [await put(cook, '/goods/cuisine/thing/larder/root-vegetables'), await put(cook, '/goods/cuisine/thing/larder/root-vegetables')],
         meat: await put(cook, `${ITEMS}stew-meat`),
         bowl: await put(cook, `${ITEMS}bowl`),
       });
