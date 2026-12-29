@@ -448,7 +448,8 @@ export class BulkableLogic extends ApiLogic {
     }
 
     // 4. Clamp.
-    const held = from.getAmount().rawValue();
+    // (A river holds no amount: there is no drinking all of it.)
+    const held = Number.isFinite(from.available()) ? from.getAmount().rawValue() : Infinity;
     const applied = computeApplied(from, to, amount, notes);
     if (applied <= 0) {
       // computeApplied already pushed the appropriate note (strict
@@ -529,7 +530,7 @@ export class BulkableLogic extends ApiLogic {
     // when it was measured (its ice goes on melting), and a drink drunk to the bottom
     // left a trace of itself: a glass nobody would ever clear away. ⚠ Beside what it HOLDS:
     // a pan that has creamed gives up its cream and keeps the skim, and a spring its water.
-    if (amount.kind === 'all' && applied >= held && Number.isFinite(from.available()) && !from.isEmpty()) {
+    if (amount.kind === 'all' && applied >= held && !from.isEmpty()) {
       from.setAmount(Quantity.of(0, 'L'));
       from.setMaterial(null);
     }
