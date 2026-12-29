@@ -105,6 +105,7 @@ export default class AddressRegistry extends AddressRegistryBase {
   private indexName(locality: Locality): void {
     const name = locality.getName();
     if (name.trim().length > 0) this.named.set({ value: locality, keywords: [name.toLowerCase()], title: name });
+    else this.named.drop(locality);
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
@@ -112,8 +113,9 @@ export default class AddressRegistry extends AddressRegistryBase {
   }
 
   /**
-   * Insert a Locality's claimed prefix into the index. Called when a
-   * Locality clones (self-registration) and during a rebuild.
+   * Insert a Locality's claimed prefix into the index, and its name. Called
+   * when a Locality clones (self-registration) and when a standing one is
+   * renamed: it answers to the new name and no longer to the old.
    */
   @CallSecurity(AddressLogicCaller)
   public registerLocality(locality: Locality): void {
