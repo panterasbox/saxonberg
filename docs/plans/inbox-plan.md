@@ -1015,3 +1015,10 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   the passing; step 5 is whole but for W6's headline and W7's standing line. Step 25's ban is contested from the door and its verdict told there once.
 - `aether-devices.dirty`, rewritten where a message used to be replayed (6, 7, 16) and mended where #419 left it unable to pass:
   B comes back to A's room for 8 and 11, the pack is waited for, and an emote is typed with its sigil.
+- **2026-12-28, the older drives W5 rests on, each once on its own fresh world:** `floor.dirty` 18/18 · `standing-make-play.dirty` 23/23 ·
+  `aether-devices.dirty` 27/27 (5 is skipped, as shipped): the phone's charge (14) and the wallet's keys (X15) read back after a restart ·
+  `hiring.dirty` 19/19 · `court.dirty` 18/18, on its second world. ⚠ Its first run had four reds that were the drive's own and older than
+  this branch: step 11 asked for a heading no source prints (*Open polls:*), and step 13 waited for a poll's NUMBER to leave an overlay the
+  jury's poll shares it with since paths numbered polls by their parent. Both lines are mended; 12 and 16 had only followed 11.
+- **2026-12-28, the whole `inbox.dirty` for the record**, on a fresh world after W5: the 15 written tests pass; the 16 that fail are the
+  stubs W6 to W11 own.

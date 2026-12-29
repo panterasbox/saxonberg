@@ -367,6 +367,21 @@ describe('⭐ whose inbox it is', () => {
     await expect(asSelf(ava, async () => ava.tellArrival(connection(bo).it, null))).rejects.toThrow(/connection of their own/);
   });
 
+  it('⭐ what an account held at the door is told is asked by the sign-in screen alone', async () => {
+    class Login {}
+    ModuleApi._stampForTest(Login, '/platform/idea/Login');
+    vi.mocked(CourtApi.waitingOn).mockResolvedValue([{ reason: 'court-notice-jury', facts: { case: 12 }, runs: 'court case 12' }]);
+    const bo = await person('bo');
+    for (const by of [bo, new Employment()]) {
+      await expect(asSelf(by, async () => SocialApi.doorNotices('user-ava'))).rejects.toThrow(/doorNotices/);
+    }
+    expect(CourtApi.waitingOn).not.toHaveBeenCalled();
+    vi.spyOn(DocumentApi, 'findKept').mockResolvedValue([]);
+    const told = await asSelf(new Login(), () => SocialApi.doorNotices('user-ava'));
+    expect(told.map((l) => Mml.stripTags(l.toString()))).toEqual(['Case 12 is contested and awaits the court: `court case 12`.']);
+    expect(CourtApi.waitingOn).toHaveBeenCalledWith('account:user-ava', null);
+  });
+
   it('nobody else reads it, marks it or counts it, though they hold the body', async () => {
     const ava = await person('ava');
     const bo = await person('bo');
