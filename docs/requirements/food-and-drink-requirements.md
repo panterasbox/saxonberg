@@ -118,7 +118,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | `cut <food> [with <tool>]` | into portions: a pizza, loaf, pie, roast, cheese wheel | changed |
 | `offer <food> to <someone>` | a person may accept or refuse; animals as today | changed |
 | `get slice from pizza` | one portion as a thing you can carry; a wedge, a slice of bread or pie the same way | changed |
-| `order tasting flight` | four small pours, at the bar | as shipped, new menu line |
+| `order "tasting flight"` | four small pours, at the bar | as shipped, new menu line |
 | `season <food> with <seasoning>` | adds a pinch, a spoonful or a splash | **new** |
 | `arrange <table> [for <n>] [as <setting>]` | lays places from what is on hand | **new** ⟡ |
 | `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | what you don't eat, or what someone here has said | **new** |
@@ -135,7 +135,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | `eat`, `season`, `arrange`, `offer`, `diet` | every person has them, anywhere | animals, and Stew for `eat`: *You can't eat.* (shipped) |
 | `cook` | the hearth or stove, as today | as today |
 | `cut` | as today; food needs no tool | — |
-| `order tasting flight` | the bar's menu | elsewhere: *There's nowhere to order from here.* (shipped) |
+| `order "tasting flight"` | the bar's menu | elsewhere: *There's nowhere to order from here.* (shipped) |
 
 ### The transcript
 
@@ -271,7 +271,7 @@ You take a slice of red pizza.
 
 **The tasting flight** ◆ (3 zorkmids)
 ```
-> order tasting flight
+> order "tasting flight"
   …the bar's shipped ordering lines…
 > look flight
 Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.
@@ -585,7 +585,7 @@ and whether it is hot, in words.
 | 16 | Freeze cream in salted ice; with plain ice it will not set; left out, it melts | short | player |
 | 17 | Eat a chili dish: the heat word; stage a month of it: milder | instant | staged |
 | 18 | A new cook works out a first loaf by hand, then `cook`s it | short | player |
-| 19 | Two fresh players each `order tasting flight` and taste all four: they like different things; no page lists it | instant | player |
+| 19 | Two fresh players each `order "tasting flight"` and taste all four: they like different things; no page lists it | instant | player |
 | 20 | Tolla likes hold cheese more than a Terminus-raised player; nothing shown to anyone says why | instant | staged |
 | 21 | Stage a month of hold food for the player: now they like it. Finish a dish alone and with friends: only the second grows on you faster | instant | staged |
 | 22 | Eat one dish five times running: it palls; next game day it is good again | short | staged |

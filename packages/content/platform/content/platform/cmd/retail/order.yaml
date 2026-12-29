@@ -5,7 +5,8 @@ description: "Order from a menu, or buy a service off a tariff"
 help: |
   Order a drink off the menu — `order martini`. Whoever's tending the
   bar makes it and hands it to you. Name a brand with `with` to steer
-  the pour: `order martini with bombay`.
+  the pour: `order martini with bombay`. Quote a name with a space in it:
+  `order "old fashioned"`.
 
   ⭐ **Where there's a tariff instead of a menu, you buy a service** —
   something done to what you already have, rather than something made or
@@ -37,12 +38,8 @@ args:
   - name: cocktail
     type: string
     required: true
-    # `order tasting flight`, unquoted: the name runs to the next `with`, `for`,
-    # `from` or `off`.
-    greedy: true
-    # Menu names are multi-word — "Old fashioned", "Gin & tonic",
-    # "Glass of red". Greedy, stopping at `with` (the brand's
-    # preposition) so `order martini with bombay` still splits.
+    # ⛔ Not greedy: a name of two words is quoted (`order "old fashioned"`), and
+    # a word of it will do (`order flight`). Greedy is for prose.
   - name: brand
     prepositionRequired: true
     type: string

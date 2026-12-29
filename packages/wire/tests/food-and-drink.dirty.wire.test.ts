@@ -1049,7 +1049,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       await fundedAccount(handle, 20, 'food drive: a tasting flight');
       const s = await Session.open(handle, { startLocation: BAR });
       opened.push(s);
-      const got = await say(s, 'order tasting flight', { ms: 2_000 });
+      const got = await say(s, 'order "tasting flight"', { ms: 2_000 });
       expect(got.text).toMatch(/\(3 zorkmids\)/);
       says((await say(s, 'look flight')).text, 'Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.');
       const liked: number[] = [];

@@ -184,7 +184,7 @@ test.describe('food and drink — walked', () => {
     await type(wren.page, 'look daiquiri', /It holds [^.]*daiquiri/);
     await type(wren.page, 'taste daiquiri', /It tastes [^.]*sour/);
     await shot(wren.page, 'a2-daiquiri');
-    await type(wren.page, 'order tasting flight', '(3 zorkmids)', 120_000);
+    await type(wren.page, 'order "tasting flight"', '(3 zorkmids)', 120_000);
     await type(wren.page, 'look flight', 'Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.');
     await shot(wren.page, 'a3-flight');
     // The one line on the menu that takes Tolla, and she is off shift at midnight.
