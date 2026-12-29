@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { MmlRenderer, COLOR_ALIASES } from "../MmlRenderer";
 import { DYE_COLOR_TAGS } from "@saxonberg/types";
 import { tokens } from "../ui";
@@ -570,5 +570,30 @@ describe("<when> — a real instant re-worded in the reader's zone (front-page D
     const { container } = renderRenderer(`<when at="soon" form="civic">Tue Jan 12, 6:00 PM</when>`);
     expect(container.querySelector("time")).toBeNull();
     expect(container.textContent).toBe("Tue Jan 12, 6:00 PM");
+  });
+});
+
+describe("a spoiler its author named (religion W7)", () => {
+  const PAGE =
+    '<spoiler level="1" label="how it can end">You keep it.</spoiler><spoiler level="1" label="where it is told">Judges 7</spoiler><spoiler level="1">a bar</spoiler>';
+
+  it("shut, it is its label and nothing else; a click opens that one alone", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = renderRenderer(PAGE);
+    expect(container.textContent).not.toContain("You keep it.");
+    fireEvent.click(screen.getByRole("button", { name: /Spoiler: how it can end/ }));
+    expect(container.textContent).toContain("You keep it.");
+    expect(container.textContent).not.toContain("Judges 7");
+    expect(screen.getByRole("button", { name: /Spoiler: where it is told/ })).toBeDefined();
+    // One with no name is the covered bar it was.
+    expect(container.querySelector('span[data-open="false"]')?.textContent).toBe("a bar");
+  });
+
+  it("open from the start for a reader who asked for them", () => {
+    act(() => useStore.setState({ clientState: { "spoiler.appetite": 1 } as never }));
+    const { container } = renderRenderer(PAGE);
+    expect(container.textContent).toContain("You keep it.Judges 7");
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => useStore.setState({ clientState: {} }));
   });
 });

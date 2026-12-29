@@ -772,6 +772,22 @@ const SpoilerSpan = styled.span<{ $revealed: boolean }>`
   }
 `;
 
+/** What an author calls the fold, while it is shut; its contents stand as a block once it is open. */
+const SpoilerLabel = styled.button`
+  all: unset;
+  display: block;
+  cursor: pointer;
+  font-style: italic;
+  color: ${tokens.color.fgDim};
+  margin: ${tokens.space.xs} 0;
+  &:hover {
+    color: ${tokens.color.accent};
+  }
+  &:focus-visible {
+    outline: 1px solid ${tokens.color.accent};
+  }
+`;
+
 /**
  * Click-to-reveal wrapper for `<spoiler>`. A component rather than an
  * inline handler because it owns one bit of state per occurrence —
@@ -779,15 +795,29 @@ const SpoilerSpan = styled.span<{ $revealed: boolean }>`
  */
 function Spoiler({
   level,
+  label,
   children,
 }: {
   level: string | undefined;
+  /** What its author calls it (*how it can end*); without one it is a covered bar. */
+  label: string | undefined;
   children: React.ReactNode;
 }): React.ReactElement {
   // ⭐ The level is honored now (tooltips W5): a spoiler at or under the
   // reader's appetite arrives open — the same rule as every other spoiler.
   const n = Number(level ?? '1');
   const [revealed, reveal] = useSpoilerOpen(Number.isFinite(n) ? n : 1);
+  if (label !== undefined) {
+    return revealed ? (
+      <div data-spoiler-level={level ?? '1'} data-open="true">
+        {children}
+      </div>
+    ) : (
+      <SpoilerLabel type="button" data-spoiler-level={level ?? '1'} data-open="false" aria-expanded={false} onClick={reveal}>
+        ▸ Spoiler: {label}
+      </SpoilerLabel>
+    );
+  }
   return (
     <SpoilerSpan
       $revealed={revealed}
@@ -1044,7 +1074,7 @@ function renderNode(
       return <TableCell key={key}>{children}</TableCell>;
     case 'spoiler':
       return (
-        <Spoiler key={key} level={node.attrs.level}>
+        <Spoiler key={key} level={node.attrs.level} label={node.attrs.label}>
           {children}
         </Spoiler>
       );

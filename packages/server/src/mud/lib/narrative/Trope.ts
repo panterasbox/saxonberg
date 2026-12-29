@@ -40,9 +40,9 @@ export interface TropeStep {
 
 /** One write the trope makes when it closes. */
 export type TropeWrite =
-  | { readonly to: string; readonly trait: string; readonly valence: number }
-  | { readonly to: string; readonly regard: number; readonly of: string }
-  | { readonly to: string; readonly renown: string; readonly from: string };
+  | { readonly kind: 'trait'; readonly to: string; readonly trait: string; readonly valence: number }
+  | { readonly kind: 'regard'; readonly to: string; readonly regard: number; readonly of: string }
+  | { readonly kind: 'renown'; readonly to: string; readonly renown: string; readonly from: string };
 
 /** How the trope is told (D19). */
 export interface TropeTelling {
@@ -138,7 +138,7 @@ export class Trope {
 
   /** Does the trope write a trait? (Only a trait-writing trope can diminish — D17.) */
   writesTrait(): boolean {
-    return this.writes.some((w) => (w as { trait?: string }).trait !== undefined);
+    return this.writes.some((w) => w.kind === 'trait');
   }
 }
 

@@ -193,11 +193,12 @@ export default class BooksApp extends App {
     const situations = StuffApi.singletonSync(SITUATION_CATALOGUE, () => new SituationCatalogue());
     for (const kept of this.keptTexts) {
       const text = kept.quiet ? null : await this.texts().publishedText(kept.text);
+      const closed = text !== null && (await CultureApi.languages().closedTo(this.getHost()!, text.language ?? '')) !== null;
       for (const { situation, at, line } of text?.tellsAt() ?? []) {
         const endings = (await situations.byWord(situation)).flatMap(({ value }) => value.endings);
         const seen = endings.flatMap((e) => (e.trope !== null && tropes.has(e.trope) ? [e.trope] : []));
         if (seen.length === 0) continue;
-        const { cite, typed } = await this.cited(text!, at, line);
+        const { cite, typed } = await this.texts().cited(text!, at, line, closed);
         const open = `read ${this.wordFor(kept)}${typed === '' ? '' : ` ${typed}`} --phone`;
         for (const trope of seen) told.set(trope, [...(told.get(trope) ?? []), { text: kept.text, book: GrammarApi.midSentence(text!.short), place: cite, open }]);
       }
@@ -207,17 +208,6 @@ export default class BooksApp extends App {
       const label = ({ book, place }: { book: string; place: string }): string => (place === '' ? book : alone ? place : `${book}, ${place}`);
       return [trope, places.map((p) => ({ label: label(p), open: p.open }))];
     }));
-  }
-
-  /** How a place in a text is cited, and what is typed to open it. ⛔ In a language they cannot read, a part's name is a word of it. */
-  private async cited(text: Text, at: string, line: string | null): Promise<{ cite: string; typed: string }> {
-    const languages = CultureApi.languages();
-    if ((await languages.closedTo(this.getHost()!, text.language ?? '')) === null) {
-      return { cite: GrammarApi.withoutArticle(text.citeOf(at, line)), typed: text.typedFor(at, line) };
-    }
-    const layout = await this.texts().publishedLayout(text.path);
-    const page = layout === null ? '' : layout.placeSaid(layout.openAt(at, line), true);
-    return { cite: page, typed: page };
   }
 
   /** The first word a kept text answers to and no other of them does, or its title whole. */

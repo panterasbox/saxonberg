@@ -31,6 +31,7 @@ import type { DocumentKeyValue } from '../../../lib/document/DocumentKind';
 import type { Language } from '../../../lib/culture/Language';
 import { Refusal } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
+import { CultureApi } from '../../../api/culture';
 import { ParcelApi } from '../../../api/parcel';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 
@@ -45,6 +46,16 @@ export interface TextFound {
   title: string;
   genre: string;
   pages: number;
+}
+
+/** One place a published text tells a situation, for a page anybody may read. */
+export interface TextTelling {
+  /** The text's title, as it stands inside a sentence. */
+  title: string;
+  /** How the place is cited (*Judges 7*); empty for a text that is one piece. */
+  place: string;
+  /** The command that opens it. */
+  open: string;
 }
 
 /** One published text, and the card it was found by. */
@@ -199,6 +210,47 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   public async wordsFor(text: Text): Promise<string[]> {
     const { DocumentApi } = await import('../../../api/document');
     return DocumentApi.kinds().byName(this.kind)?.keywordsOf(text.path, { title: text.title, keywords: [...text.keywords] }) ?? [];
+  }
+
+  /**
+   * ⭐ The published texts that tell a situation, by its word, and where in
+   * each: how the place is cited, and what is typed to open it. One read of the
+   * card's `tells`; never who keeps them. Whoever asks is not known here, so a
+   * text that is not in the common tongue is cited by its page.
+   */
+  public async telling(situation: string): Promise<TextTelling[]> {
+    const out: TextTelling[] = [];
+    for (const { text } of await this.published('tells', situation)) {
+      const closed = text.language !== null && !(await CultureApi.languages().ensure(text.language)).common;
+      const word = await this.wordFor(text);
+      for (const told of text.tellsAt().filter((t) => t.situation === situation)) {
+        const { cite, typed } = await this.cited(text, told.at, told.line, closed);
+        out.push({ title: text.named(), place: cite, open: `read ${word}${typed === '' ? '' : ` ${typed}`}` });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * How a place in a text is cited, and what is typed after its name to open
+   * it. ⛔ Where its language is `closed` to the reader it is a page: a part's
+   * name is a word of the text.
+   */
+  public async cited(text: Text, at: string, line: string | null, closed: boolean): Promise<{ cite: string; typed: string }> {
+    if (!closed) return { cite: GrammarApi.withoutArticle(text.citeOf(at, line)), typed: text.typedFor(at, line) };
+    const layout = await this.publishedLayout(text.path);
+    const page = layout === null ? '' : layout.placeSaid(layout.openAt(at, line), true);
+    return { cite: page, typed: page };
+  }
+
+  /** The first single word that names this text and no other published one, or its title whole. */
+  private async wordFor(text: Text): Promise<string> {
+    for (const word of text.keywords) {
+      if (/\s/.test(word)) continue;
+      const found = await this.named(word);
+      if (found.kind === 'one' && found.one.path === text.path) return word;
+    }
+    return `"${text.title}"`;
   }
 
   /** The published texts that translate the one at `path`, in path order. */

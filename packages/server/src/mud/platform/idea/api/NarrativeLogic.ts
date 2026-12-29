@@ -44,7 +44,7 @@ import { TraitBand } from '../../../lib/trait/TraitBand';
 import { DIFFICULTIES, OUTCOMES } from '../../../lib/advancement/ActSignature';
 import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrative/Beat';
 import type { Document } from '../../../lib/persistence/Document';
-import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
+import { WITNESSES_ROLE, type Trope, type TropeStep } from '../../../lib/narrative/Trope';
 import TropeCatalogue from '../catalogue/TropeCatalogue';
 import { SerialQueue } from '../../../lib/SerialQueue';
 
@@ -194,7 +194,7 @@ function castHolds(trope: Trope, binding: Binding): boolean {
 async function repetitionFactor(trope: Trope, binding: Binding, now: number): Promise<number> {
   const repeat = trope.repeat;
   if (!repeat) return 1;
-  const chooserRole = trope.writes.find((w) => (w as { trait?: string }).trait !== undefined)?.to;
+  const chooserRole = trope.writes.find((w) => w.kind === 'trait')?.to;
   const chooser = chooserRole ? binding[chooserRole] : undefined;
   if (!chooser) return 1;
   const toward = repeat.per ? binding[repeat.per] ?? '' : null;
@@ -260,17 +260,6 @@ function ownsItsIdentity(body: Stuff): boolean {
   return body.getDurableHandle() === id;
 }
 
-/** The three kinds of write, told apart by their own fields (no member probe). */
-function traitWrite(w: TropeWrite): Extract<TropeWrite, { trait: string }> | null {
-  return typeof (w as { trait?: unknown }).trait === 'string' ? (w as Extract<TropeWrite, { trait: string }>) : null;
-}
-function regardWrite(w: TropeWrite): Extract<TropeWrite, { regard: number }> | null {
-  return typeof (w as { regard?: unknown }).regard === 'number' ? (w as Extract<TropeWrite, { regard: number }>) : null;
-}
-function renownWrite(w: TropeWrite): Extract<TropeWrite, { renown: string }> | null {
-  return typeof (w as { renown?: unknown }).renown === 'string' ? (w as Extract<TropeWrite, { renown: string }>) : null;
-}
-
 async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   const now = WorldClockApi.getNow().rawValue();
   let binding = bindStep(trope.closingStep(), close, {});
@@ -283,11 +272,8 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   let grainBand: string = TraitBand.FLOOR;
 
   for (const write of trope.writes) {
-    const trait = traitWrite(write);
-    const regard = regardWrite(write);
-    const renown = renownWrite(write);
-    if (trait) {
-      const w = trait;
+    if (write.kind === 'trait') {
+      const w = write;
       const body = bodyOf(binding[w.to] ?? '');
       if (!body || !MixinApi.isDispositioned(body)) continue;
       // ⭐ Only a body whose ledger key names it ALONE: an Extra is skipped.
@@ -305,8 +291,8 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
         actId: close.actId,
         counterparty: perOther,
       });
-    } else if (regard) {
-      const w = regard;
+    } else if (write.kind === 'regard') {
+      const w = write;
       const subject = bodyOf(binding[w.of] ?? '');
       // ⭐ Never regard ABOUT an Extra, nor held BY one (decision 26).
       if (!subject || !ownsItsIdentity(subject)) continue;
@@ -316,8 +302,8 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
         if (!holder || holder === subject || !ownsItsIdentity(holder)) continue;
         if (MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
       }
-    } else if (renown) {
-      const w = renown;
+    } else {
+      const w = write;
       const subject = binding[w.to];
       if (!subject) continue;
       await RenownApi.append({

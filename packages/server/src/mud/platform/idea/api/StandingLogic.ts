@@ -1694,7 +1694,7 @@ async function tropeMatchedImpl(m: TropeMatch): Promise<number> {
   const fold = foldOrNull();
   if (!fold || !active()) return 0;
   const catalogue = await laws();
-  const entries = (await catalogue.schedule(m.key)).filter((e) => e.getVersion() !== null && e.getVersion() === m.digest);
+  const entries = (await catalogue.schedule(m.key)).filter((e) => e.adopts(m.digest));
   if (entries.length === 0) return 0;
   const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(Date.now());
   if (week === null) return 0;
@@ -1880,7 +1880,7 @@ async function lawTermsImpl(chamber: 'make' | 'play'): Promise<TermsPage | Extra
     if (a.getChamber() === chamber) add(a.getRef(), { amount: a.getAmount(), cap: a.getCap(), ceiling: a.getCeiling() });
   }
   if (chamber === 'play') {
-    for (const e of await catalogue.schedule()) add(e.getRef(), { amount: e.getAmount(), cap: e.getCap() });
+    for (const e of await catalogue.schedule()) add({ ...e.getRef(), text: e.inWords() }, {});
   }
   if (byCitation.size === 0) return { ok: false, reason: 'standing-no-terms', facts: { chamber } };
   const lines = [...byCitation.values()].map(({ ref, fill }) => {

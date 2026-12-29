@@ -312,6 +312,17 @@ export class ScheduleEntry {
   getVersion(): string | null {
     return this._version;
   }
+
+  /** Is `digest` the version the law adopted? A trope edited since pays nothing. */
+  adopts(digest: string): boolean {
+    return this._version === digest;
+  }
+
+  /** The provision's own words, with its numbers in them. */
+  inWords(): string {
+    const own: Record<string, number | null> = { amount: this._amount, cap: this._cap };
+    return this._ref.text.replace(/\{(amount|cap)\}/g, (whole, key: string) => (own[key] === null ? whole : String(own[key])));
+  }
 }
 
 /**

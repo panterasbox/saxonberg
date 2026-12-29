@@ -49,6 +49,11 @@ export default class TropeCatalogue extends DocumentCatalogue<Trope> {
     return this._byClosingBeat.get(beat) ?? [];
   }
 
+  /** The ones that are no story's ending, by title. */
+  public async manners(): Promise<Trope[]> {
+    return (await this.all()).filter((t) => t.manners).sort((a, b) => a.title.localeCompare(b.title));
+  }
+
   public override remember(path: string, value: Trope): Trope {
     this._byClosingBeat = null;
     return super.remember(path, value);
@@ -144,14 +149,14 @@ export default class TropeCatalogue extends DocumentCatalogue<Trope> {
       if (typeof w.trait === 'string') {
         if (to === WITNESSES_ROLE) fail(`writes[${i}]: a trait is written to one cast member, not the witnesses`);
         if (typeof w.valence !== 'number' || !Number.isFinite(w.valence)) fail(`writes[${i}]: a trait write needs a numeric valence`);
-        return Object.freeze({ to, trait: w.trait, valence: w.valence as number });
+        return Object.freeze({ kind: 'trait' as const, to, trait: w.trait, valence: w.valence as number });
       }
       if (typeof w.regard === 'number') {
-        return Object.freeze({ to, regard: w.regard, of: castRole(w.of, `writes[${i}].of`) });
+        return Object.freeze({ kind: 'regard' as const, to, regard: w.regard, of: castRole(w.of, `writes[${i}].of`) });
       }
       if (typeof w.renown === 'string') {
         if (to === WITNESSES_ROLE) fail(`writes[${i}]: renown is written to one cast member`);
-        return Object.freeze({ to, renown: w.renown, from: castRole(w.from, `writes[${i}].from`) });
+        return Object.freeze({ kind: 'renown' as const, to, renown: w.renown, from: castRole(w.from, `writes[${i}].from`) });
       }
       return fail(`writes[${i}] names no trait, regard or renown`);
     });

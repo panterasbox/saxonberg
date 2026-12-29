@@ -37,6 +37,11 @@ export default class SituationCatalogue extends DocumentCatalogue<Situation> {
     return (await super.byWord(word)).filter(({ path }) => !this.isPrivate(path));
   }
 
+  /** Every one a pack ships, by name. */
+  public async roster(): Promise<Situation[]> {
+    return (await this.all()).filter((s) => !this.isPrivate(s.path)).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   private isPrivate(path: string): boolean {
     return PRIVATE_ROOTS.some((root) => path.startsWith(root));
   }

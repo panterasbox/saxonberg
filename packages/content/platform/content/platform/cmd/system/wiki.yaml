@@ -19,7 +19,8 @@ help: |
 
   Bare `wiki <page>` reads a page. Names are `namespace:slug`, and a
   bare name means the `main` namespace, so `wiki oak` and
-  `wiki main:oak` are the same page. A page also answers at its path,
+  `wiki main:oak` are the same page, and `wiki the promise` is
+  `wiki main:the-promise`. A page also answers at its path,
   `/wiki/<namespace>/<slug>` — `wiki /wiki/main/oak` is the same page
   again. A page keeps its old names when it is moved: reading one says
   the page was redirected from it.
@@ -40,8 +41,9 @@ payload:
   # into the command bar is absurd, so the verb carries the intent and
   # the body rides the side-channel the dispatcher overlays (the
   # `bulletin` / `write` precedent). `overlayBodyFields` admits ONLY
-  # `payload:` fields and greedy string positionals, so no selector or
-  # flag is reachable through this channel.
+  # `payload:` fields and greedy string positionals, so no flag is
+  # reachable through this channel, and of the names only the page a bare
+  # `wiki <page>` reads.
   body:
     type: string
     description: "The article source, in wiki markdown (GUI editor; structured-form-only)"
@@ -358,7 +360,10 @@ options:
     field: spoiler
     description: "Show revealed content up to this level for this reading (0-3)"
 args:
-  # Fallthrough: `wiki <page>` with no subcommand reads the page.
+  # Fallthrough: `wiki <page>` with no subcommand reads the page, and a
+  # page's title is as many words as it is (`wiki the promise`). A line that
+  # starts with a subcommand's word is still that subcommand.
   - name: page
     type: string
     required: true
+    greedy: true
