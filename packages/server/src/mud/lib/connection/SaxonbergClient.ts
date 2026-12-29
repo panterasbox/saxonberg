@@ -771,10 +771,10 @@ export function SaxonbergClientMixin<
     static commandContributions: CommandContributions = {
       self: [
         'platform/cmd/shell/cockpit.yaml',
-        'platform/cmd/shell/client-layout.yaml',
-        'platform/cmd/shell/client-card.yaml',
-        'platform/cmd/shell/client-shelf.yaml',
-        'platform/cmd/shell/client-style.yaml',
+        'platform/cmd/shell/client/client-layout.yaml',
+        'platform/cmd/shell/client/client-card.yaml',
+        'platform/cmd/shell/client/client-shelf.yaml',
+        'platform/cmd/shell/client/client-style.yaml',
       ],
       peers: [],
       environment: [],

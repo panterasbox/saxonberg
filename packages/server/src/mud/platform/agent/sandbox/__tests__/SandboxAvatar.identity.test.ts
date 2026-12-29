@@ -25,6 +25,7 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
+  asModule,
   seedKernelContentStore,
   stampTemplatePathForTest,
 } from '../../../../lib/security/__tests__/test-setup';
@@ -185,6 +186,22 @@ describe('the projection is the method', () => {
     // before `onCreate`, so it is in place by the time anything asks.
     expect(body.getPlayerId()).toBe(PLAYER);
     expect(body.getIdentityPath()).toBe(Avatar.getTemplatePath(body.getPlayerId()));
+  });
+
+  it('⭐ the session\'s log goes in with them and comes back out: they were told it either way', async () => {
+    const { avatar } = await makeRig();
+    asModule('/platform/idea/api/MudlogLogic#MudlogLogic', () =>
+      avatar.keepLogLine({ id: 'before', at: 1, level: 'warn', category: 'shell', said: 'before' }),
+    );
+    await SandboxApi.enter(avatar);
+    const body = SandboxApi.activeBodyFor(PLAYER)!;
+    asSystem(() => {
+      expect(body.sessionLog()).toEqual([expect.objectContaining({ said: 'before' })]);
+      body.mergeSlice_Log({ prints: 'info', lines: [{ id: 'inside', at: 2, level: 'warn', category: 'shell', said: 'inside' }] });
+    });
+    await SandboxApi.exit(body);
+    expect(avatar.sessionLog().map((l) => l.said)).toEqual(['before', 'inside']);
+    expect(avatar.logPrints()).toBe('info');
   });
 
   it('the parked field body keeps the PlayerApi slot, as before', async () => {

@@ -74,9 +74,8 @@ export class DiagnosticApi {
 
   /**
    * Record one captured runtime throw (the runRoot guard / command-path
-   * capture). Derives the channel + author, writes the row, and fires
-   * `Events.Diagnostic` so the author-push router notifies the content's
-   * author. No-op without a connection.
+   * capture). Derives the channel + author, writes the row, and tells the
+   * content's author, or whoever holds it. No-op without a connection.
    */
   public static async record(d: RuntimeDiagnostic): Promise<void> {
     return logic().record(d);
@@ -131,6 +130,15 @@ export class DiagnosticApi {
   }
 
   /**
+   * ⭐ Would `errors` show the person acting a runtime diagnostic at `path`? The
+   * listing's own rule, asked of one that has just happened: what the log of
+   * whoever ran a broken command may say of it.
+   */
+  public static async shownToReader(row: { path: string | null; channel?: string }): Promise<boolean> {
+    return logic().shownToReader(row);
+  }
+
+  /**
    * Drop all diagnostics for `path`. Returns the delete count, or `-1`
    * when the actor is neither a wizard nor the author of `path`.
    */
@@ -149,14 +157,6 @@ export class DiagnosticApi {
     filter: RawConsoleFilter = {}
   ): Promise<RawConsoleLine[] | null> {
     return logic().rawTail(filter);
-  }
-
-  /**
-   * Register the single idempotent author-push listener. Called once at
-   * boot; safe in production (nothing fires it if no producer runs).
-   */
-  public static startRouter(): void {
-    logic().startRouter();
   }
 
   // ---- Pure taxonomy (re-exported from DiagnosticChannel) ---------------

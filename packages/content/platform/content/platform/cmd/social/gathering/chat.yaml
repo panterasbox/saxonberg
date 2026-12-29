@@ -163,6 +163,7 @@ subcommands:
         values: [permit, forbid]
         required: true
   posting:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatPostingController
     description: "Set who may post on your channel: every reader, or only its holder"
     help: |

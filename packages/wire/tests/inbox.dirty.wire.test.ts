@@ -28,6 +28,7 @@ import {
   fundedAccount,
   hand,
   plain,
+  restartWorld,
   stageStanding,
   uniqueHandle,
   wallClockNow,
@@ -1167,14 +1168,88 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     out.room = room;
   }, 60_000);
 
-  it('22 · [staged] a command is made to break: the shipped sentence, a reference, the same reference in log', () =>
-    owed('W9', 'the breaking command; log', '"Reference <ref>. (`log`)" and the same <ref> on the log line'));
+  it('22 · [staged] a command is made to break: the shipped sentence, a reference, the same reference in log', async () => {
+    // A recipe on B's ground, forced past the check a save makes, that anybody may name.
+    const word = `inbox-sprocket-${RUN}`;
+    await forceDocument(`/world/testbed/recipes/${word}`, 'recipe', {
+      inputSlots: [{ type: 'iron', minGrade: 'legendary' }],
+      outputTemplate: '/generic-objects/thing/knife',
+      baseGradeBand: 'shoddy',
+    });
+    const breaks = async (s: Session): Promise<{ ref: string; log: string }> => {
+      const { r, text } = await run(s, `fit ${word}`);
+      expect(r.status, text).toBe('error');
+      const ref = new RegExp(`Something is wrong with the ${word} recipe\\. Whoever keeps it has been told\\. Reference ([2-9A-Z]{4})\\. \\(\`log\`\\)`).exec(text)?.[1];
+      expect(ref, text).toBeDefined();
+      return { ref: ref!, log: (await run(s, 'log')).text };
+    };
+    // ⭐ A keeps nothing there: the reference alone, and nothing they were sent says more.
+    const frames: string[] = [];
+    a.observe((f) => frames.push(JSON.stringify(f)));
+    const mine = await breaks(a);
+    expect(mine.log, mine.log).toMatch(new RegExp(`Your log this session\\n[\\s\\S]*\\d\\d:\\d\\d error command: fit broke\\. Reference ${mine.ref}\\.`));
+    expect(mine.log).not.toMatch(/shoddy|legendary|grade band/);
+    expect(frames.join('\n'), 'the whole frames').toContain(`Reference ${mine.ref}`);
+    expect(frames.join('\n')).not.toMatch(/shoddy|legendary|grade band/);
+    // B holds the ground: what went wrong stands under the line.
+    const theirs = await breaks(b);
+    expect(theirs.ref).not.toBe(mine.ref);
+    expect(theirs.log, theirs.log).toMatch(new RegExp(`error command: fit broke\\. Reference ${theirs.ref}\\.\\s+.*'shoddy' is not a grade band`));
+    // ⭐ And A's break had already told B, whose row it is: the diagnostics line, in B's log and in nobody else's.
+    expect(theirs.log, theirs.log).toMatch(/error diagnostic\.content-error: ⚠ content-error: .*'shoddy' is not a grade band/);
+    expect(theirs.log, 'a log is one person\'s').not.toContain(mine.ref);
+  }, 60_000);
 
-  it('23 · notify level log error silences a warning on screen; log still shows it', () =>
-    owed('W9', 'notify level log error; an unknown $variable; log', '"Your log prints error and above now. `log` still shows the rest."; no warn frame; the warn line in log'));
+  it('23 · notify level log error silences a warning on screen; log still shows it', async () => {
+    await run(a, 'say $w9seen');
+    expect(a.diagnostics(), 'printed as it happens').toContain('unknown variable: $w9seen');
+    expect((await run(a, 'notify level log error')).text).toContain('Your log prints error and above now. `log` still shows the rest.');
+    const hushed = await run(a, 'say $w9hushed');
+    expect(hushed.r.status).toBe('ok');
+    expect(a.diagnostics(), 'the echo of the line, and no warning').toContain('say $w9hushed');
+    expect(a.diagnostics()).not.toContain('unknown variable');
+    const log = (await run(a, 'log')).text;
+    expect(log, log).toMatch(/\d\d:\d\d warn shell: unknown variable: \$w9seen/);
+    expect(log, log).toMatch(/\d\d:\d\d warn shell: unknown variable: \$w9hushed/);
+    expectOk(await a.cmd('notify level log warn'));
+  });
 
-  it("24 · log save, the copy read back from A's home; B cannot read it; a guest is refused", () =>
-    owed('W9', 'log save <name>; the copy; B reads it; a guest: log save x', '"Saved your log to ~/logs/<name>."; a refusal to B; "A guest has no home to keep a log in."'));
+  it("24 · log save, the copy read back from A's home; B cannot read it; a guest is refused", async () => {
+    expect((await run(a, 'log save wear-broke')).text).toContain('Saved your log to ~/logs/wear-broke.');
+    expect((await run(a, 'log save wear-broke')).text).toContain('You already have a log called wear-broke. Pick another name.');
+    const copy = (await run(a, 'cat ~/logs/wear-broke')).text;
+    expect(copy, copy).toContain('unknown variable: $w9hushed');
+    expect(copy, copy).toMatch(/error command: fit broke\. Reference [2-9A-Z]{4}\./);
+    const peeked = await run(b, `cat /home/${a.playerId}/logs/wear-broke`);
+    expect(peeked.r.status, peeked.text).not.toBe('ok');
+    expect(peeked.text, peeked.text).not.toContain('w9hushed');
+    const guest = await Session.guest();
+    expect((await run(guest, 'log')).text).toContain(
+      'Your log is empty. It keeps what the game told you about its own workings since you signed in.',
+    );
+    expect((await run(guest, 'log save x')).text).toContain('A guest has no home to keep a log in.');
+    guest.close();
+    const fresh = await Session.open(uniqueHandle('inbox-log'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expect((await run(fresh, 'log save x')).text).toContain('Your log is empty; there is nothing to save.');
+    fresh.close();
+  }, 60_000);
+
+  it('24a · [staged] a death and the way back: one session, one log', async () => {
+    const f = await theFounder();
+    const mortal = await Session.open(uniqueHandle('inbox-mortal'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    await run(mortal, 'say $w9alive');
+    await run(f, `testharness body-kill ${mortal.handle}`);
+    await new Promise((r) => setTimeout(r, 3_000));
+    const dead = (await run(mortal, 'log')).text;
+    expect(dead, dead).toContain('unknown variable: $w9alive');
+    await run(mortal, 'say $w9dead');
+    // The body that asked is gone before its answer: the way back is read off what follows.
+    await mortal.cmd('passage', { timeoutMs: 15_000 }).catch(() => null);
+    const back = await run(mortal, 'log');
+    expect(back.text, back.text).toMatch(/\$w9alive[\s\S]*\$w9dead/);
+    expect((await run(mortal, 'look')).r.status).toBe('ok');
+    mortal.close();
+  }, 60_000);
 
   it('25 · [staged] a barred account at the door: its ban and its court notice, nothing else; a guest sees no news', async () => {
     const f = await theFounder();
@@ -1230,8 +1305,48 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it("26 · [staged] on air: nothing private of A's block, toast, bell, card or log on the overlay", () =>
     owed('W10', "A streams, signs in and is told; the overlay's socket", "no frame of the overlay's carries the private words"));
 
-  it('27 · restart the world: lists, reads, levels, forwarding, feeds and the saved log as they were; the log empty', () =>
-    owed('every wave (W9 last)', 'the lists before; restartWorld; the lists after; log', 'the same lists; "Your log is empty. …"'));
+  it('27 · restart the world: lists, reads, levels, forwarding, feeds and the saved log as they were; the log empty', async () => {
+    // Something read, something not, in each list; a level of each kind, a forward, a feed.
+    await clearLists(a);
+    await run(a, 'say $w9before');
+    expect((await run(a, 'log save before-the-restart')).text).toContain('Saved your log to ~/logs/before-the-restart.');
+    for (const line of ['notify level messages quiet', 'notify forward messages on', 'notify level bills quiet', 'notify level mentions quiet', 'notify level log info']) {
+      expectOk(await a.cmd(line));
+    }
+    expectOk(await b.cmd(`chat help before the restart @${a.handle} w9mention`));
+    expectOk(await b.cmd(`dm ${a.handle} still here w9dm`));
+    const reads = async (): Promise<string[]> => {
+      const out: string[] = [];
+      // Ages move on, so they are left out of the comparison.
+      for (const line of ['inbox', 'notifications', 'messages', 'notify', 'cat ~/logs/before-the-restart']) {
+        out.push((await run(a, line)).text.replace(/ · \d+[mhd]/g, ''));
+      }
+      return out;
+    };
+    const before = await reads();
+    expect(before[0], before[0]).toMatch(/Inbox — 2 unread/);
+    expect(before[1], before[1]).toMatch(/Notifications — 1 unread/);
+    expect(before[3], before[3]).toMatch(/Log info and above/);
+    expect(before[3], before[3]).toMatch(/also to your inbox/);
+    expect(before[4], before[4]).toContain('$w9before');
+    expect((await run(a, 'log')).text).toContain('Your log this session');
+    for (const s of [a, b, founder, host, ...voters]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    await new Promise((r) => setTimeout(r, 2_500));
+    await restartWorld();
+    a = (await signIn(a.handle)).s;
+    b = await Session.open(b.handle, { startLocation: PLAZA, ...B_SEAT });
+    await run(a, 'wake'); // slept through the restart
+    // The sign-in screen read nothing for them: both kinds are counted, or quiet.
+    const after = await reads();
+    after.forEach((text, i) => expect(text, `${String(i)}: ${text}`).toBe(before[i]));
+    expect((await run(a, 'log')).text).toContain(
+      'Your log is empty. It keeps what the game told you about its own workings since you signed in.',
+    );
+    for (const line of ['notify level messages toast', 'notify forward messages off', 'notify level bills toast', 'notify level mentions toast', 'notify level log warn']) {
+      expectOk(await a.cmd(line));
+    }
+  }, 2_400_000);
 
   it('28 · a default follower of an ordinary channel gets its lines and @here after signing in (#399)', async () => {
     // A's channel is live already: its last line was B's.

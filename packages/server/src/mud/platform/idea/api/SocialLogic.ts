@@ -29,7 +29,7 @@ import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import type { LogLevel, SocialNotificationPayload } from "@saxonberg/types";
-import { MUDLOG_LEVELS } from "../../../api/mudlog";
+import { LOG_LEVELS } from "../../../lib/shell/Log";
 import type { SubjectSubscription } from "../../../lib/forum/SubjectSubscriber";
 import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
 import { DocumentApi } from "../../../api/document";
@@ -1968,7 +1968,7 @@ async function chooseReachImpl(person: Stuff, word: string, typed: string): Prom
   if (!named.ok) return named.reason === "notify-no-such" && typed.trim() === "" && levelNamed(word, LEVEL_WORDS) !== undefined ? usage : named;
   const { to } = named;
   if (to.is === "log") {
-    const level = levelNamed(typed, MUDLOG_LEVELS);
+    const level = levelNamed(typed, LOG_LEVELS);
     if (level === undefined || !MixinApi.isLog(person)) return { ok: false, reason: "notify-pick-log-level", facts: {} };
     person.setLogPrints(level);
     return { ok: true, reason: "notify-level-log", facts: { level } };

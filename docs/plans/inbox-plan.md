@@ -865,7 +865,18 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   `CapTable.largestHolders()`; a table with no majority and one largest owner tells that one. `lint:mixin-clusters` falls to 43.
 - **Commit:** `feat(comms): dm reaches a contact who is signed out; one lapse line; tied owners are told of an unpaid wage`
 
-### W9 — The log · 6 h · D16–D18
+### W9 — The log · 6 h · D16–D18 · ✅ done
+- ⭐ **Note.** Two things D16 and D17 took for granted were not so, and each is fixed here. **The command echo went through `MudlogApi`**
+  (`CommandGiver`, by a computed level, which is why the census missed it): it is a frame of its own now, so it is in no log and no level turns it
+  down. **The diagnostics push ran off an open event** anybody's code could fire at a title holder: `Events.Diagnostic`, its one listener and
+  `DiagnosticApi.startRouter` are gone, and the write pushes itself. The `to` gate is asked at the Api face; a line with nobody's command running
+  goes to whoever caused the work, so late work needs no `to`. `DiagnosticApi.shownToReader` (not in the tables) is `list`'s own rule asked
+  of one row. A reference is minted only for a person who keeps a log. Rows: `reasons/log/`. The `log` kind is made (N4): lines as words, UTC.
+  The clock (G11) is `<when form="clock">`: each reader's own. A typed name becomes a file name, and the answer says which. A person's level comes
+  back from a circle with the lines. The four `client-*` views moved to `cmd/shell/client/` (`lint:folders`). W3's three fork slices were
+  missing from `Forkable.census`, and W8's `chat posting` from the agents' table; both are in.
+  ⚠ **`lint:subcommand-words` is red at 78 over 74**: the flat `log` meets `rodney log`, `conduct log`, `git log` and `archive log`.
+  The command sheet names it, so the ceiling is the owner's to raise.
 - **Files:** `lib/shell/Log.ts` (new), `lib/mixin.ts`, `lib/shell/ShelledCharacter.ts`, `api/mudlog.ts`,
   `platform/idea/api/{Mudlog,Command,Diagnostic}Logic.ts`, `api/diagnostics.ts`,
   `packages/server/src/schema/diagnostics.yaml` (+ `pnpm gen:schema`), `log.yaml`, two controllers, reasons.

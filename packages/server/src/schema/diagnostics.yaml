@@ -18,6 +18,9 @@ invariants:
     Written through `DiagnosticApi` by all three producers; no `Document`
     class.
   - >-
+    `ref` is the reference a person whose command broke was given; a row no
+    command of a person's caused has none.
+  - >-
     PASS(mark) under the sandbox — a diagnostic from inside a circle is
     still a real thing that broke.
 sandbox:

@@ -3790,7 +3790,7 @@ export interface HouseFigures extends HouseNames {
  * 18:00 America/Los_Angeles*, a calendar line. The server words it in the
  * fallback zone (Pacific); a client re-renders it in the reader's own.
  */
-export type WhenForm = 'civic' | 'entry';
+export type WhenForm = 'civic' | 'entry' | 'clock';
 
 /**
  * ⭐ A floor time as it leaves the server (front-page D5): the real instant
@@ -7033,6 +7033,8 @@ export interface DiagnosticDoc {
   message: string;
   /** Runtime throws only. */
   stack: string | null;
+  /** The reference the person it broke for was given (`7QF2`); absent when nobody was. */
+  ref?: string;
   /** Epoch ms the row was recorded. */
   ts: number;
   /** TTL anchor — Mongo evicts at this instant. */
@@ -7067,6 +7069,8 @@ export interface RuntimeDiagnostic {
   severity?: DiagnosticSeverity; // defaults to 'error'
   message: string;
   stack?: string | null;
+  /** The reference the person whose command broke was given, to find it by. */
+  ref?: string;
   /**
    * Explicit channel override. When absent the channel derives from
    * `path`. Used by producers whose rows classify by mechanism rather

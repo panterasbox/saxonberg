@@ -24,7 +24,7 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
 /**
- * Every slice an Avatar carries into a circle. ⚠ Only `Contacts` comes
+ * Every slice an Avatar carries into a circle. ⚠ Only `Contacts` and `Log` come
  * back out (`SandboxLogic.EPISTEMIC_MERGE_ALLOWLIST`); the rest are
  * fork-only, which is the sandbox boundary being symmetric.
  */
@@ -33,6 +33,9 @@ const EXPECTED = [
   'Embodiment',
   'ClientState',
   'Contacts',
+  'Log',
+  'NotifyPolicy',
+  'SubjectSubscriber',
   'Alias',
   'Environment',
   'Vitals',

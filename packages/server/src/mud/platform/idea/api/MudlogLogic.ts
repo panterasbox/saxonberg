@@ -4,12 +4,13 @@
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import type { Sensor } from '../../../lib/message/Sensor';
 import type { LogLevel, MessageFrame } from '@saxonberg/types';
 import { SecurityApi } from '../../../api/security';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import type { MudlogOptions } from '../../../api/mudlog';
 
@@ -36,30 +37,35 @@ const MudlogApiCallers = SecurityPolicies.FromModule('/api/mudlog#MudlogApi'
  */
 const LOG_TOPIC = 'shell.diagnostic';
 
-function resolveRecipients(opts: MudlogOptions | undefined): SensorStuff[] {
-  if (opts?.to) {
+function resolveRecipients(opts: MudlogOptions | undefined, named: boolean): SensorStuff[] {
+  if (named && opts?.to) {
     return Array.isArray(opts.to) ? opts.to : [opts.to];
   }
   const ctx = ExecutionContextApi.getCurrentCommandContext();
   const giver = ctx?.commandGiver;
   if (giver && MixinApi.isSensor(giver)) return [giver];
+  // A command's own work, landing after it was answered: still theirs.
+  const author = giver ? null : ExecutionContextApi.getCausingAuthor();
+  if (author instanceof Stuff && MixinApi.isSensor(author) && !author.isDestroyed()) return [author];
   throw new Error(
-    'MudlogApi: no recipient — pass opts.to, or call inside a command ' +
+    'MudlogApi: no recipient — call inside a command ' +
       'execution where the command giver is a Sensor'
   );
 }
 
 /**
- * Compose and dispatch one frame at the given level/category to the
- * resolved recipients.
+ * Compose one frame at the given level/category for each resolved recipient:
+ * kept in their log, and delivered when their own level lets it print. It is
+ * theirs alone, so it is private on the air.
  */
 function emit(
   level: LogLevel,
   category: string | undefined,
   body: Mml,
-  opts: MudlogOptions | undefined
+  opts: MudlogOptions | undefined,
+  named: boolean
 ): void {
-  const recipients = resolveRecipients(opts);
+  const recipients = resolveRecipients(opts, named);
   const cmdCtx = ExecutionContextApi.getCurrentCommandContext();
   const meta: MessageFrame['meta'] = { timestamp: Date.now() };
   if (cmdCtx?.commandId) meta.commandId = cmdCtx.commandId;
@@ -70,29 +76,35 @@ function emit(
     const frame: MessageFrame = {
       id: SecurityApi.uuid(),
       topic: LOG_TOPIC,
-      tags: [`level:${level}`, ...(category ? [`category:${category}`] : [])],
+      tags: [`level:${level}`, ...(category ? [`category:${category}`] : []), MessageApi.Tags.Privacy.Private],
       body: body.toString(),
       meta: { ...meta },
     };
     if (opts?.payload !== undefined) frame.payload = opts.payload;
+    if (MixinApi.isLog(recipient)) {
+      recipient.keepLogLine({ id: frame.id, at: meta.timestamp, level, category: category ?? null, said: frame.body });
+      if (!recipient.logShows(level)) continue;
+    }
     recipient.onMessage(frame);
   }
 }
 
 /**
  * Resolve which overload was invoked. Body-only: `info(body, opts?)`.
- * Categorized: `info(category, body, opts?)`.
+ * Categorized: `info(category, body, opts?)`. `named`: its caller may say
+ * whom the line is for (the Api face asked).
  */
 function dispatch(
-  level: LogLevel,
   a: string | Mml,
-  b?: Mml | MudlogOptions,
-  c?: MudlogOptions
+  b: Mml | MudlogOptions | undefined,
+  c: MudlogOptions | undefined,
+  named: boolean,
+  level: LogLevel
 ): void {
   if (typeof a === 'string') {
-    emit(level, a, b as Mml, c);
+    emit(level, a, b as Mml, c, named);
   } else {
-    emit(level, undefined, a, b as MudlogOptions | undefined);
+    emit(level, undefined, a, b as MudlogOptions | undefined, named);
   }
 }
 
@@ -118,60 +130,66 @@ export class MudlogLogic extends ApiLogic {
   @CallSecurity(MudlogApiCallers)
   public trace(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('trace', a, b, c);
+    dispatch(a, b, c, named, 'trace');
   }
 
   /** See {@link MudlogApi.debug}. */
   @CallSecurity(MudlogApiCallers)
   public debug(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('debug', a, b, c);
+    dispatch(a, b, c, named, 'debug');
   }
 
   /** See {@link MudlogApi.info}. */
   @CallSecurity(MudlogApiCallers)
   public info(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('info', a, b, c);
+    dispatch(a, b, c, named, 'info');
   }
 
   /** See {@link MudlogApi.warn}. */
   @CallSecurity(MudlogApiCallers)
   public warn(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('warn', a, b, c);
+    dispatch(a, b, c, named, 'warn');
   }
 
   /** See {@link MudlogApi.error}. */
   @CallSecurity(MudlogApiCallers)
   public error(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('error', a, b, c);
+    dispatch(a, b, c, named, 'error');
   }
 
   /** See {@link MudlogApi.fatal}. */
   @CallSecurity(MudlogApiCallers)
   public fatal(
     a: string | Mml,
-    b?: Mml | MudlogOptions,
-    c?: MudlogOptions
+    b: Mml | MudlogOptions | undefined,
+    c: MudlogOptions | undefined,
+    named: boolean
   ): void {
-    dispatch('fatal', a, b, c);
+    dispatch(a, b, c, named, 'fatal');
   }
 
   /** See {@link MudlogApi.isEnabled}. */

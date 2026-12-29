@@ -1019,8 +1019,16 @@ skip `handleMessage` and break delivery. Game content uses
 ## MudlogApi
 
 `MudlogApi` (`mud/api/mudlog.ts`) is the in-game messaging facility for
-log-style content. Every call delivers to a Sensor. Topic is
-`shell.diagnostic.<level>` (no category) or `shell.diagnostic.<category>.<level>`.
+log-style content: a line to the person whose command is running. The topic is
+`shell.diagnostic`; the level and category ride the frame's tags, and every
+frame is `privacy:private`.
+
+⭐ **A player's line is kept** (the inbox build, D16): `LogMixin`, on every played
+body, holds this session's last 500 whatever their level, and a line below the
+person's own level (`notify level log <level>`, `warn` as it ships) is kept and
+not delivered. `log` lists them; `log save <name>` keeps a copy at
+`~/logs/<name>`. An NPC is shown its line and keeps nothing. The input echo is a
+frame of its own and never comes here.
 
 ```typescript
 class MudlogApi {
@@ -1053,11 +1061,14 @@ loose `Sensor` interface.
 
 Recipient resolution:
 
-1. If `opts.to` is provided → deliver to those Sensor(s).
+1. If `opts.to` is provided **by the diagnostics router or the shell**
+   (`DiagnosticLogic`, `ShellLogic`) → deliver to those Sensor(s). ⭐ From any
+   other caller it is passed over: the log is no way to write to somebody.
 2. Else look up the active command giver via
    `ExecutionContextApi.getCurrentCommandContext()?.commandGiver` and
    check via `MixinApi.isSensor`. If present → deliver to them.
-3. Else **throw**. There is no stdout fallback. MudlogApi is purely an
+3. Else whoever caused the work running now (a command's own late work).
+4. Else **throw**. There is no stdout fallback. MudlogApi is purely an
    in-game messaging facility; stdout / file logging is a separate
    concern that has nothing to do with MudlogApi.
 

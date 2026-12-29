@@ -20,6 +20,7 @@ import { CommandGiverMixin } from '../CommandGiver';
 import { ContainableMixin } from '../../spatial/Containable';
 import { ContainerMixin } from '../../spatial/Container';
 import { SensorMixin } from '../../message/Sensor';
+import { LogMixin } from '../../shell/Log';
 import { ContainmentApi } from '../../../api/containment';
 import { CommandApi } from '../../../api/command';
 import { CommandDefinition } from '../CommandDefinition';
@@ -133,6 +134,15 @@ describe('CommandGiverMixin.executeCommand lifecycle', () => {
     expect(giver.received).toHaveLength(1);
     expect(giver.received[0]!.topic).toBe('shell.diagnostic');
     expect(giver.received[0]!.body).toContain('ping');
+  });
+
+  it('⭐ the echo is a frame and never a log line, whatever their level lets print', async () => {
+    class LoggedGiver extends LogMixin(TestGiver) {}
+    const logged = makeStuff(() => new LoggedGiver());
+    ContainmentApi.move(logged, location);
+    await TestHarnessApi.actAs(logged, () => logged.executeCommand('ping'));
+    expect(logged.received[0]!.payload).toMatchObject({ kind: 'issued', rawText: 'ping' });
+    expect(logged.sessionLog()).toEqual([]);
   });
 
   it('emits an input echo at shell.diagnostic on parse failure', async () => {

@@ -47,7 +47,8 @@ export function formatShowTime(ms: number, timeZone?: string): string {
 /**
  * ⭐ A real instant in an MML `<when>`'s form (front-page D4), in the reader's
  * own zone: `civic` — `Tue Jan 12, 6:00 PM` (the floor's deadlines);
- * `entry` — `Tue 2027-01-12 18:00 America/Los_Angeles` (a calendar line).
+ * `entry` — `Tue 2027-01-12 18:00 America/Los_Angeles` (a calendar line);
+ * `clock` — `18:00` (a line of the log).
  * The server's twin is `Mml.whenWords`; the two must agree word for word
  * when given the same zone. `timeZone` is for tests; the page passes none.
  */
@@ -65,6 +66,7 @@ export function formatWhen(ms: number, form: WhenForm, timeZone?: string): strin
   }).formatToParts(new Date(ms));
   const part = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((p) => p.type === type)?.value ?? "";
+  if (form === "clock") return `${part("hour")}:${part("minute")}`;
   if (form === "civic") {
     return `${part("weekday")} ${part("month")} ${part("day")}, ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase()}`;
   }

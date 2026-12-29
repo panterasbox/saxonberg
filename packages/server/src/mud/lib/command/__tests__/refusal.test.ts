@@ -17,6 +17,7 @@ import { DiagnosticApi } from '../../../api/diagnostics';
 import { CommandController } from '../CommandController';
 import { Mml } from '../../../api/mml';
 import type { CommandContext } from '../../../api/command';
+import { LogMixin } from '../../shell/Log';
 import { ContentError, Refusal } from '../../errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ScriptApi } from '../../../api/script';
@@ -326,6 +327,55 @@ describe('failure model W3 — late failures are owned', () => {
     expect(DiagnosticApi.record).toHaveBeenCalledWith(
       expect.objectContaining({ path: '/x/recipes/bad', channel: 'content-error' }),
     );
+  });
+});
+
+describe('⭐ a command that broke leaves its details with the person it broke for (the inbox build, D18)', () => {
+  class LoggedGiver extends LogMixin(TestGiver) {}
+  let giver: LoggedGiver;
+
+  beforeEach(() => {
+    vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    giver = makeStuff(() => new LoggedGiver());
+    standRow(WENT_WRONG, { says: 'Something went wrong there.', topic: 'shell.error', catchable: false });
+    standRow('/platform/reasons/command/broke-reference', { facts: { ref: 'text' }, says: 'Reference {{ ref }}. (`log`)' });
+    standRow('/platform/reasons/command/log-command-broke', {
+      facts: { ref: 'text', verb: 'text?' },
+      says: '{% if verb %}{{ verb }} broke. {% endif %}Reference {{ ref }}.',
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const late = (fn: () => Promise<void>): Promise<void> =>
+    ExecutionContextApi.runRoot(null, 'late', () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: giver });
+      return fn();
+    }, { acting: { boundary: 'test' } }) as Promise<void>;
+  const refOf = (): string => vi.mocked(DiagnosticApi.record).mock.calls[0]![0].ref!;
+
+  it('one reference: on what they are told, on the log line and on the diagnostic; the detail is not theirs to read', async () => {
+    const asked = vi.spyOn(DiagnosticApi, 'shownToReader').mockResolvedValue(false);
+    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/world/somebody/Thing'));
+    const ref = refOf();
+    expect(ref).toMatch(/^[2-9A-HJKMNP-Z]{4}$/);
+    expect(asked).toHaveBeenCalledWith({ path: '/world/somebody/Thing' });
+    expect(said(giver)).toContain(`Something went wrong there. Reference ${ref}. (`);
+    expect(giver.sessionLog().map((l) => `${l.level} ${l.category}: ${l.said}`)).toEqual([`error command: Reference ${ref}.`]);
+    // ⭐ B9: nothing they were sent, or keep, says what it was or where.
+    expect(JSON.stringify([giver.received, giver.sessionLog()])).not.toMatch(/late-secret|somebody/);
+  });
+
+  it('whoever `errors` would show it to reads what went wrong under it', async () => {
+    vi.spyOn(DiagnosticApi, 'shownToReader').mockResolvedValue(true);
+    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/world/somebody/Thing'));
+    expect(giver.sessionLog()[0]!.said).toBe(`Reference ${refOf()}.\n/world/somebody/Thing: late-secret`);
+  });
+
+  it('a refusal is no break: no reference, no line', async () => {
+    standRow(LOCKED, { facts: { target: 'thing' }, says: 'The lock holds.' });
+    await late(() => CommandApi.reportFailure(new Refusal('locked', { target: giver })));
+    expect(giver.sessionLog()).toEqual([]);
+    expect(said(giver)).not.toContain('Reference');
   });
 });
 

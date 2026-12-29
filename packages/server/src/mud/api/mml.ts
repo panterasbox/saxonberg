@@ -667,7 +667,8 @@ export class Mml {
   /**
    * ⭐ The server's words for a real instant — the one wall formatter a
    * `<when>` carries (front-page D4). `civic`: *Tue Jan 12, 6:00 PM*;
-   * `entry`: *Tue 2027-01-12 18:00 America/Los_Angeles*. The zone is the
+   * `entry`: *Tue 2027-01-12 18:00 America/Los_Angeles*; `clock`: *18:00*, for
+   * a line that happened just now. The zone is the
    * fallback (Pacific, the version's and the reboot's) — the server never
    * learns a reader's zone. The client's twin is `formatWhen`
    * (`client/src/lib/stream/showTime.ts`); the two must agree.
@@ -684,6 +685,7 @@ export class Mml {
       ...(form === 'civic' ? { hour12: true } : { hourCycle: 'h23' as const }),
     }).formatToParts(new Date(atMs));
     const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? '';
+    if (form === 'clock') return `${part('hour')}:${part('minute')}`;
     if (form === 'civic') {
       return `${part('weekday')} ${part('month')} ${part('day')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
     }

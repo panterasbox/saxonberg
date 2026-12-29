@@ -33,7 +33,6 @@ import { AppApi } from '../mud/api/app';
 import { AppSettings } from '../mud/lib/config/AppSettings';
 import { MixinApi } from '../mud/api/mixin';
 import { PersistableApi } from '../mud/api/persistable';
-import { DiagnosticApi } from '../mud/api/diagnostics';
 import { RecordApi } from '../mud/api/record';
 import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
@@ -296,11 +295,6 @@ export class AppBootstrap {
     // Inert until a player tunes a Kick channel (and KICK_* env is
     // configured); safe to boot unconditionally.
     KickRelayReader.get().boot();
-
-    // Author diagnostics — register the single idempotent author-push
-    // listener (a runtime diagnostic notifies the content's author). Safe
-    // and cheap in every environment; nothing fires it if no producer runs.
-    DiagnosticApi.startRouter();
 
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.

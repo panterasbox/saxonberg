@@ -34,6 +34,10 @@ describe('Mml.whenWords — the server\'s words, Pacific by default', () => {
     expect(Mml.whenWords(JAN_12_6PM, 'entry')).toBe('Tue 2027-01-12 18:00 America/Los_Angeles');
   });
 
+  it('clock — the log\'s form, the time alone', () => {
+    expect(Mml.whenWords(JAN_12_6PM, 'clock')).toBe('18:00');
+  });
+
   it('follows daylight saving (no fixed offset)', () => {
     expect(Mml.whenWords(MAR_14_330AM, 'civic')).toBe('Sun Mar 14, 3:30 AM');
     expect(Mml.whenWords(MAR_14_330AM, 'entry')).toBe('Sun 2027-03-14 03:30 America/Los_Angeles');

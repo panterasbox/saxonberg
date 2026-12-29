@@ -1,0 +1,11 @@
+# A saved log (the inbox build, D16): a copy of what the game told a person
+# about their own commands in one session, kept by `log save` at
+# `~/logs/<name>`. Private as the home is, and theirs to delete.
+#
+# `lines` are words: when (UTC), how serious, what said it, and what it said.
+# `savedAt` is real milliseconds.
+title: Log
+traits: {}
+fields:
+  savedAt: { type: number, required: true }
+  lines: { type: list, required: true }

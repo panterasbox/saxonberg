@@ -20,7 +20,6 @@ import type {
   RelaySpeaker,
   StreamShowCore,
   StreamAlert,
-  DiagnosticEvent,
 } from '@saxonberg/types';
 
 /**
@@ -57,7 +56,6 @@ export const Events = {
   RelayMessage: 'stream.relayMessage',
   /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
   RelayRetracted: 'stream.relayRetracted',
-  Diagnostic: 'diagnostic.recorded',
   /** A verdict of the realm's court — the ticker's line (court D11). */
   CourtVerdict: 'court.verdict',
   OfficeChanged: 'office.changed',
@@ -149,16 +147,6 @@ export interface EventPayloads {
    * filters to the `OVERLAY_*` channels — nothing else consumes it.
    */
   [Events.RelayMessage]: RelayMessageEvent;
-  /**
-   * One structured diagnostic recording (runtime guard / per-file type-check),
-   * fired per live row by `DiagnosticApi.record`/`recordDiagnostics`/
-   * `typecheck`. The boot-registered author-push listener
-   * (`DiagnosticApi.startRouter`) consumes it to notify the content's
-   * author; the CMS-delta seam is a future subscriber. A compile batch
-   * recorded `live:false` (a verb that reports its own result) fires
-   * nothing.
-   */
-  [Events.Diagnostic]: DiagnosticEvent;
   /**
    * Relayed lines the platform removed (moderation-go-live D10, D24),
    * fired once per retraction by `StreamRelay.retractRelayed` after it

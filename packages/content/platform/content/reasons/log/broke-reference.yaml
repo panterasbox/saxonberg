@@ -1,0 +1,7 @@
+# After a broken command's own sentence: the reference its log line and its
+# diagnostic carry (the inbox build, D18).
+facts:
+  ref: text
+says: "Reference {{ ref }}. (`log`)"
+topic: shell.error
+catchable: false

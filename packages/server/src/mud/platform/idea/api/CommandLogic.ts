@@ -2,6 +2,7 @@
 // (Doc comment lives on the class declaration below so @internal lands
 // on the reflection TypeDoc emits, not on the module.)
 
+import { randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { NON_TEMPLATE_DIRS } from '../../../lib/paths';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
@@ -54,6 +55,7 @@ import {
 } from '../../../api/mql';
 import { CompactApi } from '../../../api/compact';
 import { MixinApi } from '../../../api/mixin';
+import { MudlogApi } from '../../../api/mudlog';
 import { type MixinName } from '../../../lib/mixin';
 import { PerceptionApi } from '../../../api/perception';
 import { AccessApi } from '../../../api/access';
@@ -433,6 +435,14 @@ function plainOf(line: Mml): string {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&');
+}
+
+/** The letters and digits of a reference: none that reads as another. */
+const REFERENCE_CHARS = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** A reference for one broken command, short enough to say out loud. */
+function newReference(): string {
+  return Array.from({ length: 4 }, () => REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)]).join('');
 }
 
 /** What is said when even the row that words a failure cannot be read. */
@@ -1073,12 +1083,13 @@ export class CommandLogic extends ApiLogic {
     context?: CommandContext | null,
     where?: string | null,
   ): Promise<void> {
-    const record = (path: string | null, message: string, channel?: string): void => {
+    const record = (path: string | null, message: string, channel?: string, ref?: string): void => {
       void DiagnosticApi.record({
         path,
         message,
         stack: error instanceof Error ? (error.stack ?? null) : null,
         ...(channel !== undefined ? { channel } : {}),
+        ...(ref !== undefined ? { ref } : {}),
       }).catch(() => undefined);
     };
     if (error instanceof Refusal) {
@@ -1101,19 +1112,48 @@ export class CommandLogic extends ApiLogic {
       this.sayLate(worded?.line ?? Mml.compose`${LAST_RESORT}`, worded?.topic ?? 'shell.error');
       return;
     }
+    // ⭐ A command that broke leaves its details with the person it broke for
+    // (the inbox build, D18): one reference on the line, in their log and on the
+    // diagnostic. An NPC keeps no log, and the world's own work is nobody's.
+    const person = context?.commandGiver ?? ExecutionContextApi.getCausingAuthor();
+    const ref = person instanceof Stuff && !person.isDestroyed() && MixinApi.isLog(person) ? newReference() : undefined;
     let line: string;
+    let broke: { path: string | null; message: string; channel?: string };
     if (error instanceof ContentError) {
-      record(error.row, error.message, 'content-error');
+      broke = { path: error.row, message: error.message, channel: 'content-error' };
       line = await this.sentence('content-error', { what: error.what });
     } else {
       const message = error instanceof Error ? error.message : String(error);
-      record(where ?? null, `${where ?? '?'}: ${message}`);
+      broke = { path: where ?? null, message: `${where ?? '?'}: ${message}` };
       line = await this.sentence('went-wrong', {});
+    }
+    record(broke.path, broke.message, broke.channel, ref);
+    if (ref !== undefined) {
+      line = `${line} ${await this.sentence('broke-reference', { ref })}`;
+      await this.logBroken(ref, context?.verb, broke);
     }
     if (context) {
       context.note({ kind: 'controller-error', controller: where ?? '?', detail: line });
     } else {
       this.sayLate(Mml.compose`${line}`, 'shell.error');
+    }
+  }
+
+  /**
+   * The line a broken command leaves in the log of whoever ran it: which
+   * command and its reference; and what went wrong, only for somebody
+   * `errors` would show that to. Never throws: it is said on the way out of
+   * a failure.
+   */
+  private async logBroken(ref: string, verb: string | undefined, broke: { path: string | null; message: string; channel?: string }): Promise<void> {
+    try {
+      const said = await this.wordReason('log-command-broke', { ref, ...(verb ? { verb } : {}) });
+      if (said === null) return;
+      const detailed = await DiagnosticApi.shownToReader({ path: broke.path, ...(broke.channel ? { channel: broke.channel } : {}) });
+      MudlogApi.error('command', detailed ? Mml.compose`${said.line}\n${broke.message}` : said.line);
+    } catch (err: unknown) {
+      // @quiet the failure itself is recorded: reporting this one would come back here.
+      console.error(`[dispatch] could not log the broken command ${ref}`, err);
     }
   }
 
