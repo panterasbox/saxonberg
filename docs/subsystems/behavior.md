@@ -885,8 +885,7 @@ the house find it by `Patron.setOutAtWork`. While one there is good he bakes no 
   dossier says (Stew: baking *proficient*, cooking *competent*). What a dish is made of that is itself made it makes
   first (`prepares:`, the dough leavened as it goes), and what the kitchen has under a making's worth of (`pantry:`,
   kilograms) it fetches off the house's shelf (`store:`), so the par sheet sees it gone and the head bartender orders
-  more. ⚠ The sheet counts what has turned as stock, so a fetch brings that off the shelf too, after what is good, and it
-  goes in the bin. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
+  more. ⚠ The sheet counts what has turned as stock, so a fetch brings that off the shelf first, and it goes in the bin. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
 - **`tidies` finds its own way back**: standing somewhere none of its round leads out of (the kitchen, a room off the
   lounge), it leaves by the way there is.
 - ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map

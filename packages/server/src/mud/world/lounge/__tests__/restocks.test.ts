@@ -810,6 +810,16 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect(dirty.getContainer()).toBe(rack);
     expect(dirty.isSoiled()).toBe(false);
     expect(clean.getContainer()).toBe(rack);
+    // ⭐ Two more: one a beat, for a wash takes time and the sink is one.
+    const more = [dirty, clean];
+    for (const g of more) {
+      (g as unknown as { soiled: boolean }).soiled = true;
+      ContainmentApi.move(g as never, bar as never);
+    }
+    await restocks.act(brainCtx());
+    expect(more.map((g) => g.getContainer() === rack && !g.isSoiled()).sort()).toEqual([false, true]);
+    await restocks.act(brainCtx());
+    expect(more.every((g) => g.getContainer() === rack && !g.isSoiled())).toBe(true);
   });
 
   it('⭐ a delivered block of ice goes IN the shut icebox, and the box is shut again (storage-and-ice D21 — unpackIntoCold)', async () => {

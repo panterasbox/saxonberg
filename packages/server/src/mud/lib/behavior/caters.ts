@@ -397,9 +397,9 @@ async function pourAway(ctx: BrainContext, cook: Cook, kitchen: Room, from: Stuf
 /**
  * ⭐ What the kitchen has too little of, fetched off the house's shelf: as much as two
  * hands will take. The house sees it gone and orders more; a bare shelf is
- * nothing to say. ⚠ What has turned there comes too, after what is good, and goes in
- * the bin: left standing it is counted as stock, and nobody ever orders another.
- * `true` when anything good came back.
+ * nothing to say. ⚠ What has turned there comes first, and goes in the bin: left
+ * standing it is counted as stock, and nobody ever orders another. `true` when
+ * anything came back, so he looks again for what his hands had no room for.
  */
 async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<boolean> {
   const lacking = Object.entries(record(ctx.config.pantry))
@@ -407,10 +407,9 @@ async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<bo
     .map(([tag]) => tag);
   const store = typeof ctx.config.store === 'string' ? StuffApi.findByTemplatePath(ctx.config.store) : null;
   if (lacking.length === 0 || !store || !MixinApi.isPlacing(store) || !MixinApi.isContainable(store)) return false;
-  const [good, turned] = [false, true].map((off) =>
+  const wanted = [true, false].flatMap((off) =>
     lacking.flatMap((tag) => store.getPlaced().find((t) => holdsWithin(t, tag, off)) ?? []),
   );
-  const wanted = [...good!, ...turned!];
   const where = store.getContainer();
   if (wanted.length === 0 || !where || !MixinApi.isContainer(where) || !(await walkTo(ctx, cook, where))) return false;
   const took: (Stuff & Containable)[] = [];
@@ -430,7 +429,7 @@ async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<bo
       if (hasTurned(food)) await throwOut(ctx, kitchen, food);
     }
   }
-  return took.some((thing) => !thing.isDestroyed() && lacking.some((tag) => holdsWithin(thing, tag, false)));
+  return true;
 }
 
 // ───────────────────────── the ways ─────────────────────────

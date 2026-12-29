@@ -271,6 +271,9 @@ export const brain = class {
         if (item.getContainer() !== keeper) continue;
         await keeper.forceCommand(`wash ${it}`);
         await keeper.forceCommand(`put ${it} in ${CommandLineApi.word(rackKw)}`);
+        // ⚠ One a beat: washing takes time, and the next would be refused the
+        // sink and racked as it was, where nobody looks for a dirty one.
+        break;
       }
     }
   }

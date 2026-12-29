@@ -336,6 +336,19 @@ describe('caters', () => {
       expect(shelf.getPlaced()).toHaveLength(0);
     });
 
+    it('⭐ with more to fetch than he has hands, goes again until it is all off the shelf', async () => {
+      const off = [head('rotten'), head('rotten')];
+      const good = head('fresh');
+      const c = wantsGarlic();
+      vi.spyOn(MixinApi, 'isCarrying').mockImplementation(((o: unknown) => o === stew) as never);
+      // One thing at a time, and it is the other hand's turn next.
+      (stew as unknown as { wouldSetDown: () => unknown }).wouldSetDown = () => (stew.getContents().length > 0 ? 'full' : null);
+      await beat(c);
+      expect(off.map((t) => t.isDestroyed())).toEqual([true, true]);
+      expect(good.isDestroyed()).toBe(false);
+      expect(made).toEqual(['cook pizza']);
+    });
+
     it('does not hide a good one behind it', async () => {
       const off = head('rotten');
       const good = head('fresh');
