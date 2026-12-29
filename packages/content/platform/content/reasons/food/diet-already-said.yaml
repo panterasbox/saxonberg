@@ -1,0 +1,5 @@
+# They have said they don't eat it (food-and-drink D61).
+facts:
+  what: text
+says: "You've already said so."
+topic: act.deed

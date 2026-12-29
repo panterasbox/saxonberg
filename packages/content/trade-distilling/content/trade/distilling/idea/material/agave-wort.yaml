@@ -1,0 +1,13 @@
+# Agave wort — the juice of a cooked heart, let down with the water it was cooked in.
+# 130 grams of sugar in a liter: three quarters of what the heart had in it.
+extends: /stuff/idea/material/kind/wort
+data:
+  smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 60 }, { aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 10 }]
+  tastes: [{ type: sweet, amount: 130 }, { type: bitter, amount: 0.02 }]
+  name: agave wort
+  keywords: [wort, agave, "agave wort"]
+  appearance: "a thin brown juice with threads in it"
+  density: 1050
+  nutrientAmounts: { sugar: 124000, water: 870000 }
+  tags: ["liquid", "agave-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana, tissueType: stem }

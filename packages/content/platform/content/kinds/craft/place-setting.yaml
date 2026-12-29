@@ -1,0 +1,5 @@
+title: Place setting
+traits:
+  shipped: { dir: place-settings }
+  catalogued: { by: /platform/idea/catalogue/PlaceSettingCatalogue, load: per-path }
+  keyworded: { unique: true }

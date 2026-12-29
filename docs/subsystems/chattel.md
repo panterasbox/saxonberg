@@ -370,5 +370,7 @@ stored on the `transfer` event as `basis` / `txId`, beside `actId` /
 (never the labor-plane author or the shared lineage path). ⭐ `give` passes
 title by default: the good decides (`Chattel.handedOver(from, to, { lend })`
 — a stamped good its giver owns, not lent, not bound); `give … --lend`
-keeps it. An `unrequited` transfer is a `give` beat, a `sale` an `exchange`
+keeps it. ⭐ `Chattel.setOutBy(owner)` gives a good up to anybody: its title row
+is released and it is nobody's from there on (the cook's pizza, once it is on the
+table). Only its own owner, acting, may. An `unrequited` transfer is a `give` beat, a `sale` an `exchange`
 — see [narrative.md](./narrative.md).

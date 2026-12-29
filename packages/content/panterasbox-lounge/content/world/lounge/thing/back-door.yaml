@@ -1,0 +1,10 @@
+# The kitchen's back door (daves-bar-slate § The kitchen): something to look at, not a
+# way. If deliveries ever come through it, it becomes a real way to a real place.
+class: /platform/thing/Thing
+data:
+  shortDescription: barred back door
+  keywords: [door, "back door", bar, barred]
+  longDescription: |
+    A heavy plank door at the back of the kitchen with an iron bar dropped across it into two brackets. The paint has grown over the brackets, and over the bar. Put your ear to the wood and there is nothing on the other side: no street, no rain, no wind.
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 70

@@ -58,7 +58,7 @@ import type Species from './Species';
 import type { LifeStage } from './Species';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
-import { Inheritance, type BodyLocus, type Heritage, type KindMeasures } from './Inheritance';
+import { Inheritance, type BodyHeritage, type BodyLocus, type KindMeasures } from './Inheritance';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
@@ -234,8 +234,8 @@ export interface Organism {
   /** The place's line this copy of a row was staged for; `''` on anyone with an identity of their own. */
   getBornLine(): string;
   setBornLine(line: string): void;
-  /** The body's parents by their measures, or `null` when nobody recorded them. */
-  bodyHeritage(): Heritage | null;
+  /** The body's parents, by their sizes and by what they were born liking, or `null` when nobody recorded them. */
+  bodyHeritage(): BodyHeritage | null;
   /**
    * ⭐ A measure this body was born with, metres: stated on its row, else
    * inherited. Its kind's mean when nothing says which individual it is;
@@ -491,7 +491,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return self.getIdentityPath() !== self.getTemplatePath();
     }
 
-    public bodyHeritage(): Heritage | null {
+    public bodyHeritage(): BodyHeritage | null {
       return null;
     }
 

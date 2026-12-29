@@ -21,6 +21,8 @@
  *   (`Culture.hasClaim`); every word and phrase of a culture's language
  *   cites one; a language's or script's `culture:` and a culture's
  *   `language:`/`script:` name a shipped row.
+ * - **Foods.** Every `foodways:` food names a shipped recipe or a shipped
+ *   material (never an abstract kind) and cites a claim.
  * - **Phonology.** Every core word and set phrase fits its language's own
  *   sounds (`Language.fits`), unless marked `loan: <reason>` or
  *   `homage: <reason>`.
@@ -113,6 +115,8 @@ export interface Vocabulary {
   materials: ReadonlySet<string>;
   biomes: ReadonlySet<string>;
   anthromes: ReadonlySet<string>;
+  /** The paths a `foodways:` food may name: every material row's and every recipe's. */
+  foods: ReadonlySet<string>;
 }
 
 /** Read the materials and biomes off the shipped rows (the gate's lists beside them). */
@@ -120,9 +124,16 @@ export function vocabulary(contentDir: string = CONTENT): Vocabulary {
   const testOnly = new Set(packSources(contentDir).filter((p) => p.testOnly).map((p) => p.id));
   const materials = new Set<string>();
   const biomes = new Set<string>(EXTRA_BIOMES);
+  const foods = new Set<string>();
+  for (const m of packManifests(contentDir)) {
+    const content = join(m.dir, "content");
+    if (!existsSync(content)) continue;
+    for (const f of kindDocumentFiles(content, contentDir)) if (f.dir === "recipes") foods.add(`${m.root}/${f.rel}`);
+  }
   for (const row of templateRows(SERVER_SRC, contentDir).values()) {
     const m = row.path.indexOf("/idea/material/");
     if (m >= 0) {
+      if (row.raw.abstract !== true) foods.add(row.path);
       // The leaf and every family folder below `material/` (`rock`, `alloy`).
       for (const seg of row.path.slice(m + "/idea/material/".length).split("/")) materials.add(seg);
       const data = row.raw.data as Record<string, unknown> | undefined;
@@ -132,7 +143,7 @@ export function vocabulary(contentDir: string = CONTENT): Vocabulary {
     const b = row.path.indexOf("/idea/biome/");
     if (b >= 0 && !testOnly.has(row.pack)) biomes.add(row.path.slice(row.path.lastIndexOf("/") + 1));
   }
-  return { needs: new Set(NEEDS), materials, biomes, anthromes: new Set(ANTHROMES) };
+  return { needs: new Set(NEEDS), materials, biomes, anthromes: new Set(ANTHROMES), foods };
 }
 
 /** One shipped culture-family document. */
@@ -259,6 +270,10 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
     }
     findings.push(...ethosFindings(c, where));
     for (const s of c.seed) cite(where, `seed '${s.disposition}'`, path, s.expresses, true);
+    for (const { food, expresses } of c.foodways) {
+      cite(where, `food '${food}'`, path, expresses, true);
+      if (!vocab.foods.has(food)) findings.push(`${where}: food '${food}' names no shipped material or recipe`);
+    }
     for (const h of c.holidays()) cite(where, `holiday '${h.name}'`, path, h.expresses, false);
     named(where, "language", c.language, "language");
     named(where, "script", c.script, "script");

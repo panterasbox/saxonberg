@@ -37,6 +37,11 @@ data:
   toughness: 200
   # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
   tensileStrengthMPa: 400
+  # How far it gives before it stays bent, %.
+  elasticity: 0.25
+  # Iron's own, near enough: the carbon does not boil off first.
+  boilingPoint: 3140
+  latentHeatOfVaporization: 6090000
   tags: ["alloy", "metal", "ferrous", "forgeable", "magnetic"]
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.998 }

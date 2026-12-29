@@ -6,5 +6,5 @@ data:
   shortDescription: sprig of mint
   keywords: [mint, produce, sprig]
   longDescription: "A sprig of fresh mint."
-  _materialPath: /trade/farming/idea/material/mint
+  _materialPath: /trade/farming/idea/material/kitchen-herb/mint
   mass: 0.005

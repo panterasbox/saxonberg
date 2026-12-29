@@ -1,0 +1,53 @@
+# Pizza: the lounge's supper. ⭐ The dish is the crust, the sauce and the cheese,
+# and three more things are the cook's. The sauce is a dish of its own, made
+# beforehand, so what you did to it is in every slice.
+#
+# ⭐ Seconds, not minutes. Nothing else a kitchen bakes wants 650 K, and at that
+# heat the crust browns before the middle knows it has been in an oven. An oven
+# that is only bread-hot will not do it at all.
+name: Pizza
+keywords: [pizza, "red pizza", red-pizza]
+inputSlots:
+- slot: dough
+  category: dough
+  minGrade: poor
+  measureL: 0.4
+- slot: sauce
+  category: recipe:tomato-sauce
+  minGrade: poor
+  measureL: 0.15
+- slot: cheese
+  category: cheese
+  minGrade: poor
+  kind: item
+  massKg: 0.2
+- slot: oil
+  category: olive-oil
+  minGrade: poor
+  measureL: 0.015
+- slot: basil
+  category: basil
+  minGrade: poor
+  kind: item
+  count: 1
+# Anything you can eat. Nobody here is going to tell you what belongs on one.
+- slot: topping
+  category: food
+  minGrade: poor
+  kind: item
+  massKg: 0.04
+  upTo: 3
+toolCapabilities: []
+outputTemplate: /trade/baking/thing/red-pizza
+outputApplication: tangible
+outputMaterial: /stuff/idea/material/food/pizza
+portions: 8
+portionNoun: slice
+servedHot: true
+requiresHeatK: 650
+maxHeatK: 760
+holdS: 10
+difficulty: standard
+discipline: baking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

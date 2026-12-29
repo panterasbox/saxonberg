@@ -95,6 +95,11 @@ export class ContainmentLogic extends ApiLogic {
     to: ContainerStuff | PlacingStuff | null,
     placement?: string,
   ): void {
+    if (MixinApi.isThermal(item)) {
+      item.settleBeforeMove();
+      // A lump of ice taken off the range at last has run away.
+      if (item.isDestroyed()) return;
+    }
     // ⭐⭐ A word names a region (size and carrying W9, D-W9-5): the host's
     // own region by name, else by the word it answers to. A region whose
     // member ENCLOSES is a region of a Container — the thing goes IN it, as

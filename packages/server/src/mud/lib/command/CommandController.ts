@@ -35,7 +35,9 @@ import { CombatApi } from '../../api/combat';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { PerceptionApi } from '../../api/perception';
-import { MqlApi } from '../../api/mql';
+import { MqlApi, type MqlManyResult } from '../../api/mql';
+import type { NamedMatter } from '../../api/crafting';
+import { Quantity } from '../quantity';
 import { StuffApi } from '../../api/stuff';
 import type { Display } from '../display/Display';
 import type { Stuff } from '../stuff/Stuff';
@@ -162,6 +164,24 @@ export abstract class CommandController<
       }
     }
     return null;
+  }
+
+  /**
+   * ⭐ A list slot's names as plain values, each with how much of it they said:
+   * `3 olives` is three of the *olives*.
+   */
+  protected namesListed(list: readonly MqlManyResult[] = []): NamedMatter[] {
+    return list.map(({ raw, stuff, quantity }): NamedMatter => {
+      if (!quantity) return { word: raw, stuff };
+      const { value, mode } = quantity;
+      // A count typed before the name (never the formal `olives:{3}`) is no part of it.
+      const words = raw.split(/\s+/).slice(mode === 'lenient' ? (value.kind === 'measure' ? 2 : 1) : 0);
+      const asked =
+        value.kind === 'measure'
+          ? { kind: 'measure' as const, measure: Quantity.of(value.value, value.unit) }
+          : { kind: 'count' as const, n: value.kind === 'all' ? Infinity : value.n };
+      return { word: words.join(' ') || raw, stuff, asked };
+    });
   }
 
   /**

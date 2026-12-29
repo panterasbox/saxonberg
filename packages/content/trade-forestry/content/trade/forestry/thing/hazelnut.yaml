@@ -1,0 +1,9 @@
+# A handful of hazelnuts, cracked.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of hazelnuts
+  keywords: [hazelnuts, hazelnut, nuts, handful]
+  longDescription: |
+    A handful of round brown nuts out of the shell, one of them half eaten by something that got there first.
+  _materialPath: /trade/forestry/idea/material/hazelnut
+  mass: 0.05

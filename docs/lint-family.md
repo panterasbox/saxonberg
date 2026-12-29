@@ -223,7 +223,8 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   dead on 43 rows); (c) no row authors a capability at "not applicable" (a child clearing its
   parent's value excepted); (d) **census, then ratchet** on the data gaps — capability fields a
   material class composes that a row has not authored yet, printed per pack (`--gaps`), may fall and never
-  rise.
+  rise. ⭐ Four fields are passed over (`ABSENCE_IS_THE_ANSWER`): `sensations` and `pinch`, because a turnip has no fizz and
+  nobody seasons with it, and `ruinedByFreezing` and `chillsTo`, true of blood and of cast iron alone. Leaving them out is the answer. The list is closed; a figure nobody has looked up is a gap.
 - ⭐⭐ **`lint:closed-vocabularies`** — **the census of kernel words
   content is not allowed to add to.** A closed list in kernel source that
   stands between a pack author and their row breaks *a pack must never
@@ -1230,6 +1231,33 @@ a live bucket on the class — the `self` line was deleted) and the two
 `Spade`s, whose `self` was the verb's only route, so **`plot` had been
 sayable nowhere** and `dig` only at a quarry face. Those moved to
 `environment` (both verbs take the spade from your hands).
+
+### ⭐⭐⭐ `lint:producers` — everything a recipe asks for can be made from the ground (2026-12)
+
+`steep-barley` asked for its barley as a poured liquid, and barley is a sack you carry. So nobody ever
+malted any, and every beer and whiskey behind it came off a shop shelf. Both rows were well formed, both
+had tests, and `lint:reachability` passed them, because there a counter's stock line is a faucet.
+
+**A shelf is not a producer.** The gate works up from nothing: what the ground, a plant, an animal or a
+water gives, then every recipe, mill, vat, still, firing and boil whose own inputs are already in hand, until
+nothing new appears. Starting from nothing is what makes two recipes that only feed each other fail. It
+reads every shipped recipe, food or not. Five arms:
+
+- **A** — a slot whose tag nothing makes; a `medium` no slot can hold; a recipe that goes by a word other
+  recipes ask for and pours a nameless blend.
+- **S** — made, but only in the other shape (poured, carried).
+- **T** — a recipe for food that takes something which is not food because it carries the tag (saltpeter as
+  *salt*).
+- **N** — a food that lists a nutrient and gives no amount.
+- **C** — a seed nobody sells and no plant drops.
+
+**A zero invariant.** It opened at A 32 · T 1 · N 47 with the first two breaks already mended, fell a wave at
+a time under a ceiling, and at zero the ceilings were deleted. There is no list of known gaps and no
+opt-out key: a slot nothing makes is closed by making it, or the recipe is cut. Two were cut that way: lead
+white, for want of any lead ore, and the dog loaf's bone meal, which is not food.
+
+⚠ An act whose charge and yield are both TypeScript is invisible to it unless `CODE_ACTS` names it, with the
+file that does it; and it reads whether a thing *can* be made, never whether anybody does.
 
 ### ⭐⭐⭐ `lint:reachability` — a verb nothing confers, a row nothing reaches (2026-10)
 
@@ -2988,6 +3016,26 @@ capability the site counts again by itself.
 
 > ⭐ **When a rule and its innocent twin look alike at the call, the difference is usually a fact somewhere else in the
 > tree. Have the script read that fact before settling for a noisy count.**
+## The producer gate (2026-12-25)
+
+- **`lint:producers`** (`scripts/check-producers.ts`) — ⭐⭐ **everything a
+  recipe asks for can be made from the ground**, and a shelf is not a
+  producer. `steep-barley` asked for barley as a pour when barley is a sack
+  you carry, so nobody ever malted any and every beer and whiskey came off a
+  counter; `simple-syrup` named no substance, so every daiquiri used the
+  shop's bottle. `lint:reachability` passed both, because a stock line is a
+  faucet there. This gate works out what the world can make starting from
+  nothing (a plant, a tap, a cut, a working, a water, then each process whose
+  own inputs are in hand), so a cycle with no outside entry fails by itself.
+  Five arms, each a ceiling that only falls: **A** a slot nothing makes (a
+  medium no slot holds and a maker that pours a nameless blend count here
+  too), **S** made only in the other shape, **T** a food slot a non-food
+  fills, **N** a nutrient with no amount, **C** a seed nobody sells and no
+  plant drops. There is **no allowlist and no opt-out key**: make it, or cut
+  the recipe. ⚠ An act whose charge and yield are both TypeScript is visible
+  only through the gate's `CODE_ACTS`, and each line there throws when its
+  module stops naming the material. The food build takes all five to 0 and
+  deletes the constants. Opened at A 32 · S 0 · T 1 · N 47 · C 0.
 
 ## History
 

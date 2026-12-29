@@ -25,6 +25,9 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type Material from '../material/Material';
+import type { BulkPayload } from '../bulk/Bulkable';
+import { BulkableApi } from '../../api/bulk';
 import { MixinApi } from '../../api/mixin';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -45,6 +48,17 @@ export interface Meltable {
   getMeltingPointK(): number;
   /** Total latent heat (J) to complete the melt: `mass × latentHeatOfFusion`. */
   getLatentHeatToMeltJ(): number;
+
+  /**
+   * @hook It has just set out of a pour of `material`, at `atK`, and stands nowhere
+   * yet: whatever it keeps of that pour, beside what it is made of. Default: nothing.
+   */
+  setFrom(material: Material, pour: Readonly<BulkPayload> | null, atK: number): void;
+  /**
+   * @hook It melts, `litres` of it, into a pool of `heldL` that says `held`: what the
+   * pool says after. Default: the two makeups folded, as any pour's are.
+   */
+  meltedInto(held: BulkPayload | null, heldL: number, litres: number): BulkPayload;
 
   // Gated (`ThermalLogic`-only) phase-state writers.
   _setMeltPhase(phase: MeltPhase): void;
@@ -87,9 +101,9 @@ export function MeltableMixin<TBase extends MixinConstructor<Stuff>>(
     public getMeltingPointK(): number {
       const self = this as unknown as Stuff;
       const mat = MixinApi.isTangible(self) ? self.getMaterial() : null;
-      return mat && MixinApi.hasFusion(mat)
-        ? mat.getMeltingPoint().rawValue()
-        : 0;
+      if (!mat || !MixinApi.hasFusion(mat)) return 0;
+      // ⭐ Salt in it lowers it: a block with a handful thrown on is colder.
+      return mat.meltsAtK(MixinApi.isComposition(self) ? self.effectiveMakeup() : []);
     }
 
     public getLatentHeatToMeltJ(): number {
@@ -99,6 +113,14 @@ export function MeltableMixin<TBase extends MixinConstructor<Stuff>>(
       const lhf = mat.getLatentHeatOfFusion().rawValue();
       const massKg = self.getMass().rawValue();
       return lhf * massKg;
+    }
+
+    public setFrom(_material: Material, _pour: Readonly<BulkPayload> | null, _atK: number): void {}
+
+    public meltedInto(held: BulkPayload | null, heldL: number, litres: number): BulkPayload {
+      const self = this as unknown as Stuff;
+      const makeup = MixinApi.isComposition(self) ? [...self.getMakeup()] : [];
+      return BulkableApi.blendPayloads(makeup.length > 0 ? { makeup } : null, litres, held, heldL);
     }
 
     // AnyOf(ApiOnly, SelfOnly): since the OO sweep the phase engine

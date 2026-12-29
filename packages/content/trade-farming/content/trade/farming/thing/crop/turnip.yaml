@@ -8,5 +8,5 @@ data:
   keywords: [turnips, crop, load]
   longDescription: |
     Roots with the leaf twisted off, muddy and cold, the size of two fists.
-  _materialPath: /stuff/idea/material/food/root-vegetable
+  _materialPath: /trade/farming/idea/material/vegetable/turnip
   mass: 40

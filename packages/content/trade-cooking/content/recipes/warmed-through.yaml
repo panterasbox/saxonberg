@@ -23,7 +23,7 @@ inputSlots:
   count: 1
 toolCapabilities: ["pot"]
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: a cut warmed through, grey and unbrowned
+outputAppearance: a gray warmed-through cut
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 335

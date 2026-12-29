@@ -27,4 +27,6 @@ data:
   spoilActivationEnergy: 85000
   waterActivity: 0.98
   nutrients: [carb]
+  # A plain bowl, for a dish nobody recorded.
+  nutrientAmounts: { water: 800000, carb: 90000 }
   tags: [food, cooked]

@@ -1,0 +1,13 @@
+# What a sandwich is as matter: bread with something in it. ⭐ Not `bread`, or the next
+# sandwich would be made out of this one.
+extends: /stuff/idea/material/food/bread
+data:
+  name: sandwich
+  keywords: [sandwich]
+  appearance: bread, and what is between it
+  density: 600
+  waterActivity: 0.96
+  nutrients: [carb, protein, fat, water]
+  nutrientAmounts: { carb: 280000, protein: 120000, fat: 100000, water: 430000 }
+  servingKg: 0.18
+  tags: [food, sandwich]

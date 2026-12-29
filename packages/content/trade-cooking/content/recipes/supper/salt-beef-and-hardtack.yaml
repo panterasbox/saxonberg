@@ -1,0 +1,34 @@
+# Hardtack and salt beef, for people who will not see land for a while.
+#
+# ⭐⭐ Both halves were ruined on purpose so that they would keep, one by drying and one
+# by salt, and an hour in a pot of water undoes a little of each: the biscuit gives up
+# being a roof tile and the beef gives up some of its salt to the biscuit. It feeds
+# you. That is everything there is to say for it.
+name: Hardtack and Salt Beef
+keywords: [salt-beef, "salt beef", "hardtack and salt beef", "salt beef and hardtack"]
+inputSlots:
+- slot: beef
+  category: recipe:salt-cure
+  minGrade: poor
+  kind: item
+  massKg: 0.12
+- slot: hardtack
+  category: recipe:hardtack
+  minGrade: poor
+  kind: item
+  massKg: 0.15
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.25
+toolCapabilities: [pot]
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: gray strings of salt beef and biscuit swollen in the same gray water
+outputApplication: edible
+outputPortionL: 0.5
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 3600
+difficulty: easy
+discipline: cooking

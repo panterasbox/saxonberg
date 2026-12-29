@@ -1,0 +1,8 @@
+# The winter squash. The rind hardens as it ripens, which is why it is eaten
+# in winter.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita
+  binomial: Cucurbita moschata
+  commonNames: [squash, winter squash, pumpkin]
+  lifespanMax: 1

@@ -10,20 +10,13 @@
 #
 # It still mills, still keeps, still feeds you, and a flatbread made of
 # it is a perfectly good flatbread.
-extends: /stuff/idea/material/kind/cereal
+extends: /stuff/idea/material/kind/flour
 data:
-  smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 10 }]
   name: barley flour
   keywords: [flour, barley, meal]
   appearance: soft grey-brown, a little coarse
   density: 560
-  # One serving, kg (the unit of its label and its dose): 100 g — the mill's serving.
-  servingKg: 0.1
-  specificHeat: 1800
-  thermalConductivity: 0.14
   waterAbsorptionCapacity: 60
-  hardness: 1
-  waterActivity: 0.66
-  spoilActivationEnergy: 45000
   nutrientAmounts: { carb: 795000, protein: 78000 }
   tags: ["food", "flour", "barley-flour", "baking", "granular"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

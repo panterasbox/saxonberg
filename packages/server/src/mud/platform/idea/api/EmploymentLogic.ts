@@ -2175,9 +2175,13 @@ async function placeOffShift(actor: Stuff): Promise<string | null> {
  *
  * ⚠ The old `covers` brain asked *is another on-shift maker in MY room*,
  * which made cover a question about where the proprietor happened to be
- * standing. This asks it of the HOUSE: is any rostered holder of a
- * `fulfills` seat on shift anywhere this house operates. A proprietor in
- * the back office no longer concludes the bar is unattended.
+ * standing. This asks it of the HOUSE: is any rostered holder on shift,
+ * anywhere this house operates, in a seat that serves what the covered one
+ * does. A proprietor in the back office no longer concludes the bar is
+ * unattended; ⭐ and a cook in the kitchen is nobody behind the bar.
+ *
+ * What is covered is the house's first fulfilling seat, the one `beginCover`
+ * steps into: a house's other trades (its kitchen) go without.
  */
 async function reconcileCover(
   business: BusinessStuff,
@@ -2206,9 +2210,12 @@ async function reconcileCover(
   const ownSlots = business.getRoster().getAssignments().filter((a) => a.assignee === proprietorKey);
   if (ownSlots.some((a) => fulfillingSeats.some((p) => p.key === a.positionKey))) return;
 
+  // Whoever serves what that seat does: a cook is no answer to a drink.
+  const covered = fulfillingSeats[0]!;
+  const answering = fulfillingSeats.filter((p) => p.fulfills.some((d) => covered.fulfills.includes(d)));
   let rosteredOnShift = false;
   for (const assignment of business.getRoster().getAssignments()) {
-    if (!fulfillingSeats.some((p) => p.key === assignment.positionKey)) {
+    if (!answering.some((p) => p.key === assignment.positionKey)) {
       continue;
     }
     if (assignment.assignee === proprietorKey) continue;
@@ -2231,7 +2238,7 @@ async function reconcileCover(
     await moveForShift(
       business,
       {
-        positionKey: fulfillingSeats[0]!.key,
+        positionKey: covered.key,
         assignee: proprietorKey,
         schedule: [],
       },

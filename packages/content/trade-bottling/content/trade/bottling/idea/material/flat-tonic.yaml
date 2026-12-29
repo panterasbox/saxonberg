@@ -1,0 +1,8 @@
+# Tonic before the gas.
+# ⭐ What it tastes of is what went in, so nothing here says so and there is no fizz in it.
+extends: /trade/bottling/idea/material/tonic
+data:
+  name: flat tonic
+  keywords: [flat, "flat tonic"]
+  appearance: "pale bitter water, perfectly still"
+  tags: [liquid, beverage, drinkable, flat-tonic]

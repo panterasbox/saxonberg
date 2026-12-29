@@ -50,26 +50,38 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
     'wine-bottle/dry-vermouth': 7, 'wine-bottle/sweet-vermouth': 7, 'spirit-bottle/bitters': 8,
     'wine-bottle/red-wine': 5, 'wine-bottle/white-wine': 5, 'wine-bottle/sparkling-wine': 5,
     'wine-bottle/premium-red-wine': 8, 'wine-bottle/premium-white-wine': 8,
-    'keg/ale-keg': 30, 'keg/lager-keg': 30,
+    'keg/ale-keg': 30, 'keg/lager-keg': 30, 'keg/brakk-keg': 36,
   },
   greengrocer: {
     'produce-bag/limes': 2, 'produce-bag/lemons': 2, 'produce-bag/oranges': 2, 'produce-bag/grapefruit': 2,
     'produce-bag/mint': 1, 'produce-bag/cranberries': 2, 'jar/olives': 3, 'jar/cherries': 3,
+    'produce-bag/tomatoes': 1, 'produce-bag/basil': 1, 'produce-bag/garlic': 1, 'produce-bag/oregano': 1,
   },
   grocer: {
     'mixer-bottle/tonic': 2, 'mixer-bottle/soda-water': 2, 'mixer-bottle/ginger-beer': 2, 'mixer-bottle/cola': 2,
     'mixer-bottle/grapefruit-soda': 2, 'mixer-bottle/orange-juice': 2, 'mixer-bottle/cranberry-juice': 2,
     sugar: 1, coffee: 6, syrup: 3, 'mixer-bottle/vinegar': 1, ice: 2,
+    flour: 2, yeast: 1, salt: 1, 'olive-oil': 3, cheese: 3,
   },
   'restaurant-supply': {
     'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
     'serving-vessel/coupe': 3, 'serving-vessel/wine': 3, 'serving-vessel/flute': 3,
     'serving-vessel/copper-mug': 3, 'serving-vessel/mug': 3,
+    'serving-vessel/taster': 1, 'flight-board': 4,
     'toilet-paper': 0.01, '/trade/chandlery/thing/soap-bar': 3,
   },
 };
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
+  it('⭐ one thing in the street is for anybody: the waterskin on the rail by the grocer’s door', () => {
+    const skin = '/world/eternal-city/grocer/thing/waterskin';
+    const rail = row('grocer/thing/waterskin-rail.yaml');
+    expect(rail.class).toBe('/trade/shopkeeping/thing/Stock');
+    expect(rail.data?.tradeOnly).toBeUndefined();
+    expect(rail.data?.stockLines).toEqual([{ itemTemplatePath: skin, par: 2 }]);
+    expect(rail.data?.prices).toEqual({ [skin]: 3 });
+  });
+
   it('the trade counter kind is a trade-only Stock', () => {
     const kind = row('thing/kind/trade-counter.yaml');
     expect(kind.class).toBe('/trade/shopkeeping/thing/Stock');

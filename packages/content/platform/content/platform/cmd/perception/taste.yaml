@@ -8,10 +8,11 @@ help: |
   eating, in a small dose: lye burns, and a poison doses you. `taste` is
   the small mouthful and `eat` is the meal.
 
-  You read each of the five tastes and what reaches your nose from the
-  back of your mouth, and how you like it, which is yours and not the
-  food's. You need something in reach to taste, and a working sense of
-  taste.
+  You read each of the five tastes, what your mouth feels (fizz, a burn,
+  heat or cool, dryness, richness) and what reaches your nose from the
+  back of it, and how you like it, which is yours and not the food's. Of
+  a rich mouthful you only name what stands out. You need something in
+  reach to taste, and a working sense of taste.
 validators:
   - /lib/command/validators/requiresTaste
   - /lib/command/validators/requiresAwake

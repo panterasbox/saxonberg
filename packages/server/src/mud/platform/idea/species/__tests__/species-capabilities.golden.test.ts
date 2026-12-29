@@ -263,8 +263,8 @@ describe('⭐⭐ species capabilities — every getter of every species, frozen 
 
   // 87 at W0; species W2 (D17): the half species and the tutor-bot's row
   // retired (−3), four peoples added (+4).
-  it('finds every concrete species row (90 since W5 — the lambret and the ringtail)', () => {
-    expect(rows).toHaveLength(90);
+  it('finds every concrete species row (128 since the larder of the food build: thirty-eight crops)', () => {
+    expect(rows).toHaveLength(128);
   });
 
   it('every species answers every key', () => {

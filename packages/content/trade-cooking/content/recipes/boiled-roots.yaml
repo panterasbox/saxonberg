@@ -14,7 +14,7 @@ inputSlots:
   kind: bulk
   measureL: 0.4
 - slot: roots
-  category: vegetable
+  category: root-vegetable
   minGrade: poor
   kind: item
   count: 2

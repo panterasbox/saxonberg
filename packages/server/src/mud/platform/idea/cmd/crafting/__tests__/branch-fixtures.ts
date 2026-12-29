@@ -57,6 +57,8 @@ export const MEAT = '/stuff/idea/material/food/meat/stew-meat';
 export const COOKED = '/platform/idea/material/cooked';
 export const KNIFE_T = '/stuff/thing/arms/belt-knife';
 export const DISH_T = '/stuff/thing/items/plated-dish';
+/** A made food you can hold: a loaf. */
+export const LOAF_T = '/stuff/thing/_test/loaf';
 
 // Persona + Advancement composed since the OO sweep: the knowledge
 // ladder's claims/deeds and the transcript credits run ON the actor.
@@ -378,6 +380,10 @@ export async function standUpBranchHarness(): Promise<BranchHarness> {
     }
     if (path === KNIFE_T || path === '/stuff/thing/arms/fire-poker') {
       return makeStuff(() => new TestKnife()) as never;
+    }
+    if (path === LOAF_T) {
+      const { default: Provision } = await import('../../../../thing/Provision');
+      return makeStuff(() => new Provision()) as never;
     }
     if (path === DISH_T) {
       const { default: CraftVessel } = await import(

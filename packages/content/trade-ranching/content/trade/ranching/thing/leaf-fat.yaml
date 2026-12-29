@@ -3,7 +3,7 @@
 # ⚠ The sow's fat line, where a ewe and a cow give suet. A pig carries
 # nearly thirty per cent fat against a sheep's six, which is why a poor
 # household keeps a pig: the lard is as much the point as the meat.
-class: /platform/thing/Provision
+class: /platform/thing/Cut
 data:
   shortDescription: leaf fat
   keywords: ["leaf fat", leaf, fat, flare]
@@ -12,3 +12,8 @@ data:
     and faintly waxy to the touch.
   _materialPath: /stuff/idea/material/organic/leaf-fat
   mass: 1.5
+  # ⭐ A sheet at a time (food-and-drink W11): a grown pig carries thirty kilos of
+  # fat, and it came off as one piece no pot would take.
+  portionKg: 1.5
+  # It peels off by hand.
+  difficulty: trivial

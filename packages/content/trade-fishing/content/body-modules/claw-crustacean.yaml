@@ -12,5 +12,7 @@ parts:
 integument:
   skin: {material: /stuff/idea/material/tissue/chitin, form: plate}
 comesOffAs:
+# ⭐ What a claw is for, if you are not the crab (food-and-drink W11).
+- {tissue: /stuff/idea/material/tissue/muscle, cut: /trade/fishing/thing/crab-meat}
 - {tissue: /stuff/idea/material/tissue/flesh, cut: /stuff/thing/items/offal}
 - {tissue: /stuff/idea/material/tissue/chitin, cut: /trade/fishing/thing/carapace}

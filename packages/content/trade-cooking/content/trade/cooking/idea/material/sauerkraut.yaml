@@ -1,0 +1,8 @@
+# Sauerkraut. ⭐ Still `brined-vegetable`, so the pickling crock takes it. The acid is the
+# crock's to add, and until it has, this is salted cabbage by a better name.
+extends: /trade/cooking/idea/material/salted-cabbage
+data:
+  name: sauerkraut
+  keywords: [sauerkraut, kraut, cabbage]
+  appearance: "pale shredded cabbage in cloudy brine"
+  tags: [food, brined-vegetable, sauerkraut, raw]

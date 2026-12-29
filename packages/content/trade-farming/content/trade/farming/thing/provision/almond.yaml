@@ -1,0 +1,9 @@
+# A handful of almonds, cracked out of the shell.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of almonds
+  keywords: [almonds, almond, nuts, handful, produce]
+  longDescription: |
+    Twenty or thirty almonds in their brown skins, with a chip or two of shell that got past whoever cracked them.
+  _materialPath: /trade/farming/idea/material/almond
+  mass: 0.04

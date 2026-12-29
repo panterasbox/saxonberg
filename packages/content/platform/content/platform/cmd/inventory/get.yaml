@@ -9,6 +9,10 @@ help: |
   it and `get` reaches in — or say where it is, `from` or `off`, when
   more than one thing here answers to the name.
 
+  A slice comes off a whole the same way: `get slice from pizza`, a wedge
+  from a cheese, a piece from a roast. It is the pie, smaller. `cut` it first
+  for a neat one.
+
   Name several things at once to grab them in one go. You can't get
   what you're already carrying.
 
@@ -34,6 +38,8 @@ examples:
     note: Pick up a thing here, or reach into an open container for it
   - cmd: get loaf from cone
     note: Take it out of one container (or `off` one surface) in particular
+  - cmd: get slice from pizza
+    note: One portion of a whole food, to carry away
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -67,6 +73,8 @@ args:
     # from belt` searched a belt pouch lying on the floor (the drive). Held
     # to what you can reach, not merely to the room.
     scope: "~reachable"
-    requires: [VisibleMixin, ContainerMixin|PlacingMixin]
+    # ⭐ Or a whole food: its portions are not things until one is taken, and
+    # the whole answers for them (food-and-drink D69).
+    requires: [VisibleMixin, ContainerMixin|PlacingMixin|PortionedMixin]
     validators:
       - /lib/command/validators/canReach

@@ -1,0 +1,9 @@
+# One cucumber.
+class: /platform/thing/Provision
+data:
+  shortDescription: cucumber
+  keywords: [cucumber, cucumbers, produce]
+  longDescription: |
+    A dark green cucumber as long as a hand, knobbed with small prickles that rub off, cold even out of the sun.
+  _materialPath: /trade/farming/idea/material/vegetable/cucumber
+  mass: 0.3

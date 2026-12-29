@@ -275,7 +275,7 @@ behind one `ActiveCondition` collection (`getConditions` / `afflict` /
 - **Kind A — afflictions** (`Condition` in `platform/idea/Condition.ts`):
   identity-bearing authored content as `Condition extends Idea` templates, resolved
   through `ConditionApi.conditions().need(path)` (loud when cold) like Materials. The instance record is
-  `{ kind: 'affliction', templatePath, stage, elapsed }`; behavior lives
+  `{ kind: 'affliction', templatePath, stage, elapsed, atFloorSec? }` (`elapsed` ms, what a `stage` law reads; `atFloorSec` seconds, the lethal dwell of hunger and thirst, metabolism's alone); behavior lives
   on the Idea. The vitals build shipped **zero content**; the
   [metabolism](./metabolism.md) build adds the first authored conditions
   (`starvation`/`dehydration`/`collapse` + the toxin conditions) and a

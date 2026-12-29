@@ -1,0 +1,9 @@
+# Cinnamon seed keeps for a few weeks and no more.
+extends: /trade/farming/thing/seed/kind/tree-seed
+data:
+  shortDescription: packet of cinnamon seed
+  keywords: [seed, seeds, packet, cinnamon, "cinnamon seed"]
+  longDescription: |
+    Dull brown seeds the size of a coffee bean, packed in damp moss because they are dead the day they dry.
+  growsIntoPath: /trade/farming/thing/plant/orchard-tree/cinnamon
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum

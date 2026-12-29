@@ -18,7 +18,7 @@ discipline: fermenting
 difficulty: standard
 inputSlots:
 - slot: malt
-  category: grist
+  category: pale-grist
   minGrade: poor
   measureL: 4
 - slot: water

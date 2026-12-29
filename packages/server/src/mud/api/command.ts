@@ -923,9 +923,9 @@ export interface FieldDefinition {
    *   `MqlApi.resolveMany` (otherwise — full list needed for
    *   counting / prompting). Implicit cardinality `{ exactly: 1 }`.
    * - `objects` — plural MQL field; the dispatcher resolves via
-   *   `MqlApi.resolveMany`. `multiple: true` is NOT used for MQL
-   *   fields — the cardinality is the type plus the optional
-   *   `cardinality` knob.
+   *   `MqlApi.resolveMany`; the cardinality is the type plus the
+   *   optional `cardinality` knob. With `multiple: true` it is a LIST:
+   *   an array of those results, one for each name typed.
    * - `struct` — structured-input-only blob (`Record<string, unknown>`).
    *   Cannot be bound from text — `msh` returns a clear error if a
    *   verb's positional or option of this type appears in tokenised
@@ -997,7 +997,19 @@ export interface FieldDefinition {
    * literal). Must be the last positional in its block.
    */
   greedy?: boolean;
+  /**
+   * ⭐ An array of values. On an arg, a LIST of names (`with olives, mushrooms
+   * and basil`): the command line splits it, on its own words — a comma ending
+   * one, or an *and* between two — and each is a value of the slot's type, an
+   * `objects` one resolved by a query of its own.
+   */
   multiple?: boolean;
+  /**
+   * The words this list counts its things by, in the singular (`pinch`): `3
+   * pinches of salt` is a count of three on the name *salt*. The query never
+   * sees the word. `objects` args with `multiple: true` only.
+   */
+  measures?: string[];
   validators?: string[];
   /**
    * Populated by `CommandApi.preloadAll` once the YAML's validator

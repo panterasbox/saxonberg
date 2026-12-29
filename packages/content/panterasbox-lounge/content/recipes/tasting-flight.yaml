@@ -1,0 +1,14 @@
+# The tasting flight — four of the house's drinks, two swallows of each, for somebody
+# who does not know yet what they like. ⭐ Each is poured by its own recipe and is its own
+# drink; this row only says which four, and how much.
+name: Tasting flight
+keywords: [tasting-flight, flight, "tasting flight"]
+discipline: bartending
+difficulty: easy
+pours:
+- { recipe: /trade/brewing/recipes/pint, of: ale, measureL: 0.03, called: a dark ale }
+- { recipe: /trade/winemaking/recipes/glass-of-red, measureL: 0.03, called: a dry red wine }
+- { recipe: /trade/hospitality/recipes/daiquiri, measureL: 0.03, called: a daiquiri }
+- { recipe: /trade/hospitality/recipes/gin-tonic, measureL: 0.03, called: a gin and tonic }
+toolCapabilities: [tasting-board]
+outputTemplate: /trade/hospitality/thing/serving-vessel/taster

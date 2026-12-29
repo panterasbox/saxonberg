@@ -1,0 +1,3 @@
+# `diet add` past sixteen foods: none of the list is added.
+says: "You've named sixteen already. Take one off first."
+topic: act.deed

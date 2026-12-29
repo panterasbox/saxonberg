@@ -1,0 +1,10 @@
+# White grape. ⭐ The red of a red wine is all in the skin, and this has none to give, so
+# it makes white wine however it is pressed.
+extends: /trade/farming/idea/material/grape
+data:
+  name: white grape
+  keywords: ["white grape"]
+  appearance: "a small green-gold wine grape, freckled on the side the sun was"
+  tastes: [{ type: sweet, amount: 160 }, { type: sour, amount: 7 }]
+  ph: 3.2
+  tags: ["solid", "food", "produce", "grape", "grapes", "white-grape", "fruit"]

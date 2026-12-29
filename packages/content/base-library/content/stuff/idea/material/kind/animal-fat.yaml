@@ -9,3 +9,18 @@ data:
   nutrients: ["fat"]
   specificHeat: 2000
   tastes: [{ type: umami, amount: 0.5 }]
+  pinch: { word: spoonful, grams: 13 }
+  # An oil or a fat hardly carries heat: a quarter of what water does.
+  thermalConductivity: 0.18
+  # A tablespoon: the label's serving for any fat.
+  servingKg: 0.013
+  # Cold and set, it dents under a thumbnail, holds the dent, and smears before it
+  # splits.
+  hardness: 1
+  toughness: 1
+  elasticity: 1
+  cleavability: 0.03
+  # Fat swells twice as much as water does: 7.5e-4 a kelvin, a third along a line.
+  thermalExpansion: 2.5e-4
+  # Rendered or raw, it burns to almost nothing (a tallow's own ash figure).
+  ashFraction: 0.0005

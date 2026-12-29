@@ -53,6 +53,7 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
       model.target.via
     );
     await fromSlot?.settle();
+    if (fromSlot && !fromSlot.isEmpty() && MixinApi.isPalate(giver)) await giver.settleMouthful(target);
     if (fromSlot === null || fromSlot.isEmpty()) {
       const why = fromSlot?.whyEmpty() ?? null;
       MessageApi.scene(giver)
@@ -84,9 +85,9 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     //
     // Only the identifiable case, because the two phrasings differ:
     // `getContentsDescriptionFor` returns a full noun phrase carrying
-    // its OWN article ("an iridescent crimson potion"), while a plain
-    // material's appearance is a bare phrase that still wants "the"
-    // ("You drink the dark, steaming coffee.").
+    // its OWN article ("an iridescent crimson potion"), while any other
+    // drink's words are said after "the" (`theDrink`: "You drink the dark
+    // coffee.").
     const seenAs =
       material && MixinApi.isIdentifiable(material) &&
       MixinApi.isBulkable(target)
@@ -136,13 +137,13 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     BulkableApi.ingest(giver, material, result.applied, payload, hostKg);
 
     const wentDown = savor && palate
-      ? DrinkController.wentDownLine(savor.liking.word, palate.hungerRaises())
+      ? DrinkController.wentDownLine(savor, palate.hungerRaises())
       : '';
     const drunk = seenAs
       ? Mml.compose`You drink ${seenAs}.${wentDown}`
-      : Mml.compose`You drink the ${
-          CraftingApi.blendAppearance(payload, material) || 'it'
-        }.${wentDown}`;
+      : Mml.compose`You drink ${DrinkController.theDrink(
+          CraftingApi.blendAppearance(payload, material),
+        )}.${wentDown}`;
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(drunk)

@@ -1,0 +1,9 @@
+# Maize. The tassel at the top sheds the pollen and the silk of each ear
+# catches it, one thread to a kernel. It no longer knows how to drop its own
+# seed; somebody has to plant it.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea
+  binomial: Zea mays
+  commonNames: [maize, corn]
+  lifespanMax: 1

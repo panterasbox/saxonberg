@@ -189,16 +189,12 @@ export type SplitRefusal =
   | ActRefusal<'no-colony'>
   | ActRefusal<'no-queen'>
   | ActRefusal<'too-weak'>
-  /** A cheese wheel: cut to nothing, no edge, a wedge that will not come. */
-  | ActRefusal<'wheel-spent'>
-  | ActRefusal<'no-edge'>
-  | ActRefusal<'wedge-failed'>
   /** A block of stone: rubble, nothing to strike with. */
   | ActRefusal<'block-spent'>
   | ActRefusal<'no-striker'>;
 
 /** What is being divided — what `split`'s begin and done words key on. */
-export type SplitKind = 'colony' | 'cheese' | 'stone';
+export type SplitKind = 'colony' | 'stone';
 
 /** What `split`'s begin words need. */
 export interface SplitBegin {
@@ -208,7 +204,6 @@ export interface SplitBegin {
 /** What `split`'s done words need. */
 export type SplitDone =
   | { kind: 'colony' }
-  | { kind: 'cheese'; wedge: string; last: boolean }
   | { kind: 'stone'; piece: string | null; last: boolean };
 
 /** The split protocol's answers. */

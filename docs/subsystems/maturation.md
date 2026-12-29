@@ -287,8 +287,8 @@ authored field still runs through its validating setter. Fixture:
 
 ## The numbers are derived and discoverable (D4)
 
-Starting sugar reads off the input material (`nutrientAmounts.sugar`,
-g/L). ABV% = converted g/L ÷ 17; specific gravity = 1 + remaining ×
+Starting sugar reads off the input material: its row's `nutrientAmounts.sugar`
+(mg in a kilogram, as every food states it) at its density, in g/L. ABV% = converted g/L ÷ 17; specific gravity = 1 + remaining ×
 0.0004 (both constants exported). Windows are segmented at EVENTS
 (seal toggles and moves reconcile first — the `Vat` overrides), each
 credited at the vessel's own reconciled `ThermalMixin` temperature —
@@ -391,6 +391,31 @@ shared `fermenting` discipline would cross-derive the sibling trade's
 tools, so the floors are authored residue; the work boards (Menus) are
 deliberately not needs (the bathroom rule). Reported by `analyze rooms`,
 never enforced; a second winery anywhere satisfies from any rows.
+
+## ⭐ What a working MAKES in the batch (food-and-drink, 2026-12-26)
+
+`makes: { material, fraction }` on a profile: matter the working forms out of the batch as it converts, folded into the
+batch's own record a little at a time. The `lacto` profile (trade-cooking, `inputCategory: brined-vegetable`) makes one
+part in a hundred of lactic acid, and everything follows from that being matter: the taste goes sharp by the second day
+and sour by the fifth, the pH falls from 6 to about 3.4, and when the culture stops holding spoilage off
+(`holdsSpoilage`) the acid already does. One profile serves kimchi, sauerkraut and a barrel of pickles, because it names
+no product: the batch goes on being its own cabbage and chili. `productMaterial` is what a batch turns *into*; this is
+what turns up *in* it.
+
+## ⭐ Standing on the root, and corked on the yeast (food-and-drink W12, 2026-12-26)
+
+Two families of rows over the shipped clock, with nothing added to it.
+
+- **An infusion** (`trade-distilling`'s `recipes/infusion/`, `maturation-profiles/infusion/`): spirit let down with water, sugar
+  if it is a liqueur, roots and peel, laid in an `infusing-jar`. `mechanism: chemical`, `sealedOnly`; a week or two
+  stoppered and the batch becomes bitters, orange liqueur, bitter liqueur or aperitivo. The recipe's own proportions come
+  to the strength and the sugar the product's row states (`bar-makers.test`). A fifth is three rows.
+- **A corked drink** (`trade-bottling`'s `recipes/carbonated/`): water, sugar, a flavoring and a spoon of a brewer's barm in a
+  `pressure-bottle`. ⭐ The gas is the barm's: a working vat breathes its carbon dioxide into the room, and a corked bottle has
+  nowhere to put it but the drink. So `sealedOnly: true` with `offGas` stated as nothing, which is sparkling wine's profile
+  again. Fourteen grams of sugar in a liter is seven of gas; the rest stays sweet. An open bottle stays flat.
+
+Both products are the substance their row describes, so a made bottle reads word for word as its shop twin does.
 
 ## Generalization notes — bread, yogurt, cheese (parked 2026-09-01)
 

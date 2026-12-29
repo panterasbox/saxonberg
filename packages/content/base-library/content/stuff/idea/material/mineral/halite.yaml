@@ -12,6 +12,7 @@
 class: /platform/idea/material/EdibleSalt
 data:
   tastes: [{ type: salty, amount: 1000 }]
+  pinch: { word: pinch, grams: 3 }
   name: rock salt
   keywords: [halite, "rock salt", salt]
   appearance: glassy grey-pink rock salt
@@ -25,4 +26,11 @@ data:
   # Soft — you can scratch it with a coin, which is the field test.
   hardness: 20
   toughness: 2
+  formula: NaCl
+  molarMass: 58.44
+  # It breaks clean along three faces, into cubes.
+  cleavability: 0.95
+  elasticity: 0.08
+  thermalExpansion: 3.95e-5
+  servingKg: 0.006
   tags: ["mineral", "evaporite", "salt", "solid"]

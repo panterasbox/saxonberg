@@ -436,7 +436,8 @@ The player's night, for a gap `G`:
      A held death the floor cannot settle is reported through
      `DiagnosticApi` (`content-error`), and the body lives.
    - The body wakes, and how the night went (`restRead()`, at or above
-     `sleep.goodNight` 1.5: *"You slept well."*; else *"You slept badly —
+     `sleep.goodNight` 1.5: *"You slept well."*; `sleep.fairNight` 1.3 and up:
+     *"You slept all right."* (cushions, a bedroll, straw: 1.4); else *"You slept badly —
      on the ground, in your armor, cold…"*) is told when the session starts
      (fresh login), after the arrival.
 

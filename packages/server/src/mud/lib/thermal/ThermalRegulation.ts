@@ -386,8 +386,21 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       const shed = Math.max(0, Math.min(joules, capacity, affordable));
       if (shed > 0 && perJ > 0) {
         host.adjustReserve("hydration", Quantity.of(-shed * perJ, "%"));
+        this.sweatOutSalt(shed);
       }
       return shed;
+    }
+
+    /**
+     * ⭐ Sweat is not only water (food-and-drink D63): a person's takes salt too,
+     * by the heat it carried off, which is what a liter of sweat is for; and food
+     * is what puts it back. ⚠ An animal's costs it none yet.
+     */
+    private sweatOutSalt(joules: number): void {
+      const host = this.regHost;
+      if (!MixinApi.isOrganism(host) || !host.isPerson() || !host.hasReserve("salt")) return;
+      const perL = readDial(AppSettingKeys.bodySweatSaltPerL, 12);
+      host.adjustReserve("salt", Quantity.of(-(joules / THERMAL_DEFAULTS.SWEAT_LATENT_J_PER_KG) * perL, "%"));
     }
 
     /** Reentry guard (TypeScript `private` per the proxy constraint). */
@@ -984,7 +997,10 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       const sat = after.sat - before.sat;
       const hyd = after.hyd - before.hyd;
       if (sat < 0) this.regHost.adjustReserve("satiation", Quantity.of(sat, "%"));
-      if (hyd < 0) this.regHost.adjustReserve("hydration", Quantity.of(hyd, "%"));
+      if (hyd < 0) {
+        this.regHost.adjustReserve("hydration", Quantity.of(hyd, "%"));
+        this.sweatOutSalt((-hyd * this.bodyHeatCapacityJPerK()) / THERMAL_DEFAULTS.HEAT_SPEND_PER_DEGREE);
+      }
     }
 
     /**

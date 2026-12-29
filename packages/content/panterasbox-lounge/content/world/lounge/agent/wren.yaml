@@ -26,7 +26,7 @@ data:
     - "Works the nights, when the city goes quiet."
   competence:
     - { discipline: bartending, asserting: competent }
-    - { discipline: mixology, asserting: competent }
+    - { discipline: mixology, asserting: proficient }
   behaviors:
     # ⭐ Off shift, a regular here of an evening before the close.
     - brain: /lib/behavior/frequents

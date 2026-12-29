@@ -120,6 +120,39 @@ export function CoolboxMixin<
       return this as unknown as Stuff & Container & Thermal & Sealable;
     }
 
+    /**
+     * ⭐ The lid is about to move, so everything inside is brought up to now
+     * under the air it has had (food-and-drink W9). A body drifts on read, by
+     * what holds it WHEN IT IS READ: a box shut for a night and then opened
+     * billed its food the whole night at the kitchen's heat, and nothing inside
+     * can be read while it is shut.
+     */
+    private settleContents(): void {
+      const settle = (holder: Container): void => {
+        for (const item of holder.getContents()) {
+          if (MixinApi.isThermal(item)) item.getTemperature();
+          // What is in the jug in the box has the box's air too.
+          if (MixinApi.isContainer(item)) settle(item);
+        }
+      };
+      settle(this.coolboxHost);
+    }
+
+    setOpen(value: boolean): void {
+      this.settleContents();
+      super.setOpen(value);
+    }
+
+    open(by?: Stuff | null): void {
+      this.settleContents();
+      super.open(by);
+    }
+
+    close(by?: Stuff | null): void {
+      this.settleContents();
+      super.close(by);
+    }
+
     isHoldingCold(): boolean {
       return !this.coolboxHost.isOpen();
     }

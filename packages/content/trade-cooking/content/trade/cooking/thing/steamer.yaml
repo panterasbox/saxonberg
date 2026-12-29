@@ -1,0 +1,10 @@
+# A steamer: what holds food over boiling water and out of it.
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: steamer
+  keywords: [steamer, basket]
+  longDescription: |
+    A round basket of split wood with a slatted floor and a close lid, made to sit in the mouth of a pan. It smells of every dumpling it has ever held.
+  capabilities: [steamer]
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 0.6

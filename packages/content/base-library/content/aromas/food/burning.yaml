@@ -1,0 +1,5 @@
+# Burnt food: acrolein, acrid carbon and bitter tar. ⭐ Nobody anywhere likes it,
+# which is the point of it (food-and-drink D11): the one smell of cooking that
+# is a verdict. Not `works/char`, a toasted stave, which a cask is prized for.
+threshold: 0.3
+liking: { peak: 0, width: 2, valence: -1 }

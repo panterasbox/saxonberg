@@ -7,3 +7,6 @@ data:
   keywords: [brandy]
   appearance: "a warm amber brandy"
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "brandy"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }
+  # Oak gives a spirit its acid along with its color.
+  ph: 4.0

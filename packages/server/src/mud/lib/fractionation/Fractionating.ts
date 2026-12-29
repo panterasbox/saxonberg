@@ -450,6 +450,9 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       this.runPhase = 'running';
       this.runMaterialPath = schedule.getProductMaterial();
       self.setBulkMaterial('interior', product);
+      // What stands in the still now is its spirit, no longer honey and water.
+      const { makeup, ...rest } = self.getBulkPayload('interior') ?? {};
+      if (makeup) self.setBulkPayload('interior', rest);
     }
 
     /**
@@ -843,6 +846,10 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
         worst = worst.min(Grade.of(base.grade));
       }
       const payload: BulkPayload = { ...(base ?? {}) };
+      // ⭐ What comes over is not what went in: a spirit drawn off a wash of
+      // molasses and water is no part molasses (food-and-drink D5). Its own
+      // row speaks for it, and the maker and the aromatics ride on.
+      delete payload.makeup;
       if (worst !== null) payload.grade = worst.getBand();
       if (this.runMaker) payload.maker = this.runMaker;
       if (dose.length > 0) payload.dissolvedToxins = dose;

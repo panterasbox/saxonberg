@@ -1,0 +1,8 @@
+# Soda water before the gas: water, a little sugar and the barm that is about to eat it.
+# ⭐ What it tastes of is what went in, so nothing here says so and there is no fizz in it.
+extends: /trade/bottling/idea/material/soda-water
+data:
+  name: flat soda
+  keywords: [flat, "flat soda"]
+  appearance: "cloudy water, with a little barm settling in it"
+  tags: [liquid, beverage, drinkable, flat-soda-water]

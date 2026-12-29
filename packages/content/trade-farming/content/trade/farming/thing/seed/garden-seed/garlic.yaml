@@ -1,0 +1,11 @@
+# Garlic is planted as itself: a clove is not a seed but a piece of the last
+# plant.
+extends: /trade/farming/thing/seed/kind/garden-seed
+data:
+  shortDescription: clove of seed garlic
+  keywords: [seed, clove, garlic, "garlic clove", "seed garlic"]
+  longDescription: |
+    One fat clove in its purple-striped skin, the flat root end just beginning to bristle. The big ones are kept for planting, because a big clove makes a big head.
+  growsIntoPath: /trade/farming/thing/plant/garden-crop/garlic
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum
+  mass: 0.006

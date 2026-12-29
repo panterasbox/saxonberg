@@ -9,7 +9,7 @@
 #
 # ⚠ The `flux` tag is what the smelt reads, and it is a TAG rather than a
 # row check so a pack that ships dolomite or fluorspar works with no edit.
-class: /platform/idea/material/Stone
+extends: /stuff/idea/material/rock/kind/stone
 data:
   name: limestone
   keywords: [limestone, lime, stone]
@@ -17,7 +17,6 @@ data:
   density: 2550
   specificHeat: 840
   thermalConductivity: 1.3
-  electricalConductivity: 1.0e-5
   # More porous than granite — it takes frost, which is why it weathers.
   waterAbsorptionCapacity: 2.0
   # Softer than granite and easier to win, which is most of its economics.
@@ -28,6 +27,8 @@ data:
   # ⭐ `smelting-flux`, not bare `flux` (potash D13): the smelter's word
   # names the melt it serves. Bare `flux` is the glassmaker's — the potash
   # family — and a lime kiln burns limestone as a `carbonate`.
+  # It opens along its beds.
+  cleavability: 0.45
   tags: ["rock", "stone", "sedimentary", "carbonate", "smelting-flux"]
   # ⭐⭐ Burning lime is ONE rule (ceramics M1): a lump of this held hot
   # gives up its carbon dioxide and becomes quicklime, keeping 56 % of its

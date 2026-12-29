@@ -111,6 +111,8 @@ export interface ButcherModel extends CommandModel {
   cut?: string;
   /** The saw / cleaver that decide how deep the breakdown can go. */
   tools?: MqlManyResult;
+  /** What the blood is caught in, if anything is ready for it. */
+  vessel?: MqlManyResult;
 }
 
 export default class ButcherController extends CraftController<ButcherModel> {
@@ -145,6 +147,7 @@ export default class ButcherController extends CraftController<ButcherModel> {
       blade: ButcherController.bladeOf(model.blade),
       tools: model.tools?.stuff ?? [],
       block: ButcherController.blockOf(model.block),
+      vessels: model.vessel?.stuff ?? [],
       cut: model.cut ?? '',
     });
     if (plan === null) return;
@@ -212,11 +215,24 @@ export default class ButcherController extends CraftController<ButcherModel> {
     if (room.length) {
       notes.push(`Still on it, for want of room here to lay it out: ${room.map((w) => w.stem).join(', ')}.`);
     }
+    const whole = f.body.isDestroyed() ? Mml.compose`${f.called}` : Mml.thing(f.body);
     if (f.alreadyGone.length) notes.push(`Already off it: ${f.alreadyGone.join(', ')}.`);
+    // ⭐ What ran at the first cut, first: *into the pail*, or lost.
+    const blood =
+      f.bled === undefined
+        ? ''
+        : f.bled.into === null
+          ? 'The blood runs out on the ground: you had nothing to catch it in.\n'
+          : `The blood runs into the ${ButcherController.wordFor(f.bled.into)}.\n`;
     return {
-      self: Mml.compose`You open ${Mml.thing(f.body)} with ${Mml.thing(f.blade)} and work it down to ${String(f.cuts.length)} piece(s). ${notes.join(' ')}`,
-      peers: Mml.compose`${Mml.actor(giver)} butchers ${Mml.thing(f.body)}.`,
+      self: Mml.compose`${blood}You open ${whole} with ${Mml.thing(f.blade)} and work it down to ${String(f.cuts.length)} piece(s). ${notes.join(' ')}`,
+      peers: Mml.compose`${Mml.actor(giver)} butchers ${whole}.`,
     };
+  }
+
+  /** A vessel by its own word: *pail*. */
+  private static wordFor(vessel: Stuff): string {
+    return (MixinApi.isPerceptible(vessel) ? vessel.getPrimaryKeyword() : undefined) ?? vessel.presentationPhrase().bare();
   }
 
   /**

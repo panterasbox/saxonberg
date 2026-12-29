@@ -92,11 +92,12 @@ describe('⭐ #312 — no money, no drink', () => {
 
   it('a customer who cannot pay is refused in the short-of-cash words, before anything is made', async () => {
     vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
-    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(100, 'zorkmid'));
+    const why = vi.spyOn(BankingApi, 'settleRefusal').mockResolvedValue(new Refusal('insufficient-coin', { amount: '⊙2.00', have: '⊙1.00' }));
     const craft = vi.spyOn(CraftingApi, 'craft');
     const refused = await priced().orderPlanFor(ask(patron()) as never).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(Refusal);
     expect(refused).toMatchObject({ reason: 'insufficient-coin', facts: { amount: '⊙2.00', have: '⊙1.00' } });
+    expect(why).toHaveBeenCalledWith(Money.of(200, 'zorkmid'));
     expect(craft).not.toHaveBeenCalled();
   });
 

@@ -281,7 +281,7 @@ function seedDomain(): void {
   // The aromas those materials name, which load with them.
   const earth = PerceptionApi.aromas().remember('/base-library/aromas/living/earth', {}, null);
   PerceptionApi.aromas().remember('/base-library/aromas/living/earth/loam', {}, earth);
-  PerceptionApi.aromas().remember('/base-library/aromas/living/green', {}, null);
+  PerceptionApi.aromas().remember('/base-library/aromas/living/cut-leaves', {}, null);
   addSeed(
     '/stuff/idea/material/tissue/plant-tissue',
     `${CONTENT}base-library/content/stuff/idea/material/tissue/plant-tissue.yaml`,

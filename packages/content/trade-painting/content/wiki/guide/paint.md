@@ -61,8 +61,7 @@ holds through the wet.
 
 ## Hazards {#hazards}
 
-Lead white is poison: grinding it and brushing it put lead in you, and
-gloves help. Rags soaked in oil heat themselves in a heap and can catch —
+Lead white is poison: brushing it puts lead in you, and gloves help. Rags soaked in oil heat themselves in a heap and can catch —
 spread them out. Turpentine fills a room with fumes; open air clears them.
 
 See `help paint`, `help measure`, `help maintain` for the commands.

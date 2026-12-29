@@ -6,7 +6,10 @@
 > `write … with` a pot, the glued joint, lead · oily rags · turpentine, the
 > colorman and the house painter. → [painting.md](../../subsystems/painting.md).
 > **Left:** the corrosion jar (vinegar on lead or copper → white lead,
-> verdigris) and the madder-lake strike — the colorman stocks them · thinning
+> verdigris) and the madder-lake strike — the colorman stocks them ·
+> white lead sold ready ground since food-and-drink W11 cut the recipe nothing fed,
+> so the corrosion jar brings back the cake, its grinding and the lead dust; it wants
+> a lead ore first · thinning
 > oil paint with turpentine (a pour joins only like with like) · glue on
 > `fit`'s replace arm · starch paste mixed bulk with bulk · the house painter
 > restocking his own pot · upstream supply: a lampblack lamp, the

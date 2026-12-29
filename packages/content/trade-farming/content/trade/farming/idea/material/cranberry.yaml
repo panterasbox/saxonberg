@@ -10,6 +10,8 @@ data:
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
   tastes: [{ type: sour, amount: 25 }, { type: bitter, amount: 0.03 }]
+  # The tannin in the skin, which is what makes one eaten raw so dry.
+  sensations: [{ type: /base-library/sensations/dry, amount: 1.4 }]
   # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
   # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
   # steeply this food answers to warmth; `waterActivity` is how much of its
@@ -18,4 +20,7 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.9
   nutrientAmounts: {water: 870000, sugar: 40000, vitamin-c: 130}
+  # Cranberries, 2.3 to 2.5 (the FDA table).
+  ph: 2.4
   tags: ["solid", "food", "produce", "cranberry", "fruit"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, tissueType: fruit }

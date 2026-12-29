@@ -146,7 +146,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 842 (master merge, sanitation !918, 2026-12-24): base 847, culture-language
   // W5 −4, sanitation W5 +1, sanitation W8 −2 → 842, measured.
   // front-page W5 −1 (the produce bag's `open: true` — a staged Vessel now) → 841.
-  thing: 841,
+  // food-and-drink W18 −1, measured: a midden and a wellhead are fixed by their class.
+  thing: 840,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -232,9 +233,21 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // shared with a drop-in, and none should be.
   // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
   // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
+  // 1740 (food-and-drink W4): −2, measured; the soft-tissue, vegetable,
+  // fruit, sugar and cheese kinds took the heat, hardness and spoilage
+  // figures their members each stated (−121 lines of rows).
+  // 1732 (food-and-drink W5): −8, measured; the four sweet mixers and soda
+  // water extend one `soda` kind.
+  // 1732 (food-and-drink W10a: −2): the new foods' figures against six new
+  // kinds — `dry-seed`, `grain`, `flour`, `pulse`, `fresh-juice`, `must` —
+  // and a Clade's rank, said once per rank.
+  // 1722 (food-and-drink W11: −2): churned cream is cream, and says so.
+  // 1724 (food-and-drink W10b: −6): the herbs, spices and nuts against seven new
+  // kinds; three dye plants, both hazels and every timber's ash said once.
   // 1725 (wearables W6): −17, measured; the horse, the mule and the pit pony
   // extend one `equine` kind for what every horse shares.
-  idea: 1725,
+  // 1705 (wearables merge, 2026-12-28): base 1742, −20 here and −17 there, measured.
+  idea: 1705,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

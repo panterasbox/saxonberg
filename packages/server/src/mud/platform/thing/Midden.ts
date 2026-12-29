@@ -17,6 +17,7 @@ import type Material from '../../lib/material/Material';
 import type { CommandContributions } from '../../api/command';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
+import { Mml } from '../../api/mml';
 import { Quantity } from '../../lib/quantity';
 import { MaterialApi } from '../../api/material';
 import { BulkableApi } from '../../api/bulk';
@@ -36,6 +37,9 @@ export type RefuseOutcome =
   | { ok: true; name: string };
 
 export default class Midden extends WasteSinkMixin(Receptacle) {
+  // A heap, or a bin on the floor of a kitchen: nobody picks it up.
+  public override fixedInPlace = true;
+
   /**
    * ⭐ **A drain's end, the oldest one** (sanitation D10, the `WasteSink`
    * protocol): a premises may cite its midden as its `wasteSink`, and a
@@ -91,7 +95,7 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     const target = this as unknown as Stuff;
     const fromSlot = BulkableApi.slotFor(source, req.sourceVia);
     const m = fromSlot?.getMaterial() ?? null;
-    const heaped = m !== null && (m.hasTag('refuse') || m.hasTag('compost') || m.hasTag('urine'));
+    const heaped = m !== null && this.heaps(m, 'poured');
     if (fromSlot === null || !heaped) return super.receivePour(req);
     return {
       ok: true,
@@ -117,13 +121,27 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     peers: ['platform/cmd/inventory/dispose.yaml'],
   };
 
+  /** @hook What goes on the heap: what is refuse already, and a pot's urine. */
+  protected heaps(m: Material, how: 'poured' | 'thrown'): boolean {
+    return m.hasTag('refuse') || m.hasTag('compost') || (how === 'poured' && m.hasTag('urine'));
+  }
+
+  /** @hook What throwing `name` on it is, to whoever threw it and to whoever saw `who` do it. */
+  public thrownLines(name: string, who: Stuff): { self: Mml; peers: Mml } {
+    const it = Mml.thing(this as unknown as Stuff);
+    return {
+      self: Mml.compose`You throw ${name} on ${it}. It will rot down for the field.`,
+      peers: Mml.compose`${Mml.actor(who)} throws a heap on ${it}.`,
+    };
+  }
+
   /** Throw `item` on: refuse only, while there is room; the item is gone. */
   public async takeRefuse(item: Stuff): Promise<RefuseOutcome> {
     const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
     // ⭐ Rotten food is refuse whatever it was (review): the most obvious
     // compost there is.
     const rotten = MixinApi.isFresh(item) && item.getFreshnessBand() === 'rotten';
-    if (!rotten && (!m || !(m.hasTag('refuse') || m.hasTag('compost')))) {
+    if (!rotten && (!m || !this.heaps(m, 'thrown'))) {
       return { ok: false, reason: 'not-refuse' };
     }
     const kg = MixinApi.isTangible(item) ? item.getMass().rawValue() : 1;

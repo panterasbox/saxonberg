@@ -50,6 +50,11 @@ class Firewood extends CombustibleMixin(
 ) {
   static _mixinName = 'FirewoodChem';
 }
+class AirlessLamp extends Lamp {
+  public override drawsAir(): boolean {
+    return false;
+  }
+}
 class TestOccupant extends Good {
   static _mixinName = 'TestOccupantChem';
 }
@@ -284,4 +289,18 @@ describe('fire chemistry — a hung lamp breathes like a standing one', () => {
       expect(lamp.isLit()).toBe(false);
     },
   );
+
+  it('⭐ a heat that wants no air is not put out by bad air', async () => {
+    const r = room(makeStuff(() => new CartesianZone()), 0);
+    const [airless, lamp] = [makeStuff(() => new AirlessLamp()), makeStuff(() => new Lamp())];
+    for (const l of [airless, lamp]) {
+      chargeHot(l as unknown as Stuff & Burner, 0.5);
+      await ContainmentApi.move(l, r);
+      expect(l.ignite().lit).toBe(true);
+    }
+    await occupy(r);
+    r.addAtmosphereContent(CO2, 8000 * 0.4);
+    FireApi.onFireTick();
+    expect([airless.isLit(), lamp.isLit()]).toEqual([true, false]);
+  });
 });

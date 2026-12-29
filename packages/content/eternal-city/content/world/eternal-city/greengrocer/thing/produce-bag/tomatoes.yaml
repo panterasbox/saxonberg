@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of tomatoes
+  keywords: [tomatoes, tomato, bag, "bag of tomatoes"]
+  longDescription: "A paper bag of six red tomatoes, packed stem down so they keep. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/tomato, count: 6 }

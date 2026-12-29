@@ -26,8 +26,13 @@
  *       per pack. A material class composes what its members physically HAVE, so an
  *       unauthored field is a gap in the data, not a wrong placement; the
  *       count may fall and never rise (census, then ratchet —
- *       docs/lint-family.md). A field whose class default is a fair answer for
- *       a row that says nothing is no gap: {@link FAIR_DEFAULTS}, each with why.
+ *       docs/lint-family.md). ⭐ Except the fields in `ABSENCE_IS_THE_ANSWER`,
+ *       whose blank is a true answer and no missing figure: a turnip has no
+ *       fizz, and nobody seasons with it. Any food may state them, so that an
+ *       author gives a cranberry its tannin in a row and names no class for it.
+ *       Arms (b) and (c) hold for them as for any other field.
+ *       Nor a field whose class default is a fair answer for a row that says
+ *       nothing: {@link FAIR_DEFAULTS}, each with why.
  */
 
 import { existsSync, readFileSync, readdirSync } from 'fs';
@@ -63,7 +68,57 @@ import {
 // strike's dropped `drainSetting`; graining's new facts (metastable ratio,
 // purity, grade table) ride `crystallizesTo` itself, so no solution row
 // gained a loose gap.
-export const DATA_GAP_CEILING = 7000; // wearables (2026-12-27, owner: "yeah raise it by 13"): +13 — ONE new material row, `rock/gravel`, which `extends:` granite and authors only what is its own (name, keywords, appearance, density, tags); the 13 are granite's own blanks counted again on the child. No shipped material is both hard and loose, and authoring them on granite would invent figures for a stone used elsewhere. CALLER AUDIT: no `MixinApi.has<Capability>` site was added for it; its readers are the floor's `roughness` (hardness, authored) and ground kind (the `granular` tag). Was 6987 — sanitation W2: +15 — ONE new material row, `organic/toilet-paper`, which `extends:` paper and authors only its identity (name, keywords, appearance, density, and the `toilet-paper` tag the body looks for, so a printed sheet is never spent); the 15 are paper's own blanks (combustion products, kinetics, solidity dials, smells, source) counted again on the child. Authoring them would be inventing chemistry paper itself does not state. CALLER AUDIT: no `MixinApi.has<Capability>` site added; the one new reader is `EliminationMixin.paperInReach` (`hasTag`). Recorded as plan D47. Was 6972 — sanitation W1: +38 — three new material rows the requirements name (bulk `urine`, `waste`; a `prune` for the fiber read). Each authors what its nearest shipped kin authors — urine what `water` does (phases, vapour, light) plus its own taste-free identity, waste what `manure` does, prune what `trail-ration` does plus its pH — and leaves blank what that kin leaves blank (urine 19: the solution dials, toxicity, the forms; prune 13: the solidity/porosity/kinetic dials and forms, as trail-ration; waste 3: spoil figures and source, as manure). CALLER AUDIT: no `MixinApi.has<Capability>` site was added; idea-rows W3's reading of the 226 sites (each inert on an unauthored figure) stands. ⚠ A game-code ratchet RISE not in the plan's list: recorded as plan D35, put to the owner at the MR. Was 6934 — alpha-places W6: +14 — tea, one new material row: it authors what coffee authors plus its vapor and conductivity; the rest (toxicity, tensile strength, cleanser, solids, nutrient amounts…) tea genuinely lacks or has no honest value for, as coffee leaves them. Owner APPROVED 2026-12-12. Was 6920 — idea-rows W4 figures: −20 — honest figures author part of W3's rise back (the liqueurs' burn, varnish/paint/ink's heat, raw skin's spoil figures, butter's melt, the syrups' conductivity). Was 6940 — idea-rows W3: +770 — one `Finish` (absorbs CoatingOil: +Combustion +Volatility on 21 rows, +280), metals poison by their figure (`Metal` composes Toxicity + Extraction: +42 on the alloy and element rows), `Hydrocarbon` gains Solidity (+48), `Plaster` gains Degradation (+3), and 49 rows moved onto the class that is true of them (+399: the solid foods gain Solidity/Porosity/Kinetic, the poured ones Solution/Volatility, the syrups Fusion/Kinetic); salt loses Perishability (−4). CALLER AUDIT (the plan's census 4): all 226 `MixinApi.has<Capability>` sites were read — every one is inert on an unauthored figure (0, empty or null, and the site guards on it), so no consumer acts on a gap; W4's honest figures author part of it back. ⚠ A game-code ratchet RISE: put to the owner at the MR. Before: organism-biology review (owner: inherit everywhere): −20 — `tissue/organ` authors tastes and nutrientAmounts ONCE (as food/gut does) for the eight organ rows that extend it, `silk-gland` extends it too, and `keratin` extends `organic/horn`; what stays blank is what no Flesh row authors anywhere. Before that: +11 — ONE new row, `tissue/organ`, the parent the seven organ tissues now `extends:` (they were seven copies of one row); its gaps are exactly the ones each organ row already carried, which they now inherit. organism-biology W5: +22 — the two organ tissues W5 adds (intestine, abomasum), authored as the W1 organ rows are (same audit). organism-biology W1: +207 — the 20 tissue rows of D4 (keratin … swim-bladder, blubber, spermaceti, whale-oil, silk-gland). CALLER AUDIT: each authors every field its nearest shipped kin authors (bone, horn, rawhide, flesh, olive oil, beeswax, lamp oil); what stays unauthored is what no comparable row authors — the template forms (`brokenTemplate`, `soddenTemplate`, `castTemplate`, …), `biologicalSource` (a generic tissue names no one species) and the rare dials (`wetStrength` on 4 rows, `cleavability` on 11). Was 5950; was 5955, 5962, and 6067 before W4 (controller-liquidity W15 merge: −3, re-pinned at the merged floor — sulfurous iron's `castTemplate` among them).
+// food-and-drink W3: −39 — every food states how much of its nutrients it holds
+// (mg in a kilogram), once on the kind where the rows agree. The larder waves
+// (W11, W13) have this room and no more: a new food states its own figures.
+// food-and-drink W4: −454 — what the soft tissues, vegetables, fruits, cereals,
+// doughs, cheeses and sugars share (how they bend, split, swell, soak; their
+// acid; a serving; what heat does to them) is stated once on seven kinds. `Flesh`
+// gained `Kinetic` in the same wave (meat browns), whose two shaping fields
+// (`formTemplates`, `drainSetting`) are +56 of blanks in that: nobody casts a cut.
+// food-and-drink W5: −5 — what a drink does to a mouth sits on its own capability
+// (`Mouthfeel`), composed only by the two classes whose members have one, so no
+// other food gained a blank; soda water, now a drink and not a water, shed five.
+// food-and-drink W9: −2 — two new materials (lactic acid, sweet cream) brought
+// eleven blanks no kitchen has a figure for, and salt, rock salt and ice now say
+// thirteen things about themselves they did not (formula, how they break and swell).
+// food-and-drink W10a: −2 — twenty-three new foods (the vegetables, grains, pulses
+// and what the mill makes of them) brought about 150 blanks: the templates, the
+// corrosion and the poison no vegetable has. More than as many were stated on what
+// already ships: which living thing seventy foods and fibers come from (`biologicalSource`),
+// the heat a boil would take (`latentHeatOfVaporization`) on ten kinds of drink, and
+// how a corn of malt bends and breaks.
+// food-and-drink W10b: −6 — nineteen new herbs, spices, nuts and fruit brought about
+// ninety blanks (the templates and the poison they have not got); a leaf kind, a dyestuff
+// kind and an oilseed kind now say how mint, a mulberry leaf, weld, woad, madder and flax
+// seed bend, split and swell, the wood kind says it for every timber, and willow bark and
+// wardmoss say it for themselves.
+// food-and-drink W11: −46 — twenty new materials (a pig's muscles, blood, lard, crab,
+// whale; coffee, tea, hops, agave, gentian) brought 112 blanks; fats, fired clay,
+// bast and dairy now say how they bend, split, burn and are served, which is as many;
+// and the lead-white crust, 45 of them, went with the recipe nothing could feed.
+// food-and-drink W13b: 0 — four materials (pastry, cookie, sandwich, sauerkraut) brought
+// 24 blanks; granite, limestone, slate and gypsum now have a kind that says how stone gives,
+// swells and stands the wet, and concrete, glass and four metals say what they lacked of it.
+// food-and-drink review rulings: −331 — `chillsTo` and `ruinedByFreezing` left the
+// count (a row each states them), and every liquid food gained three fields it does
+// state: where it freezes, by how much, and what it sets as.
+export const DATA_GAP_CEILING = 6105; // wearables merge (2026-12-28): 6098 here, and the gravel approved there at +13 leaves +7 blank, granite having a kind now that says the other six. // Was 6429; // Was 6478 — wearables (2026-12-27, owner: "yeah raise it by 13"): +13 — ONE new material row, `rock/gravel`, which `extends:` granite and authors only what is its own (name, keywords, appearance, density, tags); the 13 are granite's own blanks counted again on the child. No shipped material is both hard and loose, and authoring them on granite would invent figures for a stone used elsewhere. CALLER AUDIT: no `MixinApi.has<Capability>` site was added for it; its readers are the floor's `roughness` (hardness, authored) and ground kind (the `granular` tag). Was 6987 — sanitation W2: +15 — ONE new material row, `organic/toilet-paper`, which `extends:` paper and authors only its identity (name, keywords, appearance, density, and the `toilet-paper` tag the body looks for, so a printed sheet is never spent); the 15 are paper's own blanks (combustion products, kinetics, solidity dials, smells, source) counted again on the child. Authoring them would be inventing chemistry paper itself does not state. CALLER AUDIT: no `MixinApi.has<Capability>` site added; the one new reader is `EliminationMixin.paperInReach` (`hasTag`). Recorded as plan D47. Was 6972 — sanitation W1: +38 — three new material rows the requirements name (bulk `urine`, `waste`; a `prune` for the fiber read). Each authors what its nearest shipped kin authors — urine what `water` does (phases, vapour, light) plus its own taste-free identity, waste what `manure` does, prune what `trail-ration` does plus its pH — and leaves blank what that kin leaves blank (urine 19: the solution dials, toxicity, the forms; prune 13: the solidity/porosity/kinetic dials and forms, as trail-ration; waste 3: spoil figures and source, as manure). CALLER AUDIT: no `MixinApi.has<Capability>` site was added; idea-rows W3's reading of the 226 sites (each inert on an unauthored figure) stands. ⚠ A game-code ratchet RISE not in the plan's list: recorded as plan D35, put to the owner at the MR. Was 6934 — alpha-places W6: +14 — tea, one new material row: it authors what coffee authors plus its vapor and conductivity; the rest (toxicity, tensile strength, cleanser, solids, nutrient amounts…) tea genuinely lacks or has no honest value for, as coffee leaves them. Owner APPROVED 2026-12-12. Was 6920 — idea-rows W4 figures: −20 — honest figures author part of W3's rise back (the liqueurs' burn, varnish/paint/ink's heat, raw skin's spoil figures, butter's melt, the syrups' conductivity). Was 6940 — idea-rows W3: +770 — one `Finish` (absorbs CoatingOil: +Combustion +Volatility on 21 rows, +280), metals poison by their figure (`Metal` composes Toxicity + Extraction: +42 on the alloy and element rows), `Hydrocarbon` gains Solidity (+48), `Plaster` gains Degradation (+3), and 49 rows moved onto the class that is true of them (+399: the solid foods gain Solidity/Porosity/Kinetic, the poured ones Solution/Volatility, the syrups Fusion/Kinetic); salt loses Perishability (−4). CALLER AUDIT (the plan's census 4): all 226 `MixinApi.has<Capability>` sites were read — every one is inert on an unauthored figure (0, empty or null, and the site guards on it), so no consumer acts on a gap; W4's honest figures author part of it back. ⚠ A game-code ratchet RISE: put to the owner at the MR. Before: organism-biology review (owner: inherit everywhere): −20 — `tissue/organ` authors tastes and nutrientAmounts ONCE (as food/gut does) for the eight organ rows that extend it, `silk-gland` extends it too, and `keratin` extends `organic/horn`; what stays blank is what no Flesh row authors anywhere. Before that: +11 — ONE new row, `tissue/organ`, the parent the seven organ tissues now `extends:` (they were seven copies of one row); its gaps are exactly the ones each organ row already carried, which they now inherit. organism-biology W5: +22 — the two organ tissues W5 adds (intestine, abomasum), authored as the W1 organ rows are (same audit). organism-biology W1: +207 — the 20 tissue rows of D4 (keratin … swim-bladder, blubber, spermaceti, whale-oil, silk-gland). CALLER AUDIT: each authors every field its nearest shipped kin authors (bone, horn, rawhide, flesh, olive oil, beeswax, lamp oil); what stays unauthored is what no comparable row authors — the template forms (`brokenTemplate`, `soddenTemplate`, `castTemplate`, …), `biologicalSource` (a generic tissue names no one species) and the rare dials (`wetStrength` on 4 rows, `cleavability` on 11). Was 5950; was 5955, 5962, and 6067 before W4 (controller-liquidity W15 merge: −3, re-pinned at the merged floor — sulfurous iron's `castTemplate` among them).
+
+/**
+ * ⭐ What most materials honestly have none of, so that leaving it out IS the
+ * answer (arm (d) passes it over). Closed, and short on purpose: a figure
+ * nobody has looked up is a gap, and does not belong here. Owner, 2026-12-27.
+ */
+export const ABSENCE_IS_THE_ANSWER: ReadonlySet<string> = new Set([
+  'sensations',
+  'pinch',
+  // Two of `Fusion`'s, which every liquid food now composes: freezing ruins
+  // blood alone, and only cast iron becomes something else when it is chilled
+  // fast. (The owner, the same day.)
+  'chillsTo',
+  'ruinedByFreezing',
+]);
 
 const GATE = 'check-material-classes';
 /**
@@ -76,7 +131,7 @@ const GATE = 'check-material-classes';
  *     are; the rows that differ (leather, rubber, iron, stone, ice) say so. Its
  *     one reader is `Footing`, on a slick hazard.
  */
-const FAIR_DEFAULTS: ReadonlySet<string> = new Set(['grip']);
+export const FAIR_DEFAULTS: ReadonlySet<string> = new Set(['grip']);
 const LIB = join(MUD, 'lib', 'material');
 const KIND_DIR = join(MUD, 'platform', 'idea', 'material');
 const ABSTRACT_NODES = ['Mineral', 'Organic', 'Plant', 'Animal', 'Metal'];
@@ -185,7 +240,7 @@ export function materialRows(): RowFindings {
     if ((row.raw as { abstract?: unknown }).abstract === true) continue;
     let n = 0;
     for (const [key, cap] of fields) {
-      if (cap === 'Radioactivity' || cap === 'Muscle') continue;
+      if (cap === 'Radioactivity' || cap === 'Muscle' || ABSENCE_IS_THE_ANSWER.has(key)) continue;
       if (FAIR_DEFAULTS.has(key)) continue;
       if (declared.has(key) && !(key in eff.data)) n++;
     }

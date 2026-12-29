@@ -1,0 +1,21 @@
+# Coffee, roasted in a dry pan: three or four minutes at 500 K, and out. ⭐ They are the
+# same beans, and what the fire did to them is on their own record
+# (`coffee-bean`'s kinetics), so this row says nothing of how they taste. ⭐ A kitchen
+# hearth is far too hot for it and has to be banked right down; an open fire makes
+# charcoal.
+name: Roasted coffee
+keywords: ["roasted-coffee", "roasted coffee"]
+inputSlots:
+- slot: beans
+  category: coffee-bean
+  minGrade: poor
+  kind: item
+  count: 1
+toolCapabilities: [pan]
+outputApplication: tangible
+outputTemplate: /trade/cooking/thing/provision/roasted-coffee
+requiresHeatK: 500
+holdS: 210
+maxHeatK: 540
+difficulty: easy
+discipline: cooking

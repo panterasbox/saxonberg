@@ -21,6 +21,7 @@ data:
   appearance: "a pale, thin wort, almost milky with starch"
   density: 1038
   nutrientAmounts:
-    sugar: 92
+    sugar: 88600
     water: 905000
   tags: ["liquid", "grain-distillers-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

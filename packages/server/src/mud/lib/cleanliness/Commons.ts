@@ -22,7 +22,7 @@
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
-import { SOIL_BANDS, UPKEEP, type SoilBand, type Soilable } from './Soilable';
+import { SOIL_BANDS, UPKEEP, type SoilBand, type Soilable, type WashSpec } from './Soilable';
 import type Location from '../place/Location';
 import type { Stuff } from '../stuff/Stuff';
 import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
@@ -30,6 +30,9 @@ import type { NormSubject } from '../governance/NormSubject';
 
 /** Where the one reader of law stands (`AppLogic`'s path). */
 const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
+
+/** A water source that names no hardness: the wash's own reading of "unknown" (°dH). */
+const UNKNOWN_HARDNESS_DGH = 8;
 
 export class Commons {
   constructor(private readonly place: Location) {}
@@ -129,6 +132,26 @@ export class Commons {
     if (norm === null) return [];
     const limit = SOIL_BANDS.indexOf(norm);
     return (await this.surfaces()).filter((t) => SOIL_BANDS.indexOf(t.soilBand()) > limit);
+  }
+
+  /**
+   * The place's own water, as a wash takes it: drawn from the first thing here
+   * that gives any, with no soap in it. `null` where there is none.
+   */
+  public async washWater(by: Stuff): Promise<Omit<WashSpec, 'coWashed'> | null> {
+    for (const c of this.place.getContents()) {
+      if (!MixinApi.isWaterDrawable(c)) continue;
+      const drawn = await c.drawWaterFor(by);
+      if (!drawn.ok) continue;
+      return {
+        waterK: drawn.facts.draw.temperatureK,
+        hardnessDgh: drawn.facts.draw.hardnessDgh ?? UNKNOWN_HARDNESS_DGH,
+        cleansers: [],
+        effort: 1,
+        by,
+      };
+    }
+    return null;
   }
 
   /** Does a basin stand here — where hands are washed? */

@@ -13,8 +13,14 @@ help: |
   500 K will carry it from done to overdone to burnt while you are doing
   something else. Taking it out is a thing you do.
 
+  Your first loaf is worked out by hand. Pour flour, water and a little
+  salt into the trough and `knead` it, leave it somewhere warm until it
+  has risen, then `pour dough onto baking sheet --amount 1L`, `heat baking
+  sheet` at a hot oven and `plate baking sheet`. After that, `bake`.
+
   Where there is more than one fire in reach, say which: `bake at the
-  brick oven`. A two-word dough name works bare, and quoting works too
+  "brick oven"`, and it is baked in that one, hot enough or not. `using`
+  names the kit: `bake flatbread using "baking stone"`. A two-word dough name works bare, and quoting works too
   (`bake "rye sponge"`).
 
   ⚠ Too fierce a fire does not refuse to bake — it scorches the outside
@@ -59,7 +65,17 @@ args:
   - name: oven
     type: object
     required: false
+    prepositionRequired: true
     prepositions: [at, in, on]
     default: "~reachable:[mixin.BurnerMixin]"
     scope: ["~peers", "~person"]
     requires: [BurnerMixin]
+  # ⭐ WHICH KIT, when they say (`cook`'s `using`): the recipe says what it wants.
+  - name: cookware
+    type: objects
+    multiple: true
+    required: false
+    prepositionRequired: true
+    prepositions: [using]
+    scope: ["~reachable"]
+    requires: any

@@ -1,0 +1,9 @@
+# One sweet pepper.
+class: /platform/thing/Provision
+data:
+  shortDescription: sweet pepper
+  keywords: [pepper, peppers, "sweet pepper", produce]
+  longDescription: |
+    A blocky red pepper with a skin like polished leather and a green cap. It is hollow and sounds it, with a few seeds rattling loose inside.
+  _materialPath: /trade/farming/idea/material/vegetable/sweet-pepper
+  mass: 0.16

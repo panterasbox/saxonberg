@@ -1,0 +1,8 @@
+class: /platform/thing/Provision
+data:
+  shortDescription: ham sandwich
+  keywords: [sandwich, "ham sandwich"]
+  longDescription: |
+    Two thick pieces of bread with ham between them, buttered to the edges by somebody who thinks that matters.
+  _materialPath: /stuff/idea/material/food/sandwich
+  mass: 0.18

@@ -1,0 +1,11 @@
+# A preserve jar: what jam and pickles are put up in. `category` ties the empty jar to the recipe.
+class: /platform/thing/ServingVessel
+data:
+  shortDescription: preserve jar
+  keywords: [jar, "preserve jar", preserve-jar]
+  longDescription: |
+    A straight-sided glass jar with a wide mouth and a wired lid. There is the ghost of an old label on it, in somebody's careful hand.
+  category: preserve-jar
+  interiorCapacity: 1
+  _materialPath: /stuff/idea/material/glass/glass
+  mass: 0.4

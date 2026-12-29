@@ -38,6 +38,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CompositionEntry } from './Material';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
+import { MakeupFold } from './MakeupFold';
 
 // ⭐ A pool carries its makeup (ceramics ruling C, revision 2; one record
 // since re-plan R1): declared from the folder that owns the concept (the
@@ -144,16 +145,13 @@ export function CompositionMixin<TBase extends MixinConstructor>(Base: TBase) {
     // ---------- writes ----------
 
     public setMakeup(entries: readonly CompositionEntry[]): void {
-      const out: CompositionEntry[] = [];
+      const fold = new MakeupFold();
       for (const entry of entries ?? []) {
         if (!entry || typeof entry.materialPath !== 'string' || entry.materialPath.length === 0) continue;
         const fraction = clamp01(entry.fraction);
-        if (fraction <= EPSILON) continue;
-        const existing = out.find((e) => e.materialPath === entry.materialPath);
-        if (existing) existing.fraction = clamp01(existing.fraction + fraction);
-        else out.push({ materialPath: entry.materialPath, fraction });
+        if (fraction > EPSILON) fold.add({ ...entry, fraction }, 1);
       }
-      this.makeup = out;
+      this.makeup = fold.entries().map((e) => ({ ...e, fraction: clamp01(e.fraction) }));
     }
 
     public absorbMakeup(
@@ -165,15 +163,13 @@ export function CompositionMixin<TBase extends MixinConstructor>(Base: TBase) {
       const have = Math.max(0, intoKg);
       const total = add + have;
       if (!(total > 0)) return;
-      const acc = new Map<string, number>();
-      for (const e of this.makeup) {
-        acc.set(e.materialPath, (acc.get(e.materialPath) ?? 0) + e.fraction * (have / total));
-      }
+      const fold = new MakeupFold();
+      for (const e of this.makeup) fold.add(e, have / total);
       for (const e of entries ?? []) {
         if (!e || typeof e.materialPath !== 'string') continue;
-        acc.set(e.materialPath, (acc.get(e.materialPath) ?? 0) + clamp01(e.fraction) * (add / total));
+        fold.add({ ...e, fraction: clamp01(e.fraction) }, add / total);
       }
-      this.setMakeup([...acc].map(([materialPath, fraction]) => ({ materialPath, fraction })));
+      this.setMakeup(fold.entries());
     }
 
     public setFractionOf(materialPath: string, fraction: number): void {
@@ -183,7 +179,8 @@ export function CompositionMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⚠ Zero REMOVES rather than storing a zero: the sparse default is
       // an empty list, and a bar that was carburized and then melted
       // back down should read exactly like one that never was.
-      this.makeup = value <= EPSILON ? rest : [...rest, { materialPath, fraction: value }];
+      const had = this.makeup.find((e) => e.materialPath === materialPath);
+      this.makeup = value <= EPSILON ? rest : [...rest, { ...had, materialPath, fraction: value }];
     }
   };
 }

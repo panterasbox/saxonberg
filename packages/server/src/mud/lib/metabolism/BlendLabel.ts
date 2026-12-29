@@ -9,11 +9,11 @@
  * Material path) — so they are computed here, on read, in the subsystem
  * whose vocabulary they are.
  *
- * ⭐⭐ **Servings derive here, from mass (ceramics re-plan R1-D1).** A
- * part's mass is `fraction × hostKg` and its servings are
- * `part.servingsOf(mass)` on the Material — so every reader that scales by
- * servings takes the HOST's mass: the whole glass, the whole loaf. A full
- * martini is gin 19 + vermouth 7; a half-drunk one is half that, and a
+ * ⭐⭐ **Everything here scales with mass.** Nutrients are authored per
+ * kilogram, so an amount is `mg/kg × fraction × hostKg`. A **dose** is
+ * authored per serving (ceramics re-plan R1-D1): a part's servings are
+ * `part.servingsOf(fraction × hostKg)`. Both take the HOST's mass: the whole glass, the whole loaf. A full
+ * martini is gin 19 + vermouth 1.4; a half-drunk one is half that, and a
  * half poured off is half that in each glass, where an absolute servings
  * record copied the whole dose into both.
  *
@@ -22,6 +22,13 @@
  * stores it*, with the reason written down: a stored dose would let "a
  * refrigerated pot keep a dose it no longer deserves". Exactly the same
  * argument applies to the other four, and they were stored anyway.
+ *
+ * ⭐⭐ **Who speaks: the parts, and the substance for the share they leave**
+ * ({@link BlendLabel.parts}, food-and-drink D5). An authored substance made of
+ * several things (dough, bread, a syrup) supplies its physics and says
+ * nothing else: what it tastes of, smells of, feeds and poisons with is what
+ * went in. Its own figures are read at the share the makeup does not cover,
+ * all of it when nothing was recorded. Taste and smell read the same list.
  *
  * ## What cannot be derived, and is carried instead
  *
@@ -44,10 +51,13 @@
 import type { BulkPayload } from '../bulk/Bulkable';
 import type { ToxinTag } from './Metabolic';
 import type Material from '../material/Material';
-import type { CompositionEntry } from '../material/Material';
-import { StuffApi } from '../../api/stuff';
+import type { RawNotes } from '../material/Kinetics';
+import { KernelSensations, type SensationTag } from '../perception/Sensation';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
+import { TemplatePaths } from '../paths';
+// The payload's `pH` is declared there: a water knows its own.
+import '../supply/WaterChemistry';
 
 /**
  * ⭐ **Metabolism's own field on the blend payload, declared here.** A
@@ -64,139 +74,208 @@ declare module '../bulk/Bulkable' {
      * ptomaine a spoiled batch grew. Nothing in the composition implies
      * them, so they cannot derive. ⚠ Heat does not touch these: it stops
      * growth, it does not un-poison what the growth produced.
+     *
+     * ⭐ `amount` is mg in one PORTION of this matter ({@link
+     * FORMED_PORTION_KG}), so a pour carries it unchanged, a bite carries its
+     * share, and the bites of a loaf add up to the loaf.
      */
     formedToxins?: ToxinTag[];
   }
 }
 
+/** The portion a formed toxin's amount is in, kg: what one `eat` takes of a stew. */
+const FORMED_PORTION_KG = 0.4;
+
+/** The smallest uncovered share worth hearing the substance itself at. */
+const UNCOVERED_EPSILON = 1e-6;
+
+/** How burnt it is before the eye has it too, g/kg: what the tongue calls *faintly*, which is a quarter charred already. */
+const BURNT_SHOWS_G_PER_KG = 3;
+
+/** What nothing acid or alkaline is. */
+const NEUTRAL_PH = 7;
+/** How hard water and dry salt hold a pH, where flesh is 1: hardly at all. */
+const WATER_HOLDS = 0.02;
+/** …and what each g/kg of acid adds. A 5 % vinegar holds its pH about nine times as hard as flesh does. */
+const ACID_HOLDS = 1 / 6;
+
+/** One voice in a food: a material, and its share of the mass. */
+export interface FoodPart {
+  material: Material;
+  fraction: number;
+  /** What heat has done to it, by change (`CompositionEntry.changes`). */
+  changes?: Readonly<Record<string, number>>;
+}
+
+/** What one part of a food does to a mouth and a nose, and its share of the mass. */
+export interface FoodNotes extends RawNotes {
+  fraction: number;
+}
+
+/** What one payload over one held material feeds you and poisons you with. */
 export class BlendLabel {
   /**
-   * The ingredient Materials of a payload, in the order they went in.
-   * Empty for a payload with no makeup — a hand-filled vessel, a
-   * puddle, a material shadow — which is what makes the `blend` fallback
-   * on every reader below the honest answer rather than a guard.
+   * @param payload The record of what went in; `null` for matter that has none.
+   * @param substance The material that holds it: a bottle's gin, a loaf's bread.
    */
-  private static ingredientsOf(payload: BulkPayload | null): Material[] {
-    const makeup: readonly CompositionEntry[] = payload?.makeup ?? [];
-    const out: Material[] = [];
-    for (const part of makeup) {
+  constructor(
+    private readonly payload: BulkPayload | null,
+    private readonly substance: Material | null,
+  ) {}
+
+  /**
+   * ⭐⭐ **The one list every sense and every label reads** (D5): what went in,
+   * at its share of the mass, then the substance itself at the share nothing
+   * covers. The two generic bases (`blend`, `cooked`) name no substance, so a
+   * drink thinned by its ice is weaker and never a little more "blend".
+   */
+  public parts(): FoodPart[] {
+    const out: FoodPart[] = [];
+    let covered = 0;
+    for (const part of this.payload?.makeup ?? []) {
+      covered += part.fraction;
       const material = MaterialApi.materials().peek(part.materialPath);
-      if (material) out.push(material);
+      if (material) out.push({ material, fraction: part.fraction, changes: part.changes });
+    }
+    const own = this.substance;
+    if (own === null) return out;
+    if (out.length === 0) return [{ material: own, fraction: 1 }];
+    const path = own.getTemplatePath();
+    const generic = path === TemplatePaths.genericBlend || path === TemplatePaths.genericCooked;
+    if (!generic && 1 - covered > UNCOVERED_EPSILON) {
+      out.push({ material: own, fraction: 1 - covered });
     }
     return out;
   }
 
-  /** The nutrient routing tags — the union of the ingredients'. */
   /**
-   * @internal one production caller plus the tests that white-box it — not author surface.
+   * ⭐⭐ What each part tastes, smells and feels of NOW: its row's own notes, moved by
+   * what heat has done to it (`Kinetics.flavorOf`). The tongue and the nose
+   * both read this, so a note cannot reach one and miss the other.
    */
-  public static nutrientsOf(
-    payload: BulkPayload | null,
-    blend: Material | null,
-  ): readonly string[] {
-    const ingredients = BlendLabel.ingredientsOf(payload);
-    if (ingredients.length === 0) return blend && MixinApi.hasEdibility(blend) ? blend.getNutrients() : [];
-    const out: string[] = [];
-    for (const m of ingredients) {
-      for (const tag of MixinApi.hasEdibility(m) ? m.getNutrients() : []) if (!out.includes(tag)) out.push(tag);
-    }
-    return out;
+  public notes(): FoodNotes[] {
+    return this.parts().map(({ material, fraction, changes }) => {
+      const raw = {
+        tastes: MixinApi.hasEdibility(material) ? material.getTastes() : [],
+        smells: MixinApi.hasOdor(material) ? material.getSmells() : [],
+        sensations: this.feltIn(material),
+      };
+      const kinetics = MixinApi.hasKinetic(material) ? material.getKinetics() : null;
+      return { fraction, ...(kinetics?.flavorOf(raw, changes) ?? raw) };
+    });
   }
 
   /**
-   * Label amounts (tag → mg) for `hostKg` of this blend, each
-   * ingredient's per-serving amounts scaled by its **servings** in that
-   * mass — which is why the makeup carries shares and not just an ordered
-   * list. A blend that is nine parts water and one part stock is not a
-   * bowl of stock.
-   * @internal one production caller plus the tests that white-box it — not author surface.
+   * What a material does to a mouth, g/kg: what its row says, and the two no
+   * row may say twice. ⭐ Alcohol burns by the ethanol in its dose, and fat is
+   * rich by the fat on its label.
+   */
+  private feltIn(material: Material): SensationTag[] {
+    const felt: SensationTag[] = MixinApi.hasEdibility(material) ? [...material.getSensations()] : [];
+    const dose = MixinApi.hasToxicity(material) ? material.getToxicity().find((t) => t.type === 'alcohol') : undefined;
+    if (dose && dose.amount > 0) {
+      felt.push({ type: KernelSensations.BURN, amount: dose.amount / material.servingKgOf() });
+    }
+    const fatMg = MixinApi.hasEdibility(material) ? (material.getNutrientAmounts().fat ?? 0) : 0;
+    if (fatMg > 0) felt.push({ type: KernelSensations.RICH, amount: fatMg / 1000 });
+    return felt;
+  }
+
+  /**
+   * ⭐⭐ **How acid it is** (food-and-drink D34): the pH the making or the source
+   * stated, else the parts' own, each counted by its share of the mass and by
+   * how strongly it HOLDS its pH. ⚠ Not the plain hydrogen-ion mean: that is
+   * right of acid in water and false of food, whose flesh takes acid up. By it a
+   * teaspoon of vinegar would pickle a pot of stew.
    *
+   * What holds a pH is living matter, and the acid itself, by the grams of it
+   * the tongue already reads (`sour`, g/kg). Water, salt and oil hold almost
+   * nothing and go where they are taken: cucumbers under a quarter their
+   * weight of vinegar come to about 3.3, the pickler's own figure.
    */
-  public static amountsOf(
-    payload: BulkPayload | null,
-    blend: Material | null,
-    hostKg: number,
-  ): Record<string, number> {
-    const makeup: readonly CompositionEntry[] = payload?.makeup ?? [];
-    if (makeup.length === 0) {
-      return { ...(blend && MixinApi.hasEdibility(blend) ? blend.getNutrientAmounts() : {}) };
+  public ph(): number {
+    if (typeof this.payload?.pH === 'number' && Number.isFinite(this.payload.pH)) return this.payload.pH;
+    let sum = 0;
+    let held = 0;
+    for (const { material, fraction } of this.parts()) {
+      if (!MixinApi.hasAcidity(material)) continue;
+      const alive = MixinApi.hasPerishability(material) && material.getSpoilActivationEnergy().rawValue() > 0;
+      const sour = MixinApi.hasEdibility(material)
+        ? material.getTastes().find((t) => t.type === 'sour')?.amount ?? 0
+        : 0;
+      const weight = fraction * ((alive ? 1 : WATER_HOLDS) + sour * ACID_HOLDS);
+      sum += material.getPh() * weight;
+      held += weight;
     }
+    return held > 0 ? sum / held : NEUTRAL_PH;
+  }
+
+  /** Whether anything went in that the record names. */
+  private isRecorded(): boolean {
+    return (this.payload?.makeup ?? []).length > 0;
+  }
+
+  /**
+   * ⭐ Label amounts (tag → mg) in `hostKg` of this food: each part's own
+   * amounts, which its row states per KILOGRAM, at its share of the mass. A
+   * blend that is nine parts water and one part stock is not a bowl of
+   * stock, and half a loaf holds half of what the loaf did.
+   */
+  public amounts(hostKg: number): Record<string, number> {
     const out: Record<string, number> = {};
-    for (const part of makeup) {
-      const m = MaterialApi.materials().peek(part.materialPath);
-      if (!m) continue;
-      const servings = m.servingsOf(part.fraction * hostKg);
+    for (const { material: m, fraction } of this.parts()) {
       if (!MixinApi.hasEdibility(m)) continue;
-      for (const [tag, mg] of Object.entries(m.getNutrientAmounts())) {
-        out[tag] = (out[tag] ?? 0) + mg * servings;
+      for (const [tag, mgPerKg] of Object.entries(m.getNutrientAmounts())) {
+        out[tag] = (out[tag] ?? 0) + mgPerKg * fraction * hostKg;
       }
     }
     return out;
   }
 
   /**
-   * The blend's Material tags — the union of the ingredients'. What a
-   * blend *is made of* rides with it: a soda-water input makes the drink
-   * `carbonated`, and the vessel's prose reads that.
-   *
-   * ⚠ Tags are a Material fact rather than a nutrition one, so this sits
-   * here only because this is the class that already walks the
-   * composition. If a third composition-derived reading appears that is
-   * neither label nor tag, the walk wants its own home.
-   * @internal one production caller plus the tests that white-box it — not author surface.
-   *
+   * The blend's Material tags — the union of the parts'. What a blend *is
+   * made of* rides with it: a soda-water input makes the drink `carbonated`,
+   * and the vessel's prose reads that.
    */
-  public static tagsOf(
-    payload: BulkPayload | null,
-    blend: Material | null,
-  ): readonly string[] {
-    const ingredients = BlendLabel.ingredientsOf(payload);
-    if (ingredients.length === 0) return blend?.getTags() ?? [];
+  public tags(): readonly string[] {
     const out: string[] = [];
-    for (const m of ingredients) {
-      for (const tag of m.getTags()) if (!out.includes(tag)) out.push(tag);
+    for (const { material } of this.parts()) {
+      for (const tag of material.getTags()) if (!out.includes(tag)) out.push(tag);
     }
     return out;
   }
 
   /**
-   * Edible iff anything that went in was.
-   *
-   * @internal the callable door is `MaterialApi.blendEdibility` — the body
-   * stays here because `ingredientsOf` is module-private, and moving it
-   * would trade one hidden static for a wider module surface.
+   * ⭐ Black enough to SEE: what the tongue would call *burnt* and mean it, over
+   * all of it. The one record both read, so a dish cannot taste burnt and look well.
    */
-  public static isEdible(
-    payload: BulkPayload | null,
-    blend: Material | null,
-  ): boolean {
-    const ingredients = BlendLabel.ingredientsOf(payload);
-    if (ingredients.length === 0) return blend !== null && MixinApi.hasEdibility(blend);
-    return ingredients.some((m) => MixinApi.hasEdibility(m));
+  public isBurnt(): boolean {
+    let burnt = 0;
+    for (const { fraction, tastes } of this.notes()) {
+      for (const tag of tastes) if (tag.type === 'burnt') burnt += tag.amount * fraction;
+    }
+    return burnt >= BURNT_SHOWS_G_PER_KG;
+  }
+
+  /** Edible iff anything that went in was. */
+  public isEdible(): boolean {
+    return this.parts().some(({ material }) => MixinApi.hasEdibility(material));
   }
 
   /**
-   * The per-ingest toxin doses for `hostKg` of this blend: the
-   * ingredients' own, scaled by their servings in that mass and filtered
-   * by the heat the working reached, PLUS whatever the making or the
-   * keeping formed (those are per ingest, unscaled).
+   * The per-ingest toxin doses for `hostKg` of this blend: the parts' own,
+   * scaled by their servings in that mass and filtered by the heat the
+   * working reached, PLUS whatever the making or the keeping formed, in the
+   * share of it that is `swallowedKg` (the whole of it, for a label).
    *
    * ⭐ The **selective** kill, preserved verbatim from the blend step: a
    * dose the author marked heat-labile is destroyed once the working
    * actually reached its temperature. Alcohol marks none and rides into
    * the pot honestly; so does a formed ptomaine, which is not an
    * ingredient's dose at all.
-   *
-   * @internal the callable door is `MaterialApi.blendToxicity` — the
-   * body stays here beside the ingredient walk it shares.
    */
-  public static toxicityOf(
-    payload: BulkPayload | null,
-    blend: Material | null,
-    hostKg: number,
-  ): readonly ToxinTag[] {
-    const makeup: readonly CompositionEntry[] = payload?.makeup ?? [];
-    const heatK = payload?.cookedAtK ?? 0;
+  public toxicity(hostKg: number, swallowedKg = hostKg): readonly ToxinTag[] {
+    const heatK = this.payload?.cookedAtK ?? 0;
     const out = new Map<string, ToxinTag>();
     const add = (tox: ToxinTag, servings: number): void => {
       if (tox.amount <= 0) return;
@@ -204,18 +283,13 @@ export class BlendLabel {
       if (existing) existing.amount += tox.amount * servings;
       else out.set(tox.type, { ...tox, amount: tox.amount * servings });
     };
-    if (makeup.length === 0) {
-      for (const tox of blend && MixinApi.hasToxicity(blend) ? blend.getToxicity() : []) add(tox, 1);
-    } else {
-      for (const part of makeup) {
-        const m = MaterialApi.materials().peek(part.materialPath);
-        if (!m) continue;
-        const servings = m.servingsOf(part.fraction * hostKg);
-        if (!MixinApi.hasToxicity(m)) continue;
-        for (const tox of m.getToxicity()) {
-          if (tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;
-          add(tox, servings);
-        }
+    const recorded = this.isRecorded();
+    for (const { material: m, fraction } of this.parts()) {
+      if (!MixinApi.hasToxicity(m)) continue;
+      const servings = recorded ? m.servingsOf(fraction * hostKg) : 1;
+      for (const tox of m.getToxicity()) {
+        if (recorded && tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;
+        add(tox, servings);
       }
     }
     // ⚠ Formed toxins ride past the heat filter **by default**: heat stops
@@ -229,9 +303,9 @@ export class BlendLabel {
     // *C. botulinum* makes a heat-labile one (boiling does). That
     // distinction is the whole of requirement D10, and flattening it would
     // make every toxin behave like ptomaine.
-    for (const tox of payload?.formedToxins ?? []) {
+    for (const tox of this.payload?.formedToxins ?? []) {
       if (tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;
-      add(tox, 1);
+      add(tox, swallowedKg / FORMED_PORTION_KG);
     }
     return [...out.values()];
   }

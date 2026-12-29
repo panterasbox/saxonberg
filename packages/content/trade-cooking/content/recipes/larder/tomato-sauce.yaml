@@ -1,0 +1,49 @@
+# Tomato sauce: tomatoes let down slowly in oil until they give up. ⭐ It is a dish
+# with an afterlife: a pizza draws it, and `season` takes it by the spoonful.
+name: Tomato Sauce
+keywords: [tomato-sauce, "tomato sauce", sauce]
+inputSlots:
+- slot: tomatoes
+  category: tomato
+  minGrade: poor
+  kind: item
+  massKg: 0.5
+- slot: oil
+  category: olive-oil
+  minGrade: poor
+  measureL: 0.02
+- slot: garlic
+  category: garlic
+  minGrade: poor
+  kind: item
+  massKg: 0.01
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.0015
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.05
+# A leaf or two at the end of the pot, whatever is growing by the door.
+- slot: herb
+  oneOf: [basil, oregano, thyme, parsley, bay]
+  minGrade: poor
+  kind: item
+  count: 1
+  optional: true
+toolCapabilities: [pot]
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: a thick glistening red sauce
+outputApplication: edible
+outputPortionL: 0.45
+portionKg: 0.1
+pinch: { word: spoonful, grams: 20 }
+# A splash to start them, and after that it stews in its own juice.
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 1800
+servedHot: false
+difficulty: easy
+discipline: cooking

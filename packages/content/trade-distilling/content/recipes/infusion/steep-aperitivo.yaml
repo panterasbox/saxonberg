@@ -1,0 +1,17 @@
+# Aperitivo, laid down: two oranges, a twist of gentian and a double handful of
+# cherries in a spirit let down to 11 parts in 100. ⭐ The red is the cherry skins.
+name: Steeped aperitivo
+keywords: [steep-aperitivo, "steeped aperitivo"]
+discipline: distilling
+difficulty: standard
+inputSlots:
+- { slot: spirit, category: neutral-spirit, minGrade: poor, measureL: 0.23 }
+- { slot: water, category: water, minGrade: poor, measureL: 1.64 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.13 }
+- { slot: peel, category: orange, minGrade: poor, kind: item, count: 2 }
+- { slot: root, category: gentian, minGrade: poor, kind: item, count: 1 }
+- { slot: color, category: cherry, minGrade: poor, kind: item, massKg: 0.2 }
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/infusing-jar
+outputMaterial: /trade/distilling/idea/material/spirit/infusing-aperitivo
+outputAppearance: oranges and cherries standing in thin sweet spirit

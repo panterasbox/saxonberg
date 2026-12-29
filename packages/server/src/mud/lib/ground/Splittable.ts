@@ -24,9 +24,11 @@ export type Splittable = SplitWorkable;
 
 /**
  * ⭐ **`SplittableMixin` — the split protocol, as a mixin.** It shipped as a
- * bare shape with a `splittable: true` marker the controller probed; three
- * implementers in three packs (a hive, a cheese wheel, a quarried block)
- * earned it a mixin, and `split` asks `MixinApi.isSplittable`.
+ * bare shape with a `splittable: true` marker the controller probed; its
+ * implementers in more than one pack (a hive, a quarried block) earned it a
+ * mixin, and `split` asks `MixinApi.isSplittable`. ⭐ A cheese wheel was the
+ * third until food had an act of its own for it: food is `cut`
+ * (`PortionedMixin`, `lib/craft/Portioned.ts`).
  *
  * IS: a thing too big or too aggregated to use that comes apart into
  * usable units, a piece per act. IS NOT: ground you turn over (`dig` —

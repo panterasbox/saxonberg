@@ -10,3 +10,4 @@ outputApplication: bulk
 outputTemplate: /trade/hospitality/thing/serving-vessel/mug
 outputAppearance: a mug of black coffee, steaming
 served: pours you a coffee
+servedHot: true

@@ -31,6 +31,7 @@ import {
   makeStuffAtPath,
 } from "../../../../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
+import { Quantity } from "../../../../../lib/quantity";
 import { METABOLIC_DEFAULTS } from "../../../../../lib/metabolism/Metabolic";
 import { TemplatePaths } from "../../../../../lib/paths";
 import mustBeEdible from "../../../../../lib/command/validators/mustBeEdible";
@@ -61,6 +62,8 @@ function edibleItem(label: string, mat: Material): Stuff {
     const t = new Good();
     t.setShortDescription(label);
     t.setMaterial(mat);
+    // One portion: what a sitting takes (its matter states no density).
+    t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, "kg"));
     return t;
   }) as unknown as Stuff;
 }

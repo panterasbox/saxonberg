@@ -35,7 +35,7 @@
 import { GrammarApi } from "../../api/grammar";
 import Holder from "../stuff/Holder";
 import { ContainerMixin } from "../spatial/Container";
-import { PricedOfferMixin } from "../commerce/PricedOffer";
+import { PricedOfferMixin, type Fare } from "../commerce/PricedOffer";
 import { AttendantMixin } from "../attendant/Attendant";
 import { ResettableMixin } from "../residency/Resettable";
 import { PersistableMixin } from "../persistence/Persistable";
@@ -455,6 +455,18 @@ export default class Stock extends StockBase {
   /** The buyable goods currently on the shelf. */
   offeredItems(): (Stuff & Containable)[] {
     return (this as unknown as Stuff & Container).getContents();
+  }
+
+  /** ⭐ The food on the shelf: one of each line, since alike goods are one choice. */
+  public override fare(): readonly Fare[] {
+    const out = new Map<string, Fare>();
+    for (const good of this.offeredItems()) {
+      const key = good.getTemplatePath() ?? "";
+      if (out.has(key) || !MixinApi.isTangible(good) || !good.isEdible()) continue;
+      const price = this.priceFor(key);
+      if (price !== null) out.set(key, { kind: "good", good, price });
+    }
+    return [...out.values()];
   }
 
   /**

@@ -1,10 +1,14 @@
 # Coffee — cooking's (the brew is a hearth's). The base-library row retires in phase 5. Tag `coffee`.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 331000
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/food/coffee, strength: 1000 }]
   name: coffee
   keywords: [java, coffee, brew]
-  appearance: "dark, steaming coffee"
+  appearance: dark coffee
   density: 1000
   thermalConductivity: 0.6
   specificHeat: 4186
@@ -21,4 +25,15 @@ data:
   spoilActivationEnergy: 50000
   waterActivity: 0.3
   nutrients: ["caffeine", "water"]
+  nutrientAmounts: { water: 990000, caffeine: 400 }
   tags: ["liquid", "beverage", "drinkable", "coffee"]
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 2230000
+  # Brewed coffee, 4.85 to 5.1.
+  ph: 5
+  # A cup.
+  servingKg: 0.25
+  # It boils as the water it nearly is.
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: seed }

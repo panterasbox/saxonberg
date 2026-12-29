@@ -1,0 +1,18 @@
+# Lactic acid — what a souring makes of a vegetable's own sugar, and the sour of
+# sauerkraut, kimchi and buttermilk. Nobody pours it: a crock makes it
+# (`maturation-profiles/lacto`, `makes:`), and it goes on as part of the food.
+class: /platform/idea/material/Food
+data:
+  name: lactic acid
+  keywords: [acid, lactic-acid, "lactic acid"]
+  appearance: "a clear, sour syrup"
+  density: 1206
+  specificHeat: 2340
+  thermalConductivity: 0.32
+  tastes: [{ type: sour, amount: 1000 }]
+  # A one-part-in-a-hundred solution of it, which is what a finished crock holds.
+  ph: 2.4
+  servingKg: 0.002
+  # Nothing lives in it: it is what stops things living.
+  waterActivity: 0.1
+  tags: ["liquid", "acid"]

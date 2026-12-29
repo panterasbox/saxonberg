@@ -81,6 +81,10 @@ describe('the lounge: off shift, its cast is out of the narrative', () => {
         expect(slot.station).toBe('/world/lounge/place/office');
         continue;
       }
+      if (slot.positionKey === 'cook') {
+        expect(slot.station).toBe('/world/lounge/place/kitchen');
+        continue;
+      }
       expect(slot.station, slot.positionKey).toBe('/world/lounge/place/bar');
     }
   });

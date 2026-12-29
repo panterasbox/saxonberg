@@ -29,7 +29,7 @@ import type {
   CommandModel,
 } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
+import type { MqlManyResult, MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -42,11 +42,14 @@ interface BakeModel extends CommandModel {
   loaf?: string;
   /** ⭐ The fire, resolved by the BINDER off the view's arg. */
   oven?: MqlOneResult;
+  /** `using <sheet>, …`: which of the kit, when they say. */
+  cookware?: MqlManyResult[];
 }
 
 export default class BakeController extends CraftController<BakeModel> {
   async execute(model: BakeModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+    if (this.unseenFire(context, model.oven)) return;
     const recipeRef = await this.recipeNamed(context, model.loaf ?? 'lean-loaf');
     if (recipeRef === null) return;
 
@@ -61,12 +64,22 @@ export default class BakeController extends CraftController<BakeModel> {
     // here is whether that fire is usable: `lit`, fuelled, and a
     // Container. A mixin predicate cannot express "lit", and pretending
     // the arg could would be a worse lie than this narrowing.
-    const oven = this.usableChamber(model.oven?.stuff ?? null);
+    //
+    // ⚠ And only what the fire bakes goes in it. A dough is made in the trough,
+    // and the trough stays where it stands.
+    const baked = CraftingApi.recipes().getRecipe(recipeRef)?.needsFire() === true;
+    const oven = baked ? this.usableChamber(model.oven?.stuff ?? null) : null;
     const outcome = await CraftingApi.craft({
       recipeRef,
       makerMode: 'self',
-      landing: oven !== null ? { into: oven } : 'hands',
+      // ⭐ An oven they named is where it is baked, fit for it or not.
+      ...(model.oven?.stuff && model.oven.defaulted !== true ? { fire: model.oven.stuff } : {}),
+      kit: this.namesListed(model.cookware),
+      landing: oven !== null ? { into: oven } : baked ? 'hands' : 'none',
     });
+    if (!outcome.ok && outcome.facts) {
+      return this.refuse(context, { ok: false, reason: outcome.reason, facts: outcome.facts });
+    }
     if (!outcome.ok) {
       this.declineToScene(giver, outcome, context);
       return;
@@ -83,6 +96,15 @@ export default class BakeController extends CraftController<BakeModel> {
         .toPeers(
           Mml.compose`${Mml.actor(giver)} sets a loaf in ${Mml.thing(oven as unknown as Stuff)}.`,
         )
+        .send();
+      return;
+    }
+    if (!baked) {
+      // The words of a dough coming together under the hands, by hand or not.
+      MessageApi.scene(giver)
+        .topic(TOPIC)
+        .toSelf(Mml.compose`It comes together and turns silky under your hands. You round it up and leave it in the trough.`)
+        .toPeers(Mml.compose`${Mml.actor(giver)} works a dough in ${Mml.thing(output)}.`)
         .send();
       return;
     }

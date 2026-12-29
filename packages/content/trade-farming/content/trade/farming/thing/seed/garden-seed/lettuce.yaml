@@ -1,0 +1,10 @@
+# Lettuce seed wants light to come up: scattered on the soil, not buried in
+# it.
+extends: /trade/farming/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of lettuce seed
+  keywords: [seed, seeds, packet, lettuce, "lettuce seed"]
+  longDescription: |
+    Flat silver-gray slivers, lighter than chaff. Breathe on the open packet and you have sown the floor.
+  growsIntoPath: /trade/farming/thing/plant/garden-crop/lettuce
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa

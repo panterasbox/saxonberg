@@ -13,12 +13,12 @@ inputSlots:
   kind: bulk
   measureL: 0.05
 - slot: roots
-  category: vegetable
+  category: root-vegetable
   minGrade: fair
   kind: item
   count: 2
 toolCapabilities:
-- pot
+- pan
 outputTemplate: /stuff/thing/items/plated-dish
 outputAppearance: roots fried crisp and glossy at the edges
 outputApplication: edible
@@ -27,7 +27,8 @@ requiresHeatK: 440
 # The fire may be fiercer than the working wants — and then the
 # outside burns while the middle is still coming. Not a decline: a
 # scorched dish is a dish you are holding.
-maxHeatK: 460
+# ⭐ Tallow stops at its smoke point (478), so in tallow no kitchen fire burns them.
+maxHeatK: 480
 medium: fat
 difficulty: standard
 discipline: cooking

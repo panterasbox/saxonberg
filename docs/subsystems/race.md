@@ -164,7 +164,9 @@ culture (uses and lore live in rows) · the leaves are the fragile, cheap part.
 authored "not applicable" (arm c) and a key the class does not declare (arm b — the applier drops
 undeclared keys silently, which is how `chemistry:` sat dead on 43 rows). A capability a class
 composes but a row has not authored yet is a **data gap**, counted per pack by arm (d) and
-ratcheted down by the trades that own the rows.
+ratcheted down by the trades that own the rows. ⭐ What a mouth feels (`sensations`) and what a hand seasons with
+(`pinch`) are two a food may state and whose blank is a true answer, as is `Fusion`'s `ruinedByFreezing` (blood alone) and `chillsTo`
+(cast iron alone), so the gate passes them over.
 
 **The test for an author** — does a new material need code? No, if an existing material class fits (one
 row); one class in the author's own pack if it needs a capability its class lacks (arcana's
@@ -252,7 +254,10 @@ material becomes resident by one of four doors:
    themselves (`ensureRoster()` → `roster()` / `byTag`); no caller
    readies it, and it is NOT among `MaterialApi`'s boot `needs`. The roster is every
    root's `/idea/material/` subtree filtered to rows whose class extends
-   `Material` — never an allowlist of roots.
+   `Material` — never an allowlist of roots;
+5. **a word** — what somebody typed (*I don't eat olives*) finds the rows
+   whose own name or keywords it is, one or several of it, by an indexed
+   read of the store, and loads only those (`called(word)`).
 
 ⭐ **A material a class used to hard-code is content now** (owner,
 2026-11-11): `PipeRun.carries`, the sugar copper's `boilsTo`/`skimsTo`,
@@ -843,6 +848,10 @@ from the next by its line (`bornLine`); a body nothing tells apart is its kind's
 (`PhysiologyMixin`) says how members vary, and a row states only what differs. ⭐ So **ask the body**
 (`Creature.getStature()`, `getFootLength()`) for how tall somebody is, and the species only for the kind's mean.
 Mass is seeded by the square of the height against that mean, so a short person is not read as a fat one.
+
+⭐ **A measure whose ordinary value is 0** (what a mouth makes of salt) is an `OffsetSpec`: it states its `deviation` in its own units,
+because a spread is a share of the mean and a share of nothing is nothing. `value()` and `scoreOf()` both go by it, so parents known by
+their values still count; were the score read against a mean of 0, both would be ordinary and a child would inherit nothing, without a word.
 
 The draw is kept on the body, transient, with the `KindMeasures` it was drawn by. A species hands out one of those
 and retires it whenever it is told otherwise (`setStature`, `setBodyLoci`, its own destruction), so a kept size is

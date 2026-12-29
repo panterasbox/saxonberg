@@ -5,7 +5,9 @@
  *
  * - a fill from empty carries the payload;
  * - a top-up folds the grade to the lower of the two (one side ungraded:
- *   the other's stands) and never re-signs the maker or the recipe;
+ *   the other's stands), never re-signs the recipe, and never loses the
+ *   maker: an unsigned vessel takes the pour's, and between two the larger
+ *   share's stands;
  * - `faceCheckedS` — the old wall's clock — never rides a pour;
  * - out of a set the drainings take no grade (the mould grades them).
  *

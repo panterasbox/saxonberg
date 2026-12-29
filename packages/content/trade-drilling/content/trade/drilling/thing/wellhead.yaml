@@ -26,6 +26,5 @@ data:
     one side. There is no telling anything about it from up here except
     that somebody has spent money.
   mass: 90
-  fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 60

@@ -138,8 +138,9 @@ export interface ManaPowered {
   reconcileStandby(): void;
 
   /**
-   * Stand the linked mains up, if this device names one. A host calls
-   * it once at `onCreate`.
+   * Stand the linked mains up, if this device names one. The mixin does it
+   * as the device is born; a host whose own `onCreate` must come first and
+   * so does not run this one (the terminal, which seats its booth) calls it.
    */
   armSupply(): Promise<void>;
 
@@ -156,6 +157,7 @@ export interface ManaPowered {
  * `ChargedMixin requires ReservedMixin` precedent, stated in the type
  * rather than in a comment nobody reads.
  */
+// mixin-order: outside PersistableMixin -- onCreate: the line it names is part of what a restored device is
 export function ManaPoweredMixin<
   TBase extends MixinConstructor<Stuff & Slotted & Charged>,
 >(Base: TBase) {
@@ -283,6 +285,11 @@ export function ManaPoweredMixin<
       } finally {
         this._reconcilingStandby = false;
       }
+    }
+
+    public async onCreate(context?: unknown): Promise<void> {
+      await super.onCreate(context);
+      await this.armSupply();
     }
 
     /**

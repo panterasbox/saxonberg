@@ -49,8 +49,15 @@ export interface AfflictionRecord {
   templatePath: string;
   /** Current progression stage. */
   stage: number;
-  /** Elapsed time in this affliction (ms). */
+  /** Elapsed time in this affliction (ms), what a `stage` law reads. */
   elapsed: number;
+  /**
+   * ⭐ How long the reserve that causes it has stood at its floor, SECONDS: the lethal
+   * dwell of hunger and thirst. Metabolism's alone to write and to read
+   * (`reconcileCascade`). ⚠ It was once kept in `elapsed`, which the body's own
+   * progress was adding milliseconds to, so three weeks of hunger were half an hour.
+   */
+  atFloorSec?: number;
   /**
    * The magical provenance tag ({@link MagicProvenance} — grid address +
    * caster), present iff a magical effect installed this. Read by dispel

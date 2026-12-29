@@ -45,6 +45,9 @@ data:
   # no longer scans the trade's rows for a `_materialPath` match).
   castTemplate: /trade/smelting/thing/iron-bloom
   latentHeatOfFusion: 247000
+  # How far it gives before it stays bent, %.
+  elasticity: 0.095
+  boilingPoint: 3134
   tags: ["metal", "ferrous", "bloom", "spongy", "magnetic"]
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.75 }

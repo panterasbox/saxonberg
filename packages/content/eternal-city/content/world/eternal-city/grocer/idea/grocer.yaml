@@ -6,3 +6,4 @@ data:
   operatingLocations:
     - /world/eternal-city/grocer/place/grocer
     - /world/eternal-city/grocer/thing/grocer-counter
+    - /world/eternal-city/grocer/thing/waterskin-rail

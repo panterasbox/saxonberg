@@ -24,6 +24,8 @@ data:
   thermalConductivity: 67
   # Linear thermal expansion (1/K), the handbook figure (decomposition W0 fill).
   thermalExpansion: 2.2e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.02
   # Electrical conductivity (S/m) — a conductor, but a poor one beside
   # copper's 6×10⁷.
   electricalConductivity: 9.17e6

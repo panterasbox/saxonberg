@@ -1,0 +1,42 @@
+# A birthday cake: two layers of sponge with cream between them and an icing of
+# butter and sugar over the top, and fruit on it if there is any.
+#
+# ⭐ What makes it a birthday cake is not in this recipe. It is one person's, so
+# whoever bakes it writes the name on: `label cake Wren's birthday cake`. Eight slices, which
+# is seven more people than the cake is about.
+name: Birthday cake
+keywords: [birthday-cake, "birthday cake", cake]
+inputSlots:
+- slot: layer
+  category: recipe:sponge-layer
+  minGrade: poor
+  kind: item
+  count: 2
+- slot: filling
+  category: cream
+  minGrade: poor
+  measureL: 0.15
+- slot: butter
+  category: butter
+  minGrade: poor
+  measureL: 0.08
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.06
+- slot: decoration
+  category: fruit
+  minGrade: poor
+  kind: item
+  massKg: 0.04
+  upTo: 3
+toolCapabilities: []
+outputTemplate: /trade/baking/thing/birthday-cake
+outputApplication: tangible
+outputMaterial: /stuff/idea/material/food/cake
+portions: 8
+portionNoun: slice
+difficulty: standard
+discipline: baking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.1, where: hands }

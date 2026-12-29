@@ -10,7 +10,7 @@
 class: /platform/thing/Cutlery
 data:
   shortDescription: table knife
-  keywords: [table-knife, knife, utensil, table]
+  keywords: [table-knife, knife, utensil]
   longDescription: |
     A blunt-tipped knife with a broad flat blade, made for a table rather than a belt: it will part a roast and would embarrass anybody who drew it anywhere else.
   utensilKind: table-knife

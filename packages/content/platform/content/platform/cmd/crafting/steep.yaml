@@ -8,6 +8,10 @@ help: |
   needs a little solvent (water, today) to start; it takes a moment, and
   your hands are busy while it steeps. The general infusion verb: whatever
   a thing steeps into, this draws it.
+
+  Some things take the water up instead: `steep barley in malting floor`
+  soaks a sack of grain, the first step of making malt. That wants a good
+  deal of water, and the first time you do it you learn it.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious

@@ -38,4 +38,6 @@ data:
   # layer and the glass trade's remelt (glass build D5).
   meltingPoint: 1300
   latentHeatOfFusion: 150000
+  # It breaks where it likes, with no grain to follow.
+  cleavability: 0.02
   tags: ["glass", "amorphous", "solid", "brittle"]

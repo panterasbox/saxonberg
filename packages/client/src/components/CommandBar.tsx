@@ -204,6 +204,14 @@ const PickerAnchor = styled.div`
   position: relative;
   display: flex;
   align-items: stretch;
+  /* A question's words in the chip give way before the answer's button does:
+   * on a phone they pushed Respond off the edge. */
+  max-width: 45%;
+`;
+
+const PickerLabel = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
 
@@ -297,6 +305,7 @@ const SendButton = styled.button<{ $promptMode: boolean }>`
  */
 const SlotPicker = styled.button<{ $expanded: boolean; $promptMode: boolean }>`
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: ${tokens.space.sm};
   padding: ${tokens.space.md} ${tokens.space.md};
@@ -1052,7 +1061,7 @@ export function CommandBar({
             {prompts.length > 0 ? (
               <PendingCount>{prompts.length}</PendingCount>
             ) : null}
-            <span>{slotPickerLabel}</span>
+            <PickerLabel>{slotPickerLabel}</PickerLabel>
           </SlotPicker>
 
           {dropdownOpen ? (

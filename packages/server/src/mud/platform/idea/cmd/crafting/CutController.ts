@@ -32,6 +32,7 @@ interface CutModel extends CommandModel {
   target?: MqlOneResult;
   tools?: MqlManyResult;
   length?: string;
+  into?: number;
   for?: MqlOneResult;
   tight?: boolean;
   generous?: boolean;
@@ -49,6 +50,7 @@ export default class CutController extends ManualBuildController<CutModel> {
       tools,
       part: target === null ? raw : null,
       length: (model.length ?? '').trim() || null,
+      into: model.into ?? null,
       options: {
         for: (model.for?.stuff ?? null) as Stuff | null,
         tight: model.tight === true,
@@ -93,7 +95,9 @@ export default class CutController extends ManualBuildController<CutModel> {
     const plan = answer;
     const thing = asked;
     if (!plan.ok) {
-      this.declineStep(context, CutController.refusalWords(plan, thing), plan.reason);
+      const words = CutController.refusalWords(plan, thing);
+      if (words === null) return this.refuse(context, plan);
+      this.declineStep(context, words, plan.reason);
       return;
     }
     await this.engagePlan(context, plan, {
@@ -110,8 +114,8 @@ export default class CutController extends ManualBuildController<CutModel> {
     return `${r} ${r === 1 ? 'meter' : 'meters'}`;
   }
 
-  /** ⭐ The words for a refused cut (D4) — every reason, exhaustively. */
-  private static refusalWords(out: CutRefusal, thing: Stuff): Composed {
+  /** ⭐ The words for a refused cut (D4) — every reason, exhaustively; `null` when its row has them. */
+  private static refusalWords(out: CutRefusal, thing: Stuff): Composed | null {
     switch (out.reason) {
       case 'not-cuttable':
         return Mml.compose`You can't cut ${Mml.thing(thing)} like that.`;
@@ -149,6 +153,8 @@ export default class CutController extends ManualBuildController<CutModel> {
         return Mml.compose`${Mml.thing(thing)} is cross-cut with a felling axe, and you have none to hand.`;
       case 'bole-spent':
         return Mml.compose`There is nothing left in ${Mml.thing(thing)} but the butt.`;
+      case 'already-cut':
+        return null;
       default: {
         const never: never = out;
         return never;
@@ -177,6 +183,8 @@ export default class CutController extends ManualBuildController<CutModel> {
           : Mml.compose`You set the ice saw into the grid line and begin to cut.`;
       case 'length':
         return Mml.compose`You start cross-cutting ${Mml.thing(f.bole)}.`;
+      case 'portions':
+        return Mml.compose``;
       default: {
         const never: never = f;
         return never;
@@ -197,6 +205,8 @@ export default class CutController extends ManualBuildController<CutModel> {
         return Mml.compose`${Mml.actor(actor)} saws at the ice.`;
       case 'length':
         return Mml.compose`${Mml.actor(actor)} starts cross-cutting ${Mml.thing(f.bole)}.`;
+      case 'portions':
+        return Mml.compose``;
       default: {
         const never: never = f;
         return never;
@@ -249,6 +259,26 @@ export default class CutController extends ManualBuildController<CutModel> {
           self: Mml.compose`You cut the last length off ${f.boleName}. What is left is a knotted butt and a heap of brash, and the wood can have it back.`,
           peers: Mml.compose`${Mml.actor(actor)} cuts the last length off ${f.boleName}.`,
         };
+      case 'portions': {
+        const count = GrammarApi.inWords(f.count);
+        const portions = f.count === 1 ? f.noun : f.portions;
+        // Bread and meat are torn; what comes in slices is pulled apart.
+        if (f.ragged) {
+          return f.noun === 'piece'
+            ? {
+                self: Mml.compose`You tear the ${f.what} into rough ${portions}.`,
+                peers: Mml.compose`${Mml.actor(actor)} tears the ${f.what} into pieces.`,
+              }
+            : {
+                self: Mml.compose`You pull the ${f.what} apart into ${count} ragged ${portions}.`,
+                peers: Mml.compose`${Mml.actor(actor)} pulls the ${f.what} apart.`,
+              };
+        }
+        return {
+          self: Mml.compose`You cut the ${f.what} into ${count} ${portions}.`,
+          peers: Mml.compose`${Mml.actor(actor)} cuts the ${f.what} into ${f.portions}.`,
+        };
+      }
       case 'gone':
         return null;
       default: {

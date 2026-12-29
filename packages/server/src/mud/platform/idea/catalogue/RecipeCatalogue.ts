@@ -45,9 +45,9 @@ function toolKeys(recipe: Recipe): readonly string[] {
   return ['', ...recipe.getToolCapabilities()];
 }
 
-/** What a recipe asks for, by the category of each thing it takes. */
+/** What a recipe asks for, by everything that fills one of its slots: a `oneOf` is under each of its words. */
 function inputKeys(recipe: Recipe): readonly string[] {
-  return recipe.getInputSlots().map((slot) => slot.category);
+  return recipe.getInputSlots().flatMap((slot) => slot.asks);
 }
 
 /** The capability a carving asks for — an edge. */
@@ -127,6 +127,8 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
   /** Discipline → the recipes of that trade, in the catalogue's order. */
   private byDiscipline: Map<string, Recipe[]> = new Map();
+  /** outputMaterial → the words of every recipe that pours or makes it. */
+  private byMaterial: Map<string, string[]> = new Map();
 
   /** Document path → word. */
   private byPath: Map<string, string> = new Map();
@@ -205,10 +207,13 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     return this.inOrder(KeptApi.members(RecipeCatalogue.BY_CAPABILITY, capability));
   }
 
-  /** The recipes that take a thing of any of `categories`, in the catalogue's order. */
-  public recipesTaking(categories: readonly string[]): Recipe[] {
+  /**
+   * The recipes with a part any of `asks` answers, in the catalogue's order: a
+   * category, a tag, or `recipe:<word>` for a thing known by what made it.
+   */
+  public recipesTaking(asks: readonly string[]): Recipe[] {
     this.ensureCache();
-    return this.inOrder(new Set(categories.flatMap((c) => [...KeptApi.members(RecipeCatalogue.BY_INPUT, c)])));
+    return this.inOrder(new Set(asks.flatMap((a) => [...KeptApi.members(RecipeCatalogue.BY_INPUT, a)])));
   }
 
   /** The recipes of one trade, in the catalogue's order: what a room of that trade is asked to answer. */
@@ -222,6 +227,16 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     return [...ids]
       .sort((a, b) => (this.rank.get(a) ?? 0) - (this.rank.get(b) ?? 0))
       .flatMap((id) => this.cache!.get(id) ?? []);
+  }
+
+  /**
+   * ⭐ The recipes whose authored substance this is, by word: a bottle of simple
+   * syrup is the making of `simple-syrup` though nothing on it says so. What a
+   * `recipe:` slot reads (`Ingredient.madeBy`).
+   */
+  public wordsMaking(materialPath: string): readonly string[] {
+    this.ensureCache();
+    return this.byMaterial.get(materialPath) ?? [];
   }
 
   /** Every known recipe. */
@@ -245,7 +260,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
       if (!recipe || !cure || cure[axis] === undefined) return false;
       return recipe
         .getInputSlots()
-        .some((slot) => (slot.kind ?? 'bulk') === 'item' && tags.includes(slot.category));
+        .some((slot) => slot.isItem() && slot.answers({ kind: 'item', tags, madeBy: [] }));
     };
     if (satisfies(this.getRecipe(preferred))) return preferred;
     return this.recipesTaking(tags).find((r) => satisfies(r))?.getRecipeId() ?? preferred;
@@ -315,7 +330,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     const slots = recipe.getInputSlots();
     if (slots.length !== 1) return false;
     const slot = slots[0]!;
-    return (slot.kind ?? 'bulk') === 'item' && slot.category === CARVING_STOCK;
+    return slot.answers({ kind: 'item', tags: [CARVING_STOCK], madeBy: [] });
   }
 
   /** Whether `recipeId` is known. */
@@ -337,6 +352,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     this.named.replaceWith([]);
     this.byOutput = new Map();
     this.byDiscipline = new Map();
+    this.byMaterial = new Map();
     this.byPath = new Map();
     this.broken = new Map();
   }
@@ -379,6 +395,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     }
     const cache = new Map<string, Recipe>();
     const byOutput = new Map<string, string>();
+    const byMaterial = new Map<string, string[]>();
     const byPath = new Map<string, string>();
     const byDiscipline = new Map<string, Recipe[]>();
     for (const recipe of recipes) {
@@ -386,6 +403,8 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
       if (!id) continue;
       cache.set(id, recipe);
       byPath.set(recipe.path, id);
+      const made = recipe.getOutputMaterial();
+      if (made) byMaterial.set(made, [...(byMaterial.get(made) ?? []), id]);
       // ⭐ Only a recipe that MAKES a thing — a `bulk` recipe fills a
       // vessel, and the dough did not make the trough.
       const out =
@@ -411,6 +430,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     this.broken = broken;
     this.byOutput = byOutput;
     this.byDiscipline = byDiscipline;
+    this.byMaterial = byMaterial;
     this.byPath = byPath;
     this.rank = new Map([...cache.keys()].map((id, n) => [id, n]));
     this.keepIndexes(recipes);

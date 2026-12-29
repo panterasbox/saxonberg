@@ -824,9 +824,42 @@ or `[]` (plural) when MQL produced no match — that's a normal
 outcome, not a shape error. The controller decides what no-match
 means in its domain (see the example controllers).
 
-`multiple: true` is for non-MQL fields where repeated occurrences
-should accumulate. Don't combine it with `type: objects` — the
-plurality is the type.
+#### ⭐ A list slot — `multiple: true`
+
+`multiple: true` binds an **array of ordinary values**: an option's repeated
+occurrences, or an arg's **list of names**. A list is not prose, so it is never
+`greedy`, and it is not MQL's to split: the command line does that, on its own
+words (food-and-drink review, 2026-12-28).
+
+```yaml
+- name: ingredient          # cook pizza with olives, "black mushrooms" and ham
+  type: objects
+  multiple: true
+  prepositions: [with]
+  prepositionRequired: true
+```
+
+- **What starts the next name**: a comma, with a space after it or without
+  (`olives,mushrooms`), outside quotes, not escaped and with no bracket left open; or an unquoted *and* between two names.
+- **What does not**: a comma in quotes, in brackets or behind a backslash. `me:i:[a,b]`
+  and `"salt, pepper"` go to MQL whole, where a comma is its own union,
+  and **every thing the query finds is a value**. Of what answers to one plain
+  name (`salt`: a sack and a crust) any will do, so that is one value.
+- **A name with a space in it is quoted**, as on every other slot; forgotten, the
+  quote hint offers the line, each name in its own quotes.
+- **`type: objects`**: `model.ingredient` is `MqlManyResult[]`, one for each name in
+  the order typed: its `raw`, its `stuff` (empty when nothing answered, so the act can
+  say which) and its `quantity`. `CommandController.namesListed` reads them as plain
+  `{ word, stuff, asked? }`, the word without its count.
+- **`type: string`**: `string[]` (`diet add meat, milk and eggs`).
+- ⭐ ***and* inside a name wins it back** (`bread and butter`): bare words joined by
+  one are asked for together first, by the ordinary query, and the longest run some
+  thing answers to by its whole name is one name. Plain words have no world to ask, so
+  there an *and* is always a comma and such a name is quoted.
+- **Each name has its own count** (`2 onions and 3 olives`), which is MQL's.
+- **`measures: [pinch, spoonful, splash]`** names the words this list counts its things
+  by: `3 pinches of salt` is a count of three on *salt*. The word is the verb's syntax:
+  the binder takes it off and MQL is asked for `3 salt`. Only `season` declares it.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)
 
@@ -1068,12 +1101,13 @@ positional**:
   inside the quotes (`paint cottage with "ochre paint"`, `get 1 "mooring
   line"`); two names in one line are both quoted (`fit the "oak haft" to
   the "old pick"`); and a missing preposition that word two took says
-  it too (`put "mooring line" on bitts`). Lists (`get apple and pear`)
-  are out of scope (the lists conversation).
+  it too (`put "mooring line" on bitts`). In a list slot the comma and the *and*
+  stay outside the quotes (`with ham, "black olives" and "feta cheese"`).
 - ⭐ **The determiner fold** (W5). A leading count, measure, `all` or
   ordinal stays with the name MQL reads: `get 1 gin`, `look 2nd
   greywater`, `pour 2 cups water into the pot`, `get all coins`, `get 1
-  "mooring line"`. A brain's `get 1 ${kw}` reads as it always did.
+  "mooring line"`. The *of* of a measure (`2 cups of water`) is dropped before
+  the query, which has no use for it. A brain's `get 1 ${kw}` reads as it always did.
 
 ⭐ **No greedy object, anywhere (W5).** `command.schema.json` refuses
 `greedy: true` on any arg that is not `type: string`, and
@@ -1431,6 +1465,11 @@ to ann` cannot bind `throw-at`, and `throw ball at ann` cannot bind
 `throw-to`. A load-time error without `prepositions:`. The usage line
 shows it bare: `throw <item> to <recipient>` (`[to <recipient>]` when
 optional).
+
+⭐ **Slots that bind only behind their preposition bind in the order typed**, not
+the order declared: `cook stew on range with olives using skillet`, and every
+other way round. So a run of optional phrases at the end of a view should all be
+`prepositionRequired`; one that is not still waits its turn.
 
 ⭐ `throw` is the case it was written for. `throw.yaml`, `throw-to.yaml` and
 `throw-at.yaml` are three views of one word and three controllers, because a pitch,

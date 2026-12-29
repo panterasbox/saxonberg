@@ -15,7 +15,8 @@ inputSlots:
   category: fruit
   minGrade: poor
   kind: item
-  count: 2
+  # By weight: two apples, or a bowl of cherries.
+  massKg: 0.3
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl
@@ -27,3 +28,5 @@ maxHeatK: 365
 medium: wine
 difficulty: standard
 discipline: cooking
+# As good cold as hot.
+servedHot: false

@@ -117,6 +117,13 @@ export interface Chattel {
    * title passed.
    */
   handedOver(from: Stuff, to: Stuff, opts?: { lend?: boolean }): Promise<boolean>;
+  /**
+   * ⭐ Its owner sets it out for anybody: it is nobody's from here on, and says
+   * so (`look` names no owner, and a slice taken off it is nobody's too). Only
+   * the one it is titled to, and acting, may; a bound title stays. Answers
+   * whether it was theirs to set out.
+   */
+  setOutBy(owner: Stuff): Promise<boolean>;
 }
 
 /**
@@ -222,6 +229,23 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
       }
       const moved = await this.transferChattel(to, { kind: "unrequited" });
       return moved.ok;
+    }
+
+    /** See {@link Chattel.setOutBy} — the good decides its own title. */
+    @Final
+    @Unshadowable
+    public async setOutBy(owner: Stuff): Promise<boolean> {
+      AccessApi.requireActor(owner);
+      // ⚠ Its title may still be on the way: a thing just made is titled a moment
+      // after it lands, and set down at once it came out its maker's all the same.
+      await this.followCustody();
+      const titled = this.stampedOwner();
+      if (titled?.kind !== "player" || titled.templatePath !== owner.getIdentityPath() || this.isTitleBound()) return false;
+      const id = this._chattelId;
+      this._chattelId = "";
+      const { ChattelApi } = await import("../../api/chattel");
+      await ChattelApi.release(id);
+      return true;
     }
 
     /**

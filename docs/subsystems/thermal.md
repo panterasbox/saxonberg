@@ -242,13 +242,22 @@ For each dose-law change:
   `Burning` combustible accrues nothing.
 
 The changes read are the ORIGIN material's (`kineticRecord.origin`), so a clay
-keeps climbing through terracotta to stoneware. ⭐ The piece keeps its
+keeps climbing through terracotta to stoneware. ⭐ When its ladder is DONE and what it
+became has changes of its own, the record starts over on those (`succeededBy`,
+food-and-drink W11): withered tea then wants firing. ⭐ The piece keeps its
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer
 (`drainKineticCredits`, after `settleKinetics` awaits the casts of this mould or this charge) — an
 unwatched rung waits for whoever held the firing. Two stacks of different
 material, or fired differently, no longer merge (`Stackable.canMergeWith`).
+
+⭐⭐ **A food's parts change too, in a pool as in a piece.** A change with a
+`flavor:` is not the body's but its ingredients': `reconcileParts` runs each
+part's own changes over the same trajectory and writes how far they have gone on
+the makeup entry (`CompositionEntry.changes`), so an onion goes on sweetening in
+the pot it was cooked in. A pool is held at the boil of the liquid in it. What it
+does to taste and smell is [spoilage.md](./spoilage.md#kinetics--what-a-substance-does-by-itself-over-time)'s.
 
 ⚠ The ring is 24 breakpoints: a long burn re-stoked many times unread could
 lose its oldest stretch. The settle reads every body at the end of a hold.
@@ -322,6 +331,12 @@ And two seams in `ThermalMixin`, both on the **body being held**:
 |---|---|
 | `holderK()` | a body in a shut Coolbox takes the box's interior as its ambient |
 | the lent-insulation clause in `effectiveR()` | the **coldest mass** borrows the box's `insulationR`, so the ice warms toward the ROOM through the walls |
+
+⭐ **Moving the lid settles what is inside first** (food-and-drink W9). A body drifts on read, by what holds it *when it is
+read*, and nothing in a shut box can be read: so a box opened in the morning billed its food the whole night at the
+kitchen's heat, in any room whose walls keep a temperature. `Coolbox` brings its contents up to now under the air they
+had, then moves the lid. ⭐ And a thing in a jug or a basket in the box is in the box: `enclosingCoolbox` walks outward to
+the first thing with air of its own, where it used to ask the immediate holder and answer a bagged loaf with the kitchen.
 
 ### ⭐⭐ Two questions, one step apart: *what holds me* vs *what air reaches me*
 
@@ -423,6 +438,8 @@ on `BulkableApi.transfer`:
   a fill into an EMPTY vessel adopted the incoming temperature outright
   — the pot's clay uncounted — and a glazed curing pot cracked on every
   drip of molasses.)
+- **A plated dish** → the same blend, `'ladled'`: it lands at the heat it was cooked at (never over water's boil, 373 K) and
+  warms the bowl a spoonful at a time, so there is no shock and no crack (`Batch.warm`, both routes).
 - **Partial pour** → the source's C shrinks → the remainder cools faster
   (re-anchored at the reduced capacity).
 
@@ -1056,7 +1073,10 @@ nothing froze to `T = amb + (mp − amb)·e^(−t/τ)`; inverting that gives the
 heat from `T` alone, `C·(mp − amb)·ln((mp − amb)/(T − amb))` — the old
 `(mp − T)·C` for a short gap, everything once the pool has reached the air,
 and only the time after it reached `mp` for a pool that started above it.
-⚠ The MELT still banks per read → thermal-slate. ⭐ The same driver sets molten metal
+⭐ And what holds a thing has had its say before it goes (`settleBeforeMove`, called by `ContainmentApi.move`): the
+curve is drawn from where a body stands, so a kettle lifted off the fire before anybody read it used never to have boiled.
+⭐ The melt banks by time too (food and drink, 2026-12-27), by the same sum with the air on the
+other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
 in a crucible or an ingot mould (the dairy build's moulds, which had
 narrowed an earlier freeze driver to non-`liquid` pools to spare tallow
 crocks — superseded by this one at the merge; see `mould.md`).
@@ -1166,6 +1186,41 @@ cold **ROOM**'s own floor puddle does not
 re-freeze — the content phase pass drives a scope's loose contents, and a
 `Floor` is a fixture, not a loose content.
 
+### ⭐⭐ Salt and sugar lower it (food-and-drink, 2026-12-26)
+
+Both phase reads, a piece's (`Meltable.getMeltingPointK`) and a pool's, ask `Fusion.meltsAtK(makeup)`: the row's
+melting point less 1.86 K for every mole of particles in a kilogram of the water in it. Sugar is counted off the
+nutrient amounts, alcohol off the dose, an ionic compound twice off its molar mass, and the drop stops at 21 K, salt's own
+limit. With no record it is the row's own sugar and alcohol that count, for a row that freezes at water's 273 K. A row that says a lower
+point has counted what is in it (the sea, a bought brine); a metal, a glass, and butter, whose water is not what melts, go where their row says.
+
+- **Salted ice** (dairying's recipe) sits near 263 K: the ice above its new melting point melts a little and cools itself
+  to it. Put in a shut icebox it is the coldest thing there, and so the air of it.
+- **Sweet cream** sets near 271 K, so in salted ice and not in plain.
+- **A food that sets, and one that melts, is the same food**: maker, grade, load, pathogens, doses and owner cross both ways
+  (`FrozenFood.setFrom` / `meltedInto`), and what a piece has no word for it keeps for the melt
+  (`Fresh.getPoured`), or a freezer would launder a bad cream. ⭐ Heat says WHEN: `Thermal` calls the two hooks of `Meltable`, which
+  keep nothing by default, and knows no food.
+
+### ⭐⭐ Any drinkable food freezes (food-and-drink, review ruling, 2026-12-27)
+
+`LiquidFood` composes `Fusion`, so a drink's row says where it freezes (273 K, on the kind: dairy, fresh juice, must, wort,
+beer, wash, wine, soda), its latent heat by its share of water, and what it sets as. Milk sets near 272.7 K, juice a little under
+it, wine near 268.6.
+
+- **One frozen thing for all of them**, `/stuff/thing/items/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
+  `Provision`), named as it sets by what it is made of: *a block of frozen milk*. A material whose frozen form is a thing of
+  its own names that row instead (ice cream), so ⭐ a sorbet is two rows and no code: the syrup, and what it sets as.
+- **The grain is the hand's, for a food meant to be eaten set** (one with a row of its own): `stir` while it is setting stamps
+  `nucleated`, and without it it comes out a band poorer. Milk that froze in its pail is only milk that froze.
+- ⭐ **Where no block could stand, or a block would be the end of it, it stays put** (`staysInIt`): in a bottle, a keg or a skin,
+  which hold no things, in a setting pan, and in a vat whose batch is at work. It goes no colder than its freezing point, loses
+  nothing, and works on when it is warm. ⚠ Nothing says it is slush, and it still pours.
+- **An ordinary winter does not reach a pail.** Terminus's winter quarter averages 274 K and its coldest clear dawn 268.5. At that dawn,
+  held, a cup of milk is through in under two hours, a jug in about six, a ten-liter pail in about 57; a vat's ferment had stopped long before.
+- ⛔ Not these: spirits (`Spirit` is not a `LiquidFood`: at forty parts in a hundred nothing here is cold enough), a mixed drink and a
+  cooked blend (a stew, a soup: the generic bases state no freezing point), a potion, a syrup boiled down from sap or cane.
+
 ### ⭐ A body may author its own starting temperature
 
 `ThermalMixin.stampedTemperatureK` is `authorable` (2026-09-28). A
@@ -1254,6 +1309,13 @@ passes under it.
   in a keepnet is at the bath's temperature, not the room's air. Any
   interior bulk counts (there is no cheap phase predicate; a body buried
   in grain is at the grain's temperature too).
+- ⭐ **A dry vessel gives what lies in it the heat it has** (food-and-drink
+  W13a). The same rung with nothing poured in: a steak in a skillet on the
+  fire is at the skillet's temperature, so it cooks by hand and burns by
+  neglect, and it cools with the pan once the pan is off. The body follows the
+  vessel's own **trajectory**, not where it got to, so a pan that was slow
+  to warm did not cook anything while it was cold. Only a vessel made to
+  hold a pour (`interiorBulk`): a loaf in a bag is still in the room's air.
 - ⭐⭐ **The latent-heat plateau for a boiling vessel.**
   `reconcileBulkPhase` used to flash a vessel's whole interior to steam
   the instant it reached the boil, so every pot on every fire boiled dry

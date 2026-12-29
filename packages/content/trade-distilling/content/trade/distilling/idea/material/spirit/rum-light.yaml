@@ -13,3 +13,4 @@ data:
   # Flammable (P10): the combustion substrate reads these off the
   # material — a spilled, ignited spirit burns (it ignites at the spirit
   # kind's 640 K).
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

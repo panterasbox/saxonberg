@@ -1,0 +1,40 @@
+# A shared platter: a round of flatbread with the stew tipped out in the middle of
+# it and everything else heaped round. ⭐ Nobody has their own plate. The bread is the
+# plate, and a torn piece of it is the spoon, so there is nothing to wash and nothing
+# left over but company.
+name: Shared Platter
+keywords: [shared-platter, "shared platter"]
+inputSlots:
+- slot: bread
+  category: recipe:flatbread
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: stew
+  category: recipe:lentil-stew
+  minGrade: poor
+  measureL: 0.5
+- slot: tomato
+  category: tomato
+  minGrade: poor
+  kind: item
+  massKg: 0.12
+- slot: cheese
+  category: cheese
+  minGrade: poor
+  kind: item
+  massKg: 0.08
+# What anybody else brought.
+- slot: helping
+  category: food
+  minGrade: poor
+  kind: item
+  massKg: 0.1
+  upTo: 3
+toolCapabilities: []
+outputTemplate: /trade/cooking/thing/provision/shared-platter
+outputApplication: tangible
+portions: 4
+portionNoun: piece
+difficulty: easy
+discipline: cooking

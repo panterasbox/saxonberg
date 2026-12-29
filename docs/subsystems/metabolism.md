@@ -16,6 +16,8 @@ clock now-source is the existing `WorldClockApi.getNow()`, the tag-router
 is a private method (one caller), and the dials are a module const-object
 (`METABOLIC_DEFAULTS`, the `LOAD_BEARING_DEFAULTS` precedent).
 
+> What a dish is, and how its parts meet: [food.md](./food.md). This page is the body's half.
+
 ## Composition + the lazy time drive
 
 ⭐ **Eating is `EatingMixin`'s, digestion is `MetabolicMixin`'s**
@@ -88,20 +90,109 @@ moved here; every `Creature` composes the mixin). Intake fills a
   and the excess refused; `ingest` returns the litres accepted (the bulk
   `result.applied` shape). No separate overeat mechanic.
 
-`ingest` fans the material's tags through **`routeTag`** — a private
-static switch over a curated vocabulary (NOT a registry): `water` →
-hydration, `carb`/`sugar` → fast satiation, `fat` → slow satiation,
-`protein` → the **inert tissue-repair seam** (absorbs out of its pool but
-delivers nowhere until vitals healing is driven). Each tag drains toward
-its target at **its own rate** — so the vomit window and "eat before the
-march" (intake arrives gradually) fall out for free. Toxin tags
-(`material.getToxicity()`) add their dose to the pool too (below).
+`ingest` fans what the food holds through **`routeTag`**, a curated table (NOT
+a registry): `water` → hydration, `carb`/`sugar` → fast satiation, `fat` → slow
+satiation, `protein` and `vitamin-c` → their own stocks, `caffeine` → the
+bladder. Each drains toward its target at **its own rate**, so the vomit window
+and "eat before the march" (intake arrives gradually) fall out for free. Toxin
+tags (`material.getToxicity()`) add their dose to the pool too (below).
+
+### ⭐⭐ Nutrition counts amounts
+
+`nutrientAmounts` is **mg in a kilogram** of the material, on every row and for
+every reader: what it feeds, the label, the residue, the milk that makes curd,
+the sugar a must ferments. (Until food-and-drink W3 a tag fed by its presence,
+the label read the same figures as per serving, and ferments read them as grams
+a liter.) What a mouthful adds is
+
+    yieldPerLitre × litres × min(RICHNESS_CAP, amount ÷ referenceMgPerKg)
+
+over the record's parts at their share of the mass (`Metabolic.richnessOf`).
+
+| route | reference, mg/kg | set by |
+|---|---|---|
+| `carb` · `sugar` | 90,000 | the plated stew (49 g carbohydrate, 18 g fat, 45 g protein a kilogram): its 0.4 L still gives 24 satiation |
+| `fat` | 60,000 | the same energy a point as carbohydrate (9 kcal a gram against 4) |
+| `protein` | 45,000 | the same stew: 28 |
+| `water` | 1,000,000 | water |
+| `vitamin-c` | 265 | one orange restores ~29 %, past the 15 % that clears scurvy |
+| `caffeine` | 400 | a cup of coffee |
+
+Rich food counts for at most twice a plain one, liter for liter: a stomach holds
+what it holds. A listed nutrient with no amount reads as a plain one's worth;
+`lint:producers` arm N keeps shipped rows from relying on that. ⭐ Every amount
+counts, whether or not the row lists the tag, so a roast's fat fills you.
+
+### ⭐ A bite takes its own weight
+
+⭐ **A whole food is eaten a portion at a time**, cut or not, in the same words (*You eat a slice of red pizza…*): a
+`PortionedMixin` host says what one weighs (`portionKg`), and a portion bigger than a sitting is a bite off it, in the food's own
+name. An animal does not eat by the slice: its bite is off the whole. See [crafting.md](./crafting.md) § A whole food in portions.
+
+`Bite` (`lib/metabolism/Bite.ts`) is the one arithmetic for how much a mouth
+takes: `eat`, a fed animal (`Bonded.eatFood`) and `taste` all ask it. A portion
+stops at `eating.portionKg` (0.4 kg) or at `EAT_PORTION_LITRES` of room, whichever
+comes first, and never past what there is: 0.4 kg of roast, 112 g of bread, one
+egg. The rest of the food stays (`Tangible.takeBite`), lighter by exactly that,
+with the bite mark on a `Provision`; a remainder under a tenth of a bite goes
+with it. A dish gives `min(0.4 L, held)`. ⭐ All or nothing:
+`Metabolic.roomFor('solid')` is asked first, so *too full* swallows nothing. The
+bite is its own host for a dose, so a loaf's poisons are met once however many
+bites it takes.
+
+### ⭐⭐ A meal
+
+Somebody who **sits down** to food eats it a bite at a time (food-and-drink D46–D51); on their feet, in the saddle or with
+`--quick` it goes down at once. The two feed, poison and infect exactly alike, to the gram. That is `Helping`
+(`lib/metabolism/Helping.ts`): one sitting's share off a solid or out of a dish, swallowed whole or in shares. ⚠ Each share
+passes `Metabolic.ingest(…, hostKg, share)`: a dose stated by the serving, a germ and a caustic are all met by `share`, or ten
+bites of a bad stew would be ten helpings of what is in it.
+
+- `EatingMixin.eat` is the plain act, every creature's: `askFor` says what there would be to eat or why nothing goes in (a
+  made body is `not-an-eater`), and `partake` eats of it, reads the mouthful once (one lesson, one afterglow), claims the
+  utensil and drops the crumbs. ⭐ Only what comes in a dish takes a utensil unasked; a loaf, a slice or a cookie is held.
+- `DiningMixin` (`lib/metabolism/Dining.ts`, on `Character`) is what a person makes of it, around the same two halves: one
+  thing at a time (`already-eating`), and somebody sitting with room for the first bite takes only that, now. `sitDownTo`
+  starts the `MealEngagement`, `currentMeal` is what `look` reads (*Iffy is eating a slice of red pizza.*); no animal has either. Three to twelve bites, thirteen
+  to twenty game minutes by weight (`eating.mealMinS` / `mealMaxS`), less for a scrap.
+- `MealEngagement` holds `hands` only and says every ending: finished, full, *The bowl is empty.*, or *You leave the rest of
+  the soup.* (standing, walking off, sleep, `cancel`, a fight, a reboot, other work for the hands). The food stays as eaten so
+  far. It is runtime: after a restart you are sitting, not eating. Hands already full of work: it is a bite instead.
+- **Hurried** food at `eating.scaldingK` or over burns the tongue; sitting to it never does.
+- **Dirty fingers** (`Helping.touchedBy`; the food's own `catchFromHands`): what a hand carries from a gut goes into the food it eats from or holds out, and a
+  dish remembers whose hand (`handCarried`), so an illness off a shared platter is traced.
+
+**Food held out to a person** (`offer`, `DiningMixin.offerTerms` / `answerOffer` / `wouldTake`): asleep, full and made bodies are
+refused by reason rows; somebody at a keyboard is asked, and the question lapses after 30 real seconds (`PromptOpts.lapsesInMs`);
+an `NPC` answers for itself. A yes is one mouthful. The feeder is whoever the food's maker is, in the harm ledger, as with any meal.
+
+**What it was** (D64): finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is
+there, and `provide` from whoever's food it was ([narrative.md](./narrative.md)); in company the dish is remembered once more
+(`Palate.rememberFondly`). Left, or eaten alone, it raises nothing. ⭐ The one that may be raised for somebody alone is `leave-place`:
+whoever laid the table (`arrange`, `DiningMixin.hasLaid`, runtime) for exactly one more than sat down to it, and ate there.
+
+### ⭐ What a person says they don't eat
+
+`DietaryMixin` (`lib/metabolism/Dietary.ts`, on `Character`; food-and-drink D61) keeps `declines`: words a person said (`diet add meat`)
+or a row states. It blocks no mouth and eating the thing says nothing. An animal's diet is its species' and unrelated.
+
+- **A word** is one of seven kinds, each a set of material tags (meat · fish · milk · eggs · nuts · wheat · alcohol), or a food by its
+  name, the last word of that, a keyword its row files it under as a tag (*olives*, *cheese*, *pork*), or what a recipe asks for it as
+  (*fruit*). ⛔ The word is kept as typed and compared with a dish's parts when a dish is read; nothing looks it up, so
+  any word is taken (R32). A kind is true of a dish by what
+  went into it (`Palate.partsOf`): lard is meat, a rice loaf is not wheat, a loaf nobody recorded is.
+- ⛔ **Who may read it**: `declaredTo(asker)` answers the declarer, or a person in the same place asking for themself, and throws for
+  anybody else, never an empty answer. The road to it is the asker's own `dietOf(person)`, which only the one acting may call; so are
+  `declare` and `withdraw`. `wouldDecline` is the person's own to ask, or it could be read a food at a time. Nobody is told, nothing is
+  witnessed, and the refusal carries the typed word alone. The field is `spoiler: 2` by value and by name.
+- **An `NPC`** passes over what it declines: in `Patron.chooseFare` (a good by its parts; a dish by what the plain recipe asks for, by
+  its word and by any food in memory that would fill it) and in `wouldTake`, hungry or not.
 
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.
 Both accept an optional **`BulkPayload`** (a derived blend's
 per-instance face — see [bulk.md](./bulk.md)): when present, its
-`nutrients`/`toxicity`/`name` speak for the meal and the slot's generic
+parts speak for the meal and the slot's generic
 base material only supplies physics — so a derived stew nourishes as
 the sum of what actually went into the pot (macros in = macros out),
 with zero per-dish Material rows.
@@ -236,6 +327,10 @@ does not change these.
 | `STARVATION_LETHAL_SEC` | 21 game days | death by hunger takes weeks |
 | `DYING_WINDOW_SEC` | 3600 (one game hour) | the slow deaths leave the longest chance of help |
 
+⭐ Both are counted in `AfflictionRecord.atFloorSec`, which the cascade alone writes and reads. ⚠ Never in `elapsed`: the body's own
+progress (`Vitals.progressAffliction`) adds milliseconds there for the rows' `stage` law, and while the two shared it twenty-one days of
+hunger were half an hour (food and drink R30).
+
 So eight game hours from half-fed and fully watered read *hungry* and *thirsty*
 (the felt bands, `Exerting.bodyState`), and one portion and a drink clear both
 (`Metabolic.day.test.ts`). NPCs eat and drink at the same rates.
@@ -256,11 +351,12 @@ the felt curve at the margins; the basal end is the body's day.
 ### Inspectable nutrition data + the label
 
 `Material` carries the real, inspectable profile: `nutrientAmounts`
-(tag → mg/serving, a serving being the row's `servingKg` — else a quarter
-litre at its density, `Material.servingKgOf()`) and `toxicity` reshaped to **`ToxinTag[]`**
-(`{type, amount}` — a list of flat objects, default-Hydrator round-trip
-like `composition`). The tags drive routing; the amounts are
-education-by-reference data. The **render** is `NutritionLabelMixin`
+(tag → mg in a kilogram) and `toxicity` reshaped to **`ToxinTag[]`**
+(`{type, amount}` per SERVING — the row's `servingKg`, else a quarter liter at
+its density, `Material.servingKgOf`; ⭐ a label leaves out a dose under its
+condition row's `harmlessUnder`, so brined roots are not *Contains: salt-poisoning* — a list of flat objects,
+default-Hydrator round-trip like `composition`). The label prints what is in the
+piece or the vessel in front of you: an egg's six grams of protein. The **render** is `NutritionLabelMixin`
 (`lib/metabolism/NutritionLabel.ts`) — an **opt-in consumable affordance**
 that appends the label to the host's long description via the
 `markupAugmenter` seam (the same mechanism bulk puddles and detail-keys
@@ -467,6 +563,14 @@ holds for all of them for free. Every rate is a per-read `dial()` under
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
 
+### ⭐ Salt
+
+`salt` (food-and-drink D63): a person's sweat takes it (`body.sweatSaltPerL` points a liter, by the heat the sweat carried off),
+and food puts it back by how salty it tastes, which is the salt in it: no row says it twice. A body short of it keeps less of
+the water it takes in, half with none, and the rest runs through. Its route is a `trace`: it fills no stomach. No floor effect,
+no word, no gauge; somebody who has worked all day in the heat finds broth does more for them than water. ⚠ Animals carry the
+stock and spend none.
+
 ## Inert seams (wired, no driver here)
 
 - **spo2 read** (respiration): `spo2Throttle()` reads `getVitalSign('spo2')`
@@ -557,6 +661,25 @@ with no rule written for it. The ladder is its own, `1 · 3 · 10 · 30 · 100`,
 runs close to linear where smell is compressive. A payload's `salinityPpt` outranks the
 row, so a well going salty can be tasted.
 
+**What a mouth feels is a list any pack extends.** Heat, cool, dryness and fizz are neither tastes nor smells, so each is
+a `sensation` document (`content/sensations/<word>.yaml`, named by path, served by `SensationCatalogue` as
+`PerceptionApi.sensations()`): a threshold, a curve, and the words it is said in at each strength, unsaid below the first.
+⭐ Any food's row may say which it brings, in g/kg (`EdibilityMixin.sensations`), and most say nothing, which is an answer
+and no gap (`lint:material-classes`). ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
+from the nutrient amounts (`BlendLabel.notes`), so no row says either twice. Two more are the food's own temperature:
+`scalding` from `eating.scaldingK` and `stone-cold` under `eating.stoneColdK`, only of a dish whose recipe serves it hot
+(`Recipe.isServedHot`: a plate worked over a fire, unless the row says `servedHot: false`; anything else that says
+`true`). A row with `habituates: true` (chili's heat) is felt at `strength / (1 + 0.05 × times had)`. Liking reads them all
+with the tastes. A mouth names the four strongest things in a mouthful and leaves out a trace beside three plainer ones
+(`Savor.tastePhrases`); what goes unsaid still counts in the liking and is still learned.
+
+**A burnt tongue** (`Condition/metabolism/burnt-tongue`) reads nothing: `taste`, `eat` and `drink` say *Your tongue is too
+sore to taste much.*, nothing is relished or learned, and nothing warns of rot either. `Palate.scaldTongue(food)` lays it
+on for food at `eating.scaldingK` or over, for `eating.soreTongueS` (30 game minutes).
+
+A first mouthful after a restart may name things nobody has loaded, so `taste`, `eat` and `drink` all await
+`Palate.settleMouthful(food)` first.
+
 **Tasting is contact and has a cost.** `PalateMixin.taste` takes a real mouthful, on the
 same path as eating: a sip out of a vessel, a bite off edible matter, or a lick of a solid
 that would do something (`mustBeTastable`). A dose scales by the mouthful, and a caustic
@@ -568,12 +691,40 @@ universally gross from the curve, personally gross from your own offset, badly m
 same curve past its peak. It is `PalateMixin.liking`: per note a curve (a hump for a
 pleasant word, monotonic for a repellent one), plus a born offset, plus exposure up to 0.3;
 then hunger; then two caps at −0.6, for a repellent note at 300 OU or more and for an
-aversion whose symptoms have arrived. Born offsets are seeded on identity and stored
-nowhere. `exposures` and `aversions` are on the spine for an Avatar and die at reboot for an
-NPC, which has no spine. `heritage()` is the seam for parents, who do not exist yet.
+aversion whose symptoms have arrived. ⭐ And past its peak **salt** caps the whole at its own curve (`spoils`): a good stew and
+a hungry mouth do not make up for a cup of salt, as sugar does for lime.
 
-⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. Nothing
-imposes on it until the mind build ([mind-slate](../slates/engine/mind-slate.md)).
+⭐ **Blandness is in the curve.** A pleasant mouthful is worth its liking times how much there is to it: the strengths of
+its notes added up, against four (`FULL_FLAVOR`). A loaf and a broth have it, hardtack has about half, plain rice a third.
+It takes nothing off a bad food, and water, with no notes at all, stays indifferent.
+
+**Born, raised and lived.** What a body is born making of a note is inherited as its height is (`bornOffset(locus, deviation)`, an
+[`Inheritance`](./race.md) of an `OffsetSpec`): a locus per note, `taste:salty`, `liking:<a taste, an aroma, a dish>`, `nose:<an aroma>`,
+seeded on `bornKey()` and stored nowhere. Half of it is the parents' (a kind's `taste.heritability` says otherwise), so two who love a
+thing have children who mostly do and none is a copy. ⭐ Parents' tastes are asked by the note (`BodyHeritage.offsets(locus)`), never listed
+beside their sizes: there is no end of notes. Nobody's parents are recorded yet, and until they are both are drawn from the body's own key. The other two are memory, read the same way:
+
+| | field | learned | fades by half in | worth |
+|---|---|---|---|---|
+| lived | `exposures` | every mouthful: each taste, sensation and plain smell, and the dish (`dish:<key>`), each at most once a game hour | 28 game days | up to 0.3 |
+| raised | `childhood` | once, by `raiseIn` ([culture.md](./culture.md)) | a game year | up to 0.3 beside it |
+
+A dish's key is its recipe's word, else its material's path (`dishOf`). Beside the habit a dish has **palling**: each
+helping past the second, one after another, takes 0.15 off it, to 0.45, and half of a run is forgotten in eight game
+hours, so five in a row is plainly worse and the next day it is good. A bland helping counts for less, a sip or a `taste`
+for nothing. `rememberFondly(dish)` counts it once more (a meal in company). A row's `favorites:` are worth 0.3.
+
+`expectedLiking(dish, flavor?)` is what somebody expects before a mouthful: what they made of it last time, else what its
+flavor says where that can be read (a loaf on a counter), else a hunch seeded on who they are. It ranks, for the one
+choosing. ⛔ Nobody is ever told their own tastes or anybody else's.
+
+**Who keeps it.** A player's and a kept animal's palate rides their own record. ⭐ An authored person has none, and none is kept for them
+(R27): what they learn lasts until a restart, and the row makes them again as born, raised and authored. The childhood is seeded afresh
+at each mint at the strength it had the first day, neither faded by the time the world has been up nor added to, so a grown person is as
+far from home as their row says; a usual drink is `favorites`. At most 64 things lived, 48 of childhood, 32 aversions.
+
+⚠ **Liking stops at a read.** `eat` says how it went down and feeds you either way. A mind takes an afterglow from it
+([mind.md](./mind.md)), and an NPC chooses by it ([behavior.md](./behavior.md)).
 
 
 ## The mind (mind build, 2026-12)

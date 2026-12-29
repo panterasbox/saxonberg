@@ -1,0 +1,9 @@
+# Two weeks. The weaker the spirit the slower it draws, and this is weaker than bitters and wants as long.
+mechanism: chemical
+inputCategory: infusing-bitter-liqueur
+sealedOnly: true
+stallBelowK: 278
+happyK: 293
+damageAboveK: 313
+ratePerDay: 0.07
+productMaterial: /trade/distilling/idea/material/spirit/bitter-liqueur

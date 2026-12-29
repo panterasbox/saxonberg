@@ -123,8 +123,8 @@ describe("ThermalDose — doneness as a ratio", () => {
   });
 
   it("the bands ladder on the ratio", () => {
-    // With no recipe to be judged by, one minute at the reference is a ratio of 1.
-    const band = (ratio: number): string => CraftingApi.donenessBandFor(ratio * 60, null);
+    const simmer = recipeAt(373, 1800);
+    const band = (ratio: number): string => CraftingApi.donenessBandFor(ratio * wantedDoseS(373, 1800), simmer);
     expect(band(0)).toBe("raw");
     expect(band(0.49)).toBe("raw");
     expect(band(0.5)).toBe("underdone");
@@ -135,6 +135,12 @@ describe("ThermalDose — doneness as a ratio", () => {
     expect(band(2.99)).toBe("overdone");
     expect(band(3)).toBe("burnt");
     expect(band(50)).toBe("burnt");
+  });
+
+  it("⭐ what nobody has a recipe for is overdone by time alone, and never burnt by it", () => {
+    // One minute at the reference heat is a ratio of 1. Three used to read *burnt through* on a raw cut.
+    const band = (minutes: number): string => CraftingApi.donenessBandFor(minutes * 60, null);
+    expect([0.4, 0.5, 1, 1.5, 3, 500].map(band)).toEqual(["raw", "underdone", "done", "overdone", "overdone", "overdone"]);
   });
 
   it("⭐ the hold is NEVER zero — an unauthored hold reads the dial", () => {

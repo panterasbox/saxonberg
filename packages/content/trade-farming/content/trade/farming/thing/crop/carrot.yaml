@@ -1,9 +1,7 @@
 # A bunch of carrots — the harvested crop.
 #
-# An ordinary Thing over the SHIPPED `/stuff/idea/material/food/root-vegetable`,
-# which already declares edibility and its carb load: the crop needs no
-# new Material, and it is eaten through the shipped metabolism path with
-# no new consumer.
+# Made of its own material, `vegetable/carrot`, which is sweet where a turnip
+# is bitter; the pantry's mixed `root-vegetable` is neither.
 #
 # It carries a maker's mark and a Grade because `/platform/thing/Crop` composes
 # CraftedMixin — the same stamp a knife off a bench gets. The band comes
@@ -16,5 +14,5 @@ data:
   keywords: [carrots, carrot, bunch, vegetable, veg]
   longDescription: |
     A bunch of carrots with the tops still on, tied at the neck with twine and smelling of cold earth.
-  _materialPath: /stuff/idea/material/food/root-vegetable
+  _materialPath: /trade/farming/idea/material/vegetable/carrot
   mass: 0.6

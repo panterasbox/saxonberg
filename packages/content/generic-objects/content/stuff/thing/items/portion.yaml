@@ -1,0 +1,14 @@
+# One portion of something, taken away from it (food-and-drink D69): what `get
+# slice from pizza` puts in your hand. Its name, its matter, its weight and its
+# whole record are the food's it came off, written as it is taken
+# (`PortionedMixin.takeAway`); nobody clones this row by hand.
+#
+# ⚠ `_materialPath` is a placeholder the taking overwrites: a food with no
+# material would be a food made of nothing.
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: piece of food
+  keywords: [piece]
+  longDescription: A piece of food, cut from something larger.
+  _materialPath: /stuff/idea/material/food/bread
+  mass: 0.1

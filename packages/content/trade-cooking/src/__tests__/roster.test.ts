@@ -31,6 +31,7 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installRecordTestDb } from '@saxonberg/server/mud/lib/persistence/__tests__/record-test-db';
+import { installSensations } from '@saxonberg/server/mud/lib/perception/__tests__/sensation-fixtures';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { CraftingApi, type CraftRequest } from '@saxonberg/server/mud/api/crafting';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
@@ -162,9 +163,11 @@ function contentRows(): Row[] {
     ),
     ...yamlDir('base-library', 'stuff/idea/material/gas', '/stuff/idea/material/gas'),
     ...yamlDir('base-library', 'stuff/idea/material/rock', '/stuff/idea/material/rock'),
+    ...yamlDir('base-library', 'stuff/idea/material/rock/kind', '/stuff/idea/material/rock/kind'),
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),
+    ...yamlDir('base-library', 'stuff/idea/material/alloy', '/stuff/idea/material/alloy'),
     ...yamlDir('base-library', 'stuff/idea/material/organic', '/stuff/idea/material/organic'),
     ...yamlDir('base-library', 'stuff/idea/material/wood', '/stuff/idea/material/wood'),
     // ⭐ The material kinds those rows extend (idea-rows W4: the water, the
@@ -206,7 +209,7 @@ function contentRows(): Row[] {
     ),
     ...yamlDir('trade-cooking', 'trade/cooking/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-cooking', 'trade/cooking/thing', `${ROOT}/thing`),
-    ...['cut', 'provision', 'package'].flatMap((f) =>
+    ...['cut', 'provision', 'package', 'cookware', 'kind'].flatMap((f) =>
       yamlDir('trade-cooking', `trade/cooking/thing/${f}`, `${ROOT}/thing/${f}`),
     ),
   ];
@@ -293,6 +296,7 @@ beforeAll(async () => {
     const [next] = pending.splice(i, 1);
     PerceptionApi.aromas().remember(next!.word, next!.data, next!.data.parent ? PerceptionApi.aromas().resolveKnown(next!.data.parent) : null);
   }
+  installSensations();
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async (kind: string) =>
     kind === 'recipe' ? recipeDocs() : [],
   );
@@ -345,6 +349,8 @@ afterAll(() => {
 /** Stock a kitchen able to cook the whole roster, from the shipped rows. */
 async function stockKitchen(): Promise<void> {
   await stock(`${ROOT}/thing/cook-pot`);
+  // The cookware by what it does (D27): a pan to fry in, a sheet, a spit.
+  for (const kit of ['cookware/skillet', 'cookware/baking-sheet', 'spit']) await stock(`${ROOT}/thing/${kit}`);
   await stock(`${ROOT}/thing/kitchen-sieve`);
   await stock(`${ROOT}/thing/fruit-press`);
   await stock('/stuff/thing/fixture/water-butt'); // the wet medium
@@ -359,6 +365,7 @@ async function stockKitchen(): Promise<void> {
   await stock('/stuff/thing/items/prime-cut');
   await stock('/stuff/thing/items/ration-stock');
   for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
+  for (let i = 0; i < 2; i++) await stock('/trade/farming/thing/provision/orange');
   for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
   await stock(`${ROOT}/thing/package/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
@@ -410,7 +417,70 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       if (!out.ok) return;
       expect(litres(out.output), id).toBeGreaterThan(0);
+      // ⭐ It comes to the table as hot as it was cooked, and warms the dish
+      // without cracking it (food-and-drink W5).
+      const dish = out.output;
+      if (!CraftingApi.recipes().getRecipe(id)!.isServedHot()) continue;
+      if (!MixinApi.isThermal(dish) || !MixinApi.isFlawed(dish)) continue;
+      const kelvin = dish.getTemperature().rawValue();
+      if (id === 'warmed-through') expect(kelvin, id).toBeLessThan(330);
+      else expect(kelvin, id).toBeGreaterThan(330);
+      expect(dish.getFlaws(), id).toEqual([]);
     }
+  }, 120_000);
+});
+
+describe('⭐⭐ a dish by hand is the dish in one go (food-and-drink R14)', () => {
+  /** What the `pour` verb does, without the seconds it takes. */
+  async function pour(into: CookPot, source: Stuff, amount?: string): Promise<void> {
+    const answer = await into.receivePour({ by: cook, source, ...(amount ? { amount } : {}) });
+    expect(answer.ok).toBe(true);
+    if (answer.ok) expect((await answer.onComplete()).ok).toBe(true);
+  }
+
+  it('a stew of butt water, by both routes: one record, one heat, one word', async () => {
+    const butt = await stock('/stuff/thing/fixture/water-butt');
+    const roots = [];
+    for (let i = 0; i < 4; i++) roots.push(await stock('/stuff/thing/items/root-vegetables'));
+    const meat = await stock('/stuff/thing/items/stew-meat');
+    await stock('/stuff/thing/items/stew-meat');
+    await stock('/stuff/thing/items/bowl');
+    const bowl = await stock('/stuff/thing/items/bowl');
+    const pot = (await stock(`${ROOT}/thing/cook-pot`)) as CookPot;
+
+    // ⭐ Water into an empty pot is a pot of water; it is the stew's from the
+    // moment the first root goes in.
+    await pour(pot, butt, '0.5L');
+    expect(pot.isBuildEmpty()).toBe(true);
+    expect(litres(pot)).toBeCloseTo(0.5, 6);
+    await pour(pot, roots[0]!);
+    expect(litres(pot)).toBe(0);
+    await pour(pot, roots[1]!);
+    await pour(pot, meat);
+    expect(pot.getContributions().map((c) => c.kind ?? 'bulk')).toEqual(['bulk', 'item', 'item', 'item']);
+    expect(pot.getContributions()[0]!.gradeBand).toBe('fair');
+    pot.takeHeat(cook.reachableHeatK());
+    const byHand = await (ExecutionContextApi.runRoot(null, 'roster.test', () => {
+      ExecutionContextApi.tagActingAuthor(cook);
+      return CraftingApi.mintFromBuild({
+        vessel: bowl, contributions: [...pot.getContributions()], heats: pot.getHeats(), heatedToK: pot.getHeatedToK(),
+      });
+    }, { acting: { boundary: 'test' } }) as ReturnType<typeof CraftingApi.mintFromBuild>);
+    expect(byHand).toMatchObject({ ok: true, recipeId: 'hearty-stew' });
+    const inOne = await craftAs(cook, { recipeRef: 'hearty-stew', makerMode: 'self' });
+    expect(inOne.ok, JSON.stringify(inOne)).toBe(true);
+    if (!inOne.ok) return;
+
+    const [a, b] = [slot(bowl).getPayload()!, slot(inOne.output).getPayload()!];
+    expect(a.cookedAtK).toBe(b.cookedAtK);
+    expect(a.recipeId).toBe(b.recipeId);
+    expect(a.makeup!.map((e) => e.materialPath).sort()).toEqual(b.makeup!.map((e) => e.materialPath).sort());
+    for (const e of a.makeup!) {
+      const twin = b.makeup!.find((x) => x.materialPath === e.materialPath)!;
+      expect(e.fraction).toBeCloseTo(twin.fraction, 6);
+      for (const [k, v] of Object.entries(e.changes ?? {})) expect(v, k).toBeCloseTo(twin.changes![k]!, 6);
+    }
+    expect(a.freshness?.load ?? 0).toBeCloseTo(b.freshness?.load ?? 0, 9);
   }, 120_000);
 });
 
@@ -498,6 +568,7 @@ describe('⭐ the three-media root spine', () => {
     ContainmentApi.move(cook as never, kitchen as never);
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
+    for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
     await stock('/stuff/thing/fixture/water-butt');
     for (let i = 0; i < 6; i++) await stock('/stuff/thing/items/root-vegetables');
     for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/bowl');
@@ -559,6 +630,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     ContainmentApi.move(cook as never, kitchen as never);
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
+    for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
     for (let i = 0; i < 8; i++) await stock('/stuff/thing/items/stew-meat');
     // ⭐ Salt moved to the COMMONS with the extraction build: a quarry wins
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
@@ -667,6 +739,7 @@ describe('⚠ the smoke-point margin decides the dish', () => {
     ContainmentApi.move(cook as never, kitchen as never);
     ContainmentApi.move(hearth() as never, kitchen as never);
     await stock(`${ROOT}/thing/cook-pot`);
+    for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
     for (let i = 0; i < 3; i++) await stock('/stuff/thing/items/stew-meat');
     for (let i = 0; i < 3; i++) await stock('/stuff/thing/items/plated-dish');
   }, 60_000);

@@ -1,0 +1,9 @@
+# Eight days. There is hardly spirit enough in it to keep, so it is not left standing.
+mechanism: chemical
+inputCategory: infusing-aperitivo
+sealedOnly: true
+stallBelowK: 278
+happyK: 293
+damageAboveK: 313
+ratePerDay: 0.12
+productMaterial: /trade/distilling/idea/material/spirit/aperitivo

@@ -101,6 +101,8 @@ export async function mintSession(
     accountAgeS?: number;
     /** Offices to empty at sign-in, before `offices:` (archive D36) — a seat back to its holder by rule. */
     vacate?: string[];
+    /** The given name the character goes by, when it is not to be the handle (`TestAuthRoutes`). */
+    name?: string;
   } = {}
 ): Promise<{ state: SessionState; handle: string }> {
   const handle = opts.handle ?? uniqueHandle('user');
@@ -123,6 +125,7 @@ export async function mintSession(
           ...(opts.characters ? { characters: opts.characters } : {}),
           ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
           ...(opts.vacate?.length ? { vacate: opts.vacate } : {}),
+          ...(opts.name ? { name: opts.name } : {}),
         },
         headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
       });

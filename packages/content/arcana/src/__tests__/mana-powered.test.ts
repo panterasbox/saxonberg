@@ -166,6 +166,31 @@ describe('the mana device category', () => {
     expect(await w.draw(80)).toBe(true);
   });
 
+  it('⭐ a LAMP on a line lights from the moment it is made, though nobody had stood the line up', async () => {
+    const path = `/system/arcana/thing/test-main-cold-${seq++}`;
+    const stand = vi.spyOn(StuffApi, 'singletonOrClone').mockImplementation(async () => main(path) as never);
+    const l = lamp(40, 0);
+    l.setMainsRef(path);
+    expect(l.getSupplyMode()).toBe('none');
+    await l.onCreate();
+    expect(stand).toHaveBeenCalledWith(path);
+    expect(l.getSupplyMode()).toBe('main');
+    expect(await l.light()).toBe(true);
+    expect(l.isOn()).toBe(true);
+  });
+
+  it('…one that names no line asks for none, and one whose line will not stand is born dark', async () => {
+    const stand = vi.spyOn(StuffApi, 'singletonOrClone').mockRejectedValue(new Error('no such row'));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await lamp().onCreate();
+    expect(stand).not.toHaveBeenCalled();
+    const l = lamp(40, 0);
+    l.setMainsRef('/system/arcana/thing/nowhere');
+    await l.onCreate();
+    expect(l.getSupplyMode()).toBe('none');
+    expect(await l.light()).toBe(false);
+  });
+
   it('AC8 — with NO supply, a flat device simply cannot', async () => {
     const w = widget(100, 0);
     expect(w.getSupplyMode()).toBe('none');

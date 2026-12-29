@@ -22,6 +22,8 @@ data:
   boilingPoint: 1180
   latentHeatOfVaporization: 1760000
   thermalExpansion: 3.0e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.07
   tags: ["element", "metal", "non-ferrous", "crystalline", "conductor"]
   symbol: Zn
   atomicNumber: 30

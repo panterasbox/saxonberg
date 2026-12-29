@@ -7,7 +7,7 @@
 # for.
 extends: /stuff/idea/material/kind/bast-fiber
 data:
-  smells: [{ aroma: /base-library/aromas/living/green/straw, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 20 }]
   burning: [{ aroma: /base-library/aromas/works/smoke/paper-smoke, strength: 300 }]
   name: hemp
   keywords: [hemp]
@@ -21,8 +21,10 @@ data:
   # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
   tensileStrengthMPa: 60
   waterAbsorptionCapacity: 20
+  elasticity: 1.9
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]
   heatOfCombustion: 16
   combustionImparts:
     - type: /base-library/aromas/works/smoke
       amount: 40
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

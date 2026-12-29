@@ -8,7 +8,7 @@ data:
   keywords: [liqueur, bitter-liqueur, bitter]
   appearance: a dark, herbal bitter liqueur
   density: 1060
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1060 kg/m³.
+  # One serving, kg (the unit of its dose): one 30 ml measure at 1060 kg/m³.
   servingKg: 0.0318
   thermalConductivity: 0.4
   specificHeat: 3300
@@ -16,3 +16,5 @@ data:
     - { type: alcohol, amount: 5.9 }
   heatOfCombustion: 14
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, bitter-liqueur, amaro]
+  nutrientAmounts: { water: 715000, sugar: 94000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea, tissueType: root }

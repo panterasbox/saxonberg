@@ -1,0 +1,10 @@
+# A sack of dried chickpeas.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of chickpeas
+  keywords: [chickpeas, chickpea, garbanzos, crop, sack]
+  longDescription: |
+    Wrinkled tan chickpeas that knock together like knucklebones. There is a clean, dusty smell to them, a little like a nut's.
+  _materialPath: /trade/farming/idea/material/pulse/chickpea
+  mass: 25
+  growsIntoPath: /trade/farming/thing/plant/field-crop/chickpea

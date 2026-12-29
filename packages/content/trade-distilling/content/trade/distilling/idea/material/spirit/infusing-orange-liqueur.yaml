@@ -1,0 +1,7 @@
+# Orange liqueur still on the peel.
+extends: /trade/distilling/idea/material/spirit/orange-liqueur
+data:
+  name: steeping orange spirit
+  keywords: [infusion, "steeping orange spirit"]
+  appearance: sweet spirit going gold around whole oranges
+  tags: [liquid, alcoholic, spirit, infusing-orange-liqueur]

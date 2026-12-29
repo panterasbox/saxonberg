@@ -1,0 +1,10 @@
+# Coffee as it is picked. ⭐ Spread it in the sun for a week or two and what is left is
+# the bean.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of coffee cherries
+  keywords: [coffee, cherry, cherries, beans, handful, produce]
+  longDescription: |
+    They came off the branch in a tight clutch, most of them ready and one or two that were not.
+  _materialPath: /trade/farming/idea/material/coffee-cherry
+  mass: 0.3

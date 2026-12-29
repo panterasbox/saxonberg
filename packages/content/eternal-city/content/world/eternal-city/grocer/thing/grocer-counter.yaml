@@ -1,7 +1,8 @@
 # The Grocer's register — the shop's one self-service counter
 # (eternal-city-slate § 6o item 6, § 6d, § 6i). A machine with nobody
 # behind it, trade only: a person on their own money is refused with
-# the card in its window; a house's buyer is rung up. The reset sweep
+# the card in its window; a house's buyer is rung up. What a
+# person may buy hangs on the rail by the door. The reset sweep
 # keeps it to par. Ice is the grocer's (owner ruling G4).
 extends: /world/eternal-city/thing/kind/trade-counter
 data:
@@ -27,6 +28,11 @@ data:
     - { itemTemplatePath: /world/eternal-city/grocer/thing/syrup, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/mixer-bottle/vinegar, par: 6 }
     - { itemTemplatePath: /world/eternal-city/grocer/thing/ice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/flour, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/yeast, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/salt, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/olive-oil, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/grocer/thing/cheese, par: 6 }
   prices:
     /world/eternal-city/grocer/thing/mixer-bottle/tonic: 2
     /world/eternal-city/grocer/thing/mixer-bottle/soda-water: 2
@@ -40,3 +46,8 @@ data:
     /world/eternal-city/grocer/thing/syrup: 3
     /world/eternal-city/grocer/thing/mixer-bottle/vinegar: 1
     /world/eternal-city/grocer/thing/ice: 2
+    /world/eternal-city/grocer/thing/flour: 2
+    /world/eternal-city/grocer/thing/yeast: 1
+    /world/eternal-city/grocer/thing/salt: 1
+    /world/eternal-city/grocer/thing/olive-oil: 3
+    /world/eternal-city/grocer/thing/cheese: 3

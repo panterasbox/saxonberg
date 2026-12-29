@@ -130,7 +130,12 @@ for the kind (`CredentialByKind` map).
   forums). `defaultCredentialKinds = ['payment', 'travel']`. Affords the
   payment verbs to its host via the `self` bucket; travel adds no holder-verbs.
 - **`PaymentCard`** (`lib/banking/PaymentCard.ts`, `CredentialWalletMixin(Good)`)
-  — the carryable, losable, freezable 1:1 bearer instrument.
+  — the carryable, losable, freezable card, on one account. ⭐⭐ **It is made out to one person**
+  (food-and-drink R28): it pays when whoever presents it owns the account it is linked to, or buys for
+  the house that does (`cardDeclines` in `BankingLogic`, read off the account; nothing is kept on the
+  card). A finder, a thief or a friend is refused (*That card doesn't draw on an account you can spend
+  from.*). Listed in an NPC's `props:` it is made out to that NPC, on their own account, once, as their
+  belongings are first stood up (`Patron.takeUpCards`). Somebody carrying several pays with their own.
   `defaultCredentialKinds = ['payment']`; affords `pay`/`wallet` via the
   `inventory` bucket. Cloned per issue by `BankingApi.issueCard`.
 - **`TravelCard`** (`domain/common/tpa/TravelCard.ts`, `CredentialWalletMixin(Good)`)

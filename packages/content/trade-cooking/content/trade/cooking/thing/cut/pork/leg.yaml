@@ -1,0 +1,10 @@
+# Leg of "pork leg", off a pig.
+extends: /trade/cooking/thing/cut/cut-leg
+data:
+  shortDescription: leg of pork
+  keywords: [leg, "pork leg", ham, haunch, joint, cut]
+  longDescription: >-
+    A hind leg with the skin on, broad at the top and tapering to the hock, the cut end pink around a round white bone.
+  _materialPath: /stuff/idea/material/tissue/muscles/pork/leg
+  tissues:
+    - /stuff/idea/material/tissue/muscles/pork/leg

@@ -1,0 +1,19 @@
+# Pound salt — the crust a pan sets, put through a quern, is loose salt of the
+# crust's grade. The rock-salt face already gives loose salt; this is how the
+# sun's salt and the fire's get into a sack.
+name: Pounded salt
+keywords: ["pound-salt", "pounded salt", "loose salt"]
+inputSlots:
+- slot: crystals
+  kind: item
+  category: salt
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /trade/cooking/thing/package/salt-sack
+outputMaterial: /stuff/idea/material/mineral/salt
+# A pan sets as much as its brine held, so the sack takes what the crust weighs.
+massYield: 1
+outputAppearance: loose white salt, coarse as the stones left it

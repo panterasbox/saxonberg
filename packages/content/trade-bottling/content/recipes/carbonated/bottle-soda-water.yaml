@@ -1,0 +1,15 @@
+# Soda water, four liters: water, a spoon of barm off a brewer's vat, and just the
+# sugar the barm will eat. ⭐ Fourteen grams of sugar in a liter is seven of gas, which
+# is soda water, and there is none of it left to taste.
+name: Bottled soda water
+keywords: [bottle-soda-water, "bottled soda water"]
+discipline: fermenting
+difficulty: easy
+inputSlots:
+- { slot: water, category: water, minGrade: poor, measureL: 3.945 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.035 }
+- { slot: barm, category: ale-lees, minGrade: poor, measureL: 0.02 }
+outputApplication: bulk
+outputTemplate: /trade/bottling/thing/pressure-bottle
+outputMaterial: /trade/bottling/idea/material/flat-soda-water
+outputAppearance: cloudy water with a spoon of barm in it

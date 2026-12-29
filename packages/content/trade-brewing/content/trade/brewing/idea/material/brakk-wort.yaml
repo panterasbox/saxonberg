@@ -1,0 +1,16 @@
+# Brakk's wort: sweet as any other until it has worked, and black already.
+extends: /stuff/idea/material/kind/wort
+data:
+  name: brakk wort
+  keywords: [wort, brakk]
+  appearance: "a black wort with root in it"
+  density: 1042
+  smells: [{ aroma: /base-library/aromas/food/grain/mash, strength: 300 }, { aroma: /base-library/aromas/food/grain/bread, strength: 400 }]
+  tastes: [{ type: sweet, amount: 85 }, { type: bitter, amount: 0.12 }]
+  nutrientAmounts:
+    sugar: 82000
+    water: 905000
+  # Roasted grain is sharper than pale: a black mash comes off lower.
+  ph: 5.1
+  tags: ["liquid", "brakk-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

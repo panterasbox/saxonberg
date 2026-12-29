@@ -1,0 +1,8 @@
+# Sesame. The pod splits open by itself when it is ripe, which is where the
+# magic word comes from.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum
+  binomial: Sesamum indicum
+  commonNames: [sesame]
+  lifespanMax: 1

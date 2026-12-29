@@ -1,0 +1,9 @@
+# Ten days on the peel. The oil in it goes over quickly and the pith does not, so it wants no longer.
+mechanism: chemical
+inputCategory: infusing-orange-liqueur
+sealedOnly: true
+stallBelowK: 278
+happyK: 293
+damageAboveK: 313
+ratePerDay: 0.1
+productMaterial: /trade/distilling/idea/material/spirit/orange-liqueur

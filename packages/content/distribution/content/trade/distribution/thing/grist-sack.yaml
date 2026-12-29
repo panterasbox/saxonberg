@@ -1,0 +1,10 @@
+# A sack of grist, as the counter sells it: ground, and full. The mill's own sack
+# (`/trade/milling/thing/grist-sack`) ships empty, because a mill is what fills it.
+extends: /trade/distribution/thing/malt-sack
+data:
+  shortDescription: sack of grist
+  keywords: [grist, sack, malt, "grist sack", "sack of grist"]
+  longDescription: |
+    A stitched jute sack stencilled GRIST, husk and meal together, smelling faintly of the kiln.
+  interiorMaterial: /stuff/idea/material/food/cereal/grist
+  primaryKeyword: grist

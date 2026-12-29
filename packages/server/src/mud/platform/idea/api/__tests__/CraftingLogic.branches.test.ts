@@ -483,7 +483,7 @@ describe('the gather walk rungs', () => {
     // mass. The generic blend sits at 950 kg/m³ against the 947 its parts
     // average, so the glass reads 0.3 % over the 26 its parts brought.
     const parts = 0.06 * 0.94 + 0.01 * 0.99;
-    const [alcohol] = BlendLabel.toxicityOf(payload, null, slot.getMassKg());
+    const [alcohol] = new BlendLabel(payload, null).toxicity(slot.getMassKg());
     expect(alcohol?.type).toBe('alcohol');
     expect(alcohol?.amount).toBeCloseTo((26 * slot.getMassKg()) / parts, 6);
     expect(alcohol?.amount).toBeCloseTo(26, 0);

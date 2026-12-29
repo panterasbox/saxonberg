@@ -1,0 +1,6 @@
+# `season stool with salt`: the thing with its article (food-and-drink, the
+# transcript). An empty bowl is one too.
+facts:
+  what: text
+says: "You can't season {{ what }}."
+topic: act.deed

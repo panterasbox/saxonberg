@@ -1,0 +1,16 @@
+key: the-host
+title: The Host
+reference: ours
+# Somebody who could not have fed themselves was fed, by hand or from a dish
+# made or bought for them. A little, and less each time.
+cast:
+  host: { is: person }
+  guest: { is: person }
+plot:
+  - beat: provide
+    roles: { provider: host, provided: guest }
+    where: { kind: food, needy: true, sickened: false }
+writes:
+  - { to: host, trait: generosity, valence: 1 }
+  - { to: guest, regard: 4, of: host }
+repeat: { window: 2592000, falloff: 0.6, per: guest }

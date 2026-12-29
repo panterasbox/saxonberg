@@ -225,3 +225,51 @@ describe("custody derived by the movement primitive", () => {
     expect(await ownerOf(g)).toBe("/platform/agent/Avatar/bob");
   });
 });
+
+describe("⭐ set out for anybody (food and drink R25)", () => {
+  type Titled = Stuff & Chattel & Containable;
+  it("its owner sets it out, and it is nobody's, wherever it goes and whoever picks it up", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const bob = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/bob");
+    const yard = room("/test/Lounge") as unknown as Stuff & Container;
+    const pie = good() as unknown as Titled;
+    ContainmentApi.move(pie, yard);
+    await pie.stampChattel(alice);
+    let out = false;
+    await asAlice(alice, async () => { out = await pie.setOutBy(alice); });
+    await settle();
+    expect(out).toBe(true);
+    expect([pie.isStamped(), pie.stampedOwner()]).toEqual([false, null]);
+    await asAlice(bob, () => ContainmentApi.move(pie, bob as unknown as Stuff & Container));
+    expect(pie.stampedOwner()).toBeNull();
+  });
+
+  it("⭐ set out the moment it is made, before its title has landed, it is nobody's still", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const yard = room("/test/Lounge") as unknown as Stuff & Container;
+    ContainmentApi.move(alice as never, yard);
+    const pie = good() as unknown as Titled;
+    let out = false;
+    await asAlice(alice, async () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: alice });
+      ContainmentApi.move(pie, yard);
+      expect(pie.stampedOwner()).toBeNull();
+      out = await pie.setOutBy(alice);
+    });
+    await settle();
+    expect([out, pie.stampedOwner()]).toEqual([true, null]);
+  });
+
+  it("⛔ a patron's own dish keeps its owner: nobody else can set it out, nor in their name", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const cook = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/cook");
+    const dish = good() as unknown as Titled;
+    ContainmentApi.move(dish, room("/test/Lounge") as unknown as Stuff & Container);
+    await dish.stampChattel(alice);
+    await asAlice(cook, async () => {
+      expect(await dish.setOutBy(cook)).toBe(false);
+      await expect(dish.setOutBy(alice)).rejects.toThrow();
+    });
+    expect(dish.stampedOwner()).toMatchObject({ templatePath: ALICE });
+  });
+});

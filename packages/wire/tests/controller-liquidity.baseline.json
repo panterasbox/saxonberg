@@ -1355,36 +1355,6 @@
         "completion": null
       }
     },
-    "split": {
-      "status": "ok",
-      "notes": [
-        {
-          "kind": "engagement-started"
-        }
-      ],
-      "duration": 3000,
-      "state": {
-        "handed": {
-          "wheel": {
-            "in": "me",
-            "placement": null
-          }
-        },
-        "held": [
-          "/stuff/thing/AetherImplant",
-          "/stuff/thing/clothes/canvas-shoes",
-          "/stuff/thing/clothes/student-shirt",
-          "/stuff/thing/clothes/student-trousers",
-          "/trade/dairying/thing/wedge",
-          "/trade/dairying/thing/wheel",
-          "/world/terminus/country/hearts-delight/creamery/thing/cheese-knife"
-        ],
-        "newMine": [],
-        "completion": [
-          "engagement-completed"
-        ]
-      }
-    },
     "stake": {
       "status": "declined",
       "notes": [

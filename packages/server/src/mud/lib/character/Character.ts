@@ -58,6 +58,8 @@ import { HidingMixin } from '../concealment/Hiding';
 import type { FieldMeta } from '../mixin';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Stuff } from '../stuff/Stuff';
+import { DietaryMixin } from '../metabolism/Dietary';
+import { DiningMixin } from '../metabolism/Dining';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
@@ -127,6 +129,10 @@ const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
 // - CarryingMixin (size and carrying W8) is on the body: a person carries —
 //   hands, pockets, a pack — and places what is moved onto them
 //   (`arrivalFor`). It composes only on the classes that carry.
+// - DiningMixin (food-and-drink D46) is a person at a meal: it wraps
+//   `Creature`'s `EatingMixin`, so an animal eats where it stands.
+// - DietaryMixin (food-and-drink D61) is what a person says they don't eat; an
+//   animal's diet is its species'.
 // The stack is in the canonical mixin order (cms D18): no two of these
 // layers define one member, so where each sits is the order's, not a
 // choice.
@@ -141,12 +147,16 @@ const CharacterBase = VocalMixin(
                 HaulerMixin(
                   GenderedMixin(
                     EmployedMixin(
-                      CommandGiverMixin(
-                        CasterMixin(
-                          CarryingMixin(
-                            BeliefStoreMixin(
-                              AdvancementMixin(
-                                AcquaintanceMixin(Actor),
+                      DiningMixin(
+                        DietaryMixin(
+                          CommandGiverMixin(
+                            CasterMixin(
+                              CarryingMixin(
+                                BeliefStoreMixin(
+                                  AdvancementMixin(
+                                    AcquaintanceMixin(Actor),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -581,15 +591,20 @@ export abstract class Character extends CharacterBase {
         sleptS: night,
         quality,
         reasons,
-        line: quality >= characterDial(AppSettingKeys.sleepGoodNight, 1.5)
-          ? 'You slept well.'
-          : `You slept badly — ${reasons.map((r) => REST_WORDS[r]).join(', ') || 'restlessly'}.`,
+        line: this.nightLine(quality, reasons),
       };
     } finally {
       this._inNight = false;
     }
     this.wake('return');
     return report;
+  }
+
+  /** ⭐ The night in words: well, all right (cushions, a bedroll, straw), or badly and why. */
+  private nightLine(quality: number, reasons: NightReport['reasons']): string {
+    if (quality >= characterDial(AppSettingKeys.sleepGoodNight, 1.5)) return 'You slept well.';
+    if (quality >= characterDial(AppSettingKeys.sleepFairNight, 1.3)) return 'You slept all right.';
+    return `You slept badly — ${reasons.map((r) => REST_WORDS[r]).join(', ') || 'restlessly'}.`;
   }
 
   /** The floor a night leaves (sleep D11 step 7), and what it could not settle. */

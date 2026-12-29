@@ -1,0 +1,8 @@
+# The burn of alcohol, g/kg of ethanol. ⭐ Derived from the dose a material
+# already states (its toxicity), so no row authors it: a spirit carries about
+# 330, a wine 90, a beer 30 and says nothing.
+threshold: 32
+liking: { peak: 0.4, width: 0.7, valence: 1 }
+words:
+  - [2.5, warming]
+  - [8.5, burning on the way down]

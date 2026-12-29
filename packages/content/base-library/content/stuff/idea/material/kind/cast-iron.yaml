@@ -9,4 +9,7 @@ data:
   degradation: { corrosion: { perYear: 0.03, product: rust } }
   electricalConductivity: 1.0e6
   specificHeat: 460
+  # How far it gives before it stays bent, %.
+  elasticity: 0.085
+  boilingPoint: 3130
   tags: ["alloy", "metal", "ferrous", "magnetic", "brittle"]

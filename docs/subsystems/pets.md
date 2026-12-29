@@ -173,7 +173,8 @@ detector you can read off. The reason is for the code, never the prose.
 
 ## ⭐⭐ The offer is a moment — the animal decides
 
-`offer <food> to <animal>` is *the give that can be refused*. After the
+`offer <food> to <animal>` is *the give that can be refused* (a person answers for themself:
+[metabolism.md](./metabolism.md) § A meal). After the
 food itself is judged, the animal answers on one of three rungs —
 `Bonded.offerRung(person)`, deterministic from its handling band and its
 regard for **this** person (each can stand in for the other one rung):

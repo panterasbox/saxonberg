@@ -5,9 +5,8 @@
 #
 # ⭐ An ordinary row (templates.md § Inheritance — no abstract rows): a
 # module may cite it for an organ it has no name for yet.
-class: /platform/idea/material/Flesh
+extends: /stuff/idea/material/kind/soft-tissue
 data:
-  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 60 }]
   name: organ
   keywords: [organ]
   appearance: a pale, glistening organ
@@ -16,14 +15,9 @@ data:
   thermalConductivity: 0.5
   hardness: 1
   toughness: 1
-  electricalConductivity: 0.2
-  waterAbsorptionCapacity: 25
-  spoilActivationEnergy: 80000
-  waterActivity: 0.99
   # Offal tastes and feeds as the gut does (food/gut): authored ONCE here,
   # so every organ that extends this row carries it (owner, 2026-11-24 —
   # a parent that fills the field fills it for every child).
-  tastes: [{ type: umami, amount: 2 }]
   nutrients: ["protein", "water"]
   nutrientAmounts:
     water: 740000

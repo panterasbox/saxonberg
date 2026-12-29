@@ -1,0 +1,6 @@
+# …and the lemon, for the first whiskey sour of the day.
+extends: /trade/hospitality/thing/serving-vessel/juice-bottle
+data:
+  longDescription: A half-litre glass bottle with a pouring spout and a strip of tape on it that says LEMON, TODAY.
+  interiorMaterial: /trade/hospitality/idea/material/lemon-juice
+  interiorAmount: 0.5

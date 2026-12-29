@@ -11,40 +11,19 @@
  *
  * It ripens (`RipeningMixin` — the kernel's discrete twin of maturation):
  * young, coming on, ripe, and — for a soft one — over; kept too warm, the
- * rind dies. And it divides: `split wheel` with an edge takes a wedge off
- * it (the kernel's `Splittable` shape), carrying the wheel's material,
- * grade and state onto a plain `Provision` a market can sell.
+ * rind dies. And it divides, as every whole food does (`PortionedMixin`):
+ * `cut wheel` makes wedges of it where it stands, a recipe that wants *one
+ * cheese* draws one, and `get wedge from wheel` takes one to market. ⚠ A
+ * wedge does not ripen: the ripening is the wheel's.
  */
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import { RipeningMixin } from '@saxonberg/server/mud/lib/maturation/Ripening';
-import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
+import { CuttableMixin } from '@saxonberg/server/mud/lib/craft/Cuttable';
+import { PortionedMixin } from '@saxonberg/server/mud/lib/craft/Portioned';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
-import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
-import type { Tooled } from '@saxonberg/server/mud/lib/craft/Tool';
-import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
-import type {
-  SplitBegin,
-  SplitDone,
-  SplitRefusal,
-  WorkLanding,
-  WorkPlan,
-} from '@saxonberg/server/mud/lib/ground/Workable';
-import type { ActDone } from '@saxonberg/server/mud/lib/craft/ActPlan';
-import { SplittableMixin, type Splittable } from '@saxonberg/server/mud/lib/ground/Splittable';
-import type Material from '@saxonberg/server/mud/lib/material/Material';
-import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
-
-/** The row a wedge is cloned from. */
-const WEDGE_ROW = '/trade/dairying/thing/wedge';
-/** How many wedges a wheel cuts into, unless the row says otherwise. */
-const DEFAULT_WEDGES = 8;
-const SPLIT_MS = 3_000;
 
 /**
  * ⭐ The taste names the milk — words, no digit. Taste only: a look reads
@@ -67,112 +46,9 @@ function madeFromAugmenter(
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
-const WheelBase = SplittableMixin(RipeningMixin(Provision));
-
-export default class Wheel extends WheelBase implements Splittable {
-  /**
-   * `split` — a wheel in the hand (`environment`: what you hold confers on
-   * you) or on the shelf beside you (`peers`). ⚠ Not `self`, which is a
-   * GIVER's own innate verbs — the drive found *"I don't understand
-   * 'split'"* with the wheel in hand.
-   */
-  static commandContributions: CommandContributions = {
-    environment: ['platform/cmd/ground/split.yaml'],
-    peers: ['platform/cmd/ground/split.yaml'],
-  };
-
+export default class Wheel extends RipeningMixin(PortionedMixin(CuttableMixin(Provision))) {
   static markupAugmenters: MarkupAugmenter[] = [madeFromAugmenter];
 
-  static fieldMeta: FieldMeta = {
-    wedgesPerWheel: { persistent: true, authorable: true },
-    wedgesLeft: { persistent: true, runtimeState: true },
-  };
-
-  /** How many wedges this wheel cuts into. */
-  public wedgesPerWheel = DEFAULT_WEDGES;
-  /** Wedges still in it; `-1` = uncut (the whole of `wedgesPerWheel`). */
-  public wedgesLeft = -1;
-
-  public getWedgesPerWheel(): number {
-    return this.wedgesPerWheel;
-  }
-  public setWedgesPerWheel(value: number): void {
-    const n = Math.floor(Number(value) || 0);
-    this.wedgesPerWheel = n > 0 ? n : DEFAULT_WEDGES;
-  }
-  public getWedgesLeft(): number {
-    return this.wedgesLeft < 0 ? this.wedgesPerWheel : this.wedgesLeft;
-  }
-
-  // ───────────────────────── the Splittable shape ─────────────────────────
-
-  public override async planWork(
-    by: Stuff,
-    tool: (Stuff & Tooled) | null,
-    _what: string | null,
-  ): Promise<WorkPlan<SplitBegin, SplitDone, SplitRefusal> | SplitRefusal> {
-    if (this.getWedgesLeft() <= 0) return { ok: false, reason: 'wheel-spent' };
-    // ⭐ An EDGE, never a class: a tool that CUTS (a cheese knife, a wire)
-    // or anything bladed by construction (the butcher's rule).
-    // ⚠ The `split` view's tool arg requires `ToolMixin`, and every knife
-    // in the game is a `Weapon` — so the bladed arm cannot be reached
-    // through the verb today, and the cheese room's knife is a cutting
-    // Tool (found by the drive; a finding for the worked-act family).
-    const edged =
-      tool !== null &&
-      (tool.hasCapability('cutting') ||
-        (MixinApi.isConstructed(tool) && tool.getConstructionForm() === 'bladed'));
-    if (!edged) return { ok: false, reason: 'no-edge' };
-    return {
-      ok: true,
-      durationMs: SPLIT_MS,
-      effortW: MixinApi.isExerting(by) ? by.wattsForFeltCost(1, SPLIT_MS / 1000) : 0,
-      facts: { kind: 'cheese' },
-      onComplete: () => this.completeSplit(),
-    };
-  }
-
-  /** A wedge comes away; the last of them ends the wheel. */
-  private async completeSplit(): Promise<ActDone<SplitDone & WorkLanding, SplitRefusal>> {
-    const left = this.getWedgesLeft();
-    if (left <= 0) return { ok: false, reason: 'wheel-spent' };
-    let wedge: Stuff | null = null;
-    try {
-      wedge = await StuffApi.clone<Stuff>(WEDGE_ROW);
-    } catch {
-      console.error(`Wheel: wedge row '${WEDGE_ROW}' did not resolve`);
-      return { ok: false, reason: 'wedge-failed' };
-    }
-    const massKg = this.getMass().rawValue() / left;
-    this.carryOnto(wedge, massKg);
-    const where = this.getContainer();
-    if (where !== null && MixinApi.isContainer(where) && MixinApi.isContainable(wedge)) {
-      ContainmentApi.move(wedge as Stuff & Containable, where as Stuff & Container);
-    }
-    const remaining = left - 1;
-    this.wedgesLeft = remaining;
-    const credit = { discipline: 'dairying', difficulty: 'trivial' } as const;
-    if (remaining <= 0) {
-      StuffApi.destruct(this as unknown as Stuff);
-      return { ok: true, facts: { kind: 'cheese', wedge: wedge.getPresentation(), last: true, credit } };
-    }
-    this.setMass(Quantity.of(Math.max(0, this.getMass().rawValue() - massKg), 'kg'));
-    return { ok: true, facts: { kind: 'cheese', wedge: wedge.getPresentation(), last: false, credit } };
-  }
-
-  /**
-   * A wedge IS the wheel, smaller: its material, its grade, how far it had
-   * spoiled, what it carries, how wet it is. ⚠ It does not ripen further —
-   * the ripening is the wheel's — and spoils on its material's own clock.
-   */
-  private carryOnto(wedge: Stuff, massKg: number): void {
-    const material = this.getMaterial();
-    if (material !== null && MixinApi.isTangible(wedge)) wedge.setMaterial(material);
-    if (MixinApi.isTangible(wedge)) wedge.setMass(Quantity.of(massKg, 'kg'));
-    if (MixinApi.isGraded(wedge)) wedge.setGrade(this.getGrade());
-    if (MixinApi.isCrafted(wedge) && this.getMaker()) wedge.setMaker(this.getMaker());
-    if (MixinApi.isFresh(wedge)) wedge.setMicrobialLoad(this.getMicrobialLoad());
-    if (MixinApi.isContaminable(wedge)) wedge.setPathogenLoads(this.getPathogenLoads());
-    if (MixinApi.isMoist(wedge)) wedge.setWaterState(this.getWaterState());
-  }
+  public override portions = 8;
+  public override portionNoun = 'wedge';
 }

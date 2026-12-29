@@ -19,6 +19,8 @@ fields:
   ethos: { type: list }
   # [{ disposition, valence, expresses }] — the fading starting seed.
   seed: { type: list }
+  # [{ food, expresses }] — what a childhood there is fed on: a material's path or a recipe's.
+  foodways: { type: list }
   # pattern · halls · bank · tone · ekenames
   naming: { type: map }
   language: { type: string }

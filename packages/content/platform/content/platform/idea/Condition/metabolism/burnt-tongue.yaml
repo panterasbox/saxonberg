@@ -1,0 +1,12 @@
+# A burnt tongue — food taken hot and in a hurry (food-and-drink G9). It is
+# sore, and tastes nothing worth naming until it heals; nothing else about the
+# body changes. The tongue's owner (`PalateMixin.scaldTongue`) lays it on at a
+# stage that takes `eating.soreTongueS` to fade at this rate.
+class: /platform/idea/Condition
+data:
+  name: burnt tongue
+  progression:
+    law: decay
+    decayPerSec: 0.001
+  resolution:
+    by: time

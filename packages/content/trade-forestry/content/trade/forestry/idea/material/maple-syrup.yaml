@@ -26,9 +26,13 @@ class: /platform/idea/material/Syrup
 # including its own strength, for a jar bought rather than boiled.
 extends: /stuff/idea/material/food/maple-sap
 data:
+  # Boiled down past freezing: no cold the realm has sets it.
+  meltingPoint: 0
+  castTemplate: ''
   smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 200 }]
   name: maple syrup
   keywords: [maple-syrup, syrup, maple]
+  pinch: { word: spoonful, grams: 20 }
   appearance: clear amber, thick and slow off a spoon
   density: 1330
   specificHeat: 2800

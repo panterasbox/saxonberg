@@ -36,12 +36,13 @@ inputSlots:
   category: offal
   minGrade: poor
   count: 1
-# Bone meal — the mineral, and the carcass chain's second appearance in
-# one loaf.
-- slot: meal
-  category: bone-meal
+# Beans, ground in with the bran: the *horse-bread* half of it. They were what made a
+# loaf of husks worth feeding to anything that worked.
+- slot: beans
+  category: beans
   minGrade: poor
-  measureL: 0.2
+  kind: item
+  massKg: 0.15
 # Fat to bind it. ⭐ `cooking-fat`, so rendered tallow does it — the same
 # crock the chandler is buying from, which is the competition the fat
 # line of a carcass is supposed to create.

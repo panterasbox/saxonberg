@@ -41,6 +41,8 @@ data:
     north:
       destination: /world/terminus/city/general-store/cold-room
   props:
+    # ⭐ Before the counter: `buy cumin` is the spice, and the packet is `packet of cumin seed`.
+    - /world/terminus/city/general-store/grocery
     - /world/terminus/city/general-store/counter
     - /world/terminus/city/general-store/consignment-shelf
     # A prime cut on the open shelf — the warm twin of the one in the cold

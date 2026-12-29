@@ -18,8 +18,8 @@ this doc notes the seams they plug into.
 
 *(This section was the `eats` brain until 2026-11-29. `eats` gave the grain
 chain its first demand — two hands bought a loaf every morning with the
-purse choosing it — and is folded in here: its rule survives as
-`NPC.useAmenity('hunger')`'s, and its two rows lost their spec.)*
+purse choosing it — and is folded in here. The purse is only the ceiling now;
+what they have is their palate's.)*
 
 **Cold, thirst, hunger and sleep are candidates in the one deliberation**,
 not a brain each. `fends` is declared ONCE, on the person kind
@@ -50,10 +50,28 @@ inherits it visibly and one who must not says `{ remove:
   (each house's `operatingLocations`), its home (its presence's off-shift
   place), and the town's **commons** (`Locality.commons`, the one
   declaration: what in the town is public). Water is anything water is
-  drawn from (`WaterDrawable`), food a priced offer it can afford, warmth
+  drawn from (`WaterDrawable`), food what a board there sells, warmth
   the warmest of those places if it is a few degrees warmer than here. A
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
+- ⭐⭐ **What they have is what they expect to like** (food-and-drink D59).
+  The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the buying. `chooseFare` asks every board of a place at once for its `fare()` — a
+  counter's food, a menu's priced dishes — and takes what the palate says it
+  would like best (`Palate.likesBest`) at or under a quarter of what they have,
+  the cheaper of two they like alike. Raw food and a beast's are had only when
+  there is nothing else, a seasoning never. A made body chooses nothing. Then
+  `buy` or `order` as a player would, and the rest of a loaf it bought comes
+  before buying another (`keptMeal`). A board that served nothing is left alone
+  for a game hour. ⭐ They pay with their own card or in coin (R28): a
+  `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
+  them one, and the house's card never buys their supper: one with neither buys
+  nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
+  forced: it finds its patron and its maker through the acting author.
+- ⭐ **A regular has one round** (D60). `frequents`, seated where something is
+  sold, orders by the same choice (`Patron.orderRound`), has it on the next beat
+  (`haveServing`), puts the glass on the bar, and orders no second in that visit. ⭐ Food had sitting is a meal
+  ([metabolism.md](./metabolism.md) § A meal): the plate is cleared when it is over (`onMealOver`), and eating is not hungry. A
+  hand at its work eats `--quick`, on its feet, and lets a scalding dish stand first.
 - **Sleep's three rungs** (`seeTo('sleep')`): already resting on a BED
   (a host that takes lying and rests better than the ground,
   `restQualityAsKept() > 1` — never the floor it stands on, which takes
@@ -847,6 +865,34 @@ dangling brain path is caught at author time, not silently at spawn. A house's
   (Waves 2/3, the Traits build, and the LLM/scripted brain tails live
   here). The Wave 1 requirements + plan were retired into this doc at the
   pre-merge sweep.
+
+## `caters`: food taken to people (food-and-drink W18)
+
+`lib/behavior/caters.ts`, the cook seat's duty (Stew's second, on Dave's Bar). ⭐ Nobody orders: the rooms say
+what is owed. A member of the warren it `serves` with a person in it who could eat, and none of the seat's
+`dishes`, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
+owed one (else back to the kitchen); a stale one of its own is carried to the bin; a room owed one gets one baked
+and walked out; ⭐ and last, once in `houseEveryS`, the house's own get one, left on the kitchen counter (R31): the hungry of
+the house find it by `Patron.setOutAtWork`. While one there is good he bakes no second, and it goes out to no room.
+
+- **`critical` with a pie in hand, `pressing` when one is owed, else `idle`**, so the cleaning seat's `tidies`
+  (`wanted`) has the body the rest of the time. While a place in `first` is past its house rule it asks for
+  nothing; after `patienceS` one pie goes out anyway, or a stain no wash lifts would starve the room.
+- **`nextDish(dishes, room, served)`** is the one place that decides which. It reads no palate, culture or person.
+- **It makes a dish by typing the trade's command** (`by: cook pizza with olives`). ⚠ A brain has no acting author
+  outside a command, so `CraftingApi.craft` from a brain answers `no-maker`; and what the cook can make is what its
+  dossier says (Stew: baking *proficient*, cooking *competent*). What a dish is made of that is itself made it makes
+  first (`prepares:`, the dough leavened as it goes), and what the kitchen has under a making's worth of (`pantry:`,
+  kilograms) it fetches off the house's shelf (`store:`), so the par sheet sees it gone and the head bartender orders
+  more. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
+- **`tidies` finds its own way back**: standing somewhere none of its round leads out of (the kitchen, a room off the
+  lounge), it leaves by the way there is.
+- ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map
+  cannot tell them apart. Every step is a `go`.
+
+⭐ **The bar's juice is `restocks`' too** (R22): a seat lent it with `presses: [{ juice, by, keepL }]` puts one fruit a
+beat through the press when what is behind the bar runs under `keepL`, and says nothing. The bartender's seat has it and
+nothing else of the back loop.
 
 ## `tidies` and the restroom errand (sanitation, 2026-12)
 

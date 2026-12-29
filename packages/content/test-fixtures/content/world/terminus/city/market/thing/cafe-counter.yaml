@@ -1,0 +1,9 @@
+extends: /stuff/thing/fixture/fitting/table
+data:
+  shortDescription: zinc counter
+  keywords: [counter, zinc, bar]
+  register: definite
+  longDescription: |
+    A long counter sheeted in zinc, gone soft and gray and scribbled over with a hundred thousand saucers.
+  _materialPath: /stuff/idea/material/element/zinc
+  mass: 120

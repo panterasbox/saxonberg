@@ -1,0 +1,4 @@
+# `eat`, for a body that eats nothing: a made one, like Stew.
+facts: {}
+says: "You can't eat."
+topic: act.deed

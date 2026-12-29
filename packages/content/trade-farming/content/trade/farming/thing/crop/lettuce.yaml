@@ -1,0 +1,9 @@
+# One lettuce, cut whole.
+class: /platform/thing/Crop
+data:
+  shortDescription: head of lettuce
+  keywords: [lettuce, head, leaves, salad, "head of lettuce"]
+  longDescription: |
+    A soft open head of pale green leaves, wet from the bed, with a little grit down in the heart that will want washing out.
+  _materialPath: /trade/farming/idea/material/vegetable/lettuce
+  mass: 0.3

@@ -1,10 +1,20 @@
 class: /platform/idea/material/Herb
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 60 }]
   name: willow bark
   keywords: [willow, bark, herb]
   appearance: strips of grey willow bark
   density: 650
+  # A strip of it bends round a finger and tears along its length, which is how
+  # it comes off the tree and why baskets are tied with it.
+  hardness: 3.5
+  toughness: 2.5
+  elasticity: 4
+  cleavability: 0.85
+  thermalExpansion: 2.0e-5
+  waterAbsorptionCapacity: 70
+  wetStrength: 0.8
   spoilActivationEnergy: 70000
   waterActivity: 0.85
   tags: [herb, bark, organic, once-living]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba, tissueType: bark }

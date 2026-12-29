@@ -211,10 +211,10 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     // 330 mL can is its own price point, not a smaller bottle).
     // cooking: four sacks (tea joined coffee in alpha-places) + the syrup
     // bottle (the bar's syrup line is bought, not cooked)
-    // farming 10: the eight bar-fruit crates + the grape and juniper
-    // crates. Winemaking and brewing: 0 — the switchover (their goods
+    // farming 11: the eight bar-fruit crates + the grape, white grape and
+    // juniper crates. Winemaking and brewing: 0 — the switchover (their goods
     // are brain-made from empties now).
-    expect(floorRows.length).toBe(0 + 0 + 9 + 10 + 5 + 7 + 2);
+    expect(floorRows.length).toBe(0 + 0 + 9 + 11 + 5 + 7 + 2);
   });
 
   it('every floor row is a line, with a par, on a Stock on the CITY\'s premises', () => {
@@ -292,8 +292,8 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     expect(ice.meltingPoint).toBe(273);
     expect(ice.latentHeatOfFusion).toBe(334000);
     expect(ice.tags).toContain('ice');
-    for (const key of ['lime', 'lemon', 'orange', 'grapefruit', 'mint', 'cherry', 'olive', 'cranberry']) {
-      expect(byPath.get(`/trade/farming/idea/material/${key}`)!.data.tags, key).toContain(key);
+    for (const key of ['lime', 'lemon', 'orange', 'grapefruit', 'kitchen-herb/mint', 'cherry', 'olive', 'cranberry']) {
+      expect(byPath.get(`/trade/farming/idea/material/${key}`)!.data.tags, key).toContain(key.split('/').pop());
     }
   });
 });
@@ -359,24 +359,14 @@ describe('libations annexes — the serving recipes and the zone', () => {
       // assertion about the annexes' own serving recipes, which is what
       // it is for — a name list here means every cooking recipe added
       // anywhere breaks a libations test for no reason.
-      // ⚠⚠ …and the name list below is the PRODUCTION roster, which has
-      // now grown for the second time: apiculture's `honey-must` is a
-      // winemaking production recipe (honey diluted three-to-one, the
-      // preservation hurdle run backwards) and pours into a must bucket
-      // rather than a glass. The comment above says a name list is the
-      // wrong shape and it is right — *any* trade adding a production
-      // recipe to an annex breaks a libations test for no reason. The
-      // honest fix is to ask the recipe what it IS; it is left as a
-      // finding rather than taken here, because narrowing this
-      // assertion is libations' call and not apiculture's.
     }).filter(
       (f) =>
         !f.includes(`${sep}trade-cooking${sep}`) &&
-        !/(crush|white-crush|mash|dry-vermouth|sweet-vermouth|honey-must)\.yaml$/.test(
-          f,
-        ) &&
-        // ⭐ Asked what it IS, not named (the finding above, taken for one
-        // case): a thing raised from parts is a TANGIBLE output, never a
+        // ⭐ Asked what it IS, not named: a recipe that names the substance it
+        // makes is production (a mash, a must, crushed ice); a serve pours a
+        // blend with none.
+        !(parse(readFileSync(f, 'utf8')) as { outputMaterial?: string }).outputMaterial &&
+        // ⭐ …and a thing raised from parts is a TANGIBLE output, never a
         // pour — farming's plough (assembly) lives in an annex pack and is
         // not a serving recipe.
         // …and nor is a dish: a wine poach is cooking done in a winery's pack.
@@ -384,7 +374,8 @@ describe('libations annexes — the serving recipes and the zone', () => {
           String((parse(readFileSync(f, 'utf8')) as { outputApplication?: string }).outputApplication),
         ),
     );
-    expect(files.length).toBe(1 + 3 + 1);
+    // Winemaking's three glasses, bottling's soft drink, brewing's pint and its brakk.
+    expect(files.length).toBe(3 + 1 + 2);
     for (const f of files) {
       const r = Recipe.fromData(
         parse(readFileSync(f, 'utf8')) as Record<string, unknown>,

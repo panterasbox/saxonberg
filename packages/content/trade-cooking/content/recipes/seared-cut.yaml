@@ -20,9 +20,9 @@ inputSlots:
   minGrade: fair
   kind: item
   count: 1
-toolCapabilities: ["pot"]
+toolCapabilities: ["pan"]
 outputTemplate: /stuff/thing/items/platter
-outputAppearance: a cut seared hard on the outside, barely rested
+outputAppearance: a hard-seared cut
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 500

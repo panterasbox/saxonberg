@@ -1,0 +1,13 @@
+# A baking sheet: what goes into the oven on it comes out of the oven on it.
+# ⭐ And the hand's way to a first loaf (food-and-drink R14): dough turned onto
+# the sheet, the sheet taken to the oven's heat, and the loaf turned out.
+extends: /trade/cooking/thing/kind/cookware
+data:
+  shortDescription: baking sheet
+  keywords: [sheet, tray, baking-sheet]
+  longDescription: |
+    A flat steel tray with its edges rolled over, dark in the middle and scratched all over by the peel. Flour has got into the corners and stayed there.
+  capabilities: [sheet]
+  category: baking-sheet
+  interiorCapacity: 3
+  mass: 1.1

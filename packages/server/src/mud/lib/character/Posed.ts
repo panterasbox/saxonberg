@@ -26,6 +26,14 @@ import type { CommandContributions } from '../../api/command';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { SubscriptionApi } from '../../api/subscription';
+import { SchedulerApi } from '../../api/scheduler';
+
+declare module '@saxonberg/types' {
+  interface AbortReasonRegistry {
+    /** The body stood, sat or lay down: told to an act that said it minds. */
+    'posture-changed': true;
+  }
+}
 
 /**
  * ⭐ **The posture → rest-base table** — how much a posture lets a body
@@ -233,7 +241,17 @@ export function PosedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public setPosture(value: string): void {
       // ⭐ Fires: a screen showing your posture (what you can reach, the
       // ways you can take, a low ceiling) re-reads it.
-      this.posture = SubscriptionApi.fireFieldChange(this, 'posture', this.posture, value);
+      const was = this.posture;
+      this.posture = SubscriptionApi.fireFieldChange(this, 'posture', was, value);
+      if (value !== was) this.endWhatNeededThePosture();
+    }
+
+    /** ⭐ An act that needed the body as it was (a meal, sitting) ends with it. */
+    private endWhatNeededThePosture(): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isEngaged(self)) return;
+      if (!self.getEngagements().some((e) => e.interruptibleBy.has('posture-changed'))) return;
+      SchedulerApi.cancelByPredicate(self, (e) => e.interruptibleBy.has('posture-changed'), 'posture-changed');
     }
 
     public getRestingOnPath(): string {

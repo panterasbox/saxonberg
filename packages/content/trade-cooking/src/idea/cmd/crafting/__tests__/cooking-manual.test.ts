@@ -17,6 +17,7 @@ import PlateController from '../PlateController';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -39,6 +40,8 @@ import {
   completeStep,
   makeLitOven,
   makeStock,
+  registerMaterial,
+  type BranchHarness,
 } from '@saxonberg/server/mud/platform/idea/cmd/crafting/__tests__/branch-fixtures';
 import {
   makeStuff,
@@ -58,6 +61,7 @@ async function executeAs(
 }
 
 let seq = 0;
+let harness: BranchHarness;
 let room: TestActor;
 let actor: TestActor;
 let pot: CookPot;
@@ -69,15 +73,15 @@ function makeDish(): CraftVessel {
   return d;
 }
 
-async function addIngredient(item: Stuff): Promise<void> {
+async function addIngredient(item: Stuff, amount?: string): Promise<void> {
   await executeAs(actor, () =>
-    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PourController()).execute({ source: ref(item, 'x'), target: ref(pot, 'pot') } as never, ctx$)))(makeContext(actor, room, `add ${item.getPresentation()}`)),
+    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PourController()).execute({ source: ref(item, 'x'), target: ref(pot, 'pot'), ...(amount ? { amount } : {}) } as never, ctx$)))(makeContext(actor, room, `add ${item.getPresentation()}`)),
   );
   await completeStep(3000);
 }
 
 beforeEach(async () => {
-  await standUpBranchHarness();
+  harness = await standUpBranchHarness();
   room = makeStuff(() => new TestActor());
   actor = makeStuffAtPath(() => new TestActor(), `/platform/agent/Avatar/cook-${seq++}`);
   ContainmentApi.move(actor, room);
@@ -124,6 +128,17 @@ describe('the by-hand cooking path', () => {
     expect(pot.getContributions()).toHaveLength(1);
   });
 
+  it('⭐ `--amount` measures a cup out of a sack, and the sack stays', async () => {
+    const sack = makeStock(VEG, 25);
+    ContainmentApi.move(sack, room);
+    const density = (StuffApi.findByTemplatePath<Material>(VEG) as unknown as Material).getDensity().rawValue() || 1000;
+    await addIngredient(sack, '0.5L');
+    const kg = (0.5 * density) / 1000;
+    expect(pot.getContributions()[0]!.massKg).toBeCloseTo(kg, 6);
+    expect(sack.isDestroyed()).toBe(false);
+    expect(sack.getMass().rawValue()).toBeCloseTo(25 - kg, 6);
+  });
+
   it('add/stir/heat/plate mints the stew at the authored portion', async () => {
     ContainmentApi.move(makeLitOven(), room); // 500 K ≥ the 373 K gate
     const dish = makeDish();
@@ -154,21 +169,20 @@ describe('the by-hand cooking path', () => {
     // (macros in = macros out). No per-dish material row exists.
     // ⭐ The record is by mass (ceramics re-plan R1-D1), and a banked item
     // weighs what it weighed going in (R1-D7): 1.2 kg of roots and 0.4 kg
-    // of meat. These fixtures author no density, so a serving is the
-    // dial's 0.25 kg — read against the 1.6 kg that went in, the label is
-    // 4.8 servings of roots (× 17000 carb) and 1.6 of meat (× 26000).
+    // of meat. A row's amounts are per kilogram, so the label over the 1.6 kg
+    // that went in is three parts roots (17000 carb) and one of meat (26000).
     const IN_KG = 1.6;
     expect(slot.getMaterialPath()).toBe(COOKED);
     const payload = slot.getPayload()!;
     expect(BlendIdentity.nameOf(payload, null)).toBe('Hearty Stew');
     expect(BlendIdentity.appearanceOf(payload, null)).toMatch(/thick brown stew/);
-    const amounts = BlendLabel.amountsOf(payload, null, IN_KG);
-    expect(amounts.carb).toBeCloseTo(17000 * 4.8, 6);
-    expect(amounts.protein).toBeCloseTo(26000 * 1.6, 6);
+    const amounts = new BlendLabel(payload, null).amounts(IN_KG);
+    expect(amounts.carb).toBeCloseTo(17000 * 0.75 * IN_KG, 6);
+    expect(amounts.protein).toBeCloseTo(26000 * 0.25 * IN_KG, 6);
     expect(payload.makeup?.map((e) => e.materialPath)).toEqual([VEG, MEAT]);
     expect(payload.makeup?.[0]?.fraction).toBeCloseTo(0.75, 9);
     expect(payload.makeup?.[1]?.fraction).toBeCloseTo(0.25, 9);
-    expect(BlendLabel.isEdible(payload, null)).toBe(true);
+    expect(new BlendLabel(payload, null).isEdible()).toBe(true);
     expect(slot.getAmount().rawValue()).toBeCloseTo(0.4, 9); // the portion
     // The stew's mark is its payload's (matter-model-overlaps D2).
     expect(payload.recipeId).toBe('hearty-stew');
@@ -200,11 +214,87 @@ describe('the by-hand cooking path', () => {
     expect(
       BlendIdentity.nameOf(slot.getPayload()!, slot.getMaterial()),
     ).toBe('cooked fare');
-    // One veg, one 0.25 kg serving (no density authored): its own label.
+    // All veg: a quarter kilogram of it holds a quarter of its row's figure.
     expect(
-      BlendLabel.amountsOf(slot.getPayload()!, slot.getMaterial(), 0.25),
-    ).toEqual({ carb: 17000 });
+      new BlendLabel(slot.getPayload()!, slot.getMaterial()).amounts(0.25),
+    ).toEqual({ carb: 17000 * 0.25 });
     expect(slot.getAmount().rawValue()).toBeGreaterThan(0);
     expect(slot.getPayload()?.recipeId).toBeUndefined();
+  });
+
+  /** Take the pot to the fire, and plate it. */
+  async function heat(): Promise<void> {
+    await executeAs(actor, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new HeatController()).execute({ target: ref(pot, 'pot') } as never, ctx$)))(makeContext(actor, room, 'heat pot')),
+    );
+    await completeStep(4000);
+  }
+  async function plate(): Promise<ReturnType<typeof BulkableApi.slotFor>> {
+    const dish = makeDish();
+    ContainmentApi.move(dish, room);
+    await executeAs(actor, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PlateController()).execute({ vessel: ref(pot, 'pot'), dish: ref(dish, 'dish') } as never, ctx$)))(makeContext(actor, room, 'plate pot into dish')),
+    );
+    await completeStep(2500);
+    return BulkableApi.slotFor(dish, undefined);
+  }
+  /** Teach the cookhouse one more recipe. */
+  async function recipe(row: Record<string, unknown>): Promise<void> {
+    harness.store.recipes!.push(row);
+    CraftingApi.recipes().invalidateCache();
+    await CraftingApi.recipes().warm();
+  }
+  const PLATED = { outputTemplate: '/stuff/thing/items/plated-dish', outputApplication: 'edible', outputPortionL: 0.4 };
+
+  it('⭐⭐ toppings tipped in by hand are the dish with its toppings, not leftovers (D22)', async () => {
+    registerMaterial('/stuff/idea/material/food/olive', 'olive', ['food', 'topping'], { edible: true });
+    await recipe({
+      recipeId: 'dressed-cut', name: 'Dressed Cut', keywords: ['dressed-cut'],
+      inputSlots: [
+        { slot: 'meat', category: 'meat', minGrade: 'fair', kind: 'item' },
+        { slot: 'topping', category: 'topping', minGrade: 'fair', kind: 'item', upTo: 2 },
+      ],
+      ...PLATED, outputAppearance: 'a dressed cut', requiresHeatK: 373,
+    });
+    ContainmentApi.move(makeLitOven(), room);
+    await addIngredient(makeStock(MEAT, 0.4));
+    const olive = makeStock('/stuff/idea/material/food/olive', 0.05);
+    olive.setShortDescription('black olive');
+    await addIngredient(olive);
+    await heat();
+    const dressed = await plate();
+    expect(dressed!.getPayload()).toMatchObject({
+      recipeId: 'dressed-cut',
+      choices: ['black olives'],
+      appearance: 'a dressed cut with black olives',
+    });
+    // And none is the plain dish.
+    await addIngredient(makeStock(MEAT, 0.4));
+    await heat();
+    expect((await plate())!.getPayload()).toMatchObject({ recipeId: 'dressed-cut', appearance: 'a dressed cut' });
+  });
+
+  it('⭐⭐ two stretches at the fire, with something added between them, is a staged dish (D25)', async () => {
+    await recipe({
+      recipeId: 'two-fires', name: 'Two Fires', keywords: ['two-fires'],
+      inputSlots: [
+        { slot: 'meat', category: 'meat', minGrade: 'fair', kind: 'item' },
+        { slot: 'root', category: 'vegetable', minGrade: 'fair', kind: 'item' },
+      ],
+      ...PLATED,
+      stages: [{ requiresHeatK: 450, holdS: 60 }, { requiresHeatK: 373, holdS: 3600 }],
+    });
+    ContainmentApi.move(makeLitOven(), room);
+    await addIngredient(makeStock(MEAT, 0.4));
+    await heat();
+    await addIngredient(makeStock(VEG, 0.4));
+    await heat();
+    expect(pot.getHeats().map((h) => h.after)).toEqual([1, 2]);
+    expect((await plate())!.getPayload()?.recipeId).toBe('two-fires');
+    // Once at the fire is not twice.
+    await addIngredient(makeStock(MEAT, 0.4));
+    await addIngredient(makeStock(VEG, 0.4));
+    await heat();
+    expect((await plate())!.getPayload()?.recipeId).toBeUndefined();
   });
 });

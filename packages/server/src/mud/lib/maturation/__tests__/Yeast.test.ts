@@ -56,7 +56,7 @@ function standFixtures(): void {
       m.setTags(tags);
       if (sugar > 0) {
         m.setNutrients(['water', 'sugar']);
-        m.setNutrientAmounts({ sugar });
+        m.setNutrientAmounts({ sugar: sugar * 1000 });
       }
       return m;
     }, path);

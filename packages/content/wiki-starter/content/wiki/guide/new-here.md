@@ -16,8 +16,8 @@ page and the four after it take about ten minutes and cover everything you need 
 
 ## Where you are {#where-you-are}
 
-The lounge is a room of mismatched armchairs, a sagging couch and a sign that says **BE NICE**. Other people arrive
-here too — some of them new, like you. Nothing in here can hurt you.
+The lounge is a room of rugs and floor cushions around one low brass table, with a sign that says **BE NICE**. Other
+people arrive here too — some of them new, like you. Nothing in here can hurt you.
 
 Two ways lead on from it, and both are choices:
 

@@ -1,0 +1,9 @@
+# A double handful of hop cones.
+extends: /trade/farming/thing/provision/kind/kitchen-herb
+data:
+  shortDescription: bag of hop cones
+  keywords: [hop, hops, cone, cones, bag, produce]
+  longDescription: |
+    Papery green cones as light as moths. Pull one apart and there is yellow dust at the root of every scale, and it sticks to your thumb for the rest of the day.
+  _materialPath: /trade/farming/idea/material/kitchen-herb/hops
+  mass: 0.05

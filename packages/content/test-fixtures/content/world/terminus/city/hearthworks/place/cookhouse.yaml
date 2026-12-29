@@ -46,6 +46,22 @@ data:
     # soot greys it and the room darkens (cleanliness D19).
     - /stuff/thing/fixture/window
     - /trade/cooking/thing/cook-pot
+    - /trade/cooking/thing/cookware/skillet
+    - /trade/cooking/thing/griddle
+    - /trade/cooking/thing/cookware/wok
+    - /trade/cooking/thing/cookware/baking-sheet
+    - /trade/cooking/thing/cookware/pie-tin
+    - /trade/cooking/thing/spit
+    - /trade/cooking/thing/cookware/kettle
+    - /trade/cooking/thing/kitchen-knife
+    # A crock to sour cabbage in.
+    - /trade/cooking/thing/pickling-crock
+    - /trade/cooking/thing/cookware/mortar
+    - /trade/cooking/thing/grill
+    - /trade/cooking/thing/steamer
+    # What jam and pickles are put up in.
+    - { template: /trade/cooking/thing/preserve-jar, count: 2 }
+    - /trade/cooking/thing/spice-jar
     # ⭐ The water butt is load-bearing, not scenery: a wet recipe declares
     # `medium: water` and must MATCH an input carrying the water tag, so a
     # cookhouse without a water source cannot boil a stew.

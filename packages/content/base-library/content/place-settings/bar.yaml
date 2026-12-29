@@ -1,0 +1,4 @@
+# What goes on a bar: a plate apiece, and what you were already drinking.
+order: 2
+perPlace:
+  - { piece: plate }

@@ -50,9 +50,12 @@ data:
           add: [{ module: /trade/ranching/body-modules/abomasum, as: [body.torso.abomasum], at: body.torso }]
           scale: { body.head: 1.6, body.leg.frontLeft: 1.25, body.leg.frontRight: 1.25, body.leg.rearLeft: 1.25, body.leg.rearRight: 1.25 }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
-  # A cloven hoof at the end of each leg: an ox is shod in two halves.
+  # ⭐ Horned, both sexes, as cattle are that nobody has bred otherwise
+  # (food-and-drink W11): the horn a bow is tipped with came off one of these.
   body:
     add:
+      - { module: /species-and-names/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      # A cloven hoof at the end of each leg: an ox is shod in two halves.
       - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
       - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
       - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }

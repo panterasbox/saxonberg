@@ -18,6 +18,7 @@ enactment:
     - docs/subsystems/spoilage.md § What cooking does to it
 departs:
   - Growth above the water floor is a straight-line ramp in water activity, not the square-root model real microbiology uses.
+  - The acid term is a straight-line ramp, and one floor serves every bacterium and one share every mold and yeast.
   - Freezing and killing happen at two temperatures that are the same for every food.
 articles:
   - id: "1"
@@ -25,7 +26,8 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          The microbes in a food grow at μ = μ_max · f_T · f_aw per game hour,
+          The microbes in a food grow at μ = μ_max · f_T · f_aw · f_pH per game
+          hour,
           with μ_max = {freshness.muMaxPerHour} per game hour and f_T =
           exp(−(Eₐ / R) · (1/T − 1/T_ref)), where Eₐ is the food's material's
           activation energy in J/mol, R = 8.314 J/(mol·K), T the food's own
@@ -58,6 +60,18 @@ articles:
           and is not killed by heat; only light-strike/1.3 raises its load.
         enforcement: wall
         deliberation: [MaterialApi.spoilageGrowthRate returns 0 for an inert material before the kill branch]
+      - id: "1.5"
+        text: >-
+          Acid slows growth. The acid term is f_pH = (pH − {freshness.phFloor})
+          / ({freshness.phFull} − {freshness.phFloor}): 1 at pH
+          {freshness.phFull} or above, and falling in a straight line toward the
+          floor. Molds and yeasts do not mind acid, so f_pH is never less than
+          {freshness.moldShare}. The pH of a food made of parts is the mean of
+          theirs, each counted by its weight and by how strongly it holds its
+          own pH: a strong acid counts for much, plain water for almost nothing.
+        enforcement: wall
+        cites: [microbial-spoilage/S.9, no-spontaneous-contamination/2.2]
+        deliberation: [MaterialApi.spoilageGrowthRate; MaterialApi.acidTerm; BlendLabel.ph]
   - id: "2"
     title: Cold and heat
     provisions:
@@ -109,3 +123,4 @@ articles:
       - { id: S.6, text: "The kill temperature {freshness.killK} K; the kill rate there {freshness.killRatePerHour} per game hour; its activation energy {freshness.killActivationEnergy} J/mol.", parameter: { key: [freshness.killK, freshness.killRatePerHour, freshness.killActivationEnergy], value: [333, 6, 200000], range: [[323, 343], [3, 12], [150000, 300000]], setBy: the Prime Minister } }
       - { id: S.7, text: "The default hold: {thermal.dose.defaultHoldS} game seconds.", parameter: { key: thermal.dose.defaultHoldS, value: 1200, range: [600, 2400], setBy: the Prime Minister } }
       - { id: S.8, text: "The dose onset {freshness.dose.onsetLoad} of capacity; the dose scale {freshness.dose.scaleMg} mg.", parameter: { key: [freshness.dose.onsetLoad, freshness.dose.scaleMg], value: [0.3, 900], range: [[0.15, 0.6], [450, 1800]], setBy: the Prime Minister } }
+      - { id: S.9, text: "The acid floor: pH {freshness.phFloor}. Acid slows nothing at pH {freshness.phFull} or above. The mold and yeast share: {freshness.moldShare}.", parameter: { key: [freshness.phFloor, freshness.phFull, freshness.moldShare], value: [4.2, 6, 0.05], range: [[3.8, 4.6], [5.5, 6.5], [0.02, 0.15]], setBy: the Prime Minister } }

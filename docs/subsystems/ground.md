@@ -296,6 +296,18 @@ protocol, never shapes.
 - Getting out is bare `stand` (posture.md); going in deliberately is bare
   `swim` (locomotion.md).
 
+## ⭐ A floor laid to live on (food-and-drink W18)
+
+A `CushionedFloor` (`platform/thing/CushionedFloor.ts`) is a floor under rugs and cushions, and the lounge's is the first:
+
+- **What you see and sit on is the cushions**: the ground's own sentence is masked (as deep snow masks it), and `sit` says *You sit
+  down on the cushions.* The host says so through `acceptPosture` (`on`, [posture.md](./posture.md)), by its own name.
+- **It takes no soil** (`takesSoil()` answers no), so crumbs, mud and feet leave nothing. It is dirt that sheds:
+  a thing dropped there is a thing, and lies where it fell. Spilled liquid still pools.
+- **`restQuality: 1.4`** on the row (`Postured`'s own, any floor's): ⭐ a body lying on NOTHING reads the room's floor
+  (`Vitals.restRead`), so somebody who signed out on their feet has slept on it. A floor that rests as the
+  ground does (1.0, every other row) is read as the ground always was, dirt and all.
+
 ## Seams left open
 
 - **`dig` reads the floor** — `getGroundKind()`, `isOnGrade()`, and
@@ -332,7 +344,8 @@ completeWork(by, tool, token): Promise<WorkResult>          // once, at completi
 ```
 
 `Splittable` earned a protocol mixin (`SplittableMixin`, `lib/ground/Splittable.ts`,
-three hosts in three packs — controllers-are-io D8a) and `split` asks
+a hive and a quarried block — controllers-are-io D8a; a cheese wheel was the third until
+food-and-drink moved it to `cut`) and `split` asks
 `MixinApi.isSplittable`; `Diggable` has one host and stays a shape that the
 quarry pack's `OpenWorkingMixin` speaks (`dig.yaml` stays `requires: any`;
 the controller narrows on that mixin by name). **Two phases, not one**, because a swing is an engagement and a

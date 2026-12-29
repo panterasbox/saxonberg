@@ -1,0 +1,10 @@
+# A crate of white grapes, for the white crush.
+extends: /trade/farming/thing/crate/crate
+data:
+  censusKey: produce:white-grape
+  shortDescription: crate of white grapes
+  keywords: [grapes, crate, grape, white, produce, "crate of white grapes"]
+  longDescription: A slatted wooden crate of green-gold wine grapes, packed tight.
+  materialTags: [produce, white-grape]
+  props:
+    - { template: /trade/farming/thing/provision/white-grape, count: 6 }

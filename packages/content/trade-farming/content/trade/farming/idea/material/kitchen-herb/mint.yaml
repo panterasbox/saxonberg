@@ -1,0 +1,15 @@
+# Mint — produce's food material; tag `mint` is the recipe category (a garnish slot, a press's item slot, the par sheet).
+extends: /trade/farming/idea/material/kind/kitchen-herb
+data:
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/mint, strength: 1000 }]
+  name: mint
+  keywords: [mint]
+  appearance: "a sprig of fresh mint"
+  tastes: [{ type: bitter, amount: 0.02 }]
+  # Menthol, g/kg of the leaf.
+  sensations: [{ type: /base-library/sensations/cool, amount: 0.15 }]
+  # mg per kg — real figures; the `vitamin-c` tag fills the body's store.
+  nutrients: ["water", "sugar", "vitamin-c"]
+  nutrientAmounts: {water: 790000, sugar: 20000, vitamin-c: 310, fibre: 80000}
+  tags: ["solid", "food", "produce", "mint", "herb"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata, tissueType: leaf }

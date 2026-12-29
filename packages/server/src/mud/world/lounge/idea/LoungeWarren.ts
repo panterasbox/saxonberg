@@ -31,6 +31,7 @@ import type { Containable } from '../../../lib/spatial/Containable';
 import type { Exitable } from '../../../lib/boundary/Exitable';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
+import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
@@ -212,6 +213,23 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
     }
     (m as unknown as { setCoordinates?(v: [number, number, number]): void })
       .setCoordinates?.(cell);
+  }
+
+  /**
+   * ⭐ A doorway eases shut on a room and on nothing else: whatever is loose in
+   * it goes to the host first, as the people do, and so does Stew, who may be
+   * standing in it with a pie. Only what every lounge room is born with (its
+   * table, its floor) goes with the room.
+   */
+  protected override reapMember(m: MemberStuff): void {
+    const host = this.getCurrentHost();
+    if (host && host !== m && this.hasMember(m)) {
+      for (const thing of [...m.getContents()]) {
+        if (MixinApi.isHasInteractive(thing) || thing.isFixedInPlace()) continue;
+        ContainmentApi.move(thing, host);
+      }
+    }
+    super.reapMember(m);
   }
 
   /**

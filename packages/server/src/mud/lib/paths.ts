@@ -108,6 +108,13 @@ export const TemplatePaths = {
   folderZone: "/platform/idea/zone/FolderZone",
   rootBiome: "/stuff/idea/biome/universe",
   aetherImplant: "/stuff/thing/AetherImplant",
+  // The two bases a mixture with no substance of its own is made under: a
+  // drink and a plate. What it really is rides its payload (`BlendLabel`).
+  genericBlend: "/platform/idea/material/blend",
+  genericCooked: "/platform/idea/material/cooked",
+  tasteModality: "/platform/idea/modalities/taste",
+  // What a cure is packed in, and what a cured piece brings to a dish.
+  salt: "/stuff/idea/material/mineral/salt",
   // The one species every shade is (aether-devices): tuned by nature.
   shadeSpecies: "/stuff/idea/species/shade",
 
@@ -186,6 +193,9 @@ export const TemplatePaths = {
   thermalHyperthermia: "/platform/idea/Condition/thermal/hyperthermia",
   thermalTorpor: "/platform/idea/Condition/thermal/torpor",
   thermalSluggish: "/platform/idea/Condition/thermal/sluggish",
+
+  /** A tongue burnt on food eaten too hot (food-and-drink G9). */
+  metabolismBurntTongue: "/platform/idea/Condition/metabolism/burnt-tongue",
 
   // Respiration anoxia condition — the affliction the drain accrues
   // dwell-time on toward the death seam (asphyxiation: drowning/vacuum).

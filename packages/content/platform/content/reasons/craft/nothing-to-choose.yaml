@@ -1,0 +1,6 @@
+# `cook custard with cherries`: the recipe leaves nothing to the cook
+# (food-and-drink D21).
+facts:
+  dish: text
+says: "There's nothing to choose in {{ dish }}."
+topic: act.deed

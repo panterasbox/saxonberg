@@ -31,4 +31,6 @@ data:
   # not the fridge) is stamped ruined and `transfuse` refuses it. Blood banks
   # at 1–6 °C, which is why it belongs in the FRIDGE, not the freezer.
   ruinedByFreezing: true
-  tags: ["tissue", "blood", "liquid", "organic"]
+  # ⚠ Not tagged `blood`: that is the kitchen's word (`food/meat/blood`), and a
+  # recipe that asks for it must never be handed somebody's unit.
+  tags: ["tissue", "liquid", "organic"]

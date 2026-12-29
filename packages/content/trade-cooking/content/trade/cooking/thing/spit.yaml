@@ -1,0 +1,10 @@
+# A spit: meat turned before the fire, with nothing under it but the drip.
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: roasting spit
+  keywords: [spit, rod, roasting]
+  longDescription: |
+    An iron rod as long as an arm, flattened to a point at one end and cranked at the other, with two sliding forks to hold the joint still.
+  capabilities: [spit]
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 1.6

@@ -29,6 +29,7 @@ import Material from "../../material/Material";
 import Water from "../../../platform/idea/material/Water";
 import Icebox from "../../../platform/thing/Icebox";
 import { ThermalMixin } from "../Thermal";
+import { ContainerMixin } from "../../spatial/Container";
 import { MeltableMixin } from "../Meltable";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -49,6 +50,8 @@ class ThermalThing extends ThermalMixin(Good) {
   static _mixinName = "CoolboxThermalThing";
 }
 class TestRoom extends Place {}
+/** No air of its own, and nothing thermal about it. */
+class Basket extends ContainerMixin(Good) {}
 
 let clockS = 0;
 
@@ -356,5 +359,43 @@ describe("CoolboxMixin — the interior follows the coldest thing in it", () => 
     box.setOpen(true);
     await box.restamp();
     expect(box.getContentsTemperature().rawValue()).toBeGreaterThan(283);
+  });
+
+  it("⭐⭐ moving the lid settles what is inside under the air it had, and not the air it is about to have", async () => {
+    const r = room(293);
+    const box = icebox(293);
+    await ContainmentApi.move(box, r);
+    const ice = block(268);
+    const meat = food(293);
+    await ContainmentApi.move(ice, box);
+    await ContainmentApi.move(meat, box);
+    box.setOpen(true);
+    await meat.restamp();
+    // An afternoon with the lid up, and nobody looks at the meat.
+    clockS += 4 * 3600;
+    box.close();
+    await meat.restamp();
+    expect(meat.getTemperature().rawValue()).toBeGreaterThan(290);
+    // A night with it shut, and it is opened: the night was cold.
+    clockS += 8 * 3600;
+    box.open();
+    expect(meat.getTemperature().rawValue()).toBeLessThan(275);
+  });
+
+  it("⭐⭐ a thing in a basket in the box is in the box", async () => {
+    const r = room(293);
+    const box = icebox(293);
+    await ContainmentApi.move(box, r);
+    await ContainmentApi.move(block(268), box);
+    const basket = makeStuff(() => new Basket());
+    const meat = food(293);
+    await ContainmentApi.move(meat, basket);
+    box.setOpen(true);
+    await ContainmentApi.move(basket, box);
+    box.close();
+    await meat.restamp();
+    clockS += 8 * 3600;
+    box.open();
+    expect(meat.getTemperature().rawValue()).toBeLessThan(275);
   });
 });

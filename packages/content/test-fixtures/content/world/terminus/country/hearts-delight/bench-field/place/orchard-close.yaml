@@ -84,4 +84,5 @@ data:
     - { template: /trade/farming/thing/plant/cherry, as: cherry-north }
     - { template: /trade/farming/thing/plant/cherry, as: cherry-middle }
     - { template: /trade/farming/thing/plant/cherry, as: cherry-south }
+    - /world/terminus/country/hearts-delight/bench-field/thing/wall-bed
     - /world/terminus/country/hearts-delight/thing/close-trough

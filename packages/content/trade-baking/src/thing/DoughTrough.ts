@@ -66,6 +66,11 @@ export default class DoughTrough extends KneadVesselMixin(ManualBuildMixin(Vat))
     this.setInteriorCapacity(Quantity.of(20, 'L'));
   }
 
+  /** A trough being filled is not empty: what has gone in says so itself. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return !this.isBuildEmpty() || super.holdsMoreThanPour(viewer);
+  }
+
   /**
    * ⭐⭐ **A knead in a trough is a mix method AND the build's terminal.**
    *
@@ -99,7 +104,8 @@ export default class DoughTrough extends KneadVesselMixin(ManualBuildMixin(Vat))
         });
         if (!outcome.ok) return { ok: false, reason: 'not-a-dough' };
         this.clearBuild();
-        return { ok: true, facts: { kind: 'dough' } };
+        const learned = outcome.learned === true ? await CraftingApi.lookupRecipe(outcome.recipeId) : null;
+        return { ok: true, facts: { kind: 'dough', learned } };
       },
     };
   }

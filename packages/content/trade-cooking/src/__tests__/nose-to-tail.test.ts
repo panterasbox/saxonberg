@@ -20,7 +20,8 @@ import YAML from 'yaml';
 
 interface Slot {
   slot: string;
-  category: string;
+  category?: string;
+  oneOf?: string[];
   kind?: string;
   count?: number;
   measureL?: number;
@@ -50,7 +51,7 @@ function row(rel: string): { data: Record<string, unknown> } {
   };
 }
 
-const cats = (r: RecipeRow): string[] => r.inputSlots.map((s) => s.category);
+const cats = (r: RecipeRow): string[] => r.inputSlots.map((s) => s.category ?? s.oneOf![0]!);
 
 describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   it('a casing is scraped from OFFAL and water', () => {
@@ -60,9 +61,9 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
     expect(r.outputTemplate).toBe('/trade/cooking/thing/provision/casing');
   });
 
-  it('⭐⭐⭐ a sausage asks for MEAT, FAT and a CASING — and nothing else', () => {
+  it('⭐⭐⭐ a sausage asks for MEAT, FAT, SALT and a CASING — and nothing else', () => {
     const r = recipe('sausage');
-    expect(cats(r).sort()).toEqual(['casing', 'fat', 'meat']);
+    expect(cats(r).sort()).toEqual(['casing', 'fat', 'meat', 'salt']);
   });
 
   it('⚠⚠ and the sausage does NOT ask for offal — the dog loaf is safe', () => {
@@ -84,10 +85,22 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
 });
 
 describe('⭐ blood → pudding, if you came prepared', () => {
-  it('a pudding asks for BLOOD, fat, grain and a casing', () => {
+  it('a pudding asks for BLOOD, fat, meal and a casing, and water to simmer in', () => {
     expect(cats(recipe('black-pudding')).sort()).toEqual(
-      ['blood', 'casing', 'fat', 'grain'].sort(),
+      ['blood', 'casing', 'fat', 'oatmeal', 'water'].sort(),
     );
+  });
+
+  it('⭐ the casing keeps the water out: nearly all of it goes back', () => {
+    const water = recipe('black-pudding').inputSlots.find((s) => s.category === 'water')!;
+    expect((water as { returns?: number }).returns).toBeGreaterThan(0.9);
+  });
+
+  it('⚠ what a ward keeps in its fridge is not what a pudding asks for', () => {
+    const unit = row('../../../base-library/content/stuff/idea/material/tissue/blood.yaml');
+    const caught = row('../../../base-library/content/stuff/idea/material/food/meat/blood.yaml');
+    expect(unit.data.tags).not.toContain('blood');
+    expect(caught.data.tags).toContain('blood');
   });
 
   it('⭐⭐ and it is a long WET cook, so the cooking law applies to it', () => {

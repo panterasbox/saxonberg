@@ -78,10 +78,7 @@ export async function hydrate<T extends Stuff>(path: string): Promise<T> {
   // the setter reads from the store, and since the material decomposition
   // every dairy row's kind composes Odor (a ConsumableMaterial row's smell
   // used to be dropped silently). The smell is the senses suite's to prove.
-  // Nor is butter's `latentHeatOfFusion` (idea-rows F2): its `J/kg`
-  // marshaller is not among the v1 units this harness installs, and no
-  // dairy test here sets or melts butter.
-  const { composition: _c, electricalConductivity: _e, smells: _s, burning: _b, latentHeatOfFusion: _l, ...data } = row.data;
+  const { composition: _c, electricalConductivity: _e, smells: _s, burning: _b, ...data } = row.data;
   await makeStuff(() => new TemplateApplier()).apply(s, data, { mode: 'mint' });
   return s;
 }

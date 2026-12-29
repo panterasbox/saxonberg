@@ -1,0 +1,9 @@
+# ⭐ The GARDEN CROP kind — what a kitchen gardener grows a plant at a time in a
+# bed or a pot, and picks or pulls by hand (food-and-drink W10).
+#
+# ABSTRACT: a kind, not a plant — every member row extends it and nothing
+# stands it up. A member that feeds harder or lighter states its own draw.
+abstract: true
+extends: /trade/farming/thing/plant/kind/plant
+data:
+  nutrientDraw: 12

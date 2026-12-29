@@ -1,0 +1,19 @@
+# Cola, four liters: cinnamon, vanilla and two limes, and a spoon of blackstrap that is
+# there for the color. ⭐ 120 grams of sugar in a liter, and the lime is why you do not
+# notice.
+name: Bottled cola
+keywords: [bottle-cola, "bottled cola"]
+discipline: fermenting
+difficulty: easy
+inputSlots:
+- { slot: water, category: water, minGrade: poor, measureL: 3.64 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.3 }
+- { slot: color, category: blackstrap, minGrade: poor, measureL: 0.04 }
+- { slot: spice, category: cinnamon, minGrade: poor, kind: item, count: 1 }
+- { slot: pod, category: vanilla, minGrade: poor, kind: item, count: 1 }
+- { slot: citrus, category: lime, minGrade: poor, kind: item, count: 2 }
+- { slot: barm, category: ale-lees, minGrade: poor, measureL: 0.02 }
+outputApplication: bulk
+outputTemplate: /trade/bottling/thing/pressure-bottle
+outputMaterial: /trade/bottling/idea/material/flat-cola
+outputAppearance: dark sweet water with a spoon of barm in it

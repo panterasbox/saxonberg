@@ -82,14 +82,14 @@ suite('1 — arrive and look for work', () => {
     // ⚠ Staged too: a line his supplier can fill. A line the supplier's
     // counter sells nothing of is never posted (nobody could buy it there),
     // and the cash-and-carry sells malt and grist, not the vegetables and
-    // stew meat on his own sheet. By COUNT: the row's sacks hold no grist
-    // (it states no amount), so a line by weight finds nothing to buy.
+    // stew meat on his own sheet. By COUNT, as a cook thinks of
+    // sacks.
     await stage(HEARTHWORKS, 'setParLine', {
       category: 'sack',
       unit: 'count',
       level: 6,
       supplier: '/world/terminus/city/counting-houses/distributor/idea/business',
-      exemplar: '/trade/milling/thing/grist-sack',
+      exemplar: '/trade/distribution/thing/grist-sack',
     });
     const found = await until(async () => (await boardIds(hall)).size > 0, 240_000);
     // Why not, if not: what he does when asked, and every gig open anywhere.

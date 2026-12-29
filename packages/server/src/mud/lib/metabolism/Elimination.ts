@@ -52,6 +52,7 @@ import type { ActPlan, ActRefusal } from '../craft/ActPlan';
 import type { CommandContributions } from '../../api/command';
 import type { VitalEffect } from '../../platform/idea/Condition';
 import { METABOLIC_DEFAULTS, type MetabolicMixin } from './Metabolic';
+import { BlendLabel } from './BlendLabel';
 import { Quantity } from '../quantity';
 import { CarriedLoads, type CarriedLoad } from '../cleanliness/CarriedLoads';
 import type { Soilable } from '../cleanliness/Soilable';
@@ -484,8 +485,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       litres: number,
       payload: BulkPayload | null = null,
       hostKg?: number,
+      share?: number,
     ): void {
-      super.routeIntake(material, litres, payload, hostKg);
+      super.routeIntake(material, litres, payload, hostKg, share);
       if (!this.producesWaste()) return;
       const kg = (litres * material.getDensity().rawValue()) / 1000;
       if (!(kg > 0)) return;
@@ -494,12 +496,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
 
     /** The residue share of a mouthful: its parts' by mass, or its material's. */
     private residueShareOf(material: Material, payload: BulkPayload | null): number {
-      const makeup = payload?.makeup ?? [];
-      if (makeup.length === 0) return this.residueShare(material);
       let share = 0;
-      for (const part of makeup) {
-        const m = MaterialApi.materials().peek(part.materialPath);
-        if (m) share += part.fraction * this.residueShare(m);
+      for (const part of new BlendLabel(payload, material).parts()) {
+        share += part.fraction * this.residueShare(part.material);
       }
       return Math.max(0, Math.min(1, share));
     }
@@ -515,6 +514,11 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       if (Object.keys(amounts).length === 0) return 0;
       let digested = 0;
       for (const tag of DIGESTED_TAGS) digested += amounts[tag] ?? 0;
+      // What is alcohol is burned, not passed: its dose is grams a serving.
+      if (MixinApi.hasToxicity(material)) {
+        const grams = material.getToxicity().find((t) => t.type === 'alcohol')?.amount ?? 0;
+        digested += (grams * 1000) / material.servingKgOf();
+      }
       return Math.max(0, Math.min(1, 1 - digested / MG_PER_KG));
     }
 

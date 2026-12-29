@@ -1,0 +1,11 @@
+# A kitchen knife: the one that cuts everything. The boning knife and the
+# cleaver are the butcher's.
+extends: /stuff/thing/kind/edge-tool
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: kitchen knife
+  keywords: [knife, kitchen-knife, blade]
+  longDescription: |
+    A broad plain blade, deep at the heel, with a pearwood handle worn to one hand's grip. The edge has been put back on it more times than anyone has counted.
+  _materialPath: /stuff/idea/material/alloy/steel
+  mass: 0.2

@@ -53,8 +53,8 @@ const DEFAULT_SCHEMA_PATH = join(
  * lowercase (the MQL lexer lowercases barewords); singular and plural
  * forms both map.
  *
- * v1 covers the bulk liquid-volume units only. New measurable units add
- * their tokens here as natural-language authoring/play surfaces appear.
+ * What is poured by volume and what is eaten or seasoned with by weight. New
+ * measurable units add their tokens here as play surfaces appear.
  */
 const UNIT_TOKENS: ReadonlyMap<string, Unit> = new Map<string, Unit>([
   ['l', 'L'],
@@ -69,6 +69,12 @@ const UNIT_TOKENS: ReadonlyMap<string, Unit> = new Map<string, Unit>([
   ['millilitres', 'mL'],
   ['cup', 'cup'],
   ['cups', 'cup'],
+  ['g', 'g'],
+  ['gram', 'g'],
+  ['grams', 'g'],
+  ['kg', 'kg'],
+  ['kilogram', 'kg'],
+  ['kilograms', 'kg'],
 ]);
 
 let _validator: ValidateFunction | null = null;
@@ -155,6 +161,15 @@ export class QuantityLogic extends ApiLogic {
   @CallSecurity(QuantityApiCallers)
   public isUnitToken(token: string): boolean {
     return UNIT_TOKENS.has(token.toLowerCase());
+  }
+
+  /** See {@link QuantityApi.measureOf}. */
+  @CallSecurity(QuantityApiCallers)
+  public measureOf(text: string): Quantity<Unit> | null {
+    const m = /^([0-9]*\.?[0-9]+)\s*([a-zA-Z]+)$/.exec(text.trim());
+    const unit = m ? (UNIT_TOKENS.get(m[2]!.toLowerCase()) ?? null) : null;
+    const n = Number(m?.[1]);
+    return unit !== null && n > 0 ? Quantity.of(n, unit) : null;
   }
 
   /** See {@link QuantityApi.loadTagTables}. */

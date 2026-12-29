@@ -174,9 +174,9 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     expect(tags('/stuff/idea/material/food/meat/offal')).toContain('offal');
   });
 
-  it('⭐ and bone meal, bran and a cooking fat — four inputs, three chains', () => {
+  it('⭐ and beans, bran and a cooking fat: the horse-bread it is named for, and all of it food', () => {
     const cats = (loaf.inputSlots ?? []).map((s) => s.category).sort();
-    expect(cats).toEqual(['bone-meal', 'bran', 'cooking-fat', 'offal']);
+    expect(cats).toEqual(['beans', 'bran', 'cooking-fat', 'offal']);
   });
 
   it('⭐⭐ the fat slot is `cooking-fat`, so the chandler is a COMPETITOR', () => {

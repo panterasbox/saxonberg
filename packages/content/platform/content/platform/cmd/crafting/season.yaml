@@ -1,0 +1,65 @@
+# ⭐ `season <food> with <seasoning>, <seasoning>…` (food-and-drink D32): a pinch of salt in
+# somebody's stew. Innate: every person has it, anywhere.
+# ⚠ Both are OPTIONAL so the answer to their absence is ours to say: a required
+# arg with no default fails in silence. Each name keeps everything that answers
+# to it, so that a sack and a crust of salt side by side are both simply salt.
+verbs: [season]
+category: crafting
+controller: /platform/idea/cmd/crafting/SeasonController
+description: "Add a pinch of salt, a splash of vinegar, a spoonful of honey to food"
+help: |
+  `season <food> with <seasoning>` puts a little of it in: `season stew with
+  salt`. How much is a hand's measure and the seasoning's own: a **pinch** of
+  salt, a **splash** of vinegar or oil, a **spoonful** of sugar or honey. Do
+  it again for more, or say how many: `season stew with 3 pinches of salt`.
+  Name another hand's measure and you still get its own: three splashes of
+  salt are three pinches. `--amount` weighs or measures it instead: `season
+  stew with salt --amount 5g`.
+
+  Several at once go by commas or *and*: `season stew with salt and pepper`.
+  Quote a name with a space in it: `season stew with "sea salt", pepper`.
+  Each takes its own count, and `--amount` is how much of each that has none.
+  If one of them is not to be had, none goes in.
+
+  Any food in reach: a bowl, a pot still on the fire, a loaf, one slice of a
+  pizza or the whole of it. What you put in is cooked with the rest if the
+  food goes on cooking.
+
+  `taste` as you go. Nothing tells you when you have added enough, and
+  nothing takes it out again. It is still the dish of whoever cooked it.
+examples:
+  - cmd: season stew with salt
+    note: A pinch goes in
+  - cmd: season soup with vinegar
+    note: A splash, for sharpness
+  - cmd: season stew with 3 pinches of salt and pepper
+    note: Three of the salt, one of the pepper
+  - cmd: season stew with salt --amount 5g
+    note: Weighed
+options:
+  amount:
+    type: string
+    description: "How much of each — `5g`, `10ml`"
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresEmbodied
+args:
+  - name: food
+    type: object
+    required: false
+    scope: "~reachable"
+    # The model says what can be seasoned: *You can't season a stool.*
+    requires: any
+    validators:
+      - /lib/command/validators/canReach
+  - name: seasoning
+    type: objects
+    multiple: true
+    # How a hand counts (`PINCH_WORDS`): *3 pinches of salt* is three of the salt.
+    measures: [pinch, spoonful, splash]
+    required: false
+    prepositionRequired: true
+    prepositions: [with]
+    scope: ["~reachable"]
+    requires: any

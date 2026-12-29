@@ -1,0 +1,9 @@
+# Chili's heat: capsaicin and its kin, g/kg. Everybody tires of it at a
+# different strength, and a mouth that eats it often feels it less.
+threshold: 0.001
+habituates: true
+liking: { peak: 0.8, width: 0.9, valence: 1 }
+words:
+  - [3, faintly spicy]
+  - [10, clearly spicy]
+  - [30, hot enough to make your eyes water]

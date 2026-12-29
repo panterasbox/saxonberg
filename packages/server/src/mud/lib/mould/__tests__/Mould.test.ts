@@ -17,6 +17,7 @@ import Provision from '../../../platform/thing/Provision';
 import Place from '../../stuff/Place';
 import Floor from '../../../platform/thing/Floor';
 import Syrup from '../../../platform/idea/material/Syrup';
+import Water from '../../../platform/idea/material/Water';
 import { MouldMixin } from '../Mould';
 import { DurableMixin } from '../../material/Durable';
 import { CraftedMixin } from '../../craft/Crafted';
@@ -95,11 +96,11 @@ const MILK = '/stuff/idea/material/_mould/milk';
 
 let cloned: string[] = [];
 
-function material(path: string, setup: (m: Syrup) => void): Syrup {
+function material(path: string, setup: (m: Syrup) => void, make: () => Syrup = () => new Syrup()): Syrup {
   const found = StuffApi.findByTemplatePath<Syrup>(path);
   if (found) return found;
   return makeStuffAtPath(() => {
-    const m = new Syrup();
+    const m = make();
     m.setName(path.split('/').pop()!);
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));
@@ -114,7 +115,8 @@ function water(): Syrup {
     (m as unknown as { latentHeatOfFusion: Quantity<'J/kg'> }).latentHeatOfFusion =
       Quantity.of(334_000, 'J/kg');
     m.castTemplate = LUMP;
-  });
+    // A water, which sets beside a vessel that holds no things; a drink would stay in it.
+  }, () => new Water() as unknown as Syrup);
 }
 function cheese(): Syrup {
   return material(CHEESE, () => {});

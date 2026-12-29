@@ -43,6 +43,8 @@ data:
   diet: omnivore
   # ⭐ Adult liveweight in kg. A grown sow; a fattened barrow goes heavier.
   adultMass: 120
+  # ⭐ How it is fed: out of a trough, on what is left over (food-and-drink W11).
+  feedingStyle: [trough, ground]
   ageCurve: { weanedAt: 20, matureAt: 130, agedAt: 900, senescentAt: 1300 }
   breeding: { daylightFrom: 0, daylightTo: 1, gestationDays: 38, litter: 8 }
   # ⭐ The season, on the body (organism-biology D9): a mature female in

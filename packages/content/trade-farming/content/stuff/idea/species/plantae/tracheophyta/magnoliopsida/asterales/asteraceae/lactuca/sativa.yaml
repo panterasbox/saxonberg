@@ -1,0 +1,8 @@
+# Lettuce, a daisy eaten before it remembers it is one. It bleeds a bitter
+# milk when cut, more of it as the weather warms.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca
+  binomial: Lactuca sativa
+  commonNames: [lettuce]
+  lifespanMax: 1

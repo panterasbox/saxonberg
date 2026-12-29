@@ -1,0 +1,9 @@
+# A quill of cinnamon bark, a hand long.
+extends: /trade/farming/thing/provision/kind/spice
+data:
+  shortDescription: cinnamon stick
+  keywords: [cinnamon, stick, quill, bark, spice, "cinnamon stick"]
+  longDescription: |
+    Bark rolled into bark rolled into bark, light as a cigar and sweet through the paper. It splinters if you look at it hard.
+  _materialPath: /trade/farming/idea/material/spice/cinnamon
+  mass: 0.02

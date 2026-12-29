@@ -1,16 +1,13 @@
 # Barley grain — ⭐ what `malt.yaml` has been made from all along, with
 # nothing behind it until now.
-extends: /stuff/idea/material/kind/cereal
+extends: /stuff/idea/material/kind/grain
 data:
   name: barley grain
   keywords: [corn, barley, grain]
   appearance: pale gold, plump and hulled
   density: 620
-  specificHeat: 1900
-  thermalConductivity: 0.16
   waterAbsorptionCapacity: 14
   hardness: 20
-  toughness: 2
   # ⭐ The protein is what the nitrogen ledger reads: crude protein is
   # nitrogen × 6.25, so a crop carrying this off the field is a crop
   # carrying that much nitrogen off it. Feed value and fertility are the
@@ -25,3 +22,4 @@ data:
   # tagged for the brewhouse. The purpose tag stays: it is still true, and
   # something may yet want to ask for it.
   tags: ["food", "grain", "cereal", "barley", "brewing", "feed"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

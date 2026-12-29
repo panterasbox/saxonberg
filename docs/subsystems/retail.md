@@ -218,6 +218,12 @@ map (`prices: Record<offerKey, minorUnits>` + `priceFor` / `setPrice` /
 an offer key *means* stays the consumer's concern (a recipe id for the
 bar's `Menu`, an item template path for the store's `Stock`).
 
+`fare()` is what a board sells that a person could eat or drink: a counter's
+food, one of each line, and a menu's priced dishes (a work board's unpriced
+lines and a flight are none). An NPC deciding on supper asks it
+([behavior.md](./behavior.md)); a reader of the menu is `offerings`, which marks
+each recipe known-of.
+
 ## ⭐⭐ The kernel/pack line
 
 > **The kernel provides businesses, corporations, money, an economy. A
@@ -402,6 +408,9 @@ settles:
   broke line, never a sale in coin;
 - `skin.sale` (*The register rings.*) is prepended to the buyer's sale line
   when the row writes one.
+
+⭐ A trade-only shop that sells a person one thing has a second counter for it: the grocer's rail by the door, with the
+waterskins on it, an ordinary `Stock` of the same house (food-and-drink W18).
 
 A row with `tradeOnly: true` and no `skin.tradeOnly` is a `ContentError`
 (`requireTradeLine`, asked at `Stock.onCreate` and at every sale) — never a

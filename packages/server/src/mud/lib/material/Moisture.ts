@@ -76,6 +76,7 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { Mixins } from '../mixin';
+import type { CompositionEntry } from './Mixture';
 import type { AnyConstructor } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
@@ -101,6 +102,12 @@ export interface WaterState {
   /** `[0, 1]` — `0` is untreated; curing raises it. */
   solute: number;
 }
+
+/**
+ * Salt in a kilogram of food cured as far as a cure goes (`solute` 1), g. A
+ * salted ham (0.55) holds about 33, sea water's salt, which is what one tastes of.
+ */
+export const CURE_SALT_G_PER_KG = 60;
 
 /** Seeded-literal fallbacks — pre-warm / test safe. */
 const WATER_DEFAULTS = {
@@ -540,6 +547,12 @@ export interface Moist {
   getMoisture(): number;
   /** How much of the remaining water is bound by solute, `[0, 1]`. */
   getSolute(): number;
+  /**
+   * ⭐ This piece's `makeup` with the salt it was cured in counted, for a dish it
+   * is cooked into: the water state stays behind with the piece, and a
+   * stew of salt beef is salt.
+   */
+  withSaltTakenUp(makeup: readonly CompositionEntry[]): readonly CompositionEntry[];
   /** Set both axes outright — the treatment step and the test seam. */
   setWaterState(water: WaterState): void;
   /** Apply a treatment, taking the stronger of each axis. */
@@ -704,6 +717,15 @@ export function MoistureMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
 
     public getSolute(): number {
       return this.getWaterState().solute;
+    }
+
+    public withSaltTakenUp(makeup: readonly CompositionEntry[]): readonly CompositionEntry[] {
+      const salt = (this.getSolute() * CURE_SALT_G_PER_KG) / 1000;
+      if (!(salt > 0)) return makeup;
+      return [
+        ...makeup.map((e) => ({ ...e, fraction: e.fraction * (1 - salt) })),
+        { materialPath: TemplatePaths.salt, fraction: salt },
+      ];
     }
 
     public dryness(): number {

@@ -473,7 +473,8 @@ The sanitation build ([sanitation.md](./sanitation.md)) gave dirt a memory and a
   sample's DONOR everywhere; every `by`-passing caller was censused (D75). The cleaners (`washSite`, `removeSoil`,
   `sweepUp`) take the cleaner as `by` and raise the `tidy` beat when the dirt was somebody else's.
 - **`carried`** — a deposit may carry live pathogen loads with whose they were (`CarriedLoads`); a hand passes them on
-  through `HygieneMixin.handInoculum()`. Hands that come up clean carry nothing.
+  through `HygieneMixin.handInoculum()`. Hands that come up clean carry nothing. Fingers in food put it there
+  (`handInoculum` says what; the food takes it, `catchFromHands`): eating without a utensil, and holding food out to somebody.
 - **Norms** — what a place is expected to be left in is a clause of its holder's house rules (`norm: { upkeep, at }` on an `enforcement: norm` provision; `LawCatalogue.normAt`), read through `new Commons(place)`
   (`lib/cleanliness/Commons.ts`; *marked* by default where a toilet stands); `noteFoundBy(finder)` and
   `noteLeftUnwashed(placeLeft)` raise the commons beats only past it. See [sanitation.md](./sanitation.md).

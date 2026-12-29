@@ -1,0 +1,8 @@
+# A few sprigs of thyme.
+extends: /trade/farming/thing/provision/kind/kitchen-herb
+data:
+  shortDescription: sprig of thyme
+  keywords: [thyme, sprig, herb, produce]
+  longDescription: |
+    Thin woody twigs set all along with tiny leaves. Run a thumb down one backward and they come off all at once.
+  _materialPath: /trade/farming/idea/material/kitchen-herb/thyme

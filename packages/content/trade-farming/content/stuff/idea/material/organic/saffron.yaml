@@ -1,8 +1,10 @@
 # Saffron — ⭐ the most expensive agricultural product by weight in the
 # world, and the reason is entirely LABOUR: roughly 150 flowers per gram,
 # every stigma pulled by hand.
-class: /platform/idea/material/EdibleHerb
+extends: /trade/farming/idea/material/kind/spice
 data:
+  # A few threads: a pinch of saffron is a tenth of a pinch of anything else.
+  pinch: { word: pinch, grams: 0.05 }
   smells: [{ aroma: /base-library/aromas/living/floral/saffron, strength: 800 }]
   tastes: [{ type: bitter, amount: 0.1 }]
   name: saffron
@@ -14,5 +16,8 @@ data:
   electricalConductivity: 1.0e-11
   waterAbsorptionCapacity: 20
   hardness: 1
-  toughness: 1
+  nutrients: [carb, fibre]
+  # USDA's figures for the dried stigma.
+  nutrientAmounts: { water: 119000, carb: 615000, fibre: 39000, protein: 114000, fat: 58500, vitamin-c: 808 }
   tags: ["food", "spice", "dye", "luxury", "labour-intensive"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus, tissueType: stigma }

@@ -1,0 +1,17 @@
+# Onion, raw. ⭐⭐ Sharp, because cutting it is what makes the sulfur; sweet, an
+# hour later, because heat takes the sulfur off and breaks its long sugars
+# into short ones. Everything about how it turns is the allium kind's. It
+# holds nearly as much sugar as a carrot and nobody tastes it until then.
+extends: /stuff/idea/material/kind/allium
+data:
+  name: onion
+  keywords: [onion, onions]
+  appearance: "a brown papery onion, white rings weeping where it is cut"
+  density: 960
+  smells: [{ aroma: /base-library/aromas/food/vegetables/onion, strength: 800 }]
+  tastes: [{ type: sweet, amount: 15 }, { type: bitter, amount: 0.05 }, { type: sour, amount: 1 }]
+  nutrientAmounts: { water: 891000, sugar: 42000, carb: 34000, fibre: 17000, protein: 11000, fat: 1000, vitamin-c: 74 }
+  # Yellow onions, 5.3 to 5.9 (the FDA table).
+  ph: 5.6
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa, tissueType: bulb }
+  tags: [food, produce, vegetable, allium, onion, raw]

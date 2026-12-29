@@ -73,8 +73,9 @@ function rowData(file: string): Record<string, unknown> {
 function material(file: string, path: string): Material {
   const data = rowData(file);
   return singleton(path, () => {
-    const cls = (YAML.parse(readFileSync(file, 'utf-8')) as { class: string }).class;
-    const m: Material = cls.endsWith('/LiquidFood') ? new LiquidFood() : new Food();
+    // A must is its kind's class (`must`), and that is a liquid.
+    const cls = (YAML.parse(readFileSync(file, 'utf-8')) as { class?: string }).class;
+    const m: Material = cls === undefined || cls.endsWith('/LiquidFood') ? new LiquidFood() : new Food();
     m.setName(String(data.name ?? 'thing'));
     m.setTags((data.tags as string[]) ?? []);
     const amounts = data.nutrientAmounts as Record<string, number> | undefined;

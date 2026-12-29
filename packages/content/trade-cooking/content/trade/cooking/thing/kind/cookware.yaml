@@ -1,0 +1,8 @@
+# Cookware: a vessel food is worked in, over a fire or in an oven. It holds a
+# build as the cook pot does, so anything cooked in it can be cooked by hand.
+# What it is FOR is its capability, on each row: a recipe asks for the word and
+# never for the thing (food-and-drink D27).
+class: /trade/cooking/thing/CookPot
+abstract: true
+data:
+  _materialPath: /stuff/idea/material/alloy/steel

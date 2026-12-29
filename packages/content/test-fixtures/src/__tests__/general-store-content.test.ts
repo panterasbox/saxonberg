@@ -222,6 +222,7 @@ describe("general-store content integrity", () => {
     // and a hall — one particular interior (the room rung).
     expect(room.class).toBe("/platform/place/PersistentHall");
     expect(room.data?.props).toEqual([
+      "/world/terminus/city/general-store/grocery",
       "/world/terminus/city/general-store/counter",
       "/world/terminus/city/general-store/consignment-shelf",
       // ⭐ A prime cut on the open shelf (cold-storage build) — the warm
@@ -651,6 +652,7 @@ describe("general-store content integrity", () => {
     // silently. The tailor's cloth order was lost exactly that way.
     expect(biz.data?.operatingLocations).toEqual([
       "/world/terminus/city/general-store/counter",
+      "/world/terminus/city/general-store/grocery",
       "/world/terminus/city/general-store/shop-floor",
     ]);
     // The keeper owns the shop — an `entity` appointing authority. (This

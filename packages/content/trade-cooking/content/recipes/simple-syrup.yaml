@@ -20,6 +20,9 @@ inputSlots:
 toolCapabilities: ["pot"]
 outputApplication: bulk
 outputTemplate: /trade/cooking/thing/syrup-bottle
+# Named, so the bottle is stock: a daiquiri asks for the tag `syrup`, and a
+# blend with no substance of its own is never drawn from.
+outputMaterial: /trade/cooking/idea/material/simple-syrup
 outputAppearance: clear simple syrup, still warm
 outputPortionL: 0.5
 requiresHeatK: 340

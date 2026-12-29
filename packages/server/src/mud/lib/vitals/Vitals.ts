@@ -2440,7 +2440,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         const floor = room && MixinApi.isAdornable(room) ? (room.getFloor() as unknown as Stuff | null) : null;
         if (dirty(host) || dirty(floor)) reasons.push('soiled');
       } else if (MixinApi.isPosed(self) && self.getPosture() !== Postures.Stand) {
-        reasons.push('ground');
+        // ⭐ Lying on nothing is lying on the room's floor (food-and-drink D65),
+        // and a floor laid to be slept on (the lounge's cushions) is not *the
+        // ground*. Every bare floor rests as the ground always has, 1.0.
+        const room = MixinApi.isContainable(self) ? self.getContainer() : null;
+        const floor = room && MixinApi.isAdornable(room) ? room.getFloor() : null;
+        if (floor && floor.getRestQuality() !== 1) surface = floor.restQualityAsKept();
+        else reasons.push('ground');
       }
       // What it wears (S11, derived — no flag on a garment): plate is rigid;
       // past a weight, heavy; anything wet, wet. Loose dry clothes cost nothing.

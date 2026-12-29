@@ -1,0 +1,9 @@
+# Pale malt — dried hardly past warm, so it took no color at all. ⭐ It is what a lager is
+# made of: the straw in the glass is the straw in the kiln.
+extends: /stuff/idea/material/food/malt
+data:
+  name: pale malt
+  keywords: [malt, pale, "pale malt"]
+  appearance: malted barley the color of straw, smelling of hay
+  smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 90 }, { aroma: /base-library/aromas/living/cut-leaves/hay, strength: 30 }]
+  tags: [solid, food, grain, malt, pale-malt]

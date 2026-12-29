@@ -1039,6 +1039,7 @@ export default class Rope extends TieableMixin(
    * to both, and a knot goes with the end it was on.
    */
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {
+    if (req.into !== null) return { ok: false, reason: 'not-cuttable' };
     const refuse = (r: CutRefusal): CutAnswer => r;
     const knife = req.tools.find((t) => MixinApi.isTool(t) && t.hasCapability('cutting'));
     if (!knife) return refuse({ ok: false, reason: 'no-knife' });

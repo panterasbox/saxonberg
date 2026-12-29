@@ -41,6 +41,7 @@ import {
   type SoundReport,
   type CompetenceReport,
   type LightPinReport,
+  type PalateStageReport,
   type GarmentReport,
   type HazardReport,
   type ReserveReport,
@@ -76,6 +77,7 @@ export type {
   SoundReport,
   CompetenceReport,
   LightPinReport,
+  PalateStageReport,
   MeasureReport,
   GarmentReport,
   HazardReport,
@@ -423,6 +425,19 @@ export class TestHarnessApi {
   public static setReserve(body: string, key: string, pct: number): Promise<ReserveReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'setReserve', () =>
       logic().setReserve(body, key, pct), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Stage what a body has eaten (food-and-drink D68): `foodId`'s mouthful
+   * `times` over, spread back over `over` (`28d`; `''` for one sitting) — the
+   * month a drive cannot wait for. Nothing is swallowed. `body` as
+   * {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, stage a palate with `testharness palate-stage <body> <food> <times> [over <duration>]`.')
+  public static stagePalate(body: string, foodId: string, times: number, over: string): Promise<PalateStageReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stagePalate', () =>
+      logic().stagePalate(body, foodId, times, over), { acting: { system: 'test-harness' } },
     );
   }
 

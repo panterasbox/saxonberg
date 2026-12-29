@@ -1,0 +1,17 @@
+# Oatmeal: oats broken on the stones, not sifted, because there is nothing in
+# an oat a cook wants to lose. With water and a slow fire it is breakfast. It
+# turns bitter as it ages, sooner than any flour here: it is a fifteenth oil.
+extends: /stuff/idea/material/kind/flour
+data:
+  name: oatmeal
+  keywords: [oatmeal, meal, oats, "rolled oats"]
+  appearance: "pale flakes and grit, soft to the hand"
+  density: 450
+  servingKg: 0.04
+  waterAbsorptionCapacity: 120
+  waterActivity: 0.68
+  smells: [{ aroma: /base-library/aromas/food/grain, strength: 15 }]
+  tastes: [{ type: sweet, amount: 8 }, { type: bitter, amount: 0.006 }]
+  nutrientAmounts: { water: 108000, carb: 567000, protein: 132000, fibre: 101000, fat: 65000, sugar: 10000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa, tissueType: seed }
+  tags: [food, oatmeal, granular]

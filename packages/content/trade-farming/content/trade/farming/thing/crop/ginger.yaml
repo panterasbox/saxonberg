@@ -1,0 +1,9 @@
+# A hand of ginger, as one plant gives it.
+class: /platform/thing/Crop
+data:
+  shortDescription: hand of ginger
+  keywords: [ginger, hand, root, crop, "hand of ginger"]
+  longDescription: |
+    A flat, knobbed, many-fingered hand of root in a skin so thin that a thumbnail takes it off.
+  _materialPath: /trade/farming/idea/material/vegetable/ginger
+  mass: 0.25

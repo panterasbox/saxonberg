@@ -76,6 +76,11 @@ export interface Engagement {
   readonly interruptibleBy: ReadonlySet<AbortReason>;
   readonly emissions?: readonly ScheduledEmission[];
   readonly cancelable: boolean;
+  /**
+   * Set when ending it early has its own line (*You leave the rest of the
+   * soup.*), so `cancel` does not say it over again in general words.
+   */
+  readonly saysItsEnd?: true;
   onStart(): void;
   onAbort(reason: AbortReason): void;
   getHost?(): Stuff | null;
@@ -83,7 +88,12 @@ export interface Engagement {
 
 export interface DurativeActivity extends Engagement {
   readonly duration: number;
-  readonly replaceableBy: readonly string[];
+  /**
+   * The activity types that may take its slots from it, ending it `replaced`;
+   * `'any'` for one that gives way to whatever the same hands start next (a
+   * meal). ⚠ Asked only when a new engagement wants a slot this one holds.
+   */
+  readonly replaceableBy: readonly string[] | 'any';
   /**
    * ⭐ Metabolic watts this activity costs its actor for its duration.
    * Absent = not work (a search, a dressing, an offer): the registry

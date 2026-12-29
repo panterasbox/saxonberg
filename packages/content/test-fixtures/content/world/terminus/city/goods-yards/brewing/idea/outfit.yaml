@@ -43,6 +43,9 @@ data:
               recipe: /trade/brewing/recipes/lager-mash
               room: /world/terminus/city/goods-yards/brewing/place/cold-store
             buyKeyword: malt
+            buys:
+              - { keyword: malt, count: 2 }
+              - { keyword: pale grist, count: 1 }
             inputMin: 1
             vesselCategory: keg
             vesselKeyword: keg

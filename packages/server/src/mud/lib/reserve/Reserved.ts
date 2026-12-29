@@ -41,6 +41,7 @@
  * | `protein` | `%` | Creature + `MetabolicMixin` (routing + turnover) | `Creature.getProtein()`; the amino pool the `protein` tag fills and muscle gain spends. Nothing floors it |
  * | `wind` | `%` | Creature + `MetabolicMixin` (half-life decay) + `ExertingMixin` (duration at pace) | `Creature.getWind()`; conditioning — the stock the `wind` Discipline's band is a threshold over. Seeded at 0 (untrained); fades while you PLAY, never while you are away |
  * | `vitamin-c` | `%` | Creature + `MetabolicMixin` (basal drain, the `vitamin-c` tag) | `Creature.getVitaminC()`; the years clock — full to empty over `body.vitaminCDrainDays` of active play; floor effect `scurvy` off the shipped cascade |
+ * | `salt` | `%` | Creature + `MetabolicMixin` (what food tastes salty with) + `ThermalRegulationMixin` (a person's sweat) | keyed read inside `lib/metabolism` only; a body short of it keeps less of the water it drinks. No floor effect, no word and no gauge |
  * | `alcohol-tolerance` | `%` | Creature + `MetabolicMixin` (fed at alcohol absorption; half-life decay) | keyed read inside `lib/metabolism` only; the `alcohol-tolerance` Discipline's band is a threshold over it |
  * | `marrow` | `%` | Creature + `MetabolicMixin` (slow regrowth) + `VitalsMixin` (`drawBlood` spends it) | `Creature.getMarrow()`; the donation reserve — how much lost blood the body can still make good. Read as pallor in the mirror, never a number; `bleed` refuses below the donation floor |
  * | `callus` | `%` | `FootingMixin` (installs it on a soft-soled person's first barefoot step; distance barefoot builds it, `restFeet` fades it while shod) | the `look` line on yourself; how much of the ground a bare sole takes |
@@ -80,6 +81,7 @@ export const BIOLOGICAL_RESERVE_KEYS = [
   'protein',
   'wind',
   'vitamin-c',
+  'salt',
   'alcohol-tolerance',
   'marrow',
 ] as const;
@@ -208,6 +210,11 @@ export class Reserve {
       // one new condition this build ships, and it rides the shipped
       // cascade exactly as emaciation does.
       'vitamin-c': seeded(100, 'scurvy'),
+      // ⭐ What sweat carries off with the water (food-and-drink D63). Full on
+      // every body; only a person's sweat spends any. ⚠ No floor
+      // effect: a body with none is not ill, it just keeps less of what it
+      // drinks.
+      salt: seeded(100, null),
       // Fed where alcohol is absorbed; fades on the active clock. The
       // `alcohol-tolerance` Discipline's band reads it.
       'alcohol-tolerance': seeded(0, null),

@@ -1,0 +1,9 @@
+# a taster — the small glass a flight is poured in.
+class: /platform/thing/ServingVessel
+data:
+  shortDescription: small glass
+  keywords: [glass, taster, small, "small glass"]
+  longDescription: A straight little glass that holds two swallows.
+  category: taster
+  interiorCapacity: 0.06
+  mass: 0.12

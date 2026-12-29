@@ -36,7 +36,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { shippedDirOf, packSources, classFileOf,
+import { shippedDirOf, packSources, classFileOf, composesMixin,
   effectiveDoc,
   inheritanceIndex,
   type InheritanceIndex,
@@ -191,11 +191,23 @@ function main(): void {
 
   // Which Material rows are edible, and which are bread.
   const edible = new Set<string>();
+  const foodClasses = new Map<string, boolean>();
+  const isFood = (klass: string): boolean => {
+    let food = foodClasses.get(klass);
+    if (food === undefined) {
+      food = composesMixin(klass, 'EdibilityMixin', sources);
+      foodClasses.set(klass, food);
+    }
+    return food;
+  };
   const bread = new Set<string>();
   /** Materials that declare a staling change. */
   const stales = new Set<string>();
   for (const r of rows) {
-    if (r.data['edibility'] === true) edible.add(r.path);
+    // ⭐ Edible is what a material's CLASS composes (material-decomposition D9
+    // retired the `edibility: true` flag this used to look for, and for two
+    // months the arm below guarded nothing at all).
+    if (r.path.includes('/idea/material/') && isFood(r.klass)) edible.add(r.path);
     const tags = r.data['tags'];
     const words =
       typeof tags === 'string'
@@ -263,6 +275,13 @@ function main(): void {
   );
 
   let failed = false;
+  if (edible.size === 0) {
+    failed = true;
+    console.error(
+      `\ncheck-doneness: ✗ found no edible material at all, so half (a) is ` +
+        `guarding nothing: what makes a material food has changed under it.`,
+    );
+  }
   if (unceilinged.length > UNCEILINGED_RECIPE_CEILING) {
     failed = true;
     console.error(

@@ -11,6 +11,10 @@
 # from honey off cherry blossom with no row written for either.
 class: /platform/idea/material/LiquidFood
 data:
+  # Three fifths water or so, and it freezes as that does.
+  meltingPoint: 273
+  latentHeatOfFusion: 200000
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/living/floral, strength: 100 }]
   tastes: [{ type: sweet, amount: 200 }]
   name: clover nectar
@@ -20,3 +24,6 @@ data:
   specificHeat: 3800
   thermalConductivity: 0.5
   tags: ["liquid", "nectar", "clover-nectar"]
+  # A nectar runs about 6.
+  ph: 6
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens, tissueType: flower }

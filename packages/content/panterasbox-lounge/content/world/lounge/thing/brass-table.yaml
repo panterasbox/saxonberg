@@ -1,0 +1,10 @@
+# The low brass table in the middle of every lounge room (food-and-drink D65): where Stew
+# sets the pie. It is low enough to reach from a cushion.
+class: /platform/thing/Fitting
+data:
+  shortDescription: low brass table
+  keywords: [table, brass, "brass table", "low brass table"]
+  longDescription: Brass, knee-high and wide enough for a pizza.
+  _materialPath: /stuff/idea/material/alloy/brass
+  dimensions: { width: 1.1, depth: 1.1, height: 0.45 }
+  mass: 38

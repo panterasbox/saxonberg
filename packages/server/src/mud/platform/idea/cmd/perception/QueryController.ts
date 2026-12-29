@@ -430,6 +430,8 @@ export default class QueryController extends CommandController<QueryModel> {
     }
     for (const c of readyContainers) {
       const inside = contentsOf(c);
+      // A glass with a drink in it holds no THING, and is not empty.
+      if (inside.length === 0 && MixinApi.isBulkable(c) && c.hasInteriorBulk() && !c.isBulkEmpty('interior')) continue;
       ready.push(
         inside.length > 0
           ? Mml.compose`  ${Mml.thing(c)}: ${list(inside)}.`

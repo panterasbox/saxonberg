@@ -1,0 +1,4 @@
+extends: /trade/dairying/thing/wheel
+data:
+  longDescription: "A one-kilo wheel of pale gold cheese in a waxed rind, the shop's stamp pressed into the top. Imported by the Grocer, Market Street."
+  _materialPath: /trade/dairying/idea/material/hard-cheese
