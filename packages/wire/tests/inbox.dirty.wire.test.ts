@@ -17,7 +17,23 @@
  */
 
 import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';
-import { Session, declareFile, expectOk, plain, uniqueHandle, PLAZA } from '../src/harness';
+import {
+  Session,
+  advanceWallClock,
+  advanceWorldClock,
+  declareFile,
+  expectOk,
+  fundedAccount,
+  hand,
+  plain,
+  stageStanding,
+  uniqueHandle,
+  wallClockNow,
+  APPROACH,
+  NOTEBOOK,
+  PLAZA,
+  SERVER_URL,
+} from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
 
 declareFile({
@@ -33,11 +49,23 @@ function owed(wave: string, types: string, reads: string): never {
   throw new Error(`not written yet — ${wave} owes this step. Type: ${types}. Read: ${reads}`);
 }
 
+/** The testbed's street, where its chandlery stands, and that house. */
+const MARKET = '/world/testbed/place/market';
+const CHANDLERY = '/world/testbed/idea/chandlery';
+/** A member long enough to sit in the jury pool. */
+const JUROR_AGE_S = 10 * 365 * 86_400;
+
 /** Old enough that the automod's new-account window lets them speak. */
 const DAY_S = 86_400;
 
 let a: Session;
 let b: Session;
+/** The founder: Prime Minister, High Constable and juror, on a wizard's account. */
+let founder: Session | undefined;
+/** Members with capital standing, who carry A's bill. */
+const voters: Session[] = [];
+/** B holds the testbed, its chandlery with it, wherever B signs in. */
+const B_SEAT = { accountAgeS: DAY_S, committees: ['/world/testbed:owner'] };
 
 beforeAll(async () => {
   a = await Session.open(uniqueHandle('inbox-a'), { startLocation: PLAZA, accountAgeS: DAY_S });
@@ -57,10 +85,10 @@ beforeAll(async () => {
   expectOk(await b.cmd('chat help hello from b'));
 });
 
-afterAll(() => {
-  a?.close();
-  b?.close();
-});
+afterAll(async () => {
+  for (const v of voters) await stageStanding(v.handle, 'capital', null).catch(() => undefined);
+  for (const s of [a, b, founder, ...voters]) if (s?.isOpen()) s.close();
+}, 120_000);
 
 /** A name opening a line: its first letter capitalized. */
 const opening = (s: Session): string => `${s.handle.charAt(0).toUpperCase()}${s.handle.slice(1)}`;
@@ -123,8 +151,8 @@ const SCREEN = 'While you were away';
  * Somebody signs in, every frame watched from before they enter: what they
  * are told comes as they enter, ahead of any command of theirs.
  */
-async function signIn(handle: string): Promise<{ s: Session; screens: string[]; told: string }> {
-  const door = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+async function signIn(handle: string, at = PLAZA): Promise<{ s: Session; screens: string[]; told: string }> {
+  const door = await Session.openAtRoster(handle, { startLocation: at, accountAgeS: DAY_S });
   const frames: string[] = [];
   door.session.observe((f) => {
     const said = f as { topic?: string; body?: string };
@@ -142,6 +170,87 @@ async function signOut(s: Session): Promise<void> {
   s.close();
   await new Promise((r) => setTimeout(r, 2_500));
 }
+
+/** The founder, signed in once. */
+async function theFounder(): Promise<Session> {
+  founder ??= await Session.open('founder', { startLocation: PLAZA, accountAgeS: JUROR_AGE_S, wizard: true });
+  return founder;
+}
+
+/** The floor's windows, shortened: an hour stands for each. */
+async function shortFloor(): Promise<void> {
+  const f = await theFounder();
+  for (const [key, value] of [
+    ['conviction.buildPeriodSeconds', 3600],
+    ['legislature.certifyWindowSeconds', 3600],
+    ['legislature.vetoWindowSeconds', 7200],
+    ['legislature.secondLapseSeconds', 7200],
+  ] as const) {
+    expectOk(await f.cmd(`testharness setting ${key} ${value}`));
+  }
+}
+
+/** Three members whose support carries the Capital House. */
+async function capitalVoters(): Promise<Session[]> {
+  while (voters.length < 3) {
+    const v = await Session.open(uniqueHandle(`inbox-v${voters.length}`), { startLocation: PLAZA });
+    voters.push(v);
+    await stageStanding(v.handle, 'capital', 900);
+  }
+  return voters;
+}
+
+/** `s` drafts, writes and files a bill; its number. */
+async function fileBill(s: Session, title: string): Promise<string> {
+  const drafted = await run(s, `bill draft "${title}"`);
+  const m = /Drafted (\/home\/\S+\/bills\/([a-z0-9-]+))\./.exec(drafted.text);
+  if (m === null) throw new Error(`no draft: ${drafted.text}`);
+  const base = SERVER_URL();
+  const headers = { cookie: s.cookie };
+  const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=document&path=${encodeURIComponent(m[1]!)}`, { headers })
+  ).json()) as { version?: string };
+  const text = {
+    title,
+    instrument: 'directive',
+    status: 'draft',
+    version: 'v0',
+    enactment: { process: 'enacted', body: 'the legislature', when: '' },
+    articles: [{ id: '1', title: 'News', provisions: [{ id: '1.1', text: 'What happened is told.' }] }],
+  };
+  const wrote = await fetch(`${base}/api/cms/write`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+    body: JSON.stringify({ backend: 'document', path: m[1], body: JSON.stringify(text), version: version ?? 'new' }),
+  });
+  expect(wrote.status, await wrote.clone().text()).toBe(200);
+  const filed = await run(s, `bill file ${m[2]!}`);
+  const n = /Filed bill (\d+)/.exec(filed.text)?.[1];
+  if (n === undefined) throw new Error(`not filed: ${filed.text}`);
+  return n;
+}
+
+/** `s` applies through one of the chandlery's ads, answering what it asks; the chandlery's number for it. */
+async function applyToChandlery(s: Session, ad: string, answers: readonly string[]): Promise<string> {
+  const ads = (await run(s, 'job ads')).text;
+  const n = new RegExp(`(\\d+) ${ad} — by the testbed chandlery`).exec(ads)?.[1];
+  if (n === undefined) throw new Error(`no ad: ${ads}`);
+  const pending = s.cmd(`job apply ${n}`);
+  for (const answer of answers) {
+    let prompt = await s.awaitPrompt(20_000);
+    while (JSON.stringify(prompt).includes('prompt-dismissed')) prompt = await s.awaitPrompt(20_000);
+    s.answerPrompt(prompt.promptId, answer);
+  }
+  expectOk(await pending);
+  const mine = (await run(s, 'job application')).text;
+  const app = new RegExp(`(\\d+) ${ad} — \\w+ at the testbed chandlery: waiting`).exec(mine)?.[1];
+  if (app === undefined) throw new Error(`no application: ${mine}`);
+  return app;
+}
+
+/** What steps 3 and 5 share: A's bill, and how A is told of B's reply. */
+const out = { bill: '', reminder: '' };
 
 suite('the inbox — the blocking drive (29 steps)', () => {
   it('1 · A, new, signs in: no arrival block, no number on the bell', async () => {
@@ -210,17 +319,122 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     await clearLists(a);
   });
 
-  it('3 · [staged] A is out: a reply, a decline and an acceptance, a carried bill, a lapsed run, a reminder', () =>
-    owed('W5', "B: forum reply …; house decline|appoint …; the bill's carriage; the clocks", 'each act answers its own shipped sentence'));
+  it('3 · [staged] A is out: a reply, a decline and an acceptance, a carried bill, a lapsed run, a reminder', async () => {
+    const f = await theFounder();
+    await shortFloor();
+    // Both are paid through an account; opening one takes them to the bank and back.
+    for (const s of [a, b]) {
+      s.close();
+      await fundedAccount(s.handle, 100, 'inbox drive: the run');
+    }
+    a = await Session.open(a.handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    b = await Session.open(b.handle, { startLocation: PLAZA, ...B_SEAT });
+    // Before A goes: a post, a bill on the floor, a claimed run, a reminder, an application.
+    const board = `w5b${Date.now().toString(36)}`;
+    for (const line of [`subject make ${board}`, `forum on ${board}`, `title readers /home/${a.playerId}/${board} public`]) {
+      expectOk(await a.cmd(line));
+    }
+    const thread = /#([0-9a-f]{4,24})…/.exec((await run(a, `forum post ${board} --title "News?" should it be told w5post`)).text)?.[1] ?? '';
+    expect(thread).not.toBe('');
+
+    out.bill = await fileBill(a, 'News for the absent');
+    const members = await capitalVoters();
+    expect((await run(members[0]!, `bill second ${out.bill}`)).text).toContain(`Seconded bill ${out.bill}.`);
+    for (const v of members) expect((await run(v, `bill support ${out.bill}`)).text).toContain(`You support bill ${out.bill}.`);
+
+    expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 1'));
+    const book = await hand(b, NOTEBOOK);
+    expectOk(await b.cmd(`job post deliver #${book} to ${APPROACH} for 3`));
+    const gig = [...(await run(b, 'job')).text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])).sort((x, y) => y - x)[0]!;
+    expectOk(await a.cmd(`job claim ${gig}`));
+
+    // Later than the bill takes: A is out when it comes.
+    const start = new Date(Math.ceil(((await wallClockNow()) + 90 * 60_000) / 60_000) * 60_000).toISOString();
+    out.reminder = start.slice(11, 16);
+    expect((await run(a, `calendar add ${start.slice(0, 10)} ${out.reminder} The weekly broadcast --zone UTC --remind 10m`)).text).toContain(
+      'Added: The weekly broadcast',
+    );
+
+    await signOut(a);
+    a = (await signIn(a.handle, MARKET)).s;
+    b.close();
+    await new Promise((r) => setTimeout(r, 2_500));
+    b = await Session.open(b.handle, { startLocation: MARKET, ...B_SEAT });
+    const app = await applyToChandlery(a, 'Shop hands', ['hand, porter', 'I know my way round rope.', '', 'yes']);
+    await clearLists(a);
+
+    // ⭐ A's line drops: the body stands there with nobody in it, and an
+    // employer takes on somebody standing in front of them.
+    a.drop();
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect((await run(b, `forum reply ${thread} yes w5reply`)).r.status).toBe('ok');
+    expect((await run(b, `house decline ${app} at chandlery --for porter`)).text).toMatch(/Declined .+ for porter at the testbed chandlery\./i);
+    expect((await run(b, `house appoint ${a.handle} to hand at ${CHANDLERY}`)).text).toMatch(/ is now hand at the testbed chandlery\./i);
+    // The run's deadline passes, and nobody reads that board.
+    await advanceWorldClock('2 hours');
+    expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
+    // The bill crosses, its window ends, and the reminder comes, all while A is out.
+    await advanceWallClock('40 minutes');
+    expect((await run(members[1]!, 'chamber capital')).text).toMatch(new RegExp(`Waiting certification: .*bill ${out.bill} `));
+    await advanceWallClock('1 hour');
+    expect((await run(members[1]!, `bill ${out.bill}`)).text).toContain('Capital House: carried — certified');
+  }, 900_000);
 
   it("4 · [staged] a gift on A's unlinked Twitch identity is credited while A is out", () =>
     owed('W7', 'the gift intake', 'the gift is on the ledger, unheld'));
 
-  it('5 · A signs in: one block, in order, with "Messages 3, Calendar 1"', () =>
-    owed('W4–W7', 'a sign-in', '"While you were away", Waiting on you, News, Headlines, once each; "Messages 3, Calendar 1"'));
+  // W6 and W7 add the headline and the standing line to this screen.
+  it('5 · A signs in: one block, in order, with "Messages 3, Calendar 1"', async () => {
+    const back = await signIn(a.handle, MARKET);
+    a = back.s;
+    expect(back.screens, back.told).toHaveLength(1);
+    const screen = back.screens[0]!;
+    const at = (words: string): number => {
+      expect(screen, screen).toContain(words);
+      expect(screen.split(words).length - 1, words).toBe(1);
+      return screen.indexOf(words);
+    };
+    const order = [
+      at(SCREEN),
+      at('News'),
+      at(`The Capital House carried your bill ${out.bill}.`),
+      at('1 reply. (`inbox`)'),
+      at('4 new notifications on your phone: Messages 3, Calendar 1. (`notifications`)'),
+    ];
+    expect(order, screen).toEqual([...order].sort((x, y) => x - y));
+    expect(screen, 'an empty part is left out').not.toMatch(/Waiting on you|Headlines/);
+    // Said there and nowhere else, whatever filed it.
+    expect(back.told.split('carried your bill').length - 1, back.told).toBe(1);
+    expect(back.told, back.told).not.toMatch(/lapsed while you were away|You've been appointed|You missed a reminder/);
+    // Told in full, the bill is read; what was only counted is not.
+    const inbox = (await run(a, 'inbox')).text;
+    expect(inbox, inbox).toContain('Inbox — 1 unread');
+    expect(inbox, inbox).toContain(`● ${opening(b)} replied to your post in `);
+    expect(inbox, inbox).toMatch(new RegExp(`\\d The Capital House carried your bill ${out.bill}\\. · `));
+    // Another window: nothing is new.
+    const second = await signIn(a.handle, MARKET);
+    expect(second.screens, second.told).toEqual([]);
+    second.s.close();
+  }, 180_000);
 
-  it('6 · notifications, then messages: the acceptance, the rejection, the lapsed run (#410), unread; read once', () =>
-    owed('W2/W5', 'notifications; messages; messages read 1; notifications', '"Notifications — 4 unread"; "Messages — 3 unread"; then one fewer in both'));
+  it('6 · notifications, then messages: the acceptance, the rejection, the lapsed run (#410), unread; read once', async () => {
+    const all = (await run(a, 'notifications')).text;
+    expect(all, all).toContain('Notifications — 4 unread');
+    expect(all, all).toMatch(new RegExp(`● Calendar · \\dm You missed a reminder: The weekly broadcast, ${out.reminder}\\.`));
+    const mine = (await run(a, 'messages')).text;
+    expect(mine, mine).toContain('Messages — 3 unread');
+    expect(mine, mine).toMatch(/● The testbed chandlery · \dm You've been appointed hand at the testbed chandlery\./);
+    expect(mine, mine).toMatch(/● The testbed chandlery · \dm Your application through Shop hands was declined for porter at the testbed chandlery\./);
+    // ⭐ #410: from whoever posted it, though nobody ever read that board.
+    const lapsed = new RegExp(`(\\d) ● (\\S+) · \\dm The run for ${b.handle} lapsed while you were away; the escrow went back to \\w+\\. No harm done\\.`, 'i').exec(mine);
+    expect(lapsed, mine).not.toBeNull();
+    expect(lapsed![2]!.toLowerCase(), 'its sender').toBe(b.handle.toLowerCase());
+    // One thing in two lists: read in one, read in both.
+    expect((await run(a, `messages read ${lapsed![1]!}`)).text).toContain('lapsed while you were away');
+    expect((await run(a, 'notifications')).text).toContain('Notifications — 3 unread');
+    expect((await run(a, 'messages')).text).toContain('Messages — 2 unread');
+    await clearLists(a);
+  });
 
   it('7 · A links Twitch: the standing line at once, and `standing` agrees', () =>
     owed('W7', 'the link; standing', '"You have <n> capital standing from the $<m> you gave on Twitch. (`standing`)"'));
@@ -327,11 +541,72 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await a.cmd('notify level messages toast'));
   });
 
-  it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', () =>
-    owed('W5', 'two sign-ins; house appoint|decline …; a third', '"<n> applications are waiting for you. (`house applications`)" twice, then never'));
+  it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', async () => {
+    // Somebody else applies; B, who holds the chandlery, is the one it waits on.
+    const c = await Session.open(uniqueHandle('inbox-c'), { startLocation: MARKET, accountAgeS: DAY_S });
+    b.close();
+    await new Promise((r) => setTimeout(r, 2_500));
+    // The hand's job is A's since step 3: this one is for the runner's.
+    const app = await applyToChandlery(c, 'Market Street hands', ['runner', 'Tuesdays']);
+    const waits = '1 application is waiting for you. (`house applications`)';
+    for (const visit of ['the first', 'the second']) {
+      const back = await signIn(b.handle, MARKET);
+      b = back.s;
+      expect(back.screens, `${visit}: ${back.told}`).toHaveLength(1);
+      const screen = back.screens[0]!;
+      expect(screen, screen).toContain('Waiting on you');
+      expect(screen, screen).toContain(waits);
+      if (visit === 'the first') await signOut(b);
+    }
+    const inbox = (await run(b, 'inbox')).text;
+    expect(inbox, inbox).toContain(waits);
+    expect(inbox.indexOf('Waiting on you'), inbox).toBeLessThan(inbox.indexOf('is waiting for you'));
+    // Not on the phone: no dead battery hides a duty.
+    expect((await run(b, 'notifications')).text).not.toContain('waiting for you');
 
-  it('12 · [staged] a contested case shows for a jury-pool member at each sign-in until it is decided', () =>
-    owed('W5', 'court contest …; two sign-ins; court decide …; a third', '"Case <n> is contested and awaits the court: `court case <n>`." twice, then never'));
+    expect((await run(b, `house decline ${app} at chandlery`)).text).toMatch(/Declined .+ for runner at the testbed chandlery\./i);
+    expect((await run(b, 'inbox')).text).not.toContain('waiting for you');
+    await signOut(b);
+    const done = await signIn(b.handle, MARKET);
+    b = done.s;
+    expect(done.told, done.told).not.toContain('waiting for you');
+    c.close();
+  }, 240_000);
+
+  it('12 · [staged] a contested case shows for a jury-pool member at each sign-in until it is decided', async () => {
+    const f = await theFounder();
+    const muted = await Session.open(uniqueHandle('inbox-m'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await muted.cmd('introduce'));
+    await muted.cmd('chat join help');
+    await f.cmd('chat join help');
+    const act = await run(f, `mod mute ${muted.handle} --in help --for 3d --rule 1 --propose 30d`);
+    const n = /Asked the court for 30 days: case (\d+)\./.exec(act.text)?.[1];
+    expect(n, act.text).toBeTruthy();
+    // It waits on the accused until they act, in their inbox too.
+    const mine = (await run(muted, 'inbox')).text;
+    expect(mine, mine).toContain(`A moderator asked the court to make your hold a sentence: case ${n!} — muted in`);
+    expect((await run(muted, `court contest ${n!} it was a quote`)).text).toContain('Contested.');
+    expect((await run(muted, 'inbox')).text).not.toContain('A moderator asked the court');
+
+    const waits = `Case ${n!} is contested and awaits the court: \`court case ${n!}\`.`;
+    const enter = async (): Promise<string> => {
+      founder!.close();
+      await new Promise((r) => setTimeout(r, 2_500));
+      founder = undefined;
+      const s = await theFounder();
+      await s.listen(1_500, { sinceDrain: true }).catch(() => '');
+      return decoded(`${s.arrival()} ${s.allFrames().map((x) => String(x.body ?? '')).join(' ')}`);
+    };
+    for (const visit of ['the first', 'the second']) {
+      const told = await enter();
+      expect(told, `${visit}: ${told}`).toContain(waits);
+    }
+    expect((await run(founder!, `court decide ${n!} lift`)).text).toContain(`Case ${n!} decided`);
+    expect(await enter()).not.toContain(`Case ${n!} is contested`);
+    // The verdict is news to the one it was about.
+    expect((await run(muted, 'inbox')).text).toContain(`The court decided case ${n!}: your mute in Help is lifted.`);
+    muted.close();
+  }, 300_000);
 
   it('13 · notify: five groups; toast, line and quiet on a kind, an app and a feed; every refusal', async () => {
     const said = async (line: string): Promise<string> => (await run(a, line)).text;
@@ -393,8 +668,26 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(await said('notify forward messages perhaps')).toContain("'perhaps' is not one of on, off");
   });
 
-  it('14 · a bill made quiet prints nothing live and is in inbox', () =>
-    owed('W3/W5', 'notify level bills quiet; the bill moves; inbox', 'no live line; the bill\'s line in the list'));
+  it('14 · a bill made quiet prints nothing live and is in inbox', async () => {
+    const [seconder] = await capitalVoters();
+    await clearLists(a);
+    expect((await run(a, 'notify level bills quiet')).text).toContain('bills waits in your inbox now.');
+    const quiet = await fileBill(a, 'A quiet bill');
+    a.clearCaptures();
+    expect((await run(seconder!, `bill second ${quiet}`)).text).toContain(`Seconded bill ${quiet}.`);
+    await neverSays(a, `Your bill ${quiet}`);
+    expect((await run(a, 'inbox')).text).toMatch(new RegExp(`1 ● Your bill ${quiet} was seconded by \\S+ · 0m`));
+    // At toast it is said at once, pops up, and is read: it was shown in full.
+    expect((await run(a, 'notify level bills toast')).text).toContain('bills prints a line and pops up now.');
+    const loud = await fileBill(a, 'A loud bill');
+    a.clearCaptures();
+    expect((await run(seconder!, `bill second ${loud}`)).text).toContain(`Seconded bill ${loud}.`);
+    const told = await frameSaying(a, `Your bill ${loud} was seconded by`);
+    expect(told.tags ?? []).toContain('attention:toast');
+    const inbox = (await run(a, 'inbox')).text;
+    expect(inbox, inbox).toMatch(new RegExp(`1 Your bill ${loud} was seconded by`));
+    expect(inbox, inbox).toContain('Inbox — 1 unread');
+  }, 180_000);
 
   it("15 · an author's test app, content only, notifies A who has it and not B; A uninstalls it and its entries go", async () => {
     expect((await run(a, 'apps install testbed-nudge')).text).toMatch(/You install Nudge/);
@@ -448,8 +741,56 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it("24 · log save, the copy read back from A's home; B cannot read it; a guest is refused", () =>
     owed('W9', 'log save <name>; the copy; B reads it; a guest: log save x', '"Saved your log to ~/logs/<name>."; a refusal to B; "A guest has no home to keep a log in."'));
 
-  it('25 · [staged] a barred account at the door: its ban and its court notice, nothing else; a guest sees no news', () =>
-    owed('W4/W5', "the barred account's sign-in; a guest's", 'the ban line and the court line only; no block for the guest'));
+  it('25 · [staged] a barred account at the door: its ban and its court notice, nothing else; a guest sees no news', async () => {
+    const f = await theFounder();
+    const barred = await Session.open(uniqueHandle('inbox-d'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await barred.cmd('introduce'));
+    await barred.cmd('chat join help');
+    // News of theirs that is no court's, for the door to leave unsaid.
+    expectOk(await barred.cmd('chat help hello from d'));
+    expectOk(await barred.cmd('notify level mentions quiet'));
+    expectOk(await a.cmd(`chat help hey @${barred.handle} w5door`));
+    await f.drainProse();
+    f.clearCaptures();
+    const pending = f.cmd(`mod ban ${barred.handle} --account --for 3d --rule 2`);
+    const prompt = await f.awaitPrompt(20_000);
+    f.answerPrompt(prompt.promptId, 'yes');
+    const done = await pending;
+    expectOk(done);
+    const entry = /entry (\d+)/i.exec(decoded(`${await done.said()} ${await f.listen(600).catch(() => '')}`))?.[1];
+    expect(entry).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 2_500));
+    const atTheDoor = async (then?: (door: Session) => Promise<void>): Promise<string[]> => {
+      const door = await Session.openAtDoor(barred.handle);
+      await door.listen(2_000).catch(() => '');
+      const said = door.allFrames().map((x) => decoded(String(x.body ?? ''))).filter((t) => t.trim() !== '');
+      await then?.(door);
+      door.close();
+      await new Promise((r) => setTimeout(r, 1_500));
+      return said;
+    };
+    let n = '';
+    const first = await atTheDoor(async (door) => {
+      n = /case (\d+)\. Your statement is on the record/.exec((await run(door, `court contest --entry ${entry!} it was my brother`)).text)?.[1] ?? '';
+    });
+    expect(first, first.join(' | ')).toHaveLength(1);
+    expect(first[0]).toMatch(/You are banned from Saxonberg/);
+    expect(n, 'the case').not.toBe('');
+    expect((await run(f, `court decide ${n} vary 2d`)).text).toContain(`Case ${n} decided`);
+    // ⭐ The verdict came while nobody of theirs could be told: it is said here, once.
+    const second = await atTheDoor();
+    expect(second, second.join(' | ')).toHaveLength(2);
+    expect(second[0]).toMatch(/You are banned from Saxonberg/);
+    expect(second[1]).toMatch(new RegExp(`The court decided case ${n}: your ban from .+ is varied to 2 days\\.`));
+    const third = await atTheDoor();
+    expect(third, third.join(' | ')).toHaveLength(1);
+    const guest = await Session.guest();
+    await guest.listen(2_000).catch(() => '');
+    const heard = decoded(`${guest.arrival()} ${guest.allFrames().map((x) => String(x.body ?? '')).join(' ')}`);
+    expect(heard, heard).not.toContain(SCREEN);
+    expect((await run(guest, 'inbox')).text).toContain('Your inbox is empty.');
+    guest.close();
+  }, 240_000);
 
   it("26 · [staged] on air: nothing private of A's block, toast, bell, card or log on the overlay", () =>
     owed('W10', "A streams, signs in and is told; the overlay's socket", "no frame of the overlay's carries the private words"));

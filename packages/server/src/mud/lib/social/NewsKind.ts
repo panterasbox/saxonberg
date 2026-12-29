@@ -35,6 +35,7 @@ export class NewsKind {
   private readonly atArrival: NewsAtArrival;
   /** One of it and several, for a kind the screen counts (`mention`, `mentions`). */
   private readonly counts: readonly string[];
+  private readonly atDoor: boolean;
   private readonly order: number;
   private readonly words: readonly string[];
   private readonly producers: readonly string[];
@@ -68,6 +69,8 @@ export class NewsKind {
     const order = data.order ?? Number.MAX_SAFE_INTEGER;
     if (typeof order !== 'number') throw new Error(`news '${path}': order is a number`);
     this.order = order;
+    if (data.atDoor !== undefined && typeof data.atDoor !== 'boolean') throw new Error(`news '${path}': atDoor is true or false`);
+    this.atDoor = data.atDoor === true;
     this.words = strings('words');
     this.producers = strings('producers');
     const glob = this.producers.find((p) => !MODULE_ID.test(p));
@@ -100,6 +103,11 @@ export class NewsKind {
 
   getAtArrival(): NewsAtArrival {
     return this.atArrival;
+  }
+
+  /** Is somebody whose account is held at the door still told of it? */
+  isToldAtDoor(): boolean {
+    return this.atDoor;
   }
 
   /** `n` of them in the sign-in screen's words (`2 mentions`), or nothing for none. */

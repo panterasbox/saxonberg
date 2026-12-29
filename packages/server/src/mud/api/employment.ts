@@ -27,6 +27,7 @@
 
 import type { NameAnswer } from './grammar';
 import { Stuff as StuffBase } from '../lib/stuff/Stuff';
+import type { WaitingOn } from '../lib/social/Notice';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { MixinApi } from './mixin';
 import { ExecutionContextApi } from './execution-context';
@@ -108,7 +109,6 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
-import type { Mml } from './mml';
 import type { CompetenceBandName } from '../lib/advancement/CompetenceBand';
 import type { FrontHiring, FrontPlayGig, FrontPlayList } from '@saxonberg/types';
 
@@ -133,15 +133,6 @@ function logic(): EmploymentLogic {
       ) as typeof EmploymentLogic | null) ?? EmploymentLogic)(),
   );
 }
-
-/**
- * A body asks about ITSELF: the caller composes `EmployedMixin` and the
- * identity it names is its own (`Avatar.enter`, for the notices it is
- * owed) — never another person's applications.
- */
-const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Employed, {
-  where: (caller, _target, _method, args) => (caller as Stuff).getIdentityPath() === args[0],
-});
 
 /** Is `person` whoever is acting — the same object, or the same person by identity? */
 function isActing(person: Stuff): boolean {
@@ -453,15 +444,12 @@ export class EmploymentApi {
   }
 
   /**
-   * ⭐ The hiring notices owed at sign-in (D5), once each: the person's
-   * decided jobs not yet told, then one count of the applications waiting
-   * on jobs they appoint for that they have not been told of. Gated to the
-   * body whose identity it is (the `ModerationApi.activeSanctions` shape) —
-   * `Avatar.enter`, for itself.
+   * ⭐ What waits on `person` to decide: one count of the applications on jobs
+   * they appoint for, until the last is decided.
    */
-  @CallSecurity(SecurityPolicies.AnyOf(FromTheBodyItself, SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic')))
-  public static owedHiringNotices(identityPath: string): Promise<Mml[]> {
-    return logic().owedHiringNotices(identityPath);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+  public static waitingOn(person: Stuff): Promise<WaitingOn[]> {
+    return logic().waitingOn(person);
   }
 
   /**

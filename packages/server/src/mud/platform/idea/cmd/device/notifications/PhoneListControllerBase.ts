@@ -50,7 +50,7 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
     if (read.entries.length === 0) return this.say(context, Mml.compose`You have no ${this.noun.many}.`);
     const now = Date.now();
     const unread = read.entries.filter((e) => e.isUnread()).length;
-    const heads = read.entries.map((e) => `${this.from(e, line)} · ${e.age(now)}`);
+    const heads = read.entries.map((e) => `${GrammarApi.cap(this.from(e, line))} · ${e.age(now)}`);
     const widest = heads.reduce((w, h) => (h.length > w.length ? h : w));
     const lines = read.entries.map((e, i) =>
       Mml.compose`${String(i + 1)} ${e.isUnread() ? '●' : ' '} ${heads[i]!.padEnd(widest.length)}${GAP}${this.words(e)}`.toString(),
@@ -68,7 +68,7 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
     if (!answer.ok) return this.refuse(context, answer);
     const { entry, marked } = answer;
     if (entry !== null) {
-      const who = entry.getSender() ?? line.nameOf(entry.getApp() ?? '');
+      const who = GrammarApi.cap(entry.getSender() ?? line.nameOf(entry.getApp() ?? ''));
       return this.say(context, Mml.compose`${who}, ${entry.age(Date.now())} ago: ${entry.line()}`);
     }
     if (marked === 0) return this.say(context, Mml.compose`You have no unread ${this.noun.many}.`);

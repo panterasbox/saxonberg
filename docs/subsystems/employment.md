@@ -880,8 +880,7 @@ whose jobs are at two houses files two hires, each numbered by its own
 house, and `job apply` says each: *Your application 4 to the Moderators'
 Guild is filed. The guild master will read it.* A hire holds the shared
 answers once and one **seat** per ticked job (`position`, the authority at
-filing and its key, `state`, the decision's fields, its own supplements,
-`toldApplicant`). The employment logic is its only keeper. **Only two people
+filing and its key, `state`, the decision's fields, its own supplements). The employment logic is its only keeper. **Only two people
 read one:** the applicant and the organization's appointing authority — the
 keeper files its readers with it (private, the applicant allowed), the
 organization reads it by its seat, never its people, and `title readers`
@@ -906,9 +905,16 @@ the reader appoints for keep one of that number
 (`holdsAuthority` on the loaded organization); a seat's `authorityKey` (the
 hire's `awaiting` card) is only how the bare list finds candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
 with `considerApplicant`) and returns a verdict. Notices: an authority
-online is told as an application lands; an applicant online is told of a
-decision; whoever was not is told once at sign-in
-(`EmploymentApi.owedHiringNotices` from `Avatar.enter`), marked on the row.
+online is told as an application lands, and what still waits on them is one
+count, read off the hires at each sign-in and in `inbox` until the last is
+decided (`EmploymentApi.waitingOn`). A decision is a **message** from the house
+to the applicant, away or not (`SocialApi.message`); the hire keeps no mark.
+⭐ A wage the house cannot pay (Commerce Act 2.2): a named proprietor who is
+there hears it at once, and one who is away has a message. A house with no single
+proprietor messages whoever holds its appointing authority (the one that covers both its
+staff and its books, where a seat opens the books alone), by the roll of that authority
+(`holdersOfAuthority`), never the Prime Minister's override; a table split with
+no majority has nobody who runs it, and nobody is told.
 
 **Guilds.** A guild is **any organization with a `membership` seat** —
 nothing names "the" guild. Its seat may list `hiredBy: [{organization,

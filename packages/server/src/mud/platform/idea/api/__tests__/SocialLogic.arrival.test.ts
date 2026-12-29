@@ -64,7 +64,7 @@ const under = (dir: string): Map<string, Record<string, unknown>> =>
       .map((f) => [f.slice(f.lastIndexOf('/') + 1, -5), yaml(`${dir}/${f}`)]),
   );
 const NEWS = under('news');
-const REASONS = under('reasons');
+const REASONS = under('reasons').set('hired', { topic: 'system', says: "You've been appointed." });
 const APPS: Record<string, Record<string, unknown>> = {
   [MESSAGES]: yaml('platform/idea/app/messages.yaml').data as Record<string, unknown>,
   [HELLO]: { appName: 'Hello', notifications: { hi: { reason: '/test/pack/reasons/hi', when: 'reached' } } },
@@ -126,7 +126,7 @@ const law = (n: number): Promise<void> =>
   asSelf(new Floor(), () => SocialApi.notice(AVA, { kind: '/platform/news/bills', reason: 'floor-notice-law', facts: { n } }));
 const hired = (): Promise<void> =>
   asSelf(new Employment(), () =>
-    SocialApi.notification(AVA, { app: MESSAGES, key: 'message', facts: { text: "You've been appointed." }, who: "Dave's Bar" }),
+    SocialApi.message(AVA, { who: "Dave's Bar", reason: 'hired', facts: {} }),
   );
 /** File `what` while nobody plays Ava, as her sign-in finds it. */
 async function away(...what: (() => Promise<void>)[]): Promise<void> {
@@ -188,10 +188,10 @@ beforeEach(() => {
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
   vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as Awaited<ReturnType<typeof AccessApi.readersOf>>);
   vi.spyOn(AppApi, 'scheduledReboot').mockReturnValue(null);
-  vi.spyOn(EmploymentApi, 'owedHiringNotices').mockResolvedValue([]);
-  vi.spyOn(CourtApi, 'owedNotices').mockResolvedValue([]);
-  vi.spyOn(FloorApi, 'owedNotices').mockResolvedValue([]);
-  vi.spyOn(ContractApi, 'owedNotices').mockResolvedValue([]);
+  vi.spyOn(EmploymentApi, 'waitingOn').mockResolvedValue([]);
+  vi.spyOn(CourtApi, 'waitingOn').mockResolvedValue([]);
+  vi.spyOn(FloorApi, 'settleBillsOf').mockResolvedValue(undefined);
+  vi.spyOn(ContractApi, 'settleClaimsOf').mockResolvedValue(undefined);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -282,6 +282,59 @@ describe('⭐ the sign-in screen (D10)', () => {
     expect(w.heard).toEqual([]);
   });
 
+  it('⭐ what waits on them comes first, at every sign-in and in the inbox, until it is done', async () => {
+    const ava = await person('ava');
+    await away(() => law(7));
+    vi.mocked(EmploymentApi.waitingOn).mockResolvedValue([{ reason: 'hiring-waiting-notice', facts: { count: 3 }, runs: 'house applications' }]);
+    vi.mocked(CourtApi.waitingOn).mockResolvedValue([{ reason: 'court-notice-jury', facts: { case: 12 }, runs: 'court case 12' }]);
+    const first = connection(ava);
+    const since = await arrive(ava, first);
+    expect(first.heard[0]).toBe(
+      [
+        'While you were away',
+        '',
+        'Waiting on you',
+        '  3 applications are waiting for you. (`house applications`)',
+        '  Case 12 is contested and awaits the court: `court case 12`.',
+        '',
+        'News',
+        '  Your bill 7 is law.',
+      ].join('\n'),
+    );
+    const again = connection(ava);
+    await arrive(ava, again, since);
+    expect(again.heard[0]).toContain('3 applications are waiting for you.');
+    expect(again.heard[0]).not.toContain('News');
+    expect((await asSelf(ava, () => ava.inbox())).waiting).toHaveLength(2);
+    vi.mocked(EmploymentApi.waitingOn).mockResolvedValue([]);
+    vi.mocked(CourtApi.waitingOn).mockResolvedValue([]);
+    const done = connection(ava);
+    await arrive(ava, done, since);
+    expect(done.heard).toEqual([]);
+  });
+
+  it('⭐ what time decided while nobody looked is decided as they arrive, and told with the rest (#410)', async () => {
+    const ava = await person('ava');
+    vi.mocked(ContractApi.settleClaimsOf).mockImplementation(() => hired());
+    vi.mocked(FloorApi.settleBillsOf).mockImplementation(() => law(9));
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard).toHaveLength(1);
+    expect(w.heard[0]).toContain('Your bill 9 is law.');
+    expect(w.heard[0]).toContain('Messages 1');
+    expect(ContractApi.settleClaimsOf).toHaveBeenCalledWith(AVA);
+  });
+
+  it('one list that cannot be read is kept as a diagnostic, and the rest is told', async () => {
+    const ava = await person('ava');
+    await away(() => law(7));
+    vi.mocked(EmploymentApi.waitingOn).mockRejectedValue(new Error('the store is out'));
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toContain('Your bill 7 is law.');
+    expect(DiagnosticApi.record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('the store is out') as string }));
+  });
+
   it('⭐ an estate that passed is said above the screen, and is no news', async () => {
     const ava = await person('ava');
     vi.spyOn(PlayerApi, 'touchEstate').mockResolvedValue({
@@ -323,11 +376,11 @@ describe('⭐ whose inbox it is', () => {
       await expect(asSelf(by, async () => ava.readInbox('all'))).rejects.toThrow(/readInbox/);
       await expect(asSelf(by, async () => ava.inboxState())).rejects.toThrow(/inboxState/);
     }
-    expect(await asSelf(ava, () => ava.inbox())).toHaveLength(1);
+    expect((await asSelf(ava, () => ava.inbox())).entries).toHaveLength(1);
     // A command of theirs, whoever's code runs it.
     const theirs = await ExecutionContextApi.runRoot(null, 'typed', () => asSelf(new Employment(), async () => ava.inbox()), {
       acting: { actor: ava },
     });
-    expect(theirs).toHaveLength(1);
+    expect(theirs.entries).toHaveLength(1);
   });
 });

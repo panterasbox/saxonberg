@@ -12,10 +12,8 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import { ContractApi } from "../../../api/contract";
-import { CommandApi } from "../../../api/command";
-import { StuffApi } from "../../../api/stuff";
-import { Mml } from "../../../api/mml";
-import { ContractLogic } from "../../../platform/idea/api/ContractLogic";
+import { ModuleApi } from "../../../api/module";
+import { SocialApi } from "../../../api/social";
 import type { GigSpec } from "../../../api/contract";
 import { WorldClockApi } from "../../../api/worldclock";
 import { ExecutionContextApi } from "../../../api/execution-context";
@@ -45,6 +43,8 @@ import {
 import { Collections } from "../../../../backend/PersistenceManager";
 import { Body, Tool, withHands } from "../../slot/__tests__/carrying-fixture";
 
+/** The one that settles somebody's claims as they arrive. */
+class Social {}
 class TestIssuer extends BeliefStoreMixin(Idea) {
   static _mixinName = "TestIssuer";
 }
@@ -107,6 +107,7 @@ describe("contract lifecycle", () => {
   beforeEach(async () => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    ModuleApi._stampForTest(Social, "/platform/idea/api/SocialLogic#SocialLogic");
     gameNow = 10_000;
     vi.spyOn(WorldClockApi, "getNow").mockImplementation(() =>
       Quantity.of(gameNow, "s"),
@@ -372,8 +373,9 @@ describe("contract lifecycle", () => {
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
-  it("⭐ claim expiry LAPSES (standing D23): reopens, reverts escrow, no `breached` row — and the claimant is owed word of it", async () => {
+  it("⭐ claim expiry LAPSES (standing D23): reopens, reverts escrow, no `breached` row — and the claimant is sent word of it", async () => {
     const id = await postAndClaim();
+    const sent = vi.spyOn(SocialApi, "message").mockResolvedValue(undefined);
     expect(issuer.regardFor(courier)).toBe(0);
     gameNow += 49 * HOUR; // past the 48h default
     const open = await ContractApi.openGigsOn(BOARD);
@@ -389,20 +391,25 @@ describe("contract lifecycle", () => {
     expect(events).toContain("released-back");
     expect(issuer.regardFor(courier)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-    // R-G2: the claimant is owed the notice at their next sign-in, once.
-    expect((await asSystem(() => ContractApi.contractById(id)))?.lapsesOwed).toEqual([COURIER]);
-    const logic = StuffApi.singletonSync("/platform/idea/api/contract", () => new ContractLogic());
-    const wordReason = vi.spyOn(CommandApi, "wordReason").mockImplementation(async (code, facts) => ({
-      line: Mml.text(`${code}:${String(facts.issuer)}`),
-      topic: "session.notice",
-    }));
-    const told = await ExecutionContextApi.runRoot(ContractApi, "test", () => logic.owedNotices(COURIER), {
-      acting: { system: "test" },
-    });
-    expect(told).toHaveLength(1);
-    expect(wordReason).toHaveBeenCalledWith("contract-lapsed-notice", expect.objectContaining({ issuer: expect.any(String) }));
-    expect((await asSystem(() => ContractApi.contractById(id)))?.lapsesOwed).toEqual([]);
-    expect(await ExecutionContextApi.runRoot(ContractApi, "test", () => logic.owedNotices(COURIER), { acting: { system: "test" } })).toHaveLength(0);
+    // R-G2: one message to the claimant, from whoever posted it, whoever's touch lapsed it.
+    expect(sent.mock.calls).toEqual([
+      [COURIER, { who: expect.any(String), reason: "contract-lapsed-notice", facts: { issuer: expect.any(String), them: expect.any(String) } }],
+    ]);
+  });
+
+  it("⭐ #410: a claim past its deadline that nobody has read lapses as its claimant signs in", async () => {
+    const id = await postAndClaim();
+    const sent = vi.spyOn(SocialApi, "message").mockResolvedValue(undefined);
+    const settle = (): Promise<void> =>
+      ExecutionContextApi.run(null, new Social(), "arrive", undefined, async () => ContractApi.settleClaimsOf(COURIER)) as Promise<void>;
+    await settle();
+    expect(sent).not.toHaveBeenCalled(); // still inside its time
+    gameNow += 49 * HOUR;
+    await settle();
+    await settle();
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect((await asSystem(() => ContractApi.contractById(id)))?.state).toBe("open");
+    await expect(as(rival, async () => ContractApi.settleClaimsOf(COURIER))).rejects.toThrow(/denied/);
   });
 
   it("abandon: same breach consequences, then a re-claim can succeed", async () => {

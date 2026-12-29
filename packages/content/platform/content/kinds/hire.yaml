@@ -11,12 +11,11 @@
 # widened by its holder (a kept record's readers are its keeper's).
 #
 # `seats` is one entry per ticked job: `{ position, authority, state,
-# decidedAt?, decidedBy?, note?, endedAt?, supplement, toldApplicant }`,
+# decidedAt?, decidedBy?, note?, endedAt?, supplement }`,
 # `state` one of waiting · appointed · declined · withdrawn. `answers` are
 # the ad's shared questions, answered once. `awaiting` is the card's
 # source: the authority key of every seat still waiting, so the jobs a
-# person appoints for are found by one indexed read. `toldAuthority` names
-# who has been told of it (the once-each notice). Times are game seconds.
+# person appoints for are found by one indexed read. Times are game seconds.
 title: Hire
 traits:
   filed: kept
@@ -30,4 +29,3 @@ fields:
   answers: { type: list, required: true }
   seats: { type: list, required: true }
   awaiting: { type: list, index: awaiting }
-  toldAuthority: { type: list }

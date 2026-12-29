@@ -223,7 +223,7 @@ protocol (two consumers; D9), a session-log registry, a new event, a new top-lev
 | `SocialApi.notice(recipient, { kind, reason, facts, from?, anonymous?, place?, thread?, excerpt?, keep? })` — *signature generalized* | **(1)** the caller is a **module** — never an eval, a script or a controller root; **(2)** `kind` is a path to a `news` row that carries a `sourcePack` stamp (a pack shipped it; a document a player wrote at a path they hold is refused); **(3)** one of the row's `producers` is the caller (its module id; an entry naming a mixin, `…#CommsMixin`, is a caller that composes it **and** files only as itself, `from` = the caller — re-planned in W0), and that entry lies under the row's own root (the platform's rows may name `/platform/**`, `/lib/**`; a pack's only its own root — P38); **(4)** `reason` is in the row's `words`; **(5)** `recipient` is an avatar identity path for a `character` kind and a user id for an `account` kind. The caller's module id is taken at the Api face and handed to the logic by the Api, never by the caller. ⚠ If the Api face cannot name its caller (W0 checks), the gate becomes a resident `kind → producer` index warmed when a pack installs — **never a kernel table** (P25) | write |
 | `SocialApi.notification(identity, { app, key, facts, from? })` — a phone entry | `AnyOf` of three, each bounded by its arguments: **(a)** the person's own line: `FromMixin(HasLine)` + `SelfSubject(0)` — reached only through `HasLineMixin.takeNotification`, whose own gate is `AnAppOnIt` **and** `args[0] === caller` (an app files only as itself, only on a line that hosts it); **(b)** the kernel's message producers `EmploymentLogic`, `ContractLogic`, `PlayerLogic`, and only with `app` = the Messages row; **(c)** a `CommsMixin` sender, only `app` = Messages and `from` = the caller's own identity (the shipped mention gate's shape). Inside: the `key` must be declared in the app row's `notifications`, read **from the row at the act**, never from what the caller passed (P29) | write |
 | `SocialApi.clearApp(identity, appPath)` | `FromMixin(HasLine)` + `SelfSubject(0)`; called by `HasLineMixin.uninstall` | write: deletes that app's entries only |
-| `SocialApi.arrival(holder, interactive, { since })` — composes and prints the block | `FromMixin(SubjectSubscriberMixin)` + `SelfSubject(0)` (the shipped `InboxOwnerCallers`): a person's own arrival. Works unchanged from `Avatar.enter` and from sweep-2's `PlayerMixin.enter` | P34 the holder's lists and marks · P35 nothing is cached; every part is read at the call · P36 below |
+| ~~`SocialApi.arrival`~~ → `SubjectSubscriber.tellArrival(interactive, since)` (W4's note) — composes and prints the block | `FromMixin(SubjectSubscriberMixin)` + `SelfSubject(0)` (the shipped `InboxOwnerCallers`): a person's own arrival. Works unchanged from `Avatar.enter` and from sweep-2's `PlayerMixin.enter` | P34 the holder's lists and marks · P35 nothing is cached; every part is read at the call · P36 below |
 | `SocialApi.doorNotices(userId)` — the barred door | `FromModule('/platform/idea/Login')` | P34 the account's court entries · P35 written at the court's own acts · P36 one indexed read by `account` |
 | `ChatApi.announce(channelPath, reason, facts)` | `FromModule` of `CourtLogic` or `FloorLogic`; inside, the channel must lie **under the calling institution's own path** and be `posting: holder` | write |
 | `EmploymentApi.waitingOn(person)` · `CourtApi.waitingOn(accountKey, person \| null)` — worded "waiting on you" lines | `FromModule(SocialLogic)` | P34 the hire records' and the cases' own state; the methods live with their keepers · P35 **derived at each read, never stored**, so no event is needed and none can be missed · P36 hires: one indexed read of the `awaiting` card plus one authority question per distinct authority — ⚠ grows with the **world's** waiting hires, not the person's; this is the shipped cost of every sign-in today and is unchanged per call, but `inbox` and the card now ask it too (R6). Court: one indexed read by `respondentKey`, and one by `state = contested` for a pool member |
@@ -761,7 +761,21 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   nothing; the block is absent from another connection of the same body.
 - **Commit:** `feat(arrival): one block, one call — Avatar.enter's seven checks (sweep-2: see plan D11)`
 
-### W5 — Producers file when it happens; the marks are deleted · 9 h · D8, D9, D23, D24
+### W5 — Producers file when it happens; the marks are deleted · 9 h · D8, D9, D23, D24 · ✅ done
+- ⭐ **Note.** Decided here: **`SocialApi.message(identity, { who, reason, facts })`** is the kernel's one door for a message nobody typed
+  (gate: the three logics), so branch (b) leaves `notification`'s gate and no producer words a sentence or files a `text` of its own; what
+  goes wrong in telling is a diagnostic, never thrown at the act it tells of (`notice` likewise, past its gate). The four retired doors became
+  three reads and two settlers: `EmploymentApi.waitingOn`, `CourtApi.waitingOn` (each `{ reason, facts, runs }`; **W10**'s *Open* runs
+  `runs`), `ContractApi.settleClaimsOf` (#410) and `FloorApi.settleBillsOf` (a bill whose window ended with nobody reading is #410's twin,
+  which the old floor door covered). **`court-notice-filed` is a waiting read** and has left `court.yaml`'s words; the filing and the jury's
+  line are still said live to whoever is there. A juror is not told their own case waits on them. A kind told in full (`atArrival: line`) is
+  filed read when it is said live; a counted one stays unread. `news` rows gain `atDoor`: the kinds an account held at the door is told.
+  **Ruling 8:** a body not public files the number alone, and the entry and frame hold no more. **Ruling 9:** the authority is the house's
+  **appointing authority**. Two fit: `house appoint|dismiss` ask it, and `house payroll|book|pnl` open to anybody with a seat there or
+  to it (`opensBooksTo`); it is the one that covers both the money and the staff, where a seat covers the books alone. `holdersOfAuthority`
+  is its roll, kind by kind. The Prime Minister's override is not a keeper and is sent nothing.
+  A table split with no majority has nobody who runs it. ⚠ **W10 owes** D9's poke: the card's waiting section goes live with its own source.
+  ⚠ `house appoint` reaches only somebody standing there, so step 3's A drops the line; a signed-out person cannot be appointed (shipped).
 - **Do:** hiring (messages; `waitingOn`); court (account news; `waitingOn`); floor (bills news; `told` events gone);
   contracts (#410; the message); the estate (the vacancy message; G2's line); the wage message. Delete every mark, the
   four doors, their statics, the kinds' fields. Add the census gate: a `lint:*` script counting
@@ -997,5 +1011,7 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   **6a** (step 6's half with a producer today: a dm) pass; the 24 stubs still fail, each naming its wave. Step 14's rule is
   driven inside 13 on `mentions`, a kind that files today. A far emote being dropped is a unit test (`Comms.held`): #181 keeps the
   wire from saying one.
+- **2026-12-28, W4 + W5** (`inbox.dirty`, port 2033): steps **1, 3, 5, 6, 11, 12, 14, 25** and **5a** (a second window, a counted line) join
+  the passing; step 5 is whole but for W6's headline and W7's standing line. Step 25's ban is contested from the door and its verdict told there once.
 - `aether-devices.dirty`, rewritten where a message used to be replayed (6, 7, 16) and mended where #419 left it unable to pass:
   B comes back to A's room for 8 and 11, the pack is waited for, and an emote is typed with its sigil.

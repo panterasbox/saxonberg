@@ -23,7 +23,6 @@
  * | `statement` · `contestedAt` · `poll` | the accused's statement, when, and the advisory jury's vote (its path, `<case>/jury`) |
  * | `verdict` · `closedAt` | how the court decided; when the case closed |
  * | `evidence` | the lines the act cited, copied at filing (G4) |
- * | `toldFiled` · `toldOutcome` · `toldModerator` · `toldJury` | the once-each notices (D7) |
  *
  * ⚠ Built and filed only by `CourtLogic`. Times are moderation-clock ms.
  *
@@ -88,10 +87,6 @@ export default class Case {
   verdict: CaseVerdict | null;
   closedAt: number | null;
   evidence: ModerationEvidence[];
-  toldFiled: boolean;
-  toldOutcome: boolean;
-  toldModerator: string[];
-  toldJury: string[];
 
   /** A case read from its document (`data`) at `path`. A path not of the form `<court>/cases/<n>` is a defect. */
   constructor(path: string, data: Readonly<Record<string, unknown>>) {
@@ -99,7 +94,6 @@ export default class Case {
     if (m === null) throw new Error(`Case: '${path}' is not a case's path (<court>/cases/<n>)`);
     const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
     const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-    const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
     this.path = path;
     this.court = m[1]!;
     this.n = Number(m[2]);
@@ -121,10 +115,6 @@ export default class Case {
     this.verdict = data.verdict !== null && typeof data.verdict === 'object' ? (data.verdict as CaseVerdict) : null;
     this.closedAt = num(data.closedAt);
     this.evidence = Array.isArray(data.evidence) ? (data.evidence as ModerationEvidence[]) : [];
-    this.toldFiled = data.toldFiled === true;
-    this.toldOutcome = data.toldOutcome === true;
-    this.toldModerator = list(data.toldModerator);
-    this.toldJury = list(data.toldJury);
   }
 
   /** The document it is filed as (its number is the transport's). `filedOn` is the one-case-per-entry card key. */
@@ -149,10 +139,6 @@ export default class Case {
       verdict: this.verdict,
       closedAt: this.closedAt,
       evidence: this.evidence,
-      toldFiled: this.toldFiled,
-      toldOutcome: this.toldOutcome,
-      toldModerator: this.toldModerator,
-      toldJury: this.toldJury,
     };
   }
 

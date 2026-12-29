@@ -37,6 +37,8 @@ import { SubscriptionApi } from '../../../../api/subscription';
 import { Mml } from '../../../../api/mml';
 import { CommandApi } from '../../../../api/command';
 import { DiagnosticApi } from '../../../../api/diagnostics';
+import { CourtApi } from '../../../../api/court';
+import { EmploymentApi } from '../../../../api/employment';
 import { DocumentApi } from '../../../../api/document';
 import { AccessApi } from '../../../../api/access';
 import { ModuleApi } from '../../../../api/module';
@@ -154,6 +156,9 @@ beforeEach(() => {
     return { line: reason.say(facts), topic: reason.getTopic() };
   });
   vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+  // What waits on somebody is `SocialLogic.arrival.test`'s.
+  vi.spyOn(EmploymentApi, 'waitingOn').mockResolvedValue([]);
+  vi.spyOn(CourtApi, 'waitingOn').mockResolvedValue([]);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) =>
     id === ACCOUNT ? { compactCharacterId: () => 'ava' } : { compactCharacterId: () => null }) as never);
   vi.spyOn(PlayerApi, 'isAvatarIdentityPath').mockImplementation((p) => typeof p === 'string' && p.startsWith('/platform/agent/Avatar/'));
@@ -284,18 +289,18 @@ describe('⭐ an account’s news (the inbox build, D3)', () => {
     expect([...kept.docs.keys()]).toEqual(['/home/ava/inbox/1']);
     expect(filed()[0]).toMatchObject({ account: ACCOUNT, reason: 'court-notice-lapsed', facts: { case: 8 } });
 
-    const second = await logic.inboxOf(played(AVA_TWO));
+    const { entries: second } = await logic.inboxOf(played(AVA_TWO));
     expect(second.map(words)).toEqual(['Case 8 lapsed: the hold ended before the court decided.']);
     // Its own home lists it once, though the key finds it too.
-    expect(await logic.inboxOf(played(AVA))).toHaveLength(1);
+    expect((await logic.inboxOf(played(AVA))).entries).toHaveLength(1);
     // Somebody else's account finds nothing.
-    expect(await logic.inboxOf(played(BO, 'user-bo'))).toEqual([]);
+    expect((await logic.inboxOf(played(BO, 'user-bo'))).entries).toEqual([]);
   });
 
   it('reading it on one character reads it on all', async () => {
     await rule(ACCOUNT, lapsed(8));
     expect(await logic.markInboxRead(played(AVA_TWO), '1')).toEqual({ ok: true, marked: 1 });
-    expect((await logic.inboxOf(played(AVA)))[0]!.isUnread()).toBe(false);
+    expect((await logic.inboxOf(played(AVA))).entries[0]!.isUnread()).toBe(false);
     expect(await logic.inboxState(played(AVA))).toMatchObject({ unread: 0 });
   });
 
@@ -315,7 +320,7 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     await file(AVA, reply('Wren', 'tavern-talk'));
     now.mockReturnValue(3_000);
     await file(AVA, followed('t', 'Weekly sittings?'));
-    const listed = await logic.inboxOf(holder(AVA));
+    const { entries: listed } = await logic.inboxOf(holder(AVA));
     // ⭐ The shipped forum sentences, word for word, from their rows.
     expect(listed.map(words)).toEqual([
       'New reply in "Weekly sittings?" (followed)',
@@ -324,16 +329,16 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     ]);
     expect(Mml.stripTags(listed[1]!.sentence().toString())).toBe('Wren replied to your post in tavern-talk.');
     expect(await logic.markInboxRead(holder(AVA), '3')).toEqual({ ok: true, marked: 1 });
-    const after = await logic.inboxOf(holder(AVA));
+    const { entries: after } = await logic.inboxOf(holder(AVA));
     expect(after.map((n) => n.isUnread())).toEqual([true, true, false]);
     expect(await logic.markInboxRead(holder(AVA), '40')).toEqual({ ok: false, reason: 'inbox-no-entry', facts: { which: '40' } });
     expect(await logic.markInboxRead(holder(AVA), 'all')).toEqual({ ok: true, marked: 2 });
-    expect((await logic.inboxOf(holder(AVA))).every((n) => !n.isUnread())).toBe(true);
+    expect((await logic.inboxOf(holder(AVA))).entries.every((n) => !n.isUnread())).toBe(true);
   });
 
   it('a typed tag in a name or a title is shown as text', async () => {
     await file(AVA, followed('t', '<bold>x</bold>'));
-    expect((await logic.inboxOf(holder(AVA)))[0]!.line().toString()).toContain('&lt;bold&gt;x&lt;/bold&gt;');
+    expect((await logic.inboxOf(holder(AVA))).entries[0]!.line().toString()).toContain('&lt;bold&gt;x&lt;/bold&gt;');
   });
 
   it('⭐ an entry whose row is gone is left out and said, and the numbers still match', async () => {
@@ -343,7 +348,7 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     now.mockReturnValue(2_000);
     await file(AVA, mention({ who: 'Gone' }));
     kept.docs.get('/home/ava/inbox/2')!.data.reason = 'no-such-row';
-    expect((await logic.inboxOf(holder(AVA))).map(words)).toEqual(['Bo mentioned you in #floor']);
+    expect((await logic.inboxOf(holder(AVA))).entries.map(words)).toEqual(['Bo mentioned you in #floor']);
     expect(DiagnosticApi.record).toHaveBeenCalledWith(expect.objectContaining({ path: '/home/ava/inbox/2' }));
     await logic.markInboxRead(holder(AVA), '1');
     expect(kept.docs.get('/home/ava/inbox/1')!.data.readAt).toBe(2_000);
@@ -385,7 +390,7 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(kept.docs.has('/home/ava/phone/1')).toBe(false);
     expect(kept.docs.has('/home/ava/phone/502')).toBe(false);
     expect(kept.docs.has('/home/ava/phone/2')).toBe(true);
-    expect(await logic.inboxOf(holder(AVA))).toHaveLength(1);
+    expect((await logic.inboxOf(holder(AVA))).entries).toHaveLength(1);
   });
 
   it('the counts are of the unread', async () => {

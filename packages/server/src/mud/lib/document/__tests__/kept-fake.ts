@@ -111,7 +111,7 @@ export function installKeptFake(): KeptFake {
       const awaiting = [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => String(s.authorityKey ?? '')))].filter(
         (k) => k !== '',
       );
-      docs.set(path, { kind: 'hire', data: { answers: [], toldAuthority: [], awaiting, ...copy(data) } });
+      docs.set(path, { kind: 'hire', data: { answers: [], awaiting, ...copy(data) } });
       return path;
     },
   };

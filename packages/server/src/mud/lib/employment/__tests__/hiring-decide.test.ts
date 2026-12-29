@@ -38,6 +38,9 @@ import type { AnyActRefusal } from '../../craft/ActPlan';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { CommandApi } from '../../../api/command';
 import { Mml } from '../../../api/mml';
+import { ModuleApi } from '../../../api/module';
+import { SocialApi } from '../../../api/social';
+import type { WaitingOn } from '../../social/Notice';
 import { installKeptFake, type KeptFake } from '../../document/__tests__/kept-fake';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
@@ -236,6 +239,15 @@ function as<T>(actor: Stuff, fn: () => Promise<T>): Promise<T> {
 }
 
 const told: { to: Stuff; line: string }[] = [];
+/** The messages the houses sent, and to whom. */
+const sent: { who: string; house: string | undefined; text: unknown }[] = [];
+const sentTo = (who: string): unknown[] => sent.filter((m) => m.who === who).map((m) => m.text);
+/** Asked by the one that tells people what waits on them. */
+class Social {}
+const waiting = async (who: Person): Promise<string[]> =>
+  (await (ExecutionContextApi.run(null, new Social(), 'ask', undefined, async () => EmploymentApi.waitingOn(who)) as Promise<WaitingOn[]>)).map((w) =>
+    wordRow(w.reason, w.facts),
+  );
 
 /** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
 function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
@@ -257,6 +269,11 @@ beforeEach(() => {
   kept = installKeptFake();
   standUp();
   told.length = 0;
+  sent.length = 0;
+  ModuleApi._stampForTest(Social, '/platform/idea/api/SocialLogic#SocialLogic');
+  vi.spyOn(SocialApi, 'message').mockImplementation(async (who, spec) => {
+    sent.push({ who, house: spec.who, text: wordRow(spec.reason, spec.facts) });
+  });
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
     const data = ADS[path];
     return data ? ({ getKind: () => 'ad', getData: () => data, getPath: () => path } as unknown as StoredDocument) : null;
@@ -429,76 +446,51 @@ describe('two employers on one filing — each sees and decides only its own (D1
   });
 });
 
-describe('the decline, told — the note only when written (D5)', () => {
-  it('⭐ signed in: told at once, with the note; the row marks it told', async () => {
+describe('the decline, sent — the note only when written (D5)', () => {
+  it('⭐ a message from the house, with the note, signed in or not', async () => {
     await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
     await as(founder, () => EmploymentApi.decline('1', { note: 'Come back in spring.' }));
-    expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
-      'Your application through Market Street hands was declined for hand at the testbed tannery. The note: "Come back in spring."',
+    expect(sent).toEqual([
+      {
+        who: BEA,
+        house: 'the testbed tannery',
+        text: 'Your application through Market Street hands was declined for hand at the testbed tannery. The note: "Come back in spring."',
+      },
     ]);
-    expect(rows()[0]!.toldApplicant).toBe(true);
     expect(rows()[0]!.note).toBe('Come back in spring.');
+    expect(rows()[0]!).not.toHaveProperty('toldApplicant');
   });
 
   it('no note written → none shown, none kept', async () => {
     await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
     await as(founder, () => EmploymentApi.decline('1', { note: '  ' }));
-    expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
-      'Your application through Market Street hands was declined for hand at the testbed tannery.',
-    ]);
+    expect(sentTo(BEA)).toEqual(['Your application through Market Street hands was declined for hand at the testbed tannery.']);
     expect(rows()[0]!.note).toBeNull();
   });
 });
 
-describe('the sign-in notices — once each, then marked (D5)', () => {
-  it('⭐ a decline while signed out is told at the next sign-in, once', async () => {
-    await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
-    await as(founder, () => EmploymentApi.decline('1', { note: 'Not yet.' }));
-    expect(rows()[0]!.toldApplicant).toBe(false);
-    const first = await as(bea, () => EmploymentApi.owedHiringNotices(BEA));
-    expect(first.map((l) => Mml.flatten(l.toString()))).toEqual([
-      'Your application through Market Street hands was declined for hand at the testbed tannery. The note: "Not yet."',
-    ]);
-    expect(await as(bea, () => EmploymentApi.owedHiringNotices(BEA))).toEqual([]);
-  });
-
-  it('⭐ the authority signed out is told the count at sign-in, once; withdrawn never counts', async () => {
+describe('what waits on whoever appoints — asked every time, until it is decided (D9)', () => {
+  it('⭐ one count, however often it is asked; withdrawn never counts; the last decided, nothing waits', async () => {
     await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
     await file(bea, GUILD_AD, [], ['the Post', 'yes', '']);
     await file(dee(), GUILD_AD, [], ['constable', 'yes', '']);
     await as(dee(), () => EmploymentApi.withdraw({}));
-    const first = await as(founder, () => EmploymentApi.owedHiringNotices(FOUNDER));
-    expect(first.map((l) => Mml.flatten(l.toString()))).toEqual([
-      '2 applications are waiting for you. (`house applications`)',
-    ]);
-    expect(await as(founder, () => EmploymentApi.owedHiringNotices(FOUNDER))).toEqual([]);
-    // A new one is one more line, singular.
-    await file(cal(), GUILD_AD, [], ['constable', 'yes', '']);
-    const next = await as(founder, () => EmploymentApi.owedHiringNotices(FOUNDER));
-    expect(next.map((l) => Mml.flatten(l.toString()))).toEqual(['1 application is waiting for you. (`house applications`)']);
-  });
-
-  it('an authority told live at filing is not told again at sign-in', async () => {
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([founder] as never);
-    await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
-    expect(await as(founder, () => EmploymentApi.owedHiringNotices(FOUNDER))).toEqual([]);
-  });
-
-  it("⛔ only the body whose identity it is may read its notices", async () => {
-    await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
+    for (let i = 0; i < 2; i++) expect(await waiting(founder)).toEqual(['2 applications are waiting for you. (`house applications`)']);
     await as(founder, () => EmploymentApi.decline('1', {}));
-    await expect(as(iffy, async () => EmploymentApi.owedHiringNotices(BEA))).rejects.toThrow(/denied/);
-    expect(rows()[0]!.toldApplicant).toBe(false);
+    expect(await waiting(founder)).toEqual(['1 application is waiting for you. (`house applications`)']);
+    await as(founder, () => guild.appoint(bea as never, 'member'));
+    expect(await waiting(founder)).toEqual([]);
+    expect(await waiting(iffy)).toEqual([]);
+  });
+
+  it('⛔ nobody else asks what waits on a person', async () => {
+    await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
+    await expect(as(iffy, async () => EmploymentApi.waitingOn(founder))).rejects.toThrow(/denied/);
   });
 });
 
 function dee(): Person {
   return (StuffApi.findByTemplatePath('/platform/agent/Avatar/dee') as Person | undefined) ?? person('Dee', '/platform/agent/Avatar/dee');
-}
-function cal(): Person {
-  return (StuffApi.findByTemplatePath('/platform/agent/Avatar/cal') as Person | undefined) ?? person('Cal', '/platform/agent/Avatar/cal');
 }
 
 describe('appoint — asks `requires`, closes the application or records the appointment (D1, D3)', () => {
@@ -511,7 +503,6 @@ describe('appoint — asks `requires`, closes the application or records the app
 
   it('⭐ admitting an applicant closes their application as appointed, and they are told', async () => {
     await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([iffy] as never);
     const verdict = await as(founder, () => guild.appoint(iffy as never, 'member'));
     expect(verdict.ok && { ...verdict, employment: undefined }).toEqual({
       ok: true,
@@ -522,51 +513,37 @@ describe('appoint — asks `requires`, closes the application or records the app
       membership: true,
       closed: [1],
     });
-    expect(rows()[0]).toMatchObject({ state: 'appointed', decidedBy: FOUNDER, toldApplicant: true });
-    expect(told.filter((t) => t.to === iffy).map((t) => t.line)).toEqual(["You've been admitted to the Moderators' Guild."]);
+    expect(rows()[0]).toMatchObject({ state: 'appointed', decidedBy: FOUNDER });
+    expect(sentTo(IFFY)).toEqual(["You've been admitted to the Moderators' Guild."]);
     expect(await as(founder, () => EmploymentApi.applicationsAwaiting())).toEqual([]);
     expect((await as(iffy, () => EmploymentApi.applicationsMine()))[0]!.jobs[0]!.state).toBe('appointed');
   });
 
   it('⭐ a member appointed to a guild-hired seat with no application: a direct appointment row, born appointed', async () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([iffy] as never);
-    told.length = 0;
+    sent.length = 0;
     const verdict = await as(founder, () => employer.appoint(iffy as never, 'constable'));
     expect(verdict.ok && verdict.closed).toEqual([]);
     const direct = rows().filter((r) => r.organization === EMPLOYER);
     expect(direct).toHaveLength(1);
-    expect(direct[0]).toMatchObject({ ad: null, state: 'appointed', applicant: IFFY, position: 'constable', toldApplicant: true });
-    expect(told.filter((t) => t.to === iffy).map((t) => t.line)).toEqual([
-      "You've been appointed constable at the Constabulary.",
-    ]);
+    expect(direct[0]).toMatchObject({ ad: null, state: 'appointed', applicant: IFFY, position: 'constable' });
+    expect(sentTo(IFFY)).toEqual(["You've been appointed constable at the Constabulary."]);
     // A direct appointment is no application: not the applicant's, not the authority's.
     expect(await as(iffy, () => EmploymentApi.applicationsMine())).toEqual([]);
     const n = String(direct[0]!.n);
     expect(refused(await as(founder, () => EmploymentApi.applicationFor(n))).reason).toBe('hiring-not-yours');
   });
 
-  it('an appointee signed out is told at the next sign-in, once', async () => {
-    await as(founder, () => guild.appoint(iffy as never, 'member'));
-    expect(rows()[0]!.toldApplicant).toBe(false);
-    const owed = await as(iffy, () => EmploymentApi.owedHiringNotices(IFFY));
-    expect(owed.map((l) => Mml.flatten(l.toString()))).toEqual(["You've been admitted to the Moderators' Guild."]);
-    expect(await as(iffy, () => EmploymentApi.owedHiringNotices(IFFY))).toEqual([]);
-  });
-
-  it('appointing yourself tells nobody and owes nothing', async () => {
+  it('appointing yourself sends nobody anything', async () => {
     await as(founder, () => guild.appoint(founder as never, 'member'));
-    expect(rows()[0]).toMatchObject({ applicant: FOUNDER, toldApplicant: true });
-    expect(told).toEqual([]);
+    expect(rows()[0]).toMatchObject({ applicant: FOUNDER });
+    expect(sent).toEqual([]);
   });
 
-  it('an on-the-spot seat writes no row — though someone appointed there by another is still told; an NPC never has one', async () => {
+  it('an on-the-spot seat writes no row — though someone appointed there by another is still sent word; an NPC never has one', async () => {
     shop.positions = [{ key: 'hand', noun: 'hand', label: 'x', wageRate: 1, headcount: 1, hiring: 'on-the-spot' }] as never;
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
     await as(shopkeeper, () => shop.appoint(bea as never, 'hand'));
-    expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
-      "You've been appointed hand at the testbed chandlery.",
-    ]);
+    expect(sentTo(BEA)).toEqual(["You've been appointed hand at the testbed chandlery."]);
     const npc = person('Rook', '/world/testbed/agent/rook');
     await as(founder, () => employer.appoint(npc as never, 'constable'));
     expect(rows()).toEqual([]);

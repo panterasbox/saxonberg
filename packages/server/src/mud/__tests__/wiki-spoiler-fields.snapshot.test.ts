@@ -75,8 +75,7 @@
  *     `acts` · `clauses` · `paths` · `seconds` (the play bucket's raw
  *     facts, W5, replacing `actor` · `at` · `author` · `kind` · `realAt` ·
  *     `weight` · `zonePath`), `ModerationEvent.actId` · `causeId` ·
- *     `gameAt` (the record as a beat source, W2) and
- *     `ContractRecord.lapsesOwed` (the owed lapse notice, W3) — level 0:
+ *     `gameAt` (the record as a beat source, W2) — level 0:
  *     out-of-fiction ledger rows and bookkeeping, nothing a fight or a
  *     hunt hides.
  * **Species finalize (2026-12-17).**

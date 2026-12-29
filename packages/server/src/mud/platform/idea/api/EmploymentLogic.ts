@@ -33,6 +33,9 @@ import type { AnyActRefusal } from '../../../lib/craft/ActPlan';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { CommandApi } from '../../../api/command';
 import { DocumentApi } from '../../../api/document';
+import { SocialApi } from '../../../api/social';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import type { WaitingOn } from '../../../lib/social/Notice';
 import type { Position } from '../../../lib/employment/Position';
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { MqlApi } from '../../../api/mql';
@@ -216,6 +219,56 @@ async function holdsAuthorityImpl(
 }
 
 /**
+ * ⭐ Who holds `ref`, by identity path, in the world or not: the roll of what
+ * {@link holdsAuthorityImpl} answers for one person, kind by kind. An office
+ * or a seat nobody sits in is whoever carries its duties; a committee an
+ * organization holds is whoever heads that organization. Nobody, when nothing
+ * answers: a table with no majority appoints no one, and tells no one.
+ */
+async function holdersOfAuthority(ref: PrincipalRef | null, depth = 0): Promise<string[]> {
+  if (ref === null || depth > 4) return [];
+  const headOf = async (path: string): Promise<string[]> => {
+    const org = await organizationAt(path);
+    return org !== null && MixinApi.isOrganization(org) ? holdersOfAuthority(org.getAppointingAuthority(), depth + 1) : [];
+  };
+  switch (ref.kind) {
+    case 'entity':
+      return [ref.path];
+    case 'office': {
+      const held = await CompactApi.officeHolderOf(ref.office);
+      if (held.kind === 'seated') return [`${AVATAR_IDENTITY_PREFIX}${held.holderPlayerId}`];
+      return held.kind === 'vacant' && held.dutiesWith !== null
+        ? holdersOfAuthority({ kind: 'office', office: held.dutiesWith }, depth + 1)
+        : [];
+    }
+    case 'seat': {
+      const seats = await GovernmentApi.seatsOf(ref.government);
+      return seats.flatMap((s) => (s.seat.key === ref.seat && s.holder !== null ? [s.holder] : []));
+    }
+    case 'committee': {
+      const committee = await CompactApi.committeeOf(ref.parcel);
+      if (committee === null) return [];
+      return committee.kind === 'group' ? GroupApi.rollOf(committee.groupRef) : headOf(committee.templatePath);
+    }
+    case 'owners': {
+      const org = await organizationAt(ref.organization ?? '');
+      const owner = org !== null && MixinApi.isCapTable(org) ? org.majorityHolder() : null;
+      if (owner === null) return [];
+      return owner.kind === 'player' ? [owner.path] : headOf(owner.path);
+    }
+    case 'account': {
+      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
+      const id = account?.compactCharacterId() ?? null;
+      return id === null ? [] : [`${AVATAR_IDENTITY_PREFIX}${id}`];
+    }
+    case 'body-seat': {
+      const holder = await FloorApi.seatHolder(ref.body, ref.house);
+      return holder === null ? holdersOfAuthority(ref.caretaker, depth + 1) : [holder];
+    }
+  }
+}
+
+/**
  * ⭐ The `owners` authority (the institutions slate's cap
  * table): whoever holds a MAJORITY of the organization's table. A player
  * holder is an identity match; an organization holder's OWN authority is
@@ -315,7 +368,7 @@ function negotiatedFact(seat: Position | undefined): { negotiated?: string } {
 }
 
 /**
- * The person's signed-in body, or `null` (D5: a notice is told at once
+ * The person's signed-in body, or `null` (D5: a line is said at once
  * only to a body that is there to read it).
  *
  * @nothing nobody with that identity is signed in.
@@ -402,7 +455,6 @@ interface HireSeat {
   endedAt: number | null;
   /** This job's own questions, answered — beside the hire's shared `answers`. */
   supplement: AnsweredQuestion[];
-  toldApplicant: boolean;
 }
 
 /** A hire document's data (`content/kinds/hire.yaml`). */
@@ -418,7 +470,6 @@ interface HireData {
   seats: HireSeat[];
   /** The card's source: the authority key of every seat still waiting. */
   awaiting: string[];
-  toldAuthority: string[];
 }
 
 /** A hire as read: its path, the organization that keeps it, its data. */
@@ -515,18 +566,6 @@ async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'aw
     { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
   return filed.n ?? 0;
-}
-
-/**
- * Change one hire in its organization's turn — re-read inside it, `change`
- * applied to the fresh copy, filed again when it says so. For the told
- * flags, written after the act that made the news.
- */
-async function amendHire(path: string, change: (hire: KeptHire) => boolean): Promise<void> {
-  await hireTurns.run(hireOrganizationOf(path), async () => {
-    const fresh = await hireAt(path);
-    if (fresh !== null && change(fresh)) await saveHire(fresh);
-  });
 }
 
 /**
@@ -2373,7 +2412,17 @@ async function payClaimedWage(
   return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: coinTo !== null };
 }
 
-/** Record an unpaid wage as an arrear and tell the proprietor, if resident. */
+/** What a line calls a worker, in the world or not. */
+async function workerName(workerKey: string): Promise<string> {
+  const live = StuffApi.findByTemplatePath(workerKey);
+  if (live) return live.getPresentation();
+  const stored = PlayerApi.isAvatarIdentityPath(workerKey)
+    ? await PlayerApi.storedNameOf(workerKey.slice(AVATAR_IDENTITY_PREFIX.length))
+    : null;
+  return stored ?? 'a worker';
+}
+
+/** Record an unpaid wage as an arrear and tell whoever runs the house. */
 async function refuseWage(
   business: BusinessStuff,
   workerKey: string,
@@ -2389,17 +2438,27 @@ async function refuseWage(
     business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
   }
   const currency = BankingApi.compactCurrency();
-  const worker = StuffApi.findByTemplatePath(workerKey);
-  const who = worker?.getPresentation() ?? workerKey;
+  const who = await workerName(workerKey);
+  const owed = Money.of(dueMinor, currency).render();
   const proprietorKey = business.getProprietor();
-  const proprietor = proprietorKey ? StuffApi.findByTemplatePath(proprietorKey) : undefined;
-  if (proprietor && PlayerApi.isAvatarStuff(proprietor)) {
-    MessageApi.scene(proprietor)
+  const present = proprietorKey ? liveBodyOf(proprietorKey) : null;
+  if (present !== null) {
+    MessageApi.scene(present)
       .topic('act.deed')
       .toSelf(
-        Mml.compose`Payroll refused: the house holds ${Money.of(heldMinor, currency).render()} and owes ${who} ${Money.of(dueMinor, currency).render()}; no working-capital line — ${why}. The wage stands on the book until the house can pay it.`,
+        Mml.compose`Payroll refused: the house holds ${Money.of(heldMinor, currency).render()} and owes ${who} ${owed}; no working-capital line — ${why}. The wage stands on the book until the house can pay it.`,
       )
       .send();
+    return;
+  }
+  // ⭐ A message to a proprietor who is away (Commerce Act 2.2), and to whoever
+  // runs a house that has no single one (owner, 2026-12-28): the holders of its
+  // appointing authority, whose the money and the staff are to manage. Of a
+  // NEW wage only: asked again about what is owed already, nothing has happened.
+  if (amountMinor <= 0) return;
+  const house = EmploymentApi.organizationLabel(business);
+  for (const keeper of await holdersOfAuthority(business.getAppointingAuthority())) {
+    await SocialApi.message(keeper, { who: house, reason: 'payroll-unpaid-notice', facts: { house, who, owed } });
   }
 }
 
@@ -3215,7 +3274,7 @@ export class EmploymentLogic extends ApiLogic {
    * first, then the hire, then the record — the person's waiting
    * application for that job closed as appointed, or a direct appointment
    * written at a reviewed or guild-hired seat (D1) — and the appointee
-   * told when someone else appointed them (D5).
+   * sent word when someone else appointed them (D5).
    *
    * ⚠ Synchronous up to the hire when the seat requires nothing: callers
    * that do not await (a roster, a test) still see the hire land.
@@ -3239,12 +3298,23 @@ export class EmploymentLogic extends ApiLogic {
     const membership = position?.membership === true;
     // The hire document is the record of how they came in (paths D7); the
     // roll itself was written by the hire above.
-    const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
+    const closed = await this.recordAppointment(organization, actor, positionKey);
+    const identity = actor.getIdentityPath() ?? '';
+    // ⭐ A message when someone else appointed them, whatever the seat (D5):
+    // the transcript's constable line has no application behind it.
+    if (actingIdentity() !== identity) {
+      await SocialApi.message(identity, {
+        who: organizationLabel,
+        reason: membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
+        facts: membership
+          ? { organization: organizationLabel }
+          : { position: noun, organization: organizationLabel, ...negotiatedFact(position) },
+      });
+    }
     // What the seat's issuers handed over, told AFTER the admission notice
     // (G-W11a) — to the holder's live body; an absent holder finds it in
     // hand, so their body is captured now with the paper in it (a resident
     // but unconnected body would otherwise keep it only until a restart).
-    const identity = actor.getIdentityPath() ?? '';
     const body = hired.issued.length > 0 ? liveBodyOf(identity) : null;
     if (body !== null) for (const line of hired.issued) MessageApi.scene(body).topic('session.notice').toSelf(line).send();
     if (hired.issued.length > 0 && body === null && MixinApi.isPersistable(actor) && actor.shouldPersist()) {
@@ -3256,38 +3326,17 @@ export class EmploymentLogic extends ApiLogic {
   /**
    * The hiring record of an appointment (D1, D5): a player's waiting rows
    * for the job → `appointed`; none, at a reviewed or guild-hired seat → a
-   * direct appointment's row (`ad: null`, born `appointed`). The appointee
-   * is told when someone else appointed them and they are signed in; else
-   * the row owes it at their next sign-in. ⚠ Only a player has rows: an
-   * NPC neither applies nor is ever absent from a roster.
+   * direct appointment's row (`ad: null`, born `appointed`). ⚠ Only a player
+   * has rows: an NPC neither applies nor is ever absent from a roster.
    */
   private async recordAppointment(
     organization: OrganizationStuff,
     actor: Stuff,
     positionKey: string,
-    words: { noun: string; organizationLabel: string; membership: boolean },
   ): Promise<number[]> {
     const who = actor.getIdentityPath() ?? '';
     if (!PlayerApi.isAvatarIdentityPath(who)) return [];
     const by = actingIdentity();
-    const self = by === who;
-    // ⭐ Told when someone else appointed them, whatever the seat (D5) —
-    // the transcript's constable line has no application behind it.
-    const body = self ? null : liveBodyOf(who);
-    if (body !== null) {
-      const worded = await CommandApi.wordReason(
-        words.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
-        words.membership
-          ? { organization: words.organizationLabel }
-          : {
-              position: words.noun,
-              organization: words.organizationLabel,
-              ...negotiatedFact(organization.getPosition(positionKey)),
-            },
-      );
-      if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
-    }
-    const told = self || body !== null;
     // ⭐ A seat filled on the spot keeps no hiring record: nothing is
     // applied for there and nobody decides — so nothing is read or written.
     const mode = organization.hiringModeOf(positionKey);
@@ -3304,7 +3353,6 @@ export class EmploymentLogic extends ApiLogic {
           seat.state = 'appointed';
           seat.decidedAt = at;
           seat.decidedBy = by || null;
-          seat.toldApplicant = told;
         }
         await saveHire(hire);
         closed.push(hire.data.n);
@@ -3331,10 +3379,8 @@ export class EmploymentLogic extends ApiLogic {
             note: null,
             endedAt: null,
             supplement: [],
-            toldApplicant: told,
           },
         ],
-        toldAuthority: [],
       });
       return [];
     });
@@ -4029,10 +4075,8 @@ export class EmploymentLogic extends ApiLogic {
             note: null,
             endedAt: null,
             supplement: checked.answers.filter((a) => own.has(a.ask) && !shared.has(a.ask)),
-            toldApplicant: false,
           };
         }),
-        toldAuthority: [],
       };
       const n = await fileHire(organizationPath, data);
       hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, awaiting: awaitingOf(data.seats) } });
@@ -4043,17 +4087,15 @@ export class EmploymentLogic extends ApiLogic {
 
   /**
    * ⭐ D5's live half: each hire's appointing authorities who are signed in
-   * are told at once, and the hire remembers it — so the sign-in notice
-   * never tells them twice. Addressed to each holder: no event, no
-   * broadcast (P17). Run after the filing's turn (it files the told flag in
-   * the hire's own turn).
+   * are told at once. Addressed to each holder: no event, no broadcast
+   * (P17). What still waits is counted wherever it is asked
+   * ({@link EmploymentLogic.waitingOn}).
    */
   private async tellAuthorities(applicant: Stuff, hires: readonly KeptHire[], adTitle: string): Promise<void> {
     for (const hire of hires) {
       for (const body of PlayerApi.connectedAvatars()) {
         const stuff = body as unknown as Stuff;
         if (stuff === applicant) continue;
-        const who = stuff.getIdentityPath() ?? '';
         const mine: HireRow[] = [];
         for (const row of rowsOf([hire])) {
           if (row.seat.authority !== null && (await holdsAuthorityImpl(stuff, row.seat.authority))) mine.push(row);
@@ -4071,11 +4113,6 @@ export class EmploymentLogic extends ApiLogic {
           at: organizationWordImpl(hire.organization),
         });
         if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
-        await amendHire(hire.path, (fresh) => {
-          if (fresh.data.toldAuthority.includes(who)) return false;
-          fresh.data.toldAuthority = [...fresh.data.toldAuthority, who];
-          return true;
-        });
       }
     }
   }
@@ -4424,107 +4461,31 @@ export class EmploymentLogic extends ApiLogic {
     const at = WorldClockApi.getNow().rawValue();
     const note = (how.note ?? '').trim();
     const by = reader.getIdentityPath() ?? '';
-    const body = liveBodyOf(hire.data.applicant);
     const jobs: { noun: string; organizationLabel: string }[] = [];
     for (const row of waiting) jobs.push(await this.jobWords(row));
-    if (body !== null) {
-      const worded = await CommandApi.wordReason('hiring-declined-notice', {
-        ad: hire.data.adTitle,
-        jobs: jobsInWords(jobs),
-        ...(note !== '' ? { note } : {}),
-      });
-      if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
-    }
     for (const row of waiting) {
       row.seat.state = 'declined';
       row.seat.decidedAt = at;
       row.seat.decidedBy = by || null;
       row.seat.note = note !== '' ? note : null;
-      row.seat.toldApplicant = body !== null;
     }
     await saveHire(hire);
+    await SocialApi.message(hire.data.applicant, {
+      who: jobs[0]!.organizationLabel,
+      reason: 'hiring-declined-notice',
+      facts: { ad: hire.data.adTitle, jobs: jobsInWords(jobs), ...(note !== '' ? { note } : {}) },
+    });
     return { ok: true, applicantName: hire.data.applicantName, jobs };
   }
 
   /**
-   * See {@link EmploymentApi.owedHiringNotices}. ⭐ Once each, filed on the
-   * hire (D5): the applicant's decided seats not yet told (an appointment,
-   * an admission, a decline with its note), then ONE count of the
-   * applications waiting on jobs this person appoints for that they have
-   * not been told of. Reading marks them told.
+   * See {@link EmploymentApi.waitingOn}. One count of the applications on
+   * jobs this person appoints for, read off the hires at every asking.
    */
   @CallSecurity(EmploymentApiCallers)
-  public async owedHiringNotices(identityPath: string): Promise<Mml[]> {
-    const out: Mml[] = [];
-    if (identityPath === '') return out;
-    const say = async (code: string, facts: Record<string, unknown>): Promise<void> => {
-      const worded = await CommandApi.wordReason(code, facts);
-      if (worded !== null) out.push(worded.line);
-    };
-
-    // The applicant's side: decided, not yet told.
-    const owed = rowsOf(await hiresOfApplicant(identityPath)).filter(
-      (r) => !r.seat.toldApplicant && (r.seat.state === 'appointed' || r.seat.state === 'declined'),
-    );
-    const declines = new Map<string, HireRow[]>();
-    for (const row of owed) {
-      if (row.seat.state === 'declined') {
-        const key = `${row.hire.path}\u0000${row.seat.note ?? ''}`;
-        declines.set(key, [...(declines.get(key) ?? []), row]);
-        continue;
-      }
-      // ⭐ An appointment that has since ended is history, not news.
-      if (row.seat.endedAt === null || row.seat.endedAt === undefined) {
-        const organization = await organizationAt(row.hire.organization);
-        const seat =
-          organization !== null && MixinApi.isOrganization(organization) ? organization.getPosition(row.seat.position) : undefined;
-        const words = await this.jobWords(row);
-        await say(
-          seat?.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
-          seat?.membership
-            ? { organization: words.organizationLabel }
-            : { position: words.noun, organization: words.organizationLabel, ...negotiatedFact(seat) },
-        );
-      }
-    }
-    for (const rows of declines.values()) {
-      const jobs: { noun: string; organizationLabel: string }[] = [];
-      for (const row of rows) jobs.push(await this.jobWords(row));
-      const note = rows[0]!.seat.note ?? '';
-      await say('hiring-declined-notice', {
-        ad: rows[0]!.hire.data.adTitle,
-        jobs: jobsInWords(jobs),
-        ...(note !== '' ? { note } : {}),
-      });
-    }
-    for (const path of new Set(owed.map((r) => r.hire.path))) {
-      const told = new Set(owed.filter((r) => r.hire.path === path).map((r) => r.seat.position));
-      await amendHire(path, (fresh) => {
-        let changed = false;
-        for (const seat of fresh.data.seats) {
-          if (!told.has(seat.position) || seat.toldApplicant) continue;
-          seat.toldApplicant = true;
-          changed = true;
-        }
-        return changed;
-      });
-    }
-
-    // The authority's side: one count of what waits on their jobs, untold.
-    const body = StuffApi.findByIdentityPath<Stuff>(identityPath).find((b) => !b.isDestroyed());
-    if (body !== undefined) {
-      const untold = (await this.waitingFor(body)).filter((r) => !r.hire.data.toldAuthority.includes(identityPath));
-      const hires = new Set(untold.map((r) => r.hire.path));
-      if (hires.size > 0) await say('hiring-waiting-notice', { count: hires.size });
-      for (const path of hires) {
-        await amendHire(path, (fresh) => {
-          if (fresh.data.toldAuthority.includes(identityPath)) return false;
-          fresh.data.toldAuthority = [...fresh.data.toldAuthority, identityPath];
-          return true;
-        });
-      }
-    }
-    return out;
+  public async waitingOn(person: Stuff): Promise<WaitingOn[]> {
+    const count = new Set((await this.waitingFor(person)).map((r) => r.hire.path)).size;
+    return count === 0 ? [] : [{ reason: 'hiring-waiting-notice', facts: { count }, runs: 'house applications' }];
   }
 
   /* ─────────────────── the roster (W4, D7) ─────────────────── */

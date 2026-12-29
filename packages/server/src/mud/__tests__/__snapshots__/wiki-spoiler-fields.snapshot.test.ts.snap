@@ -448,7 +448,6 @@ ContractRecord.holder = 0
 ContractRecord.issuer = 0
 ContractRecord.issuerAccountId = 0
 ContractRecord.kind = 0
-ContractRecord.lapsesOwed = 0
 ContractRecord.n = 0
 ContractRecord.origin = 0
 ContractRecord.owedMinor = 0

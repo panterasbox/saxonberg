@@ -56,6 +56,17 @@ export interface NoticeRecord {
   readAt?: number;
 }
 
+/**
+ * Something that waits on a person until it is done: which reason row says
+ * it, what that row needs, and the command that opens it. Read where it is
+ * kept, at every asking; never filed, so it cannot outlast the thing itself.
+ */
+export interface WaitingOn {
+  reason: string;
+  facts: Readonly<Record<string, NoticeFact>>;
+  runs: string;
+}
+
 export class Notice {
   constructor(
     private readonly record: NoticeRecord,

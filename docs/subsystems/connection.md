@@ -1176,9 +1176,10 @@ it), **no roster is stood up**, `embody` and `play` are refused, and `court
 plead`/`court contest` run there — `court` is on Login's allowlist with no
 `requiresAvatar` (see [court.md](./court.md)); `conduct` is too, for the bare
 read of the code (its `report`, `log` and `mine` carry `requiresAvatar`,
-which a Login is not). `Login.enter` also prints the court's owed notices in
-this barred branch (`CourtApi.owedNotices`). A sanction still running is printed again at
-`Avatar.enter` (`owedNotices()`). Addresses are noted at sign-up and sign-in
+which a Login is not). `Login.enter` also prints what the court tells the
+account in this barred branch (`SocialApi.doorNotices`). A sanction still
+running is printed again at each arrival, above the sign-in screen
+(`SubjectSubscriber.tellArrival`, called by `Avatar.enter`; [social-graph.md](./social-graph.md)). Addresses are noted at sign-up and sign-in
 from the OAuth callback's `clientIp` (the strategies are
 `passReqToCallback`); a sign-up or guest mint from a network-banned address is
 refused (`done(null, false)` → `/?auth=failure`). See

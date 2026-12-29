@@ -19,7 +19,6 @@
  */
 
 import { StuffApi } from "./stuff";
-import type { Stuff } from '../lib/stuff/Stuff';
 import { HotReloadApi } from "./hot-reload";
 import { ContractLogic } from "../platform/idea/api/ContractLogic";
 import type {
@@ -39,10 +38,8 @@ import type {
   ClaimMode,
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
-import type { Mml } from "./mml";
 import type { FrontPlayGig, FrontPlayGood, FrontPlayList } from "@saxonberg/types";
 import { Mixins } from "../lib/mixin";
-import { MixinApi } from "./mixin";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { CallSecurity } from "../lib/security/decorators";
@@ -175,23 +172,13 @@ export class ContractApi {
   }
 
   /**
-   * ⭐ The lapses owed to a claimant (standing D23, R-G2 — the court's
-   * owed-notice shape): each claim of theirs that ran past its deadline
-   * while they were away, worded once and marked told. Read at the door
-   * (`Avatar.enter`) for the arriving body's own identity.
+   * ⭐ Bring the claims of the person at `claimant` up to now (#410): one past
+   * its deadline lapses, whoever else has read its board. Asked as they sign
+   * in, so the message about it is there to be counted.
    */
-  @CallSecurity(
-    SecurityPolicies.AnyOf(
-      SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
-    SecurityPolicies.FromMixin(Mixins.Citizen, {
-      where: (caller, _target, _method, args) => {
-        const body = caller as Stuff;
-        return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
-      },
-    })),
-  )
-  public static async owedNotices(identityPath: string): Promise<Mml[]> {
-    return logic().owedNotices(identityPath);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+  public static async settleClaimsOf(claimant: string): Promise<void> {
+    return logic().settleClaimsOf(claimant);
   }
 
   /**

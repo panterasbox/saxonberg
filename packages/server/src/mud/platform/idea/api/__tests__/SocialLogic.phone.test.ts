@@ -35,6 +35,8 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Notice } from '../../../../lib/social/Notice';
 import { CommandApi } from '../../../../api/command';
 import { DiagnosticApi } from '../../../../api/diagnostics';
+import { CourtApi } from '../../../../api/court';
+import { EmploymentApi } from '../../../../api/employment';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { MessageApi } from '../../../../api/message';
 import { ModuleApi } from '../../../../api/module';
@@ -64,6 +66,7 @@ const APPS: Record<string, Record<string, unknown>> = {
   },
 };
 const REASONS: Record<string, Record<string, unknown>> = {
+  hired: { topic: 'system', says: "You've been appointed." },
   'message-said': yaml('platform/content/reasons/notify/message-said.yaml'),
   'notify-waited': yaml('platform/content/reasons/notify/notify-waited.yaml'),
   '/test/pack/reasons/nudged': { topic: 'session.notice', says: 'You looked yourself over.' },
@@ -104,7 +107,7 @@ const asSelf = <T>(who: Person, act: () => Promise<T>): Promise<T> =>
 class Employment {}
 const hired = (who = AVA): Promise<void> =>
   ExecutionContextApi.run(null, new Employment(), 'act', undefined, async () =>
-    SocialApi.notification(who, { app: MESSAGES, key: 'message', facts: { text: "You've been appointed." }, who: "Dave's Bar" }),
+    SocialApi.message(who, { who: "Dave's Bar", reason: 'hired', facts: {} }),
   ) as Promise<void>;
 
 const listed = async (p: Person, app: App | null = null): Promise<Notice[]> => {
@@ -149,6 +152,8 @@ beforeEach(() => {
     return b;
   }) as never);
   vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+  vi.spyOn(EmploymentApi, 'waitingOn').mockResolvedValue([]);
+  vi.spyOn(CourtApi, 'waitingOn').mockResolvedValue([]);
   vi.spyOn(PlayerApi, 'isAvatarIdentityPath').mockImplementation((p) => typeof p === 'string' && p.startsWith('/platform/agent/Avatar/'));
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((id) => people[id] as never);
@@ -326,7 +331,7 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     ava.app(MESSAGES)._forwardedSince = 2_000;
     now.mockReturnValue(3_000);
     await hired();
-    const inbox = await ava.inbox();
+    const { entries: inbox } = await ava.inbox();
     expect(inbox.map((n) => [n.getApp(), n.getAt()])).toEqual([[MESSAGES, 3_000]]);
     // Three counts over two unread things: the bell says two.
     expect(await ava.inboxState()).toEqual({ unread: 1, mentions: 0, phone: 2, total: 2, alerts: 0 });
@@ -335,9 +340,9 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     expect((await listed(ava)).map((n) => n.isUnread())).toEqual([false, true]);
     // A dead phone hides the phone's list, never what they asked to have in the inbox.
     ava.reached = false;
-    expect(await ava.inbox()).toHaveLength(1);
+    expect((await ava.inbox()).entries).toHaveLength(1);
     ava.app(MESSAGES)._forwardedSince = undefined;
-    expect(await ava.inbox()).toEqual([]);
+    expect((await ava.inbox()).entries).toEqual([]);
   });
 
   it('⭐ another body of theirs has their choices', async () => {

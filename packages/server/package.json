@@ -47,6 +47,7 @@
     "lint:characterization": "tsx scripts/check-characterization.ts --lint",
     "lint:discipline-by-name": "tsx scripts/check-discipline-by-name.ts --lint",
     "lint:tropes": "tsx scripts/check-tropes.ts --lint",
+    "lint:told-marks": "tsx scripts/check-told-marks.ts",
     "lint:self-contributions": "tsx scripts/check-self-contributions.ts",
     "lint:pack-extends": "tsx scripts/check-pack-extends.ts",
     "lint:create-sites": "tsx scripts/check-create-sites.ts",

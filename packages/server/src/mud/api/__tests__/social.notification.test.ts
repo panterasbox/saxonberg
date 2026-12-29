@@ -14,6 +14,9 @@
 
 import '../../../test-bootstrap';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CommandApi } from '../command';
+import { DiagnosticApi } from '../diagnostics';
+import { Mml } from '../mml';
 import { SocialApi, type NotificationSpec } from '../social';
 import { ExecutionContextApi } from '../execution-context';
 import { ModuleApi } from '../module';
@@ -81,6 +84,11 @@ beforeEach(() => {
   vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) => `/home/${String(p).slice(String(p).lastIndexOf('/') + 1)}`);
   vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
   vi.spyOn(PersistableApi, 'storedField').mockResolvedValue(undefined);
+  vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => ({
+    line: Mml.text(code === 'hiring-admitted-notice' ? `You've been admitted to ${String(facts.organization)}.` : code),
+    topic: 'system',
+  }));
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
 });
 
@@ -92,20 +100,33 @@ describe('⭐ who may file on a phone (D7)', () => {
     expect(filed()).toHaveLength(1);
   });
 
-  it('(b) each kernel producer files on Messages, and on no other app', async () => {
+  it('⭐ each kernel producer sends a message in a row’s words, and files nothing of its own', async () => {
+    const send = (caller: unknown, who = AVA): Promise<void> =>
+      as(caller, () => SocialApi.message(who, { who: "Dave's Bar", reason: 'hiring-admitted-notice', facts: { organization: "Dave's Bar" } }));
     for (const caller of [new Employment(), new Contract(), new Player()]) {
-      await file(caller, AVA, message({ who: "Dave's Bar" }));
-      await expect(file(caller, AVA, ripe)).rejects.toThrow(SecurityError);
+      await send(caller);
+      await expect(file(caller, AVA, message())).rejects.toThrow(SecurityError);
     }
+    expect(filed()).toHaveLength(3);
+    expect(kept.docs.get('/home/ava/phone/1')?.data).toMatchObject({
+      app: MESSAGES, who: "Dave's Bar", facts: { text: "You've been admitted to Dave's Bar." },
+    });
+    // Any other module is refused, the court included; an NPC is sent nothing.
+    for (const caller of [new Court(), new Lined(AVA), new Sender(BO), null]) {
+      await expect(send(caller)).rejects.toThrow(SecurityError);
+    }
+    await send(new Employment(), '/test/agent/barkeep');
     expect(filed()).toHaveLength(3);
   });
 
-  it('(b) any other module is refused, the court included', async () => {
-    await expect(file(new Court(), AVA, message())).rejects.toThrow(SecurityError);
+  it('⭐ what goes wrong in sending a message is kept as a diagnostic, never thrown at the act it tells of', async () => {
+    vi.mocked(CommandApi.wordReason).mockRejectedValue(new Error('the store is out'));
+    await as(new Employment(), () => SocialApi.message(AVA, { who: "Dave's Bar", reason: 'hiring-admitted-notice', facts: {} }));
     expect(filed()).toEqual([]);
+    expect(DiagnosticApi.record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('the store is out') as string }));
   });
 
-  it('(c) a message’s sender files it in their own name only, on Messages only', async () => {
+  it('(b) a message’s sender files it in their own name only, on Messages only', async () => {
     await file(new Sender(BO), AVA, message({ from: BO, who: 'Bo' }));
     expect(filed()).toEqual(['/home/ava/phone/1']);
     await expect(file(new Sender(BO), AVA, message({ from: '/platform/agent/Avatar/cal' }))).rejects.toThrow(SecurityError);
@@ -126,7 +147,7 @@ describe('⭐ who may file on a phone (D7)', () => {
   });
 
   it('a fact that is a live thing is a defect, never stored', async () => {
-    await expect(file(new Employment(), AVA, message({ facts: { text: {} as never } }))).rejects.toThrow(TypeError);
+    await expect(file(new Sender(BO), AVA, message({ from: BO, facts: { text: {} as never } }))).rejects.toThrow(TypeError);
     expect(filed()).toEqual([]);
   });
 });

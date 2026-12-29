@@ -1,7 +1,8 @@
 # To a bill's author: the Prime Minister vetoed it (G12) (§ The words).
+# `reason` and `executive` are left out of a private body's.
 facts:
   n: number
-  reason: text
-  executive: text
-says: "The {{ executive }} vetoed your bill {{ n }}: \"{{ reason }}\"."
+  reason: text?
+  executive: text?
+says: "{% if executive %}The {{ executive }} vetoed your bill {{ n }}{% if reason %}: \"{{ reason }}\"{% endif %}.{% else %}Your bill {{ n }} was vetoed.{% endif %}"
 topic: system

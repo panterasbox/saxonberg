@@ -897,6 +897,17 @@ export interface NotificationSpec {
   shown?: boolean;
 }
 
+/**
+ * A message the kernel writes for a house, or for whoever posted a run
+ * (`SocialApi.message`): who it is from, as the list names them, and the reason
+ * row that words it, with its facts.
+ */
+export interface MessageSpec {
+  who: string;
+  reason: string;
+  facts: Readonly<Record<string, unknown>>;
+}
+
 /** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
 export type PhoneReadAnswer = { ok: true; marked: number; entry: Notice | null } | null;
 
@@ -1351,9 +1362,32 @@ async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">): Promis
   });
 }
 
+/**
+ * Do `work`; what goes wrong with it is kept as a diagnostic about `where`,
+ * and the caller goes on with `otherwise`: an act that is done is not undone
+ * because word of it could not be kept, nor a sign-in stopped by one list.
+ */
+async function orElse<T>(what: string, where: string, work: () => Promise<T>, otherwise: T): Promise<T> {
+  try {
+    return await work();
+  } catch (err) {
+    void DiagnosticApi.record({
+      path: where,
+      message: `${what}: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    }).catch((lost: unknown) => console.warn(`SocialLogic: ${what} (${where}) failed, and that was not kept`, err, lost));
+    return otherwise;
+  }
+}
+
 /** See {@link SocialLogic.notice}. */
 async function noticeImpl(recipient: string, spec: NoticeSpec, caller: unknown): Promise<void> {
   const kind = await admittedKind(recipient, spec, caller);
+  await orElse("a notice was not filed", kind.getPath(), () => fileNotice(recipient, spec, kind), undefined);
+}
+
+/** Whom an admitted notice reaches, and its filing. */
+async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): Promise<void> {
   if (recipient === spec.from) return;
   const to = await recipientOf(recipient, kind);
   if (to === null) return;
@@ -1377,20 +1411,35 @@ async function noticeImpl(recipient: string, spec: NoticeSpec, caller: unknown):
     ...(spec.excerpt !== undefined ? { excerpt: excerptOf(spec.excerpt) } : {}),
     at: Date.now(),
   };
+  const listening = listeners(to, kind);
+  // ⭐ A line shown in full as it comes has been read; a kind that is counted
+  // names something to go and look at, so it waits all the same.
+  if (listening.length > 0 && kind.getAtArrival() === "line") record.readAt = record.at;
   const filed = spec.keep === false ? new Notice({ ...record, n: 0 }) : await fileEntry(to, record);
-  await tellNow(to, kind, filed);
+  await tellNow(listening, kind, filed);
   if (spec.keep !== false) await pokeInboxes(to.bodies);
 }
 
 /**
- * Tell whoever is playing at once, each body as its person set the kind (D13):
- * a `quiet` one only waits in its list. In the producer's own words for this
+ * Who hears news of `kind` as it comes: each body somebody plays, unless they
+ * keep the kind quiet (D13), or are coming in now and are about to be told.
+ */
+function listeners(to: Recipient, kind: NewsKind): (Stuff & Sensor)[] {
+  return to.bodies.map(bodyInUse).filter(
+    (b): b is Stuff & Sensor & HasInteractive =>
+      MixinApi.isSensor(b) &&
+      MixinApi.isHasInteractive(b) &&
+      b.isConnected() &&
+      !arriving.has(b.getIdentityPath() ?? "") &&
+      levelFor(b, kind) !== "quiet",
+  );
+}
+
+/**
+ * Tell each of them at once, as its person set the kind. In the producer's own words for this
  * reader — a fact filed a moment ago is as the line signed it.
  */
-async function tellNow(to: Recipient, kind: NewsKind, notice: Notice): Promise<void> {
-  const listening = to.bodies.map(bodyInUse).filter((b): b is Stuff & Sensor & HasInteractive =>
-    MixinApi.isSensor(b) && MixinApi.isHasInteractive(b) && b.isConnected() && levelFor(b, kind) !== "quiet",
-  );
+async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, notice: Notice): Promise<void> {
   if (listening.length === 0) return;
   const record = notice.toRecord();
   const words = await CommandApi.wordReason(record.reason, record.facts);
@@ -1400,9 +1449,17 @@ async function tellNow(to: Recipient, kind: NewsKind, notice: Notice): Promise<v
   }
 }
 
+/** What `inbox` shows: what waits on the person until it is done, and what they were told, newest first. */
+export interface InboxRead {
+  waiting: Mml[];
+  entries: Notice[];
+}
+
 /** See {@link SocialLogic.inboxOf}. */
-async function inboxOfImpl(holder: Stuff): Promise<Notice[]> {
-  return (await worded(holder, await inboxEntries(holder))).map((f) => f.notice);
+async function inboxOfImpl(holder: Stuff): Promise<InboxRead> {
+  // What waits is asked first: a case it closes is news below it.
+  const waiting = keptIdentity(holder) === null ? [] : await waitingOn(holder, accountOf(holder));
+  return { waiting, entries: (await worded(holder, await inboxEntries(holder))).map((f) => f.notice) };
 }
 
 /** Mark each of `targets` read, in the turn of the home that keeps it. */
@@ -1458,6 +1515,25 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
   if (spec.app !== TemplatePaths.messagesApp && (spec.from ?? spec.who ?? spec.shown) !== undefined) {
     throw new TypeError(`SocialApi.notification: '${spec.app}' names a sender; only Messages has one`);
   }
+  await orElse("a notification was not filed", spec.app, () => fileNotification(identity, spec, declared.reason), undefined);
+}
+
+/**
+ * See {@link SocialLogic.message}. The act it tells of is done, so nothing
+ * that goes wrong here is thrown back at it: it is kept as a diagnostic.
+ */
+async function messageImpl(identity: string, spec: MessageSpec): Promise<void> {
+  if (!PlayerApi.isAvatarIdentityPath(identity)) return;
+  await orElse("a message was not sent", spec.reason, async () => {
+    const said = await wordedLine(spec.reason, spec.facts);
+    if (said === null) return;
+    const facts = { text: Mml.flatten(said.line.toString()) };
+    await notificationImpl(identity, { app: TemplatePaths.messagesApp, key: "message", facts, who: spec.who });
+  }, undefined);
+}
+
+/** Whom an admitted notification reaches, and its filing, worded by the row's `reason`. */
+async function fileNotification(identity: string, spec: NotificationSpec, reason: string): Promise<void> {
   // An NPC has no line, a guest keeps no list, and nobody messages themself.
   const home = PlayerApi.isAvatarIdentityPath(identity) ? ParcelApi.homePathFor(identity) : null;
   if (home === null || identity === spec.from) return;
@@ -1484,7 +1560,7 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
       list: "phone",
       app: spec.app,
       key: spec.key,
-      reason: declared.reason,
+      reason,
       facts: { ...spec.facts },
       ...(spec.who !== undefined ? { who: spec.who } : {}),
       ...(spec.from !== undefined ? { from: spec.from } : {}),
@@ -1735,20 +1811,6 @@ const APPS_NAMED = 3;
 /** The connections that have been told: one that crosses into a circle, or out of a death, has arrived already. */
 const toldConnections = new WeakSet<Interactive>();
 
-/** One part of the arrival: what cannot be read is kept as a diagnostic, and the rest is still told. */
-async function orElse<T>(what: string, who: string, work: () => Promise<T>, otherwise: T): Promise<T> {
-  try {
-    return await work();
-  } catch (err) {
-    void DiagnosticApi.record({
-      path: who,
-      message: `the sign-in screen could not read ${what}: ${err instanceof Error ? err.message : String(err)}`,
-      stack: err instanceof Error ? (err.stack ?? null) : null,
-    }).catch((lost: unknown) => console.warn(`SocialLogic: ${what} of ${who} could not be read, and that was not kept`, err, lost));
-    return otherwise;
-  }
-}
-
 /** A row's line, or `null` with a diagnostic when no row words it. */
 async function wordedLine(reason: string, facts: Readonly<Record<string, unknown>>): Promise<{ line: Mml; topic: string } | null> {
   const said = await CommandApi.wordReason(reason, facts);
@@ -1809,15 +1871,14 @@ async function newsSince(person: Stuff, identity: string, since: number | null):
   const home = ParcelApi.homePathFor(identity);
   if (home === null) return { lines: [], full: [] };
   const isNew = (f: Filed): boolean => f.notice.isUnread() && (since === null || f.notice.getAt() >= since);
-  const kinds = new Map((await newsKinds()).map((k) => [k.getPath(), k]));
   const news = (await inboxEntries(person)).filter((f) => f.notice.getKind() !== null && isNew(f));
   const phone = (await phoneEntries(home, null)).filter(isNew);
 
-  const counted = [...kinds.values()].filter((k) => k.getAtArrival() === "count");
+  const counted = (await newsKinds()).filter((k) => k.getAtArrival() === "count");
   const isCounted = (f: Filed): boolean => counted.some((k) => k.getPath() === f.notice.getKind());
   const inFull = await worded(person, news.filter((f) => !isCounted(f)));
   const full = inFull.slice(0, NEWS_IN_FULL);
-  const lines = [...(await owedLines(person, identity)), ...full.map((f) => f.notice.sentence())];
+  const lines = full.map((f) => f.notice.sentence());
   const say = async (reason: string, facts: Record<string, unknown>): Promise<void> => {
     const said = await wordedLine(reason, facts);
     if (said !== null) lines.push(said.line);
@@ -1844,24 +1905,37 @@ async function newsSince(person: Stuff, identity: string, since: number | null):
   return { lines, full };
 }
 
-/** What the four told-once doors owe them: read, and marked told there. Gone with the marks (W5). */
-async function owedLines(person: Stuff, identity: string): Promise<Mml[]> {
-  const account = accountOf(person);
-  const player = PlayerApi.isAvatarStuff(person) ? person.getPlayerId() : null;
-  const doors: [string, () => Promise<Mml[]>][] = [
-    ["the hiring notices", () => EmploymentApi.owedHiringNotices(identity)],
-    ["the court's notices", () => CourtApi.owedNotices(account === null ? null : `account:${account}`, player)],
-    ["the floor's notices", () => FloorApi.owedNotices(identity)],
-    ["the lapsed claims", () => ContractApi.owedNotices(identity)],
+/**
+ * What waits on them until it is done, worded: asked of whoever keeps each at
+ * every reading, and never stored (D9). `person` is null for an account held
+ * at the door.
+ */
+async function waitingOn(person: Stuff | null, account: string | null): Promise<Mml[]> {
+  const who = person?.getIdentityPath() ?? `account ${account ?? "?"}`;
+  const asked = [
+    ...(person === null ? [] : await orElse("what waits to be decided was not read", who, () => EmploymentApi.waitingOn(person), [])),
+    ...(await orElse("what the court waits for was not read", who, () => CourtApi.waitingOn(account === null ? null : `account:${account}`, person), [])),
   ];
-  const out: Mml[] = [];
-  for (const [what, read] of doors) out.push(...(await orElse(what, identity, read, [])));
-  return out;
+  const lines: Mml[] = [];
+  for (const { reason, facts } of asked) {
+    const said = await wordedLine(reason, facts);
+    if (said !== null) lines.push(said.line);
+  }
+  return lines;
 }
 
 /** See {@link SocialLogic.doorNotices}. */
-function doorNoticesImpl(userId: string): Promise<Mml[]> {
-  return orElse("the court's notices", `account ${userId}`, () => CourtApi.owedNotices(`account:${userId}`, null), []);
+async function doorNoticesImpl(userId: string): Promise<Mml[]> {
+  // First, as it closes a case whose hold has ended, which is then news.
+  const waiting = await waitingOn(null, userId);
+  const told = await orElse("the news at the door was not read", `account ${userId}`, async () => {
+    const atDoor = new Set((await newsKinds()).filter((k) => k.isToldAtDoor()).map((k) => k.getPath()));
+    const news = (await accountEntries(userId)).filter((f) => f.notice.isUnread() && atDoor.has(f.notice.getKind() ?? ""));
+    const said = await worded(null, news.sort(newestFirst));
+    await markRead(said);
+    return said.map((f) => f.notice.sentence());
+  }, []);
+  return [...waiting, ...told];
 }
 
 /** See {@link SocialLogic.arrival}. */
@@ -1875,14 +1949,21 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   const agent = interactive.getGrant() !== null;
   const who = identity ?? person.stuffId;
 
+  let waiting: Mml[] = [];
   let estate: { reason: string; facts: Record<string, string> } | undefined;
   if (identity !== null) arriving.add(identity);
   try {
     // An estate that passed is given back, and said, when the person comes themself.
     if (identity !== null && arrives && !(agent && PlayerApi.isAvatarStuff(person) && person.getEscheatedAt() > 0)) {
-      estate = (await orElse("the estate", who, () => PlayerApi.touchEstate(identity, { returning: true }), null))?.notice;
+      estate = (await orElse("the estate was not settled", who, () => PlayerApi.touchEstate(identity, { returning: true }), null))?.notice;
     }
     if (MixinApi.isAetherHost(person)) await person.notifyAppsReached();
+    // What time has decided while nobody looked is decided now, and is news (#410).
+    if (identity !== null && arrives) {
+      await orElse("claims past their deadline were not settled", who, () => ContractApi.settleClaimsOf(identity), undefined);
+      await orElse("bills past their window were not settled", who, () => FloorApi.settleBillsOf(identity), undefined);
+      waiting = agent ? [] : await waitingOn(person, accountOf(person));
+    }
   } finally {
     // From here on what is filed is told as it is filed: the lists are read after it.
     if (identity !== null) arriving.delete(identity);
@@ -1890,7 +1971,7 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   if (hasLeft(interactive, person)) return since;
   if (!arrives) return since;
   toldConnections.add(interactive);
-  await orElse("what is in force", who, () => tellInForce(person, interactive), undefined);
+  await orElse("what is in force was not said", who, () => tellInForce(person, interactive), undefined);
   if (estate !== undefined) {
     const passed = await wordedLine(estate.reason, estate.facts);
     if (passed !== null) tellConnection(interactive, person, passed.topic, passed.line);
@@ -1898,10 +1979,10 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   if (identity === null || agent) return since;
 
   const at = Date.now();
-  const { lines, full } = await orElse("the news", who, () => newsSince(person, identity, since), { lines: [], full: [] });
+  const { lines, full } = await orElse("the news was not read", who, () => newsSince(person, identity, since), { lines: [], full: [] });
   if (hasLeft(interactive, person)) return since;
-  if (lines.length > 0) {
-    const screen = await wordedLine("arrival-screen", { news: screenLines(lines) });
+  if (waiting.length + lines.length > 0) {
+    const screen = await wordedLine("arrival-screen", { waiting: screenLines(waiting), news: screenLines(lines) });
     if (screen === null) return since;
     tellConnection(interactive, person, screen.topic, screen.line);
   }
@@ -2109,6 +2190,12 @@ export class SocialLogic extends ApiLogic {
     return notificationImpl(identity, spec);
   }
 
+  /** See {@link SocialApi.message}. */
+  @CallSecurity(SocialApiCallers)
+  public message(identity: string, spec: MessageSpec): Promise<void> {
+    return messageImpl(identity, spec);
+  }
+
   /** See {@link SocialApi.phoneList}. */
   @CallSecurity(SocialApiCallers)
   public phoneList(identity: string, app: string | null): Promise<Notice[]> {
@@ -2127,9 +2214,9 @@ export class SocialLogic extends ApiLogic {
     return clearAppImpl(identity, app);
   }
 
-  /** What the person was told, newest first — their own and their account's, kept to the list's bounds (G10). */
+  /** What waits on the person, and what they were told, newest first — their own and their account's, kept to the list's bounds (G10). */
   @CallSecurity(InboxOwnerCallers)
-  public inboxOf(holder: Stuff): Promise<Notice[]> {
+  public inboxOf(holder: Stuff): Promise<InboxRead> {
     return inboxOfImpl(holder);
   }
 

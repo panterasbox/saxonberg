@@ -461,10 +461,20 @@ server opens it at session entry (`SESSION_SUBSCRIPTIONS.inbox`; its
 snapshot rides `connection-established.inbox`) and `SocialLogic` pokes it
 after every filing and read — the poke's hint IS the state.
 
-**The login digest** (`inboxDigest`, told beside the *While you were away*
-seat line in `PlayerLogic`): *"While you were away: 2 mentions, 1 reply, 4
-followed threads with new posts — `inbox`."* Silent when nothing is
-unread.
+**The sign-in screen** (`SubjectSubscriber.tellArrival` → `SocialLogic.arrival`)
+is one call from `Avatar.enter`, told to the connection that arrived and no
+other. Above it, what is in force (a reboot counting down, each act on the
+account) and an estate that passed. Then *While you were away*: *Waiting on you*
+(`EmploymentApi.waitingOn`, `CourtApi.waitingOn`: read where each is kept, never
+stored, never on the phone), and *News*: each entry in full, newest first and at
+most eight; the count of the rest; the kinds whose row says `atArrival: count`,
+in the row's own words (`counted`); and what the phone's list gained. An empty
+part is left out, and with nothing to say nothing prints. A line told in full is
+read; a count is not a reading. Another window or a reconnect hears only what is
+new since; a connection that crossed into a circle has arrived already; one an
+access token opened hears no screen. ⭐ First, what time has decided is settled
+(the estate, the apps' own dues, claims and bills past their windows), and what
+that files is held and counted, not printed beside the screen.
 
 ⭐ **Offline fan-out reads records.** A mention or reply to an offline
 person files by identity path; the offline FOLLOWERS of a thread and the

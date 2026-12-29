@@ -195,13 +195,6 @@ export interface LapsedEvent {
   how: LapsedHow;
 }
 
-/** A notice owed to the bill's author was told (G12) — told once, keyed by what it tells. */
-export interface ToldEvent {
-  kind: 'told';
-  what: string;
-  atS: number;
-}
-
 /** What has happened to a bill. */
 export type BillEvent =
   | SecondedEvent
@@ -213,7 +206,6 @@ export type BillEvent =
   | VetoedEvent
   | EnactedEvent
   | LapsedEvent
-  | ToldEvent
   | RecusedEvent;
 
 /** A bill's record, as its document holds it. */
@@ -361,11 +353,6 @@ export class BillLedger {
     for (const e of this.record.events) if (e.kind === 'recused') latest.set(e.by, e.houses);
     for (const [by, houses] of latest) if (houses.length === 0) latest.delete(by);
     return latest;
-  }
-
-  /** Has the notice keyed `what` been told? */
-  public told(what: string): boolean {
-    return this.record.events.some((e) => e.kind === 'told' && e.what === what);
   }
 
   /**
@@ -599,7 +586,6 @@ export class BillLedger {
       e.kind === 'vetoed' ||
       e.kind === 'enacted' ||
       e.kind === 'lapsed' ||
-      e.kind === 'told' ||
       e.kind === 'recused'
     );
   }

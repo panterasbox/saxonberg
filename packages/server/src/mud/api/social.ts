@@ -37,6 +37,7 @@ import type { PresenceStatus, RosterRow } from "@saxonberg/types";
 import {
   SocialLogic,
   type NoticeSpec,
+  type MessageSpec,
   type NotificationSpec,
   type PhoneReadAnswer,
   type ReachAnswer,
@@ -51,7 +52,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, NotificationSpec, PhoneReadAnswer };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, MessageSpec, NotificationSpec, PhoneReadAnswer };
 export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
@@ -81,7 +82,7 @@ const TheirOwnLine = SecurityPolicies.FromMixin(Mixins.HasLine, {
   },
 });
 
-/** `args[1]` names the Messages app: what the kernel and a message's sender may file, and nothing else. */
+/** `args[1]` names the Messages app: what a message's sender may file, and nothing else. */
 const OnMessages = SecurityPolicies.Custom(
   (_caller, _target, _method, args) => (args?.[1] as NotificationSpec | undefined)?.app === TemplatePaths.messagesApp,
   'OnMessages',
@@ -92,19 +93,10 @@ const OnMessages = SecurityPolicies.Custom(
  * bounded by its arguments:
  *   (a) the person's own line, for an app on it: reached only through
  *       `HasLine.takeNotification`, which admits only the app itself;
- *   (b) the kernel's own message producers, on Messages alone;
- *   (c) a message's sender, on Messages alone and in their own name.
+ *   (b) a message's sender, on Messages alone and in their own name.
  */
 const NotificationCallers = SecurityPolicies.AnyOf(
   TheirOwnLine,
-  SecurityPolicies.AllOf(
-    SecurityPolicies.AnyOf(
-      SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
-    ),
-    OnMessages,
-  ),
   SecurityPolicies.AllOf(
     SecurityPolicies.FromMixin(Mixins.Comms, {
       where: (caller, _target, _method, args) => {
@@ -114,6 +106,13 @@ const NotificationCallers = SecurityPolicies.AnyOf(
     }),
     OnMessages,
   ),
+);
+
+/** The kernel's own message producers: a decided application, a lapsed run, a vacated seat, an unpaid wage. */
+const MessageCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
 );
 
 // Wire types crossing to the client live in @saxonberg/types (single
@@ -316,6 +315,18 @@ export class SocialApi {
   @CallSecurity(NotificationCallers)
   public static notification(identity: string, spec: NotificationSpec): Promise<void> {
     return logic().notification(identity, spec);
+  }
+
+  /**
+   * ⭐ A message to the person at `identity` that nobody typed, away or not:
+   * from a house, or whoever posted a run (`spec.who`), in the words of the
+   * reason row it names. On their phone's list like any other, and it cannot be
+   * answered. An NPC keeps no list and is sent nothing. The act it tells of is
+   * done: what goes wrong in telling it is kept as a diagnostic, never thrown.
+   */
+  @CallSecurity(MessageCallers)
+  public static message(identity: string, spec: MessageSpec): Promise<void> {
+    return logic().message(identity, spec);
   }
 
   /** What the apps told the person at `identity`, newest first: all of them, or `app`'s alone. Asked by their own line. */

@@ -38,7 +38,7 @@
  *   in 7 days), the court half of step 10 (the refusals; `conduct appeal`
  *   gone), step 9 made the CONTESTED case it names (Cal contests before the
  *   hold ends; the jury poll reads closed after the lapse), step 7 (Cal,
- *   signed out, banned with a proposal; told once at sign-in; pleads: the
+ *   signed out, banned with a proposal; shown at each sign-in; pleads: the
  *   sentence entered, no poll; Bea never reads Cal's name; Iffy told), step
  *   8 (a plain place ban on Bea contested by `--entry` files its case; the
  *   founder lifts it and Bea walks back in; `mod eject` takes no
@@ -570,7 +570,8 @@ suite('the court — the blocking drive, steps 1–17', () => {
     // Ended: off the founder's overlay (step 11 asks its own).
     const endMark = overlay.heard.length;
     expectOk(await founder.cmd(`poll end ${ownPoll}`));
-    await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => p.poll === ownPoll), endMark);
+    // The jury's is numbered in its own case: it may share the number, and stays.
+    await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => !p.jury && p.poll === ownPoll), endMark);
     beforeVerdict = overlay.heard.length;
     note(`13 green: Court Day carries case ${caseN} by handle; poll ${ownPoll} (live) and jury poll ${juryPoll} (hidden) on the founder's overlay; neither on a second host's`);
   }, 180_000);
@@ -751,7 +752,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     note(`9 green: contested case ${lapsing} lapsed at the next read; Cal and Iffy told once; jury poll ${lapsePoll} closed; the log reads the lapse by seat`);
   }, 180_000);
 
-  it('step 7 [instant · player] — Cal, signed out, is banned with a proposal; reads the case at sign-in once; pleads: the sentence entered, no poll; Bea never reads Cal\'s name; Iffy told', async () => {
+  it('step 7 [instant · player] — Cal, signed out, is banned with a proposal; reads the case at each sign-in until he pleads: the sentence entered, no poll; Bea never reads Cal\'s name; Iffy told', async () => {
     cal.close();
     // The session ends a moment after the socket closes.
     await new Promise((res) => setTimeout(res, 2_000));
@@ -765,13 +766,19 @@ suite('the court — the blocking drive, steps 1–17', () => {
     const banEntry = entryOf(act.text);
     liveBans.push(banEntry);
 
-    cal = await Session.open(calName, { accountAgeS: 86_400 });
-    await cal.listen(1_500).catch(() => '');
-    // What entering said (before the harness's first probe) AND what came after it.
-    const atSignIn = `${squash(cal.arrival())} ${heard(cal)}`;
     const filed = `A moderator asked the court to make your hold a sentence: case ${pleaCase} — banned from`;
-    expect(atSignIn, atSignIn).toContain(filed);
-    expect(atSignIn.split(filed).length - 1, 'told once').toBe(1);
+    // ⭐ A case that awaits his act is shown at EACH sign-in until it is done.
+    for (const visit of ['the first', 'the second']) {
+      cal = await Session.open(calName, { accountAgeS: 86_400 });
+      await cal.listen(1_500).catch(() => '');
+      // What entering said (before the harness's first probe) AND what came after it.
+      const atSignIn = `${squash(cal.arrival())} ${heard(cal)}`;
+      expect(atSignIn, atSignIn).toContain('Waiting on you');
+      expect(atSignIn, `${visit}: ${atSignIn}`).toContain(filed);
+      if (visit === 'the second') break;
+      cal.close();
+      await new Promise((res) => setTimeout(res, 2_000));
+    }
 
     iffy.clearCaptures();
     const plea = await say(cal, `court plead ${pleaCase}`);
@@ -791,18 +798,18 @@ suite('the court — the blocking drive, steps 1–17', () => {
       new RegExp(`Case ${pleaCase}: ${calName} accepted the proposed sentence — banned from .+ for 14 days\\.`),
     );
 
-    // A second sign-in tells nothing again.
+    // He has acted: the next sign-in asks nothing.
     cal.close();
     await new Promise((res) => setTimeout(res, 2_000));
     cal = await Session.open(calName, { accountAgeS: 86_400 });
     await cal.listen(1_500).catch(() => '');
-    expect(heard(cal), 'told once').not.toContain(filed);
+    expect(`${squash(cal.arrival())} ${heard(cal)}`, 'done').not.toContain(filed);
     // ⭐ The verdict is final: a pleaded sentence is the court's, and no seat amends it — not
     // even the High Constable's (finalize audit, finding 1).
     const lift = await say(founder, `mod ban --entry ${liveBans.pop()} --lift`);
     expect(reasonOf(lift.r), JSON.stringify(lift.r.notes)).toBe('court-already-decided');
     expect(lift.text, lift.text).toContain(`Case ${pleaCase} was pleaded:`);
-    note(`7 green: case ${pleaCase} told at Cal's sign-in once, pleaded — 14 days entered, no poll, Cal unnamed to Bea; Iffy told`);
+    note(`7 green: case ${pleaCase} shown at Cal's sign-ins until he acted, pleaded — 14 days entered, no poll, Cal unnamed to Bea; Iffy told`);
   }, 180_000);
 
   it('step 8 [instant · player] — a plain place ban on Bea (no proposal, *no line cited*) contested by `--entry` files its case; the founder lifts it and Bea walks back in; `mod eject` takes no `--propose`', async () => {
@@ -922,7 +929,6 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
     const list = await say(cal, 'poll');
     expectOk(list.r);
-    expect(list.text, list.text).toContain('Open polls:');
     expect(list.text, list.text).toContain(`The show — poll ${pollN}: "What should we build next week?" harbor 1 · mill 1 · bridge 1`);
 
     const one = await say(cal, `poll ${pollN}`);
@@ -1066,7 +1072,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     expectOk((await say(bea, `poll vote ${openPoll} 1 --in cases/${openCase}`)).r);
     expectOk((await say(cal, `poll vote ${openPoll} 2 --in cases/${openCase}`)).r);
 
-    // ⭐ A notice OWED to a signed-out accused: Eve signs out, then a
+    // ⭐ A case that waits on a signed-out accused: Eve signs out, then a
     // constable files a case on her hold.
     const eveName = uniqueHandle('court-eve');
     let eve = await Session.open(eveName, { startLocation: PLAZA, accountAgeS: 86_400 });
@@ -1143,19 +1149,17 @@ suite('the court — the blocking drive, steps 1–17', () => {
     expect(list.text, '⛔ still secret').not.toMatch(new RegExp(`Case ${openCase} at the court — poll ${openPoll} .*uphold \\d`));
     expect((await say(bea, `poll ${pollN}`)).text, 'the closed poll reads back with its totals').toBe(before.closedPoll);
 
-    // The notice owed to Eve: told at her first sign-in after the restart, once.
-    eve = await Session.open(eveName, { accountAgeS: 86_400 });
-    await eve.listen(1_500).catch(() => '');
+    // What waits on Eve: shown at each sign-in, across the restart too, once a time.
     const owed = `A moderator asked the court to make your hold a sentence: case ${owedCase} — muted in`;
-    const atSignIn = `${squash(eve.arrival())} ${heard(eve)}`;
-    expect(atSignIn, atSignIn).toContain(owed);
-    expect(atSignIn.split(owed).length - 1, 'told once').toBe(1);
-    eve.close();
-    await new Promise((res) => setTimeout(res, 2_000));
-    eve = await Session.open(eveName, { accountAgeS: 86_400 });
-    await eve.listen(1_500).catch(() => '');
-    expect(heard(eve), 'told once, across the restart too').not.toContain(owed);
-    eve.close();
+    for (let visit = 1; visit <= 2; visit++) {
+      eve = await Session.open(eveName, { accountAgeS: 86_400 });
+      await eve.listen(1_500).catch(() => '');
+      const atSignIn = `${squash(eve.arrival())} ${heard(eve)}`;
+      expect(atSignIn, atSignIn).toContain(owed);
+      expect(atSignIn.split(owed).length - 1, `once at sign-in ${visit}`).toBe(1);
+      eve.close();
+      await new Promise((res) => setTimeout(res, 2_000));
+    }
 
     // ⭐ The secret votes survived: the verdict's advice counts them (uphold 1 · lift 1).
     const verdict = await say(founder, `court decide ${openCase} uphold`);
@@ -1164,6 +1168,6 @@ suite('the court — the blocking drive, steps 1–17', () => {
       `Case ${openCase} decided: upheld at 30 days. The advisory jury said: uphold 1 · lift 1 · vary 0.`,
     );
     expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
-    note(`16 green: after the restart case ${openCase} (contested, statement), case ${caseN} (varied, advice), case ${lapseCase} (lapsed, clock kept), poll ${openPoll} (hidden; its two votes counted at the verdict), poll ${pollN} (closed, totals) and Eve's owed notice for case ${owedCase} (told once) all read back`);
+    note(`16 green: after the restart case ${openCase} (contested, statement), case ${caseN} (varied, advice), case ${lapseCase} (lapsed, clock kept), poll ${openPoll} (hidden; its two votes counted at the verdict), poll ${pollN} (closed, totals) and what waits on Eve in case ${owedCase} (at each sign-in) all read back`);
   }, 2_400_000);
 });

@@ -30,8 +30,7 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { Mixins } from '../../../lib/mixin';
 import type { HostPlacement } from '../../../lib/persistence/PersistenceSlice';
-import { MessageApi } from '../../../api/message';
-import { Mml } from '../../../api/mml';
+import { SocialApi } from '../../../api/social';
 import { GrammarApi } from '../../../api/grammar';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -49,7 +48,6 @@ import { PlayerApi } from '../../../api/player';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/executive/organization/treasury';
-const ESTATE_TOPIC = 'act.deed';
 
 /**
  * The slice `lib/character/Avatar`'s own `fieldMeta` captures under — a class
@@ -490,15 +488,15 @@ export class PlayerLogic extends ApiLogic {
       const clock = daysDial(AppSettingKeys.employmentAbsenceVacatesAfterDays, 14);
       if (away >= clock) {
         const vacated = await EmploymentApi.vacate(avatar);
-        if (vacated.length > 0) {
-          const names = vacated.map((p) => {
-            const org = StuffApi.findByTemplatePath(p);
-            return org ? EmploymentApi.organizationLabel(org) : p;
+        // Each house whose seat was vacated sends word of it (Estate Act 0.3).
+        for (const path of vacated) {
+          const org = StuffApi.findByTemplatePath(path);
+          const house = org ? EmploymentApi.organizationLabel(org) : path;
+          await SocialApi.message(identityPath, {
+            who: house,
+            reason: 'estate-seat-vacated',
+            facts: { days: GrammarApi.inWords(Math.floor(away)), house },
           });
-          MessageApi.scene(avatar)
-            .topic(ESTATE_TOPIC)
-            .toSelf(Mml.compose`While you were away (${GrammarApi.inWords(Math.floor(away))} days) your seat at ${names.join(', ')} was vacated — the chart could not wait.`)
-            .send();
         }
         return { state: away >= daysDial(AppSettingKeys.estateDormantAfterDays, 30) ? 'dormant' : 'active', vacated, reclaimedMinor: 0, escheatedMinor: 0 };
       }

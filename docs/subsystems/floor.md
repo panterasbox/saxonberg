@@ -43,7 +43,7 @@ bill's discussion and the house's room are subjects
 |---|---|---|
 | the body | `content/bodies/legislature.yaml` → the `body` document at `/compact/legislature` (kind `kinds/body.yaml`: shipped `{ dir: bodies, at: path }` — each file names its `path:`, the file named for its leaf) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each with its stock's roll, its cited counting method `counts: votes-act/<id>`, and its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
 | `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
-| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `settleBillsOf`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `Delegations` | `lib/governance/Delegations.ts` | One body's delegation record read at a moment: `rows(house?)`, `of(member, house)`, and `resolve(…)` — the ballots that count, who carries whom, the cap's even scaling, and what counted for no position (§ Delegation). Pure. |
@@ -597,13 +597,14 @@ at its next walk (a write, a deadline or a restart).
 
 - **The author's notices** (D33, G12): a bill's author is told when it is
   seconded, carried (a house certified), enacted, vetoed or lapsed — worded
-  by `content/reasons/floor/told/floor-notice-*`, told to the author's
-  connected bodies, and `told { what }` appended so it is told once. An
-  author who may no longer read the body is told nothing of it, and owed it
-  until they may (D218).
-  Untold ones are returned by `FloorApi.owedNotices` at the author's next
-  entry (`Avatar.enter`, beside the court's read), found by the `author`
-  key on the bill kind's card.
+  by `content/reasons/floor/told/floor-notice-*` and filed as news of the
+  kind `/platform/news/bills` (`SocialApi.notice`), away or not; the bill
+  keeps no mark. ⭐ A body only some may read says **the bill's number and what
+  happened to it, and nothing else** (owner, 2026-12-28): the author is told
+  though they are away or have left, and what is filed names no body, member,
+  house or reason. As an author signs in, the bodies holding their bills are
+  brought up to now (`settleBillsOf`), so a window that ended while nobody
+  read the floor is news on that screen.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by
   `StreamApi.offerRealmLine({ key, source: 'floor', text })` — a call, not

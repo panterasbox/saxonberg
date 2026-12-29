@@ -44,8 +44,7 @@ import { ChatLogic } from '../../platform/idea/api/ChatLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the forums half
 import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
-import { SocialLogic, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
-import type { Notice } from '../social/Notice';
+import { SocialLogic, type InboxRead, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
 import type Interactive from '../../platform/idea/Interactive';
 import type { NewsLevel } from '../social/NewsKind';
 import type { CommandContributions } from '../../api/command';
@@ -204,8 +203,8 @@ export interface SubjectSubscriber {
   // told: mentions, replies, followed threads, and their account's news.
   // Filed by the code that owns the writes (`SocialApi.notice`); read here,
   // by its owner only.
-  /** Your notices, newest first, each worded (the `inbox` listing). */
-  inbox(): Promise<Notice[]>;
+  /** What waits on you until it is done, then your notices, newest first, each worded (the `inbox` listing). */
+  inbox(): Promise<InboxRead>;
   /** Mark read the entry the listing numbers `which` (from 1), or `all` the unread ones; refused when it shows no such number. */
   readInbox(which: string): Promise<InboxReadAnswer>;
   /**
@@ -502,7 +501,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     }
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)
-    public inbox(): Promise<Notice[]> {
+    public inbox(): Promise<InboxRead> {
       return socialLogic().inboxOf(this as unknown as Stuff);
     }
 

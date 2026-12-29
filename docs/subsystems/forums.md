@@ -184,7 +184,7 @@ shape), so muting a channel whose subject also has a board puts the board
 on Home — noted, not changed.
 
 The mixin also carries the person's **inbox** and **drafts** faces
-(`inbox()`, `readInbox`, `inboxDigest`, `draftAt`, `keepDraft`) — one
+(`inbox()`, `readInbox`, `tellArrival`, `draftAt`, `keepDraft`) — one
 mixin for *what this person follows, has read, is told and is writing*
 (owner, P2-a). See [social-graph.md § The inbox](./social-graph.md) and
 the drafts below.
@@ -767,9 +767,8 @@ filed), a forum post or reply (each `@name`, the answered entry's author,
 and loaded readers holding a followed subscription to the board — for a
 reply, not a new thread), and an edit (only the people it newly names).
 `InboxSource` (a session subscription) pushes the counts — unread and
-mentions — and the login digest (*While you were away: 2 mentions, 1
-reply, 4 followed threads with new posts — `inbox`.*) is told once per
-login. `inbox` lists (numbered, newest first, `●` unread), `inbox read
+mentions — and the sign-in screen counts them (*2 mentions, 1 reply, 4
+followed threads with new posts. (`inbox`)*). `inbox` lists (numbered, newest first, `●` unread), `inbox read
 <#> | all` marks. A mention in a DM files a notice for the DM's
 recipients only (*"Remy mentioned you in a direct message."*, toast +
 inbox — owner, after W3). An offline follower or an away `@channel` member

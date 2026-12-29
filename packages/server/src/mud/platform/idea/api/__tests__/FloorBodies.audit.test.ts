@@ -33,8 +33,7 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { CompactApi } from '../../../../api/compact';
 import { ParcelApi } from '../../../../api/parcel';
 import { SubjectApi } from '../../../../api/subject';
-import { PlayerApi } from '../../../../api/player';
-import { MessageApi } from '../../../../api/message';
+import { SocialApi } from '../../../../api/social';
 import { VoteApi } from '../../../../api/vote';
 import { SubjectLogic } from '../SubjectLogic';
 import { Office } from '../../../../lib/governance/Office';
@@ -297,29 +296,38 @@ describe('#7 — sign and veto ask the window against the clock (D217)', () => {
   });
 });
 
-describe('#10 — an author off the body\'s readers is told nothing of it (D218)', () => {
-  it('⭐ at once: not told, and the notice stays owed', async () => {
-    const author = { getPlayerId: () => 'wren-1' };
-    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(author as never);
-    vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([author] as never);
-    const asked = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(false);
-    const scene = vi.spyOn(MessageApi, 'scene');
-    const raw = logic() as unknown as { tellAuthor(body: Body, bill: BillRecord, notice: unknown): Promise<boolean> };
-    const told = await raw.tellAuthor(fixture(), { author: WREN } as BillRecord, { what: 'lapsed', reason: 'floor-notice-lapsed', facts: { n: 1 } });
-    expect(told).toBe(false);
-    expect(asked).toHaveBeenCalledWith(author, ASSEMBLY);
-    expect(scene).not.toHaveBeenCalled();
+describe('#10 — a bill\'s author is told, and a private body says only the number and what happened', () => {
+  const bill = { n: 4, author: WREN } as BillRecord;
+  const vetoed = { reason: 'floor-notice-vetoed', facts: { n: 4, reason: 'Too soon', executive: 'Prime Minister' } };
+  const tell = async (mode: 'public' | 'private'): Promise<unknown> => {
+    vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode } as never);
+    const asked = vi.spyOn(AccessApi, 'mayReadAs');
+    const filed = vi.spyOn(SocialApi, 'notice').mockResolvedValue(undefined);
+    await (logic() as unknown as { tellAuthor(b: Body, r: BillRecord, n: unknown): Promise<void> }).tellAuthor(fixture(), bill, vetoed);
+    // Away or not, still a member or not: nobody has to be there to be asked.
+    expect(asked).not.toHaveBeenCalled();
+    expect(filed.mock.calls).toHaveLength(1);
+    expect(filed.mock.calls[0]![0]).toBe(WREN);
+    return filed.mock.calls[0]![1];
+  };
+
+  it('a body anybody may read says who and why', async () => {
+    expect(await tell('public')).toEqual({ kind: '/platform/news/bills', ...vetoed, place: ASSEMBLY });
   });
 
-  it('at sign-in: a body the author may no longer read is skipped whole', async () => {
+  it('⭐ a private one hands over the number alone: what is filed names no body, member or reason (B9)', async () => {
+    expect(await tell('private')).toEqual({ kind: '/platform/news/bills', reason: 'floor-notice-vetoed', facts: { n: 4 } });
+  });
+
+  it('⭐ as the author signs in, each body holding a bill of theirs is brought up to now', async () => {
     vi.spyOn(DocumentApi, 'findByKey').mockResolvedValue([
-      { getPath: () => `${ASSEMBLY}/bills/1`, getData: () => ({ n: 1, author: WREN, events: [{ kind: 'lapsed', atS: 1 }] }) },
+      { getPath: () => `${ASSEMBLY}/bills/1` },
+      { getPath: () => `${ASSEMBLY}/bills/2` },
     ] as never);
-    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue({ getPlayerId: () => 'wren-1' } as never);
-    vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(false);
-    const read = vi.spyOn(proto() as never, 'body' as never);
-    expect(await logic().owedNotices(WREN)).toEqual([]);
-    expect(read).not.toHaveBeenCalled();
+    vi.spyOn(proto() as never, 'body' as never).mockImplementation((async () => fixture()) as never);
+    const reconcile = vi.spyOn(proto() as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
+    await logic().settleBillsOf(WREN);
+    expect(reconcile).toHaveBeenCalledTimes(1);
   });
 });
 

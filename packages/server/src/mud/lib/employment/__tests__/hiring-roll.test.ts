@@ -25,6 +25,7 @@ import { GroupApi } from '../../../api/group';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
+import { SocialApi } from '../../../api/social';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
@@ -108,6 +109,7 @@ beforeEach(() => {
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Person) as never);
   vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) => (id === 'iffy' ? 'Iffy' : id === 'bea' ? 'Bea' : null));
+  vi.spyOn(SocialApi, 'message').mockResolvedValue(undefined);
   vi.spyOn(CommandApi, 'wordReason').mockResolvedValue({ line: 'told', topic: 'system' } as never);
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
