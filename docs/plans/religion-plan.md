@@ -831,6 +831,22 @@ read from the ending's trope row and `StandingApi`'s published terms — where i
 `who-you-become` link; the religion pack's pages. `check-tropes.ts` rule 5 also requires a page per situation.
 *Acceptance:* step 23, including the public route at level 0. *Commit:* two.
 
+> ✅ **W7 done (2026-12-29), both halves.** The `situation` component, `TextCatalogue.telling`, nineteen situation pages, the kit's page, the faith's
+> ten, the link in *Who you become*, `wiki the promise` unquoted, and `lint:tropes` asking a page of every situation.
+> **Decided:**
+> - ⭐ *Nothing is restated, the first sentence included.* Every drafted story opens with the situation's own *what happens*, so the page says it live and
+>   the author's sentence runs on from it: the paragraph reads word for word as drafted, and an edit to the row is on the page.
+> - *A fold says what is in it*: `<spoiler label="…">`, because the approved transcript's do (*▸ Spoiler: how it can end*) and a covered bar could not. The gate
+>   carries the label; `writing with it` is a fold in the page's own source, so a diff or a history is gated as well.
+> - *What the game sees and does* is read off the trope's row, the beat vocabulary, the traits' poles and the law's provision, which is shown only while the law
+>   has adopted that version (`ScheduleEntry.adopts`, asked by the matcher too).
+> - ⭐ *The component knows no reader*, so a text in another tongue is cited by its page. `cited` moved from the app to the catalogue: one rule.
+> - *The kit's page has the manners too*, in one fold: they are tropes, two of them are paid, and *every one of them can be read* was not true without them.
+> - *A trope's write says what it is* (`kind`), so the page and the matcher narrow it and neither probes.
+> **By eye:** a link under a covered spoiler showed through the cover and could be clicked, on every wiki page there is: fixed. The card ran an article's
+> paragraphs together: it sets one as an article now. The pages keep a paragraph to a line, because the transcript keeps a line break.
+> **⚑ For the owner:** the faith's pages have unlabelled folds, as drafted, so they are covered bars; a label to each would be new words.
+
 **W8 — Jeruelism.** **W8a (unblocked):** the pack (`pack.yaml` root `/religion/jeruelism`, the title claim,
 `package.json`, the root `package.json` line and lockfile), the head with all seven books and the Psalms, the 25
 approved chapters and Psalm 14 as part documents, Wandering 6 missing with its approved note, *The Names* last with
@@ -900,6 +916,17 @@ ships; a take-back does not exist in any form. Step 25 is recorded as *not drive
 [chronicle.md](../subsystems/chronicle.md), [exchange.md](../subsystems/exchange.md) (six default apps),
 [document-store.md](../subsystems/document-store.md) (`readers: path`), [lint-family.md](../lint-family.md); the
 blocking drive whole; the walk; `religion.soak` handed to the lane.
+
+> ✅ **W11 done (2026-12-29).** [texts.md](../subsystems/texts.md) and eleven docs brought true to the code; `help read` says that the page opens (`help books`
+> was whole); the three small fixes; `religion.soak`; the drive whole and the walk (*Drive record*).
+> **The small fixes.** (1) A line of a text may set words apart (`*so*`): `TextLine.text` stays the plain words that a search, a citation, a sheet and the
+> pinned digests read, and `runs` leans them on the page and in the transcript. The five laws lean where each was learned and where they were signed, and the
+> pack's test compares what leans with the slate as well. (2) The book's page was cut off twice over: it was sized by the window and not by the card column, and
+> it was brought into view once, a quarter second after it opened, while the picture in the card above it was still to load. It fits the column now, and is
+> brought back until the cards stop moving or the reader scrolls. (3) `house appoint … to scribe at …` was typed: the write is refused before, taken after, and
+> refused again once dismissed (step 25b).
+> **The soak file** is written and not run. What it types to unmake the main room was tried once, on a kept world, and held.
+> ⚑ **For the owner**, beside what the waves above name: every provisional word a player sees is listed in the wave agent's report for the MR.
 
 ## Reachability wiring
 
@@ -1029,4 +1056,59 @@ in `Cards.ts`, one new arm in `CardPayload`. If inbox lands first, `BooksApp` in
 
 ## Drive record
 
-*(appended at build time)*
+### The blocking drive (W11, 2026-12-29) — 25 of 26 steps whole, step 25 in part
+
+One run, whole, on a fresh database, on the final code: `religion.dirty.wire.test.ts`, 46 tests of 46, 16½ minutes with the boot and two restarts. Each requirements step,
+the test that types it, and where it was driven differently from its words. Steps are counted, not tests.
+
+| # | typed by | result | driven differently |
+|---|---|---|---|
+| 1 | *1. a new player wakes and looks* | ✅ | |
+| 2 | *2. reads Jeruel from the shelf…* | ✅ | ⚠ **the light is staged** (`testharness light bright`): the lounge is 40 lux and print wants 60. *0. as the lounge is lit today* proves the darkness first, and goes when the owner settles it |
+| 3 | *3. reads on past Wandering 5…* | ✅ | the staged light |
+| 4 | *4. tries to take it, tear it and search it* | ✅ | `get jeruel`: this game's verb for *take*. The staged light |
+| 5 | *5. a second player reads the same copy…* | ✅ | the staged light |
+| 6 | *6. finds Jeruel, keeps it, walks out of reach…*, and `books` with none in the testbed's own *6* | ✅ | |
+| 7 | *7. searches it for coat…* | ✅ | the click on a result is the walk's |
+| 8 | *8. every command on the sheet once by typing*, *8b*, *8c*, *8d* | ✅ | |
+| 9 | *9. reads the Constitution at an article* | ✅ | article II.3: the Constitution has no II.4, which answers in the approved line |
+| 10 | *10. opens the pamphlet, the novel, the directory and the manuscript*, *10b*, *10c* | ✅ | |
+| 11 | *11. writes in the notebook…* | ✅ | |
+| 12 | *12. tears a page…*, *12b. the phone copy of a torn book is whole* | ✅ | |
+| 13 | *13. reads a paper book in a dark room*, *13b. …the phone reads* | ✅ | |
+| 14 | *14. (paper)*, *14. (phone)* | ✅ | every frame sent is searched for a word of the text |
+| 15 | *15. opens it knowing the hold tongue…* | ✅ | the knowing is staged, as written |
+| 16 | *16. gives their word on a job and breaks it* | ✅ | |
+| 17 | *17. keeps a book that tells it…* | ✅ | |
+| 18 | *18. quiets it…* | ✅ | |
+| 19 | *19. a second player who keeps nothing…* | ✅ | the chronicle's owner opens it first (`privacy history public`): private by default |
+| 20 | *20. the Prime Minister writes a described chapter* in Jeruel, and *20. an author writes a described folio* in the testbed | ✅ | put back at the end |
+| 21 | *21. an author publishes a second small faith…* | ✅ | |
+| 22 | *22. browses the kit in the CMS…* | ✅ | over the CMS's own routes; no browser |
+| 23 | *23. opens The Promise in the wiki…* | ✅ | opening ONE fold is a click, so it is the walk's; typed, `--spoiler 1` opens the reading. The public page's whole response is searched |
+| 24 | *24. writes and publishes a short text…* | ✅ | begins at the page's *writing with it* and its link to the file, and ends with the page saying where theirs is told |
+| 25 | *25. the Prime Minister hands the kit on…*, *25b. the same for a faith* | ✅ **in part** | ⛔ **G1: the whole kit, not one act.** The new keeper edits a situation; that they are *refused in another act* cannot be driven, because one act cannot be handed on alone yet. The dismissal is driven. *25b* is `house appoint … to scribe`, typed |
+| 26 | *26. the world restarts* on the shelf, and *26. (paper, and the phone)* in the testbed | ✅ | two restarts |
+
+### The browser walk (W11, 2026-12-29)
+
+`religion-walk.spec.ts`, once, on the world that drive left, against the built client: 4 of 4 in 22 seconds. From the shelf to Kings 14 by clicks alone at 1920, with
+the page and its footer whole in view as it opens; over the terminal at 1366; searched on a phone at 390; and a situation in the wiki, folded, one fold
+opened alone, the chapter that tells it opened from there, and a covered fold whose links cannot be seen or clicked. The light on the shelf is staged there too.
+
+### The older drives this build leans on (W11, 2026-12-29), each once on a fresh database
+
+- **`culture-language.dirty`: 19 of 19, 40 minutes,** `read tally` among them. ⭐ *Why it wedged in W2:* its step 3 jumps the clock to seven in the
+  morning. A fresh world opens at midnight, so that is seven hours, and took 27 seconds. W2 ran it on a KEPT world, whose clock another drive had left at
+  ten, so it was twenty-one hours; the server drains every schedule in an interval before it answers anybody, and at load 30 that passed the step's ten
+  minutes with every other session unanswered. Nothing of this build's is in it.
+- **`paper.dirty`: 11 of 23, after two repairs to its step 17 and one to 31, each re-run on a database of its own. The twelve that fail are not this build's:**
+  | step | cause | ours? |
+  |---|---|---|
+  | 2 the garment | a bought garment is held in the hand, a hand is a slot like any other, and `Garment.tear` refuses one in any slot as worn (*You would have to take a padded gambeson off first*) | no: `Garment.ts` is untouched here. ⚑ A defect a player can meet: nobody can tear up what they are holding |
+  | 6, 7, 8 the mill · 13, 14 the letter · 39 the label | with both hands full a sheet goes into the shirt's pocket, and the drive looks for it at `me:i:…`, which does not look in pockets. Tried on its own: *In your plain student shirt's breast pocket: … a sheet of paper*, and `me:i:sheet` finds nothing. 8 also types `dry` where nothing lends it; 39 types an unquoted name | no: the same build, and `a64187aee9` (2026-11-09) for the names |
+  | 23, 24–26, 28 the press · 20 the screen · 21 the printer | *gazette* names no release: `callUp` matches a headline or the publisher's whole path, since the one naming rule. 23 and 21 also stage with an `eval` the founder no longer holds Terminus for | no: `42c831fab0` (2026-11-21) and `022f449f86` (2026-12-11); this branch changes neither |
+  | 17, 18 the notebook · 31–32 the depot | W2's rewrite of step 17 left the gambeson in the maker's hand, so the notebook went to a pocket, and set down the pen the depot step deposits | **yes, the drive's own.** Fixed, and green |
+
+  Steps 17, 18, 34 and 35, which touch what this build changed, are green, and so is 31–32. ⚑ The drive wants a rewrite of its mill and press halves; that is a paper drive's own work.
+
