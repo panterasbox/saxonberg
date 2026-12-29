@@ -311,9 +311,10 @@ suite('paper — the blocking drive', () => {
     const s = await session(maker, BANK_HALL);
     const r = await session(reader, BANK_HALL);
     // Two hands hold two things: what the mill sold them is set down, and each
-    // is handed what this step needs (a dropped ink pot breaks, so each has one).
+    // is handed what this step needs (a dropped ink pot breaks, so each has a new one).
     for (const who of [s, r]) {
-      for (const held of ['mould', 'pen', 'sheet']) await say(who, `drop ${held}`);
+      for (const held of ['gambeson', 'mould', 'pen', 'sheet', '"ink pot"']) await say(who, `drop ${held}`);
+      await say(who, 'i');
       await hand(who, INK_POT);
     }
     await hand(s, NOTEBOOK);
