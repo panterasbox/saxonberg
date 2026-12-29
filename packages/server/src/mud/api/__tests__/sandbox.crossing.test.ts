@@ -26,6 +26,7 @@ import { Events } from '../../lib/events';
 import { OMNI_SCOPE } from '../execution-context';
 import { ScheduleApi } from '../schedule';
 import { PersistableApi } from '../persistable';
+import { PersistApi } from '../persist';
 import { WorldClockApi } from '../worldclock';
 import { ContainmentApi } from '../containment';
 import Location from '../../platform/place/Location';
@@ -642,6 +643,46 @@ describe('sandbox crossing', () => {
       expect(StuffApi.findAllByTemplatePath('/platform/agent/sandbox/SandboxAvatar')).toEqual([]);
       await SandboxApi.enter(avatar);
       expect(SandboxApi.activeBodyFor(PLAYER)).not.toBeNull();
+    });
+
+    it('⭐⭐ somebody who enters while the circle is on its way out waits for it, and is in the next one (sweep-2 D236)', async () => {
+      const { avatar } = await makeRig();
+      await SandboxApi.enter(avatar);
+      const first = SandboxApi.sessionForScope(SCOPE);
+      let go = (): void => undefined;
+      const held = new Promise<void>((r) => { go = r; });
+      vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
+      vi.spyOn(PersistApi, 'deleteMany').mockImplementation(async () => { await held; return 0; });
+      const leaving = SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      await settle();
+      expect(SandboxApi.liveSessionForPlayer(PLAYER), 'out, with the discard held').toBeNull();
+      const entering = SandboxApi.enter(avatar);
+      await settle();
+      go();
+      await Promise.all([leaving, entering]);
+      vi.mocked(PersistApi.isConnected).mockRestore();
+      expect(SandboxApi.sessionForScope(SCOPE)).not.toBeNull();
+      expect(SandboxApi.sessionForScope(SCOPE)?.id).not.toBe(first?.id);
+      expect(SandboxApi.activeBodyFor(PLAYER)?.isDestroyed()).toBe(false);
+      await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      clear(avatar);
+      await SandboxApi.enter(avatar);
+      expect(SandboxApi.activeBodyFor(PLAYER), 'not already inside').not.toBeNull();
+    });
+
+    it("⭐⭐ an entry called off after its circle closed does not end the session after it (D236)", async () => {
+      const { avatar } = await makeRig();
+      let fork = (): void => undefined;
+      vi.spyOn(PersistableApi, 'forkRuntimeState').mockImplementationOnce(() => new Promise<void>((r) => { fork = r; }) as never);
+      const entering = SandboxApi.enter(avatar);
+      await vi.waitFor(() => expect(PersistableApi.forkRuntimeState).toHaveBeenCalled(), { timeout: 10_000 });
+      await SandboxApi.closeSession(SCOPE);
+      const next = SandboxApi.openSession(SCOPE, SCOPE, 'somebody-else');
+      fork();
+      await entering;
+      expect(SandboxApi.sessionForScope(SCOPE)).toBe(next);
+      expect(SandboxApi.liveSessionForPlayer(PLAYER)).toBeNull();
+      expect(avatar.isParked()).toBe(false);
     });
 
     it('⭐ two windows at the door make one visit', async () => {

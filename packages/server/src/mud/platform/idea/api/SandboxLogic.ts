@@ -318,9 +318,14 @@ function acrossBoundary<T>(method: string, fn: () => T | Promise<T>): Promise<T 
   });
 }
 
+/** Is `state` its scope's session still, and not on its way out? */
+function isOpen(state: SessionState): boolean {
+  return sessions.get(state.scope) === state && !closing.has(state.scope);
+}
+
 /** Close the session once nobody is in it and nobody is on the way in. */
 async function closeIfEmpty(state: SessionState): Promise<void> {
-  if (state.occupants.size === 0 && state.arriving.size === 0) await closeSessionImpl(state.scope);
+  if (state.occupants.size === 0 && state.arriving.size === 0 && isOpen(state)) await closeSessionImpl(state.scope);
 }
 
 /**
@@ -336,13 +341,18 @@ async function answerLeaving(avatar: Avatar): Promise<void> {
   });
 }
 
-/** Scopes mid-close — breaks the exit↔close recursion. */
-const closingScopes = new Set<string>();
+/**
+ * Scopes mid-close, each settling once its rows are discarded — breaks the
+ * exit↔close recursion, and is what somebody entering waits for: the discard
+ * takes every row of the scope, the next session's too.
+ */
+const closing = new Map<string, Promise<void>>();
 
 async function closeSessionImpl(scope: string): Promise<void> {
   const state = sessions.get(scope);
-  if (!state || closingScopes.has(scope)) return;
-  closingScopes.add(scope);
+  if (!state || closing.has(scope)) return;
+  let closed = (): void => undefined;
+  closing.set(scope, new Promise<void>((resolve) => { closed = resolve; }));
   try {
     // Exit every live occupant first (safe reap: each re-attaches at
     // their parked avatar — the non-event eviction). exitImpl's own
@@ -359,7 +369,8 @@ async function closeSessionImpl(scope: string): Promise<void> {
     await always(`discard ${scope}`, () => discardScopeImpl(scope));
   } finally {
     sessions.delete(scope);
-    closingScopes.delete(scope);
+    closing.delete(scope);
+    closed();
   }
 }
 
@@ -383,10 +394,14 @@ async function enterImpl(
   // A personal circle's scope is the self-home parcel path.
   const scope = targetScope ?? actor.getHomePath();
   if (scope === null) throw new Error('SandboxApi.enter: actor has no home (guests cannot cross)');
-  const state = openSessionImpl(scope, scope, playerId);
   // ⭐ Theirs from here (sweep-2 D209): a second window's crossing is refused, and
   // the session is not closed under them by somebody else's leaving.
   scopeByPlayerId.set(playerId, scope);
+  // ⭐ A circle on its way out is waited for, never joined (D236): its session was
+  // still on file while the rows went, and whoever came in then was filed in one
+  // that ended a moment later — inside no circle, and refused every circle.
+  for (let ending = closing.get(scope); ending !== undefined; ending = closing.get(scope)) await ending;
+  const state = openSessionImpl(scope, scope, playerId);
   state.arriving.add(playerId);
   let wireBody: Avatar | null = null;
   try {
@@ -394,7 +409,7 @@ async function enterImpl(
     // ⚠ Every await is a gap they can go in. Nothing is parked yet, so a
     // sign-out or a drop has answered for itself; there is only nobody to move. A session closed
     // under them is the same.
-    if (hasNobodyOn(actor) || sessions.get(scope) !== state) {
+    if (hasNobodyOn(actor) || !isOpen(state)) {
       await callOff(state, playerId, actor, wireBody);
       return state;
     }
@@ -405,7 +420,7 @@ async function enterImpl(
     // backstop rides the same seam.
     actor.setParked(true);
     await always(`park capture for ${playerId}`, () => actor.save());
-    if (hasNobodyOn(actor) || sessions.get(scope) !== state) {
+    if (hasNobodyOn(actor) || !isOpen(state)) {
       await callOff(state, playerId, actor, wireBody);
       return state;
     }
@@ -649,8 +664,9 @@ async function exitImpl(wireBody: Avatar): Promise<void> {
       ScheduleApi.cancel(grace);
       state.graceHandles.delete(playerId);
     }
-    scopeByPlayerId.delete(playerId);
   }
+  // Whether or not a session was still on file: they are in no circle now.
+  if (scopeByPlayerId.get(playerId) === scope) scopeByPlayerId.delete(playerId);
   if (avatar) await always(`leaving of ${playerId}`, () => answerLeaving(avatar));
   if (state) await always(`close of ${state.scope}`, () => closeIfEmpty(state));
 }
