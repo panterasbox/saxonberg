@@ -14,7 +14,7 @@
  *
  * | trait | says |
  * |---|---|
- * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf |
+ * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at?, authored? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf; `authored: true` — a new document a person saves inside such a dir is one, as a pack's file there is (unsaid, only a pack, a transport or an instrument makes one) |
  * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked; `readers: path` — a read of one still asks its path's readers (unsaid, the service serves it to the whole game) |
  * | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` |
  * | `titled` | what one is called: `{ field }` |
@@ -103,6 +103,12 @@ export interface FieldSpec {
   index?: string;
   /** The card value when the field is absent (an indexed boolean's `false`). */
   default?: DocumentKeyValue;
+  /**
+   * ⭐ The value is words a person types to find it (an author, a title): the
+   * card holds it in lowercase, whole and word by word, and is asked in
+   * lowercase ({@link DocumentKind.asked}) — so *edda* finds *Edda Marsh*.
+   */
+  words?: true;
 }
 
 export interface ShippedTrait {
@@ -119,6 +125,14 @@ export interface ShippedTrait {
   inTree?: string;
   ext: DocumentExt;
   vanish: DocumentVanishPolicy;
+  /**
+   * ⭐ A new document a person saves inside a `<dir>/` they may write is one
+   * of these, as the installer reads a pack's file there. ⛔ Say it only for a
+   * kind that does nothing outside the path it is saved at: a law, a reason or
+   * an emote is read by the whole game wherever it lies, and a person's own
+   * home is somewhere they may write.
+   */
+  authored?: true;
 }
 
 export interface CataloguedTrait {
@@ -240,6 +254,16 @@ export class DocumentKind {
   /** How packs ship it, or null for a runtime-only kind. */
   shipped(): ShippedTrait | null {
     return this.traits.shipped ?? null;
+  }
+
+  /**
+   * ⭐ Whether a new document a person saves at `path` is one of these: the kind
+   * says a person may make one, and the path is inside a folder of its name.
+   */
+  madeAt(path: string): boolean {
+    const shipped = this.traits.shipped;
+    if (shipped?.authored !== true) return false;
+    return path.split('/').slice(1, -1).includes(shipped.dir!);
   }
 
   /** The singleton path of the service that reads it, or null. */
@@ -383,7 +407,10 @@ export class DocumentKind {
     for (const [field, spec] of this.fields) {
       if (!spec.index) continue;
       const v = data[field];
-      if (isKeyValue(v) && v !== '') card[spec.index] = v;
+      if (spec.words === true) {
+        const words = typedWordsOf(v);
+        if (words.length > 0) card[spec.index] = words;
+      } else if (isKeyValue(v) && v !== '') card[spec.index] = v;
       else if (spec.default !== undefined) card[spec.index] = spec.default;
     }
     if (this.traits.dated?.indexed) {
@@ -394,6 +421,16 @@ export class DocumentKind {
     if (words.length === 1) card.word = words[0]!;
     else if (words.length > 1) card.word = words;
     return card;
+  }
+
+  /**
+   * ⭐ A value as its card is asked for it under `key`: words are on the card in
+   * lowercase, so they are asked in lowercase; anything else is asked as given.
+   */
+  asked<T>(key: string, value: T): T | string {
+    if (typeof value !== 'string') return value;
+    const words = key === 'word' || [...this.fields.values()].some((f) => f.index === key && f.words === true);
+    return words ? value.trim().toLowerCase() : value;
   }
 
   /** What is wrong with `data` against the schema — empty when it conforms. */
@@ -456,7 +493,7 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
   switch (trait) {
     case 'shipped': {
       const v = recordOf(value, bad);
-      onlyKeys(v, ['dir', 'in-tree', 'ext', 'vanish', 'at'], bad);
+      onlyKeys(v, ['dir', 'in-tree', 'ext', 'vanish', 'at', 'authored'], bad);
       const dir = optString(v.dir, 'dir', bad);
       const inTree = optString(v['in-tree'], 'in-tree', bad);
       if ((dir === undefined) === (inTree === undefined)) bad('names exactly one of dir, in-tree');
@@ -468,7 +505,14 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
       const vanish = (v.vanish ?? 'delete') as DocumentVanishPolicy;
       if (!['delete', 'archive', 'keep'].includes(vanish)) bad(`vanish '${String(v.vanish)}' (delete, archive, keep)`);
       if (at !== undefined && ext !== 'yaml') bad('at: path reads each file\'s path: key, so its files are yaml');
-      out.shipped = { ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish, ...(at === 'path' ? { at } : {}) };
+      const authored = optBool(v.authored, 'authored', bad) === true;
+      if (authored && (dir === undefined || at !== undefined || ext !== 'yaml')) {
+        bad('authored: a person makes one inside its dir, so it needs a dir of yaml files that name no path');
+      }
+      out.shipped = {
+        ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish,
+        ...(at === 'path' ? { at } : {}), ...(authored ? { authored } : {}),
+      };
       return;
     }
     case 'catalogued': {
@@ -560,16 +604,19 @@ function parseFields(where: string, raw: unknown): Map<string, FieldSpec> {
       throw new Error(`${where}: field '${name}': ${why}`);
     };
     const s = typeof spec === 'string' ? { type: spec } : recordOf(spec, bad);
-    onlyKeys(s, ['type', 'required', 'index', 'default'], bad);
+    onlyKeys(s, ['type', 'required', 'index', 'default', 'words'], bad);
     const type = (s.type ?? 'any') as FieldType;
     if (!(FIELD_TYPES as readonly string[]).includes(type)) bad(`type '${String(s.type)}' (${FIELD_TYPES.join(', ')})`);
     const index = optString(s.index, 'index', bad);
     if (index === 'word' || index === 'date') bad(`index '${index}' is the card's own key`);
+    const words = optBool(s.words, 'words', bad) === true;
+    if (words && (index === undefined || (type !== 'string' && type !== 'list'))) bad('words: is for an indexed string or list');
     if (s.default !== undefined && !isKeyValue(s.default)) bad('default must be a string, number, boolean or list');
     out.set(name, {
       type,
       required: optBool(s.required, 'required', bad) ?? false,
       ...(index ? { index } : {}),
+      ...(words ? { words } : {}),
       ...(s.default !== undefined ? { default: s.default as DocumentKeyValue } : {}),
     });
   }
@@ -577,6 +624,17 @@ function parseFields(where: string, raw: unknown): Map<string, FieldSpec> {
 }
 
 // --- small readers ----------------------------------------------------------
+
+/** A `words` field's value as its card holds it: each phrase in lowercase, whole and word by word. */
+function typedWordsOf(v: unknown): string[] {
+  const out = new Set<string>();
+  for (const phrase of Array.isArray(v) ? v : [v]) {
+    if (typeof phrase !== 'string') continue;
+    const typed = phrase.trim().toLowerCase();
+    for (const word of [typed, ...typed.split(/[^\p{L}\p{N}'’-]+/u)]) if (word !== '') out.add(word);
+  }
+  return [...out];
+}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);

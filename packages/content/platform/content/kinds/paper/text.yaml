@@ -6,24 +6,26 @@
 #
 # ⭐ `readers: path`: anybody may write one at home, so a read of one asks its
 # path's readers as an uncatalogued document's does.
+# ⭐ `authored: true`: saving a new document in a folder called `texts` that you
+# may write makes one. It does nothing anywhere but where it is saved.
 # ⭐ `leaf: false`: a text is found by its title and its own keywords. A part's
 # leaf is a number, and would answer to `7` for every book there is.
 title: Text
 traits:
-  shipped: { dir: texts }
+  shipped: { dir: texts, authored: true }
   catalogued: { by: /platform/idea/catalogue/TextCatalogue, load: per-path, readers: path }
   keyworded: { leaf: false }
   titled: { field: title }
 fields:
-  title: { type: string }
+  title: { type: string, index: title, words: true }
   short: { type: string }
   genre: { type: string }
-  author: { type: string, index: author }
+  author: { type: string, index: author, words: true }
   language: { type: string }
   complete: { type: boolean }
   divisions: { type: list }
   keywords: { type: list }
-  subjects: { type: list, index: subject }
+  subjects: { type: list, index: subject, words: true }
   tells: { type: list, index: tells }
   translates: { type: string, index: translates }
   presents: { type: map }

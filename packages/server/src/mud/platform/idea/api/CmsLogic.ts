@@ -1120,16 +1120,18 @@ export class CmsLogic extends ApiLogic {
   }
 
   /**
-   * Document write, routed by the record's `kind`. A **script** kind
-   * (the only runtime-CREATABLE kind today — scripts are runtime-authored)
-   * goes through `ScriptApi.saveScript`, the script chokepoint: it persists
-   * the source as `kind: 'msh'` `data: { source }`, gates on owner
-   * access, records provenance, and runs the script go-live (invalidate the
-   * AST cache). Any other (existing) kind writes its edited JSON body back
-   * via `DocumentApi.save` under its current kind — that path has no live
-   * consumer to re-hydrate yet (dorm etc. land later). A denial surfaces as
-   * `CmsError('denied')`; invalid JSON for a non-script kind as
-   * `CmsError('invalid')`. Both derive the actor from context (anti-spoof).
+   * Document write, routed by the record's `kind`. ⭐ A NEW document is of the
+   * kind whose folder it is saved in, when that kind says a person may make one
+   * (`shipped … authored`, `DocumentKind.madeAt`: a file under `…/texts/` is a
+   * text); anywhere else it is a script. A **script** goes through
+   * `ScriptApi.saveScript`, the script chokepoint: it persists the source as
+   * `kind: 'msh'` `data: { source }`, gates on owner access, records provenance,
+   * and runs the script go-live (invalidate the AST cache). Any other kind
+   * writes its JSON body via `DocumentApi.save`, whose gate, shape and meaning
+   * checks are the ones every save of that kind passes. A denial surfaces as
+   * `CmsError('denied')`; a body that is not JSON, or that its kind will not
+   * read, as `CmsError('invalid')`. Both derive the actor from context
+   * (anti-spoof).
    */
   private async _writeDocument(
     path: string,
@@ -1137,9 +1139,7 @@ export class CmsLogic extends ApiLogic {
     version: string
   ): Promise<CmsWriteResult> {
     const existing = await DocumentApi.read(path);
-    // New docs default to the script kind (the runtime-authored one);
-    // creating other kinds via the CMS is out of scope for v1.
-    const kind = existing?.getKind() ?? SCRIPT_KIND;
+    const kind = existing?.getKind() ?? DocumentApi.kinds().madeAt(path)?.getName() ?? SCRIPT_KIND;
     if (kind === SCRIPT_KIND) {
       let saved: string;
       try {
@@ -1164,14 +1164,15 @@ export class CmsLogic extends ApiLogic {
       }
       data = parsed as Record<string, unknown>;
     } catch (err) {
-      throw new CmsError('invalid', (err as Error).message);
+      throw new CmsError('invalid', `a ${kind} is saved as JSON: ${(err as Error).message}`);
     }
     let saved: string;
     try {
       saved = await DocumentApi.save(path, kind, data, version);
     } catch (err) {
       if (isStale(err)) throw err;
-      throw new CmsError('denied', (err as Error).message);
+      const unreadable = err instanceof Refusal && err.reason === 'invalid-document';
+      throw new CmsError(unreadable ? 'invalid' : 'denied', (err as Error).message);
     }
     return { backend: 'document', path, version: saved, reloaded: false, reloadDetail: 'saved' };
   }

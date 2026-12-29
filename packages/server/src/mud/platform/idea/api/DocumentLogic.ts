@@ -331,7 +331,7 @@ async function findByKeyImpl(
   const field = `keys.${key}`;
   let cond: unknown;
   if (q.eq !== undefined) {
-    cond = q.eq;
+    cond = kindNamed(kind)?.asked(key, q.eq) ?? q.eq;
   } else {
     const range: Record<string, unknown> = {};
     if (q.min !== undefined) range.$gte = q.min;
