@@ -1190,3 +1190,5 @@ word, the kind, its value, its catalogue and its folder are gone, and nothing re
   `lint:boundary-roles` is back to 53 of 53.
 - **Words a player reads that changed** (besides a file's own path): *A trope is a **story** people keep finding themselves in* (the kit's page) and *The **tropes** are nobody's* (the
   faith's page).
+- **Driven**, each on its own fresh world: `tropes.dirty` 12 of 12 and `standing-make-play.dirty` 23 of 23, restarts included; `religion.dirty`'s chronicle, wiki
+  and kit steps 12 of 12. **Deploy:** content reset (paths moved).
