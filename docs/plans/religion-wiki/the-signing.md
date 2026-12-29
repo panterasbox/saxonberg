@@ -24,4 +24,4 @@ The stranger who comes up the path at the end is soaked, shaking, and wearing no
 
 ## The Names {#the-names}
 
-The book after this one is called The Names. It is not finished.
+The last book of all is called The Names. It is not finished.

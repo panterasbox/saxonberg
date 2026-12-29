@@ -19,8 +19,8 @@ The Book of Jeruel is the scripture of [[main:jeruelism|the Jeruelites]]. You ca
 | [[main:the-kings|The Kings]] | a good king, and what it cost to have had one |
 | [[main:the-prophets|The Prophets]] | being right |
 | [[main:the-signing|The Signing]] | writing it down together |
-| The Names | not finished |
 | [[main:the-psalms|The Psalms]] | songs, mostly for the way up |
+| The Names | not finished |
 
 ## Parts nobody has written {#unwritten}
 
