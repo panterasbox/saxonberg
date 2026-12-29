@@ -1057,4 +1057,9 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 - **2026-12-28, W6 to W8** (`inbox.dirty`, whole, on a fresh world, port 2033): steps **4, 7, 8, 16 to 21, 28** and the rest of **5** join the
   passing, with what W5 had left to unit tests: **5b** a program on an access token is told no screen and reads nothing, **6b** a wage the
   house can't pay reaches whoever runs it, **14a** a private guild's bill gives its absent author its number alone. The six stubs left
-  (22, 23, 24, 26, 27, 29) are W9's, W10's and W10b's.
+  (22, 23, 24, 26, 27, 29) are W9's, W10's and W10b's. After that run, 14a and 18 were rewritten (14a searched the room's listing for the
+  seconder's name; 18's publisher moved into the scaffold for `lint:wire-content`) and passed with 5a and 5b on another fresh world.
+- **2026-12-28, the older drives W6 to W8 rest on:** `forums` 56/56 (on the inbox drive's world) · `court.dirty` 18/18 · `floor.dirty` 18/18, whose
+  step 16 now reads the feed's history: an election, a certification, a veto, an enactment by silence and one by override · `capital-faucet.dirty`
+  15/15, on its second world: step 12's staged count read standing through a door the Api tier alone may open (older than this branch; the
+  files are the merge base's, byte for byte), and the harness acts as the system, so it asks plainly now.

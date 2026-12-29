@@ -946,7 +946,8 @@ export class TestHooks {
           const playerId = userId === null ? null : (await User.findById(userId))?.compactCharacterId();
           if (!playerId) throw new Error(`capitalCount: ${handle} has no Compact character`);
           const subject = `/platform/agent/Avatar/${playerId}`;
-          each[handle] = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, 'capital').scalar);
+          // The root acts as the harness's system, which reads anybody's standing.
+          each[handle] = StandingApi.standingOf(subject, 'capital').scalar;
         }
         const total = Object.values(each).reduce((a, b) => a + b, 0);
         return { total, each };

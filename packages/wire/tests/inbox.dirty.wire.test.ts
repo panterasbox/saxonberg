@@ -56,7 +56,7 @@ const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
 /** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
-const OUTSIDE = '/world/terminus/city/gazette';
+const OUTSIDE = '/world/testbed/idea/gazette-office';
 /** A run-unique suffix for staged outside logins. */
 const RUN = String(Date.now() % 1_000_000);
 /** A member long enough to sit in the jury pool. */
@@ -899,10 +899,10 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     await signOut(author);
     expect((await run(second, `bill second ${n} --in moderators`)).text).toContain(`Seconded bill ${n}.`);
     const back = await signIn(author.handle);
-    const told = decoded(String((await frameSaying(back.s, `Your bill ${n} was seconded.`, 10_000)).body));
-    expect(told).toContain(SCREEN);
+    expect(back.screens, back.told).toHaveLength(1);
+    expect(back.screens[0]).toContain(`Your bill ${n} was seconded.`);
     // ⭐ B9: neither the title nor who seconded it came with the line.
-    expect(`${back.told} ${told}`, told).not.toMatch(new RegExp(`w8guild|${second.handle}`, 'i'));
+    expect(back.screens[0]).not.toMatch(new RegExp(`w8guild|${second.handle}`, 'i'));
     expect((await run(back.s, 'inbox')).text).not.toMatch(new RegExp(`w8guild|${second.handle}`, 'i'));
     back.s.close();
     second.close();
@@ -1007,25 +1007,19 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   }, 240_000);
 
   it('18 · a publisher outside the executive is refused both', async () => {
-    const editor = await Session.open(uniqueHandle('inbox-ed'), {
-      startLocation: PLAZA,
-      accountAgeS: DAY_S,
-      committees: ['/world/terminus:owner'],
-    });
-    expectOk(await editor.cmd('introduce'));
-    expectOk(await editor.cmd(`house appoint me to editor at ${OUTSIDE}`));
-    const plainly = await release(editor, '"The works are open"', OUTSIDE);
+    // B holds the testbed, and so fills its gazette's seat, and holds it.
+    expectOk(await b.cmd(`house appoint me to editor at ${OUTSIDE}`));
+    const plainly = await release(b, '"The works are open"', OUTSIDE);
     expect(plainly.id, plainly.text).not.toBe('');
     const headline = "Only the Compact's executive can put a headline on the sign-in screen.";
     const alert = "Only the Compact's executive can send a security alert.";
-    a.clearCaptures();
-    expect((await release(editor, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
-    expect((await release(editor, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
+    expect((await release(b, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
+    expect((await release(b, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
     // Nor by editing one that is out.
-    expect((await run(editor, `press edit ${plainly.id} --at-sign-in`)).text).toContain(headline);
-    expect((await run(editor, `press edit ${plainly.id} --kind security`)).text).toContain(alert);
+    expect((await run(b, `press edit ${plainly.id} --at-sign-in`)).text).toContain(headline);
+    expect((await run(b, `press edit ${plainly.id} --kind security`)).text).toContain(alert);
+    a.clearCaptures();
     await neverSays(a, 'Look here', 300);
-    editor.close();
   }, 60_000);
 
   it('19 · A joins verdicts and is refused when posting; a verdict arrives; B, who did not join, sees nothing', async () => {

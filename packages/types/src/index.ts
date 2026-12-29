@@ -3317,7 +3317,8 @@ export interface ForumSubjectRecord {
   /**
    * The reader's CHOSEN follow (owner, after W7): `true` when they followed
    * it by an act (`forum follow`, `chat join`), `false` when they left it
-   * (`forum unfollow`, `chat leave`), absent when they never chose. Post
+   * (`forum unfollow`, `chat leave`) or never joined a feed that is heard only
+   * by joining, absent when they never chose. Post
    * mode's **Home** is the `true` ones; Chat's channels are every one not
    * `false` (a channel is heard by default until it is left).
    */
