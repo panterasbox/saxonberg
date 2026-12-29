@@ -4,3 +4,4 @@
 # only through the court's own projection (`court`, `court case`).
 path: /compact/court
 name: the Compact's court
+verdictsFeed: /compact/court/verdicts

@@ -3328,6 +3328,8 @@ export interface ForumSubjectRecord {
   flairs?: string[];
 
   // ── Chat mode's channel list (forums W8) — per reader. ──
+  /** Only its holder posts on its chat: a feed. Absent on an ordinary channel. */
+  readOnly?: true;
   /**
    * When the reader last read its chat (epoch ms, D11) — absent when they
    * never have. A channel's unread is the client's arithmetic over the

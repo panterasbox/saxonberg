@@ -2,9 +2,9 @@
  * A channel's live members are a RECORD (the forums audit fix wave) — kept
  * by the events that change it, never a walk of every loaded body:
  *
- *   - signing in lists a person on each live channel record they are tuned
- *     in to and may read, and wakes that channel's member lists; signing
- *     out strikes them; a dropped line (linkdead) is still in the world;
+ *   - signing in is noted, and asks nothing of any channel (#399); each live
+ *     channel record a person is tuned in to and may read lists them when it
+ *     is next read; signing out strikes them; a dropped line (linkdead) is still in the world;
  *   - a leave takes them off, a join puts them back;
  *   - the read rule is asked of the record's members only;
  *   - ⭐ `@channel` reaches every member: the ones in the world at once, and
@@ -12,7 +12,7 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SensorMixin } from '../../lib/message/Sensor';
@@ -23,7 +23,10 @@ import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import { SubjectApi } from '../../api/subject';
 import { SocialApi } from '../../api/social';
-import { SubscriptionApi } from '../../api/subscription';
+import { CommandApi } from '../../api/command';
+import { DiagnosticApi } from '../../api/diagnostics';
+import { MixinApi } from '../../api/mixin';
+import { Mml } from '../../api/mml';
 import { DocumentApi } from '../../api/document';
 import { AccessApi, type ReadersAnswer } from '../../api/access';
 import { EventApi } from '../../api/event';
@@ -31,6 +34,8 @@ import { Events } from '../../lib/events';
 import { installChannelWorld, type ChannelWorld } from './channel-world';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Avatar from '../../lib/character/Avatar';
+import type SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
+import type ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
 import type { MessageFrame } from '@saxonberg/types';
 
 class Member extends SubjectSubscriberMixin(SensorMixin(PropertiedMixin(Idea))) {
@@ -93,17 +98,15 @@ afterEach(() => {
 });
 
 describe('a channel’s live members are kept by the presence events', () => {
-  it('⭐ a sign-in lists them and wakes the member list; a sign-out strikes them', async () => {
+  it('⭐ a sign-in lists them at the next read; a sign-out strikes them', async () => {
     const channels = await world.catalogue();
     const ava = member('ava');
     const bo = member('bo');
     await world.signIn(ava);
     expect(await listed(channels)).toEqual([ava.getIdentityPath()]);
 
-    const poke = vi.spyOn(SubscriptionApi, 'poke');
     await world.signIn(bo);
     expect(await listed(channels)).toEqual(ids([ava, bo]));
-    expect(poke).toHaveBeenCalledWith(expect.anything(), bo, { channel: FLOOR.getPath() });
 
     // A dropped line is still in the world until it signs out.
     EventApi.emit(Events.PlayerDisconnected, { playerId: 'bo' });
@@ -112,6 +115,63 @@ describe('a channel’s live members are kept by the presence events', () => {
 
     await world.signOut(bo);
     expect(await listed(channels)).toEqual([ava.getIdentityPath()]);
+  });
+
+  it('⭐⭐ signing in asks nothing of any channel, however many are live (#399)', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const bo = member('bo');
+    await world.signIn(ava);
+    const live = Array.from({ length: 30 }, (_, i) => new Subject(`/compact/room-${i}`, { title: `Room ${i}`, surfaces: { 'open-chat': {} } }));
+    for (const c of live) await channels.audienceFor(c);
+    const asked = vi.mocked(SubjectApi.audienceOf);
+    asked.mockClear();
+    const follows = vi.spyOn(bo, 'getSubjectSubscription');
+    await world.signIn(bo);
+    expect(asked).not.toHaveBeenCalled();
+    expect(follows).not.toHaveBeenCalled();
+    // Read next, a channel asks the read rule of the one who came, then of its own.
+    expect(ids(await channels.audienceFor(live[7]!))).toEqual(ids([ava, bo]));
+    expect(asked.mock.calls.map(([, c]) => ids(c))).toEqual([[bo.getIdentityPath()], ids([ava, bo])]);
+    // …and only once.
+    asked.mockClear();
+    await channels.audienceFor(live[7]!);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  it('⭐ somebody who came and went before a channel was read is not on it, and one gone from every record is built from who is here', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const bo = member('bo');
+    const cal = member('cal');
+    await world.signIn(ava);
+    expect(await listed(channels)).toEqual([ava.getIdentityPath()]);
+    await world.signIn(bo, cal);
+    await world.signOut(bo);
+    expect(await listed(channels)).toEqual(ids([ava, cal]));
+    // More sign-ins than are kept: the record is built again, and is right.
+    await world.signIn(bo, ...Array.from({ length: 600 }, () => cal));
+    expect(await listed(channels)).toEqual(ids([ava, bo, cal]));
+  });
+
+  it('⭐ two people on one channel are known to share it right after one of them signs in', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const bo = member('bo');
+    const cal = member('cal');
+    await world.signIn(ava);
+    await listed(channels);
+    await world.signIn(bo, cal);
+    const asked = vi.mocked(SubjectApi.audienceOf);
+    asked.mockClear();
+    const shares = (a: string, b: string): Promise<boolean> =>
+      asModule('/platform/idea/api/ProfileLogic#ProfileLogic', () => channels.sharesChannel(a, b));
+    expect(await shares('ava', 'bo')).toBe(true);
+    // Of the two asked about, and nobody else.
+    expect(asked.mock.calls.map(([, c]) => ids(c))).toEqual([[bo.getIdentityPath()]]);
+    expect(await listed(channels)).toEqual(ids([ava, bo, cal]));
+    await channels.setSubscription(bo, FLOOR, { tunedIn: false });
+    expect(await shares('ava', 'bo')).toBe(false);
   });
 
   it('⭐ a body destroyed without signing out is struck at the next read, listed or not', async () => {
@@ -151,6 +211,89 @@ describe('a channel’s live members are kept by the presence events', () => {
     await channels.audienceFor(FLOOR);
     expect(all).not.toHaveBeenCalled();
     expect(asked.mock.calls.map(([, c]) => ids(c))).toEqual([[ava.getIdentityPath()]]);
+  });
+});
+
+describe('⭐ a feed (the inbox build, D19 to D21)', () => {
+  const FEED = new Subject('/compact/court/verdicts', {
+    title: 'Verdicts',
+    surfaces: { 'open-chat': { posting: 'holder', follow: 'joined' } },
+  });
+  const COURT = { path: '/compact/court', name: "the Compact's court" };
+  const VERDICT = { case: 7, who: 'Bea', what: 'mute in help', verdict: 'lifted' };
+  const speak = (channels: { announce: ChannelCatalogue['announce'] }, at: string, by = COURT): Promise<void> =>
+    asModule('/platform/idea/api/ChatLogic#ChatLogic', () => channels.announce(by, at, 'court-verdict-ticker', VERDICT));
+  let forwarded: MockInstance<typeof SocialApi.forwarded>;
+
+  const heard = (who: Avatar): MessageFrame[] => (who as unknown as Member).frames;
+
+  beforeEach(() => {
+    vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(((s: unknown) => s instanceof Member) as never);
+    vi.spyOn(StuffApi.findByTemplatePath<SubjectCatalogue>('/platform/idea/catalogue/SubjectCatalogue')!, 'peek').mockImplementation((p) =>
+      p === FEED.getPath() ? FEED : null,
+    );
+    vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p) => (p === FEED.getPath() ? FEED : p === FLOOR.getPath() ? FLOOR : null));
+    vi.spyOn(CommandApi, 'wordReason').mockResolvedValue({ line: Mml.compose`COURT · case 7 · Bea · mute in help lifted`, topic: 'system' });
+    vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    forwarded = vi.spyOn(SocialApi, 'forwarded').mockResolvedValue(undefined);
+  });
+
+  it('⭐ reaches those who joined it alone, signed by the office, with nobody named in the frame', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const bo = member('bo');
+    await world.signIn(ava, bo);
+    expect(channels.getSubscription(bo, FEED).tunedIn).toBe(false);
+    await channels.setSubscription(ava, FEED, { tunedIn: true });
+    await speak(channels, FEED.getPath());
+    expect(heard(bo)).toEqual([]);
+    const [line] = heard(ava);
+    expect(Mml.stripTags(line!.body)).toBe("[Verdicts] The Compact's court: COURT · case 7 · Bea · mute in help lifted");
+    expect(line!.payload).toEqual({
+      channelId: FEED.getPath(),
+      channelName: 'Verdicts',
+      text: 'COURT · case 7 · Bea · mute in help lifted',
+    });
+    expect(line!.meta).not.toHaveProperty('commandId');
+    expect(DiagnosticApi.record).not.toHaveBeenCalled();
+  });
+
+  it('⭐ goes to the inbox of whoever forwards it, away or not, and says whether they were shown it', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const away = member('away');
+    member('joined-only');
+    const chosen = { followed: true, forward: true };
+    for (const p of [ava, away]) await p.updateSubjectSubscription(FEED.getPath(), chosen);
+    await world.signIn(ava);
+    await speak(channels, FEED.getPath());
+    const line = { via: FEED.getPath(), channel: 'verdicts', text: 'COURT · case 7 · Bea · mute in help lifted' };
+    expect(forwarded.mock.calls).toEqual(
+      expect.arrayContaining([
+        [ava.getIdentityPath(), { ...line, shown: true }],
+        [away.getIdentityPath(), { ...line, shown: false }],
+      ]),
+    );
+    expect(forwarded).toHaveBeenCalledTimes(2);
+    // Kept to its channel, it was not shown them.
+    forwarded.mockClear();
+    await ava.updateSubjectSubscription(FEED.getPath(), { level: 'quiet' });
+    await speak(channels, FEED.getPath());
+    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, shown: false });
+  });
+
+  it("⭐ an institution speaks only on a read-only channel under its own path; anything else is kept as a defect, never thrown", async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    await world.signIn(ava);
+    await channels.setSubscription(ava, FEED, { tunedIn: true });
+    await speak(channels, FEED.getPath(), { path: '/home/bo/court', name: "Bo's court" });
+    // A channel anyone posts on is no feed.
+    await speak(channels, FLOOR.getPath(), { path: '/home/p1', name: 'the house' });
+    expect(heard(ava)).toEqual([]);
+    expect(forwarded).not.toHaveBeenCalled();
+    expect(vi.mocked(DiagnosticApi.record).mock.calls.map(([d]) => d.path)).toEqual(['/home/bo/court', '/home/p1']);
+    await expect(async () => channels.announce(COURT, FEED.getPath(), 'court-verdict-ticker', VERDICT)).rejects.toThrow();
   });
 });
 

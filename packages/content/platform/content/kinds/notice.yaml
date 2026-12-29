@@ -21,6 +21,9 @@
 # and found by this key from any of its characters, so reading it once
 # clears it everywhere.
 #
+# `via` is the feed a line was forwarded from (the channel's path), for an
+# inbox entry of no kind: one its follower sends there with `notify forward`.
+#
 # `from` is the sender's identity path, ABSENT for an anonymous line, so an
 # `--anon` sender never reaches the record. `place` is the path the entry is
 # about (or `dm:<sender>`). `thread` is a followed thread, one unread entry
@@ -43,6 +46,7 @@ fields:
   account: { type: string, index: account }
   from: { type: string }
   place: { type: string }
+  via: { type: string }
   thread: { type: string }
   excerpt: { type: string }
   at: { type: number, required: true }

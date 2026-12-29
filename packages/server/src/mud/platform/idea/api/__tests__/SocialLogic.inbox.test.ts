@@ -313,6 +313,25 @@ describe('⭐ an account’s news (the inbox build, D3)', () => {
   });
 });
 
+describe('⭐ a feed forwarded to the inbox (D2)', () => {
+  const line = (text: string, shown: boolean, from?: string) => ({
+    via: '/compact/court/verdicts', channel: 'verdicts', text, shown, ...(from !== undefined ? { from } : {}),
+  });
+
+  it('names the channel and says the line, unread unless their own screen said it; a sender they block is not kept', async () => {
+    await logic.forwarded(AVA, line('Case 7 upheld', false));
+    await logic.forwarded(AVA, line('Case 8 lifted', true));
+    await logic.forwarded(NPC, line('Case 9 lifted', false));
+    stored[AVA] = [{ kind: 'avatar', playerId: 'bo', label: 'blocked', source: 'self', addedAt: 1 }];
+    await logic.forwarded(AVA, line('Bo says hello', false, BO));
+    const { entries } = await logic.inboxOf(holder(AVA));
+    expect(entries.map((n) => [words(n), n.isUnread()]).sort()).toEqual([
+      ['#verdicts: Case 7 upheld', true],
+      ['#verdicts: Case 8 lifted', false],
+    ]);
+  });
+});
+
 describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
   it('inbox read <#> names the listing’s number, newest first; all marks every unread one', async () => {
     const now = vi.spyOn(Date, 'now');

@@ -412,7 +412,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         // CHOSE to follow (owner, after W7) — the stored bit, absent where
         // they never chose (followed by default, which keeps a channel among
         // Chat's channels until it is left). Your boards: where they hold the pen.
-        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
+        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath()), s) : {}),
+        ...(s.isReadOnly() ? { readOnly: true as const } : {}),
         ...(held.has(s.getPath()) ? { held: true as const } : {}),
         ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
         ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
@@ -957,6 +958,7 @@ function subjectRecordsEqual(
     a.openObjections === b.openObjections &&
     a.followed === b.followed &&
     a.held === b.held &&
+    a.readOnly === b.readOnly &&
     a.chatReadAt === b.chatReadAt &&
     (a.flairs ?? []).join('\u0000') === (b.flairs ?? []).join('\u0000') &&
     (a.closed?.continuesAt ?? null) === (b.closed?.continuesAt ?? null) &&
@@ -999,9 +1001,10 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
   );
 }
 
-/** The reader's stored follow, as the record carries it: absent when they never chose. */
-function followedOf(stored: SubjectSubscription | undefined): { followed?: boolean } {
-  return stored === undefined ? {} : { followed: stored.followed };
+/** The reader's stored follow, as the record carries it: absent when they never chose, unless it is one heard only by joining. */
+function followedOf(stored: SubjectSubscription | undefined, subject: Subject): { followed?: boolean } {
+  if (stored !== undefined) return { followed: stored.followed };
+  return subject.isFollowedByDefault() ? {} : { followed: false };
 }
 
 /** The read-mark place of a thread (forums D11). */

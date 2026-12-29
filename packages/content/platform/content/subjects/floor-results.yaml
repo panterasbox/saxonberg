@@ -1,0 +1,9 @@
+# What the Compact's legislature decides, as a feed anyone may follow (the
+# inbox build): a carriage certified, a veto, a law, a Speaker elected, each in
+# the words the livestream's crawl says it in. Heard only by joining it.
+path: /compact/legislature/floor-results
+name: Floor results
+description: What the Compact's legislature decides, as it is decided.
+channel: true
+posting: holder
+follow: joined

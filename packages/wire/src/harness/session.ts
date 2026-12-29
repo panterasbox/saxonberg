@@ -46,6 +46,7 @@ import type {
   AffordanceResultEnvelope,
   WikiExcerptResultEnvelope,
   LocalityFactsResultEnvelope,
+  PersonTipResultEnvelope,
   ActivityUpdateEnvelope,
   Note,
   StuffRefRecord,
@@ -295,6 +296,7 @@ export class Session extends GameConnection {
   >();
   private readonly pendingExcerpts = new Map<string, Pending<WikiExcerptResultEnvelope>>();
   private readonly pendingLocalityFacts = new Map<string, Pending<LocalityFactsResultEnvelope>>();
+  private readonly pendingPersonTips = new Map<string, Pending<PersonTipResultEnvelope>>();
   private readonly activity: ActivityUpdateEnvelope[] = [];
   private readonly activityWaiters: (() => void)[] = [];
   /** Frames seen before anyone asked — the roster arrives unbidden. */
@@ -763,6 +765,15 @@ export class Session extends GameConnection {
       p.resolve(frame as unknown as WikiExcerptResultEnvelope);
       return true;
     }
+    if (type === 'person-tip-result') {
+      const { requestId } = frame as unknown as PersonTipResultEnvelope;
+      const p = this.pendingPersonTips.get(requestId);
+      if (!p) return true;
+      this.pendingPersonTips.delete(requestId);
+      clearTimeout(p.timer);
+      p.resolve(frame as unknown as PersonTipResultEnvelope);
+      return true;
+    }
     if (type === 'locality-facts-result') {
       const id = String((frame as { requestId?: unknown }).requestId ?? '');
       const p = this.pendingLocalityFacts.get(id);
@@ -1035,6 +1046,23 @@ export class Session extends GameConnection {
       }, FRAME_TIMEOUT_MS);
       this.pendingLocalityFacts.set(requestId, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ type: 'locality-facts', payload: { type: 'locality-facts', requestId, address } }));
+    });
+  }
+
+  /**
+   * Who somebody a line names is, as this character may be told
+   * (`person-tip`): an identity path, or `#<stuffId>` for a body. `tip: null`
+   * for nobody they may be told of.
+   */
+  async personTip(who: string): Promise<PersonTipResultEnvelope> {
+    const requestId = `wire-${++this.queryCounter}-${Date.now().toString(36)}`;
+    return new Promise<PersonTipResultEnvelope>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingPersonTips.delete(requestId);
+        reject(new Error(`wire: no person-tip-result for '${who}' within ${FRAME_TIMEOUT_MS}ms`));
+      }, FRAME_TIMEOUT_MS);
+      this.pendingPersonTips.set(requestId, { resolve, reject, timer });
+      this.ws.send(JSON.stringify({ type: 'person-tip', payload: { type: 'person-tip', requestId, who } }));
     });
   }
 

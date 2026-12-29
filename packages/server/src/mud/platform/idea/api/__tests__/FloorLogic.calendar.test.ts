@@ -36,6 +36,7 @@ const shape = {
   attests: { office: 'clerk-of-the-courts' },
   laws: '/compact/law',
   crawl: true,
+  resultsFeed: null,
 };
 const COMPACT = new Body('/compact/legislature', { name: 'legislature', calendarName: 'the Compact', ...shape });
 

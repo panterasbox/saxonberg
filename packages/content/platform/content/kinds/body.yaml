@@ -13,7 +13,9 @@
 # (`passes`), its `executive` (an office that signs or vetoes) and who
 # `attests` its elections (an office), where its `laws` live, its `rule`
 # (any value it states; the rest are the platform's settings) and whether
-# its lines go to the livestream `crawl`. `calendarName` is what its
+# its lines go to the livestream `crawl`. `resultsFeed` is the read-only
+# channel, under the body's own path, its results are posted on for anyone
+# to follow. `calendarName` is what its
 # calendar is called when that is not *the <name>* (`the Compact`;
 # front-page G3) — the floor's own lines keep `name`.
 #
@@ -35,3 +37,4 @@ fields:
   attests: { type: map }
   laws: { type: string, required: true }
   crawl: { type: boolean }
+  resultsFeed: { type: string }

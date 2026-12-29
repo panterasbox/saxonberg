@@ -56,7 +56,7 @@ const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
 /** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
-const OUTSIDE = '/world/testbed/idea/gazette-office';
+const OUTSIDE = '/world/terminus/city/gazette';
 /** A run-unique suffix for staged outside logins. */
 const RUN = String(Date.now() % 1_000_000);
 /** A member long enough to sit in the jury pool. */
@@ -258,6 +258,22 @@ async function givesASub(channel: string, handle: string, tier = '1000'): Promis
 const linksTwitch = (handle: string): Promise<unknown> =>
   auth('test-login', { handle, withCharacter: true, linked: { twitch: `t${twitchId(handle).slice(4)}` } });
 
+/** Everything a program signed in with an access token hears as it comes in, and for a while after. */
+async function programHears(secret: string): Promise<string> {
+  const ws = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/`, { headers: { authorization: `Bearer ${secret}` } });
+  const heard: string[] = [];
+  ws.on('message', (data) => heard.push(decoded(String(data))));
+  await new Promise<void>((resolve, reject) => {
+    ws.once('open', () => resolve());
+    ws.once('error', reject);
+    ws.once('unexpected-response', (_req, res) => reject(new Error(`refused ${res.statusCode}`)));
+  });
+  await new Promise((r) => setTimeout(r, 6_000));
+  ws.close();
+  await new Promise((r) => setTimeout(r, 2_500));
+  return heard.join('\n');
+}
+
 /** The Fund line's figure on `standing`. */
 async function fund(s: Session): Promise<number> {
   const out = (await run(s, 'standing')).text.replace(/\s+/g, ' ');
@@ -289,9 +305,10 @@ async function capitalVoters(): Promise<Session[]> {
   return voters;
 }
 
-/** `s` drafts, writes and files a bill; its number. */
-async function fileBill(s: Session, title: string): Promise<string> {
-  const drafted = await run(s, `bill draft "${title}"`);
+/** `s` drafts, writes and files a bill, in the Compact's legislature or in the body `inBody` names; its number. */
+async function fileBill(s: Session, title: string, inBody?: { word: string; path: string }): Promise<string> {
+  const where = inBody === undefined ? '' : ` --in ${inBody.word}`;
+  const drafted = await run(s, `bill draft "${title}"${where}`);
   const m = /Drafted (\/home\/\S+\/bills\/([a-z0-9-]+))\./.exec(drafted.text);
   if (m === null) throw new Error(`no draft: ${drafted.text}`);
   const base = SERVER_URL();
@@ -305,6 +322,7 @@ async function fileBill(s: Session, title: string): Promise<string> {
     instrument: 'directive',
     status: 'draft',
     version: 'v0',
+    ...(inBody !== undefined ? { body: inBody.path } : {}),
     enactment: { process: 'enacted', body: 'the legislature', when: '' },
     articles: [{ id: '1', title: 'News', provisions: [{ id: '1.1', text: 'What happened is told.' }] }],
   };
@@ -314,7 +332,7 @@ async function fileBill(s: Session, title: string): Promise<string> {
     body: JSON.stringify({ backend: 'document', path: m[1], body: JSON.stringify(text), version: version ?? 'new' }),
   });
   expect(wrote.status, await wrote.clone().text()).toBe(200);
-  const filed = await run(s, `bill file ${m[2]!}`);
+  const filed = await run(s, `bill file ${m[2]!}${where}`);
   const n = /Filed bill (\d+)/.exec(filed.text)?.[1];
   if (n === undefined) throw new Error(`not filed: ${filed.text}`);
   return n;
@@ -339,7 +357,7 @@ async function applyToChandlery(s: Session, ad: string, answers: readonly string
 }
 
 /** What steps 3 and 5 share: A's bill, and how A is told of B's reply. */
-const out = { bill: '', reminder: '', headline: '' };
+const out = { bill: '', reminder: '', headline: '', room: '' };
 
 suite('the inbox — the blocking drive (29 steps)', () => {
   it('1 · A, new, signs in: no arrival block, no number on the bell', async () => {
@@ -407,6 +425,22 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await a.cmd('notify level mentions toast'));
     await clearLists(a);
   });
+
+  it('5b · a program signed in by an access token is told no screen, and what it passed over is still unread', async () => {
+    await clearLists(a);
+    const secret = /\b(sbg_[A-Za-z0-9_-]{43})\b/.exec((await run(a, 'token issue w8reader --scope read,run')).text)?.[1];
+    expect(secret).toBeDefined();
+    await signOut(a);
+    expectOk(await b.cmd(`chat help the program is in @${a.handle} w8token`));
+    const heard = await programHears(secret!);
+    expect(heard, 'it did sign in').toContain('"topic":"session.link"');
+    expect(heard).not.toContain(SCREEN);
+    const back = await signIn(a.handle);
+    a = back.s;
+    expect(back.screens[0] ?? back.told).toContain('1 mention. (`inbox`)');
+    expectOk(await a.cmd('token revoke w8reader'));
+    await clearLists(a);
+  }, 90_000);
 
   it('3 · [staged] A is out: a reply, a decline and an acceptance, a carried bill, a lapsed run, a reminder', async () => {
     const f = await theFounder();
@@ -678,6 +712,27 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await a.cmd('notify level messages toast'));
   });
 
+  it("6b · [staged] a wage the house can't pay is told to whoever runs it, who is no single proprietor (Commerce Act 2.2)", async () => {
+    // The newsroom is the Prime Minister's to staff, and has never had a cent.
+    const NEWSROOM = '/world/testbed/idea/newsroom';
+    const pm = await theFounder();
+    const hand = await Session.open(uniqueHandle('inbox-crier'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await hand.cmd('introduce'));
+    expectOk(await pm.cmd(`house appoint ${hand.handle} to member at /world/testbed/idea/criers-guild`));
+    expectOk(await pm.cmd(`house appoint ${hand.handle} to crier at ${NEWSROOM}`));
+    expectOk(await hand.cmd('clock on at newsroom'));
+    await advanceWorldClock('2 hours');
+    pm.clearCaptures();
+    await hand.cmd('clock off at newsroom');
+    const told = await frameSaying(pm, 'Message from', 10_000);
+    const words = new RegExp(`The testbed newsroom could not pay ${hand.handle}'s wage: [\\d.]+ \\w+ is owed\\.`, 'i');
+    expect(decoded(String(told.body))).toMatch(words);
+    expect((await run(pm, 'messages')).text).toMatch(words);
+    // Nobody else hears of it; the hand's own line is the payroll's.
+    expect((await run(b, 'messages')).text).not.toMatch(words);
+    hand.close();
+  }, 120_000);
+
   it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', async () => {
     // Somebody else applies; B, who holds the chandlery, is the one it waits on.
     const c = await Session.open(uniqueHandle('inbox-c'), { startLocation: MARKET, accountAgeS: DAY_S });
@@ -828,6 +883,31 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(inbox, inbox).toContain('Inbox — 1 unread');
   }, 180_000);
 
+  it("14a · [staged] a private guild's bill: its author, away, is told its number and what happened to it, and nothing else", async () => {
+    const f = await theFounder();
+    const GUILD = { word: 'moderators', path: '/guild/moderators' };
+    const people: Session[] = [];
+    for (const who of ['author', 'second']) {
+      const s = await Session.open(uniqueHandle(`inbox-g${who}`), { startLocation: PLAZA, accountAgeS: DAY_S });
+      expectOk(await s.cmd('introduce'));
+      expectOk(await f.cmd(`house appoint ${s.handle} to member at ${GUILD.path}`));
+      people.push(s);
+    }
+    const [author, second] = people as [Session, Session];
+    const n = await fileBill(author, 'Publish every tally w8guild', GUILD);
+    await clearLists(author);
+    await signOut(author);
+    expect((await run(second, `bill second ${n} --in moderators`)).text).toContain(`Seconded bill ${n}.`);
+    const back = await signIn(author.handle);
+    const told = decoded(String((await frameSaying(back.s, `Your bill ${n} was seconded.`, 10_000)).body));
+    expect(told).toContain(SCREEN);
+    // ⭐ B9: neither the title nor who seconded it came with the line.
+    expect(`${back.told} ${told}`, told).not.toMatch(new RegExp(`w8guild|${second.handle}`, 'i'));
+    expect((await run(back.s, 'inbox')).text).not.toMatch(new RegExp(`w8guild|${second.handle}`, 'i'));
+    back.s.close();
+    second.close();
+  }, 120_000);
+
   it("15 · an author's test app, content only, notifies A who has it and not B; A uninstalls it and its entries go", async () => {
     expect((await run(a, 'apps install testbed-nudge')).text).toMatch(/You install Nudge/);
     a.clearCaptures();
@@ -927,29 +1007,130 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   }, 240_000);
 
   it('18 · a publisher outside the executive is refused both', async () => {
-    // B holds the testbed, and so fills its gazette's seat, and holds it.
-    expectOk(await b.cmd(`house appoint me to editor at ${OUTSIDE}`));
-    const plainly = await release(b, '"The works are open"', OUTSIDE);
+    const editor = await Session.open(uniqueHandle('inbox-ed'), {
+      startLocation: PLAZA,
+      accountAgeS: DAY_S,
+      committees: ['/world/terminus:owner'],
+    });
+    expectOk(await editor.cmd('introduce'));
+    expectOk(await editor.cmd(`house appoint me to editor at ${OUTSIDE}`));
+    const plainly = await release(editor, '"The works are open"', OUTSIDE);
     expect(plainly.id, plainly.text).not.toBe('');
     const headline = "Only the Compact's executive can put a headline on the sign-in screen.";
     const alert = "Only the Compact's executive can send a security alert.";
-    expect((await release(b, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
-    expect((await release(b, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
-    // Nor by editing one that is out.
-    expect((await run(b, `press edit ${plainly.id} --at-sign-in`)).text).toContain(headline);
-    expect((await run(b, `press edit ${plainly.id} --kind security`)).text).toContain(alert);
     a.clearCaptures();
+    expect((await release(editor, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
+    expect((await release(editor, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
+    // Nor by editing one that is out.
+    expect((await run(editor, `press edit ${plainly.id} --at-sign-in`)).text).toContain(headline);
+    expect((await run(editor, `press edit ${plainly.id} --kind security`)).text).toContain(alert);
     await neverSays(a, 'Look here', 300);
+    editor.close();
   }, 60_000);
 
-  it('19 · A joins verdicts and is refused when posting; a verdict arrives; B, who did not join, sees nothing', () =>
-    owed('W8', 'chat join verdicts; chat verdicts nice one; court decide …', '"verdicts is read-only: only its holder posts there."; the verdict line to A alone'));
+  it('19 · A joins verdicts and is refused when posting; a verdict arrives; B, who did not join, sees nothing', async () => {
+    const f = await theFounder();
+    // Nobody hears a feed until they join it.
+    expect((await run(a, 'notify')).text).not.toContain('verdicts');
+    expect((await run(a, 'chat join verdicts')).text).toContain('Tuned in to /compact/court/verdicts.');
+    expect((await run(a, 'notify')).text).toContain('verdicts line');
+    expect((await run(a, 'chat list')).text).toContain('/compact/court/verdicts [public, read-only]');
+    a.clearCaptures();
+    expect((await run(a, 'chat verdicts nice one w8nice')).text).toContain('verdicts is read-only: only its holder posts there.');
+    await neverSays(a, 'w8nice', 300);
 
-  it("20 · a floor result reaches floor-results; forwarded, it is in A's inbox too", () =>
-    owed('W8', 'chat join floor-results; notify forward floor-results on; a certified carriage', 'the line in the channel; "#floor-results: <the line>" in inbox'));
+    const muted = await Session.open(uniqueHandle('inbox-v'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await muted.cmd('introduce'));
+    await muted.cmd('chat join help');
+    await f.cmd('chat join help');
+    const act = await run(f, `mod mute ${muted.handle} --in help --for 3d --rule 1 --propose 30d`);
+    const n = /Asked the court for 30 days: case (\d+)\./.exec(act.text)?.[1];
+    expect(n, act.text).toBeTruthy();
+    expect((await run(muted, `court contest ${n!} it was a quote w8private`)).text).toContain('Contested.');
+    // Notifications made of it so far are the court's and the accused's: the feed has nothing yet.
+    await neverSays(a, `case ${n!}`, 500);
+    a.clearCaptures();
+    b.clearCaptures();
+    expect((await run(f, `court decide ${n!} lift`)).text).toContain(`Case ${n!} decided`);
+    const told = await frameSaying(a, `COURT · case ${n!} · `);
+    expect(told.topic).toBe('speech.channel');
+    const line = new RegExp(`\\[Verdicts\\] The Compact's court: COURT · case ${n!} · ${muted.handle} · mute in Help lifted`, 'i');
+    expect(decoded(String(told.body))).toMatch(line);
+    // ⭐ B9: the office speaks. Who decided it, and what was pleaded, are nowhere in the frame.
+    expect(JSON.stringify(told)).not.toMatch(new RegExp(`${f.playerId}|speaker|commandId|w8private|statement`, 'i'));
+    await neverSays(b, `COURT · case ${n!}`, 500);
+    expect((await run(a, 'chat history verdicts')).text).toMatch(line);
+    muted.close();
+  }, 180_000);
 
-  it('21 · a holder sets a channel to holder and back to open: a reader is refused, then posts', () =>
-    owed('W8', 'chat posting <channel> holder|open; the reader posts and edits', '"Only whoever holds <channel> can post there now."; "Anyone who reads <channel> can post there now."; the follower still gets its lines'));
+  it("20 · a floor result reaches floor-results; forwarded, it is in A's inbox too", async () => {
+    await shortFloor();
+    const members = await capitalVoters();
+    expect((await run(a, 'chat join floor-results')).text).toContain('Tuned in to /compact/legislature/floor-results.');
+    expect((await run(a, 'notify forward floor-results on')).text).toContain('floor-results also goes to your inbox now.');
+    expect((await run(a, 'notify')).text).toContain('floor-results line, also to your inbox');
+    const n = await fileBill(a, 'A public result');
+    expect((await run(members[0]!, `bill second ${n}`)).text).toContain(`Seconded bill ${n}.`);
+    for (const v of members) expect((await run(v, `bill support ${n}`)).text).toContain(`You support bill ${n}.`);
+    await advanceWallClock('40 minutes');
+    expect((await run(members[1]!, 'chamber capital')).text).toMatch(new RegExp(`Waiting certification: .*bill ${n} `));
+    await advanceWallClock('1 hour');
+    a.clearCaptures();
+    b.clearCaptures();
+    expect((await run(members[1]!, `bill ${n}`)).text).toContain('Capital House: carried — certified');
+    const said = `The Capital House's count on bill ${n} certified itself: carried`;
+    const told = await frameSaying(a, said);
+    expect(decoded(String(told.body))).toContain(`[Floor results] The legislature: ${said}`);
+    expect(JSON.stringify(told)).not.toContain('speaker');
+    await neverSays(b, said, 300);
+    const inbox = (await run(a, 'inbox')).text;
+    expect(inbox, inbox).toContain(`#floor-results: ${said}`);
+    // Shown in full as it came, it is read; kept quiet, or away, it waits.
+    expect(inbox, inbox).not.toMatch(new RegExp(`● #floor-results: The Capital House's count on bill ${n} `));
+
+    const away = await fileBill(a, 'A result for the absent');
+    expect((await run(members[0]!, `bill second ${away}`)).text).toContain(`Seconded bill ${away}.`);
+    for (const v of members) expect((await run(v, `bill support ${away}`)).text).toContain(`You support bill ${away}.`);
+    await clearLists(a);
+    await signOut(a);
+    await advanceWallClock('40 minutes');
+    await run(members[1]!, 'chamber capital');
+    await advanceWallClock('1 hour');
+    expect((await run(members[1]!, `bill ${away}`)).text).toContain('Capital House: carried — certified');
+    const back = await signIn(a.handle);
+    a = back.s;
+    // The sign-in screen has the bill's own news, and nothing of a feed.
+    expect(back.told, back.told).not.toMatch(/floor-results|certified itself/);
+    const kept = (await run(a, 'inbox')).text;
+    expect(kept, kept).toContain(`● #floor-results: The Capital House's count on bill ${away} certified itself: carried`);
+    expect((await run(a, 'notify forward floor-results off')).text).toContain('floor-results no longer goes to your inbox.');
+  }, 600_000);
+
+  it('21 · a holder sets a channel to holder and back to open: a reader is refused, then posts', async () => {
+    const room = `w8room${RUN}`;
+    for (const line of [`subject make ${room}`, `chat on ${room}`, `title readers /home/${a.playerId}/${room} public`]) {
+      expectOk(await a.cmd(line));
+    }
+    b.clearCaptures();
+    expectOk(await b.cmd(`chat ${room} before w8before`));
+    const gutter = (await frameSaying(b, 'w8before')).meta?.frameId;
+    expect((await run(a, `chat posting ${room} holder`)).text).toContain(`Only whoever holds ${room} can post there now.`);
+    b.clearCaptures();
+    expect((await run(b, `chat ${room} nice one w8refused`)).text).toContain(`${room} is read-only: only its holder posts there.`);
+    // A line of theirs from before stays as it was.
+    expect((await run(b, `chat edit ${String(gutter)} after w8edited`)).text).toContain(`${room} is read-only: only its holder posts there.`);
+    // ⭐ Whoever heard the channel goes on hearing it (owner, 2026-12-28): B never joined it.
+    b.clearCaptures();
+    expectOk(await a.cmd(`chat ${room} news of the day w8holder`));
+    await frameSaying(b, 'w8holder');
+    expect((await run(b, 'notify')).text).toContain(`${room} line`);
+    expect((await run(b, `chat posting ${room} open`)).text).toContain(`You do not hold the pen at /home/${a.playerId}/${room}.`);
+    expect((await run(a, `chat posting ${room} open`)).text).toContain(`Anyone who reads ${room} can post there now.`);
+    a.clearCaptures();
+    expectOk(await b.cmd(`chat ${room} thank you w8open`));
+    await frameSaying(a, 'w8open');
+    out.room = room;
+  }, 60_000);
 
   it('22 · [staged] a command is made to break: the shipped sentence, a reference, the same reference in log', () =>
     owed('W9', 'the breaking command; log', '"Reference <ref>. (`log`)" and the same <ref> on the log line'));
@@ -1017,8 +1198,22 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it('27 · restart the world: lists, reads, levels, forwarding, feeds and the saved log as they were; the log empty', () =>
     owed('every wave (W9 last)', 'the lists before; restartWorld; the lists after; log', 'the same lists; "Your log is empty. …"'));
 
-  it('28 · a default follower of an ordinary channel gets its lines and @here after signing in (#399)', () =>
-    owed('W8', 'a fresh sign-in, no join; B: chat <channel> … ; B: chat <channel> @here …', 'both lines reach the follower; the person tip still says the shared channel'));
+  it('28 · a default follower of an ordinary channel gets its lines and @here after signing in (#399)', async () => {
+    // A's channel is live already: its last line was B's.
+    const c = await Session.open(uniqueHandle('inbox-late'), { startLocation: MARKET, accountAgeS: DAY_S });
+    // Before any line since: a person tip knows they share the channel. B stands elsewhere.
+    const b1 = await b.queryOne('me', 'ref');
+    expect((await c.personTip(`#${b1?.stuffId ?? ''}`)).tip, 'a tip about somebody on a channel they share').not.toBeNull();
+    c.clearCaptures();
+    expectOk(await a.cmd(`chat ${out.room} hello the late w8late`));
+    await frameSaying(c, 'w8late');
+    expectOk(await a.cmd(`chat ${out.room} @here now w8here`));
+    await frameSaying(c, 'w8here');
+    await frameSaying(c, `mentioned you in #${out.room}`);
+    // Told at once only: `@here` files nothing.
+    expect((await run(c, 'inbox')).text).toContain('Your inbox is empty.');
+    c.close();
+  }, 60_000);
 
   it("29 · the phone's home screen: every app has a tile; the test app's appears and goes; phone off shows the fix", () =>
     owed('W10b', "the card's payload; apps install|uninstall …; switch off …", 'a tile per installed app in the order `apps` prints; the shipped refusal in place of the rest'));

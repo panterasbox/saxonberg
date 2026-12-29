@@ -15,7 +15,9 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
-import type { ChannelAnonymity } from '../lib/forum/Subject';
+import type { ChannelAnonymity, ChannelPosting } from '../lib/forum/Subject';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type ChannelCatalogue from '../platform/idea/catalogue/ChannelCatalogue';
 import type {
   ChannelHistoryResult,
@@ -67,6 +69,38 @@ export class ChatApi {
     anonymity: ChannelAnonymity,
   ): Promise<SubjectAnswer> {
     return logic().setAnonymity(actor, word, anonymity);
+  }
+
+  /**
+   * Set who may post on a subject's chat: every reader, or only whoever holds
+   * it. ⭐ The holder's call, as {@link setAnonymity}. Whoever hears the
+   * channel goes on hearing it.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/social/gathering/chat/ChatPostingController'))
+  static async setPosting(actor: Stuff, word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
+    return logic().setPosting(actor, word, posting);
+  }
+
+  /**
+   * ⭐ An institution posts a public result on its own feed (the inbox build,
+   * D20): the sentence the reason row `reason` words, on the read-only channel
+   * at `at`, signed with the institution's name (`by`) and nobody's. The feed
+   * lies under the institution's own path; one that does not is kept as a
+   * diagnostic and nothing is posted. Never thrown: the act is done.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+    ),
+  )
+  static async announce(
+    by: { path: string; name: string },
+    at: string,
+    reason: string,
+    facts: Readonly<Record<string, unknown>>,
+  ): Promise<void> {
+    return logic().announce(by, at, reason, facts);
   }
 
   /**

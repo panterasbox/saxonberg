@@ -82,11 +82,20 @@ export interface ChatPin {
 /** Who may post on a subject's open chat: every reader, or only whoever holds it (the inbox build, D19). */
 export type ChannelPosting = 'open' | 'holder';
 
+/**
+ * Who hears a subject's open chat before they choose: everyone who may read
+ * it, or only whoever joins (the inbox build, D21). Its own fact: a channel
+ * its holder turns read-only keeps the people who hear it.
+ */
+export type ChannelFollow = 'everyone' | 'joined';
+
 /** One lit surface's own settings (only the open chat has any today). */
 export interface SubjectSurfaceSettings {
   anonymity?: ChannelAnonymity;
   /** Absent means open. */
   posting?: ChannelPosting;
+  /** Absent means everyone. */
+  follow?: ChannelFollow;
   /** The open chat's pinned lines, newest pin last (forums D19). */
   pins?: ChatPin[];
 }
@@ -181,6 +190,11 @@ export default class Subject {
   /** ⭐ Is its chat one only its holder posts on: a feed, to whoever follows it? */
   isReadOnly(): boolean {
     return this.#data.surfaces['open-chat']?.posting === 'holder';
+  }
+
+  /** Does a reader who never chose hear its chat? */
+  isFollowedByDefault(): boolean {
+    return this.#data.surfaces['open-chat']?.follow !== 'joined';
   }
 
   /** The chat's pinned lines, newest pin last (forums D19). */

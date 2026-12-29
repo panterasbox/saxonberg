@@ -19,6 +19,7 @@ import { SocialApi } from '../../../api/social';
 import { User } from '../../../lib/identity/User';
 import type { NoticeFact, WaitingOn } from '../../../lib/social/Notice';
 import { DocumentApi } from '../../../api/document';
+import { ChatApi } from '../../../api/chat';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import { GrammarApi } from '../../../api/grammar';
 import { EventApi } from '../../../api/event';
@@ -397,15 +398,14 @@ export class CourtLogic extends ApiLogic {
     // ⭐ D11 / P17: every verdict reaches the ticker — the accused by handle
     // once contested, *a player* otherwise (G3: an uncontested case never
     // names them in public) — and Court Day loses a contested case.
-    const ticker = await CommandApi.wordReason('court-verdict-ticker', {
-      case: c.n,
-      who: c.contestedAt !== null ? c.handle : UNNAMED,
-      what,
-      verdict: words,
-    });
+    const spoken = { case: c.n, who: c.contestedAt !== null ? c.handle : UNNAMED, what, verdict: words };
+    const ticker = await CommandApi.wordReason('court-verdict-ticker', spoken);
     if (ticker === null) throw new Error("CourtLogic: the row 'court-verdict-ticker' did not word");
     const verdictEvent: CourtVerdictEvent = { line: Mml.stripTags(ticker.line.toString()) };
     EventApi.emit(Events.CourtVerdict, verdictEvent);
+    // …and the court's own feed, for whoever follows it: the same public line.
+    const { feed, name } = await this.declared(c.court);
+    if (feed !== null) await ChatApi.announce({ path: c.court, name }, feed, 'court-verdict-ticker', spoken);
     if (wasContested) await this.courtDayMoved();
     return { case: c.n, verdict: words, advice };
   }
@@ -730,9 +730,16 @@ export class CourtLogic extends ApiLogic {
 
   /** A court in a sentence — its declared name (`the Compact's court`), else `the court`. */
   private async courtWords(court: string): Promise<string> {
-    const doc = (await this.courts()).find((d) => d.getPath() === court);
-    const name = doc?.getData().name;
-    return typeof name === 'string' && name.trim() !== '' ? name : 'the court';
+    return (await this.declared(court)).name;
+  }
+
+  /** What a court's document says of it: its name, and the feed its verdicts are posted on, if it keeps one. */
+  private async declared(court: string): Promise<{ name: string; feed: string | null }> {
+    const { name, verdictsFeed } = (await this.courts()).find((d) => d.getPath() === court)?.getData() ?? {};
+    return {
+      name: typeof name === 'string' && name.trim() !== '' ? name : 'the court',
+      feed: typeof verdictsFeed === 'string' && verdictsFeed !== '' ? verdictsFeed : null,
+    };
   }
 
   /** The act a case is about, as the court reads it now. */

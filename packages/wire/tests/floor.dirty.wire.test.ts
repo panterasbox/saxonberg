@@ -647,6 +647,18 @@ suite('the floor — the blocking drive', () => {
     expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
     const list = await say(bystanders[4]!, 'election');
     expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\. unattested\\.`));
+    // ⭐ The legislature's feed holds each result so far, in the crawl's words and the office's name (the inbox build, D20).
+    const feed = (await say(bystanders[4]!, 'chat history floor-results')).text;
+    const posted = (words: string): RegExp => new RegExp(`\\[Floor results\\] The legislature: ${words}`, 'i');
+    for (const words of [
+      `The Capital House elected ${handles.w} as its Speaker\\.`,
+      "The Capital House's count on bill \\d+ certified itself: carried",
+      'The Prime Minister vetoed bill \\d+\\.',
+      'Bill \\d+ is law — enacted by silence\\.',
+      'Bill \\d+ is law — the houses overrode the veto\\.',
+    ]) {
+      expect(feed, feed).toMatch(posted(words));
+    }
     // The twins: the Consumer House tied, and runs off between the tied …
     const runoff = await say(bystanders[4]!, 'election consumer');
     expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?: \S+, \S+ \(tied\)\./);

@@ -1,0 +1,5 @@
+# `chat posting <channel> holder`.
+topic: shell.result
+facts:
+  channel: text
+says: "Only whoever holds {{ channel }} can post there now."

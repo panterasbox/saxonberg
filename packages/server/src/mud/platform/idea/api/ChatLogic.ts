@@ -8,11 +8,12 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type Subject from '../../../lib/forum/Subject';
-import type { ChannelAnonymity } from '../../../lib/forum/Subject';
+import type { ChannelAnonymity, ChannelPosting } from '../../../lib/forum/Subject';
 import type { SubjectAnswer } from '../../../api/subject';
 import type { AdHocChannel } from '../../../lib/social/AdHocChannel';
 import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
+  Announcer,
   ChannelHistoryResult,
   ChannelNamed,
   ChannelSubscription,
@@ -116,6 +117,18 @@ export class ChatLogic extends ApiLogic {
     anonymity: ChannelAnonymity
   ): Promise<SubjectAnswer> {
     return (await requireCatalogue()).setAnonymity(actor, word, anonymity);
+  }
+
+  /** See {@link ChatApi.setPosting}. */
+  @CallSecurity(ChatApiCallers)
+  public async setPosting(actor: Stuff, word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
+    return (await requireCatalogue()).setPosting(actor, word, posting);
+  }
+
+  /** See {@link ChatApi.announce}. */
+  @CallSecurity(ChatApiCallers)
+  public async announce(by: Announcer, at: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
+    return (await requireCatalogue()).announce(by, at, reason, facts);
   }
 
   /** See {@link ChatApi.historyFor}. */

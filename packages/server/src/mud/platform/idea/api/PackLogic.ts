@@ -1374,6 +1374,13 @@ function readContent(pack: ResolvedPack): PackContent {
       }
       surfaces['open-chat'] = { posting: doc.posting };
     }
+    // …and one a reader hears only by joining it (D21).
+    if (doc.follow !== undefined) {
+      if (doc.channel !== true || (doc.follow !== 'everyone' && doc.follow !== 'joined')) {
+        throw new Error(`PackApi: ${where}: 'follow' is a channel's, everyone or joined`);
+      }
+      surfaces['open-chat'] = { ...surfaces['open-chat'], follow: doc.follow };
+    }
     const description = typeof doc.description === 'string' ? doc.description.trim() : '';
     // ⭐ A commons (`children: grant`) and a board's flairs (forums D16, D21).
     if (doc.children !== undefined && doc.children !== 'holder' && doc.children !== 'grant') {
@@ -2279,8 +2286,9 @@ function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
       if (surfaces['open-forum'] !== undefined) out.board = true;
       if (surfaces['ordered-forum'] !== undefined) out.ordered = true;
       if (surfaces['open-chat'] !== undefined) out.channel = true;
-      const posting = (surfaces['open-chat'] as { posting?: string } | undefined)?.posting;
+      const { posting, follow } = (surfaces['open-chat'] ?? {}) as { posting?: string; follow?: string };
       if (posting !== undefined) out.posting = posting;
+      if (follow !== undefined) out.follow = follow;
       return out;
     },
     // A closed subject is an archived one: the install read window's rows

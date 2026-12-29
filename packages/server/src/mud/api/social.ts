@@ -37,6 +37,7 @@ import type { PresenceStatus, RosterRow } from "@saxonberg/types";
 import {
   SocialLogic,
   type NoticeSpec,
+  type ForwardedLine,
   type MessageSpec,
   type NotificationSpec,
   type PhoneReadAnswer,
@@ -52,7 +53,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, MessageSpec, NotificationSpec, PhoneReadAnswer };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer };
 export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
@@ -327,6 +328,16 @@ export class SocialApi {
   @CallSecurity(MessageCallers)
   public static message(identity: string, spec: MessageSpec): Promise<void> {
     return logic().message(identity, spec);
+  }
+
+  /**
+   * ⭐ File a feed's line in the inbox of a follower who forwards it there (the
+   * inbox build, D2), away or not: `line.via` is the channel. Asked by the
+   * channels alone, of the followers whose own records say so.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  public static forwarded(identity: string, line: ForwardedLine): Promise<void> {
+    return logic().forwarded(identity, line);
   }
 
   /** What the apps told the person at `identity`, newest first: all of them, or `app`'s alone. Asked by their own line. */

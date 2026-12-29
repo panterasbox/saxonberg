@@ -910,6 +910,20 @@ export interface MessageSpec {
   facts: Readonly<Record<string, unknown>>;
 }
 
+/**
+ * A feed's line on its way to a follower's inbox (`SocialApi.forwarded`): the
+ * channel's path and its last word, and the line. `shown`: their own screen
+ * already said it in full.
+ */
+export interface ForwardedLine {
+  via: string;
+  channel: string;
+  text: string;
+  shown: boolean;
+  /** Who said it, when the line names them. */
+  from?: string;
+}
+
 /** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
 export type PhoneReadAnswer = { ok: true; marked: number; entry: Notice | null } | null;
 
@@ -1112,8 +1126,8 @@ function isProducer(producer: string, caller: unknown, spec: NoticeSpec): boolea
 function noticeOf(data: Record<string, unknown>): Notice | null {
   const { n, list, reason, facts, at, readAt } = data;
   if (typeof n !== "number" || typeof at !== "number" || typeof reason !== "string") return null;
-  // An inbox entry is of a kind; a phone entry is an app's.
-  if (typeof (list === "phone" ? data.app : data.kind) !== "string") return null;
+  // An inbox entry is of a kind, or came by a feed; a phone entry is an app's.
+  if (typeof (list === "phone" ? data.app : (data.kind ?? data.via)) !== "string") return null;
   if (!(LISTS as readonly unknown[]).includes(list)) return null;
   if (typeof facts !== "object" || facts === null || Array.isArray(facts)) return null;
   const record: NoticeRecord = {
@@ -1123,7 +1137,7 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
     facts: { ...(facts as Record<string, NoticeFact>) },
     at,
   };
-  for (const k of ["kind", "app", "key", "who", "account", "from", "place", "thread", "excerpt"] as const) {
+  for (const k of ["kind", "app", "key", "who", "account", "from", "place", "via", "thread", "excerpt"] as const) {
     const v = data[k];
     if (typeof v === "string") record[k] = v;
   }
@@ -1568,6 +1582,43 @@ async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, n
   }
 }
 
+/**
+ * See {@link SocialLogic.forwarded}. Only a line of the channel's own words is
+ * kept, with the feed it came by; whoever blocks or ignores who said it is
+ * sent nothing, as they would not have been told.
+ */
+async function forwardedImpl(identity: string, line: ForwardedLine): Promise<void> {
+  const home = PlayerApi.isAvatarIdentityPath(identity) ? ParcelApi.homePathFor(identity) : null;
+  if (home === null) return;
+  await orElse("a feed's line was not forwarded", line.via, async () => {
+    const body = loadedAvatar(identity);
+    if (line.from !== undefined && (await unheard(identity, body, line.from))) return;
+    const at = Date.now();
+    await fileEntry(
+      { identity, home, account: null, bodies: body === null ? [] : [body] },
+      {
+        list: "inbox",
+        via: line.via,
+        reason: "feed-forwarded",
+        facts: { channel: line.channel, text: line.text },
+        ...(line.from !== undefined ? { from: line.from } : {}),
+        at,
+        ...(line.shown ? { readAt: at } : {}),
+      },
+    );
+    if (body !== null) await pokeInboxes([body]);
+  }, undefined);
+}
+
+/** Would the person at `identity` not hear the one at `from`: they block them, or `body` ignores them? */
+async function unheard(identity: string, body: Stuff | null, from: string): Promise<boolean> {
+  const sender = StuffApi.findByIdentityPath(from)[0] ?? null;
+  if (await blocksSender(identity, sender, from)) return true;
+  // An ignored sender's line is dropped before anything asks about it, and
+  // is not kept either: nobody is told they were ignored.
+  return sender !== null && body !== null && MixinApi.isContacts(body) && body.ignores(sender);
+}
+
 /** What `inbox` shows: what waits on the person until it is done, and what they were told, newest first. */
 export interface InboxRead {
   waiting: Mml[];
@@ -1681,13 +1732,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   if (home === null || identity === spec.from) return;
   const loaded = loadedAvatar(identity);
   const body = loaded === null ? null : bodyInUse(loaded);
-  if (spec.from !== undefined) {
-    const sender = StuffApi.findByIdentityPath(spec.from)[0] ?? null;
-    if (await blocksSender(identity, sender, spec.from)) return;
-    // An ignored sender's line is dropped before anything asks about it, and
-    // is not kept either: nobody is told they were ignored.
-    if (sender !== null && loaded !== null && MixinApi.isContacts(loaded) && loaded.ignores(sender)) return;
-  }
+  if (spec.from !== undefined && (await unheard(identity, loaded, spec.from))) return;
   // ⭐ Only somebody who has the app: one uninstalled since says nothing.
   const app = body === null ? null : (hostedApps(body).get(spec.app) ?? null);
   if (body !== null && app === null) return;
@@ -2417,6 +2462,12 @@ export class SocialLogic extends ApiLogic {
   @CallSecurity(InboxOwnerCallers)
   public arrival(person: Stuff, interactive: Interactive, since: number | null): Promise<number | null> {
     return arrivalImpl(person, interactive, since);
+  }
+
+  /** See {@link SocialApi.forwarded}. */
+  @CallSecurity(SocialApiCallers)
+  public forwarded(identity: string, line: ForwardedLine): Promise<void> {
+    return forwardedImpl(identity, line);
   }
 
   /** See {@link SocialApi.onSignInChanged}. */

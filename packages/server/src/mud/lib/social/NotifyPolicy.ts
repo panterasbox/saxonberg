@@ -149,7 +149,7 @@ export interface NotifyPolicy {
    * already kept. `who` is an identity path or `#<stuffId>`; `null` for
    * nobody this viewer may be told of. Asked only as the viewer acting.
    */
-  composePersonTip(who: string): PersonTip | null;
+  composePersonTip(who: string): Promise<PersonTip | null>;
   /** The one viewer-lensed roster row for `target` (`who` / live card). */
   composeRosterRow(target: Stuff): RosterRow;
   /** Push a full viewer-lensed roster snapshot to this viewer's session. */
@@ -367,7 +367,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
       return profileLogic().composeCard(this as unknown as Stuff, target);
     }
 
-    public composePersonTip(who: string): PersonTip | null {
+    public composePersonTip(who: string): Promise<PersonTip | null> {
       return profileLogic().personTip(this as unknown as Stuff, who);
     }
 

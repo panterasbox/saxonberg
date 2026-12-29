@@ -1,0 +1,5 @@
+# A line on a channel only its holder posts on (`chat posting … holder`).
+topic: shell.error
+facts:
+  channel: text
+says: "{{ channel }} is read-only: only its holder posts there."

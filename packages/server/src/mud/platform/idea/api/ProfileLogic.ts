@@ -118,14 +118,14 @@ function shows(target: Stuff, kind: PrivacyKind): boolean {
  * message's sender is none of these: its tip answers nothing until the
  * conversation keeps who it is with (the person handle's).
  */
-function mayHaveSeenNamed(viewer: Stuff, body: Stuff): boolean {
+async function mayHaveSeenNamed(viewer: Stuff, body: Stuff): Promise<boolean> {
   if (viewer.stuffId === body.stuffId) return true;
   if (PerceptionApi.perceives(viewer, body)) return true;
   const a = viewer.getPlayerId();
   const b = body.getPlayerId();
   if (a === null || b === null) return false;
   const channels = StuffApi.findByTemplatePath<ChannelCatalogue>(TemplatePaths.channelCatalogue);
-  return channels?.sharesChannel(a, b) === true;
+  return channels !== null && channels !== undefined && (await channels.sharesChannel(a, b));
 }
 
 /**
@@ -329,7 +329,7 @@ export class ProfileLogic extends ApiLogic {
    * offline people are the person handle's).
    */
   @CallSecurity(ProfileViewerCallers)
-  public personTip(viewer: Stuff, who: string): PersonTip | null {
+  public async personTip(viewer: Stuff, who: string): Promise<PersonTip | null> {
     // The relationship is the asker's own: only the asker may ask it.
     AccessApi.requireActor(viewer);
     const byLine = who.startsWith('#');
@@ -340,7 +340,7 @@ export class ProfileLogic extends ApiLogic {
       // ⭐ A body by its id only when the asker could have seen it named
       // (the forums /finalize audit): in their sight, or a speaker on a
       // channel they are both on. Anyone else is nobody to this asker.
-      if (body === null || !mayHaveSeenNamed(viewer, body)) return null;
+      if (body === null || !(await mayHaveSeenNamed(viewer, body))) return null;
     } else if (PlayerApi.isAvatarIdentityPath(who)) {
       body = PlayerApi.findAvatarByPlayerId(who.slice(AVATAR_IDENTITY_PREFIX.length)) ?? null;
     } else {

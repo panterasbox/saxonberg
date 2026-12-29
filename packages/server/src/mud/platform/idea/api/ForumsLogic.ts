@@ -1268,7 +1268,7 @@ async function refuseUnlessMayPost(actor: Stuff, subject: Subject | null): Promi
   // who is acting must be who is named (call-security pass D5)
   AccessApi.requireActor(actor);
   if (!subject) throw new Refusal('board-unowned');
-  const refused = await SubjectApi.mayPost(actor, subject);
+  const refused = await SubjectApi.mayPost(actor, subject, 'open-forum');
   if (refused !== null) throw refused;
 }
 

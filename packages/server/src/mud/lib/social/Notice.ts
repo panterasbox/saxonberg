@@ -46,6 +46,8 @@ export interface NoticeRecord {
   from?: string;
   /** The path it is about (a channel's, a board's), or `dm:<sender>`. */
   place?: string;
+  /** The feed it was forwarded from (the channel's path): an entry of no kind, by its follower's choice. */
+  via?: string;
   /** The followed thread (its root entry id). */
   thread?: string;
   /** The first words of the line it is about. */

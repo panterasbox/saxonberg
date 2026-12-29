@@ -191,6 +191,14 @@ describe('#1 — the crawl only for a body of the Compact (D214)', () => {
     expect(fixture({ crawl: true, laws: '/compact/law' }, '/compact/legislature').crawls()).toBe(true);
   });
 
+  it('⭐ a body posts its results on a feed of its own, and on no other (the inbox build, D20)', () => {
+    expect(fixture({ resultsFeed: `${ASSEMBLY}/results` }).getResultsFeed()).toBe(`${ASSEMBLY}/results`);
+    expect(fixture({}).getResultsFeed()).toBeNull();
+    for (const elsewhere of ['/compact/legislature/floor-results', `${ASSEMBLY}-two/results`, ASSEMBLY, 7]) {
+      expect(() => fixture({ resultsFeed: elsewhere })).toThrow(/under the body's own path/);
+    }
+  });
+
   it('a body built by hand off /compact does not crawl, whatever it says', () => {
     const data = fixture().toData();
     expect(new Body(ASSEMBLY, { ...data, crawl: true }).crawls()).toBe(false);

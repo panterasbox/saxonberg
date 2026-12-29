@@ -10,6 +10,7 @@ import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
+import { ChatApi } from '../../../api/chat';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
 import { StandingApi, type RollMember } from '../../../api/standing';
@@ -1550,11 +1551,21 @@ export class FloorLogic extends ApiLogic {
       // they their account's Compact character? — and announces the seating
       // on the world-wide office bus, its one emitter (D156, P17). A winner
       // it refuses cannot be seated: nominations open again.
-      const seated = await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, await this.seatNameOf(house));
+      const seatName = await this.seatNameOf(house);
+      const seated = await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, seatName);
       const next: ElectionEvent = seated.ok
         ? { kind: 'seated', subject: winner, atS, vote }
         : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
       await this.appendElection(body, record, [counted, next]);
+      if (seated.ok) {
+        // The sentence every office change is announced by, on the body's own feed.
+        await this.postResult(body, 'office-ticker-elected', {
+          body: house.name,
+          name: await this.nameOf(winner),
+          office: seatName,
+          seat: house.seat.title,
+        });
+      }
       return;
     }
     if (tied.length > 0) {
@@ -2164,12 +2175,23 @@ export class FloorLogic extends ApiLogic {
     });
   }
 
-  /** Offer a line to every on-air host's crawl, worded by its row (D26) — when the body's lines go to the crawl (D143). */
+  /**
+   * Say a public result of the body's, in its row's words (D26): to every
+   * on-air host's crawl, when the body's lines go there (D143); and on its
+   * results feed, when it keeps one.
+   */
   private async crawl(body: Body, key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
+    await this.postResult(body, reason, facts);
     if (!body.crawls()) return;
     const worded = await CommandApi.wordReason(reason, facts);
     if (worded === null) throw new Error(`FloorLogic: the crawl row '${reason}' did not word`);
     StreamApi.offerRealmLine({ key, source: 'floor', text: Mml.stripTags(worded.line.toString()) });
+  }
+
+  /** Post a result on the body's own feed (the inbox build, D20), signed with the body's name. */
+  private async postResult(body: Body, reason: string, facts: Record<string, unknown>): Promise<void> {
+    const feed = body.getResultsFeed();
+    if (feed !== null) await ChatApi.announce({ path: body.getPath(), name: `the ${body.getName()}` }, feed, reason, facts);
   }
 
   /* ─────────────────────────── the record ─────────────────────────── */

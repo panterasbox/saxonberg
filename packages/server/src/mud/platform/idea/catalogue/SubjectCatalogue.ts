@@ -39,11 +39,6 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
  */
 export type { SubjectSubscription };
 
-const DEFAULT_SUBSCRIPTION: SubjectSubscription = {
-  followed: true,
-  mutedSurfaces: [],
-};
-
 /**
  * ⚠ **Every subcommand word of `subject`, `forum` and `chat`.** A subject's
  * leaf names it in any of those commands, and `chat`'s bare post is a
@@ -70,6 +65,7 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'on',
   'pin',
   'post',
+  'posting',
   'promote',
   'read',
   'remove',
@@ -131,6 +127,13 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
           }
           settings.posting = posting;
         }
+        const follow = (raw as { follow?: unknown }).follow;
+        if (follow !== undefined) {
+          if (key !== 'open-chat' || (follow !== 'everyone' && follow !== 'joined')) {
+            throw new Error(`subject ${path}: follow is the open chat's, everyone or joined`);
+          }
+          settings.follow = follow;
+        }
         const pins = (raw as { pins?: unknown }).pins;
         if (pins !== undefined) {
           if (key !== 'open-chat') throw new Error(`subject ${path}: only the open chat has pins`);
@@ -177,11 +180,16 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
 
   // --- Subscription store (keyed by path) ---------------------------
 
-  public getSubscription(avatar: Avatar, path: string): SubjectSubscription {
+  /**
+   * A person's subscription to the subject at `path`: what they chose, else
+   * `byDefault` — whether a reader who never chose follows it, which is the
+   * subject's own to say ({@link Subject.isFollowedByDefault}).
+   */
+  public getSubscription(avatar: Avatar, path: string, byDefault: boolean): SubjectSubscription {
     const raw = avatar.getSubjectSubscription(path);
-    if (!raw) return { followed: DEFAULT_SUBSCRIPTION.followed, mutedSurfaces: [] };
+    if (!raw) return { followed: byDefault, mutedSurfaces: [] };
     return {
-      followed: typeof raw.followed === 'boolean' ? raw.followed : DEFAULT_SUBSCRIPTION.followed,
+      followed: typeof raw.followed === 'boolean' ? raw.followed : byDefault,
       mutedSurfaces: Array.isArray(raw.mutedSurfaces) ? [...raw.mutedSurfaces] : [],
       ...(raw.level !== undefined ? { level: raw.level } : {}),
       ...(raw.forward === true ? { forward: true } : {}),
@@ -192,8 +200,9 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     avatar: Avatar,
     path: string,
     next: Partial<SubjectSubscription>,
+    byDefault: boolean,
   ): SubjectSubscription {
-    const current = this.getSubscription(avatar, path);
+    const current = this.getSubscription(avatar, path, byDefault);
     const merged: SubjectSubscription = {
       followed: next.followed ?? current.followed,
       mutedSurfaces: next.mutedSurfaces ?? current.mutedSurfaces,
@@ -209,7 +218,7 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
 
   /** Follow / unfollow — one toggle tunes the person into every lit surface. */
   public follow(avatar: Avatar, path: string, followed: boolean): SubjectSubscription {
-    return this.setSubscription(avatar, path, { followed });
+    return this.setSubscription(avatar, path, { followed }, followed);
   }
 
   /** Mute / unmute one surface without un-following. */
@@ -218,11 +227,12 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     path: string,
     surface: SubjectSurface,
     muted: boolean,
+    byDefault: boolean,
   ): SubjectSubscription {
-    const set = new Set(this.getSubscription(avatar, path).mutedSurfaces);
+    const set = new Set(this.getSubscription(avatar, path, byDefault).mutedSurfaces);
     if (muted) set.add(surface);
     else set.delete(surface);
-    return this.setSubscription(avatar, path, { mutedSurfaces: [...set] });
+    return this.setSubscription(avatar, path, { mutedSurfaces: [...set] }, byDefault);
   }
 }
 

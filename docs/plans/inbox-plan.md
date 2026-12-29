@@ -823,7 +823,18 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 - **Acceptance:** steps 4, 7, 8; `standing` agrees with the figures; `capital-faucet.dirty` green.
 - **Commit:** `feat(standing): a holder is told when support becomes standing`
 
-### W8 — Feeds · 9 h · D2 (feeds), D19–D22
+### W8 — Feeds · 9 h · D2 (feeds), D19–D22 · ✅ done
+- ⭐ **Note.** Decided here: `SubjectApi.mayPost` takes the **surface** (`open-chat` or `open-forum`), so a read-only chat leaves the board on
+  the same subject open; it is asked by a post and by an edit. `ChatApi.announce(by, at, reason, facts)`: `by` is the institution's path
+  and name, and the catalogue asks that the feed lies under that path and is read-only; one that is not is a diagnostic, never thrown at a
+  verdict or a certification. The frame has no speaker **and no command id**: by a command id a reader could have asked who gave the
+  verdict. A forwarded line is an inbox entry of **no kind**, with `via` (the channel) in place of one, filed by one static the tables do
+  not list, `SocialApi.forwarded` (the channels alone); it is filed read when their own screen said it. The sign-in screen leaves it out, as
+  it does every feed. `FloorLogic.crawl` posts for any body that keeps a `resultsFeed`, the crawl still only for the Compact's. An
+  election's sentence is posted where the seat is filled. **D22:** a sign-in is one entry in a list of 500; a channel takes account of
+  it when next read, and a record further behind is built again; W3's strike of a destroyed body stays. `sharesChannel` is async now, and
+  the person tip with it. A subject record says `readOnly`, and `followed: false` for a feed nobody chose, so the client's channel list
+  stays right before W10. `posting` is a reserved subject name, as every `chat` subcommand is.
 - **Do:** `posting`, `chat posting`, `mayPost`; the follow default; `ChatApi.announce`; the two subjects and the two
   institution fields; the post beside the verdict event and inside `FloorLogic.crawl`; forwarding by `follow` records;
   the lazy catch-up; `chat list`'s mark.
@@ -1043,3 +1054,7 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   jury's poll shares it with since paths numbered polls by their parent. Both lines are mended; 12 and 16 had only followed 11.
 - **2026-12-28, the whole `inbox.dirty` for the record**, on a fresh world after W5: the 15 written tests pass; the 16 that fail are the
   stubs W6 to W11 own.
+- **2026-12-28, W6 to W8** (`inbox.dirty`, whole, on a fresh world, port 2033): steps **4, 7, 8, 16 to 21, 28** and the rest of **5** join the
+  passing, with what W5 had left to unit tests: **5b** a program on an access token is told no screen and reads nothing, **6b** a wage the
+  house can't pay reaches whoever runs it, **14a** a private guild's bill gives its absent author its number alone. The six stubs left
+  (22, 23, 24, 26, 27, 29) are W9's, W10's and W10b's.
