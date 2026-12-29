@@ -562,7 +562,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   `duncan-hall`.
 - **`expression`** — `/expression` → the `soul` group;
   **`newbie-wilds`** — `/world/newbie-wilds` → `newbie-wilds`; the
-  object packs (`generic-objects`, `species-and-names`, …) claim their
+  object packs (`generic-objects`, `species`, …) claim their
   `/stuff/<branch>/<cluster>` branches; each **corpo pack** claims `/corpo/<key>` — the firm's folder,
   holding its organization (`/corpo/<key>/organization`) and its marks
   (`/corpo/<key>/brands/<mark>`) — for its committee group.

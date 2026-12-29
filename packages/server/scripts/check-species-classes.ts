@@ -65,7 +65,7 @@ import {
  * authored yet (species W1, measured at the cut). A class composes what its
  * members HAVE, so an unauthored field is a gap in the data — each trade
  * fills its own rows' (the hearing and touch profiles, temperament, field
- * marks arrive as later waves author them). 420 at the cut: species-and-names
+ * marks arrive as later waves author them). 420 at the cut: species
  * 177 · trade-fishing 84 · trade-ranching 50 · test-fixtures 33 · transport
  * 24 · trade-mining 23 · trade-sericulture 15 · trade-apiculture 14.
  * ⚠ A field whose class initializer is the honest default (the animal

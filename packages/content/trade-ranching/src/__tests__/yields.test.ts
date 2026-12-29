@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const ROOTS: Record<string, string> = { 'species-and-names': '/species-and-names', 'trade-ranching': '/trade/ranching' };
+const ROOTS: Record<string, string> = { 'species': '/species', 'trade-ranching': '/trade/ranching' };
 
 /** A document path → its file, for the two packs whose modules the farm uses. */
 function moduleFile(path: string): string {
@@ -37,7 +37,7 @@ function rowsOf(planFile: string, added: string[] = []): Set<string> {
   return out;
 }
 
-const PLAN = (name: string): string => `${CONTENT}species-and-names/content/stuff/idea/species/BodyPlan/${name}.yaml`;
+const PLAN = (name: string): string => `${CONTENT}species/content/stuff/idea/species/BodyPlan/${name}.yaml`;
 
 describe('the farm animals yield named joints, from their bodies', () => {
   it('a ewe and a bullock give shoulder, leg, loin, rib, neck, belly and shank', () => {
@@ -87,7 +87,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
       'mammalia/artiodactyla/bovidae/bos/taurus.yaml',
       'mammalia/artiodactyla/bovidae/ovis/aries.yaml',
       // ⭐ The one Sus domesticus is the commons' (idea-rows D11).
-      'species-and-names:mammalia/artiodactyla/suidae/sus/domesticus.yaml',
+      'species:mammalia/artiodactyla/suidae/sus/domesticus.yaml',
     ]) {
       const [pack, path] = rel.includes(':') ? rel.split(':') : ['trade-ranching', rel];
       const file = `${CONTENT}${pack}/content/stuff/idea/species/animalia/chordata/${path}`;

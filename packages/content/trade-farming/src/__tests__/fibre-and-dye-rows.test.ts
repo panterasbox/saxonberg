@@ -23,7 +23,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 const here = dirname(fileURLToPath(import.meta.url));
 const FARMING = join(here, "..", "..", "content", "trade", "farming");
 const SPECIES = join(
-  here, "..", "..", "..", "species-and-names", "content", "stuff", "idea", "species",
+  here, "..", "..", "..", "species", "content", "stuff", "idea", "species",
   "plantae", "tracheophyta", "magnoliopsida",
 );
 

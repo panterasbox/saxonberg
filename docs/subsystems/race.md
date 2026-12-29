@@ -412,7 +412,7 @@ the same.
 Rungs are authored only where something reads them (D16): the four
 kingdoms, the hominid rung, and the rungs between a kingdom and the
 everyday animals, the wolf, the lambret and the ringtail — ~20 rows in
-`species-and-names` at their Linnaean paths. A trade's species cites them by
+`species` at their Linnaean paths. A trade's species cites them by
 path.
 
 The four kingdoms:
@@ -698,7 +698,7 @@ species word, and an authored description on an animal shows as written (G1b;
 (one message rendered for one viewer).
 
 `known-by-sight` is a document kind (`/stuff/kinds/known-by-sight`); the realm's
-row (`/species-and-names/known-by-sight/realm`) lists every animal and crop with
+row (`/species/known-by-sight/realm`) lists every animal and crop with
 a species row plus the eighteen peoples. A culture's own list is lineage's.
 What `look` writes (`BeliefStoreMixin.noteSeen`, run in `PerceptionApi.observe`):
 an encounter per kind seen at `detail`, and — for a kind the viewer does not
@@ -716,7 +716,7 @@ shows a chip that opens the nearest wiki page at or above the rung
 ([media.md](./media.md), [wiki.md](./wiki.md)).
 
 The roster (`/stuff/idea/species/...`), installed from the
-`@saxonberg/content-species-and-names` content pack — see
+`@saxonberg/content-species` content pack — see
 [content-packs.md](./content-packs.md). ⭐ **Eighteen peoples, eight
 playable** (species build, 2026-12): the playable list is
 `config/char-gen.yaml`'s roster — human, elf, dwarf, halfling, gnome, orc,

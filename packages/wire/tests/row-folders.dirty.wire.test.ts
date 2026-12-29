@@ -52,7 +52,7 @@ declareFile({
     'test-fixtures',
     'generic-objects',
     'base-library',
-    'species-and-names',
+    'species',
     'expression',
     'trade-smithing',
     'trade-cooking',

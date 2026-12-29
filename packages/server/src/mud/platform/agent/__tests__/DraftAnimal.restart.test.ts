@@ -86,7 +86,7 @@ function mare(): DraftAnimal {
 }
 const EQUINE = '/test/draft/species/equine';
 const speciesRow = (rel: string): Record<string, unknown> =>
-  (YAML.parse(readFileSync(fileURLToPath(new URL(`../../../../../../content/species-and-names/content/stuff/idea/species/${rel}.yaml`, import.meta.url)), 'utf8')) as { data: Record<string, unknown> }).data;
+  (YAML.parse(readFileSync(fileURLToPath(new URL(`../../../../../../content/species/content/stuff/idea/species/${rel}.yaml`, import.meta.url)), 'utf8')) as { data: Record<string, unknown> }).data;
 function standEquine(): void {
   standShippedModules();
   const keratin = makeStuffAtPath(() => new StructuralTissue(), '/stuff/idea/material/tissue/keratin');

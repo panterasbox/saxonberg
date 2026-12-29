@@ -104,7 +104,7 @@ const PACKS = fileURLToPath(new URL("../../../../../", import.meta.url));
 const SEEDS = `${PACKS}test-fixtures/content/`;
 const OBJECTS = `${PACKS}generic-objects/content/`;
 const PRODUCE = `${PACKS}trade-farming/content/`;
-const SPECIES = `${PACKS}species-and-names/content/`;
+const SPECIES = `${PACKS}species/content/`;
 const PLATFORM = `${PACKS}platform/content/`;
 const CONTENT = fileURLToPath(
   new URL('../../../../../', import.meta.url),
@@ -288,16 +288,16 @@ function seedDomain(): void {
   addSeed('/stuff/idea/species/BodyPlan/sessile', `${SPECIES}stuff/idea/species/BodyPlan/sessile.yaml`);
   addSeed(
     '/stuff/idea/species/plantae',
-    `${CONTENT}species-and-names/content/stuff/idea/species/plantae.yaml`,
+    `${CONTENT}species/content/stuff/idea/species/plantae.yaml`,
   );
   addSeed(
     LILY_SPECIES,
-    `${CONTENT}species-and-names/content/stuff/idea/species/plantae/tracheophyta/` +
+    `${CONTENT}species/content/stuff/idea/species/plantae/tracheophyta/` +
       `liliopsida/alismatales/araceae/spathiphyllum/wallisii.yaml`,
   );
   addSeed(
     SNAKE_SPECIES,
-    `${CONTENT}species-and-names/content/stuff/idea/species/plantae/tracheophyta/` +
+    `${CONTENT}species/content/stuff/idea/species/plantae/tracheophyta/` +
       `liliopsida/asparagales/asparagaceae/dracaena/trifasciata.yaml`,
   );
 }

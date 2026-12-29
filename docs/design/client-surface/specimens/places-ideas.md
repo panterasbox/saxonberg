@@ -455,7 +455,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
 
 ---
 
-## 5. A species: `content/species-and-names/.../hominidae/homo/sapiens.yaml`
+## 5. A species: `content/species/.../hominidae/homo/sapiens.yaml`
 
 ### a. Chain
 `class: /platform/idea/species/Species` (`platform/idea/species/Species.ts:639-660`) = `SingletonMixin(VisibleMixin(Idea))`. It is **Visible**, but not Perceptible and not Detailed. The only augmenter is senseStrip.

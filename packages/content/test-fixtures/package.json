@@ -25,7 +25,7 @@
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-residence": "workspace:*",
     "@saxonberg/content-panterasbox-lounge": "workspace:*",
-    "@saxonberg/content-species-and-names": "workspace:*",
+    "@saxonberg/content-species": "workspace:*",
     "@saxonberg/content-tpa": "workspace:*",
     "@saxonberg/content-trade-apiculture": "workspace:*",
     "@saxonberg/content-trade-baking": "workspace:*",

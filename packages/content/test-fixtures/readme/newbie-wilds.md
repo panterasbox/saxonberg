@@ -1,7 +1,7 @@
 # @saxonberg/content-newbie-wilds
 
 The **newbie-wilds** content pack — the frontier onboarding zone, the
-first *locality* shipped as a pack (base-library, species-and-names and
+first *locality* shipped as a pack (base-library, species and
 arcane-descriptors ship substrate; this ships a place).
 
 Contents (`content/world/newbie-wilds/**`, template paths

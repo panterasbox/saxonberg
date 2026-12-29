@@ -14,7 +14,7 @@ import { parse } from "yaml";
 
 const HOMO = fileURLToPath(
   new URL(
-    "../../../../../../content/species-and-names/content/stuff/idea/" +
+    "../../../../../../content/species/content/stuff/idea/" +
       "species/animalia/chordata/mammalia/primates/hominidae/homo/",
     import.meta.url,
   ),
@@ -34,7 +34,7 @@ interface SpeciesRow {
 // (idea-rows W5), so the row under test is the EFFECTIVE one: the nearest
 // `naturalAttacks` along the row's `extends:` chain.
 const STUFF = fileURLToPath(
-  new URL("../../../../../../content/species-and-names/content/stuff/", import.meta.url),
+  new URL("../../../../../../content/species/content/stuff/", import.meta.url),
 );
 function attacksOf(row: SpeciesRow): Fist[] {
   if (row.data?.naturalAttacks) return row.data.naturalAttacks;

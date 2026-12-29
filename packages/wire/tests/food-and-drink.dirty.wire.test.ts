@@ -58,7 +58,7 @@ declareFile({
     'platform',
     'base-library',
     'generic-objects',
-    'species-and-names',
+    'species',
     'cultures',
     'arcana',
     'water',

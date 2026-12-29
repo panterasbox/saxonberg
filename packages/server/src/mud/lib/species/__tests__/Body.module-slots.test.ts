@@ -16,7 +16,7 @@ import { standShippedModules } from './shipped-modules';
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
 const data = (rel: string): Record<string, unknown> =>
   (YAML.parse(readFileSync(`${CONTENT}${rel}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
-const SPECIES = 'species-and-names/content/stuff/idea/species/';
+const SPECIES = 'species/content/stuff/idea/species/';
 const MAMMALIA = `${SPECIES}animalia/chordata/mammalia/`;
 const bodyOf = (plan: string, species: string | null): Body => {
   const delta = species === null ? undefined : (data(species).body as BodyDelta);

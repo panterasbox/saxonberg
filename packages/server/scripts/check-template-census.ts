@@ -1204,7 +1204,7 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a
   // kernel form (`plate`) is a word, so only path-shaped values are checked.
   constructionForm: 'fabrics',
-  // ⭐ A body plan's modules (`/species-and-names/body-modules/torso/torso-quadruped`,
+  // ⭐ A body plan's modules (`/species/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-modules',
   // …and the sizes its stock clothes and shoes come in.

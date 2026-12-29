@@ -81,7 +81,7 @@ what a cut weighed.
   flesh/lean reserve deltas. Fitness and BMI never read part masses.
 - **A species whose proportions differ gets its own plan**, by `extends:`.
   ⭐ There is ONE pig: *Sus domesticus* lives in the commons
-  (`species-and-names`, at trade-ranching's old path) with its `swine`
+  (`species`, at trade-ranching's old path) with its `swine`
   plan, and the cookhouse's hanging carcass cites it; the second
   `/stuff/idea/species/hog` row (no plan, so its carcass cut as a generic
   quadruped) was deleted by the idea-rows build.

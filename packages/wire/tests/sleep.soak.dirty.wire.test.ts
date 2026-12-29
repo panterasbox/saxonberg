@@ -31,7 +31,7 @@ export const DIRTY_REASON = 'leaves hungry test characters and a soiled bed behi
 
 declareFile({
   file: 'sleep.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species'],
   dirtyReason: DIRTY_REASON,
 });
 

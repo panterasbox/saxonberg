@@ -19,7 +19,7 @@ export const DIRTY_REASON = 'leaves wounded test characters behind (the runner p
 
 declareFile({
   file: 'pain.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'trade-medicine', 'species-and-names'],
+  packs: ['platform', 'test-fixtures', 'trade-medicine', 'species'],
   dirtyReason: DIRTY_REASON,
 });
 

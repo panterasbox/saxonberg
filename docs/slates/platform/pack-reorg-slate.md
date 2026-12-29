@@ -36,7 +36,7 @@ rest of it I dont wanna forget we need to reorg our content packs."*
 | `/goods/tableware` | `generic-objects`: vessels, cutlery; `base-library`: place settings | 25 |
 | materials | `base-library`: metals, woods, rock, earth, gases, tissues, textiles | 200 |
 | smells, tastes, sensations | `base-library` | 180 |
-| species | `species-and-names`, and what fishing, forestry, ranching, mining and others still ship | 260 with the crops |
+| species | `species`, and what fishing, forestry, ranching, mining and others still ship | 260 with the crops |
 | buildings | `generic-objects`: `stuff/place` | 15 |
 
 The rest of `generic-objects` is odds and ends that belong to somebody already: the coin, the payment card and the key, the corpse, the person and the cat, rags and sweepings, the bandage, the flush valve.

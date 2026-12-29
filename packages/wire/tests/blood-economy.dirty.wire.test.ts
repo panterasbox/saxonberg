@@ -33,7 +33,7 @@ declareFile({
     'corpo-goodkin',
     'energy',
     'generic-objects',
-    'species-and-names',
+    'species',
     'base-library',
   ],
   dirtyReason: DIRTY_REASON,

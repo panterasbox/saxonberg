@@ -77,9 +77,9 @@ importers:
       '@saxonberg/content-saxonberg':
         specifier: workspace:*
         version: link:packages/content/saxonberg
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:packages/content/species-and-names
+        version: link:packages/content/species
       '@saxonberg/content-test-fixtures':
         specifier: workspace:*
         version: link:packages/content/test-fixtures
@@ -495,9 +495,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-baking':
         specifier: workspace:*
         version: link:../trade-baking
@@ -710,9 +710,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -913,7 +913,7 @@ importers:
         specifier: ^2.8.2
         version: 2.9.0
 
-  packages/content/species-and-names:
+  packages/content/species:
     dependencies:
       '@saxonberg/content-base-library':
         specifier: workspace:*
@@ -975,9 +975,9 @@ importers:
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
@@ -1172,9 +1172,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming
@@ -1384,9 +1384,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming
@@ -1674,9 +1674,9 @@ importers:
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -1705,9 +1705,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-tanning':
         specifier: workspace:*
         version: link:../trade-tanning
@@ -1742,9 +1742,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -1970,9 +1970,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -2032,9 +2032,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-carpentry':
         specifier: workspace:*
         version: link:../trade-carpentry
@@ -2287,9 +2287,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-cooking':
         specifier: workspace:*
         version: link:../trade-cooking
@@ -2330,9 +2330,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-forestry':
         specifier: workspace:*
         version: link:../trade-forestry
@@ -2367,9 +2367,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming
@@ -2497,9 +2497,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-trade-fuel':
         specifier: workspace:*
         version: link:../trade-fuel
@@ -2654,9 +2654,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-species-and-names':
+      '@saxonberg/content-species':
         specifier: workspace:*
-        version: link:../species-and-names
+        version: link:../species
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water

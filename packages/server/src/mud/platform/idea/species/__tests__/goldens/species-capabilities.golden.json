@@ -508,7 +508,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -852,7 +852,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -939,7 +939,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/horn",
+          "module": "/species/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -947,28 +947,28 @@
           "at": "body.head"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -1154,7 +1154,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1388,7 +1388,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1633,7 +1633,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -1833,7 +1833,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -2039,7 +2039,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -2245,28 +2245,28 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2411,28 +2411,28 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2570,7 +2570,7 @@
           "body": {
             "add": [
               {
-                "module": "/species-and-names/body-modules/gonads",
+                "module": "/species/body-modules/gonads",
                 "as": [
                   "body.torso.gonads"
                 ],
@@ -2605,28 +2605,28 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontLeft.hoof"
           ],
           "at": "body.leg.frontLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.frontRight.hoof"
           ],
           "at": "body.leg.frontRight"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearLeft.hoof"
           ],
           "at": "body.leg.rearLeft"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.rearRight.hoof"
           ],
@@ -2780,21 +2780,21 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.left.foot.hoof"
           ],
           "at": "body.leg.left.foot"
         },
         {
-          "module": "/species-and-names/body-modules/hoof",
+          "module": "/species/body-modules/hoof",
           "as": [
             "body.leg.right.foot.hoof"
           ],
           "at": "body.leg.right.foot"
         },
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -2957,7 +2957,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -3465,7 +3465,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/horn",
+          "module": "/species/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -3473,7 +3473,7 @@
           "at": "body.head"
         },
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -3630,7 +3630,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],
@@ -4767,7 +4767,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/horn",
+          "module": "/species/body-modules/horn",
           "as": [
             "body.head.horn.left",
             "body.head.horn.right"
@@ -4775,14 +4775,14 @@
           "at": "body.head"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.left.foot.hoof"
           ],
           "at": "body.leg.left.foot"
         },
         {
-          "module": "/species-and-names/body-modules/hoof-cloven",
+          "module": "/species/body-modules/hoof-cloven",
           "as": [
             "body.leg.right.foot.hoof"
           ],
@@ -5537,7 +5537,7 @@
     "body": {
       "add": [
         {
-          "module": "/species-and-names/body-modules/tail",
+          "module": "/species/body-modules/tail",
           "as": [
             "body.tail"
           ],

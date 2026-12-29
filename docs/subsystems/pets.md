@@ -113,7 +113,7 @@ Constants (`Bonded.ts`): `TOUCH_BAND = 'wary'` · `FOLLOW_BOND = 0.5` ·
 
 ## Species carries the dials
 
-On `Species` (species-and-names): `handlingRange {floor, ceiling}`
+On `Species` (species): `handlingRange {floor, ceiling}`
 (what handling can reach — a cat's ceiling is 0.9, a canary's 0.8),
 `biddability` (0–1, **nullable** — a species that declares none is *not
 askable at all*, not "average"; a cat's is 0.1, a collie's 0.9), and

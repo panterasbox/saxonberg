@@ -50,7 +50,7 @@ declareFile({
     'cuisine',
     'platform',
     'generic-objects',
-    'species-and-names',
+    'species',
     'panterasbox-lounge',
     'test-fixtures',
     'residence',

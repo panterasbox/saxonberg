@@ -50,7 +50,7 @@ declareFile({
     'platform',
     'base-library',
     'generic-objects',
-    'species-and-names',
+    'species',
     'trade-ranching',
     'trade-cooking',
     'trade-medicine',

@@ -71,7 +71,7 @@ declareFile({
     'test-fixtures',
     'generic-objects',
     'base-library',
-    'species-and-names',
+    'species',
     'trade-distilling',
     'trade-hospitality',
     'trade-dairying',

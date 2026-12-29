@@ -40,7 +40,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'size-and-carrying.soak.dirty.wire.test.ts',
-  packs: ['cuisine', 'platform', 'generic-objects', 'test-fixtures', 'species-and-names'],
+  packs: ['cuisine', 'platform', 'generic-objects', 'test-fixtures', 'species'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -58,7 +58,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'one-clock.dirty.wire.test.ts',
-  packs: ['cuisine', 'platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-farming', 'compact-law'],
+  packs: ['cuisine', 'platform', 'test-fixtures', 'generic-objects', 'species', 'trade-farming', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -35,7 +35,7 @@ declareFile({
     'panterasbox-lounge',
     'morality-commons',
     'generic-objects',
-    'species-and-names',
+    'species',
     'base-library',
   ],
   dirtyReason: DIRTY_REASON,

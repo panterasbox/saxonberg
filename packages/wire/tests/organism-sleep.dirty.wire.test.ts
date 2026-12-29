@@ -67,7 +67,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'organism-sleep.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-fishing', 'transport', 'trade-ranching'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'trade-fishing', 'transport', 'trade-ranching'],
   dirtyReason: DIRTY_REASON,
 });
 

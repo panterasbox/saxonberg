@@ -69,7 +69,7 @@ declareFile({
   packs: [
     'cuisine',
     'platform',
-    'species-and-names',
+    'species',
     'generic-objects',
     'test-fixtures',
     'trade-farming',

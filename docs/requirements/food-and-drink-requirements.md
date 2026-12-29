@@ -6,7 +6,7 @@
 **Kind:** feature
 **Leads from:** kernel — first consumers: Dave's Bar's menu, the lounge's pizza, and the testbed's cookhouse, café and house
 kitchen.
-**Scope estimate:** ~17 waves · 36 blocking-drive steps · packs: platform, base-library, species-and-names, cultures,
+**Scope estimate:** ~17 waves · 36 blocking-drive steps · packs: platform, base-library, species, cultures,
 morality-commons, water, the food trades (cooking, baking, milling, malting, brewing, distilling, winemaking, bottling,
 hospitality, dairying, farming, ranching, fishing, sugar), eternal-city, panterasbox-lounge, test-fixtures · ⚠ shared mechanisms
 change (what a dish is made of, how it tastes, what it feeds, how a person eats, how an NPC picks food), so the plan owes a

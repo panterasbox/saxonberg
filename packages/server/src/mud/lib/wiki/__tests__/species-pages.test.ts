@@ -12,7 +12,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
-const PACK = fileURLToPath(new URL('../../../../../../content/species-and-names/content/', import.meta.url));
+const PACK = fileURLToPath(new URL('../../../../../../content/species/content/', import.meta.url));
 const PAGES = join(PACK, 'wiki/main');
 
 interface Front {

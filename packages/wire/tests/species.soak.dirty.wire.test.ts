@@ -24,12 +24,12 @@ export const DIRTY_REASON = 'leans the testbed cat for a game month; clones Pilo
 
 declareFile({
   file: 'species.soak.dirty.wire.test.ts',
-  packs: ['platform', 'species-and-names', 'generic-objects', 'test-fixtures'],
+  packs: ['platform', 'species', 'generic-objects', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 
 const PILOT = '/world/testbed/agent/lambret';
-/** The cat's breed leaning on this axis (species-and-names' cat row). */
+/** The cat's breed leaning on this axis (species' cat row). */
 const AXIS = 'curiosity';
 const RESTING = 30;
 

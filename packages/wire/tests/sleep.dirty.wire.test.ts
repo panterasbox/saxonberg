@@ -46,7 +46,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sleep.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species'],
   dirtyReason: DIRTY_REASON,
 });
 

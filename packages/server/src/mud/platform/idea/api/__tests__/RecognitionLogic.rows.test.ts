@@ -4,7 +4,7 @@
  * `RecognitionLogic.rung.test.ts` builds its own tree, so a line missing
  * from the content passes it: the shipped animal kingdom had no `folkName`
  * until W7 found it, and the live game never read the tree for an animal
- * at all. This test stands the real species-and-names rows — the cat, the
+ * at all. This test stands the real species rows — the cat, the
  * lambret and the ringtail, and every rung above them — minted the way the
  * species golden mints them (effective data, `extends:` resolved, through
  * the real `TemplateApplier`), with the realm's shipped known-by-sight
@@ -58,9 +58,9 @@ const CLASSES: Record<string, () => Species> = {
 };
 /** Fields whose setter warms a catalogue; applied through the fixture door (the golden's rule). */
 const FIXTURE_DOORS = ['body', 'variants', 'phenology'] as const;
-/** The realm's list, as species-and-names ships it. */
+/** The realm's list, as species ships it. */
 const REALM_LIST = new URL(
-  '../../../../../../../content/species-and-names/content/known-by-sight/realm.yaml',
+  '../../../../../../../content/species/content/known-by-sight/realm.yaml',
   import.meta.url,
 );
 

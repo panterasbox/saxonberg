@@ -70,7 +70,7 @@ declareFile({
     'platform',
     'base-library',
     'generic-objects',
-    'species-and-names',
+    'species',
     'arcana',
     'water',
     'panterasbox-lounge',

@@ -371,7 +371,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
 });
 
 describe('PackLogic — pack integration (real packs + real class resolution)', () => {
-  it('install() discovers the shipped packs: base-library + species-and-names + arcana + newbie-wilds', async () => {
+  it('install() discovers the shipped packs: base-library + species + arcana + newbie-wilds', async () => {
     // No stub on loadClassByPath — exercises the real resolver against the
     // shipped Material/Biome/Species/Clade classes. No packRoots → real
     // discovery from server deps + module resolution to the
@@ -383,7 +383,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // is the work its assertions need, not a longer clock.
     const discovered = await PackApi.discoverPacks();
     const byId = new Map(discovered.map((m) => [m.id, m]));
-    const read = ['base-library', 'species-and-names', 'arcana', 'arcane-library', 'corpo-hollis'];
+    const read = ['base-library', 'species', 'arcana', 'arcane-library', 'corpo-hollis'];
     for (const id of read) expect(byId.has(id), `${id} is discovered`).toBe(true);
     const closure = new Set<string>();
     const visit = (id: string): void => {
@@ -404,7 +404,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // Content-kind dispatch: the quantity tag tables were loaded too.
     expect(base!.quantityTables).toBeGreaterThan(0);
 
-    const sp = results.find((r) => r.packId === 'species-and-names');
+    const sp = results.find((r) => r.packId === 'species');
     expect(sp).toBeDefined();
     const HOMO =
       '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';

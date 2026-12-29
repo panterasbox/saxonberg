@@ -228,7 +228,7 @@ an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 | `circadianBand` | diurnal · nocturnal · crepuscular · cathemeral · aperiodic (shipped) | — |
 
 The kinds are `/stuff/idea/species/kind/{mammal, hominid, bird, fish,
-amphibian, arthropod, cetacean, insect}` (species-and-names; rows only).
+amphibian, arthropod, cetacean, insect}` (species; rows only).
 ⚠ Plants used to answer `sleeps: true` with a habit; `Plant` composes no
 `Sleep` (species W0's census). A typo
 (`sleepDepth: heavy`, a negative need) throws at the setter. A bout longer

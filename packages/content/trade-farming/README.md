@@ -16,7 +16,7 @@ a crop and the work itself, and grows whatever is sown.
 seeds, the produce and its crates ship in `cuisine`
 (`/goods/cuisine/thing/{plant,seed,crop,produce,crate}`), which depends on
 this pack; this one never names it (`lint:goods-packs`). Every crop's species
-ships in `species-and-names`.
+ships in `species`.
 
 **Horticulture is farming too.** The ornamentals — peace lily, snake
 plant — are grown here rather than filed under food, and they are the
