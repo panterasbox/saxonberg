@@ -33,6 +33,16 @@ export const LEVEL_COLUMN = Math.max(...LOG_LEVELS.map((l) => l.length));
 /** How many lines a session keeps. */
 const LINES_KEPT = 500;
 
+/**
+ * ⭐ Who carries a log between a person's bodies: the body itself, for a circle
+ * it goes into or comes out of, and the way back from a death. A log is its
+ * holder's alone, so its slice is no way to read or write somebody else's.
+ */
+const LogCarriers = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/ConditionLogic#ConditionLogic'),
+);
+
 /** The kind a saved log is stored as. */
 const LOG_KIND = 'log';
 
@@ -137,10 +147,12 @@ export function LogMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return { ok: true, path: `~/logs/${leaf}` };
     }
 
+    @CallSecurity(LogCarriers)
     forkSlice_Log(): unknown {
       return { prints: this._logPrints, lines: [...this._sessionLog] };
     }
 
+    @CallSecurity(LogCarriers)
     mergeSlice_Log(slice: unknown): void {
       const { prints, lines } = slice as { prints: LogLevel; lines: LogLine[] };
       this._logPrints = prints;

@@ -197,7 +197,9 @@ describe('the projection is the method', () => {
     const body = SandboxApi.activeBodyFor(PLAYER)!;
     asSystem(() => {
       expect(body.sessionLog()).toEqual([expect.objectContaining({ said: 'before' })]);
-      body.mergeSlice_Log({ prints: 'info', lines: [{ id: 'inside', at: 2, level: 'warn', category: 'shell', said: 'inside' }] });
+      ExecutionContextApi.run(null, body, 'told', undefined, () =>
+        body.mergeSlice_Log({ prints: 'info', lines: [{ id: 'inside', at: 2, level: 'warn', category: 'shell', said: 'inside' }] }),
+      );
     });
     await SandboxApi.exit(body);
     expect(avatar.sessionLog().map((l) => l.said)).toEqual(['before', 'inside']);

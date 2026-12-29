@@ -73,7 +73,7 @@ describe('⭐ whom a line reaches (the inbox build, D17)', () => {
 
   it('⛔ with nobody’s command running it reaches nobody at all', () => {
     const other = makeStuff(() => new Logged());
-    expect(() => asModule('/world/somebody/idea/Script#Script', () => MudlogApi.info(Mml.compose`psst`, { to: other }))).toThrow(/no recipient/);
+    expect(() => asModule('/test/somebody/idea/Script#Script', () => MudlogApi.info(Mml.compose`psst`, { to: other }))).toThrow(/no recipient/);
     expect(other.received).toEqual([]);
   });
 });
@@ -117,19 +117,24 @@ describe('⭐ a person’s log (the inbox build, D16)', () => {
     });
     expect(giver.sessionLog()).toHaveLength(500);
     expect(giver.sessionLog()[0]!.said).toBe('line 3');
-    expect(() => asModule('/world/x#X', () => giver.keepLogLine({ id: 'x', at: 1, level: 'info', category: null, said: 'forged' }))).toThrow(/access denied|denied/i);
+    expect(() => asModule('/test/x#X', () => giver.keepLogLine({ id: 'x', at: 1, level: 'info', category: null, said: 'forged' }))).toThrow(/access denied|denied/i);
   });
 
   it('⭐ goes into their other body and comes back, each line once, in order; the level with it', () => {
     const own = makeStuff(() => new Logged());
     const other = makeStuff(() => new Logged());
     inCommandOf(own, () => MudlogApi.warn(Mml.compose`before`));
-    other.mergeSlice_Log(own.forkSlice_Log());
+    const carried = <T>(fn: () => T): T => asModule('/platform/idea/api/ConditionLogic#ConditionLogic', fn);
+    carried(() => other.mergeSlice_Log(own.forkSlice_Log()));
     asModule('/platform/idea/api/SocialLogic#SocialLogic', () => other.setLogPrints('debug'));
     inCommandOf(other, () => MudlogApi.warn(Mml.compose`inside`));
-    own.mergeSlice_Log(other.forkSlice_Log());
+    carried(() => own.mergeSlice_Log(other.forkSlice_Log()));
     expect(own.sessionLog().map((l) => l.said)).toEqual(['before', 'inside']);
     expect(own.logPrints()).toBe('debug');
+    // ⭐ What carries it is no way for anybody else to read a log, or to write in one.
+    const somebody = <T>(fn: () => T): T => asModule('/test/somebody/idea/Script#Script', fn);
+    expect(() => somebody(() => own.forkSlice_Log())).toThrow(/denied/i);
+    expect(() => somebody(() => own.mergeSlice_Log({ prints: 'trace', lines: [] }))).toThrow(/denied/i);
   });
 });
 

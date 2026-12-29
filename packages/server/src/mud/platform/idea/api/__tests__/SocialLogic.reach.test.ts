@@ -47,7 +47,7 @@ import { AccessApi } from '../../../../api/access';
 import { TestHarnessApi } from '../../../../api/test-harness';
 import { ForumsLogic } from '../ForumsLogic';
 import { ProxyApi } from '../../../../api/proxy';
-import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
 
 const CONTENT = join(process.cwd(), '../content/platform/content');
@@ -333,5 +333,7 @@ describe('⭐ another body of theirs', () => {
     expect(shade.newsLevel('/platform/news/bills')).toBe('quiet');
     expect(shade.getSubjectSubscription(VERDICTS)).toMatchObject({ level: 'quiet' });
     expect(shade.logPrints()).toBe('fatal');
+    // Their lists, their credentials and their log ride in it: nobody else asks for them.
+    expect(() => asModule('/test/somebody/idea/Script#Script', () => ava.collectForkSlices())).toThrow(/denied/i);
   });
 });
