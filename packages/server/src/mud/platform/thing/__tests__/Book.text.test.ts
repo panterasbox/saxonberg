@@ -336,7 +336,7 @@ describe('⭐ a language the reader does not know', () => {
         kind: 'page', device: null, taught: null,
         stands: expect.any(TextStanding),
         page: {
-          title: 'The Count', label: '', heading: [], page: 1, pages: 2, line: null, copy: { printedAtS: 0 },
+          title: 'The Count', label: '', heading: [], called: null, page: 1, pages: 2, line: null, copy: { printedAtS: 0 },
           offers: { back: false, next: true, contents: false, find: false }, body: { kind: 'closed', language: 'the hold tongue' },
         },
       },

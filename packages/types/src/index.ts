@@ -1558,6 +1558,8 @@ export interface TextPageFrame {
   title: string;
   /** The part it is, level by level (*The Kings* · *chapter 14*). */
   heading: string[];
+  /** What the part that begins here is called besides its number (a psalm's superscription), or null. */
+  called: string | null;
   /** Its page; null for a missing part, a contents list and a search. */
   page: number | null;
   pages: number;

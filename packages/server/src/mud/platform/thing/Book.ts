@@ -388,7 +388,7 @@ export default class Book extends BookBase {
     const passages = this.getPassages(page);
     const pages = this.getPageCount();
     return {
-      title: this.titleWords(), label: '', heading: [], page, pages, line: null, copy: 'handwritten',
+      title: this.titleWords(), label: '', heading: [], called: null, page, pages, line: null, copy: 'handwritten',
       offers: { back: page > 1, next: page < pages, contents: false, find: false },
       body: this.isTorn(page)
         ? { kind: 'torn' }
@@ -506,7 +506,8 @@ export default class Book extends BookBase {
    * tear it. ⭐ Kept: it stands in something that keeps what is put in it (a
    * bookshelf, a chest), neither it nor what it stands in is carried by them,
    * and the book is not theirs. A book lying in a room, or chained to a
-   * counter, is kept by nothing, and tears.
+   * counter, is kept by nothing, and tears. The place is called by its own word
+   * (*the lounge*), whatever its sign says.
    */
   private async keptFrom(by: Stuff): Promise<string | null> {
     const self = this as unknown as Stuff;
@@ -521,6 +522,8 @@ export default class Book extends BookBase {
     }
     const owner = await this.chattelOwner();
     if (owner?.kind === 'player' && owner.templatePath === by.getIdentityPath()) return null;
-    return (where ?? holder).presentationPhrase().definite();
+    const place = where ?? holder;
+    const word = MixinApi.isPerceptible(place) ? place.getPrimaryKeyword() : undefined;
+    return word === undefined ? place.presentationPhrase().definite() : `the ${word}`;
   }
 }

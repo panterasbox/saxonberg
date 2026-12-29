@@ -188,6 +188,13 @@ const Verse = styled.p<{ $marked: boolean }>`
       : ""}
 `;
 
+/** A line of verse; what runs over is set in, so it is not taken for the next one. */
+const Sung = styled.span`
+  display: block;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+`;
+
 const Number = styled.span`
   position: absolute;
   left: 0;
@@ -204,6 +211,13 @@ const Told = styled.p`
   font-style: italic;
   font-size: 18px;
   text-wrap: pretty;
+`;
+
+/** What a numbered part is called, over its first words. */
+const Called = styled.p`
+  font-style: italic;
+  text-wrap: pretty;
+  margin-bottom: ${tokens.space.lg} !important;
 `;
 
 const Hand = styled.section`
@@ -535,7 +549,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
         }}
       >
         {body.kind === "torn" ? null : head}
-        <Shown body={body} head={head} words={words} onOpen={onSendCommand} previewed={previewed} />
+        <Shown body={body} called={page.called} head={head} words={words} onOpen={onSendCommand} previewed={previewed} />
         <Foot>
           {commands.page !== null ? (
             <Tip tip={controlDoc("Back to the page", commands.page)}>
@@ -569,6 +583,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
 
 interface ShownProps {
   body: PageBody;
+  called: string | null;
   /** The top of the page — set here when it is torn, where there is no paper to head. */
   head: React.ReactNode;
   words: React.RefObject<HTMLDivElement>;
@@ -577,20 +592,22 @@ interface ShownProps {
 }
 
 /** What is on the page, set as what it is. */
-function Shown({ body, head, words, onOpen, previewed }: ShownProps): React.ReactElement {
+function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): React.ReactElement {
   // Scrolled by the keyboard too, so it takes focus.
   const at = { ref: words, tabIndex: 0, "data-testid": "book-words" };
+  const title = called === null ? null : <Called data-testid="book-called">{called}</Called>;
   switch (body.kind) {
     case "lines":
       return (
         <Words {...at}>
+          {title}
           {body.lines.map(({ id, text }) =>
             body.numbered ? (
               <Verse key={id} $marked={body.marked === id} {...(body.marked === id ? { "data-here": "" } : {})}>
-                <Number>{id}</Number> {text}
+                <Number>{id}</Number> {setLine(text)}
               </Verse>
             ) : (
-              <Paragraph key={id}>{text}</Paragraph>
+              <Paragraph key={id}>{setLine(text)}</Paragraph>
             ),
           )}
         </Words>
@@ -599,6 +616,7 @@ function Shown({ body, head, words, onOpen, previewed }: ShownProps): React.Reac
     case "missing":
       return (
         <Words {...at} $centered>
+          {title}
           <Told>{body.kind === "described" ? body.text : body.note}</Told>
         </Words>
       );
@@ -694,6 +712,12 @@ function Shown({ body, head, words, onOpen, previewed }: ShownProps): React.Reac
         </Words>
       );
   }
+}
+
+/** What is on a line of the text: prose as it runs, or verse, broken where its author broke it. */
+function setLine(text: string): React.ReactNode {
+  const broken = text.split("\n");
+  return broken.length === 1 ? text : broken.map((line, i) => <Sung key={i}>{line}</Sung>);
 }
 
 /** Where a part is, in words. */

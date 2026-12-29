@@ -321,6 +321,7 @@ export default class ReadController extends CommandController<ReadModel> {
     const about = body.kind === 'described' || body.kind === 'missing';
     const heading = [about && page.label !== '' ? '' : page.title, page.label, number === null ? '' : `page ${number} of ${total}`];
     const lines: Mml[] = [Mml.text(heading.filter((h) => h !== '').join(' · '))];
+    if (page.called !== null) lines.push(Mml.em(page.called));
     switch (body.kind) {
       case 'lines':
         for (const l of body.lines) if (l.text !== null) lines.push(Mml.text(body.numbered ? `${l.id} ${l.text}` : l.text));
@@ -408,6 +409,7 @@ export default class ReadController extends CommandController<ReadModel> {
         return {
           title: facts.page.title,
           heading: [...facts.page.heading],
+          called: facts.page.called,
           page: facts.page.page,
           pages: facts.page.pages,
           body: await this.pageBody(facts.page, target),
@@ -427,6 +429,7 @@ export default class ReadController extends CommandController<ReadModel> {
         return {
           title: facts.title,
           heading: [],
+          called: null,
           page: null,
           pages: facts.pages,
           body: {
@@ -452,6 +455,7 @@ export default class ReadController extends CommandController<ReadModel> {
         return {
           title: GrammarApi.cap(title),
           heading: [],
+          called: null,
           page: null,
           pages: facts.pages,
           body: {

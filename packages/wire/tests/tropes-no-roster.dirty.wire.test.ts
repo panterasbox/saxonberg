@@ -13,7 +13,7 @@
  * (from the repo root; a pack's directory is its name.)
  */
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { BANK, Session, declareFile, expectOk, fundedAccount, hand, uniqueHandle } from '../src/harness';
+import { BANK, Session, declareFile, expectOk, fundedAccount, hand, plain, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON = 'needs a world whose packs omit the roster';
 
@@ -52,5 +52,15 @@ suite('tropes — no roster installed', () => {
     await giver.listen(400);
     const told = (await (await giver.cmd('chronicle')).said()).toLowerCase();
     expect(told).not.toMatch(/asked nothing back/);
+  });
+
+  it('⭐ a faith\'s book names situations nobody ships, and reads as it does anywhere (religion W8)', async () => {
+    const say = async (line: string): Promise<string> => plain(await (await giver.cmd(line)).said()).replace(/\s+/g, ' ').trim();
+    expect(await say('books find bees')).toMatch(/^The Book of Jeruel \(scripture, [\d,]+ pages\)\.$/);
+    expect(await say('books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
+    expect(await say('read jeruel judges 7 --phone')).toMatch(/^The Book of Jeruel · The Judges, chapter 7 · page [\d,]+ of [\d,]+ 1 A man named Reuben/);
+    expect(await say('read jeruel --contents --phone')).toMatch(/The Names · page [\d,]+$/);
+    expect(await say('read jeruel --find coat --phone')).toMatch(/^"coat" is in \d+ places in the Book of Jeruel:/);
+    expect(await say('chronicle')).not.toMatch(/Judges|Jeruel/);
   });
 });

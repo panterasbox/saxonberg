@@ -23,6 +23,7 @@ function frame(body: Body, over: Partial<TextPageFrame> = {}, commands: Partial<
   return {
     title: "The Book of Jeruel",
     heading: ["The Kings", "chapter 14"],
+    called: null,
     page: 412,
     pages: 1180,
     body,
@@ -87,6 +88,12 @@ describe("⭐ what each page shows", () => {
     change(frame({ kind: "missing", note: "This chapter was eaten." }, { page: null }));
     expect(words().textContent).toBe("This chapter was eaten.");
     expect(screen.getByTestId("book-folio").textContent).toBe("");
+  });
+
+  it("⭐ a psalm: what it is called over its first line, and a break where the verse has one", () => {
+    show(frame({ kind: "lines", numbered: true, marked: null, lines: [{ id: "1", text: "I used to go up in the dark,\ncounting my steps." }] }, { called: "A song for the way up." }));
+    expect(screen.getByTestId("book-called").textContent).toBe("A song for the way up.");
+    expect(Array.from(words().querySelectorAll("p")[1]!.children, (line) => line.textContent)).toEqual(["1", "I used to go up in the dark,", "counting my steps."]);
   });
 
   it("handwriting: each hand apart, under whose it is, and no age", () => {

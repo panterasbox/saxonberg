@@ -1,0 +1,17 @@
+# The keepers of the Book of Jeruel (religion D19): whoever writes the first
+# faith's scripture, under `/religion/jeruelism`. The faith's own pack claims its
+# land for this organization; without that pack it holds nothing.
+#
+# As the kit of tropes is kept, and for its reason: an organization of its own, so
+# that nobody on the Prime Minister's staff has the pen without being given it. The
+# Prime Minister writes as its authority, and hands the book to somebody else by
+# putting them in its one seat: `house appoint <who> to scribe at
+# /compact/executive/organization/jeruelism`.
+extends: /platform/idea/kind/office-led
+data:
+  positions:
+    - key: scribe
+      noun: scribe
+      label: keeping the Book of Jeruel
+      wageRate: 0
+  name: "the Jeruelites"

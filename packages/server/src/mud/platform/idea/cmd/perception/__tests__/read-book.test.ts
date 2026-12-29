@@ -74,7 +74,7 @@ async function type(model: Record<string, unknown>, facts: Reading | null): Prom
 const page = (label: string, n: number | null, body: TextBody, title = 'The Book of Jeruel', over: Partial<TextPage> = {}): Reading => ({
   kind: 'page',
   page: {
-    title, label, heading: label === '' ? [] : label.split(', '), page: n, pages: 1180, body, line: null,
+    title, label, heading: label === '' ? [] : label.split(', '), called: null, page: n, pages: 1180, body, line: null,
     copy: { printedAtS: 0 }, offers: { back: true, next: true, contents: true, find: false }, ...over,
   },
   stands: null, device: null, taught: null,
@@ -86,6 +86,14 @@ describe('⭐ a page, in the approved words', () => {
     expect(await type({}, page('The Judges, chapter 7', 381, { kind: 'lines', lines, numbered: true }))).toEqual([
       'The Book of Jeruel · The Judges, chapter 7 · page 381 of 1,180\n1 A man named Reuben.\n3 A roof.',
     ]);
+  });
+
+  it("⭐ a numbered part's own title is under its heading, and a line of verse keeps its break", async () => {
+    const lines = [{ id: '1', text: 'I used to go up in the dark,\ncounting my steps.' }];
+    expect(await type({}, page('The Psalms, psalm 14', 9, { kind: 'lines', lines, numbered: true }, undefined, { called: 'A song for the way up.' }))).toEqual([
+      `The Book of Jeruel · The Psalms, psalm 14 · page 9 of 1,180\n${Mml.em('A song for the way up.').toString()}\n1 I used to go up in the dark,\ncounting my steps.`,
+    ]);
+    expect(sent[0]).toMatchObject({ called: 'A song for the way up.' });
   });
 
   it('described, and missing: headed by the part alone, in italic, no numbers', async () => {
@@ -144,7 +152,7 @@ describe('⭐ the page the card is sent', () => {
   it('carries what is on it, how old it is, and the whole of every command its buttons send', async () => {
     await type({}, page('The Kings, chapter 14', 412, LINES, undefined, { line: '3' }));
     expect(sent[0]).toEqual({
-      title: 'The Book of Jeruel', heading: ['The Kings', 'chapter 14'], page: 412, pages: 1180,
+      title: 'The Book of Jeruel', heading: ['The Kings', 'chapter 14'], called: null, page: 412, pages: 1180,
       body: { kind: 'lines', numbered: true, marked: '3', lines: [{ id: '1', text: 'A coat.' }, { id: '3', text: 'A crown.' }] },
       footer: `printed 1 ${DefaultCalendar.singleton().monthNames[0]}`,
       commands: { again: 'read jeruel', page: null, back: 'read jeruel --back', next: 'read jeruel --next', contents: 'read jeruel --contents', find: null },

@@ -51,7 +51,11 @@ const RESERVED_IDS: ReadonlySet<string> = new Set(['editions']);
 
 export type PartState = 'written' | 'described' | 'missing';
 
-/** One line of a part: what it is cited by, and its words (`null` — withdrawn, its number kept). */
+/**
+ * One line of a part: what it is cited by, and its words (`null` — withdrawn, its
+ * number kept). A line break in the words is the author's (verse is set in lines),
+ * and every page keeps it.
+ */
 export interface TextLine {
   id: string;
   text: string | null;
@@ -223,6 +227,12 @@ export interface TextPage {
   label: string;
   /** That part, level by level (*The Judges* · *chapter 7*); empty when the label is. */
   heading: readonly string[];
+  /**
+   * What the part that begins on this page is called besides its number — a
+   * psalm's superscription, an article's title; null on every other page, for a
+   * part whose heading is its title, and for one closed to the reader.
+   */
+  called: string | null;
   /** Its page, or null for a missing part, which has none. */
   page: number | null;
   /** How many pages there are. */
@@ -726,6 +736,7 @@ export class TextLayout {
       title: this.text.title,
       label: closed === null ? t.label : '',
       heading: closed === null ? this.text.headingOf(t.at) : [],
+      called: closed === null && t.page === (how.page ?? t.page) ? this.calledAt(turn) : null,
       page: t.span === 0 ? null : (how.page ?? t.page),
       pages: this.total,
       line: closed === null ? (how.line ?? null) : null,
@@ -738,6 +749,14 @@ export class TextLayout {
       },
       body: how.torn === true ? { kind: 'torn' } : closed !== null ? { kind: 'closed', language: closed } : this.bodyOf(t),
     };
+  }
+
+  /** The title of the part `turn` begins, when it goes by its number; else null. */
+  private calledAt(turn: number): string | null {
+    const { at } = this.turns[turn]!;
+    const title = this.text.partAt(at)?.title ?? null;
+    if (title === null || this.turns[turn - 1]?.at === at) return null;
+    return this.text.headingOf(at).at(-1) === title ? null : title;
   }
 
   /** What a turn shows to somebody who can read it. */
@@ -834,7 +853,7 @@ export class TextLayout {
         const hit = l.text === null ? null : pattern.exec(l.text);
         if (hit === null) return [];
         const cite = t.numbered === true ? this.text.citeOf(t.at, l.id) : `page ${t.page.toLocaleString('en-US')}`;
-        return [{ cite, excerpt: this.around(l.text!, hit.index, hit[0].length) }];
+        return [{ cite, excerpt: this.around(l.text!, hit.index, hit[0].length).replace(/\s+/g, ' ') }];
       }),
     );
     return { count: all.length, places: all.slice(0, LISTED_MAX), more: all.length > LISTED_MAX ? all.length - LISTED_MAX : null };

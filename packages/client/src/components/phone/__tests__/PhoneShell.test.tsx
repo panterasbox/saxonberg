@@ -122,7 +122,7 @@ describe("PhoneShell", () => {
     const book = (next: string): CardState => ({
       instanceId: "b1", cardId: "book", key: "book", live: false, pinned: false, openedAt: 1, records: [],
       payload: { kind: "textPage", page: {
-        title: "Low Water", heading: ["chapter 12"], page: 34, pages: 96, body: { kind: "blank", line: "Low Water is blank." }, footer: "always current",
+        title: "Low Water", heading: ["chapter 12"], called: null, page: 34, pages: 96, body: { kind: "blank", line: "Low Water is blank." }, footer: "always current",
         commands: { again: "read low --phone", page: null, back: null, next, contents: null, find: null },
       } },
     });
