@@ -35,7 +35,7 @@ import { Document } from '../../persistence/Document';
 import type { StoredDocument } from '../../document/StoredDocument';
 import type { Stuff } from '../../stuff/Stuff';
 import type { AnyActRefusal } from '../../craft/ActPlan';
-import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { CommandApi } from '../../../api/command';
 import { Mml } from '../../../api/mml';
 import { ModuleApi } from '../../../api/module';
@@ -244,6 +244,9 @@ const sent: { who: string; house: string | undefined; text: unknown }[] = [];
 const sentTo = (who: string): unknown[] => sent.filter((m) => m.who === who).map((m) => m.text);
 /** Asked by the one that tells people what waits on them. */
 class Social {}
+/** The estate's touch, which alone ends the seats of somebody gone. */
+const vacate = (...args: Parameters<typeof EmploymentApi.vacate>): Promise<string[]> =>
+  asModule('/platform/idea/api/PlayerLogic#PlayerLogic', () => EmploymentApi.vacate(...args));
 const waiting = async (who: Person): Promise<string[]> =>
   (await (ExecutionContextApi.run(null, new Social(), 'ask', undefined, async () => EmploymentApi.waitingOn(who)) as Promise<WaitingOn[]>)).map((w) =>
     wordRow(w.reason, w.facts),
@@ -571,7 +574,7 @@ describe('`endedAt` — the one exit funnel stamps it (D7)', () => {
   });
 
   it('on vacating — the staff seat only: a membership seat does not vacate (D14)', async () => {
-    await EmploymentApi.vacate(iffy as never);
+    await vacate(iffy as never);
     expect(appointed().endedAt).not.toBeNull();
     expect(rows().find((r) => r.organization === GUILD)!.endedAt).toBeNull();
   });
@@ -729,7 +732,7 @@ describe('absence — a membership seat does not vacate (D14, G4)', () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));
     await as(founder, () => employer.appoint(iffy as never, 'constable'));
     sent.length = 0;
-    const vacated = await EmploymentApi.vacate(iffy as never, 20.4);
+    const vacated = await vacate(iffy as never, 20.4);
     expect(vacated).toEqual([EMPLOYER]);
     // ⭐ The house sends word of it, filed as it happens: whoever's look found them gone.
     expect(sent.map((s) => ({ who: s.who, text: s.text }))).toEqual([
@@ -745,7 +748,7 @@ describe('absence — a membership seat does not vacate (D14, G4)', () => {
     vi.spyOn(StuffApi, 'singleton').mockRejectedValue(new Error('gone'));
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
     sent.length = 0;
-    const vacated = await EmploymentApi.vacate(iffy as never);
+    const vacated = await vacate(iffy as never);
     expect(vacated).toEqual([GUILD]);
     // An account that is closing is told nothing.
     expect(sent).toEqual([]);

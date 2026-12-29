@@ -203,8 +203,7 @@ describe('DmController', () => {
     const alice = await withMessages('Alice');
     const bob = await withMessages('Bob');
     await dm(alice, bob);
-    expect(bob.getLastInboundCohort()).toEqual([alice]);
-    expect(alice.getLastOutboundCohort()).toEqual([bob]);
+    expect((await bob.whoToAnswer(false)).here).toEqual([alice]);
   });
 
   it('an unattuned recipient drops the dm frame (reception gate)', async () => {

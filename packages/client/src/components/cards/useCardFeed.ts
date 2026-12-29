@@ -76,7 +76,7 @@ export const CARD_LABEL: Readonly<Record<CardId, string>> = {
 
 /** A payload a source keeps current: one answer, replaced whole (`which`, the notifications). */
 function isAnswer(payload: CardPayload | undefined): payload is Extract<CardPayload, { answer: unknown }> {
-  return payload !== undefined && "answer" in payload;
+  return payload?.kind === "which" || payload?.kind === "notifications";
 }
 
 /**

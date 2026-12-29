@@ -654,6 +654,7 @@ export class EmploymentApi {
    * them word of it. Left out, nobody is told (an account that is closing).
    * Returns the organizations vacated.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
   public static vacate(actor: Stuff, awayDays: number | null = null): Promise<string[]> {
     return logic().vacate(actor, awayDays);
   }

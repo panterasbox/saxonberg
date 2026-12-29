@@ -126,19 +126,6 @@ export interface Comms {
   whoToAnswer(one: boolean): Promise<Addressees>;
 
   /**
-   * Most-recent cohort in the world this update's operator addressed.
-   * `null` until the operator has sent.
-   */
-  getLastOutboundCohort(): readonly Stuff[] | null;
-
-  /**
-   * Most-recent cohort that addressed this update's operator. For a
-   * 1:1 inbound this is `[sender]`; for a multi-party DM it's
-   * `[sender, ...siblings]` so a reply-all has every party.
-   */
-  getLastInboundCohort(): readonly Stuff[] | null;
-
-  /**
    * Stamp this update's inbound cohort. Called by the sending comms
    * update on each recipient's comms update after `tell` composes the
    * frames.
@@ -327,15 +314,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * the proxy-receiver constraint.
      */
     private _lastInboundDmCohort: Party[] | null = null;
-    private _lastOutboundDmCohort: Stuff[] | null = null;
-
-    getLastInboundCohort(): readonly Stuff[] | null {
-      return this._lastInboundDmCohort?.map((p) => p.who) ?? null;
-    }
-
-    getLastOutboundCohort(): readonly Stuff[] | null {
-      return this._lastOutboundDmCohort;
-    }
 
     recordInboundCohort(cohort: readonly Stuff[]): void {
       this._lastInboundDmCohort = cohort.map((who) => ({ who, identity: who.getIdentityPath() }));
@@ -575,7 +553,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         }
       }
 
-      this._lastOutboundDmCohort = [...targets];
       this.spendOnLine();
       const recipients: Recipient[] = [...targets, ...away.map((a) => a.identity)];
       await this.fileMessage(recipients, Mml.flatten(stamped.body), shown, recipients.map(identityOf));

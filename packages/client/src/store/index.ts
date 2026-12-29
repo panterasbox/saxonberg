@@ -237,18 +237,6 @@ export interface StuffMetadata {
 }
 
 /**
- * One frame as the cockpit's tabbed terminal stores it. `id` is
- * the server's `MessageFrame.id`; `topic` is the raw dotted-path
- * string the wire carries; `body` is the rendered MML body the
- * Terminal pipes through `MmlRenderer`; `sigil` is the optional
- * echo-paired prompt sigil for command-echo frames (only set on
- * `shell.diagnostic` deliveries).
- *
- * Sigils are held alongside the body, NOT concatenated in — the
- * Terminal renderer is responsible for prefix-concatenation at
- * render time so topic-keyed rendering decisions see a clean body.
- */
-/**
  * A line that popped up, and what a click on it opens (the inbox build): what
  * its frame says it is about, or the conversation it is in.
  */
@@ -260,6 +248,18 @@ export interface ToastLine {
   direct?: true;
 }
 
+/**
+ * One frame as the cockpit's tabbed terminal stores it. `id` is
+ * the server's `MessageFrame.id`; `topic` is the raw dotted-path
+ * string the wire carries; `body` is the rendered MML body the
+ * Terminal pipes through `MmlRenderer`; `sigil` is the optional
+ * echo-paired prompt sigil for command-echo frames (only set on
+ * `shell.diagnostic` deliveries).
+ *
+ * Sigils are held alongside the body, NOT concatenated in — the
+ * Terminal renderer is responsible for prefix-concatenation at
+ * render time so topic-keyed rendering decisions see a clean body.
+ */
 export interface Frame {
   id: string;
   topic: string;

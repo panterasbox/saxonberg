@@ -355,10 +355,10 @@ describe('⭐ a command that broke leaves its details with the person it broke f
 
   it('one reference: on what they are told, on the log line and on the diagnostic; the detail is not theirs to read', async () => {
     const asked = vi.spyOn(DiagnosticApi, 'shownToReader').mockResolvedValue(false);
-    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/world/somebody/Thing'));
+    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/test/somebody/Thing'));
     const ref = refOf();
     expect(ref).toMatch(/^[2-9A-HJKMNP-Z]{4}$/);
-    expect(asked).toHaveBeenCalledWith({ path: '/world/somebody/Thing' });
+    expect(asked).toHaveBeenCalledWith({ path: '/test/somebody/Thing' });
     expect(said(giver)).toContain(`Something went wrong there. Reference ${ref}. (`);
     expect(giver.sessionLog().map((l) => `${l.level} ${l.category}: ${l.said}`)).toEqual([`error command: Reference ${ref}.`]);
     // ⭐ The log's line is kept, not printed beside it: they are told once.
@@ -369,8 +369,8 @@ describe('⭐ a command that broke leaves its details with the person it broke f
 
   it('whoever `errors` would show it to reads what went wrong under it', async () => {
     vi.spyOn(DiagnosticApi, 'shownToReader').mockResolvedValue(true);
-    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/world/somebody/Thing'));
-    expect(giver.sessionLog()[0]!.said).toBe(`Reference ${refOf()}.\n/world/somebody/Thing: late-secret`);
+    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/test/somebody/Thing'));
+    expect(giver.sessionLog()[0]!.said).toBe(`Reference ${refOf()}.\n/test/somebody/Thing: late-secret`);
   });
 
   it('a refusal is no break: no reference, no line', async () => {

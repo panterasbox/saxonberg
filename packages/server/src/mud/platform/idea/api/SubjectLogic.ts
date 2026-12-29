@@ -510,7 +510,6 @@ export class SubjectLogic extends ApiLogic {
 // Helpers (module-private, off-class, not part of the public surface).
 // ---------------------------------------------------------------------------
 
-/** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
 /** Does `avatar`, when they never chose, follow the subject at `path`? One that is gone says yes, as it always did. */
 async function followedByDefault(avatar: Avatar, path: string): Promise<boolean> {
   // Chosen: nobody asks the subject.
@@ -588,6 +587,7 @@ async function readsNow(who: string, path: string): Promise<boolean> {
   return body !== null && (await AccessApi.mayReadAs(body, path));
 }
 
+/** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
 async function requireCatalogue(): Promise<SubjectCatalogue> {
   return StuffApi.singleton<SubjectCatalogue>(CATALOGUE_PATH);
 }

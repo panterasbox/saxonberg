@@ -1,5 +1,5 @@
 /**
- * The inbox (forums W3, D8, G8, G10; the inbox build, W1) — what
+ * The inbox (forums W3, D8, G8, G10; the inbox build) — what
  * `SocialLogic` files, skips, coalesces, words, marks and prunes, over the
  * kept transport's in-memory fake and the shipped `news` and reason rows.
  *

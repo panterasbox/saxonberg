@@ -49,6 +49,8 @@ import {
 } from '../lib/diagnostics/DiagnosticChannel';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = '/platform/idea/api/diagnostics';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -132,8 +134,9 @@ export class DiagnosticApi {
   /**
    * ⭐ Would `errors` show the person acting a runtime diagnostic at `path`? The
    * listing's own rule, asked of one that has just happened: what the log of
-   * whoever ran a broken command may say of it.
+   * whoever ran a broken command may say of it. The dispatcher alone asks.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CommandLogic#CommandLogic'))
   public static async shownToReader(row: { path: string | null; channel?: string }): Promise<boolean> {
     return logic().shownToReader(row);
   }

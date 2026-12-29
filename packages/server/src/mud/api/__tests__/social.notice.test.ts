@@ -2,7 +2,7 @@
  * ⭐ Who may file news (the inbox build, D6; the P23/P29 fence): the five
  * checks of `SocialApi.notice`, each refusing. Driven through the DECORATED
  * Api, called as each caller by a frame that names it, which is what the
- * Api face reads (plan W0, proof 1: an Api face can name its caller).
+ * Api face reads.
  *
  *   1. a module calls: never an eval, a script, a controller, or nobody;
  *   2. a pack shipped the kind: a row somebody saved at a path they hold is

@@ -341,10 +341,10 @@ export const SocialNotificationsPanel: React.FC<
     </Field>
   );
 
-  /** One of the groups that are no people: a row for each thing, how it reaches you, and whether your inbox gets it too. */
   // A word two things share is refused, so either one's control says its path.
   const all = [...(state?.reach?.game ?? []), ...(state?.reach?.apps ?? []), ...(state?.reach?.feeds ?? [])];
   const wordFor = (t: ReachSetting): string => (all.filter((o) => o.name === t.name).length > 1 ? t.path : t.name);
+  /** One of the groups that are no people: a row for each thing, how it reaches you, and whether your inbox gets it too. */
   const reachGroup = (name: string, things: readonly ReachSetting[] | undefined, forwards = false): React.ReactElement | null =>
     things === undefined || things.length === 0 ? null : (
       <section data-testid={`reach-${name}`}>

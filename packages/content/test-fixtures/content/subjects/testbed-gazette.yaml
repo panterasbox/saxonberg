@@ -1,4 +1,4 @@
-# A feed for the inbox drive (the inbox build, W3): read-only, so `notify`
+# A feed for the inbox drive (the inbox build): read-only, so `notify`
 # lists it among whoever follows it. ⚠ TEST-ONLY.
 path: /world/testbed/feeds/testbed-gazette
 name: Testbed Gazette

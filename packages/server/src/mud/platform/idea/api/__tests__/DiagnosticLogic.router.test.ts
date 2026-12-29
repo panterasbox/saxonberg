@@ -17,6 +17,8 @@ import { MudlogApi } from '../../../../api/mudlog';
 import { StuffApi } from '../../../../api/stuff';
 import { ParcelApi } from '../../../../api/parcel';
 import { AccessApi } from '../../../../api/access';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { ModuleApi } from '../../../../api/module';
 import { TestHarnessApi } from '../../../../api/test-harness';
 import Avatar from '../../../agent/PrimaryAvatar';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
@@ -73,7 +75,7 @@ describe('the diagnostic router', () => {
   it('an author channel → the author, as before', async () => {
     const alice = makeAvatar('alice');
     vi.spyOn(ProvenanceApi, 'authorOf').mockResolvedValue(alice.getTemplatePath());
-    await fire({ channel: 'zone.lounge', path: '/world/lounge/x' });
+    await fire({ channel: 'zone.lounge', path: '/test/lounge/x' });
     expect(pushed).toEqual(['/platform/agent/Avatar/alice']);
   });
 });
@@ -91,12 +93,18 @@ describe('⭐ the push reaches whoever it names (the inbox build, D17: the route
 describe('⭐ shownToReader — the listing\'s own rule, of one that just happened (the inbox build, D18)', () => {
   it('is yours under an extent you hold, a pack\'s when you maintain it, and nobody else\'s', async () => {
     const reader = makeAvatar('reader');
-    vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/world/mine']);
+    class Dispatcher {}
+    ModuleApi._stampForTest(Dispatcher, '/platform/idea/api/CommandLogic#CommandLogic');
+    vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/test/mine']);
     vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue(null as never);
-    const ask = (row: { path: string | null; channel?: string }) => TestHarnessApi.actAs(reader, () => DiagnosticApi.shownToReader(row));
-    expect(await ask({ path: '/world/mine/recipes/x', channel: 'content-error' })).toBe(true);
-    expect(await ask({ path: '/world/mineral/x' })).toBe(false);
+    const ask = (row: { path: string | null; channel?: string }) => TestHarnessApi.actAs(reader, () =>
+      ExecutionContextApi.run(null, new Dispatcher(), 'reportFailure', undefined, async () => DiagnosticApi.shownToReader(row)),
+    );
+    expect(await ask({ path: '/test/mine/recipes/x', channel: 'content-error' })).toBe(true);
+    expect(await ask({ path: '/test/mineral/x' })).toBe(false);
     expect(await ask({ path: '/platform/idea/cmd/shell/CatController' })).toBe(false);
     expect(await ask({ path: null })).toBe(false);
+    // Nobody but the dispatcher asks it of anybody.
+    await expect(TestHarnessApi.actAs(reader, async () => DiagnosticApi.shownToReader({ path: null }))).rejects.toThrow(/denied/i);
   });
 });

@@ -151,8 +151,9 @@ interface CalendarFollowSlice {
 
 const TOPIC = 'session.notice';
 
-/** Told this soon after it came (real ms), an entry is on time. */
-const ON_TIME_MS = 60_000;
+/** Told this soon after it came, an entry is on time: each on the clock it is kept by. */
+const ON_TIME_GAME_S = 5 * 60;
+const ON_TIME_REAL_MS = 60_000;
 
 export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
@@ -329,14 +330,14 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       const nowMs = WorldClockApi.wallNowMs();
       const come = this.dueCalendarEntries(nowS)
         .map((e) => new CalendarEntry(e))
-        .map((e) => ({ entry: e.firedAt(nowS), lateMs: WorldClockApi.toRealSeconds(nowS - (e.getWhenGameS() ?? nowS)) * 1000 }));
+        .map((e) => ({ entry: e.firedAt(nowS), prompt: nowS - (e.getWhenGameS() ?? nowS) <= ON_TIME_GAME_S }));
       const reminders = this.nextReminders()
         .filter((r) => r.dueMs <= nowMs)
-        .map((r) => ({ entry: r.entry, lateMs: nowMs - r.dueMs }));
+        .map((r) => ({ entry: r.entry, prompt: nowMs - r.dueMs <= ON_TIME_REAL_MS }));
       if (come.length === 0 && reminders.length === 0) return;
       const here = this.canShowCalendar(keeper);
-      for (const { entry, lateMs } of [...come, ...reminders]) {
-        const onTime = here && lateMs <= ON_TIME_MS;
+      for (const { entry, prompt } of [...come, ...reminders]) {
+        const onTime = here && prompt;
         const kept = !onTime && this.missedCalendarEntry(entry);
         // Nobody to show it to, and nobody kept it: it is owed.
         if (!here && !kept) continue;

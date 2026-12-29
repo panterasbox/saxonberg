@@ -1112,13 +1112,10 @@ export default abstract class Avatar extends AvatarBase {
    * state; default loadout (currently the AetherImplant) is
    * installed in `onCreate`. Both run before `enter` fires.
    *
-   * **One call per session-start, not per connection.** When a second
-   * Interactive multiplexes onto an already-playing Avatar,
-   * `ConnectionApi.transfer` adds it to the avatar's `interactives`
-   * set directly — `enter` is NOT re-invoked. The two unguarded
-   * idempotency-sensitive steps here (welcome scene, PlayerLoggedIn
-   * emit) would double-fire if a caller did re-invoke; treat the
-   * method as session-start-only.
+   * **One call for every connection that takes this body**, a second window
+   * or a reconnect included. `markSessionStarted` tells a session's start from
+   * the rest, and what a second connection is told is what is new since the
+   * last (`arrivalToldAtMs`).
    */
   /**
    * ⭐ Session-start ceremony, as the sequence it is.

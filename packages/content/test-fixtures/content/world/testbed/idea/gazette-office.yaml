@@ -1,4 +1,4 @@
-# The testbed's own masthead (the inbox build, W6): a publisher that is none of
+# The testbed's own masthead (the inbox build): a publisher that is none of
 # the Compact's executive, so the sign-in screen refuses it. Whoever holds its
 # ground appoints its editor. ⚠ TEST-ONLY.
 class: /platform/idea/Organization
