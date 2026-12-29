@@ -1381,6 +1381,11 @@ Each of the first nine has a test that is red on the code before it.
 - **D242 — NOT done: a line from afar with no body id for a veiled author.** Three things read the id a channel's line carries: `contacts ignore` drops the line by it (`ContactsMixin.ignoresSpeakerOf`, off the payload alone for a channel, so a hood would be a way round being ignored), and the phone keeps a line's speaker only when it has one (`App.tsx`), which is what offers *Look*, *Report* and *Moderate* on it (`LinePressMenu`). messaging.md says what a hood does not hide. With the owner.
 - **D243 — two comments say what the code does (audit 1's list, item 9, and *Pay*).** `EmploymentLogic.ROSTER`'s, and `house payroll`'s: somebody no longer on the roster is paid what they are still owed.
 
+  Run on these (2026-12-29): tsc clean (server, client, Rodney); the tests beside each change 7,138 green; residence 62 and trade-drilling
+  95 green; test-fixtures 300 of 301 on a loaded box, the one (`general-store-standup`, its
+  first test) green alone, 8 of 8; `platform-smoke` 10/10 on a fresh
+  database; 65 gates that read what moved, by name, green, one ceiling down (`api-gates` 1516 to 1515).
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
