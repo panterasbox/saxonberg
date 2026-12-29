@@ -2289,8 +2289,7 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     const state = await PlayerApi.estateStateOf(owner);
     return state === "active" ? null : `the account is frozen — its holder is ${state}`;
   }
-  const live = StuffApi.findByTemplatePath(owner);
-  if (live && MixinApi.isBusiness(live) && live.isClosed()) {
+  if (StuffApi.findByIdentityPath(owner).some((s) => MixinApi.isBusiness(s) && s.isClosed())) {
     return "the house is closed — its keeper is away";
   }
   return null;
@@ -2300,8 +2299,8 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
 function isAnotherPersons(payer: Stuff, accountId: string): boolean {
   const owner = partyOf(accountId);
   if (!owner || owner === payer.getIdentityPath()) return false;
-  const live = StuffApi.findByTemplatePath(owner);
-  return !(live && MixinApi.isBusiness(live));
+  // ⚠ A person may be in two bodies at once (a circle), and two hands may share a row.
+  return !StuffApi.findByIdentityPath(owner).some((s) => MixinApi.isBusiness(s));
 }
 
 /**

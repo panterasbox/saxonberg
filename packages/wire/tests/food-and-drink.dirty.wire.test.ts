@@ -1326,6 +1326,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
   it('step 26 [player] · the same stew as a meal and as bites: equally full', async () => {
     const [slow, quick] = [await person('slow', CAFE), await person('quick', CAFE)];
     for (const s of [slow, quick]) {
+      // One weight: a heavier body has more room for the same bowl.
+      await ev(`((x) => { x.setMass(x.getMass().constructor.of(70, 'kg')); return true; })(${byId(await idOf(s))})`, groundOf.get(s));
       expectOk(await founder.cmd(`testharness pool ${s.handle} satiation 40`));
       expectOk(await founder.cmd(`testharness pool ${s.handle} hydration 40`));
     }
