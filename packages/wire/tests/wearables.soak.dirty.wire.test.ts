@@ -38,6 +38,7 @@ import {
   fundedAccount,
   hand,
   measure,
+  nourish,
   nourishCast,
   plain,
   uniqueHandle,
@@ -117,20 +118,45 @@ async function dressing(s: Session, text: string): Promise<string> {
 }
 /** A pair of a human size, on the feet, in place of what is there: its id. */
 async function shod(s: Session, row: string, size: string): Promise<string> {
-  const said = plain(await s.prose(`testharness garment ${row} ${size}`)).replace(/&quot;/g, '"');
-  const id = /"id":"([^"]+)"/.exec(said)?.[1];
+  // A body just signed in may still be hearing its welcome: read on to the garment's own line.
+  const ID = /"id":"([^"]+)"/;
+  let said = plain(await s.prose(`testharness garment ${row} ${size}`)).replace(/&quot;/g, '"');
+  for (let i = 0; i < 5 && !ID.test(said); i++) said += plain(await s.listen(1_000).catch(() => '')).replace(/&quot;/g, '"');
+  const id = ID.exec(said)?.[1];
   if (!id) throw new Error(`testharness garment said ${said}`);
   // Taking a pair off takes the hands a while: wait it out, or `wear` meets a busy pair of them.
   if ((await s.query('me:i:shoes:worn', { fields: ['displayName'] }).catch(() => [])).length > 0) await dressing(s, 'remove me:i:shoes:worn');
   await dressing(s, `wear #${id}`);
   return id;
 }
+/** A coil in hand, whatever the last leading left there. */
+async function coil(s: Session): Promise<void> {
+  if ((await s.query('me:i:coil', { fields: ['displayName'] }).catch(() => [])).length === 0) await hand(s, ROPE);
+}
+/** ⚠ #438: `untie rope` leaves the rope on the beast, and with no coil in hand there is no `untie` to say. */
+async function unrope(s: Session): Promise<void> {
+  await coil(s);
+  expectOk(await s.cmd('untie mare:i:rope'));
+  // The held end and the spare coil stay in the hands, and tying wants one free: tomorrow's rope is a fresh one.
+  for (let i = 0; i < 4 && (await s.query('me:i:rope', { fields: ['displayName'] }).catch(() => [])).length > 0; i++) await s.cmd('drop rope');
+}
 /** Up and down between two places, `laps` crossings of 4 m. What was said comes back. */
 async function walk(s: Session, there: string, back: string, laps: number): Promise<string> {
   await s.drainProse();
-  for (let i = 0; i < laps; i++) expectOk(await s.cmd(`walk ${i % 2 === 0 ? there : back}`));
+  for (let i = 0; i < laps; i++) {
+    const way = i % 2 === 0 ? there : back;
+    const r = await s.cmd(`walk ${way}`);
+    if (r.status !== 'ok') throw new Error(`${s.handle}, crossing ${i + 1} of ${laps}, walk ${way}: ${squash(await r.said())} ${JSON.stringify(r.notes)}`);
+  }
   return squash(await s.listen(500, { sinceDrain: true }));
 }
+/**
+ * How far the centaur walks between drinks. A body of half a tonne empties the same water bar a person has some eight
+ * times as fast: 13 to 37 % of it in thirty crossings, and the bar in under an hour and a half.
+ * ⚠ And a thirst kills in minutes, not in its 61 hours: `Vitals.progressAffliction` counts the dehydration record's
+ * `elapsed` in milliseconds and `Metabolic.reconcileCascade` reads it as seconds. Nobody here is meant to be thirsty.
+ */
+const DRINK_EVERY = 30;
 const reserve = (body: string, key: string): Promise<number> => ev<number>(`((b) => b.hasReserve('${key}') ? b.getReserve('${key}').current.rawValue() : null)(${body})`);
 const itself = async (s: Session): Promise<string> => String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
 
@@ -211,7 +237,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       }
       expect(squash(await s.prose('look mare'))).toMatch(/She is shod all round\./);
       for (const way of ['west', 'west', 'west']) expectOk(await s.cmd(`walk ${way}`));
-      expectOk(await s.cmd('untie rope'));
+      await unrope(s);
     });
     keeper = await Session.open(wrist, { startLocation: COBBLER });
     open.push(keeper);
@@ -230,6 +256,7 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
   // span: 30 game days, some 480 crossings of 4 m a day between the three of them.
   it('thirty days of it', async () => {
     for (let day = 1; day <= MONTH; day++) {
+      const began = Date.now();
       await advanceToHour(9);
       for (const beast of [MARE, FARRIER]) await nourishCast(beast);
       await keeper.cmd('wake');
@@ -239,13 +266,25 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
         w.reckoned += ((await ev<number>(`${byId(w.id)}.rateNow()`)) - 1) * 86_400;
       }
       const [, , said] = await Promise.all([
-        at(bare, LANE, (s) => walk(s, 'east', 'west', 270)),
-        at(booted, DRIVE, (s) => walk(s, 'west', 'east', 60)),
+        at(bare, LANE, async (s) => {
+          // Breakfast: a night signed out leaves a body at 15 % of its food and water (`sleep.nightFloorPct`).
+          await nourish(s);
+          return walk(s, 'east', 'west', 270);
+        }),
+        at(booted, DRIVE, async (s) => {
+          await nourish(s);
+          return walk(s, 'west', 'east', 60);
+        }),
         at(centaur, DRIVE, async (s) => {
           await s.cmd('stand');
-          expectOk(await s.cmd('tie rope to mare'));
-          const heard = await walk(s, 'west', 'east', 170);
-          expectOk(await s.cmd('untie rope'));
+          await coil(s);
+          expectOk(await s.cmd('tie coil to mare'));
+          let heard = '';
+          for (let gone = 0; gone < 170; gone += DRINK_EVERY) {
+            await nourish(s);
+            heard += ` ${await walk(s, 'west', 'east', Math.min(DRINK_EVERY, 170 - gone))}`;
+          }
+          await unrope(s);
           return heard;
         }),
       ]);
@@ -259,9 +298,9 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
       ]);
       if (sole <= 0) month.brokenOn ??= day;
       month.horn.push(horn);
-      if (day % 5 === 0) console.log(`day ${day}: hard since ${month.hardOn}, sole ${sole.toFixed(3)}, horn ${horn.toFixed(1)}`);
+      console.log(`day ${day}: hard since ${month.hardOn}, sole ${sole.toFixed(3)}, horn ${horn.toFixed(1)} (${((Date.now() - began) / 1000).toFixed(0)} s)`);
     }
-  }, 14_400_000);
+  }, 25_200_000);
 
   it('S1: thirty kilometres of earth leave a sole as hard as leather, and half as many do not', () => {
     console.log(`S1: hard on day ${month.hardOn}`);
@@ -315,7 +354,12 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
     // Time off the feet is lived by whoever is in the world.
     const s = await Session.open(bare, { startLocation: COBBLER });
     open.push(s);
-    await advanceWorldClock(`${MONTH} days`);
+    // A day a jump, and a line for each: thirty at once say nothing for as long as they take (#406, #421).
+    for (let day = 1; day <= MONTH; day++) {
+      const began = Date.now();
+      await advanceWorldClock('1 day');
+      console.log(`S1: day ${day} off the feet (${((Date.now() - began) / 1000).toFixed(0)} s)`);
+    }
     await s.cmd('wake');
     const after = await reserve(byId(await itself(s)), 'callus');
     console.log(`S1: callus ${before.toFixed(0)} → ${after.toFixed(0)}`);
@@ -330,5 +374,5 @@ suite('⭐⭐ S1, S3, S4, S5 — a month on the feet and on the wrist', () => {
         await x.cmd('testharness weather-unpin');
       });
     }
-  }, 3_600_000);
+  }, 10_800_000);
 });
