@@ -21,6 +21,14 @@ the phone's list, feeds and the session log — set with one verb and told on on
 6. **The estate notice is a line at the top of the sign-in screen**, not kept in the inbox. (G2)
 7. **Lapsed-run and lost-seat messages come from whoever posted the run, or the business.** (G3)
 
+**Ruled during the build (2026-12-28):**
+
+8. **A private guild's bill: its author is told anyway**, away or not, still a member or not. The line gives the bill's
+   number and what happened to it, and nothing else (no title, text, name or tally). Replaces W0's answer 5.
+9. **Commerce Act 2.2, a house with no single proprietor** (several owners, or an office): the unpaid-wage message goes to
+   **whoever runs the house**, the people who can already manage its money and staff, by the authority that ships. A named
+   proprietor is told as planned.
+
 Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 

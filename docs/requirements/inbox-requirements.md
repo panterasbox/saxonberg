@@ -372,6 +372,9 @@ channel. Notifications make no sound in the room; only an alarm rings, as now.
 - Nobody follows `verdicts` or `floor-results` until they join. A channel its holder turns read-only keeps its followers
   (owner, 2026-12-28).
 - A `broadcast` missed while the phone can't take it is kept as a notification (owner, 2026-12-28).
+- A private guild's bill: its author is told its number and what happened to it, even away or no longer a member (owner,
+  2026-12-28).
+- An unpaid wage at a house with no single proprietor is told to whoever runs the house (owner, 2026-12-28).
 - `verdicts` and `floor-results` are read-only when they ship. Every other channel stays open.
 
 ### Costs and who may
