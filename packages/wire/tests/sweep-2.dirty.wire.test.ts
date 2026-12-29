@@ -357,7 +357,8 @@ describe('sweep 2 — the foundation, driven', () => {
   it('#373 [staged] — a place that will not stand: they are in, told so, and its keeper has the fault', async () => {
     const lost = uniqueHandle('s2-lost');
     const s = await Session.open(lost, { startLocation: CABIN });
-    expect(squash(s.arrival())).toContain(
+    // The last line of an entry, so it is read from the whole of it (`arrival()` stops at the first quiet).
+    expect(squash(s.entered())).toContain(
       'Something is wrong with the cabin. Whoever keeps it has been told.',
     );
     expect((await say(s, 'look')).r.status).toBe('ok');
