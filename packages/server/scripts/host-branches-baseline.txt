@@ -44,6 +44,7 @@ packages/server/src/mud/lib/expanse/Moving.ts 1
 packages/server/src/mud/lib/fire/Burner.ts 18
 packages/server/src/mud/lib/fire/Heated.ts 1
 packages/server/src/mud/lib/ground/Floor.ts 1
+packages/server/src/mud/lib/ground/Footing.ts 5
 packages/server/src/mud/lib/husbandry/Producing.ts 7
 packages/server/src/mud/lib/husbandry/Soil.ts 10
 packages/server/src/mud/lib/instrument/Sampled.ts 1
@@ -83,6 +84,7 @@ packages/server/src/mud/lib/retail/ConsignmentShelf.ts 1
 packages/server/src/mud/lib/shell/Environment.ts 1
 packages/server/src/mud/lib/shell/Workspace.ts 1
 packages/server/src/mud/lib/sleep/SleepRegulation.ts 2
+packages/server/src/mud/lib/slot/Attired.ts 2
 packages/server/src/mud/lib/slot/Carrying.ts 2
 packages/server/src/mud/lib/slot/Drivable.ts 1
 packages/server/src/mud/lib/slot/Postured.ts 1
