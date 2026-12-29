@@ -19,6 +19,8 @@ import type { ChattelOwner } from "../lib/chattel/ChattelRecord";
 import type { Stuff } from "../lib/stuff/Stuff";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = "/platform/idea/api/chattel";
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -57,7 +59,8 @@ export class ChattelApi {
     return logic().release(chattelId);
   }
 
-  /** Read who owns what again from the `chattel` rows: the wipe took them. */
+  /** Read who owns what again from the `chattel` rows: the wipe took them, and the wipe alone asks. */
+  @CallSecurity(SecurityPolicies.FromModule('/api/record#RecordApi'))
   public static async rebuildIndex(): Promise<void> {
     return logic().rebuildIndex();
   }

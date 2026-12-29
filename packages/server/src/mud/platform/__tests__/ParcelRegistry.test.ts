@@ -1452,3 +1452,31 @@ describe("ParcelRegistry — the tracked extents (sweep-2 K14)", () => {
     expect(await ParcelApi.extentsOwnedBy(DUNCAN)).toEqual(["/b"]);
   });
 });
+
+describe("a title written while the rows are read again (sweep-2 D235)", () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  it("⭐⭐ a grant and a lease survive the re-read, and a plot retired then stays retired", async () => {
+    const owner: ParcelOwner = { kind: "group", path: "/test/groups/town" };
+    for (const extent of ["/world/a", "/world/b"]) seedParcel({ extent, owner });
+    await boot();
+    const rows = await ParcelRecord.findAll();
+    let read = (_rows: ParcelRecord[]): void => undefined;
+    vi.spyOn(ParcelRecord, "findAll").mockImplementationOnce(() => new Promise((r) => { read = r as never; }) as never);
+    const reread = ParcelApi.rebuildCoverageIndex();
+    await new Promise((r) => setImmediate(r));
+    await ParcelApi.grant({ extent: "/world/c", holder: owner });
+    await ParcelApi.grantUse("/world/a", "/platform/agent/Avatar/iris", null);
+    await ParcelApi.retire("/world/b");
+    read(rows);
+    await reread;
+    expect(await ParcelApi.ownerOf("/world/c/room")).toEqual(owner);
+    expect(await ParcelApi.hasUseGrant("/world/a", "/platform/agent/Avatar/iris")).toBe(true);
+    expect((await ParcelApi.heldUnitOf("/platform/agent/Avatar/iris"))?.getExtent()).toBe("/world/a");
+    expect(await ParcelApi.coveringParcelOf("/world/b")).toBeNull();
+  });
+});

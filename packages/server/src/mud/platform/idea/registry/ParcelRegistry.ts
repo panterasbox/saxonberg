@@ -189,6 +189,11 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    */
   private coverage = new PathTrie<ParcelRecord>();
 
+  /** The extents written since the re-read under way began, or null: none is ({@link rebuildIndex}). */
+  private since: Set<string> | null = null;
+  /** How many re-reads are under way: they share {@link since}. */
+  private rereads = 0;
+
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.rebuildIndex();
   }
@@ -656,7 +661,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // bought lot stayed indexed under the subdivision's holder, so
     // `AccessApi.heldExtents` never saw it) — after the save, so a tracker
     // rebuilding meanwhile reads the row it is told about.
-    this.keep(extent, record);
+    this.reindex(extent, record);
     return record;
   }
 
@@ -838,7 +843,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     await record.save();
     // Keep AFTER the write, so a re-cite of an already-covered row moves
     // its reach key too (it went stale here before sweep-2 K14).
-    this.keep(extent, record);
+    this.reindex(extent, record);
     return record;
   }
 
@@ -979,7 +984,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       expiresAt,
     });
     await record.save();
-    this.keep(extent, record);
+    this.reindex(extent, record);
     return true;
   }
 
@@ -995,7 +1000,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.grants = record.grants.filter((g) => g.holder !== holder);
     if (record.grants.length === before) return false;
     await record.save();
-    this.keep(extent, record);
+    this.reindex(extent, record);
     await this.leaveCircleAt(extent, holder);
     return true;
   }
@@ -1012,6 +1017,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     if (!record) return false;
     record.keyway = keyway;
     await record.save();
+    this.reindex(extent, record);
     return true;
   }
 
@@ -1087,6 +1093,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       this.coverage.remove(extent, stale);
     }
     TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
+    this.written(extent);
     // Its leases ended with it.
     for (const holder of holders) await this.leaveCircleAt(extent, holder);
   }
@@ -1137,8 +1144,14 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     return this.coverage.exact(extent)[0] ?? ParcelRecord.findByExtent(extent);
   }
 
+  /** `extent` was just written: what a re-read under way brings back for it is older. */
+  private written(extent: string): void {
+    this.since?.add(extent);
+  }
+
   /** Ensure `extent` maps to exactly `record` in the trie (identity-keyed:
-   *  drop any stale handle at that extent first). */
+   *  drop any stale handle at that extent first) — after each write, since a
+   *  re-read may have put another handle there while it was saved. */
   private reindex(extent: string, record: ParcelRecord): void {
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);
@@ -1147,6 +1160,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // The tracked extents move with the trie, always: they are written by the
     // same acts, so there is no second lifecycle.
     this.keep(extent, record);
+    this.written(extent);
   }
 
   /** Write `extent`'s keys from its row (the act already saved it). */
@@ -1276,19 +1290,30 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    */
   private async rebuildIndex(): Promise<void> {
     // Read first: with the trie emptied before it, every path was nobody's while
-    // the rows came back.
-    const rows = await ParcelRecord.findAll();
-    this.coverage.clear();
-    const seen = new Set<string>();
-    for (const record of rows) {
-      const extent = record.getExtent();
-      if (extent.length === 0) continue;
-      this.coverage.insert(extent, record);
-      this.keep(extent, record);
-      seen.add(extent);
+    // the rows came back. ⭐ And what was written meanwhile stands (sweep-2 D235):
+    // the rows read may not have it, and its ground would be nobody's until a
+    // restart.
+    const since = (this.since ??= new Set<string>());
+    this.rereads += 1;
+    try {
+      const rows = await ParcelRecord.findAll();
+      const written = [...since].map((extent) => [extent, this.coverage.exact(extent)[0]] as const);
+      this.coverage.clear();
+      const seen = new Set<string>();
+      for (const record of rows) {
+        const extent = record.getExtent();
+        if (extent.length === 0 || since.has(extent)) continue;
+        this.coverage.insert(extent, record);
+        this.keep(extent, record);
+        seen.add(extent);
+      }
+      for (const [extent, record] of written) if (record !== undefined) this.coverage.insert(extent, record);
+      await TrackedApi.ready(ParcelRegistry.EXTENTS);
+      const vanished = [...TrackedApi.members(ParcelRegistry.EXTENTS)].filter((e) => !seen.has(e) && !since.has(e));
+      for (const extent of vanished) TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
+    } finally {
+      this.rereads -= 1;
+      if (this.rereads === 0) this.since = null;
     }
-    await TrackedApi.ready(ParcelRegistry.EXTENTS);
-    const vanished = [...TrackedApi.members(ParcelRegistry.EXTENTS)].filter((e) => !seen.has(e));
-    for (const extent of vanished) TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
   }
 }

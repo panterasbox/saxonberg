@@ -59,6 +59,10 @@ export default class ChattelRegistry extends ChattelRegistryBase {
   /** The ids whose title is bound — never transferable (aether-devices D10). */
   private boundIds = new Set<string>();
 
+  /** The ids written since the re-read under way began, or null: none is ({@link rebuildIndex}). */
+  private since: Set<string> | null = null;
+  /** How many re-reads are under way: they share {@link since}. */
+  private rereads = 0;
 
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.rebuildIndex();
@@ -95,9 +99,13 @@ export default class ChattelRegistry extends ChattelRegistryBase {
   ): Promise<void> {
     const prior = this.index.get(chattelId) ?? null;
     await this.upsert(chattelId, owner, bound);
-    if (bound) this.boundIds.add(chattelId);
+    if (bound) {
+      this.boundIds.add(chattelId);
+      this.written(chattelId);
+    }
     await this.appendEvent(prior ? "transfer" : "mint", chattelId, prior, owner);
     this.index.set(chattelId, owner);
+    this.written(chattelId);
   }
 
   /** Re-stamp title to a new owner — auditable (a `transfer` event). */
@@ -111,6 +119,7 @@ export default class ChattelRegistry extends ChattelRegistryBase {
     await this.upsert(chattelId, newOwner);
     await this.appendEvent("transfer", chattelId, prior, newOwner, basis);
     this.index.set(chattelId, newOwner);
+    this.written(chattelId);
   }
 
   /**
@@ -125,6 +134,7 @@ export default class ChattelRegistry extends ChattelRegistryBase {
     await this.appendEvent("released", chattelId, prior, null);
     this.index.delete(chattelId);
     this.boundIds.delete(chattelId);
+    this.written(chattelId);
   }
 
   /** Read the index again from the `chattel` rows (after the wipe). */
@@ -194,16 +204,35 @@ export default class ChattelRegistry extends ChattelRegistryBase {
     return actor instanceof Stuff ? actor.getIdentityPath() ?? "" : "";
   }
 
+  /** `chattelId`'s title was just written: what a re-read under way brings back for it is older. */
+  private written(chattelId: string): void {
+    this.since?.add(chattelId);
+  }
+
   private async rebuildIndex(): Promise<void> {
-    // Read first: emptied before it, everything was nobody's while the rows came back.
-    const rows = await ChattelRecord.findAll();
-    this.index.clear();
-    this.boundIds.clear();
-    for (const record of rows) {
-      const id = record.getChattelId();
-      const owner = record.getOwner();
-      if (id.length > 0 && owner) this.index.set(id, owner);
-      if (id.length > 0 && record.isBound()) this.boundIds.add(id);
+    // Read first: emptied before it, everything was nobody's while the rows came
+    // back. ⭐ And what was written meanwhile stands (sweep-2 D235): the rows read
+    // may not have it, and its good would be nobody's until a restart.
+    const since = (this.since ??= new Set<string>());
+    this.rereads += 1;
+    try {
+      const rows = await ChattelRecord.findAll();
+      const owned = [...since].map((id) => [id, this.index.get(id)] as const);
+      const bound = [...since].filter((id) => this.boundIds.has(id));
+      this.index.clear();
+      this.boundIds.clear();
+      for (const record of rows) {
+        const id = record.getChattelId();
+        const owner = record.getOwner();
+        if (id.length === 0 || since.has(id)) continue;
+        if (owner) this.index.set(id, owner);
+        if (record.isBound()) this.boundIds.add(id);
+      }
+      for (const [id, owner] of owned) if (owner !== undefined) this.index.set(id, owner);
+      for (const id of bound) this.boundIds.add(id);
+    } finally {
+      this.rereads -= 1;
+      if (this.rereads === 0) this.since = null;
     }
   }
 }
