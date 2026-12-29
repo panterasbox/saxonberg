@@ -138,9 +138,13 @@ test('the bar is two rows, and the glance-line holds three', async ({
     // feed a row.
     await expect(page.getByTestId('status-bar')).toHaveCount(0);
 
-    // ⚠ And no notification bell, by any name.
-    const barText = (await page.getByTestId('mobile-bar').textContent()) ?? '';
-    expect(barText).not.toMatch(/notification|unread/i);
+    // ⭐ The bell ends row one, big enough for a finger, and shows no number
+    // to somebody nothing has reached.
+    const bell = page.getByTestId('mobile-facts-row').getByTestId('bell');
+    const bellBox = await bell.boundingBox();
+    expect(bellBox!.width).toBeGreaterThanOrEqual(44);
+    expect(bellBox!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('bell-count')).toHaveCount(0);
 
     // ⭐ Two rows means two rows: the glance row sits BELOW the facts
     // row, not beside it. Only a real layout can answer this.

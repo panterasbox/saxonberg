@@ -16,6 +16,7 @@
  */
 
 import { Mml } from '../../api/mml';
+import type { NoticeOpens } from '@saxonberg/types';
 
 /** Which list an entry is in: what the game told you, or what your apps did. */
 export type NoticeList = 'inbox' | 'phone';
@@ -57,6 +58,8 @@ export interface NoticeRecord {
   thread?: string;
   /** The first words of the line it is about. */
   excerpt?: string;
+  /** What opens the thing it is about, run by its reader; absent when reading it is all there is. */
+  opens?: NoticeOpens;
   /** Real milliseconds: filed, or (a thread) last stamped. */
   at: number;
   /** Real milliseconds: marked read. */

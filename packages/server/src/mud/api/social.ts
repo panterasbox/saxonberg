@@ -33,7 +33,7 @@ import type {
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
-import type { PresenceStatus, RosterRow } from "@saxonberg/types";
+import type { PresenceStatus, ReachSetting, ReachSettings, RosterRow } from "@saxonberg/types";
 import {
   SocialLogic,
   type NoticeSpec,
@@ -42,8 +42,6 @@ import {
   type NotificationSpec,
   type PhoneReadAnswer,
   type ReachAnswer,
-  type ReachSetting,
-  type ReachSettings,
 } from "../platform/idea/api/SocialLogic";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";

@@ -32,7 +32,9 @@
 # `--anon` sender never reaches the record. `place` is the path the entry is
 # about (or `dm:<sender>`). `thread` is a followed thread, one unread entry
 # per thread, at its own key: a second post stamps `at` instead of filing
-# again. `at` and `readAt` are real milliseconds. Each list keeps its last
+# again. `opens` is what clicking it runs, as its reader (`court case 12`), and
+# the channel or post that is, when it is one; a phone entry's is its app row's
+# `runs`. `at` and `readAt` are real milliseconds. Each list keeps its last
 # 500; a read entry older than 30 days drops (forums G10). Goes with the
 # accounts at the nightly reset.
 title: Notice
@@ -54,6 +56,7 @@ fields:
   via: { type: string }
   thread: { type: string }
   excerpt: { type: string }
+  opens: { type: map }
   at: { type: number, required: true }
   readAt: { type: number }
   wipedWithAccounts: { type: boolean }

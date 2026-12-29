@@ -320,7 +320,7 @@ describe('#10 — a bill\'s author is told, and a private body says only the num
   };
 
   it('a body anybody may read says who and why', async () => {
-    expect(await tell('public')).toEqual({ kind: '/platform/news/bills', ...vetoed, place: ASSEMBLY });
+    expect(await tell('public')).toEqual({ kind: '/platform/news/bills', ...vetoed, place: ASSEMBLY, opens: { runs: `bill 4 --in ${ASSEMBLY}` } });
   });
 
   it('⭐ a private one hands over the number alone: what is filed names no body, member or reason (B9)', async () => {

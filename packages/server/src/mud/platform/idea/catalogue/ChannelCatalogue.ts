@@ -938,6 +938,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         anonymous: how.anonymous,
         place,
         excerpt: text,
+        opens: { runs: `chat history ${place}`, channel: place },
         keep,
       });
     };

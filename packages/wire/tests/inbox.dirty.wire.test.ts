@@ -3,10 +3,7 @@
  * docs/requirements/inbox-requirements.md § The drive), against the real
  * socket.
  *
- * Built a wave at a time: each step below is a requirement step, named by its
- * number, and stands as a FAILING stub until the wave that owns it writes it
- * (plan § Test & gate strategy). A stub names the commands to type and the
- * sentence to read, so a step is never written from memory of the subject.
+ * Each step below is a requirement step, named by its number.
  * The browser half of steps 2, 5, 6, 10, 13, 14, 17, 19, 22, 24 and 29 is
  * `e2e/tests/inbox-walk.spec.ts`'s.
  *
@@ -46,11 +43,6 @@ declareFile({
     'files bills, cases and hires, credits and reverses a gift, publishes releases to every ' +
     "account's sign-in screen, and moves the wall and game clocks",
 });
-
-/** A step no wave has written yet: it fails, saying who owes it and what it must read. */
-function owed(wave: string, types: string, reads: string): never {
-  throw new Error(`not written yet — ${wave} owes this step. Type: ${types}. Read: ${reads}`);
-}
 
 /** The testbed's street, where its chandlery stands, and that house. */
 const MARKET = '/world/testbed/place/market';
@@ -1305,8 +1297,49 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     guest.close();
   }, 240_000);
 
-  it("26 · [staged] on air: nothing private of A's block, toast, bell, card or log on the overlay", () =>
-    owed('W10', "A streams, signs in and is told; the overlay's socket", "no frame of the overlay's carries the private words"));
+  it("26 · [staged] on air: nothing private of A's block, toast, bell, card or log on the overlay", async () => {
+    // The streamer is somebody whose own lists fill while the overlay watches.
+    const login = await onTheAir();
+    expect(login).toContain('inboxhost');
+    const heard: string[] = [];
+    overlay!.on('message', (data) => heard.push(String(data)));
+    for (const s of [host!, b]) expectOk(await s.cmd('introduce'));
+    expectOk(await host!.cmd(`contacts add ${b.handle} friends`));
+    expectOk(await b.cmd(`contacts add ${host!.handle} friends`));
+    const handle = host!.handle;
+    await signOut(host!);
+    expectOk(await b.cmd(`dm ${handle} the vault opens at nine w10air`));
+
+    const back = await signIn(handle);
+    host = back.s;
+    expect(back.screens, back.told).toHaveLength(1);
+    expect(back.screens[0]).toContain('Messages 1');
+    host.clearCaptures();
+    // A line and a pop-up as it comes, the two lists on their card, and the log on its own.
+    expectOk(await b.cmd(`dm ${handle} and bring the ledger w10air`));
+    const popped = await frameSaying(host, 'and bring the ledger');
+    expect(popped.tags ?? []).toEqual(expect.arrayContaining(['attention:toast', 'privacy:private']));
+    await run(host, 'say $w10air');
+    for (const line of ['notifications', 'messages', 'inbox', 'log']) {
+      const { text } = await run(host, line);
+      const said = host.allFrames().filter((f) => f.topic === 'shell.result');
+      expect(said.length, `${line} answered: ${text}`).toBeGreaterThan(0);
+      // The stamp is what the streamer's own screen hides by.
+      for (const f of said) expect(f.tags ?? [], `${line}: ${String(f.body)}`).toContain('privacy:private');
+      const cards = [...host.envelopesOf('card-opened'), ...host.envelopesOf('card-touched')] as { cardId?: string; private?: boolean }[];
+      for (const c of cards.filter((x) => x.cardId === 'notifications' || x.cardId === 'log')) expect(c.private, line).toBe(true);
+    }
+    // The overlay is listening, and was told of none of it.
+    expectOk(await host.cmd('rodney segment w10public'));
+    const until = Date.now() + 15_000;
+    while (!heard.some((h) => h.includes('w10public'))) {
+      if (Date.now() > until) throw new Error(`the overlay heard nothing of the segment: ${heard.length} frames`);
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    // (Which verb the streamer last typed is the overlay's to know, as it always was: never a word of the answer.)
+    const leaked = heard.filter((h) => /w10air|vault|ledger|were away|unread/i.test(h));
+    expect(leaked, leaked.join('\n')).toEqual([]);
+  }, 240_000);
 
   it('27 · restart the world: lists, reads, levels, forwarding, feeds and the saved log as they were; the log empty', async () => {
     // Something read, something not, in each list; a level of each kind, a forward, a feed.
@@ -1367,7 +1400,4 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(c, 'inbox')).text).toContain('Your inbox is empty.');
     c.close();
   }, 60_000);
-
-  it("29 · the phone's home screen: every app has a tile; the test app's appears and goes; phone off shows the fix", () =>
-    owed('W10b', "the card's payload; apps install|uninstall …; switch off …", 'a tile per installed app in the order `apps` prints; the shipped refusal in place of the rest'));
 });

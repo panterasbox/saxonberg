@@ -42,11 +42,15 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
     return null;
   }
 
-  protected async list(context: CommandContext): Promise<void> {
+  /** Print the list; what was printed, or `null` when it could not be read. */
+  protected async list(context: CommandContext): Promise<Mml | null> {
     const line = this.lineFor(context);
-    if (line === null) return;
+    if (line === null) return null;
     const read = await line.notifications(this.appOn(line));
-    if (!read.ok) return this.refuse(context, read);
+    if (!read.ok) {
+      this.refuse(context, read);
+      return null;
+    }
     if (read.entries.length === 0) return this.say(context, Mml.compose`You have no ${this.noun.many}.`);
     const now = Date.now();
     const unread = read.entries.filter((e) => e.isUnread()).length;
@@ -56,7 +60,7 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
       Mml.compose`${String(i + 1)} ${e.isUnread() ? '●' : ' '} ${heads[i]!.padEnd(widest.length)}${GAP}${this.words(e)}`.toString(),
     );
     const title = `${this.noun.many.charAt(0).toUpperCase()}${this.noun.many.slice(1)}`;
-    this.say(context, Mml.compose`\n${title} — ${String(unread)} unread\n${Mml.fromMarkup(lines.join('\n'))}\n`);
+    return this.say(context, Mml.compose`\n${title} — ${String(unread)} unread\n${Mml.fromMarkup(lines.join('\n'))}\n`);
   }
 
   protected async read(which: string | undefined, context: CommandContext): Promise<void> {
@@ -69,13 +73,18 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
     const { entry, marked } = answer;
     if (entry !== null) {
       const who = GrammarApi.cap(entry.getSender() ?? line.nameOf(entry.getApp() ?? ''));
-      return this.say(context, Mml.compose`${who}, ${entry.age(Date.now())} ago: ${entry.line()}`);
+      this.say(context, Mml.compose`${who}, ${entry.age(Date.now())} ago: ${entry.line()}`);
+      return;
     }
-    if (marked === 0) return this.say(context, Mml.compose`You have no unread ${this.noun.many}.`);
+    if (marked === 0) {
+      this.say(context, Mml.compose`You have no unread ${this.noun.many}.`);
+      return;
+    }
     this.say(context, Mml.compose`You mark ${String(marked)} ${marked === 1 ? this.noun.one : this.noun.many} read.`);
   }
 
-  private say(context: CommandContext, body: Mml): void {
-    MessageApi.scene(context.commandGiver).topic('shell.result').toSelf(body).send();
+  private say(context: CommandContext, body: Mml): Mml {
+    MessageApi.scene(context.commandGiver).topic('shell.result').tags([MessageApi.Tags.Privacy.Private]).toSelf(body).send();
+    return body;
   }
 }

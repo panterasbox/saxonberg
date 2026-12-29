@@ -600,6 +600,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
             from: sender,
             place: `dm:${sender}`,
             excerpt: text,
+            opens: { runs: "messages" },
           });
         }
       }
@@ -709,6 +710,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       if (this._notedAetherWord !== null && word !== this._notedAetherWord) {
         const subject = (this as unknown as Stuff).getIdentityPath();
         if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+        SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, this as unknown as Stuff);
       }
       this._notedAetherWord = word;
     }
@@ -796,6 +798,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       ScheduleApi.schedule(0, () => {
         this.scheduleFlushIfMovable();
         this.noteAetherWord();
+        // Another carrier may show the line now, whatever the word is.
+        SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, this as unknown as Stuff);
       });
     }
 

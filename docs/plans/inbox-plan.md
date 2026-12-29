@@ -884,7 +884,18 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   nothing; a line below the level is kept and not delivered; `to:` from an ungated caller reaches only the giver.
 - **Commit:** `feat(log): a person's session log — kept, levelled, saved; a broken command leaves a reference`
 
-### W10 — The client · 12 h · D13, D25
+### W10 — The client · 12 h · D13, D25 · ✅ done
+- ⭐ **Note.** One card for both lists, `which`'s shape and born pinned, so live from the open; its source is `NotificationsSource`. The waiting
+  section is poked where hires and cases are saved, with nobody named: whom it waits on is asked at the read. **What opens an entry is the
+  producer's word**, as `WaitingOn.runs` already was: `notice` gains `opens` (a command line, and the channel or post it is), and the live line's
+  frame carries it, which is how a toast opens its subject. A phone entry's is its app row's `runs`. A private guild's bill carries none (B9).
+  A channel opens in Chat mode and a post in Post mode; one click sends its commands as lines of one string, named together by the status bar and
+  the phone's sheet. ⭐ **The visual pass changed the design once:** below a card column's width, and in Chat, Post and Govern, a card is a
+  chip, so the bell's card hangs over the stage there, and covers a phone's screen. **Dm:** a conversation is written to by `@<id>` while the
+  roster shows exactly one person by that name, by name once it does not, and by `#<stuffId>` only for a stranger; what you say to somebody away
+  joins their conversation. `sessionLog`'s lines were taking the sigil the next echo was owed (one topic); the client asks for the echo's own
+  payload now. A control whose word two things share says the path (`ReachSetting.path`). Two client-* tests W9's move had broken are mended.
+  ⚠ For **W11**: a row click on a message runs `messages` after `notifications read <#>`, as the Messages row says, so a message is printed twice.
 - **Do:** the bell (top bar; mobile top row, full screen); the `notifications` card with two tabs, every row a
   command; the `log` card filtered by level; `SocialNotificationsPanel` grown to five groups, each control previewing
   its command; read-only channels (mark, no composer); toasts that open their subject; on-air hiding; the log's color.
@@ -1101,3 +1112,6 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   (5 skipped, as shipped) · `standing-make-play.dirty` 23/23 · `moderation-go-live.dirty` 23/24, with 19 and 24 as W8b rewrote them; its step 12
   types a bare `wave`, which has been no emote since the sigil reversal, and this branch touches neither. `failure-model` 10/10, on the inbox
   drive's world.
+- **2026-12-29, W10 + W10b** (`inbox.dirty`, a fresh world, port 2033): **25, 26, 27** and **29** pass, so no step is a stub any more. The walk,
+  `e2e/tests/inbox-walk.spec.ts`, 3/3 on a fresh world: steps 1, 2, 5, 6, 10, 10a, 13, 14, 17, 19, 22, 24, 26 and 29 by clicks, and the bell on a phone.
+  The whole `inbox.dirty` has not run since; it is W11's.

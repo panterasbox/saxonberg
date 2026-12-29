@@ -31,6 +31,9 @@ export interface FrameFilterContext {
   alwaysAggregate: boolean;
 }
 
+/** The server's word on a line of a feed its reader keeps quiet. */
+const CHANNEL_ONLY = "attention:channel-only";
+
 /** The facets and mutes a filter names, a view's merged with its own. */
 export function resolveFilter(
   filter: TerminalFilter,
@@ -57,7 +60,10 @@ export function framesFor(
   return frames.filter((f) => {
     // ⭐ What the player typed answers in every view (owner, after the forums walk).
     if (f.typed === true) return true;
-    if (tag && !(f.tags?.includes(tag) || f.channelId === channel)) return false;
+    const ofChannel = tag !== null && (f.tags?.includes(tag) || f.channelId === channel);
+    if (tag && !ofChannel) return false;
+    // ⭐ A feed kept quiet is only in its channel (the inbox build).
+    if (!ofChannel && f.tags?.includes(CHANNEL_ONLY)) return false;
     const d = ctx.describe(f.topic);
     if (
       !facetFilterPasses(facets, {

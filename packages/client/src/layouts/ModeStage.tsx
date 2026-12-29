@@ -38,7 +38,7 @@ import { CardBody } from "../components/cards/CardBodies";
 import { RadialOverlay } from "../components/cards/RadialOverlay";
 import { CARD_LABEL } from "../components/cards/useCardFeed";
 import { DockOmitsChannel, TerminalCardBody } from "../components/cards/TerminalCardBody";
-import type { CardState } from "../store/cardFeedSlice";
+import { arrivedFor, type CardState } from "../store/cardFeedSlice";
 import type { ConsoleTab, WatchTarget } from "@saxonberg/types";
 import { ALL_VIEW } from "@saxonberg/types";
 import { setActiveTab } from "../store/consoleActions";
@@ -60,10 +60,26 @@ import { Tip } from "../components/tooltip/Tip";
 import { controlDoc } from "../components/doc/docs";
 
 const Stage = styled.div`
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
   min-width: 0;
+`;
+
+/** ⭐ The bell's card, over a stage that has no column to show it in: it hangs from the bell. */
+const OverStage = styled.div`
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 20;
+  width: min(28rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: ${tokens.space.sm};
+  & > article {
+    box-shadow: 0 8px 28px ${tokens.color.shadow};
+  }
 `;
 
 /**
@@ -372,12 +388,43 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   const navigator =
     config.panel === "navigator" ? placeable.find((c) => c.cardId === "map" && !c.closed) : undefined;
   const panelOpen = panelWanted && config.panel !== null && (config.panel !== "navigator" || navigator !== undefined);
+  /*
+   * ⭐ The bell's card is put in front of whoever rang it. Where a card column
+   * stands it is there, brought into view; where none does (a narrow window, a
+   * page, a maximized card) a chip would be no answer, so it hangs over the
+   * stage until it is closed or something else is pressed.
+   */
+  const asked = useStore((s) => s.sheetAsked);
+  const askForSheet = useStore((s) => s.askForSheet);
+  const [rung, setRung] = React.useState<string | null>(null);
+  const hasColumn = config.body === undefined && units >= 1 && full === undefined;
+  React.useEffect(() => {
+    if (asked === null) return;
+    const card = arrivedFor(asked, cards);
+    if (card === undefined) return;
+    askForSheet(null);
+    setRung(card.instanceId);
+    document.querySelector(`[data-card-key="${card.key}"]`)?.scrollIntoView?.({ block: "nearest" });
+  }, [asked, askForSheet, cards]);
+  const over = rung !== null && !hasColumn ? placeable.find((c) => c.instanceId === rung) : undefined;
+  const overRef = React.useRef<HTMLDivElement>(null);
+  const hanging = over !== undefined;
+  React.useEffect(() => {
+    if (!hanging) return;
+    const escape = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") setRung(null);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [hanging]);
+
   const exclude = React.useMemo(() => {
     const ids = new Set<string>();
     if (primary) ids.add(primary.instanceId);
     if (panelOpen && navigator) ids.add(navigator.instanceId);
+    if (over) ids.add(over.instanceId);
     return ids;
-  }, [primary, panelOpen, navigator]);
+  }, [primary, panelOpen, navigator, over]);
 
   // ⭐ The primary's view is the console's active view, so the view
   // editor edits what the terminal shows.
@@ -527,7 +574,13 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
     );
 
   return (
-    <Stage data-testid="mode-stage" data-panel-open={panelOpen ? "true" : "false"}>
+    <Stage
+      data-testid="mode-stage"
+      data-panel-open={panelOpen ? "true" : "false"}
+      onMouseDown={(e) => {
+        if (hanging && overRef.current?.contains(e.target as Node) !== true) setRung(null);
+      }}
+    >
       {panelOpen ? (
         <Panel data-testid="mode-panel" $list={config.panel === "channels" || config.panel === "boards"}>
           <PanelHead>
@@ -669,6 +722,11 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
           />
         </>
       )}
+      {over ? (
+        <OverStage ref={overRef} data-testid="over-stage">
+          {renderCard(over)}
+        </OverStage>
+      ) : null}
       <RadialOverlay onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
     </Stage>
   );

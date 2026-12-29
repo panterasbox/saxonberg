@@ -1124,6 +1124,7 @@ async function noticeWrite(
   const text = Mml.flatten(stamped.body);
   const facts = { who: fromWords, where: placeWords };
   const told = new Set<string>([sender, ...(opts.alreadyNamed ?? [])]);
+  const opens = { runs: `forum read ${entry._id ?? ''}`, post: entry._id ?? '' };
   for (const who of stamped.mentions) {
     if (told.has(who)) continue;
     told.add(who);
@@ -1134,6 +1135,7 @@ async function noticeWrite(
       from: sender,
       place,
       excerpt: text,
+      opens,
     });
   }
   if (opts.parent === null || opts.alreadyNamed !== undefined) return;
@@ -1147,6 +1149,7 @@ async function noticeWrite(
       from: sender,
       place,
       excerpt: text,
+      opens,
     });
   }
   if (subject === null) return;
@@ -1164,6 +1167,7 @@ async function noticeWrite(
       from: sender,
       place,
       thread: entry.getThread(),
+      opens,
     });
   }
 }

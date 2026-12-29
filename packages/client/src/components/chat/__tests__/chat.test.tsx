@@ -10,7 +10,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ForumSubjectRecord } from "@saxonberg/types";
+import type { ForumSubjectRecord, RosterRow } from "@saxonberg/types";
 import { websocketClient } from "../../../services/websocket";
 import { useStore, type Frame } from "../../../store";
 import { ChannelList } from "../ChannelList";
@@ -23,7 +23,9 @@ import {
   groupChannels,
   lastReadChannel,
   POST_CHANNELS,
+  sendCommandFor,
   unreadOf,
+  type ChatPlace,
 } from "../chatView";
 import { keptLineFor } from "../../editor/kept";
 
@@ -160,7 +162,7 @@ describe("the channel list (requirements § The screen, § Names)", () => {
     useStore.setState({ frames: [mine, dm] });
     const convos = directConversations([mine, dm], "s-me");
     expect(convos).toHaveLength(1);
-    expect(convos[0]!.place).toEqual({ kind: "dm", key: "s-remy", name: "Remy", send: "dm #s-remy" });
+    expect(convos[0]!.place).toEqual({ kind: "dm", key: "s-remy", name: "Remy" });
     const onPlace = vi.fn();
     render(<ChannelList subjects={SUBJECTS} place={null} onPlace={onPlace} />);
     expect(screen.getByText("Direct messages")).toBeTruthy();
@@ -319,9 +321,46 @@ describe("the composer (drive 20; D20)", () => {
     expect(screen.getByTestId("members-empty").textContent).toBe("No one here.");
   });
 
-  it("a direct conversation sends `dm #<id>`", async () => {
+  it("⭐ a person is written to by who they are while they are on, and by name once they have signed out", () => {
+    const remy: ChatPlace = { kind: "dm", key: "s-remy", name: "Remy Vale" };
+    const row = (over: Partial<RosterRow>): RosterRow => ({ handle: "r", header: "Remy Vale", address: "@r1", recognized: true, ...over });
+    expect(sendCommandFor(remy, [row({})])).toBe("dm @r1");
+    expect(sendCommandFor(remy, [])).toBe('dm "Remy Vale"');
+    // Two by one name: only the body the line came from says which.
+    expect(sendCommandFor(remy, [row({}), row({ handle: "r2", address: "@r2" })])).toBe("dm #s-remy");
+    // A stranger is a description, and a description is nobody's name.
+    expect(sendCommandFor({ kind: "dm", key: "s-x", name: "a weaver" }, [])).toBe("dm #s-x");
+    expect(sendCommandFor({ kind: "dm", key: "~h", name: "~h", send: "chat ~h" }, [])).toBe("chat ~h");
+  });
+
+  it("⭐ what you say to somebody signed out stays in their conversation", () => {
+    const at = (id: string, body: string, own: boolean, t: number): Frame => ({
+      id, topic: "speech.comms", body, timestamp: T0 + t, tags: [own ? "audience:actor" : "audience:target"],
+    });
+    const theirs = at("1", `<player stuff-id="s-remy">Remy</player> → you: <msg>hi</msg>`, false, 1);
+    const mine = at("2", `<player stuff-id="s-me">Me</player> → Remy: <msg>gone?</msg>`, true, 2);
+    const stranger = at("3", `<player stuff-id="s-me">Me</player> → Wren: <msg>hello</msg>`, true, 3);
+    const convos = directConversations([theirs, mine, stranger], "s-me");
+    expect(convos.map((c) => [c.place.name, c.lines.map((f) => f.id)])).toEqual([["Wren", ["3"]], ["Remy", ["1", "2"]]]);
+  });
+
+  it("⭐ a read-only channel says so and has no box, except for its holder", async () => {
+    const feed = subject("/compact/court/verdicts", { followed: true, readOnly: true });
+    render(<ChannelList subjects={[feed]} place={null} onPlace={() => undefined} />);
+    expect(screen.getByTestId("read-only").textContent).toBe("read-only");
+    useStore.setState({ chatView: { place: { kind: "channel", path: feed.path }, dmReadAt: {}, since: 0 } });
+    const page = render(<ChatPage subjects={[feed]} onSend={() => undefined} onPreview={() => undefined} />);
+    expect(page.container.textContent).not.toContain("Message #verdicts");
+    page.unmount();
+    await act(async () => {
+      render(<ChatPage subjects={[{ ...feed, held: true }]} onSend={() => undefined} onPreview={() => undefined} />);
+    });
+    expect(screen.getByTestId("chat-page").textContent).toContain("Message #verdicts");
+  });
+
+  it("a direct conversation sends `dm` with the message on fields", async () => {
     const sent = vi.spyOn(websocketClient, "sendCommandForOutcome").mockResolvedValue({ status: "ok", notes: [] } as never);
-    useStore.setState({ chatView: { place: { kind: "dm", key: "s-remy", name: "Remy", send: "dm #s-remy" }, dmReadAt: {}, since: 0 } });
+    useStore.setState({ chatView: { place: { kind: "dm", key: "s-remy", name: "Remy" }, dmReadAt: {}, since: 0 } });
     await act(async () => {
       render(<ChatPage subjects={SUBJECTS} onSend={() => undefined} onPreview={() => undefined} />);
     });
@@ -332,7 +371,7 @@ describe("the composer (drive 20; D20)", () => {
     await act(async () => {
       editorOf().editor!.commands.keyboardShortcut("Enter");
     });
-    expect(sent).toHaveBeenCalledWith("dm #s-remy", { fields: { message: "hi" } });
+    expect(sent).toHaveBeenCalledWith("dm Remy", { fields: { message: "hi" } });
     expect(useStore.getState().chatView.dmReadAt["s-remy"]).toBeGreaterThan(0);
   });
 });

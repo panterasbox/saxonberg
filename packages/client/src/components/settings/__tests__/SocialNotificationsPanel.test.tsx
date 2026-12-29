@@ -162,10 +162,37 @@ describe("SocialNotificationsPanel", () => {
     expect(onSendCommand).toHaveBeenCalledWith("notify");
   });
 
-  it("does not re-request when a projection is already cached", () => {
+  it("asks again at every open: what reaches you moves with no `notify` typed", () => {
     seed([rule({})]);
     const onSendCommand = vi.fn();
     renderPanel({ onSendCommand });
-    expect(onSendCommand).not.toHaveBeenCalled();
+    expect(onSendCommand).toHaveBeenCalledWith("notify");
+  });
+
+  it("⭐ shows the other four groups, each control its command", () => {
+    useStore.setState({
+      clientState: {
+        "social.rules": {
+          rules: [rule({})],
+          presenceFormat: "",
+          reach: {
+            game: [{ name: "bills", level: "toast" }, { name: "security", level: "toast", always: true }],
+            apps: [{ name: "messages", level: "toast", forwarded: true }],
+            feeds: [],
+            log: "warn",
+          },
+        },
+      },
+    });
+    const onCommandClick = vi.fn();
+    renderPanel({ onCommandClick });
+    expect(screen.queryByTestId("reach-Feeds")).toBeNull();
+    // Security is not yours to turn down, so it has no control.
+    expect(screen.getByTestId("reach-row-security").textContent).toContain("toast (always)");
+    expect(screen.queryByTestId("notify level security quiet")).toBeNull();
+    for (const command of ["notify level bills quiet", "notify level messages line", "notify forward messages off", "notify level log error"]) {
+      fireEvent.click(screen.getByTestId(command));
+      expect(onCommandClick).toHaveBeenLastCalledWith(command);
+    }
   });
 });

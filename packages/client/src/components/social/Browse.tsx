@@ -19,6 +19,7 @@
 
 import React from "react";
 import styled from "styled-components";
+import { ReadOnly } from "../chat/ChannelList";
 import type { ForumSubjectRecord } from "@saxonberg/types";
 import { tokens } from "../ui";
 import { Tip } from "../tooltip/Tip";
@@ -254,6 +255,7 @@ export function Browse({ kind, subjects, onOpen, onSend, onPreview }: BrowseProp
                   {nameOf(s.path)}
                 </Name>
                 <Path>{s.path}</Path>
+                {kind === "channel" && s.readOnly === true ? <ReadOnly data-testid="read-only">read-only</ReadOnly> : null}
                 <Tip
                   tip={controlDoc(
                     word,

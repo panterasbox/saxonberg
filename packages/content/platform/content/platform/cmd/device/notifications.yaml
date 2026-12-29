@@ -4,6 +4,7 @@
 # answer, never this view's.
 verbs: [notifications]
 category: device
+opens_card: notifications
 controller: /platform/idea/cmd/device/notifications/NotificationsListController
 description: "What your apps told you, newest first, unread marked"
 help: |

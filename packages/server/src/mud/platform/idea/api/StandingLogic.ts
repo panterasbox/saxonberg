@@ -594,6 +594,7 @@ async function tellAttached(fold: LedgerFold, userId: string, lines: readonly St
       money: moneyWords(gifts.reduce((sum, l) => sum + givenOf(l), 0)),
       platforms: listWords(platforms),
     },
+    opens: { runs: 'standing' },
   });
 }
 
@@ -611,6 +612,7 @@ async function tellReversed(fold: LedgerFold, line: StandingLine): Promise<void>
     kind: STANDING_NEWS,
     reason: 'standing-reversed',
     facts: { units: figureWords(weightedUnits(fold, line)), money: moneyWords(givenOf(line)) },
+    opens: { runs: 'standing' },
   });
 }
 

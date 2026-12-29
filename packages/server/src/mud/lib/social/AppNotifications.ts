@@ -95,7 +95,7 @@ export class AppNotifications {
     if (!own && !(root === PLATFORM && !reason.startsWith('/'))) {
       return wrong(`the reason '${reason}' is not under the app's own root`);
     }
-    if (runs !== undefined && (typeof runs !== 'string' || runs.trim() === '')) return wrong('runs must be a command line');
+    if (runs !== undefined && (typeof runs !== 'string' || runs.trim() === '' || /[\r\n]/.test(runs))) return wrong('runs must be a command line');
     return { key, reason, runs: runs ?? null, when: when === undefined ? null : (this.moment(when) ?? wrong('when is not a moment an app hears')) };
   }
 

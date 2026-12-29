@@ -1,5 +1,6 @@
 verbs: [log]
 category: shell
+opens_card: log
 # ⭐ Innate: afforded by `LogMixin`, on every body a person plays, a guest's too.
 controller: /platform/idea/cmd/shell/log/LogListController
 description: "What the game told you about its own workings since you signed in: a command that broke, a variable it did not know"

@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Pronouns } from '@saxonberg/types';
 import { Frame } from '../Frame';
 import { useStore } from '../../../store/index';
@@ -102,18 +102,27 @@ describe('Frame', () => {
     expect(screen.getByText(/Views/i)).toBeTruthy();
   });
 
-  /*
-   * ⚠ The bell in the reference art is NOT built, NOT hatched and NOT
-   * placeholdered — what belongs in a notification tray is whatever the
-   * receiver SAID they wanted, which wants `NotifyPolicy` read first. A
-   * stub would be an interface promising a model that does not exist,
-   * which is the failure this build exists to demonstrate against, one
-   * level up from a fake figure.
-   */
-  it('⚠ ships no notification-tray placeholder', () => {
-    render(<Frame />);
-    const bar = screen.getByTestId('top-bar');
-    expect(bar.textContent ?? '').not.toMatch(/notification|🔔/i);
+  it('⭐ the bell says how much is unread, nothing at zero, and runs `inbox`', () => {
+    const onCommandClick = vi.fn();
+    useStore.setState({ inbox: { unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 }, clientState: {} });
+    render(<Frame onCommandClick={onCommandClick} />);
+    expect(screen.getByTestId('bell')).toBeTruthy();
+    expect(screen.queryByTestId('bell-count')).toBeNull();
+    act(() => useStore.setState({ inbox: { unread: 3, mentions: 1, phone: 2, total: 5, alerts: 0 } }));
+    expect(screen.getByTestId('bell-count').textContent).toBe('5');
+    fireEvent.click(screen.getByTestId('bell'));
+    expect(onCommandClick).toHaveBeenCalledWith('inbox');
+  });
+
+  it('⭐ on the air the bell shows no number', () => {
+    useStore.setState({
+      inbox: { unread: 3, mentions: 1, phone: 2, total: 5, alerts: 0 },
+      clientState: { 'stream.state': { phase: 'live' } },
+    });
+    render(<Frame onCommandClick={() => {}} />);
+    expect(screen.queryByTestId('bell-count')).toBeNull();
+    expect(screen.getByTestId('top-bar').innerHTML).not.toMatch(/5 unread/);
+    useStore.setState({ clientState: {}, inbox: null });
   });
 
   it('threads the preview + click handlers into the shelf', () => {

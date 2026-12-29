@@ -21,5 +21,6 @@ export abstract class NotifyReachControllerBase extends NotifyControllerBase {
     const said = await CommandApi.wordReason(done.reason, done.facts);
     if (said === null) throw new Error(`notify: no reason row '${done.reason}'`);
     this.send(context, said.line);
+    await this.pushProjection(me.host);
   }
 }

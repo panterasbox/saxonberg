@@ -24,7 +24,8 @@ import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import { GrammarApi } from '../../../api/grammar';
 import { EventApi } from '../../../api/event';
 import { Events, type CourtVerdictEvent } from '../../../lib/events';
-import type { StreamCourtCase, StreamCourtDay } from '@saxonberg/types';
+import { SUBSCRIPTION_SOURCES, type StreamCourtCase, type StreamCourtDay } from '@saxonberg/types';
+import { SubscriptionApi } from '../../../api/subscription';
 import {
   ModerationApi,
   type CourtEntry,
@@ -619,6 +620,7 @@ export class CourtLogic extends ApiLogic {
         ...(facts.playerId !== null ? { allow: `${TemplatePathPrefixes.avatar}${facts.playerId}` } : {}),
       },
     });
+    this.waitingMoved();
     return new Case(filed.path, { ...data, n: filed.n });
   }
 
@@ -705,6 +707,12 @@ export class CourtLogic extends ApiLogic {
   /** File a case again at its number, in its court (inside the court's turn). */
   private async saveCase(c: Case): Promise<void> {
     await DocumentApi.fileKept(CASE_KIND, c.court, c.toData(), { folder: 'cases', n: c.n });
+    this.waitingMoved();
+  }
+
+  /** Whoever has their list open reads what waits on them again; what each may see is asked there. */
+  private waitingMoved(): void {
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, null);
   }
 
   /**
@@ -895,7 +903,7 @@ export class CourtLogic extends ApiLogic {
   private async tellAccused(c: Case, reason: string, facts: Readonly<Record<string, NoticeFact>>): Promise<void> {
     const key = c.respondentKey;
     if (!key.startsWith(ACCOUNT)) return this.tell(this.accusedBodies(c), reason, facts);
-    await SocialApi.notice(key.slice(ACCOUNT.length), { kind: NEWS_KIND, reason, facts });
+    await SocialApi.notice(key.slice(ACCOUNT.length), { kind: NEWS_KIND, reason, facts, opens: { runs: `court case ${c.n}` } });
   }
 
   /** The same, to the moderator who filed: their account's news. Automod and a seat no player holds hear nothing. */
@@ -904,7 +912,7 @@ export class CourtLogic extends ApiLogic {
     const account =
       PlayerApi.findAvatarByPlayerId(c.moderator)?.getUser() ?? (await User.find<User>({ playerIds: c.moderator }))[0];
     if (account?._id === undefined || account.anonymous) return;
-    await SocialApi.notice(String(account._id), { kind: NEWS_KIND, reason, facts });
+    await SocialApi.notice(String(account._id), { kind: NEWS_KIND, reason, facts, opens: { runs: `court case ${c.n}` } });
   }
 
   /** What a case filed on their hold asks of the accused. */

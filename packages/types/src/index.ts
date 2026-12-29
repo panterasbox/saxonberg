@@ -581,6 +581,8 @@ export interface SocialRulesState {
    * cache like `rules` — the setting store is the source of truth.
    */
   presenceFormat: string;
+  /** The other four groups `notify` lists: the game, your apps, your feeds, your log. */
+  reach: ReachSettings;
 }
 
 // ============================================================================
@@ -1306,7 +1308,11 @@ export type CardId =
   /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`). */
   | "illustration-set"
   /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
-  | "receipt";
+  | "receipt"
+  /** ⭐ What reached you: the inbox and your phone's screen, one card (the inbox build). */
+  | "notifications"
+  /** ⭐ Your log of this session (`log`). */
+  | "log";
 
 /** Every {@link CardId}. The server validates against this; the client picks from it. */
 export const CARD_IDS: readonly CardId[] = [
@@ -1328,6 +1334,8 @@ export const CARD_IDS: readonly CardId[] = [
   "illustration",
   "illustration-set",
   "receipt",
+  "notifications",
+  "log",
 ];
 
 /**
@@ -1535,12 +1543,135 @@ export type CardPayload =
   | { kind: 'illustrationSet'; set: IllustrationSet }
   /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
   | { kind: 'receipt'; receipt: ReceiptFrame }
+  /** ⭐ What reached you (the inbox build); kept current by `NotificationsSource` while live. */
+  | { kind: 'notifications'; answer: NotificationsAnswer }
+  /** ⭐ The lines `log` printed, as data. */
+  | { kind: 'log'; lines: LogCardLine[] }
   /**
    * ⭐ Where the `cms` card opens (cms D3): `cms <path>` held in one tree
    * opens and selects it; held in several, opens on a search for it. A bare
    * `cms` carries no target. Rides a `client`-source card.
    */
   | { kind: 'cmsTarget'; open?: CmsNodeRef; search?: string };
+
+/**
+ * ⭐ What opens the thing a notice is about: a command its reader runs as
+ * themselves, and, when it is a channel or a post, which one, so a client can
+ * show it in place instead of printing it.
+ */
+export interface NoticeOpens {
+  /** The command line: `court case 12`, `messages`, `chat history /compact/floor`. */
+  runs: string;
+  /** The channel it is, by path. */
+  channel?: string;
+  /** The post it is, by id. */
+  post?: string;
+}
+
+/** One entry of the inbox or of a screen, as the card shows it. */
+export interface NoticeRow {
+  /** Its number in its list, which is what `read` names it by. */
+  n: number;
+  /** The app that said it (*Messages*), on a phone entry. */
+  app?: string;
+  /** Its words, as MML, a message's sender first. */
+  text: string;
+  /** The first words of the line it is about. */
+  excerpt?: string;
+  /** Real milliseconds. */
+  at: number;
+  unread: boolean;
+  /** A security alert: it protects the account, and only its own number reads it. */
+  alert?: true;
+  /** The command that marks it read. */
+  reads: string;
+  /** What it is about; absent when reading it is all there is. */
+  opens?: NoticeOpens;
+}
+
+/** Something that waits on you until it is done, and the command that opens it. */
+export interface WaitingRow {
+  text: string;
+  runs: string;
+}
+
+/** ⭐ An app on a screen: what it is called, what of its is unread, and how it opens. */
+export interface AppTile {
+  name: string;
+  unread: number;
+  /** Its subscription is past its term. */
+  lapsed?: true;
+  /** The command that opens it, when its author named one. */
+  opens?: string;
+  /** Else what it gives you to type, and what each does. */
+  commands: { verb: string; description: string }[];
+}
+
+/**
+ * ⭐ A screen that shows apps: a plain description, whatever thing shows it.
+ * What the apps said, then the apps. `refusal` stands in place of everything
+ * else when nothing can show it now.
+ */
+export interface AppScreen {
+  /** What it is shown on (*Hollis Pal*); absent when nothing is looked at. */
+  heading?: string;
+  /** Why it cannot be read now, and the fix, as MML. */
+  refusal?: string;
+  entries: NoticeRow[];
+  /** The command that marks everything here read. */
+  readsAll: string;
+  apps: AppTile[];
+  /** The command that offers more apps. */
+  more: string;
+}
+
+/** ⭐ The `notifications` card's answer: the two lists, and which one was asked for. */
+export interface NotificationsAnswer {
+  shows: 'inbox' | 'phone';
+  inbox: { waiting: WaitingRow[]; entries: NoticeRow[]; readsAll: string };
+  phone: AppScreen;
+}
+
+/** What keeps a live `notifications` card current: which list was asked for last. */
+export interface NotificationsSubscriptionParams {
+  shows: 'inbox' | 'phone';
+}
+
+/** One line of your log as the card shows it. */
+export interface LogCardLine {
+  /** Real milliseconds. */
+  at: number;
+  level: LogLevel;
+  /** What said it (`shell`, `command`), when it says. */
+  category?: string;
+  /** Its words, as MML; a second line is its detail. */
+  text: string;
+}
+
+/** How something reaches you: a line and a pop-up, a line, or nothing until you look. */
+export type ReachLevel = 'toast' | 'line' | 'quiet';
+
+/** One thing that reaches you, as `notify` lists it. */
+export interface ReachSetting {
+  /** The word `notify level <name>` takes. */
+  name: string;
+  /** Where it lies, which names it when its word is another's too. */
+  path: string;
+  level: ReachLevel;
+  /** Its level is not yours to change (security). */
+  always?: boolean;
+  /** Its entries also go to your inbox. */
+  forwarded?: boolean;
+}
+
+/** Everything that reaches you but people, and how (`notify`). */
+export interface ReachSettings {
+  game: ReachSetting[];
+  apps: ReachSetting[];
+  feeds: ReachSetting[];
+  /** The lowest log level that prints; null for a body with no log. */
+  log: LogLevel | null;
+}
 
 /**
  * ⭐ One standing line opened as a receipt (`standing receipt <#line>`,
@@ -3514,6 +3645,8 @@ export const SUBSCRIPTION_SOURCES = {
   build: '/platform/idea/source/BuildSource',
   /** ⭐ Your inbox's counts — one change (key `inbox`) whenever a notice is filed or read. */
   inbox: '/platform/idea/source/InboxSource',
+  /** ⭐ The two lists themselves, for the card while it is open — one change (key `answer`). */
+  notifications: '/platform/idea/source/NotificationsSource',
 } as const;
 
 /**
@@ -3681,6 +3814,12 @@ export interface SubscriptionSources {
     params: WhichSubscriptionParams;
     snapshot: WhichAnswer;
     fields: WhichAnswer;
+  };
+  /** Change key: `answer`, always `replace` — the whole answer re-read. */
+  '/platform/idea/source/NotificationsSource': {
+    params: NotificationsSubscriptionParams;
+    snapshot: NotificationsAnswer;
+    fields: NotificationsAnswer;
   };
   /** Change key: the scope's word, always `replace` — the whole answer re-read. */
   '/platform/idea/source/FloorSource': {

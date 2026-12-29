@@ -2171,7 +2171,7 @@ export class FloorLogic extends ApiLogic {
       kind: NEWS_KIND,
       reason: notice.reason,
       facts: open ? notice.facts : { n: bill.n },
-      ...(open ? { place: body.getPath() } : {}),
+      ...(open ? { place: body.getPath(), opens: { runs: `bill ${bill.n} --in ${body.getPath()}` } } : {}),
     });
   }
 

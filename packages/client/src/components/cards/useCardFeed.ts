@@ -36,7 +36,7 @@ import type {
   SubscriptionDeltaEnvelope,
   CardId,
   StuffDetailRecord,
-  WhichAnswer,
+  CardPayload,
 } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { websocketClient } from "../../services/websocket";
@@ -70,7 +70,14 @@ export const CARD_LABEL: Readonly<Record<CardId, string>> = {
   illustration: "an image and its label",
   "illustration-set": "a set of images",
   receipt: "a receipt",
+  notifications: "your notifications",
+  log: "your log",
 };
+
+/** A payload a source keeps current: one answer, replaced whole (`which`, the notifications). */
+function isAnswer(payload: CardPayload | undefined): payload is Extract<CardPayload, { answer: unknown }> {
+  return payload !== undefined && "answer" in payload;
+}
 
 /**
  * Apply a wire `Change[]` batch to a live card's cached records.
@@ -213,8 +220,8 @@ export function useCardFeed(): void {
       const store = useStore.getState();
       const card = store.cards[env.subscriptionId];
       if (!card) return;
-      if (card.payload?.kind === "which") {
-        if (env.snapshot) store.setCardPayload(env.subscriptionId, { kind: "which", answer: env.snapshot as WhichAnswer });
+      if (isAnswer(card.payload)) {
+        if (env.snapshot) store.setCardPayload(env.subscriptionId, { kind: card.payload.kind, answer: env.snapshot } as CardPayload);
         return;
       }
       store.setCardRecords(env.subscriptionId, (env.snapshot ?? []) as CardRecord[]);
@@ -225,10 +232,10 @@ export function useCardFeed(): void {
       const store = useStore.getState();
       const card = store.cards[env.subscriptionId];
       if (!card) return;
-      if (card.payload?.kind === "which") {
-        // ⭐ The which source pushes the whole answer under one key (the which build).
+      if (isAnswer(card.payload)) {
+        // ⭐ Its source pushes the whole answer under one key.
         const change = (env.changes as Change[]).find((c) => c.key === "answer" && c.op === "replace");
-        if (change) store.setCardPayload(env.subscriptionId, { kind: "which", answer: change.fields as unknown as WhichAnswer });
+        if (change) store.setCardPayload(env.subscriptionId, { kind: card.payload.kind, answer: change.fields } as unknown as CardPayload);
       } else {
         store.setCardRecords(
           env.subscriptionId,

@@ -148,6 +148,7 @@ beforeEach(() => {
     b.topic = () => b;
     b.tags = (t: string[]) => ((at.tags = [...t]), b);
     b.toSelf = (line: Mml) => ((at.line = Mml.stripTags(line.toString())), b);
+    b.payload = () => b;
     b.send = () => void told.push(at);
     return b;
   }) as never);
@@ -343,6 +344,41 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     expect((await ava.inbox()).entries).toHaveLength(1);
     ava.app(MESSAGES)._forwardedSince = undefined;
     expect((await ava.inbox()).entries).toEqual([]);
+  });
+
+  it('⭐ the card: both lists, each row with what reads it and what opens it, and the apps (D26)', async () => {
+    vi.spyOn(EmploymentApi, 'waitingOn').mockResolvedValue([{ reason: 'hired', facts: {}, runs: 'house applications' }]);
+    const ava = await person('ava', [MESSAGES, NUDGE]);
+    ava.app(MESSAGES)._notifyLevel = 'quiet';
+    ava.app(MESSAGES)._forwardedSince = 0;
+    await hired();
+    const card = await asSelf(ava, () => ava.notificationsCard('phone'));
+    const row = { app: 'Messages', text: "Dave's Bar: You've been appointed.", unread: true, opens: { runs: 'messages' } };
+    expect(card.shows).toBe('phone');
+    expect(card.inbox).toMatchObject({
+      waiting: [{ text: "You've been appointed.", runs: 'house applications' }],
+      entries: [{ ...row, n: 1, reads: 'inbox read 1' }],
+      readsAll: 'inbox read all',
+    });
+    // Reached by nature, there is no screen to name; the apps stand in the order they were installed.
+    expect(card.phone.heading).toBeUndefined();
+    expect(card.phone.entries).toMatchObject([{ ...row, reads: 'notifications read 1' }]);
+    expect(card.phone.apps).toMatchObject([
+      { name: 'Messages', unread: 1 },
+      { name: 'Nudge', unread: 0, commands: [] },
+    ]);
+    expect(card.phone.apps[0]!.commands.map((c) => c.verb)).toEqual(expect.arrayContaining(['dm', 'messages']));
+    expect(card.phone.apps[1]).not.toHaveProperty('opens');
+    // ⭐ With nothing to show it, the reason and nothing else; the inbox still has what they sent there.
+    ava.reached = false;
+    REASONS['aether-none'] = { topic: 'shell.error', facts: { app: 'text' }, says: "{{ app }} can't reach your line." };
+    const dead = await asSelf(ava, () => ava.notificationsCard('phone'));
+    expect(dead.phone).toMatchObject({ refusal: "Notifications can't reach your line.", entries: [], apps: [] });
+    expect(dead.inbox.entries).toHaveLength(1);
+    // Nobody else asks for it.
+    const bo = await person('bo');
+    await expect(asSelf(bo, () => ava.notificationsCard('inbox'))).rejects.toThrow(/denied/);
+    await expect(asSelf(bo, () => ava.homeScreen())).rejects.toThrow(/denied/);
   });
 
   it('⭐ another body of theirs has their choices', async () => {

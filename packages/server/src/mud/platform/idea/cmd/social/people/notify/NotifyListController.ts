@@ -29,7 +29,7 @@ export default class NotifyListController extends NotifyControllerBase {
       body.map((line, i) => `${(i === 0 ? name : "").padEnd(10)}${line}`),
     );
     this.send(context, Mml.compose`\n${lines.join("\n")}\n`);
-    this.pushProjection(host);
+    await this.pushProjection(host);
   }
 
   /** `mentions toast · replies toast · …`, five on the first line and the rest under it. */

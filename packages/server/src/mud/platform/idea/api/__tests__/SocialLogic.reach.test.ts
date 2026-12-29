@@ -160,6 +160,7 @@ beforeEach(async () => {
     b.topic = () => b;
     b.tags = (t: string[]) => ((at.tags = [...t]), b);
     b.toSelf = (line: Mml) => ((at.line = Mml.stripTags(line.toString())), b);
+    b.payload = () => b;
     b.send = () => void said.push(at);
     return b;
   }) as never);

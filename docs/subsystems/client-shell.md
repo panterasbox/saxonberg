@@ -63,7 +63,7 @@ was reversed: the top bar is master's again, the rail is modes only.
 registry, so it was present in every mode:
 
 ```
-[seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf (flex:1, wraps) ────] [Views] [Settings]
+[seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf (flex:1, wraps) ────] [Views] [Settings] [Bell]
 ```
 
 **Identity and connection are anchored LEFT, together**, because they
@@ -147,13 +147,13 @@ The components:
   nothing. This is the hazard `tokens.ts` warns about, in the one place
   it actually bites.
 
-⚠ **The notification bell in the reference art is not built, not
-hatched, and not placeholdered**, and `Frame.test.tsx` asserts its
-absence. What belongs in a notification tray is whatever the receiver
-*said* they wanted — which wants `NotifyPolicy` / `NotifyRule` read
-first — so a stub would be an interface promising a model that does not
-exist. That is the same failure the honesty convention prevents, one
-level up: not a fake figure but a fake capability.
+⭐ **The bell** (`components/frame/Bell.tsx`, the inbox build) ends the
+row, where the reference art puts it. It shows one number, what is unread
+in the inbox and on the phone together (`InboxState.total`, a forwarded
+entry counted once), nothing at zero and nothing on the air, and turns the
+alert color while a security alert is unread. It runs `inbox`, which opens
+the notifications card. It was refused until a player could say what
+belongs in it; `notify` is where they say so.
 
 ⚠ **Identity sits left, against one sentence of the requirements.** The
 requirements say "the account menu at the right"; the reference art puts
@@ -303,7 +303,7 @@ below the phone tier (it survives the client-surface build: its glance
 line, pull-down and account menu are tested and stay, B34).
 
 ```
-row 1   [seal] [connection] [identity ▾]        ← never removable
+row 1   [seal] [connection] [identity ▾]  [bell] ← never removable
 row 2   [ GLANCE-LINE — head of the shelf ] [⌄] ← the grab
 ```
 
@@ -368,14 +368,12 @@ popover would also overflow a 320px screen leftward from a
 right-anchored host, which is the `＋ widget` failure in the other
 direction.
 
-⚠⚠ **No notification bell**, asserted by name in both the unit and e2e
-suites. The art puts `◔ 3` in row one and calls it never removable; it
-is not built, not hatched and not placeholdered, because what belongs in
-that tray is whatever the receiver *said* they wanted — which wants
-`NotifyPolicy` read first — and nothing about a smaller screen changes
-what is behind it. `SocialNotificationsPanel` stays reachable from the
-account menu, so the capability has a home; it does not get a permanent
-slot in the scarcest row on the screen.
+⭐ **The bell ends row one**, never removable, as the art has it. It is the
+desktop's own component at a finger's size, and two things differ: it
+sends at once, with no command sheet, because it opens a list and decides
+nothing (`SendsNow`; the card's tabs do the same), and it asks for its card
+(`sheetAsked`), so the notifications card opens over the whole screen as it
+arrives instead of in the feed.
 
 ### The pull-down, and the shelf screen
 

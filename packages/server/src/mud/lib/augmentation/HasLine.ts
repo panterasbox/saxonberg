@@ -62,6 +62,8 @@ import type { LineAlert, LineCarrier, LineNotice } from './LineCarrier';
 import type { AppWorks } from './AppWorks';
 import { LineReach, type BlockedCarrier } from './LineReach';
 import { SocialApi } from '../../api/social';
+import { SubscriptionApi } from '../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { Notice, NoticeFact } from '../social/Notice';
 import type { StoreApp, LicenseKind } from '../../platform/idea/AppStore';
 import App from '../../platform/idea/App';
@@ -201,6 +203,31 @@ export type NotificationsMarked =
   | { readonly ok: true; readonly marked: number; readonly entry: Notice | null }
   | LineRefusal;
 
+/** An app as a screen shows it: its name, and what opens it. */
+export interface HomeApp {
+  /** Its row's path. */
+  readonly path: string;
+  readonly name: string;
+  /** Its subscription is past its term. */
+  readonly lapsed?: true;
+  /** The command that opens it, when its row names one. */
+  readonly opens?: string;
+  /** Else what it gives to type, and what each does. */
+  readonly commands: { verb: string; description: string }[];
+}
+
+/**
+ * What a screen this person reads their line on shows: what their apps told
+ * them, then the apps; or, when none can show it now, why not and the fix.
+ */
+export interface HomeScreen {
+  /** What they read it on: the first carrier that works, by its own name. Absent when nothing is looked at. */
+  readonly heading?: string;
+  readonly refusal?: Mml;
+  readonly entries: readonly Notice[];
+  readonly apps: readonly HomeApp[];
+}
+
 /** The `Line` fork slice: what a person's other body is handed. */
 interface LineSlice {
   installedApps: string[];
@@ -242,6 +269,8 @@ export interface HasLine extends AetherHost, CredentialWallet {
   notifications(app?: (Stuff & AetherHosted) | null): Promise<NotificationsRead>;
   /** Mark read the entry that listing numbers `which` (from 1), or `all` the unread ones. */
   readNotifications(which: string, app?: (Stuff & AetherHosted) | null): Promise<NotificationsMarked>;
+  /** The home screen of whatever shows their line: what the apps said, and the apps. */
+  homeScreen(): Promise<HomeScreen>;
   /** Something was filed at `atMs` that could not be shown: said when the line can show again. `null`: they have been told the count. */
   noteWaiting(atMs: number | null): void;
   /** Is something waiting that could be shown now? */
@@ -520,6 +549,43 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const answer = who === null ? null : await SocialApi.readPhone(who, which, app?.getTemplatePath() ?? null);
       if (answer !== null) return answer;
       return refused(app === null ? 'notification-no-entry' : 'message-no-entry', { which });
+    }
+
+    @CallSecurity(LineUpkeep)
+    async homeScreen(): Promise<HomeScreen> {
+      const refusal = this.listRefusal(null);
+      if (refusal !== null) {
+        const said = await CommandApi.wordReason(refusal.reason, refusal.facts);
+        if (said === null) throw new Error(`HasLine: no reason row '${refusal.reason}'`);
+        return { refusal: said.line, entries: [], apps: [] };
+      }
+      const who = (this as unknown as Stuff).getIdentityPath();
+      const reach = this.lineReach(null);
+      const on = reach.through[0];
+      return {
+        ...(on === undefined ? {} : { heading: GrammarApi.cap(reach.nameOf(on)) }),
+        entries: who === null ? [] : await SocialApi.phoneList(who, null),
+        apps: this.homeApps(),
+      };
+    }
+
+    /** Every app on the line, in the order `apps` prints. */
+    private homeApps(): HomeApp[] {
+      const running = new Map(this.getHostedApps().map((a) => [a.getTemplatePath(), a]));
+      const licenses = this.getCredential('license');
+      return this.getInstalledApps().map((path) => {
+        const app = running.get(path);
+        const license = licenses?.forApp(path);
+        return {
+          path,
+          name: this.nameOf(path),
+          ...(license && licenses!.stateOf(license.listing, this.nowS()) === 'lapsed' ? { lapsed: true as const } : {}),
+          commands:
+            app === undefined
+              ? []
+              : CommandApi.collectSelfDefs(app.constructor).map((d) => ({ verb: d.getPrimaryVerb(), description: d.description })),
+        };
+      });
     }
 
     @CallSecurity(LineUpkeep)
@@ -873,6 +939,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         await PersistableApi.captureHostOf(this as unknown as Stuff);
       }
       const app = await this.installApp(path);
+      SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, this as unknown as Stuff);
       if (quote.due !== null) await PersistableApi.captureHostOf(this as unknown as Stuff);
       return { ok: true, app, already: quote.already && !quote.renewal };
     }

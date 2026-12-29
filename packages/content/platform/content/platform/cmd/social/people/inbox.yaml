@@ -1,5 +1,6 @@
 verbs: [inbox]
 category: social
+opens_card: notifications
 # ⭐ Innate for every person (forums ruling 5): afforded by
 # `SubjectSubscriberMixin` — an inbox is an account's. Bare `inbox` lists;
 # `inbox read` marks read.

@@ -80,6 +80,14 @@ const Name = styled.span`
   overflow-wrap: anywhere;
 `;
 
+/** Only its holder posts on it. */
+export const ReadOnly = styled.span`
+  font-size: ${tokens.font.micro};
+  font-weight: 400;
+  color: ${tokens.color.fgMuted};
+  white-space: nowrap;
+`;
+
 const Sigil = styled.span`
   width: 1em;
   text-align: center;
@@ -164,7 +172,7 @@ export function ChannelList({ subjects, place, onPlace, onBrowse, browsing = fal
   const { compact, post, commons, yours, shared } = React.useMemo(() => groupChannels(subjects), [subjects]);
   const dms = React.useMemo(() => directConversations(frames, selfStuff), [frames, selfStuff]);
 
-  const row = (key: string, p: ChatPlace, sigil: string, name: string, unread: number, named: number): React.ReactElement => (
+  const row = (key: string, p: ChatPlace, sigil: string, name: string, unread: number, named: number, readOnly = false): React.ReactElement => (
     <Row
       key={key}
       type="button"
@@ -177,6 +185,7 @@ export function ChannelList({ subjects, place, onPlace, onBrowse, browsing = fal
     >
       <Sigil aria-hidden>{sigil}</Sigil>
       <Name>{name}</Name>
+      {readOnly ? <ReadOnly data-testid="read-only">read-only</ReadOnly> : null}
       {unread > 0 ? <Count data-testid="unread">{unread}</Count> : null}
       {named > 0 ? <Mention data-testid="mention-badge">@{named}</Mention> : null}
     </Row>
@@ -186,7 +195,7 @@ export function ChannelList({ subjects, place, onPlace, onBrowse, browsing = fal
     const p: ChatPlace = { kind: "channel", path: s.path };
     const open = samePlace(p, place);
     const unread = open ? [] : unreadOf(channelFrames(frames, s.path), s.chatReadAt);
-    return row(s.path, p, "#", channelName(s.path), unread.length, unread.filter((f) => mentions(f, self)).length);
+    return row(s.path, p, "#", channelName(s.path), unread.length, unread.filter((f) => mentions(f, self)).length, s.readOnly === true);
   };
 
   const none = compact.length + post.length + commons.length + yours.length + shared.length + dms.length === 0;

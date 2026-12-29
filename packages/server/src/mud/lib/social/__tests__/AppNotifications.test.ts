@@ -61,4 +61,10 @@ describe('an app’s declared notifications', () => {
     const n = new AppNotifications(path, row.data.notifications);
     for (const key of keys) expect(n.named(key)).not.toBeNull();
   });
+
+  it('⭐ what a click runs is one line: a second would be sent behind the one that is shown', () => {
+    const row = (runs: string) => () => new AppNotifications('/test/pack/idea/app/a', { k: { reason: '/test/pack/reasons/r', runs } });
+    expect(row('score')).not.toThrow();
+    expect(row('score\npay bo 100')).toThrow(/command line/);
+  });
 });

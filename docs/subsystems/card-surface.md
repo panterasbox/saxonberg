@@ -440,6 +440,32 @@ greyed — each fact led by its icon, `TooltipFact.icon`). Every link previews
 its command in the status bar, and no tooltip says what a click does. Titled
 by what was typed, never an id.
 
+### ⭐ The `notifications` and `log` cards (the inbox build)
+
+`notifications` is one card for `inbox`, `notifications` and the bell: the
+inbox with what waits on you, and your phone's screen, as two tabs, each verb
+opening it on its own. It is `which`'s shape (a payload a source keeps current)
+but **pinned**, so it is live from the open. `NotificationsSource` re-reads the
+whole answer (`SubjectSubscriber.notificationsCard`) when it is poked: an entry
+filed or read, an app installed or gone, a phone switched; and with nobody named
+when an application or a case moves, since whom that waits on is asked at the
+read and never stored. `log` is a reading: a snapshot with its time, filtered by
+level on the client.
+
+- **`private: true` on the row** means everything on the card is its holder's
+  alone, so the card is born `private` and is a husk on the air.
+- **A row's click sends what it is about**, by the entry's `opens` (a command
+  line, and the channel or post it is when it is one): a channel opens in Chat
+  mode and a post in Post mode, anything else runs its command. Several commands
+  from one click travel as lines of one string through the one click path
+  (`noticeOpener.ts`), so the status bar and the phone's sheet name them all.
+- **The bell's card is put in front of whoever rang** (`store.sheetAsked`): over
+  the whole screen on a phone; brought into view where a card column stands; and
+  hung over the stage (`over-stage`) where none does, because a chip is no answer
+  to a bell. Its size and place on the server do not change.
+- **`AppScreen` draws a plain description of a screen of apps** and names no
+  thing it is shown on.
+
 ## ⭐ One sweep, and exactly one clock
 
 Lifetime is a **relevance window since last touched**, evicted by ONE

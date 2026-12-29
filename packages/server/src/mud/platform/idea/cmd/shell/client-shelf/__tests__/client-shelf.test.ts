@@ -83,8 +83,8 @@ interface ShelfModel extends ModelData {
 async function viewRefusal(
   line: string,
 ): Promise<{ error: string; summary?: string; available?: string[] } | null> {
-  if (!CommandApi.getCommand('platform/cmd/shell/client-shelf.yaml')) await CommandApi.preloadAll();
-  const view = CommandApi.getCommand('platform/cmd/shell/client-shelf.yaml')!;
+  if (!CommandApi.getCommand('platform/cmd/shell/client/client-shelf.yaml')) await CommandApi.preloadAll();
+  const view = CommandApi.getCommand('platform/cmd/shell/client/client-shelf.yaml')!;
   const asm = CommandApi.assemble(CommandLineApi.parsePipeline(line).commands[0]!, view, {
     commandGiver: {} as never,
     location: {} as never,

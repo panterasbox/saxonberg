@@ -40,6 +40,12 @@ describe("framesFor", () => {
   const untagged = frame("speech.channel", { channelId: "/test/help", channelName: "Help" });
   const all = [say, help, floor, backfilled];
 
+  it("⭐ a feed kept quiet is only in its channel (the inbox build)", () => {
+    const quiet = frame("speech.channel", { channelId: "/test/help", tags: ["channel:/test/help", "attention:channel-only"] });
+    expect(framesFor([say, quiet], { view: "All" }, ctx()).map((f) => f.id)).toEqual([say.id]);
+    expect(framesFor([say, quiet], { channel: "/test/help" }, ctx()).map((f) => f.id)).toEqual([quiet.id]);
+  });
+
   it("`All` is no filter", () => {
     expect(framesFor(all, { view: "All" }, ctx())).toHaveLength(4);
   });

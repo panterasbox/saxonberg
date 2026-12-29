@@ -7,6 +7,7 @@
 
 import { CommandController } from '../../../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../../../api/command';
+import { CardApi } from '../../../../../../api/card';
 import { MessageApi } from '../../../../../../api/message';
 import { MixinApi } from '../../../../../../api/mixin';
 import { Mml } from '../../../../../../api/mml';
@@ -14,13 +15,23 @@ import { Mml } from '../../../../../../api/mml';
 export default class InboxListController extends CommandController<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const { waiting, entries: notices } = MixinApi.isSubjectSubscriber(giver) ? await giver.inbox() : { waiting: [], entries: [] };
+    if (!MixinApi.isSubjectSubscriber(giver)) return context.note({ kind: 'mixin-missing', mixin: 'SubjectSubscriberMixin' });
+    const { waiting, entries: notices } = await giver.inbox();
+    // The same list as a card, on its inbox tab.
+    const answer = await giver.notificationsCard('inbox');
     const say = (body: Mml): void => {
-      MessageApi.scene(giver).topic('shell.result').toSelf(body).send();
+      MessageApi.scene(giver).topic('shell.result').tags([MessageApi.Tags.Privacy.Private]).toSelf(body).send();
+      CardApi.open(context, 'notifications', {
+        key: 'notifications',
+        title: 'Notifications',
+        prose: body,
+        payload: { kind: 'notifications', answer },
+        params: { shows: answer.shows },
+      });
     };
     if (waiting.length + notices.length === 0) return say(Mml.compose`Your inbox is empty.`);
     const parts: string[] = [];
-    if (waiting.length > 0) parts.push('Waiting on you', ...waiting.map((w) => `  ${w.toString().replace(/\n/g, '\n  ')}`));
+    if (waiting.length > 0) parts.push('Waiting on you', ...waiting.map((w) => `  ${w.line.toString().replace(/\n/g, '\n  ')}`));
     const now = Date.now();
     const unread = notices.filter((n) => n.isUnread()).length;
     const lines = notices.map((n, i) => {

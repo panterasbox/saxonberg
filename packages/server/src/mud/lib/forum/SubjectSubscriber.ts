@@ -48,7 +48,7 @@ import { SocialLogic, type InboxRead, type InboxReadAnswer } from '../../platfor
 import type Interactive from '../../platform/idea/Interactive';
 import type { NewsLevel } from '../social/NewsKind';
 import type { CommandContributions } from '../../api/command';
-import type { DraftRecord, InboxState } from '@saxonberg/types';
+import type { DraftRecord, InboxState, NotificationsAnswer } from '@saxonberg/types';
 import type { MentionPick } from '../wiki/render';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -57,6 +57,12 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 const InboxCountReaders = SecurityPolicies.AnyOf(
   SecurityPolicies.TheirOwnAct,
   SecurityPolicies.FromModule('/platform/idea/source/InboxSource'),
+);
+
+/** Whose lists they are, and the subscription that keeps that person's own card current. */
+const ListReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.TheirOwnAct,
+  SecurityPolicies.FromModule('/platform/idea/source/NotificationsSource'),
 );
 
 /** Resolve the HMR-able comms logic singletons (sync). */
@@ -218,6 +224,8 @@ export interface SubjectSubscriber {
    * `since` the next time.
    */
   tellArrival(interactive: Interactive, since: number | null): Promise<number | null>;
+  /** Both lists, the inbox and the phone's, as the card shows them: `shows` is the one asked for. */
+  notificationsCard(shows: 'inbox' | 'phone'): Promise<NotificationsAnswer>;
   /** Your inbox's counts — what the inbox subscription shows. */
   inboxState(): Promise<InboxState>;
   // Drafts (forums W6, D12, P2-a) — what this person is writing, per place,
@@ -503,6 +511,11 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     @CallSecurity(SecurityPolicies.TheirOwnAct)
     public inbox(): Promise<InboxRead> {
       return socialLogic().inboxOf(this as unknown as Stuff);
+    }
+
+    @CallSecurity(ListReaders)
+    public notificationsCard(shows: 'inbox' | 'phone'): Promise<NotificationsAnswer> {
+      return socialLogic().notificationsCard(this as unknown as Stuff, shows);
     }
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)

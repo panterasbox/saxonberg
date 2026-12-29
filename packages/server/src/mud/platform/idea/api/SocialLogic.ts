@@ -28,7 +28,13 @@ import { Events } from "../../../lib/events";
 import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
-import type { LogLevel, SocialNotificationPayload } from "@saxonberg/types";
+import type {
+  NoticeOpens,
+  NoticeRow,
+  NotificationsAnswer,
+  ReachSettings,
+  SocialNotificationPayload,
+} from "@saxonberg/types";
 import { LOG_LEVELS } from "../../../lib/shell/Log";
 import type { SubjectSubscription } from "../../../lib/forum/SubjectSubscriber";
 import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
@@ -47,7 +53,7 @@ import { AppNotifications } from "../../../lib/social/AppNotifications";
 import { Template } from "../../../lib/stuff/Template";
 import { TemplatePaths } from "../../../lib/paths";
 import type { AetherHosted } from "../../../lib/augmentation/AetherHosted";
-import type { HasLine } from "../../../lib/augmentation/HasLine";
+import type { HasLine, HomeScreen } from "../../../lib/augmentation/HasLine";
 import App from "../App";
 import type Interactive from "../Interactive";
 import { User } from "../../../lib/identity/User";
@@ -876,6 +882,8 @@ export interface NoticeSpec {
   thread?: string;
   /** The line's text, flattened — the entry keeps its first words. */
   excerpt?: string;
+  /** What opens it, run by whoever was told. ⚠ It says no more than the line does. */
+  opens?: NoticeOpens;
   /** `false`: told at once only, no entry (`@here`, G6). */
   keep?: boolean;
 }
@@ -928,26 +936,6 @@ export interface ForwardedLine {
 
 /** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
 export type PhoneReadAnswer = { ok: true; marked: number; entry: Notice | null } | null;
-
-/** One thing that reaches a person, as `notify` lists it. */
-export interface ReachSetting {
-  /** The word `notify level <name>` takes. */
-  name: string;
-  level: NewsLevel;
-  /** Its level is not theirs to change (security). */
-  always?: boolean;
-  /** Its entries also go to their inbox. */
-  forwarded?: boolean;
-}
-
-/** Everything that reaches a person and how (`notify`). */
-export interface ReachSettings {
-  game: ReachSetting[];
-  apps: ReachSetting[];
-  feeds: ReachSetting[];
-  /** The lowest log level that prints; null for a body with no log. */
-  log: LogLevel | null;
-}
 
 /** What a `notify level` or `notify forward` did, or why not: a reason row and what it needs. */
 export type ReachAnswer = { ok: true; reason: string; facts: Record<string, string> } | ActRefusal<string, Record<string, string | number>>;
@@ -1132,6 +1120,17 @@ function isProducer(producer: string, caller: unknown, spec: NoticeSpec): boolea
   return self !== null && spec.from === self;
 }
 
+/** What a stored entry says opens it, or null when it says nothing. */
+function opensOf(stored: unknown): NoticeOpens | null {
+  const { runs, channel, post } = (stored ?? {}) as Record<string, unknown>;
+  if (typeof runs !== "string") return null;
+  return {
+    runs,
+    ...(typeof channel === "string" ? { channel } : {}),
+    ...(typeof post === "string" ? { post } : {}),
+  };
+}
+
 /** A stored entry's data as a notice, or null when it is not one. */
 function noticeOf(data: Record<string, unknown>): Notice | null {
   const { n, list, reason, facts, at, readAt } = data;
@@ -1151,6 +1150,8 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
     const v = data[k];
     if (typeof v === "string") record[k] = v;
   }
+  const opens = opensOf(data.opens);
+  if (opens !== null) record.opens = opens;
   if (Array.isArray(data.cohort)) record.cohort = data.cohort.filter((c): c is string => typeof c === "string");
   if (typeof readAt === "number") record.readAt = readAt;
   return new Notice(record);
@@ -1396,7 +1397,13 @@ async function onSignInChangedImpl(added: { headline: string; alert: boolean } |
       const said = await wordedLine(added.alert ? "security-alert" : "arrival-headline", { headline: added.headline });
       if (kind !== undefined && said !== null) {
         for (const body of listeners({ bodies: playing }, kind)) {
-          MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(said.line).send();
+          MessageApi.scene(body)
+            .topic(INBOX_TOPIC)
+            .tags(noticeTags(levelFor(body, kind)))
+            .toSelf(said.line)
+            // The newest alert heads the inbox.
+            .payload({ opens: { runs: added.alert ? "inbox read 1" : "press" } })
+            .send();
         }
       }
     }
@@ -1421,10 +1428,11 @@ async function inboxStateFor(holder: Stuff): Promise<InboxState> {
   };
 }
 
-/** Tell each of `bodies` its inbox subscription's new state. */
+/** Tell each of `bodies` its inbox subscription's new state, and its open card to read again. */
 async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
   for (const body of bodies) {
     const holder = bodyInUse(body);
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, await inboxStateFor(holder));
   }
 }
@@ -1553,6 +1561,7 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
     ...(spec.place !== undefined ? { place: spec.place } : {}),
     ...(spec.thread !== undefined ? { thread: spec.thread } : {}),
     ...(spec.excerpt !== undefined ? { excerpt: excerptOf(spec.excerpt) } : {}),
+    ...(spec.opens !== undefined ? { opens: { ...spec.opens } } : {}),
     at: Date.now(),
   };
   const listening = listeners(to, kind);
@@ -1589,7 +1598,12 @@ async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, n
   const words = await CommandApi.wordReason(record.reason, record.facts);
   if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
   for (const body of listening) {
-    MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(notice.wordedAs(words.line).sentence()).send();
+    MessageApi.scene(body)
+      .topic(INBOX_TOPIC)
+      .tags(noticeTags(levelFor(body, kind)))
+      .toSelf(notice.wordedAs(words.line).sentence())
+      .payload({ opens: record.opens ?? { runs: "inbox" } })
+      .send();
   }
 }
 
@@ -1612,6 +1626,7 @@ async function forwardedImpl(identity: string, line: ForwardedLine): Promise<voi
         via: line.via,
         reason: "feed-forwarded",
         facts: { channel: line.channel, text: line.text },
+        opens: { runs: `chat history ${line.via}`, channel: line.via },
         ...(line.from !== undefined ? { from: line.from } : {}),
         at,
         ...(line.shown ? { readAt: at } : {}),
@@ -1631,9 +1646,15 @@ async function unheard(identity: string, body: Stuff | null, from: string): Prom
   return sender !== null && body !== null && MixinApi.isContacts(body) && body.ignores(sender);
 }
 
+/** One thing that waits on a person, worded, and the command that opens it. */
+export interface Waiting {
+  line: Mml;
+  runs: string;
+}
+
 /** What `inbox` shows: what waits on the person until it is done, and what they were told, newest first. */
 export interface InboxRead {
-  waiting: Mml[];
+  waiting: Waiting[];
   entries: Notice[];
 }
 
@@ -1642,6 +1663,57 @@ async function inboxOfImpl(holder: Stuff): Promise<InboxRead> {
   // What waits is asked first: a case it closes is news below it.
   const waiting = keptIdentity(holder) === null ? [] : await waitingOn(holder, accountOf(holder));
   return { waiting, entries: (await listedInbox(holder)).map((f) => f.notice) };
+}
+
+/** An entry as the card shows it, numbered as its list is. */
+function rowOf(holder: Stuff, entry: Notice, i: number, list: "inbox" | "notifications", apps: Map<string, App>): NoticeRow {
+  const viewer = MixinApi.isSensor(holder) ? holder : undefined;
+  const { opens, app, excerpt } = entry.toRecord();
+  const from = app === undefined ? null : (apps.get(app) ?? null);
+  const runs = from === null ? null : runsOf(from, entry);
+  const about = opens ?? (runs === null ? null : { runs });
+  return {
+    n: i + 1,
+    ...(app !== undefined ? { app: MixinApi.isHasLine(holder) ? holder.nameOf(app) : app } : {}),
+    text: (app === undefined ? entry.line() : entry.signedLine()).toString(viewer),
+    ...(excerpt !== undefined ? { excerpt } : {}),
+    at: entry.getAt(),
+    unread: entry.isUnread(),
+    ...(entry.getKind() === SECURITY ? { alert: true as const } : {}),
+    reads: `${list} read ${i + 1}`,
+    ...(about !== null ? { opens: about } : {}),
+  };
+}
+
+/** See {@link SocialLogic.notificationsCard}. */
+async function notificationsCardImpl(holder: Stuff, shows: "inbox" | "phone"): Promise<NotificationsAnswer> {
+  const viewer = MixinApi.isSensor(holder) ? holder : undefined;
+  const apps = hostedApps(holder);
+  const inbox = await inboxOfImpl(holder);
+  const screen: HomeScreen = MixinApi.isHasLine(holder) ? await holder.homeScreen() : { entries: [], apps: [] };
+  const identity = holder.getIdentityPath();
+  const home = identity === null ? null : ParcelApi.homePathFor(identity);
+  const unread = new Map<string, number>();
+  for (const f of home === null ? [] : await phoneEntries(home, null)) {
+    const app = f.notice.getApp() ?? "";
+    if (f.notice.isUnread()) unread.set(app, (unread.get(app) ?? 0) + 1);
+  }
+  return {
+    shows,
+    inbox: {
+      waiting: inbox.waiting.map((w) => ({ text: w.line.toString(viewer), runs: w.runs })),
+      entries: inbox.entries.map((e, i) => rowOf(holder, e, i, "inbox", apps)),
+      readsAll: "inbox read all",
+    },
+    phone: {
+      ...(screen.heading !== undefined ? { heading: screen.heading } : {}),
+      ...(screen.refusal !== undefined ? { refusal: screen.refusal.toString(viewer) } : {}),
+      entries: screen.entries.map((e, i) => rowOf(holder, e, i, "notifications", apps)),
+      readsAll: "notifications read all",
+      apps: screen.apps.map(({ path, ...tile }) => ({ ...tile, unread: unread.get(path) ?? 0 })),
+      more: "apps",
+    },
+  };
 }
 
 /** Mark each of `targets` read, in the turn of the home that keeps it. */
@@ -1784,7 +1856,17 @@ async function showNow(line: Stuff & HasLine, app: Stuff & AetherHosted, filed: 
   const said =
     who === null ? Mml.compose`${app.getAppName()}: ${notice.line()}` : Mml.compose`Message from ${who}: ${notice.line()}`;
   line.spendLineUse();
-  MessageApi.scene(line).topic("session.notice").tags(noticeTags(level)).toSelf(said).send();
+  MessageApi.scene(line)
+    .topic("session.notice")
+    .tags(noticeTags(level))
+    .toSelf(said)
+    .payload({ opens: { runs: runsOf(app, notice) ?? "notifications" } })
+    .send();
+}
+
+/** The command clicking what `app` said runs, as its row has it, or null. */
+function runsOf(app: (Stuff & AetherHosted) | null, entry: Notice): string | null {
+  return app instanceof App ? (app.getNotifications().named(entry.toRecord().key ?? "")?.runs ?? null) : null;
 }
 
 /** A person's own line is private; one they want to pop up says so. */
@@ -1950,11 +2032,12 @@ async function reachSettingsImpl(person: Stuff): Promise<ReachSettings> {
   return {
     game: kinds.map((k) => ({
       name: k.getName(),
+      path: k.getPath(),
       level: levelFor(person, k),
       ...(k.getPath() === SECURITY ? { always: true } : {}),
     })),
-    apps: notifyingApps(person).map(({ name, app }) => ({ name, level: app.getNotifyLevel(), forwarded: app.isForwarded() })),
-    feeds: feeds.map(({ name, sub }) => ({ name, level: sub.level ?? "line", forwarded: sub.forward === true })),
+    apps: notifyingApps(person).map(({ name, path, app }) => ({ name, path, level: app.getNotifyLevel(), forwarded: app.isForwarded() })),
+    feeds: feeds.map(({ name, path, sub }) => ({ name, path, level: sub.level ?? "line", forwarded: sub.forward === true })),
     log: MixinApi.isLog(person) ? person.logPrints() : null,
   };
 }
@@ -2139,18 +2222,18 @@ async function headlineLines(headlines: readonly Release[]): Promise<Mml[]> {
  * every reading, and never stored (D9). `person` is null for an account held
  * at the door.
  */
-async function waitingOn(person: Stuff | null, account: string | null): Promise<Mml[]> {
+async function waitingOn(person: Stuff | null, account: string | null): Promise<Waiting[]> {
   const who = person?.getIdentityPath() ?? `account ${account ?? "?"}`;
   const asked = [
     ...(person === null ? [] : await orElse("what waits to be decided was not read", who, () => EmploymentApi.waitingOn(person), [])),
     ...(await orElse("what the court waits for was not read", who, () => CourtApi.waitingOn(account === null ? null : `account:${account}`, person), [])),
   ];
-  const lines: Mml[] = [];
-  for (const { reason, facts } of asked) {
+  const out: Waiting[] = [];
+  for (const { reason, facts, runs } of asked) {
     const said = await wordedLine(reason, facts);
-    if (said !== null) lines.push(said.line);
+    if (said !== null) out.push({ line: said.line, runs });
   }
-  return lines;
+  return out;
 }
 
 /** See {@link SocialLogic.doorNotices}. */
@@ -2164,7 +2247,7 @@ async function doorNoticesImpl(userId: string): Promise<Mml[]> {
     await markRead(said);
     return said.map((f) => f.notice.sentence());
   }, []);
-  return [...waiting, ...told];
+  return [...waiting.map((w) => w.line), ...told];
 }
 
 /** See {@link SocialLogic.arrival}. */
@@ -2178,7 +2261,7 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   const agent = interactive.getGrant() !== null;
   const who = identity ?? person.stuffId;
 
-  let waiting: Mml[] = [];
+  let waiting: Waiting[] = [];
   let estate: { reason: string; facts: Record<string, string> } | undefined;
   if (identity !== null) arriving.add(identity);
   try {
@@ -2214,7 +2297,7 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   if (hasLeft(interactive, person)) return since;
   if (waiting.length + lines.length + headlines.length > 0) {
     const screen = await wordedLine("arrival-screen", {
-      waiting: screenLines(waiting),
+      waiting: screenLines(waiting.map((w) => w.line)),
       news: screenLines(lines),
       headlines: screenLines(headlines),
     });
@@ -2459,6 +2542,12 @@ export class SocialLogic extends ApiLogic {
   @CallSecurity(InboxOwnerCallers)
   public inboxOf(holder: Stuff): Promise<InboxRead> {
     return inboxOfImpl(holder);
+  }
+
+  /** Both lists as the card shows them, `shows` in front: the person's own (the inbox build, D26). */
+  @CallSecurity(InboxOwnerCallers)
+  public notificationsCard(holder: Stuff, shows: "inbox" | "phone"): Promise<NotificationsAnswer> {
+    return notificationsCardImpl(holder, shows);
   }
 
   /**

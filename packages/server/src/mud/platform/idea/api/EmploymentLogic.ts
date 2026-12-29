@@ -61,7 +61,9 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { FrontEmployer, FrontGuild, FrontHiring, FrontPlayGig, FrontPlayList, RuntimeDiagnostic } from '@saxonberg/types';
+import { SubscriptionApi } from '../../../api/subscription';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -551,6 +553,12 @@ async function saveHire(hire: KeptHire): Promise<void> {
   await DocumentApi.fileKept(HIRE_KIND, hire.organization, hire.data as unknown as Record<string, unknown>, {
     n: hire.data.n,
   });
+  waitingMoved();
+}
+
+/** Whoever has their list open reads what waits on them again; what each may see is asked there. */
+function waitingMoved(): void {
+  SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, null);
 }
 
 /**
@@ -567,6 +575,7 @@ async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'aw
     { ...data, awaiting: awaitingOf(data.seats) } as unknown as Record<string, unknown>,
     { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
+  waitingMoved();
   return filed.n ?? 0;
 }
 

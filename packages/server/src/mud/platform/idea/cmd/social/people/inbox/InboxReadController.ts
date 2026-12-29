@@ -43,6 +43,7 @@ export default class InboxReadController extends CommandController<InboxReadMode
     }
     MessageApi.scene(giver)
       .topic('shell.result')
+      .tags([MessageApi.Tags.Privacy.Private])
       .toSelf(Mml.fromMarkup(said.map((l) => l.toString()).join('\n')))
       .send();
   }

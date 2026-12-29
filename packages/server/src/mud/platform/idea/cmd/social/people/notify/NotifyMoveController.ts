@@ -32,6 +32,6 @@ export default class NotifyMoveController extends NotifyControllerBase {
       return this.fail(context, `Couldn't reorder ${rawRef}.`, "reorder-failed");
     }
     this.send(context, Mml.fromMarkup(`\nMoved ${rawRef} ${where} ${anchorRaw}.\n`));
-    this.pushProjection(host);
+    await this.pushProjection(host);
   }
 }
