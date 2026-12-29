@@ -14,7 +14,7 @@ const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(
 
 /** A testbed text laid into pages from its shipped files. */
 function laid(name: string): TextLayout {
-  const at = join(PACKS, 'test-fixtures', 'content', 'texts', name);
+  const at = join(PACKS, 'test-fixtures', 'content', 'world', 'terminus', 'texts', name);
   const text = new Text(read(`${at}.yaml`), `/world/terminus/texts/${name}`);
   return text.layoutOver(
     new Map(text.ownDocuments().map((p) => [p.at, new PartWords(read(join(at, `${p.at}.yaml`)), p.path).lines])),

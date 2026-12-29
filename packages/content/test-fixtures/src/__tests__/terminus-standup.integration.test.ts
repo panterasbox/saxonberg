@@ -127,6 +127,8 @@ const STUBS: Doc[] = [
   // cascade light); the registry office's registrar rides `cast:`, which
   // the loader strips.
   { path: "/world/terminus/city/terminal/agent/clerk", class: "/platform/thing/Thing", data: { shortDescription: "the clerk" } },
+  // The arrival gate lists the district's mana line; stated whole, for its parent is another pack's.
+  { path: "/world/terminus/city/terminal/thing/mana-main", class: "/system/arcana/thing/ManaMain", data: { shortDescription: "the district mana line" } },
   { path: "/world/terminus/city/university-avenue/place/crossing", class: "/platform/place/Void", data: { shortDescription: "University Avenue" } },
 ];
 
