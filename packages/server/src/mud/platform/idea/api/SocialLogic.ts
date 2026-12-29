@@ -682,10 +682,6 @@ async function relayPresenceImpl(
 ): Promise<void> {
   const actor = PlayerApi.findAvatarByPlayerId(actorPlayerId);
   if (!actor) return;
-  // ⭐ Another window on somebody who is already here is no return: they never
-  // went (sweep-2 step 3, found by the walk; the drive's own second window came
-  // inside the cadence cap, which hid it).
-  if (event === "reconnected" && actor.getInteractives().size > 1) return;
   const now = Date.now();
   const isArrival = PRESENCE_ARRIVALS.has(event);
   // Country of origin rides arrivals only (a connection has an origin; a
@@ -695,21 +691,25 @@ async function relayPresenceImpl(
 
   // Online viewers only: a linkdead one hears nothing.
   const viewers = PlayerApi.connectedAvatars();
-  // ⚠ Somebody signing out is leaving the world while this is told, and each
-  // rule below is awaited: who left, as each viewer knows them, is read now —
-  // read later, the line said *something has left the game*.
-  const ref = MessageApi.refOf(actor as Stuff);
   // ⭐ Named by the one rule `who` has (`composeRosterRow`): this line is no
   // look at them, so whoever the reader recognizes is named wherever they
   // stand; a stranger, and anybody veiled, reads as a look reads them.
-  const named = (viewer: (typeof viewers)[number]): Mml =>
-    Mml.actor(actor as Stuff, { label: viewer.composeRosterRow(actor as Stuff).header });
-  const known = new Map<Stuff, Mml>();
-  if (!isArrival) {
-    for (const viewer of viewers) {
-      known.set(viewer, Mml.fromMarkup(named(viewer).toString(viewer as Stuff & Sensor)));
-    }
-  }
+  // ⭐ The frame says no more than its line (sweep-2 D211): the same name, and
+  // for somebody veiled no id, in the tag or the payload — an id seen on them
+  // bare-faced is their name.
+  const named = (viewer: (typeof viewers)[number]): { line: Mml; actor: SocialNotificationPayload["actor"] } => {
+    const row = viewer.composeRosterRow(actor as Stuff);
+    if (row.veiled) return { line: Mml.text(row.header), actor: { displayName: row.header } };
+    return {
+      line: Mml.fromMarkup(Mml.actor(actor as Stuff, { label: row.header }).toString(viewer as Stuff & Sensor)),
+      actor: { stuffId: (actor as Stuff).stuffId, displayName: row.header },
+    };
+  };
+  // ⚠ Somebody signing out is leaving the world while this is told, and each
+  // rule below is awaited: who left, as each viewer knows them, is read now —
+  // read later, the line said *something has left the game*.
+  const known = new Map<Stuff, ReturnType<typeof named>>();
+  if (!isArrival) for (const viewer of viewers) known.set(viewer, named(viewer));
   for (const viewer of viewers) {
     if ((viewer as Stuff) === (actor as Stuff)) continue; // never self-notify
     // ⚠ The rule below is awaited: a viewer who left meanwhile is skipped.
@@ -731,10 +731,11 @@ async function relayPresenceImpl(
     if (last !== undefined && now - last < PRESENCE_RATE_WINDOW_MS) continue;
     limiter.set(key, now);
 
+    const who = known.get(viewer) ?? named(viewer);
     const payload: SocialNotificationPayload = {
       kind: "presence",
       event,
-      actor: ref,
+      actor: who.actor,
       color: rule.color,
       ...(country ? { country } : {}),
     };
@@ -744,7 +745,7 @@ async function relayPresenceImpl(
     // default "from …" tail elides. A syntactically broken custom template
     // never silences the notice — it falls back to the shipped default.
     const vars = {
-      who: known.get(viewer) ?? named(viewer),
+      who: who.line,
       action: verb,
       event,
       category: isArrival ? "arrival" : "departure",

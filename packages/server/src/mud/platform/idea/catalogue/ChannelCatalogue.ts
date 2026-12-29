@@ -718,7 +718,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         tags: ['audience:witness', channelTag, ...privacyTags],
         body: peerBody.toString(a),
         meta: { ...baseMeta },
-        payload: basePayload,
+        // ⭐ Named to each reader as their line signs it (sweep-2 D211).
+        payload: anonymous ? basePayload : { ...basePayload, speaker: MessageApi.refOf(speaker, a, form) },
       });
     }
 
@@ -730,14 +731,17 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // reader, and a ring has no reader). It held the speaker's own "You:"
     // copy, so `chat history` called every line "You".
     const ringForm: PresentationForm = form === 'bare' ? 'bare' : 'handle';
-    const ringBody = Mml.compose`[${channelName}] ${Mml.actor(speaker, { form: ringForm }).capitalized()}: ${safeBody}`;
+    const ringName = Mml.actor(speaker, { form: ringForm }).capitalized();
+    const ringBody = Mml.compose`[${channelName}] ${ringName}: ${safeBody}`;
     this.appendToHistory(channelId, {
       id: SecurityApi.uuid(),
       topic: 'speech.channel',
       tags: ['audience:witness', channelTag, ...privacyTags],
       body: ringBody.toString(),
       meta: { ...baseMeta },
-      payload: basePayload,
+      payload: anonymous
+        ? basePayload
+        : { ...basePayload, speaker: { stuffId: speaker.stuffId, displayName: Mml.flatten(ringName.toString()) } },
     });
 
     // ⭐ Who the line names is told — after it landed (forums D8): each

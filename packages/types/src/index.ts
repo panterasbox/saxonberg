@@ -212,7 +212,8 @@ export const INTENTIONAL_LEAVE_CLOSE_CODE = 4000;
 export interface SocialNotificationPayload {
   kind: 'presence';
   event: 'loggedIn' | 'loggedOut' | 'reconnected' | 'disconnected';
-  actor: StuffRef;
+  /** Who, as the reader knows them; no id for somebody under a disguise. */
+  actor: { stuffId?: string; displayName: string };
   color: string;
   country?: string;
 }
@@ -244,6 +245,7 @@ export type PresenceStatus = 'active' | 'idle' | 'engaged' | 'reconnecting';
  *   strangers muted.
  */
 export interface RosterRow {
+  /** The row's key: who they are — or, `veiled`, this row's alone, which names nobody. */
   handle: string;
   header: string;
   /** `@<id>` — what to type to address this player (absent when masked). */
@@ -251,6 +253,8 @@ export interface RosterRow {
   country?: string;
   status?: PresenceStatus;
   recognized: boolean;
+  /** Under a disguise that hides who they are: the row says only how they look. */
+  veiled?: true;
 }
 
 /**
@@ -4162,7 +4166,8 @@ export interface ReactionActState {
   /** The act key — `meta.commandId` of the act being reacted to. */
   commandId: string;
   /** `payload.speaker.stuffId` of the act's author. */
-  subjectId: string;
+  /** The act's author, sent to the author alone (it marks their own act); absent for everybody else. */
+  subjectId?: string;
   /** Audience-scope key: `'channel:<groupRef>' | 'location:<stuffId>'`. */
   scope: string;
   buckets: ReactionBucket[];

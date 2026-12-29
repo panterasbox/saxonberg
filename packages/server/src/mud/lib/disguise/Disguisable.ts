@@ -38,6 +38,14 @@ export interface Disguisable {
   setDisguise(disguise: Disguise | null): void;
   /** Drop the imposed disguise. Worn coverings are unaffected. */
   clearDisguise(): void;
+  /**
+   * ⭐ This body stood on somebody's list under its disguise (`who`, the
+   * roster): kept for its life, because such a row is keyed to nobody and only a
+   * list sent afresh can take it off again (sweep-2 D211).
+   */
+  noteListedVeiled(): void;
+  /** Is this body, or was it once listed as, somebody a disguise hides? */
+  wasEverVeiled(): boolean;
 }
 
 export function DisguisableMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -88,6 +96,17 @@ export function DisguisableMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     clearDisguise(): void {
       this.setDisguise(null);
+    }
+
+    /** Transient, as every list it answers for is. */
+    private _listedVeiled = false;
+
+    noteListedVeiled(): void {
+      this._listedVeiled = true;
+    }
+
+    wasEverVeiled(): boolean {
+      return this._listedVeiled || this.getDisguise()?.masksIdentity === true;
     }
   };
 }

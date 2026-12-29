@@ -890,6 +890,7 @@ describe('Avatar', () => {
       expect(emitSpy).toHaveBeenCalledWith(Events.PlayerReconnected, {
         playerId: 'enter-rc',
         userId: 'user-1',
+        returned: false, // no drop was told: a second window
       });
     });
 

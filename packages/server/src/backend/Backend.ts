@@ -175,6 +175,11 @@ export class Backend implements IBackend {
       });
   }
 
+  /** Is `socketId`'s connection still open here? Its close takes it off at once. */
+  public holdsSocket(socketId: string): boolean {
+    return this.socketsBySocketId.has(socketId);
+  }
+
   /**
    * Send a message to a specific WebSocket connection.
    *

@@ -18,9 +18,10 @@
  *   passed over; nor is anything once its table is retired.
  * - **A name given later in the same turn still counts.** Delivery is on a
  *   microtask, so a listener that read an object and named it a moment
- *   later always used to hear a fire that fell between the two. A fire
- *   passed over is therefore kept until the turn ends, and `watch` hands it
- *   to whoever names its object in that time.
+ *   later always used to hear a fire that fell between the two. A fire is
+ *   therefore kept until the turn ends with who was told of it, and `watch`
+ *   hands it, once, to whoever names its object in that time — somebody
+ *   else having named it already or not.
  * - **The stamp moves on every fire**, passed over or not
  *   (`EventApi.firesOf`): a read shared "until anything fires" stays honest.
  *
@@ -41,8 +42,8 @@ export class EventAudience<L extends object> {
   private readonly namedBy = new Map<string, Set<L>>();
   /** Listeners that name objects → what each named. */
   private readonly names = new Map<L, Set<string>>();
-  /** This turn's passed-over fires, by object id. */
-  private readonly passed = new Map<string, unknown[]>();
+  /** This turn's fires, by object id — each with the listeners that had named it, who were told. */
+  private readonly passed = new Map<string, Array<{ readonly payload: unknown; readonly told: Set<L> }>>();
 
   /** Add a listener; `about` absent = it hears everything. */
   public join(listener: L, about?: Iterable<string>): void {
@@ -62,7 +63,8 @@ export class EventAudience<L extends object> {
 
   /**
    * `listener` cares about `id` from here on. Returns the payloads about it
-   * passed over earlier in this same turn, which it is still owed.
+   * fired earlier in this same turn without it, which it is still owed —
+   * whether or not somebody else had named the object and was told.
    */
   public watch(listener: L, id: string): readonly unknown[] | undefined {
     const mine = this.names.get(listener);
@@ -74,7 +76,10 @@ export class EventAudience<L extends object> {
       this.namedBy.set(id, listeners);
     }
     listeners.add(listener);
-    return this.passed.size === 0 ? undefined : this.passed.get(id);
+    if (this.passed.size === 0) return undefined;
+    const owed = this.passed.get(id)?.filter(({ told }) => !told.has(listener)) ?? [];
+    for (const { told } of owed) told.add(listener);
+    return owed.length === 0 ? undefined : owed.map(({ payload }) => payload);
   }
 
   public unwatch(listener: L, id: string): void {
@@ -87,14 +92,13 @@ export class EventAudience<L extends object> {
    */
   public passesOver(payload: unknown): boolean {
     this.stamp += 1;
-    if (this.hearsAll.size > 0) return false;
     const target = (payload as { target?: unknown } | null | undefined)?.target;
     if (typeof target !== 'string') return false;
-    if (this.namedBy.has(target)) return false;
-    // Nobody listens at all: nobody can name it before the turn ends either
-    // (a listener that joins hears what is fired after it joined).
-    if (this.names.size > 0) this.keep(target, payload);
-    return true;
+    const named = this.namedBy.get(target);
+    // Kept for a naming listener that has not named it: it may, before the turn
+    // ends (nobody else can — one that joins hears what is fired after it joined).
+    if (this.names.size > (named?.size ?? 0)) this.keep(target, payload, new Set(named));
+    return this.hearsAll.size === 0 && named === undefined;
   }
 
   /** Who hears a fire about `target`; null = nobody. */
@@ -113,11 +117,12 @@ export class EventAudience<L extends object> {
     this.passed.clear();
   }
 
-  private keep(target: string, payload: unknown): void {
+  private keep(target: string, payload: unknown, told: Set<L>): void {
     if (this.passed.size === 0) queueMicrotask(() => this.passed.clear());
     const had = this.passed.get(target);
-    if (had === undefined) this.passed.set(target, [payload]);
-    else had.push(payload);
+    if (had === undefined) this.passed.set(target, [{ payload, told }]);
+    // `EventApi.fire` asks, and the `emit` it goes on to asks again: one fire.
+    else if (had[had.length - 1]!.payload !== payload) had.push({ payload, told });
   }
 
   private drop(listener: L, id: string): void {

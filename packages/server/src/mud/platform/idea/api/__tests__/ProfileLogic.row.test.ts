@@ -9,6 +9,7 @@
 import '../../../../../test-bootstrap';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MessageFrame } from '@saxonberg/types';
+import { ExecutionContextApi } from '../../../../api/execution-context';
 import { GroupApi } from '../../../../api/group';
 import { Mml } from '../../../../api/mml';
 import { PlayerApi } from '../../../../api/player';
@@ -30,6 +31,13 @@ import { StuffApi } from '../../../../api/stuff';
 import { ProxyApi } from '../../../../api/proxy';
 import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { ProfileLogic } from '../ProfileLogic';
+import type { ProfileCard, RosterFrame, RosterRow } from '../../../../api/social';
+import { PresenceLogic } from '../PresenceLogic';
+import { VocalMixin } from '../../../../lib/message/Vocal';
+import Place from '../../../../lib/stuff/Place';
+import { ContainmentApi } from '../../../../api/containment';
+import { Agent } from '../../../../lib/stuff/Agent';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {}
 class Person extends PersonaMixin(
@@ -46,7 +54,13 @@ const VISION = '/platform/idea/modalities/vision';
 const HOOD = { appearsAs: 'hooded figure', covers: ['face'], masksIdentity: true };
 
 let n = 0;
-function meet(known: boolean): { v: Viewer; p: Person; row: (asSeen?: boolean) => { header: string; recognized: boolean } } {
+function meet(known: boolean): {
+  v: Viewer;
+  p: Person;
+  row: (asSeen?: boolean) => { header: string; recognized: boolean };
+  /** The row and the card whole, as they are sent. */
+  sent: () => Promise<{ row: RosterRow; card: ProfileCard }>;
+} {
   const v = makeStuff(() => new Viewer());
   const p = makeStuffAtPath(() => new Person(), `/obj/npc/row-${n++}`);
   p.setName('Mitch');
@@ -58,7 +72,11 @@ function meet(known: boolean): { v: Viewer; p: Person; row: (asSeen?: boolean) =
     const { header, recognized } = logic.composeRow(v, p, asSeen);
     return { header, recognized };
   };
-  return { v, p, row };
+  const sent = () =>
+    ExecutionContextApi.runRoot(v, 'test', async () => ({ row: logic.composeRow(v, p), card: await logic.composeCard(v, p) }), {
+      acting: { actor: v },
+    });
+  return { v, p, row, sent };
 }
 const lightsOut = (): unknown => makeStuffAtPath(() => new Dark(), VISION);
 
@@ -103,6 +121,91 @@ describe('a row of who', () => {
 });
 
 /**
+ * ⭐⭐ What is SENT says no more than what is printed (sweep-2 D211): the browser
+ * has the whole row and the whole card.
+ */
+describe('a hooded acquaintance, in the data', () => {
+  it('⭐⭐ the card holds no name, bio, deed, standing or note of the reader\'s own; bare-faced it does', async () => {
+    const { v, p, sent } = meet(true);
+    p.setBio('Kept the north gate for thirty years.');
+    vi.spyOn(v, 'regardFor').mockReturnValue(5);
+    const bare = await sent();
+    expect(bare.card).toMatchObject({ recognized: true, nameSurface: { name: 'Mitch' }, bio: expect.stringContaining('north gate') });
+    expect(bare.card.yourRegard).toBeDefined();
+    expect(bare.card.handle).toBe(p.getIdentityPath());
+
+    p.setDisguise(HOOD);
+    const { card, row } = await sent();
+    expect(card.header).toBe('a hooded figure');
+    expect(card.recognized).toBe(false);
+    for (const field of ['nameSurface', 'bio', 'chronicle', 'renownBand', 'competenceBands', 'yourLabel', 'yourRegard', 'address', 'species', 'pronouns'] as const) {
+      expect(card[field], field).toBeUndefined();
+    }
+    for (const said of [JSON.stringify(card), JSON.stringify(row)]) {
+      expect(said).not.toContain('Mitch');
+      expect(said).not.toContain(p.getIdentityPath());
+      expect(said).not.toContain(p.stuffId);
+    }
+    expect(row.veiled).toBe(true);
+    // …and nothing ties this row to the next one, or to who they were.
+    expect((await sent()).row.handle).not.toBe(row.handle);
+  });
+});
+
+describe('a line somebody says, in the data', () => {
+  class Speaker extends VocalMixin(SensorMixin(Person)) {}
+  class Hearer extends Viewer {
+    public frames: MessageFrame[] = [];
+    protected override handleMessage(frame: unknown): void { this.frames.push(frame as MessageFrame); }
+  }
+
+  it('⭐⭐ each who hears it is told of the speaker what their own line says', () => {
+    const room = makeStuff(() => new Place());
+    const speaker = makeStuffAtPath(() => new Speaker(), `/obj/npc/speaker-${n++}`);
+    speaker.setName('Mitch');
+    speaker.setShortDescription('city guard');
+    const [friend, stranger] = [makeStuff(() => new Hearer()), makeStuff(() => new Hearer())];
+    friend.know(RECOGNITION, speaker.getIdentityPath()!, { knownAs: 'Mitch' });
+    for (const x of [speaker, friend, stranger]) ContainmentApi.move(x, room);
+    const heard = (h: Hearer): unknown => (h.frames.at(-1)!.payload as { speaker: { displayName: string } }).speaker.displayName;
+
+    speaker.say('Move along.');
+    expect(heard(friend)).toBe('Mitch');
+    expect(heard(stranger)).toBe('a city guard');
+    expect(JSON.stringify(stranger.frames)).not.toContain('Mitch');
+
+    speaker.setDisguise(HOOD);
+    friend.frames = [];
+    speaker.say('Move along.');
+    expect(heard(friend)).toBe('a hooded figure');
+    expect(JSON.stringify(friend.frames)).not.toContain('Mitch');
+  });
+});
+
+describe('a name asked for by its field', () => {
+  const nameField = (NamedMixin(Idea) as unknown as { subscribableFields: Array<{ name: string; read(s: Stuff, v: Stuff): unknown }> })
+    .subscribableFields.find((f) => f.name === 'name')!;
+  class Body extends PersonaMixin(
+    DisguisableMixin(PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Agent)))))),
+  ) {}
+
+  it('⭐ a stranger\'s is how they look, an acquaintance\'s is their name until a hood is up; a place says its own', () => {
+    const { v } = meet(false);
+    const body = makeStuffAtPath(() => new Body(), `/obj/npc/named-${n++}`);
+    body.setName('Orla');
+    body.setShortDescription('tall woman');
+    expect(nameField.read(body, v)).toBe('a tall woman');
+    expect(nameField.read(body, body)).toBe('Orla');
+    v.know(RECOGNITION, body.getIdentityPath()!, { knownAs: 'Orla' });
+    expect(nameField.read(body, v)).toBe('Orla');
+    body.setDisguise(HOOD);
+    expect(nameField.read(body, v)).toBe('a hooded figure');
+    const { p: thing } = meet(false);
+    expect(nameField.read(thing, v)).toBe('Mitch');
+  });
+});
+
+/**
  * ⭐⭐ The notice that somebody came or went (sweep-2 review) names them by the
  * same rule: every one of its four lines, over the real relay.
  */
@@ -111,11 +214,15 @@ describe('the line that somebody came or went', () => {
   /** A reader with a rule that shows them, and what they were told. */
   class Reader extends NotifyPolicyMixin(Viewer) {
     public told: string[] = [];
+    /** The frames whole. */
+    public frames: MessageFrame[] = [];
     public override getPlayerId(): string { return 'reader'; }
     public isConnected(): boolean { return true; }
     protected override handleMessage(frame: unknown): void {
       const f = frame as MessageFrame;
-      if (f.topic === 'session.presence') this.told.push(Mml.stripTags(String(f.body)).trim());
+      if (f.topic !== 'session.presence') return;
+      this.told.push(Mml.stripTags(String(f.body)).trim());
+      this.frames.push(f);
     }
   }
   /** Somebody with a line of their own. */
@@ -123,9 +230,6 @@ describe('the line that somebody came or went', () => {
     public getConnectionCountry(): undefined { return undefined; }
     public override getPlayerId(): string { return 'caller'; }
     public presenceStatus(): string { return 'active'; }
-    /** How many windows they are at. */
-    public windows = 1;
-    public getInteractives(): ReadonlySet<number> { return new Set(Array.from({ length: this.windows }, (_, i) => i)); }
   }
   const EVENTS = [
     ['loggedIn', 'entered the game'],
@@ -173,12 +277,23 @@ describe('the line that somebody came or went', () => {
     expect(await hear(event)).not.toMatch(/Mitch/);
   });
 
-  it('⭐ another window on somebody who is already here is told to nobody', async () => {
-    const { caller, hear } = stage(true);
-    caller.windows = 2;
-    expect(await hear('reconnected')).toBe('');
-    caller.windows = 1;
-    expect(await hear('reconnected')).toMatch(/^Mitch has reconnected/);
+  it.each(EVENTS)('⭐⭐ %s: the frame names them no better than the line does', async (event) => {
+    const friend = stage(true);
+    await friend.hear(event);
+    expect(friend.reader.frames[0]!.payload).toMatchObject({ actor: { displayName: 'Mitch', stuffId: friend.caller.stuffId } });
+
+    const stranger = stage(false);
+    await stranger.hear(event);
+    expect(stranger.reader.frames[0]!.payload).toMatchObject({ actor: { displayName: 'a city guard' } });
+    expect(JSON.stringify(stranger.reader.frames)).not.toContain('Mitch');
+
+    const veiled = stage(true);
+    veiled.caller.setDisguise(HOOD);
+    await veiled.hear(event);
+    const sent = JSON.stringify(veiled.reader.frames);
+    expect(sent).toContain('hooded figure');
+    expect(sent).not.toContain('Mitch');
+    expect(sent).not.toContain(veiled.caller.stuffId);
   });
 
   it.each(EVENTS)('%s: a stranger reads as a look reads them', async (event) => {
@@ -188,5 +303,79 @@ describe('the line that somebody came or went', () => {
     const dark = await hear(event);
     expect(dark).not.toMatch(/Mitch|city guard/i);
     expect(dark).toMatch(/^some/i);
+  });
+});
+
+/**
+ * ⭐⭐ The roster a browser keeps (sweep-2 D211): a hooded player's row is keyed to
+ * nobody, so their coming and going is told by the list sent afresh.
+ */
+describe('the roster on somebody\'s screen', () => {
+  class Screen extends NotifyPolicyMixin(Viewer) {
+    public presenceStatus(): string { return 'active'; }
+    public frames: RosterFrame[] = [];
+    public getConnectionCountry(): undefined { return undefined; }
+    public override getPlayerId(): string { return 'reader'; }
+    public isConnected(): boolean { return true; }
+    protected override handleMessage(frame: unknown): void {
+      const f = frame as MessageFrame;
+      if (f.topic === 'self.group') this.frames.push(f.payload as RosterFrame);
+    }
+  }
+  class Hooded extends Person {
+    public override getPlayerId(): string { return 'caller'; }
+    /** Their own screen is not what is read here. */
+    public isConnected(): boolean { return false; }
+    public getConnectionCountry(): undefined { return undefined; }
+    public presenceStatus(): string { return 'active'; }
+  }
+  let online: Stuff[] = [];
+  function stage(): { screen: Screen; who: Hooded; tell: (event: 'loggedIn' | 'loggedOut') => Promise<void> } {
+    const screen = makeStuffAtPath(() => new Screen(), `/platform/agent/Avatar/reader-${n++}`);
+    const who = makeStuffAtPath(() => new Hooded(), '/platform/agent/PrimaryAvatar', '/platform/agent/Avatar/caller');
+    who.setName('Mitch');
+    who.setShortDescription('city guard');
+    screen.know(RECOGNITION, who.getIdentityPath()!, { knownAs: 'Mitch' });
+    online = [screen, who];
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(who as never);
+    vi.spyOn(PlayerApi, 'connectedAvatars').mockImplementation(() => online as never);
+    const logic = (StuffApi.createSync(() => new PresenceLogic()) as never as Record<symbol, PresenceLogic>)[ProxyApi.RAW_TARGET]!;
+    return { screen, who, tell: (event) => logic.relayRoster('caller', event) };
+  }
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const m of StuffApi.findByIdentityPath('/platform/agent/Avatar/caller')) StuffApi.unregister(m);
+  });
+
+  it('bare-faced: added and taken off by who they are', async () => {
+    const { screen, who, tell } = stage();
+    await tell('loggedIn');
+    await tell('loggedOut');
+    const handle = who.getIdentityPath();
+    expect(screen.frames.filter((f) => f.action !== 'snapshot')).toEqual([
+      expect.objectContaining({ action: 'add', handle }),
+      { kind: 'roster', action: 'remove', handle },
+    ]);
+  });
+
+  it('⭐⭐ hooded: the whole list each time, and their id in none of it; still so once the hood is down', async () => {
+    const { screen, who, tell } = stage();
+    who.setDisguise(HOOD);
+    await tell('loggedIn');
+    const [arrived] = screen.frames as Array<Extract<RosterFrame, { action: 'snapshot' }>>;
+    expect(screen.frames.map((f) => f.action)).toEqual(['snapshot']);
+    expect(arrived!.rows.map((r) => r.header)).toContain('a hooded figure');
+    online = [screen];
+    await tell('loggedOut');
+    expect(screen.frames.map((f) => f.action)).toEqual(['snapshot', 'snapshot']);
+    for (const said of [JSON.stringify(screen.frames)]) {
+      expect(said).not.toContain('Mitch');
+      expect(said).not.toContain('Avatar/caller');
+    }
+    // Listed veiled, then bare-faced, then gone: a `remove` would leave the hooded row standing.
+    who.clearDisguise();
+    await tell('loggedOut');
+    expect(screen.frames.at(-1)!.action).toBe('snapshot');
   });
 });

@@ -134,7 +134,8 @@ export interface EventPayloads {
   [Events.ConnectionAttached]: { interactiveId: string; holderId?: string };
   [Events.PlayerLoggedIn]: { playerId: string; userId: string };
   [Events.PlayerLoggedOut]: { playerId: string };
-  [Events.PlayerReconnected]: { playerId: string; userId: string };
+  /** `returned`: the first back since a drop that was told — a second window's arrival is no return. */
+  [Events.PlayerReconnected]: { playerId: string; userId: string; returned: boolean };
   [Events.PlayerDisconnected]: { playerId: string };
   [Events.ModuleReloaded]: ReloadEvent;
   [Events.ModuleRolledBack]: ReloadEvent;

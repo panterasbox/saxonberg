@@ -21,6 +21,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { SubscriptionApi } from '../../../api/subscription';
 import { BankingApi } from '../../../api/banking';
 import { PersistableApi } from '../../../api/persistable';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { PlayerApi } from '../../../api/player';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
@@ -73,6 +74,8 @@ interface SessionState extends SandboxSession {
   entryRoom: (Stuff & Container) | null;
   /** playerId → the live wire body of a visitor. */
   wireByPlayerId: Map<string, Avatar>;
+  /** Players on their way in: their crossing has begun and is not yet filed. */
+  readonly arriving: Set<string>;
   /** playerId → pending linkdead grace timer. */
   graceHandles: Map<string, ScheduleHandle>;
 }
@@ -131,15 +134,18 @@ const scopeByPlayerId: Map<string, string> = new Map();
  * indexes serve the deletes.
  */
 async function discardScopeImpl(scope: string): Promise<void> {
+  // ⭐ What runs goes first: it needs no store, and a store that will not
+  // answer must not leave a closed circle's timers running (the rows are the
+  // orphan sweep's to take again).
+  ScheduleApi.cancelAllForScope(scope);
+  WorldClockApi.cancelAllForScope(scope);
+  SubscriptionApi.cancelAllForScope(scope);
+  BankingApi.discardScopeOverlay(scope);
   if (PersistApi.isConnected()) {
     for (const collection of STAMP_COLLECTIONS) {
       await PersistApi.deleteMany(collection, { circleScope: scope });
     }
   }
-  ScheduleApi.cancelAllForScope(scope);
-  WorldClockApi.cancelAllForScope(scope);
-  SubscriptionApi.cancelAllForScope(scope);
-  BankingApi.discardScopeOverlay(scope);
 }
 
 /**
@@ -276,10 +282,58 @@ function openSessionImpl(
     startedAt: Date.now(),
     entryRoom: null,
     wireByPlayerId: new Map(),
+    arriving: new Set(),
     graceHandles: new Map(),
   };
   sessions.set(scope, session);
   return session;
+}
+
+/**
+ * ⭐ One step of a way out, which the steps after it do not depend on: its
+ * failure is logged and the leaving goes on (sweep-2 D209). A read that timed out
+ * between the sockets moving home and the body being unparked left the player
+ * parked, unseen and refused every circle until a restart.
+ */
+async function always(what: string, step: () => unknown): Promise<void> {
+  try {
+    await step();
+  } catch (err) {
+    console.error(`[sandbox] ${what} failed (going on):`, err);
+    void DiagnosticApi.record({
+      path: '/platform/idea/api/sandbox',
+      channel: 'persistence',
+      severity: 'error',
+      message: `a circle's ${what} failed, and the crossing went on without it: ${err instanceof Error ? err.message : String(err)}`,
+      // @quiet the records may be what failed; the log has it.
+    }).catch(() => undefined);
+  }
+}
+
+/** Run `fn` as the choreography itself, which spans both sides of the boundary. */
+function acrossBoundary<T>(method: string, fn: () => T | Promise<T>): Promise<T | undefined> {
+  return ExecutionContextApi.runRootGuarded(null, method, fn, 'rethrow', {
+    acting: { system: 'sandbox' },
+    circleScope: OMNI_SCOPE,
+  });
+}
+
+/** Close the session once nobody is in it and nobody is on the way in. */
+async function closeIfEmpty(state: SessionState): Promise<void> {
+  if (state.occupants.size === 0 && state.arriving.size === 0) await closeSessionImpl(state.scope);
+}
+
+/**
+ * ⭐ A field body its player has left, with the crossing over: the drop or the
+ * sign-out they made while it was parked is answered now — told, stamped and
+ * windowed as any other. `onLinkdead` answers nothing for a parked body, so
+ * without this the body stood in the world with nobody to come back to it.
+ */
+async function answerLeaving(avatar: Avatar): Promise<void> {
+  if (avatar.isDestroyed() || avatar.getInteractives().size > 0) return;
+  await ExecutionContextApi.runRootGuarded(null, 'sandbox.leftMeanwhile', () => avatar.onLinkdead(), 'rethrow', {
+    acting: { actor: avatar },
+  });
 }
 
 /** Scopes mid-close — breaks the exit↔close recursion. */
@@ -302,9 +356,9 @@ async function closeSessionImpl(scope: string): Promise<void> {
     for (const playerId of state.wireByPlayerId.keys()) {
       scopeByPlayerId.delete(playerId);
     }
-    await discardScopeImpl(scope);
-    sessions.delete(scope);
+    await always(`discard ${scope}`, () => discardScopeImpl(scope));
   } finally {
+    sessions.delete(scope);
     closingScopes.delete(scope);
   }
 }
@@ -330,6 +384,119 @@ async function enterImpl(
   const scope = targetScope ?? actor.getHomePath();
   if (scope === null) throw new Error('SandboxApi.enter: actor has no home (guests cannot cross)');
   const state = openSessionImpl(scope, scope, playerId);
+  // ⭐ Theirs from here (sweep-2 D209): a second window's crossing is refused, and
+  // the session is not closed under them by somebody else's leaving.
+  scopeByPlayerId.set(playerId, scope);
+  state.arriving.add(playerId);
+  let wireBody: Avatar | null = null;
+  try {
+    wireBody = await mintVessel(actor, playerId, state);
+    // ⚠ Every await is a gap they can go in. Nothing is parked yet, so a
+    // sign-out or a drop has answered for itself; there is only nobody to move. A session closed
+    // under them is the same.
+    if (hasNobodyOn(actor) || sessions.get(scope) !== state) {
+      await callOff(state, playerId, actor, wireBody);
+      return state;
+    }
+    // Park the field body: presence-freeze + eviction veto + a durable
+    // capture so a crash-restart mid-visit can never lose real-body state.
+    // The capture is best-effort with loud failure (the autosave posture):
+    // an offline store must not strand the crossing, and the periodic
+    // backstop rides the same seam.
+    actor.setParked(true);
+    await always(`park capture for ${playerId}`, () => actor.save());
+    if (hasNobodyOn(actor) || sessions.get(scope) !== state) {
+      await callOff(state, playerId, actor, wireBody);
+      return state;
+    }
+  } catch (err) {
+    await callOff(state, playerId, actor, wireBody);
+    throw err;
+  }
+  const vessel = wireBody;
+
+  // ⭐ Filed BEFORE the sockets move: from the first of them on, a sign-out or a
+  // drop is the vessel's to answer, and both look here for whose it is. Filed
+  // after the ceremony, one signing out during it was reaped with no session to
+  // leave, and the entry then filed the dead vessel.
+  state.arriving.delete(playerId);
+  state.occupants.add(vessel.stuffId);
+  state.wireByPlayerId.set(playerId, vessel);
+
+  // Transfer every Interactive (multiplexed sessions all move). The
+  // transfers run under an omni root: the choreography spans both sides
+  // of the boundary and is system work by definition.
+  const moved: Interactive[] = [];
+  try {
+    ExecutionContextApi.runRoot(
+      null,
+      'sandbox.transfer',
+      () => {
+        for (const interactive of [...actor.getInteractives()]) {
+          (interactive as Interactive).transferTo(vessel);
+          moved.push(interactive as Interactive);
+        }
+      },
+      { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }
+    );
+  } catch (err) {
+    await exitImpl(vessel);
+    throw err;
+  }
+  tellParkedBody(playerId);
+
+  // Run the session ceremony on the vessel for each moved socket: the
+  // client needs its connection-established payload (it re-binds cards
+  // to the new body) and an auto-sense of the circle. Without this the
+  // player types `go wardrobe` and the screen simply doesn't change.
+  // Presence stays silent — `SandboxAvatar.announceSessionPresence` is a
+  // no-op, so nobody hears a login that didn't happen.
+  for (const interactive of moved) {
+    await ExecutionContextApi.runRootGuarded(
+      null,
+      'sandbox.enterCeremony',
+      () => vessel.enter(interactive),
+      'swallow',
+      { acting: { actor: vessel }, circleScope: scope }
+    );
+    // Signed out while it ran: the way out is done, or under way.
+    if (vessel.isDestroyed()) break;
+    // The socket now drives a different body — re-render its cards.
+    if (!interactive.isDestroyed()) interactive.refreshMqlSubscriptions();
+  }
+  return state;
+}
+
+/** Has everybody gone from `body` — out of the world, or no line on it? */
+function hasNobodyOn(body: Avatar): boolean {
+  return body.isDestroyed() || body.getInteractives().size === 0;
+}
+
+/**
+ * An entry that will not happen: the vessel reaped, the field body unparked and
+ * answering for whoever left it, the crossing forgotten. Each step whatever
+ * became of the one before.
+ */
+async function callOff(state: SessionState, playerId: string, actor: Avatar, vessel: Avatar | null): Promise<void> {
+  await acrossBoundary('sandbox.callOff', async () => {
+    if (vessel !== null && !vessel.isDestroyed()) {
+      await always(`reap of ${playerId}'s vessel`, () => StuffApi.destruct(vessel as unknown as Stuff));
+    }
+  });
+  const wasParked = !actor.isDestroyed() && actor.isParked();
+  if (wasParked) await always(`unpark of ${playerId}`, () => actor.setParked(false));
+  state.arriving.delete(playerId);
+  scopeByPlayerId.delete(playerId);
+  if (wasParked) await always(`leaving of ${playerId}`, () => answerLeaving(actor));
+  await always(`close of ${state.scope}`, () => closeIfEmpty(state));
+}
+
+/**
+ * The vessel, minted and forked inside the circle, standing in its entry room —
+ * or nothing left behind.
+ */
+async function mintVessel(actor: Avatar, playerId: string, state: SessionState): Promise<Avatar> {
+  const scope = state.scope;
   const entryRoom = await ensureCircle(state);
 
   // Mint the vessel + fork the slices INSIDE the circle-scoped root —
@@ -342,7 +509,7 @@ async function enterImpl(
   // reference data (boundary-exempt), so the resolved value is safe to
   // carry across and hold from inside.
   const actorSpecies = actor.getSpecies();
-  const wireBody = (await ExecutionContextApi.runRootGuarded(
+  return (await ExecutionContextApi.runRootGuarded(
     null,
     'sandbox.enter',
     async () => {
@@ -377,72 +544,25 @@ async function enterImpl(
           },
         },
       );
-      await PersistableApi.forkRuntimeState(
-        actor as unknown as Stuff,
-        body as unknown as Stuff
-      );
-      ContainmentApi.move(
-        body as unknown as Stuff & Containable,
-        entryRoom
-      );
+      try {
+        await PersistableApi.forkRuntimeState(
+          actor as unknown as Stuff,
+          body as unknown as Stuff
+        );
+        ContainmentApi.move(
+          body as unknown as Stuff & Containable,
+          entryRoom
+        );
+      } catch (err) {
+        await always(`reap of ${playerId}'s vessel`, () => StuffApi.destruct(body));
+        throw err;
+      }
       return body;
     },
     'rethrow',
     { acting: { system: 'sandbox' }, circleScope: scope }
   )) as Avatar;
 
-  // Park the field body: presence-freeze + eviction veto + a durable
-  // capture so a crash-restart mid-visit can never lose real-body state.
-  // The capture is best-effort with loud failure (the autosave posture):
-  // an offline store must not strand the crossing, and the periodic
-  // backstop rides the same seam.
-  actor.setParked(true);
-  await actor.save().catch((err) => {
-    console.error(
-      `[sandbox] park capture failed for ${playerId} (continuing):`,
-      err
-    );
-  });
-
-  // Transfer every Interactive (multiplexed sessions all move). The
-  // transfers run under an omni root: the choreography spans both sides
-  // of the boundary and is system work by definition.
-  const moved: Interactive[] = [];
-  ExecutionContextApi.runRoot(
-    null,
-    'sandbox.transfer',
-    () => {
-      for (const interactive of [...actor.getInteractives()]) {
-        (interactive as Interactive).transferTo(wireBody);
-        moved.push(interactive as Interactive);
-      }
-    },
-    { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }
-  );
-
-  // Run the session ceremony on the vessel for each moved socket: the
-  // client needs its connection-established payload (it re-binds cards
-  // to the new body) and an auto-sense of the circle. Without this the
-  // player types `go wardrobe` and the screen simply doesn't change.
-  // Presence stays silent — `SandboxAvatar.announceSessionPresence` is a
-  // no-op, so nobody hears a login that didn't happen.
-  for (const interactive of moved) {
-    await ExecutionContextApi.runRootGuarded(
-      null,
-      'sandbox.enterCeremony',
-      () => wireBody.enter(interactive),
-      'swallow',
-      { acting: { actor: wireBody }, circleScope: scope }
-    );
-    // The socket now drives a different body — re-render its cards.
-    interactive.refreshMqlSubscriptions();
-  }
-
-  state.occupants.add(wireBody.stuffId);
-  state.wireByPlayerId.set(playerId, wireBody);
-  scopeByPlayerId.set(playerId, scope);
-  tellParkedBody(playerId);
-  return state;
 }
 
 /**
@@ -453,7 +573,10 @@ async function enterImpl(
  * session.
  */
 async function exitImpl(wireBody: Avatar): Promise<void> {
+  // Another way out has reaped it, and finishes what is left.
+  if (wireBody.isDestroyed()) return;
   const playerId = wireBody.getPlayerId();
+  const vesselId = wireBody.stuffId;
   const scope = scopeByPlayerId.get(playerId);
   const state = scope ? sessions.get(scope) : undefined;
   // Whatever currently holds this identity's registry slot — and it may
@@ -464,66 +587,62 @@ async function exitImpl(wireBody: Avatar): Promise<void> {
   // the player comes out as a shade, which is exactly right.
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
 
+  // ⭐⭐ Every step of this happens whatever became of the one before (sweep-2
+  // D209): a store read that fails must not leave them parked.
   const returned: Interactive[] = [];
-  await ExecutionContextApi.runRootGuarded(
-    null,
-    'sandbox.exit',
-    async () => {
-      if (avatar) {
-        for (const interactive of [...wireBody.getInteractives()]) {
+  await acrossBoundary('sandbox.exit', async () => {
+    if (avatar) {
+      for (const interactive of [...wireBody.getInteractives()]) {
+        await always(`return of ${playerId}'s line`, () => {
           (interactive as Interactive).transferTo(avatar);
           returned.push(interactive as Interactive);
-        }
-        // Merge: epistemic only (the consumer's allowlist).
+        });
+      }
+      // Merge: epistemic only (the consumer's allowlist).
+      await always(`merge for ${playerId}`, () =>
         PersistableApi.mergeRuntimeState(
           avatar as unknown as Stuff,
           wireBody as unknown as Stuff,
           EPISTEMIC_MERGE_ALLOWLIST
-        );
-        // `parked` stays TRUE across the re-entry ceremony below so the
-        // return emits no presence event (nobody heard them leave); it
-        // clears once the sockets are re-oriented.
-      }
-      // Reap the vessel wholesale — inventory and all.
-      await StuffApi.destruct(wireBody as unknown as Stuff);
-      // ⭐ Whom they met in there they have met (`beliefs` is `pass`): both
-      // bodies keep one record, and this one last read it before the crossing.
-      if (avatar) await avatar.rereadBeliefs();
-    },
-    'rethrow',
-    { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }
-  );
+        ),
+      );
+      // `parked` stays TRUE across the re-entry ceremony below so the
+      // return emits no presence event (nobody heard them leave); it
+      // clears once the sockets are re-oriented.
+    }
+    // Reap the vessel wholesale — inventory and all.
+    await always(`reap of ${playerId}'s vessel`, () => StuffApi.destruct(wireBody as unknown as Stuff));
+    // ⭐ Whom they met in there they have met (`beliefs` is `pass`): both
+    // bodies keep one record, and this one last read it before the crossing.
+    if (avatar && !avatar.isDestroyed()) await always(`belief read for ${playerId}`, () => avatar.rereadBeliefs());
+  });
 
   // Re-orient each returning socket on the field body: the client
   // re-binds its cards and the player sees the room they left. Same
   // ceremony as entering, and just as necessary — walking out must not
   // leave a blank screen either.
   for (const interactive of returned) {
+    if (avatar!.isDestroyed()) break;
+    if (interactive.isDestroyed()) continue;
     await ExecutionContextApi.runRootGuarded(
       null,
       'sandbox.exitCeremony',
       () => avatar!.enter(interactive),
       'swallow', { acting: { actor: avatar! } }
     );
-    interactive.refreshMqlSubscriptions();
+    if (!interactive.isDestroyed()) interactive.refreshMqlSubscriptions();
   }
   // Unpark under an omni root. `exit` is reached from the wire body's
   // own `go out`, so the ambient context is the CIRCLE — and the
   // avatar being unparked is field-resident, which is a denied
   // crossing (found live: the deny left the avatar parked forever, so
   // every later delivery forwarded to a vessel that no longer exists).
-  await ExecutionContextApi.runRootGuarded(
-    null,
-    'sandbox.exit.unpark',
-    () => {
-      avatar?.setParked(false);
-    },
-    'rethrow',
-    { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }
-  );
+  if (avatar && !avatar.isDestroyed()) {
+    await always(`unpark of ${playerId}`, () => acrossBoundary('sandbox.exit.unpark', () => avatar.setParked(false)));
+  }
 
   if (state) {
-    state.occupants.delete(wireBody.stuffId);
+    state.occupants.delete(vesselId);
     state.wireByPlayerId.delete(playerId);
     const grace = state.graceHandles.get(playerId);
     if (grace) {
@@ -531,10 +650,9 @@ async function exitImpl(wireBody: Avatar): Promise<void> {
       state.graceHandles.delete(playerId);
     }
     scopeByPlayerId.delete(playerId);
-    if (state.occupants.size === 0) {
-      await closeSessionImpl(state.scope);
-    }
   }
+  if (avatar) await always(`leaving of ${playerId}`, () => answerLeaving(avatar));
+  if (state) await always(`close of ${state.scope}`, () => closeIfEmpty(state));
 }
 
 /**
@@ -707,15 +825,11 @@ function handleWireLinkdeadImpl(wireBody: Avatar): void {
 async function handleWireQuitImpl(wireBody: Avatar): Promise<void> {
   const playerId = wireBody.getPlayerId();
   tellParkedBody(playerId);
-  await exitImpl(wireBody);
+  // ⭐ Said first: the way out ends in the field body's own leaving (nobody is on
+  // it), and this is what makes that a sign-out and not a drop.
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
-  if (avatar) {
-    avatar.setLeaveIntent(true);
-    // The exit re-attached zero interactives (the socket closed), so
-    // fire the ordinary linkdead path explicitly for the REAL identity.
-    avatar.onLinkdead();
-    void avatar.save();
-  }
+  if (avatar) await acrossBoundary('sandbox.quit', () => avatar.setLeaveIntent(true));
+  await exitImpl(wireBody);
 }
 
 /**

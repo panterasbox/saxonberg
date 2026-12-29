@@ -637,6 +637,14 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   body. `Login.playCharacter` asks `SandboxApi.reconnect` before the
   field handoff — inside grace you land on the same vessel, in the
   circle.
+- ⭐⭐ **Nobody is left between the two bodies** (sweep-2 D209). The crossing is on
+  file from its first step (a second window is refused, and the circle is not closed
+  under somebody on their way in), and the vessel is filed before the first socket
+  moves, so a sign-out or a drop during the welcome finds whose it is. Gone before
+  the sockets moved: the entry is called off, the vessel reaped, the body unparked.
+  On the way out every step runs whatever became of the one before (`always`), and a
+  failure is a diagnostic. A field body nobody is on when the crossing ends answers
+  then, as a drop or a sign-out: `onLinkdead` says nothing for a parked body.
 - **What the way out leans on (sweep-2 W8, #378).** The play log declines a
   circle's root ([influence.md](./influence.md)); the location graph's READS go
   through `projectAcross` in `NavigationLogic` (its writes stay denied from a

@@ -113,7 +113,11 @@ async function snapshotForImpl(viewer: Avatar): Promise<void> {
   const rows = [];
   const release = PerceptionApi.holdLightSteady();
   try {
-    for (const person of onlineImpl()) rows.push(viewer.composeRosterRow(person));
+    for (const person of onlineImpl()) {
+      const row = viewer.composeRosterRow(person);
+      if (row.veiled) SecurityApi.projectAcross(person, undefined, () => person.noteListedVeiled());
+      rows.push(row);
+    }
   } finally {
     release();
   }
@@ -134,19 +138,27 @@ function rosterHandleFor(playerId: string): string {
  * only the stable handle. The acting player is skipped on `add` — they
  * receive a full snapshot instead (see {@link onPresentImpl}). Per-viewer
  * isolation: a bad recipient never aborts the scan.
+ *
+ * ⭐ Somebody veiled, or listed veiled since they came, has no delta (sweep-2
+ * D211): their row is keyed to nobody, and a `remove` naming who they are, at
+ * the moment the hooded figure goes, would say it. Everyone gets the list
+ * afresh.
  */
 async function fanImpl(
   actorPlayerId: string,
   action: 'add' | 'remove'
 ): Promise<void> {
-  const actor =
-    action === 'add'
-      ? PlayerApi.findAvatarByPlayerId(actorPlayerId)
-      : undefined;
+  const actor = PlayerApi.findAvatarByPlayerId(actorPlayerId);
   if (action === 'add' && !actor) return;
+  const viewers = PlayerApi.connectedAvatars();
+  if (actor && SecurityApi.projectAcross(actor, undefined, () => actor.wasEverVeiled())) {
+    for (const viewer of viewers) {
+      if (viewer.getPlayerId() !== actorPlayerId) await snapshotForImpl(viewer);
+    }
+    return;
+  }
   // ⭐ Compose every viewer's row first, in one frame with the light held
   // (crowded-rooms D17); then send — nothing is sent inside the hold.
-  const viewers = PlayerApi.connectedAvatars();
   const composed = new Map<Stuff, RosterRow>();
   if (action === 'add' && actor) {
     const release = PerceptionApi.holdLightSteady();

@@ -25,6 +25,7 @@ function makeFakeBackend(): FakeBackend {
     sendMessageToSocket(socketId, message) {
       sent.push({ socketId, message });
     },
+    holdsSocket: () => true,
     sendEnvelopeToSocket() {},
     async handleProviderAuth() {},
     closeSocket() {},

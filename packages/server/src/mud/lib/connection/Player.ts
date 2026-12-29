@@ -111,17 +111,23 @@ type PlayerBase = abstract new (...args: any[]) => ShelledCharacter &
   Persistable;
 
 /**
- * Has the one arriving gone — the body out of the world, or nobody on its line?
+ * Has the one arriving gone — the body out of the world, or `interactive`, the
+ * line this entry is for, dropped or moved to another body?
  * A drop has already answered for itself by then (`onLinkdead`: the held
  * window, or the sign-out), and it came AFTER the entry began; an entry that
  * went on would announce an arrival after its own drop, cancel the window, and
  * leave the body standing with nobody to come back to it.
  *
+ * ⭐ The LINE is asked, not whether anybody is on the body (sweep-2 D210): with
+ * another window on it, or the player already back on a fresh line, the dead
+ * line's entry ran on and gave the live one a second welcome naming no
+ * connection. The live line has an entry of its own.
+ *
  * ⚠ A module function, not a method: a call on a body already destroyed is
  * inert and answers nothing — which would read as *still here*.
  */
-function hasLeft(body: Stuff & Pick<SaxonbergClient, 'isConnected'>): boolean {
-  return body.isDestroyed() || !body.isConnected();
+function hasLeft(body: Stuff & Pick<SaxonbergClient, 'getInteractives'>, interactive: Interactive): boolean {
+  return body.isDestroyed() || ![...body.getInteractives()].some((line) => line.stuffId === interactive.stuffId);
 }
 
 // mixin-order: outside HasInteractiveMixin -- isLinkdead, hasLiveSession: this layer wraps the inner one's (the night and the open session)
@@ -323,7 +329,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // the first snapshot already says watch and no other mode is painted.
       // `watching` absent = a reconnect: leave this visit's mode alone.
       const arrival = 'watching' in opts ? await this.resolveArrival(opts.watching ?? null) : null;
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // ⭐⭐ **No belief read here, and its absence is proved rather than
       // assumed.** This used to call `hydrateBeliefs()`, from before the
       // belief store had a declared source. Since 2026-10-01
@@ -337,30 +343,30 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // read-modify-write with a write-through, so an unfilled map
       // overwrites a stored regard with a value derived from zero.
       await this.recordFirstArrival(startingLocation);
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // ⭐ Load on use (moderation-go-live D3): the account's acts come into
       // the live cache as one of its bodies enters, so the first line this
       // body speaks is asked against them.
       await ModerationApi.warm(this.moderationSubject().key);
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // ⭐ A body restored into a place a ban now holds (W4 census: the login
       // restore is one of the ways in that is not a walk) goes out by the
       // eject walk before the player sees where they are.
       await ModerationApi.enforcePlaceBan(this.stuffId);
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
       // `~<group>` answers synchronously; a group that cannot be read is
       // logged and the session goes on without it.
       await this.refreshGroups().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
       );
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
       // welcome snapshot, so the first long press already knows.
       await this.refreshModerates().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
       );
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       const payload = await this.buildWelcomePayload(interactive, {
         _id: this.getPlayerId() ?? '',
         honorific: this.getHonorific(),
@@ -371,18 +377,18 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         pronouns: this.getPronouns(),
         isGuest: this.getIsGuest(),
       });
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       this.sendWelcome(payload, opts.firstArrival === true);
       // Force a sense so the player perceives where they are across every
       // channel they possess — FocusedMixin's auto-sense-on-arrival path,
       // reused rather than re-rendering the description here.
       await this.autoLookOnArrival(interactive);
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       await this.sayArrivalFault();
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       this.openArrangementGuarded(interactive);
       if (arrival) await this.sayArrival(arrival);
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       this.markSessionStarted(interactive);
       if (opts.firstArrival === true) this.announceFirstArrival(interactive);
       // ⭐ Logged in during a reboot's countdown: told at once when the world
@@ -404,9 +410,9 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // ⭐ The notice at the door (moderation-slate § 12): every act in force
       // on the account says what, which rule, which seat, until when, and how
       // to contest it in the court — at once, and again at the next login.
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       const owed = await this.owedNotices();
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       for (const notice of owed) {
         MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
       }
@@ -421,7 +427,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
             console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
             return [];
           });
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       for (const notice of hiring) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -433,7 +439,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
         return [];
       });
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       for (const notice of court) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -447,7 +453,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
               return [];
             });
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       for (const notice of floor) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -460,13 +466,13 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
               return [];
             });
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       for (const notice of lapses) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
       // Whatever waited while you were gone (aether-devices D8).
       await this.flushHeld();
-      if (hasLeft(this)) return;
+      if (hasLeft(this, interactive)) return;
       // …and what an app owes them: an alarm that rang while they were away.
       this.notifyAppsReached();
     }
@@ -725,13 +731,10 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // (the socket coming home from a circle). Nobody heard them leave,
       // so nobody hears them come back — symmetric with `onLinkdead`.
       if (this.isParked()) return;
-      EventApi.emit(
-        reconnect ? Events.PlayerReconnected : Events.PlayerLoggedIn,
-        {
-          playerId: this.getPlayerId(),
-          userId: interactive.getUserId() ?? "",
-        },
-      );
+      const who = { playerId: this.getPlayerId(), userId: interactive.getUserId() ?? "" };
+      if (reconnect) EventApi.emit(Events.PlayerReconnected, { ...who, returned: this.dropTold });
+      else EventApi.emit(Events.PlayerLoggedIn, who);
+      this.dropTold = false;
       // ⭐ The estate touch on a RETURN (economic bootstrap D16/D17): unclaimed
       // property reclaimed, or seats held past the short clock vacated.
       // Fire-and-forget — a login never waits on the ledger. A reconnect to
@@ -784,6 +787,15 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * domain-code default (the mixin proxy can't reach `#`-private slots).
      */
     private sessionActive: boolean = false;
+
+    /**
+     * Has a drop been told that no return has answered? Said on the next
+     * arrival's event ({@link announceSessionPresence}): the first window back
+     * is the return, and one opened beside it is not (sweep-2 D186, D210). Counting
+     * the lines at that moment could not tell the two apart — both windows
+     * coming back from one blip count two.
+     */
+    private dropTold: boolean = false;
 
     /** How long a signed-out body something is holding waits before it asks again. */
     static SIGN_OUT_RECHECK_MS = 5_000;
@@ -906,6 +918,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         return;
       }
       EventApi.emit(Events.PlayerDisconnected, { playerId: this.getPlayerId() });
+      this.dropTold = true;
       // Persist the stamp; a save failure must not break teardown.
       this.save().catch(() => undefined);
       this.bookDropGrace();

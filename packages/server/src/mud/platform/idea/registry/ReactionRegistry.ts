@@ -646,7 +646,9 @@ export default class ReactionRegistry extends Idea {
     }
     return {
       commandId: act.commandId,
-      subjectId: act.subjectId,
+      // ⭐ Told to the author alone, whose own act it marks (sweep-2 D211): it is
+      // their body's id, and it went to every reader of an anonymous line.
+      ...(viewer !== null && (viewer as Stuff).stuffId === act.subjectId ? { subjectId: act.subjectId } : {}),
       scope: act.scope,
       buckets: [...buckets.values()],
       sample,

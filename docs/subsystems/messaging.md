@@ -121,9 +121,20 @@ interface StuffRef {
 }
 ```
 
-`MessageApi.refOf(stuff)` builds one. `displayName` is resolved at
-compose time via `Stuff.getPresentation()`, so the wire payload
-doesn't depend on a re-resolution step on the client.
+`MessageApi.refOf(stuff, viewer?, form?)` builds one. `displayName` is resolved
+on the server, so the wire payload doesn't depend on a re-resolution step on
+the client.
+
+⭐⭐ **What is sent says no more than what is printed** (sweep-2 D211). A payload's
+name is what its READER would be shown (`describeFor(viewer, form)`): a line that
+says *a human* and data that says *Mitch* have told a stranger the name. `Scene`
+asks again for each recipient, for every reference its payload carries; a frame
+built by hand names its reader; a ref with no reader given is for whoever typed the
+running command (a command's own notes). A name printed on purpose (a channel that
+names everyone, a group message, a post's author) is sent as printed. ⚠ The
+`stuffId` is the body's and names nobody, but it does not change when a hood goes on:
+a row or a notice about somebody NOT in front of the reader carries none when they are
+veiled (the roster's key, the came-and-went notice).
 
 Frame `id` is a `nanoid()` minted inline at frame construction in
 `Scene.send()` and `MudlogApi.*`. No dedicated `IdApi` wrapper —
@@ -381,9 +392,8 @@ inner text resolves at `toString(viewer)` via
 materializes each frame body against its recipient
 (`body.toString(recipient)`), one composed line renders the *right name
 per recipient* — "Bob" to a friend, "a hooded figure" to a stranger — for
-free. See [belief.md](./belief.md). (`MessageApi.refOf`'s `displayName`,
-above, is the one viewer-blind exception: the wire ref is composed before
-any recipient is known.)
+free. See [belief.md](./belief.md). A payload's references are named the same way,
+per recipient (above).
 
 For prose stored outside the source — schema-declared settings,
 CMS-authored room/NPC/item descriptions, eventually prompts — reach

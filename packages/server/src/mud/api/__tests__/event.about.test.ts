@@ -132,6 +132,18 @@ describe('⭐ events that name one object', () => {
     expect(heard).toEqual(['a']);
   });
 
+  it('⭐ …though somebody else had named it, and one listener hears everything: owed to the newcomer, once, and to nobody again', async () => {
+    const all = listen();
+    const first = listen(['a']);
+    const second = listen([]);
+    fire('a');
+    second.sub.watch('a');
+    second.sub.unwatch('a');
+    second.sub.watch('a');
+    await turn();
+    expect([all.heard, first.heard, second.heard]).toEqual([['a'], ['a'], ['a']]);
+  });
+
   it('an object let go of after the fire and before its delivery: that fire still arrives', async () => {
     const { heard, sub } = listen(['a']);
     fire('a');

@@ -157,7 +157,11 @@ recognizes, wherever that person stands**, in the dark too
 them. So does anybody under a disguise that hides who they are, known or not:
 no name, no `@id`, and the row does not say the viewer recognizes them.
 `who --here` is a look at the room, so it keeps the look's rules and names
-nobody who could not be made out there. `contacts` prints the name each person
+nobody who could not be made out there. ⭐ The same holds for the data (sweep-2
+D211): a veiled person's row is keyed to nobody, by a key good for that list alone,
+so whoever was veiled while listed has no `add` or `remove` of their own; every
+screen is sent the list afresh. `score` on a hooded acquaintance shows how they look
+and no name, bio, deed, standing or note of the reader's own. `contacts` prints the name each person
 is stored under, and `chat who` signs as the channel does; neither asks where
 anybody stands.
 

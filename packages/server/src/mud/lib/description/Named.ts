@@ -262,8 +262,13 @@ export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
     static subscribableFields: SubscribableFieldDescriptor[] = [
       {
         name: 'name',
-        read: (stuff) =>
-          (stuff as unknown as Named).getName(),
+        // ⭐ Somebody's name is what the asker knows them by (sweep-2 D211): any
+        // field may be asked for over the wire, and this one named a stranger.
+        // A place or a thing says its own.
+        read: (stuff, viewer) =>
+          stuff.isAgent() && stuff.stuffId !== viewer.stuffId
+            ? stuff.describeFor(viewer)
+            : (stuff as unknown as Named).getName(),
         changes: [{ on: ShadowChangedEvent, by: 'target' }],
       },
     ];

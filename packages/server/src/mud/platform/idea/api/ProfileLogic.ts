@@ -79,12 +79,22 @@ function addressOf(viewer: Stuff, target: Stuff): string | undefined {
   return maskedFrom(viewer, target) ? undefined : `@${target.getPlayerId()}`;
 }
 
+/**
+ * ⭐ The key of a row about somebody a disguise hides: this row's own, and
+ * nobody's (sweep-2 D211). Their identity path is their id, and a key kept from
+ * one row to the next would say that the hooded figure is who *Alice* was a
+ * minute ago — so it is good for the list it came in and no longer
+ * (`PresenceLogic` sends a list afresh where such a row could be in it).
+ */
+function veiledHandle(): string {
+  return `veiled:${SecurityApi.uuid()}`;
+}
+
 /** Does a disguise hide from `viewer` who `target` is? Nobody is masked from themself. */
 function maskedFrom(viewer: Stuff, target: Stuff): boolean {
   return viewer.stuffId !== target.stuffId && MixinApi.isDisguisable(target) && !!target.getDisguise()?.masksIdentity;
 }
 
-/** Map a regard scalar to a qualitative line, or undefined when neutral. */
 /**
  * Where the person is connecting from, off their own body's line — read across
  * a circle's boundary, as the rest of a row about them is.
@@ -93,6 +103,7 @@ function countryOf(person: Avatar): string | undefined {
   return SecurityApi.projectAcross(person, undefined, () => person.getConnectionCountry());
 }
 
+/** Map a regard scalar to a qualitative line, or undefined when neutral. */
 function regardWord(regard: number): string | undefined {
   if (regard > 0) return 'You regard them warmly.';
   if (regard < 0) return 'You regard them coldly.';
@@ -188,14 +199,15 @@ export class ProfileLogic extends ApiLogic {
     asSeen: boolean,
   ): RosterRow {
     const self = isOneself(viewer, target);
-    const recognized =
-      self || (!maskedFrom(viewer, target) && MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
+    const veiled = !self && maskedFrom(viewer, target);
+    const recognized = self || (!veiled && MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
     const known = recognized && !self && !asSeen && MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(handleOf(target)) : null;
     const row: RosterRow = {
-      handle: handleOf(target),
+      handle: veiled ? veiledHandle() : handleOf(target),
       header: self ? target.getPresentation() : (known ?? target.describeFor(viewer)),
       recognized,
     };
+    if (veiled) row.veiled = true;
     const address = addressOf(viewer, target);
     if (address) row.address = address;
     if (PlayerApi.isAvatarStuff(target)) {
@@ -215,10 +227,15 @@ export class ProfileLogic extends ApiLogic {
     const self = isOneself(viewer, target);
     // ⭐ An author reads the character standing in their extent whole (D5).
     const authored = self ? null : await this.authoredExtent(viewer, target);
+    // ⭐⭐ Under a disguise that hides who they are, nothing on the card is about
+    // WHO (sweep-2 D211): knowing them did not see through the hood in the
+    // header, and the name, bio, deeds, standing, and the reader's own notes on
+    // them said it below.
+    const veiled = !self && authored === null && maskedFrom(viewer, target);
     const recognized =
-      self || authored !== null || (MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
+      self || authored !== null || (!veiled && MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
     const card: ProfileCard = {
-      handle: handleOf(target),
+      handle: veiled ? veiledHandle() : handleOf(target),
       header: self
         ? target.getPresentation()
         : target.describeFor(viewer),
@@ -232,7 +249,7 @@ export class ProfileLogic extends ApiLogic {
     if (PlayerApi.isAvatarStuff(target)) {
       const country = countryOf(target);
       if (country) card.country = country;
-      const createdAt = target.getUser()?.createdAt;
+      const createdAt = veiled ? undefined : target.getUser()?.createdAt;
       if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) {
         card.newness = 'new-arrival';
       }
@@ -301,11 +318,11 @@ export class ProfileLogic extends ApiLogic {
 
     // --- Renown + competence: each shown by the subject's own setting (D8) ---
     const subjectId = subjectIdOf(target);
-    if (shows(target, 'renown')) {
+    if (!veiled && shows(target, 'renown')) {
       card.renownBand = Band.fromScalar(RenownApi.renownOf(subjectId)).name;
     }
     const competence =
-      MixinApi.isAdvancing(target) && shows(target, 'competence')
+      !veiled && MixinApi.isAdvancing(target) && shows(target, 'competence')
         ? await target.competenceBands()
         : [];
     if (competence.length) {
@@ -321,7 +338,7 @@ export class ProfileLogic extends ApiLogic {
       const compact = await this.compactOf(target);
       if (compact) card.compact = compact;
       card.glance = await this.glanceFor(target, 'your', 'you');
-    } else {
+    } else if (!veiled) {
       if (authored !== null) {
         card.authored = { extent: authored };
         card.glance = await this.glanceFor(target, GrammarApi.possessive(target), GrammarApi.pronoun(target, 'obj'));

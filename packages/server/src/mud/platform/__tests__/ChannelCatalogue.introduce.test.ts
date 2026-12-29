@@ -128,6 +128,11 @@ describe('a plain post introduces its speaker (the default on)', () => {
     await channels.postToChannel(bobalu, LOUNGE, 'Is the bar open?');
     expect(lastLine(iffy)).toBe('[lounge] Someone: Is the bar open?');
     expect(iffy.recognizes(bobalu)).toBe(false);
+    // ⭐⭐ Nor does the frame the line came in (sweep-2 D211): it carried the name.
+    expect(iffy.frames.at(-1)!.payload).toMatchObject({ speaker: { displayName: 'someone' } });
+    expect(JSON.stringify(iffy.frames)).not.toContain('Bobalu');
+    // …and the ring, which is read by anybody, names nobody either.
+    expect(JSON.stringify([...(channels as unknown as { history: Map<string, MessageFrame[]> }).history.values()])).not.toContain('Bobalu');
   });
 
   it('⭐ G11 — a reader who knows the speaker reads the name, with the setting off too', async () => {

@@ -435,4 +435,43 @@ describe('a line that drops while the body is still arriving', () => {
     expect(a.getInteractives().size).toBe(0);
     expect(online()).toEqual([]);
   });
+
+  it('⭐ a window shut while it was arriving greets nobody, though another is on the body', async () => {
+    const a = arriving();
+    const first = line();
+    const second = line();
+    first.transferTo(a);
+    second.transferTo(a);
+    vi.spyOn(ModerationApi, 'warm').mockImplementation(async () => second.detach());
+    const welcome = vi.spyOn(a as never, 'sendWelcome').mockImplementation((() => undefined) as never);
+    await a.enter(second);
+    await settle();
+    expect(welcome).not.toHaveBeenCalled();
+    expect(told).toEqual([]);
+    expect(online()).toEqual(['Ada']);
+  });
+
+  it('⭐ two windows back together from one drop are one return; one opened later is none', async () => {
+    const a = arriving();
+    // Each entry's last step, where the world is told; what comes before reads records.
+    const arrive = (l: Interactive): void => (a as unknown as { markSessionStarted(l: Interactive): void }).markSessionStarted(l);
+    const returns: boolean[] = [];
+    EventApi.on<{ returned: boolean }>(Events.PlayerReconnected, (p) => void returns.push(p.returned));
+    (a as unknown as { sessionActive: boolean }).sessionActive = true;
+    const before = line();
+    before.transferTo(a);
+    before.detach();
+    const [one, two] = [line(), line()];
+    one.transferTo(a);
+    two.transferTo(a);
+    arrive(one);
+    arrive(two);
+    await settle();
+    expect(returns).toEqual([true, false]);
+    const later = line();
+    later.transferTo(a);
+    arrive(later);
+    await settle();
+    expect(returns).toEqual([true, false, false]);
+  });
 });

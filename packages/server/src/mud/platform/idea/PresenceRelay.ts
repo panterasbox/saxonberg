@@ -57,7 +57,7 @@ export default class PresenceRelay extends PresenceRelayBase {
   public async warm(): Promise<void> {
     if (this.subs.length > 0) return;
     const hear = (name: string, event: PresenceEvent): Subscription<{ playerId: string }> =>
-      EventApi.on<{ playerId: string }>(name, (p) => this.tell(p.playerId, event));
+      EventApi.on<{ playerId: string; returned?: boolean }>(name, (p) => this.tell(p.playerId, event, p.returned !== false));
     this.subs = [
       hear(Events.PlayerLoggedIn, 'loggedIn'),
       hear(Events.PlayerReconnected, 'reconnected'),
@@ -66,16 +66,22 @@ export default class PresenceRelay extends PresenceRelayBase {
     ];
   }
 
-  /** One transition, to both consumers — each on its own, so one failing stops nothing. */
-  private tell(playerId: string, event: PresenceEvent): void {
+  /**
+   * One transition, to both consumers — each on its own, so one failing stops
+   * nothing. `news`: false for a second window on somebody already here, which
+   * nobody is told of (sweep-2 D186, D210); its screen still gets the roster.
+   */
+  private tell(playerId: string, event: PresenceEvent, news: boolean): void {
     // The Apis' own logic() factories (HMR getCurrentExport wrappers)
     // are authoritative; at boot the statically-imported classes are
     // identical, and singletonSync returns any already-live one.
     const social = StuffApi.singletonSync('/platform/idea/api/social', () => new SocialLogic());
     const presence = StuffApi.singletonSync('/platform/idea/api/presence', () => new PresenceLogic());
-    void social
-      .relayPresence(playerId, event, this.presenceSeen)
-      .catch((err: unknown) => console.error(`PresenceRelay: the ${event} notice failed`, err));
+    if (news) {
+      void social
+        .relayPresence(playerId, event, this.presenceSeen)
+        .catch((err: unknown) => console.error(`PresenceRelay: the ${event} notice failed`, err));
+    }
     void presence
       .relayRoster(playerId, event)
       .catch((err: unknown) => console.error(`PresenceRelay: the ${event} roster delta failed`, err));

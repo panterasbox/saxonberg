@@ -25,6 +25,7 @@
 
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Sensor } from '../lib/message/Sensor';
+import type { PresentationForm } from '../lib/description/NounPhrase';
 import type { Container } from '../lib/spatial/Container';
 import type { Containable } from '../lib/spatial/Containable';
 import type {
@@ -141,9 +142,15 @@ export class MessageApi {
    * Wrap a Stuff in a wire-safe reference. Display name is resolved
    * server-side at compose time so the wire payload doesn't depend on
    * a re-resolution step on the client.
+   *
+   * ⭐⭐ The name is what `viewer` would be shown, in `form` (sweep-2 D211): a ref
+   * rides beside a line, and a line saying *a human* whose data says *Mitch* has
+   * told a stranger the name. Left out, the viewer is whoever typed the command
+   * running — a ref on a command's own notes; a {@link Scene} asks again for each
+   * recipient it sends to, and a hand-built frame names its reader here.
    */
-  static refOf(stuff: Stuff): StuffRef {
-    return logic().refOf(stuff);
+  static refOf(stuff: Stuff, viewer?: Stuff, form?: PresentationForm): StuffRef {
+    return logic().refOf(stuff, viewer, form);
   }
 
   /**
