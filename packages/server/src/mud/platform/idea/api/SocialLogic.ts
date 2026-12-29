@@ -342,7 +342,11 @@ function isMqlRef(ref: GroupRef): boolean {
   }
 }
 
-/** See {@link SocialApi.ruleFor}. */
+/**
+ * See {@link SocialApi.ruleFor}. ⭐ Somebody under a disguise that hides who
+ * they are gets the rule a stranger gets (sweep-2 D232): a group they are in, or
+ * having met them, would tell the reader who is under the hood.
+ */
 async function ruleForImpl(
   viewer: Stuff,
   person: Stuff,
@@ -350,10 +354,15 @@ async function ruleForImpl(
 ): Promise<ResolvedRule> {
   const list = effectiveRuleList(viewer);
   const personId = durablePersonId(person);
+  const veiled = viewer.stuffId !== person.stuffId && MixinApi.isDisguisable(person) && person.getDisguise()?.masksIdentity === true;
   let everyoneElse: ListEntry | null = null;
   for (const entry of list) {
     if (entry.rule.groupRef === RESERVED.everyoneElse) everyoneElse = entry;
     if (opts.excludeMql && isMqlRef(entry.rule.groupRef)) {
+      continue;
+    }
+    if (veiled) {
+      if (entry.rule.groupRef === RESERVED.strangers || entry.rule.groupRef === RESERVED.everyoneElse) return asResolved(entry);
       continue;
     }
     if (await matchesRule(viewer, person, personId, entry.rule)) {
@@ -693,12 +702,14 @@ async function relayPresenceImpl(
   // ⭐ The frame says no more than its line (sweep-2 D211): the same name, and
   // for somebody veiled no id, in the tag or the payload — an id seen on them
   // bare-faced is their name.
-  const named = (viewer: (typeof viewers)[number]): { line: Mml; actor: SocialNotificationPayload["actor"] } => {
+  // Nor where they came from (D233): in a small realm a country is a name.
+  const named = (viewer: (typeof viewers)[number]): { line: Mml; actor: SocialNotificationPayload["actor"]; country?: string } => {
     const row = viewer.composeRosterRow(actor as Stuff);
     if (row.veiled) return { line: Mml.text(row.header), actor: { displayName: row.header } };
     return {
       line: Mml.fromMarkup(Mml.actor(actor as Stuff, { label: row.header }).toString(viewer as Stuff & Sensor)),
       actor: { stuffId: (actor as Stuff).stuffId, displayName: row.header },
+      ...(country ? { country } : {}),
     };
   };
   // ⚠ Somebody signing out is leaving the world while this is told, and each
@@ -733,7 +744,7 @@ async function relayPresenceImpl(
       event,
       actor: who.actor,
       color: rule.color,
-      ...(country ? { country } : {}),
+      ...(who.country ? { country: who.country } : {}),
     };
     // Render the viewer's customizable Liquid presence template
     // (`social.presenceFormat`, persisted per-character) over the variable
@@ -746,7 +757,7 @@ async function relayPresenceImpl(
       event,
       category: isArrival ? "arrival" : "departure",
       is_arrival: isArrival,
-      country: country ?? null,
+      country: who.country ?? null,
     };
     const template =
       ShellApi.resolveSetting<string>(viewer, "social.presenceFormat") ||

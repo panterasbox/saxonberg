@@ -12,6 +12,7 @@ import type { MessageFrame } from '@saxonberg/types';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { GroupApi } from '../../../../api/group';
 import { Mml } from '../../../../api/mml';
+import { RESERVED } from '../../../../lib/social/NotifyRule';
 import { PlayerApi } from '../../../../api/player';
 import { NotifyPolicyMixin } from '../../../../lib/social/NotifyPolicy';
 import { SocialLogic } from '../SocialLogic';
@@ -128,21 +129,26 @@ describe('a hooded acquaintance, in the data', () => {
   it('⭐⭐ the card holds no name, bio, deed, standing or note of the reader\'s own; bare-faced it does', async () => {
     const { v, p, sent } = meet(true);
     p.setBio('Kept the north gate for thirty years.');
+    p.setStatus('Mitch the Iceland champion');
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
+    Object.assign(p, { getConnectionCountry: () => 'Iceland', getUser: () => null, presenceStatus: () => 'active' });
     vi.spyOn(v, 'regardFor').mockReturnValue(5);
     const bare = await sent();
     expect(bare.card).toMatchObject({ recognized: true, nameSurface: { name: 'Mitch' }, bio: expect.stringContaining('north gate') });
     expect(bare.card.yourRegard).toBeDefined();
+    expect([bare.card.country, bare.row.country, bare.card.flavor]).toEqual(['Iceland', 'Iceland', 'Mitch the Iceland champion']);
     expect(bare.card.handle).toBe(p.getIdentityPath());
 
     p.setDisguise(HOOD);
     const { card, row } = await sent();
     expect(card.header).toBe('a hooded figure');
     expect(card.recognized).toBe(false);
-    for (const field of ['nameSurface', 'bio', 'chronicle', 'renownBand', 'competenceBands', 'yourLabel', 'yourRegard', 'address', 'species', 'pronouns'] as const) {
+    for (const field of ['nameSurface', 'bio', 'chronicle', 'renownBand', 'competenceBands', 'yourLabel', 'yourRegard', 'address', 'species', 'pronouns', 'country', 'flavor'] as const) {
       expect(card[field], field).toBeUndefined();
     }
     for (const said of [JSON.stringify(card), JSON.stringify(row)]) {
       expect(said).not.toContain('Mitch');
+      expect(said).not.toContain('Iceland');
       expect(said).not.toContain(p.getIdentityPath());
       expect(said).not.toContain(p.stuffId);
     }
@@ -227,7 +233,7 @@ describe('the line that somebody came or went', () => {
   }
   /** Somebody with a line of their own. */
   class Caller extends Person {
-    public getConnectionCountry(): undefined { return undefined; }
+    public getConnectionCountry(): string { return 'Iceland'; }
     public override getPlayerId(): string { return 'caller'; }
     public presenceStatus(): string { return 'active'; }
   }
@@ -270,8 +276,11 @@ describe('the line that somebody came or went', () => {
   });
 
   it.each(EVENTS)('⭐⭐ %s: a veiled friend is never named', async (event) => {
-    const { caller, hear } = stage(true);
+    const { reader, caller, hear } = stage(true);
     caller.setDisguise(HOOD);
+    // ⭐ The rule that shows them is not asked: it would say who they are (D232).
+    expect(await hear(event)).toBe('');
+    reader.setNotifyRule(RESERVED.strangers, { onConnect: 'show', onDisconnect: 'show' });
     expect(await hear(event)).toMatch(/hooded figure/i);
     lightsOut();
     expect(await hear(event)).not.toMatch(/Mitch/);
@@ -289,11 +298,13 @@ describe('the line that somebody came or went', () => {
 
     const veiled = stage(true);
     veiled.caller.setDisguise(HOOD);
+    veiled.reader.setNotifyRule(RESERVED.strangers, { onConnect: 'show', onDisconnect: 'show' });
     await veiled.hear(event);
     const sent = JSON.stringify(veiled.reader.frames);
     expect(sent).toContain('hooded figure');
     expect(sent).not.toContain('Mitch');
     expect(sent).not.toContain(veiled.caller.stuffId);
+    expect(sent).not.toContain('Iceland');
   });
 
   it.each(EVENTS)('%s: a stranger reads as a look reads them', async (event) => {

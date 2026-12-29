@@ -210,7 +210,7 @@ export class ProfileLogic extends ApiLogic {
     if (veiled) row.veiled = true;
     const address = addressOf(viewer, target);
     if (address) row.address = address;
-    if (PlayerApi.isAvatarStuff(target)) {
+    if (!veiled && PlayerApi.isAvatarStuff(target)) {
       const country = countryOf(target);
       if (country) row.country = country;
     }
@@ -245,11 +245,12 @@ export class ProfileLogic extends ApiLogic {
     const address = addressOf(viewer, target);
     if (address) card.address = address;
 
-    // --- Account / world facts — always shown (Avatar-only) ---
-    if (PlayerApi.isAvatarStuff(target)) {
+    // --- Account / world facts — always shown, but for somebody veiled
+    // (Avatar-only): in a small realm a country is a name (sweep-2 D233) ---
+    if (!veiled && PlayerApi.isAvatarStuff(target)) {
       const country = countryOf(target);
       if (country) card.country = country;
-      const createdAt = veiled ? undefined : target.getUser()?.createdAt;
+      const createdAt = target.getUser()?.createdAt;
       if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) {
         card.newness = 'new-arrival';
       }
@@ -279,7 +280,8 @@ export class ProfileLogic extends ApiLogic {
         card.pronouns = String(target.getPronouns());
       }
     }
-    if (MixinApi.isStatus(target)) {
+    // The line they wrote about themself is about who they are too.
+    if (!veiled && MixinApi.isStatus(target)) {
       const flavor = target.getStatus();
       if (flavor) card.flavor = flavor;
     }
