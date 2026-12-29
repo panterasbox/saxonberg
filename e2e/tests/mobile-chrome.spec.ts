@@ -201,10 +201,10 @@ test('the pull-down overlays the feed, and nothing scrolls sideways', async ({
     const cards = page.locator(
       '[data-testid="pulldown-grid"] [data-figure-state]',
     );
-    // The default shelf — four rows since the body joined it.
-    await expect(cards).toHaveCount(4); // DEFAULT_SHELF: play, renown, skill, body
+    // The default shelf — five rows since the aether joined it.
+    await expect(cards).toHaveCount(5); // DEFAULT_SHELF: play, renown, skill, body, aether
     await runCommand(page, 'client-shelf pin coin');
-    await expect(cards).toHaveCount(5, { timeout: 15_000 });
+    await expect(cards).toHaveCount(6, { timeout: 15_000 });
 
     // ⭐ Hatched rows carry their reason as VISIBLE text and no digit —
     // the same claim the desktop shelf makes, at a size where the
@@ -249,7 +249,7 @@ test('neither the pull-down nor the shelf screen overflows at 320px', async ({
     // LEFTWARD. That is the add-widget failure in the other direction,
     // and equally invisible to jsdom.
     await page
-      .locator('[data-testid="mobile-facts-row"] button')
+      .locator('[data-testid="mobile-facts-row"] button[aria-haspopup="menu"]')
       .last()
       .click();
     const views = page.getByTestId('views-menu');
