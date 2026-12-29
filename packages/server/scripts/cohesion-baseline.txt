@@ -137,6 +137,7 @@ packages/server/src/mud/lib/slot/Attired.ts#AttiredMixin 4
 packages/server/src/mud/lib/slot/DressingStep.ts#DressingStep 2
 packages/server/src/mud/lib/slot/Drivable.ts#DrivableMixin 3
 packages/server/src/mud/lib/slot/Haulable.ts#HaulableMixin 4
+packages/server/src/mud/lib/slot/SizeChart.ts#SizeChart 2
 packages/server/src/mud/lib/social/providers/ContactsGroupProvider.ts#ContactsGroupProvider 2
 packages/server/src/mud/lib/spatial/Mobile.ts#MobileMixin 2
 packages/server/src/mud/lib/species/Body.ts#Body 2
@@ -200,10 +201,11 @@ packages/server/src/mud/platform/idea/registry/ModerationRegistry.ts#ModerationR
 packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts#MqlSubscriptionRegistry 2
 packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts#InteractiveReactionSink 2
 packages/server/src/mud/platform/idea/registry/WikiRegistry.ts#WikiRegistry 2
-packages/server/src/mud/platform/idea/species/BodyPlan.ts#BodyPlan 2
+packages/server/src/mud/platform/idea/species/BodyPlan.ts#BodyPlan 4
 packages/server/src/mud/platform/idea/species/Clade.ts#Clade 2
 packages/server/src/mud/platform/idea/StreamRelay.ts#StreamRelay 3
 packages/server/src/mud/platform/idea/WikiRenderer.ts#WikiRenderer 2
+packages/server/src/mud/platform/thing/AlarmClock.ts#AlarmClock 2
 packages/server/src/mud/platform/thing/BilgeWell.ts#BilgeWell 2
 packages/server/src/mud/platform/thing/CharterBook.ts#CharterBook 2
 packages/server/src/mud/platform/thing/Corpse.ts#Corpse 2
