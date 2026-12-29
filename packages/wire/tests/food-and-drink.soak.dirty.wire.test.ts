@@ -53,6 +53,7 @@ import {
   nourish,
   nourishCast,
   stage,
+  BANK,
   HALL,
   SHOP,
   TESTBED,
@@ -104,16 +105,17 @@ const TERMINUS = '/world/terminus';
 const BAKERY = '/world/terminus/city/market/bakery';
 const BAKER = '/world/terminus/city/market/agent/baker';
 const BAKERY_HOUSE = '/world/terminus/city/market/idea/bakery-business';
-/** Hands of the city who eat, and are paid. */
+/** Hands of the city who eat, and pay for it. */
 const HANDS = [
   '/world/terminus/city/market/agent/fishmonger',
   '/world/terminus/city/general-store/agent/clerk',
-  '/world/terminus/city/general-store/agent/keeper',
+  '/world/terminus/city/market/bathhouse/agent/attendant',
   '/world/terminus/city/goods-yards/brewing/agent/hand',
   '/world/terminus/city/goods-yards/bottling/agent/hand',
 ];
 const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 
+const GOVERNOR = 'central-bank-governor';
 const PEN = '/world/testbed/place/pigpen';
 
 const COOK_POT = '/trade/cooking/thing/cook-pot';
@@ -382,7 +384,11 @@ interface Day {
   taken: number;
   kitchenPaid: number;
   barPaid: number;
+  ordered: string[];
   unfilled: string[];
+  /** What stands in the lounge, and what is good of each thing a pie is made of: in the kitchen, then behind the bar. */
+  pies: string[];
+  larder: Record<string, string>;
   /** Vessels standing empty in the kitchen, and everything in it. */
   empties: number;
   kitchenThings: number;
@@ -416,6 +422,17 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         `.filter((t) => /-pizza$/.test(t.getTemplatePath() ?? '') && t.getPortionsLeft() > 0).length`,
     );
 
+  const piesNow = (): Promise<string[]> =>
+    ev(`${at(WARREN)}.getMembers().flatMap((r) => r.getContents()).filter((t) => /-pizza$/.test(t.getTemplatePath() ?? '')).map((t) => t.getPresentation() + ' ' + t.getPortionsLeft())`);
+  /** Litres or pieces of each line that have not turned, `kitchen/rail`. */
+  const larder = (): Promise<Record<string, string>> =>
+    ev(
+      `((has) => Object.fromEntries(${JSON.stringify([...KITCHEN_LINES, 'olive'])}.map((k) => [k, has(${at(KITCHEN)}, k) + '/' + has(${at(BAR)}, k)])))` +
+        `((room, k) => Number(room.getContents().filter((t) => !t.isAgent()).flatMap((t) => [t, ...(MixinApi.isContainer(t) ? t.getContents() : [])]).reduce((n, t) => n + (` +
+        `MixinApi.isBulkable(t) && t.hasInteriorBulk() ? (t.getBulkMaterial('interior')?.hasTag(k) ? t.getBulkAmount('interior').rawValue() : 0) : ` +
+        `MixinApi.isTangible(t) && t.getMaterial()?.hasTag(k) && !(MixinApi.isFresh(t) && t.getFreshnessBand() !== 'fresh') ? 1 : 0), 0).toFixed(2)))`,
+    );
+
   /** Three drinks at the bar, had and set down; what they cost. */
   async function sitting(n: number): Promise<number> {
     const s = await visitor(patron, BAR);
@@ -433,14 +450,15 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
   }
 
   /** Every order on the board filled: the piece fronted, set on the bench and paid for. */
-  async function fillTheBoard(): Promise<Pick<Day, 'kitchenPaid' | 'barPaid' | 'unfilled'>> {
+  async function fillTheBoard(): Promise<Pick<Day, 'kitchenPaid' | 'barPaid' | 'ordered' | 'unfilled'>> {
     for (const keeper of KEEPERS) await think(keeper, 'restocks');
     let s = await visitor(carrier, BAR);
     // Up to sixty lines are read and posted: let the keeper finish before the board is read.
     await s.listen(30_000).catch(() => '');
-    const out: Pick<Day, 'kitchenPaid' | 'barPaid' | 'unfilled'> = { kitchenPaid: 0, barPaid: 0, unfilled: [] };
+    const out: Pick<Day, 'kitchenPaid' | 'barPaid' | 'ordered' | 'unfilled'> = { kitchenPaid: 0, barPaid: 0, ordered: [], unfilled: [] };
     const listed = plain(await (await s.cmd('job')).said());
-    for (const [, n, category, pay] of listed.matchAll(/\[(\d+)\]\s+deliver (\S+) to the receiving bench — (\d+) zorkmids/g)) {
+    for (const [, n, category, pay] of listed.matchAll(/\[(\d+)\]\s+deliver (\S+) to the receiving bench — (\d+) zorkmids?/g)) {
+      out.ordered.push(category!);
       const piece = pieces[category!];
       let done = false;
       for (let i = 0; piece && i < 12 && !done; i++) {
@@ -547,6 +565,11 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     await fundedAccount(carrier, 1, 'food soak: the carrier');
     // ⚠ Only somebody who came in by the door was raised anywhere (`embody`).
     (await Session.embody(eater, { name: eaterName })).close();
+    // ⚠ Staged: no house of this world but the bar opens on any money, so no hand of the city is paid.
+    const reserve = await Session.open(uniqueHandle('food-soak-gov'), { startLocation: BANK, offices: [GOVERNOR] });
+    for (const who of HANDS) log(`wages for ${who}`, squash(await (await reserve.cmd(`reserve override 40 to ${who} "food soak: a week's wages"`)).said()));
+    reserve.close();
+    await say(founder, `office vacate ${GOVERNOR}`);
     pieces = Object.fromEntries((await ev<Array<{ category: string; exemplar: string }>>(`${at(HOUSE)}.getParLines()`)).map((l) => [l.category, l.exemplar]));
     log('S1 the par sheet', `${Object.keys(pieces).length} lines; the house holds ${await balance()} z`);
     for (const line of KITCHEN_LINES) expect(pieces[line], `the kitchen's ${line}`).toBeTruthy();
@@ -583,6 +606,8 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         restroomSoiled,
         taken,
         ...filled,
+        pies: await piesNow(),
+        larder: await larder(),
         balance: await balance(),
         ...(await ev<{ empties: number; kitchenThings: number }>(
           `((all) => ({ kitchenThings: all.length, empties: all.filter((t) => MixinApi.isBulkable(t) && !t.isFixedInPlace() && t.getBulkMaterialPath('interior') === null).length }))` +
