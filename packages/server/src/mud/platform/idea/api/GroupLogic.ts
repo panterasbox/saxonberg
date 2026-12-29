@@ -581,18 +581,18 @@ export class GroupLogic extends ApiLogic {
     // each other: whoever joins or leaves meanwhile is on the roll that moves,
     // and two groups never take one name.
     const [first, second] = path < to ? [path, to] : [to, path];
-    const move = async (): Promise<GroupData | AnyActRefusal> => {
+    const move = async (): Promise<GroupAct<GroupData>> => {
       const data = await readGroup(path);
       if (data === null) return refused('group-not-found', { word: shownFor(path) });
       if ((await DocumentApi.read(to)) !== null) return refused('group-exists', { path: shownFor(to) });
       await writeGroup(to, data);
       await DocumentApi.deleteKept(GROUP_KIND, path);
-      return data;
+      return { ok: true, facts: data };
     };
     // The same name: one path, one turn, and `group-exists` as ever.
     const moved = await inGroup(first, () => (first === second ? move() : inGroup(second, move)));
-    if ('ok' in moved) return moved;
-    await this.announce(path, moved.members);
+    if (!moved.ok) return moved;
+    await this.announce(path, moved.facts.members);
     return { ok: true, facts: { from: shownFor(path), to: shownFor(to) } };
   }
 
