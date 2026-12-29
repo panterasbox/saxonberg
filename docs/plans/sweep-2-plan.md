@@ -1951,7 +1951,7 @@ reconcile. **The four ⛔ of the notes below, and what holds each:** 1, `Craftin
   | `object-verbs` | `MaterialApi.advanceMakeup` | no line | 1 |
   | `ceiling-rises` | six commits of theirs that raised a number beside other work | — | falls away when they are master's; the merge itself is not refused |
 
-  **Run on the merged tree** (2026-12-29; code as at `06ec228f38`): typecheck of server, client and wire clean; both sides' touched suites, 4,264 server cases and 21 packs, green; `test:near` once, no world up,
+  **Run on the merged tree** (2026-12-29; code as at `06ec228f38`): typecheck of server, client and wire clean; both sides' touched suites, 4,264 server cases and 20 packs, green; `test:near` once, no world up,
   18,038 server cases and 682 in packs, none red (35 min); `gen:schema` nothing to write.
 
   **One world on a fresh database** (port 2019, every pack): `platform-smoke` 10 of 10, then food's blocking drive once, 33 of its 38 cases green, in 63 minutes with the boot. The five red were run again, and none is the
