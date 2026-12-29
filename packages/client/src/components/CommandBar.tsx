@@ -41,7 +41,7 @@
  * plain text-edit keys.
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import {
   useStore,
@@ -544,16 +544,19 @@ export function CommandBar({
   // element, so local state alone would drop what the player had begun
   // typing (the drive's browser half lost a `who` typed in the first
   // second).
-  const [baseDraft, setBaseDraft] = useState(() => {
-    if (!primary) return "";
-    const carried = useStore.getState().primaryDraftCarry;
-    if (carried) useStore.getState().setPrimaryDraftCarry("");
-    return carried;
-  });
+  const [baseDraft, setBaseDraft] = useState('');
   const baseDraftRef = useRef(baseDraft);
   baseDraftRef.current = baseDraft;
-  useEffect(() => {
+  // ⚠ Taken in a layout effect, never while rendering: the stage swaps the two
+  // bars in one commit, and the old bar leaves its draft only as it goes, which
+  // is after the new one has rendered and before its layout effects run.
+  useLayoutEffect(() => {
     if (!primary) return undefined;
+    const carried = useStore.getState().primaryDraftCarry;
+    if (carried) {
+      useStore.getState().setPrimaryDraftCarry("");
+      setBaseDraft(carried);
+    }
     return () => {
       useStore.getState().setPrimaryDraftCarry(baseDraftRef.current);
     };

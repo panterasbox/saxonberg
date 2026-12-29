@@ -106,24 +106,7 @@ async function enterPerson(
 ): Promise<{ page: Page; handle: string; close: () => Promise<void> }> {
   const { state } = await mintSession({ handle, withCharacter: true, startLocation: PLAZA, accountAgeS: 86_400, ...over });
   const { context, page } = await enterWorld(browser, state, contextOptions);
-  await settled(page);
   return { page, handle, close: () => context.close() };
-}
-
-/** Wait until the arrival has finished printing: a line sent in the instant the command bar appears is lost. */
-async function settled(page: Page): Promise<void> {
-  let last = '';
-  await expect
-    .poll(
-      async () => {
-        const now = await transcript(page);
-        const still = now !== '' && now === last;
-        last = now;
-        return still;
-      },
-      { timeout: 40_000, intervals: [2_000] },
-    )
-    .toBe(true);
 }
 
 test.describe('how the game reaches you, in a browser', () => {
@@ -131,7 +114,6 @@ test.describe('how the game reaches you, in a browser', () => {
     test.setTimeout(1_200_000);
     mkdirSync(OUT, { recursive: true });
     const pm = await openWorldAsFounder(browser, { startLocation: PLAZA });
-    await settled(pm.page);
     let a = await person(browser, 'inbox-a', {}, DESK);
     const b = await person(browser, 'inbox-b', { committees: ['/world/testbed:owner'] });
     try {
@@ -310,7 +292,6 @@ test.describe('how the game reaches you, in a browser', () => {
     test.setTimeout(420_000);
     mkdirSync(OUT, { recursive: true });
     const host = await openWorldAs(browser, 'inbox-host', { startLocation: PLAZA, streamer: true });
-    await settled(host.page);
     const b = await person(browser, 'inbox-friend');
     try {
       for (const p of [host, b]) await runCommand(p.page, 'introduce');
