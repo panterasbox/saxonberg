@@ -77,6 +77,34 @@ When a change cannot hot-reload it needs a restart, so the game owes, before the
 4. a plain maintenance page while the box is down;
 5. a restart timed for a quiet hour when it can wait.
 
+## 4b. Somewhere to ride it out **[SKETCHED — the owner, 2026-12-29; not scheduled]**
+
+The owner: *"we try to get people in their beds before we shut down. or if not their bed, one of a fixed set of
+prescribed like places to ride out the shutdown. then we can print WARN or ERROR messages to the user as the scheduler
+ticks down the shutdown timer."*
+
+It fits what ships: a sign-out is already a night asleep where you are, and a bed rests you better than the floor
+([sleep.md](../../subsystems/sleep.md)). Nobody is told so while the countdown runs.
+
+**Ruled**
+- **Nobody is moved.** Whoever does not make it stays where they are and sleeps there, as now. That covers anybody who
+  cannot get away: a fight, underwater, a mine.
+- **The lounge is the fallback** for somebody with no bed of their own.
+
+**The sketch** — the countdown's three marks, by log level:
+
+| mark | level | says |
+|---|---|---|
+| 10 minutes | `warn` | the reboot, and where to ride it out: your own bed, else the lounge |
+| 5 minutes | `error` | the same, only to somebody not there yet |
+| 1 minute, and zero | `fatal` | the reboot; always prints |
+
+⚠ Every mark is `fatal` today (the inbox build's ruling 21), so nobody can miss one. Under the sketch, somebody who set
+`notify level log error` misses the first mark and gets the rest.
+
+**Open:** what else is on the fixed list (the dorms, an inn); whether the line can say how to get there (`route`) and
+whether there is time to.
+
 ## 5. What builds owe
 
 - **Deploy by hot reload** — a merge reaches the box and reloads in place where it can (today a deploy restarts).
