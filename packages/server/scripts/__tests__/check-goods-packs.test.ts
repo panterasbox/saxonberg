@@ -51,7 +51,7 @@ describe('lint:goods-packs', () => {
   });
 
   it('fires on goods behind a pack it depends on, and shows the way there', () => {
-    expect(details({ ...baking({ depends: ['town'] }), town: { root: '/world/town', depends: ['larder'] } })).toEqual([
+    expect(details({ ...baking({ depends: ['town'] }), town: { root: '/guild/town', depends: ['larder'] } })).toEqual([
       'trade-baking/package.json: depends on a pack of goods through trade-baking → town → larder',
     ]);
   });
@@ -96,7 +96,7 @@ describe('lint:goods-packs', () => {
             'src/__tests__/oven.test.ts': "const LOAF = '/goods/larder/thing/loaf';\n",
           },
         }),
-        town: { root: '/world/town', depends: ['larder'], files: { 'content/world/town/thing/loaf.yaml': 'extends: /goods/larder/thing/loaf\n' } },
+        town: { root: '/guild/town', depends: ['larder'], files: { 'content/guild/town/thing/loaf.yaml': 'extends: /goods/larder/thing/loaf\n' } },
       }),
     ).toEqual([]);
   });
