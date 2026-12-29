@@ -21,6 +21,9 @@ help: |
   `inbox read 2` marks the second entry read; `inbox read all` marks
   every one. Your inbox keeps its last 500 entries, and an entry you
   have read drops after 30 days.
+
+  A security alert heads the list until you read it by its number, which
+  prints it in full; `inbox read all` leaves it.
 examples:
   - cmd: inbox
     note: Read your inbox, newest first
@@ -35,7 +38,8 @@ subcommands:
     help: |
       `inbox read <#>` marks one entry read — the number is the one the
       `inbox` listing shows beside it. `inbox read all`, or bare `inbox
-      read`, marks every unread entry.
+      read`, marks every unread entry but a security alert, which is read
+      by its number.
     examples:
       - cmd: inbox read all
         note: Mark everything read

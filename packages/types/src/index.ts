@@ -281,7 +281,8 @@ export type ReleaseKind =
   | 'decision'
   | 'event'
   | 'notice'
-  | 'repost';
+  | 'repost'
+  | 'security';
 
 /**
  * The client-facing projection of one release (the news-ticker row). The

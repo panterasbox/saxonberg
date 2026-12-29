@@ -2,7 +2,8 @@
  * InboxReadController — `inbox read [<#> | all]` (forums W3, G7, G8): mark
  * one entry read by the number the listing shows, or every unread one.
  * Bare `inbox read` is `all`. A number the listing does not show is refused
- * by the inbox's own answer.
+ * by the inbox's own answer. An entry with a longer text prints it; a security
+ * alert is never read by `all`, which says how many are left.
  */
 
 import { CommandController } from '../../../../../../lib/command/CommandController';
@@ -27,9 +28,22 @@ export default class InboxReadController extends CommandController<InboxReadMode
     }
     const answer = await giver.readInbox(all ? 'all' : word);
     if (!answer.ok) return this.refuse(context, answer);
+    const { marked, alertsLeft: left, full } = answer;
+    const said: Mml[] = [];
+    if (full !== undefined) {
+      said.push(full.line, Mml.fromMarkup(`  ${full.text.toString().trim().replace(/\n/g, '\n  ')}`));
+    }
+    if (marked !== null) said.push(Mml.compose`You mark ${String(marked)} ${marked === 1 ? 'entry' : 'entries'} read.`);
+    if (left !== undefined) {
+      said.push(
+        left === 1
+          ? Mml.compose`1 security alert is still unread. Read it by its number.`
+          : Mml.compose`${String(left)} security alerts are still unread. Read each by its number.`,
+      );
+    }
     MessageApi.scene(giver)
       .topic('shell.result')
-      .toSelf(Mml.compose`You mark ${String(answer.marked)} ${answer.marked === 1 ? 'entry' : 'entries'} read.`)
+      .toSelf(Mml.fromMarkup(said.map((l) => l.toString()).join('\n')))
       .send();
   }
 }

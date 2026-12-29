@@ -56,6 +56,7 @@ function makeRelease(id: string): Release {
     retracted: false,
     visibility: null,
     source: '',
+    signInSinceMs: 0,
   });
 }
 
@@ -99,6 +100,8 @@ describe('Avatar.enter — releaseWindow', () => {
       getIdentityPath: () => null,
     } as never);
     vi.spyOn(avatar, 'startAutoSave').mockImplementation(() => {});
+    // The sign-in screen has a test of its own (`SocialLogic.arrival`).
+    vi.spyOn(avatar, 'tellArrival').mockResolvedValue(null);
 
     await avatar.enter(fakeInteractive() as unknown as Interactive);
 
@@ -126,6 +129,8 @@ describe('Avatar.enter — releaseWindow', () => {
       getIdentityPath: () => null,
     } as never);
     vi.spyOn(avatar, 'startAutoSave').mockImplementation(() => {});
+    // The sign-in screen has a test of its own (`SocialLogic.arrival`).
+    vi.spyOn(avatar, 'tellArrival').mockResolvedValue(null);
 
     await avatar.enter(fakeInteractive() as unknown as Interactive);
 

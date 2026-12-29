@@ -1,0 +1,19 @@
+# How far an account has read of the sign-in screen (the inbox build, D4):
+# one record per account, at `/home/<key>/news-mark` in the home of its
+# Compact character, found by `account` (a user id) from any of its
+# characters. A headline is shown once to an account: `headlinesSeenAt` is the
+# newest it was shown, by when that was put on the screen (real
+# milliseconds). An alert is shown until it is read: `alertsRead` lists the
+# ones that were, by the release's path. The releases themselves are where
+# both are read from, so nothing is written for anybody when one goes out.
+#
+# Kept by the social logic alone (`filed: kept`). Goes with the accounts at
+# the nightly reset.
+title: Reading of the sign-in screen
+traits:
+  filed: kept
+fields:
+  account: { type: string, required: true, index: account }
+  headlinesSeenAt: { type: number, required: true }
+  alertsRead: { type: list, required: true }
+  wipedWithAccounts: { type: boolean }

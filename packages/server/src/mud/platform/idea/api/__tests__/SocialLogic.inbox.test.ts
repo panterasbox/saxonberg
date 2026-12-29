@@ -31,6 +31,7 @@ import { ForumsLogic } from '../ForumsLogic';
 import { ProxyApi } from '../../../../api/proxy';
 import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
+import { PressApi } from '../../../../api/press';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistableApi } from '../../../../api/persistable';
 import { SubscriptionApi } from '../../../../api/subscription';
@@ -86,7 +87,7 @@ function played(path: string, userId = ACCOUNT): Stuff {
   return {
     getIdentityPath: () => path,
     getPlayerId: () => id,
-    getUser: () => ({ _id: userId, anonymous: false, playerIds: ['ava', 'ava-two'] }),
+    getUser: () => ({ _id: userId, anonymous: false, playerIds: ['ava', 'ava-two'], createdAt: new Date(0) }),
   } as unknown as Stuff;
 }
 
@@ -162,6 +163,7 @@ beforeEach(() => {
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) =>
     id === ACCOUNT ? { compactCharacterId: () => 'ava' } : { compactCharacterId: () => null }) as never);
   vi.spyOn(PlayerApi, 'isAvatarIdentityPath').mockImplementation((p) => typeof p === 'string' && p.startsWith('/platform/agent/Avatar/'));
+  vi.spyOn(PressApi, 'onSignIn').mockReturnValue([]);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: { getUser?: unknown }) => s.getUser !== undefined) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'avatarsOfUser').mockReturnValue([]);

@@ -1,8 +1,9 @@
 # The sign-in screen, on the connection that arrived: what waits on the
-# player, then their news. An empty part is left out, and with neither
+# player, then their news, then the headlines. An empty part is left out, and with none
 # nothing is said. Each part comes as lines already set in.
 topic: session.inbox
 facts:
   waiting: text?
   news: text?
-says: "While you were away{% if waiting %}\n\nWaiting on you\n{{ waiting }}{% endif %}{% if news %}\n\nNews\n{{ news }}{% endif %}"
+  headlines: text?
+says: "While you were away{% if waiting %}\n\nWaiting on you\n{{ waiting }}{% endif %}{% if news %}\n\nNews\n{{ news }}{% endif %}{% if headlines %}\n\nHeadlines\n{{ headlines }}{% endif %}"

@@ -1,0 +1,16 @@
+# The testbed's own masthead (the inbox build, W6): a publisher that is none of
+# the Compact's executive, so the sign-in screen refuses it. ⚠ TEST-ONLY.
+class: /platform/idea/Organization
+data:
+  name: "the testbed gazette"
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  positions:
+    - key: editor
+      noun: editor
+      label: editing the testbed gazette
+      wageRate: 0
+  visibility: public
+  feedPath: /world/testbed/idea/gazette-office/feed
+  publishingPositions: [editor]

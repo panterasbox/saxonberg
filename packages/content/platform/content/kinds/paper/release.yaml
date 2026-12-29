@@ -13,4 +13,7 @@ traits:
   titled: { field: headline }
 fields:
   pinned: { type: boolean, index: pinned, default: false }
+  # Since when it has been on the sign-in screen (real milliseconds; 0 when
+  # it is not): on the card, so the few that are there are found by it.
+  signInSinceMs: { type: number, index: signIn, default: 0 }
   releaseId: { type: string, index: releaseId }

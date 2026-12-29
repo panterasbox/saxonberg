@@ -46,6 +46,9 @@ import { Mml } from '../../../../api/mml';
 import { ParcelApi } from '../../../../api/parcel';
 import { PersistableApi } from '../../../../api/persistable';
 import { PlayerApi } from '../../../../api/player';
+import { PressApi } from '../../../../api/press';
+import { User } from '../../../../lib/identity/User';
+import { Release } from '../../../../lib/press/Release';
 import { SandboxApi } from '../../../../api/sandbox';
 import { StuffApi } from '../../../../api/stuff';
 import { SubscriptionApi } from '../../../../api/subscription';
@@ -70,6 +73,9 @@ const APPS: Record<string, Record<string, unknown>> = {
   [HELLO]: { appName: 'Hello', notifications: { hi: { reason: '/test/pack/reasons/hi', when: 'reached' } } },
 };
 
+/** The account each person plays from, once a test gives them one. */
+const accounts = new Map<object, { _id: string; createdAt: Date }>();
+
 class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(ForkableMixin(Good))))) {
   identity = '';
   override tunedByNature(): boolean {
@@ -77,6 +83,9 @@ class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(Credent
   }
   override getIdentityPath(): string {
     return this.identity;
+  }
+  getUser(): { _id: string; createdAt: Date } | undefined {
+    return accounts.get(this);
   }
 }
 
@@ -196,6 +205,98 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
+});
+
+describe('⭐ headlines and alerts (D4)', () => {
+  const EXEC = '/compact/executive/organization/press';
+  let up: Release[];
+  const release = (id: string, headline: string, over: { kind?: 'security' | 'changelog'; at?: number; body?: string } = {}): Release =>
+    Release.of(`${EXEC}/feed/${id}`, EXEC, {
+      releaseId: id, kind: over.kind ?? 'changelog', headline, body: over.body ?? '', author: '', publishedAtS: 1, publishedAtMs: 1,
+      expiresAtS: 0, pinned: false, retracted: false, visibility: null, source: '', signInSinceMs: over.at ?? clock,
+    });
+  /** `id`, a character of the account `u1`, made at `since`. */
+  async function member(id: string, since = 0): Promise<Person> {
+    const p = await person(id);
+    accounts.set(p, { _id: 'u1', createdAt: new Date(since) });
+    return p;
+  }
+
+  beforeEach(() => {
+    accounts.clear();
+    up = [];
+    vi.mocked(PlayerApi.isAvatarStuff).mockReturnValue(true);
+    vi.spyOn(PlayerApi, 'avatarsOfUser').mockImplementation(() => Object.values(people) as never);
+    vi.spyOn(User, 'findById').mockResolvedValue({ compactCharacterId: () => 'ava' } as never);
+    vi.spyOn(PressApi, 'onSignIn').mockImplementation(() => up);
+    vi.spyOn(PressApi, 'rowFor').mockImplementation(async (r) => PressApi.toRow(r));
+  });
+
+  it('⭐ a headline is shown once to the account: at most three, and not on its second character', async () => {
+    const ava = await member('ava');
+    up = [4, 3, 2, 1].map((n) => release(`h${n}`, `Week ${n}`, { at: n * 1_000 }));
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toBe(
+      ['While you were away', '', 'Headlines', '  Week 4 (`press`)', '  Week 3 (`press`)', '  Week 2 (`press`)', '  1 more. (`press`)'].join('\n'),
+    );
+    const bea = await member('bea');
+    const again = connection(bea);
+    await arrive(bea, again);
+    expect(again.heard).toEqual([]);
+    expect(DiagnosticApi.record).not.toHaveBeenCalled();
+  });
+
+  it('⭐ an alert heads the news and the inbox, by its number, at each sign-in until it is read; then on no character', async () => {
+    const ava = await member('ava');
+    await away(() => law(7));
+    up = [release('s1', 'Change your password.', { kind: 'security', body: 'It was used <b>elsewhere</b>.' })];
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toBe(
+      ['While you were away', '', 'News', '  ! Security: Change your password. (`inbox read 1`)', '  Your bill 7 is law.'].join('\n'),
+    );
+    const next = connection(ava);
+    await arrive(ava, next);
+    expect(next.heard[0]).toContain('! Security');
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ unread: 1, total: 1, alerts: 1 });
+    expect(await asSelf(ava, () => ava.readInbox('all'))).toEqual({ ok: true, marked: null, alertsLeft: 1 });
+    const { entries } = await asSelf(ava, () => ava.inbox());
+    expect(entries.map((n) => n.line().toString())).toEqual(['Security: Change your password.', 'Your bill 7 is law.']);
+    const read = await asSelf(ava, () => ava.readInbox('1'));
+    expect(read).toMatchObject({ ok: true, marked: 1 });
+    expect(read.ok && read.full?.text.toString()).toBe('It was used <b>elsewhere</b>.');
+    const bea = await member('bea');
+    const there = connection(bea);
+    await arrive(bea, there);
+    expect(there.heard).toEqual([]);
+    expect(await asSelf(bea, () => bea.inboxState())).toMatchObject({ alerts: 0 });
+  });
+
+  it('⭐ a newcomer is told neither: only what went up since their account was made', async () => {
+    const ava = await member('ava', 5_000);
+    up = [release('s1', 'Old alert', { kind: 'security', at: 4_000 }), release('h1', 'Old headline', { at: 4_000 })];
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard).toEqual([]);
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ alerts: 0, total: 0 });
+  });
+
+  it('another window hears only an alert put up since', async () => {
+    const ava = await member('ava');
+    up = [release('s1', 'First', { kind: 'security' })];
+    clock += 1_000;
+    const since = await arrive(ava, connection(ava));
+    clock += 1_000;
+    const second = connection(ava);
+    await arrive(ava, second, since);
+    expect(second.heard).toEqual([]);
+    up = [release('s2', 'Second', { kind: 'security' }), ...up];
+    const third = connection(ava);
+    await arrive(ava, third, since);
+    expect(third.heard[0]).toContain('! Security: Second (`inbox read 1`)');
+    expect(third.heard[0]).not.toContain('First');
+  });
 });
 
 describe('⭐ the sign-in screen (D10)', () => {

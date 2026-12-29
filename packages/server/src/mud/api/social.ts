@@ -341,6 +341,18 @@ export class SocialApi {
     return logic().readPhone(identity, which, app);
   }
 
+  /**
+   * ⭐ What is on the sign-in screen changed (the inbox build, D4). `added`,
+   * newly put there, is told at once to whoever is playing, as each keeps that
+   * kind; when the alerts moved, their unread counts follow. Its audience is
+   * everybody playing, as the news ticker's is. Nothing is filed: somebody
+   * away is told from the releases themselves when they arrive.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'))
+  public static onSignInChanged(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+    return logic().onSignInChanged(added, alertsMoved);
+  }
+
   /** What an account held at the door is still told, which has no body to tell: its court's notices. */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/Login'))
   public static doorNotices(userId: string): Promise<Mml[]> {

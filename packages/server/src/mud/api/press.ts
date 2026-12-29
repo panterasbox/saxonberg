@@ -70,6 +70,8 @@ export interface PublishRequest {
   visibility?: ReleaseVisibility;
   /** Where a `repost`'s substance came from. */
   source?: string;
+  /** Show its headline once to each player at sign-in; only the Compact's executive may. */
+  atSignIn?: boolean;
 }
 
 // ⚠ `realm` is deliberately NOT a publish field. It derives from the
@@ -86,6 +88,8 @@ export interface ReleasePatch {
   /** `null` clears the narrowing (back to inheriting the publisher's). */
   visibility?: ReleaseVisibility | null;
   source?: string;
+  /** Put its headline on the sign-in screen; only the Compact's executive may. */
+  atSignIn?: boolean;
 }
 
 /**
@@ -212,6 +216,17 @@ export class PressApi {
     return logic().pressRoom(limit);
   }
 
+  /**
+   * ⭐ What the Compact's executive has on the sign-in screen now, newest
+   * first: headlines and security alerts (`isAlert`), whoever has seen them.
+   * Who is still to be told is the reader's own account's
+   * (`SocialLogic`), which alone asks.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+  public static onSignIn(): Release[] {
+    return logic().onSignIn();
+  }
+
   /** The paged archive over the tree (realm/kind filtered, recency-desc). */
   public static archive(query: ArchiveQuery): Promise<Release[]> {
     return logic().archive(query);
@@ -280,12 +295,14 @@ export class PressApi {
    * {@link toRow}, with a body that places an embed (a law, a poll, a help
    * topic) rendered for `reader` — absent, whoever is acting. Gated to the
    * readers that hand a row to one person: the ticker's feed (per
-   * subscriber), `press read`, and the signed-in archive route.
+   * subscriber), `press read`, an alert read from the inbox, and the
+   * signed-in archive route.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromTemplate('/platform/idea/source/PressFeedSource'),
       SecurityPolicies.FromModule('/platform/idea/cmd/system/press/PressReadController'),
+      SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
       SecurityPolicies.NetworkBoundary,
     ),
   )

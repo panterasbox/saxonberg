@@ -30,6 +30,8 @@ import {
 } from '../../../lib/press/Release';
 import type { Publisher } from '../../../lib/press/Publisher';
 import { PressApi } from '../../../api/press';
+import { Mml } from '../../../api/mml';
+import { SocialApi } from '../../../api/social';
 import { SubscriptionApi } from '../../../api/subscription';
 import type PressBoard from '../PressBoard';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -270,6 +272,30 @@ function requirePublishingPosition(
   }
 }
 
+/**
+ * ⭐ Where the publishers of the Compact's executive are kept. The sign-in
+ * screen is theirs alone (the inbox build, D15): any other publisher could
+ * otherwise claim every player's door. A publisher is one by lying here, so
+ * another joins as a row and no code.
+ */
+const EXECUTIVE_PUBLISHERS = '/compact/executive/organization/';
+
+/** Is `publisher` one of the executive's? Asked at the post, at the edit and at the read. */
+function isExecutives(publisher: string): boolean {
+  return publisher.startsWith(EXECUTIVE_PUBLISHERS);
+}
+
+/** Refuse a headline or an alert put on the sign-in screen by any publisher but the executive's. */
+function requireExecutive(publisher: string, asked: { atSignIn: boolean; alert: boolean }): void {
+  if (isExecutives(publisher) || (!asked.atSignIn && !asked.alert)) return;
+  throw new Refusal(asked.alert ? 'press-alert-executive' : 'press-sign-in-executive', {});
+}
+
+/** A release newly on the sign-in screen, as whoever is playing is told of it. */
+function putUp(release: Release): { headline: string; alert: boolean } {
+  return { headline: Mml.flatten(release.getHeadline()), alert: release.isAlert() };
+}
+
 async function publishImpl(req: PublishRequest): Promise<Release> {
   const author = resolveAuthorImpl();
   if (!author) {
@@ -298,10 +324,13 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
   // powers, and the committee that fills the press office's positions
   // cannot publish through it by virtue of being the committee.
   requirePublishingPosition(publisher, req.publisher, 'publish');
+  const onSignIn = { atSignIn: req.atSignIn === true, alert: req.kind === 'security' };
+  requireExecutive(publisher.getIdentityPath() ?? '', onSignIn);
 
   refuseIfModerated(`${req.headline}\n${req.body ?? ''}`);
   const body = await stampBody(req.body ?? '');
   const releaseId = SecurityApi.uuid();
+  const publishedAtMs = Date.now();
   const data: ReleaseData = {
     releaseId,
     kind: req.kind ?? 'notice',
@@ -311,12 +340,13 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     publishedAtS: WorldClockApi.getNow().rawValue(),
     // ⭐ Wall time too (D14b): the front page is outside the fiction and
     // prints a date a stranger can read — the interface tier's clock (D16).
-    publishedAtMs: Date.now(),
+    publishedAtMs,
     expiresAtS: req.expiresAt ?? 0,
     pinned: req.pinned ?? false,
     retracted: false,
     visibility: req.visibility ?? null,
     source: req.source ?? '',
+    signInSinceMs: onSignIn.atSignIn || onSignIn.alert ? publishedAtMs : 0,
   };
   const release = Release.of(
     `${feed}/${releaseId}`,
@@ -330,6 +360,7 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     action: 'upsert',
     row: PressApi.toRow(release),
   });
+  if (release.getSignInSinceMs() !== null) await SocialApi.onSignInChanged(putUp(release), release.isAlert());
   return release;
 }
 
@@ -342,11 +373,18 @@ async function editImpl(
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
   requirePublishingPosition(publisher, existing.getOwner(), 'edit');
+  requireExecutive(publisher.getIdentityPath() ?? '', { atSignIn: patch.atSignIn === true, alert: patch.kind === 'security' });
   if (patch.headline !== undefined || patch.body !== undefined) {
     refuseIfModerated(`${patch.headline ?? ''}\n${patch.body ?? ''}`);
   }
   const body = patch.body !== undefined ? await stampBody(patch.body) : undefined;
+  // An alert is on the screen while it is one; made into another kind, it
+  // stays only when it is asked to.
+  const alert = (patch.kind ?? existing.getKind()) === 'security';
+  const since = existing.getSignInSinceMs();
+  const stays = alert || patch.atSignIn === true || (since !== null && !existing.isAlert());
   const updated = existing.withPatch({
+    signInSinceMs: stays ? (since ?? Date.now()) : 0,
     ...(patch.headline !== undefined ? { headline: patch.headline } : {}),
     ...(body !== undefined ? { body } : {}),
     ...(patch.kind !== undefined ? { kind: patch.kind } : {}),
@@ -366,6 +404,9 @@ async function editImpl(
       ? { kind: 'release', action: 'upsert', row: PressApi.toRow(updated) }
       : { kind: 'release', action: 'remove', releaseId }
   );
+  if (since !== null || updated.getSignInSinceMs() !== null) {
+    await SocialApi.onSignInChanged(since === null ? putUp(updated) : null, existing.isAlert() || alert);
+  }
   return updated;
 }
 
@@ -381,7 +422,17 @@ async function retractImpl(releaseId: string): Promise<Release | null> {
   await writeReleaseImpl(publisher, updated);
   board()?.upsert(updated);
   fanFeedImpl({ kind: 'release', action: 'remove', releaseId });
+  if (updated.getSignInSinceMs() !== null) await SocialApi.onSignInChanged(null, updated.isAlert());
   return updated;
+}
+
+/**
+ * What is on the sign-in screen. ⭐ Whose it is is asked again here: a
+ * release a pack ships, or one an earlier rule let through, shows only while
+ * its publisher is the executive's.
+ */
+function onSignInImpl(): Release[] {
+  return (board()?.onSignIn() ?? []).filter((r) => isExecutives(r.getPublisher()));
 }
 
 function recentImpl(limit?: number): Release[] {
@@ -763,6 +814,12 @@ export class PressLogic extends ApiLogic {
   @CallSecurity(PressApiCallers)
   public recent(limit?: number): Release[] {
     return recentImpl(limit);
+  }
+
+  /** See {@link PressApi.onSignIn}. */
+  @CallSecurity(PressApiCallers)
+  public onSignIn(): Release[] {
+    return onSignInImpl();
   }
 
   /** See {@link PressApi.rowFor}. */

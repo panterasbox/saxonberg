@@ -794,7 +794,16 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   the test that types each).
 - **Commit:** `refactor(notices): filed when it happens — the four told-once marks and their doors are deleted (#410)`
 
-### W6 — Headlines and alerts · 5 h · D4, D15
+### W6 — Headlines and alerts · 5 h · D4, D15 · ✅ done
+- ⭐ **Note.** Decided here: a release holds **`signInSinceMs`**, the moment it went on the screen, not a yes or no: one put there by
+  `press edit` is then new to everybody who came in since it was published, and the newcomer floor and the cursor compare real time with
+  real time (a release's `date` is game seconds). It is a key on the release's card, as `pinned` is (`signIn`; no database index is
+  added), and `PressBoard` keeps those few releases warm, so **no inbox read asks the store about releases**; an account's `news-mark` is
+  read only when something is up. An alert is always on the screen; made into another kind it leaves. Whose it is is asked at the post, at
+  the edit and at the read. **`SocialApi.onSignInChanged`** (PressLogic alone) is not in the tables: an alert published while people play
+  must be told at once and move their count (requirements, *what happens on its own*), to everybody playing, as the ticker is. It is one
+  new caller of `connectedAvatars` against the two this build removed. `inbox read` answers `marked: null` when only alerts are left. The
+  Treasury and the trade office are publishers in the executive's folder too, so the folder rule admits them.
 - **Do:** `--at-sign-in`, `kind: security`, the executive check, the `news-mark` kind and its keeper entry, the
   derived alert rows in `inbox`, `inbox read all` leaving alerts, the newcomer floor.
 - **Files:** `platform/idea/api/PressLogic.ts`, `…/cmd/system/press.yaml`, `SocialLogic.ts`, `api/document.ts`
@@ -803,7 +812,13 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 - **Acceptance:** steps 16, 17, 18; no write happens at `press post` beyond the release.
 - **Commit:** `feat(press): the sign-in screen — headlines by cursor, alerts until read, the executive's publishers`
 
-### W7 — Standing news · 5 h · D14
+### W7 — Standing news · 5 h · D14 · ✅ done
+- ⭐ **Note.** The gift's write is `StandingLogic.recordImpl`, reached by `StandingApi.recordGift`; `accountChangedImpl` is where a link, a
+  step-up, a Compact character's change and a sign-in re-answer an account's holders. Told outside the ledger's writer. The figures are
+  the ledger's: units at their era's weight (what `standing` shows), and what the giver paid, else what reached the project where the
+  platform reports no price. A holder that moves between two characters of one account is no news; unlinked and linked again, it is told
+  again, because it counts again. Of two changes at once, one tells it. Gifts from two platforms print the transcript's shorter line, with
+  no *(standing)*. The founder's match and plus one, Prime subs and gifts that earn nothing tell nobody.
 - **Files:** `platform/idea/api/StandingLogic.ts`, reasons (`standing-attached`, `-attached-many`, `-reversed`).
 - **Acceptance:** steps 4, 7, 8; `standing` agrees with the figures; `capital-faucet.dirty` green.
 - **Commit:** `feat(standing): a holder is told when support becomes standing`

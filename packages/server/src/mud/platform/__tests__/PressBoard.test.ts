@@ -58,6 +58,7 @@ function payload(fields: Partial<ReleaseData>): ReleaseData {
     retracted: false,
     visibility: null,
     source: '',
+    signInSinceMs: 0,
     ...fields,
   };
 }

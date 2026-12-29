@@ -51,6 +51,8 @@ import type { HasLine } from "../../../lib/augmentation/HasLine";
 import App from "../App";
 import type Interactive from "../Interactive";
 import { User } from "../../../lib/identity/User";
+import { PressApi } from "../../../api/press";
+import type { Release } from "../../../lib/press/Release";
 import { AVATAR_IDENTITY_PREFIX } from "../../../lib/character/Estate";
 import type { StoredDocument } from "../../../lib/document/StoredDocument";
 import type { HasInteractive } from "../../../lib/connection/HasInteractive";
@@ -935,7 +937,17 @@ export interface ReachSettings {
 export type ReachAnswer = { ok: true; reason: string; facts: Record<string, string> } | ActRefusal<string, Record<string, string | number>>;
 
 /** `inbox read`'s answer: how many entries were marked, or why none was. */
-export type InboxReadAnswer = { ok: true; marked: number } | ActRefusal<'inbox-no-entry', { which: string }>;
+export type InboxReadAnswer =
+  | {
+      ok: true;
+      /** How many entries were marked; null when all that is unread is alerts, which `all` never reads. */
+      marked: number | null;
+      /** The security alerts still unread after `all`, when there are any. */
+      alertsLeft?: number;
+      /** What the entry says in full, when it says more than its line. */
+      full?: { line: Mml; text: Mml };
+    }
+  | ActRefusal<'inbox-no-entry', { which: string }>;
 
 /** An entry and where it is filed — a number or a thread's own key, under the home that keeps it. */
 interface Filed {
@@ -955,11 +967,16 @@ const INBOX_TOPIC = "session.inbox";
 const NOTICE_KIND = "notice";
 /** The kind a kind of news is shipped as. */
 const NEWS_KIND = "news";
+/** The kind an account's reading of the sign-in screen is kept as. */
+const MARK_KIND = "news-mark";
 /** The two lists, each its own folder in a home (`/home/<key>/inbox/<n>`, `…/phone/<n>`; D1). */
 const LISTS: readonly NoticeList[] = ["inbox", "phone"];
 /** The kinds that name somebody: the counts say how many of the unread do. */
 const MENTIONS = "/platform/news/mentions";
 const REPLIES = "/platform/news/replies";
+/** The kind nobody can turn down, and the other one read from the releases. */
+const SECURITY = "/platform/news/security";
+const HEADLINES = "/platform/news/headlines";
 /** How many entries a list keeps (forums G10). */
 const LIST_KEEPS = 500;
 /** A read entry older than this drops (forums G10). */
@@ -1265,21 +1282,117 @@ async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<
   return out;
 }
 
+/* ── the sign-in screen's releases (the inbox build, D4) ── */
+
+/** How far an account has read of the sign-in screen: one record, found by its account. */
+interface NewsMark {
+  /** The newest headline it was shown, by when it was put on the screen. */
+  headlinesSeenAt: number;
+  /** The alerts it has read, by path. */
+  alertsRead: string[];
+}
+
+/** Where `account`'s mark is, and what it says; one that is not there yet has seen nothing. */
+async function markOf(account: string): Promise<{ path: string | null; mark: NewsMark }> {
+  const doc = (await DocumentApi.findKept(MARK_KIND, "account", { eq: account, limit: 1 }))[0];
+  const data = doc?.getData() ?? {};
+  return {
+    path: doc?.getPath() ?? null,
+    mark: {
+      headlinesSeenAt: typeof data.headlinesSeenAt === "number" ? data.headlinesSeenAt : 0,
+      alertsRead: Array.isArray(data.alertsRead) ? data.alertsRead.filter((p): p is string => typeof p === "string") : [],
+    },
+  };
+}
+
+/** Move `account`'s mark on: one record, read and written in its own turn. */
+function moveMark(account: string, to: { headlinesSeenAt?: number; alertRead?: string }): Promise<void> {
+  return inboxWrites.run(`mark:${account}`, async () => {
+    const { path, mark } = await markOf(account);
+    const at = path ?? (await accountHome(account))?.home;
+    if (at === undefined) return sayDefect(SECURITY, `account '${account}' has no character to keep what it has read`);
+    const next = {
+      account,
+      headlinesSeenAt: Math.max(mark.headlinesSeenAt, to.headlinesSeenAt ?? 0),
+      alertsRead: [...new Set([...mark.alertsRead, ...(to.alertRead !== undefined ? [to.alertRead] : [])])],
+      wipedWithAccounts: true,
+    };
+    await DocumentApi.fileKept(MARK_KIND, path === null ? at : homeOfEntry(path), next, { leaf: MARK_KIND });
+  });
+}
+
+/**
+ * ⭐ What of the sign-in screen `holder`'s account is still owed, newest
+ * first: the alerts nobody has read on any of its characters, and the
+ * headlines put up since it was last shown one. Never one older than the
+ * account: a newcomer is told what happens from now on. Read from the releases
+ * at every asking, so nothing is written for anybody when one goes out.
+ */
+async function owedReleases(holder: Stuff): Promise<{ alerts: Release[]; headlines: Release[] }> {
+  const account = accountOf(holder);
+  const since = PlayerApi.isAvatarStuff(holder) ? holder.getUser()?.createdAt.getTime() : undefined;
+  if (account === null || since === undefined) return { alerts: [], headlines: [] };
+  const up = PressApi.onSignIn().filter((r) => (r.getSignInSinceMs() ?? 0) >= since);
+  if (up.length === 0) return { alerts: [], headlines: [] };
+  const { mark } = await markOf(account);
+  return {
+    alerts: up.filter((r) => r.isAlert() && !mark.alertsRead.includes(r.getPath())),
+    headlines: up.filter((r) => !r.isAlert() && (r.getSignInSinceMs() ?? 0) > mark.headlinesSeenAt),
+  };
+}
+
+/** An unread alert as an entry: it heads the list, and is nobody's document but the release's. */
+function alertEntry(release: Release): Filed {
+  return {
+    path: release.getPath(),
+    notice: new Notice({
+      n: 0,
+      list: "inbox",
+      kind: SECURITY,
+      reason: "security-alert",
+      facts: { headline: Mml.flatten(release.getHeadline()) },
+      at: release.getSignInSinceMs() ?? 0,
+    }),
+  };
+}
+
+/** The inbox as it is listed and numbered: the alerts still unread, then everything else, newest first. */
+async function listedInbox(holder: Stuff): Promise<Filed[]> {
+  const [{ alerts }, entries] = await Promise.all([owedReleases(holder), inboxEntries(holder)]);
+  return worded(holder, [...alerts.map(alertEntry), ...entries]);
+}
+
+/** See {@link SocialLogic.onSignInChanged}. */
+async function onSignInChangedImpl(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+  await orElse("the sign-in screen's news was not told", added?.alert === false ? HEADLINES : SECURITY, async () => {
+    const playing = (PlayerApi.connectedAvatars() as Stuff[]).filter((b) => keptIdentity(b) !== null);
+    if (added !== null) {
+      const kind = (await newsKinds()).find((k) => k.getPath() === (added.alert ? SECURITY : HEADLINES));
+      const said = await wordedLine(added.alert ? "security-alert" : "arrival-headline", { headline: added.headline });
+      if (kind !== undefined && said !== null) {
+        for (const body of listeners({ bodies: playing }, kind)) {
+          MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(said.line).send();
+        }
+      }
+    }
+    if (alertsMoved) await pokeInboxes(playing);
+  }, undefined);
+}
+
 /** What the inbox subscription shows `holder`: unread in each list, and how many name them. */
 async function inboxStateFor(holder: Stuff): Promise<InboxState> {
   const home = ParcelApi.homePathFor(holder.getIdentityPath());
   if (home === null) return { unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 };
-  const [inbox, phone] = await Promise.all([inboxEntries(holder), phoneEntries(home, null)]);
+  const [inbox, phone, { alerts }] = await Promise.all([inboxEntries(holder), phoneEntries(home, null), owedReleases(holder)]);
   const unread = inbox.filter((f) => f.notice.isUnread());
   const waiting = phone.filter((f) => f.notice.isUnread());
   return {
-    unread: unread.length,
+    unread: unread.length + alerts.length,
     mentions: unread.filter((f) => f.notice.getKind() === MENTIONS || f.notice.getKind() === REPLIES).length,
     phone: waiting.length,
     // A forwarded entry is in both lists, and is one thing unread.
-    total: new Set([...unread, ...waiting].map((f) => f.path)).size,
-    // Security alerts are read from the releases (the inbox build, W6): none yet.
-    alerts: 0,
+    total: new Set([...unread, ...waiting].map((f) => f.path)).size + alerts.length,
+    alerts: alerts.length,
   };
 }
 
@@ -1314,14 +1427,20 @@ async function recipientOf(recipient: string, kind: NewsKind): Promise<Recipient
     const body = loadedAvatar(recipient);
     return home === null ? null : { identity: recipient, home, account: null, bodies: body === null ? [] : [body] };
   }
-  const compact = (await User.findById<User>(recipient))?.compactCharacterId() ?? null;
-  const identity = compact === null ? null : `${AVATAR_IDENTITY_PREFIX}${compact}`;
-  const home = identity === null ? null : ParcelApi.homePathFor(identity);
-  if (identity === null || home === null) {
+  const keeper = await accountHome(recipient);
+  if (keeper === null) {
     sayDefect(kind.getPath(), `account '${recipient}' has no character to keep its news; it was not filed`);
     return null;
   }
-  return { identity, home, account: recipient, bodies: PlayerApi.avatarsOfUser(recipient) };
+  return { ...keeper, account: recipient, bodies: PlayerApi.avatarsOfUser(recipient) };
+}
+
+/** The home that keeps an account's records: its Compact character's (D3). Null for an account with no character. */
+async function accountHome(account: string): Promise<{ identity: string; home: string } | null> {
+  const compact = (await User.findById<User>(account))?.compactCharacterId() ?? null;
+  const identity = compact === null ? null : `${AVATAR_IDENTITY_PREFIX}${compact}`;
+  const home = identity === null ? null : ParcelApi.homePathFor(identity);
+  return identity === null || home === null ? null : { identity, home };
 }
 
 /** File one entry in a list, in its home's turn. */
@@ -1424,7 +1543,7 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
  * Who hears news of `kind` as it comes: each body somebody plays, unless they
  * keep the kind quiet (D13), or are coming in now and are about to be told.
  */
-function listeners(to: Recipient, kind: NewsKind): (Stuff & Sensor)[] {
+function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sensor)[] {
   return to.bodies.map(bodyInUse).filter(
     (b): b is Stuff & Sensor & HasInteractive =>
       MixinApi.isSensor(b) &&
@@ -1459,7 +1578,7 @@ export interface InboxRead {
 async function inboxOfImpl(holder: Stuff): Promise<InboxRead> {
   // What waits is asked first: a case it closes is news below it.
   const waiting = keptIdentity(holder) === null ? [] : await waitingOn(holder, accountOf(holder));
-  return { waiting, entries: (await worded(holder, await inboxEntries(holder))).map((f) => f.notice) };
+  return { waiting, entries: (await listedInbox(holder)).map((f) => f.notice) };
 }
 
 /** Mark each of `targets` read, in the turn of the home that keeps it. */
@@ -1484,18 +1603,41 @@ function numbered(listed: readonly Filed[], which: string): Filed | undefined {
 /** See {@link SocialLogic.markInboxRead}. */
 async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxReadAnswer> {
   let targets: Filed[];
+  let alertsLeft = 0;
   if (which === "all") {
     targets = (await inboxEntries(holder)).filter((f) => f.notice.isUnread());
+    // What protects an account is read one at a time, by its number.
+    alertsLeft = (await owedReleases(holder)).alerts.length;
   } else {
-    const entry = numbered(await worded(holder, await inboxEntries(holder)), which);
+    const entry = numbered(await listedInbox(holder), which);
     if (entry === undefined) return { ok: false, reason: "inbox-no-entry", facts: { which } };
+    if (entry.notice.getKind() === SECURITY) return readAlert(holder, entry, which);
     targets = [entry];
   }
   await markRead(targets);
   // An account's entry read here is read on every character it is shown to.
   const account = targets.some((f) => f.notice.toRecord().account !== undefined) ? accountOf(holder) : null;
   await pokeInboxes(account === null ? [holder] : PlayerApi.avatarsOfUser(account));
-  return { ok: true, marked: targets.length };
+  return {
+    ok: true,
+    marked: targets.length === 0 && alertsLeft > 0 ? null : targets.length,
+    ...(alertsLeft > 0 ? { alertsLeft } : {}),
+  };
+}
+
+/** Read one alert: its text, and the mark that clears it on every character of the account. */
+async function readAlert(holder: Stuff, entry: Filed, which: string): Promise<InboxReadAnswer> {
+  const release = PressApi.onSignIn().find((r) => r.getPath() === entry.path);
+  const account = accountOf(holder);
+  if (release === undefined || account === null) return { ok: false, reason: "inbox-no-entry", facts: { which } };
+  const row = await PressApi.rowFor(release, holder);
+  await moveMark(account, { alertRead: release.getPath() });
+  await pokeInboxes(PlayerApi.avatarsOfUser(account));
+  return {
+    ok: true,
+    marked: 1,
+    ...(row.body.trim() === "" ? {} : { full: { line: entry.notice.line(), text: Mml.fromMarkup(row.body) } }),
+  };
 }
 
 /* ── the phone's list (the inbox build, D7, D8) ── */
@@ -1648,8 +1790,6 @@ type Reached =
   | { is: "feed"; name: string; path: string };
 
 const LEVEL_WORDS: readonly NewsLevel[] = ["toast", "line", "quiet"];
-/** The kind nobody can turn down. */
-const SECURITY = "/platform/news/security";
 
 /** Every kind of news the packs ship, in its order; a row that does not read is left out, and said. */
 async function newsKinds(): Promise<NewsKind[]> {
@@ -1810,6 +1950,8 @@ async function forwardToInboxImpl(person: Stuff, word: string, onOff: "on" | "of
 
 /** At most this many pieces of news are told in full; the rest are counted. */
 const NEWS_IN_FULL = 8;
+/** At most this many headlines are told; the rest are counted. */
+const HEADLINES_TOLD = 3;
 /** The phone's line names at most this many apps. */
 const APPS_NAMED = 3;
 /** The connections that have been told: one that crosses into a circle, or out of a death, has arrived already. */
@@ -1865,13 +2007,18 @@ function screenLines(lines: readonly Mml[]): Mml | undefined {
 }
 
 /**
- * ⭐ The news since they were last told: each kind that is told in full, newest
- * first and at most eight; then the count of the rest, the count of each kind
+ * ⭐ The news since they were last told: the security alerts still unread, then
+ * each kind that is told in full, newest first, at most eight together; then the count of the rest, the count of each kind
  * that is counted, and what the phone's list gained. The entries told in full
  * come back, to be marked read. ⚠ What an app they forward has said is the
  * phone's to count, not told here twice.
  */
-async function newsSince(person: Stuff, identity: string, since: number | null): Promise<{ lines: Mml[]; full: Filed[] }> {
+async function newsSince(
+  person: Stuff,
+  identity: string,
+  since: number | null,
+  alerts: readonly Release[],
+): Promise<{ lines: Mml[]; full: Filed[] }> {
   const home = ParcelApi.homePathFor(identity);
   if (home === null) return { lines: [], full: [] };
   const isNew = (f: Filed): boolean => f.notice.isUnread() && (since === null || f.notice.getAt() >= since);
@@ -1881,14 +2028,22 @@ async function newsSince(person: Stuff, identity: string, since: number | null):
   const counted = (await newsKinds()).filter((k) => k.getAtArrival() === "count");
   const isCounted = (f: Filed): boolean => counted.some((k) => k.getPath() === f.notice.getKind());
   const inFull = await worded(person, news.filter((f) => !isCounted(f)));
-  const full = inFull.slice(0, NEWS_IN_FULL);
-  const lines = full.map((f) => f.notice.sentence());
+  const lines: Mml[] = [];
   const say = async (reason: string, facts: Record<string, unknown>): Promise<void> => {
     const said = await wordedLine(reason, facts);
     if (said !== null) lines.push(said.line);
   };
 
-  if (inFull.length > full.length) await say("arrival-more", { count: inFull.length - full.length });
+  // An alert is told by its place in the inbox, which it heads; telling it does not read it.
+  for (const [i, alert] of alerts.entries()) {
+    if (lines.length >= NEWS_IN_FULL) break;
+    if (since !== null && (alert.getSignInSinceMs() ?? 0) < since) continue;
+    await say("arrival-alert", { headline: Mml.flatten(alert.getHeadline()), number: i + 1 });
+  }
+  const told = alerts.filter((r) => since === null || (r.getSignInSinceMs() ?? 0) >= since).length;
+  const full = inFull.slice(0, NEWS_IN_FULL - lines.length);
+  lines.push(...full.map((f) => f.notice.sentence()));
+  if (told + inFull.length > lines.length) await say("arrival-more", { count: told + inFull.length - lines.length });
   const counts = counted
     .map((k) => k.counted(news.filter((f) => f.notice.getKind() === k.getPath()).length))
     .filter((c) => c !== "");
@@ -1907,6 +2062,18 @@ async function newsSince(person: Stuff, identity: string, since: number | null):
     });
   }
   return { lines, full };
+}
+
+/** The headlines they are owed, newest first: at most three, and the count of the rest. */
+async function headlineLines(headlines: readonly Release[]): Promise<Mml[]> {
+  const lines: Mml[] = [];
+  const say = async (reason: string, facts: Record<string, unknown>): Promise<void> => {
+    const said = await wordedLine(reason, facts);
+    if (said !== null) lines.push(said.line);
+  };
+  for (const r of headlines.slice(0, HEADLINES_TOLD)) await say("arrival-headline", { headline: Mml.flatten(r.getHeadline()) });
+  if (headlines.length > HEADLINES_TOLD) await say("arrival-more-headlines", { count: headlines.length - HEADLINES_TOLD });
+  return lines;
 }
 
 /**
@@ -1983,18 +2150,30 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   if (identity === null || agent) return since;
 
   const at = Date.now();
-  const { lines, full } = await orElse("the news was not read", who, () => newsSince(person, identity, since), { lines: [], full: [] });
+  const owed = await orElse("the sign-in screen's releases were not read", who, () => owedReleases(person), { alerts: [], headlines: [] });
+  const { lines, full } = await orElse("the news was not read", who, () => newsSince(person, identity, since, owed.alerts), { lines: [], full: [] });
+  const headlines = await headlineLines(owed.headlines);
   if (hasLeft(interactive, person)) return since;
-  if (waiting.length + lines.length > 0) {
-    const screen = await wordedLine("arrival-screen", { waiting: screenLines(waiting), news: screenLines(lines) });
+  if (waiting.length + lines.length + headlines.length > 0) {
+    const screen = await wordedLine("arrival-screen", {
+      waiting: screenLines(waiting),
+      news: screenLines(lines),
+      headlines: screenLines(headlines),
+    });
     if (screen === null) return since;
     tellConnection(interactive, person, screen.topic, screen.line);
+  }
+  // Shown once to the account, whichever character came: one write, and only when there was one.
+  const account = accountOf(person);
+  const newest = owed.headlines[0]?.getSignInSinceMs() ?? null;
+  if (newest !== null && account !== null) {
+    await orElse("the headlines shown were not marked", who, () => moveMark(account, { headlinesSeenAt: newest }), undefined);
   }
   // They have the count now: the phone does not say it again.
   if (MixinApi.isHasLine(person) && person.canBeShown()) person.noteWaiting(null);
   if (full.length > 0) {
     await markRead(full);
-    await pokeInboxes(PlayerApi.isAvatarStuff(person) && accountOf(person) !== null ? PlayerApi.avatarsOfUser(accountOf(person)!) : [person]);
+    await pokeInboxes(account === null ? [person] : PlayerApi.avatarsOfUser(account));
   }
   return at;
 }
@@ -2238,6 +2417,12 @@ export class SocialLogic extends ApiLogic {
   @CallSecurity(InboxOwnerCallers)
   public arrival(person: Stuff, interactive: Interactive, since: number | null): Promise<number | null> {
     return arrivalImpl(person, interactive, since);
+  }
+
+  /** See {@link SocialApi.onSignInChanged}. */
+  @CallSecurity(SocialApiCallers)
+  public onSignInChanged(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+    return onSignInChangedImpl(added, alertsMoved);
   }
 
   /** See {@link SocialApi.doorNotices}. */

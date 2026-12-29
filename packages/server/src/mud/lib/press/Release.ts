@@ -40,6 +40,11 @@
  *     (front-page-sources D14b). `0` on a release published before it was
  *     stamped — such a release shows no date there, never an invented one.
  *   - `pinned` — sticks to the top of the window (pin cap applied on read).
+ *   - `signInSinceMs` — since when it has been on every player's sign-in
+ *     screen (wall time, epoch ms; the inbox build, D4): its headline once
+ *     per account, or, for the kind `security`, until each person reads it.
+ *     `0` = not there. The moment it was PUT there, so a release edited onto
+ *     the screen is new to people who came in after it was published.
  *   - `retracted` — **soft delete**: the document stays (archive
  *     truthfulness) but drops out of the live window.
  *
@@ -77,13 +82,16 @@ export const RELEASE_DOCUMENT_KIND = 'release';
 /**
  * The editorial classification of a release. `repost` is a release whose
  * substance is somebody else's — it carries a `source` line saying whose.
+ * `security` is an alert: it stays on each player's sign-in screen until they
+ * read it, and only the Compact's executive may put one out.
  */
 export type ReleaseKind =
   | 'changelog'
   | 'decision'
   | 'event'
   | 'notice'
-  | 'repost';
+  | 'repost'
+  | 'security';
 
 /** The blessed kind vocabulary (validation array). */
 export const RELEASE_KINDS: readonly ReleaseKind[] = [
@@ -92,6 +100,7 @@ export const RELEASE_KINDS: readonly ReleaseKind[] = [
   'event',
   'notice',
   'repost',
+  'security',
 ];
 
 /**
@@ -124,6 +133,8 @@ export interface ReleaseData {
   visibility: ReleaseVisibility | null;
   /** Where a `repost`'s substance came from. Empty on an original. */
   source: string;
+  /** Since when it has been on the sign-in screen, wall-clock epoch ms; `0` = not there. */
+  signInSinceMs: number;
 }
 
 /** Coerce a hydrated value into the kind vocabulary (default `notice`). */
@@ -170,6 +181,7 @@ export class Release {
       retracted: raw.retracted === true,
       visibility: coerceVisibility(raw.visibility),
       source: String(raw.source ?? ''),
+      signInSinceMs: Number(raw.signInSinceMs ?? 0) || 0,
     });
   }
 
@@ -266,6 +278,14 @@ export class Release {
   /** When it expires, in game seconds (`0` = never). */
   getExpiresAt(): number {
     return this.data.expiresAtS;
+  }
+  /** Since when it has been on the sign-in screen (epoch ms), or `null` when it is not. */
+  getSignInSinceMs(): number | null {
+    return this.data.signInSinceMs > 0 ? this.data.signInSinceMs : null;
+  }
+  /** A security alert: it stays on the sign-in screen until each person reads it. */
+  isAlert(): boolean {
+    return this.data.kind === 'security';
   }
   isPinned(): boolean {
     return this.data.pinned;

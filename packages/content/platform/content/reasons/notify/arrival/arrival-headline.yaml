@@ -1,0 +1,6 @@
+# A headline the executive put on the sign-in screen, shown once to each
+# account; and to whoever is playing as it goes out.
+topic: session.inbox
+facts:
+  headline: text
+says: "{{ headline }} (`press`)"
