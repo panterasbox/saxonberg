@@ -6,12 +6,16 @@
 
 import type { CommandContext } from '../../../../../../api/command';
 import { ChatApi } from '../../../../../../api/chat';
+import type { ChannelPosting } from '../../../../../../lib/forum/Subject';
 import { ChatControllerBase, type ChatModel } from './ChatControllerBase';
 
+interface ChatPostingModel extends ChatModel {
+  /** The view takes one of the channel's own two words and no other (type: enum). */
+  setting: ChannelPosting;
+}
+
 export default class ChatPostingController extends ChatControllerBase {
-  async execute(model: ChatModel, context: CommandContext): Promise<void> {
-    // The view takes one of the two words and no other (type: enum).
-    const posting = model.setting === 'holder' ? 'holder' : 'open';
-    return this.answerLine(context, await ChatApi.setPosting(context.commandGiver, (model.name ?? '').trim(), posting));
+  async execute(model: ChatPostingModel, context: CommandContext): Promise<void> {
+    return this.answerLine(context, await ChatApi.setPosting(context.commandGiver, (model.name ?? '').trim(), model.setting));
   }
 }

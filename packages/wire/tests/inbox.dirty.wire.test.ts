@@ -716,6 +716,9 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it("6b · [staged] a wage the house can't pay is told to whoever runs it, who is no single proprietor (Commerce Act 2.2)", async () => {
     // The newsroom is the Prime Minister's to staff, and has never had a cent.
     const NEWSROOM = '/world/testbed/idea/newsroom';
+    // Step 3 funds an account, which stands the founder in the bank.
+    founder?.close();
+    founder = undefined;
     const pm = await theFounder();
     const hand = await Session.open(uniqueHandle('inbox-crier'), { startLocation: PLAZA, accountAgeS: DAY_S });
     expectOk(await hand.cmd('introduce'));
