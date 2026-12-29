@@ -1,6 +1,6 @@
 # The ash-burner (potash D16) — who keeps the Hanging Wood's pit and pot.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

@@ -5,7 +5,7 @@
 # structurally suspect for a thousand years, in every language that has a
 # word for one, and it is entirely because nobody can see the scoop.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

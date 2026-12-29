@@ -2,7 +2,7 @@
 # household exists so the herd is somebody's; staffing the hourly tap is
 # the ranching slate's (a seat that fulfils nothing here).
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ Her field jacket is her SEAT's kit (the dairy's dairyhand), not her
   # row's: the agents pass moved it to the seat and left it here too, and
