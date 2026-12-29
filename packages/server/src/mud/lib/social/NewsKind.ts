@@ -33,6 +33,7 @@ export class NewsKind {
   private readonly scope: NewsScope;
   private readonly level: NewsLevel;
   private readonly atArrival: NewsAtArrival;
+  private readonly order: number;
   private readonly words: readonly string[];
   private readonly producers: readonly string[];
 
@@ -58,6 +59,9 @@ export class NewsKind {
     this.scope = oneOf('scope', SCOPES);
     this.level = oneOf('default', LEVELS);
     this.atArrival = oneOf('atArrival', AT_ARRIVAL);
+    const order = data.order ?? Number.MAX_SAFE_INTEGER;
+    if (typeof order !== 'number') throw new Error(`news '${path}': order is a number`);
+    this.order = order;
     this.words = strings('words');
     this.producers = strings('producers');
     const glob = this.producers.find((p) => !MODULE_ID.test(p));
@@ -72,6 +76,11 @@ export class NewsKind {
   /** The word a person types for it (`notify level bills …`). */
   getName(): string {
     return this.name;
+  }
+
+  /** Its place in `notify`'s list; one that states none comes last. */
+  getOrder(): number {
+    return this.order;
   }
 
   getScope(): NewsScope {

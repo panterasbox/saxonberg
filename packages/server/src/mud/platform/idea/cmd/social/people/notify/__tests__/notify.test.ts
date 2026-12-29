@@ -23,6 +23,7 @@ import { MessageApi } from "../../../../../../../api/message";
 import { Mml } from "../../../../../../../api/mml";
 import { Idea } from "../../../../../../../lib/stuff/Idea";
 import { StuffApi } from "../../../../../../../api/stuff";
+import { DocumentApi } from "../../../../../../../api/document";
 import { NotifyPolicyMixin } from "../../../../../../../lib/social/NotifyPolicy";
 import { ContactsMixin } from "../../../../../../../lib/social/Contacts";
 import { HasInteractiveMixin } from "../../../../../../../lib/connection/HasInteractive";
@@ -112,7 +113,11 @@ async function run(giver: NotifyHost, model: NotifyModel): Promise<void> {
   await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute(model as CommandModel, ctx$)))(ctxFor(giver));
 }
 
-beforeEach(() => captureBody());
+beforeEach(() => {
+  captureBody();
+  // The kinds of news are `SocialLogic.reach.test`'s: this suite is the people rules'.
+  vi.spyOn(DocumentApi, "shippedOfKind").mockResolvedValue([]);
+});
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();

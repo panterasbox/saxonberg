@@ -34,7 +34,15 @@ import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
 import type { PresenceStatus, RosterRow } from "@saxonberg/types";
-import { SocialLogic, type NoticeSpec, type NotificationSpec, type PhoneReadAnswer } from "../platform/idea/api/SocialLogic";
+import {
+  SocialLogic,
+  type NoticeSpec,
+  type NotificationSpec,
+  type PhoneReadAnswer,
+  type ReachAnswer,
+  type ReachSetting,
+  type ReachSettings,
+} from "../platform/idea/api/SocialLogic";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
@@ -44,6 +52,7 @@ import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
 export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, NotificationSpec, PhoneReadAnswer };
+export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
  * ⭐ Who may file news at all (the inbox build, D6, check 1): a **module**,

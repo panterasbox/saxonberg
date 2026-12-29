@@ -1,5 +1,6 @@
 # Somebody replied to your post.
 name: replies
+order: 2
 scope: character
 default: toast
 atArrival: count

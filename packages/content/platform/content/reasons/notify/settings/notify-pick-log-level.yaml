@@ -1,0 +1,3 @@
+# `notify level log` with no level, or none of the six.
+topic: shell.error
+says: "Pick a log level: trace, debug, info, warn, error or fatal."

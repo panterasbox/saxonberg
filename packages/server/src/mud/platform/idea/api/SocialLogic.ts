@@ -23,7 +23,9 @@ import { Events } from "../../../lib/events";
 import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
-import type { SocialNotificationPayload } from "@saxonberg/types";
+import type { LogLevel, SocialNotificationPayload } from "@saxonberg/types";
+import { MUDLOG_LEVELS } from "../../../api/mudlog";
+import type { SubjectSubscription } from "../../../lib/forum/SubjectSubscriber";
 import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
 import { DocumentApi } from "../../../api/document";
 import { ParcelApi } from "../../../api/parcel";
@@ -892,6 +894,29 @@ export interface NotificationSpec {
 /** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
 export type PhoneReadAnswer = { ok: true; marked: number; entry: Notice | null } | null;
 
+/** One thing that reaches a person, as `notify` lists it. */
+export interface ReachSetting {
+  /** The word `notify level <name>` takes. */
+  name: string;
+  level: NewsLevel;
+  /** Its level is not theirs to change (security). */
+  always?: boolean;
+  /** Its entries also go to their inbox. */
+  forwarded?: boolean;
+}
+
+/** Everything that reaches a person and how (`notify`). */
+export interface ReachSettings {
+  game: ReachSetting[];
+  apps: ReachSetting[];
+  feeds: ReachSetting[];
+  /** The lowest log level that prints; null for a body with no log. */
+  log: LogLevel | null;
+}
+
+/** What a `notify level` or `notify forward` did, or why not: a reason row and what it needs. */
+export type ReachAnswer = { ok: true; reason: string; facts: Record<string, string> } | ActRefusal<string, Record<string, string | number>>;
+
 /** `inbox read`'s answer: how many entries were marked, or why none was. */
 export type InboxReadAnswer = { ok: true; marked: number } | ActRefusal<'inbox-no-entry', { which: string }>;
 
@@ -1351,22 +1376,20 @@ async function noticeImpl(recipient: string, spec: NoticeSpec, caller: unknown):
 }
 
 /**
- * Tell whoever is playing at once, as the kind's default says (D13): a
- * `quiet` one only waits in its list. In the producer's own words for this
+ * Tell whoever is playing at once, each body as its person set the kind (D13):
+ * a `quiet` one only waits in its list. In the producer's own words for this
  * reader — a fact filed a moment ago is as the line signed it.
  */
 async function tellNow(to: Recipient, kind: NewsKind, notice: Notice): Promise<void> {
-  if (kind.getDefault() === "quiet") return;
   const listening = to.bodies.map(bodyInUse).filter((b): b is Stuff & Sensor & HasInteractive =>
-    MixinApi.isSensor(b) && MixinApi.isHasInteractive(b) && b.isConnected(),
+    MixinApi.isSensor(b) && MixinApi.isHasInteractive(b) && b.isConnected() && levelFor(b, kind) !== "quiet",
   );
   if (listening.length === 0) return;
   const record = notice.toRecord();
   const words = await CommandApi.wordReason(record.reason, record.facts);
   if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
-  const tags = noticeTags(kind.getDefault());
   for (const body of listening) {
-    MessageApi.scene(body).topic(INBOX_TOPIC).tags(tags).toSelf(notice.wordedAs(words.line).sentence()).send();
+    MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(notice.wordedAs(words.line).sentence()).send();
   }
 }
 
@@ -1424,6 +1447,10 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
   const declared = new AppNotifications(spec.app, data.notifications).named(spec.key);
   if (declared === null) throw new TypeError(`SocialApi.notification: '${spec.app}' declares no notification '${spec.key}'`);
   assertFacts(declared.reason, spec.facts);
+  // Only a message is from somebody: any other app speaks as itself.
+  if (spec.app !== TemplatePaths.messagesApp && (spec.from ?? spec.who ?? spec.shown) !== undefined) {
+    throw new TypeError(`SocialApi.notification: '${spec.app}' names a sender; only Messages has one`);
+  }
   // An NPC has no line, a guest keeps no list, and nobody messages themself.
   const home = PlayerApi.isAvatarIdentityPath(identity) ? ParcelApi.homePathFor(identity) : null;
   if (home === null || identity === spec.from) return;
@@ -1525,6 +1552,158 @@ async function clearAppImpl(identity: string, app: string): Promise<void> {
   });
   const body = loadedAvatar(identity);
   if (body !== null) await pokeInboxes([body]);
+}
+
+/* ── `notify` over what (the inbox build, D12) ── */
+
+/** What a word names: a kind of news, an app, a feed, or one of the two fixed ones. */
+type Reached =
+  | { is: "log" }
+  | { is: "security" }
+  | { is: "kind"; name: string; path: string }
+  | { is: "app"; name: string; path: string; app: App }
+  | { is: "feed"; name: string; path: string };
+
+const LEVEL_WORDS: readonly NewsLevel[] = ["toast", "line", "quiet"];
+/** The kind nobody can turn down. */
+const SECURITY = "/platform/news/security";
+
+/** Every kind of news the packs ship, in its order; a row that does not read is left out, and said. */
+async function newsKinds(): Promise<NewsKind[]> {
+  const out: NewsKind[] = [];
+  for (const row of await DocumentApi.shippedOfKind(NEWS_KIND)) {
+    try {
+      out.push(new NewsKind(row.getPath(), row.getData()));
+    } catch (err) {
+      // One pack's broken row never takes the others' with it: its author is told.
+      void DiagnosticApi.record({
+        path: row.getPath(),
+        message: err instanceof Error ? err.message : String(err),
+        stack: err instanceof Error ? (err.stack ?? null) : null,
+      }).catch((lost: unknown) => console.warn(`SocialLogic: a broken kind of news at ${row.getPath()} was not reported`, lost));
+    }
+  }
+  return out.sort((a, b) => a.getOrder() - b.getOrder() || a.getName().localeCompare(b.getName()));
+}
+
+/** Their apps that have anything to say, by the word that names each. */
+function notifyingApps(person: Stuff): { name: string; path: string; app: App }[] {
+  return [...hostedApps(person)]
+    .filter(([, app]) => app.getNotifications().any())
+    .map(([path, app]) => ({ name: path.slice(path.lastIndexOf("/") + 1), path, app }));
+}
+
+/** The read-only channels `person` follows: their feeds. */
+async function feedsOf(person: Stuff): Promise<{ name: string; path: string; sub: SubjectSubscription }[]> {
+  if (!MixinApi.isSubjectSubscriber(person)) return [];
+  const out: { name: string; path: string; sub: SubjectSubscription }[] = [];
+  for (const channel of (await person.visibleChannels()).persistent) {
+    if (!channel.isReadOnly()) continue;
+    const sub = await person.subjectSubscription(channel.getPath());
+    if (sub.followed) out.push({ name: channel.getLeaf(), path: channel.getPath(), sub });
+  }
+  return out;
+}
+
+/** How news of `kind` reaches `person`: as they chose, else as the kind says; security always pops up. */
+function levelFor(person: Stuff, kind: NewsKind): NewsLevel {
+  if (kind.getPath() === SECURITY) return "toast";
+  return (MixinApi.isNotifyPolicy(person) ? person.newsLevel(kind.getPath()) : null) ?? kind.getDefault();
+}
+
+/**
+ * ⭐ What `word` names among everything that reaches `person` (D12): the log
+ * and security first, whose answers are fixed; then a kind of news by its
+ * name, an app of theirs by its word or its own name, and a feed they follow
+ * by its last word. A path names the one thing at it. Two things by one word
+ * are refused, both named; and nothing is.
+ */
+async function resolveReach(person: Stuff, word: string): Promise<{ ok: true; to: Reached } | (ReachAnswer & { ok: false })> {
+  const typed = word.trim().replace(/^#/, "");
+  const name = typed.toLowerCase();
+  if (name === "log") return { ok: true, to: { is: "log" } };
+  if (name === "security") return { ok: true, to: { is: "security" } };
+  const [kinds, feeds] = await Promise.all([newsKinds(), feedsOf(person)]);
+  const hits: Reached[] = [
+    ...kinds
+      .filter((k) => k.getName() === name || k.getPath() === typed)
+      .map((k) => ({ is: "kind" as const, name: k.getName(), path: k.getPath() })),
+    ...notifyingApps(person)
+      .filter((a) => a.name === name || a.app.getAppName().toLowerCase() === name || a.path === typed)
+      .map((a) => ({ is: "app" as const, ...a })),
+    ...feeds
+      .filter((f) => f.name === name || f.path === typed || f.path.endsWith(`/${typed}`))
+      .map((f) => ({ is: "feed" as const, name: f.name, path: f.path })),
+  ];
+  const [hit] = hits;
+  if (hit === undefined) return { ok: false, reason: "notify-no-such", facts: { name: typed } };
+  if (hits.length === 1) return { ok: true, to: hit };
+  const apps = hits.filter((h) => h.is === "app").length;
+  const these = hits.map((h) => {
+    if (h.is === "app") return apps === 1 ? "the app" : `the app ${h.path}`;
+    return h.is === "feed" ? `the channel ${h.path}` : "the kind of news";
+  });
+  return {
+    ok: false,
+    reason: "notify-ambiguous",
+    facts: { name: typed, these: these.join(" or "), channel: hits.some((h) => h.is === "feed") ? 1 : 0 },
+  };
+}
+
+/** See {@link SocialLogic.reachSettings}. */
+async function reachSettingsImpl(person: Stuff): Promise<ReachSettings> {
+  const [kinds, feeds] = await Promise.all([newsKinds(), feedsOf(person)]);
+  return {
+    game: kinds.map((k) => ({
+      name: k.getName(),
+      level: levelFor(person, k),
+      ...(k.getPath() === SECURITY ? { always: true } : {}),
+    })),
+    apps: notifyingApps(person).map(({ name, app }) => ({ name, level: app.getNotifyLevel(), forwarded: app.isForwarded() })),
+    feeds: feeds.map(({ name, sub }) => ({ name, level: sub.level ?? "line", forwarded: sub.forward === true })),
+    log: MixinApi.isLog(person) ? person.logPrints() : null,
+  };
+}
+
+/** See {@link SocialLogic.setReachLevel}. */
+async function setReachLevelImpl(person: Stuff, word: string, typed: string): Promise<ReachAnswer> {
+  const named = await resolveReach(person, word);
+  if (!named.ok) return named;
+  const { to } = named;
+  const wanted = typed.trim().toLowerCase();
+  if (to.is === "log") {
+    const level = MUDLOG_LEVELS.find((l) => l === wanted);
+    if (level === undefined || !MixinApi.isLog(person)) return { ok: false, reason: "notify-pick-log-level", facts: {} };
+    person.setLogPrints(level);
+    return { ok: true, reason: "notify-level-log", facts: { level } };
+  }
+  if (to.is === "security") return { ok: false, reason: "notify-security-always", facts: {} };
+  const level = LEVEL_WORDS.find((l) => l === wanted);
+  if (level === undefined) return { ok: false, reason: "notify-pick-level", facts: {} };
+  if (to.is === "app") to.app.setNotifyLevel(level);
+  else if (to.is === "kind" && MixinApi.isNotifyPolicy(person)) person.setNewsLevel(to.path, level);
+  else if (MixinApi.isSubjectSubscriber(person)) await person.updateSubjectSubscription(to.path, { level });
+  return { ok: true, reason: level === "quiet" ? `notify-level-quiet-${to.is}` : `notify-level-${level}`, facts: { name: to.name } };
+}
+
+/** See {@link SocialLogic.setReachForward}. */
+async function setReachForwardImpl(person: Stuff, word: string, on: boolean): Promise<ReachAnswer> {
+  const named = await resolveReach(person, word);
+  if (!named.ok) return named;
+  const { to } = named;
+  if (to.is === "log") return { ok: false, reason: "notify-log-stays", facts: {} };
+  if (to.is === "kind" || to.is === "security") {
+    return { ok: false, reason: "notify-forward-already", facts: { name: to.is === "kind" ? to.name : to.is } };
+  }
+  if (to.is === "app") {
+    to.app.setForwarded(on ? Date.now() : null);
+    // What was forwarded leaves the inbox's count with it.
+    await pokeInboxes([person]);
+  } else if (MixinApi.isSubjectSubscriber(person)) {
+    // A forwarded feed is a stored choice: its record is how somebody away is found.
+    await person.updateSubjectSubscription(to.path, on ? { followed: true, forward: true } : { forward: false });
+  }
+  return { ok: true, reason: on ? "notify-forward-on" : "notify-forward-off", facts: { name: to.name } };
 }
 
 /** See {@link SocialLogic.inboxDigest}. */
@@ -1695,6 +1874,24 @@ export class SocialLogic extends ApiLogic {
     where: "above" | "below",
   ): boolean {
     return reorderRuleImpl(viewer, ref, anchor, where);
+  }
+
+  /** Everything that reaches the person, and how (`notify`; the inbox build, D12). */
+  @CallSecurity(SocialViewerCallers)
+  public reachSettings(person: Stuff): Promise<ReachSettings> {
+    return reachSettingsImpl(person);
+  }
+
+  /** ⭐ `notify level <name> <level>`: finds what `name` is, and keeps the choice where that thing keeps it. */
+  @CallSecurity(SocialViewerCallers)
+  public setReachLevel(person: Stuff, name: string, level: string): Promise<ReachAnswer> {
+    return setReachLevelImpl(person, name, level);
+  }
+
+  /** `notify forward <name> on|off`: an app's or a feed's entries, also in the inbox. */
+  @CallSecurity(SocialViewerCallers)
+  public setReachForward(person: Stuff, name: string, on: boolean): Promise<ReachAnswer> {
+    return setReachForwardImpl(person, name, on);
   }
 
   // ── The inbox (forums W3) ──

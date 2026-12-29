@@ -7,7 +7,8 @@
  * (`AliasMixin`), per-instance settings + ad-hoc vars
  * (`EnvironmentMixin`), drilled-scope state and pronoun memory
  * (`FocusedMixin`), filesystem/template navigation
- * (`WorkspaceMixin`), authoring verbs (`AuthorMixin`).
+ * (`WorkspaceMixin`), authoring verbs (`AuthorMixin`), the session's log
+ * (`LogMixin`).
  *
  * Note: `scry` (a perception verb at a distance) lives
  * on `PerceiverMixin` in `lib/description/`, not here. They're a
@@ -17,8 +18,8 @@
  *
  * Composition order:
  *
- *   `AuthorMixin(WorkspaceMixin(AliasMixin(
- *     EnvironmentMixin(FocusedMixin(Character)))))`
+ *   `WorkspaceMixin(FocusedMixin(EnvironmentMixin(LogMixin(
+ *     AuthorMixin(AliasMixin(Character))))))`
  *
  * `WorkspaceMixin` sits between Alias and Author so its
  * `workspace.*` settings are picked up by EnvironmentMixin's
@@ -38,12 +39,13 @@ import { EnvironmentMixin } from './Environment';
 import { FocusedMixin } from '../command/Focused';
 import { WorkspaceMixin } from './Workspace';
 import { AuthorMixin } from './Author';
+import { LogMixin } from './Log';
 
 const ShelledCharacterBase = WorkspaceMixin(
   FocusedMixin(
     EnvironmentMixin(
-      AuthorMixin(
-        AliasMixin(Character),
+      LogMixin(
+        AuthorMixin(AliasMixin(Character)),
       ),
     ),
   ),

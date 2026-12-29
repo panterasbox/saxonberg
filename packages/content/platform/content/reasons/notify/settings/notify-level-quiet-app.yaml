@@ -1,0 +1,5 @@
+# `notify level <app> quiet`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} waits in your notifications now."

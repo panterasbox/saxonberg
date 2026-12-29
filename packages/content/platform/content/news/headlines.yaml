@@ -1,6 +1,7 @@
 # A release put on the sign-in screen. Nobody files one: it is read from
 # the releases themselves.
 name: headlines
+order: 7
 scope: account
 default: line
 atArrival: line

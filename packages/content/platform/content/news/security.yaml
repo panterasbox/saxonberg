@@ -1,6 +1,7 @@
 # A security alert. Nobody files one: it is read from the releases, and it
 # stays until it is read.
 name: security
+order: 8
 scope: account
 default: toast
 atArrival: line

@@ -124,6 +124,13 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
           }
           settings.anonymity = anonymity;
         }
+        const posting = (raw as { posting?: unknown }).posting;
+        if (posting !== undefined) {
+          if (key !== 'open-chat' || (posting !== 'open' && posting !== 'holder')) {
+            throw new Error(`subject ${path}: posting is the open chat's, open or holder`);
+          }
+          settings.posting = posting;
+        }
         const pins = (raw as { pins?: unknown }).pins;
         if (pins !== undefined) {
           if (key !== 'open-chat') throw new Error(`subject ${path}: only the open chat has pins`);
@@ -176,6 +183,8 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     return {
       followed: typeof raw.followed === 'boolean' ? raw.followed : DEFAULT_SUBSCRIPTION.followed,
       mutedSurfaces: Array.isArray(raw.mutedSurfaces) ? [...raw.mutedSurfaces] : [],
+      ...(raw.level !== undefined ? { level: raw.level } : {}),
+      ...(raw.forward === true ? { forward: true } : {}),
     };
   }
 
@@ -188,6 +197,8 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     const merged: SubjectSubscription = {
       followed: next.followed ?? current.followed,
       mutedSurfaces: next.mutedSurfaces ?? current.mutedSurfaces,
+      ...((next.level ?? current.level) !== undefined ? { level: next.level ?? current.level } : {}),
+      ...((next.forward ?? current.forward) === true ? { forward: true } : {}),
     };
     avatar.setSubjectSubscription(path, merged);
     // The person's own subject list carries `followed` (Post mode's Home

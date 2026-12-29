@@ -41,7 +41,16 @@ let b: Session;
 
 beforeAll(async () => {
   a = await Session.open(uniqueHandle('inbox-a'), { startLocation: PLAZA, accountAgeS: DAY_S });
-  b = await Session.open(uniqueHandle('inbox-b'), { startLocation: PLAZA, accountAgeS: DAY_S });
+  // B holds the ground they stand on, so B may `broadcast` over it.
+  b = await Session.open(uniqueHandle('inbox-b'), {
+    startLocation: PLAZA,
+    accountAgeS: DAY_S,
+    committees: ['/world/testbed:owner'],
+  });
+  // People `dm` whom they have met, and keep.
+  for (const s of [a, b]) expectOk(await s.cmd('introduce'));
+  expectOk(await a.cmd(`contacts add ${b.handle} friends`));
+  expectOk(await b.cmd(`contacts add ${a.handle} friends`));
   for (const s of [a, b]) expectOk(await s.cmd('chat join help'));
   // A plain line introduces each to the channel, so `@name` finds them there.
   expectOk(await a.cmd('chat help hello from a'));
@@ -87,6 +96,19 @@ async function frameSaying(s: Session, words: string, ms = 4_000): Promise<Captu
   }
 }
 
+/** Nothing `s` receives over `ms` says `words`. */
+async function neverSays(s: Session, words: string, ms = 1_500): Promise<void> {
+  await new Promise((r) => setTimeout(r, ms));
+  const hit = s.allFrames().find((f) => decoded(String(f.body ?? '')).includes(words));
+  expect(hit, `a frame says ${words}: ${hit?.topic}`).toBeUndefined();
+}
+
+/** `s` empties both lists of anything unread, so a count below is this step's own. */
+async function clearLists(s: Session): Promise<void> {
+  expectOk(await s.cmd('inbox read all'));
+  expectOk(await s.cmd('notifications read all'));
+}
+
 /** The bell's counts, as the inbox subscription answers them now. */
 async function counts(s: Session): Promise<Record<string, number>> {
   const answer = await s.subscribe('/platform/idea/source/InboxSource', {});
@@ -106,7 +128,12 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     const told = await frameSaying(a, `${opening(b)} mentioned you in #help.`);
     expect(told.topic).toBe('session.inbox');
     expect(told.tags ?? []).toContain('attention:toast');
-    expect(await counts(a)).toEqual({ ...before, unread: before.unread! + 1, mentions: before.mentions! + 1 });
+    expect(await counts(a)).toEqual({
+      ...before,
+      unread: before.unread! + 1,
+      mentions: before.mentions! + 1,
+      total: before.total! + 1,
+    });
 
     const listed = (await run(a, 'inbox')).text;
     expect(listed, listed).toMatch(/Inbox — \d+ unread/);
@@ -135,11 +162,104 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it('8 · [staged] the gift is reversed: the reversal line', () =>
     owed('W7', 'standing reverse …', '"A $<m> gift was reversed: you have <n> less capital standing. (`standing`)"'));
 
-  it("9 · A's phone is off: B's dm waits, notifications refuses with the fix; on again: \"1 notification waited for you.\"", () =>
-    owed('W2', 'switch off …; B: dm A …; notifications; switch on …', 'the shipped refusal, then "1 notification waited for you."; a channel line and a far emote are not replayed; a broadcast is in messages'));
+  it('6a · a message is one thing in notifications and messages, read once; the words of an empty list and a wrong number', async () => {
+    await clearLists(a);
+    expect((await run(a, 'notifications read')).text).toContain('You have no unread notifications.');
+    expect((await run(a, 'messages read')).text).toContain('You have no unread messages.');
+    // Shown in full as it came, it is filed read.
+    await a.drainProse();
+    a.clearCaptures();
+    expectOk(await b.cmd(`dm ${a.handle} you coming tonight w2seen`));
+    const dm = await frameSaying(a, 'you coming tonight w2seen');
+    expect(dm.tags ?? []).toContain('attention:toast');
+    const listed = (await run(a, 'notifications')).text;
+    expect(listed, listed).toContain('Notifications — 0 unread');
+    expect(listed, listed).toMatch(new RegExp(`1 Messages · 0m ${opening(b)}: you coming tonight w2seen`));
+    // Kept quiet, it waits unread in both lists, and reading it in one reads it in the other.
+    expect((await run(a, 'notify level messages quiet')).text).toContain('messages waits in your notifications now.');
+    a.clearCaptures();
+    expectOk(await b.cmd(`dm ${a.handle} thanks for the limes w2quiet`));
+    await neverSays(a, 'w2quiet');
+    expect((await run(a, 'notifications')).text).toContain('Notifications — 1 unread');
+    const mine = (await run(a, 'messages')).text;
+    expect(mine, mine).toContain('Messages — 1 unread');
+    expect(mine, mine).toMatch(new RegExp(`1 ● ${opening(b)} · 0m thanks for the limes w2quiet`));
+    expect((await run(a, 'messages read 1')).text).toContain(`${opening(b)}, 0m ago: thanks for the limes w2quiet`);
+    expect((await run(a, 'notifications')).text).toContain('Notifications — 0 unread');
+    expect((await run(a, 'notifications read 40')).text).toContain('There is no notification 40.');
+    expect((await run(a, 'messages read 40')).text).toContain('There is no message 40.');
+    expect((await run(a, 'notify level messages toast')).text).toContain('messages prints a line and pops up now.');
+    // Nobody sent B anything: B's lists are B's own.
+    expect((await run(b, 'notifications')).text).toContain('You have no notifications.');
+    expect((await run(b, 'messages')).text).toContain('You have no messages.');
+  });
 
-  it('10 · notify forward messages on: the next dm is in both lists, read once; then off', () =>
-    owed('W3', 'notify forward messages on|off; B: dm A …; inbox; notifications', '"messages also goes to your inbox now."; "messages no longer goes to your inbox."'));
+  it("9 · A's phone is off: B's dm waits, notifications refuses with the fix; on again: \"1 notification waited for you.\"", async () => {
+    await clearLists(a);
+    expect((await run(a, 'switch phone off')).text).toMatch(/You switch .*phone off/i);
+    a.clearCaptures();
+    expectOk(await b.cmd(`dm ${a.handle} are you there w2dead`));
+    const refused = /can't reach your line: your .+ is off/;
+    expect((await run(a, 'notifications')).text).toMatch(new RegExp(`Notifications ${refused.source}`));
+    expect((await run(a, 'messages')).text).toMatch(new RegExp(`Messages ${refused.source}`));
+    await neverSays(a, 'w2dead');
+    const on = await run(a, 'switch phone on');
+    const waited = decoded(on.text).includes('1 notification waited for you.')
+      ? on.text
+      : decoded(String((await frameSaying(a, 'waited for you.')).body));
+    expect(waited, waited).toContain('1 notification waited for you. (`notifications`)');
+    // Not replayed: it is in the list.
+    await neverSays(a, 'w2dead', 800);
+    expect((await run(a, 'notifications')).text).toContain(`${opening(b)}: are you there w2dead`);
+
+    // ⭐ A broadcast missed while the phone is off is among the messages; a
+    // channel's line is in the channel's history, and neither is replayed.
+    // (A far emote is dropped too: `Comms.held.test`. The wire cannot say one
+    // by a contact's name today, panterasbox/saxonberg#181.)
+    await clearLists(a);
+    expectOk(await a.cmd('switch phone off'));
+    a.clearCaptures();
+    expectOk(await b.cmd('broadcast --at /world/testbed the gates close at ten w2cast'));
+    expectOk(await b.cmd('chat help while it was off w2chan'));
+    await neverSays(a, 'w2c');
+    expectOk(await a.cmd('switch phone on'));
+    await new Promise((r) => setTimeout(r, 1_500));
+    const kept = (await run(a, 'messages')).text;
+    expect(kept, kept).toContain('Messages — 1 unread');
+    expect(kept, kept).toMatch(new RegExp(`1 ● ${opening(b)} · 0m the gates close at ten w2cast`));
+    expect(kept, kept).not.toContain('w2chan');
+    expect((await run(a, 'chat history help')).text).toContain('w2chan');
+    // One they can be shown is not kept.
+    expectOk(await a.cmd('messages read all'));
+    a.clearCaptures();
+    expectOk(await b.cmd('broadcast --at /world/testbed and open at six w2shown'));
+    await frameSaying(a, 'w2shown');
+    expect((await run(a, 'messages')).text).not.toContain('w2shown');
+  });
+
+  it('10 · notify forward messages on: the next dm is in both lists, read once; then off', async () => {
+    await clearLists(a);
+    // Quiet, so that it is unread in both until it is read in one.
+    expectOk(await a.cmd('notify level messages quiet'));
+    expectOk(await b.cmd(`dm ${a.handle} before forwarding w3before`));
+    expect((await run(a, 'notify forward messages on')).text).toContain('messages also goes to your inbox now.');
+    expectOk(await b.cmd(`dm ${a.handle} in both lists w3both`));
+    const inbox = (await run(a, 'inbox')).text;
+    expect(inbox, inbox).toContain(`1 ● Messages, from your phone: ${opening(b)}: in both lists w3both · 0m`);
+    expect(inbox, inbox).not.toContain('w3before');
+    expect(await counts(a)).toMatchObject({ unread: 1, phone: 2, total: 2 });
+    expect((await run(a, 'inbox read 1')).text).toContain('You mark 1 entry read.');
+    const phone = (await run(a, 'notifications')).text;
+    expect(phone, phone).toContain('Notifications — 1 unread');
+    expect(phone, phone).toMatch(new RegExp(`2 ● Messages · \\dm ${opening(b)}: before forwarding w3before`));
+    expect((await run(a, 'notify forward messages off')).text).toContain('messages no longer goes to your inbox.');
+    expectOk(await b.cmd(`dm ${a.handle} phone only w3only`));
+    const after = (await run(a, 'inbox')).text;
+    expect(after, after).not.toContain('w3only');
+    expect(after, after).not.toContain('w3both');
+    expect((await run(a, 'notifications')).text).toContain('w3only');
+    expectOk(await a.cmd('notify level messages toast'));
+  });
 
   it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', () =>
     owed('W5', 'two sign-ins; house appoint|decline …; a third', '"<n> applications are waiting for you. (`house applications`)" twice, then never'));
@@ -147,14 +267,93 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it('12 · [staged] a contested case shows for a jury-pool member at each sign-in until it is decided', () =>
     owed('W5', 'court contest …; two sign-ins; court decide …; a third', '"Case <n> is contested and awaits the court: `court case <n>`." twice, then never'));
 
-  it('13 · notify: five groups; toast, line and quiet on a kind, an app and a feed; every refusal', () =>
-    owed('W3', 'notify; notify level …; notify forward …', "the transcript's Settings lines, word for word"));
+  it('13 · notify: five groups; toast, line and quiet on a kind, an app and a feed; every refusal', async () => {
+    const said = async (line: string): Promise<string> => (await run(a, line)).text;
+    // Two feeds ship with the test world, and one shares its word with an app.
+    expect(await said('notify level calendar quiet')).toContain(
+      'calendar could be the app or the channel /world/testbed/feeds/calendar. Name the channel by its path.',
+    );
+    expect(await said('notify level /world/testbed/feeds/calendar line')).toContain('calendar prints a line now.');
+    expectOk(await a.cmd('chat leave feeds/calendar'));
+
+    const all = await said('notify');
+    expect(all, all).toMatch(/People Your notify rules \(top = highest precedence\):/);
+    expect(all, all).toContain('Game mentions toast · replies toast · followed quiet · court toast · bills toast');
+    expect(all, all).toContain('standing toast · headlines line · security toast (always)');
+    expect(all, all).toContain('Apps messages toast · calendar line');
+    expect(all, all).toContain('Feeds testbed-gazette line');
+    expect(all, all).toContain('Log warn and above');
+
+    expect(await said('notify level bills quiet')).toContain('bills waits in your inbox now.');
+    expect(await said('notify level bills line')).toContain('bills prints a line now.');
+    expect(await said('notify level bills toast')).toContain('bills prints a line and pops up now.');
+    expect(await said('notify level calendar quiet')).toContain('calendar waits in your notifications now.');
+    expect(await said('notify level testbed-gazette quiet')).toContain('testbed-gazette stays in its channel now.');
+    expect(await said('notify level log error')).toContain('Your log prints error and above now. `log` still shows the rest.');
+    expect(await said('notify level security quiet')).toContain('Security alerts always reach you.');
+    expect(await said('notify level weather quiet')).toContain('Nothing called weather reaches you. `notify` lists what does.');
+    expect(await said('notify level bills loud')).toContain('Pick toast, line or quiet.');
+    expect(await said('notify level bills')).toContain('Pick toast, line or quiet.');
+    expect(await said('notify level log loud')).toContain('Pick a log level: trace, debug, info, warn, error or fatal.');
+    expect(await said('notify forward testbed-gazette on')).toContain('testbed-gazette also goes to your inbox now.');
+    expect(await said('notify forward bills on')).toContain('bills is in your inbox already.');
+    expect(await said('notify forward log on')).toContain('The log stays in the log. `log save <name>` keeps a copy.');
+    const after = await said('notify');
+    expect(after, after).toContain('Apps messages toast · calendar quiet');
+    expect(after, after).toContain('Feeds testbed-gazette quiet, also to your inbox');
+    expect(after, after).toContain('Log error and above');
+
+    // ⭐ A feed's line at quiet is its channel's alone, and at toast pops up.
+    a.clearCaptures();
+    expectOk(await b.cmd('chat testbed-gazette the works are open w3feed'));
+    expect((await frameSaying(a, 'w3feed')).tags ?? []).toContain('attention:channel-only');
+    expectOk(await a.cmd('notify level testbed-gazette toast'));
+    a.clearCaptures();
+    expectOk(await b.cmd('chat testbed-gazette and closed w3pop'));
+    expect((await frameSaying(a, 'w3pop')).tags ?? []).toContain('attention:toast');
+
+    // ⭐ A kind at quiet prints nothing live and waits in the inbox (step 14's rule, on a kind that files today).
+    expectOk(await a.cmd('inbox read all'));
+    expect(await said('notify level mentions quiet')).toContain('mentions waits in your inbox now.');
+    a.clearCaptures();
+    expectOk(await b.cmd(`chat help hush now @${a.handle} w3hush`));
+    await neverSays(a, 'mentioned you in #help');
+    expect(await said('inbox')).toContain(`1 ● ${opening(b)} mentioned you in #help`);
+    expectOk(await a.cmd('notify level mentions toast'));
+    expectOk(await a.cmd('notify level log warn'));
+
+    // Left out, a name or a word is asked for, never dropped in silence.
+    expect(await said('notify level')).toMatch(/That doesn't match any known command shape: notify <level\|forward/);
+    expect(await said('notify forward messages perhaps')).toContain("'perhaps' is not one of on, off");
+  });
 
   it('14 · a bill made quiet prints nothing live and is in inbox', () =>
     owed('W3/W5', 'notify level bills quiet; the bill moves; inbox', 'no live line; the bill\'s line in the list'));
 
-  it("15 · an author's test app, content only, notifies A who has it and not B; A uninstalls it and its entries go", () =>
-    owed('W2', 'apps install …; the app\'s verb; notifications; apps uninstall …', 'A lists "<App>: <its words>"; B\'s list has none; after the uninstall A\'s has none'));
+  it("15 · an author's test app, content only, notifies A who has it and not B; A uninstalls it and its entries go", async () => {
+    expect((await run(a, 'apps install testbed-nudge')).text).toMatch(/You install Nudge/);
+    a.clearCaptures();
+    b.clearCaptures();
+    expectOk(await a.cmd('score'));
+    expectOk(await b.cmd('score'));
+    const told = await frameSaying(a, 'Nudge: You looked yourself over.');
+    // Its row asks to pop up; a pack's app is held to a line until A says more.
+    expect(told.tags ?? []).not.toContain('attention:toast');
+    await neverSays(b, 'You looked yourself over.');
+    expect((await run(a, 'notifications')).text).toContain('Nudge · 0m You looked yourself over.');
+    expect((await run(a, 'notify')).text).toContain('nudge line');
+    expect((await run(b, 'notifications')).text).not.toContain('Nudge');
+    expect((await run(a, 'notify level nudge quiet')).text).toContain('nudge waits in your notifications now.');
+    expect((await run(a, 'apps uninstall nudge')).text).toMatch(/You uninstall Nudge/);
+    const left = (await run(a, 'notifications')).text;
+    expect(left, left).not.toContain('You looked yourself over.');
+    // The messages stayed: they are another app's.
+    expect(left, left).toContain('Messages ·');
+    a.clearCaptures();
+    expectOk(await a.cmd('score'));
+    await neverSays(a, 'You looked yourself over.');
+    expect((await run(a, 'notify level nudge line')).text).toContain('Nothing called nudge reaches you.');
+  });
 
   it('16 · the Prime Minister posts --at-sign-in: A sees it once, on one character and not on a second', () =>
     owed('W6', 'press post … --at-sign-in; two sign-ins', '"Everyone sees the headline once when they next sign in."; the headline once'));

@@ -690,7 +690,18 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   filed with no body and read from a second character; the prune per folder.
 - **Commit:** `feat(inbox): one store — a kind of news is a row; account entries by key`
 
-### W2 — The phone's list · 9 h · D2 (apps), D7, D8
+### W2 — The phone's list · 9 h · D2 (apps), D7, D8 · ✅ done
+- ⭐ **Note.** Decided here: an app row declares `notifications: { <key>: { reason, runs, when } }`, where `when` is `restored`,
+  `reached`, `{ acted: <verb> }` or `{ client: <key> }`, and `reason` lies under the app's own root (`lib/social/AppNotifications.ts`,
+  the value class over it, as `NewsKind` is over a kind). `reached` is sent once each time the line comes back, never at every act.
+  An entry carries `app`, `key` and `who` (a caption; only a message has one) beside `from`. Two gated statics the table does not
+  list, `SocialApi.phoneList` and `readPhone`, both the person's own line's (`clearApp`'s gate): the line's reads need the store, and
+  the other shape was a new lint exemption. The kernel does not trust a row's level: a new app forgets whatever its row wrote as the
+  player's choice, and only `/platform/idea/app/` may default to `toast`. `App` is `Forkable`, or no level but Calendar's would travel.
+  A calendar reminder is missed when nothing could show it, a dead phone included, and is then filed and never told late.
+  Asleep with only a phone, both lists are refused in the shipped `aether-asleep` words. `InboxState` gains `total` (D2's union).
+  ⚠ **For W4:** `notifyAppsReached` does not wait for what the apps file, and a filing made while the body is connected prints its
+  line at once and is filed read. The arrival must await the filings and hold those lines, or step 5's *"Calendar 1"* is 0.
 - **Do:** `SocialApi.notification` + `clearApp`; `HasLineMixin` reads, `takeNotification`, the `notifications` verb;
   `App.notify`, the row's `notifications`, the `when:` hooks; `messages`; `tell` files; delete `heldInbound` and the
   inbound flush; "N notifications waited" (row) on `noticeTuning` when unread entries became readable; Calendar's
@@ -703,7 +714,14 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   pass; unit: an app not hosted cannot file; an undeclared key throws; a level above `line` from a row is clamped.
 - **Commit:** `feat(phone): the line keeps a list — every app's, Messages first; the inbound hold is gone`
 
-### W3 — `notify` over what · 5 h · D12, D13
+### W3 — `notify` over what · 5 h · D12, D13 · ✅ done
+- ⭐ **Note.** Decided here: `news` rows gain `order` (the list's order is the requirements', not the alphabet's). Only the `notify`
+  verb's controllers may set a level or a forward: a person's own act is not enough, since an app runs inside it. An app that declares
+  no notification, and a channel anyone may post on, are no names. A path names the one thing at it, whichever kind it is.
+  `Subject.isReadOnly()` and the pack row's `posting:` are here, because a feed has to exist to be listed; `chat posting`, the refusal
+  to post, `follow: joined` and the post that files a forwarder's entry are W8's, and until W8 anyone may post on a feed.
+  `LogMixin` (N3) is here with the printing level alone: **W9** adds the lines, the `log` verb and the check in `MudlogLogic.emit`.
+  A quiet feed's line carries `attention:channel-only`: **W10** keeps it out of the terminal.
 - **Do:** the five groups; `notify level`; `notify forward`; the three stores; name resolution; live delivery by level.
 - **Files:** `lib/social/NotifyPolicy.ts`, `lib/forum/SubjectSubscriber.ts`, `platform/idea/App.ts`, `SocialLogic.ts`,
   `…/cmd/social/people/notify.yaml`, three controllers, reasons (`notify-level-set-*`, `notify-no-such`,

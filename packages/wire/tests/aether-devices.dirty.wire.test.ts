@@ -6,7 +6,7 @@
  * The drive in one sentence: *a new player arrives with a bound phone in a
  * pocket and can `dm` at once; Messages is an app; a packed, switched-off
  * or dead phone holds what you type and says how to fix it, and it goes
- * when you do; the room carries emotes to NPCs and needs no phone; a phone
+ * when you do; what you are sent meanwhile waits in `messages`; the room carries emotes to NPCs and needs no phone; a phone
  * charges on the dorm charger while you are away and survives a restart;
  * a stolen phone is a brick; a bought one can be handed on.*
  *
@@ -100,7 +100,7 @@ async function hears(s: Session, ms = 1_500): Promise<string> {
 }
 
 /** Topics a dm, a channel line, an emote or a spoken reply arrives on. */
-const HEARD_TOPICS = ['speech.comms', 'speech.channel', 'act.emote', 'speech.vocal', 'speech.say', 'act.deed'];
+const HEARD_TOPICS = ['session.notice', 'speech.comms', 'speech.channel', 'act.emote', 'speech.vocal', 'speech.say', 'act.deed'];
 
 /** Every frame body `s` has received on those topics since its last command. */
 function framesText(s: Session): string {
@@ -291,16 +291,19 @@ suite('aether devices', () => {
     expect(await heard(A, /hey are you there/, 800)).not.toMatch(/hey are you there/);
   });
 
-  it('7 · take the pack off: the held line goes; what waited arrives under "While you were away"', async () => {
+  it('7 · take the pack off: the held line goes; one notification waited, and it is in messages', async () => {
     B.clearCaptures();
     // Packed is a pack ON THE BACK (carrying D15): in hand, what is in it is
     // within reach, so taking it off is the act that un-packs the phone —
     // and the flush rides the scheduler just after it (D8), so poll.
     // The flush can land inside `say`'s own listen window: read both.
     const removed = await say(A, 'remove rucksack');
-    const away = /While you were away/.test(removed) ? removed : `${removed} ${await heard(A, /While you were away/, 6_000)}`;
-    expect(away).toMatch(/While you were away/);
-    expect(/hey are you there/.test(away) ? away : await heard(A, /hey are you there/)).toMatch(/hey are you there/);
+    const waited = /waited for you/;
+    const away = waited.test(removed) ? removed : `${removed} ${await heard(A, waited, 6_000)}`;
+    expect(away).toMatch(/1 notification waited for you\. \(`notifications`\)/);
+    // The line itself is not replayed: it is in the list, unread.
+    expect(away).not.toMatch(/hey are you there/);
+    expect(await say(A, 'messages')).toMatch(/Messages — 1 unread .*● Bophone · \d+m hey are you there/);
     expect(await heard(B, /from the bottom of the bag/)).toMatch(/from the bottom of the bag/);
     // Hands full (coin in one, the rucksack in the other): set it down to take the phone out.
     await say(A, 'drop rucksack');
@@ -587,7 +590,7 @@ suite('aether devices', () => {
     }
     expect(await say(A, 'look')).toMatch(/charger/i);
   }, 300_000);
-  it('16 · cannot see (staged): a dm waits, and arrives when A can see', async () => {
+  it('16 · cannot see (staged): a dm is not shown to a mind that is out', async () => {
     await say(A, `testharness afflict ${nameA} ${ANAESTHESIA}`);
     A.clearCaptures();
     await say(B, `dm ${nameA} wake up and read this`);

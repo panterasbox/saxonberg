@@ -51,17 +51,22 @@ import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests
 const AVA = '/platform/agent/Avatar/ava';
 const BO = '/platform/agent/Avatar/bo';
 const MESSAGES = '/platform/idea/app/messages';
-const NUDGE = '/world/terminus/idea/app/nudge';
+const NUDGE = '/test/pack/idea/app/nudge';
 const CONTENT = join(process.cwd(), '../content');
 const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(join(CONTENT, at), 'utf8')) as Record<string, unknown>;
 const APPS: Record<string, Record<string, unknown>> = {
   [MESSAGES]: yaml('platform/content/platform/idea/app/messages.yaml').data as Record<string, unknown>,
-  [NUDGE]: yaml('test-fixtures/content/world/terminus/idea/app/nudge.yaml').data as Record<string, unknown>,
+  // An author's app: rows alone, asking to pop up.
+  [NUDGE]: {
+    appName: 'Nudge',
+    notifyDefault: 'toast',
+    notifications: { nudged: { reason: '/test/pack/reasons/nudged', runs: 'score', when: { acted: 'score' } } },
+  },
 };
 const REASONS: Record<string, Record<string, unknown>> = {
   'message-said': yaml('platform/content/reasons/notify/message-said.yaml'),
   'notify-waited': yaml('platform/content/reasons/notify/notify-waited.yaml'),
-  '/world/terminus/reasons/nudged': yaml('test-fixtures/content/reasons/nudged.yaml'),
+  '/test/pack/reasons/nudged': { topic: 'session.notice', says: 'You looked yourself over.' },
 };
 
 /** A person with a line, tuned while `reached`. */
@@ -284,11 +289,11 @@ describe('⭐ an author’s app, rows alone (D7)', () => {
 
   it('⭐ a row cannot raise its own level, nor write a choice as if it were theirs', async () => {
     expect(APPS[NUDGE]!.notifyDefault).toBe('toast');
-    APPS['/world/terminus/idea/app/loud'] = { ...APPS[NUDGE], _notifyLevel: 'toast', _forwardedSince: 0 };
-    const ava = await person('ava', [MESSAGES, NUDGE, '/world/terminus/idea/app/loud']);
+    APPS['/test/pack/idea/app/loud'] = { ...APPS[NUDGE], _notifyLevel: 'toast', _forwardedSince: 0 };
+    const ava = await person('ava', [MESSAGES, NUDGE, '/test/pack/idea/app/loud']);
     expect(ava.app(NUDGE).getNotifyLevel()).toBe('line');
-    expect(ava.app('/world/terminus/idea/app/loud').getNotifyLevel()).toBe('line');
-    expect(ava.app('/world/terminus/idea/app/loud').isForwarded()).toBe(false);
+    expect(ava.app('/test/pack/idea/app/loud').getNotifyLevel()).toBe('line');
+    expect(ava.app('/test/pack/idea/app/loud').isForwarded()).toBe(false);
     expect(ava.app(MESSAGES).getNotifyLevel()).toBe('toast');
     await expect(
       ExecutionContextApi.run(null, ava.app(NUDGE), 'act', undefined, async () => ava.app(NUDGE).setNotifyLevel('toast')),
@@ -296,8 +301,8 @@ describe('⭐ an author’s app, rows alone (D7)', () => {
   });
 
   it('`reached` is sent once each time the line comes back, never at every act', async () => {
-    const at = '/world/terminus/idea/app/hello';
-    APPS[at] = { appName: 'Hello', notifications: { hi: { reason: '/world/terminus/reasons/nudged', when: 'reached' } } };
+    const at = '/test/pack/idea/app/hello';
+    APPS[at] = { appName: 'Hello', notifications: { hi: { reason: '/test/pack/reasons/nudged', when: 'reached' } } };
     const ava = await person('ava', [at]);
     ava.notifyAppsReached();
     ava.notifyAppsReached();

@@ -46,6 +46,7 @@ import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
 import { SocialLogic, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
 import type { Notice } from '../social/Notice';
+import type { NewsLevel } from '../social/NewsKind';
 import type { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import type { DraftRecord, InboxState } from '@saxonberg/types';
@@ -77,6 +78,10 @@ function socialLogic(): SocialLogic {
 export interface SubjectSubscription {
   followed: boolean;
   mutedSurfaces: SubjectSurface[];
+  /** How a feed's line reaches them (`notify level <feed>`); absent, a line. */
+  level?: NewsLevel;
+  /** A feed whose lines also go to their inbox (`notify forward <feed> on`). */
+  forward?: boolean;
 }
 
 /** Method contract a Subject-subscribing owner (Avatar) exposes. */
@@ -245,6 +250,17 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
 
     /** Where this person has read to (forums D11): place → ms. Rides the avatar's ordinary save. */
     _readMarks: Record<string, number> = {};
+
+    /** The places they follow, and how, go with them to another body (a shade, a circle's): the same person reads there. */
+    forkSlice_SubjectSubscriber(): unknown {
+      return { subscriptions: structuredClone(this._subjectSubscriptions) };
+    }
+
+    /** Taken at the mint only: a choice made inside a circle goes with it. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    mergeSlice_SubjectSubscriber(slice: unknown): void {
+      this._subjectSubscriptions = { ...(slice as { subscriptions: Record<string, SubjectSubscription> }).subscriptions };
+    }
 
     /** `inbox` is innate for every person (forums ruling 5): an inbox is an account's. */
     static commandContributions: CommandContributions = {

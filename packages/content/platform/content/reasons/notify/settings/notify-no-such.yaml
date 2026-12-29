@@ -1,0 +1,5 @@
+# A name nothing that reaches them goes by.
+topic: shell.error
+facts:
+  name: text
+says: "Nothing called {{ name }} reaches you. `notify` lists what does."

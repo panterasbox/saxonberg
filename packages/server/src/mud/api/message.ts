@@ -117,6 +117,11 @@ const TAGS = {
    */
   Attention: {
     Toast: 'attention:toast',
+    /**
+     * A feed's line its reader keeps quiet (`notify level <feed> quiet`): it is
+     * for the channel's own pane and count, and never printed in the terminal.
+     */
+    ChannelOnly: 'attention:channel-only',
   },
 } as const;
 

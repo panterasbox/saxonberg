@@ -1,0 +1,5 @@
+# `notify forward <app or feed> off`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} no longer goes to your inbox."

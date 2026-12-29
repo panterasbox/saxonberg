@@ -1,0 +1,5 @@
+# `notify level <name> line`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} prints a line now."

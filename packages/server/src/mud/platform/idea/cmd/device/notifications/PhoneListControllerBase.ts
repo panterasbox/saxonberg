@@ -51,9 +51,9 @@ export abstract class PhoneListControllerBase<M extends CommandModel> extends Co
     const now = Date.now();
     const unread = read.entries.filter((e) => e.isUnread()).length;
     const heads = read.entries.map((e) => `${this.from(e, line)} · ${e.age(now)}`);
-    const width = Math.max(...heads.map((h) => h.length));
+    const widest = heads.reduce((w, h) => (h.length > w.length ? h : w));
     const lines = read.entries.map((e, i) =>
-      Mml.compose`${String(i + 1)} ${e.isUnread() ? '●' : ' '} ${heads[i]!.padEnd(width)}${GAP}${this.words(e)}`.toString(),
+      Mml.compose`${String(i + 1)} ${e.isUnread() ? '●' : ' '} ${heads[i]!.padEnd(widest.length)}${GAP}${this.words(e)}`.toString(),
     );
     const title = `${this.noun.many.charAt(0).toUpperCase()}${this.noun.many.slice(1)}`;
     this.say(context, Mml.compose`\n${title} — ${String(unread)} unread\n${Mml.fromMarkup(lines.join('\n'))}\n`);

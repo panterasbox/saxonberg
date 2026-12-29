@@ -1,6 +1,7 @@
 # Somebody wrote your name, in a channel, a post or a direct message; or
 # called everybody in the channel (`@channel`).
 name: mentions
+order: 1
 scope: character
 default: toast
 atArrival: count

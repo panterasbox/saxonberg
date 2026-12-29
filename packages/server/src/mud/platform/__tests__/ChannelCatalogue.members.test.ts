@@ -156,8 +156,8 @@ describe('⭐ @channel reaches every member', () => {
     await channels.postToChannel(holder, FLOOR, '@channel the vote opens at noon');
 
     const told = notice.mock.calls.map(([who, spec]) => [who, spec.kind, spec.keep]);
-    expect(told).toContainEqual([ava.getIdentityPath(), 'mass', true]);
-    expect(told).toContainEqual([away.getIdentityPath(), 'mass', true]);
+    expect(told).toContainEqual([ava.getIdentityPath(), '/platform/news/mentions', true]);
+    expect(told).toContainEqual([away.getIdentityPath(), '/platform/news/mentions', true]);
     // Told once each.
     expect(told.filter(([who]) => who === away.getIdentityPath())).toHaveLength(1);
   });

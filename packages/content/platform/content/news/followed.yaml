@@ -1,5 +1,6 @@
 # A thread on a board you follow has a new post: one entry per thread.
 name: followed
+order: 3
 scope: character
 default: quiet
 atArrival: count

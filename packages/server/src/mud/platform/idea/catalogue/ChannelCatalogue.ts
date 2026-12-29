@@ -715,7 +715,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       a.onMessage({
         id: SecurityApi.uuid(),
         topic: 'speech.channel',
-        tags: ['audience:witness', channelTag, ...privacyTags],
+        tags: ['audience:witness', channelTag, ...privacyTags, ...(await feedTags(a, channel))],
         body: peerBody.toString(a),
         meta: { ...baseMeta },
         payload: basePayload,
@@ -1320,6 +1320,18 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 function avatarPlayerIdOf(s: Stuff): string {
   if (PlayerApi.isAvatarStuff(s)) return s.getPlayerId();
   return s.stuffId;
+}
+
+/**
+ * ⭐ A feed's line reaches each reader as they set that feed (the inbox build,
+ * D13): `quiet` is for the channel's own pane alone, `toast` pops up. Any other
+ * channel's line is what it always was.
+ */
+async function feedTags(reader: Stuff, channel: Subject): Promise<string[]> {
+  if (!channel.isReadOnly() || !MixinApi.isSubjectSubscriber(reader)) return [];
+  const { level } = await reader.subjectSubscription(channel.getPath());
+  if (level === 'quiet') return [MessageApi.Tags.Attention.ChannelOnly];
+  return level === 'toast' ? [MessageApi.Tags.Attention.Toast] : [];
 }
 
 /** A person's stored subscription to `path`, with the default (followed, nothing muted). */

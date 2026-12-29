@@ -331,7 +331,8 @@ interface SettingsFile {
  * One `content/subjects/<name>.yaml` — a subject the pack ships (the floor
  * build, D20): where it lives (`path:`), its title (`name:`), an optional
  * description, and which surfaces to light (`board: true` an open forum,
- * `ordered: true` an ordered one, `channel: true` an open chat).
+ * `ordered: true` an ordered one, `channel: true` an open chat — with
+ * `posting: holder`, one only its holder posts on).
  */
 interface SubjectFile {
   /** Record key: `/subjects/<basename>`. */
@@ -1366,6 +1367,13 @@ function readContent(pack: ResolvedPack): PackContent {
     if (doc.board === true) surfaces['open-forum'] = {};
     if (doc.ordered === true) surfaces['ordered-forum'] = {};
     if (doc.channel === true) surfaces['open-chat'] = {};
+    // ⭐ A feed (the inbox build, D19): a channel only its holder posts on.
+    if (doc.posting !== undefined) {
+      if (doc.channel !== true || (doc.posting !== 'open' && doc.posting !== 'holder')) {
+        throw new Error(`PackApi: ${where}: 'posting' is a channel's, open or holder`);
+      }
+      surfaces['open-chat'] = { posting: doc.posting };
+    }
     const description = typeof doc.description === 'string' ? doc.description.trim() : '';
     // ⭐ A commons (`children: grant`) and a board's flairs (forums D16, D21).
     if (doc.children !== undefined && doc.children !== 'holder' && doc.children !== 'grant') {
@@ -2271,6 +2279,8 @@ function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
       if (surfaces['open-forum'] !== undefined) out.board = true;
       if (surfaces['ordered-forum'] !== undefined) out.ordered = true;
       if (surfaces['open-chat'] !== undefined) out.channel = true;
+      const posting = (surfaces['open-chat'] as { posting?: string } | undefined)?.posting;
+      if (posting !== undefined) out.posting = posting;
       return out;
     },
     // A closed subject is an archived one: the install read window's rows

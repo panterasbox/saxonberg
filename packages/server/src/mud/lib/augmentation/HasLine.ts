@@ -39,6 +39,8 @@ import { CommandApi } from '../../api/command';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
+import { PlayerApi } from '../../api/player';
+import { SandboxApi } from '../../api/sandbox';
 import { WorldClockApi } from '../../api/worldclock';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -462,7 +464,10 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     canBeShown(topic = 'session.notice'): boolean {
       const me = this as unknown as Stuff;
-      if (MixinApi.isHasInteractive(me) && !me.isConnected()) return false;
+      // Somebody in a circle is at the other end of the body they left: what
+      // reaches it is forwarded to them.
+      const played = PlayerApi.isAvatarStuff(me) ? (SandboxApi.activeBodyFor(me.getPlayerId()) ?? me) : me;
+      if (MixinApi.isHasInteractive(played) && !played.isConnected()) return false;
       if (!this.lineReach(null).ok()) return false;
       return !MixinApi.isComms(me) || me.receptionRefusal({ topic }) === null;
     }
@@ -490,7 +495,11 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       await SocialApi.notification(who, { app: path, key, facts });
     }
 
-    /** Why the list cannot be read now, in the words of whichever verb asked. */
+    /**
+     * Why the list cannot be read now, in the words of whichever verb asked.
+     *
+     * @nothing the line shows it: there is nothing to refuse.
+     */
     private listRefusal(app: (Stuff & AetherHosted) | null): LineRefusal | null {
       const me = this as unknown as Stuff;
       const reach = this.lineReach(null);

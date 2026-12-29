@@ -79,9 +79,14 @@ export interface ChatPin {
   pinnedByName: string;
 }
 
+/** Who may post on a subject's open chat: every reader, or only whoever holds it (the inbox build, D19). */
+export type ChannelPosting = 'open' | 'holder';
+
 /** One lit surface's own settings (only the open chat has any today). */
 export interface SubjectSurfaceSettings {
   anonymity?: ChannelAnonymity;
+  /** Absent means open. */
+  posting?: ChannelPosting;
   /** The open chat's pinned lines, newest pin last (forums D19). */
   pins?: ChatPin[];
 }
@@ -171,6 +176,11 @@ export default class Subject {
 
   getAnonymity(): ChannelAnonymity {
     return this.permitsAnonymity() ? 'permitted' : 'forbidden';
+  }
+
+  /** ⭐ Is its chat one only its holder posts on: a feed, to whoever follows it? */
+  isReadOnly(): boolean {
+    return this.#data.surfaces['open-chat']?.posting === 'holder';
   }
 
   /** The chat's pinned lines, newest pin last (forums D19). */

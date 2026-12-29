@@ -42,6 +42,13 @@ describe('the shipped kinds of news', () => {
     expect(accounts).toEqual(['court', 'headlines', 'security', 'standing']);
   });
 
+  it('stand in the order `notify` prints them', () => {
+    const platform = kinds.filter((k) => k.getPath().startsWith('/platform/')).sort((a, b) => a.getOrder() - b.getOrder());
+    expect(platform.map((k) => k.getName())).toEqual([
+      'mentions', 'replies', 'followed', 'court', 'bills', 'standing', 'headlines', 'security',
+    ]);
+  });
+
   it('are each named for their file, and no name is two kinds’', () => {
     for (const k of kinds) expect(k.getPath().endsWith(`/${k.getName()}`), k.getPath()).toBe(true);
     expect(new Set(kinds.map((k) => k.getName())).size).toBe(kinds.length);

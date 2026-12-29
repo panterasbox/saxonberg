@@ -116,6 +116,19 @@ describe('a follow is a record, written where it is chosen', () => {
     expect(follows().size).toBe(1);
   });
 
+  it('⭐ forwarding a feed is on the record, where somebody away is found by it, and off it again (the inbox build, D2)', async () => {
+    const ava = person(AVA);
+    await logic.setSubscription(ava, BOARD, { followed: true, forward: true, level: 'quiet' });
+    const at = [...follows().keys()][0]!;
+    expect(follows().get(at)).toMatchObject({ place: BOARD, forward: true });
+    // A mute and a level leave the forwarding, and the level, as they were.
+    const merged = await logic.mute(ava, BOARD, 'open-chat', true);
+    expect(merged).toMatchObject({ level: 'quiet', forward: true });
+    await logic.setSubscription(ava, BOARD, { forward: false });
+    expect(follows().get(at)).not.toHaveProperty('forward');
+    expect(follows().size).toBe(1);
+  });
+
   it('a guest has no home and keeps no record', async () => {
     await logic.follow(person('/platform/agent/Guest/g1'), BOARD, true);
     expect(follows().size).toBe(0);

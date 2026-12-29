@@ -1,5 +1,6 @@
 # A step in a case of yours: as the accused, or as the moderator who filed it.
 name: court
+order: 4
 scope: account
 default: toast
 atArrival: line

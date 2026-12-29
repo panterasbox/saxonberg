@@ -546,11 +546,15 @@ async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
       await DocumentApi.deleteKept(FOLLOW_KIND, at);
       return;
     }
-    if ((await DocumentApi.readKept(FOLLOW_KIND, at)) !== null) return;
+    // ⭐ What a feed's poster reads for somebody away: whether its lines also
+    // go to their inbox (the inbox build, D2).
+    const forward = avatar.getSubjectSubscription(path)?.forward === true;
+    const kept = (await DocumentApi.readKept(FOLLOW_KIND, at))?.getData();
+    if (kept !== undefined && (kept.forward === true) === forward) return;
     await DocumentApi.fileKept(
       FOLLOW_KIND,
       `${home}/${FOLLOWS_FOLDER}`,
-      { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
+      { place: path, follower: who, ...(forward ? { forward } : {}), at: kept?.at ?? Date.now(), wipedWithAccounts: true },
       { leaf },
     );
   });
