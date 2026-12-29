@@ -181,7 +181,8 @@ async function founderAt(place: string): Promise<void> {
 /** Type it, wait out what it starts, and answer with everything it said. The clock is nudged on for an act that takes hours. */
 async function say(s: Session, line: string, ms = 500): Promise<{ r: CommandResult; text: string }> {
   await s.drainProse();
-  const r = await s.cmd(line);
+  // ⚠ An order waits for the keeper, who may be at the board with sixty lines to read.
+  const r = await s.cmd(line, { timeoutMs: 120_000 });
   let text = await r.said();
   if (r.notes.some((n) => n.kind === 'engagement-started')) {
     const id = engagementIdOf(r);
@@ -410,12 +411,20 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
   const accountOf = (house: string): string => `BankingApi.accountIdsOf('${house}')`;
   const balance = (): Promise<number> =>
     ev(`${accountOf(HOUSE)}.then((ids) => ids.reduce((n, id) => n + BankingApi.balanceOf(id).minor, 0) / BankingApi.money(1).minor)`);
-  const breadSales = (): Promise<number> =>
-    ev(
-      `${accountOf(BAKERY_HOUSE)}.then((ids) => Promise.all(ids.map((id) => BankingApi.profitAndLoss(id))))` +
-        `.then((all) => all.reduce((n, p) => n + (p.lines.sales ?? 0), 0) / BankingApi.money(1).minor)`,
+  /**
+   * What the baker's house has taken. ⚠ Its books are read by nobody who does not keep them, so this is every rise in its
+   * balance between one read and the next: bread is all it sells, and a wage paid out never counts against it.
+   */
+  const bread = { held: 0, taken: 0 };
+  const breadSales = async (): Promise<number> => {
+    const held = await ev<number>(
+      `${accountOf(BAKERY_HOUSE)}.then((ids) => ids.reduce((n, id) => n + BankingApi.balanceOf(id).minor, 0) / BankingApi.money(1).minor)`,
       TERMINUS,
     );
+    bread.taken += Math.max(0, held - bread.held);
+    bread.held = held;
+    return bread.taken;
+  };
   const pies = (): Promise<number> =>
     ev(
       `${at(WARREN)}.getMembers().flatMap((r) => r.getContents())` +
@@ -596,6 +605,8 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         await think(hungry, 'fends', TERMINUS);
         await founder.listen(20_000).catch(() => '');
         await think(hungry, 'fends', TERMINUS);
+        await founder.listen(20_000).catch(() => '');
+        await breadSales();
       }
       await advanceWorldClock('6 hours');
       taken += await sitting(day * 2 + 1);
