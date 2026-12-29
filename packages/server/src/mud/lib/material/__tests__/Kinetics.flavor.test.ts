@@ -25,9 +25,11 @@ import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const KINDS = '../../../../../../content/base-library/content/stuff/idea/material/kind/';
-const shipped = (kind: string): KineticSpec[] =>
-  (YAML.parse(readFileSync(fileURLToPath(new URL(`${KINDS}${kind}.yaml`, import.meta.url)), 'utf8')) as {
+const KINDS = '../../../../../../content/';
+const MEAT = 'base-library/content/stuff/idea/material/kind/soft-tissue';
+const ALLIUM = 'cuisine/content/goods/cuisine/idea/material/kind/allium';
+const shipped = (row: string): KineticSpec[] =>
+  (YAML.parse(readFileSync(fileURLToPath(new URL(`${KINDS}${row}.yaml`, import.meta.url)), 'utf8')) as {
     data: { kinetics: KineticSpec[] };
   }).data.kinetics;
 
@@ -38,7 +40,7 @@ const MINUTE = 60;
 const HOUR = 3600;
 
 describe('⭐⭐ meat: the kind says it once', () => {
-  const meat = new Kinetics(shipped('soft-tissue'));
+  const meat = new Kinetics(shipped(MEAT));
 
   it('a boiled cut never browns, at any hold', () => {
     for (const hold of [20 * MINUTE, 2 * HOUR, 24 * HOUR, 365 * 24 * HOUR]) {
@@ -108,7 +110,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
 });
 
 describe('⭐⭐ onions: ten minutes and an hour are two foods', () => {
-  const allium = new Kinetics(shipped('allium'));
+  const allium = new Kinetics(shipped(ALLIUM));
   const RAW = {
     tastes: [{ type: 'sweet', amount: 40 }, { type: 'bitter', amount: 0.05 }],
     smells: [{ aroma: '/base-library/aromas/food/spice', strength: 800 }],
@@ -178,7 +180,7 @@ describe('⭐ what is hot goes on cooking', () => {
       m.setDensity(Quantity.of(1000, 'kg/m³'));
       m.setSpecificHeat(Quantity.of(3500, 'J/(kg·K)'));
       m.setThermalConductivity(Quantity.of(0.4, 'W/(m·K)'));
-      m.setKinetics(shipped('soft-tissue'));
+      m.setKinetics(shipped(MEAT));
       return m;
     }, FOOD);
   });

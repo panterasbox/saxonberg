@@ -184,5 +184,6 @@ Steps 3 to 6, 2026-12-29. Step 7 (the boot, the drive, the walk) is not.
 - **Orange juice**: `servingKg: 0.25` on the one row. A recipe states its own measure, so the screwdriver takes its 150 ml; a pour by hand takes a glass, or all there is.
 - **`row-folders` step 12** plants its 26th file in `garden-crop`.
 - **Tests**: five whose every row is cuisine's (the larder, curing, wheat, produce nutrition, cane inversion) are in `test-fixtures/src/__tests__/cuisine/`. The others stay with their trade and open cuisine's rows by file, which needs no dependency.
+- **Two kernel tests the script missed**, for they build a path from pieces: the place-setting fixtures (the Hold's setting is its culture's) and `Kinetics.flavor` (the allium kind). `test:near` cannot see such a test; the 249 kernel tests that read shipped rows were run by name.
 - **Two gates**: `lint:goods-packs` (0; it also follows what a trade's dependencies depend on, and does not read tests) and `lint:one-substance` (0, with three words that name two things listed by row: ash, blood, plaster).
 - **For the owner**: *plaster* is two substances with one word, the powder and the set cast. A second word would be a player's to read, so none was chosen.

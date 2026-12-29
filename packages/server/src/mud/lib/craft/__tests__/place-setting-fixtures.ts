@@ -10,11 +10,12 @@ const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.
 
 const read = (file: string): Record<string, unknown> => YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 
-/** Every setting two packs ship: the house's four, and the testbed's tea. */
+/** Every setting three packs ship: the house's three, the Hold's own, and the testbed's tea. */
 export function installPlaceSettings(): void {
   const catalogue = CraftingApi.placeSettings();
   for (const [dir, root] of [
     ['base-library/content/place-settings/', '/base-library/place-settings/'],
+    ['cultures/content/ninefold-hold/place-settings/', '/culture/ninefold-hold/place-settings/'],
     ['test-fixtures/content/place-settings/', '/test-fixtures/place-settings/'],
   ] as const) {
     for (const file of readdirSync(CONTENT + dir)) {
