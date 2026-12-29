@@ -1621,7 +1621,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     }
     // The bin takes food, though it is not refuse yet.
     const crust = await hand(s, `${BAKE}lean-loaf`);
-    const binned = await say(s, `dispose #${crust}`);
+    const binned = await say(s, `dispose #${crust} in bin`);
     check(binned.r.status).toBe(B2 ? 'never' : 'ok');
     expect(await carried(s)).not.toContain(crust);
     const door = await say(s, 'open "back door"');
