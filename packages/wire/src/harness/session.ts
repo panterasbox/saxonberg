@@ -889,6 +889,11 @@ export class Session extends GameConnection {
     return this.rawFrames.slice();
   }
 
+  /** Every captured envelope since the last `cmd()`, any type — a card, a subscription, an answer. */
+  allEnvelopes(): CapturedEnvelope[] {
+    return this.envelopes.slice();
+  }
+
   /** Drop every captured envelope and frame. `cmd()` does this itself. */
   clearCaptures(): void {
     this.envelopes.length = 0;

@@ -1,0 +1,14 @@
+# A damaged manuscript: folios its text says are lost, and one torn out of this
+# copy besides. ⚠ TEST-ONLY.
+extends: /platform/thing/book
+data:
+  shortDescription: drowned daybook
+  primaryKeyword: daybook
+  keywords: [daybook, manuscript]
+  longDescription: >-
+    A lighterman's daybook, swollen to twice its thickness and dried on a stove.
+    The boards are warped and will not shut.
+  mass: 0.5
+  text: /world/terminus/texts/drowned-daybook
+  leaves:
+    2: { torn: true }

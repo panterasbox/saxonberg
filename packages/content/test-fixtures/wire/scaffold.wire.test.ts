@@ -40,6 +40,9 @@ import {
   HALL,
   SHOP,
   CELLAR_DOOR,
+  LIBRARY,
+  STACKS,
+  STACKS_DOOR,
   EXITS,
 } from '@saxonberg/wire/harness';
 
@@ -70,6 +73,8 @@ const PLACES: Array<{ path: string; key: keyof typeof EXITS; lit: boolean }> = [
   { path: SHAFT_FOOT, key: 'shaftFoot', lit: true },
   { path: LOT, key: 'lot', lit: true },
   { path: BANK, key: 'bank', lit: true },
+  { path: LIBRARY, key: 'library', lit: true },
+  { path: STACKS, key: 'stacks', lit: false },
   { path: HALL, key: 'hall', lit: true },
   { path: SHOP, key: 'shop', lit: true },
   { path: CELLAR, key: 'cellar', lit: false },
@@ -104,6 +109,7 @@ suite.skipIf(!isOwnedTestWorld())('the scaffold is there (step 1)', () => {
     // and put it back — a drive stages a door before it relies on it (D3).
     await stage(CELLAR_DOOR, 'setLocked', false);
     await stage(CELLAR_DOOR, 'setOpen', true);
+    await stage(STACKS_DOOR, 'setOpen', true);
     try {
       for (const p of PLACES) {
         for (const [to, word] of Object.entries(EXITS[p.key])) {
@@ -115,6 +121,7 @@ suite.skipIf(!isOwnedTestWorld())('the scaffold is there (step 1)', () => {
         }
       }
     } finally {
+      await stage(STACKS_DOOR, 'setOpen', false);
       await stage(CELLAR_DOOR, 'setOpen', false);
       await stage(CELLAR_DOOR, 'setLocked', true);
     }

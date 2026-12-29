@@ -60,9 +60,10 @@ import { CardApi } from '../../api/card';
 import { PerceptionApi } from '../../api/perception';
 import { EmploymentApi } from '../../api/employment';
 import { DocumentApi } from '../../api/document';
+import { CultureApi } from '../../api/culture';
+import { CommandApi, type CommandContributions } from '../../api/command';
 import { ExecutionContextApi } from '../../api/execution-context';
-import type { CommandContributions } from '../../api/command';
-import { ReadableMixin, type Readable, type ReadDone, type ReadRefusal } from '../description/Readable';
+import { ReadableMixin, type Readable, type ReadAsk, type ReadDone, type ReadRefusal } from '../description/Readable';
 
 /** The per-viewer focal-embed key the `watch` verb writes. */
 const WATCH_KEY = 'cockpit.watch';
@@ -255,13 +256,13 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ `read` on a screen is what it shows, live (`readScreen`) — a lit
-     * screen is its own light, so no light gate; a page means nothing here.
+     * screen is its own light, so no light gate; a place means nothing here.
      */
-    public async readFor(viewer: Stuff, _page?: number): Promise<ReadDone | ReadRefusal> {
+    public async readFor(viewer: Stuff, _ask?: ReadAsk): Promise<ReadDone | ReadRefusal> {
       return { ok: true, facts: { kind: 'screen', shown: await this.readScreen(viewer) } };
     }
 
-    async readScreen(_viewer: Stuff): Promise<Mml | null> {
+    async readScreen(viewer: Stuff): Promise<Mml | null> {
       const source = this._showing;
       if (!source) return null;
       switch (source.kind) {
@@ -283,6 +284,12 @@ export function DisplayMixin<TBase extends MixinConstructor<Stuff>>(
           }
           const pages = shown.pages;
           if (pages === null) return Mml.compose`${source.title}: that does not read as a page.`;
+          // ⭐ Fetched for the shower, and read by the viewer: words in a
+          // language they do not know are named and never sent.
+          const closed = await CultureApi.languages().closedTo(viewer, pages.language ?? '');
+          if (closed !== null) {
+            return (await CommandApi.wordReason('language-closed', { language: closed.inWords() }))?.line ?? null;
+          }
           return Mml.text(pages.pages.join('\n\n'));
         }
       }

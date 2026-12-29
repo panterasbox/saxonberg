@@ -5,9 +5,8 @@
  * matrix is every form on the religion requirements' command sheet plus the
  * forms signs, sheets and pages already answer to.
  *
- * ⚠ The verb is the shipped view's; the slots are the ones W2 and W3 give it,
- * held here until they do. The wave that changes the view deletes
- * {@link SLOTS} and reads the view whole.
+ * ⚠ The view is the shipped one; three of the options are W3's, held here
+ * until it adds them. That wave deletes {@link OPTIONS} and reads the view whole.
  */
 
 import '../../../../../../test-bootstrap';
@@ -27,26 +26,15 @@ const READ = join(
   'content', 'platform', 'content', 'platform', 'cmd', 'perception', 'read.yaml',
 );
 
-/** What replaces the view's `page` slot. */
-const SLOTS = `
-  - name: place
-    type: string
-    required: false
-    greedy: true
-options:
-  next: { type: boolean, description: "Turn to the next page" }
-  back: { type: boolean, description: "Turn back a page" }
-  contents: { type: boolean, description: "List what is in it" }
+/** The options W3 gives the view. */
+const OPTIONS = `
   find: { type: string, description: "Every place these words appear" }
   phone: { type: boolean, description: "Your phone's copy" }
   in: { type: string, field: language, description: "The same place in a translation" }
 `;
 
 function readView(): CommandDefinition {
-  const shipped = readFileSync(READ, 'utf8');
-  const target = shipped.slice(0, shipped.indexOf('  # ⭐ A book reads at a page'));
-  expect(target.length).toBeLessThan(shipped.length);
-  return CommandDefinition.fromYaml(target + SLOTS, 'read.yaml');
+  return CommandDefinition.fromYaml(`${readFileSync(READ, 'utf8').trimEnd()}${OPTIONS}`, 'read.yaml');
 }
 
 const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };

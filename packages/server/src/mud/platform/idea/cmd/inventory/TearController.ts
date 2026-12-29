@@ -34,6 +34,7 @@ export default class TearController extends CommandController<TearModel> {
       }
     }
     const out = await thing.tear(giver, page);
+    if (!out.ok && out.facts !== undefined) return this.refuse(context, out);
     if (!out.ok) return this.refuse(context, 'act.deed', out.line, out.reason);
     MessageApi.scene(giver)
       .topic('act.deed')

@@ -36,6 +36,11 @@ export interface DocumentPages {
   pages: string[];
   /** What reading these pages teaches (a recipe's known-of). */
   teaches?: EditionTeaching[];
+  /**
+   * The language the words are in, by its path; absent for the common tongue.
+   * ⭐ Whoever shows `pages` to a person asks whether they know it first.
+   */
+  language?: string;
 }
 
 /** One line of a diff: kept (`' '`), removed (`'-'`) or added (`'+'`). */
@@ -64,6 +69,8 @@ export interface EditionRequest {
   pages: string[];
   title?: string;
   teaches?: EditionTeaching[];
+  /** The language of the words ({@link DocumentPages.language}). */
+  language?: string;
   /** A paper that stops meaning anything after a date (a ticket's day). */
   validUntilS?: number;
   /** A text's own map, one turn per entry of `pages` ({@link TextLayout.frozen}). */

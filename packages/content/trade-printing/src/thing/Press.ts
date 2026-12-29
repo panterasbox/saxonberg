@@ -37,6 +37,7 @@ export default class Press extends PrintingMixin(ToolMixin(ContainerMixin(Good))
       title: forme.getTitle(),
       pages: [forme.getSetText()],
       ...(pages?.teaches ? { teaches: pages.teaches } : {}),
+      ...(pages?.language ? { language: pages.language } : {}),
       copies,
       by,
     });

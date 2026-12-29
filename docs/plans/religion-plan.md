@@ -669,6 +669,35 @@ rows. Testbed: a library `Location` with a `Bookshelf` holding the five printed 
 room; the directory row names `text:`; its edition file is deleted. *Acceptance:* census 1, 2, 4 unit-proved; drive
 steps 10–13 and the paper half of 14 green; `lint:instanceable`, `lint:view-keys`. *Commit:* `feat(texts): paper`.
 
+> ✅ **W2 done (2026-12-28).** A `Book` is one edition and the leaves that differ (`leaves` by page, `boundEdition`, `openAt`), read by
+> `readFor(ask)`: a place, a turn or its contents. `Bookshelf`, the kept-copy rule, six reason rows under `reasons/books/`, the testbed
+> library and its stacks, the Gazette's directory on `text:` (its shipped edition is deleted: 15 pages now, an entry to each). What signs,
+> sheets, screens, ledgers and the tally board say was pinned first (`read-unchanged.test.ts`) and did not move.
+> **Decided:**
+> - ⭐ *The language is the marks' own.* `Marked.markLanguage` stands beside `markScript`, and `scriptRefusalFor` asks both, so a loose
+>   sheet, its halves and a hand's copy all answer as the book does, and `recite` with them. An edition says its `language`, `pagesOf` hands
+>   it on, and a press or printer carries it to what it prints. The question itself is one method, `LanguageCatalogue.closedTo(reader, path)`,
+>   asked by a book, a sheet and a screen; `TextLayout.pageAt` is told the answer (D13 had it asking). A sheet in such a language is pasted
+>   to a wall without its words: a coat says no language, and anybody reads one.
+> - *A part's title is a word of the text*: closed, the heading, the look line and *has 22 chapters* name no part.
+> - *Two people read one copy at once*, so nothing a reader is given comes from the marks the book holds between reads.
+> - *A book opens at a turn and a page*: `page 400` of a described run is that page, and shows its stub if that leaf is torn.
+> - *The kept-copy rule asks what the book stands IN* (a shelf, a chest), never the room; `kept-copy` names the place, not the title's
+>   holder, which is how *It belongs to the lounge* comes out whoever holds the religion pack's book.
+> - *A thing a person owns leaves a shelf*; only stock stays. So the notebook and the pamphlet are on the library's table: a book is written
+>   in from the hand, and what is on the shelf never leaves it.
+> - *Unquoted names:* the hint also answers when the first word finds the thing and the rest was its name (`read tally board`).
+> **Drives.** `religion.dirty` 10–14 and the paper half of 26 (a restart) type the commands. The paper drive had rotted before this build
+> (it buys more than two hands hold and types unquoted names): its notebook, tear, directory, ledger and depot steps are green, and its
+> mill, letter, press and label steps are not this wave's. The culture-language drive wedged at step 3 (a 21-hour clock jump on a box at
+> load 30), so `read tally` was typed on its own and answers its line as before.
+> **For W3:** `DocumentApi.catalogueFor('text')` answers null until something stands the catalogue up, and nothing does at boot: reach it as
+> `Book` does (`StuffApi.singletonSync(…, () => new TextCatalogue())`). `read.yaml` wants `find`, `phone`, `in`; delete `OPTIONS` in the
+> binder test. `ReadAsk.find` is already refused by paper. **For W4:** a `hands` body is one string, and the page carries no printed date yet.
+> **For W9:** print needs a *bright* light; the testbed's 400 lm lamp is too dim to read by, so read the shelf in the lounge before anything else.
+> **Wording for the owner:** `take` is no verb in this game (`get` is), so *`take jeruel`* answers as `get jeruel`; a book with no named parts
+> *lies open at page 3*; contents are headed *Low Water · 96 pages* and a book with none prints that line alone.
+
 **W3 — the phone.** D11, D13, D18. `BooksApp`, its row `/platform/idea/app/books`, its listing
 `content/apps/books.yaml` (free), `PrimaryAvatar.yaml`'s sixth line, `books.yaml`, `BooksController`, reason rows,
 `read.yaml`'s `find`, `phone`, `in`, `ReadController`'s second copy. *Acceptance:* steps 6, 7, 8, 14, 15, 20 green on

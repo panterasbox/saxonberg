@@ -17,9 +17,14 @@ help: |
   Reading a scroll tells you what it says and sets nothing off.
   Saying it aloud is `recite`.
 
-  A book reads at the page it lies open at; `read <book> page <n>` opens
-  it at another. A printed sheet reads whatever was printed on it, and
-  whoever holds the paper reads it — that is what paper is.
+  A book opens where it lies open, or where you last had it. Say a place to
+  open it there: a page (`read notebook page 3`), or a part of it, by the
+  book's own words (`read jeruel kings 14:3`). `--next` and `--back` turn
+  the page, and `--contents` lists what is in it. Turning your page never
+  turns anybody else's.
+
+  A printed sheet reads whatever was printed on it, and whoever holds the
+  paper reads it — that is what paper is.
 
   Used where it sits — in hand, in an open holder on you, or within
   reach; a shut holder says `open` it first, a pack on your back says
@@ -31,17 +36,26 @@ args:
   - name: target
     type: object
     required: true
-    # ⭐ One word, or a quoted name (`read "city directory" page 3`) —
-    # quoting replaced the greedy arg (controller liquidity).
+    # ⭐ One word, or a quoted name (`read "city directory" page 3`): what
+    # follows the thing is a place in it.
     scope: ["$focus", "~reachable"]
     updates_focus: extend
     requires: [VisibleMixin, ReadableMixin]
     validators:
       - /lib/command/validators/canReach
-  # ⭐ A book reads at a page: `read notebook page 3` opens it
-  # there. A positional number reaches the controller raw; it parses.
-  - name: page
-    prepositionRequired: true
-    type: number
+  # ⭐ Everything else typed is a place in the text, which reads it for itself:
+  # no command knows a chapter from a verse.
+  - name: place
+    type: string
     required: false
-    prepositions: [page]
+    greedy: true
+options:
+  next:
+    type: boolean
+    description: "Turn to the next page"
+  back:
+    type: boolean
+    description: "Turn back a page"
+  contents:
+    type: boolean
+    description: "List what is in it"

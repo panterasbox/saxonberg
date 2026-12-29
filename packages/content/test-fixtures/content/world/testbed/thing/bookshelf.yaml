@@ -1,0 +1,16 @@
+# The library's shelf (religion W2): kept in a plain room, so each book on it
+# is as its readers left it after a restart, and none of them leaves. One of
+# every shape a text has; the pamphlet, which may be taken, is on the table.
+# ⚠ TEST-ONLY.
+class: /platform/thing/Bookshelf
+data:
+  shortDescription: bookshelf
+  keywords: [bookshelf, shelf]
+  longDescription: |
+    A tall oak bookshelf, most of it bare. A brass plate on the top board says that the books are to be read here.
+  mass: 40
+  props:
+    - /world/testbed/thing/book/novel
+    - /world/testbed/thing/book/directory
+    - /world/testbed/thing/book/count
+    - /world/testbed/thing/book/daybook

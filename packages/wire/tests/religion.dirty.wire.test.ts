@@ -8,21 +8,38 @@
  */
 
 import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';
-import { Session, declareFile, forceDocument, plain, uniqueHandle } from '../src/harness';
+import {
+  EXITS,
+  LIBRARY,
+  Session,
+  declareFile,
+  dress,
+  forceDocument,
+  hand,
+  plain,
+  restartWorld,
+  stage,
+  uniqueHandle,
+} from '../src/harness';
 
 declareFile({
   file: 'religion.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality'],
-  dirtyReason: 'saves a private text in a home (the purge takes the home with its person)',
+  packs: ['platform', 'test-fixtures', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
+  dirtyReason:
+    'saves a private text in a home (the purge takes the home with its person); carries off and tears the testbed ' +
+    'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, and restarts the world',
 });
 
 const URL_ = (): string => process.env.WIRE_SERVER_URL!;
+
+/** Prose as a person reads it: no markup, and none of the space a tag leaves behind it. */
+const flat = (said: string): string => plain(said).replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
 
 /** One typed line and everything it said. */
 async function say(s: Session, line: string): Promise<string> {
   await s.drainProse();
   const r = await s.cmd(line);
-  return plain(`${await r.said()} ${await s.listen(600).catch(() => '')}`).replace(/\s+/g, ' ').trim();
+  return flat(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
 }
 
 /** The CMS's answer to a person, by route. */
@@ -95,18 +112,171 @@ suite('the shelf in the main room (W9)', () => {
   it.todo('26. the world restarts: the shelf, its open page, the kept books, places, quieted book and torn page are as they were');
 });
 
+/** The rows a drive is handed a copy of. */
+const INK = '/trade/printing/thing/ink-pot';
+const COUNT_COPY = '/world/testbed/thing/book/count';
+const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
+/** Words of the Count's first page, any one of which would open it. */
+const COUNT_WORDS = /brik|akar|grommak|lumar|dorn/i;
+const CLOSED = "This is written in the hold tongue, which you can't read.";
+
 suite('paper, in the testbed (W2)', () => {
-  it.todo('10. opens the pamphlet, the novel, the directory and the manuscript: contents suit each');
-  it.todo('11. writes in the notebook and reads it back in the same interface, in their own hand');
-  it.todo('12. tears a page from a testbed book: the stub shows; the phone copy is whole');
-  it.todo('13. reads a paper book in a dark room, and cannot; the phone still reads');
+  let ana: Session;
+  let ben: Session;
+  let kay: Session;
+  const handles = { ana: uniqueHandle('rel-ana2'), ben: uniqueHandle('rel-ben2'), kay: uniqueHandle('rel-kay') };
+  const enter = (handle: string): Promise<Session> => Session.open(handle, { startLocation: LIBRARY });
+  beforeAll(async () => {
+    ana = await enter(handles.ana);
+    ben = await enter(handles.ben);
+    kay = await enter(handles.kay);
+    const [me] = await kay.query('me', { fields: ['displayName'] });
+    await stage(`#${String(me!.stuffId)}`, 'addLanguage', HOLD);
+    await hand(ana, INK);
+    // The clock runs, and a cold reader's own shivering is a line of its own.
+    for (const s of [ana, ben, kay]) await dress(s);
+  }, 180_000);
+  afterAll(() => {
+    for (const s of [ana, ben, kay]) s?.close();
+  });
+
+  it('10. opens the pamphlet, the novel, the directory and the manuscript: contents suit each', async () => {
+    const pamphlet = await say(ana, 'read pamphlet');
+    expect(pamphlet).toMatch(/^Before You Drink It · page 1 of 2 Water that looks clean may not be\./);
+    expect(await say(ana, 'read pamphlet --contents')).toContain('Before You Drink It · 2 pages');
+
+    const novel = await say(ana, 'read novel --contents');
+    expect(novel).toMatch(/^Low Water · \d+ pages chapter 1 · page 1 chapter 2 · page \d+ /);
+    // The page the list gives a chapter is the page it opens at.
+    const at = /chapter 12 · page (\d+)/.exec(novel)![1]!;
+    const chapter = await say(ana, 'read novel 12');
+    expect(chapter).toMatch(new RegExp(`^Low Water · chapter 12 · page ${at} of \\d+ `));
+    expect(await say(ana, 'read novel --next')).toMatch(new RegExp(`^Low Water · chapter 12 · page ${Number(at) + 1} of `));
+    expect(await say(ana, 'read novel --back')).toBe(chapter);
+    expect(await say(ana, 'read novel 25')).toContain('Low Water has 24 chapters.');
+    expect(await say(ana, 'read novel page 2000')).toMatch(/^Low Water has \d+ pages\.$/);
+    expect(await say(ana, 'read novel leviticus')).toContain('There is no Leviticus in Low Water.');
+    await say(ana, 'read novel page 1');
+    expect(await say(ana, 'read novel --back')).toContain('That is the first page.');
+
+    expect(await say(ana, 'read "terminus directory" harrow')).toMatch(/^The Terminus Directory · Harrow, Ruth · page \d+ of 15 Harbormaster/);
+    expect(await say(ana, 'read directory --contents')).toMatch(/Cassady, Miren · page 1 .*Wenna · page 15$/);
+    expect(await say(ana, 'read directory wenna')).toMatch(/page 15 of 15/);
+    expect(await say(ana, 'read directory --next')).toContain('That is the last page.');
+
+    expect(await say(ana, 'read daybook --contents')).toMatch(/folio 2 · page 2 folio 3 · missing folio 4 · missing folio 5 · page 3 folio 6 · page 4 /);
+    expect(await say(ana, 'read daybook 3')).toContain('folio 3 This folio has been cut out with a knife.');
+    expect(await say(ana, 'read daybook 2')).toContain('Page 2 of 6 has been torn out; a stub of it is left at the spine.');
+    expect(await say(ana, 'read daybook 6')).toMatch(/^folio 6 · page 4 of 6 Two sides of close writing/);
+  }, 120_000);
+
+  it('10b. an unquoted name of two words is told how to quote it', async () => {
+    const r = await ana.cmd('read terminus directory');
+    expect(JSON.stringify(r.notes)).toContain('read \\"terminus directory\\"');
+  }, 60_000);
+
+  it('10c. the shelf: a second reader moves nobody\'s page, a look says where a book lies, and its books stay', async () => {
+    await say(ana, 'read novel 12');
+    expect(await say(ben, 'read novel 20')).toMatch(/^Low Water · chapter 20 /);
+    expect(await say(ana, 'read novel')).toMatch(/^Low Water · chapter 12 /);
+    expect(await say(ana, 'look novel')).toContain('It lies open at chapter 20.');
+    expect(await say(ana, 'get novel')).toContain('It belongs on the shelf. You can read it here.');
+    expect(await say(ana, 'tear novel page 3')).toContain('It belongs to the testbed library, and somebody else will want that page.');
+    expect(await say(ana, 'read novel page 3')).not.toMatch(/torn/);
+  }, 120_000);
+
+  it('11. writes in the notebook and reads it back in the same interface, in their own hand', async () => {
+    expect(await say(ana, 'get notebook')).toMatch(/You pick up/);
+    expect(await say(ana, 'read notebook')).toMatch(/^A notebook · page 1 of 16 .*is blank\.$/);
+    expect(await say(ana, 'write the bridge holds on notebook page 3')).toMatch(/You write "the bridge holds" on page 3/);
+    expect(await say(ana, 'read notebook page 3')).toContain('A notebook · page 3 of 16 (in your hand) the bridge holds');
+    expect(await say(ana, 'read notebook page 17')).toContain('A notebook has 16 pages.');
+    expect(await say(ana, 'read notebook --contents')).toContain('A notebook · 16 pages');
+  }, 120_000);
+
+  it('12. tears a page from a testbed book: the stub shows', async () => {
+    expect(await say(ana, 'get pamphlet')).toMatch(/You pick up/);
+    const second = await say(ana, 'read pamphlet page 2');
+    expect(second).toMatch(/^Before You Drink It · page 2 of 2 /);
+    expect(await say(ana, 'tear pamphlet page 2')).toMatch(/^You tear page 2 out of /);
+    expect(await say(ana, 'read pamphlet page 2')).toContain('Page 2 of 2 has been torn out; a stub of it is left at the spine.');
+    expect(await say(ana, 'look pamphlet')).toContain('Page 2 has been torn out of it; a stub is left at the spine.');
+    // The words went with the page.
+    expect(await say(ana, 'read "torn-out page"')).toContain(second.replace(/^.*? of 2 /, '').slice(0, 60));
+  }, 120_000);
+  it.todo('12b. the phone copy of the same text is whole (W3)');
+
+  it('13. reads a paper book in a dark room, and cannot', async () => {
+    expect((await ana.cmd('open door')).status).toBe('ok');
+    expect((await ana.cmd(`go ${EXITS.library.stacks}`)).status).toBe('ok');
+    expect((await ana.cmd('close door')).status).toBe('ok');
+    expect(await say(ana, 'read pamphlet')).toMatch(
+      /^There is writing on (?:a|the|your) pamphlet, but you cannot make out a word of it in this light\.$/,
+    );
+    expect((await ana.cmd('open door')).status).toBe('ok');
+    expect((await ana.cmd(`go ${EXITS.stacks.library}`)).status).toBe('ok');
+    expect((await ana.cmd('close door')).status).toBe('ok');
+    expect(await say(ana, 'read pamphlet page 1')).toMatch(/^Before You Drink It · page 1 of 2 /);
+  }, 120_000);
+  it.todo('13b. in the same dark, the phone still reads (W3)');
+
+  it('14. (paper) opens the Count not knowing the hold tongue: closed, and no word of it reaches them', async () => {
+    // Everything the person was sent, whatever its shape: each frame, its data, and what the command answered.
+    const sent: string[] = [];
+    const typed = async (s: Session, line: string): Promise<string> => {
+      await s.drainProse();
+      const r = await s.cmd(line);
+      const said = flat(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
+      sent.push(JSON.stringify([said, r, s.allFrames(), s.allEnvelopes()]));
+      return said;
+    };
+    expect(await typed(ben, 'read count')).toMatch(/^The Count of the Fourth Hall · page 1 of \d+ This is written in the hold tongue, which you can't read\.$/);
+    expect(await typed(ben, 'read count --next')).toMatch(/· page 2 of \d+ This is written in the hold tongue/);
+    expect(await typed(ben, 'read count --contents')).toContain(CLOSED);
+    expect(await typed(ben, 'read count 7')).toContain(CLOSED);
+    expect(await typed(ben, 'look count')).toMatch(/It lies open at page \d+\./);
+    // A page out of a copy of their own, and half of that page.
+    await hand(ben, COUNT_COPY);
+    await typed(ben, 'tear me:i:count page 1');
+    expect(await typed(ben, 'read "torn-out page"')).toBe(CLOSED);
+    await typed(ben, 'tear "torn-out page"');
+    expect(await typed(ben, 'read me:i:page')).toContain(CLOSED);
+    // What the server kept of it for them to call back.
+    await typed(ben, 'recall count');
+    await typed(ben, 'recall written');
+    expect(sent.join('\n')).not.toMatch(COUNT_WORDS);
+
+    // ⭐ The control: somebody who knows it is sent the words, from the same shelf.
+    expect(await typed(kay, 'read count page 1')).toMatch(COUNT_WORDS);
+    expect(sent.at(-1)).toMatch(COUNT_WORDS);
+  }, 180_000);
+
+  it('26. (paper) the world restarts: the shelf, where its books lie, the torn page and the notebook are as they were', async () => {
+    await say(ben, 'read novel 20');
+    for (const s of [ana, ben, kay]) s.close();
+    const stop = await restartWorld();
+    expect(stop?.killed ?? false, 'the shutdown save finished inside its grace').toBe(false);
+    ana = await enter(handles.ana);
+    ben = await enter(handles.ben);
+    expect(await say(ben, 'look novel')).toContain('It lies open at chapter 20.');
+    // Nobody's own page is remembered: a reader finds it where it lies.
+    expect(await say(ana, 'read novel')).toMatch(/^Low Water · chapter 20 /);
+    expect(await say(ana, 'read daybook 2')).toMatch(/has been torn out/);
+    kay = await enter(handles.kay);
+    expect(await say(kay, 'get novel')).toContain('It belongs on the shelf. You can read it here.');
+    expect(await say(ana, 'read me:i:notebook page 3')).toContain('(in your hand) the bridge holds');
+    // Theirs, from their pocket: what is on you is found before the fresh one on the table.
+    expect(await say(ana, 'read pamphlet page 2')).toMatch(/has been torn out/);
+    expect(await say(ana, 'read "torn-out page"')).toMatch(/reads: /);
+    expect(await say(ben, 'read "torn-out page"')).not.toMatch(COUNT_WORDS);
+  }, 1_200_000);
 });
 
 suite('the phone (W3)', () => {
   it.todo('6. runs `books` with none, finds Jeruel, keeps it, walks out of reach of the shelf and reads it');
   it.todo('7. searches it for coat, opens a result at its verse, leaves, returns to the same place');
   it.todo('8. every command on the sheet once by typing alone; a sign, a sheet, a screen, a ledger and the tally board read as before');
-  it.todo('14. opens the Count on paper and on a phone, not knowing the hold tongue: closed in both');
+  it.todo('14. (phone) opens the Count not knowing the hold tongue: closed there too');
   it.todo('15. opens it knowing the hold tongue, and switches to the translation at the same line');
   it.todo('20. an author replaces a described chapter with words: the phone shows them at once and the reader keeps their place; the paper copy still describes it');
 });

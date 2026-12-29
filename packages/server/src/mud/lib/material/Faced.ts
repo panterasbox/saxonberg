@@ -850,7 +850,9 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         return { ok: false, reason: 'not-paper' };
       }
       await sheet.refreshMarks(sheet);
-      const words = sheet.getMarkText().trim();
+      // A coat's words are read off the wall by anyone, and a coat says no
+      // language: a sheet in one of its own is pasted up without them.
+      const words = sheet.getMarkLanguage() === '' ? sheet.getMarkText().trim() : '';
       pot.setBulkAmount('interior', Quantity.of(have - PASTE_LITRES, 'L'));
       this.layCoat('outside', held.getTemplatePath() ?? '', PASTE_FILM_M, 0);
       const top = this.getCoats('outside')[0];

@@ -153,6 +153,33 @@ export interface TextBookmark {
   page: number;
 }
 
+/** What a page shows, as ONE reader reads it. */
+export type TextBody =
+  | { kind: 'lines'; lines: readonly TextLine[]; numbered: boolean }
+  /** What a described part says of itself. */
+  | { kind: 'described'; text: string }
+  /** What a missing part says of itself. */
+  | { kind: 'missing'; note: string }
+  /** Handwriting, each hand named as the reader knows its writer. */
+  | { kind: 'hands'; text: string }
+  | { kind: 'blank' }
+  /** Torn out of this copy. */
+  | { kind: 'torn' }
+  /** ⭐ In a language the reader does not know: named, and no word of it here. */
+  | { kind: 'closed'; language: string };
+
+/** One turn as one reader reads it — on paper, or anywhere else a text is read. */
+export interface TextPage {
+  title: string;
+  /** The part it is (*The Judges, chapter 7*); empty for a text with no parts, and for one closed to the reader. */
+  label: string;
+  /** Its page, or null for a missing part, which has none. */
+  page: number | null;
+  /** How many pages there are. */
+  pages: number;
+  body: TextBody;
+}
+
 /** A text's head as a printed copy keeps it: its map, never its words. */
 export type FrozenTextHead = Record<string, unknown>;
 
@@ -612,6 +639,33 @@ export class TextLayout {
   public turnAtPage(n: number): number | null {
     const i = this.turns.findIndex((t) => n >= t.page && n < t.page + t.span);
     return i === -1 ? null : i;
+  }
+
+  /**
+   * ⭐ One turn as one reader reads it. `closed` names the language when they
+   * do not know it, and then no word of the text is in the answer — not its
+   * lines, not what a part says of itself, not a part's title. `page` is the
+   * page asked for, of a described part that takes several.
+   */
+  public pageAt(turn: number, how: { page?: number; torn?: boolean; closed?: string | null } = {}): TextPage {
+    const t = this.turns[turn];
+    if (t === undefined) throw new RangeError(`text '${this.text.path}' has no turn ${turn}`);
+    const closed = how.closed ?? null;
+    return {
+      title: this.text.title,
+      label: closed === null ? t.label : '',
+      page: t.span === 0 ? null : (how.page ?? t.page),
+      pages: this.total,
+      body: how.torn === true ? { kind: 'torn' } : closed !== null ? { kind: 'closed', language: closed } : this.bodyOf(t),
+    };
+  }
+
+  /** What a turn shows to somebody who can read it. */
+  private bodyOf(turn: TextTurn): TextBody {
+    if (turn.state === 'described') return { kind: 'described', text: turn.about ?? '' };
+    if (turn.state === 'missing') return { kind: 'missing', note: turn.about ?? '' };
+    const lines = turn.lines ?? [];
+    return lines.length === 0 ? { kind: 'blank' } : { kind: 'lines', lines, numbered: turn.numbered === true };
   }
 
   /** What a copy lying open at `turn` keeps: the part, and how far into it. */

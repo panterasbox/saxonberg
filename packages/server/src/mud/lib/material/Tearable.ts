@@ -16,11 +16,14 @@
 import type { MixinConstructor } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import type { Stuff } from '../stuff/Stuff';
+import type { ActRefusal } from '../craft/ActPlan';
 
 /** What a tear made, or why it would not go. */
 export type TearOutcome =
   | { ok: true; line: string; made: Stuff[] }
-  | { ok: false; reason: string; line: string };
+  | { ok: false; reason: string; line: string; facts?: undefined }
+  /** A book somebody keeps for its readers: worded by its reason's row. */
+  | ActRefusal<'kept-copy', { place: string }>;
 
 export interface Tearable {
   /**

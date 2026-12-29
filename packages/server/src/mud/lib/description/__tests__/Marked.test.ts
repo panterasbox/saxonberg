@@ -187,7 +187,7 @@ describe('the read is the thing’s (Readable, controller-liquidity W8)', () => 
       reason: 'script-unknown',
       facts: { it: s, script: BRAILLE },
     });
-    expect(await s.readFor(reader, 3)).toEqual({ ok: false, reason: 'not-a-book' });
+    expect(await s.readFor(reader, { place: 'page 3' })).toEqual({ ok: false, reason: 'not-a-book' });
   });
 
   describe('decode asks the reader (culture-language D5)', () => {

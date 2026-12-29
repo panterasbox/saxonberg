@@ -15,6 +15,8 @@
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { Language } from '../../../lib/culture/Language';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+import { MixinApi } from '../../../api/mixin';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { Refusal } from '../../../lib/errors';
@@ -36,6 +38,19 @@ export default class LanguageCatalogue extends DocumentCatalogue<Language> {
       );
     }
     return language;
+  }
+
+  /**
+   * ⭐ The language at `path` when words written in it are closed to `reader`,
+   * or null when they may read them — asked by every copy of a text (a book, a
+   * sheet, a screen) before it hands over a word. An animal, or anything that
+   * is not a Linguist, reads the common tongues alone.
+   */
+  public async closedTo(reader: Stuff, path: string): Promise<Language | null> {
+    if (path === '') return null;
+    const language = await this.ensure(path);
+    if (language.common) return null;
+    return MixinApi.isLinguist(reader) && reader.knowsLanguage(language) ? null : language;
   }
 
   /**

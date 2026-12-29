@@ -1835,7 +1835,9 @@ async function renderPages(
     : typeof data.recipeId === 'string' && data.recipeId !== ''
       ? [{ recipeId: data.recipeId, name: title }]
       : undefined;
-  return { title, pages, ...(teaches ? { teaches } : {}) };
+  // An edition's pages are its words, so it says what tongue they are in.
+  const language = kind.filedBy() === 'edition' && typeof data.language === 'string' ? data.language : '';
+  return { title, pages, ...(teaches ? { teaches } : {}), ...(language !== '' ? { language } : {}) };
 }
 
 /** A rendering's lines, as a diff compares them: every page's lines, blank lines dropped. */
@@ -1942,6 +1944,7 @@ async function freezeEditionImpl(req: EditionRequest): Promise<string> {
     ...(req.turns !== undefined ? { turns: req.turns } : {}),
     ...(req.head !== undefined ? { head: req.head } : {}),
     ...(req.teaches && req.teaches.length > 0 ? { teaches: req.teaches } : {}),
+    ...(req.language ? { language: req.language } : {}),
     ...(req.validUntilS !== undefined ? { validUntilS: req.validUntilS } : {}),
   };
   await writeDocument({ kind: 'edition', path, owner: owner, data: data as unknown as Record<string, unknown>, by: 'edition' });

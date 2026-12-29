@@ -1,6 +1,6 @@
-# The city directory on the Gazette's counter — a PRINTED book:
-# its leaves are bound to the Gazette's edition of the directory, laid down
-# when it is made (`edition:`). Anybody can read it; it is chained to the
+# The city directory on the Gazette's counter — a PRINTED book: a copy of the
+# Terminus Directory (`text:`), printed when this one is made, so it goes on
+# saying what the city was that day. Anybody can read it; it is chained to the
 # counter, so a page torn out is the way its words leave the shop — and the
 # torn page is still the Gazette's paper, whoever tore it.
 extends: /platform/thing/book
@@ -13,4 +13,4 @@ data:
     through its spine. THE TERMINUS DIRECTORY is stamped on the cover.
   fixedInPlace: true
   mass: 1.2
-  edition: /world/terminus/editions/terminus-directory
+  text: /world/terminus/texts/terminus-directory
