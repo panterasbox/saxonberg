@@ -1155,3 +1155,18 @@ warren needs to manage all that."* This supersedes W9's decisions above on `Sing
   save, and a side room that has become the main one has no shelf. The soak drive's S3 says so.
 - **The faith ships in the lounge's pack** for now (the owner), at the addresses it had. `text` documents ship in-tree, as offices do, because a kind's folder
   otherwise always lands under its own pack's root.
+
+### Review, 2026-12-29 — the faith and the studio are headed by committees
+
+The owner: *"I really don't want us putting any handles of anyone in the code … everything else should always be bound to offices and
+committees never usernames"*, and *"yeah a committee is right, do the studio too."* This supersedes D19 for the faith, and archive D52 for the studio.
+
+- **The Jeruelites** moved out of the executive to `/religion/jeruelism`, an organization headed by the group that holds title there,
+  `/religion/jeruelism/groups/committee`. The organization itself holds only `/religion/jeruelism/texts`, so a scribe writes the book and cannot touch
+  the row that says who appoints them, nor the roll. **Pantera's Box Studios** is headed the same way, over its own row.
+- **The `account` principal kind is deleted**: nothing names a person by a login. The founder's seat still reads `PlayerApi.accountOfLogin`.
+- **What the shipped rules allow.** Whoever holds the pen over a roll adds and removes its members for ever. Both rolls ship held by the pack's
+  own team, because an empty group that held its own could never be joined; the Prime Minister's office holds the TEAM's roll, so until the last step
+  any Prime Minister can still reach the committee in two commands. The last step is one line in each `pack.yaml` (`holder:` becomes the committee), once
+  somebody is on it, and after it no office reaches either committee. A title held by the office itself could not be moved so: the
+  installer calls it a conflict, and `title transfer` refuses a path that is no zone.

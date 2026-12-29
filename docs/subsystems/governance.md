@@ -661,10 +661,8 @@ are gone:
   the Clerk reviews applications (`hiring: reviewed`), and while the
   Clerk's seat is vacant the Prime Minister carries its duties — the
   authority's chain, not a founder rule.
-- **Pantera's Box Studios** is headed by its owner, a person:
-  `{kind: account, twitch: Bobalu_Smallberries}` — the Compact character of
-  the account that login links, whichever login it signs in with
-  (employment.md § the appointing authority).
+- **Pantera's Box Studios** is headed by a committee, the group that holds title
+  to its row (employment.md § the appointing authority).
 
 The **Clerk of the Courts** (constitution V.5) is the courts' officer: it
 keeps the record and attests, and decides nothing. Its branch is

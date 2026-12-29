@@ -33,6 +33,7 @@ Bible in the drawer. It is not the lounge's: everything is at `/religion/jerueli
 
 | where | what |
 |---|---|
+| `content/religion/jeruelism.yaml` | the Jeruelites, who keep the book, and their one seat, the scribe |
 | `content/religion/jeruelism/texts/jeruel.yaml` | the book's head: every book and chapter in order, and which are written, described or missing |
 | `content/religion/jeruelism/texts/jeruel/<book>/<chapter>.yaml` | the words of a written chapter, one verse to a line |
 | `content/religion/jeruelism/thing/jeruel.yaml` | the paper copy on the bookshelf |
@@ -55,5 +56,8 @@ each written chapter with
 [scripture-slate](../../../docs/slates/society/scripture-slate.md), and with a
 digest that stands when the slate has been put away.
 
-The pen is `/compact/executive/organization/jeruelism`'s: the Prime Minister
-writes, and hands the book on with `house appoint <who> to scribe at` that path.
+The pen is the Jeruelites', the organization at `/religion/jeruelism`. Its
+committee writes, and hands the book on with `house appoint <who> to scribe at
+/religion/jeruelism`. The committee is the group `/religion/jeruelism/groups/committee`,
+empty as shipped; the lounge team holds its roll and adds its first member
+(`group add`), and then the committee is given its own (`pack.yaml`).

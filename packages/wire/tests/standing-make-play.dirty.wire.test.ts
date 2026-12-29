@@ -102,7 +102,7 @@ const POST = '/world/saxonberg/post/place/post';
 const WATCH_HOUSE = '/world/saxonberg/watch-house/place/watch-house';
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const CONSTABULARY = '/compact/executive/organization/constabulary';
-/** The owner's Twitch login (the studio's), so the one list holds Twitch beside GitLab. */
+/** The founder's Twitch login, so the one list holds Twitch beside GitLab. */
 const OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The git author email of the lounge's rows (`git log --format=%ae`). */
 const OWNER_GIT_EMAIL = 'bobalu@panterasbox.com';

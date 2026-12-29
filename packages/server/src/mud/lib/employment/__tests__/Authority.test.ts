@@ -230,12 +230,8 @@ describe('Authority.fromData', () => {
       parcel: '/p',
     });
     // A person by a linked login (archive D52).
-    expect(Authority.fromData({ kind: 'account', twitch: 'Bobalu_Smallberries' })).toEqual({
-      kind: 'account',
-      twitch: 'Bobalu_Smallberries',
-    });
-    expect(Authority.fromData({ kind: 'account' })).toBeNull();
-    expect(Authority.fromData({ kind: 'account', twitch: ' ' })).toBeNull();
+    // ⛔ Nobody is an authority by a login.
+    expect(Authority.fromData({ kind: 'account', twitch: 'somebody' })).toBeNull();
     // ⛔ No `founder` kind (hiring review, 2026-12-02): an organization run
     // before anyone can take it names a caretaker OFFICE (a vacant executive
     // seat, whose duties are the Prime Minister's).
@@ -296,23 +292,6 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
     await expect(
       EmploymentApi.holdsAuthority(tolla as unknown as Stuff, ref),
     ).resolves.toBe(false);
-  });
-
-  it('account — the Compact character of the account the login names, and nobody else', async () => {
-    seedGoogleUser('bob-first', 'bob@example.com');
-    seedGoogleUser('carol', 'carol@example.com');
-    const bob = makeAvatar('bob-first');
-    const carol = makeAvatar('carol');
-    const ref: PrincipalRef = { kind: 'account', google: 'bob@example.com' };
-    await expect(EmploymentApi.holdsAuthority(bob, ref)).resolves.toBe(true);
-    await expect(EmploymentApi.holdsAuthority(carol, ref)).resolves.toBe(false);
-    // A login nobody has linked holds nothing.
-    await expect(
-      EmploymentApi.holdsAuthority(bob, { kind: 'account', twitch: 'nobody_here' }),
-    ).resolves.toBe(false);
-    // ⚠ No Prime Minister override: an account head is the person, not a seat.
-    vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(true);
-    await expect(EmploymentApi.holdsAuthority(carol, ref)).resolves.toBe(false);
   });
 
   it('office — the founder holds it by default; a non-founder does not', async () => {

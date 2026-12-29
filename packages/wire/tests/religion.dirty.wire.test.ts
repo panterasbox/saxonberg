@@ -31,7 +31,7 @@ declareFile({
   packs: ['platform', 'test-fixtures', 'morality-commons', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
   dirtyReason:
     'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
-    'published tide tables; writes a chapter of Jeruel and takes it back, turns the pages of the lounge\'s books and holds that room bright; carries off and tears the testbed ' +
+    'published tide tables; writes a chapter of Jeruel and takes it back, fills and empties its committee, turns the pages of the lounge\'s books and holds that room bright; carries off and tears the testbed ' +
     'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, posts jobs on the testbed\'s board, publishes a faith in the testbed, fills and empties the seat over the kit of tropes and two in ' +
     'the Office of the Prime Minister, edits a situation and puts it back, and restarts the world',
 });
@@ -61,13 +61,13 @@ async function cms(s: Session, route: string, query: Record<string, string>): Pr
 }
 
 /** Save a document as a person does, through the CMS (which keeps the kind already there; a new one's is its folder's). */
-async function save(s: Session, path: string, data: Record<string, unknown>): Promise<{ status: number; text: string }> {
+async function save(s: Session, path: string, data: Record<string, unknown>, backend = 'document'): Promise<{ status: number; text: string }> {
   const { token } = JSON.parse((await cms(s, 'csrf', {})).text) as { token: string };
-  const { version } = JSON.parse((await cms(s, 'stat', { backend: 'document', path })).text) as { version?: string };
+  const { version } = JSON.parse((await cms(s, 'stat', { backend, path })).text) as { version?: string };
   const res = await fetch(`${URL_()}/api/cms/write`, {
     method: 'POST',
     headers: { cookie: s.cookie, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' }),
+    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new' }),
   });
   return { status: res.status, text: await res.text() };
 }
@@ -114,6 +114,10 @@ suite('texts in the store (W1)', () => {
 });
 
 const SHELF_LINE = 'A small bookshelf leans against the wall with two books on it.';
+/** Who heads the faith: nobody, as shipped. */
+const COMMITTEE = '/religion/jeruelism/groups/committee';
+/** Who holds that roll until the committee has somebody: the pack's team. */
+const TEAM = '/world/lounge/groups/lounge';
 /** A page of the Book of Jeruel, headed as the transcript heads it. */
 const jeruel = (part: string, first = ''): RegExp => new RegExp(`^The Book of Jeruel · ${part} · page [\\d,]+ of [\\d,]+ ${first}`);
 
@@ -230,18 +234,21 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     expect(await say(ana, 'read constitution III')).toMatch(/^The Constitution of the Compact · article III · page \d+ of \d+ The Legislature III\.1 /);
   }, 60_000);
 
-  it('20. the Prime Minister writes a described chapter: the phone has it at once and the reader keeps their place; the shelf still describes it', async () => {
+  it('20. a member of the committee writes a described chapter: the phone has it at once and the reader keeps their place; the shelf still describes it', async () => {
     const HEAD = '/religion/jeruelism/texts/jeruel';
     const DESCRIBED = /^The Kings, chapter 1 · page \d+ of [\d,]+ The names of everyone who asked for a king/;
     expect(await say(ana, 'read jeruel kings 1 --phone')).toMatch(DESCRIBED);
     await say(ana, 'read jeruel kings 14 --phone');
+    // ⭐ The committee is empty as shipped: the Prime Minister has no pen over the faith, and puts themselves on it.
     const pm = await Session.open(uniqueHandle('rel-pm9'), { startLocation: LIBRARY, offices: ['prime-minister'] });
     const head = JSON.parse((await cms(pm, 'read', { backend: 'document', path: HEAD })).text) as { body: string };
     const book = JSON.parse(head.body) as { parts: Array<{ id: string; parts?: Array<Record<string, unknown>> }> };
     const written = structuredClone(book);
     written.parts.find((p) => p.id === 'the-kings')!.parts![0] = { id: 1 };
     try {
-      expect((await save(ana, HEAD, written)).status, 'nobody has the pen by default').toBe(403);
+      for (const s of [ana, pm]) expect((await save(s, HEAD, written)).status, 'nobody has the pen by default').toBe(403);
+      // As at launch: onto the team that carries the faith, and from there onto its committee.
+      for (const roll of [TEAM, COMMITTEE]) expect(await say(pm, `group add ${roll} me`), roll).toMatch(/ is now a member of /);
       const words = await save(pm, `${HEAD}/the-kings/1`, { lines: ['Nobody asked for a king.', 'They asked who would mind the road.'] });
       expect(words.status, words.text).toBe(200);
       const said = await save(pm, HEAD, written);
@@ -253,6 +260,7 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     } finally {
       const back = await save(pm, HEAD, book);
       expect(back.status, back.text).toBe(200);
+      for (const roll of [COMMITTEE, TEAM]) await say(pm, `group remove ${roll} ${pm.playerId}`);
       pm.close();
       (await Session.open(uniqueHandle('rel-vacate9'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
     }
@@ -1014,27 +1022,48 @@ suite('the kit and the wiki (W5, W7)', () => {
     }
   }, 300_000);
 
-  it('25b. the same for a faith: the Prime Minister hands on the Book of Jeruel, the new scribe writes in it, and it is taken back', async () => {
-    const FAITH = '/compact/executive/organization/jeruelism';
-    const HEAD = '/religion/jeruelism/texts/jeruel';
+  it('25b. a faith is its committee\'s: a member hands on the Book of Jeruel, the scribe writes in it and nowhere else, a new Prime Minister changes nothing, and it is taken back', async () => {
+    const FAITH = '/religion/jeruelism';
+    const HEAD = `${FAITH}/texts/jeruel`;
     const ana = await Session.open(uniqueHandle('rel-scribe'), { startLocation: LIBRARY });
+    const kay = await Session.open(uniqueHandle('rel-keeper'), { startLocation: LIBRARY });
     const pm = await Session.open(uniqueHandle('rel-pm2'), { startLocation: LIBRARY, offices: ['prime-minister'] });
     const was = JSON.parse((JSON.parse((await cms(pm, 'read', { backend: 'document', path: HEAD })).text) as { body: string }).body) as { subjects: string[] };
     const edited = { ...was, subjects: [...was.subjects, 'chimneys'] };
+    let next: Session | null = null;
     try {
+      expect(await say(kay, `group add ${COMMITTEE} me`), 'a stranger').not.toMatch(/is now a member/);
+      expect(await say(pm, `group add ${TEAM} me`)).toMatch(/ is now a member of /);
+      expect(await say(pm, `group add ${COMMITTEE} ${await idOf(kay)}`)).toMatch(/ is now a member of the Jeruelites' committee\./);
+      // The Prime Minister put her there, and has no pen over the faith.
+      expect(await say(pm, `house appoint ${await idOf(ana)} to scribe at ${FAITH}`)).not.toMatch(/is now scribe/);
+      expect((await save(pm, HEAD, edited)).status, 'the Prime Minister').toBe(403);
       expect((await save(ana, HEAD, edited)).status, 'before').toBe(403);
-      expect(await say(pm, `house appoint ${await idOf(ana)} to scribe at ${FAITH}`)).toMatch(/ is now scribe at the Jeruelites\./);
+      expect(await say(kay, `house appoint ${await idOf(ana)} to scribe at ${FAITH}`)).toMatch(/ is now scribe at the Jeruelites\./);
       const wrote = await save(ana, HEAD, edited);
       expect(wrote.status, wrote.text).toBe(200);
-      expect(await say(ana, 'books find chimneys')).toMatch(/^The Book of Jeruel \(scripture, \d+ pages\)\.$/);
-      // The pen is over the faith's own book, and nobody else's.
+      expect(await say(ana, 'books find chimneys')).toMatch(/^The Book of Jeruel \(scripture, [\d,]+ pages\)\.$/);
+      // The pen is over the faith's own book, and nothing else: not the kit, nor who heads the faith.
       expect((await save(ana, PROMISE, {})).status, 'the kit').toBe(403);
-      expect(await say(pm, `house dismiss ${await idOf(ana)} at ${FAITH}`)).toMatch(/ is off the books/);
+      expect(await say(ana, `group add ${COMMITTEE} me`), 'the scribe').not.toMatch(/is now a member/);
+      const row = await save(ana, FAITH, { class: '/platform/idea/Organization', data: { positions: [] } }, 'content');
+      expect(row.status, row.text).toBe(403);
+      // ⭐ A change of Prime Minister takes nobody off it, and the pen is still hers.
+      pm.close();
+      next = await Session.open(uniqueHandle('rel-pm3'), { startLocation: LIBRARY, offices: ['prime-minister'] });
+      expect((await save(next, HEAD, was)).status, 'the next Prime Minister').toBe(403);
+      expect((await save(kay, HEAD, was)).status, 'the committee').toBe(200);
+      expect(await say(kay, `house dismiss ${await idOf(ana)} at ${FAITH}`)).toMatch(/ is off the books/);
       expect((await save(ana, HEAD, was)).status, 'after').toBe(403);
     } finally {
-      const back = await save(pm, HEAD, was);
+      const back = await save(kay, HEAD, was);
       expect(back.status, back.text).toBe(200);
-      for (const s of [ana, pm]) s.close();
+      const last = await Session.open(uniqueHandle('rel-pm4'), { startLocation: LIBRARY, offices: ['prime-minister'] });
+      await say(last, `group add ${TEAM} me`);
+      await say(last, `group remove ${COMMITTEE} ${kay.playerId}`);
+      for (const who of [pm.playerId, last.playerId]) await say(last, `group remove ${TEAM} ${who}`);
+      last.close();
+      for (const s of [ana, kay, pm, next]) if (s?.isOpen()) s.close();
       (await Session.open(uniqueHandle('rel-vacate2'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
     }
   }, 240_000);

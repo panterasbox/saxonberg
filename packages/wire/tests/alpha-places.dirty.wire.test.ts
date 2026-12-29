@@ -129,7 +129,7 @@ const BAR = '/world/lounge/place/bar';
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const GUILD = '/guild/moderators';
 const CONSTABULARY = '/compact/executive/organization/constabulary';
-/** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
+/** The founder's Twitch login, as this world's configuration names it. */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 
 /**
@@ -283,7 +283,7 @@ async function newcomer(prefix: string): Promise<Session> {
   return s;
 }
 
-/** The founder, re-homed to `place` — the Prime Minister and the studio's owner. */
+/** The founder, re-homed to `place` — the Prime Minister. */
 async function founderAt(place: string, extra: Record<string, unknown> = {}): Promise<Session> {
   return at('founder', place, { linked: { twitch: SHOW_OWNER_TWITCH }, ...extra });
 }

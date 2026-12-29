@@ -26,6 +26,7 @@ const SEEDS = fileURLToPath(new URL('../../../../../content/platform/content/', 
 
 interface Seed {
   class?: string;
+  extends?: string;
   data?: Record<string, unknown>;
 }
 
@@ -91,7 +92,9 @@ describe('the Compact press office', () => {
 
 describe('the Office of the Prime Minister', () => {
   it('⭐ names an OFFICE authority — so staff follows the seat', () => {
-    expect(executive.data?.appointingAuthority).toEqual({
+    // Its kind's to say (`office-led`), which the row extends.
+    expect(executive.extends).toBe('/platform/idea/kind/office-led');
+    expect(read('platform/idea/kind/office-led.yaml').data?.appointingAuthority).toEqual({
       kind: 'office',
       office: 'prime-minister',
     });

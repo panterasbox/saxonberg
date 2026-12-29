@@ -166,17 +166,14 @@ becomes a tagged `PrincipalRef`:
 | `seat` | `GovernmentApi.holdsSeat` | nobody passes |
 | `committee` | `CompactApi.isCommitteeMember` | nobody passes — no office holder sits on every committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
-| `account` | the Compact character of the account a linked login names (`PlayerApi.accountOfLogin`) | nobody passes — it is a person, and no seat stands in |
 | `body-seat` | a body's own seat (`FloorApi.seatHolder` — its election's record; `null` while vacant), `{ body, house, caretaker }` | **its `caretaker`** (required, never itself a body seat) — a guild's charter: the appointing authority carries the duties only until the first election |
 
-⭐ **A person by a linked login (`account`)** (archive D52): `{kind:
-account, twitch: <login>}` (or `google: <email>`) names whoever's account
-that login links — accounts link their logins, so any of them finds the
-same person — and resolves to that account's Compact character. The one
-login → account read is `PlayerApi.accountOfLogin`, shared with the Prime
-Minister's seat by rule (D53). ⚠ Name a public handle in content, never an
-email: the repo is public. Pantera's Box Studios is headed this
-way.
+⛔ **No authority names a person by a login** (the owner, 2026-12-29: *"everything else should always be bound to offices and
+committees never usernames"*). The `account` kind is deleted. A private organization with a head names a **committee**: the group that
+holds title to a path, `{kind: committee, parcel: <path>}`, and whoever is on that group's roll is on it, whoever the Prime
+Minister is. Shipped empty, a committee admits nobody; whoever holds the pen at the group's path adds the first member with `group add`
+([grouping.md](./grouping.md)). Pantera's Box Studios and the Jeruelites are headed this way. The one login read that remains,
+`PlayerApi.accountOfLogin`, is the founder's: the Prime Minister's seat by rule (D53).
 
 ⭐ **A body's own seat (`body-seat`)** (bodies W10, D150; the owner's
 G-B3: *the elected Guild Master takes over admissions*): `{ kind:

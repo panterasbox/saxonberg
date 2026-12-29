@@ -14,6 +14,9 @@ import { parse as parseYaml } from 'yaml';
 import { Position } from '@saxonberg/server/mud/lib/employment/Position';
 import { Ad } from '@saxonberg/server/mud/lib/employment/Ad';
 
+const STUDIO = '/world/saxonberg/studio/idea/panteras-box-studios';
+const STUDIO_COMMITTEE = '/world/saxonberg/studio/groups/committee';
+
 describe('the shipped rows — the guild, its ad, and the seats that hire its members (D3, D10; standing D41, D42)', () => {
   const contentRoot = new URL('../../../', import.meta.url);
   const yamlAt = (rel: string): Record<string, unknown> =>
@@ -54,13 +57,16 @@ describe('the shipped rows — the guild, its ad, and the seats that hire its me
     ]);
   });
 
-  it("⭐ Pantera's Box Studios (alpha-places D23; standing D42): the show's company, headed by Bobalu Smallberries' account, operating the set and the green room — and holding NO seats: the stream is the constables'", () => {
+  it("⭐ Pantera's Box Studios (alpha-places D23; standing D42): the show's company, headed by its committee, operating the set and the green room — and holding NO seats: the stream is the constables'", () => {
     const row = yamlAt('saxonberg/content/world/saxonberg/studio/idea/panteras-box-studios.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
     expect(data.name).toBe("Pantera's Box Studios");
-    // Headed by its owner, a person named by his public Twitch login (archive D52).
-    expect(data.appointingAuthority).toEqual({ kind: 'account', twitch: 'Bobalu_Smallberries' });
+    // Headed by whoever holds title to its own row, a group: never a person.
+    expect(data.appointingAuthority).toEqual({ kind: 'committee', parcel: STUDIO });
+    const { requires } = yamlAt('saxonberg/pack.yaml') as { requires: { title: Array<{ extent: string; holder: unknown }>; groups: Array<{ path: string; members?: unknown }> } };
+    expect(requires.title.find((t) => t.extent === STUDIO)?.holder).toEqual({ group: STUDIO_COMMITTEE });
+    expect(requires.groups.find((g) => g.path === STUDIO_COMMITTEE)).not.toHaveProperty('members');
     expect(data.realm ?? 'ooc').toBe('ooc');
     expect(data.operatingLocations).toEqual(['/world/saxonberg/studio/place/set', '/world/saxonberg/studio/place/green-room']);
     expect(data.banksAt).toBe('goodkin');

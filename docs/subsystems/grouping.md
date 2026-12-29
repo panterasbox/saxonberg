@@ -258,6 +258,14 @@ path; `Contacts.refreshGroups` asks `GroupApi.groupsOf` with every character
 of the account (`getUser().playerIds`), so either character holds the group
 resident. Renown's group scope reads those resident groups in memory.
 
+⭐ **A committee is a group that holds title** (`{kind: committee, parcel: <path>}`, [employment.md](./employment.md)), and is only
+as independent as the pen over its roll. Whoever holds that pen adds and removes members for ever, so a committee nobody should be
+able to pack holds its OWN roll: a pack's `holder: { group: <the group itself> }`. ⛔ Never while it is empty, for then nobody can join it.
+So a pack ships it held by the pack's team, somebody adds the first member with `group add`, and the pack's `holder:` is then changed to the
+group. The installer moves the title at the next install because the holder it replaces is a group that had it by a grant; a title the
+**Prime Minister's office** holds never moves that way (`ParcelRegistry.cameFromAPack`), and `title transfer` refuses it too, since a
+group's path is no zone. So never ship such a roll held by an office.
+
 ⭐⭐ **P29 — what the pen must not reach.** A group is now a document anyone
 with the pen authors, so what was the Compact's is fenced at the act:
 
