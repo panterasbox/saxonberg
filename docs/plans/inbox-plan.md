@@ -35,6 +35,13 @@ the phone's list, feeds and the session log — set with one verb and told on on
 12. **A word left out gets a usage line**: `notify level` says *Level of what? notify level <name> toast|line|quiet*, `notify forward`
     says *Forward what? notify forward <app or feed> on|off*. A name with no level keeps *Pick toast, line or quiet.* where it fits.
 
+13. **A `dm` reaches a contact who is signed out** (2026-12-28). Anyone in your contacts, signed in or not; it waits unread
+    in their `messages`. A block still holds. Somebody signed out who is not a contact is not found, as today.
+14. **A private guild's bill, the words:** "Your bill 7 was seconded." / "Your bill 7 was carried." / "Your bill 7 was
+    vetoed."
+15. **A lapsed run says one line, present or not:** "The run for Dave lapsed; the escrow went back to them. No harm done."
+16. **A house split evenly, so nobody has control:** an unpaid wage is told to every owner tied for the largest share.
+
 Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 

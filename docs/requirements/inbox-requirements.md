@@ -379,6 +379,8 @@ channel. Notifications make no sound in the room; only an alarm rings, as now.
 - A private guild's bill: its author is told its number and what happened to it, even away or no longer a member (owner,
   2026-12-28).
 - An unpaid wage at a house with no single proprietor is told to whoever runs the house (owner, 2026-12-28).
+- A house split evenly, so nobody has control: every owner tied for the largest share is told (owner, 2026-12-28).
+- A `dm` reaches anyone in your contacts, signed in or not; it waits unread in their `messages` (owner, 2026-12-28).
 - `verdicts` and `floor-results` are read-only when they ship. Every other channel stays open.
 
 ### Costs and who may
