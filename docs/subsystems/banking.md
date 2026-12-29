@@ -401,7 +401,12 @@ A price shown must be the amount that will be taken, so three reads answer
   its gate and its ticket window all ask it
   ([fasttravel.md](./fasttravel.md)).
 - **`canSettle(amount, reader?)`** stays synchronous for its callers and
-  composes the same primitives, so the two differ only on a frozen holder.
+  composes the same primitives, so the two differ only on a frozen holder and
+  a house's card in the wrong hand. A person's card in another's hand answers
+  no. **`settleRefusal(amount, reader?)`** says why the answer was no: *that
+  card doesn't draw on an account you can spend from*, whatever is behind it
+  (*short* of one card and not of another would tell a finder what its owner
+  has), else short of coin.
   `reader` is the terminal the credential would be shown to, as on a
   `Charge` — a carrier that shows the line to one kind of reader (the
   travel card) counts only there.

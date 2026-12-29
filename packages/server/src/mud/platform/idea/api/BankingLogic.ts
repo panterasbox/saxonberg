@@ -1670,7 +1670,8 @@ function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCreden
   });
   const who = actor.getIdentityPath();
   const own = who ? cards.find((c) => [...c.getLinkedAccounts()].some((id) => partyOf(id) === who)) : undefined;
-  return own ?? cards[0] ?? null;
+  // Else one that draws on something, whoever's: it is what they would show.
+  return own ?? cards.find((c) => c.getActiveAccount() !== null) ?? cards[0] ?? null;
 }
 
 /**
@@ -1771,14 +1772,14 @@ function credentialLegClears(cred: PaymentCredential, account: string, amount: M
  * before it is performed (repair P1). Read-only. `reader` is the terminal
  * the credential is shown to, as on a `Charge`. ⚠ Synchronous, so it does
  * not ask whether the account's holder is frozen — {@link quoteSettleImpl}
- * does.
+ * does, nor whether a house's card is in the hand of somebody who buys for it.
  */
 function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
   if (!payer) return false;
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
-  if (cred && account && credentialLegClears(cred, account, amount)) return true;
+  if (cred && account && !isAnotherPersons(payer, account) && credentialLegClears(cred, account, amount)) return true;
   return cashLegTotal(payer, amount) !== null;
 }
 
@@ -1870,10 +1871,11 @@ async function settleLegs(
   // posts — the credential when it would clear, else coin. A chosen leg that
   // refuses or throws is never followed by the other: a card posting that
   // threw after it posted must not be paid a second time in coin. With
-  // neither clearing, the cash leg words the refusal (short of coin).
+  // neither clearing, the refusal says which it was: not their card, or short of coin.
   if (method.kind === "any") {
     const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
-    return settleLegs(payer, charge, { kind: by ?? "cash" }, tax);
+    if (by === null) throw await settleRefusalFor(payer, charge.amount, charge.reader ?? null);
+    return settleLegs(payer, charge, { kind: by }, tax);
   }
   // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
   // payee's account, read before any coin is taken. A coin handover to a
@@ -2292,6 +2294,26 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     return "the house is closed — its keeper is away";
   }
   return null;
+}
+
+/** Whether `accountId` is a person's, and not `payer`'s (R28). A house's is {@link cardDeclines}' to judge. */
+function isAnotherPersons(payer: Stuff, accountId: string): boolean {
+  const owner = partyOf(accountId);
+  if (!owner || owner === payer.getIdentityPath()) return false;
+  const live = StuffApi.findByTemplatePath(owner);
+  return !(live && MixinApi.isBusiness(live));
+}
+
+/**
+ * ⭐ Why `payer`, who can clear `amount` by no leg, is refused, in one row's words:
+ * the card they show is somebody else's, else they are short of coin. ⛔ A card that
+ * is not theirs is said to be so whatever is behind it: *short* of one and not of
+ * another would tell a finder what its owner has.
+ */
+async function settleRefusalFor(payer: Stuff, amount: Money, reader: Stuff | null): Promise<Refusal> {
+  if (!MixinApi.isContainer(payer)) return new Refusal("cannot-hold-coin");
+  const account = reachableCredential(payer, reader)?.getActiveAccount() ?? null;
+  return account && (await cardDeclines(payer, account)) ? new Refusal("house-card-declined") : shortOfCoin(payer, amount);
 }
 
 /**
@@ -3997,6 +4019,14 @@ export class BankingLogic extends ApiLogic {
   @CallSecurity(BankingApiCallers)
   public canSettle(amount: Money, reader: Stuff | null = null): boolean {
     return canSettleImpl(amount, reader);
+  }
+
+  /** See {@link BankingApi.settleRefusal}. */
+  @CallSecurity(BankingApiCallers)
+  public async settleRefusal(amount: Money, reader: Stuff | null = null): Promise<Refusal> {
+    const payer = ExecutionContextApi.getActor() as Stuff | null;
+    if (!payer) throw new Error("BankingLogic.settleRefusal: nobody is acting");
+    return settleRefusalFor(payer, amount, reader);
   }
 
   /** See {@link BankingApi.quoteSettle}. */

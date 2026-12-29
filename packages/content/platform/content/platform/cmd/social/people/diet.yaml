@@ -31,8 +31,7 @@ subcommands:
     help: |
       Name a kind of food (**meat**, **fish**, **milk**, **eggs**, **nuts**,
       **wheat**, **alcohol**) or any one ingredient, or several with commas or
-      *and* between; quote a name with a space in it. A word that is no food, and
-      none of them is added.
+      *and* between; quote a name with a space in it.
     examples:
       - cmd: diet add meat
         note: Anyone with you can see that

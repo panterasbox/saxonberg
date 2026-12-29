@@ -253,7 +253,7 @@ You eat meat again.
 | not in the room | *Iffy isn't here.* |
 | already declared | *You've already said so.* |
 | wasn't declared | *You never said you didn't eat meat.* |
-| an unknown word | *There's no food called "florb".* |
+| an unknown word | taken like any other (R32) |
 
 You may name a kind (*meat, fish, milk, eggs, nuts, wheat, alcohol*) or any one ingredient. Eating it anyway says nothing.
 
@@ -539,6 +539,9 @@ and whether it is hot, in words.
   the bar.*
 - **R30 · Hunger and thirst kill as slowly as they were designed to** (owner, 2026-12-28): twenty-one game days without food, sixty-one game hours without water. The condition still worsens hour by hour.
 - **R31 · The staff's pie** (owner, 2026-12-28): Stew leaves one on the kitchen counter once a game day, whoever is in the lounge, free to the house's own. If the last is still good he bakes no second; a lounge room comes first. Nothing new is said.
+- **R32 · Any word is a food you may say you don't eat** (owner, 2026-12-28): `diet add carrot` is taken whether or not the game has met a carrot, and *There's no food called …* is gone.
+- **R33 · A card that is not yours says so** (owner, 2026-12-28): *That card doesn't draw on an account you can spend from.*, whatever is behind it, and before anything is made.
+- **R34 · The kitchen's bin** (owner, 2026-12-28): *You throw a loaf of bread in the bin.*, and no word of a field. A yard's midden keeps its own line.
 
 ## Lens pass
 

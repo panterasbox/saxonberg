@@ -17,6 +17,7 @@ import type Material from '../../lib/material/Material';
 import type { CommandContributions } from '../../api/command';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
+import { Mml } from '../../api/mml';
 import { Quantity } from '../../lib/quantity';
 import { MaterialApi } from '../../api/material';
 import { BulkableApi } from '../../api/bulk';
@@ -123,6 +124,15 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
   /** @hook What goes on the heap: what is refuse already, and a pot's urine. */
   protected heaps(m: Material, how: 'poured' | 'thrown'): boolean {
     return m.hasTag('refuse') || m.hasTag('compost') || (how === 'poured' && m.hasTag('urine'));
+  }
+
+  /** @hook What throwing `name` on it is, to whoever threw it and to whoever saw `who` do it. */
+  public thrownLines(name: string, who: Stuff): { self: Mml; peers: Mml } {
+    const it = Mml.thing(this as unknown as Stuff);
+    return {
+      self: Mml.compose`You throw ${name} on ${it}. It will rot down for the field.`,
+      peers: Mml.compose`${Mml.actor(who)} throws a heap on ${it}.`,
+    };
   }
 
   /** Throw `item` on: refuse only, while there is room; the item is gone. */

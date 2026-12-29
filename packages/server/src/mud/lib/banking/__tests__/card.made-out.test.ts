@@ -16,6 +16,7 @@ import PaymentCard from "../../../platform/thing/PaymentCard";
 import { NPC } from "../../npc/NPC";
 import { Template } from "../../stuff/Template";
 import Good from "../../stuff/Good";
+import Menu from "../../commerce/Menu";
 import { ContainerMixin } from "../../spatial/Container";
 import type { Stuff } from "../../stuff/Stuff";
 import { asSystem, makeStuff, makeStuffAtPath, withRootContext } from "../../security/__tests__/test-setup";
@@ -26,6 +27,12 @@ import { installBankingHarness, teardownBankingHarness } from "./banking-test-ha
 
 const TILL = "till-acct";
 class Satchel extends ContainerMixin(Good) {}
+/** Whoever asks why a customer cannot pay is a board with prices on it, and nobody else. */
+class Board extends Menu {
+  public async why(n: number): Promise<unknown> {
+    return BankingApi.settleRefusal(zm(n));
+  }
+}
 
 function person(name: string): NPC {
   const p = makeStuffAtPath(() => new NPC(), `/world/_test/agent/${name}`) as NPC;
@@ -86,6 +93,23 @@ describe("a card made out to one person", () => {
     await expect(pay(finder)).rejects.toThrow(/house-card-declined/);
     expect(await as(finder, () => BankingApi.quoteSettle(finder, zm(10)))).toBeNull();
     expect(money(account)).toBe(50);
+  });
+
+  it("⭐ is refused as what it is, whatever is behind it, and before anything is made", async () => {
+    const { card, account } = await born("tolla");
+    await BankingApi.mint(account, zm(50));
+    const thief = person("thief");
+    ContainmentApi.move(card, thief);
+    const board = makeStuff(() => new Board());
+    // Less than is behind it or more: one answer, so nobody reads a purse by asking prices.
+    for (const n of [10, 5000]) {
+      expect(await as(thief, async () => BankingApi.canSettle(zm(n)))).toBe(false);
+      expect(await as(thief, () => board.why(n))).toMatchObject({ reason: "house-card-declined" });
+      await expect(as(thief, () => BankingApi.settle(charge(n), { kind: "any" }))).rejects.toThrow(/house-card-declined/);
+    }
+    const broke = person("broke");
+    expect(await as(broke, () => board.why(3))).toMatchObject({ reason: "insufficient-coin", facts: { have: "⊙0.00" } });
+    await expect(as(broke, async () => BankingApi.settleRefusal(zm(3)))).rejects.toThrow(/settleRefusal/);
   });
 
   it("put in a bag, and lent and handed back, it is still hers and nobody else's", async () => {

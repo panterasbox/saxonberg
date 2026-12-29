@@ -50,6 +50,16 @@ describe('a bin for scraps', () => {
     expect(bin.getBulkAmount('interior').rawValue()).toBeCloseTo(1.2, 6);
   });
 
+  it('⭐ says so as a bin does; the yard keeps its own words', () => {
+    const who = makeStuff(() => new Good());
+    const words = (m: { toString(): string }): string => m.toString().replace(/<[^>]+>/g, '');
+    const bin = makeStuff(() => new KitchenBin());
+    bin.setShortDescription('bin');
+    expect(words(bin.thrownLines('a loaf of bread', who).self)).toBe('You throw a loaf of bread in the bin.');
+    expect(words(bin.thrownLines('a loaf of bread', who).peers)).toMatch(/ throws a loaf of bread in the bin\.$/);
+    expect(words(makeStuff(() => new Midden()).thrownLines('sweepings', who).self)).toMatch(/It will rot down for the field\.$/);
+  });
+
   it('is not where the crockery goes', async () => {
     const bin = makeStuff(() => new KitchenBin());
     const jug = makeStuff(() => new Good());

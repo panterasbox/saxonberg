@@ -150,8 +150,6 @@ describe('the lines', () => {
     expect(await add('meat')).toBe("You've already said so.");
     expect(await remove('meat')).toBe('You eat meat again.');
     expect(await remove('meat')).toBe("You never said you didn't eat meat.");
-    expect(await add('florb')).toBe('There\'s no food called "florb".');
-    expect(await add('iron')).toBe('There\'s no food called "iron".');
   });
 
   it('⭐⭐ several at once (R24): commas, *and*, or both', async () => {
@@ -159,12 +157,10 @@ describe('the lines', () => {
     // One said already is no matter while another is new; all of them is the shipped line.
     expect(await add('meat and nuts')).toBe("You don't eat meat or nuts. Anyone with you can see that.");
     expect(await add('meat and milk')).toBe("You've already said so.");
-    expect(await add('fish, florb and wheat')).toBe('There\'s no food called "florb".');
     expect(me.declines).toEqual(['meat', 'milk', 'eggs', 'nuts']);
     expect(await remove('meat, fish and nuts')).toBe('You eat meat and nuts again.');
     expect(await add('"hard cheese", olives')).toBe("You don't eat hard cheese or olives. Anyone with you can see that.");
     expect(await remove('olives and "hard cheese"')).toBe('You eat olives and hard cheese again.');
-    expect(await remove('milk and florb')).toBe('There\'s no food called "florb".');
     expect(await remove('fish and wheat')).toBe("You never said you didn't eat fish.");
     expect(me.declines).toEqual(['milk', 'eggs']);
   });
@@ -188,11 +184,11 @@ describe('the lines', () => {
     expect(await remove('olives')).toBe('You eat olives again.');
   });
 
-  it('⭐ a word is known by what is in memory, and the store is never asked', async () => {
-    expect(await add('"brined cucumbers"')).toBe("You don't eat brined cucumbers. Anyone with you can see that.");
-    expect(await add('"iron bar"')).toBe('There\'s no food called "iron bar".');
-    // A tag is no food's name, though a dish is read by it once it is said.
-    expect(await add('raw')).toBe('There\'s no food called "raw".');
+  it('⭐ any word is taken (the owner, 2026-12-28), and nothing is looked up for it', async () => {
+    expect(await add('carrot')).toBe("You don't eat carrot. Anyone with you can see that.");
+    expect(await add('florb and "brined cucumbers"')).toBe("You don't eat florb or brined cucumbers. Anyone with you can see that.");
+    expect(await remove('florb')).toBe('You eat florb again.');
+    expect(await remove('florb')).toBe("You never said you didn't eat florb.");
     expect(searched.mock.calls).toEqual([]);
   });
 

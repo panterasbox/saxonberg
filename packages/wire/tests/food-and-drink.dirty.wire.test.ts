@@ -475,7 +475,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const refused = await getting(finder, 'order pint');
     check(refused.r.status).toBe(B2 ? 'never' : 'declined');
     expect(refused.id, refused.text).toBe('');
-    says(refused.text, "That's ⊙3.00 — you have ⊙0.00.");
+    says(refused.text, "That card doesn't draw on an account you can spend from.");
     // …and there was money on it: whose it is buys another.
     expectOk((await say(s, 'order pint')).r);
     await leaves(s, finder);
@@ -1476,7 +1476,9 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     says((await say(s, 'diet add milk')).text, "You don't eat milk. Anyone with you can see that.");
     says((await say(s, 'diet')).text, "You don't eat meat or milk.");
     says((await say(s, 'diet remove fish')).text, "You never said you didn't eat fish.");
-    says((await say(s, 'diet add florb')).text, 'There\'s no food called "florb".');
+    // Any word is taken, whether or not the game has met it.
+    says((await say(s, 'diet add carrot')).text, "You don't eat carrot. Anyone with you can see that.");
+    says((await say(s, 'diet remove carrot')).text, 'You eat carrot again.');
     says((await say(s, 'diet remove milk')).text, 'You eat milk again.');
     const asked = await seen(s, other, `diet #${me}`);
     says(asked.text, "{who} doesn't eat meat.");
@@ -1623,6 +1625,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const crust = await hand(s, `${BAKE}lean-loaf`);
     const binned = await say(s, `dispose #${crust} in bin`);
     check(binned.r.status).toBe(B2 ? 'never' : 'ok');
+    check(binned.text).toMatch(B2 ? /never/ : /You throw .+ in the bin\./);
+    never(binned.text, /rot down/i, 'It will rot down for the field.');
     expect(await carried(s)).not.toContain(crust);
     const door = await say(s, 'open "back door"');
     expect(door.r.status).not.toBe('ok');

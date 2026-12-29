@@ -178,8 +178,8 @@ or a row states. It blocks no mouth and eating the thing says nothing. An animal
 
 - **A word** is one of seven kinds, each a set of material tags (meat · fish · milk · eggs · nuts · wheat · alcohol), or a food by its
   name, the last word of that, a keyword its row files it under as a tag (*olives*, *cheese*, *pork*), or what a recipe asks for it as
-  (*fruit*). ⛔ The word is kept as typed and compared with a dish's parts when a dish is read; nothing searches the store for it. It is
-  taken when a recipe for food asks for it or a food already in memory goes by it, so one nobody has met is *no food called that*. A kind is true of a dish by what
+  (*fruit*). ⛔ The word is kept as typed and compared with a dish's parts when a dish is read; nothing looks it up, so
+  any word is taken (R32). A kind is true of a dish by what
   went into it (`Palate.partsOf`): lard is meat, a rice loaf is not wheat, a loaf nobody recorded is.
 - ⛔ **Who may read it**: `declaredTo(asker)` answers the declarer, or a person in the same place asking for themself, and throws for
   anybody else, never an empty answer. The road to it is the asker's own `dietOf(person)`, which only the one acting may call; so are

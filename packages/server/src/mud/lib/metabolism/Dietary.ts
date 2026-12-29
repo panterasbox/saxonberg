@@ -20,8 +20,8 @@
  *
  * One of seven kinds, each a set of material tags, or a food by its name, the
  * last word of it (*olives*, *hard cheese*, *cheese*) or what a recipe asks for it as
- * (*fruit*). The word is kept as it was typed, and compared with what is in a dish
- * when somebody reads the dish. A kind is true of a
+ * (*fruit*). ⭐ Any word is taken (the owner, 2026-12-28): it is kept as it was typed,
+ * never looked up, and compared with what is in a dish when somebody reads the dish. A kind is true of a
  * dish by what went INTO it: a stew with a bone in it is meat, a cake of egg
  * and flour is eggs and wheat, and a rice loaf is not wheat.
  */
@@ -38,7 +38,6 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { AccessApi } from '../../api/access';
 import { CraftingApi } from '../../api/crafting';
 import { GrammarApi } from '../../api/grammar';
-import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 
@@ -71,7 +70,7 @@ const MOST_NAMED = 16;
 export type DietAnswer =
   | { ok: true; what: readonly string[] }
   | ActRefusal<'diet-full'>
-  | ActRefusal<'no-such-food' | 'diet-already-said' | 'diet-never-said', { what: string }>;
+  | ActRefusal<'diet-already-said' | 'diet-never-said', { what: string }>;
 
 /** What somebody has said, or that they are not here to be asked. `null` for nothing said. */
 export type DietReading =
@@ -81,8 +80,7 @@ export type DietReading =
 export interface Dietary {
   /**
    * ⭐ They don't eat `words`, and say so: one food, or a list of them (`meat, milk
-   * and eggs`). All of them or none, for a word no food answers to; one said
-   * before is no matter when another is new.
+   * and eggs`). One said before is no matter when another is new.
    */
   declare(words: readonly string[]): DietAnswer;
   /** They eat `words` again. */
@@ -173,28 +171,6 @@ function foodsMet(): Material[] {
   return StuffApi.findByPathGlob<Material>('/**/idea/material/**').filter((m) => m instanceof Material && MixinApi.hasEdibility(m));
 }
 
-/** What the recipes for things to eat and drink ask for, as a person says it: *olive oil*. */
-function foodsCookedWith(): string[] {
-  const words = new Set<string>();
-  for (const recipe of CraftingApi.recipes().allRecipes()) {
-    const makes = MaterialApi.materials().peek(recipe.getOutputMaterial());
-    if (recipe.getOutputApplication() === 'tangible' && (makes === null || !MixinApi.hasEdibility(makes))) continue;
-    for (const asked of recipe.getInputSlots().flatMap((slot) => slot.asks)) {
-      if (!asked.startsWith(RECIPE_PREFIX)) words.add(asked.replaceAll('-', ' '));
-    }
-  }
-  return [...words];
-}
-
-/**
- * ⭐ Whether anything in the game's own memory says `word` is a food. ⛔ It loads
- * nothing and searches no store (the owner, 2026-12-28), so a food no recipe asks for
- * and nobody has met since the server started is not known here.
- */
-function isKnownFood(word: string): boolean {
-  return foodsMet().some((m) => isCalled(m, word)) || foodsCookedWith().some((known) => isSameWord(word, known));
-}
-
 export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Base: TBase) {
   class DietaryMixin extends Base implements Dietary {
     static _mixinName = 'DietaryMixin';
@@ -221,9 +197,8 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
     public declare(words: readonly string[]): DietAnswer {
       AccessApi.requireActor(this as unknown as Stuff);
       const said = this.saidAsList(words);
-      if (!said.ok) return said;
-      const what = said.foods.map((f) => f.what);
-      const fresh = said.foods.filter((f) => f.at === null).map((f) => f.what);
+      const what = said.map((f) => f.what);
+      const fresh = said.filter((f) => f.at === null).map((f) => f.what);
       if (fresh.length === 0) return { ok: false, reason: 'diet-already-said', facts: { what: what[0]! } };
       if (this.declines.length + fresh.length > MOST_NAMED) return { ok: false, reason: 'diet-full' };
       this.declines = [...this.declines, ...fresh];
@@ -233,31 +208,28 @@ export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Bas
     public withdraw(words: readonly string[]): DietAnswer {
       AccessApi.requireActor(this as unknown as Stuff);
       const said = this.saidAsList(words);
-      if (!said.ok) return said;
-      const held = said.foods.filter((f) => f.at !== null);
-      if (held.length === 0) return { ok: false, reason: 'diet-never-said', facts: { what: said.foods[0]!.what } };
+      const held = said.filter((f) => f.at !== null);
+      if (held.length === 0) return { ok: false, reason: 'diet-never-said', facts: { what: said[0]!.what } };
       this.declines = this.declines.filter((_, i) => !held.some((f) => f.at === i));
       return { ok: true, what: held.map((f) => f.what) };
     }
 
-    /** Each food they named, once, however many ways they named it; or the first word that is none. */
-    private saidAsList(words: readonly string[]): { ok: true; foods: SaidFood[] } | (DietAnswer & { ok: false }) {
+    /** Each food they named, once, however many ways they named it. */
+    private saidAsList(words: readonly string[]): SaidFood[] {
       const foods: SaidFood[] = [];
       for (const word of words) {
         const said = this.saidAs(word);
-        if (!said.ok) return said;
         if (!foods.some((f) => isSameWord(f.what, said.what))) foods.push(said);
       }
-      return foods.length > 0 ? { ok: true, foods } : { ok: false, reason: 'no-such-food', facts: { what: words.join(', ') } };
+      return foods;
     }
 
     /** What a word is kept as, and where in the list the same food already stands: *an olive* is *olives*. */
-    private saidAs(word: string): ({ ok: true } & SaidFood) | (DietAnswer & { ok: false }) {
+    private saidAs(word: string): SaidFood {
       const typed = GrammarApi.withoutArticle(word.trim()).toLowerCase();
       const kind = kindOf(typed);
       const at = this.declines.findIndex((d) => (kind === null ? isSameWord(typed, d) : d === kind));
-      if (kind === null && at < 0 && !isKnownFood(typed)) return { ok: false, reason: 'no-such-food', facts: { what: typed } };
-      return { ok: true, what: kind ?? typed, at: at < 0 ? null : at };
+      return { what: kind ?? typed, at: at < 0 ? null : at };
     }
 
     @CallSecurity(SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, InTheRoom))

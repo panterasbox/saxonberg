@@ -2829,6 +2829,9 @@ Rulings 3 to 5 left the flavor census as it was: before and after are byte-ident
     lounge is cleared. ⚠ When he last left one is runtime: after a restart he bakes again. ⭐ The world found that a pie set down in the room it was made in stayed Stew's: its title
     lands a moment after it does, and `Chattel.setOutBy` now waits for that. It adds about 15 to 20 zorkmids of goods a week at Market Street's prices (cheese 4½, tomatoes 2 to 4, flour 1 to 4 by how often a batch of dough turns, olives 3,
     basil 2, oil 1½, garlic, oregano, salt and yeast about 2), read off the recipes and not measured. The par sheet covers it with no line raised: two wheels of cheese are nine pies.
+14. **2026-12-28, three lines** (R32 to R34: *"yes make all three changes"*). `Dietary` takes any word and looks none up (`isKnownFood`, `foodsCookedWith` and the reason row `no-such-food` are gone; this answers ruling 9's question). `BankingApi.settleRefusal`
+    is the one new static: why whoever is acting cannot pay, asked by the menu before it makes a drink and by `settle` itself; it replaces the menu's own copy of the short-of-coin words, and a stranger's card is refused before the bar spends its stock. `Midden.thrownLines`
+    words the throw, and `KitchenBin` answers in its own; its bystander's line follows the same shape (*throws a loaf of bread in the bin*).
 
 ### Lead, before the final drive (2026-12-28)
 
