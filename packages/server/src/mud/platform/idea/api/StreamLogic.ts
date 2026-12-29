@@ -368,7 +368,9 @@ export class StreamLogic extends ApiLogic {
       'twitch',
       channel.key,
       channel.handle,
-      { kind: 'in-game', ref: MessageApi.refOf(speaker) },
+      // The name they are posting under, which the line prints; whose body it is,
+      // nobody who reads a relay is told (sweep-2 D234).
+      { kind: 'in-game', ref: { displayName: speaker.getPresentation() } },
       body,
       true,
       // Twitch's id for the sent line, so its own delete retracts the mirror too.

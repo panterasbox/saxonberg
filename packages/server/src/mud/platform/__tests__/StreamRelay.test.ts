@@ -217,6 +217,19 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
     expect(emitted).toEqual([expect.objectContaining({ speaker: { kind: 'external', ...chatter } })]);
   });
 
+  it('⭐ a line posted from here prints its author\'s name and carries no body id, to a reader, the ring or the overlay (sweep-2 D234)', () => {
+    relay.addTuned('p1', 'twitch', 'b1', 'twitchdev');
+    const heard: MessageFrame[] = [];
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(avatar((f) => heard.push(f)));
+    const emitted = vi.spyOn(EventApi, 'emit').mockImplementation(() => undefined as never);
+    relay.deliver('twitch', 'b1', 'twitchdev', { kind: 'in-game', ref: { displayName: 'Alice' } }, 'hello', true);
+    for (const said of [heard[0]!.payload, relay.historyFor('twitch', 'b1')[0]!.payload, emitted.mock.calls[0]![1]]) {
+      expect(said).toMatchObject({ speaker: { kind: 'in-game', ref: { displayName: 'Alice' } } });
+      expect(JSON.stringify(said)).not.toContain('stuffId');
+    }
+    expect(heard[0]!.body).toContain('Alice: hello');
+  });
+
   it('a youtube deliver rides the speech.relay topic', () => {
     relay.addTuned('p1', 'youtube', 'lc1', 'mkbhd');
     const frames: MessageFrame[] = [];

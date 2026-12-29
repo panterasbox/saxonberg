@@ -233,7 +233,7 @@ export interface CrawlNextMessage {
 export type ChatService = 'twitch' | 'youtube' | 'kick';
 
 export type RelaySpeaker =
-  | { kind: 'in-game'; ref: { stuffId: string; displayName?: string } }
+  | { kind: 'in-game'; ref: { displayName?: string } }
   | { kind: 'external'; service: ChatService; externalName: string }
   | {
       kind: 'external-linked';

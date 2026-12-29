@@ -7717,7 +7717,8 @@ export const KICK_SCOPE_CHANNEL_READ = 'channel:read';
 /**
  * The speaker on a relay frame. Honest-to-origin: an external line carries an
  * `external` (or `external-linked`) speaker; an outbound mirror of a local
- * player's post carries `in-game`. `external-linked` carries BOTH the
+ * player's post carries `in-game`: the name the line prints, and no body id.
+ * `external-linked` carries BOTH the
  * external handle and a {@link StuffRef} to the linked Avatar, so the client
  * can show the handle by default and reveal the MUD persona on hover. The
  * `service` axis spans the relay transports
@@ -7725,7 +7726,7 @@ export const KICK_SCOPE_CHANNEL_READ = 'channel:read';
  * (no YouTube reverse link).
  */
 export type RelaySpeaker =
-  | { kind: 'in-game'; ref: StuffRef }
+  | { kind: 'in-game'; ref: Pick<StuffRef, 'displayName'> }
   | {
       kind: 'external';
       service: 'twitch' | 'youtube' | 'kick';
