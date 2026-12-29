@@ -2,6 +2,17 @@
 
 MR !936, `.build-phase` = `review`. **Merge order: whichever of sweep-2 (!937) and this build is ready first; neither waits for the other (owner, 2026-12-29).** The second takes 17 conflicted files. The food has moved to its own pack ([food-pack-move.md](./food-pack-move.md), [the list](./food-pack-list.md)); what it still needs is a boot on fresh content, the drive and the walk again. Then one full week in the lounge, then `/finalize`. The owner starts `/finalize` and `/merge`; nobody else does.
 
+## ⭐⭐ Tonight's orders (the owner, 2026-12-29 evening; they are out)
+*"Finish the review changes. When sweep-2 merges, merge master in, fix what breaks, and rerun the tests it touches. Then have a fresh agent audit the branch, and fix what it finds. Stop before /finalize and don't merge. Leave me a short list of what
+changed since I last looked, and any questions with your recommendation."*
+
+1. **Finish the review changes**: the cuisine move's hand items and checks, and `diet` removed (R38; agent running) · rename `species-and-names` to **`species`**: id, package, folder, `/species-and-names/…` documents to `/species/…`, rows keep
+   `/stuff/idea/species` (owner: *"should really just be the species pack now"*) · the live part: a boot after `reset:db`, the drive's steps, rubber's file once whole (steps 4, 12, 23), the walk, one week in the lounge (S1, 7 days).
+2. **When !937 merges**: merge `origin/master` in (17 files were in conflict on 2026-12-29; `build/sweep-2-food` holds build-4's own resolution up to `9371dab711`), fix what breaks, re-run what it touches. Their rename list comes from build-4.
+3. **A fresh agent audits the branch**, read-only, given the code and not our conclusions; fix what it finds.
+4. ⛔ **Stop there.** No `/finalize`, no full suite, no `lint:family`, no merge.
+5. **The note for the owner**: what changed since they last looked (they last saw: `diet` agreed out, the species rename agreed), questions with a recommendation each.
+
 ## The owner's review
 - Done: mixins, food and material classes, crafting code, player commands, MQL, the palates collection, NPC, **all the TypeScript**.
 - Now: the **content** changes. They review from the file list and ask *why is this file changing for a food build, and does the change fit that thing's own design?*
