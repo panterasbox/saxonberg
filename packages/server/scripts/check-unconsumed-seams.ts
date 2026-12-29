@@ -103,7 +103,7 @@ const REPO = join(here, "..", "..", "..");
  * had probed it (`?.()`) through a cast — a place's light became a
  * property of the place, and the street's read was rewritten with it.
  */
-const SEAM_CEILING = 15;
+const SEAM_CEILING = 13;
 
 /**
  * Seams that are deliberately extension-only: shipped for an author or a
