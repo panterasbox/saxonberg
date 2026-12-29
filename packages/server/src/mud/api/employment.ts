@@ -650,10 +650,12 @@ export class EmploymentApi {
    * absence exit: each record flips to `vacated` (terminal, never
    * resurrected by the roster) and the house account leaves the wallet.
    * Run by the estate touch when a member returns from past the short
-   * clock. Returns the organizations vacated.
+   * clock: `awayDays` is how long they were gone, and each house then sends
+   * them word of it. Left out, nobody is told (an account that is closing).
+   * Returns the organizations vacated.
    */
-  public static vacate(actor: Stuff): Promise<string[]> {
-    return logic().vacate(actor);
+  public static vacate(actor: Stuff, awayDays: number | null = null): Promise<string[]> {
+    return logic().vacate(actor, awayDays);
   }
 
   /**

@@ -30,7 +30,6 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { Mixins } from '../../../lib/mixin';
 import type { HostPlacement } from '../../../lib/persistence/PersistenceSlice';
-import { SocialApi } from '../../../api/social';
 import { GrammarApi } from '../../../api/grammar';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -487,17 +486,8 @@ export class PlayerLogic extends ApiLogic {
       }
       const clock = daysDial(AppSettingKeys.employmentAbsenceVacatesAfterDays, 14);
       if (away >= clock) {
-        const vacated = await EmploymentApi.vacate(avatar);
-        // Each house whose seat was vacated sends word of it (Estate Act 0.3).
-        for (const path of vacated) {
-          const org = StuffApi.findByTemplatePath(path);
-          const house = org ? EmploymentApi.organizationLabel(org) : path;
-          await SocialApi.message(identityPath, {
-            who: house,
-            reason: 'estate-seat-vacated',
-            facts: { days: GrammarApi.inWords(Math.floor(away)), house },
-          });
-        }
+        // Each house whose seat it was sends word of it (Estate Act 0.3).
+        const vacated = await EmploymentApi.vacate(avatar, away);
         return { state: away >= daysDial(AppSettingKeys.estateDormantAfterDays, 30) ? 'dormant' : 'active', vacated, reclaimedMinor: 0, escheatedMinor: 0 };
       }
       return none;

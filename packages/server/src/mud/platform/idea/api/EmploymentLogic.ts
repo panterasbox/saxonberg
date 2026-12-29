@@ -1498,10 +1498,11 @@ async function vacateAbsentHoldersImpl(business: BusinessStuff): Promise<string[
   for (const holders of holdersByPositionImpl(business).values()) {
     for (const who of holders) {
       if (!PlayerApi.isAvatarIdentityPath(who) || out.includes(who)) continue;
-      if ((await PlayerApi.absentForDays(who)) < clock) continue;
+      const away = await PlayerApi.absentForDays(who);
+      if (away < clock) continue;
       const live = StuffApi.findByTemplatePath(who);
       if (!live) continue;
-      const vacated = await vacateImpl(live);
+      const vacated = await vacateImpl(live, away);
       if (vacated.length > 0) out.push(who);
     }
   }
@@ -1525,8 +1526,11 @@ function daysDial(key: string, floor: number): number {
  * membership seat (hiring D14): each other non-exited record → `vacated`, a terminal exit the roster never
  * resurrects, and the house account out of the wallet — the same path a
  * quit takes, with nobody choosing it. Returns the organizations vacated.
+ *
+ * ⭐ With `awayDays`, for an absence: each house sends its holder word of it
+ * (Estate Act 0.3), whoever's look at the roster it was that found them gone.
  */
-async function vacateImpl(actor: Stuff): Promise<string[]> {
+async function vacateImpl(actor: Stuff, awayDays: number | null): Promise<string[]> {
   if (!MixinApi.isEmployed(actor)) return [];
   const out: string[] = [];
   for (const record of (actor as EmployedActor).getEmployments()) {
@@ -1545,6 +1549,13 @@ async function vacateImpl(actor: Stuff): Promise<string[]> {
     }
     await endEmploymentImpl(actor, record.organizationPath, 'vacated');
     out.push(record.organizationPath);
+    if (awayDays === null) continue;
+    const house = organization !== null ? EmploymentApi.organizationLabel(organization) : record.organizationPath;
+    await SocialApi.message(actor.getIdentityPath() ?? '', {
+      who: house,
+      reason: 'estate-seat-vacated',
+      facts: { days: GrammarApi.inWords(Math.floor(awayDays)), house },
+    });
   }
   return out;
 }
@@ -4991,8 +5002,8 @@ export class EmploymentLogic extends ApiLogic {
 
   /** See {@link EmploymentApi.vacate}. */
   @CallSecurity(EmploymentApiCallers)
-  public vacate(actor: Stuff): Promise<string[]> {
-    return vacateImpl(actor);
+  public vacate(actor: Stuff, awayDays: number | null): Promise<string[]> {
+    return vacateImpl(actor, awayDays);
   }
 
   /** See {@link EmploymentApi.bringCurrent}. */

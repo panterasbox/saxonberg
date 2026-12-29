@@ -1,13 +1,14 @@
 /**
- * ⭐⭐ **How the game reaches you — the blocking drive** (the inbox build;
- * docs/requirements/inbox-requirements.md § The drive), against the real
- * socket.
+ * ⭐⭐ **How the game reaches you — the blocking drive** (the inbox build),
+ * against the real socket. What it proves is docs/subsystems/social-graph.md
+ * § The inbox and aether-devices.md § The phone's list.
  *
- * Each step below is a requirement step, named by its number.
+ * The numbered steps are the ones the build agreed to prove; a letter after a
+ * number is a check the build added beside it.
  * The browser half of steps 2, 5, 6, 10, 13, 14, 17, 19, 22, 24 and 29 is
  * `e2e/tests/inbox-walk.spec.ts`'s.
  *
- * ⚠ Every checkpoint asserts the SENTENCE, never only "not refused" (B2).
+ * ⚠ Every checkpoint asserts the SENTENCE, never only "not refused".
  *
  * Run: `WIRE_BOOT=1 WIRE_PORT=2033 WIRE_BOOT_TIMEOUT=2400000 npx vitest run
  * tests/inbox.dirty.wire.test.ts`.
@@ -728,6 +729,33 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     // Nobody else hears of it; the hand's own line is the payroll's.
     expect((await run(b, 'messages')).text).not.toMatch(words);
     hand.close();
+  }, 120_000);
+
+  it('6c · [staged] a long absence loses a seat, and the message is waiting', async () => {
+    const f = await theFounder();
+    const gone = await Session.open(uniqueHandle('inbox-gone'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    expectOk(await gone.cmd('introduce'));
+    expectOk(await f.cmd(`house appoint ${gone.handle} to member at /world/testbed/idea/criers-guild`));
+    expectOk(await f.cmd(`house appoint ${gone.handle} to crier at /world/testbed/idea/newsroom`));
+    await clearLists(gone);
+    // The vacancy period is two weeks of real days; five seconds stand for them.
+    expectOk(await f.cmd(`testharness setting employment.absenceVacatesAfterDays ${String(5 / 86_400)}`));
+    try {
+      await signOut(gone);
+      await new Promise((r) => setTimeout(r, 8_000));
+      const back = await signIn(gone.handle);
+      const vacated = /your seat at the testbed newsroom was vacated — the chart could not wait\./i;
+      expect(back.screens, back.told).toHaveLength(1);
+      expect(back.screens[0]).toContain('1 new notification on your phone: Messages 1. (`notifications`)');
+      expect(back.told, 'only the count is told at the door').not.toMatch(vacated);
+      const listed = (await run(back.s, 'messages')).text;
+      expect(listed, listed).toMatch(/Messages — \d+ unread\s+1 ● The testbed newsroom/i);
+      expect(listed, listed).toMatch(vacated);
+      expect((await run(f, 'house roster at /world/testbed/idea/newsroom')).text).not.toMatch(new RegExp(gone.handle, 'i'));
+      back.s.close();
+    } finally {
+      expectOk(await f.cmd('testharness setting employment.absenceVacatesAfterDays 14'));
+    }
   }, 120_000);
 
   it('10a · a dm to a contact who is signed out waits for them, and they answer it; a stranger is not found; a block says nothing', async () => {

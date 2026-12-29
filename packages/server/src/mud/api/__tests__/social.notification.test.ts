@@ -36,7 +36,6 @@ const PLOT = '/trade/farming/idea/app/plot';
 
 class Employment {}
 class Contract {}
-class Player {}
 class Court {}
 /** A body with a line, and one that also sends messages: the mixins' markers, and an identity. */
 class Lined {
@@ -71,7 +70,6 @@ beforeEach(() => {
   vi.restoreAllMocks();
   ModuleApi._stampForTest(Employment, '/platform/idea/api/EmploymentLogic#EmploymentLogic');
   ModuleApi._stampForTest(Contract, '/platform/idea/api/ContractLogic#ContractLogic');
-  ModuleApi._stampForTest(Player, '/platform/idea/api/PlayerLogic#PlayerLogic');
   ModuleApi._stampForTest(Court, '/platform/idea/api/CourtLogic#CourtLogic');
   kept = installKeptFake();
   const rows: Record<string, unknown> = {
@@ -103,11 +101,11 @@ describe('⭐ who may file on a phone (D7)', () => {
   it('⭐ each kernel producer sends a message in a row’s words, and files nothing of its own', async () => {
     const send = (caller: unknown, who = AVA): Promise<void> =>
       as(caller, () => SocialApi.message(who, { who: "Dave's Bar", reason: 'hiring-admitted-notice', facts: { organization: "Dave's Bar" } }));
-    for (const caller of [new Employment(), new Contract(), new Player()]) {
+    for (const caller of [new Employment(), new Contract()]) {
       await send(caller);
       await expect(file(caller, AVA, message())).rejects.toThrow(SecurityError);
     }
-    expect(filed()).toHaveLength(3);
+    expect(filed()).toHaveLength(2);
     expect(kept.docs.get('/home/ava/phone/1')?.data).toMatchObject({
       app: MESSAGES, who: "Dave's Bar", facts: { text: "You've been admitted to Dave's Bar." },
     });
@@ -116,7 +114,7 @@ describe('⭐ who may file on a phone (D7)', () => {
       await expect(send(caller)).rejects.toThrow(SecurityError);
     }
     await send(new Employment(), '/test/agent/barkeep');
-    expect(filed()).toHaveLength(3);
+    expect(filed()).toHaveLength(2);
   });
 
   it('⭐ what goes wrong in sending a message is kept as a diagnostic, never thrown at the act it tells of', async () => {

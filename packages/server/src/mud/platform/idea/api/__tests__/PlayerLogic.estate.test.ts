@@ -15,7 +15,6 @@ import { PlayerApi } from '../../../../api/player';
 import { ContractApi } from '../../../../api/contract';
 import { EmploymentApi } from '../../../../api/employment';
 import { AppApi } from '../../../../api/app';
-import { SocialApi } from '../../../../api/social';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistedRecord } from '../../../../lib/persistence/PersistedRecord';
 import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
@@ -117,17 +116,13 @@ describe('the three states, from the snapshot clock', () => {
 });
 
 describe('the touch at a RETURN', () => {
-  it('past the vacancy clock, every seat held is vacated — and each house sends word', async () => {
-    const sent = vi.spyOn(SocialApi, 'message').mockResolvedValue(undefined);
+  it('past the vacancy clock, every seat held is vacated, with how long they were gone', async () => {
     rows[ALICE] = NOW - 20 * DAY;
     const alice = makeAvatar('alice', true);
     const vacate = vi.spyOn(EmploymentApi, 'vacate').mockResolvedValue(['/test/idea/house']);
     const touch = await PlayerApi.touchEstate(ALICE, { returning: true });
-    expect(vacate).toHaveBeenCalledWith(alice);
+    expect(vacate).toHaveBeenCalledWith(alice, 20);
     expect(touch.vacated).toEqual(['/test/idea/house']);
-    expect(sent.mock.calls).toEqual([
-      [ALICE, { who: '/test/idea/house', reason: 'estate-seat-vacated', facts: { days: 'twenty', house: '/test/idea/house' } }],
-    ]);
     expect(touch.state).toBe('active'); // twenty days: vacated, not yet dormant
   });
 

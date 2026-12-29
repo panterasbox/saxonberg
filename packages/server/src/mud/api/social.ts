@@ -107,11 +107,10 @@ const NotificationCallers = SecurityPolicies.AnyOf(
   ),
 );
 
-/** The kernel's own message producers: a decided application, a lapsed run, a vacated seat, an unpaid wage. */
+/** The kernel's own message producers: a decided application, a vacated seat and an unpaid wage; a lapsed run. */
 const MessageCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
-  SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
 );
 
 // Wire types crossing to the client live in @saxonberg/types (single

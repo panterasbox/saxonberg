@@ -728,8 +728,13 @@ describe('absence — a membership seat does not vacate (D14, G4)', () => {
   it("⭐ the same person's staff seat vacates; their guild membership survives", async () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));
     await as(founder, () => employer.appoint(iffy as never, 'constable'));
-    const vacated = await EmploymentApi.vacate(iffy as never);
+    sent.length = 0;
+    const vacated = await EmploymentApi.vacate(iffy as never, 20.4);
     expect(vacated).toEqual([EMPLOYER]);
+    // ⭐ The house sends word of it, filed as it happens: whoever's look found them gone.
+    expect(sent.map((s) => ({ who: s.who, text: s.text }))).toEqual([
+      { who: IFFY, text: expect.stringMatching(/^While you were away \(twenty days\) your seat at .+ was vacated/) as string },
+    ]);
     expect(guild.holdersOf('member')).toEqual([IFFY]);
     expect(employer.holdersOf('constable')).toEqual([]);
     expect(iffy.getEmployment(GUILD)?.status).not.toBe('vacated');
@@ -739,7 +744,10 @@ describe('absence — a membership seat does not vacate (D14, G4)', () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));
     vi.spyOn(StuffApi, 'singleton').mockRejectedValue(new Error('gone'));
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
+    sent.length = 0;
     const vacated = await EmploymentApi.vacate(iffy as never);
     expect(vacated).toEqual([GUILD]);
+    // An account that is closing is told nothing.
+    expect(sent).toEqual([]);
   });
 });
