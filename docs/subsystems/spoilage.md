@@ -121,7 +121,7 @@ exponential, so a week-long gap costs exactly what a minute does.
 
 ### ⭐⭐ Acid (food-and-drink, 2026-12-26)
 
-`f_pH` is 1 at pH 6 and above and falls in a straight line to 0 at 4.2 (`freshness.phFull`, `freshness.phFloor`). A
+`f_pH` (`MaterialApi.acidTerm`) is 1 at pH 6 and above and falls in a straight line to 0 at 4.2 (`freshness.phFull`, `freshness.phFloor`). A
 vinegar pickle keeps for that reason and no other: nothing is flagged pickled. Two flora answer to it differently:
 
 - **Spoilage** never falls under `freshness.moldShare` (0.05). Molds and yeasts do not mind acid, so a lemon goes off

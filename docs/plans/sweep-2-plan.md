@@ -1360,6 +1360,21 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   | `host-branches` · `packages/server/src/mud/lib/slot/Attired.ts` | 0 (no line) | 2 | whose body it is: a person's is their own, an animal's its owner's |
   | `boundary-roles` · `COMMONS_CEILING` (D180, asked before) | 59, with four named beside it | 63, and `NEVER_COUNTED` deleted | the four always were commons; the census could not read a double quote |
 
+- **D228 — food's edits go where the code is now, not where git would put them (merge !936, early).** Taken at `f7004a0689`, on
+  `build/sweep-2-food` only. Eighty-two files changed on both sides. For each, our difference over theirs was compared with our difference over
+  the merge base: 63 are the same line for line, and the other 19 were done by hand. Acid is in the growth law in `MaterialLogic`, and
+  `MaterialApi.acidTerm` is the one reading of it, for what spoils food and for what makes you ill. A dose no recipe judges stops at *overdone* in `CraftingLogic`. What a mint puts on
+  the gauge asks two numbers of `CraftingApi` (`wantedDoseS`, `scorchedAtS`), each stating its gate.
+- **D229 — a recipe is found by everything its slots ask, and a build asks with everything in it (merge !936, early; D103, K11).** `BY_INPUT` is keyed by each word of a `oneOf` and by `recipe:<word>`;
+  the narrowing before `matchBuild` is the union over every contribution of its category, its tags and what it is the making of. ⚠ The merge notes ask to leave a seasoning out. At their tip a pinch is no
+  contribution at all (`Builds.takePinch` puts it in the heaviest food), so there is nothing to leave out, and the build still wants a slot for each thing. `recipeTaking` with no tool (a steep) asks by what is
+  steeped and no longer walks every recipe.
+- **D230 — nothing of food's reaches a keeper, an event or a queue (merge !936, early).** Read for each: no targeted event is fired or heard, no saved row is written outside its writer (`Chattel.setOutBy` goes through
+  `ChattelApi.release`), no private queue, no roster walk. Both new catalogues state `commons`. The names people see come from the scene and `describeFor`; `diet`'s refusal says the word that was typed. `NameIndex`
+  still holds with their new plurals (*knives*, *tomatoes* begin as the singular does).
+- **D231 — `Material` is left as the two builds made it (merge !936, early; the owner's to choose).** Eight members in question, two of them true of every material. The page was written for the owner, with three ways out.
+- **D232 — what the gates say of food's own code is listed, not raised (merge !936, early).** In the table under *Merges from master*.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1913,6 +1928,28 @@ caller sends. Its own tests pass here. Two ways round a limit closed, one of the
 2026-12-28, review — build/wearables (!933, `edb0b5bdc8`, with its retro): merge commit `6088fe4ea7`, 5 conflicts, and 39 files changed on both sides, each read from both diffs. What git would have got wrong: the call that tells a person's apps they can be reached (D188), and a stale
 line of ours that would have come back (`HasLine._works`, kept since login, which D-#191 retired). What it could not see: twelve test cases crossing into a place nobody can enter (D189). The calendar's data is the app's now, on the person's own record under `apps`: a sign-out saves it with them, a circle's
 body and a shade run their own Calendar that begins by following what the person follows and has none of their dates, nothing comes back from either, and beliefs (D168) are not touched by it. The box needs a content reset for it (`deploy/needs/build-wearables.yaml`).
+
+2026-12-29, review — build/food-and-drink (!936, still in review), EARLY, on the side branch `build/sweep-2-food` and nowhere else. ⭐ **Taken at `f7004a0689`: the next step is only what they add after
+it** (`git diff f7004a0689..<their merge>`). Merge commit `0c8d45c0f7`, 17 files in conflict, 82 changed on both sides (D228–D232). What git would have left without a word, or with both sides kept: the
+narrowing by the first thing in, and the index keyed by the plain one of a choice (D229); a pH the growth law never saw; three minutes at the boil still reading *burnt through* on a raw cut (our own test
+pinned it, and now says both); three imports it dropped because our side had stopped needing them (`ManualBuild`, `Butcherable`, `FrozenFood`); and `wasRuined` and a second reading of *ruined* in the dose's
+reconcile. **The four ⛔ of the notes below, and what holds each:** 1, `CraftingLogic.choices` (*found whichever thing goes in first*); 2, `RecipeCatalogue.kept` (*asked for by each of them*); 3,
+`Freshness.ph` (a lemon with no pH handed in grows as one at 2.3); 4, `ThermalDose` (*overdone by time alone*). ⚠ One of our own gates was red on `build/sweep-2` and is not in the owner's table: `test-content`,
+`kept.test.ts` naming a locality (from `5fb4bb373b`). Fixed here; the same one line is owed there.
+
+  **What the gates say of food's own code, for the owner** (ours of the table above are unchanged):
+
+  | gate | file | now | needed |
+  |---|---|---|---|
+  | `set-scans` | `lib/metabolism/Dietary.ts` `foodsMet` · `findByPathGlob` | no line | every loaded material walked for each dish somebody with a diet looks over |
+  | `set-scans` | `lib/npc/Patron.ts` `theOne` · `findAllByTemplatePath` | no line | a keyed lookup, as the others listed are |
+  | `boundary-roles` | `COMMONS_CEILING` | 59 | 61: `SensationCatalogue`, `PlaceSettingCatalogue`; the owner said yes to both on their side (52 → 54) |
+  | `mixin-clusters` | `Pinch`, `RecipeSlot`, `Helping`, `MealEngagement`, `Midden` | 1 each | 2 each |
+  | `mixin-clusters` | `Kinetics` | 1 | 3 |
+  | `host-branches` | `Bulkable` 11, `ManualBuild` 11, `Thermal` 10, `Freshness` 2, `Contaminable` 1, `Posed` 0, `Dining` 0 | as given | 12, 13, 13, 4, 2, 1, 1 |
+  | `kernel-content` | `Patron` 0, `Portioned` 0, `Butcherable` 2, `paths` 12 | as given | 4, 1, 3, 13 |
+  | `object-verbs` | `MaterialApi.advanceMakeup` | no line | 1 |
+  | `ceiling-rises` | six commits of theirs that raised a number beside other work | — | falls away when they are master's; the merge itself is not refused |
 
 ## Drive record
 
