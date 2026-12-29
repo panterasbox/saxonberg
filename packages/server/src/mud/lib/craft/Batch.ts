@@ -706,8 +706,15 @@ export class Batch {
    * could never be over its own ceiling.
    */
   private doneness(recipe: Recipe): { doseS: number; scorchS: number } {
+    const requires = recipe.getRequiresHeatK();
+    // A working that asks for no heat cooks nothing — a shaken cocktail is
+    // not underdone, it is a cocktail.
+    if (requires <= 0) return { doseS: 0, scorchS: 0 };
     const scorched = this.making.worked.some(({ stage, deliveredK }) => stage.maxHeatK > 0 && deliveredK > stage.maxHeatK);
-    return CraftingApi.doneAtMint(recipe, scorched);
+    return {
+      doseS: CraftingApi.wantedDoseS(requires, recipe.getHoldS()),
+      scorchS: scorched ? CraftingApi.scorchedAtS() : 0,
+    };
   }
 
   /**

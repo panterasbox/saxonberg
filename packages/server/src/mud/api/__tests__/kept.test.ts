@@ -551,7 +551,7 @@ describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)'
   it('a forged declaration with an owner\'s name reads nothing and writes nothing, inside a circle and out', () => {
     const real = valuesDecl(unique('test.owned'), 'real');
     expect(own.value(real, 'k')).toBe('real');
-    const wizard = keeping('/world/narnia/idea/Thief#Thief');
+    const wizard = keeping('/home/thief/idea/Thief#Thief');
     const bare = makeStuff(() => new Box());
     for (const circleScope of [undefined, '/home/thief']) {
       const as = <T>(who: unknown, fn: () => T): T =>

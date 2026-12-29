@@ -1466,18 +1466,6 @@ function donenessBandOf(doneness: number): DonenessBand {
 }
 
 /**
- * What a working itself puts on the gauge of what it made. See
- * {@link CraftingApi.doneAtMint}.
- */
-function doneAtMintImpl(recipe: Recipe, scorched: boolean): { doseS: number; scorchS: number } {
-  const requires = recipe.getRequiresHeatK();
-  // A working that asks for no heat cooks nothing — a shaken cocktail is
-  // not underdone, it is a cocktail.
-  if (requires <= 0) return { doseS: 0, scorchS: 0 };
-  return { doseS: wantedDoseS(requires, recipe.getHoldS()), scorchS: scorched ? scorchedAtS() : 0 };
-}
-
-/**
  * The kilograms a matched one-shot item weighs: every unit's own mass, the
  * build path's rule (a banked `massKg`), so the same roots weigh the same
  * whichever route cooked them; a massless unit falls back to a serving.
@@ -5736,10 +5724,16 @@ export class CraftingLogic extends ApiLogic {
     return authored > 0 ? authored : dial('thermal.dose.defaultCeilingK', DOSE_DEFAULTS.DEFAULT_CEILING_K);
   }
 
-  /** See {@link CraftingApi.doneAtMint}. */
+  /** See {@link CraftingApi.wantedDoseS}. */
   @CallSecurity(CraftingApiCallers)
-  public doneAtMint(recipe: Recipe, scorched: boolean): { doseS: number; scorchS: number } {
-    return doneAtMintImpl(recipe, scorched);
+  public wantedDoseS(tempK: number, holdS: number): number {
+    return wantedDoseS(tempK, holdS);
+  }
+
+  /** See {@link CraftingApi.scorchedAtS}. */
+  @CallSecurity(CraftingApiCallers)
+  public scorchedAtS(): number {
+    return scorchedAtS();
   }
 
   /** See {@link CraftingApi.isScorched}. */

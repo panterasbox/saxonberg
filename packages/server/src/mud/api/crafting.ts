@@ -868,15 +868,16 @@ export class CraftingApi {
     return logic().scorchCeilingFor(recipe);
   }
 
-  /**
-   * What a working itself puts on the gauge of what it made: exactly the
-   * cooking its recipe asks for, so a dish comes out of its own working done
-   * and only what happens after takes it past; and, when the fire was too
-   * fierce for it, the seconds that read as scorched.
-   */
+  /** The cooking (seconds at the reference heat) a working at `tempK` held for `holdS` comes to; no hold said is the default one. */
   @CallSecurity(SecurityPolicies.Public)
-  public static doneAtMint(recipe: Recipe, scorched: boolean): { doseS: number; scorchS: number } {
-    return logic().doneAtMint(recipe, scorched);
+  public static wantedDoseS(tempK: number, holdS: number): number {
+    return logic().wantedDoseS(tempK, holdS);
+  }
+
+  /** The seconds above its ceiling at which a thing reads as scorched. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static scorchedAtS(): number {
+    return logic().scorchedAtS();
   }
 
   /** Has a thing spent long enough above its ceiling to read scorched? */

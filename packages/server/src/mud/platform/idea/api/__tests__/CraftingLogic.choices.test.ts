@@ -529,6 +529,17 @@ describe('a slot that is a weight', () => {
     expect((await byHand(tip(2), [])).recipeId).toBe('compote');
     expect((await byHand(tip(3), [])).recipeId).toBe('');
   });
+
+  it('⭐⭐ and it is found whichever thing goes in first: an extra, the second of a choice, a thing known by its recipe', async () => {
+    const [olive, beef, water] = [put(food('olive', `${M}olive`)), put(food('cut of beef', `${M}meat`)), put(bottle(`${M}water`, 2), 0.4)];
+    expect((await byHand([olive, beef, water], [{ heatK: 500, after: 3 }])).recipeId).toBe('stew');
+    const [suet, egg] = [put(food('lump of suet', `${M}suet`)), put(food('egg', `${M}egg`))];
+    expect((await byHand([suet, egg], [{ heatK: 500, after: 2 }])).recipeId).toBe('pudding');
+    food('tomato', `${M}tomato`);
+    bowl();
+    const sauce = put(await made('sauce'), 0.2);
+    expect((await byHand([sauce, put(food('egg', `${M}egg`))], [{ heatK: 500, after: 2 }])).recipeId).toBe('sauced-egg');
+  });
 });
 
 describe('⭐⭐ a dish as an ingredient', () => {
