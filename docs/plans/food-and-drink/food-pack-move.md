@@ -1,9 +1,9 @@
-# The food-and-drink pack: what moves, what stays (owner, 2026-12-29)
+# The cuisine pack: what moves, what stays (owner, 2026-12-29)
 
 ⛔ **Nothing moves until sweep-2 (!937) has merged and this branch has taken it.** Until then: the list and a script that can be run again.
 
 ## The rulings
-1. **Food is a pack of its own**, `food-and-drink`: content only, no `src/`. *"the cooking and baking trades stay what they are but they don't ship with any food."* `base-library` and `generic-objects` are to shrink to
+1. **Food is a pack of its own**, named **`cuisine`** (first called `food-and-drink`; *that name is out*): content only, no `src/`. *"the cooking and baking trades stay what they are but they don't ship with any food."* `base-library` and `generic-objects` are to shrink to
    almost nothing over time, in favor of packs like this one.
 2. **Drinks go in it too.**
 3. ⭐⭐ **One owner for each substance; as many goods made of it as anybody likes** (*"yes that split feels right"*).
@@ -15,6 +15,14 @@
 6. **Brakk goes with its culture** (Ninefold Hold), not with brewing nor with the food.
 7. Techniques stay with their trade (salting, smoking, rendering, dough, wort, must, the mash), and so do its tools and commands. Smells, tastes and sensations stay in `base-library`: milk, flour and blood speak them.
 8. The kitchen gets storage of its own, later, with the bar's money.
+
+9. ⭐⭐ **Its root is `/goods/cuisine`, for content and documents alike** (*"I want the content and document trees to mirror each other … so we can assign the same paths to the same committee members"*; *"okay this works for me"*).
+   Content sits at `/goods/cuisine/<branch>/…` (`thing`, `idea`), documents at `/goods/cuisine/<kind>/…` (`recipes`), as a trade's do under `/trade/<industry>`. One title claim covers both.
+   - `/goods` answers *what you get*: what is made or grown for people to use. Later: clothing, furniture, tools, arms, tableware. `/trade` is how it is made.
+   - Species, materials and smells are not goods; they are there before anybody made anything. They stay where they are now, for a build of their own, perhaps under `/nature`.
+   - ⛔ Never `/stuff/<pack>/` (`Stuff` is the live object, and a document is not one), nor `/library` (a trade is one too), nor a root at the very top.
+10. The list's other calls stand (owner saw them, 2026-12-29): crop species go to species-and-names; raw cuts of meat stay with cooking; bread and dough as substances stay with baking; brakk and the Hold's place setting go to the culture; sugar and its
+    sack to the sugar trade; Market Street's goods stay and re-point; orange juice and spent grain, each defined twice, become one.
 
 ## Open, to be answered by the list, row by row
 - A material whose grower is a crop (tomato, hops): the substance's owner is whoever grows it, so it goes with the crop.
