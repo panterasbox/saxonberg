@@ -17,6 +17,8 @@ MR !936, `.build-phase` = `review`. **Merge order, changed by the owner 2026-12-
 5. **Waiting for the owner**: `diet add` takes any word, or not; the words for a card that is not yours; the kitchen bin's line. Then small fixes and `/finalize`.
 
 ## Owed after the merge
+- ⭐ **The rest of the pack reorg**: [pack-reorg-slate](../../slates/platform/pack-reorg-slate.md) (owner, 2026-12-29: *"I dont wanna forget"*). At `/finalize`: run `./tools/slate-index`, and move the script out of this folder to `tools/`.
+- **The kitchen's own storage** (owner, 2026-12-29), with the bar's money: today the pantry stands on the back-bar, because that is the shelf the par sheet reads.
 - Send build-4 (sweep-2) the list of moved and removed names the moment !936 merges: they hold their long drives for it.
 - A small MR after sweep-2: the lounge's dozing-off and waking lines (D67; drive step 35's skipped test).
 - Its own build, with the owner: a line on screen for any timed act and how to stop it (the client reads no `engagement-started`).
