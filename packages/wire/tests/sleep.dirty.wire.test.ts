@@ -336,6 +336,19 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     // (48 % and 62 % of the 70 a rested body has). At step 11's 20 °C this
     // sleeper, in day clothes, still rests `cold` and makes 70 by a hair.
     expectOk(await wiz.cmd(`testharness air-pin 298 --at ${HALL}`));
+    // ⚠ The hall takes the new air at its next reading, and a sleeper in it at
+    // the one after: a jump of three hours can fall before either, and two of
+    // them did. The night starts once the warm air has reached Cy.
+    await expect
+      .poll(
+        async () => {
+          await advanceWorldClock('5 minutes');
+          const b = plain(await (await wiz.cmd(`testharness body ${cy.handle}`)).said()).replace(/&quot;/g, '"');
+          return Number(b.match(/"airK":([\d.]+)/)?.[1] ?? 0);
+        },
+        { timeout: 120_000, interval: 2_000 },
+      )
+      .toBeGreaterThan(295);
     expectOk(await cy.cmd('lie bed'));
     expectOk(await cy.cmd('sleep'));
     try {
