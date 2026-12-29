@@ -1174,13 +1174,16 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       const could = (await board()).filter(([, price]) => price <= purse / 4).sort((a, b) => b[2] - a[2] || a[1] - b[1]);
       expect(could.length, 'nothing they can afford').toBeGreaterThan(0);
       await eye.drainProse();
+      // Rested before they set out, and again once they are here: whoever comes in tired yawns, and heads off home to bed.
+      const rested = async (): Promise<void> => expectOk(await founder.cmd(`testharness pool #${await ev<string>(`${at(them)}.stuffId`)} sleep 100`));
+      await rested();
       await untilHour(due);
       // Fed and rested: days of jumped clock have worn everybody out, and the tired go home to bed.
       // Whoever is behind the bar too, or nobody can make it.
       for (const hand of ['tolla', 'bev', 'wren', 'jory', 'ambrose'].map((n) => `/world/lounge/agent/${n}`)) {
         await nourishCast(hand).catch((err: unknown) => log('23 not fed', `${hand} ${String(err).slice(0, 120)}`));
       }
-      expectOk(await founder.cmd(`testharness pool #${await ev<string>(`${at(them)}.stuffId`)} sleep 100`));
+      await rested();
       let heard = await hears(eye);
       for (let i = 0; i < 8 && !/drinks from/.test(heard); i++) {
         await founder.cmd(`testharness beat #${await ev<string>(`${at(them)}.stuffId`)} frequents`);
@@ -1618,7 +1621,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     }
     // The bin takes food, though it is not refuse yet.
     const crust = await hand(s, `${BAKE}lean-loaf`);
-    const binned = await say(s, `put #${crust} in bin`);
+    const binned = await say(s, `dispose #${crust}`);
     check(binned.r.status).toBe(B2 ? 'never' : 'ok');
     expect(await carried(s)).not.toContain(crust);
     const door = await say(s, 'open "back door"');
