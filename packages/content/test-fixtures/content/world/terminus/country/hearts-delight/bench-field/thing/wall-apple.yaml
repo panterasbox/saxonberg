@@ -1,6 +1,6 @@
 # The apple against the wall, grown and in full bearing (the walk mulberry's
 # fields), so it can be picked on a fresh boot.
-extends: /trade/farming/thing/plant/orchard-tree/apple
+extends: /goods/cuisine/thing/plant/orchard-tree/apple
 data:
   growthStage: mature
   _vigor: 0.9

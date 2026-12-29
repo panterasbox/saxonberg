@@ -1,0 +1,18 @@
+# A sack of wheat — the head of the grain chain. Everything the miller
+# and the baker do starts here.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of wheat
+  keywords: [wheat, corn, crop, sack]
+  longDescription: |
+    Threshed wheat, hard amber grain that rattles when the sack is moved, with the dust of the flail still on it.
+  # ⚠⚠ `_materialPath`, not `material:`. The applier writes only the
+  # fields a class's `fieldMeta` names, and `material` is not one — so
+  # 49 rows across eight packs authored a material that never landed,
+  # silently. This sack was "not grain" at the mill; a loaf had no
+  # material to eat. Found by the grain-chain wire flow.
+  _materialPath: /goods/cuisine/idea/material/cereal/wheat-grain
+  mass: 25
+  # ⭐ Threshed grain is seed: kept back from the harvest and sown at the
+  # crop's own rate (field population, seed kept back).
+  growsIntoPath: /goods/cuisine/thing/plant/wheat

@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/whiskey
+extends: /goods/cuisine/thing/drink/spirit-bottle/whiskey
 data:
   shortDescription: bottle of premium whiskey
   keywords: [whiskey, premium, bottle, spirit, "premium whiskey", "bottle of premium whiskey"]

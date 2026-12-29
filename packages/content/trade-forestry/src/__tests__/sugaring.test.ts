@@ -77,7 +77,7 @@ describe('the sap chain — the rows agree', () => {
     // `category: syrup`, and a recipe slot matches a MATERIAL
     // CLASSIFICATION tag — so this is the whole of what makes the boil
     // worth doing, and it cost zero lines in `trade-hospitality`.
-    const gimlet = row('trade-hospitality/content/recipes/gimlet.yaml') as unknown as {
+    const gimlet = row('cuisine/content/recipes/cocktail/gimlet.yaml') as unknown as {
       inputSlots: Array<{ category: string }>;
     };
     const categories = gimlet.inputSlots.map((s) => s.category);

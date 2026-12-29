@@ -20,6 +20,7 @@ describe('check-instanceable-placement.tradePlacementOk', () => {
     expect(tradePlacementOk('/trade/smithing/idea/cmd/TemperController', true)).toBe(true);
     expect(tradePlacementOk('/platform/idea/cmd/perception/LookController', true)).toBe(true);
     expect(tradePlacementOk('/stuff/thing/gear/hat', true)).toBe(true);
+    expect(tradePlacementOk('/goods/cuisine/thing/plant/wheat', true)).toBe(true);
   });
 
   it('an instanceable row with no branch segment under a rooted tree is reported', () => {
@@ -27,6 +28,7 @@ describe('check-instanceable-placement.tradePlacementOk', () => {
     expect(tradePlacementOk('/trade/smithing/stock/iron-ingot', true)).toBe(false);
     expect(tradePlacementOk('/platform/AccessRegistry', true)).toBe(false);
     expect(tradePlacementOk('/stuff/gear/hat', true)).toBe(false);
+    expect(tradePlacementOk('/goods/cuisine/plant/wheat', true)).toBe(false);
   });
 
   it('a row with no class (a folder, a document-shaped leaf) and anything outside /trade/ are ignored', () => {

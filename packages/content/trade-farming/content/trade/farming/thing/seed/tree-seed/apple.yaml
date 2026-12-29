@@ -1,9 +1,0 @@
-# Apple pips. No pip comes true to its parent.
-extends: /trade/farming/thing/seed/kind/tree-seed
-data:
-  shortDescription: packet of apple pips
-  keywords: [seed, seeds, packet, apple, pips, "apple pips"]
-  longDescription: |
-    Brown teardrop pips. What they will grow into is an apple tree, and beyond that nobody can tell you anything.
-  growsIntoPath: /trade/farming/thing/plant/orchard-tree/apple
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica

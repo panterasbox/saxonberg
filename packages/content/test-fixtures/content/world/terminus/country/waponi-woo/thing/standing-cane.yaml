@@ -6,7 +6,7 @@
 # ⭐ ONE crop per piece (cover build): each piece's row extends this one
 # with its own sown area, and the cutters cut it a swath at a time. Two
 # ratoons already cut — an established piece, not a new planting.
-extends: /trade/sugar/thing/plant/cane
+extends: /goods/cuisine/thing/plant/cane
 data:
   growthStage: mature
   # The first crop stands ripe (the mulberry walk's fields: thriving, the

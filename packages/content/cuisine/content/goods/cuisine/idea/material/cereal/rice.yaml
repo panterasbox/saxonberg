@@ -1,0 +1,16 @@
+# Rice, hulled and brown: the husk is off and the bran is still on. Nearly all
+# of it is starch, and it tastes of nearly nothing, which is its use: it
+# carries whatever is put on it. No gluten, so no loaf.
+extends: /goods/cuisine/idea/material/kind/grain
+data:
+  name: rice
+  keywords: [rice, grain]
+  appearance: "plump tan grains, translucent when held to the light"
+  density: 790
+  waterAbsorptionCapacity: 30
+  hardness: 25
+  smells: [{ aroma: /base-library/aromas/food/grain, strength: 5 }]
+  tastes: [{ type: sweet, amount: 5 }]
+  nutrientAmounts: { water: 104000, carb: 727000, protein: 79000, fibre: 35000, fat: 29000, sugar: 8500 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, tissueType: seed }
+  tags: [food, grain, cereal, rice, starch]

@@ -229,9 +229,9 @@ data:
             setsOn: /world/lounge/thing/brass-table
             # In turn. What is on one means nothing (requirements R17).
             dishes:
-              - { recipe: /trade/baking/recipes/pizza, by: cook pizza }
-              - { recipe: /trade/baking/recipes/pizza, by: cook pizza with olives }
-              - { recipe: /trade/baking/recipes/white-pizza, by: cook white-pizza }
+              - { recipe: /goods/cuisine/recipes/baking/pizza, by: cook pizza }
+              - { recipe: /goods/cuisine/recipes/baking/pizza, by: cook pizza with olives }
+              - { recipe: /goods/cuisine/recipes/baking/white-pizza, by: cook white-pizza }
             # What a pie is made of that he makes first, and how much one takes.
             prepares:
               - { want: dough, by: bake dough, litres: 0.4 }

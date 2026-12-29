@@ -54,8 +54,10 @@ const row = (rel: string): Record<string, unknown> => parse(readFileSync(join(LO
 function recipeAt(path: string): Recipe {
   const leaf = path.split('/').pop()!;
   for (const pack of readdirSync(PACKS)) {
-    const root = path.startsWith('/world/lounge/') ? 'panterasbox-lounge' : `trade-${path.split('/')[2]}`;
-    const file = join(PACKS, root, 'content/recipes', `${leaf}.yaml`);
+    const [, kind, name] = path.split('/');
+    const root = kind === 'world' ? 'panterasbox-lounge' : kind === 'goods' ? name! : kind === 'culture' ? 'cultures' : `trade-${name}`;
+    const own = kind === 'world' ? `recipes/${leaf}` : path.split('/').slice(kind === 'culture' ? 2 : 3).join('/');
+    const file = join(PACKS, root, 'content', `${own}.yaml`);
     if (pack === root && existsSync(file)) return Recipe.fromData(parse(readFileSync(file, 'utf8')), path);
   }
   throw new Error(`no recipe ships at ${path}`);
@@ -112,9 +114,9 @@ describe('⭐⭐ every drink on the menu can be made by somebody, and all but th
   });
 
   it('brakk is on it, at three, by a recipe of its own', () => {
-    expect(MENU).toContain('/trade/brewing/recipes/brakk');
+    expect(MENU).toContain('/culture/ninefold-hold/recipes/brakk');
     expect((row('thing/bar-menu.yaml').prices as Record<string, number>).brakk).toBe(3);
-    const brakk = recipeAt('/trade/brewing/recipes/brakk');
+    const brakk = recipeAt('/culture/ninefold-hold/recipes/brakk');
     expect([brakk.getRecipeId(), brakk.getInputSlots()[0]!.category]).toEqual(['brakk', 'brakk']);
   });
 });

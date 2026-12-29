@@ -23,7 +23,7 @@ import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-set
 const here = dirname(fileURLToPath(import.meta.url));
 const FARMING = join(here, "..", "..", "content", "trade", "farming");
 const SPECIES = join(
-  here, "..", "..", "content", "stuff", "idea", "species",
+  here, "..", "..", "..", "species-and-names", "content", "stuff", "idea", "species",
   "plantae", "tracheophyta", "magnoliopsida",
 );
 
@@ -142,7 +142,7 @@ describe("the fibre and dye crops", () => {
 
   it("flax is a LIGHT feeder — the rotation crop", () => {
     const flax = data(join(FARMING, "thing", "plant", "flax.yaml"));
-    const carrot = data(join(FARMING, "thing", "plant", "carrot.yaml"));
+    const carrot = data(join(here, "..", "..", "..", "cuisine", "content", "goods", "cuisine", "thing", "plant", "carrot.yaml"));
     expect(flax.nutrientDraw as number).toBeLessThan(
       carrot.nutrientDraw as number,
     );

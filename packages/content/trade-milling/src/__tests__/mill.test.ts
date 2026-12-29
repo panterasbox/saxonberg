@@ -74,7 +74,7 @@ function row(file: string): Record<string, unknown> {
   return { __class: doc.class, ...(doc.data ?? {}) };
 }
 
-const WHEAT = '/stuff/idea/material/food/cereal/wheat-grain';
+const WHEAT = '/goods/cuisine/idea/material/cereal/wheat-grain';
 const MALT = '/stuff/idea/material/food/malt';
 const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
 const BRAN = '/stuff/idea/material/food/cereal/bran';

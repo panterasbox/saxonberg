@@ -10,4 +10,4 @@ data:
   mass: 45
   _materialPath: /stuff/idea/material/wood/pine
   props:
-    - { template: /trade/farming/thing/crop/barley, count: 12 }
+    - { template: /goods/cuisine/thing/crop/barley, count: 12 }

@@ -1,0 +1,11 @@
+# A packet of juniper seed — same discrete-Thing shape as the carrot
+# seed (never Stackable): it names the plant it grows into and carries no
+# variation of its own (genetics is farming-slate phase 2).
+class: /platform/thing/Seed
+data:
+  shortDescription: packet of juniper seed
+  keywords: [seed, seeds, "juniper seed", juniper, packet]
+  longDescription: |
+    A paper packet of juniper seed.
+  growsIntoPath: /goods/cuisine/thing/plant/juniper
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis

@@ -1,7 +1,0 @@
-# A bunch of white grapes.
-extends: /trade/farming/thing/provision/grape
-data:
-  shortDescription: bunch of white grapes
-  keywords: [grapes, grape, white, bunch, produce, "white grapes"]
-  longDescription: "A loose bunch of small green grapes gone gold on one side, each one with a brown freckle or two."
-  _materialPath: /trade/farming/idea/material/white-grape

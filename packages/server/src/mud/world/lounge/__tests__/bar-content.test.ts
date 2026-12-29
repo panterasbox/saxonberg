@@ -83,7 +83,7 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
     expect(staged("/world/eternal-city/merchant/thing/keg/ale-keg")?.count).toBe(2); // 40 of 60 L
     expect(staged("/world/eternal-city/merchant/thing/spirit-bottle/gin")?.count).toBe(6); // 4.5 of 6 L
     expect(staged("/world/eternal-city/greengrocer/thing/produce-bag/limes")?.count).toBe(2); // + 8 loose = 28 of 48
-    expect(staged("/trade/farming/thing/provision/lime")?.count).toBe(8);
+    expect(staged("/goods/cuisine/thing/produce/lime")?.count).toBe(8);
     // The bar is a KEPT room: the rail is laid once, then kept by its record.
     expect(loadLounge("place/bar.yaml").class).toBe("/world/lounge/place/Bar");
   });

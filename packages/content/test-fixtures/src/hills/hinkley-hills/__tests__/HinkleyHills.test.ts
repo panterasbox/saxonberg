@@ -238,7 +238,7 @@ function makeSeed(): Seed {
   return makeStuffAtPath(() => {
     const s = new Seed();
     s.setShortDescription('a packet of carrot seed');
-    s.setGrowsIntoPath('/trade/farming/thing/plant/carrot');
+    s.setGrowsIntoPath('/goods/cuisine/thing/plant/carrot');
     return s;
   }, fresh('/trade/farming/thing/seed/_hh'));
 }
@@ -610,12 +610,12 @@ describe('⭐ the acceptance walk: plant → tend → harvest → feed → again
     );
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       plantSeq += 1;
-      if (path.startsWith('/trade/farming/thing/crop/')) {
+      if (path.startsWith('/goods/cuisine/thing/crop/')) {
         return makeStuffAtPath(() => {
           const c = new Crop();
           c.setShortDescription('a bunch of carrots');
           return c;
-        }, `/trade/farming/thing/crop/_walk-${plantSeq}`);
+        }, `/goods/cuisine/thing/crop/_walk-${plantSeq}`);
       }
       return makeStuffAtPath(() => {
         const p = new Plant();
@@ -625,7 +625,7 @@ describe('⭐ the acceptance walk: plant → tend → harvest → feed → again
         p.setLastAmbientK(295);
         p.setLifecycleState('alive');
         p.setProfile(carrotProfile());
-        p.setHarvestTemplatePath('/trade/farming/thing/crop/carrot');
+        p.setHarvestTemplatePath('/goods/cuisine/thing/crop/carrot');
         p.setNutrientDraw(15);
         return p;
       }, `/trade/farming/thing/plant/_walk-${plantSeq}`);

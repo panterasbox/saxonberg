@@ -70,7 +70,7 @@ class MarkedGear extends CraftedMixin(ContainableMixin(Good)) {
   static _mixinName = 'MarkedGearMatter';
 }
 
-const LIME_MAT = '/trade/farming/idea/material/lime';
+const LIME_MAT = '/goods/cuisine/idea/material/fruit/lime';
 const MEAT_MAT = '/stuff/idea/material/food/roast';
 const STEEL_MAT = '/stuff/idea/material/metal/steel';
 const JUICE_MAT = '/stuff/idea/material/juice/lime-juice';

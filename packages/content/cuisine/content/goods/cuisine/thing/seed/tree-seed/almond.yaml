@@ -1,0 +1,10 @@
+# An almond planted in its shell.
+extends: /goods/cuisine/thing/seed/kind/tree-seed
+data:
+  shortDescription: packet of seed almonds
+  keywords: [seed, seeds, packet, almond, almonds, "seed almonds"]
+  longDescription: |
+    Pitted, straw-colored stones, each nicked with a file to let the water in.
+  growsIntoPath: /goods/cuisine/thing/plant/orchard-tree/almond
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
+  mass: 0.03

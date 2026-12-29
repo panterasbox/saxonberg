@@ -110,8 +110,24 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
   return out;
 }
 
+/** Every row the cuisine pack ships, at the path it ships at. */
+function cuisineRows(): Row[] {
+  const at = join(CONTENT, 'cuisine', 'content', 'goods');
+  return (readdirSync(at, { recursive: true }) as string[])
+    .filter((d) => !d.endsWith('.yaml'))
+    .flatMap((d) => yamlDir('cuisine', `goods/${d}`, `/goods/${d}`))
+    // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
+    .concat(...['food', 'food/dough', 'kind'].map((d) => yamlDir('trade-baking', `stuff/idea/material/${d}`, `/stuff/idea/material/${d}`)))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/idea/material', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/thing', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
+}
+
 function recipeDocs(): StoredDocument[] {
-  const abs = join(CONTENT, 'trade-cooking', 'content', 'recipes');
+  return [...recipesOf('trade-cooking', '/trade-cooking'), ...recipesOf('cuisine', '/goods/cuisine')];
+}
+
+function recipesOf(pack: string, root: string): StoredDocument[] {
+  const abs = join(CONTENT, pack, 'content', 'recipes');
   // Recursive: butchery's recipes sit in their discipline folder (row-folders W3).
   return (readdirSync(abs, { recursive: true }) as string[])
     .filter((f) => f.endsWith('.yaml'))
@@ -121,7 +137,7 @@ function recipeDocs(): StoredDocument[] {
         unknown
       >;
       return {
-        getPath: () => `/trade-cooking/recipes/${f.replace(/\.yaml$/, '')}`,
+        getPath: () => `${root}/recipes/${f.replace(/\.yaml$/, '')}`,
         getData: () => data,
         getKind: () => 'recipe',
       } as unknown as StoredDocument;
@@ -130,6 +146,7 @@ function recipeDocs(): StoredDocument[] {
 
 function contentRows(): Row[] {
   const rows: Row[] = [
+    ...cuisineRows(),
     ...yamlDir('platform', 'platform/idea/persistence', '/platform/idea/persistence'),
     // ⚠⚠ The template applier's own row, read EXPLICITLY. It lived in
     // `platform/idea/persistence/` until 2026-10-01 and this list picked
@@ -355,7 +372,7 @@ async function stockKitchen(): Promise<void> {
   await stock(`${ROOT}/thing/fruit-press`);
   await stock('/stuff/thing/fixture/water-butt'); // the wet medium
   // Stock: roots, meat, rations, orchard fruit, olives.
-  for (let i = 0; i < 12; i++) await stock('/stuff/thing/items/root-vegetables');
+  for (let i = 0; i < 12; i++) await stock('/goods/cuisine/thing/larder/root-vegetables');
   for (let i = 0; i < 11; i++) await stock('/stuff/thing/items/stew-meat');
   // ⭐ SUET, and it is a different thing from meat (carcass chain D3).
   // `render-tallow` used to take `category: meat` — so you rendered your
@@ -363,11 +380,11 @@ async function stockKitchen(): Promise<void> {
   // actually want to eat. A carcass gives suet; suet is what renders.
   for (let i = 0; i < 3; i++) await stock('/trade/ranching/thing/suet');
   await stock('/stuff/thing/items/prime-cut');
-  await stock('/stuff/thing/items/ration-stock');
-  for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
-  for (let i = 0; i < 2; i++) await stock('/trade/farming/thing/provision/orange');
-  for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
-  await stock(`${ROOT}/thing/package/sugar-sack`);
+  await stock('/goods/cuisine/thing/larder/ration-stock');
+  for (let i = 0; i < 3; i++) await stock('/goods/cuisine/thing/produce/cherry');
+  for (let i = 0; i < 2; i++) await stock('/goods/cuisine/thing/produce/orange');
+  for (let i = 0; i < 4; i++) await stock('/goods/cuisine/thing/produce/olive');
+  await stock(`/trade/sugar/thing/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the
   // vessels the fat chain fills.
   for (let i = 0; i < 5; i++) await stock('/stuff/thing/items/bowl');
@@ -441,7 +458,7 @@ describe('⭐⭐ a dish by hand is the dish in one go (food-and-drink R14)', () 
   it('a stew of butt water, by both routes: one record, one heat, one word', async () => {
     const butt = await stock('/stuff/thing/fixture/water-butt');
     const roots = [];
-    for (let i = 0; i < 4; i++) roots.push(await stock('/stuff/thing/items/root-vegetables'));
+    for (let i = 0; i < 4; i++) roots.push(await stock('/goods/cuisine/thing/larder/root-vegetables'));
     const meat = await stock('/stuff/thing/items/stew-meat');
     await stock('/stuff/thing/items/stew-meat');
     await stock('/stuff/thing/items/bowl');
@@ -570,7 +587,7 @@ describe('⭐ the three-media root spine', () => {
     await stock(`${ROOT}/thing/cook-pot`);
     for (const kit of ['skillet', 'baking-sheet']) await stock(`${ROOT}/thing/cookware/${kit}`);
     await stock('/stuff/thing/fixture/water-butt');
-    for (let i = 0; i < 6; i++) await stock('/stuff/thing/items/root-vegetables');
+    for (let i = 0; i < 6; i++) await stock('/goods/cuisine/thing/larder/root-vegetables');
     for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/bowl');
     for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/platter');
     for (let i = 0; i < 2; i++) await stock('/stuff/thing/items/plated-dish');
@@ -636,7 +653,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // rock salt, pans make it out of the sea and a brine hearth boils it, so
     // salt exists whether or not anybody cooks. The kitchen is a CUSTOMER of
     // it now, which is the rule fishing stated for a trout.
-    await fill(`${ROOT}/thing/package/salt-sack`, '/stuff/idea/material/mineral/salt', 4);
+    await fill(`/goods/cuisine/thing/larder/salt-sack`, '/stuff/idea/material/mineral/salt', 4);
   }, 60_000);
 
   const cureOf = (s: Stuff) =>
@@ -664,7 +681,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
   it('⭐ curing raises the solute, and CONSUMES the salt (criterion 5)', async () => {
     const sack = kitchen
       .getContents()
-      .find((s) => s.getTemplatePath() === `${ROOT}/thing/package/salt-sack`)!;
+      .find((s) => s.getTemplatePath() === `/goods/cuisine/thing/larder/salt-sack`)!;
     const before = litres(sack);
     const out = await craftAs(cook, { recipeRef: 'salt-cure', makerMode: 'self' });
     expect(out.ok, JSON.stringify(out)).toBe(true);
@@ -704,8 +721,8 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     // the meal. This is the field that makes "the record names the cook"
     // possible at all.
     await stock('/stuff/thing/items/plated-dish');
-    await stock('/stuff/thing/items/root-vegetables');
-    await stock('/stuff/thing/items/root-vegetables');
+    await stock('/goods/cuisine/thing/larder/root-vegetables');
+    await stock('/goods/cuisine/thing/larder/root-vegetables');
     // A cook with a durable identity path — the maker's mark IS a path.
     const odo = makeStuffAtPath(
       () => new TestCook(),

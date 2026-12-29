@@ -40,7 +40,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'size-and-carrying.soak.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'test-fixtures', 'species-and-names'],
+  packs: ['cuisine', 'platform', 'generic-objects', 'test-fixtures', 'species-and-names'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -108,7 +108,7 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
     const pack = await hand(walker, '/stuff/thing/gear/backpack');
     await say(`drop #${pack}`);
     for (let i = 0; i < 6; i++) {
-      const ration = await hand(walker, '/stuff/thing/items/ration-stock');
+      const ration = await hand(walker, '/goods/cuisine/thing/larder/ration-stock');
       await say(`put #${ration} in #${pack}`);
     }
     for (let i = 0; i < 2; i++) {

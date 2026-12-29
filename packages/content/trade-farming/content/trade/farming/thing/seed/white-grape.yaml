@@ -1,8 +1,0 @@
-# A white grape cutting.
-extends: /trade/farming/thing/seed/grape
-data:
-  shortDescription: white grape cutting
-  keywords: [seed, cutting, white, "white grape cutting", grape]
-  longDescription: |
-    A pencil-thick vine cutting with a twist of white thread around it, so that nobody plants the wrong one.
-  growsIntoPath: /trade/farming/thing/plant/garden-crop/white-grape

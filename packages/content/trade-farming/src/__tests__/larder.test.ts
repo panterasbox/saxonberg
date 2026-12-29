@@ -39,7 +39,7 @@ type Row = { extends?: string; class?: string; abstract?: boolean; data?: Record
 
 /** The shipped row at a template path, from whichever of these packs holds it. */
 function raw(path: string): Row {
-  for (const pack of ['trade-farming', 'base-library', 'trade-forestry']) {
+  for (const pack of ['cuisine', 'trade-farming', 'base-library', 'trade-forestry']) {
     try {
       return YAML.parse(readFileSync(join(PACKS, pack, 'content', `${path}.yaml`), 'utf8')) as Row;
     } catch (err) {
@@ -56,15 +56,15 @@ function data(path: string): Record<string, unknown> {
 }
 
 function under(path: string): string[] {
-  return readdirSync(join(PACKS, 'trade-farming', 'content', path))
+  return readdirSync(join(PACKS, 'cuisine', 'content', path))
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => `${path}/${f.slice(0, -5)}`);
 }
 
 const PLANTS = [
-  ...under('/trade/farming/thing/plant/garden-crop'),
-  ...under('/trade/farming/thing/plant/field-crop'),
-  ...under('/trade/farming/thing/plant/orchard-tree'),
+  ...under('/goods/cuisine/thing/plant/garden-crop'),
+  ...under('/goods/cuisine/thing/plant/field-crop'),
+  ...under('/goods/cuisine/thing/plant/orchard-tree'),
   '/trade/forestry/thing/plant/hazel-bush',
 ];
 
@@ -89,7 +89,7 @@ describe('a crop closes its own circle', () => {
 
   it('⭐ a pulse feeds itself out of the air; a cereal takes it out of the ground', () => {
     const draw = (crop: string): number =>
-      (data(`/trade/farming/thing/plant/field-crop/${crop}`).nutrientDraw as number | undefined) ?? 0;
+      (data(`/goods/cuisine/thing/plant/field-crop/${crop}`).nutrientDraw as number | undefined) ?? 0;
     for (const crop of ['soybean', 'chickpea', 'lentil']) expect(draw(crop), crop).toBe(0);
     expect(draw('common-bean')).toBeGreaterThan(0);
     expect(draw('common-bean')).toBeLessThan(draw('oats'));
@@ -97,7 +97,7 @@ describe('a crop closes its own circle', () => {
   });
 
   it('⭐ rice stands in water; a mushroom needs no light', () => {
-    const profile = (path: string) => data(`/trade/farming/thing/plant/${path}`).profile as Record<string, unknown>;
+    const profile = (path: string) => data(`/goods/cuisine/thing/plant/${path}`).profile as Record<string, unknown>;
     expect(profile('field-crop/rice').floodTolerant).toBe(true);
     expect(profile('garden-crop/mushroom')).toMatchObject({ luxHappyAt: 0, luxDarkAt: 0 });
   });
@@ -106,7 +106,7 @@ describe('a crop closes its own circle', () => {
 describe('⭐⭐ the onion itself: ten minutes and an hour are two foods', () => {
   const ONION = '/base-library/aromas/food/vegetables/onion';
   const COOKED = '/base-library/aromas/food/cooked-onions';
-  const after = (kelvin: number, minutes: number): Note => held('/trade/farming/idea/material/vegetable/onion', kelvin, minutes);
+  const after = (kelvin: number, minutes: number): Note => held('/goods/cuisine/idea/material/vegetable/onion', kelvin, minutes);
 
   it('ten minutes at the boil is a sharp onion gone soft', () => {
     const o = after(373, 10);
@@ -129,7 +129,7 @@ describe('⭐ herbs and spices: when it goes in the pot', () => {
     held(path, 373, minutes).smell(smells(path)) / held(path, 293, minutes).smell(smells(path));
 
   it('basil goes in at the end, thyme at the beginning', () => {
-    const [basil, thyme] = [`${FARM}/kitchen-herb/basil`, `${FARM}/kitchen-herb/thyme`];
+    const [basil, thyme] = [`/goods/cuisine/idea/material/kitchen-herb/basil`, `/goods/cuisine/idea/material/kitchen-herb/thyme`];
     expect(kept(basil, 10)).toBeGreaterThan(0.6);
     expect(kept(basil, 60)).toBeLessThan(0.1);
     expect(kept(thyme, 60)).toBeGreaterThan(0.7);
@@ -139,13 +139,13 @@ describe('⭐ herbs and spices: when it goes in the pot', () => {
   it('mint loses its cool with its smell; a chili loses nothing but its smell', () => {
     const COOL = '/base-library/sensations/cool';
     const HOT = '/base-library/sensations/heat';
-    expect(held(`${FARM}/kitchen-herb/mint`, 373, 60).feel(COOL)).toBeLessThan(0.02);
-    expect(held(`${FARM}/spice/chili`, 373, 600).feel(HOT)).toBe(4);
-    expect(held(`${FARM}/spice/mustard`, 373, 60).feel(HOT)).toBeLessThan(0.001);
+    expect(held(`/goods/cuisine/idea/material/kitchen-herb/mint`, 373, 60).feel(COOL)).toBeLessThan(0.02);
+    expect(held(`/goods/cuisine/idea/material/spice/chili`, 373, 600).feel(HOT)).toBe(4);
+    expect(held(`/goods/cuisine/idea/material/spice/mustard`, 373, 60).feel(HOT)).toBeLessThan(0.001);
   });
 
   it('a room does nothing to a drying herb', () => {
-    expect(held(`${FARM}/kitchen-herb/oregano`, 298, 14 * 24 * 60).smell(smells(`${FARM}/kitchen-herb/oregano`))).toBe(800);
+    expect(held(`/goods/cuisine/idea/material/kitchen-herb/oregano`, 298, 14 * 24 * 60).smell(smells(`/goods/cuisine/idea/material/kitchen-herb/oregano`))).toBe(800);
   });
 });
 
@@ -158,28 +158,28 @@ describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
   };
 
   it('a week of warmth makes the wet beans cocoa; the cold does not', () => {
-    expect(extent(`${FARM}/wet-cocoa`, 298, 4)).toBeLessThan(1);
-    expect(extent(`${FARM}/wet-cocoa`, 298, 6)).toBe(1);
-    expect(extent(`${FARM}/wet-cocoa`, 285, 60)).toBe(0);
+    expect(extent(`/goods/cuisine/idea/material/fruit/wet-cocoa`, 298, 4)).toBeLessThan(1);
+    expect(extent(`/goods/cuisine/idea/material/fruit/wet-cocoa`, 298, 6)).toBe(1);
+    expect(extent(`/goods/cuisine/idea/material/fruit/wet-cocoa`, 285, 60)).toBe(0);
   });
 
   it('a green pod is a month curing in a room and under a week in a sweat box', () => {
-    expect(extent(`${FARM}/vegetable/green-vanilla`, 295, 14)).toBeLessThan(0.6);
-    expect(extent(`${FARM}/vegetable/green-vanilla`, 295, 31)).toBe(1);
-    expect(extent(`${FARM}/vegetable/green-vanilla`, 318, 6)).toBe(1);
+    expect(extent(`/goods/cuisine/idea/material/vegetable/green-vanilla`, 295, 14)).toBeLessThan(0.6);
+    expect(extent(`/goods/cuisine/idea/material/vegetable/green-vanilla`, 295, 31)).toBe(1);
+    expect(extent(`/goods/cuisine/idea/material/vegetable/green-vanilla`, 318, 6)).toBe(1);
   });
 
   it('nothing smells of chocolate until it is roasted, and it can be burnt', () => {
     const CHOCOLATE = '/base-library/aromas/food/chocolate';
-    expect(held(`${FARM}/cocoa`, 293, 60).smell(CHOCOLATE)).toBeLessThan(5);
-    expect(held(`${FARM}/cocoa`, 410, 30).smell(CHOCOLATE)).toBeGreaterThan(400);
-    expect(held(`${FARM}/cocoa`, 560, 30).taste('burnt')).toBeGreaterThan(20);
+    expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 293, 60).smell(CHOCOLATE)).toBeLessThan(5);
+    expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 410, 30).smell(CHOCOLATE)).toBeGreaterThan(400);
+    expect(held(`/goods/cuisine/idea/material/oilseed/cocoa`, 560, 30).taste('burnt')).toBeGreaterThan(20);
   });
 });
 
 describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
   const FARM = '/trade/farming/idea/material';
-  const BEAN = `${FARM}/coffee-bean`;
+  const BEAN = `/goods/cuisine/idea/material/coffee-bean`;
   const COFFEE = '/base-library/aromas/food/coffee';
 
   it('a coffee bean is hay, then coffee, then charcoal', () => {
@@ -201,7 +201,7 @@ describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
   });
 
   it('⭐ hops: boiled an hour they are bitter and smell of nothing much; put in last, the other way', () => {
-    const HOPS = `${FARM}/kitchen-herb/hops`;
+    const HOPS = `/goods/cuisine/idea/material/kitchen-herb/hops`;
     const NOSE = '/base-library/aromas/living/cut-leaves/hops';
     const [first, last] = [held(HOPS, 373, 60), held(HOPS, 373, 5)];
     expect(first.taste('bitter')).toBeGreaterThan(last.taste('bitter') * 5);
@@ -209,15 +209,15 @@ describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
   });
 
   it('⭐ an agave heart is sweet after a day at the boil, and not after an hour', () => {
-    const AGAVE = `${FARM}/vegetable/agave`;
+    const AGAVE = `/goods/cuisine/idea/material/vegetable/agave`;
     expect(held(AGAVE, 373, 60).taste('sweet')).toBeLessThan(30);
     expect(held(AGAVE, 373, 24 * 60).taste('sweet')).toBeGreaterThan(150);
   });
 
   it('nothing in the kitchen is as bitter as gentian', () => {
     const bitter = (path: string): number => held(path, 293, 0).taste('bitter');
-    for (const other of ['cocoa', 'spice/black-pepper', 'spice/tea-leaf', 'spice/cumin']) {
-      expect(bitter(`${FARM}/spice/gentian`), other).toBeGreaterThan(bitter(`${FARM}/${other}`) * 5);
+    for (const other of ['oilseed/cocoa', 'spice/black-pepper', 'spice/tea-leaf', 'spice/cumin']) {
+      expect(bitter(`/goods/cuisine/idea/material/spice/gentian`), other).toBeGreaterThan(bitter(`/goods/cuisine/idea/material/${other}`) * 5);
     }
   });
 });

@@ -11,20 +11,20 @@ conditions:
 # on the table often, so a childhood here makes nobody partial to much and nobody
 # strange to much either.
 foodways:
-  - { food: /trade/baking/recipes/lean-loaf, expresses: conditions.abundant.transport }
-  - { food: /trade/fishing/recipes/smoked-fish, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/hearty-stew, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/larder/cooked-rice, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/supper/chicken-curry, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/supper/potato-dumplings, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/supper/noodle-soup, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/supper/onion-soup, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/larder/kimchi, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/recipes/butchery/sausage, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/baking/lean-loaf, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/butchery/smoked-fish, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/hearth/hearty-stew, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/larder/cooked-rice, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/supper/chicken-curry, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/supper/potato-dumplings, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/supper/noodle-soup, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/supper/onion-soup, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/larder/kimchi, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/butchery/sausage, expresses: conditions.abundant.transport }
   - { food: /trade/dairying/idea/material/soft-cheese, expresses: conditions.abundant.transport }
-  - { food: /trade/baking/recipes/apple-pie, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/recipes/baking/apple-pie, expresses: conditions.abundant.transport }
   - { food: /stuff/idea/material/food/milk, expresses: conditions.abundant.transport }
-  - { food: /trade/cooking/idea/material/tea, expresses: conditions.abundant.transport }
+  - { food: /goods/cuisine/idea/material/tea, expresses: conditions.abundant.transport }
 language: /platform/languages/trade
 naming:
   # Names from everywhere, one tiered bank (rulings 13, 31).

@@ -1,0 +1,8 @@
+class: /platform/thing/Provision
+data:
+  shortDescription: layer of sponge
+  keywords: [sponge, layer, "sponge layer", cake]
+  longDescription: |
+    A flat gold round of sponge that springs back from a finger. One of these is a start.
+  _materialPath: /goods/cuisine/idea/material/cake
+  mass: 0.45

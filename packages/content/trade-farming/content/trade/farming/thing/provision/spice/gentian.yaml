@@ -1,8 +1,0 @@
-# Gentian root, washed, split and dried.
-extends: /trade/farming/thing/provision/kind/spice
-data:
-  shortDescription: twist of gentian root
-  keywords: [gentian, root, bitterwort, twist, produce]
-  longDescription: |
-    Wrinkled brown lengths of root, spongy and yellow inside where they were split.
-  _materialPath: /trade/farming/idea/material/spice/gentian

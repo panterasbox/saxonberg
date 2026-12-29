@@ -198,7 +198,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { basename, join, relative, sep } from "path";
 import YAML from "yaml";
 import ts from "typescript";
-import { shippedDirOf,
+import {
   CONTENT,
   MUD,
   SERVER_SRC,
@@ -207,6 +207,7 @@ import { shippedDirOf,
   inheritanceIndex,
   packSources,
   packSrcFiles,
+  shippedDocumentFiles,
   walkYamlFiles,
   type PackSource,
 } from "./pack-roots";
@@ -559,8 +560,8 @@ function recipeFiles(contentDir: string): string[] {
   const out: string[] = [];
   if (!existsSync(contentDir)) return out;
   for (const pack of readdirSync(contentDir).sort()) {
-    const dir = join(contentDir, pack, "content", shippedDirOf("recipe"));
-    if (existsSync(dir)) out.push(...walkYamlFiles(dir));
+    const root = join(contentDir, pack, "content");
+    if (existsSync(root)) out.push(...shippedDocumentFiles(root, "recipe"));
   }
   return out;
 }

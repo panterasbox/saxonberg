@@ -13,7 +13,7 @@ import { dirname, join } from "path";
 import YAML from "yaml";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MATERIAL = join(here, "..", "..", "content", "trade", "farming", "idea", "material");
+const MATERIAL = join(here, "..", "..", "..", "cuisine", "content", "goods", "cuisine", "idea", "material");
 
 /** A produce row as the game reads it: a fruit extends the `fruit` kind (idea-rows W4), whose lines sit under its own. */
 function data(name: string): Record<string, unknown> {
@@ -21,15 +21,15 @@ function data(name: string): Record<string, unknown> {
     extends?: string;
     data?: Record<string, unknown>;
   };
-  const kind = doc.extends?.startsWith("/trade/farming/idea/material/")
-    ? data(doc.extends.slice("/trade/farming/idea/material/".length))
+  const kind = doc.extends?.startsWith("/goods/cuisine/idea/material/")
+    ? data(doc.extends.slice("/goods/cuisine/idea/material/".length))
     : {};
   return { ...kind, ...(doc.data ?? {}) };
 }
 
-const CITRUS = ["orange", "lemon", "lime", "grapefruit"] as const;
+const CITRUS = ["fruit/orange", "fruit/lemon", "fruit/lime", "fruit/grapefruit"] as const;
 const PRODUCE = [
-  ...CITRUS, "cherry", "cranberry", "grape", "olive", "kitchen-herb/mint", "spice/juniper",
+  ...CITRUS, "fruit/cherry", "fruit/cranberry", "fruit/grape", "fruit/olive", "kitchen-herb/mint", "spice/juniper",
 ] as const;
 
 describe("produce nutrition", () => {
@@ -41,7 +41,7 @@ describe("produce nutrition", () => {
       expect(amounts["vitamin-c"], name).toBeGreaterThan(0);
     }
     // 530 mg/kg is 53 mg per 100 g — the real figure.
-    expect((data("orange").nutrientAmounts as Record<string, number>)["vitamin-c"]).toBe(530);
+    expect((data("fruit/orange").nutrientAmounts as Record<string, number>)["vitamin-c"]).toBe(530);
   });
 
   it("every produce row authors amounts in mg per kg (water dominates a fruit)", () => {
@@ -54,8 +54,8 @@ describe("produce nutrition", () => {
   });
 
   it("an olive is oil, not vitamin C; a juniper berry is neither", () => {
-    expect(data("olive").nutrients).not.toContain("vitamin-c");
-    expect((data("olive").nutrientAmounts as Record<string, number>).fat).toBeGreaterThan(0);
+    expect(data("fruit/olive").nutrients).not.toContain("vitamin-c");
+    expect((data("fruit/olive").nutrientAmounts as Record<string, number>).fat).toBeGreaterThan(0);
     expect(data("spice/juniper").nutrients).not.toContain("vitamin-c");
   });
 });

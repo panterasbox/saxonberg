@@ -1,0 +1,18 @@
+# Black tea, dry in the tin. Chewed it is bitter, and it dries your mouth like a
+# cork: the tannin. ⭐ What a cup does with it is take a third and leave the rest.
+extends: /goods/cuisine/idea/material/kind/spice
+data:
+  name: black tea
+  keywords: [tea, leaf, leaves, "tea leaves", "black tea"]
+  appearance: "small black twists, like iron filings, with a gold tip here and there"
+  density: 350
+  smells: [{ aroma: /base-library/aromas/food/tea, strength: 500 }]
+  tastes: [{ type: bitter, amount: 0.8 }, { type: sour, amount: 1 }]
+  # Tannin, g/kg: what a cup can draw.
+  sensations: [{ type: /base-library/sensations/dry, amount: 60 }]
+  # What goes in a cup: 2.5 g.
+  servingKg: 0.0025
+  nutrients: [fibre, caffeine]
+  nutrientAmounts: { water: 60000, fibre: 270000, carb: 270000, protein: 240000, fat: 40000, caffeine: 30000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }
+  tags: [food, tea-leaf]

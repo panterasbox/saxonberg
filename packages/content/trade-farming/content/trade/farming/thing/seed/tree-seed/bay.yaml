@@ -1,9 +1,0 @@
-# Bay is slow from seed and slower to admit it.
-extends: /trade/farming/thing/seed/kind/tree-seed
-data:
-  shortDescription: packet of bay berries
-  keywords: [seed, seeds, packet, bay, "bay berries"]
-  longDescription: |
-    Black berries like small olives, dried to a rattle. Three in four of them will never do anything.
-  growsIntoPath: /trade/farming/thing/plant/orchard-tree/bay
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis

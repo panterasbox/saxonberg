@@ -52,7 +52,7 @@ import {
 } from '../../../../../lib/security/__tests__/test-setup';
 
 export const IRON = '/stuff/idea/material/_test/mb-iron';
-export const VEG = '/stuff/idea/material/food/root-vegetable';
+export const VEG = '/goods/cuisine/idea/material/vegetable/root-vegetable';
 export const MEAT = '/stuff/idea/material/food/meat/stew-meat';
 export const COOKED = '/platform/idea/material/cooked';
 export const KNIFE_T = '/stuff/thing/arms/belt-knife';

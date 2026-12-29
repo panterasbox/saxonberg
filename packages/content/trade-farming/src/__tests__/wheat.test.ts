@@ -26,13 +26,13 @@ import { dirname, join } from "path";
 import YAML from "yaml";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, "..", "..", "content");
-const FARMING = join(CONTENT, "trade", "farming");
+const CONTENT = join(here, "..", "..", "..", "species-and-names", "content");
+const CUISINE = join(here, "..", "..", "..", "cuisine", "content", "goods", "cuisine");
 const POACEAE = join(
   CONTENT, "stuff", "idea", "species",
   "plantae", "tracheophyta", "liliopsida", "poales", "poaceae",
 );
-const MATERIALS = join(CONTENT, "stuff", "idea", "material", "food", "cereal");
+const MATERIALS = join(CUISINE, "idea", "material", "cereal");
 
 function data(file: string): Record<string, unknown> {
   const doc = YAML.parse(readFileSync(file, "utf-8")) as {
@@ -42,38 +42,38 @@ function data(file: string): Record<string, unknown> {
   return { __class: doc.class, ...(doc.data ?? {}) };
 }
 
-const wheatPlant = () => data(join(FARMING, "thing", "plant", "wheat.yaml"));
-const barleyPlant = () => data(join(FARMING, "thing", "plant", "barley.yaml"));
+const wheatPlant = () => data(join(CUISINE, "thing", "plant", "wheat.yaml"));
+const barleyPlant = () => data(join(CUISINE, "thing", "plant", "barley.yaml"));
 const profile = (p: Record<string, unknown>) =>
   p.profile as Record<string, number | Record<string, number>>;
 
 describe("wheat has the five rows a cereal needs", () => {
   it("species, material, seed, plant, crop — and they point at each other", () => {
-    const seed = data(join(FARMING, "thing", "seed", "wheat.yaml"));
+    const seed = data(join(CUISINE, "thing", "seed", "wheat.yaml"));
     const plant = wheatPlant();
-    const crop = data(join(FARMING, "thing", "crop", "wheat.yaml"));
+    const crop = data(join(CUISINE, "thing", "crop", "wheat.yaml"));
 
-    expect(seed.growsIntoPath).toBe("/trade/farming/thing/plant/wheat");
-    expect(plant.seedTemplatePath).toBe("/trade/farming/thing/seed/wheat");
-    expect(plant.harvestTemplatePath).toBe("/trade/farming/thing/crop/wheat");
+    expect(seed.growsIntoPath).toBe("/goods/cuisine/thing/plant/wheat");
+    expect(plant.seedTemplatePath).toBe("/goods/cuisine/thing/seed/wheat");
+    expect(plant.harvestTemplatePath).toBe("/goods/cuisine/thing/crop/wheat");
     expect(plant._speciesPath).toBe(seed._speciesPath);
     expect(existsSync(join(POACEAE, "triticum", "aestivum.yaml"))).toBe(true);
     // ⚠ `_materialPath` — the key the applier writes; `material:` was a dead
     // key 49 rows carried (found by the grain-chain wire flow).
-    expect(crop._materialPath).toBe("/stuff/idea/material/food/cereal/wheat-grain");
+    expect(crop._materialPath).toBe("/goods/cuisine/idea/material/cereal/wheat-grain");
     expect(existsSync(join(MATERIALS, "wheat-grain.yaml"))).toBe(true);
   });
 
   it("the crop is a discrete sack, the same shape barley's is", () => {
-    const wheat = data(join(FARMING, "thing", "crop", "wheat.yaml"));
-    const barley = data(join(FARMING, "thing", "crop", "barley.yaml"));
+    const wheat = data(join(CUISINE, "thing", "crop", "wheat.yaml"));
+    const barley = data(join(CUISINE, "thing", "crop", "barley.yaml"));
     // ⭐ A crop that is also its own seed (field population): threshed
     // grain is kept back and sown, so both name what they grow into.
     expect(wheat.__class).toBe("/platform/thing/SeedCrop");
     expect(wheat.__class).toBe(barley.__class);
     expect(wheat.mass).toBe(barley.mass);
-    expect(wheat.growsIntoPath).toBe("/trade/farming/thing/plant/wheat");
-    expect(barley.growsIntoPath).toBe("/trade/farming/thing/plant/barley");
+    expect(wheat.growsIntoPath).toBe("/goods/cuisine/thing/plant/wheat");
+    expect(barley.growsIntoPath).toBe("/goods/cuisine/thing/plant/barley");
   });
 });
 

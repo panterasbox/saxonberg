@@ -1,6 +1,6 @@
 # The almond at the warm end, grown and in full bearing (the walk mulberry's
 # fields), so it can be picked on a fresh boot.
-extends: /trade/farming/thing/plant/orchard-tree/almond
+extends: /goods/cuisine/thing/plant/orchard-tree/almond
 data:
   growthStage: mature
   _vigor: 0.9

@@ -438,7 +438,7 @@ describe('what somebody expects of a dish', () => {
   it('a favorite is worth more, and what made them ill is worth nothing', () => {
     const plain = fed();
     const devotee = fed();
-    devotee.setFavorites(['/trade/hospitality/recipes/negroni']);
+    devotee.setFavorites(['/goods/cuisine/recipes/cocktail/negroni']);
     expect(devotee.expectedLiking('negroni')).toBeCloseTo(plain.expectedLiking('negroni') + 0.3);
     devotee.recordAversion('negroni', now);
     expect(devotee.expectedLiking('negroni')).toBeLessThanOrEqual(-0.6);

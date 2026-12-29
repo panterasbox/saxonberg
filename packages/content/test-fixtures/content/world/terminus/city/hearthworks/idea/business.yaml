@@ -148,7 +148,7 @@ data:
   # is sized so a newcomer's twenty-coin stipend can front the load.
   # That is what makes it the market's first rung rather than its second.
   parLines:
-    - { category: root-vegetables, unit: count, level: 6, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /stuff/thing/items/root-vegetables }
+    - { category: root-vegetables, unit: count, level: 6, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /goods/cuisine/thing/larder/root-vegetables }
     - { category: stew-meat, unit: count, level: 4, supplier: /world/terminus/city/counting-houses/distributor/idea/business, exemplar: /stuff/thing/items/stew-meat }
     # ⭐ Ice for the icebox (storage-and-ice D21), from the Hollow Mere ice
     # company; the sheet reads into the shut icebox, so a box running low

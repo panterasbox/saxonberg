@@ -5,4 +5,4 @@ data:
   primaryKeyword: bunch
   longDescription: "A bunch of fresh mint in a paper twist. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/mint, count: 12 }
+    - { template: /goods/cuisine/thing/produce/mint, count: 12 }

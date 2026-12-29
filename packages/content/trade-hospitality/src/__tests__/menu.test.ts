@@ -80,7 +80,7 @@ const MENU = [
 const PRESSES = ['press-lime', 'press-lemon', 'press-orange', 'press-grapefruit'];
 
 /** A pack whose root is not its own name's. */
-const ROOTS: Record<string, string> = { 'panterasbox-lounge': '/world/lounge' };
+const ROOTS: Record<string, string> = { 'panterasbox-lounge': '/world/lounge', cuisine: '/goods/cuisine' };
 
 type Row = { path: string; class: string; data: Record<string, unknown> };
 
@@ -99,6 +99,18 @@ function yamlDir(pack: string, dir: string, prefix: string): Row[] {
     out.push({ ...raw, path: `${prefix}/${f.replace(/\.yaml$/, '')}` });
   }
   return out;
+}
+
+/** Every row the cuisine pack ships, at the path it ships at. */
+function cuisineRows(): Row[] {
+  const at = join(CONTENT, 'cuisine', 'content', 'goods');
+  return (readdirSync(at, { recursive: true }) as string[])
+    .filter((d) => !d.endsWith('.yaml'))
+    .flatMap((d) => yamlDir('cuisine', `goods/${d}`, `/goods/${d}`))
+    // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
+    .concat(...['food', 'food/dough', 'kind'].map((d) => yamlDir('trade-baking', `stuff/idea/material/${d}`, `/stuff/idea/material/${d}`)))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/idea/material', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/thing', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }
 
 function docsOf(pack: string, dir: string): StoredDocument[] {
@@ -121,6 +133,7 @@ function docsOf(pack: string, dir: string): StoredDocument[] {
 /** Every template row the venue and its stock clone from — the shipped YAML. */
 function contentRows(): Row[] {
   const rows: Row[] = [
+    ...cuisineRows(),
     ...yamlDir('platform', 'platform/idea/persistence', '/platform/idea/persistence'),
     // ⚠⚠ The template applier's own row, read EXPLICITLY. It lived in
     // `platform/idea/persistence/` until 2026-10-01 and this list picked
@@ -268,6 +281,7 @@ beforeAll(async () => {
     kind === 'archetype'
       ? docsOf('trade-hospitality', 'archetypes')
       : [
+          ...docsOf('cuisine', 'recipes'),
           ...docsOf('trade-hospitality', 'recipes'),
           ...docsOf('trade-brewing', 'recipes'),
           ...docsOf('trade-winemaking', 'recipes'),
@@ -303,8 +317,8 @@ beforeAll(async () => {
   for (const p of [
     'gin', 'vodka', 'whiskey', 'rum-light', 'rum-dark', 'tequila',
     'orange-liqueur', 'bitter-liqueur', 'aperitivo', 'bitters',
-  ]) await stock(`/trade/distilling/thing/spirit-bottle/${p}`);
-  await stock('/trade/distilling/thing/spirit-bottle/gin'); // the well's second gin
+  ]) await stock(`/goods/cuisine/thing/drink/spirit-bottle/${p}`);
+  await stock('/goods/cuisine/thing/drink/spirit-bottle/gin'); // the well's second gin
   /*
    * ⚠⚠ **Filled vessels, not product rows.** Fermentation's W8 retired
    * `keg-ale`, `keg-lager` and the five wine rows: a wine is now a
@@ -326,15 +340,16 @@ beforeAll(async () => {
       0.75,
     );
   }
-  for (const p of ['soda-water', 'tonic', 'ginger-beer', 'cola', 'grapefruit-soda', 'cranberry-juice', 'orange-juice', 'ice-bag']) {
-    await stock(`/trade/bottling/thing/${p}`);
+  for (const p of ['soda-water', 'tonic', 'ginger-beer', 'cola', 'grapefruit-soda', 'cranberry-juice', 'orange-juice']) {
+    await stock(`/goods/cuisine/thing/drink/mixer-bottle/${p}`);
   }
+  await stock('/trade/bottling/thing/ice-bag');
   for (const p of ['limes', 'lemons', 'oranges', 'grapefruits', 'mint', 'cherries', 'olives', 'cranberries']) {
-    await stock(`/trade/farming/thing/crate/crate-of-${p}`);
+    await stock(`/goods/cuisine/thing/crate/crate-of-${p}`);
   }
-  await stock('/trade/cooking/thing/package/sugar-sack');
-  await stock('/trade/cooking/thing/package/coffee-sack');
-  await fill('/trade/cooking/thing/syrup-bottle', '/trade/cooking/idea/material/simple-syrup', 0.5);
+  await stock('/trade/sugar/thing/sugar-sack');
+  await stock('/goods/cuisine/thing/larder/coffee-sack');
+  await fill('/trade/cooking/thing/syrup-bottle', '/goods/cuisine/idea/material/simple-syrup', 0.5);
   await stock(`${ROOT}/thing/glass-rack`);
 }, 120_000);
 
@@ -387,7 +402,7 @@ describe('trade-hospitality — the tasting flight (food-and-drink D70)', () => 
   const read = (board: Stuff): string => (MixinApi.isVisible(board) ? board.getLong() : '');
 
   it('is refused whole, with nothing spent, while a glass or the board is wanting', async () => {
-    const rum = venue.getContents().find((c) => c.getTemplatePath() === '/trade/distilling/thing/spirit-bottle/rum-light')!;
+    const rum = venue.getContents().find((c) => c.getTemplatePath() === '/goods/cuisine/thing/drink/spirit-bottle/rum-light')!;
     const before = litres(rum);
     expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({
       ok: false,
@@ -402,7 +417,7 @@ describe('trade-hospitality — the tasting flight (food-and-drink D70)', () => 
 
   it('⭐ is four small glasses on a board, each its own drink, and the board says so word for word', async () => {
     await stock(`${ROOT}/thing/serving-vessel/taster`);
-    await stock('/trade/farming/thing/crate/crate-of-limes');
+    await stock('/goods/cuisine/thing/crate/crate-of-limes');
     const lime = await craftAs(maker, { recipeRef: 'press-lime', makerMode: 'self' });
     expect(lime.ok).toBe(true);
     const out = await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' });
@@ -473,7 +488,7 @@ describe('trade-hospitality — the menu, every line', () => {
   it('every one of the 24 lines is orderable and consumes real matter', async () => {
     const gin = (venue as unknown as { getContents(): Stuff[] })
       .getContents()
-      .find((c) => c.getTemplatePath() === '/trade/distilling/thing/spirit-bottle/gin')!;
+      .find((c) => c.getTemplatePath() === '/goods/cuisine/thing/drink/spirit-bottle/gin')!;
     const ginBefore = litres(gin);
     const served: Record<string, CraftVessel> = {};
     for (const id of MENU) {
@@ -583,7 +598,7 @@ describe('alpha-places W0 — a counter behind the bar, and a role behind it', (
     // of the room, or in a plain open container), not on a `Stock` row.
     const sack = venue
       .getContents()
-      .find((c) => c.getTemplatePath() === '/trade/cooking/thing/package/coffee-sack')!;
+      .find((c) => c.getTemplatePath() === '/goods/cuisine/thing/larder/coffee-sack')!;
     expect(sack).toBeDefined();
     const counter = makeStuff(() => new StockCounter());
     ContainmentApi.move(counter as never, venue as never);

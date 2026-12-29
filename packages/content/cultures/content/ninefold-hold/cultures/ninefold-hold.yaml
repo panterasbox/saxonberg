@@ -32,10 +32,10 @@ seed:
 foodways:
   - { food: /trade/dairying/idea/material/hard-cheese, expresses: conditions.above.alpine }
   - { food: /trade/cooking/recipes/salt-cure, expresses: conditions.scarce.food-raw }
-  - { food: /trade/farming/idea/material/vegetable/mushroom, expresses: conditions.scarce.light }
+  - { food: /goods/cuisine/idea/material/vegetable/mushroom, expresses: conditions.scarce.light }
   # From bought grain, and baked in five minutes: bread costs a fire.
-  - { food: /trade/baking/recipes/flatbread, expresses: conditions.scarce.fuel }
-  - { food: /trade/brewing/recipes/brakk, expresses: conditions.scarce.fuel }
+  - { food: /goods/cuisine/recipes/baking/flatbread, expresses: conditions.scarce.fuel }
+  - { food: /culture/ninefold-hold/recipes/brakk, expresses: conditions.scarce.fuel }
 naming:
   # A personal name and the hall the family cut (a surname is a place in the hold).
   pattern: { given: bank, surname: halls }

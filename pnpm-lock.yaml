@@ -35,6 +35,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:packages/content/corpo-vionne
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:packages/content/cuisine
       '@saxonberg/content-cultures':
         specifier: workspace:*
         version: link:packages/content/cultures
@@ -481,11 +484,71 @@ importers:
         specifier: workspace:*
         version: link:../../types
 
-  packages/content/cultures:
+  packages/content/cuisine:
     dependencies:
+      '@saxonberg/content-base-library':
+        specifier: workspace:*
+        version: link:../base-library
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-species-and-names':
+        specifier: workspace:*
+        version: link:../species-and-names
+      '@saxonberg/content-trade-baking':
+        specifier: workspace:*
+        version: link:../trade-baking
+      '@saxonberg/content-trade-bottling':
+        specifier: workspace:*
+        version: link:../trade-bottling
+      '@saxonberg/content-trade-cooking':
+        specifier: workspace:*
+        version: link:../trade-cooking
+      '@saxonberg/content-trade-distilling':
+        specifier: workspace:*
+        version: link:../trade-distilling
+      '@saxonberg/content-trade-farming':
+        specifier: workspace:*
+        version: link:../trade-farming
+      '@saxonberg/content-trade-fishing':
+        specifier: workspace:*
+        version: link:../trade-fishing
+      '@saxonberg/content-trade-hospitality':
+        specifier: workspace:*
+        version: link:../trade-hospitality
+      '@saxonberg/content-trade-milling':
+        specifier: workspace:*
+        version: link:../trade-milling
+      '@saxonberg/content-trade-sugar':
+        specifier: workspace:*
+        version: link:../trade-sugar
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+
+  packages/content/cultures:
+    dependencies:
+      '@saxonberg/content-base-library':
+        specifier: workspace:*
+        version: link:../base-library
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:../cuisine
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@saxonberg/content-trade-brewing':
+        specifier: workspace:*
+        version: link:../trade-brewing
+      '@saxonberg/content-trade-malting':
+        specifier: workspace:*
+        version: link:../trade-malting
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -547,6 +610,12 @@ importers:
       '@saxonberg/content-corpo-goodkin':
         specifier: workspace:*
         version: link:../corpo-goodkin
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:../cuisine
+      '@saxonberg/content-cultures':
+        specifier: workspace:*
+        version: link:../cultures
       '@saxonberg/content-energy':
         specifier: workspace:*
         version: link:../energy
@@ -574,12 +643,6 @@ importers:
       '@saxonberg/content-trade-dairying':
         specifier: workspace:*
         version: link:../trade-dairying
-      '@saxonberg/content-trade-distilling':
-        specifier: workspace:*
-        version: link:../trade-distilling
-      '@saxonberg/content-trade-farming':
-        specifier: workspace:*
-        version: link:../trade-farming
       '@saxonberg/content-trade-haulage':
         specifier: workspace:*
         version: link:../trade-haulage
@@ -592,6 +655,9 @@ importers:
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
+      '@saxonberg/content-trade-sugar':
+        specifier: workspace:*
+        version: link:../trade-sugar
       '@saxonberg/content-trade-winemaking':
         specifier: workspace:*
         version: link:../trade-winemaking
@@ -724,6 +790,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:../corpo-vionne
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:../cuisine
       '@saxonberg/content-cultures':
         specifier: workspace:*
         version: link:../cultures
@@ -748,9 +817,6 @@ importers:
       '@saxonberg/content-trade-cooking':
         specifier: workspace:*
         version: link:../trade-cooking
-      '@saxonberg/content-trade-farming':
-        specifier: workspace:*
-        version: link:../trade-farming
       '@saxonberg/content-trade-haulage':
         specifier: workspace:*
         version: link:../trade-haulage
@@ -806,6 +872,9 @@ importers:
       '@saxonberg/content-corpo-goodkin':
         specifier: workspace:*
         version: link:../corpo-goodkin
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:../cuisine
       '@saxonberg/content-energy':
         specifier: workspace:*
         version: link:../energy
@@ -821,9 +890,6 @@ importers:
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
-      '@saxonberg/content-trade-cooking':
-        specifier: workspace:*
-        version: link:../trade-cooking
       '@saxonberg/content-trade-hospitality':
         specifier: workspace:*
         version: link:../trade-hospitality
@@ -882,6 +948,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:../corpo-vionne
+      '@saxonberg/content-cuisine':
+        specifier: workspace:*
+        version: link:../cuisine
       '@saxonberg/content-cultures':
         specifier: workspace:*
         version: link:../cultures
@@ -1460,6 +1529,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-trade-brewing':
+        specifier: workspace:*
+        version: link:../trade-brewing
       '@saxonberg/content-trade-milling':
         specifier: workspace:*
         version: link:../trade-milling
@@ -1886,9 +1958,6 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/content-trade-farming':
-        specifier: workspace:*
-        version: link:../trade-farming
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water
@@ -2431,9 +2500,6 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
-      '@saxonberg/content-trade-cooking':
-        specifier: workspace:*
-        version: link:../trade-cooking
       '@saxonberg/content-trade-fuel':
         specifier: workspace:*
         version: link:../trade-fuel

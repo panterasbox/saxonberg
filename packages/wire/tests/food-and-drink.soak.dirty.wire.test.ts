@@ -67,6 +67,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'food-and-drink.soak.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'base-library',
     'generic-objects',
@@ -125,11 +126,11 @@ const JAR = '/trade/distilling/thing/infusing-jar';
 const BARM = '/trade/brewing/thing/jar-of-barm';
 const POT = '/trade/farming/thing/pot/large';
 const SICKLE = '/trade/farming/thing/sickle';
-const SALT = '/trade/cooking/thing/package/kitchen-salt';
+const SALT = '/goods/cuisine/thing/larder/kitchen-salt';
 const KNIFE = '/trade/ranching/thing/stock-knife';
 const SAW = '/trade/cooking/thing/meat-saw';
 const CHEESE = '/world/eternal-city/grocer/thing/cheese';
-const CHILI = '/trade/farming/thing/provision/spice/chili';
+const CHILI = '/goods/cuisine/thing/produce/spice/chili';
 
 const SALTED_CABBAGE = '/trade/cooking/idea/material/salted-cabbage';
 const WORT = '/trade/brewing/idea/material/wort';
@@ -295,8 +296,8 @@ suite.skipIf(!isOwnedTestWorld())('the fortnight: what works on its own (S4)', (
     const s = await visitor(cook, SHOP);
     expectOk((await say(founder, `testharness competence ${cook} cooking proficient`)).r);
     const made: Array<[string, string[]]> = [
-      ['kimchi', [CHILI, CHILI, CHILI, '/trade/farming/thing/crop/garlic', '/trade/farming/thing/crop/ginger']],
-      ['sauerkraut', ['/trade/farming/thing/provision/juniper-berries']],
+      ['kimchi', [CHILI, CHILI, CHILI, '/goods/cuisine/thing/crop/garlic', '/goods/cuisine/thing/crop/ginger']],
+      ['sauerkraut', ['/goods/cuisine/thing/produce/juniper-berries']],
     ];
     const pails: string[] = [];
     // A pot is what lets anybody cook, and each dish wants a clean pail to come out in.
@@ -733,7 +734,7 @@ suite.skipIf(!isOwnedTestWorld())('the season: the larder and the pig (S2, S3)',
         reserves: { moisture: { capacityValue: 5, currentValue: 5, unit: 'L', theme: 'cultivation', floorEffect: 'wilting' } },
       });
       await say(s, `drop #${pot}`, 100);
-      const packet = await hand(s, `/trade/farming/thing/seed/${seed}`);
+      const packet = await hand(s, `/goods/cuisine/thing/seed/${seed}`);
       expectOk((await say(s, `plant #${packet} in #${pot}`)).r);
       beds.push({ crop: seed.split('/')[1]!, pot, slow: SLOW_CROPS.includes(seed) });
     }

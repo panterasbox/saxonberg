@@ -1,0 +1,13 @@
+# Cookies: more butter and sugar than there is flour, baked thin until most of the water
+# is gone, which is why a tin of them outlasts a loaf.
+extends: /goods/cuisine/idea/material/cake
+data:
+  name: cookie
+  keywords: [cookie, cookies]
+  appearance: a rough brown crumb, crisp all round
+  density: 600
+  hardness: 4.5
+  waterActivity: 0.5
+  nutrientAmounts: { carb: 380000, sugar: 220000, fat: 230000, protein: 70000, water: 60000 }
+  servingKg: 0.03
+  tags: [food, cookie, baking]

@@ -54,6 +54,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'food-and-drink.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'base-library',
     'generic-objects',
@@ -108,7 +109,7 @@ const BAKE = '/trade/baking/thing/';
 const DAIRY = '/trade/dairying/thing/';
 const MATTER = '/stuff/idea/material/';
 const COOKED = '/platform/idea/material/cooked';
-const TOMATO = '/trade/farming/idea/material/vegetable/tomato';
+const TOMATO = '/goods/cuisine/idea/material/vegetable/tomato';
 
 // ── reading ──────────────────────────────────────────────────────────────────
 
@@ -299,7 +300,7 @@ async function lit(s: Session, oven: string): Promise<void> {
 
 const SWEET_CREAM = [
   { materialPath: '/trade/dairying/idea/material/cream', fraction: 0.83 },
-  { materialPath: '/trade/cooking/idea/material/sugar', fraction: 0.17 },
+  { materialPath: '/trade/sugar/idea/material/sugar', fraction: 0.17 },
 ];
 const BROTH = [
   { materialPath: `${MATTER}bulk/water`, fraction: 0.94 },
@@ -307,7 +308,7 @@ const BROTH = [
   { materialPath: `${MATTER}mineral/salt`, fraction: 0.01 },
 ];
 const PICKLE = [
-  { materialPath: '/trade/farming/idea/material/vegetable/cucumber', fraction: 0.6 },
+  { materialPath: '/goods/cuisine/idea/material/vegetable/cucumber', fraction: 0.6 },
   { materialPath: '/trade/winemaking/idea/material/wine-vinegar', fraction: 0.25 },
   { materialPath: `${MATTER}bulk/water`, fraction: 0.14 },
   { materialPath: `${MATTER}mineral/salt`, fraction: 0.01 },

@@ -1,0 +1,10 @@
+# A lime — the discrete produce item (a graded Provision over its own
+# material, the prime-cut shape). A recipe's `kind: item` slot matches the
+# material tag `lime`; the crate below mints these.
+class: /platform/thing/Provision
+data:
+  shortDescription: lime
+  keywords: [lime, limes, produce]
+  longDescription: "A green lime, waxy-skinned."
+  _materialPath: /goods/cuisine/idea/material/fruit/lime
+  mass: 0.07

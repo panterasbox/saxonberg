@@ -36,11 +36,11 @@ data:
     # ⭐ The farm's hay (cover build W6), what the meadow and close troughs
     # draw on.
     - /world/terminus/country/hearts-delight/thing/farm-rick
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
-    - /trade/farming/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat
+    - /goods/cuisine/thing/crop/wheat

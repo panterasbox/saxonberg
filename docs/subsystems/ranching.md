@@ -491,7 +491,7 @@ distinct point on the real-life attention scale:
 | **hens** | forgiving | ⭐⭐ the on-ramp, and laying stops in short days — photoperiod teaches itself on day one |
 | **sheep** | seasonal | textiles' sourceless wool; a short-day breeder |
 | **cattle** | a dairy cow is a tyrant | the cooking chain's protein and tallow; near-aseasonal, so the roster teaches by CONTRAST |
-| **pigs** | moderate | the waste converter — `spent-grain` ships in two packs with nowhere to go |
+| **pigs** | moderate | the waste converter — brewing and distilling both leave `spent-grain`, with nowhere to go |
 | **bees** | a look every real week or two | ✅ built — [apiculture.md](./apiculture.md); the colony is the organism |
 
 ---

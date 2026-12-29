@@ -35,11 +35,12 @@
  * already takes.
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
+import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join, relative } from 'path';
 import { pathToFileURL } from 'url';
 import YAML from 'yaml';
 import { shippedDirOf,
+  shippedDocumentFiles,
   CONTENT,
   SERVER_SRC,
   composesMixin,
@@ -133,10 +134,8 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
 function recipeFiles(content: string): { pack: string; file: string }[] {
   const out: { pack: string; file: string }[] = [];
   for (const pack of readdirSync(content)) {
-    const dir = join(content, pack, 'content', shippedDirOf('recipe'));
-    if (existsSync(dir) && statSync(dir).isDirectory()) {
-      for (const file of walkYamlFiles(dir)) out.push({ pack, file });
-    }
+    const root = join(content, pack, 'content');
+    if (existsSync(root)) for (const file of shippedDocumentFiles(root, 'recipe')) out.push({ pack, file });
   }
   return out;
 }

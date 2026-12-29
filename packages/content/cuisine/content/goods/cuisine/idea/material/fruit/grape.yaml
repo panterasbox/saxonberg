@@ -1,0 +1,19 @@
+# Grape — produce's food material; tag `grape` is the recipe category (a
+# future press's item slot; the par sheet).
+extends: /goods/cuisine/idea/material/kind/fruit
+data:
+  smells: [{ aroma: /base-library/aromas/food/fruit/grape, strength: 60 }]
+  name: grape
+  keywords: [grape]
+  appearance: "a dusty-skinned wine grape"
+  density: 1000
+  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
+  # DISH tastes like — `taste` derives that from what went in, projected
+  # through the taster's own palate. See docs/subsystems/crafting.md.
+  tastes: [{ type: sweet, amount: 160 }, { type: sour, amount: 5 }]
+  waterActivity: 0.97
+  nutrientAmounts: {water: 810000, sugar: 160000, vitamin-c: 30}
+  # Grapes, 2.8 to 3.8 (the FDA table).
+  ph: 3.4
+  tags: ["solid", "food", "produce", "grape", "grapes", "red-grape", "fruit"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

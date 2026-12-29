@@ -80,8 +80,8 @@ import BusinessEntity from '../../../platform/idea/Business';
  * catalogue is path-agnostic — it serves every `recipe` document whoever
  * installed it.
  */
-const RECIPE_DIRS = ['trade-smithing', 'trade-cooking', 'trade-hospitality'].map((pack) =>
-  fileURLToPath(new URL(`../../../../../../content/${pack}/content/recipes/`, import.meta.url)),
+const RECIPE_DIRS = ['trade-smithing', 'trade-cooking', 'trade-hospitality', 'cuisine'].map((pack) =>
+  fileURLToPath(new URL(`../../../../../../content/${pack}/content/recipes/${pack === 'cuisine' ? 'hearth/' : ''}`, import.meta.url)),
 );
 /** A shipped row's `data` block, read from a pack by content-relative path. */
 const readRow = (rel: string): Record<string, unknown> =>
@@ -100,6 +100,10 @@ const PLATFORM_MATERIALS = fileURLToPath(
     '../../../../../../content/platform/content/platform/idea/material/',
     import.meta.url,
   ),
+);
+
+const CUISINE_MATERIALS = fileURLToPath(
+  new URL('../../../../../../content/cuisine/content/goods/cuisine/idea/material/', import.meta.url),
 );
 
 class TestRoom extends ContainerMixin(Idea) {
@@ -174,9 +178,9 @@ const ROW_KINDS: Record<string, new () => Food | Flesh | Water | ElementalMetal 
   '/platform/idea/material/StructuralTissue': StructuralTissue,
 };
 
-function loadPackMaterial(rel: string, platform = false): Material {
+function loadPackMaterial(rel: string, platform = false, cuisine = false): Material {
   const own = YAML.parse(
-    readFileSync(`${platform ? PLATFORM_MATERIALS : PACK_MATERIALS}${rel}.yaml`, 'utf-8'),
+    readFileSync(`${cuisine ? CUISINE_MATERIALS : platform ? PLATFORM_MATERIALS : PACK_MATERIALS}${rel}.yaml`, 'utf-8'),
   ) as { class?: string; extends?: string; data: Record<string, unknown> };
   // A row that extends a commons kind (idea-rows W4: `kind/cereal`,
   // `kind/water`, `kind/muscle-cut` …) reads its class and lines through it.
@@ -217,7 +221,7 @@ function loadPackMaterial(rel: string, platform = false): Material {
       m.setSmokePoint(Quantity.of(d.smokePoint, 'K'));
     }
     return m;
-  }, `${platform ? '/platform' : '/stuff'}/idea/material/${rel}`) as unknown as Material;
+  }, `${cuisine ? '/goods/cuisine' : platform ? '/platform' : '/stuff'}/idea/material/${rel}`) as unknown as Material;
 }
 
 function makeForge(lit: boolean, bellows = false): Firebox {
@@ -356,8 +360,8 @@ beforeEach(async () => {
   // The REAL pack materials the roster consumes.
   loadPackMaterial('element/iron');
   loadPackMaterial('organic/leather');
-  loadPackMaterial('food/trail-ration');
-  loadPackMaterial('food/root-vegetable');
+  loadPackMaterial('trail-ration', false, true);
+  loadPackMaterial('vegetable/root-vegetable', false, true);
   loadPackMaterial('food/meat/stew-meat');
   // The wet medium itself — `hearty-stew` declares `medium: water`.
   loadPackMaterial('bulk/water');
@@ -525,8 +529,8 @@ describe('the cookhouse, served', () => {
     ContainmentApi.move(dish('/stuff/thing/items/platter', 0.8), room);
     const chest = makeStuff(() => new Chest());
     ContainmentApi.move(chest, room);
-    ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
-    ContainmentApi.move(stock('/stuff/idea/material/food/root-vegetable', 0.6), chest);
+    ContainmentApi.move(stock('/goods/cuisine/idea/material/vegetable/root-vegetable', 0.6), chest);
+    ContainmentApi.move(stock('/goods/cuisine/idea/material/vegetable/root-vegetable', 0.6), chest);
     ContainmentApi.move(stock('/stuff/idea/material/food/meat/stew-meat', 0.4), chest);
     chest.setOpen(chestOpen);
     standUpHouse();

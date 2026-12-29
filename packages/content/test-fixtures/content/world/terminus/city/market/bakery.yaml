@@ -41,7 +41,7 @@ data:
     # by the pinch, and a sheet to bake the first one on.
     - { template: /world/terminus/city/market/thing/bakery-flour, count: 2 }
     - /stuff/thing/fixture/water-butt
-    - /trade/cooking/thing/package/kitchen-salt
+    - /goods/cuisine/thing/larder/kitchen-salt
     - /trade/cooking/thing/cookware/baking-sheet
     - /trade/cooking/thing/cookware/pie-tin
     # ⭐ For a pizza, which bread's own oven is not hot enough for.

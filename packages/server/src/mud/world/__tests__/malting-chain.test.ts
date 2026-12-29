@@ -53,7 +53,7 @@ import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const MALTING = join(PACKS, 'trade-malting');
-const FARMING = join(PACKS, 'trade-farming');
+const CUISINE = join(PACKS, 'cuisine');
 const BASE = join(PACKS, 'base-library');
 const DISTILLING = join(PACKS, 'trade-distilling');
 
@@ -79,7 +79,7 @@ function recipeOf(pack: string, id: string): Recipe {
 /** Every tag on every material row this chain touches. */
 function tagsAcrossChain(): Set<string> {
   const rows: [string, string][] = [
-    [FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml'],
+    [CUISINE, 'content/goods/cuisine/idea/material/cereal/barley-grain.yaml'],
     [MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml'],
     [MALTING, 'content/trade/malting/idea/material/green-malt.yaml'],
     [BASE, 'content/stuff/idea/material/food/malt.yaml'],
@@ -140,8 +140,8 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // `barley-grain` because its sibling `wheat-grain` carries `wheat`
     // and this row carried only the purpose tag `brewing`.
     const barley = row(
-      FARMING,
-      'content/stuff/idea/material/food/cereal/barley-grain.yaml',
+      CUISINE,
+      'content/goods/cuisine/idea/material/cereal/barley-grain.yaml',
     );
     expect(barley.tags as string[]).toContain('barley');
     // ⭐ …and in the shape barley comes in: a sack you carry. Asked for as a

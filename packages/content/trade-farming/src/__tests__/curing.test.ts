@@ -21,7 +21,7 @@ import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/Wor
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const CONTENT = fileURLToPath(new URL('../../content', import.meta.url));
+const CONTENT = fileURLToPath(new URL('../../../cuisine/content', import.meta.url));
 const DAY = 24 * 3600;
 let clockS = 0;
 
@@ -48,7 +48,7 @@ function roomAt(kelvin: number): Place {
 }
 
 async function beansIn(kelvin: number): Promise<Provision> {
-  return goodIn(kelvin, 'clutch of wet cocoa beans', '/trade/farming/idea/material/wet-cocoa', 0.12);
+  return goodIn(kelvin, 'clutch of wet cocoa beans', '/goods/cuisine/idea/material/fruit/wet-cocoa', 0.12);
 }
 
 async function goodIn(kelvin: number, called: string, path: string, kg: number): Promise<Provision> {
@@ -75,8 +75,8 @@ describe('wet cocoa', () => {
     }
     clockS = 1_000;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
-    shipped('/trade/farming/idea/material/wet-cocoa');
-    shipped('/trade/farming/idea/material/cocoa');
+    shipped('/goods/cuisine/idea/material/fruit/wet-cocoa');
+    shipped('/goods/cuisine/idea/material/oilseed/cocoa');
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -113,7 +113,7 @@ describe('tea and coffee', () => {
     }
     clockS = 1_000;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
-    for (const row of ['vegetable/fresh-tea', 'vegetable/withered-tea', 'spice/tea-leaf', 'coffee-cherry', 'coffee-bean']) shipped(`${FARM}/${row}`);
+    for (const row of ['vegetable/fresh-tea', 'vegetable/withered-tea', 'spice/tea-leaf', 'fruit/coffee-cherry', 'coffee-bean']) shipped(`/goods/cuisine/idea/material/${row}`);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -121,7 +121,7 @@ describe('tea and coffee', () => {
   });
 
   it('⭐ a leaf withered for a day and then fired is black tea', async () => {
-    const tea = await goodIn(298, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    const tea = await goodIn(298, 'heap of fresh tea leaves', `/goods/cuisine/idea/material/vegetable/fresh-tea`, 0.2);
     clockS += DAY;
     tea.reconcileKinetics();
     expect(tea.getShortDescription()).toBe('heap of withered tea leaves');
@@ -134,7 +134,7 @@ describe('tea and coffee', () => {
   });
 
   it('⭐ burnt as it fires, it is burnt tea and not burnt leaf', async () => {
-    const tea = await goodIn(298, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    const tea = await goodIn(298, 'heap of fresh tea leaves', `/goods/cuisine/idea/material/vegetable/fresh-tea`, 0.2);
     clockS += DAY;
     tea.reconcileKinetics();
     await ContainmentApi.move(tea, roomAt(560));
@@ -142,18 +142,18 @@ describe('tea and coffee', () => {
     clockS += 3600;
     tea.reconcileKinetics();
     expect(tea.getMaterial()?.getName()).toBe('black tea');
-    expect(tea.getMakeup().map((e) => e.materialPath)).not.toContain(`${FARM}/vegetable/withered-tea`);
+    expect(tea.getMakeup().map((e) => e.materialPath)).not.toContain(`/goods/cuisine/idea/material/vegetable/withered-tea`);
   });
 
   it('⭐ fired the hour it was picked, it never is', async () => {
-    const tea = await goodIn(370, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    const tea = await goodIn(370, 'heap of fresh tea leaves', `/goods/cuisine/idea/material/vegetable/fresh-tea`, 0.2);
     clockS += DAY;
     tea.reconcileKinetics();
     expect(tea.getMaterial()?.getName()).toBe('fresh tea leaves');
   });
 
   it('coffee cherries in the sun are beans in a week or so, a fifth of the weight', async () => {
-    const cherries = await goodIn(310, 'handful of coffee cherries', `${FARM}/coffee-cherry`, 0.3);
+    const cherries = await goodIn(310, 'handful of coffee cherries', `/goods/cuisine/idea/material/fruit/coffee-cherry`, 0.3);
     clockS += 3 * DAY;
     cherries.reconcileKinetics();
     expect(cherries.getMaterial()?.getName()).toBe('coffee cherries');

@@ -36,7 +36,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { shippedDirOf, packSources, classFileOf, composesMixin,
+import { shippedDocumentFiles, packSources, classFileOf, composesMixin,
   effectiveDoc,
   inheritanceIndex,
   type InheritanceIndex,
@@ -134,9 +134,9 @@ function recipeRows(): { file: string; data: Record<string, unknown> }[] {
   const out: { file: string; data: Record<string, unknown> }[] = [];
   if (!existsSync(CONTENT)) return out;
   for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, 'content', shippedDirOf('recipe'));
-    if (!existsSync(dir)) continue;
-    for (const file of walk(dir, '.yaml')) {
+    const root = join(CONTENT, pack, 'content');
+    if (!existsSync(root)) continue;
+    for (const file of shippedDocumentFiles(root, 'recipe')) {
       let parsed: unknown;
       try {
         parsed = YAML.parse(readFileSync(file, 'utf8'));

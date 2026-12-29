@@ -1,0 +1,19 @@
+# The mash for brakk, Ninefold Hold's beer. ⭐ Nine parts grist to one of roasted malt,
+# which is only there to be black and bitter; and gentian in place of hops, because hops
+# want a warm lowland field and gentian grows on the slope over the hold's own roof.
+name: Brakk mash
+keywords: [brakk-mash, "brakk mash"]
+discipline: fermenting
+difficulty: standard
+inputSlots:
+- { slot: malt, category: grist, minGrade: poor, measureL: 3.6 }
+- { slot: roasted, category: "recipe:roast-malt", minGrade: poor, measureL: 0.4 }
+- { slot: water, category: water, minGrade: poor, measureL: 16 }
+- { slot: root, category: gentian, minGrade: poor, kind: item, massKg: 0.3 }
+toolCapabilities: [mash-tun]
+outputApplication: bulk
+outputTemplate: /trade/brewing/thing/wort-bucket
+outputMaterial: /culture/ninefold-hold/idea/material/brakk-wort
+outputResidue:
+  template: /trade/brewing/thing/spent-grain
+  count: 1

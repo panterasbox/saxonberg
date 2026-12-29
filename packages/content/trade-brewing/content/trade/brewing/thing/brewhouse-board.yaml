@@ -10,4 +10,3 @@ data:
   offeredRecipes:
     - /trade/brewing/recipes/mash
     - /trade/brewing/recipes/lager-mash
-    - /trade/brewing/recipes/brakk-mash

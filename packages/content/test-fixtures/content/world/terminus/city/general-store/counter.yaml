@@ -119,26 +119,26 @@ data:
     # farming convention) and `buy` takes the FIRST match — the drive
     # found `buy orange` handing over a packet of seed. The bare noun is
     # the fruit; the packet still answers to `orange seed`.
-    - { itemTemplatePath: /trade/farming/thing/provision/orange, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/orange, par: 6 }
     # The produce seeds (farming A5) — one packet per bar fruit, so the
     # suburban-garden path (D0) starts here: buy a seed, grow the tree,
     # pick the fruit. Trees are dearer than the herb; all reachable on
     # the stipend.
-    - { itemTemplatePath: /trade/farming/thing/seed/lime, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/lemon, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/orange, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/grapefruit, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/cherry, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/olive, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/mint, par: 3 }
-    - { itemTemplatePath: /trade/farming/thing/seed/cranberry, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/grape, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/white-grape, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/lime, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/lemon, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/orange, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/grapefruit, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/cherry, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/olive, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/mint, par: 3 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/cranberry, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/grape, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/white-grape, par: 2 }
     # ⭐ Seed corn by the sack (cover build). ⚠ BELOW the potting soil:
     # these answer to `sack` too, and `buy` takes the first match — the
     # bare noun stays the soil.
-    - { itemTemplatePath: /trade/farming/thing/seed/wheat, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/seed/barley, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/wheat, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/barley, par: 4 }
     # ⭐⭐ **The beekeeper's kit — and it is HERE rather than in the
     # valley, deliberately.**
     #
@@ -191,7 +191,7 @@ data:
     # faucet the metal chain closed (`smelt.test` "no shipped row spawns or
     # stocks copper"). The dyehouse's copper is a prop; a player's own is
     # the smith's to make.
-    - { itemTemplatePath: /trade/farming/thing/seed/juniper, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/juniper, par: 2 }
     # ⭐ The fibre and dye line (textiles B1). Flax is the chain's whole
     # left edge; the three dyestuffs are what makes cloth worth
     # recolouring. Deliberately on the SAME counter as the pots and the
@@ -212,48 +212,48 @@ data:
     # ⭐ The kitchen garden and the field, by the packet and the sack (the food
     # build): the last of the seed lines, so a bare `seed` or `sack` still finds
     # what it always did.
-    - { itemTemplatePath: /trade/farming/thing/seed/carrot, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/turnip, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/onion, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/garlic, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/potato, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cabbage, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/lettuce, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/tomato, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cucumber, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/squash, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/sweet-pepper, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/mushroom, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/rice, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/maize, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/oats, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/common-bean, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/soybean, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/chickpea, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/lentil, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/carrot, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/turnip, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/onion, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/garlic, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/potato, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/cabbage, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/lettuce, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/tomato, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/cucumber, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/squash, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/sweet-pepper, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/mushroom, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/rice, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/maize, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/oats, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/common-bean, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/soybean, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/chickpea, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/field-seed/lentil, par: 2 }
     # The herbs and the spices, and the trees that are slow to pay.
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/basil, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/parsley, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/thyme, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/oregano, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/chili, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/black-pepper, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cumin, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/mustard, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/ginger, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/sesame, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/vanilla, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/bay, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/cinnamon, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/cocoa, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/apple, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/almond, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/basil, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/parsley, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/thyme, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/oregano, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/chili, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/black-pepper, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/cumin, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/mustard, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/ginger, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/sesame, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/vanilla, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/bay, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/cinnamon, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/cocoa, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/apple, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/almond, par: 2 }
     # ⭐ …and what is drunk (W11).
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/coffee, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/tea, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/hops, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/agave, par: 2 }
-    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/gentian, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/coffee, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/tea, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/hops, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/agave, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/gentian, par: 2 }
     - { itemTemplatePath: /trade/forestry/thing/seed/hazel-cob, par: 2 }
     # The homebrew line (fermentation D15/P13): the whole kit on the
     # stipend — carboy, small press, small mash tun, culture jar, and
@@ -368,7 +368,7 @@ data:
     # pot to keep under the bed, a tin cup — and prunes, the drive's fiber.
     - { itemTemplatePath: /stuff/thing/vessel/chamber-pot, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/cup, par: 4 }
-    - { itemTemplatePath: /stuff/thing/items/prunes, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/larder/prunes, par: 6 }
     - { itemTemplatePath: /stuff/thing/vessel/thermos, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
@@ -422,8 +422,8 @@ data:
     # `stocking`: the ask is the market-maker's — an empty shelf asks
     # half again the base, a full one the base — an offer, never an
     # oracle, and the Reserve's price index reads it.
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-limes, par: 3, from: { supplier: /world/terminus/city/counting-houses/distributor/idea/business }, pricing: stocking }
-    - { itemTemplatePath: /trade/cooking/thing/package/coffee-sack, par: 2, from: { supplier: /world/terminus/city/counting-houses/distributor/idea/business }, pricing: stocking }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-limes, par: 3, from: { supplier: /world/terminus/city/counting-houses/distributor/idea/business }, pricing: stocking }
+    - { itemTemplatePath: /goods/cuisine/thing/larder/coffee-sack, par: 2, from: { supplier: /world/terminus/city/counting-houses/distributor/idea/business }, pricing: stocking }
     # ⭐ The tackle line (fishing B6): a rod, a worm, a pot, a net, a bowl
     # and a twist of fish food — inputs, which is what a
     # general store sells. What comes out of the river is consigned at
@@ -433,7 +433,7 @@ data:
     - { itemTemplatePath: /trade/fishing/thing/pot, par: 2 }
     - { itemTemplatePath: /trade/fishing/thing/net, par: 1 }
     - { itemTemplatePath: /trade/fishing/thing/fish-bowl, par: 2 }
-    - { itemTemplatePath: /trade/fishing/thing/fish-food, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/larder/fish-food, par: 4 }
     # ⭐ The rig (fishing B8): a float rod for the surface, a leger rod
     # for the bottom and the big fish, a spoon to work, a keepnet to
     # keep the catch alive in. Numbers on the same classes as above.
@@ -570,8 +570,8 @@ data:
     /trade/farming/thing/sickle: 6
     /trade/sugar/thing/cane-knife: 7
     /trade/farming/thing/scythe: 14
-    /trade/farming/thing/seed/wheat: 5
-    /trade/farming/thing/seed/barley: 4
+    /goods/cuisine/thing/seed/wheat: 5
+    /goods/cuisine/thing/seed/barley: 4
     # ⚠ Priced against the shipped ladder (stipend 20, wages 4-6 per
     # game-hour, bed 45, wagon 95), not as a balance claim. The shape is
     # the claim: a gambeson is a few days' wages and a breastplate is a
@@ -610,59 +610,59 @@ data:
     /trade/farming/thing/seed/woad: 7
     /trade/farming/thing/seed/madder: 14
     /trade/farming/thing/seed/kok-saghyz: 8
-    /trade/farming/thing/seed/carrot: 3
-    /trade/farming/thing/seed/turnip: 3
-    /trade/farming/thing/seed/garden-seed/onion: 3
-    /trade/farming/thing/seed/garden-seed/garlic: 2
-    /trade/farming/thing/seed/garden-seed/potato: 2
-    /trade/farming/thing/seed/garden-seed/cabbage: 3
-    /trade/farming/thing/seed/garden-seed/lettuce: 3
-    /trade/farming/thing/seed/garden-seed/tomato: 4
-    /trade/farming/thing/seed/garden-seed/cucumber: 4
-    /trade/farming/thing/seed/garden-seed/squash: 4
-    /trade/farming/thing/seed/garden-seed/sweet-pepper: 4
-    /trade/farming/thing/seed/garden-seed/mushroom: 6
-    /trade/farming/thing/seed/field-seed/rice: 5
-    /trade/farming/thing/seed/field-seed/maize: 4
-    /trade/farming/thing/seed/field-seed/oats: 4
-    /trade/farming/thing/seed/field-seed/common-bean: 5
-    /trade/farming/thing/seed/field-seed/soybean: 5
-    /trade/farming/thing/seed/field-seed/chickpea: 5
-    /trade/farming/thing/seed/field-seed/lentil: 5
-    /trade/farming/thing/seed/garden-seed/basil: 3
-    /trade/farming/thing/seed/garden-seed/parsley: 3
-    /trade/farming/thing/seed/garden-seed/thyme: 3
-    /trade/farming/thing/seed/garden-seed/oregano: 3
-    /trade/farming/thing/seed/garden-seed/chili: 4
-    /trade/farming/thing/seed/garden-seed/black-pepper: 8
-    /trade/farming/thing/seed/garden-seed/cumin: 4
-    /trade/farming/thing/seed/garden-seed/mustard: 3
-    /trade/farming/thing/seed/garden-seed/ginger: 5
-    /trade/farming/thing/seed/garden-seed/sesame: 4
-    /trade/farming/thing/seed/garden-seed/vanilla: 12
-    /trade/farming/thing/seed/tree-seed/bay: 6
-    /trade/farming/thing/seed/tree-seed/cinnamon: 8
-    /trade/farming/thing/seed/tree-seed/cocoa: 10
-    /trade/farming/thing/seed/tree-seed/apple: 6
-    /trade/farming/thing/seed/tree-seed/almond: 6
-    /trade/farming/thing/seed/tree-seed/coffee: 10
-    /trade/farming/thing/seed/tree-seed/tea: 8
-    /trade/farming/thing/seed/garden-seed/hops: 4
-    /trade/farming/thing/seed/garden-seed/agave: 8
-    /trade/farming/thing/seed/garden-seed/gentian: 5
+    /goods/cuisine/thing/seed/carrot: 3
+    /goods/cuisine/thing/seed/turnip: 3
+    /goods/cuisine/thing/seed/garden-seed/onion: 3
+    /goods/cuisine/thing/seed/garden-seed/garlic: 2
+    /goods/cuisine/thing/seed/garden-seed/potato: 2
+    /goods/cuisine/thing/seed/garden-seed/cabbage: 3
+    /goods/cuisine/thing/seed/garden-seed/lettuce: 3
+    /goods/cuisine/thing/seed/garden-seed/tomato: 4
+    /goods/cuisine/thing/seed/garden-seed/cucumber: 4
+    /goods/cuisine/thing/seed/garden-seed/squash: 4
+    /goods/cuisine/thing/seed/garden-seed/sweet-pepper: 4
+    /goods/cuisine/thing/seed/garden-seed/mushroom: 6
+    /goods/cuisine/thing/seed/field-seed/rice: 5
+    /goods/cuisine/thing/seed/field-seed/maize: 4
+    /goods/cuisine/thing/seed/field-seed/oats: 4
+    /goods/cuisine/thing/seed/field-seed/common-bean: 5
+    /goods/cuisine/thing/seed/field-seed/soybean: 5
+    /goods/cuisine/thing/seed/field-seed/chickpea: 5
+    /goods/cuisine/thing/seed/field-seed/lentil: 5
+    /goods/cuisine/thing/seed/garden-seed/basil: 3
+    /goods/cuisine/thing/seed/garden-seed/parsley: 3
+    /goods/cuisine/thing/seed/garden-seed/thyme: 3
+    /goods/cuisine/thing/seed/garden-seed/oregano: 3
+    /goods/cuisine/thing/seed/garden-seed/chili: 4
+    /goods/cuisine/thing/seed/garden-seed/black-pepper: 8
+    /goods/cuisine/thing/seed/garden-seed/cumin: 4
+    /goods/cuisine/thing/seed/garden-seed/mustard: 3
+    /goods/cuisine/thing/seed/garden-seed/ginger: 5
+    /goods/cuisine/thing/seed/garden-seed/sesame: 4
+    /goods/cuisine/thing/seed/garden-seed/vanilla: 12
+    /goods/cuisine/thing/seed/tree-seed/bay: 6
+    /goods/cuisine/thing/seed/tree-seed/cinnamon: 8
+    /goods/cuisine/thing/seed/tree-seed/cocoa: 10
+    /goods/cuisine/thing/seed/tree-seed/apple: 6
+    /goods/cuisine/thing/seed/tree-seed/almond: 6
+    /goods/cuisine/thing/seed/tree-seed/coffee: 10
+    /goods/cuisine/thing/seed/tree-seed/tea: 8
+    /goods/cuisine/thing/seed/garden-seed/hops: 4
+    /goods/cuisine/thing/seed/garden-seed/agave: 8
+    /goods/cuisine/thing/seed/garden-seed/gentian: 5
     /trade/forestry/thing/seed/hazel-cob: 3
-    /trade/farming/thing/seed/lime: 6
-    /trade/farming/thing/seed/lemon: 6
-    /trade/farming/thing/seed/orange: 6
-    /trade/farming/thing/seed/grapefruit: 6
-    /trade/farming/thing/seed/cherry: 6
-    /trade/farming/thing/seed/olive: 6
-    /trade/farming/thing/seed/mint: 4
-    /trade/farming/thing/seed/cranberry: 5
-    /trade/farming/thing/seed/grape: 6
-    /trade/farming/thing/seed/white-grape: 6
-    /trade/farming/thing/seed/juniper: 5
-    /trade/farming/thing/provision/orange: 1
+    /goods/cuisine/thing/seed/lime: 6
+    /goods/cuisine/thing/seed/lemon: 6
+    /goods/cuisine/thing/seed/orange: 6
+    /goods/cuisine/thing/seed/grapefruit: 6
+    /goods/cuisine/thing/seed/cherry: 6
+    /goods/cuisine/thing/seed/olive: 6
+    /goods/cuisine/thing/seed/mint: 4
+    /goods/cuisine/thing/seed/cranberry: 5
+    /goods/cuisine/thing/seed/grape: 6
+    /goods/cuisine/thing/seed/white-grape: 6
+    /goods/cuisine/thing/seed/juniper: 5
+    /goods/cuisine/thing/produce/orange: 1
     # The homebrew kit: all of it reachable on the stipend across a
     # week's wages (D15) — the still the dearest thing on the shelf.
     /stuff/thing/vessel/carboy: 7
@@ -717,7 +717,7 @@ data:
     /stuff/thing/vessel/colander: 2
     /stuff/thing/vessel/chamber-pot: 3
     /stuff/thing/vessel/cup: 1
-    /stuff/thing/items/prunes: 1
+    /goods/cuisine/thing/larder/prunes: 1
     /stuff/thing/vessel/thermos: 5
     /trade/farming/thing/crate/basket: 2
     /trade/haulage/thing/supply-crate: 3
@@ -802,8 +802,8 @@ data:
     # the supplier's price (the farm's lime at 6 through the distributor's
     # margin; coffee at 22) with a retail margin over it, so the sale
     # repays the terms and leaves the house something.
-    /trade/farming/thing/crate/crate-of-limes: 10
-    /trade/cooking/thing/package/coffee-sack: 32
+    /goods/cuisine/thing/crate/crate-of-limes: 10
+    /goods/cuisine/thing/larder/coffee-sack: 32
     # ⭐ The tackle ladder, against the same anchors: a rod and a worm
     # inside a stipend with change for rations, a net the dear one —
     # because a net is a business and a rod is an afternoon.
@@ -812,7 +812,7 @@ data:
     /trade/fishing/thing/pot: 7
     /trade/fishing/thing/net: 15
     /trade/fishing/thing/fish-bowl: 5
-    /trade/fishing/thing/fish-food: 1
+    /goods/cuisine/thing/larder/fish-food: 1
     /trade/fishing/thing/float-rod: 11
     /trade/fishing/thing/leger-rod: 14
     /trade/fishing/thing/spoon: 4

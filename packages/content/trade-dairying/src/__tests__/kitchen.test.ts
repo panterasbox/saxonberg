@@ -42,25 +42,25 @@ const CHEESES = [
 describe('the kitchen takes dairy by category', () => {
   it('butter is a FAT — every `category: fat` recipe fries in it', () => {
     expect(tagsOf(BUTTER)).toContain('fat');
-    const fried = recipe('trade-cooking', 'pan-fried-roots');
+    const fried = recipe('cuisine', 'hearth/pan-fried-roots');
     expect(fried.inputSlots.map((s) => s.category)).toContain('fat');
   });
 
   it('every milk answers `category: milk`', () => {
     for (const m of MILKS) expect(tagsOf(m)).toContain('milk');
     for (const id of ['creamed-mash', 'baked-custard']) {
-      expect(recipe('trade-cooking', id).inputSlots.map((s) => s.category)).toContain('milk');
+      expect(recipe('cuisine', `hearth/${id}`).inputSlots.map((s) => s.category)).toContain('milk');
     }
     expect(recipe('trade-baking', 'milk-dough').inputSlots.map((s) => s.category)).toContain('milk');
   });
 
   it('every cheese answers `category: cheese` — toasted cheese takes a wedge of either', () => {
     for (const c of CHEESES) expect(tagsOf(c)).toContain('cheese');
-    expect(recipe('trade-cooking', 'toasted-cheese').inputSlots.map((s) => s.category)).toContain('cheese');
+    expect(recipe('cuisine', 'hearth/toasted-cheese').inputSlots.map((s) => s.category)).toContain('cheese');
   });
 
   it('⭐ the custard wants a range damped right down (375 K), and with the vents open (500 K) it curdles', () => {
-    const c = recipe('trade-cooking', 'baked-custard');
+    const c = recipe('cuisine', 'hearth/baked-custard');
     expect(c.requiresHeatK).toBeLessThan(375);
     expect(c.maxHeatK).toBeGreaterThan(375);
     expect(c.maxHeatK).toBeLessThan(500);
@@ -74,9 +74,9 @@ describe('the kitchen takes dairy by category', () => {
 
   it('every heated kitchen recipe bounds its heat (lint:doneness)', () => {
     for (const [pack, id] of [
-      ['trade-cooking', 'creamed-mash'],
-      ['trade-cooking', 'toasted-cheese'],
-      ['trade-cooking', 'baked-custard'],
+      ['cuisine', 'hearth/creamed-mash'],
+      ['cuisine', 'hearth/toasted-cheese'],
+      ['cuisine', 'hearth/baked-custard'],
     ] as const) {
       const r = recipe(pack, id);
       if ((r.requiresHeatK ?? 0) > 0) expect(r.maxHeatK).toBeGreaterThan(r.requiresHeatK!);

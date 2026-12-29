@@ -58,14 +58,14 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'one-clock.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-farming', 'compact-law'],
+  packs: ['cuisine', 'platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-farming', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 
 /** The scale the law states (provision 1.2) and `analyze time` prints. */
 const SCALE = 4.25;
 const THERMOS = '/stuff/thing/vessel/thermos';
-const RATIONS = '/stuff/thing/items/ration-stock';
+const RATIONS = '/goods/cuisine/thing/larder/ration-stock';
 const WATER = '/stuff/idea/material/bulk/water';
 const STARTER_POT = '/trade/farming/thing/pot/starter';
 /** The venue's authored hours (test-fixtures `venue.yaml`): 08:00–22:00 every day. */

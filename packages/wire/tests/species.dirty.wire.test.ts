@@ -67,6 +67,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'species.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'species-and-names',
     'generic-objects',
@@ -80,7 +81,7 @@ declareFile({
 /* ───────────────────────── the places and the rows ───────────────────────── */
 
 const PILOT = '/world/testbed/agent/lambret';
-const JUNIPER = '/trade/farming/thing/plant/juniper';
+const JUNIPER = '/goods/cuisine/thing/plant/juniper';
 const FARM_DOG = '/trade/ranching/agent/farm-dog';
 const CONSTRUCT = '/stuff/idea/species/constructa/constructa/sapiens';
 const HUMAN = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';

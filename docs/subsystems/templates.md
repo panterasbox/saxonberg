@@ -571,7 +571,7 @@ A `props:` entry is a bare path or an object:
 props:
   - /trade/hospitality/thing/back-bar
   - { template: …/house-tablet, as: tablet, onto: …/back-bar }
-  - { template: /trade/farming/thing/provision/lime, count: 12 }
+  - { template: /goods/cuisine/thing/produce/lime, count: 12 }
 ```
 
 - **`as`** — the entry's IDENTITY, on all four designation lists

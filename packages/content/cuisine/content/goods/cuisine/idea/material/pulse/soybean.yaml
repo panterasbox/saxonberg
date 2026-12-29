@@ -1,0 +1,15 @@
+# The soybean, dried. More than a third protein and a fifth oil, with almost
+# no starch, so it never goes mealy like other beans. Raw it is grassy and
+# bitter. It is worth more for what is made of it than eaten as it is.
+extends: /goods/cuisine/idea/material/kind/pulse
+data:
+  name: soybeans
+  keywords: [soybean, soybeans, soy, soya, bean, beans]
+  appearance: "small round cream-colored beans, each with a dark scar"
+  density: 760
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 25 }]
+  tastes: [{ type: sweet, amount: 10 }, { type: bitter, amount: 0.07 }, { type: umami, amount: 0.5 }]
+  nutrients: [protein, fat, fibre]
+  nutrientAmounts: { water: 85000, carb: 136000, protein: 365000, fibre: 93000, sugar: 73000, fat: 199000, vitamin-c: 60 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/glycine/max, tissueType: seed }
+  tags: [food, pulse, bean, soybean, oilseed]

@@ -1,9 +1,0 @@
-# Gentian seed wants a winter in the ground before it will believe in spring.
-extends: /trade/farming/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of gentian seed
-  keywords: [seed, seeds, packet, gentian, "gentian seed"]
-  longDescription: |
-    Flat brown flakes with a thin wing all round, as light as bran.
-  growsIntoPath: /trade/farming/thing/plant/garden-crop/gentian
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea

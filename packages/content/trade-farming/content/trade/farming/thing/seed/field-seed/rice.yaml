@@ -1,9 +1,0 @@
-# Seed rice: rough rice, still in the husk.
-extends: /trade/farming/thing/seed/kind/field-seed
-data:
-  shortDescription: sack of seed rice
-  keywords: [seed, seeds, rice, sack, "seed rice", "sack of seed rice"]
-  longDescription: |
-    Rough rice in its gold husks, each with a little beard. Good seed sinks in a bucket of salt water, and every grain of this has been made to prove it.
-  growsIntoPath: /trade/farming/thing/plant/field-crop/rice
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa

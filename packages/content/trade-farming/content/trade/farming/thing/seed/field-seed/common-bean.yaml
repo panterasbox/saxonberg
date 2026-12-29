@@ -1,9 +1,0 @@
-# Seed beans.
-extends: /trade/farming/thing/seed/kind/field-seed
-data:
-  shortDescription: sack of seed beans
-  keywords: [seed, seeds, beans, bean, sack, "seed beans", "sack of seed beans"]
-  longDescription: |
-    Dark red beans, sorted by hand on a table so that every one is whole, with no weevil's pinhole in it.
-  growsIntoPath: /trade/farming/thing/plant/field-crop/common-bean
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/phaseolus/vulgaris

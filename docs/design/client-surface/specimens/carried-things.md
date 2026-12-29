@@ -192,7 +192,7 @@ Client: title + 2-line prose; no Measured rows; no ActionRow for an unidentified
 
 ---
 
-## 2. White loaf — `content/trade-baking/content/trade/baking/thing/white-loaf.yaml`
+## 2. White loaf — `content/cuisine/content/goods/cuisine/thing/food/white-loaf.yaml`
 
 ### 2a. Chain & mixins
 `class: /trade/baking/thing/Loaf` → `content/trade-baking/src/thing/Loaf.ts`: `Loaf extends NutritionLabelMixin(Provision)`,

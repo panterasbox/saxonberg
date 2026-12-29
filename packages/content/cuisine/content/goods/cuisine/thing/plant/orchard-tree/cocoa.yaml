@@ -1,0 +1,26 @@
+# The cocoa tree. It cannot bear wind, sun, cold or dry ground, and bears in
+# spite of it, on the trunk, where the midges are.
+extends: /goods/cuisine/thing/plant/kind/orchard-tree
+data:
+  shortDescription: cocoa tree
+  keywords: [cocoa, cacao, tree, "cocoa tree", plant]
+  longDescription: |
+    Big thin leaves hanging straight down, as if the whole plant had fainted, the young ones the color of wine. It has found the one place here that is out of the wind.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao
+  seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/cocoa
+  harvestTemplatePath: /goods/cuisine/thing/produce/wet-cocoa
+  nutrientDraw: 9
+  profile:
+    moistureHappyAt: 0.5
+    moistureWiltAt: 0.2
+    litresPerGameDay: 0.35
+    luxHappyAt: 50
+    luxDarkAt: 6
+    coldStopK: 289
+    warmHappyK: 299
+    rootDemand: { seedling: 0.5, young: 2.0, established: 5.0, mature: 9.0 }
+    daysToStage: { young: 60, established: 200, mature: 400 }
+    fruitSetCount: 3
+    fruitFillDays: 60
+    # Midges do the pollinating, badly.
+    pollinationBaseline: 0.3

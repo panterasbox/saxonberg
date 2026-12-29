@@ -30,5 +30,5 @@ outputApplication: bulk
 outputTemplate: /trade/distilling/thing/wash-bucket
 outputMaterial: /trade/distilling/idea/material/distillers-wort
 outputResidue:
-  template: /trade/distilling/thing/spent-grain
+  template: /trade/brewing/thing/spent-grain
   count: 1

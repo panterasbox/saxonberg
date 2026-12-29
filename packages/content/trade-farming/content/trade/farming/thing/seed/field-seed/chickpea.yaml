@@ -1,9 +1,0 @@
-# Seed chickpeas.
-extends: /trade/farming/thing/seed/kind/field-seed
-data:
-  shortDescription: sack of seed chickpeas
-  keywords: [seed, seeds, chickpeas, chickpea, sack, "seed chickpeas", "sack of seed chickpeas"]
-  longDescription: |
-    Tan peas with a wrinkled face and a beak, every one of them looking slightly put out.
-  growsIntoPath: /trade/farming/thing/plant/field-crop/chickpea
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/cicer/arietinum

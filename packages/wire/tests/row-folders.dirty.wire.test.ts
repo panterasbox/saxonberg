@@ -295,7 +295,7 @@ async function helpListsEveryVerb(s: Session, category: string): Promise<void> {
 /** Step 6's things: one row from each moved family folder. */
 const THINGS: readonly [string, string, string][] = [
   ['a garment', 'trade-tanning', 'trade/tanning/thing/garment'],
-  ['a farm crate', 'trade-farming', 'trade/farming/thing/crate'],
+  ['a farm crate', 'cuisine', 'goods/cuisine/thing/crate'],
   ['a cut', 'trade-cooking', 'trade/cooking/thing/cut'],
   ['a clay vessel', 'trade-ceramics', 'trade/ceramics/thing/clay-vessel'],
   ['a tanning pack', 'trade-tanning', 'trade/tanning/thing/pack'],
@@ -537,10 +537,10 @@ suite('12 — the gate', () => {
   }, 900_000);
 
   it('⭐ a row outside its family’s folder fails and names the folder (armed in W9)', () => {
-    const crate = firstRowUnder('trade-farming', 'trade/farming/thing/crate');
-    const root = join(CONTENT, 'trade-farming/content');
+    const crate = firstRowUnder('cuisine', 'goods/cuisine/thing/crate');
+    const root = join(CONTENT, 'cuisine/content');
     const body = readFileSync(join(root, `${crate}.yaml`), 'utf8');
-    const r = planted(join(root, 'trade/farming/thing/planted-crate-zz.yaml'), body, 'lint:folders');
+    const r = planted(join(root, 'goods/cuisine/thing/planted-crate-zz.yaml'), body, 'lint:folders');
     note(`12c: lint:folders → ${r.status}\n${r.out.slice(-600)}`);
     expect(r.status).not.toBe(0);
     expect(r.out).toMatch(/thing\/crate/);

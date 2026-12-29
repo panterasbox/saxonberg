@@ -4,4 +4,4 @@ data:
   keywords: [olives, olive, jar, "jar of olives"]
   longDescription: "A glass jar of green olives in brine, the lid screwed down. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/olive, count: 24 }
+    - { template: /goods/cuisine/thing/produce/olive, count: 24 }

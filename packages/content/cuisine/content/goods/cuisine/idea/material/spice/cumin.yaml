@@ -1,0 +1,13 @@
+# Cumin. Raw it is dusty and a little like a stable; it is warmed in a dry pan
+# or in fat before anything else goes in.
+extends: /goods/cuisine/idea/material/kind/spice
+data:
+  name: cumin
+  keywords: [cumin, "cumin seed"]
+  appearance: "thin ridged seeds the color of dead grass"
+  density: 450
+  smells: [{ aroma: /base-library/aromas/food/spice/cumin, strength: 100 }]
+  tastes: [{ type: bitter, amount: 0.08 }, { type: sweet, amount: 2 }]
+  nutrientAmounts: { water: 81000, carb: 314000, fibre: 105000, sugar: 22500, protein: 178000, fat: 222000, vitamin-c: 77 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/cuminum/cyminum, tissueType: seed }
+  tags: [food, spice, cumin]

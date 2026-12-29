@@ -177,17 +177,18 @@ interface Row {
   data: Record<string, unknown>;
 }
 
-function rows(dir: string): Row[] {
+const CUISINE = fileURLToPath(new URL('../../../cuisine/content/goods/cuisine/', import.meta.url));
+function rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {
   const out: Row[] = [];
   // Recursive: a row sits in its family's folder (row-folders W4: spirit/, spirit-bottle/, kind/).
-  for (const f of (readdirSync(join(CONTENT, dir), { recursive: true }) as string[]).sort()) {
+  for (const f of (readdirSync(join(from, dir), { recursive: true }) as string[]).sort()) {
     if (!f.endsWith('.yaml')) continue;
-    const raw = YAML.parse(readFileSync(join(CONTENT, dir, f), 'utf8')) as {
+    const raw = YAML.parse(readFileSync(join(from, dir, f), 'utf8')) as {
       class: string;
       extends?: string;
       data: Record<string, unknown>;
     };
-    out.push({ file: f, path: `${ROOT}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
+    out.push({ file: f, path: `${root}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
   }
   return out;
 }
@@ -217,7 +218,7 @@ function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
   return out;
 }
 /** The trade's floor rows plus the yards' (Volk lives in Veshko's yard). */
-const productRows = (): Row[] => [...rows('thing'), ...yardRows('thing')];
+const productRows = (): Row[] => [...rows('thing'), ...rows('thing/drink/spirit-bottle', CUISINE, '/goods/cuisine'), ...yardRows('thing')];
 // A `vessel:` census key is the VESSEL faucet (empty glass at target —
 // an empty is never product); the floor-product assertions skip it.
 // ⭐ A bottle names its class through the `spirit-bottle` kind it extends

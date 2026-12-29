@@ -1,0 +1,59 @@
+# Wheat in the ground — ⭐ and THREE NUMBERS are the whole design.
+#
+# Barley's profile with `coldStopK` 278 -> 280, `moistureWiltAt` 0.05 ->
+# 0.08, and `daysToStage.mature` 100 -> 110. That is it, and it is
+# enough: wheat stops growing two kelvin sooner, wilts at nearly twice
+# the moisture, and takes ten days longer to come. On thin ground in a
+# cold season barley carries and wheat does not.
+#
+# ⚠ Nobody authors that comparison anywhere. It is three numbers in a
+# profile, read by the same min-of-four limiting-factor law both crops
+# already use, and a player who sows both on the upper bench finds it out
+# by looking at the field. That is what "the world is derivable" means
+# here — the lesson is a consequence, not a lesson.
+#
+# ⚠ It authors `coldStopK`, which every crop in this build does and no
+# houseplant does: an outdoor cereal stops in winter because it is cold,
+# and the same plant under glass does not. Winter is not a mode.
+extends: /trade/farming/thing/plant/kind/plant
+data:
+  shortDescription: stand of wheat
+  keywords: [wheat, corn, crop, stand]
+  # ⭐ What `sample wheat at <field>` pulls (field population D7): one
+  # stem out of the stand, not the stand.
+  specimenNoun: stem of wheat
+  longDescription: |
+    Wheat standing stiff in the ear, beardless and square-shouldered, going gold from the foot of the stem upward.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum
+  seedTemplatePath: /goods/cuisine/thing/seed/wheat
+  harvestTemplatePath: /goods/cuisine/thing/crop/wheat
+  # ⭐ More protein carried off the field means more nitrogen carried off
+  # it — crude protein is nitrogen x 6.25, so the draw and the grain's
+  # own figures are the same fact seen twice.
+  nutrientDraw: 22
+  # ⭐ Cut with a sickle or a scythe (cover build D3); bare hands cut a
+  # little.
+  harvestTool: reaping
+  profile:
+    # ⭐ Maas–Hoffman (water-supply D15): the salt it takes without loss,
+    # dS/m, and the % lost per dS/m above it.
+    saltThresholdDsm: 6
+    saltSlopePerDsm: 7.1
+    moistureHappyAt: 0.35
+    moistureWiltAt: 0.08
+    litresPerGameDay: 0.16
+    luxHappyAt: 200
+    luxDarkAt: 20
+    coldStopK: 280
+    warmHappyK: 291
+    rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 }
+    daysToStage: { young: 18, established: 55, mature: 110 }
+    # ⭐ The field crop is two numbers (cover build D2, field population):
+    # the seed a hand broadcasts (150 kg a hectare — a drill sows about
+    # half), and what a square metre gives in a PERFECT season (2.5 t/ha,
+    # the best pre-modern figure). A stand gives that × its condition at
+    # the cut, so the seed-to-yield ratio is derived: about 4:1 on the
+    # bench's thin top end broadcast by hand, three times that on a
+    # manured field, double again drilled.
+    seedRateKgPerM2: 0.015
+    yieldKgPerM2: 0.25

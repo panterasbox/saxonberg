@@ -145,7 +145,7 @@ test.describe('species — walked', () => {
       const now = await lookFor(me.page, 'pilot', /Pilot, a lambret/);
       console.log(`walk 6b: told, the newcomer's look → ${now.replace(/\s+/g, ' ').slice(0, 160)}`);
       // The label.
-      await sayAwaiting(wiz.page, 'clone /trade/farming/thing/plant/juniper --here', /cloned/);
+      await sayAwaiting(wiz.page, 'clone /goods/cuisine/thing/plant/juniper --here', /cloned/);
       await sayAwaiting(me.page, 'label bush rose', /rose/);
       const rose = await lookFor(wiz.page, 'rose', /\brose\b/);
       console.log(`walk 6b: the label → ${rose.replace(/\s+/g, ' ').slice(0, 120)}`);

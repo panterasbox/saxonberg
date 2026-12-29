@@ -1,0 +1,21 @@
+# Gentian: a mountain plant, slow, and lifted whole for the root.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: gentian plant
+  keywords: [gentian, bitterwort, crop, plant]
+  longDescription: |
+    Broad ribbed leaves in pairs, each pair clasping the stem like two hands round a cup. A cow will walk round it.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/gentianaceae/gentiana/lutea
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/gentian
+  harvestTemplatePath: /goods/cuisine/thing/produce/spice/gentian
+  nutrientDraw: 5
+  profile:
+    moistureHappyAt: 0.35
+    moistureWiltAt: 0.1
+    litresPerGameDay: 0.1
+    luxHappyAt: 140
+    luxDarkAt: 18
+    coldStopK: 272
+    warmHappyK: 287
+    rootDemand: { seedling: 0.15, young: 0.6, established: 1.5, mature: 3.0 }
+    daysToStage: { young: 45, established: 180, mature: 400 }

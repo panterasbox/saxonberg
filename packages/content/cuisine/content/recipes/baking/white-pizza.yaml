@@ -1,0 +1,50 @@
+# White pizza: the same dough and the same furious oven as the red one, and no
+# tomato. ⭐ With no sauce there is nothing sour to hide behind, so what you taste is
+# the garlic, the oil and the bread.
+name: White pizza
+keywords: [white-pizza, "white pizza"]
+inputSlots:
+- slot: dough
+  category: dough
+  minGrade: poor
+  measureL: 0.4
+- slot: cheese
+  category: cheese
+  minGrade: poor
+  kind: item
+  massKg: 0.22
+- slot: oil
+  category: olive-oil
+  minGrade: poor
+  measureL: 0.025
+- slot: garlic
+  category: garlic
+  minGrade: poor
+  kind: item
+  massKg: 0.015
+- slot: herb
+  category: oregano
+  minGrade: poor
+  kind: item
+  massKg: 0.003
+# Anything you can eat, as on a red one.
+- slot: topping
+  category: food
+  minGrade: poor
+  kind: item
+  massKg: 0.04
+  upTo: 3
+toolCapabilities: []
+outputTemplate: /goods/cuisine/thing/food/white-pizza
+outputApplication: tangible
+outputMaterial: /goods/cuisine/idea/material/pizza
+portions: 8
+portionNoun: slice
+servedHot: true
+requiresHeatK: 650
+maxHeatK: 760
+holdS: 10
+difficulty: standard
+discipline: baking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

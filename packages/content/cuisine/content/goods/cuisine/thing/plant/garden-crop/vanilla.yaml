@@ -1,0 +1,26 @@
+# The vanilla orchid: years to its first flower, and then most of a year to
+# the pod. It lives on damp air, warmth and shade.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: vanilla vine
+  keywords: [vine, vanilla, orchid, "vanilla vine", crop, plant]
+  longDescription: |
+    A fleshy green rope of an orchid going up its post and starting down the other side, one thick leaf to a joint and an air root opposite.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/vanilla
+  harvestTemplatePath: /goods/cuisine/thing/produce/spice/vanilla
+  nutrientDraw: 5
+  profile:
+    moistureHappyAt: 0.5
+    moistureWiltAt: 0.15
+    litresPerGameDay: 0.1
+    luxHappyAt: 60
+    luxDarkAt: 6
+    coldStopK: 288
+    warmHappyK: 299
+    rootDemand: { seedling: 0.2, young: 0.8, established: 2.0, mature: 4.0 }
+    daysToStage: { young: 90, established: 270, mature: 540 }
+    fruitSetCount: 6
+    fruitFillDays: 240
+    # Each flower is open one morning, and wants an insect in it.
+    pollinationBaseline: 0.2

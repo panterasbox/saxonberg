@@ -6,7 +6,7 @@
       "notes": [],
       "duration": null,
       "state": {
-        "plant": "/trade/farming/thing/plant/turnip",
+        "plant": "/goods/cuisine/thing/plant/turnip",
         "stage": "seedling",
         "seedGone": true
       }
@@ -31,7 +31,7 @@
       "state": {
         "crops": [
           {
-            "crop": "/trade/farming/thing/crop/turnip",
+            "crop": "/goods/cuisine/thing/crop/turnip",
             "grade": "poor",
             "madeByMe": true
           }

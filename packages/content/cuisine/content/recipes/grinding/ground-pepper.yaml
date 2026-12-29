@@ -1,0 +1,17 @@
+# Black pepper through a quern. ⭐ Ground, it is the same pepper: what the
+# stones change is how soon you taste it.
+name: Ground pepper
+keywords: ["ground-pepper", "ground pepper", "cracked pepper"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: black-pepper
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /stuff/thing/items/bowl
+outputMaterial: /goods/cuisine/idea/material/spice/black-pepper
+massYield: 1
+outputAppearance: coarse black and gray grounds, sharp in the nose

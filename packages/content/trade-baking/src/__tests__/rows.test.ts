@@ -24,6 +24,8 @@ const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
 // The dough states sit in their family's folder (row-folders W4); bread stays beside them.
 const matFile = (m: string): string => join(MATS, m === 'bread' ? '' : 'dough', `${m}.yaml`);
 const RECIPES = join(PACK, 'content', 'recipes');
+const CUISINE = join(PACK, '..', 'cuisine', 'content');
+const FOOD = join(CUISINE, 'goods', 'cuisine', 'thing', 'food');
 
 /** A row as the game reads it: a dough extends the `dough` kind (idea-rows W4), whose lines sit under its own. */
 function row(file: string): Record<string, unknown> {
@@ -41,8 +43,9 @@ function row(file: string): Record<string, unknown> {
   return { __class: doc.class, ...(doc.data ?? (doc as Record<string, unknown>)) };
 }
 function recipe(name: string): Record<string, unknown> {
+  const own = join(RECIPES, `${name}.yaml`);
   return YAML.parse(
-    readFileSync(join(RECIPES, `${name}.yaml`), 'utf-8'),
+    readFileSync(existsSync(own) ? own : join(CUISINE, 'recipes', 'baking', `${name}.yaml`), 'utf-8'),
   ) as Record<string, unknown>;
 }
 
@@ -186,7 +189,7 @@ describe('the recipes', () => {
 describe('the rows', () => {
   it('every loaf row is a `Loaf`, so every loaf can stale', () => {
     for (const l of ['lean-loaf', 'white-loaf', 'wholemeal-loaf', 'flatbread']) {
-      expect(row(join(BAKING, 'thing', `${l}.yaml`)).__class, l).toBe(
+      expect(row(join(FOOD, `${l}.yaml`)).__class, l).toBe(
         '/trade/baking/thing/Loaf',
       );
     }
@@ -197,12 +200,12 @@ describe('the rows', () => {
     // day one, before any player has milled anything. That is what these
     // rows are for — the white and (nutrition-and-fitness W4) the
     // wholemeal, the same three materials in different shares.
-    const white = row(join(BAKING, 'thing', 'white-loaf.yaml'));
+    const white = row(join(FOOD, 'white-loaf.yaml'));
     const parts = white.makeup as Array<Record<string, unknown>>;
     expect(Array.isArray(parts)).toBe(true);
     // Flour, bran, and the hundredth of salt a loaf tastes of.
     expect(parts.length).toBe(3);
-    const wholemeal = row(join(BAKING, 'thing', 'wholemeal-loaf.yaml'));
+    const wholemeal = row(join(FOOD, 'wholemeal-loaf.yaml'));
     const wparts = wholemeal.makeup as Array<Record<string, unknown>>;
     expect(wparts.map((p) => p.materialPath)).toEqual(parts.map((p) => p.materialPath));
     expect(wparts).not.toEqual(parts);
@@ -211,16 +214,16 @@ describe('the rows', () => {
     // chain carrying whatever the miller decided; this row does not
     // presume to say, and "not knowing what you are made of" is not the
     // same as "being pale".
-    expect(row(join(BAKING, 'thing', 'lean-loaf.yaml')).makeup).toBeUndefined();
+    expect(row(join(FOOD, 'lean-loaf.yaml')).makeup).toBeUndefined();
   });
 
   it('⚠ nothing anywhere reads a `white` band', () => {
     // There is no `white` in any vocabulary the engine consults. The
     // row's keywords are how a person says it; the mechanism is
     // continuous underneath.
-    const white = row(join(BAKING, 'thing', 'white-loaf.yaml'));
+    const white = row(join(FOOD, 'white-loaf.yaml'));
     expect(white._materialPath).toBe('/stuff/idea/material/food/bread');
-    expect(row(join(BAKING, 'thing', 'lean-loaf.yaml'))._materialPath).toBe(
+    expect(row(join(FOOD, 'lean-loaf.yaml'))._materialPath).toBe(
       white._materialPath,
     );
   });
@@ -237,7 +240,7 @@ describe('the rows', () => {
       '/stuff/idea/material/food/cereal/bran': row(join(MILL, 'bran.yaml')),
     };
     const label = (name: string): Record<string, number> => {
-      const r = row(join(BAKING, 'thing', `${name}.yaml`));
+      const r = row(join(FOOD, `${name}.yaml`));
       expect(r.nutrientAmounts).toBeUndefined();
       const out: Record<string, number> = {};
       for (const part of r.makeup as Array<{ materialPath: string; fraction: number }>) {

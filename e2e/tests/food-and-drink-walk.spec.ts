@@ -54,7 +54,7 @@ const PIE = {
   makeup: [
     { materialPath: `${MATTER}food/dough/dough`, fraction: 0.55 },
     { materialPath: '/trade/dairying/idea/material/hard-cheese', fraction: 0.25 },
-    { materialPath: '/trade/farming/idea/material/vegetable/tomato', fraction: 0.2 },
+    { materialPath: '/goods/cuisine/idea/material/vegetable/tomato', fraction: 0.2 },
   ],
 };
 /** A bowl of stew somebody else made. */
@@ -306,7 +306,7 @@ test.describe('food and drink — walked', () => {
     await type(page, 'cook hearty-stew with wine on oven using pot', 'You cook a hearty stew with red wine.', 120_000);
     await shot(page, 'd2-cooked');
 
-    await put(cook, '/trade/cooking/thing/package/kitchen-salt');
+    await put(cook, '/goods/cuisine/thing/larder/kitchen-salt');
     // Two bowls of it now, so which is said: a person clicks it in the question.
     const stew = mine!.bowl;
     await type(page, `taste #${stew}`, /It tastes /);
@@ -359,7 +359,7 @@ test.describe('food and drink — walked', () => {
   test('f · the card of a pizza, a stew and a loaf half eaten', async ({ browser }) => {
     const wren = await person(browser, 'Odile', CAFE);
     const card = (name: RegExp) => wren.page.getByTestId('inspection-body').filter({ hasText: name }).first();
-    const pie = await put(wren, '/trade/baking/thing/red-pizza', PIE);
+    const pie = await put(wren, '/goods/cuisine/thing/food/red-pizza', PIE);
     await type(wren.page, `eat 2 slices from #${pie} --quick`, 'You eat two slices of red pizza with your fingers.');
     await type(wren.page, `look #${pie}`, /Six (?:ragged )?slices are left\./);
     await expect(card(/Six (?:ragged )?slices are left\./)).toBeVisible();
@@ -370,7 +370,7 @@ test.describe('food and drink — walked', () => {
     await shot(wren.page, 'f2-stew');
     // Four slices of bread are somebody else's dinner: she has had her pizza.
     const bram = await person(browser, 'Bram', CAFE);
-    const loaf = await put(bram, '/trade/baking/thing/lean-loaf');
+    const loaf = await put(bram, '/goods/cuisine/thing/food/lean-loaf');
     await type(bram.page, `eat 4 slices from #${loaf} --quick`, /You eat four slices of [a-z ]+ with your fingers\./);
     await type(wren.page, `look #${loaf}`, /Four (?:ragged )?slices are left\./);
     await expect(card(/Four (?:ragged )?slices are left\./)).toBeVisible();

@@ -5,7 +5,7 @@ data:
   shortDescription: packed lunch
   keywords: [lunch, "packed lunch", box, "lunch box", lunchbox]
   props:
-    - /trade/baking/thing/flatbread
-    - /trade/cooking/thing/provision/sausage
-    - /trade/farming/thing/provision/tomato
-    - /trade/farming/thing/provision/apple
+    - /goods/cuisine/thing/food/flatbread
+    - /goods/cuisine/thing/food/sausage
+    - /goods/cuisine/thing/produce/tomato
+    - /goods/cuisine/thing/produce/apple

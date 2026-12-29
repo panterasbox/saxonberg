@@ -23,7 +23,7 @@ function walk(dir: string): string[] {
 }
 
 /** A content path → the row file that backs it (`/trade/sugar/x` → `content/trade/sugar/x.yaml`). */
-const rowFile = (path: string): string => join(CONTENT, `${path}.yaml`);
+const rowFile = (path: string): string => join(path.startsWith('/goods/') ? join(HERE, '../../../cuisine/content') : CONTENT, `${path}.yaml`);
 
 const rows = walk(CONTENT).map((file) => ({ file, row: YAML.parse(readFileSync(file, 'utf8')) }));
 /**
@@ -49,13 +49,13 @@ describe('trade-sugar rows', () => {
   });
 
   it('⭐ cane is a RATOON: a cut keeps the stand (an annual was four blocks, ever)', () => {
-    const cane = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/plant/cane'), 'utf8'));
+    const cane = YAML.parse(readFileSync(rowFile('/goods/cuisine/thing/plant/cane'), 'utf8'));
     expect(cane.data.profile.fruitSetCount).toBeGreaterThan(0);
     expect(cane.data.profile.fruitFillDays).toBeGreaterThan(0);
   });
 
   it('⭐ cane is an AREA crop that declines each ratoon (cover build)', () => {
-    const cane = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/plant/cane'), 'utf8'));
+    const cane = YAML.parse(readFileSync(rowFile('/goods/cuisine/thing/plant/cane'), 'utf8'));
     expect(cane.data.profile.seedRateKgPerM2).toBeGreaterThan(0);
     expect(cane.data.profile.yieldKgPerM2).toBeGreaterThan(cane.data.profile.seedRateKgPerM2);
     expect(cane.data.profile.yieldDeclinePerCycle).toBeGreaterThan(0);
@@ -64,15 +64,15 @@ describe('trade-sugar rows', () => {
   });
 
   it('⭐ cane is planted from cut cane: the bundle grows into the plant', () => {
-    const bundle = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/crop/cane'), 'utf8'));
+    const bundle = YAML.parse(readFileSync(rowFile('/goods/cuisine/thing/crop/cane'), 'utf8'));
     expect(bundle.class).toBe('/platform/thing/SeedCrop');
-    expect(bundle.data.growsIntoPath).toBe('/trade/sugar/thing/plant/cane');
+    expect(bundle.data.growsIntoPath).toBe('/goods/cuisine/thing/plant/cane');
   });
 
   it('the cane knife reaps about a bundle a stroke', () => {
     const knife = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/cane-knife'), 'utf8'));
-    const cane = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/plant/cane'), 'utf8'));
-    const bundle = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/crop/cane'), 'utf8'));
+    const cane = YAML.parse(readFileSync(rowFile('/goods/cuisine/thing/plant/cane'), 'utf8'));
+    const bundle = YAML.parse(readFileSync(rowFile('/goods/cuisine/thing/crop/cane'), 'utf8'));
     expect(knife.data.capabilities).toContain('reaping');
     // A stroke in a perfect season — the most a stand can give (its yield is
     // the attainable figure × its condition). About a bundle in a well-kept

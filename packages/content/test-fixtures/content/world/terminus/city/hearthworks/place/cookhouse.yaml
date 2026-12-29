@@ -116,8 +116,8 @@ data:
     # Working stock out on the table (the DIY floor's hand-reach; the
     # chest holds the dear cuts the gather walk reaches for a craft —
     # hand-retrieval from containers isn't a shipped verb yet).
-    - /stuff/thing/items/root-vegetables
-    - /stuff/thing/items/root-vegetables
+    - /goods/cuisine/thing/larder/root-vegetables
+    - /goods/cuisine/thing/larder/root-vegetables
     - /stuff/thing/items/stew-meat
     # ⭐ Empty dinnerware — and it is now load-bearing for BOTH paths. A
     # served meal is CLAIMED from this pool, not cloned into existence, so
@@ -175,7 +175,7 @@ data:
     # this: the pantry outfit stocks its sacks in its own storeroom, which
     # is not in reach of the hearth, so `cure` declined with "there isn't
     # enough salt" in the one room the whole build is proven at.
-    - /trade/cooking/thing/package/kitchen-salt
+    - /goods/cuisine/thing/larder/kitchen-salt
     # ⚠ The carcass is a PROP, not cast, and the live drive is what said
     # so: `applyCast` refuses anything that is not `Behaved`, and a corpse
     # has no brain by construction. `cast:` is for things that ACT.

@@ -1,9 +1,0 @@
-# One apple.
-class: /platform/thing/Provision
-data:
-  shortDescription: apple
-  keywords: [apple, apples, produce]
-  longDescription: |
-    It has red streaks over yellow and a flat side where it grew against a branch. It sits in the hand as if one or the other had been made to measure.
-  _materialPath: /trade/farming/idea/material/apple
-  mass: 0.18

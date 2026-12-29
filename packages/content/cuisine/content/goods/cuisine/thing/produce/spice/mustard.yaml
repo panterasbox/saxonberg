@@ -1,0 +1,9 @@
+# Mustard threshed out of a plant's worth of pods.
+extends: /goods/cuisine/thing/produce/kind/spice
+data:
+  shortDescription: twist of mustard seed
+  keywords: [mustard, twist, spice, "mustard seed"]
+  longDescription: |
+    A heavy little twist for its size. Two or three seeds have found the way out already and are on their travels.
+  _materialPath: /goods/cuisine/idea/material/spice/mustard
+  mass: 0.04

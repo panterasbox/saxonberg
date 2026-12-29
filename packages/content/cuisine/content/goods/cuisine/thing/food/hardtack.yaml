@@ -1,0 +1,11 @@
+# A batch of hardtack, eight biscuits scored apart before they went in the oven.
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: batch of hardtack
+  keywords: [hardtack, batch, biscuits, "ship's biscuit"]
+  longDescription: |
+    Square pale biscuits, pricked all over with a nail so they would dry flat, and hard enough to knock on a table. Sailors do, to hear whether anybody is home.
+  _materialPath: /goods/cuisine/idea/material/hardtack
+  mass: 0.8
+  dryness: 0.85
+  division: neat

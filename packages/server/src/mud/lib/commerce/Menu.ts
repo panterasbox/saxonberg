@@ -59,7 +59,7 @@ export default class CommerceMenu extends CommerceMenuBase {
 
   /**
    * The recipes this menu offers, by **document path**
-   * (`/trade/hospitality/recipes/martini`) — an authored citation names the
+   * (`/goods/cuisine/recipes/cocktail/martini`) — an authored citation names the
    * path (the census lint checks each one ships). An order is matched by the
    * recipe's word, which is the path's leaf.
    */

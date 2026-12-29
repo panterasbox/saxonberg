@@ -20,10 +20,10 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
-const STALK = '/trade/sugar/idea/material/cane-stalk';
+const STALK = '/goods/cuisine/idea/material/cane-stalk';
 const KINETICS = (
   YAML.parse(
-    readFileSync(fileURLToPath(new URL('../../content/trade/sugar/idea/material/cane-stalk.yaml', import.meta.url)), 'utf8'),
+    readFileSync(fileURLToPath(new URL('../../../cuisine/content/goods/cuisine/idea/material/cane-stalk.yaml', import.meta.url)), 'utf8'),
   ) as { data: { kinetics: KineticSpec[] } }
 ).data.kinetics;
 

@@ -1,9 +1,0 @@
-# Squash seed, big enough to plant one at a time.
-extends: /trade/farming/thing/seed/kind/garden-seed
-data:
-  shortDescription: packet of squash seed
-  keywords: [seed, seeds, packet, squash, "squash seed"]
-  longDescription: |
-    Broad cream-colored seeds with a raised rim, a dozen to the packet. They are good to eat too, which is how packets go short.
-  growsIntoPath: /trade/farming/thing/plant/garden-crop/squash
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucurbita/moschata

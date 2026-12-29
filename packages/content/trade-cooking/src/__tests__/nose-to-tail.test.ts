@@ -37,11 +37,12 @@ interface RecipeRow {
 
 function recipe(id: string): RecipeRow {
   // A recipe may sit in a discipline folder (row-folders W3): find it by its word.
-  const dir = fileURLToPath(new URL('../../content/recipes/', import.meta.url));
-  const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));
-  if (!rel) throw new Error(`no recipe '${id}'`);
-  const file = `${dir}${rel}`;
-  return YAML.parse(readFileSync(file, 'utf8')) as RecipeRow;
+  for (const at of ['../../content/recipes/', '../../../cuisine/content/recipes/']) {
+    const dir = fileURLToPath(new URL(at, import.meta.url));
+    const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));
+    if (rel) return YAML.parse(readFileSync(`${dir}${rel}`, 'utf8')) as RecipeRow;
+  }
+  throw new Error(`no recipe '${id}'`);
 }
 
 function row(rel: string): { data: Record<string, unknown> } {

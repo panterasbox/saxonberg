@@ -1,9 +1,0 @@
-# One dried chili.
-extends: /trade/farming/thing/provision/kind/spice
-data:
-  shortDescription: dried chili
-  keywords: [chili, chilies, "dried chili", spice]
-  longDescription: |
-    A thin red pod, dry enough to snap, with the seeds loose inside it like a very small rattle. It looks harmless, and that is the last harmless thing about it.
-  _materialPath: /trade/farming/idea/material/spice/chili
-  mass: 0.002

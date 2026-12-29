@@ -82,7 +82,7 @@ describe('a made bottle is what its label says', () => {
     const soda = SODAS.includes(key);
     const r = soda ? recipe('trade-bottling', `carbonated/bottle-${key}`) : recipe('trade-distilling', `infusion/steep-${key}`);
     const material = rowAt(soda ? `/trade/bottling/idea/material/${key}` : `/trade/distilling/idea/material/spirit/${key}`);
-    const sugarG = litersOf(r, 'sugar') * (rowAt('/trade/cooking/idea/material/sugar').density as number);
+    const sugarG = litersOf(r, 'sugar') * (rowAt('/trade/sugar/idea/material/sugar').density as number);
     // The barm eats fourteen grams a liter for the gas; a jar on the root eats none.
     const left = sugarG / batchL(r) - (soda ? 14 : 0);
     const says = (((material.nutrientAmounts as Record<string, number>).sugar ?? 0) * (material.density as number)) / 1e6;
@@ -165,7 +165,7 @@ describe('what stands in the jar', () => {
 describe('what a hand can tell apart', () => {
   it('red must asks for red grapes and white must for white, and no grape is both', () => {
     const [red, white] = ['crush', 'white-crush'].map((w) => recipe('trade-winemaking', w).getInputSlots()[0]!.category);
-    const tagsOf = (leaf: string): string[] => rowAt(`/trade/farming/idea/material/${leaf}`).tags as string[];
+    const tagsOf = (leaf: string): string[] => rowAt(`/goods/cuisine/idea/material/fruit/${leaf}`).tags as string[];
     expect(tagsOf('grape')).toContain(red);
     expect(tagsOf('grape')).not.toContain(white);
     expect(tagsOf('white-grape')).toContain(white);

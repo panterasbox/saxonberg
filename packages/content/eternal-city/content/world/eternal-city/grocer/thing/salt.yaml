@@ -1,4 +1,4 @@
-extends: /trade/cooking/thing/package/kitchen-salt
+extends: /goods/cuisine/thing/larder/kitchen-salt
 data:
   shortDescription: bag of salt
   keywords: [salt, bag, "bag of salt"]

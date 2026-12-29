@@ -50,6 +50,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'load-on-use.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'base-library',
     'generic-objects',
     'expression',
@@ -83,7 +84,7 @@ const T = {
   bowl: '/stuff/thing/items/bowl',
   brine: '/stuff/idea/material/bulk/salt-water',
   jug: '/trade/ceramics/thing/clay-vessel/jug',
-  whiskey: '/trade/distilling/thing/spirit-bottle/whiskey',
+  whiskey: '/goods/cuisine/thing/drink/spirit-bottle/whiskey',
   washBucket: '/trade/distilling/thing/wash-bucket',
   wash: '/trade/distilling/idea/material/wash',
   vat: '/trade/distilling/thing/vat',

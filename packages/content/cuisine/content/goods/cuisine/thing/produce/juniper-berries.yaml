@@ -1,0 +1,9 @@
+# A handful of juniper berries — the discrete produce item. D8: gin's
+# berry ships as a crop; the still learns it in a later distilling build.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of juniper berries
+  keywords: [berries, juniper, berry, produce, "juniper berries", handful]
+  longDescription: "A handful of blue-black juniper berries, resinous when crushed."
+  _materialPath: /goods/cuisine/idea/material/spice/juniper
+  mass: 0.03

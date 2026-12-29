@@ -137,6 +137,7 @@ const GOOD_HOMES: { prefix: string; dir: () => string }[] = [
   { prefix: "/trade/dyeing/", dir: () => DYEING_DIR },
   { prefix: "/world/terminus/city/general-store/", dir: () => STORE_DIR },
   { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },
+  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },
   { prefix: "/trade/cooking/", dir: () => COOKING_DIR },
   { prefix: "/system/residence/", dir: () => RESIDENCE_DIR },
   { prefix: "/trade/winemaking/", dir: () => WINE_DIR },
@@ -588,7 +589,7 @@ describe("general-store content integrity", () => {
     // The rations are genuinely edible — their material is a food material.
     const rations = load(STORE_DIR, "thing/rations.yaml");
     expect(rations.class).toBe("/platform/thing/Provision");
-    expect(String(rations.data?._materialPath)).toMatch(/^\/stuff\/idea\/material\/food\//);
+    expect(String(rations.data?._materialPath)).toMatch(/^\/goods\/cuisine\/idea\/material\//);
     // ⭐ The lights actually emit, start unlit, and BURN FUEL. Since the
     // envelope build they are `Lamp` — a small furnace with a light on
     // it — rather than `PortableLight`, which is a switch and burned

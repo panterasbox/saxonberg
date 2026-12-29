@@ -1,0 +1,7 @@
+# A bunch of white grapes.
+extends: /goods/cuisine/thing/produce/grape
+data:
+  shortDescription: bunch of white grapes
+  keywords: [grapes, grape, white, bunch, produce, "white grapes"]
+  longDescription: "A loose bunch of small green grapes gone gold on one side, each one with a brown freckle or two."
+  _materialPath: /goods/cuisine/idea/material/fruit/white-grape

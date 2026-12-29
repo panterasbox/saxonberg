@@ -4,4 +4,4 @@ data:
   keywords: [grapefruit, bag, "bag of grapefruit"]
   longDescription: "A brown paper bag of four grapefruit, the top rolled down. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/grapefruit, count: 4 }
+    - { template: /goods/cuisine/thing/produce/grapefruit, count: 4 }

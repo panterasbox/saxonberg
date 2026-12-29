@@ -1,9 +1,0 @@
-# One winter squash.
-class: /platform/thing/Provision
-data:
-  shortDescription: squash
-  keywords: [squash, pumpkin, produce, vegetable]
-  longDescription: |
-    A long-necked squash the color of a pie crust, bulging at one end, with a hard corky stem. It rings when it is knocked.
-  _materialPath: /trade/farming/idea/material/vegetable/squash
-  mass: 1.3

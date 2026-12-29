@@ -132,7 +132,7 @@ const BENCH = '/trade/haulage/thing/receiving-bench';
 const ICEBOX = '/world/lounge/thing/_test-icebox';
 const REWARD = 30;
 /** The kind the distributor's counter sells, and its posted price. */
-const GIN_BOTTLE = '/trade/distilling/thing/spirit-bottle/gin';
+const GIN_BOTTLE = '/goods/cuisine/thing/drink/spirit-bottle/gin';
 const GIN_PRICE = 10;
 /** One bottle's order: the goods alone — the carriage is the house's courier run's (front-page D83). */
 const ORDER = GIN_PRICE;
@@ -576,7 +576,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
+      exemplar: '/goods/cuisine/thing/drink/spirit-bottle/gin',
     });
     // The kind is on the supplier's counter, at its price.
     ginOnCounter();

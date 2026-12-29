@@ -90,7 +90,7 @@ export const BOOT_ENTRY_CEILING = 68; // floor W2: SubjectCatalogue loads per pa
 export const UNCITED_CONTENT_CEILING = 0;
 
 /** The roots whose rows are CONTENT rather than the engine's own. */
-export const CONTENT_ROOTS = ["/world/", "/trade/", "/corpo/", "/guild/", "/compact/"];
+export const CONTENT_ROOTS = ["/world/", "/trade/", "/goods/", "/corpo/", "/guild/", "/compact/"];
 
 /** The phrase a kept content entry's reason must carry. */
 export const ECONOMY_CITATION = "unobserved-economy";

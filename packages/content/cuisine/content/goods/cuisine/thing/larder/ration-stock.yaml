@@ -1,0 +1,8 @@
+# A ration pack in the pantry — the toasted-ration recipe's input (the
+# store's ration tier, one shelf over).
+class: /platform/thing/Provision
+data:
+  shortDescription: wrapped ration pack
+  keywords: [rations, ration, pack, wrapped]
+  _materialPath: /goods/cuisine/idea/material/trail-ration
+  mass: 0.5

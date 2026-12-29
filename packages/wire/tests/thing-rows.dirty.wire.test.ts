@@ -49,6 +49,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'thing-rows.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'generic-objects',
     'base-library',
@@ -110,7 +111,7 @@ const parcelOf = (place: string): string =>
 /* ───────────────────────── rows ───────────────────────── */
 
 const R = {
-  can: '/trade/bottling/thing/can-of-cola',
+  can: '/goods/cuisine/thing/drink/can-of-cola',
   highball: '/trade/hospitality/thing/serving-vessel/highball',
   flourSack: '/trade/milling/thing/flour-sack',
   pail: '/stuff/thing/vessel/pail',
@@ -125,7 +126,7 @@ const R = {
   axeHaft: '/trade/carpentry/thing/timber/axe-haft',
   fieldStone: '/trade/farming/thing/field-stone',
   slag: '/trade/smelting/thing/slag',
-  lime: '/trade/farming/thing/provision/lime',
+  lime: '/goods/cuisine/thing/produce/lime',
   soap: '/trade/chandlery/thing/soap-bar',
   shirt: '/stuff/thing/clothes/work-shirt',
   boots: '/trade/diving/thing/boots',

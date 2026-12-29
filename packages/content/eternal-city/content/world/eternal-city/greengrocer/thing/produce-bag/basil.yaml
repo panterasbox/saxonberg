@@ -4,4 +4,4 @@ data:
   keywords: [basil, bag, "bag of basil"]
   longDescription: "A paper bag of basil, four soft bunches, the bag damp to the hand. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/kitchen-herb/basil, count: 4 }
+    - { template: /goods/cuisine/thing/produce/kitchen-herb/basil, count: 4 }

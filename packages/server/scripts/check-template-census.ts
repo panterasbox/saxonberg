@@ -58,6 +58,7 @@ import { packSources,
   effectiveRow,
   inheritanceIndex,
   fieldMetaEntries,
+  kindDocumentFiles,
   MUD,
 } from './pack-roots';
 
@@ -1179,7 +1180,7 @@ function checkFieldRefs(rows: Map<string, string>): number {
 const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', 'constructionForm']);
 
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
-  // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
+  // A menu's offered recipes (`/goods/cuisine/recipes/cocktail/martini`).
   offeredRecipes: 'recipes',
   // ⭐ A person's favorites (food-and-drink D57): dishes by recipe. One named by
   // its material is a row, and `refsOf` reads it.
@@ -1221,17 +1222,16 @@ function documentPaths(contentDir: string): Set<string> {
   const out = new Set<string>();
   if (!existsSync(CONTENT)) return out;
   for (const pack of readdirSync(CONTENT)) {
-    const dir = join(CONTENT, pack, 'content', contentDir);
-    if (!existsSync(dir)) continue;
+    const content = join(CONTENT, pack, 'content');
+    if (!existsSync(content)) continue;
     let root = `/${pack}`;
     const manifest = join(CONTENT, pack, 'pack.yaml');
     if (existsSync(manifest)) {
       const m = (YAML.parse(readFileSync(manifest, 'utf8')) ?? {}) as { id?: unknown; root?: unknown };
       root = typeof m.root === 'string' ? m.root : `/${typeof m.id === 'string' ? m.id : pack}`;
     }
-    for (const f of walk(dir, '.yaml')) {
-      out.add(`${root}/${contentDir}/${relative(dir, f).replace(/\.yaml$/, '').split('\\').join('/')}`);
-    }
+    // The root's dir, and one folder down (a culture's own recipes).
+    for (const d of kindDocumentFiles(content)) if (d.dir === contentDir && d.file.endsWith('.yaml')) out.add(`${root}/${d.rel}`);
   }
   return out;
 }
@@ -1335,9 +1335,10 @@ function checkDocumentCitations(rows: Map<string, string>): number {
   if (!existsSync(CONTENT)) return checked;
   for (const [contentDir, cites] of Object.entries(DOCUMENT_ROW_CITATIONS)) {
     for (const pack of readdirSync(CONTENT)) {
-      const dir = join(CONTENT, pack, 'content', contentDir);
-      if (!existsSync(dir)) continue;
-      for (const file of walk(dir, '.yaml')) {
+      const content = join(CONTENT, pack, 'content');
+      if (!existsSync(content)) continue;
+      for (const { dir, file } of kindDocumentFiles(content)) {
+        if (dir !== contentDir || !file.endsWith('.yaml')) continue;
         let data: Record<string, unknown> | null;
         try { data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null; }
         catch { continue; }

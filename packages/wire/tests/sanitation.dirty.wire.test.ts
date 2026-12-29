@@ -68,6 +68,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'sanitation.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'base-library',
     'generic-objects',
@@ -121,8 +122,8 @@ const MILK = '/stuff/idea/material/food/milk';
 const CUP = '/stuff/thing/vessel/cup';
 const POT = '/stuff/thing/vessel/chamber-pot';
 const SCARF = '/stuff/thing/clothes/scarf';
-const PRUNES = '/stuff/thing/items/prunes';
-const LOAF = '/trade/baking/thing/lean-loaf';
+const PRUNES = '/goods/cuisine/thing/larder/prunes';
+const LOAF = '/goods/cuisine/thing/food/lean-loaf';
 const ROLL = '/world/eternal-city/restaurant-supply/thing/toilet-paper';
 const TOILET = '/stuff/thing/fixture/toilet';
 const NEEDLE_CASE = '/trade/tailoring/thing/needle-case';

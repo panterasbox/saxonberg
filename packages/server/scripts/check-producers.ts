@@ -60,8 +60,7 @@ import {
   effectiveRows,
   inheritanceIndex,
   packSources,
-  shippedDirOf,
-  walkYamlFiles,
+  shippedDocumentFiles,
 } from "./pack-roots";
 
 const GATE = "lint:producers";
@@ -499,16 +498,13 @@ export function readWorld(contentDir: string = CONTENT): World {
   const documents = (kind: string): { by: string; data: Data }[] =>
     readdirSync(contentDir)
       .sort()
-      .map((pack) => join(contentDir, pack, "content", dirs[kind]!))
-      .filter((dir) => existsSync(dir))
-      .flatMap((dir) => walkYamlFiles(dir))
+      .map((pack) => join(contentDir, pack, "content"))
+      .filter((root) => existsSync(root))
+      .flatMap((root) => shippedDocumentFiles(root, kind, contentDir))
       .map((file) => ({
         by: leaf(file).replace(/\.yaml$/, ""),
         data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Data,
       }));
-  const dirs = Object.fromEntries(
-    ["recipe", "maturation-profile", "fraction-schedule", "body-module"].map((k) => [k, shippedDirOf(k, contentDir)]),
-  );
 
   for (const { by, data } of documents("recipe")) readRecipe(data, by);
   for (const { by, data } of documents("body-module")) readRoots(by, data);

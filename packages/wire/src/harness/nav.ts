@@ -32,7 +32,7 @@ export interface NavLogEntry {
 }
 
 /** The namespace roots a path on the wire starts with. */
-const PATH_ROOTS = /^\/(platform|stuff|world|trade|corpo|system|home|studio|wiki|compact|blueprints|expression|test)\//;
+const PATH_ROOTS = /^\/(platform|stuff|world|trade|goods|corpo|system|home|studio|wiki|compact|blueprints|expression|test)\//;
 
 export class NavClient {
   sections: NavSections = {};

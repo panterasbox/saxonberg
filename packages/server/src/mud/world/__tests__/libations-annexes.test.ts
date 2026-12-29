@@ -45,8 +45,8 @@ const HOLLIS = '/world/terminus/city/goods-yards/hollis';
  *  products stay at the distilling trade's paths, homed there by `container:`. */
 const HOLLIS_ROWS = [
   ...['agent/hand', 'idea/outfit', 'place/floor', 'thing/stock'].map((r) => `${HOLLIS}/${r}`),
-  '/trade/distilling/thing/spirit-bottle/old-hollis',
-  '/trade/distilling/thing/spirit-bottle/hollis-cane',
+  '/goods/cuisine/thing/drink/spirit-bottle/old-hollis',
+  '/goods/cuisine/thing/drink/spirit-bottle/hollis-cane',
 ];
 const VESHKO_STOCK = `${VESHKO}/thing/stock`;
 const HOLLIS_STOCK = `${HOLLIS}/thing/stock`;
@@ -168,9 +168,9 @@ const lineHome = (path: string) =>
  * pantry's faucet sugar).
  */
 const MADE_HERE = [
-  '/trade/distilling/thing/spirit-bottle/rum-dark',
-  '/trade/distilling/thing/spirit-bottle/rum-light',
-  '/trade/cooking/thing/package/sugar-sack',
+  '/goods/cuisine/thing/drink/spirit-bottle/rum-dark',
+  '/goods/cuisine/thing/drink/spirit-bottle/rum-light',
+  '/trade/sugar/thing/sugar-sack',
 ];
 
 const parOf = (path: string): number | undefined =>
@@ -265,10 +265,10 @@ describe('libations annexes — the floor rows fit the faucet', () => {
   });
 
   it('the private-label fact: Hollis bottles hold the material Veshko\'s unbranded bottles hold', () => {
-    const old = byPath.get('/trade/distilling/thing/spirit-bottle/old-hollis')!;
-    const cane = byPath.get('/trade/distilling/thing/spirit-bottle/hollis-cane')!;
+    const old = byPath.get('/goods/cuisine/thing/drink/spirit-bottle/old-hollis')!;
+    const cane = byPath.get('/goods/cuisine/thing/drink/spirit-bottle/hollis-cane')!;
     // The same liquid, three positions: unbranded rail, Volk, Old Hollis.
-    const rail = (n: string) => byPath.get(`/trade/distilling/thing/spirit-bottle/${n}`)!;
+    const rail = (n: string) => byPath.get(`/goods/cuisine/thing/drink/spirit-bottle/${n}`)!;
     expect(old.data.interiorMaterial).toBe(rail('whiskey').data.interiorMaterial);
     expect(cane.data.interiorMaterial).toBe(rail('rum-dark').data.interiorMaterial);
     expect(rail('whiskey').data.brand).toBeUndefined();
@@ -292,8 +292,8 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     expect(ice.meltingPoint).toBe(273);
     expect(ice.latentHeatOfFusion).toBe(334000);
     expect(ice.tags).toContain('ice');
-    for (const key of ['lime', 'lemon', 'orange', 'grapefruit', 'kitchen-herb/mint', 'cherry', 'olive', 'cranberry']) {
-      expect(byPath.get(`/trade/farming/idea/material/${key}`)!.data.tags, key).toContain(key.split('/').pop());
+    for (const key of ['fruit/lime', 'fruit/lemon', 'fruit/orange', 'fruit/grapefruit', 'kitchen-herb/mint', 'fruit/cherry', 'fruit/olive', 'fruit/cranberry']) {
+      expect(byPath.get(`/goods/cuisine/idea/material/${key}`)!.data.tags, key).toContain(key.split('/').pop());
     }
   });
 });
@@ -384,14 +384,14 @@ describe('libations annexes — the serving recipes and the zone', () => {
       expect(r.outputApplication, f).toBe('bulk');
       expect(r.outputTemplate.startsWith('/trade/hospitality/thing/'), f).toBe(true);
     }
-    const syrup = Recipe.fromData(parse(readFileSync(join(PACKS, 'trade-cooking/content/recipes/simple-syrup.yaml'), 'utf8')) as Record<string, unknown>, '/trade/cooking/recipes/simple-syrup');
+    const syrup = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/content/recipes/hearth/simple-syrup.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/hearth/simple-syrup');
     expect(syrup.requiresHeatK).toBe(340);
     expect(syrup.outputPortionL).toBe(0.5);
     // ⚠ Sugar is a BULK good in a sack — the slot asked for `kind: item`
     // and there has never been a discrete sugar item, so the shipped
     // recipe could not resolve at all until the cooking build cooked it.
     expect(syrup.inputSlots[0]).toMatchObject({ category: 'sugar', measureL: 0.25 });
-    const mixer = Recipe.fromData(parse(readFileSync(join(PACKS, 'trade-bottling/content/recipes/soft-drink.yaml'), 'utf8')) as Record<string, unknown>, '/trade/bottling/recipes/soft-drink');
+    const mixer = Recipe.fromData(parse(readFileSync(join(PACKS, 'cuisine/content/recipes/poured/soft-drink.yaml'), 'utf8')) as Record<string, unknown>, '/goods/cuisine/recipes/poured/soft-drink');
     expect(mixer.ice).toBe('cubes');
   });
 
@@ -411,7 +411,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
     expect(zoneRow.class).toBe('/platform/idea/zone/CartesianZone');
     expect(zoneRow.data.stocks).toBeUndefined();
     expect(parOf(`${VESHKO}/thing/volk`)).toBe(24);
-    expect(parOf('/trade/distilling/thing/spirit-bottle/gin')).toBe(18);
+    expect(parOf('/goods/cuisine/thing/drink/spirit-bottle/gin')).toBe(18);
     const z = makeStuff(() => new CartesianZone());
     stampTemplatePathForTest(z, VESHKO);
     z.setFavours(zoneRow.data.favours as string[]);
