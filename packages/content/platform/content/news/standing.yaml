@@ -4,4 +4,5 @@ order: 6
 scope: account
 default: toast
 atArrival: line
+words: [standing-attached, standing-attached-many, standing-reversed]
 producers: [/platform/idea/api/StandingLogic#StandingLogic]

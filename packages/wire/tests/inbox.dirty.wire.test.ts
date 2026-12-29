@@ -17,12 +17,14 @@
  */
 
 import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';
+import WebSocket from 'ws';
 import {
   Session,
   advanceWallClock,
   advanceWorldClock,
   declareFile,
   expectOk,
+  forceDocument,
   fundedAccount,
   hand,
   plain,
@@ -52,6 +54,11 @@ function owed(wave: string, types: string, reads: string): never {
 /** The testbed's street, where its chandlery stands, and that house. */
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
+/** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
+const OUTSIDE = '/world/testbed/idea/gazette-office';
+/** A run-unique suffix for staged outside logins. */
+const RUN = String(Date.now() % 1_000_000);
 /** A member long enough to sit in the jury pool. */
 const JUROR_AGE_S = 10 * 365 * 86_400;
 
@@ -62,6 +69,10 @@ let a: Session;
 let b: Session;
 /** The founder: Prime Minister, High Constable and juror, on a wizard's account. */
 let founder: Session | undefined;
+let spokesman = false;
+/** The streamer support is given to, and the overlay whose read opens the channel. */
+let host: Session | undefined;
+let overlay: WebSocket | undefined;
 /** Members with capital standing, who carry A's bill. */
 const voters: Session[] = [];
 /** B holds the testbed, its chandlery with it, wherever B signs in. */
@@ -87,7 +98,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const v of voters) await stageStanding(v.handle, 'capital', null).catch(() => undefined);
-  for (const s of [a, b, founder, ...voters]) if (s?.isOpen()) s.close();
+  overlay?.close();
+  for (const s of [a, b, founder, host, ...voters]) if (s?.isOpen()) s.close();
 }, 120_000);
 
 /** A name opening a line: its first letter capitalized. */
@@ -151,8 +163,8 @@ const SCREEN = 'While you were away';
  * Somebody signs in, every frame watched from before they enter: what they
  * are told comes as they enter, ahead of any command of theirs.
  */
-async function signIn(handle: string, at = PLAZA): Promise<{ s: Session; screens: string[]; told: string }> {
-  const door = await Session.openAtRoster(handle, { startLocation: at, accountAgeS: DAY_S });
+async function signIn(handle: string, at = PLAZA, who: { characters?: number; character?: number } = {}): Promise<{ s: Session; screens: string[]; told: string }> {
+  const door = await Session.openAtRoster(handle, { startLocation: at, accountAgeS: DAY_S, ...who });
   const frames: string[] = [];
   door.session.observe((f) => {
     const said = f as { topic?: string; body?: string };
@@ -175,6 +187,83 @@ async function signOut(s: Session): Promise<void> {
 async function theFounder(): Promise<Session> {
   founder ??= await Session.open('founder', { startLocation: PLAZA, accountAgeS: JUROR_AGE_S, wizard: true });
   return founder;
+}
+
+/** The founder, who fills the Prime Minister's office, seated to speak for it. */
+async function theSpokesman(): Promise<Session> {
+  const f = await theFounder();
+  if (!spokesman) expectOk(await f.cmd(`house appoint me to communications-director at ${EXECUTIVE}`));
+  spokesman = true;
+  return f;
+}
+
+/** `s` puts a release out for `publisher`; what was said, and the release's id. */
+async function release(s: Session, words: string, publisher = EXECUTIVE): Promise<{ text: string; id: string }> {
+  const { text } = await run(s, `press post ${words} --as ${publisher}`);
+  return { text, id: /Published release '([^']+)'/.exec(text)?.[1] ?? '' };
+}
+
+async function auth(route: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const res = await fetch(`${SERVER_URL()}/auth/${route}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const out = (await res.json()) as Record<string, unknown>;
+  if (!res.ok) throw new Error(`${route} failed (${res.status}): ${JSON.stringify(out)}`);
+  return out;
+}
+
+/** The staged Twitch id `test-login` gives a handle's linked account. */
+const twitchId = (handle: string): string => `e2e:${handle.replace(/[^a-z0-9_-]/gi, '').toLowerCase()}`;
+
+/** A streamer on the air on a Twitch channel whose support counts, under posted terms (`capital-faucet.dirty`'s staging). */
+async function onTheAir(): Promise<string> {
+  const login = `inboxhost${RUN}`;
+  if (host !== undefined) return login;
+  const f = await theFounder();
+  await auth('test-twitch', { op: 'install' });
+  host = await Session.open(uniqueHandle('inbox-host'), { startLocation: PLAZA, linked: { twitch: login } });
+  for (const line of ['apps install rodney', `program create inboxshow${RUN}`, `program channel inboxshow${RUN} twitch`, `program run inboxshow${RUN}`]) {
+    expectOk(await host.cmd(line));
+  }
+  const token = plain(await (await host.cmd('rodney token')).said()).split(/\s+/).find((w) => /^[A-Za-z0-9_-]{40,}$/.test(w));
+  overlay = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/?broadcast=${encodeURIComponent(token ?? '')}`);
+  await new Promise<void>((resolve, reject) => {
+    overlay!.once('open', () => resolve());
+    overlay!.once('error', reject);
+  });
+  const end = Date.now() + 60_000;
+  while (!((await auth('test-twitch', { op: 'state' })).subscriptions as string[]).includes('channel.chat.message')) {
+    if (Date.now() > end) throw new Error('the host channel is not read');
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  await forceDocument('/compact/executive/organization/capital/splits/twitch', 'capital-split', {
+    service: 'twitch',
+    channel: login,
+    effective: [{ from: '2026-01-01', products: { sub: { prices: { '1000': 4.99, '2000': 9.99, '3000': 24.99 }, kept: 0.5, label: 'sub (tier {{ tierWord }})', words: 'paid {{ paid }} on Twitch' } } }],
+  });
+  expect((await run(f, 'standing post fund')).text).toMatch(/Posted: the alpha capital terms, version \d+/);
+  expectOk(await host.cmd('rodney start in 1m'));
+  return login;
+}
+
+/** Somebody's Twitch account gives a sub to the show. */
+async function givesASub(channel: string, handle: string, tier = '1000'): Promise<void> {
+  const login = `t${twitchId(handle).slice(4)}`;
+  await auth('test-twitch', { op: 'support', channel, notice: 'sub', chatter: { id: twitchId(handle), login, name: login }, tier });
+}
+
+/** `handle` links their Twitch, as the link page does; whoever is playing goes on playing. */
+const linksTwitch = (handle: string): Promise<unknown> =>
+  auth('test-login', { handle, withCharacter: true, linked: { twitch: `t${twitchId(handle).slice(4)}` } });
+
+/** The Fund line's figure on `standing`. */
+async function fund(s: Session): Promise<number> {
+  const out = (await run(s, 'standing')).text.replace(/\s+/g, ' ');
+  const m = /\bFund +\w+ +(\d+(?:\.\d+)?)/.exec(out);
+  if (!m) throw new Error(`no Fund line in: ${out}`);
+  return Number(m[1]);
 }
 
 /** The floor's windows, shortened: an hour stands for each. */
@@ -250,7 +339,7 @@ async function applyToChandlery(s: Session, ad: string, answers: readonly string
 }
 
 /** What steps 3 and 5 share: A's bill, and how A is told of B's reply. */
-const out = { bill: '', reminder: '' };
+const out = { bill: '', reminder: '', headline: '' };
 
 suite('the inbox — the blocking drive (29 steps)', () => {
   it('1 · A, new, signs in: no arrival block, no number on the bell', async () => {
@@ -378,12 +467,20 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(members[1]!, 'chamber capital')).text).toMatch(new RegExp(`Waiting certification: .*bill ${out.bill} `));
     await advanceWallClock('1 hour');
     expect((await run(members[1]!, `bill ${out.bill}`)).text).toContain('Capital House: carried — certified');
+    out.headline = (await release(await theSpokesman(), '"Week 52: what changed" --at-sign-in')).id;
   }, 900_000);
 
-  it("4 · [staged] a gift on A's unlinked Twitch identity is credited while A is out", () =>
-    owed('W7', 'the gift intake', 'the gift is on the ledger, unheld'));
+  it("4 · [staged] a gift on A's unlinked Twitch identity is credited while A is out", async () => {
+    const f = await theFounder();
+    await givesASub(await onTheAir(), a.handle);
+    // Its amount and platform are on the ledger, and nobody answers for it yet.
+    const giver = `twitch:t${twitchId(a.handle).slice(4)}`;
+    const end = Date.now() + 30_000;
+    let lines = '';
+    while (!lines.includes('sub (tier 1)') && Date.now() < end) lines = (await run(f, `standing lines ${giver}`)).text;
+    expect(lines, lines).toContain('sub (tier 1)');
+  }, 240_000);
 
-  // W6 and W7 add the headline and the standing line to this screen.
   it('5 · A signs in: one block, in order, with "Messages 3, Calendar 1"', async () => {
     const back = await signIn(a.handle, MARKET);
     a = back.s;
@@ -400,9 +497,13 @@ suite('the inbox — the blocking drive (29 steps)', () => {
       at(`The Capital House carried your bill ${out.bill}.`),
       at('1 reply. (`inbox`)'),
       at('4 new notifications on your phone: Messages 3, Calendar 1. (`notifications`)'),
+      at('Headlines'),
+      at('Week 52: what changed (`press`)'),
     ];
     expect(order, screen).toEqual([...order].sort((x, y) => x - y));
-    expect(screen, 'an empty part is left out').not.toMatch(/Waiting on you|Headlines/);
+    expect(screen, 'an empty part is left out').not.toContain('Waiting on you');
+    // The gift is nobody's until A links the account it came from.
+    expect(back.told, back.told).not.toContain('capital standing');
     // Said there and nowhere else, whatever filed it.
     expect(back.told.split('carried your bill').length - 1, back.told).toBe(1);
     expect(back.told, back.told).not.toMatch(/lapsed while you were away|You've been appointed|You missed a reminder/);
@@ -415,6 +516,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     const second = await signIn(a.handle, MARKET);
     expect(second.screens, second.told).toEqual([]);
     second.s.close();
+    expectOk(await (await theSpokesman()).cmd(`press retract ${out.headline}`));
   }, 180_000);
 
   it('6 · notifications, then messages: the acceptance, the rejection, the lapsed run (#410), unread; read once', async () => {
@@ -436,11 +538,46 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     await clearLists(a);
   });
 
-  it('7 · A links Twitch: the standing line at once, and `standing` agrees', () =>
-    owed('W7', 'the link; standing', '"You have <n> capital standing from the $<m> you gave on Twitch. (`standing`)"'));
+  it('7 · A links Twitch: the standing line at once, and `standing` agrees', async () => {
+    const line = 'You have 2.49 capital standing from the $4.99 you gave on Twitch. (`standing`)';
+    expect(await fund(a)).toBe(0);
+    a.clearCaptures();
+    await linksTwitch(a.handle);
+    const told = await frameSaying(a, line, 10_000);
+    expect(told.topic).toBe('session.inbox');
+    expect(told.tags ?? []).toContain('attention:toast');
+    // ⭐ B9: the frame holds the line and nothing of the gift beside it.
+    expect(JSON.stringify(told)).not.toMatch(/e2e:|twitch:|inboxhost|tier|2\.50/);
+    expect(await fund(a)).toBe(2.49);
+    // Told in full, it is read, and it is told once: linking again says nothing.
+    const inbox = (await run(a, 'inbox')).text;
+    expect(inbox, inbox).toMatch(/\d You have 2\.49 capital standing from the \$4\.99 you gave on Twitch\. \(`standing`\) · /);
+    a.clearCaptures();
+    await linksTwitch(a.handle);
+    await neverSays(a, 'capital standing from');
+    // A gift that comes while A is out, now that the account is linked, is on the next screen.
+    await signOut(a);
+    await givesASub(await onTheAir(), a.handle, '2000');
+    await new Promise((r) => setTimeout(r, 4_000));
+    const back = await signIn(a.handle, MARKET);
+    a = back.s;
+    expect(back.screens[0] ?? back.told).toMatch(/You have 4\.99 capital standing from the \$9\.99 you gave on Twitch\. \(`standing`\)/);
+    expect(await fund(a)).toBe(7.48);
+  }, 180_000);
 
-  it('8 · [staged] the gift is reversed: the reversal line', () =>
-    owed('W7', 'standing reverse …', '"A $<m> gift was reversed: you have <n> less capital standing. (`standing`)"'));
+  it('8 · [staged] the gift is reversed: the reversal line', async () => {
+    const f = await theFounder();
+    const lines = (await run(f, `standing lines twitch:t${twitchId(a.handle).slice(4)}`)).text;
+    const gift = /#(f-\d{4}) [^#]*sub \(tier 1\)/.exec(lines)?.[1];
+    expect(gift, lines).toBeDefined();
+    a.clearCaptures();
+    b.clearCaptures();
+    expect((await run(f, `standing reverse ${gift!} TW-REF-9 refunded by Twitch`)).text).toContain('Reversed: −2.49 units');
+    const told = await frameSaying(a, 'A $4.99 gift was reversed: you have 2.49 less capital standing. (`standing`)');
+    expect(JSON.stringify(told)).not.toContain('TW-REF-9');
+    expect(await fund(a)).toBe(4.99);
+    await neverSays(b, 'gift was reversed', 300);
+  }, 60_000);
 
   it('6a · a message is one thing in notifications and messages, read once; the words of an empty list and a wrong number', async () => {
     await clearLists(a);
@@ -716,14 +853,94 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(a, 'notify level nudge line')).text).toContain('Nothing called nudge reaches you.');
   });
 
-  it('16 · the Prime Minister posts --at-sign-in: A sees it once, on one character and not on a second', () =>
-    owed('W6', 'press post … --at-sign-in; two sign-ins', '"Everyone sees the headline once when they next sign in."; the headline once'));
+  it('16 · the Prime Minister posts --at-sign-in: A sees it once, on one character and not on a second', async () => {
+    const pm = await theSpokesman();
+    const two = uniqueHandle('inbox-two');
+    const first = { characters: 2, character: 0 };
+    (await signIn(two, PLAZA, first)).s.close();
+    const up = await release(pm, '"Week 1: the inbox" --body "What is **new**." --kind changelog --at-sign-in');
+    expect(up.text, up.text).toMatch(/Published release '[^']+'\.\s+Everyone sees the headline once when they next sign in\./);
+    // Whoever is playing hears it as it goes out.
+    await frameSaying(b, 'Week 1: the inbox (`press`)');
+    const one = await signIn(two, PLAZA, first);
+    expect(one.screens, one.told).toHaveLength(1);
+    expect(one.screens[0]).toMatch(/Headlines\s+Week 1: the inbox \(`press`\)/);
+    // It is no entry, and nobody's count.
+    expect((await run(one.s, 'inbox')).text).toContain('Your inbox is empty.');
+    expect(await counts(one.s)).toMatchObject({ unread: 0, total: 0 });
+    await signOut(one.s);
+    for (const character of [1, 0]) {
+      const again = await signIn(two, PLAZA, { characters: 2, character });
+      expect(again.told, `character ${character}: ${again.told}`).not.toContain('Week 1: the inbox');
+      await signOut(again.s);
+    }
+    // ⭐ A newcomer is told nothing older than their account.
+    const fresh = await Session.embody(uniqueHandle('inbox-fresh'));
+    await fresh.listen(1_500).catch(() => '');
+    expect(decoded(fresh.allFrames().map((x) => String(x.body ?? '')).join(' '))).not.toContain('Week 1: the inbox');
+    fresh.close();
+    expectOk(await pm.cmd(`press retract ${up.id}`));
+  }, 180_000);
 
-  it('17 · a security alert: two sign-ins, survives inbox read all, goes after inbox read <#> on every character', () =>
-    owed('W6', 'press post … --kind security; inbox read all; inbox read 1', '"1 security alert is still unread. Read it by its number."; then none on either character'));
+  it('17 · a security alert: two sign-ins, survives inbox read all, goes after inbox read <#> on every character', async () => {
+    const pm = await theSpokesman();
+    const two = uniqueHandle('inbox-alert');
+    const play = (character: number): ReturnType<typeof signIn> => signIn(two, PLAZA, { characters: 2, character });
+    (await play(0)).s.close();
+    b.clearCaptures();
+    const up = await release(pm, '"Change your Twitch password if you reused it here." --body "It was used **elsewhere**." --kind security');
+    expect(up.text, up.text).toContain("A security alert: it stays on each player's sign-in screen until they read it.");
+    // Whoever is playing is told at once, and their number rises.
+    const live = await frameSaying(b, 'Security: Change your Twitch password if you reused it here.');
+    expect(live.tags ?? []).toContain('attention:toast');
+    expect(await counts(b)).toMatchObject({ alerts: 1 });
+    const line = '! Security: Change your Twitch password if you reused it here. (`inbox read 1`)';
+    for (const visit of ['the first', 'the second']) {
+      const back = await play(0);
+      expect(back.screens[0] ?? '', `${visit}: ${back.told}`).toContain(line);
+      if (visit === 'the first') {
+        await signOut(back.s);
+        continue;
+      }
+      const inbox = (await run(back.s, 'inbox')).text;
+      expect(inbox, inbox).toContain('Inbox — 1 unread');
+      expect(inbox, inbox).toMatch(/1 ● Security: Change your Twitch password if you reused it here\. · \dm/);
+      const all = (await run(back.s, 'inbox read all')).text;
+      expect(all, all).toContain('1 security alert is still unread. Read it by its number.');
+      expect(all, all).not.toContain('You mark');
+      const read = (await run(back.s, 'inbox read 1')).text;
+      expect(read, read).toMatch(/Security: Change your Twitch password if you reused it here\.\s+It was used .*elsewhere.*You mark 1 entry read\./s);
+      expect((await run(back.s, 'inbox')).text).toContain('Your inbox is empty.');
+      expect(await counts(back.s)).toMatchObject({ alerts: 0, total: 0 });
+      await signOut(back.s);
+    }
+    for (const character of [1, 0]) {
+      const after = await play(character);
+      expect(after.told, `character ${character}: ${after.told}`).not.toContain('Security:');
+      await signOut(after.s);
+    }
+    // B has not read it, and `retract` takes it off the screen for everybody.
+    expect((await run(b, 'inbox')).text).toContain('1 ● Security:');
+    expectOk(await pm.cmd(`press retract ${up.id}`));
+    expect((await run(b, 'inbox')).text).not.toContain('Security:');
+    expect(await counts(b)).toMatchObject({ alerts: 0 });
+  }, 240_000);
 
-  it('18 · a publisher outside the executive is refused both', () =>
-    owed('W6', 'press post … --as <outside> --at-sign-in | --kind security', '"Only the Compact\'s executive can put a headline on the sign-in screen."; "…can send a security alert."'));
+  it('18 · a publisher outside the executive is refused both', async () => {
+    // B holds the testbed, and so fills its gazette's seat, and holds it.
+    expectOk(await b.cmd(`house appoint me to editor at ${OUTSIDE}`));
+    const plainly = await release(b, '"The works are open"', OUTSIDE);
+    expect(plainly.id, plainly.text).not.toBe('');
+    const headline = "Only the Compact's executive can put a headline on the sign-in screen.";
+    const alert = "Only the Compact's executive can send a security alert.";
+    expect((await release(b, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
+    expect((await release(b, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
+    // Nor by editing one that is out.
+    expect((await run(b, `press edit ${plainly.id} --at-sign-in`)).text).toContain(headline);
+    expect((await run(b, `press edit ${plainly.id} --kind security`)).text).toContain(alert);
+    a.clearCaptures();
+    await neverSays(a, 'Look here', 300);
+  }, 60_000);
 
   it('19 · A joins verdicts and is refused when posting; a verdict arrives; B, who did not join, sees nothing', () =>
     owed('W8', 'chat join verdicts; chat verdicts nice one; court decide …', '"verdicts is read-only: only its holder posts there."; the verdict line to A alone'));
