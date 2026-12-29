@@ -7,7 +7,7 @@ data:
   keywords: [lentils, lentil, crop, stand]
   specimenNoun: lentil plant
   longDescription: |
-    A low tangle of fine stems and tiny paired leaves, no higher than a boot, each holding up its neighbor by a tendril. You would take it for a weed, and so did somebody once.
+    A low tangle of fine stems and tiny paired leaves, no higher than a boot, each holding up its neighbor by a tendril. You would take it for a weed until you turned up the pods, flat as coins.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris
   seedTemplatePath: /trade/farming/thing/seed/field-seed/lentil
   harvestTemplatePath: /trade/farming/thing/crop/lentil

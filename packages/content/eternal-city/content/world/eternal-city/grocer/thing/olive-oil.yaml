@@ -2,6 +2,6 @@ extends: /trade/cooking/thing/oil-bottle
 data:
   shortDescription: bottle of olive oil
   keywords: [oil, olive-oil, bottle, "olive oil", "bottle of olive oil"]
-  longDescription: "A half-litre bottle of green-gold olive oil with a wax seal over the cork. Imported by the Grocer, Market Street."
+  longDescription: "A half-liter bottle of green-gold olive oil with a wax seal over the cork. Imported by the Grocer, Market Street."
   interiorMaterial: /trade/cooking/idea/material/olive-oil
   interiorAmount: 0.5

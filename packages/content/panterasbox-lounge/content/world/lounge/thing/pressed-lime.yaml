@@ -3,6 +3,6 @@
 # the press.
 extends: /trade/hospitality/thing/serving-vessel/juice-bottle
 data:
-  longDescription: A half-litre glass bottle with a pouring spout and a strip of tape on it that says LIME, TODAY.
+  longDescription: A half-liter glass bottle with a pouring spout and a strip of tape on it that says LIME, TODAY.
   interiorMaterial: /trade/hospitality/idea/material/lime-juice
   interiorAmount: 0.5

@@ -14,7 +14,7 @@ data:
   keywords: [kitchen]
   register: definite
   longDescription: |
-    A narrow kitchen, white tile to the shoulder and brown paint above it, with everything in it an arm's length from everything else. A black iron dome of an oven takes up the end wall and gives off a dry, steady heat with no crackle to it and no smoke. Down one side runs a prep counter of grey granite with a sink let into the end of it; down the other are a bin with a brass pedal and a back door with an iron bar dropped across it. It smells of yeast and hot stone.
+    A narrow kitchen, white tile to the shoulder and brown paint above it, with everything in it an arm's length from everything else. A black iron dome of an oven takes up the end wall and gives off a dry, steady heat with no crackle to it and no smoke. Down one side runs a prep counter of gray granite with a sink let into the end of it; down the other are a bin with a brass pedal and a back door with an iron bar dropped across it. It smells of yeast and hot stone.
 
     The bar is back through the doorway to the west.
   exits:

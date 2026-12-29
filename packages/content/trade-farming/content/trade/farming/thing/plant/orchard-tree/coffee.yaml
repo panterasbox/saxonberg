@@ -5,7 +5,7 @@ data:
   shortDescription: coffee tree
   keywords: [coffee, tree, bush, "coffee tree", plant]
   longDescription: |
-    Dark polished leaves in pairs along drooping branches, so evenly spaced that the tree looks as though somebody had drawn it with a ruler.
+    Dark polished leaves in pairs along drooping branches, so evenly spaced that the tree looks drawn with a ruler.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica
   seedTemplatePath: /trade/farming/thing/seed/tree-seed/coffee
   harvestTemplatePath: /trade/farming/thing/provision/coffee-cherry

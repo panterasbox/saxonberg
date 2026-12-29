@@ -4,7 +4,7 @@ data:
   shortDescription: packet of seed almonds
   keywords: [seed, seeds, packet, almond, almonds, "seed almonds"]
   longDescription: |
-    Pitted, straw-colored stones that somebody has nicked with a file to let the water in.
+    Pitted, straw-colored stones, each nicked with a file to let the water in.
   growsIntoPath: /trade/farming/thing/plant/orchard-tree/almond
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis
   mass: 0.03

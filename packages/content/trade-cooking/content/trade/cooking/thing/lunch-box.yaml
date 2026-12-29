@@ -7,7 +7,7 @@ data:
   shortDescription: lunch box
   keywords: [box, "lunch box", lunchbox]
   longDescription: |
-    A flat tin box with a wire catch, the size to go under an arm. The enamel has worn off the corners in the shape of somebody's hand.
+    A flat tin box with a wire catch, the size to go under an arm. The enamel has worn through at the corners, and there is a dent in the lid that would fit a knee.
   _materialPath: /stuff/idea/material/element/tin
   mass: 0.4
   dimensions: { width: 0.25, depth: 0.17, height: 0.09 }
