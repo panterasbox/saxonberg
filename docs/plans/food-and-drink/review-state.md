@@ -10,10 +10,11 @@ MR !936, `.build-phase` = `review`. **Merge order, ruled: this build, then sweep
 
 ## Running and next, in order (one agent at a time in this worktree)
 1. **Lists out of MQL**: DONE, `b07a45367d`. `api/mql/**`, `api/mql.ts`, `api/command-line.ts` and `CommandLineLogic.ts` are identical to master (checked).
-2. **The cleanup batch**: DONE and proved, 16 items. Plan § Drive record, *After the cleanup batch*: 36 of 36 steps, two beside them, the walk's bar, eating and offer stations.
-3. The owner's check list, [changed-files.md](./changed-files.md), goes in the MR.
-4. Not run: the full suite and `lint:family`. They wait for the owner's `/finalize`.
-5. Update the MR description: rulings, the card rule near the top (it reverses *a finder can spend it*), the file list, what is not in.
+2. **The cleanup batch**: DONE, 16 items, `0f640d16dc`..`f4fa3b9e48`.
+3. **The retest**: DONE at `f262747cac`. All 36 steps green since the batch (34 in one run, 23 and 33 re-run after fixes); the walk's bar, eating and offer stations green. The step-by-step
+   record is in the plan's Drive record. `.suite/drive-green` is NOT written.
+4. **The MR description**: rewritten 2026-12-28.
+5. **Waiting for the owner**: `diet add` takes any word, or not; the words for a card that is not yours; the kitchen bin's line. Then small fixes and `/finalize`.
 
 ## Owed after the merge
 - Send build-4 (sweep-2) the list of moved and removed names the moment !936 merges: they hold their long drives for it.
