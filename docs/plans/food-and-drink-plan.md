@@ -3036,7 +3036,7 @@ call*, sanitation.md § *The keepers*, persistence.md § *Who keeps what*, lint-
 
 ## Drive record
 
-⛔ **35 of 36 in one run; there is no run of 36.** Two full runs from `reset:db`, 2026-12-28, on a quiet box (load 2):
+⭐ **The standing record is the last one, *After the cleanup batch*: 36 of 36.** Before it, two full runs from `reset:db`, 2026-12-28, on a quiet box (load 2):
 
 | run | commit | green | red | wall |
 |---|---|---|---|---|
@@ -3151,6 +3151,79 @@ root vegetables, stew meat and red wine.*)
 | 27 · 30 · 34 · 35 | 49 · 22 · 290 · 99 | the same |
 | 31 | 1063 | 57.3 on water, 62.4 on salted broth. ⚠ Near three times run 2's 387 s, in its clock jumps. Profiled in the next step's: residents' bodies settling their heat and breath (what they wear is 18 in a hundred of it); tastes are 0.01 and feet 0.13 |
 | 36 | restart and all | pie, stew, pickle, cheese, diet and table read the same before and after |
+
+### After the cleanup batch (2026-12-28, `42cf274e61..f4fa3b9e48`)
+
+⭐ **All 36 steps, and two beside them, green at or after `f4fa3b9e48`.** Thirty-six of the 38 in one run from `reset:db`, 88 minutes with the boot (5½); the two red ones after it, on
+the same world restarted by step 36. Nothing rests on an earlier run. The range touches 26 of the 36; the ten it does not (13 minutes together) were run with them, so that one record stands.
+
+- **23, the script's.** The regular came in tired from the clock's jumps, yawned, and went home to bed before she was rested. They set out rested now.
+- **33, the game's**: *It is dark, and cold.* The kitchen's mana oven had been put out, and bad air is the only thing that puts out a heat nobody douses, though this one draws none. It
+  says so now (`drawsAir()`). What had spoiled the kitchen's air was not seen; a trough of leavened dough gives off 5,000 L a game day while it works. The step's new line was also mine to
+  mend: a loaf goes in the bin by `dispose … in bin`, not by `put`.
+- **`lint:shopfronts`** found that the waterskin's rail was no place the Grocer trades, so nobody could have bought one there.
+
+| # | touched | s | what of the range it reads, or why none |
+|---|---|---|---|
+| 1 | yes | 61 | the glass goes down by `put`; which card pays (`reachableCredential`). New: a lent card |
+| 2 | no | 175 | a trough, a pot and a floor say *empty* through a new hook; what the step reads (the barley, the wort, the ale) did not move |
+| 3 | no | 83 | the pot's *empty* line only; the syrup goes in as before |
+| 4 | yes | 81 | the pot, the stew's heat on `look`, the wine poured in |
+| 5 | yes | 20 | the pinch stirs itself in (`Pinch`) |
+| 6 | no | 83 | a sear and a boil by the fire's own rule; the butcher is not in the range |
+| 7 | yes | 12 | a burnt dish's look line is said by what holds the food, not by heat |
+| 8 | yes | 25 | `Thermal` lost what it knew of food; the onions are read as they cook |
+| 9 | yes | 37 | the list slot splits at a comma with no space. New: `with olives,mushrooms` |
+| 10 | no | 28 | cutting and carrying off a portion; `MadeFrom`'s gate moved for a freezing thing, not for a portion |
+| 11 | yes | 32 | the pinch, by the pinch, the measure and the weight, and several at once |
+| 12 | no | 20 | a sauce's parts in a pie; crafting's one change is a name |
+| 13 | no | 18 | the oil and the pans; nothing it reads moved |
+| 14 | no | 10 | a pickle's clock; not in the range |
+| 15 | no | 31 | a crock's clock; not in the range |
+| 16 | yes | 76 | what a frozen food keeps, and what a melt gives back, moved to `FrozenFood` |
+| 17 | no | 23 | the same pinch as 5 and 11, and the palate's heat, which did not move |
+| 18 | yes | 91 | a dough trough answers for its own contents |
+| 19 | yes | 50 | which card pays, and the palate without its collection |
+| 20 | yes | 19 | the palate's childhood is read off the row |
+| 21 | yes | 217 | what is learned is a word in memory now |
+| 22 | yes | 447 | the same |
+| 23 | yes | 440 ⛔, then 140 | `Patron`, their own card, and the glass on the bar by `put` (R28, R29) |
+| 24 | yes | 338 | a meal's own files, and the look of hot food |
+| 25 | yes | 17 | scalding is the tongue's answer. New: *It is too hot to eat in a hurry.* and *It has gone cold.*, and neither between |
+| 26 | no | 291 | the fill of a meal; the range changed only how long an empty body lasts |
+| 27 | yes | 41 | a list of pieces, read through the binder |
+| 28 | yes | 79 | germs from hands to food moved to `Contaminable`; `Hygiene` is master's again |
+| 29 | yes | 82 | an NPC's answer to food held out stays on `NPC` while the rest left it |
+| 30 | yes | 23 | a diet's word is looked for in memory |
+| 31 | yes | 200 | the waterskin has a rail of its own, and which card pays |
+| 32 | yes | 277 | Stew's turn has the staff's pie in it now |
+| 33 | yes | 115 ⛔, then 242 | the bin is a `KitchenBin`. New: it takes a loaf |
+| 34 | yes | 304 | the floor is a `CushionedFloor`, and `sit` asks it what to say |
+| 35 | yes | 176 | the same floor, slept on |
+| 36 | yes | 819 | what a restart keeps of Tolla (R27) |
+
+**Added**, each seen live:
+
+| where | seen |
+|---|---|
+| 1, another's card | the patron's own card, lent to somebody with nothing: `order pint` · *That's ⊙3.00 — you have ⊙0.00.*, no pint, and the patron buys another after |
+| 9, no space | `cook pizza with olives,mushrooms` · *You cook a red pizza with olives and mushrooms.* |
+| 23, the glass | *a quiet attuned-born bartender is served a wine glass.* · *… drinks from a wine glass.* · *Wren Harrowtide puts a wine glass on the bar.*; 3 z off her own account |
+| beside 23, Dave (88 s) | no bartender with hours today, Stew on shift: `order pint` · *Dave the Barkeep sets aside what they were doing and comes over. a pint glass is set down in front of you.*; his own seat back after |
+| 25, heat in words | 352 K *It is too hot to eat in a hurry.* · 275 K *It has gone cold.* · 310 K neither |
+| beside 32, the staff's pie (52 s) | on the prep counter, nobody's, no second beside it, three slices left by the time it was looked for: *Bev Castellane arrives. a brisk, warm human bartender eats a slice of red pizza with their fingers.* |
+| 33, the bin | `dispose loaf in bin` · *You throw a loaf of bread on a bin. It will rot down for the field.* |
+
+**The run that must fail** (`FOOD_B2=1`, two of them, 25 minutes): 1, 9, 23, 25, 33 and the two beside them, seven of seven red, and every added line failed. ⚠ The glass and the staff's pie
+wanted the fresh world: on the drive's own, at its seventh game day, the regular came in and never sat, and no pie came in a day and a half of jumps. That a much-jumped world goes quiet is
+the soak's to find out (`review-state.md`).
+
+**The browser walk**, stations a, b and c (the bar, eating, the offer), on a fresh world with the oven's fix: green, 4.8 minutes. A pizza Stew has just set down reads *It is too hot to eat in a
+hurry.* on the screen. Stations d to g were not run: the range reaches them only in lines the drive reads.
+
+**The `look` that went unanswered for 30 seconds** in the last agent's run was load, not a stall. The last clock jump in that server's log reads *settled in 243033 ms — NOT quiet at the
+timeout; the backlog is still draining*, at a load of 24; the look was typed into the backlog, and the same log goes on after it. In this run some thirty jumps settled in half a second to two
+minutes and every line typed was answered.
 
 ### The browser walk (2026-12-28)
 

@@ -1,4 +1,4 @@
-# Food and drink: where the review stands (2026-12-28, 13:50)
+# Food and drink: where the review stands (2026-12-28, 20:30)
 
 MR !936, `.build-phase` = `review`. **Merge order, ruled: this build, then sweep-2 (!937).** The owner starts `/finalize` and `/merge`; nobody else does.
 
@@ -9,14 +9,10 @@ MR !936, `.build-phase` = `review`. **Merge order, ruled: this build, then sweep
 - NPC brains are rubber-stamped until the owner's deep dive on brains.
 
 ## Running and next, in order (one agent at a time in this worktree)
-1. **Lists out of MQL**: DONE, `b07a45367d`. `api/mql/**`, `api/mql.ts`, `api/command-line.ts` and `CommandLineLogic.ts` are identical to master (checked). Open for
-   the owner: `with olives,mushrooms` typed with no space is one MQL union, so each olive counts as its own topping.
-2. **The cleanup batch**: [review-cleanup-batch.md](./review-cleanup-batch.md), 11 items plus item 3 below, agent running. Its agent also gets [agent-rules.md](./agent-rules.md).
-   It ends with the owner's own check: every changed file outside food's ground, quietest first, one line each on why. That list goes in the MR.
-3. **Hot and cold in words** on `look` and the food card: *It is too hot to eat in a hurry.* · *It has gone cold.* The requirements promise the card says it; the
-   wording was offered twice and not objected to. Tell the owner when it ships.
-4. **Re-verify what 1 to 3 touched**: the drive's steps judged by file (the last record is 35 of 36 in one run at `379d9a0255`, step 4 fixed since; 14 steps re-run
-   green after the wearables merge at `3b0f71470f`), the browser walk's offer, eat and bar stations, then tell the owner it is ready for `/finalize`.
+1. **Lists out of MQL**: DONE, `b07a45367d`. `api/mql/**`, `api/mql.ts`, `api/command-line.ts` and `CommandLineLogic.ts` are identical to master (checked).
+2. **The cleanup batch**: DONE and proved, 16 items. Plan § Drive record, *After the cleanup batch*: 36 of 36 steps, two beside them, the walk's bar, eating and offer stations.
+3. The owner's check list, [changed-files.md](./changed-files.md), goes in the MR.
+4. Not run: the full suite and `lint:family`. They wait for the owner's `/finalize`.
 5. Update the MR description: rulings, the card rule near the top (it reverses *a finder can spend it*), the file list, what is not in.
 
 ## Owed after the merge

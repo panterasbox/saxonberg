@@ -62,6 +62,7 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 2 | +2/-0 | `platform/idea/cmd/system/testharness/TestHarnessControllerBase.ts` | `palate-stage`, a drive's tool, listed with the others |
 | 2 | +34/-4 | `platform/thing/CraftVessel.ts` | a block standing in a jug runs back into it, whichever is looked at |
 | 2 | +10/-2 | `platform/thing/Midden.ts` | what goes on the heap is one overridable question (`heaps`), so a kitchen bin can answer more; and nobody picks one up (that line left two rows, see *Tidied*) |
+| 2 | +1/-1 | `platform/idea/api/FireLogic.ts` | bad air puts out what draws air; the mana oven draws none (drive step 33) |
 | 3 | +11/-1 | `api/scheduler.ts` | an act may say its own ending, and may give way to any other act of the hands; two facts on the engagement |
 | 3 | +55/-3 | `lib/behavior/frequents.ts` | a regular has one round (D60); the brain's own visit, one more step |
 | 3 | +16/-1 | `lib/commerce/Menu.ts` | answers `fare()` with its dishes; the flight on the card |
@@ -106,7 +107,7 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 8 | +1/-1 | `packages/server/scripts/check-lib-statics.ts` | ceiling down one |
 | 8 | +94/-21 | `platform/idea/cmd/inventory/GetController.ts` | `get slice from pizza`, and what you are too full for stays |
 | 9 | +65/-0 | `lib/behavior/restocks.ts` | the bartender presses juice when it runs low (R22); one more thing the back loop makes |
-| 9 | +57/-48 | `lib/fire/Burner.ts` | its look line became a method, so the mana oven can say its own; the words did not move |
+| 9 | +63/-48 | `lib/fire/Burner.ts` | its look line became a method, so the mana oven can say its own, and it says whether it draws air; the words did not move |
 | 9 | +1/-1 | `packages/server/scripts/check-boundary-roles.ts` | one more catalogue (approved, W17) |
 | 9 | +1/-0 | `packages/server/scripts/check-light-sources.ts` | the mana oven gives heat and no light |
 | 9 | +60/-5 | `packages/server/scripts/check-material-classes.ts` | two fields whose blank is an answer; ceiling down |
