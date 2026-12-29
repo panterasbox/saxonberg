@@ -1,0 +1,377 @@
+diff --git a/packages/server/scripts/__tests__/check-instanceable-placement.test.ts b/packages/server/scripts/__tests__/check-instanceable-placement.test.ts
+index 6f9fe28..801958b 100644
+--- a/packages/server/scripts/__tests__/check-instanceable-placement.test.ts
++++ b/packages/server/scripts/__tests__/check-instanceable-placement.test.ts
+@@ -20,6 +20,7 @@ describe('check-instanceable-placement.tradePlacementOk', () => {
+     expect(tradePlacementOk('/trade/smithing/idea/cmd/TemperController', true)).toBe(true);
+     expect(tradePlacementOk('/platform/idea/cmd/perception/LookController', true)).toBe(true);
+     expect(tradePlacementOk('/stuff/thing/gear/hat', true)).toBe(true);
++    expect(tradePlacementOk('/goods/cuisine/thing/plant/wheat', true)).toBe(true);
+   });
+ 
+   it('an instanceable row with no branch segment under a rooted tree is reported', () => {
+@@ -27,6 +28,7 @@ describe('check-instanceable-placement.tradePlacementOk', () => {
+     expect(tradePlacementOk('/trade/smithing/stock/iron-ingot', true)).toBe(false);
+     expect(tradePlacementOk('/platform/AccessRegistry', true)).toBe(false);
+     expect(tradePlacementOk('/stuff/gear/hat', true)).toBe(false);
++    expect(tradePlacementOk('/goods/cuisine/plant/wheat', true)).toBe(false);
+   });
+ 
+   it('a row with no class (a folder, a document-shaped leaf) and anything outside /trade/ are ignored', () => {
+diff --git a/packages/server/scripts/check-aromas.ts b/packages/server/scripts/check-aromas.ts
+index 3d0269a..b99cdd2 100644
+--- a/packages/server/scripts/check-aromas.ts
++++ b/packages/server/scripts/check-aromas.ts
+@@ -35,11 +35,12 @@
+  * already takes.
+  */
+ 
+-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
++import { readFileSync, readdirSync, existsSync } from 'fs';
+ import { join, relative } from 'path';
+ import { pathToFileURL } from 'url';
+ import YAML from 'yaml';
+ import { shippedDirOf,
++  shippedDocumentFiles,
+   CONTENT,
+   SERVER_SRC,
+   composesMixin,
+@@ -133,10 +134,8 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
+ function recipeFiles(content: string): { pack: string; file: string }[] {
+   const out: { pack: string; file: string }[] = [];
+   for (const pack of readdirSync(content)) {
+-    const dir = join(content, pack, 'content', shippedDirOf('recipe'));
+-    if (existsSync(dir) && statSync(dir).isDirectory()) {
+-      for (const file of walkYamlFiles(dir)) out.push({ pack, file });
+-    }
++    const root = join(content, pack, 'content');
++    if (existsSync(root)) for (const file of shippedDocumentFiles(root, 'recipe')) out.push({ pack, file });
+   }
+   return out;
+ }
+diff --git a/packages/server/scripts/check-bills.ts b/packages/server/scripts/check-bills.ts
+index 1f703f3..a52f341 100644
+--- a/packages/server/scripts/check-bills.ts
++++ b/packages/server/scripts/check-bills.ts
+@@ -79,7 +79,7 @@ import {
+   effectiveRow,
+   packSources,
+   inheritanceIndex,
+-  walkYamlFiles,
++  shippedDocumentFiles,
+   type TemplateRow,
+ } from "./pack-roots";
+ 
+@@ -499,9 +499,9 @@ export function readRecipes(contentDir: string = CONTENT): RecipeDoc[] {
+   const out: RecipeDoc[] = [];
+   if (!existsSync(contentDir)) return out;
+   for (const pack of readdirSync(contentDir).sort()) {
+-    const dir = join(contentDir, pack, "content", "recipes");
+-    if (!existsSync(dir)) continue;
+-    for (const file of walkYamlFiles(dir)) {
++    const root = join(contentDir, pack, "content");
++    if (!existsSync(root)) continue;
++    for (const file of shippedDocumentFiles(root, "recipe")) {
+       let doc: Record<string, unknown>;
+       try {
+         doc = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
+diff --git a/packages/server/scripts/check-boot-entries.ts b/packages/server/scripts/check-boot-entries.ts
+index 98f797c..fd3e2fd 100644
+--- a/packages/server/scripts/check-boot-entries.ts
++++ b/packages/server/scripts/check-boot-entries.ts
+@@ -90,7 +90,7 @@ export const BOOT_ENTRY_CEILING = 68; // floor W2: SubjectCatalogue loads per pa
+ export const UNCITED_CONTENT_CEILING = 0;
+ 
+ /** The roots whose rows are CONTENT rather than the engine's own. */
+-export const CONTENT_ROOTS = ["/world/", "/trade/", "/corpo/", "/guild/", "/compact/"];
++export const CONTENT_ROOTS = ["/world/", "/trade/", "/goods/", "/corpo/", "/guild/", "/compact/"];
+ 
+ /** The phrase a kept content entry's reason must carry. */
+ export const ECONOMY_CITATION = "unobserved-economy";
+diff --git a/packages/server/scripts/check-content-refs.ts b/packages/server/scripts/check-content-refs.ts
+index 210505d..e2ab27b 100644
+--- a/packages/server/scripts/check-content-refs.ts
++++ b/packages/server/scripts/check-content-refs.ts
+@@ -23,7 +23,7 @@
+ import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+ import { join, relative } from "path";
+ import { parse as parseYaml } from "yaml";
+-import { CONTENT, MUD, ratchet } from "./pack-roots";
++import { CONTENT, MUD, ratchet, shippedDocumentFiles } from "./pack-roots";
+ import { reasonRowOf, reasonRows } from "./check-reason-rows";
+ 
+ const REPO_ROOT = join(MUD, "../../../..");
+@@ -70,7 +70,7 @@ function census(): string[] {
+   const reasons = reasonRows();
+   const findings: string[] = [];
+   for (const pack of packDirs) {
+-    for (const file of filesUnder(join(pack, "content", "recipes"), ".yaml")) {
++    for (const file of shippedDocumentFiles(join(pack, "content"), "recipe")) {
+       const rel = relative(REPO_ROOT, file);
+       const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
+       const base = data.baseGradeBand;
+diff --git a/packages/server/scripts/check-descriptor-banks.ts b/packages/server/scripts/check-descriptor-banks.ts
+index 41c768e..3e0554d 100644
+--- a/packages/server/scripts/check-descriptor-banks.ts
++++ b/packages/server/scripts/check-descriptor-banks.ts
+@@ -156,11 +156,10 @@ interface Finding {
+ /** Every word the materials vocabulary reserves, with its source. */
+ function collectMaterialWords(): Map<string, string> {
+   const reserved = new Map<string, string>();
+-  const roots = [
+-    ...packContentRoots().map((p) => join(p, 'stuff', 'idea', 'material')),
+-  ];
+-  for (const root of roots) {
++  // Every pack's materials, at whatever root it ships them (`/stuff`, `/trade/<industry>`, `/goods/<pack>`).
++  for (const root of packContentRoots()) {
+     for (const file of walkYaml(root)) {
++      if (!file.includes('/idea/material/')) continue;
+       let parsed: unknown;
+       try {
+         parsed = YAML.parse(readFileSync(file, 'utf-8'));
+diff --git a/packages/server/scripts/check-doneness.ts b/packages/server/scripts/check-doneness.ts
+index 3cc93cc..93dc3f3 100644
+--- a/packages/server/scripts/check-doneness.ts
++++ b/packages/server/scripts/check-doneness.ts
+@@ -36,7 +36,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
+ import { join, relative, resolve, dirname } from 'path';
+ import { fileURLToPath } from 'url';
+ import YAML from 'yaml';
+-import { shippedDirOf, packSources, classFileOf, composesMixin,
++import { shippedDocumentFiles, packSources, classFileOf, composesMixin,
+   effectiveDoc,
+   inheritanceIndex,
+   type InheritanceIndex,
+@@ -134,9 +134,9 @@ function recipeRows(): { file: string; data: Record<string, unknown> }[] {
+   const out: { file: string; data: Record<string, unknown> }[] = [];
+   if (!existsSync(CONTENT)) return out;
+   for (const pack of readdirSync(CONTENT)) {
+-    const dir = join(CONTENT, pack, 'content', shippedDirOf('recipe'));
+-    if (!existsSync(dir)) continue;
+-    for (const file of walk(dir, '.yaml')) {
++    const root = join(CONTENT, pack, 'content');
++    if (!existsSync(root)) continue;
++    for (const file of shippedDocumentFiles(root, 'recipe')) {
+       let parsed: unknown;
+       try {
+         parsed = YAML.parse(readFileSync(file, 'utf8'));
+diff --git a/packages/server/scripts/check-instanceable-placement.ts b/packages/server/scripts/check-instanceable-placement.ts
+index fa7254b..60616a8 100644
+--- a/packages/server/scripts/check-instanceable-placement.ts
++++ b/packages/server/scripts/check-instanceable-placement.ts
+@@ -234,7 +234,7 @@ export function cashRowFindings(
+ 
+ /**
+  * Invariant 7, the pure decision: an instanceable template under
+- * `/trade/<industry>/` must sit under that industry's `obj/` or
++ * `/trade/<industry>/` or `/goods/<pack>/` must sit under that industry's `obj/` or
+  * `command/` segment. Exported for the test beside this script.
+  */
+ export const BRANCHES = ['thing', 'idea', 'agent', 'place'] as const;
+@@ -244,13 +244,13 @@ export function tradePlacementOk(
+   packRoots: readonly string[] = [],
+ ): boolean {
+   if (!hasClass) return true;
+-  // The rooted trees: the platform, the commons, each industry — and
++  // The rooted trees: the platform, the commons, each industry, each pack of goods — and
+   // every capability pack's own root (`/arcana`), which follows the
+   // same `<root>/<branch>/` pattern.
+-  const roots = ['/platform', '/stuff', ...packRoots.filter((r) => !/^\/(?:platform|stuff|trade|world)(?:\/|$)/.test(r))];
++  const roots = ['/platform', '/stuff', ...packRoots.filter((r) => !/^\/(?:platform|stuff|trade|goods|world)(?:\/|$)/.test(r))];
+   const escaped = roots.map((r) => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+-  const re = new RegExp(`^(?:${escaped.join('|')}|/trade/[^/]+)/([^/]+)/`);
+-  const rooted = new RegExp(`^(?:${escaped.join('|')}|/trade/[^/]+)/`).test(path);
++  const re = new RegExp(`^(?:${escaped.join('|')}|/(?:trade|goods)/[^/]+)/([^/]+)/`);
++  const rooted = new RegExp(`^(?:${escaped.join('|')}|/(?:trade|goods)/[^/]+)/`).test(path);
+   if (!rooted) return true;
+   const m = re.exec(path);
+   return !!m && (BRANCHES as readonly string[]).includes(m[1]!);
+diff --git a/packages/server/scripts/check-menu-staff.ts b/packages/server/scripts/check-menu-staff.ts
+index f10814d..64feebb 100644
+--- a/packages/server/scripts/check-menu-staff.ts
++++ b/packages/server/scripts/check-menu-staff.ts
+@@ -238,9 +238,10 @@ function main(): void {
+ 
+   for (const row of rows) {
+     byPath.set(row.path, row);
+-    // A recipe document: a file under a pack's `content/recipes/`; its word
++    // A recipe document: a file under a pack's `content/recipes/`, or one folder
++    // down (a culture's own); its word
+     // is its file name (the path's leaf) — no field repeats it.
+-    const recipeFile = /\/content\/recipes\/(?:.*\/)?([^/]+)\.yaml$/.exec(row.file);
++    const recipeFile = /\/content\/(?:[^/]+\/)?recipes\/(?:.*\/)?([^/]+)\.yaml$/.exec(row.file);
+     if (recipeFile) {
+       const id = recipeFile[1]!;
+       const difficulty =
+diff --git a/packages/server/scripts/check-producers.ts b/packages/server/scripts/check-producers.ts
+index d15d94f..b349ca6 100644
+--- a/packages/server/scripts/check-producers.ts
++++ b/packages/server/scripts/check-producers.ts
+@@ -60,8 +60,7 @@ import {
+   effectiveRows,
+   inheritanceIndex,
+   packSources,
+-  shippedDirOf,
+-  walkYamlFiles,
++  shippedDocumentFiles,
+ } from "./pack-roots";
+ 
+ const GATE = "lint:producers";
+@@ -499,16 +498,13 @@ export function readWorld(contentDir: string = CONTENT): World {
+   const documents = (kind: string): { by: string; data: Data }[] =>
+     readdirSync(contentDir)
+       .sort()
+-      .map((pack) => join(contentDir, pack, "content", dirs[kind]!))
+-      .filter((dir) => existsSync(dir))
+-      .flatMap((dir) => walkYamlFiles(dir))
++      .map((pack) => join(contentDir, pack, "content"))
++      .filter((root) => existsSync(root))
++      .flatMap((root) => shippedDocumentFiles(root, kind, contentDir))
+       .map((file) => ({
+         by: leaf(file).replace(/\.yaml$/, ""),
+         data: (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Data,
+       }));
+-  const dirs = Object.fromEntries(
+-    ["recipe", "maturation-profile", "fraction-schedule", "body-module"].map((k) => [k, shippedDirOf(k, contentDir)]),
+-  );
+ 
+   for (const { by, data } of documents("recipe")) readRecipe(data, by);
+   for (const { by, data } of documents("body-module")) readRoots(by, data);
+diff --git a/packages/server/scripts/check-reachability.ts b/packages/server/scripts/check-reachability.ts
+index 52e36dd..3e3ff46 100644
+--- a/packages/server/scripts/check-reachability.ts
++++ b/packages/server/scripts/check-reachability.ts
+@@ -198,7 +198,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "fs";
+ import { basename, join, relative, sep } from "path";
+ import YAML from "yaml";
+ import ts from "typescript";
+-import { shippedDirOf,
++import {
+   CONTENT,
+   MUD,
+   SERVER_SRC,
+@@ -207,6 +207,7 @@ import { shippedDirOf,
+   inheritanceIndex,
+   packSources,
+   packSrcFiles,
++  shippedDocumentFiles,
+   walkYamlFiles,
+   type PackSource,
+ } from "./pack-roots";
+@@ -559,8 +560,8 @@ function recipeFiles(contentDir: string): string[] {
+   const out: string[] = [];
+   if (!existsSync(contentDir)) return out;
+   for (const pack of readdirSync(contentDir).sort()) {
+-    const dir = join(contentDir, pack, "content", shippedDirOf("recipe"));
+-    if (existsSync(dir)) out.push(...walkYamlFiles(dir));
++    const root = join(contentDir, pack, "content");
++    if (existsSync(root)) out.push(...shippedDocumentFiles(root, "recipe"));
+   }
+   return out;
+ }
+diff --git a/packages/server/scripts/check-template-census.ts b/packages/server/scripts/check-template-census.ts
+index 0792ab0..ad092bf 100644
+--- a/packages/server/scripts/check-template-census.ts
++++ b/packages/server/scripts/check-template-census.ts
+@@ -58,6 +58,7 @@ import { packSources,
+   effectiveRow,
+   inheritanceIndex,
+   fieldMetaEntries,
++  kindDocumentFiles,
+   MUD,
+ } from './pack-roots';
+ 
+@@ -1221,17 +1222,16 @@ function documentPaths(contentDir: string): Set<string> {
+   const out = new Set<string>();
+   if (!existsSync(CONTENT)) return out;
+   for (const pack of readdirSync(CONTENT)) {
+-    const dir = join(CONTENT, pack, 'content', contentDir);
+-    if (!existsSync(dir)) continue;
++    const content = join(CONTENT, pack, 'content');
++    if (!existsSync(content)) continue;
+     let root = `/${pack}`;
+     const manifest = join(CONTENT, pack, 'pack.yaml');
+     if (existsSync(manifest)) {
+       const m = (YAML.parse(readFileSync(manifest, 'utf8')) ?? {}) as { id?: unknown; root?: unknown };
+       root = typeof m.root === 'string' ? m.root : `/${typeof m.id === 'string' ? m.id : pack}`;
+     }
+-    for (const f of walk(dir, '.yaml')) {
+-      out.add(`${root}/${contentDir}/${relative(dir, f).replace(/\.yaml$/, '').split('\\').join('/')}`);
+-    }
++    // The root's dir, and one folder down (a culture's own recipes).
++    for (const d of kindDocumentFiles(content)) if (d.dir === contentDir && d.file.endsWith('.yaml')) out.add(`${root}/${d.rel}`);
+   }
+   return out;
+ }
+@@ -1335,9 +1335,10 @@ function checkDocumentCitations(rows: Map<string, string>): number {
+   if (!existsSync(CONTENT)) return checked;
+   for (const [contentDir, cites] of Object.entries(DOCUMENT_ROW_CITATIONS)) {
+     for (const pack of readdirSync(CONTENT)) {
+-      const dir = join(CONTENT, pack, 'content', contentDir);
+-      if (!existsSync(dir)) continue;
+-      for (const file of walk(dir, '.yaml')) {
++      const content = join(CONTENT, pack, 'content');
++      if (!existsSync(content)) continue;
++      for (const { dir, file } of kindDocumentFiles(content)) {
++        if (dir !== contentDir || !file.endsWith('.yaml')) continue;
+         let data: Record<string, unknown> | null;
+         try { data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null; }
+         catch { continue; }
+diff --git a/packages/server/scripts/pack-roots.ts b/packages/server/scripts/pack-roots.ts
+index d8aff4f..b60eb09 100644
+--- a/packages/server/scripts/pack-roots.ts
++++ b/packages/server/scripts/pack-roots.ts
+@@ -909,6 +909,18 @@ export function kindDocumentFiles(contentRoot: string, contentDir: string = CONT
+   return out;
+ }
+ 
++/**
++ * ⭐ Every YAML file of one shipped kind in a pack's `content/`: at the root and one
++ * folder down (a culture's own recipes). A gate that reads a kind asks this, never
++ * the root's folder by name.
++ */
++export function shippedDocumentFiles(contentRoot: string, kind: string, contentDir: string = CONTENT): string[] {
++  const dir = shippedDirOf(kind, contentDir);
++  return kindDocumentFiles(contentRoot, contentDir)
++    .filter((d) => d.dir === dir && d.file.endsWith(".yaml"))
++    .map((d) => d.file);
++}
++
+ /**
+  * An entry's identity: `as`, else the entry's `keyProp` (the field's
+  * declared `entryKey`, default `template`), else the bare string.
+diff --git a/packages/server/src/mud/platform/idea/api/ScriptLogic.ts b/packages/server/src/mud/platform/idea/api/ScriptLogic.ts
+index fce91c8..fee6c0c 100644
+--- a/packages/server/src/mud/platform/idea/api/ScriptLogic.ts
++++ b/packages/server/src/mud/platform/idea/api/ScriptLogic.ts
+@@ -122,7 +122,7 @@ function settingNum(key: string, fallback: number): number {
+ /**
+  * Resolve the resource ceiling for a run. Tiered by **authorship** —
+  * player-home / inline scripts get the tight budget, released platform
+- * content (`/platform/`, `/stuff/`, `/world/`, `/trade/`) the large one. v1 only has inline
++ * content (`/platform/`, `/stuff/`, `/world/`, `/trade/`, `/goods/`) the large one. v1 only has inline
+  * prompt scripts (the path-addressed store is P7), so `authorPath` is
+  * absent and the tight tier applies; the platform tier lights up when a
+  * stored recipe-script invokes with its `/stuff/…` path.
+@@ -130,7 +130,7 @@ function settingNum(key: string, fallback: number): number {
+ function resolveLimits(authorPath?: string): ResourceLimits {
+   const platform =
+     authorPath !== undefined &&
+-    (authorPath.startsWith("/platform/") || authorPath.startsWith("/stuff/") || authorPath.startsWith("/world/") || authorPath.startsWith("/trade/"));
++    (authorPath.startsWith("/platform/") || authorPath.startsWith("/stuff/") || authorPath.startsWith("/world/") || authorPath.startsWith("/trade/") || authorPath.startsWith("/goods/"));
+   return {
+     sliceSteps: settingNum(AppSettingKeys.scriptSliceSteps, 1000),
+     maxSteps: platform
+diff --git a/packages/wire/src/harness/nav.ts b/packages/wire/src/harness/nav.ts
+index 3b11cad..d1df756 100644
+--- a/packages/wire/src/harness/nav.ts
++++ b/packages/wire/src/harness/nav.ts
+@@ -32,7 +32,7 @@ export interface NavLogEntry {
+ }
+ 
+ /** The namespace roots a path on the wire starts with. */
+-const PATH_ROOTS = /^\/(platform|stuff|world|trade|corpo|system|home|studio|wiki|compact|blueprints|expression|test)\//;
++const PATH_ROOTS = /^\/(platform|stuff|world|trade|goods|corpo|system|home|studio|wiki|compact|blueprints|expression|test)\//;
+ 
+ export class NavClient {
+   sections: NavSections = {};

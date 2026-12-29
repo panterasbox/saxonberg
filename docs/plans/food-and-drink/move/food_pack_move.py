@@ -94,6 +94,7 @@ FT = "packages/content/trade-farming/src/__tests__/"
 TF = "packages/content/test-fixtures/src/__tests__/"
 HOME = '  { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },\n'
 CUISINE_HOME = HOME + '  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },\n'
+HV = "packages/server/src/mud/world/hearthworks/__tests__/hearthworks-venues.integration.test.ts"
 BARLEY = "content/stuff/idea/material/food/cereal/barley-grain.yaml"
 FIXES = [
     # brewing's board names a culture's recipe
@@ -134,6 +135,23 @@ FIXES = [
         (f"FARMING, '{BARLEY}'", f"CUISINE, 'content{M}/cereal/barley-grain.yaml'"))],
     (W + "malting-chain.test.ts", f"FARMING,\n      '{BARLEY}'", f"CUISINE,\n      'content{M}/cereal/barley-grain.yaml'"),
     (W + "whiskey-run.test.ts", "'trade-hospitality', 'content', 'recipes', 'whiskey-sour.yaml'", f"'{NEW}', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'"),
+    ("packages/server/src/mud/world/hearthworks/__tests__/hearthworks-props.content.test.ts",
+     "'/stuff/thing/items/ration-stock', '/stuff/thing/items/root-vegetables', '/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',\n    ]);\n",
+     "'/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',\n    ]);\n"
+     f"    expect([...seen].filter((p) => p.startsWith('{NEW_ROOT}/')).sort()).toEqual([\n      '{T}/larder/ration-stock', '{T}/larder/root-vegetables',\n    ]);\n"),
+    *[(HV, a, b) for a, b in (
+        ("class TestRoom extends ContainerMixin(Idea) {", f"const CUISINE_MATERIALS = fileURLToPath(\n  new URL('../../../../../../content/{NEW}/content{M}/', import.meta.url),\n);\n\nclass TestRoom extends ContainerMixin(Idea) {{"),
+        ("loadPackMaterial(rel: string, platform = false)", "loadPackMaterial(rel: string, platform = false, cuisine = false)"),
+        ("`${platform ? PLATFORM_MATERIALS :", "`${cuisine ? CUISINE_MATERIALS : platform ? PLATFORM_MATERIALS :"),
+        ("`${platform ? '/platform' :", f"`${{cuisine ? '{NEW_ROOT}' : platform ? '/platform' :"),
+        ("loadPackMaterial('food/trail-ration')", "loadPackMaterial('trail-ration', false, true)"),
+        ("loadPackMaterial('food/root-vegetable')", "loadPackMaterial('vegetable/root-vegetable', false, true)"))],
+    ("packages/server/src/mud/world/lounge/__tests__/bar-serves-its-menu.test.ts",
+     "    const root = path.startsWith('/world/lounge/') ? 'panterasbox-lounge' : `trade-${path.split('/')[2]}`;\n    const file = join(PACKS, root, 'content/recipes', `${leaf}.yaml`);\n",
+     "    const [, kind, name] = path.split('/');\n"
+     "    const root = kind === 'world' ? 'panterasbox-lounge' : kind === 'goods' ? name! : kind === 'culture' ? 'cultures' : `trade-${name}`;\n"
+     "    const own = kind === 'world' ? `recipes/${leaf}` : path.split('/').slice(kind === 'culture' ? 2 : 3).join('/');\n"
+     "    const file = join(PACKS, root, 'content', `${own}.yaml`);\n"),
     ("packages/server/src/mud/world/hearthworks/__tests__/hearthworks-venues.integration.test.ts", "['trade-smithing', 'trade-cooking', 'trade-hospitality']", f"['trade-smithing', 'trade-cooking', 'trade-hospitality', '{NEW}']"),
     ("packages/wire/tests/food-and-drink.soak.dirty.wire.test.ts", "/trade/farming/thing/seed/${seed}", f"{T}/seed/${{seed}}"),
     ("packages/wire/tests/row-folders.dirty.wire.test.ts", "'trade-farming', 'trade/farming/thing/crate'", f"'{NEW}', 'goods/cuisine/thing/crate'"),
@@ -547,13 +565,13 @@ def dependencies(tree, moves):
     add, drop = collections.defaultdict(set), collections.defaultdict(set)
     for pack in sorted(tree.deps):
         for b in sorted({b for a, b in after if a == pack and b in deps and b != pack}):
-            # An `extends:` or a class the install refuses without; and, for whoever may need it, a moved or merged row.
-            cites = {x.split(" -> ")[-1].split(" (")[0] for x in after[(pack, b)]}
-            names = {q for q in cites if q in moves or q in MERGED} or (pack == "cultures" and any(x.split(" -> ")[0] in moves for x in after[(pack, b)]))
-            wanted = (pack, b) in ext or bool(names and (b != NEW or is_venue(pack, tree)))
+            # Only what the move touched. An `extends:` (or a class) wants its pack named outright; a citation is
+            # content with a pack reached through another.
+            rows = [(x.split(" -> ")[0].split(" is a ")[0], x.split(" -> ")[-1].split(" (")[0]) for x in after[(pack, b)]]
+            wanted = any(p in moves or q in moves or q in MERGED for p, q in rows) and (b != NEW or is_venue(pack, tree))
             if (pack, b) not in ext and pack in closure(deps, b):
                 continue  # it only names the row, and naming it back would make a circle (as today)
-            if wanted and b not in deps[pack] and (b == NEW or b not in closure(deps, pack)):
+            if wanted and b not in deps[pack] and (b == NEW or (pack, b) in ext or b not in closure(deps, pack)):
                 deps[pack].add(b)
                 add[pack].add(b)
     code = {p: "\n".join(tree.read(f) for f in tree.files if re.match(rf"packages/content/{p}/(src|wire)/.*\.ts$", f)) for p in tree.deps}
