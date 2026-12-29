@@ -1763,8 +1763,11 @@ async function reachSettingsImpl(person: Stuff): Promise<ReachSettings> {
 
 /** See {@link SocialLogic.chooseReach}. */
 async function chooseReachImpl(person: Stuff, word: string, typed: string): Promise<ReachAnswer> {
+  const usage: ReachAnswer = { ok: false, reason: "notify-level-usage", facts: {} };
+  if (word.trim() === "") return usage;
   const named = await resolveReach(person, word);
-  if (!named.ok) return named;
+  // `notify level quiet`: the level is there, and it is the name that was left out.
+  if (!named.ok) return named.reason === "notify-no-such" && typed.trim() === "" && levelNamed(word, LEVEL_WORDS) !== undefined ? usage : named;
   const { to } = named;
   if (to.is === "log") {
     const level = levelNamed(typed, MUDLOG_LEVELS);
@@ -1782,7 +1785,8 @@ async function chooseReachImpl(person: Stuff, word: string, typed: string): Prom
 }
 
 /** See {@link SocialLogic.forwardToInbox}. */
-async function forwardToInboxImpl(person: Stuff, word: string, onOff: "on" | "off"): Promise<ReachAnswer> {
+async function forwardToInboxImpl(person: Stuff, word: string, onOff: "on" | "off" | null): Promise<ReachAnswer> {
+  if (word.trim() === "" || onOff === null) return { ok: false, reason: "notify-forward-usage", facts: {} };
   const named = await resolveReach(person, word);
   if (!named.ok) return named;
   const { to } = named;
@@ -2164,7 +2168,7 @@ export class SocialLogic extends ApiLogic {
 
   /** `notify forward <name> on|off`: an app's or a feed's entries, also in the inbox. */
   @CallSecurity(SocialViewerCallers)
-  public forwardToInbox(person: Stuff, name: string, onOff: "on" | "off"): Promise<ReachAnswer> {
+  public forwardToInbox(person: Stuff, name: string, onOff: "on" | "off" | null): Promise<ReachAnswer> {
     return forwardToInboxImpl(person, name, onOff);
   }
 

@@ -663,8 +663,10 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await a.cmd('notify level mentions toast'));
     expectOk(await a.cmd('notify level log warn'));
 
-    // Left out, a name or a word is asked for, never dropped in silence.
-    expect(await said('notify level')).toMatch(/That doesn't match any known command shape: notify <level\|forward/);
+    // A word left out is answered with what the line needs.
+    expect(await said('notify level')).toContain('Level of what? notify level <name> toast|line|quiet');
+    expect(await said('notify forward')).toContain('Forward what? notify forward <app or feed> on|off');
+    expect(await said('notify forward messages')).toContain('Forward what? notify forward <app or feed> on|off');
     expect(await said('notify forward messages perhaps')).toContain("'perhaps' is not one of on, off");
   });
 

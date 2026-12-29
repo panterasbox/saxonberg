@@ -28,6 +28,12 @@ the phone's list, feeds and the session log — set with one verb and told on on
 9. **Commerce Act 2.2, a house with no single proprietor** (several owners, or an office): the unpaid-wage message goes to
    **whoever runs the house**, the people who can already manage its money and staff, by the authority that ships. A named
    proprietor is told as planned.
+10. **`lint:subcommand-words` rises 72 → 74** for `notifications read` and `messages read`: approved command-sheet words, the case
+    `inbox read` was allowed for.
+11. **The aether postulate's new wording stands** ("waits unread on their line's list. A sender holds at most 50 lines; past that the
+    send is refused.").
+12. **A word left out gets a usage line**: `notify level` says *Level of what? notify level <name> toast|line|quiet*, `notify forward`
+    says *Forward what? notify forward <app or feed> on|off*. A name with no level keeps *Pick toast, line or quiet.* where it fits.
 
 Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.

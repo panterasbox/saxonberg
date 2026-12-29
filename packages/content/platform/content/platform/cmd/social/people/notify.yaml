@@ -70,10 +70,10 @@ subcommands:
       - cmd: notify level calendar line
         note: Calendar prints a line and does not pop up
     args:
+      # Neither is required: a word left out is answered with what it needs.
       - name: name
         type: string
-        required: true
-      # Not required, so that leaving it out is answered with the choices.
+        required: false
       - name: level
         type: string
         required: false
@@ -87,13 +87,14 @@ subcommands:
       - cmd: notify forward messages on
         note: Your messages go to your inbox too
     args:
+      # Neither is required: a word left out is answered with what it needs.
       - name: name
         type: string
-        required: true
+        required: false
       - name: to
         type: enum
         values: ["on", "off"]
-        required: true
+        required: false
   show:
     controller: /platform/idea/cmd/social/people/notify/NotifyShowController
     description: "Show one rule"

@@ -104,15 +104,15 @@ async function level(name: string, to?: string): Promise<string> {
   );
   return word(answer);
 }
-async function forward(name: string, on: boolean): Promise<string> {
+async function forward(name: string, on: boolean | null): Promise<string> {
   const answer = await TestHarnessApi.actAs(ava, () =>
-    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.forwardToInbox(name, on ? 'on' : 'off')),
+    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.forwardToInbox(name, on === null ? null : on ? 'on' : 'off')),
   );
   return word(answer);
 }
 async function word(answer: { reason: string; facts: object }): Promise<string> {
   const w = await CommandApi.wordReason(answer.reason, answer.facts as Record<string, unknown>);
-  return Mml.stripTags(w!.line.toString());
+  return Mml.stripTags(w!.line.toString()).replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
 /** The verb's controller, by its module. */
 class Verb {}
@@ -199,6 +199,16 @@ describe('⭐ `notify level` finds what a word names (D12)', () => {
     expect(ava._newsLevels).toEqual({});
   });
 
+  it('⭐ the name left out: a usage line; the level left out: the choices', async () => {
+    const usage = 'Level of what? notify level <name> toast|line|quiet';
+    expect(await level('')).toBe(usage);
+    expect(await level('quiet')).toBe(usage);
+    expect(await level('bills')).toBe('Pick toast, line or quiet.');
+    expect(await level('log')).toBe('Pick a log level: trace, debug, info, warn, error or fatal.');
+    expect(await level('weather')).toBe('Nothing called weather reaches you. `notify` lists what does.');
+    expect(ava._newsLevels).toEqual({});
+  });
+
   it('the log keeps its own level', async () => {
     expect(await level('log', 'error')).toBe('Your log prints error and above now. `log` still shows the rest.');
     expect(ava.logPrints()).toBe('error');
@@ -235,6 +245,16 @@ describe('⭐ `notify forward`', () => {
     expect(await forward('verdicts', false)).toBe('verdicts no longer goes to your inbox.');
     expect(await forward('bills', true)).toBe('bills is in your inbox already.');
     expect(await forward('log', true)).toBe('The log stays in the log. `log save <name>` keeps a copy.');
+  });
+});
+
+describe('⭐ `notify forward` with a word left out', () => {
+  it('a usage line, and nothing is forwarded', async () => {
+    const usage = 'Forward what? notify forward <app or feed> on|off';
+    expect(await forward('', null)).toBe(usage);
+    expect(await forward('messages', null)).toBe(usage);
+    expect(await forward('on', null)).toBe(usage);
+    expect(ava.app('messages').isForwarded()).toBe(false);
   });
 });
 

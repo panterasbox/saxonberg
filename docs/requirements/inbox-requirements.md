@@ -293,6 +293,8 @@ Security alerts always reach you.
 Nothing called weather reaches you. `notify` lists what does.
 > notify level bills loud
 Pick toast, line or quiet.
+> notify level                          (no name)
+Level of what? notify level <name> toast|line|quiet
 > notify level log loud
 Pick a log level: trace, debug, info, warn, error or fatal.
 > notify forward messages on
@@ -303,6 +305,8 @@ messages no longer goes to your inbox.
 bills is in your inbox already.
 > notify forward log on
 The log stays in the log. `log save <name>` keeps a copy.
+> notify forward messages               (a word left out)
+Forward what? notify forward <app or feed> on|off
 ```
 
 A word that names two things is refused and lists both: `calendar could be the app or the channel /world/…/calendar.

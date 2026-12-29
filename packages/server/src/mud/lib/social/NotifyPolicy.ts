@@ -123,7 +123,7 @@ export interface NotifyPolicy {
   /** `notify level <name> <level>`: whichever of those `name` is, or why it is none. */
   chooseReach(name: string, level: string): Promise<ReachAnswer>;
   /** `notify forward <name> on|off`: also to their inbox, for an app or a feed. */
-  forwardToInbox(name: string, onOff: "on" | "off"): Promise<ReachAnswer>;
+  forwardToInbox(name: string, onOff: "on" | "off" | null): Promise<ReachAnswer>;
 
   // The viewer face (F2) — policy resolution + display lensing,
   // forwarding into the social logic singletons.
@@ -317,7 +317,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     @CallSecurity(NotifyVerb)
-    public forwardToInbox(name: string, onOff: "on" | "off"): Promise<ReachAnswer> {
+    public forwardToInbox(name: string, onOff: "on" | "off" | null): Promise<ReachAnswer> {
       return socialLogic().forwardToInbox(this as unknown as Stuff, name, onOff);
     }
 
