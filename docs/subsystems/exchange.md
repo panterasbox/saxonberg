@@ -125,9 +125,9 @@ reads lapsed until the character has a body again.
 
 **The floor.** Messages and the Wallet are floor apps (`floor: true` on the
 app row) and can't be uninstalled (`app-floor`). The default apps are
-authored on the body's row — `PrimaryAvatar.yaml` installs Messages, Wallet,
-Calendar and Forums; the shade and sandbox wire-body rows install the floor.
-Calendar and Forums are removable, and listed so they can come back.
+authored on the body's row — `PrimaryAvatar.yaml` installs six: Messages, Wallet,
+Calendar, Clock, Forums and Books; the shade and sandbox wire-body rows install the
+floor. The four that are no floor are removable, and listed so they can come back.
 
 ## Bank apps
 

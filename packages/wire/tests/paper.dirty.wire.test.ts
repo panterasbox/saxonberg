@@ -64,6 +64,8 @@ const LOFT = '/world/terminus/country/hearts-delight/paper-mill/place/loft';
 const GAZETTE = '/world/terminus/city/gazette/office';
 /** A pot of ink, handed to a writer. */
 const INK_POT = '/trade/printing/thing/ink-pot';
+/** A pen, for the depot to keep: the one the mill sold is set down in 17. */
+const PEN = '/trade/printing/thing/pen';
 const DEPOT = '/world/terminus/coast/estuary/lower-towpath';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
@@ -422,6 +424,7 @@ suite('paper — the blocking drive', () => {
   it('31–32. bearer paper at the depot: handed over, it draws the goods; the depositor without it, refused', async () => {
     const s = await session(maker, DEPOT);
     const r = await session(reader, DEPOT);
+    await hand(s, PEN);
     const dep = await say(s, 'store deposit pen');
     if (/Nobody is keeping the book/i.test(dep)) {
       // eslint-disable-next-line no-console -- the drive's own record

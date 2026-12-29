@@ -173,6 +173,10 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     expect(await say(ana, 'read jeruel kings 40')).toContain('The Kings has 22 chapters.');
     expect(await say(ana, 'read jeruel leviticus')).toContain('There is no Leviticus in the Book of Jeruel.');
     expect(await say(ana, 'read jeruel page 2000')).toMatch(/^The Book of Jeruel has [\d,]+ pages\.$/);
+    // The laws they kept are set apart, as they were approved.
+    await say(ana, 'read jeruel signing 7');
+    const leant = ana.allFrames().map((f) => f.body).join('\n');
+    for (const law of ['If you see it, go.', 'Give your reasons.', 'Take your turn at the gate.']) expect(leant).toContain(`<em>${law}</em>`);
     // Its last page is the open book's, and a psalm is headed by what it is called.
     expect(await say(ana, 'read jeruel names')).toMatch(/^The Names · page ([\d,]+) of \1 This book is not finished\.$/);
     expect(await say(ana, 'read jeruel --next')).toContain('That is the last page.');
