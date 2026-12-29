@@ -112,6 +112,8 @@ function place(self: TrackedLogic, k: Tracker, member: Stuff): void {
 export interface Fresh {
   /** member → its keys (an index tracker). */
   readonly memberKeys: Array<readonly [unknown, readonly string[]]>;
+  /** The members the rule gives no key: a derived tracker does not hold them. */
+  readonly keyless: unknown[];
   /** key → its value (a values tracker). */
   readonly keyValues: Array<readonly [string, unknown]>;
 }
@@ -119,7 +121,7 @@ export interface Fresh {
 /** Work a rebuild's entries into the storage the tracker declares. */
 function freshFrom(self: TrackedLogic, k: Tracker, entries: TrackedEntries): Fresh {
   const decl = k.decl;
-  const fresh: Fresh = { memberKeys: [], keyValues: [] };
+  const fresh: Fresh = { memberKeys: [], keyless: [], keyValues: [] };
   const seen = new Set<unknown>();
   for (const raw of entries) {
     const e = raw as RawEntry;
@@ -134,6 +136,7 @@ function freshFrom(self: TrackedLogic, k: Tracker, entries: TrackedEntries): Fre
       seen.add(key);
       const keys = decl.lifetime === 'live' ? keysFor(self, k, member) : identityKeys(self, k, key as string);
       if (keys.length > 0) fresh.memberKeys.push([key, keys]);
+      else fresh.keyless.push(key);
     } else {
       fresh.memberKeys.push([named(decl, e.member), e.keys ?? ['']]);
     }
@@ -161,6 +164,23 @@ function fill(k: Tracker, fresh: Fresh): void {
   k.building = null;
   const heard = k.pending.splice(0);
   for (const replay of heard) replay();
+}
+
+/**
+ * ⭐ A reloaded owner's rule, applied to whom its tracker already holds (sweep-2
+ * D239). A `live` one goes cold and rebuilds on this read. A `relation` may not:
+ * it alone remembers somebody unloaded, who cannot be asked again. Whoever is
+ * here is keyed by the new rule, and whoever is not stays as they were left.
+ */
+function rekeyed(self: TrackedLogic, k: Tracker): void {
+  if (k.state === 'ready' && k.decl.lifetime === 'live') k.state = 'cold';
+  if (k.state === 'ready') {
+    const fresh = self.rebuild(k);
+    if (fresh instanceof Promise) throw new Error(`TrackedApi: '${k.decl.name}' is a relation, so its rebuild answers at once`);
+    for (const [member, keys] of fresh.memberKeys) k.index!.set(member, keys);
+    for (const member of fresh.keyless) k.index!.drop(member);
+  }
+  k.rekey = false;
 }
 
 /** Start a tracker's rebuild: settled now when it is synchronous, else in flight. */
@@ -196,6 +216,7 @@ function build(self: TrackedLogic, reg: TrackedRegistryClass, k: Tracker): Promi
  */
 function admitted(self: TrackedLogic, op: string, side: 'readers' | 'writers', decl: TrackedDeclaration, caller: unknown): Tracker {
   const k = registry().tracker(decl, caller);
+  if (k.rekey) rekeyed(self, k);
   if (k.decl[side]?.allows(caller, self, op, [k.decl]) !== true) {
     throw new SecurityError(`Policy TrackedDeclaration.${side} denied TrackedApi.${op}() of '${k.decl.name}'`, {
       methodName: op,

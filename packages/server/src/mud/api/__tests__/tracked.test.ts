@@ -600,6 +600,47 @@ describe('⭐ TrackedApi — a tracker belongs to the class that declares it (D2
     expect(() => reloaded.value(valuesDecl(name, 'x', { feed: { kind: 'rows', under: [] } }), 'k')).toThrow(/fixed for the process/);
   });
 
+  it.each(['live', 'relation'] as const)('⭐⭐ a reloaded owner\'s new rule reaches who is already held; a %s keeps whom it should (D239)', (lifetime) => {
+    const name = unique('test.rekeyed');
+    const hosts: Recorded[] = [];
+    const rule = (key: string, narrow: (h: Recorded) => boolean): TrackedDeclaration<unknown> => ({
+      name,
+      storage: 'index',
+      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: (m) => (narrow(m as Recorded) ? [key] : []) },
+      lifetime,
+      rebuild: () => hosts.filter((h) => !h.isDestroyed()).map((member) => ({ member })),
+      readers: SecurityPolicies.Public,
+    });
+    const [here, left, late] = ['here', 'left', 'late'].map((who) =>
+      makeStuffAtPath(() => new Recorded(), `/test/rekeyed/${who}`, unique(`/test/id/${who}`))) as [Recorded, Recorded, Recorded];
+    hosts.push(here, left, late);
+    const as = (h: Recorded): unknown => (lifetime === 'live' ? h : h.getIdentityPath());
+    const [hereId, lateId, leftId] = [as(here), as(late), left.getIdentityPath()];
+    expect(own.countOf(rule('old', (h) => h !== late), 'old')).toBe(2);
+    StuffApi.destruct(left);
+
+    const reloaded = tracking(OWNER);
+    const fresh = rule('new', () => true);
+    expect([...reloaded.members(fresh, 'new')]).toEqual(expect.arrayContaining([hereId, lateId]));
+    expect(reloaded.countOf(fresh, 'new')).toBe(2);
+    // Whoever is unloaded cannot be asked: a relation keeps what they said last.
+    expect([...reloaded.members(fresh, 'old')]).toEqual(lifetime === 'live' ? [] : [leftId]);
+    // …and a rule that leaves somebody out leaves them out.
+    const narrower = rule('new', (h) => h === late);
+    const again = tracking(OWNER);
+    expect([...again.members(narrower, 'new')]).toEqual([lateId]);
+  });
+
+  it('⭐ a frame is taken for a shipped pack\'s class and for nothing else (D241)', () => {
+    ModuleApi.registerPackSource('/tmp/tracked-test-pack/src', '/trade/trackedtest');
+    const pack = tracking('/trade/trackedtest/idea/Roll#Roll').me;
+    const layer = '/platform/idea/api/TrackedLogic#TrackedLogic';
+    expect(asModule(layer, () => TrackedApi.asDeclarer(pack.constructor, 'rebuild', () => 'ran'))).toBe('ran');
+    for (const other of [own.me, own.me.constructor, BankingLogic, {}]) {
+      expect(() => asModule(layer, () => TrackedApi.asDeclarer(other, 'rebuild', () => 'ran'))).toThrow(/only a shipped pack's class/);
+    }
+  });
+
   it('a pack\'s rebuild runs as the pack, a kernel class\'s as the layer', () => {
     ModuleApi.registerPackSource('/tmp/tracked-test-pack/src', '/trade/trackedtest');
     const pack = tracking('/trade/trackedtest/idea/Roll#Roll');

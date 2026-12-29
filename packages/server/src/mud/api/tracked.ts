@@ -69,8 +69,10 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { ExecutionContextApi } from './execution-context';
+import { ModuleApi } from './module';
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
+import { SecurityError } from '../lib/security/errors';
 import {
   SecurityPolicies,
   type SecurityPolicy,
@@ -355,10 +357,18 @@ export class TrackedApi {
   /**
    * Run one of a pack's own declared functions as the class that declared it —
    * the layer's one use of a frame of its own (D207), taken here because only
-   * the Api tier may push one.
+   * the Api tier may push one. ⭐ A shipped pack's class and nothing else: the
+   * frame says who is calling, so anything it took it would speak for.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TrackedLogic#TrackedLogic'))
   public static asDeclarer<T>(declarer: object, fn: 'rebuild' | 'keysOf', run: () => T): T {
+    const module = ModuleApi.lookup(declarer);
+    if (module === null || !ModuleApi.packSources().some(({ root }) => module.startsWith(`${root}/`))) {
+      throw new SecurityError(`TrackedApi.asDeclarer: only a shipped pack's class declares, not ${module ?? 'this object'}`, {
+        methodName: 'asDeclarer',
+        policyName: 'TrackedDeclaration.owner',
+      });
+    }
     return ExecutionContextApi.run(TrackedApi, declarer, fn, undefined, run);
   }
 

@@ -74,6 +74,8 @@ export interface Tracker {
   readonly index: TrackedIndex<unknown> | null;
   readonly values: WarmedIndex<unknown> | null;
   state: 'cold' | 'building' | 'ready';
+  /** Its owner was reloaded: what it holds was keyed by the rule before, and is keyed again before anybody is answered. */
+  rekey: boolean;
   /** The asynchronous rebuild in flight, while `state` is `building`. */
   building: Promise<void> | null;
   /** Changes heard while building, replayed once the rebuild lands. */
@@ -191,7 +193,8 @@ export default class TrackedRegistry extends Idea {
    * The tracker of `decl`, presented by `caller` — found by the object itself
    * once its owner has presented it, else enrolled (P7: lazy, no boot entry),
    * or re-pointed at the fresh declaration a reloaded owner presents (D3), its
-   * storage kept.
+   * storage kept — and, for a `derived` one, marked to be keyed again: its new
+   * rule reached nobody already filed until they next reported (D239).
    *
    * ⭐ Only the class that declares it may present one first (D207): whose it is
    * comes from the caller's class, so a name is nobody's to take, and two
@@ -219,6 +222,7 @@ export default class TrackedRegistry extends Idea {
       this.unfile(was);
       was.decl = own;
       was.runsAs = runsAs;
+      was.rekey = own.feed.kind === 'derived';
       this.file(was);
       this.presented.set(decl, was);
       return was;
@@ -230,6 +234,7 @@ export default class TrackedRegistry extends Idea {
       index: decl.storage === 'index' ? new TrackedIndex<unknown>() : null,
       values: decl.storage === 'values' ? new WarmedIndex<unknown>() : null,
       state: 'cold',
+      rekey: false,
       building: null,
       pending: [],
       reads: { calls: 0, maxReturned: 0 },
