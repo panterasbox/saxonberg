@@ -542,6 +542,8 @@ and whether it is hot, in words.
 - **R32 · Any word is a food you may say you don't eat** (owner, 2026-12-28): `diet add carrot` is taken whether or not the game has met a carrot, and *There's no food called …* is gone.
 - **R33 · A card that is not yours says so** (owner, 2026-12-28): *That card doesn't draw on an account you can spend from.*, whatever is behind it, and before anything is made.
 - **R34 · The kitchen's bin** (owner, 2026-12-28): *You throw a loaf of bread in the bin.*, and no word of a field. A yard's midden keeps its own line.
+- **R35 · Garlic keeps** (owner, 2026-12-29: *"well we should fix the garlic shouldn't we?"*): a raw bulb, tuber or root is a plant's own winter store. A head of garlic or an onion keeps about a season on a shelf, a potato two months, a carrot about a week.
+- **R36 · The bar's oregano is dried** (owner, 2026-12-29): the greengrocer's bag holds dried bunches, at the price the fresh was.
 
 ## Lens pass
 

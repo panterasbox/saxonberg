@@ -32,6 +32,11 @@
  *     nothing: molds and yeasts live where the bacteria cannot, or a lemon
  *     would be good for ever.
  *
+ * ⭐ And one share over the whole: a raw bulb, tuber or root is alive and
+ * asleep in its skin, a plant's own store for the winter, and little gets in
+ * ({@link WINTER_STORES}). The row says which it is by the part of the plant it
+ * came from, and cooking it ends that.
+ *
  * ⚠ **Narrow, not universal — and this docstring said the opposite until
  * 2026-09-04.** It claimed the mixin "composes onto every `Thing` (beside
  * `WetMixin`)", which was true of an earlier draft and false of the
@@ -143,6 +148,19 @@ const FRESHNESS_DEFAULTS = {
   /** Ptomaine dose (mg) a fully rotten serving carries. */
   DOSE_SCALE_MG: 900,
 } as const;
+
+/**
+ * How fast a plant's own winter stores rot, beside a leaf of the same wetness. In a
+ * room: a head of garlic or an onion keeps a season, a potato two months, a carrot
+ * about a week; and each much longer in the cold.
+ */
+const WINTER_STORES: Readonly<Record<string, number>> = { bulb: 0.01, tuber: 0.017, root: 0.13 };
+
+/** ⭐ The share of the growth its own skin and life leave to `material`: all of it, but for a raw winter store. */
+function storeShare(material: Material): number {
+  if (!MixinApi.hasTissue(material) || !material.hasTag('raw')) return 1;
+  return WINTER_STORES[material.getBiologicalSource()?.tissueType ?? ''] ?? 1;
+}
 
 /** The toxin a spoiled ingest carries — the shipped `ptomaine` Condition. */
 const SPOILAGE_TOXIN = 'ptomaine';
@@ -337,7 +355,7 @@ export class Freshness {
       FRESHNESS_DEFAULTS.MU_MAX_PER_HOUR,
     );
     const mold = dial(AppSettingKeys.freshnessMoldShare, FRESHNESS_DEFAULTS.MOLD_SHARE);
-    return muMax * fT * fAw * Math.max(mold, Freshness.acidTerm(ph));
+    return muMax * fT * fAw * Math.max(mold, Freshness.acidTerm(ph)) * storeShare(material);
   }
 
   /**

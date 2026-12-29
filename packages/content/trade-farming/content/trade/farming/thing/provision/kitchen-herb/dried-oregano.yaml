@@ -1,0 +1,9 @@
+# Oregano hung till it was dry: the same herb, and it keeps (`dryness`, a seed).
+extends: /trade/farming/thing/provision/kitchen-herb/oregano
+data:
+  shortDescription: sprig of dried oregano
+  keywords: [oregano, marjoram, sprig, herb, dried, "dried oregano"]
+  longDescription: |
+    A few gray-green stems, brittle as paper. Rub one and the smell comes up all at once.
+  dryness: 0.88
+  mass: 0.004

@@ -72,6 +72,15 @@ articles:
         enforcement: wall
         cites: [microbial-spoilage/S.9, no-spontaneous-contamination/2.2]
         deliberation: [Freshness.growthRate; BlendLabel.ph]
+      - id: "1.6"
+        text: >-
+          A raw bulb, tuber or root is alive, asleep and shut in its own skin,
+          and its microbes grow at a small share of the rate: a hundredth for a
+          bulb, about a sixtieth for a tuber, about an eighth for a root.
+          Cooked, it is food like any other.
+        enforcement: wall
+        cites: [microbial-spoilage/1.1]
+        deliberation: ["Freshness.growthRate; WINTER_STORES, by the material's own tissue"]
   - id: "2"
     title: Cold and heat
     provisions:

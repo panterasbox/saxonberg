@@ -124,6 +124,8 @@ vinegar pickle keeps for that reason and no other: nothing is flagged pickled. T
 
 - **Spoilage** never falls under `freshness.moldShare` (0.05). Molds and yeasts do not mind acid, so a lemon goes off
   in about a month where it used to take two days, and it does go off. At nothing at all below 4.2 no fruit would ever rot.
+- ⭐ **A raw bulb, tuber or root** grows it at a small share of the rate (1/100, about 1/60, about 1/8): a plant's own winter store,
+  alive and asleep in its skin. Read off the material's `biologicalSource.tissueType` and its `raw` tag, so a new one is a row.
 - **Pathogens** (`Contamination.growthRate`) stop altogether at the floor. Like cold, acid cleans nothing.
 
 **The pH of a food** is `BlendLabel.ph()` (a piece's is `Fresh.getPh()`): what the payload states (a water's own), else
