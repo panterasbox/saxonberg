@@ -279,6 +279,7 @@ export class Session extends GameConnection {
    * grepped its own echo would read green), for a drive that reads `errors`.
    */
   private readonly diagnosticFrames: string[] = [];
+  private readonly logFrames: string[] = [];
   private readonly envelopeWaiters: (() => void)[] = [];
 
   private readonly pendingSubscriptions = new Map<
@@ -822,6 +823,7 @@ export class Session extends GameConnection {
     if (topic === 'shell.diagnostic') {
       // What a terminal would print of it: a line its reader keeps quiet is not.
       if (typeof frame.body === 'string' && !tags.includes('attention:quiet')) this.diagnosticFrames.push(frame.body);
+      if (tags.includes('log:line')) this.pushRing(this.logFrames, frame.body as string);
       return true;
     }
     this.pushRing(this.rawFrames, {
@@ -907,6 +909,12 @@ export class Session extends GameConnection {
     this.envelopes.length = 0;
     this.rawFrames.length = 0;
     this.diagnosticFrames.length = 0;
+    this.logFrames.length = 0;
+  }
+
+  /** What the log was told since the last `cmd()`, printed or not, as plain text. */
+  logLines(): string[] {
+    return this.logFrames.map((body) => plain(body));
   }
 
   /**

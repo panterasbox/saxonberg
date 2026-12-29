@@ -93,8 +93,10 @@ is told *The reboot moves to 5:00 a.m. Pacific — the floor opens.*
 past the 2³¹−1 ms timer limit). It announces at T−10, or at once with the time left when scheduled sooner; the
 first line carries the reason, later marks do not. The PM's own connections get their command's answer
 instead of the broadcast. `reboot cancel` (*The reboot is called off.*) is told only to those who were told it
-was coming. The lines go to every `Interactive` — two tabs get one line each, a token's MCP connection
-included. Someone who logs in during a countdown is told at once, at the end of `Avatar.enter`.
+was coming. The lines go through `MudlogApi.fatal`, a log line at the level nobody can turn down, to whoever each
+connection stands for (a body, a guest, a sign-in screen), once: they pass it to every window of theirs, so two tabs
+get one line each, a token's MCP connection included, and a sleeper hears it. So they are also in `log`, and in the
+scrollback of whoever comes back. They are said to everybody, so they show on the air. Someone who logs in during a countdown is told at once, at the end of `Avatar.enter`.
 
 **The last minute.** `SchedulerRegistry.start` asks `AppApi.scheduledReboot()`: with a reboot under a minute
 away, an act that cannot finish before zero — a sustained one, or a durative one with more real time to run

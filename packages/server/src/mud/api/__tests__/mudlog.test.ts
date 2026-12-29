@@ -228,6 +228,12 @@ describe('⭐ the level its reader lets print (the inbox build)', () => {
     expect(npc.received[0]!.tags).toEqual(['level:trace', ...LINE]);
   });
 
+  it('a line to a list of people is nobody\'s secret: it shows on the air', () => {
+    const [a, b] = [makeStuff(() => new Reader()), makeStuff(() => new Reader())];
+    MudlogApi.fatal(Mml.compose`The world reboots now.`, { to: [a, b] });
+    for (const r of [a, b]) expect(r.received.map((f) => f.tags)).toEqual([['level:fatal', 'log:line']]);
+  });
+
   it('⭐ `fatal` prints whatever the level: there is none above it to choose', () => {
     const reader = makeStuff(() => new Reader());
     expect(MUDLOG_LEVELS.at(-1)).toBe('fatal');

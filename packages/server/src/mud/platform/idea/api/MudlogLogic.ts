@@ -83,7 +83,8 @@ function emit(
         `level:${level}`,
         ...(category ? [`category:${category}`] : []),
         MessageApi.Tags.Log.Line,
-        MessageApi.Tags.Privacy.Private,
+        // A line to one person is theirs; one said to a list of people is no secret.
+        ...(Array.isArray(opts?.to) ? [] : [MessageApi.Tags.Privacy.Private]),
         ...(belowTheirLevel(recipient, level) ? [MessageApi.Tags.Attention.Quiet] : []),
       ],
       body: body.toString(),

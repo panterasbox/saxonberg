@@ -12,7 +12,8 @@
  *      messaging facility; stdout/file logging is a separate concern.
  *
  * A line under the reader's own level (`notify level log`) is delivered and
- * does not print; `log` shows it. Every line is private on the air.
+ * does not print; `log` shows it. A line to one person is private on the air;
+ * one to a list of them is not.
  *
  * Frame construction is internal — MudlogApi knows its recipients
  * explicitly and doesn't need Scene's per-audience plumbing. It does

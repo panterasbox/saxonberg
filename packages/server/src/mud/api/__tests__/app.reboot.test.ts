@@ -27,16 +27,27 @@ import { AppSettings, AppSettingKeys } from "../../lib/config/AppSettings";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { Backend } from "../../../backend/Backend";
 import { SecurityError } from "../../lib/security/errors";
+import { SensorMixin } from "../../lib/message/Sensor";
+import { Idea } from "../../lib/stuff/Idea";
+import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import type { MessageFrame } from "@saxonberg/types";
 
-/** A connection that records what it was told. */
-function connection(holder: unknown) {
-  const told: string[] = [];
+/** Somebody connected, who records what they are told. */
+class Person extends SensorMixin(Idea) {
+  told: MessageFrame[] = [];
+  protected override handleMessage(frame: MessageFrame): void {
+    this.told.push(frame);
+  }
+}
+
+/** A connection of `holder`'s, and what they have been told. */
+function connection(holder: Person) {
+  holder.told = [];
   return {
-    told,
-    interactive: {
-      getHolder: () => holder,
-      sendMessage: (f: { body: string }) => told.push(f.body),
+    get told(): string[] {
+      return holder.told.map((f) => f.body);
     },
+    interactive: { getHolder: () => holder },
   };
 }
 
@@ -47,8 +58,6 @@ function signal(request: Parameters<typeof AppApi.planStop>[0]): void {
   ExecutionContextApi.runRoot(Signal, "signal", () => AppApi.planStop(request), { acting: { boundary: "signal" } });
 }
 
-const pm = { getIdentityPath: () => "/platform/agent/Avatar/pm", getTemplatePath: () => "/platform/agent/Avatar" };
-const other = { getIdentityPath: () => "/platform/agent/Avatar/b", getTemplatePath: () => "/platform/agent/Avatar" };
 
 describe("the reboot", () => {
   let rows: Record<string, unknown>[] = [];
@@ -56,10 +65,14 @@ describe("the reboot", () => {
   let pmConn: ReturnType<typeof connection>;
   let otherConn: ReturnType<typeof connection>;
   let stops: unknown[];
+  let pm: Person;
+  let other: Person;
   let pokes: number;
   const connected = 2;
 
   beforeAll(async () => {
+    pm = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/pm");
+    other = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/b");
     // 12:00 Pacific on a Wednesday.
     vi.useFakeTimers({ now: Date.parse("2026-12-16T20:00:00Z"), toFake: ["setTimeout", "clearTimeout", "Date"] });
     const p = PersistenceManager.get();
@@ -90,7 +103,8 @@ describe("the reboot", () => {
       topic: "session.notice",
     })) as never);
     vi.spyOn(ConnectionApi, "getAllInteractives").mockImplementation(
-      () => [pmConn.interactive, otherConn.interactive] as never,
+      // B is on two windows: one person, told once, who passes it to both.
+      () => [pmConn.interactive, otherConn.interactive, { getHolder: () => other }, { getHolder: () => null }] as never,
     );
     vi.spyOn(ConnectionApi, "getConnectionCount").mockImplementation(() => connected);
     vi.spyOn(SubscriptionApi, "poke").mockImplementation(() => {
@@ -127,6 +141,8 @@ describe("the reboot", () => {
     expect(a.line.toString()).toContain('reboot-scheduled left=10 minutes;took=');
     expect(pmConn.told).toEqual([]);
     expect(otherConn.told).toEqual(['reboot-in left=10 minutes;why=the floor opens']);
+    // ⭐ A log line at the one level nobody can turn down, open on the air.
+    expect(other.told[0]).toMatchObject({ topic: "shell.diagnostic", tags: ["level:fatal", "log:line"] });
     expect(pokes).toBeGreaterThan(0);
     const r = AppApi.scheduledReboot()!;
     // Anyone's read names the seat, never the person.
@@ -161,7 +177,7 @@ describe("the reboot", () => {
     // The moved reboot was far off and never counting: nobody was told it was coming.
     expect(otherConn.told).toEqual([]);
     await AppApi.scheduleReboot({ kind: "in", seconds: 120 });
-    otherConn.told.length = 0;
+    other.told = [];
     await AppApi.cancelReboot();
     expect(otherConn.told).toEqual(["reboot-called-off "]);
   });

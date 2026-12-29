@@ -57,6 +57,9 @@ the phone's list, feeds and the session log — set with one verb and told on on
     name that fits both. `log:line` marks a log line: the input echo has a level **and** a category, so those tags could not
     tell it apart. A broken command's one sentence is itself the log line, on `shell.error`, which no level turns down;
     its detail is asked of `errors`' listing as `log` reads, and is on no frame.
+21. **The reboot's broadcasts go through `MudlogApi` at `fatal`**: the countdown, a moved or called-off reboot, the closing
+    line. Same words, times and people. *How it was built:* one call with a list of whoever holds a connection. A line said
+    to a list is not private, so a streamer's screen shows these as it did.
 
 Placements: **H1** the session log on every played body, never an NPC (replaced by ruling 20) · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
@@ -323,7 +326,7 @@ doc paragraphs.
 | `inbox`, `inbox read` | `…/cmd/social/people/inbox.yaml` (exists; help rewritten) | `inbox/InboxListController`, `InboxReadController` (exist) | `opens_card: notifications` |
 | `notifications`, `notifications read` | new `…/cmd/device/notifications.yaml` | new `…/idea/cmd/device/notifications/Notifications{List,Read}Controller` | contributed by `HasLineMixin`; reach is asked by the mixin's read, not the controller |
 | `messages`, `messages read` | new `…/cmd/social/speech/messages.yaml` | new `…/idea/cmd/social/speech/messages/Messages{List,Read}Controller` | contributed by `MessagesApp`; same mixin read with the app named |
-| `log`, `log save` | new `…/cmd/shell/log.yaml` | new `…/idea/cmd/shell/log/Log{List,Save}Controller` | contributed by `Avatar`, beside `recall`; `opens_card: log` |
+| `log`, `log save` | new `…/cmd/shell/log.yaml` | new `…/idea/cmd/shell/log/Log{List,Save}Controller` | contributed by `NotifyPolicyMixin`, beside `notify`; `opens_card: log` |
 | `notify` (list), `notify level`, `notify forward` | `notify.yaml` (exists) + two subcommands | `notify/NotifyListController` (widened), new `NotifyLevelController`, `NotifyForwardController` | the name is resolved in `SocialLogic` (D12); controllers word the answer |
 | `chat posting` | `chat.yaml` + one subcommand | new `chat/ChatPostingController` | `chat anonymity`'s twin |
 | `press post|edit … --at-sign-in`, `--kind security` | `press.yaml`: one boolean option; `kind`'s description gains `security` | `PressPostController`, `PressEditController` (exist) | the refusal is `PressLogic`'s |
@@ -969,7 +972,7 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 | levels / forward | `notify level|forward` | `NotifyPolicyMixin` (shipped) | three stores | — | ⚠ `name` and the value are **required with no default**; the binder's refusal must be the transcript's line, so both args are `required: false` in the view and the controller refuses with the row (the instrumentation doc's fail-closed-and-silent trap) |
 | read-only channel | `chat posting` | Messages (ships `chat`) | the subject's surface | — | `open|holder` checked in the logic |
 | a feed's line | — | the institution's `verdictsFeed` / `resultsFeed` | two subject rows | the institution document, already loaded at the act | the feed must lie under the institution |
-| the log | `log`, `log save` | `Avatar.commandContributions` | the frame store; `~/logs/` | — | `name` refused when empty |
+| the log | `log`, `log save` | `NotifyPolicyMixin.commandContributions` | the frame store; `~/logs/` | — | `name` refused when empty |
 | arrival | — | `Avatar.enter` | everything above | — | — |
 | the bell | click → `inbox` | `opens_card: notifications` | `InboxSource` | the session subscription (shipped) | — |
 

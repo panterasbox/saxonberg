@@ -1089,8 +1089,9 @@ MudlogApi.info('admin',
 
 The levels, quietest first, are `MUDLOG_LEVELS`: the one list.
 
-⭐ **Three tags beside the level and category.** `privacy:private`: a line is
-its reader's, so it does not show on the air. `log:line`: it is a line of their
+⭐ **Three tags beside the level and category.** `privacy:private`: a line to
+one person is theirs, so it does not show on the air; one to a list of people
+(`to: [...]`) is said openly and carries no such tag. `log:line`: it is a line of their
 **log**. `attention:quiet`: it is under the level they let print
 (`notify level log <level>`, `warn` as it ships, kept by `NotifyPolicyMixin`), so
 the terminal skips it. A quiet feed's lines carry the same tag. Nothing prints
@@ -1104,6 +1105,10 @@ level and a category and is no line of the log; `ping`, `errors` and `git` share
 the topic and are none either.
 
 A log line is told to the person, not the body, so a sleeper hears it.
+
+⭐ **The reboot's lines go this way** (`AppLogic.tellEveryone`, at `fatal`):
+whoever each connection stands for, once
+([live-ops.md § The reboot](./live-ops.md)).
 
 ### Input echo at `shell.diagnostic`
 
