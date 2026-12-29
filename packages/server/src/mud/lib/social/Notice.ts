@@ -44,6 +44,11 @@ export interface NoticeRecord {
   account?: string;
   /** The sender's identity path; absent for an anonymous line. */
   from?: string;
+  /**
+   * Everybody else a direct message was for, by identity path; empty when it
+   * was for this person alone. Absent on anything that cannot be answered.
+   */
+  cohort?: readonly string[];
   /** The path it is about (a channel's, a board's), or `dm:<sender>`. */
   place?: string;
   /** The feed it was forwarded from (the channel's path): an entry of no kind, by its follower's choice. */

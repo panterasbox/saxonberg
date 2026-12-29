@@ -1,10 +1,11 @@
 /**
- * ⭐ A blocked sender reads the recipient as a stranger (moderation-go-live
- * D9): `dm bea …` from someone Bea blocks is BYTE-IDENTICAL to `dm bea …`
- * while Bea — kept on the sender's list — is not in the world. The second
- * is the binder's own shortage outcome; the first is the same emitter
- * (`CommandApi.applyCardinalityPolicy`), re-run by the controller with Bea
- * taken out. Compared as whole dispatch envelopes, and nothing reaches Bea.
+ * ⭐ A blocked sender reads the recipient as somebody who is not in the world
+ * (moderation-go-live D9): `dm bea …` from someone Bea blocks is
+ * BYTE-IDENTICAL to `dm bea …` while Bea is signed out. ⭐ A contact who is
+ * signed out is reached (the inbox build, ruling 13), so to somebody who keeps
+ * Bea both are a message sent; to anybody else both are the binder's own
+ * shortage outcome. Compared as whole dispatch envelopes and every line the
+ * sender is shown, and nothing reaches Bea.
  */
 
 import '../../../../../../../test-bootstrap';
@@ -20,6 +21,10 @@ import { CommandDefinition } from '../../../../../../lib/command/CommandDefiniti
 import { ContainmentApi } from '../../../../../../api/containment';
 import { StuffApi } from '../../../../../../api/stuff';
 import { RecordApi } from '../../../../../../api/record';
+import { MixinApi } from '../../../../../../api/mixin';
+import { Notice } from '../../../../../../lib/social/Notice';
+import { SocialApi } from '../../../../../../api/social';
+import { PlayerApi } from '../../../../../../api/player';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { makeStuff, makeStuffAtPath, asModule } from '../../../../../../lib/security/__tests__/test-setup';
 import { BLOCKED_LIST } from '../../../../../../lib/social/Contacts';
@@ -88,47 +93,115 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('dm to someone who blocks you', () => {
-  it('⭐ is byte-identical to a dm to a kept person who is not in the world', async () => {
-    // Absent: Cal keeps Bea, and Bea is not in the world.
+const BEA_ID = '/platform/agent/Avatar/bea';
+const keep = (who: Avatar, playerId: string, label = 'friends'): void => {
+  who.addContact({ kind: 'avatar', playerId, label, source: 'self', addedAt: 0 });
+};
+const meets = (who: Avatar, other: Avatar, name: string): void =>
+  asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => who.learnIdentityOf(other, name));
+
+describe('dm to a contact who is signed out, and to someone who blocks you', () => {
+  let filed: { to: string; spec: Record<string, unknown> }[];
+  beforeEach(() => {
+    filed = [];
+    // The line is the phone's; whether it reaches is another file's question.
+    vi.spyOn(MixinApi, 'isActive').mockReturnValue(true);
+    vi.spyOn(Avatar.prototype, 'sendOrHold').mockReturnValue(null);
+    vi.spyOn(PlayerApi, 'nameInFullOf').mockImplementation(async (id) => (id === 'bea' ? 'Bea Smallberries' : id === 'beatrix' ? 'Beatrix Poole' : null));
+    vi.spyOn(SocialApi, 'notification').mockImplementation(async (to, spec) => {
+      filed.push({ to, spec: spec as never });
+    });
+  });
+  const lines = (who: Avatar): string[] => delivered.filter((d) => d.owner === who).map((d) => String(d.frame.body));
+  const seen = (who: Avatar): string => JSON.stringify(delivered.filter((d) => d.owner === who).map((d) => ({ ...d.frame, id: '', meta: null })));
+
+  it('⭐ a signed-out contact is found by name and the message is kept for them, signed as a stranger would see them', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    keep(cal, 'bea');
+    const ctx = await dmBea(cal, square);
+    expect(ctx.getStatus()).toBe('ok');
+    expect(lines(cal).map((l) => l.replace(/<[^>]*>/g, ''))).toEqual([expect.stringMatching(/ → Bea Smallberries: hello$/)]);
+    expect(filed).toEqual([{ to: BEA_ID, spec: expect.objectContaining({ from: '/platform/agent/Avatar/cal', shown: false, cohort: [], facts: { text: 'hello' } }) }]);
+    expect(String(filed[0]!.spec.who), 'never a name they may not know').not.toMatch(/cal/i);
+  });
+
+  it('⭐⭐ to a contact, a block is byte-identical to being signed out, and nothing reaches Bea', async () => {
     const calA = avatar('cal', 'Cal', square);
-    calA.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
-    const absent = await dmBea(calA, square);
-    const absentEnvelope = envelopeOf(absent);
-    const absentFrames = delivered.map((d) => d.frame.body);
-    expect(absent.getStatus()).toBe('declined');
+    keep(calA, 'bea');
+    const absent = envelopeOf(await dmBea(calA, square));
+    const absentSaw = seen(calA).replaceAll(calA.stuffId, 'CAL');
 
     StuffApi.clearAll();
     delivered = [];
     square = makeStuffAtPath(() => new Locale(), '/test/place/square');
     parlor = makeStuffAtPath(() => new Locale(), '/test/place/parlor');
-
-    // Blocked: Bea is in the world (elsewhere), keeps Cal on her blocked list.
     const calB = avatar('cal', 'Cal', square);
-    calB.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
+    keep(calB, 'bea');
     const bea = avatar('bea', 'Bea', parlor);
-    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => calB.learnIdentityOf(bea, 'Bea'));
-    bea.addContact({ kind: 'avatar', playerId: 'cal', label: BLOCKED_LIST, source: 'self', addedAt: 0 });
-    // The binder finds her — it is the controller that answers.
-    const found = await CommandApi.resolveModel({ target: 'bea', message: 'hello' }, context(calB, square));
-    expect(found.result).toBeUndefined();
-    const blocked = await dmBea(calB, square);
-
-    expect(envelopeOf(blocked)).toEqual(absentEnvelope);
-    expect(JSON.stringify(envelopeOf(blocked))).toBe(JSON.stringify(absentEnvelope));
-    expect(delivered.map((d) => d.frame.body)).toEqual(absentFrames);
+    keep(bea, 'cal', BLOCKED_LIST);
+    expect(JSON.stringify(envelopeOf(await dmBea(calB, square)))).toBe(JSON.stringify(absent));
+    expect(seen(calB).replaceAll(calB.stuffId, 'CAL')).toBe(absentSaw);
     expect(delivered.some((d) => d.owner === bea)).toBe(false);
   });
 
-  it('the binder finds Bea when she blocks you — the refusal is the controller re-running its policy', async () => {
+  it('⭐ to anybody else, a block is byte-identical to there being nobody: refused, in the binder\'s words', async () => {
+    const calA = avatar('cal', 'Cal', square);
+    const nobody = await dmBea(calA, square);
+    expect(nobody.getStatus()).toBe('declined');
+    expect(nobody.getNotes()).toEqual([
+      { kind: 'validator-failed', field: 'target', validator: 'cardinality:insufficient', detail: '`dm` needs at least 1, and that is 0.' },
+    ]);
+    // Beside him, met, no contact of his, and she blocks him.
+    const bea = avatar('bea', 'Bea', square);
+    meets(calA, bea, 'Bea');
+    keep(bea, 'cal', BLOCKED_LIST);
+    expect(JSON.stringify(envelopeOf(await dmBea(calA, square)))).toBe(JSON.stringify(envelopeOf(nobody)));
+    expect(filed).toEqual([]);
+  });
+
+  it('a name typed whole is the contact who is signed out, not somebody here it only begins; a tie is whoever is here', async () => {
     const cal = avatar('cal', 'Cal', square);
-    cal.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
-    const bea = avatar('bea', 'Bea', parlor);
-    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => cal.learnIdentityOf(bea, 'Bea'));
-    bea.addContact({ kind: 'avatar', playerId: 'cal', label: BLOCKED_LIST, source: 'self', addedAt: 0 });
+    keep(cal, 'bea');
+    const beatrix = avatar('beatrix', 'Beatrix', square);
+    meets(cal, beatrix, 'Beatrix');
+    const actAs = <T>(fn: () => T): T => TestHarnessApi.actAs(cal, fn) as T;
+    expect(await actAs(() => cal.addressees([beatrix], 'bea'))).toEqual({ here: [], away: [{ identity: BEA_ID, name: 'Bea Smallberries' }], count: 1 });
+    expect(await actAs(() => cal.addressees([beatrix], 'beatrix'))).toEqual({ here: [beatrix], away: [], count: 1 });
+    expect(await actAs(() => cal.addressees([beatrix], 'beatrix,bea'))).toEqual({ here: [beatrix], away: [{ identity: BEA_ID, name: 'Bea Smallberries' }], count: 2 });
+    expect(await actAs(() => cal.addressees([], 'me'))).toEqual({ here: [], away: [], count: 0 });
+    expect(await actAs(() => cal.addressees([], '~friends'))).toEqual({ here: [], away: [], count: 0 });
+  });
+
+  it('⭐ one here and one signed out: both are sent it, and each line names the other only as its reader knows them', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    keep(cal, 'bea');
+    const dee = avatar('dee', 'Dee', square);
+    meets(cal, dee, 'Dee');
+    keep(cal, 'dee');
     const ctx = context(cal, square);
-    const bound = await CommandApi.resolveModel({ target: 'bea', message: 'hello' }, ctx);
-    expect(bound.result).toBeUndefined();
-    expect((bound as { resolved: { target: { stuff: unknown[] } } }).resolved.target.stuff).toEqual([bea]);
+    const bound = await CommandApi.resolveModel({ target: 'dee,bea', message: 'hello' }, ctx);
+    const controller = makeStuff(() => new DmController());
+    await TestHarnessApi.actAs(cal, () => controller.execute((bound as { resolved: unknown }).resolved as never, ctx));
+    expect(lines(cal).map((l) => l.replace(/<[^>]*>/g, ''))).toEqual([expect.stringMatching(/ → Dee, Bea Smallberries: hello$/)]);
+    expect(filed.map((f) => [f.to, f.spec.cohort])).toEqual([
+      ['/platform/agent/Avatar/dee', [BEA_ID]],
+      [BEA_ID, ['/platform/agent/Avatar/dee']],
+    ]);
+    expect(seen(dee), 'Dee never met Bea').not.toMatch(/bea|smallberries/i);
+  });
+
+  it('⭐ reply answers the message that waited, and whoever has signed out since when they are a contact', async () => {
+    const bea = avatar('bea', 'Bea', square);
+    vi.spyOn(SocialApi, 'phoneList').mockResolvedValue([
+      new Notice({ n: 3, list: 'phone', reason: 'message-said', facts: { text: 'to everyone' }, from: '/platform/agent/Avatar/zed', at: 3 }),
+      new Notice({ n: 2, list: 'phone', reason: 'message-said', facts: { text: 'hello' }, from: '/platform/agent/Avatar/cal', cohort: ['/platform/agent/Avatar/dee'], at: 2 }),
+    ]);
+    const answers = (one = false) => TestHarnessApi.actAs(bea, () => bea.whoToAnswer(one));
+    expect(await answers(), 'neither is here, and neither is a contact').toEqual({ here: [], away: [], count: 0 });
+    const cal = avatar('cal', 'Cal', square);
+    vi.mocked(PlayerApi.nameInFullOf).mockResolvedValue('Dee Poole');
+    keep(bea, 'dee');
+    expect(await answers()).toEqual({ here: [cal], away: [{ identity: '/platform/agent/Avatar/dee', name: 'Dee Poole' }], count: 2 });
+    expect(await answers(true)).toEqual({ here: [cal], away: [], count: 1 });
   });
 });

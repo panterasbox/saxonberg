@@ -14,7 +14,10 @@
  * Messages' (`MessagesApp`); what is the PERSON's stays here — the lines
  * typed and held, the cohorts, reception. What ARRIVES is never held: every
  * message is kept on the recipient's phone list as it is sent, read when it
- * was shown to them and unread when it was not (the inbox build, D8). Every working carrier shows a message and
+ * was shown to them and unread when it was not (the inbox build, D8). ⭐ So a
+ * message reaches somebody who is signed out, when the sender keeps them as a
+ * contact: `addressees` says who a name means, in the world or not, and
+ * `tell` files it for whoever is away. Every working carrier shows a message and
  * spends one use of its battery (§ 12.1: an honest cost of carrying two).
  * Controllers ask and render; none decides.
  *
@@ -38,6 +41,9 @@ import type { FieldMeta } from "../mixin";
 import { SUBSCRIPTION_SOURCES, type MessageFrame } from "@saxonberg/types";
 import { InactiveCapabilityError } from "../security/RequiresActive";
 import { MixinApi } from "../../api/mixin";
+import { GrammarApi } from "../../api/grammar";
+import { StuffApi } from "../../api/stuff";
+import type { ContactPerson } from "../social/Contacts";
 import type { LineReach } from "../augmentation/LineReach";
 import { TemplatePaths } from "../paths";
 import type { NewsLevel } from "../social/NewsKind";
@@ -65,41 +71,70 @@ import { ModerationNode } from "../moderation/ModerationNode";
  */
 const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
+/** Somebody a message is for who is not in the world: it waits, unread, on their phone's list. */
+export interface AwayPerson {
+  identity: string;
+  /** What the sender calls them. */
+  name: string;
+}
+
+/** Who a message goes to: those in the world, and those it waits for. */
+export interface Addressees {
+  here: Stuff[];
+  away: AwayPerson[];
+  /** How many that is; 0 is nobody. */
+  count: number;
+}
+
 export interface Comms {
   /**
    * Send a private message to one or more targets over the Aether,
    * on behalf of this update's host (the operator). Single-target
    * produces the classic `tell` rendering; multi-target stamps the
    * full cohort + optional `meta.channelId` and adds a "(also to: …)"
-   * hint to per-recipient frames.
+   * hint to per-recipient frames. For each of `opts.away` it is kept unread.
    */
   tell(
     target: Stuff | readonly Stuff[],
     text: string,
-    opts?: { channelId?: string },
+    opts?: { channelId?: string; away?: readonly AwayPerson[] },
   ): Promise<void>;
 
   /**
-   * Most-recent cohort this update's operator addressed. Read by the
-   * `dm .` pronoun verb. `null` until the operator has sent.
+   * ⭐ Who the words after `dm` mean (the inbox build): `found`, whom the
+   * binder found in the world, and any contact of this person's that a name in
+   * `words` means better or that nobody found answers to, signed in or not.
+   * Somebody signed out who is no contact is not found.
+   *
+   * ⭐⭐ **A block is never told** (Record Act 2.3). Somebody who blocks this
+   * person reads as somebody who is not in the world: a stranger is not
+   * found, and a contact is `away`, so the message is sent in the same words
+   * and kept for nobody.
+   */
+  addressees(found: readonly Stuff[], words: string): Promise<Addressees>;
+
+  /** Say `text` to all of `to`. Several who are here also share a thread, as `chat <handle>`. */
+  message(to: Addressees, text: string): Promise<void>;
+
+  /**
+   * Who `reply` answers: everyone in the last direct message this person
+   * received, or (`one`) its sender alone. The last one they were at play for,
+   * else the newest on their phone's list, so a message that waited can be
+   * answered. Whoever has signed out since is `away` if they are a contact,
+   * and out of it if not. Empty when there is nobody to answer.
+   */
+  whoToAnswer(one: boolean): Promise<Addressees>;
+
+  /**
+   * Most-recent cohort in the world this update's operator addressed.
+   * `null` until the operator has sent.
    */
   getLastOutboundCohort(): readonly Stuff[] | null;
 
   /**
-   * ⭐ The addressees a message from this person cannot reach because
-   * each of them blocks this person (moderation-go-live D9). The answer
-   * is UNREACHABLE, never *blocked*: a controller re-emits it through the
-   * binder's own shortage policy, so to the sender a person who blocks
-   * them reads exactly as a person who is not in the world. `tell` asks
-   * the same question and never delivers to one of these.
-   */
-  unreachableAmong(targets: readonly Stuff[]): Stuff[];
-
-  /**
    * Most-recent cohort that addressed this update's operator. For a
    * 1:1 inbound this is `[sender]`; for a multi-party DM it's
-   * `[sender, ...siblings]` so a reply-all has every party. Read by
-   * `reply`.
+   * `[sender, ...siblings]` so a reply-all has every party.
    */
   getLastInboundCohort(): readonly Stuff[] | null;
 
@@ -206,6 +241,15 @@ export interface AetherRefusal {
   held: boolean;
 }
 
+/** One party to a direct message: the body it came by, and who they are for good. */
+interface Party {
+  who: Stuff;
+  identity: string | null;
+}
+
+/** A word that names a person: not a set, a path, an id or a step of a query. */
+const A_NAME = /^(?!me$)[^~#/@$:[\]{}]+$/i;
+
 /** The most typed lines a person holds (D8). */
 const HELD_OUTBOUND_CAP = 50;
 /** Topics whose frames need Messages on the receiving host (D9). */
@@ -236,6 +280,14 @@ function levelOfMessages(t: Stuff): NewsLevel {
   if (!MixinApi.isHasLine(t)) return "line";
   const app = t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp);
   return app instanceof App ? app.getNotifyLevel() : "line";
+}
+
+/** Whom a message is kept for: a body in the world, or who somebody away is. */
+type Recipient = Stuff | string;
+
+/** Who `r` is for good. */
+function identityOf(r: Recipient): string | null {
+  return typeof r === "string" ? r : r.getIdentityPath();
 }
 
 /** Why nothing can go, and the carrier whose state is the fix. */
@@ -274,11 +326,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * Cohort state. Runtime-only — NOT persisted. TypeScript `private` per
      * the proxy-receiver constraint.
      */
-    private _lastInboundDmCohort: Stuff[] | null = null;
+    private _lastInboundDmCohort: Party[] | null = null;
     private _lastOutboundDmCohort: Stuff[] | null = null;
 
     getLastInboundCohort(): readonly Stuff[] | null {
-      return this._lastInboundDmCohort;
+      return this._lastInboundDmCohort?.map((p) => p.who) ?? null;
     }
 
     getLastOutboundCohort(): readonly Stuff[] | null {
@@ -286,18 +338,107 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     }
 
     recordInboundCohort(cohort: readonly Stuff[]): void {
-      this._lastInboundDmCohort = [...cohort];
+      this._lastInboundDmCohort = cohort.map((who) => ({ who, identity: who.getIdentityPath() }));
     }
 
-    unreachableAmong(targets: readonly Stuff[]): Stuff[] {
+    async addressees(found: readonly Stuff[], words: string): Promise<Addressees> {
+      const me = this as unknown as Stuff;
+      const contacts = await this.myContacts();
+      const others = contacts.filter((c) => c.body === null || !found.includes(c.body));
+      const meant = new Set<ContactPerson>();
+      const named = new Set<Stuff>();
+      const outnamed = new Set<Stuff>();
+      for (const word of words.split(",").map((w) => w.trim().toLowerCase())) {
+        if (!A_NAME.test(word)) continue;
+        const said = word.split(/\s+/);
+        const scores = GrammarApi.scoreAll(found.map((t) => t.perceivedKeywordsFor(me).map((k) => k.toLowerCase())), said);
+        const theirs = GrammarApi.scoreAll(others.map((c) => [c.name.toLowerCase()]), said);
+        const best = Math.max(0, ...scores);
+        const top = Math.max(0, ...theirs);
+        // Against somebody found, only a better answer: a name typed whole, over
+        // one it merely begins.
+        const better =
+          best === 0
+            ? top >= GrammarApi.TIER_PREFIX
+            : top >= GrammarApi.TIER_WORDS && GrammarApi.scoreTier(top) > GrammarApi.scoreTier(best);
+        if (better) others.forEach((c, i) => theirs[i] === top && meant.add(c));
+        found.forEach((t, i) => scores[i]! > 0 && (better ? outnamed : named).add(t));
+      }
+      const here = [
+        ...found.filter((t) => named.has(t) || !outnamed.has(t)),
+        ...[...meant].flatMap((c) => c.body ?? []),
+      ];
+      return this.withoutBlockers(here, [...meant].filter((c) => c.body === null), contacts);
+    }
+
+    async whoToAnswer(one: boolean): Promise<Addressees> {
+      const live = this._lastInboundDmCohort;
+      const parties = live ?? (await this.filedCohort()).map((identity) => ({ who: null, identity }));
+      const contacts = await this.myContacts();
+      const here: Stuff[] = [];
+      const away: AwayPerson[] = [];
+      for (const { who, identity } of one ? parties.slice(0, 1) : parties) {
+        // A body gone since may have come back as another: found by who they are.
+        const body = who !== null && !who.isDestroyed() ? who : identity === null ? null : (StuffApi.findByIdentityPath(identity)[0] ?? null);
+        const contact = contacts.find((c) => c.identity === identity);
+        if (body !== null) here.push(body);
+        else if (contact !== undefined) away.push(contact);
+      }
+      return this.withoutBlockers(here, away, contacts);
+    }
+
+    /** Whoever this person keeps as a contact, in the world or not. */
+    private async myContacts(): Promise<ContactPerson[]> {
+      const me = this as unknown as Stuff;
+      if (!MixinApi.isContacts(me)) return [];
+      const own = me.getIdentityPath();
+      return (await me.contactPeople()).filter((c) => c.identity !== own);
+    }
+
+    /** Who was in the newest direct message on the phone's list, its sender first: by who they are. */
+    private async filedCohort(): Promise<string[]> {
+      const me = this as unknown as Stuff;
+      const own = me.getIdentityPath();
+      if (own === null || !MixinApi.isHasLine(me)) return [];
+      for (const notice of await SocialApi.phoneList(own, TemplatePaths.messagesApp)) {
+        const { from, cohort } = notice.toRecord();
+        // Only somebody's direct message has a cohort: a broadcast, or a house's message, cannot be answered.
+        if (from !== undefined && cohort !== undefined) return [from, ...cohort];
+      }
+      return [];
+    }
+
+    /**
+     * Those of `here` a message can be delivered to, and those it is only said
+     * to be kept for: whoever blocks this person is a contact who is away, or nobody.
+     */
+    private withoutBlockers(here: readonly Stuff[], away: readonly AwayPerson[], contacts: readonly ContactPerson[]): Addressees {
+      const blockers = this.blockersAmong(here);
+      const asAway = contacts.filter((c) => c.body !== null && blockers.includes(c.body));
+      const to = {
+        here: here.filter((t) => !blockers.includes(t)),
+        away: [...away, ...asAway].map(({ identity, name }) => ({ identity, name })),
+      };
+      return { ...to, count: to.here.length + to.away.length };
+    }
+
+    /** Those of `targets` who block this person (moderation-go-live D9). */
+    private blockersAmong(targets: readonly Stuff[]): Stuff[] {
       const me = this as unknown as Stuff;
       return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
+    }
+
+    async message({ here, away }: Addressees, text: string): Promise<void> {
+      const me = this as unknown as Stuff;
+      // Somebody away is in no thread: a line said there would not reach them.
+      const thread = here.length > 1 && MixinApi.isSubjectSubscriber(me) ? await me.openAdHocChat([me, ...here]) : null;
+      await this.tell(here, text, { away, ...(thread ? { channelId: thread.handle } : {}) });
     }
 
     async tell(
       target: Stuff | readonly Stuff[],
       text: string,
-      opts?: { channelId?: string },
+      opts?: { channelId?: string; away?: readonly AwayPerson[] },
     ): Promise<void> {
       // The person sends as themselves. Transport, not decision: the
       // controllers asked `sendOrHold` first, so an untuned sender here is
@@ -308,15 +449,16 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       }
 
       // ⭐ An addressee who blocks this person is never delivered to
-      // (D9). The send controllers asked first (`unreachableAmong`) and
-      // answered as the binder answers for someone not in the world; this
-      // is the model's own floor for any caller that did not.
+      // (D9). `addressees` and `whoToAnswer` have already taken them out;
+      // this is the model's own floor for any caller that did not ask.
       const asked: readonly Stuff[] = Array.isArray(target)
         ? target
         : [target as Stuff];
-      const closed = this.unreachableAmong(asked);
+      const closed = this.blockersAmong(asked);
       const targets = closed.length === 0 ? asked : asked.filter((t) => !closed.includes(t));
-      if (targets.length === 0) return;
+      const away = opts?.away ?? [];
+      const total = targets.length + away.length;
+      if (total === 0) return;
       // ⭐ The admission question (moderation-go-live D2): a DM lands at no
       // place and no channel, so only a realm-wide act covers it; one
       // recipient is a private line.
@@ -326,7 +468,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           node: new ModerationNode("realm"),
           text,
           freeSlots: [],
-          private: targets.length === 1,
+          private: total === 1,
         });
         if (refused) throw refused;
       }
@@ -337,17 +479,18 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // ⭐ The message is a `<msg>` span (forums D18): the chat template
       // reads the region, and the line reads the same on every surface.
       const parsed = Mml.msg(Mml.fromMarkup(stamped.body));
-      const isMulti = targets.length > 1;
+      const isMulti = total > 1;
       const channelMeta = opts?.channelId ? { channelId: opts.channelId } : {};
       const recipientRefs = targets.map((t) => MessageApi.refOf(t));
 
       // Self-frame body. Single-target: "X → Y: msg". Multi: cohort
       // names spelled out so the operator sees who they hit.
-      const selfBody = isMulti
-        ? Mml.compose`${Mml.actor(operator)} → ${Mml.fromMarkup(
-            targets.map((t) => Mml.actor(t).toString()).join(", "),
-          )}: ${parsed}`
-        : Mml.compose`${Mml.actor(operator)} → ${Mml.actor(targets[0]!)}: ${parsed}`;
+      const selfBody =
+        !isMulti && targets.length === 1
+          ? Mml.compose`${Mml.actor(operator)} → ${Mml.actor(targets[0]!)}: ${parsed}`
+          : Mml.compose`${Mml.actor(operator)} → ${Mml.fromMarkup(
+              [...targets.map((t) => Mml.actor(t).toString()), ...away.map((a) => Mml.compose`${a.name}`.toString())].join(", "),
+            )}: ${parsed}`;
 
       MessageApi.scene(operator)
         .topic("speech.comms")
@@ -365,7 +508,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
               }
             : {
                 speaker: MessageApi.refOf(operator),
-                target: MessageApi.refOf(targets[0]!),
+                ...(targets.length === 1 ? { target: MessageApi.refOf(targets[0]!) } : {}),
                 text,
               },
         )
@@ -383,10 +526,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (!MixinApi.isSensor(t)) continue;
         let targetBody;
         if (isMulti) {
-          const others = targets
-            .filter((other) => other !== t)
-            .map((other) => Mml.actor(other).toString())
-            .join(", ");
+          // Each as `t` knows them: somebody away has no body to be described by.
+          const others = [
+            ...targets.filter((other) => other !== t).map((other) => Mml.actor(other).toString()),
+            ...away.map((a) => Mml.compose`${(MixinApi.isBeliefStore(t) ? t.knownNameOf(a.identity) : null) ?? "someone"}`.toString()),
+          ].join(", ");
           const cohortHint = others
             ? Mml.fromMarkup(` (also to: ${others})`)
             : Mml.fromMarkup("");
@@ -433,7 +577,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
       this._lastOutboundDmCohort = [...targets];
       this.spendOnLine();
-      await this.fileMessage(targets, Mml.flatten(stamped.body), shown);
+      const recipients: Recipient[] = [...targets, ...away.map((a) => a.identity)];
+      await this.fileMessage(recipients, Mml.flatten(stamped.body), shown, recipients.map(identityOf));
 
       // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
       // mentioned you in a direct message." — told to the people the line
@@ -442,16 +587,14 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       const sender = operator.getIdentityPath();
       if (sender !== null && stamped.mentions.length > 0) {
         const text = Mml.flatten(stamped.body);
-        for (const t of targets) {
-          const who = t.getIdentityPath();
+        for (const t of recipients) {
+          const who = identityOf(t);
           if (who === null || !stamped.mentions.includes(who)) continue;
           await SocialApi.notice(who, {
             kind: "/platform/news/mentions",
             reason: "notify-mentioned",
             facts: {
-              who: Mml.flatten(
-                Mml.actor(operator).capitalized().toString(MixinApi.isSensor(t) ? t : undefined),
-              ),
+              who: this.signedFor(t),
               where: "a direct message",
             },
             from: sender,
@@ -491,26 +634,39 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       await this.fileMessage(missed, Mml.flatten(said.toString()), new Set());
     }
 
-    /** Keep the message on each recipient's phone list, read when their screen showed it. */
+    /** This person as `t` knows them; somebody away cannot be asked, so as a stranger sees them, until their list is read. */
+    private signedFor(t: Recipient): string {
+      const me = this as unknown as Stuff;
+      const signed = typeof t === "string" ? Mml.actor(me, { form: "handle" }) : Mml.actor(me);
+      return Mml.flatten(signed.capitalized().toString(typeof t !== "string" && MixinApi.isSensor(t) ? t : undefined));
+    }
+
+    /**
+     * Keep the message on each recipient's phone list, read when their screen
+     * showed it. `cohort` is everybody a direct message is for, so that one
+     * that waited can be answered.
+     */
     private async fileMessage(
-      recipients: readonly Stuff[],
+      recipients: readonly Recipient[],
       text: string,
       shown: ReadonlySet<Stuff>,
+      cohort?: readonly (string | null)[],
     ): Promise<void> {
       const me = this as unknown as Stuff;
       const from = me.getIdentityPath();
       if (from === null) return;
       await Promise.all(
         recipients.map(async (t) => {
-          const who = t.getIdentityPath();
-          if (who === null || t.stuffId === me.stuffId) return;
+          const who = identityOf(t);
+          if (who === null || t === me) return;
           await SocialApi.notification(who, {
             app: TemplatePaths.messagesApp,
             key: "message",
             facts: { text },
             from,
-            who: Mml.flatten(Mml.actor(me).capitalized().toString(MixinApi.isSensor(t) ? t : undefined)),
-            shown: shown.has(t),
+            who: this.signedFor(t),
+            shown: typeof t !== "string" && shown.has(t),
+            ...(cohort ? { cohort: cohort.filter((c): c is string => c !== null && c !== who && c !== from) } : {}),
           });
         }),
       );

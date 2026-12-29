@@ -219,17 +219,19 @@ async function holdsAuthorityImpl(
 }
 
 /**
- * ⭐ Who holds `ref`, by identity path, in the world or not: the roll of what
- * {@link holdsAuthorityImpl} answers for one person, kind by kind. An office
+ * ⭐ Who answers for a house under `ref`, by identity path, in the world or not:
+ * whoever {@link holdsAuthorityImpl} says holds it, kind by kind. An office
  * or a seat nobody sits in is whoever carries its duties; a committee an
- * organization holds is whoever heads that organization. Nobody, when nothing
- * answers: a table with no majority appoints no one, and tells no one.
+ * organization holds is whoever heads that organization. ⭐ A table nobody
+ * controls appoints no one, but it still has owners to TELL: whoever holds the
+ * largest share, every one of them when it is tied (owner, 2026-12-28). So this
+ * says whom to tell, never who may act.
  */
-async function holdersOfAuthority(ref: PrincipalRef | null, depth = 0): Promise<string[]> {
+async function whoAnswersFor(ref: PrincipalRef | null, depth = 0): Promise<string[]> {
   if (ref === null || depth > 4) return [];
   const headOf = async (path: string): Promise<string[]> => {
     const org = await organizationAt(path);
-    return org !== null && MixinApi.isOrganization(org) ? holdersOfAuthority(org.getAppointingAuthority(), depth + 1) : [];
+    return org !== null && MixinApi.isOrganization(org) ? whoAnswersFor(org.getAppointingAuthority(), depth + 1) : [];
   };
   switch (ref.kind) {
     case 'entity':
@@ -238,7 +240,7 @@ async function holdersOfAuthority(ref: PrincipalRef | null, depth = 0): Promise<
       const held = await CompactApi.officeHolderOf(ref.office);
       if (held.kind === 'seated') return [`${AVATAR_IDENTITY_PREFIX}${held.holderPlayerId}`];
       return held.kind === 'vacant' && held.dutiesWith !== null
-        ? holdersOfAuthority({ kind: 'office', office: held.dutiesWith }, depth + 1)
+        ? whoAnswersFor({ kind: 'office', office: held.dutiesWith }, depth + 1)
         : [];
     }
     case 'seat': {
@@ -252,9 +254,9 @@ async function holdersOfAuthority(ref: PrincipalRef | null, depth = 0): Promise<
     }
     case 'owners': {
       const org = await organizationAt(ref.organization ?? '');
-      const owner = org !== null && MixinApi.isCapTable(org) ? org.majorityHolder() : null;
-      if (owner === null) return [];
-      return owner.kind === 'player' ? [owner.path] : headOf(owner.path);
+      const owners = org !== null && MixinApi.isCapTable(org) ? org.largestHolders() : [];
+      const told = await Promise.all(owners.map((o) => (o.kind === 'player' ? [o.path] : headOf(o.path))));
+      return [...new Set(told.flat())];
     }
     case 'account': {
       const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
@@ -263,7 +265,7 @@ async function holdersOfAuthority(ref: PrincipalRef | null, depth = 0): Promise<
     }
     case 'body-seat': {
       const holder = await FloorApi.seatHolder(ref.body, ref.house);
-      return holder === null ? holdersOfAuthority(ref.caretaker, depth + 1) : [holder];
+      return holder === null ? whoAnswersFor(ref.caretaker, depth + 1) : [holder];
     }
   }
 }
@@ -2453,11 +2455,12 @@ async function refuseWage(
   }
   // ⭐ A message to a proprietor who is away (Commerce Act 2.2), and to whoever
   // runs a house that has no single one (owner, 2026-12-28): the holders of its
-  // appointing authority, whose the money and the staff are to manage. Of a
-  // NEW wage only: asked again about what is owed already, nothing has happened.
+  // appointing authority, whose the money and the staff are to manage, or the
+  // owners tied for the most of it when nobody controls it. Of a NEW wage
+  // only: asked again about what is owed already, nothing has happened.
   if (amountMinor <= 0) return;
   const house = EmploymentApi.organizationLabel(business);
-  for (const keeper of await holdersOfAuthority(business.getAppointingAuthority())) {
+  for (const keeper of await whoAnswersFor(business.getAppointingAuthority())) {
     await SocialApi.message(keeper, { who: house, reason: 'payroll-unpaid-notice', facts: { house, who, owed } });
   }
 }

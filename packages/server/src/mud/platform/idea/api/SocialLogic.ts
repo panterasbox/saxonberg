@@ -40,7 +40,7 @@ import { StuffApi } from "../../../api/stuff";
 import { SubscriptionApi } from "../../../api/subscription";
 import { SerialQueue } from "../../../lib/SerialQueue";
 import { Mixins } from "../../../lib/mixin";
-import { BLOCKED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
+import { BLOCKED_LIST, IGNORED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
 import { Notice, type NoticeFact, type NoticeList, type NoticeRecord } from "../../../lib/social/Notice";
 import { NewsKind, type NewsLevel } from "../../../lib/social/NewsKind";
 import { AppNotifications } from "../../../lib/social/AppNotifications";
@@ -895,6 +895,8 @@ export interface NotificationSpec {
   from?: string;
   /** How the list names the sender: that person as the recipient knows them, or a business. */
   who?: string;
+  /** Everybody else a direct message was for, by identity path; absent when it cannot be answered. */
+  cohort?: readonly string[];
   /** The sender's own line already showed it to them (a direct message): filed read, and not told again. */
   shown?: boolean;
 }
@@ -1048,12 +1050,20 @@ async function readsPlace(who: string, place: string): Promise<boolean> {
 /**
  * ⭐ Does the person at `recipient` block the sender (D8 (1), moderation
  * D9)? Asked of their live body when it is loaded; else of their stored
- * contacts, matched the way `ContactsMixin.blocks` matches — by any
- * character of the sender's account.
+ * contacts.
  */
 async function blocksSender(recipient: string, sender: Stuff | null, senderPath: string): Promise<boolean> {
   const live = loadedAvatar(recipient);
   if (live !== null && sender !== null && MixinApi.isContacts(live)) return live.blocks(sender);
+  return storedOn([BLOCKED_LIST], recipient, sender, senderPath);
+}
+
+/**
+ * Is the sender on one of the lists `labels` in `recipient`'s stored contacts?
+ * Matched the way `ContactsMixin.blocks` matches: by any character of the
+ * sender's account.
+ */
+async function storedOn(labels: readonly string[], recipient: string, sender: Stuff | null, senderPath: string): Promise<boolean> {
   const stored = await PersistableApi.storedField(recipient, Mixins.Contacts, "_contacts");
   if (!Array.isArray(stored)) return false;
   const ids = new Set<string>();
@@ -1063,7 +1073,7 @@ async function blocksSender(recipient: string, sender: Stuff | null, senderPath:
     for (const id of sender.getUser()?.playerIds ?? []) ids.add(id);
   }
   return (stored as ContactEntry[]).some(
-    (e) => e?.label === BLOCKED_LIST && e.kind === "avatar" && ids.has(e.playerId),
+    (e) => labels.includes(e?.label) && e.kind === "avatar" && ids.has(e.playerId),
   );
 }
 
@@ -1141,6 +1151,7 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
     const v = data[k];
     if (typeof v === "string") record[k] = v;
   }
+  if (Array.isArray(data.cohort)) record.cohort = data.cohort.filter((c): c is string => typeof c === "string");
   if (typeof readAt === "number") record.readAt = readAt;
   return new Notice(record);
 }
@@ -1616,6 +1627,7 @@ async function unheard(identity: string, body: Stuff | null, from: string): Prom
   if (await blocksSender(identity, sender, from)) return true;
   // An ignored sender's line is dropped before anything asks about it, and
   // is not kept either: nobody is told they were ignored.
+  if (body === null) return storedOn([IGNORED_LIST], identity, sender, from);
   return sender !== null && body !== null && MixinApi.isContacts(body) && body.ignores(sender);
 }
 
@@ -1705,7 +1717,7 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
   if (declared === null) throw new TypeError(`SocialApi.notification: '${spec.app}' declares no notification '${spec.key}'`);
   assertFacts(declared.reason, spec.facts);
   // Only a message is from somebody: any other app speaks as itself.
-  if (spec.app !== TemplatePaths.messagesApp && (spec.from ?? spec.who ?? spec.shown) !== undefined) {
+  if (spec.app !== TemplatePaths.messagesApp && (spec.from ?? spec.who ?? spec.shown ?? spec.cohort) !== undefined) {
     throw new TypeError(`SocialApi.notification: '${spec.app}' names a sender; only Messages has one`);
   }
   await orElse("a notification was not filed", spec.app, () => fileNotification(identity, spec, declared.reason), undefined);
@@ -1751,6 +1763,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
       facts: { ...spec.facts },
       ...(spec.who !== undefined ? { who: spec.who } : {}),
       ...(spec.from !== undefined ? { from: spec.from } : {}),
+      ...(spec.cohort !== undefined ? { cohort: [...spec.cohort] } : {}),
       at,
       ...(shown ? { readAt: at } : {}),
     },

@@ -50,9 +50,9 @@
  *
  * - **W7** — step 19 (Cal first keeps Bea — `contacts add <bea> friends`;
  *   Bea ignores Cal: his `say` beside her never reaches her, his own echo is
- *   unchanged and Dee still hears him; Bea blocks Cal: a `dm`, an emote
- *   from elsewhere and a group DM each read, word for word, as the same act
- *   at a name nobody in the world has — and none reaches Bea).
+ *   unchanged and Dee still hears him; Bea blocks Cal: an emote from
+ *   elsewhere reads as one at nobody, a `dm` and a group DM as ones to a
+ *   contact who is signed out — and none reaches Bea).
  *   ⚠ Written, NOT run in W7 (no world boots in this phase).
  *
  * - **W8** — steps 20, 21, 23 over the STAGED Twitch (`/auth/test-twitch`:
@@ -837,7 +837,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note(`18 green: the account ban (entry ${accountBan}) contested at the door as case ${doorCase}; on the docket; no appeal anywhere`);
   }, 120_000);
 
-  it('step 19 [instant · player] — Bea ignores Cal: his say never reaches her, he sees nothing different, Dee still hears him; Bea blocks Cal: his dm reads exactly as a stranger\'s, his emote from elsewhere and his group DM reach everyone but her', async () => {
+  it('step 19 [instant · player] — Bea ignores Cal: his say never reaches her, he sees nothing different, Dee still hears him; Bea blocks Cal: his dm reads as one to a contact who is signed out, his emote from elsewhere and his group DM reach everyone but her', async () => {
     expect(dee, 'step 16 opened Dee').toBeDefined();
     const d = dee!;
     const escape = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -896,28 +896,29 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bea.framesOf('act.emote').length, 'no emote from Cal reaches Bea').toBe(0);
     expectOk(await cal.cmd(EXITS.approach.plaza));
 
-    // A dm: the binder's stranger outcome, word for word.
+    // A dm: Cal keeps Bea, so she reads as a contact who is signed out (the
+    // inbox build): sent, in the ordinary words, and kept for nobody. A
+    // refusal would tell him, since a contact is always reached.
     bea.clearCaptures();
-    const dmNobody = await say(cal, `dm ${nobody} are you there`);
     const dmBea = await say(cal, `dm ${beaId} are you there`);
-    expect(reasonOf(dmNobody.r), JSON.stringify(dmNobody.r.notes)).toBe('validator-failed');
-    expect(JSON.stringify(dmBea.r.notes), 'the same notes').toBe(JSON.stringify(dmNobody.r.notes));
-    expect(dmBea.text, 'the same words').toBe(dmNobody.text);
+    expectOk(dmBea.r);
+    expect(dmBea.text, dmBea.text).toMatch(/ → .+: are you there/);
+    expect(dmBea.text, 'never named as a block').not.toMatch(/block|needs at least/i);
 
-    // A group DM: it goes on without her, read as though she were not there.
+    // A group DM goes on without her, and says so to nobody.
     for (const s of [bea, d]) s.clearCaptures();
     const deeId = await idOf(d);
     const groupNobody = await say(cal, `dm ${nobody},${deeId} hello all`);
+    expectOk(groupNobody.r);
     const groupBea = await say(cal, `dm ${beaId},${deeId} hello all`);
     expectOk(groupBea.r);
-    expect(groupBea.text, 'the same as a group with someone not in the world').toBe(groupNobody.text);
     await d.listen(1_000).catch(() => '');
     await bea.listen(1_000).catch(() => '');
     expect(d.framesOf('speech.comms').length, 'Dee gets both').toBe(2);
     expect(bea.framesOf('speech.comms').length, 'no DM from Cal reaches Bea').toBe(0);
 
     expectOk((await say(bea, `contacts block ${calName} --lift`)).r);
-    note('19 green: ignore drops Cal\'s say for Bea only (Dee hears; Cal\'s echo unchanged); block reads as a stranger — dm, remote hug and group dm byte-identical to one at nobody');
+    note('19 green: ignore drops Cal\'s say for Bea only (Dee hears; Cal\'s echo unchanged); a remote hug reads as one at nobody, and a dm as one to a contact who is signed out');
   }, 180_000);
 
   it('step 20 [instant · staged] — Twitch: a linked chatter\'s line reaches the game and the overlay; Twitch\'s delete retracts it from both; Twitch\'s ban of the chatter retracts their lines; an unlinked chatter\'s filtered word reaches neither; muted by login, their next line reaches nobody', async () => {
@@ -1195,15 +1196,15 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const free = await say(cal, 'chat help lapsed across the restart');
     expect(reasonOf(free.r), `entry ${shortMute}: ${JSON.stringify(free.r.notes)}`).toBeNull();
 
-    // Bea's ignore and block read back: Cal's say never reaches her; his dm reads as a stranger's.
+    // Bea's ignore and block read back: Cal's say never reaches her, nor does his dm.
     bea.clearCaptures();
     expectOk(await cal.cmd('say after the restart'));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.vocal'), 'the ignore held').not.toContain('after the restart');
-    const nobody = nobodyId();
-    const dmNobody = await say(cal, `dm ${nobody} still there`);
     const dmBea = await say(cal, `dm ${beaId} still there`);
-    expect(dmBea.text, 'the block held').toBe(dmNobody.text);
+    expectOk(dmBea.r);
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.comms'), 'the block held').not.toContain('still there');
     expectOk((await say(bea, `contacts ignore ${calName} --lift`)).r);
     expectOk((await say(bea, `contacts block ${calName} --lift`)).r);
     expectOk((await say(founder, `mod dismiss ${openReport}`)).r);

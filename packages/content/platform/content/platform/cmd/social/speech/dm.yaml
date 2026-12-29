@@ -6,7 +6,8 @@ description: "Send a direct message (dm) to one or more people. Multi-target DMs
 help: |
   Send a private message straight to someone, anywhere in the world —
   no need to share a room. Unlike `say`, a `dm` doesn't carry acoustically; it's delivered
-  over comms.
+  over comms. Anyone in your `contacts` can be sent one while they are
+  signed out: it waits for them, unread, in their `messages`.
 
   Name more than one recipient and the message becomes a small group
   thread: an ad-hoc channel is spun up under the hood so the whole
@@ -33,8 +34,9 @@ args:
     type: objects
     required: true
     scope: ["~here", "~contacts"]
-    cardinality: { min: 1, max: 10 }
-    onShortage: error
+    # ⭐ No least number here: a contact who is signed out is found by the
+    # person, not the binder, and `dm` refuses nobody at all in the binder's words.
+    cardinality: { max: 10 }
     onExcess: error
     requires: class:Agent
   # ⭐ Optional for the dual-source reason `forum post`'s body is: Chat

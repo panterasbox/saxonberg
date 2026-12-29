@@ -139,6 +139,8 @@ export interface CapTable {
   unitsHeldBy(holder: UnitHolder): number;
   /** ⭐ The holder of MORE than half the units, else `null` — the read control derives from. */
   majorityHolder(): UnitHolder | null;
+  /** Whoever holds the largest share: the majority's holder, or everyone tied for it. `[]` for a table nobody holds. */
+  largestHolders(): UnitHolder[];
   /** Who else must agree before `from`'s units move (`[]` under `free`). */
   consentNeededFrom(from: UnitHolder): UnitHolder[];
   /** ⭐ The secondary sale: units and money together, or neither. */
@@ -246,6 +248,12 @@ export function CapTableMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (t === null) return null;
       const row = t.rows.find((x) => x.units * 2 > t.units);
       return row ? { ...row.holder } : null;
+    }
+
+    public largestHolders(): UnitHolder[] {
+      const rows = this.capTableRows();
+      const most = Math.max(0, ...rows.map((x) => x.units));
+      return rows.filter((x) => x.units === most).map((x) => x.holder);
     }
 
     public consentNeededFrom(from: UnitHolder): UnitHolder[] {

@@ -37,6 +37,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 import { StuffApi } from '../../api/stuff';
+import { MixinApi } from '../../api/mixin';
 import { PlayerApi } from '../../api/player';
 import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity } from '../security/decorators';
@@ -94,6 +95,14 @@ export interface ResidentGroup {
   memberIds: readonly string[];
 }
 
+/** One player on your lists: who they are for good, what you call them, and their body while they are in the world. */
+export interface ContactPerson {
+  identity: string;
+  /** The name you know them by, else the one they go by. */
+  name: string;
+  body: Stuff | null;
+}
+
 export interface Contacts {
   /** Re-read the groups this person belongs to (and listen to each). */
   refreshGroups(): Promise<void>;
@@ -149,6 +158,13 @@ export interface Contacts {
    * ask (privacy-holes N9).
    */
   keepsContact(person: Stuff, label?: string): boolean;
+  /**
+   * ⭐ The players on your lists, each once, in the world or not (the inbox
+   * build): what a message to somebody signed out is addressed from. Off your
+   * own entries, never a search of everybody; no body is loaded. An NPC is
+   * left out, and so is a character no longer on record.
+   */
+  contactPeople(): Promise<ContactPerson[]>;
 }
 
 /** What {@link Contacts.listPerson} did. */
@@ -326,6 +342,21 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (identity.startsWith(`${AVATAR_IDENTITY_ROOT}/`)) ids.add(identity.slice(AVATAR_IDENTITY_ROOT.length + 1));
       if (PlayerApi.isAvatarStuff(person) && person.getPlayerId()) ids.add(person.getPlayerId());
       return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
+    }
+
+    @CallSecurity(KeepsContactCallers)
+    public async contactPeople(): Promise<ContactPerson[]> {
+      const me = this as unknown as Stuff;
+      const ids = new Set(this._contacts.flatMap((e) => (e.kind === 'avatar' ? [e.playerId] : [])));
+      const people = await Promise.all(
+        [...ids].map(async (playerId): Promise<ContactPerson | null> => {
+          const identity = `${AVATAR_IDENTITY_ROOT}/${playerId}`;
+          const known = MixinApi.isBeliefStore(me) ? me.knownNameOf(identity) : null;
+          const name = known ?? (await PlayerApi.nameInFullOf(playerId));
+          return name === null ? null : { identity, name, body: StuffApi.findByIdentityPath(identity)[0] ?? null };
+        }),
+      );
+      return people.filter((p): p is ContactPerson => p !== null);
     }
 
     /**

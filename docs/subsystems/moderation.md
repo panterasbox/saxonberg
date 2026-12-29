@@ -427,7 +427,9 @@ is named as the player knows them, never by account; by name, the words typed
 are echoed; a `twitch:`/`kick:` login is refused `list-no-platform-login`.
 **Block** refuses every way past the room — `dm`, `reply`, `tell`, a group DM
 invitation, a remote emote — **as for someone not in the world**, word for
-word (`CommsMixin.unreachableAmong`). See [social-graph.md](./social-graph.md).
+word (`CommsMixin.addressees`). ⭐ A contact is reached by a `dm` while signed
+out, so to a sender who keeps them a block reads as a message sent, never as a
+refusal: a refusal would tell. See [social-graph.md](./social-graph.md).
 
 ## The relay
 

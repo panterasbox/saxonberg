@@ -354,7 +354,7 @@ the issuer, `lapsed` + `released-back` (each stamped with the claim's own
 act, never the reader's whose touch noticed it), the gig reopened — **no
 `breached` row, so no `break` beat and no debt.** The claimant is
 **sent a message** (`SocialApi.message`, `contract-lapsed-notice`: *The run
-for Dave lapsed while you were away; the escrow went back to him. No harm
+for Dave lapsed; the escrow went back to him. No harm
 done.*) from whoever posted the run: a business by its label, a person by
 name. The record keeps no mark. ⭐ A claim nobody has looked at lapses as its
 claimant signs in (`ContractApi.settleClaimsOf`, #410), so the message is

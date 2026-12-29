@@ -634,7 +634,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
-    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
+    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
     const counted = /\d+ new notifications? on your (?:phone|line): .*Messages \d+/;
     // ⚠ The screen is the last thing an entry says, behind several reads, and
     // the world is busy after the jump: `arrival()` keeps only what came
@@ -1067,7 +1067,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     await restartWorld();
     a = await at(aHandle, BAR);
     const arrival = squash(a.arrival());
-    expect(arrival, arrival).not.toMatch(/lapsed while you were away|You've found/);
+    expect(arrival, arrival).not.toMatch(/The run for \S+ lapsed|You've found/);
     const o2 = await founderAt(BAR);
     // A boot projects the law's value back: the drive's short conviction window again.
     expectOk(await o2.cmd('testharness setting conviction.buildPeriodSeconds 1'));

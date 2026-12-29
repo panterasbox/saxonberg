@@ -540,7 +540,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(back.told, back.told).not.toContain('capital standing');
     // Said there and nowhere else, whatever filed it.
     expect(back.told.split('carried your bill').length - 1, back.told).toBe(1);
-    expect(back.told, back.told).not.toMatch(/lapsed while you were away|You've been appointed|You missed a reminder/);
+    expect(back.told, back.told).not.toMatch(/The run for \S+ lapsed|You've been appointed|You missed a reminder/);
     // Told in full, the bill is read; what was only counted is not.
     const inbox = (await run(a, 'inbox')).text;
     expect(inbox, inbox).toContain('Inbox — 1 unread');
@@ -562,11 +562,11 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(mine, mine).toMatch(/● The testbed chandlery · \dm You've been appointed hand at the testbed chandlery\./);
     expect(mine, mine).toMatch(/● The testbed chandlery · \dm Your application through Shop hands was declined for porter at the testbed chandlery\./);
     // ⭐ #410: from whoever posted it, though nobody ever read that board.
-    const lapsed = new RegExp(`(\\d) ● (\\S+) · \\dm The run for ${b.handle} lapsed while you were away; the escrow went back to \\w+\\. No harm done\\.`, 'i').exec(mine);
+    const lapsed = new RegExp(`(\\d) ● (\\S+) · \\dm The run for ${b.handle} lapsed; the escrow went back to \\w+\\. No harm done\\.`, 'i').exec(mine);
     expect(lapsed, mine).not.toBeNull();
     expect(lapsed![2]!.toLowerCase(), 'its sender').toBe(b.handle.toLowerCase());
     // One thing in two lists: read in one, read in both.
-    expect((await run(a, `messages read ${lapsed![1]!}`)).text).toContain('lapsed while you were away');
+    expect((await run(a, `messages read ${lapsed![1]!}`)).text).toContain('lapsed; the escrow went back');
     expect((await run(a, 'notifications')).text).toContain('Notifications — 3 unread');
     expect((await run(a, 'messages')).text).toContain('Messages — 2 unread');
     await clearLists(a);
@@ -732,6 +732,47 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(b, 'messages')).text).not.toMatch(words);
     hand.close();
   }, 120_000);
+
+  it('10a · a dm to a contact who is signed out waits for them, and they answer it; a stranger is not found; a block says nothing', async () => {
+    const ghost = await Session.open(uniqueHandle('inbox-ghost'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    await signOut(ghost);
+    const nobody = await run(b, 'dm nobodyatall w8nobody');
+    expect(nobody.r.status, nobody.text).toBe('declined');
+    expect(nobody.text).toContain('`dm` needs at least 1, and that is 0.');
+    // Signed out, and no contact of B's: exactly as somebody who does not exist.
+    const stranger = await run(b, `dm ${ghost.handle} w8stranger`);
+    expect(stranger.text).toBe(nobody.text);
+
+    await clearLists(a);
+    await signOut(a);
+    const sent = await run(b, `dm ${a.handle} are you still up w8away`);
+    expect(sent.r.status, sent.text).toBe('ok');
+    expect(sent.text, sent.text).toMatch(new RegExp(` → ${a.handle}: are you still up w8away`, 'i'));
+    const back = await signIn(a.handle);
+    a = back.s;
+    expect(back.told, back.told).toContain('1 new notification on your phone: Messages 1. (`notifications`)');
+    expect(back.told, 'only the count is told at the door').not.toContain('w8away');
+    const listed = (await run(a, 'messages')).text;
+    expect(listed, listed).toMatch(new RegExp(`Messages — 1 unread\\s+1 ● ${opening(b)} · \\dm are you still up w8away`));
+    b.clearCaptures();
+    const answered = await run(a, 'reply just got in w8reply');
+    expect(answered.r.status, answered.text).toBe('ok');
+    await frameSaying(b, 'just got in w8reply');
+
+    // A blocks B: signed out or here, B reads the words above, and A is sent nothing.
+    expectOk(await a.cmd('messages read all'));
+    expectOk(await a.cmd(`contacts block ${b.handle}`));
+    a.clearCaptures();
+    const here = await run(b, `dm ${a.handle} can you hear me w8blocked`);
+    await neverSays(a, 'w8blocked');
+    await signOut(a);
+    const gone = await run(b, `dm ${a.handle} can you hear me w8blocked`);
+    expect(gone.r.status).toBe('ok');
+    expect(gone.text, 'a block reads as somebody signed out').toBe(here.text);
+    a = (await signIn(a.handle)).s;
+    expect((await run(a, 'messages')).text).not.toContain('w8blocked');
+    expectOk(await a.cmd(`contacts block ${b.handle} --lift`));
+  }, 180_000);
 
   it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', async () => {
     // Somebody else applies; B, who holds the chandlery, is the one it waits on.

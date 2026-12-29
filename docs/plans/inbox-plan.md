@@ -852,6 +852,19 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 - **Acceptance:** steps 19, 20, 21, 28; a unit test that sign-in asks the read rule zero times; `forums.wire` green.
 - **Commit:** `feat(chat): read-only channels the game posts to — verdicts, floor-results (#399)`
 
+### W8b — Rulings 13, 15 and 16 · ✅ done
+- ⭐ **Note.** **13:** who a `dm` means is the sender's own answer, `CommsMixin.addressees(found, words)`: whom the binder found, and a
+  contact the words name better or alone. The contacts come from `ContactsMixin.contactPeople()` (their own avatar entries, by identity, no
+  body loaded); neither MQL nor the binder learned a new thing, so `dm.yaml` asks for no least number and `dm` refuses nobody at all through the
+  binder's own policy, in its words. A name only: `~friends` is still who is in the world, and a group's member is not a contact. ⭐⭐ **A block had
+  to change to go on saying nothing:** a contact is now always reached, so *not found* would have told. To a sender who keeps them, somebody who
+  blocks reads as signed out (a message sent, kept for nobody); to anybody else as nobody, as before. `moderation-go-live.dirty` 19 and 24
+  follow. `reply` (`whoToAnswer`) falls back to the newest direct message on the phone's list, whose `cohort` a `notice` now stores; a
+  broadcast and a house's message have none. An ignored sender's message to somebody away is not kept either: the stored list is asked.
+  ⚠ **W10:** Chat mode addresses a conversation as `dm #<stuffId>`, which is gone once they sign out. **15:** one row. **16:**
+  `CapTable.largestHolders()`; a table with no majority and one largest owner tells that one. `lint:mixin-clusters` falls to 43.
+- **Commit:** `feat(comms): dm reaches a contact who is signed out; one lapse line; tied owners are told of an unpaid wage`
+
 ### W9 — The log · 6 h · D16–D18
 - **Files:** `lib/shell/Log.ts` (new), `lib/mixin.ts`, `lib/shell/ShelledCharacter.ts`, `api/mudlog.ts`,
   `platform/idea/api/{Mudlog,Command,Diagnostic}Logic.ts`, `api/diagnostics.ts`,

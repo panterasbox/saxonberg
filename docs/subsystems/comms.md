@@ -177,10 +177,10 @@ Three cardinality cases inside the controller (`comms` = the person):
 
 DM **cohort state** (`getLastInboundCohort` / `getLastOutboundCohort`)
 lives on the **person** (`CommsMixin`), stamped automatically by `tell` —
-runtime-only, never persisted (so a `reply` held across a restart finds
-nobody and says so). On send, `tell` records the recipient's inbound
+runtime-only, never persisted: with none in memory, `reply` answers the newest
+direct message on the phone's list. On send, `tell` records the recipient's inbound
 cohort on the recipient (`MixinApi.isComms(t)` — a person composes it).
-`reply` / `dm .` read the cohort for reply-all. The `dm <ad-hoc-handle>
+`reply` reads the cohort for reply-all. The `dm <ad-hoc-handle>
 ...` post-to-known-channel shape is **not** in v1; posting to an ad-hoc
 cohort goes through `chat <handle> ...`.
 
@@ -250,11 +250,21 @@ Every send here asks the speaker's own admission question first
 at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
 thrown before anything is delivered or held.
 
-**Block** is answered by the model: `CommsMixin.unreachableAmong(targets)`
-names the recipients who block the sender, and `dm` (asked **before**
-`sendOrHold`, re-running the view's own target spec through the cardinality
-policy), `tell`, `reply` (blockers dropped) and a group-DM invitation each
-read **exactly as for someone not in the world** — the envelopes are equal.
+⭐ **Who a message is for** is the sender's own answer (`CommsMixin.addressees`,
+the inbox build): whom the binder found in the world, and any **contact** of
+theirs the words name, signed in or not. A signed-out contact is addressed by
+who they are for good (`ContactsMixin.contactPeople`), no body is loaded, and
+the message waits unread on their phone's list. A signed-out person who is no
+contact is not found. The view asks for no least number, so `dm` refuses
+nobody at all itself, through the binder's own policy. `reply`
+(`whoToAnswer`) answers the last message heard, else the newest direct message
+on the phone's list, whose `cohort` it stores.
+
+**Block** is answered by the model, and never told: somebody who blocks the
+sender reads **exactly as somebody signed out**. To a sender who keeps them,
+that is a message sent and kept for nobody; to anybody else it is a person
+not found. The envelopes and lines are equal either way (`dm`, `reply`); a
+group-DM invitation and a remote emote leave them out.
 **Ignore** is the recipient's: the frame is dropped in `Avatar.filterMessage`
 and never held, recorded or backfilled. See [contacts.md](./contacts.md).
 

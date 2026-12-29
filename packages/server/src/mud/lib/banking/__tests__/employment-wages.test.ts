@@ -263,7 +263,7 @@ describe('⭐ a wage the house cannot pay — whoever runs it is told (Commerce 
     expect(sent.map((m) => m.to)).toEqual([BEA, CAL]);
   });
 
-  it('⭐ several owners: whoever holds the majority, through a company that holds it; split evenly, nobody runs it', async () => {
+  it('⭐ several owners: whoever holds the majority, through a company that holds it; split evenly, everyone tied for the most of it', async () => {
     const table = (rows: unknown[]) => ({ capTable: { units: 100, transfer: 'free', rows } }) as never;
     await unpaid({ kind: 'owners' }, table([{ holder: { kind: 'player', path: BEA }, units: 60 }, { holder: { kind: 'player', path: CAL }, units: 40 }]), () => new Company());
     expect(sent.map((m) => m.to)).toEqual([BEA]);
@@ -278,6 +278,16 @@ describe('⭐ a wage the house cannot pay — whoever runs it is told (Commerce 
     sent = [];
     StuffApi.clearAll();
     await unpaid({ kind: 'owners' }, table([{ holder: { kind: 'player', path: BEA }, units: 50 }, { holder: { kind: 'player', path: CAL }, units: 50 }]), () => new Company());
-    expect(sent).toEqual([]);
+    expect(sent.map((m) => m.to), 'both owners, ruling 16').toEqual([BEA, CAL]);
+
+    sent = [];
+    StuffApi.clearAll();
+    const DEE = '/platform/agent/Avatar/dee';
+    await unpaid(
+      { kind: 'owners' },
+      table([{ holder: { kind: 'player', path: BEA }, units: 40 }, { holder: { kind: 'player', path: DEE }, units: 20 }, { holder: { kind: 'player', path: CAL }, units: 40 }]),
+      () => new Company(),
+    );
+    expect(sent.map((m) => m.to), 'a smaller owner is not').toEqual([BEA, CAL]);
   });
 });
