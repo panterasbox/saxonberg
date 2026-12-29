@@ -151,9 +151,9 @@ interface CalendarFollowSlice {
 
 const TOPIC = 'session.notice';
 
-/** Told this soon after it came, an entry is on time: each on the clock it is kept by. */
+/** Told within five minutes of when it came, an entry is on time: each on the clock it is kept by. */
 const ON_TIME_GAME_S = 5 * 60;
-const ON_TIME_REAL_MS = 60_000;
+const ON_TIME_REAL_MS = 5 * 60_000;
 
 export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,

@@ -141,6 +141,23 @@ describe('the Calendar app', () => {
     expect(missed).toEqual([{ who: me, key: 'missed', facts: { what: 'The weekly broadcast', when: '10:00' } }]);
   });
 
+  it('⭐ a few minutes late it is still told, with how long is left; much later it was missed', async () => {
+    const at = (minutesAfterNine: number): void => {
+      vi.mocked(WorldClockApi.wallNowMs).mockImplementation(() => Date.UTC(2027, 0, 2, 9, minutesAfterNine));
+    };
+    for (const [late, tells] of [[3, 1], [30, 0]] as const) {
+      told.length = 0;
+      missed.length = 0;
+      const me = await person();
+      vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => Date.UTC(2027, 0, 1));
+      me.calendar().amendCalendar({ kind: 'add', words: { date: '2027-01-02', words: '10:00 The weekly broadcast', zone: 'UTC', remindS: 3600, source: 'calendar' } });
+      at(late);
+      me.notifyAppsReached();
+      expect(told.map((t) => t.line), `${late} minutes late`).toEqual(tells === 1 ? ['Your calendar: The weekly broadcast, in 57 minutes.'] : []);
+      expect(missed).toHaveLength(1 - tells);
+    }
+  });
+
   it('⭐ uninstalled it is forgotten, and a line without one keeps none', async () => {
     const me = await person([CALENDAR, CLOCK]);
     me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
