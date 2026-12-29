@@ -2078,6 +2078,8 @@ With every pack the wait for the places is 5 to 9 s of a boot of 120 to 224: a p
 
 ⚠ A first run of the first line never opened: at a load of 22 to 32 the boot passed the harness's fifteen minutes, still standing places up; the second, at the same load, opened after some twenty. Nothing waited on itself: the three since opened in a few minutes each. The limit was forty for all four.
 
+`test:near` of these commits, no world up: 8,184 green and two red, 1,512 s at a load of 12 to 20. One was D205's: a stand-in watch that said it was worn, on a body that did not (`LineAlert`), green since, with the real wearing beside it (`BodyReading`). The other, `requires-declaration`'s sweep of every spec, ran past its limit under load and is green alone.
+
 ⭐ **Held for after the food and drink merge** (!936 goes in first: owner, 2026-12-28, *"food and drink goes first"*). Each goes through a file !936 changes, so a run now would be run again. The files are `git diff --name-only origin/master...origin/build/food-and-drink` at `560cb06ca6`.
 
 | held | what !933 or the merge touches in it | the !936 file it goes through |
