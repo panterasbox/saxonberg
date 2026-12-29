@@ -176,7 +176,8 @@ audience-fanout chokepoint for persistent channels. The shape:
    not its speaker sees it**, rendered for no viewer (forums W12b): a plain
    line by the name in full (`bare`), a line on a channel that permits
    anonymity by its handle — the ring never names someone a reader may not
-   know. (It held the speaker's own *You:* copy until W12b, so `chat
+   know, and a handle's line has no `speaker` in its payload either (sweep-2
+   D231): who wrote it, and whether anonymously, is on the catalogue alone. (It held the speaker's own *You:* copy until W12b, so `chat
    history` called every line "You".)
 
 ⭐ **Chat mode opens a channel on its ring** (W12b): the inbound

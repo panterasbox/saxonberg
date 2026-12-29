@@ -157,6 +157,11 @@ holding a `met` record of you, or a contact — [belief.md](./belief.md));
 `friends`/`foes` contacts refs, managed groups, and MQL). The person's
 durable key is `playerId` for an Avatar, else `templatePath` (NPCs).
 
+⭐ **Somebody veiled gets the rule a stranger gets** (sweep-2 D232): under a
+disguise that hides who they are, only `strangers` and `everyone-else` are asked.
+A group they are in would say who is under the hood by its color, by their place
+in `look`, or by telling the reader at all.
+
 **Authority is positional** — list order *is* the precedence. A `foes`
 deny placed *above* a broad allow mutes that person regardless; a
 force-allow above a broad mute always fires. There is no priority

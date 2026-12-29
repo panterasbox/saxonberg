@@ -645,6 +645,8 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   On the way out every step runs whatever became of the one before (`always`), and a
   failure is a diagnostic. A field body nobody is on when the crossing ends answers
   then, as a drop or a sign-out: `onLinkdead` says nothing for a parked body.
+  ⭐ A circle on its way out is waited for and never joined (D236): its rows go by
+  scope, so whoever enters meanwhile gets the next session, opened when they are gone.
 - **What the way out leans on (sweep-2 W8, #378).** The play log declines a
   circle's root ([influence.md](./influence.md)); the location graph's READS go
   through `projectAcross` in `NavigationLogic` (its writes stay denied from a

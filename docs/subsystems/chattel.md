@@ -250,8 +250,9 @@ See `ShelfConsignController`.
   `AnyOf(FromModule('/api/chattel#ChattelApi'), FromTemplate('/platform/idea/api/chattel'))`.
   Warmed at boot via a `bootstrapManifest` entry (`onCreate` rebuilds
   the index from the collection), and read again after the nightly wipe
-  (`ChattelApi.rebuildIndex`), or a good would stay a wiped owner's until a
-  restart.
+  (`ChattelApi.rebuildIndex`, the wipe's alone), or a good would stay a wiped
+  owner's until a restart. A title written while the rows are read stands
+  (sweep-2 D235): what the read brings back for it is older.
 
 ## A bound title (aether-devices, 2026-11)
 

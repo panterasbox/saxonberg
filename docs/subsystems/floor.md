@@ -266,7 +266,7 @@ vetoed · enacted (signed · by silence · overridden) · lapsed**. The events
 a bill grows (`ledger: { grows: [versions, events] }`) are `seconded`,
 `crossed`, `voided`, `certified { by: itself | the Speaker, support%,
 oppose% }`, `held { reason }`, `released`, `vetoed { reason }`, `enacted {
-how }`, `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
+how }`, `written` (its law is done with), `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
 derived (a version's second certification), never appended. An event kind
 the ledger does not know throws.
 
@@ -568,7 +568,10 @@ bill's `enacted` is filed first, then the law, the vote's close and the notices;
 server that stopped between the two left a bill that said enacted and no law, and
 nothing asked again. Now the next reconcile finds it (the boot's catch-up first of all)
 and finishes it once. A write that keeps failing is a diagnostic and is tried again
-every five minutes. In an election, somebody whose account closed during the vote is out
+every five minutes. ⭐ The law itself is written ONCE, and the bill says so (`written`,
+D229): a step after it that keeps failing keeps the bill on the list, and no later try
+puts its text back over a law a later bill enacted. One whose write never landed is not
+written over a later one either. In an election, somebody whose account closed during the vote is out
 of a tie too: one left standing has won.
 
 ⭐⭐ **The floor catches up before the doors open** (#319, sweep-2).

@@ -85,9 +85,18 @@ say yes opened every account, and its `writers` raised a balance.
   walk the registry.
 - **A hot reload of the owner** presents a fresh object from a fresh class with the same
   module id: the tracker is re-pointed at it, its storage kept. A call of the old class
-  still running reads on. A reload that changes the storage, the feed's kind or the
+  still running reads on. ⭐ A `derived` tracker is keyed again by the new rule before
+  anybody is answered (D239): a `live` one rebuilds; a `relation` asks everybody who is
+  here, and keeps whoever is unloaded under the keys they had, since they cannot be asked.
+  A `written` or `rows` tracker's new `rebuild` waits for its next cold read. A reload that changes the storage, the feed's kind or the
   lifetime is refused until a reboot.
 - **`eval` does not bind `TrackedApi`.** The gates above would refuse it anyway.
+- ⚠ **What this does not hold against**: TypeScript running in the process. Classes are
+  not sealed, so a subclass may assign a declaration of its own onto a kernel parent, and
+  an enrolled declaration's policy OBJECT can still be written on (the copy is one level
+  deep). Whoever may author a class can subvert the security layer in easier ways
+  ([access.md](./access.md)). What such a declaration may not do is borrow a name:
+  `TrackedApi.asDeclarer` takes a frame for a shipped pack's class and nothing else (D241).
 
 ### Storage — two shapes, value classes, no world knowledge
 
@@ -227,7 +236,7 @@ path prefix → the rows trackers under it).
 - **Hot reload (D3).** `dest` on the logic keeps every tracker (the state is on
   the registry); the owner of a declaration presents a fresh declaration object
   after its own reload and the registry re-points the tracker at it, storage
-  kept. A reload of the registry starts empty; each tracker rebuilds on its next
+  kept and a `derived` one keyed again (D239). A reload of the registry starts empty; each tracker rebuilds on its next
   read, and the funnels feed the new registry from then on.
   ⭐ **Refused once any tracker has been read from the records** (D107): a
   synchronous read of one throws until its rows come back, and the balance a

@@ -386,7 +386,10 @@ stays and is lost with the unit; the answer names it and a diagnostic
 records it. An end-let with no store standing refuses (`no-storeroom`)
 before anything moves. ⭐ The lease ends LAST, with the parcel row its grants are on
 (sweep-2 D212), so an end-let that fails at any step leaves the let whole and, asked
-for again, finishes with each good boxed once. Duncan Hall's `storeroom:` is the lobby, whose
+for again, finishes with each good boxed once. The door still opens until then, so
+whoever came back in is put out again in the moment before the shell comes down (D237);
+somebody inside with no landing to stand on is a failure, not a way through. One end-let
+of a unit at a time: a second waits, and finds nothing left to end. Duncan Hall's `storeroom:` is the lobby, whose
 storeroom cage is the locker; Seznick House's is its lobby boxroom.
 
 ## ⭐⭐ The PLACE names its institution (the scan sweep, 2026-10-14)

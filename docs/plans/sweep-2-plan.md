@@ -1361,6 +1361,26 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   | `host-branches` · `packages/server/src/mud/lib/slot/Attired.ts` | 0 (no line) | 2 | whose body it is: a person's is their own, an animal's its owner's |
   | `boundary-roles` · `COMMONS_CEILING` (D180, asked before) | 59, with four named beside it | 63, and `NEVER_COUNTED` deleted | the four always were commons; the census could not read a double quote |
 
+### The second finalize audit's fixes (audit 4, 2026-12-29)
+
+Each of the first nine has a test that is red on the code before it.
+
+- **D229 — a bill's law is written once (audit 4 #1).** A `written` event is filed on the bill after its law, so a later step that keeps failing never writes it again; one whose write never landed asks whether the law standing there comes from a bill enacted after it, by the enactments' own moments (of one moment, the higher number). ⚠ A law changed by hand between a bill's enactment and its first write is written over: nothing dates such a change against an enactment.
+- **D230 — a renamed locality files itself again (#2).** In `Locality.setName`, once its arrival has been filed: a CMS save and a pack update both reach it through the applier's setter. A name taken away is dropped too.
+- **D231 — a ring frame signed by a handle has no `speaker` (#3).** The base payload held one as well. Whether a line was anonymous was read off that absence (an edit's mentions, a pin's name), so it is kept with the line's author now, on the catalogue.
+- **D232 — somebody veiled gets a stranger's rule (#4).** `ruleForImpl` asks only `strangers` and `everyone-else`, `strangers` first however well they are known. So a hooded friend's coming and going is told only to whoever is told of strangers.
+- **D233 — a veiled person's card, row and notice carry no country, and the card no written status (#13).** The notice's LINE printed the country too (*from Iceland*), which the audit does not say; its own tail elides it.
+- **D234 — a line posted to a stream's chat carries its author's name and no body id (#12).** The name is the one the line prints, for every reader. `RelaySpeaker`'s `in-game` arm has no `stuffId` to give, here and in Rodney's copy of the wire.
+- **D235 — what is written while the parcel or chattel rows are read again stands (#5).** Each re-read has the ids written since it began: theirs are taken from the index and not from the rows, a release included. Four parcel acts saved a handle and left the trie to whatever it held; they reindex it now, or a lease given in that moment was on a record nobody read. ⚠ A title whose save the wipe deleted and whose index write fell in the re-read is still held until a restart: the wipe runs with players told to go.
+- **D236 — a circle on its way out is waited for (#6).** Waited for and not merely left, because the discard takes every row of the scope, the next session's too. A called-off entry closes only its own session, and whoever leaves is in no circle whether or not a session was still on file.
+- **D237 — nobody is in a unit when it comes down (#7).** Emptied again with no await before the shell goes; no landing throws; a second end-let of the unit waits, then asks whether the let is still theirs. ⚠ Left: what somebody who walked back in SETS DOWN after the boxing goes with the unit. Closing that means shutting the door, which a player would see.
+- **D238 — the drilling payday (#8).** Whoever is not on shift is skipped; a wage that will not settle puts the shift back from its old start, unless they were let go meanwhile, and the next hand is paid.
+- **D239 — a reloaded owner's rule reaches whom its tracker holds (#9).** A `live` one goes cold; a `relation` asks everybody who is here and keeps the unloaded as they were. A `written` or `rows` tracker's new `rebuild` still waits for its next cold read, and tracked-collections.md says so.
+- **D240 — `ChattelApi.rebuildIndex` is `RecordApi`'s alone (#11).** It had one caller; a test was the other.
+- **D241 — `asDeclarer` takes a frame for a shipped pack's class and nothing else (#10).** What the gate does not hold against is in tracked-collections.md.
+- **D242 — NOT done: a line from afar with no body id for a veiled author.** Three things read the id a channel's line carries: `contacts ignore` drops the line by it (`ContactsMixin.ignoresSpeakerOf`, off the payload alone for a channel, so a hood would be a way round being ignored), and the phone keeps a line's speaker only when it has one (`App.tsx`), which is what offers *Look*, *Report* and *Moderate* on it (`LinePressMenu`). messaging.md says what a hood does not hide. With the owner.
+- **D243 — two comments say what the code does (audit 1's list, item 9, and *Pay*).** `EmploymentLogic.ROSTER`'s, and `house payroll`'s: somebody no longer on the roster is paid what they are still owed.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |

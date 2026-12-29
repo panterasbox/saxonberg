@@ -65,7 +65,9 @@ localities and the tree nests where the ground does.
   deregisters, so HMR re-clone never leaves a stale node. A row WRITTEN
   under `/address` (the CMS, `write -c`) re-reads the index at once
   (`DomainHook`, when the index is resident), so a new locality covers its
-  ground without a restart; a deleted one stops covering it.
+  ground without a restart; a deleted one stops covering it. A standing
+  locality whose name changes files itself again (`setName`, sweep-2 D230):
+  the row is saved before the new name reaches it.
 
 ## Declaring an address — `AddressableMixin`
 

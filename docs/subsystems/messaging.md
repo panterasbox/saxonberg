@@ -134,7 +134,16 @@ running command (a command's own notes). A name printed on purpose (a channel th
 names everyone, a group message, a post's author) is sent as printed. ⚠ The
 `stuffId` is the body's and names nobody, but it does not change when a hood goes on:
 a row or a notice about somebody NOT in front of the reader carries none when they are
-veiled (the roster's key, the came-and-went notice).
+veiled (the roster's key, the came-and-went notice), nor does a line signed by a handle
+in a channel's ring, nor a line posted to a stream's chat.
+
+⚠ **What is left** (sweep-2 D242): a hood does not hide its wearer from somebody reading
+ids. Every line about a person in the room carries theirs, the same bare-faced as hooded,
+and a line on a channel that names them carries it beside the name: one such line ties the
+hooded figure standing here to it. The channel's line cannot simply drop it, because it is
+what `contacts ignore` drops the line by, and what the phone's *Look*, *Report* and
+*Moderate* stand on. The whole fix is an id of the disguise's own, made when it goes on.
+Not built.
 
 Frame `id` is a `nanoid()` minted inline at frame construction in
 `Scene.send()` and `MudlogApi.*`. No dedicated `IdApi` wrapper —

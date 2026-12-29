@@ -1768,7 +1768,7 @@ read. What is load-bearing about it:
   `holdersByPosition` to suppress the matching authored roster entry, so
   the contract is *everyone with a record*, not *everyone employed*.
 - **It is a relation.** Somebody who is not loaded has not left: their entry
-  stands while their record does. ⚠ A restart forgets the unloaded, and so
+  stands when they unload. ⚠ A restart forgets the unloaded, and so
   does the nightly wipe (`TrackedApi.recordsTaken`), because the rebuild reads
   the bodies that are here; a reader that must be right about somebody asks
   the live body.
