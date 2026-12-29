@@ -883,7 +883,7 @@ suite('the chronicle (W6)', () => {
     const mine = (await links(mara, 'chronicle')).at(-1)!;
     expect(await say(mara, mine.types)).toMatch(/^What I Said on Thursday · page 1 of 1 1 I meant it\. 2 I did mean it\.$/);
     // …and the page it began on says where hers is told, to anybody.
-    expect((await links(ben, 'wiki the promise --spoiler 1')).map((l) => l.types)).toContain(`read ${word} 2`);
+    expect((await links(ben, 'wiki the promise --spoiler 1')).map((l) => l.types)).toContain(`read ${word} 2 --phone`);
     // One that names a story nobody ships reads as any other, and points to nothing.
     const odd = await save(mara, `${texts}/oddment`, { title: 'An Oddment', keywords: [`odd${word}`], tells: ['no-such-story'], lines: ['Nobody asked.'] });
     expect(odd.status, odd.text).toBe(200);

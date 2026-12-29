@@ -132,7 +132,7 @@ describe('⭐ The Promise, as a player reads it', () => {
       'Two people and something to promise.',
       'Its file is /morality/keep-or-break/situations/the-promise.',
     ]) expect(said).toContain(words);
-    expect(sent).toContain('<link href="mudcmd:read jeruel the judges 7">Judges 7</link>');
+    expect(sent).toContain('<link href="mudcmd:read jeruel the judges 7 --phone">Judges 7</link>');
     // Read as they stand: an edit nobody carried to the page is on it.
     docs = docs.map((d) => (d.path === '/morality/keep-or-break/situations/the-promise' ? { ...d, data: { ...d.data, choice: 'Think it over.' } } : d));
     StuffApi.findByTemplatePath<Stuff & { forget(p: string[]): void }>('/platform/idea/catalogue/SituationCatalogue')!.forget(['/morality/keep-or-break/situations/the-promise']);

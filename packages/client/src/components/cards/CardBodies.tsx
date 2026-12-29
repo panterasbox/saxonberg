@@ -2027,6 +2027,10 @@ const WikiArticle = styled.div`
   && [data-article] p {
     white-space: normal;
   }
+  /* A column of labels is as wide as its longest word; what stands beside them may break anywhere. */
+  && th {
+    overflow-wrap: break-word;
+  }
 `;
 
 /**
