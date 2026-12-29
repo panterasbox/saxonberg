@@ -732,6 +732,9 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   }, 120_000);
 
   it('6c · [staged] a long absence loses a seat, and the message is waiting', async () => {
+    // Step 3 funds an account, which stands the founder in the bank.
+    founder?.close();
+    founder = undefined;
     const f = await theFounder();
     const gone = await Session.open(uniqueHandle('inbox-gone'), { startLocation: PLAZA, accountAgeS: DAY_S });
     expectOk(await gone.cmd('introduce'));
@@ -1333,6 +1336,10 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(login).toContain('inboxhost');
     const heard: string[] = [];
     overlay!.on('message', (data) => heard.push(String(data)));
+    // The two stand together to keep each other, wherever the steps before left B.
+    b.close();
+    await new Promise((r) => setTimeout(r, 2_500));
+    b = await Session.open(b.handle, { startLocation: PLAZA, ...B_SEAT });
     for (const s of [host!, b]) expectOk(await s.cmd('introduce'));
     expectOk(await host!.cmd(`contacts add ${b.handle} friends`));
     expectOk(await b.cmd(`contacts add ${host!.handle} friends`));

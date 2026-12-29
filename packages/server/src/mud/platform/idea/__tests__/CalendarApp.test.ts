@@ -156,6 +156,15 @@ describe('the Calendar app', () => {
       expect(told.map((t) => t.line), `${late} minutes late`).toEqual(tells === 1 ? ['Your calendar: The weekly broadcast, in 57 minutes.'] : []);
       expect(missed).toHaveLength(1 - tells);
     }
+    // ⭐ The calendar's own call, with them there all along: told, however late the clock was read.
+    told.length = 0;
+    missed.length = 0;
+    const me = await person();
+    me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
+    nowMs += 100_000_000;
+    me.calendar().tellDueCalendarEntries(true);
+    expect(told.map((t) => t.line)).toEqual(['Your calendar: Remove stitches.']);
+    expect(missed).toEqual([]);
   });
 
   it('⭐ uninstalled it is forgotten, and a line without one keeps none', async () => {

@@ -120,8 +120,13 @@ export interface CalendarKeeping {
    * @hook Default `false`: it waits, and is told when they next can be.
    */
   missedCalendarEntry(entry: CalendarEntry): boolean;
-  /** Tell the keeper whatever has come due, if they are there to be told. */
-  tellDueCalendarEntries(): void;
+  /**
+   * Tell the keeper whatever has come due, if they are there to be told. What
+   * came more than a few minutes ago came while they were not, and was missed;
+   * except `asItComes`, on the calendar's own call at the moment, which has
+   * been waiting beside them all along.
+   */
+  tellDueCalendarEntries(asItComes?: boolean): void;
   /**
    * ⭐ Put off the last reminder: it comes again in `spanS` real seconds.
    * Throws `calendar-nothing-to-snooze` when nothing has reminded them.
@@ -151,7 +156,7 @@ interface CalendarFollowSlice {
 
 const TOPIC = 'session.notice';
 
-/** Told within five minutes of when it came, an entry is on time: each on the clock it is kept by. */
+/** Found within five minutes of when it came, an entry is still told: each on the clock it is kept by. */
 const ON_TIME_GAME_S = 5 * 60;
 const ON_TIME_REAL_MS = 5 * 60_000;
 
@@ -292,7 +297,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
           realMs: real === undefined || (owed && real <= WorldClockApi.wallNowMs()) ? null : real,
         },
         () => {
-          this.tellDueCalendarEntries();
+          this.tellDueCalendarEntries(true);
           this.rescheduleCalendarPing();
         },
       );
@@ -323,7 +328,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
         .sort((a, b) => a.dueMs - b.dueMs);
     }
 
-    public tellDueCalendarEntries(): void {
+    public tellDueCalendarEntries(asItComes = false): void {
       const keeper = this.calendarEntries.length === 0 ? null : this.calendarKeeper();
       if (keeper === null) return;
       const nowS = WorldClockApi.getNow().rawValue();
@@ -337,7 +342,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       if (come.length === 0 && reminders.length === 0) return;
       const here = this.canShowCalendar(keeper);
       for (const { entry, prompt } of [...come, ...reminders]) {
-        const onTime = here && prompt;
+        const onTime = here && (asItComes || prompt);
         const kept = !onTime && this.missedCalendarEntry(entry);
         // Nobody to show it to, and nobody kept it: it is owed.
         if (!here && !kept) continue;
