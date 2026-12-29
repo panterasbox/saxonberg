@@ -77,6 +77,7 @@
     "lint:field-meta": "tsx scripts/check-field-meta.ts --lint",
     "lint:folders": "tsx scripts/check-folders.ts",
     "lint:logic-state": "tsx scripts/check-logic-state.ts",
+    "lint:turns": "tsx scripts/check-turns.ts",
     "lint:host-branches": "tsx scripts/check-host-branches.ts",
     "lint:hook-chains": "tsx scripts/check-hook-chains.ts",
     "lint:kernel-content": "tsx scripts/check-kernel-content.ts",

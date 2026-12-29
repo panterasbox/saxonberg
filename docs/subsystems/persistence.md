@@ -87,7 +87,10 @@ trap, in a field nobody suspected was in it.
 is read fresh, changed and saved, so two changes at once both land; a refusal thrown inside writes nothing. `row.inTurn(work)`
 is the turn alone. The turn belongs to the record, never to the logic singleton that changes it, because a logic is
 rebuilt on a reload and a second line would start beside the first (`lint:logic-state`). A forum entry's reactions, counts,
-edits and locks go this way.
+edits and locks go this way. ⚠ `amend` always saves, and saves the copy it was called on when the row is gone: a change that
+may refuse and write nothing, or must not bring a struck row back, takes `inTurn` and reads for itself (`ContractLogic`'s
+`flipRecord` is the shape). ⚠ A row never saved has no id, so every one of a collection would share one turn. A saved
+document's lines are [document-store.md § Two lines](./document-store.md); `lint:turns` refuses a private one for either.
 
 `Document` lives at `lib/persistence/Document.ts` and is a **plain
 class** — it does not extend `Idea`/`Stuff`. There is no proxy, no
