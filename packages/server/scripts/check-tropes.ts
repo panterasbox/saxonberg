@@ -22,7 +22,10 @@
  *      situation's own folder; and every shipped trope is the ending of
  *      exactly one situation, or says it is `manners: true` — so an author
  *      finds every one of them from the story it belongs to, or is told that
- *      it is not one.
+ *      it is not one. ⭐ And every situation has its wiki page, in its own pack,
+ *      called what it is called: the page reads the facts live (`<situation
+ *      of=…>`), says where the file is, and folds nothing above level 1 —
+ *      what no player can open would be a prohibition, not a spoiler.
  *   6. Every `tells:` in a shipped text names a shipped situation. (In a
  *      world, a word nothing answers to is no reference and nothing else.)
  *
@@ -168,6 +171,20 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
       else if (row.rel !== at) say(row.file, `is an ending of '${s.value.name}', so it is filed at ${at}.yaml`);
     }
   }
+  for (const s of situations) {
+    const word = s.rel.slice(s.rel.lastIndexOf('/') + 1);
+    const page = join(content, relative(content, s.file).split('/')[0]!, 'content/wiki/main', `${word}.md`);
+    if (!existsSync(page)) {
+      say(s.file, `has no wiki page: write ${relative(content, page)}`);
+      continue;
+    }
+    const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(readFileSync(page, 'utf8')) ?? [];
+    const matter = (YAML.parse(front) ?? {}) as Data;
+    if (matter.title !== s.value.name) say(page, `is titled '${String(matter.title ?? '')}', and the situation is '${s.value.name}'`);
+    for (const tag of [`<situation of="${word}"`, `<situation file="${word}"`]) if (!body.includes(tag)) say(page, `does not read its situation: put ${tag}…> on it`);
+    if (Number(matter.spoilerLevel ?? 0) > 0) say(page, 'is folded whole: what the story is about is open to anybody');
+    if (/<spoiler[^>]*\blevel="?[23]/.test(body)) say(page, 'folds something above level 1, which no player could open');
+  }
   for (const t of tropes) {
     const of = endingOf.get(t.value.key) ?? [];
     if (t.value.manners && of.length > 0) say(t.file, `says it is manners, and is an ending of ${of.join(' and ')}`);
@@ -198,7 +215,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (problems.length > 0) {
     console.error(`check-tropes: ✗ ${problems.length} problem(s):\n`);
     for (const p of problems) console.error(`  ✗ ${p}`);
-    console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  the roster is a community's reading — nothing may require it; a law's schedule pins the digest of the trope it\n  adopts; every trope is one situation's ending or says it is manners; and a text tells a situation somebody ships.");
+    console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  the roster is a community's reading — nothing may require it; a law's schedule pins the digest of the trope it\n  adopts; every trope is one situation's ending or says it is manners; every situation has its wiki page; and a text tells a situation somebody ships.");
     process.exit(1);
   }
   console.log(

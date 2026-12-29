@@ -855,6 +855,11 @@ suite('the chronicle (W6)', () => {
   }, 180_000);
 
   it('24. writes and publishes a short text that tells The Promise, in a place they hold: their own line cites it, and as a draft no second player finds it', async () => {
+    // ⭐ From the page: *writing with it* says what the story needs and where its file is, and the file says how it is named.
+    expect(flat(await (async () => { await say(mara, 'wiki the promise --spoiler 1'); return mara.allFrames().map((f) => f.body).join('\n'); })())).toContain('Two people and something to promise.');
+    const file = (await links(mara, 'wiki the promise --spoiler 1')).at(-1)!;
+    expect(file.types).toBe('cat /morality/keep-or-break/situations/the-promise');
+    expect(await say(mara, file.types)).toContain('Somebody gives their word');
     const texts = `/home/${mara.playerId}/texts`;
     // A word of this run's own: a kept world may hold an earlier one's.
     const word = `thursday${Date.now() % 1_000_000}`;
@@ -873,6 +878,8 @@ suite('the chronicle (W6)', () => {
     expect(await lineFor(mara)).toMatch(/ · What I Said on Thursday, line 2$/);
     const mine = (await links(mara, 'chronicle')).at(-1)!;
     expect(await say(mara, mine.types)).toMatch(/^What I Said on Thursday · page 1 of 1 1 I meant it\. 2 I did mean it\.$/);
+    // …and the page it began on says where hers is told, to anybody.
+    expect((await links(ben, 'wiki the promise --spoiler 1')).map((l) => l.types)).toContain(`read ${word} 2`);
     // One that names a story nobody ships reads as any other, and points to nothing.
     const odd = await save(mara, `${texts}/oddment`, { title: 'An Oddment', keywords: [`odd${word}`], tells: ['no-such-story'], lines: ['Nobody asked.'] });
     expect(odd.status, odd.text).toBe(200);
@@ -881,8 +888,9 @@ suite('the chronicle (W6)', () => {
     expect(await links(mara, 'chronicle')).toHaveLength(3);
   }, 180_000);
 
-  it('⛔ nothing she was sent names a trope', async () => {
+  it('⛔ nothing her chronicle sends names a trope', async () => {
     await say(mara, 'chronicle');
+    // The wiki is where they are named, and only there. These are what came of the one line.
     expect(JSON.stringify([mara.allFrames(), mara.allEnvelopes()])).not.toMatch(/the-promise|broken-promise|trope|The Promise/i);
   }, 60_000);
 });
@@ -914,7 +922,54 @@ suite('the kit and the wiki (W5, W7)', () => {
     }
   }, 180_000);
 
-  it.todo('23. opens The Promise in the wiki with spoilers off, sees them folded, opens one, turns spoilers on; on the public web they are left out');
+  /** The article as it was sent, markup and all. */
+  async function article(s: Session, line: string): Promise<string> {
+    await say(s, line);
+    return s.allFrames().map((f) => f.body).join('\n');
+  }
+
+  it('23. opens The Promise in the wiki with spoilers off, sees them folded, opens one, turns spoilers on; on the public web they are left out', async () => {
+    const ana = await Session.open(uniqueHandle('rel-wiki'), { startLocation: LIBRARY });
+    try {
+      const folded = await article(ana, 'wiki the promise');
+      expect(flat(folded)).toContain(
+        'The Promise. Somebody gives their word, someone else relies on it, and then it stops being convenient. People have told it as the Pied Piper, and as the two sons, one of whom says "I will" and does not go.',
+      );
+      const labels = [...folded.matchAll(/<spoiler level="1" label="([^"]*)">/g)].map((m) => m[1]);
+      expect(new Set(labels)).toEqual(new Set(['how it can end', 'what the game can see, and what it does about it', 'where it is told', 'writing with it']));
+      expect(folded).not.toMatch(/<spoiler level="[23]"/);
+      // Opening one is the client's click (the walk); asked for by typing, the whole reading is open.
+      expect(await article(ana, 'wiki the promise --spoiler 1')).not.toContain('<spoiler');
+
+      expect((await ana.cmd('settings set spoiler.appetite 1')).status).toBe('ok');
+      const open = await article(ana, 'wiki the promise');
+      expect(open).not.toContain('<spoiler');
+      for (const fact of ['You break it and own up.', 'The Word Kept pays its promiser 3 each match, at most 15 a week.', 'The promiser gave their word to the promisee, and broke it.', 'Judges 7, in the Book of Jeruel', 'Two people and something to promise.', `Its file is ${PROMISE}.`]) {
+        expect(flat(open), fact).toContain(fact);
+      }
+      // ⛔ Who keeps a book is on no page.
+      expect(open).not.toMatch(/kept by|keeps it|readers of/i);
+
+      // ⭐ The public web: a spoiler is not in the answer at all.
+      const web = await fetch(`${URL_()}/wiki/main/the-promise`);
+      const html = await web.text();
+      expect(web.status).toBe(200);
+      expect(html).toContain('Somebody gives their word, someone else relies on it');
+      expect(html).toContain('keep or break');
+      expect(html).not.toMatch(/spoiler|own up\.|Jeruel|\/morality\/|pays its promiser|something to promise|It sees|\[wiki:/i);
+      const kit = await (await fetch(`${URL_()}/wiki/main/tropes`)).text();
+      expect(kit).toContain('/wiki/main/the-promise');
+      expect(kit).not.toMatch(/Making an Acquaintance|\[wiki:/);
+      const people = await (await fetch(`${URL_()}/wiki/main/people-of-jeruel`)).text();
+      expect(people).toContain('Zebulun');
+      expect(people).not.toMatch(/dies old|barn burns|loses his pen/);
+
+      expect((await ana.cmd('settings set spoiler.appetite 0')).status).toBe('ok');
+      expect(await article(ana, 'wiki the promise')).toContain('<spoiler level="1"');
+    } finally {
+      ana.close();
+    }
+  }, 180_000);
 
   // ⚠ G1: one act or one situation alone comes later; what ships hands on the whole kit.
   it('25. the Prime Minister hands the kit on, the new holder edits a situation, and it is taken back; the two who speak for the office never had it', async () => {
@@ -966,4 +1021,29 @@ suite('the kit and the wiki (W5, W7)', () => {
       (await Session.open(uniqueHandle('rel-vacate'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
     }
   }, 300_000);
+
+  it('25b. the same for a faith: the Prime Minister hands on the Book of Jeruel, the new scribe writes in it, and it is taken back', async () => {
+    const FAITH = '/compact/executive/organization/jeruelism';
+    const HEAD = '/religion/jeruelism/texts/jeruel';
+    const ana = await Session.open(uniqueHandle('rel-scribe'), { startLocation: LIBRARY });
+    const pm = await Session.open(uniqueHandle('rel-pm2'), { startLocation: LIBRARY, offices: ['prime-minister'] });
+    const was = JSON.parse((JSON.parse((await cms(pm, 'read', { backend: 'document', path: HEAD })).text) as { body: string }).body) as { subjects: string[] };
+    const edited = { ...was, subjects: [...was.subjects, 'chimneys'] };
+    try {
+      expect((await save(ana, HEAD, edited)).status, 'before').toBe(403);
+      expect(await say(pm, `house appoint ${await idOf(ana)} to scribe at ${FAITH}`)).toMatch(/ is now scribe at the Jeruelites\./);
+      const wrote = await save(ana, HEAD, edited);
+      expect(wrote.status, wrote.text).toBe(200);
+      expect(await say(ana, 'books find chimneys')).toMatch(/^The Book of Jeruel \(scripture, \d+ pages\)\.$/);
+      // The pen is over the faith's own book, and nobody else's.
+      expect((await save(ana, PROMISE, {})).status, 'the kit').toBe(403);
+      expect(await say(pm, `house dismiss ${await idOf(ana)} at ${FAITH}`)).toMatch(/ is off the books/);
+      expect((await save(ana, HEAD, was)).status, 'after').toBe(403);
+    } finally {
+      const back = await save(pm, HEAD, was);
+      expect(back.status, back.text).toBe(200);
+      for (const s of [ana, pm]) s.close();
+      (await Session.open(uniqueHandle('rel-vacate2'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
+    }
+  }, 240_000);
 });

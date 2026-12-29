@@ -11,7 +11,7 @@ related:
 Nobody tells you what kind of person you are. What you do is recorded —
 who chose, what changed and for whom, what it cost, and who saw it — and
 this community has written down how it reads those deeds. Those readings
-are called tropes, and every one of them can be read.
+are called tropes, and every one of them can be [[main:tropes|read]].
 
 Give something that is yours and ask nothing for it, and that is a gift.
 Fail at hard work and go back to it until it comes right, and you will be
