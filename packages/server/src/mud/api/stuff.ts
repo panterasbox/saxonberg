@@ -1023,7 +1023,8 @@ export class StuffApi {
       quietAt = Date.now() + StuffApi.QUIET_MS;
     }
     clearTimeout(atLimit);
-    const late = [...this.#pendingSingletons.keys()];
+    // Of what it waited for, what has stood and what is still standing up.
+    const late = [...seen].filter((path) => this.#pendingSingletons.has(path));
     return { stood: [...seen].filter((path) => !late.includes(path)), late };
   }
 
