@@ -2944,7 +2944,7 @@ changes, and put it there ([review questions P34–P36](./review-questions.md)).
 
 ⭐ **A limit is found by what it is** (2026-12-29). `ceiling-rises` first knew an exemption list by its name, and this
 build's own `TURNS` (thirty private queues) matched none of the words. It now counts every number and every list a gate's
-script declares, however written; the 123 that let nothing off are named one by one in `ceiling-rises-data.txt`, each with what
+script declares, however written; the 125 that let nothing off are named one by one in `ceiling-rises-data.txt`, each with what
 it is, and naming a constant that was counted is itself a rise. A list of what a gate LOOKS FOR rises when it shrinks. It
 replays merges too: a merge may say what its two sides say together and nothing more. `--census` prints what it counts and
 what it could not read.

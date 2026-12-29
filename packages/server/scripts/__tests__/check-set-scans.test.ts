@@ -161,6 +161,8 @@ describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
     ['its own accessor', 'return this.allThings().filter((t) => t.x);', 'M3'],
     ['a map cleared BEFORE it is taken', 'this.items.clear(); for (const t of this.items) t.x();', 'M2'],
     ['a map emptied and filled again', 'for (const [k, t] of this.items) t.x(); this.items.clear(); this.items.set(1, t);', 'M2'],
+    ['a drain that empties only sometimes', 'for (const t of this.items) t.x(); if (never) this.items.clear();', 'M2'],
+    ['an iterator taken by hand', 'const it = this.items[Symbol.iterator](); it.next();', 'M2'],
     ['a vocabulary somebody adds to', 'WORDS.add(w); return [...WORDS];', 'M2'],
   ])('%s is the scan (audit 3 #5)', (_n, body, rule) => {
     expect(rules(body, HEAD)).toEqual([rule]);

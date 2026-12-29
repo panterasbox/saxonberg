@@ -534,13 +534,16 @@ function isDrain(node: ts.Node, taken: ts.Expression, sf: ts.SourceFile): boolea
   let emptied = false;
   let refilled = false;
   const after = node.getEnd();
+  // Emptied wherever it was taken, and not only on some roads from there.
+  const around = armsOf(node, fn);
+  const surely = (q: ts.Node): boolean => armsOf(q, fn!).every(([w, arm]) => around.some(([x, a]) => x === w && a === arm));
   const visit = (q: ts.Node): void => {
     if (ts.isCallExpression(q) && ts.isPropertyAccessExpression(q.expression) && said(q.expression.expression) === what) {
-      if (q.expression.name.text === "clear" && q.getStart(sf) > after) emptied = true;
+      if (q.expression.name.text === "clear" && q.getStart(sf) > after && surely(q)) emptied = true;
       if (q.expression.name.text === "set" || q.expression.name.text === "add") refilled = true;
     }
     if (ts.isBinaryExpression(q) && q.operatorToken.kind === ts.SyntaxKind.EqualsToken && q.getStart(sf) > after) {
-      if (said(q.left) === what && /^(new (Map|Set)\b|\[\]$)/.test(q.right.getText(sf))) emptied = true;
+      if (said(q.left) === what && /^(new (Map|Set)\b|\[\]$)/.test(q.right.getText(sf)) && surely(q)) emptied = true;
     }
     ts.forEachChild(q, visit);
   };
@@ -692,6 +695,7 @@ function scanText(p: Project, path: string, text: string): Hit[] {
       copied(n, n.arguments[0]!, "copy of");
     }
     if (ts.isCallExpression(n) && COPIES.has(n.expression.getText(sf)) && n.arguments[0]) copied(n, n.arguments[0], "copy of");
+    if (ts.isElementAccessExpression(n) && n.argumentExpression.getText(sf) === "Symbol.iterator") copied(n, n.expression, "iterator of");
     // The whole of a keeper: its members, asked for with no key.
     if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.members") {
       const key = n.arguments[1] ? strip(n.arguments[1]) : null;

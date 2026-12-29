@@ -292,8 +292,8 @@ export function listsOf(text) {
     }
   }
   // An entry put in after the declaration is an entry.
-  for (const m of text.matchAll(/^([A-Za-z_$][\w$]*)\.(?:push|unshift|add|set)\(/gm)) {
-    const list = out.get(m[1]);
+  for (const m of text.matchAll(/^(?:([A-Za-z_$][\w$]*)(?:\.(?:push|unshift|add|set)\(|\[[^\]\n]+\]\s*=[^=])|Object\.assign\(\s*([A-Za-z_$][\w$]*)\s*,)/gm)) {
+    const list = out.get(m[1] ?? m[2]);
     if (list?.kind === "list") list.size += 1;
   }
   return out;

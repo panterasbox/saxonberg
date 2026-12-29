@@ -92,6 +92,8 @@ describe('ceiling-rises — what a rise is', () => {
     ['a bare CEILING, and a cap', 'const CEILING = 4;\n', 'const CEILING = 5;\n'],
     ['a fraction', 'const HIGH_WATER = 263.2;\n', 'const HIGH_WATER = 263.9;\n'],
     ['an entry pushed on afterwards', "const OFF = ['a'];\n", "const OFF = ['a'];\nOFF.push('b');\n"],
+    ['an entry assigned on afterwards', "const OFF = { a: 'x' };\n", "const OFF = { a: 'x' };\nOFF['b'] = 'y';\n"],
+    ['entries merged in afterwards', "const OFF = { a: 'x' };\n", "const OFF = { a: 'x' };\nObject.assign(OFF, { b: 'y' });\n"],
     ['a second list beside the first', "const OFF = ['a'];\n", "const OFF = ['a'];\nconst MORE = ['b'];\n"],
     ['an empty list filled', 'const OFF: string[] = [];\n', "const OFF: string[] = ['b'];\n"],
     ['a list turned into code', "const OFF = ['a'];\n", 'const OFF = readOff();\n'],
