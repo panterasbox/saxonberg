@@ -617,8 +617,8 @@ can trust, and above it a market of lists people care about getting onto.
 
 - **`who`** ([who.yaml](../../../packages/content/platform/content/platform/cmd/social/people/who.yaml)) lists
   everyone online with *"country of origin always shown"* and filters `--country`. ⚠ **That country is
-  resolved from the player's IP address** (`SocialLogic` · `presenceCountryFor` →
-  `ConnectionApi.originOf`) and also rides presence notifications. Under § 1 it becomes **private
+  resolved from the player's IP address** (`SocialLogic.relayPresence` →
+  `HasInteractiveMixin.getConnectionCountry()`) and also rides presence notifications. Under § 1 it becomes **private
   unless published**, shared only when opting into cross-border political content; the `--country`
   filter goes with the global list.
 - **`profile`** is one of the 23 views that scoped to `online` (the mql-anchors slate); it moves to

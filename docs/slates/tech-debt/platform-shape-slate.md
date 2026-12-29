@@ -1,8 +1,10 @@
 # The platform's shape — tracked collections, homes for misplaced logic, and guards (slate)
 
-> **Status: IN BUILD** — sweep-2 (build-4, `build/sweep-2`) is the foundation; sweeps 3–5 follow in order.
+> **Status: PARTIAL** — sweep-2, the foundation, is built (MR !937): the tracked-collection layer and every hot scan,
+> who is online, `HasInteractive` / `PlayerMixin`, the teardown chain, the ten guards → [tracked-collections.md](../../subsystems/tracked-collections.md), [connection.md](../../subsystems/connection.md), [lint-family.md](../../lint-family.md) § The sweep-2 gates
+> **Left:** sweep-3, the subsystems with no home of their own · sweep-4, physics back where it belongs · sweep-5, the ratchets to zero and what sweep-2 left it
 > **Maturity:** designed · 2026-12-24 (four full surveys, owner rulings below)
-> **Size:** four builds. The owner: *"write it up however you want but I'm gonna wanna do all of this."*
+> **Size:** a build each, three to go. The owner: *"write it up however you want but I'm gonna wanna do all of this."*
 
 The owner, 2026-12-24, opening the session: *"this is about elegance and performance"* — answers built by scanning when
 they could be tracked, classes doing too much (Avatar, Bulkable, *"other mixins that are also doing too much"*), and
@@ -37,6 +39,9 @@ and everything needs to report to some caching layer that's maintaining these co
 override), Elimination's `@hook holdsIt()`, Voyaging's berth hooks, Equanimity gating on species data.
 
 ## 2. What the surveys found
+
+*As it stood on 2026-12-24, before sweep-2. The scans marked HOT, the index gaps, the five caches, `Avatar`'s session and the
+seven `@internal` classes are done; the other rows of the table stand.*
 
 The full tables are in `docs/audits/` (2026-12-24): `scan-census.md` (607 hits, every row judged), `header-test.md`
 (133 files), `cohesion-census.md` (98 classes), `bug-triage.md` (116 issues).
@@ -108,7 +113,7 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 
 | build | scope | drives it re-runs |
 |---|---|---|
-| **sweep-2: the foundation** (requirements: `docs/requirements/sweep-2-requirements.md`) | the tracked-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
+| ✅ **sweep-2: the foundation** (built, MR !937) | the tracked-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
 | **sweep-3: subsystems that never got a home** | credit out of ContractLogic; the broadcast half out of StreamLogic; mortality out of ConditionLogic; assembly out of CraftingLogic; routing and the map out of NavigationLogic; spawning out of ResidencyLogic; DocumentLogic's privileged writers to their kinds; StandingLogic's wording to its controllers; estates out of PlayerLogic; street lighting off Locality | money, broadcast, death/reembody, crafting/repair, route, spawn |
 | **sweep-4: physics back where it belongs** | Vitals, Thermal, Atmospheric, Bulkable (+ the per-field blend hook; **G9 switches on**), Burner, Respiration, Growing, Soil, Metabolic, Creature's fronted stocks; trade physics to the trade packs; host-kind branches in these to override hooks; bugs #217 (its warm-air half only), #389, #305. (#314, #345 and #363 were one cause, a thermal clock run backwards, fixed on master in f46e340db5) | grain, sugar, ceramics, cooking, diving, farming, sleep, bulk |
 | **sweep-5: the ratchets to zero** | the scans left standing and the `TrackedApi` retrofits (below); the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
@@ -117,7 +122,7 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 
 The owner, 2026-12-27, on the retrofits below: *"just make sure it's documented but I'm fine with doing this as a follow
 on item."* The layer they use is [tracked-collections](../../subsystems/tracked-collections.md). Every scan still standing has a
-line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 72 of them, and four more asked of the owner on 2026-12-29): most are bounded
+line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 76 of them): most are bounded
 and may simply become `LEGIT`; about twenty are worth work, and several of those want a database index or a reverse map in
 their own registry, not a tracker.
 
@@ -125,7 +130,9 @@ their own registry, not a tracker.
 
 1. **Land held by institutions.** `ParcelApi.institutionExtentsHeldBy` asks every title-holding group, office and
    organization in turn whether the person belongs, and access checks reach it through `AccessApi.heldExtents`. A keyed
-   answer needs an index from authority to institution that also covers organizations not loaded.
+   answer needs an index from authority to institution that also covers organizations not loaded. The same index answers
+   *which houses may this person buy for*: those headed by an office, a seat or a committee are still asked one by one
+   (`employment.businesses`, key `headed`).
 2. **Which bodies a person belongs to** (`FloorLogic.myBodies`) and **which private channels they can see**
    (`ChannelCatalogue.visibleChannels`): tracked by member.
 3. **Herds** (`HerdRegistry.all`, `reapStrays`): by name, and live animals by herd.
@@ -133,7 +140,7 @@ their own registry, not a tracker.
    (`lib/collections/`, a name read by its letters: localities, spells, recipes and readings use it) is the pattern, and
    `EmploymentApi.organizations` and `LaneCatalogue.laneLabelFor` could stand on it too.
 
-**Survey the catalogues first, then decide.** The kernel has 47 (`platform/idea/catalogue/`), and sweep-2 found five
+**Survey the catalogues first, then decide.** The kernel has 46 (`platform/idea/catalogue/`, beside two generated projections), and sweep-2 found five
 caches elsewhere that filled once and never refreshed. Nobody has checked how each catalogue loads and what makes it load
 again. The questions: does an installed, edited or struck row reach it; does a hot reload; and would a `rows` feed replace
 its hand-written warm-up? No claim is made here that any of them is stale.
@@ -168,8 +175,13 @@ one re-resolve before and after, because the owner's concern is that shadows may
 
 **Owed besides the scans:**
 
-- `lint:host-branches` and `lint:kernel-content` count 388 and 84 since 2026-12-27, when they began to see the branch methods, the
-  helpers beside a mixin and a tag held in a const (61 and 4 of them, none new).
+- `lint:host-branches` and `lint:kernel-content` count 395 and 84 (2026-12-29). They began to see the branch methods, the
+  helpers beside a mixin and a tag held in a const on 2026-12-27 (61 and 4 of them, none new).
+- **`Footing` (5) and `Attired` (2)**, from wearables: a fall asks whether the body holds things, senses, and is *he* or *she*;
+  a garment asks whose body it is. Livestock stand on feet and do none of the first three. The honest move is four hooks on
+  `Creature`, answered by `Actor` and `Carrying`.
+- **`SizeChart`, `BodyPlan` and `AlarmClock`** stand over one group in `cohesion-baseline.txt` because each is a row of
+  independent facts. Joining them would be for the gate; leave them.
 - The baselines sweep-2 froze: `cohesion-baseline.txt` (G3), `host-branches-baseline.txt` (G4), `hook-chains-baseline.txt`
   (G7, `containment.ts`'s own hook probe among them), `logic-state-baseline.txt` (G8: `SupplyAggregate`, the standings,
   `AppSettings`, `WorldClockState` and the rest).
@@ -180,8 +192,13 @@ one re-resolve before and after, because the owner's concern is that shadows may
 - `Freshness.nowSeconds` belongs on `WorldClockApi`, but any new import in `Contaminable.ts` breaks module load. Untangle that
   cycle first.
 - `ConditionLogic.playerBodyOf` is a structural probe (P4).
+- **Two that look like work and are not:** the goods of a place are laid down one at a time as it wakes (the record's order is
+  how a set-down thing finds what it was on), and a ship's hold stands with her deck (her ways down lead to live rooms).
 - `Avatar`'s undecided members: `setClientState`, `installDefaultLoadout`, `subscribableFields`.
 - `Events.StuffCreated` is emitted and nobody listens: delete it if that is still so.
+- `Freshness`, `CombatNarration`, `ThermalDose`, `ContractRecord`, `AccountBalance`, `ArchiveEvent` and `HeadSeed` are done
+  (sweep-2): their computations are on `MaterialLogic`, `CombatLogic`, `CraftingLogic`, `ContractLogic`, `BankingLogic`,
+  `ArchiveLogic` and `HerdRegistry`.
 - **A little out of place** (2026-12-28): `takeAlong` in `Player.ts` (who comes along when a person is moved is not about their
   session) and `getPortraitUrl` in `HasInteractive.ts` (a face is not a socket's). And **food sits on the base `Material`**:
   servings and water activity are asked of iron and glass too, where an edible material's own class would carry them.

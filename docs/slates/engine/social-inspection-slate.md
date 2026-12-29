@@ -31,7 +31,7 @@ See also:
 
 - [docs/subsystems/social-graph.md](../../subsystems/social-graph.md) —
   the shipped attention layer: presence relay (the four in-world
-  transitions), per-viewer occupant lensing, `ConnectionApi.originOf`
+  transitions), per-viewer occupant lensing, `getConnectionCountry()`
   country, the `social.*` settings home. This slate consumes all of it.
 - [docs/subsystems/belief.md](../../subsystems/belief.md) —
   `RecognitionApi.describe` (the viewer-aware naming hook), the

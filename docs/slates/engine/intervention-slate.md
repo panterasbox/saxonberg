@@ -62,7 +62,7 @@ Verified against the tree at slate time.
 | the control gambits — `subdue` (non-lethal takedown), `shove`, `entangle`, `sweep`, `bash` | `cmd/combat/fight.yaml` |
 | entry into somebody else's fight | `CombatLogic.joinImpl` |
 | **terms per EDGE**, not per session — the blame foundation | `ThreatEdge.terms` |
-| the interposition narration, already written | `CombatNarration.narrateInterception` |
+| the interposition narration, already written | `narrateInterception` in `CombatLogic.ts` |
 | **onlookers → morale** (the ambient half) | `Morale.onlookers`, `CombatLogic.onlookersOf` |
 | sides; allies iff `side` strings are equal | `CombatantState.side`, `PartyApi.sideOf` |
 | per-side policies over the threat graph | `docs/subsystems/combat-formations.md` |
