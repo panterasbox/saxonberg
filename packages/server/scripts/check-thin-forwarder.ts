@@ -60,13 +60,8 @@ const ALLOWLIST = new Set<string>([
 ]);
 
 function walk(dir: string, out: string[]): void {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const name of entries) {
+  // A directory that cannot be read throws: a gate that reads nothing has checked nothing.
+  for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     const st = statSync(full);
     if (st.isDirectory()) {
@@ -332,6 +327,10 @@ function main(): void {
     findings.push(...scanSource(file, readFileSync(file, "utf8")));
   }
 
+  if (files.length === 0) {
+    console.error(`check-thin-forwarder: no api/ file found under ${API_ROOTS.join(", ")} — nothing was checked`);
+    process.exit(1);
+  }
   report(findings, files.length);
 }
 

@@ -132,7 +132,13 @@ export function allPayloadFields(): PayloadField[] {
 
 function main(): void {
   const fields = allPayloadFields();
-  const missing = unfolded(fields, pourArms(readFileSync(POUR_FILE, "utf8")));
+  const arms = pourArms(readFileSync(POUR_FILE, "utf8"));
+  // It refuses no field yet (G9), but a count of nothing is not a count.
+  if (fields.length === 0 || arms.size === 0) {
+    console.error(`check-payload-folds: read ${fields.length} payload field(s) and ${arms.size} name(s) in the pour (${POUR_METHODS.join(", ")}) — nothing was checked`);
+    process.exit(1);
+  }
+  const missing = unfolded(fields, arms);
   if (process.argv.includes("--report")) for (const f of missing) console.log(`  ${f.file}:${f.line}\t${f.name}`);
   console.log(
     `check-payload-folds: ${missing.length} of ${fields.length} BulkPayload field(s) have no arm in the pour's blend ` +

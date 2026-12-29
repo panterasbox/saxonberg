@@ -58,8 +58,21 @@ export function packSources(contentDir: string = CONTENT): PackSource[] {
   return read;
 }
 
+/**
+ * ⭐ A gate that reads nothing has checked nothing: with the tree moved or not
+ * checked out, a gate at a ceiling of 0 counted nothing and passed. So the
+ * readers the gates share refuse an empty one (sweep-2 audit 3). A fixture's
+ * own directory may be empty; the kernel's and the packs' may not.
+ */
+function refuseEmpty(what: string, dir: string, found: number): void {
+  if (found === 0) throw new Error(`no ${what} under ${dir} — a gate that reads nothing has checked nothing`);
+}
+
 function readPackSources(contentDir: string): PackSource[] {
-  if (!existsSync(contentDir)) return [];
+  if (!existsSync(contentDir)) {
+    if (contentDir === CONTENT) refuseEmpty("pack", contentDir, 0);
+    return [];
+  }
   const out: PackSource[] = [];
   for (const pack of readdirSync(contentDir).sort()) {
     const packDir = join(contentDir, pack);
@@ -78,6 +91,7 @@ function readPackSources(contentDir: string): PackSource[] {
     );
     out.push({ id: m.id, packDir, srcDir, roots, testOnly: m.testOnly === true });
   }
+  if (contentDir === CONTENT) refuseEmpty("pack that ships code", contentDir, out.length);
   return out;
 }
 
@@ -387,6 +401,7 @@ export function packSrcFiles(srcDir: string): string[] {
     }
   };
   walk(srcDir);
+  if (srcDir.startsWith(MUD)) refuseEmpty("module", srcDir, out.length);
   return out;
 }
 
@@ -526,7 +541,10 @@ export function parseTs(file: string, text: string = readFileSync(file, "utf8"))
  * gates' arrival (controllers-are-io W0), so every view gate reads one walk.
  */
 export function commandViewFiles(contentDir: string = CONTENT): string[] {
-  if (!existsSync(contentDir)) return [];
+  if (!existsSync(contentDir)) {
+    if (contentDir === CONTENT) refuseEmpty("pack", contentDir, 0);
+    return [];
+  }
   const out: string[] = [];
   const walk = (dir: string): void => {
     let entries: string[];

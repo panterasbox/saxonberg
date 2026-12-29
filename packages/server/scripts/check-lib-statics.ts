@@ -615,6 +615,14 @@ function main(): void {
     process.exit(1);
   }
 
+  if (total < LIB_STATICS_CEILING) {
+    console.error(
+      `✖ lint:lib-statics — ${total} public static(s), and the ceiling is still ${LIB_STATICS_CEILING}. ` +
+        `Lower it to ${total}: the difference is room for the next one (and a tree that was not read counts none).`,
+    );
+    process.exit(1);
+  }
+
   console.log(
     `✔ lint:lib-statics — ${total} public static(s) on non-Api classes ` +
       `(ceiling ${LIB_STATICS_CEILING}); ${internal} of them declared @internal.`,

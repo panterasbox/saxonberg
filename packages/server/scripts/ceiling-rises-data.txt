@@ -1,0 +1,130 @@
+# Constants in a gate's script that let nothing off (read by ceiling-rises.mjs).
+#
+# Every list and every number a gate's script declares is a limit: an entry more, or a bigger number, is a rise,
+# which lands in a commit of its own with the owner's words. What a constant IS decides, never its name. The ones
+# below are lists all the same but not limits: another entry makes the gate look at more or ask for more, or it is
+# a vocabulary the code owns. Naming a constant that was counted until now is itself a rise.
+#
+# <script> <constant> — <what it is>
+check-actor-claims.ts ACTOR_PREDICATES — what the gate looks for; one more catches more
+check-actor-claims.ts RECEIVER_IS_ACTOR — what the gate looks for; one more catches more
+check-arg-kinds.ts ROOTS — where the gate looks; one more is read
+check-aromas.ts BASIC_TASTES — a vocabulary the code declares and this mirrors
+check-aromas.ts AROMA_FIELDS — what the gate looks for; one more catches more
+check-bills.ts ROLES — a vocabulary the code declares and this mirrors
+check-biome.ts MANDATORY_ROOT_FIELDS — what a row must carry or be; one more asks more
+check-biome.ts BIOME_ROOT_CLASSES — the class roots a walk starts from; one more is walked
+check-boot-entries.ts CONTENT_ROOTS — what the gate looks for; one more catches more
+check-characterization.ts ok — the words of a report
+check-clock-scale.ts TWELVE_SHAPES — what the gate looks for; one more catches more
+check-closed-vocabularies.ts MIGRATING — where each counted list is going; a name here is still counted
+check-compellable.ts NEVER_CATEGORIES — what the gate looks for; one more catches more
+check-completion-this.ts COMPLETION_KEYS — what the gate looks for; one more catches more
+check-conditions.ts EFFECT_KINDS — a vocabulary the code declares and this mirrors
+check-controller-decisions.ts ARITH — what the gate looks for; one more catches more
+check-controller-decisions.ts COMPARE — what the gate looks for; one more catches more
+check-controller-decisions.ts ACT_PROPS — what the gate looks for; one more catches more
+check-controller-gates.ts GATE_PATTERNS — what the gate looks for; one more catches more
+check-controller-mutations.ts BARE_WRITERS — what the gate looks for; one more catches more
+check-controller-resolution.ts SURROUNDINGS — what the gate looks for; one more catches more
+check-counters.ts MARKERS — what the gate looks for; one more catches more
+check-counters.ts COUNTER_BASES — what the gate looks for; one more catches more
+check-cultures.ts NEEDS — what a row must carry or be; one more asks more
+check-cultures.ts ETHOS_AXES — what a row must carry or be; one more asks more
+check-cultures.ts RETIRED_NAMES — what the gate looks for; one more catches more
+check-cultures.ts KIND_OF_DIR — where the gate looks; one more is read
+check-data-ideas.ts TIMERS — what the gate looks for; one more catches more
+check-descriptor-banks.ts EXPECTED_TYPES — what a row must carry or be; one more asks more
+check-discipline-by-name.ts ok — the words of a report
+check-document-kinds.ts LEAF_KEYED_KINDS — what a row must carry or be; one more asks more
+check-envelope.ts ENCLOSURE_KEYS — what the gate looks for; one more catches more
+check-envelope.ts STRUCTURE_CLASSES — what the gate looks for; one more catches more
+check-field-meta.ts ARRAY_STATICS — what the gate looks for; one more catches more
+check-field-meta.ts OBJECT_STATICS — what the gate looks for; one more catches more
+check-field-meta.ts census — a tally the run fills
+check-field-meta.ts KNOWN_PROPS — a vocabulary the code declares and this mirrors
+check-field-meta.ts REF_VALUES — a vocabulary the code declares and this mirrors
+check-field-meta.ts INHERIT_VALUES — a vocabulary the code declares and this mirrors
+check-field-meta.ts LIFETIME_VALUES — a vocabulary the code declares and this mirrors
+check-field-meta.ts SPOILER_VALUES — a vocabulary the code declares and this mirrors
+check-field-meta.ts TRUE_ONLY — what a row must carry or be; one more asks more
+check-field-meta.ts STRING_PROPS — what a row must carry or be; one more asks more
+check-field-meta.ts NUMERIC_PROPS — what a row must carry or be; one more asks more
+check-folders.ts PACK_LOCAL_DIRS — where the gate looks; one more is read
+check-folders.ts BRANCHES — a vocabulary the code declares and this mirrors
+check-formulae.ts FAMILIES — how the index groups a formula; nothing is refused by it
+check-formulae.ts DERIVATIONS — how the index groups a formula; nothing is refused by it
+check-formulae.ts IMPURITIES — what the gate looks for; one more catches more
+check-graph-walks.ts ADJACENCY_CALLS — what the gate looks for; one more catches more
+check-graph-walks.ts ADJACENCY_PROPS — what the gate looks for; one more catches more
+check-graph-walks.ts ADJACENCY_RECEIVERS — what the gate looks for; one more catches more
+check-graph-walks.ts CORE_MODULES — what the gate looks for; one more catches more
+check-ground.ts CLAIM_WORDS — what the gate looks for; one more catches more
+check-hand-matchers.ts DURATION_WORDS — what the gate looks for; one more catches more
+check-hand-matchers.ts NUMBER_WORDS — what the gate looks for; one more catches more
+check-hand-matchers.ts COMPARE_CALLS — what the gate looks for; one more catches more
+check-hand-matchers.ts MUST_FIND — what a row must carry or be; one more asks more
+check-host-escapes.ts HOST_NAMES — what the gate looks for; one more catches more
+check-identity.ts NAMED_KEYS — what the gate looks for; one more catches more
+check-idle-cadence.ts TASK_KINDS — a vocabulary the code declares and this mirrors
+check-idle-cadence.ts WITNESS_TRIGGERS — a vocabulary the code declares and this mirrors
+check-idle-cadence.ts MUST_CLAIM — what a row must carry or be; one more asks more
+check-instanceable-placement.ts BRANCHES — a vocabulary the code declares and this mirrors
+check-instanceable-placement.ts LABEL — the words of a report
+check-institution-verbs.ts BOOK_ARGS — what the gate looks for; one more catches more
+check-institution-verbs.ts BOOK_MIXINS — what the gate looks for; one more catches more
+check-kept-animals.ts READER_OF — what a row must carry or be; one more asks more
+check-kept-animals.ts VESSEL_RUNGS — what the gate looks for; one more catches more
+check-light-sources.ts LAMP_OBJECT_PATTERNS — what the gate looks for; one more catches more
+check-lineage-keys.ts PERSON_WORDS — what the gate looks for; one more catches more
+check-location-classes.ts ZONE_ROOTS — the class roots a walk starts from; one more is walked
+check-location-classes.ts CARTESIAN_ROOTS — the class roots a walk starts from; one more is walked
+check-location-classes.ts CARDINALS — a vocabulary the code declares and this mirrors
+check-location-classes.ts OFFSETS — a vocabulary the code declares and this mirrors
+check-location-classes.ts OPPOSITE — a vocabulary the code declares and this mirrors
+check-location-graph.ts LOCATION_ROOTS — the class roots a walk starts from; one more is walked
+check-location-graph.ts ZONE_ROOTS — the class roots a walk starts from; one more is walked
+check-logic-state.ts MUTATORS — what the gate looks for; one more catches more
+check-material-classes.ts ABSTRACT_NODES — the abstract classes a row may not name; no entry lets a row off
+check-material-classes.ts BASE — the abstract classes a row may not name; no entry lets a row off
+check-menu-staff.ts CALL_POLICIES — a vocabulary the code declares and this mirrors
+check-no-authored-faucet.ts RETIRED_SETTING_KEYS — what the gate looks for; one more catches more
+check-no-authored-faucet.ts CODE_PATTERNS — what the gate looks for; one more catches more
+check-no-degree.ts PERSON_DIRS — where the gate looks; one more is read
+check-no-degree.ts ARM_WORDS — the words of a report
+check-openings.ts COUNTER_CLASSES — what the gate looks for; one more catches more
+check-pathogens.ts REQUIRED_NUMBERS — what a row must carry or be; one more asks more
+check-pathogens.ts OPTIONAL_NUMBERS — what a row must carry or be; one more asks more
+check-perceived-surfaces.ts SOURCE_METHODS — what the gate looks for; one more catches more
+check-perceived-surfaces.ts SINK_CALLS — what the gate looks for; one more catches more
+check-person-keys.ts SHAPES — what the gate looks for; one more catches more
+check-power-posture.ts PREMISES_USES — what the gate looks for; one more catches more
+check-presentation.ts REGISTERS — a vocabulary the code declares and this mirrors
+check-reachability.ts FAUCETS — one of the two answers every field that names a thing must have; a field in neither fails
+check-reachability.ts CITATIONS — one of the two answers every field that names a thing must have; a field in neither fails
+check-reachability.ts MINTS — what the gate looks for; one more catches more
+check-reconcile-chains.ts SAMPLING_TOKENS — what the gate looks for; one more catches more
+check-reconcile-chains.ts INTEGRATION_TOKENS — what the gate looks for; one more catches more
+check-record-reads.ts PRIVATE_RECORD_MODULES — what the gate looks for; one more catches more
+check-restrooms.ts LOCATION_ROOTS — the class roots a walk starts from; one more is walked
+check-row-repeats.ts REASON_TEXT — the words of a report
+check-schema-docs.ts DEFAULT_ROOTS — where the gate looks; one more is read
+check-set-scans.ts RULES — what the gate looks for; one more catches more
+check-set-scans.ts WORLD_SWEEPS — what the gate looks for; one more catches more
+check-set-scans.ts PATH_INDEX — what the gate looks for; one more catches more
+check-set-scans.ts DOCUMENT_TREE — what the gate looks for; one more catches more
+check-set-scans.ts DEFEATING — what the gate looks for; one more catches more
+check-set-scans.ts FIELD_MUTATORS — what the gate looks for; one more catches more
+check-species-classes.ts CAPABILITIES — a vocabulary the code declares and this mirrors
+check-species-classes.ts ABSTRACT_NODES — a vocabulary the code declares and this mirrors
+check-template-census.ts BY_ENTRY_FIELDS — a vocabulary the code declares and this mirrors
+check-template-census.ts DOCUMENT_PATH_FIELDS — what the gate looks for; one more catches more
+check-test-bootstrap.ts TEST_ROOTS — where the gate looks; one more is read
+check-test-bootstrap.ts NEEDS_WIRING — what the gate looks for; one more catches more
+check-test-content.ts SCAN_ROOTS — where the gate looks; one more is read
+check-thin-forwarder.ts API_ROOTS — where the gate looks; one more is read
+check-thin-forwarder.ts TRIVIAL_KEYWORDS — what the gate looks for; one more catches more
+check-turns.ts WAITS — what the gate looks for; one more catches more
+check-untitled-paths.ts DOCUMENT_DIRS — where the gate looks; one more is read
+check-water-posture.ts PREMISES_USES — what the gate looks for; one more catches more
+check-wire-content.ts PLACEHOLDER — what the gate looks for; one more catches more

@@ -140,13 +140,8 @@ interface Census {
 }
 
 function walk(dir: string, out: string[]): void {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const name of entries) {
+  // A directory that cannot be read throws: a gate that reads nothing has checked nothing.
+  for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     const st = statSync(full);
     if (st.isDirectory()) {
@@ -322,6 +317,10 @@ function main(): void {
     const all = scanSource(file, readFileSync(file, "utf8"));
     for (const c of all) every.add(`${c.api}.${c.method}`);
     census.push(...all.filter((c) => !exempt.has(`${c.api}.${c.method}`)));
+  }
+  if (every.size === 0) {
+    console.error(`check-object-verbs: no subject-first Api static found under ${API_ROOT}, not one of the listed — nothing was checked`);
+    process.exit(1);
   }
   const stale = [...exempt.keys()].filter((k) => !every.has(k));
 
