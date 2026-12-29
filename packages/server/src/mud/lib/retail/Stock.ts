@@ -504,6 +504,7 @@ export default class Stock extends StockBase {
 
   /**
    * ⭐ What this counter offers: a line it carries (even on a bare shelf),
+   * a good standing on it by any word of its own (*seed wheat*, of the line `wheat`),
    * a priced good its house keeps lying in the room (a boat on the shingle),
    * or a good consigned to it. `ForSaleMixin.sellerFor` asks it, so a market
    * square's several stalls each answer for their own — `buy water filter`
@@ -512,7 +513,12 @@ export default class Stock extends StockBase {
    * controller.
    */
   public override offers(word: string): boolean {
-    return this.carriesLine(word) || this.pricedKeyFor(word) !== null || this.resolveConsigned(word) !== null;
+    return (
+      this.carriesLine(word) ||
+      this.resolveBuy(word, true) !== null ||
+      this.pricedKeyFor(word) !== null ||
+      this.resolveConsigned(word) !== null
+    );
   }
 
   /**

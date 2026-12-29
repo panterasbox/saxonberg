@@ -9,13 +9,14 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import StockBase from "../Stock";
 import Place from "../../stuff/Place";
+import Good from "../../stuff/Good";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { ContainmentApi } from "../../../api/containment";
 import type { Stuff } from "../../stuff/Stuff";
 import type { Container } from "../../spatial/Container";
 import type { Containable } from "../../spatial/Containable";
-import { makeStuff } from "../../security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath } from "../../security/__tests__/test-setup";
 
 class Stock extends StockBase {}
 
@@ -50,6 +51,17 @@ describe("Stock.sellerFor — the offer protocol's routing", () => {
     const potStall = counter(POT, square);
     const filterStall = counter(FILTER, square);
     expect(potStall.sellerFor("filter")).toBe(filterStall);
+  });
+
+  it("⭐ is the stall whose good is called that, though its line is not (*seed wheat*, of the line `wheat`)", () => {
+    const square = makeStuff(() => new Place());
+    const grocery = counter(POT, square);
+    const seeds = counter("/test/stock-counter-for/thing/seed/wheat", square);
+    const sack = makeStuffAtPath(() => new Good(), "/test/stock-counter-for/thing/seed/wheat");
+    sack.setKeywords(["seed", "wheat", "seed wheat"]);
+    ContainmentApi.move(sack, seeds as unknown as Stuff & Container);
+    expect(grocery.sellerFor('"seed wheat"')).toBe(seeds);
+    expect(grocery.sellerFor("seed wheat")).toBe(seeds);
   });
 
   it("is this one when nobody here sells it — its refusal names the good", () => {
