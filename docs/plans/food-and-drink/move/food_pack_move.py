@@ -104,8 +104,10 @@ function cuisineRows(): Row[] {{
   return (readdirSync(at, {{ recursive: true }}) as string[])
     .filter((d) => !d.endsWith('.yaml'))
     .flatMap((d) => yamlDir('{NEW}', `goods/${{d}}`, `/goods/${{d}}`))
-    // Bread, which cake and pizza extend, is the baking trade's.
-    .concat(yamlDir('trade-baking', 'stuff/idea/material/food', '/stuff/idea/material/food'));
+    // Bread and dough, which cake and noodles extend, are the baking trade's; sugar, in the syrup, is the sugar trade's.
+    .concat(...['food', 'food/dough', 'kind'].map((d) => yamlDir('trade-baking', `stuff/idea/material/${{d}}`, `/stuff/idea/material/${{d}}`)))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/idea/material', '/trade/sugar/idea/material').filter((r) => r.path.endsWith('/sugar')))
+    .concat(yamlDir('trade-sugar', 'trade/sugar/thing', '/trade/sugar/thing').filter((r) => r.path.endsWith('/sugar-sack')));
 }}
 
 """
@@ -156,6 +158,12 @@ FIXES = [
      f"  for (const at of ['../../content/recipes/', '../../../{NEW}/content/recipes/']) {{\n    const dir = fileURLToPath(new URL(at, import.meta.url));\n"
      "    const rel = (readdirSync(dir, { recursive: true }) as string[]).find((f) => f === `${id}.yaml` || f.endsWith(`/${id}.yaml`));\n"
      "    if (rel) return YAML.parse(readFileSync(`${dir}${rel}`, 'utf8')) as RecipeRow;\n  }\n  throw new Error(`no recipe '${id}'`);\n"),
+    *[("packages/content/trade-distilling/src/__tests__/distilling.test.ts", a, b) for a, b in (
+        ("function rows(dir: string): Row[] {", f"const CUISINE = fileURLToPath(new URL('../../../{NEW}/content{NEW_ROOT}/', import.meta.url));\nfunction rows(dir: string, from = CONTENT, root: string = ROOT): Row[] {{"),
+        ("readdirSync(join(CONTENT, dir), {", "readdirSync(join(from, dir), {"), ("readFileSync(join(CONTENT, dir, f), 'utf8')", "readFileSync(join(from, dir, f), 'utf8')"),
+        ("path: `${ROOT}/${dir}/", "path: `${root}/${dir}/"),
+        ("[...rows('thing'), ...yardRows('thing')]", f"[...rows('thing'), ...rows('thing/drink/spirit-bottle', CUISINE, '{NEW_ROOT}'), ...yardRows('thing')]"))],
+    ("packages/content/trade-dairying/src/__tests__/kitchen.test.ts", "expect(recipe('trade-cooking', id)", f"expect(recipe('{NEW}', `hearth/${{id}}`)"),
     # the two suites that seed a store from the shipped rows: cuisine's rows and recipes with the rest
     *[(t, a, b) for t in (FR, FM) for a, b in (
         ("function contentRows(): Row[] {\n  const rows: Row[] = [\n", "function contentRows(): Row[] {\n  const rows: Row[] = [\n    ...cuisineRows(),\n"),)],
@@ -457,6 +465,7 @@ class Rewriter:
             r = tree.rows[old]
             old_rel = r["file"].split("/content/", 2)[2][:-5]
             self.by_rel[(r["pack"], old_rel)] = (pack, rel_of(new, pack, r["doc"], self.roots)[:-5])
+        self.recipes = {(p, rel.rsplit("/", 1)[1]): (to[0], to[1].split("recipes/", 1)[1]) for (p, rel), to in self.by_rel.items() if rel.startswith("recipes/")}
         self.givers = {tree.rows[p]["pack"] for p in moves}
         self.old_dirs = set()
         for pack, rel in self.by_rel:
@@ -476,8 +485,19 @@ class Rewriter:
         """-> (new text, rewritten, [things only a person can fix])"""
         hits, hand = [], []
         out = []
+        # `${ROOT}/thing/x`, where the file itself says what ROOT is
+        roots = dict(re.findall(r"""^(?:export )?const ([A-Z][A-Z_]*) = ["'](/[a-z][\w/-]*)["'];""", text, re.M)) if f.endswith(".ts") else {}
         for n, line in enumerate(text.split("\n"), 1):
             spans = []
+            for m in re.finditer(r"\$\{([A-Z][A-Z_]*)\}(/[\w/-]*\w)(?![\w/$-])", line) if roots else ():
+                t = roots.get(m[1], "") + m[2]
+                if t in self.moves and self.moves[t][0] != t:
+                    spans.append((m.start(), m.end(), self.moves[t][0]))
+            # `recipe('trade-cooking', 'toasted-cheese')`: a pack and a recipe's word
+            for m in re.finditer(r"'(trade-[a-z]+)', '([a-z][a-z-]*)'", line) if ".test." in f else ():
+                to = self.recipes.get((m[1], m[2]))
+                if to:
+                    spans.append((m.start(), m.end(), f"'{to[0]}', '{to[1]}'"))
             for m in FILE_REF.finditer(line):
                 rel = re.sub(r"\.yaml$", "", m["rel"])
                 to = self.by_rel.get((m["pack"], rel))
