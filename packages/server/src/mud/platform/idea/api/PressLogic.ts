@@ -274,20 +274,21 @@ function requirePublishingPosition(
 
 /**
  * ⭐ Where the publishers of the Compact's executive are kept. The sign-in
- * screen is theirs alone (the inbox build, D15): any other publisher could
- * otherwise claim every player's door. A publisher is one by lying here, so
- * another joins as a row and no code.
+ * screen takes both: a row that lies here, and one that says `signInScreen`
+ * (the inbox build, D15). The place alone would let every ministry onto every
+ * player's door; the field alone would let anybody who can write a row.
  */
 const EXECUTIVE_PUBLISHERS = '/compact/executive/organization/';
 
-/** Is `publisher` one of the executive's? Asked at the post, at the edit and at the read. */
+/** Is `publisher` one of the executive's? */
 function isExecutives(publisher: string): boolean {
   return publisher.startsWith(EXECUTIVE_PUBLISHERS);
 }
 
-/** Refuse a headline or an alert put on the sign-in screen by any publisher but the executive's. */
-function requireExecutive(publisher: string, asked: { atSignIn: boolean; alert: boolean }): void {
-  if (isExecutives(publisher) || (!asked.atSignIn && !asked.alert)) return;
+/** Refuse a headline or an alert put on the sign-in screen by a publisher it is not for. Asked at the post and at the edit. */
+function requireSignInScreen(publisher: Stuff & Publisher, asked: { atSignIn: boolean; alert: boolean }): void {
+  if (!asked.atSignIn && !asked.alert) return;
+  if (publisher.isForSignInScreen() && isExecutives(publisher.getIdentityPath() ?? '')) return;
   throw new Refusal(asked.alert ? 'press-alert-executive' : 'press-sign-in-executive', {});
 }
 
@@ -325,7 +326,7 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
   // cannot publish through it by virtue of being the committee.
   requirePublishingPosition(publisher, req.publisher, 'publish');
   const onSignIn = { atSignIn: req.atSignIn === true, alert: req.kind === 'security' };
-  requireExecutive(publisher.getIdentityPath() ?? '', onSignIn);
+  requireSignInScreen(publisher, onSignIn);
 
   refuseIfModerated(`${req.headline}\n${req.body ?? ''}`);
   const body = await stampBody(req.body ?? '');
@@ -373,7 +374,7 @@ async function editImpl(
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
   requirePublishingPosition(publisher, existing.getOwner(), 'edit');
-  requireExecutive(publisher.getIdentityPath() ?? '', { atSignIn: patch.atSignIn === true, alert: patch.kind === 'security' });
+  requireSignInScreen(publisher, { atSignIn: patch.atSignIn === true, alert: patch.kind === 'security' });
   if (patch.headline !== undefined || patch.body !== undefined) {
     refuseIfModerated(`${patch.headline ?? ''}\n${patch.body ?? ''}`);
   }

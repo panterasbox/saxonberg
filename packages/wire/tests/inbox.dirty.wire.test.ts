@@ -1080,8 +1080,8 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await b.cmd(`house appoint me to editor at ${OUTSIDE}`));
     const plainly = await release(b, '"The works are open"', OUTSIDE);
     expect(plainly.id, plainly.text).not.toBe('');
-    const headline = "Only the Compact's executive can put a headline on the sign-in screen.";
-    const alert = "Only the Compact's executive can send a security alert.";
+    const headline = "Only the Prime Minister's office and the press office can put a headline on the sign-in screen.";
+    const alert = "Only the Prime Minister's office and the press office can send a security alert.";
     expect((await release(b, '"Look here" --at-sign-in', OUTSIDE)).text).toContain(headline);
     expect((await release(b, '"Look here" --kind security', OUTSIDE)).text).toContain(alert);
     // Nor by editing one that is out.

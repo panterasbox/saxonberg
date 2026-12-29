@@ -45,7 +45,7 @@ help: |
   number is refused — a duration names its unit.
 
   ⭐ Two forms reach every player as they sign in, and only the
-  Compact's executive may use them. `--at-sign-in` shows the headline
+  Prime Minister's office and the press office may use them. `--at-sign-in` shows the headline
   once to each of them. `--kind security` is an alert: it stays on
   each player's sign-in screen until they read it in their inbox.
   `press retract` takes either off the screen.
@@ -102,7 +102,7 @@ options:
   at-sign-in:
     type: boolean
     field: atSignIn
-    description: "Show the headline once to each player at sign-in (the Compact's executive only)"
+    description: "Show the headline once to each player at sign-in (the Prime Minister's office and the press office only)"
   expires:
     type: duration
     field: expires

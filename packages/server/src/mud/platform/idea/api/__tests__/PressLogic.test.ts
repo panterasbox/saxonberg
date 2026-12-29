@@ -109,6 +109,7 @@ function installPublisher(): void {
   org.realm = 'ooc';
   org.visibility = 'public';
   org.feedPath = FEED;
+  org.signInScreen = true;
   org.publishingPositions = [];
   org.positions = [
     { key: 'communications-director', label: 'speaking', wageRate: 0 },
@@ -281,7 +282,7 @@ describe('PressApi.publish (actor from context)', () => {
   });
 });
 
-describe('⭐ the sign-in screen is the executive’s (the inbox build, D4, D15)', () => {
+describe('⭐ the sign-in screen is two offices’ (the inbox build, D4, D15)', () => {
   const OUTSIDE = '/world/testbed/idea/gazette';
   const P1 = '/platform/agent/Avatar/p1';
   class Reader {}
@@ -328,6 +329,21 @@ describe('⭐ the sign-in screen is the executive’s (the inbox build, D4, D15)
     expect(up!.getSignInSinceMs()).toBe(9_000);
     at.mockReturnValue(20_000);
     expect((await publishAs(author, () => PressApi.edit(b.getReleaseId(), { headline: 'Old news, mended' })))!.getSignInSinceMs()).toBe(9_000);
+  });
+
+  it('⭐ neither half is enough: a ministry whose row does not say so, nor a row elsewhere that does', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), P1);
+    const TREASURY = '/compact/executive/organization/treasury';
+    const treasury = makeStuffAtPath(() => new OrganizationEntity(), TREASURY);
+    treasury.feedPath = `${TREASURY}/feed`;
+    treasury.positions = [{ key: 'clerk', label: 'keeping the books', wageRate: 0 }];
+    treasury.rosterSlots = [{ positionKey: 'clerk', assignee: P1, schedule: [] }];
+    StuffApi.findByTemplatePath<OrganizationEntity>(OUTSIDE)!.signInScreen = true;
+    for (const publisher of [TREASURY, OUTSIDE]) {
+      expect(await code(publishAs(author, () => PressApi.publish({ publisher, headline: 'Look', atSignIn: true })))).toBe('press-sign-in-executive');
+      expect(await code(publishAs(author, () => PressApi.publish({ publisher, headline: 'Look', kind: 'security' })))).toBe('press-alert-executive');
+    }
+    expect(store.size).toBe(0);
   });
 
   it('⭐ any other publisher is refused both, at the post and at the edit, and nothing is written', async () => {

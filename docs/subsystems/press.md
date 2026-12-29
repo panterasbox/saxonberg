@@ -317,12 +317,12 @@ Two forms of a release reach every player as they arrive
 - **`--kind security`** — an **alert**: on the screen at every sign-in until each
   person reads it by its number in their inbox. It cannot be turned down.
 
-⭐ **They are the Compact's executive's alone**: a publisher whose row lies under
-`/compact/executive/organization/` (the Office of the Prime Minister, the press
-office, and any other the executive keeps there), refused `press-sign-in-executive`
-or `press-alert-executive` to anybody else. A publisher is one by lying there, so
-another joins as a row. It is asked at the post, at the edit, and again at the read,
-so a release that slipped in by another door shows nobody anything.
+⭐ **They are the Office of the Prime Minister's and the press office's alone.** A
+publisher may use the screen when its row says `signInScreen: true` **and** lies under
+`/compact/executive/organization/`; anybody else, the Treasury and the Ministry of
+Trade included, is refused `press-sign-in-executive` or `press-alert-executive`. The
+place alone would admit every ministry, and the field alone anybody who can write a
+row. Both are asked at the post and at the edit; the read asks the place again.
 
 A release holds `signInSinceMs`: the real moment it was **put** on the screen,
 `0` when it is not there. One put there by `press edit` is therefore new to

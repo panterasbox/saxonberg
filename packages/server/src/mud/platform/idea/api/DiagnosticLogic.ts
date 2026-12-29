@@ -454,6 +454,8 @@ export class DiagnosticLogic extends ApiLogic {
     if (filter.severity) q.severity = filter.severity;
     if (filter.source) q.source = filter.source;
     if (filter.author) q.author = filter.author;
+    // A quoted reference is read aloud and typed: its case is not part of it.
+    if (filter.ref) q.ref = filter.ref.trim().toUpperCase();
     // `mine`: the spoof-safe "my content" lens — author resolved from the
     // context actor here, never the caller. A subject with no durable
     // templatePath matches nothing.

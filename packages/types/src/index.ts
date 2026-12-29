@@ -7234,6 +7234,8 @@ export interface RawConsoleLine {
 export interface DiagnosticListFilter {
   channels?: readonly string[];
   pathPrefix?: string;
+  /** The reference a person whose command broke was given (`7QF2`); case does not matter. */
+  ref?: string;
   severity?: DiagnosticSeverity;
   source?: DiagnosticSource;
   /** Restrict to rows whose `author` equals this explicit value. */

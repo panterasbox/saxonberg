@@ -25,6 +25,9 @@
  *     release is a `StoredDocument` at `<feedPath>/<id>`.
  *   - the masthead a reader sees on the front page is the organization's
  *     own `name` (`OrganizationMixin`); there is no second field for it.
+ *   - `signInScreen` — it may put a headline or a security alert on every
+ *     player's sign-in screen. Counts only for a publisher of the Compact's
+ *     executive (`PressLogic`): anybody may author an organization's row.
  *   - `publishingPositions` — which of the organization's positions may
  *     publish. **Empty means any position**, which is the small-shop case
  *     (everyone at a two-person paper writes), not a wildcard for
@@ -78,6 +81,8 @@ export interface Publisher {
   getFeedPath(): string;
   /** Which positions may publish; **empty = any position at all**. */
   getPublishingPositions(): readonly string[];
+  /** Does its row say it may use the sign-in screen? Not the whole answer: see `PressLogic`. */
+  isForSignInScreen(): boolean;
 }
 
 /** The persistent field slots this mixin declares — applier-facing. */
@@ -86,6 +91,7 @@ export interface PublisherFields {
   visibility: string;
   feedPath: string;
   publishingPositions: string[];
+  signInScreen: boolean;
 }
 
 /** Coerce a hydrated value into the realm vocabulary (default `ooc`). */
@@ -134,6 +140,7 @@ export function PublisherMixin<
       visibility: { persistent: true, authorable: true },
       feedPath: { persistent: true, authorable: true },
       publishingPositions: { persistent: true, authorable: true },
+      signInScreen: { persistent: true, authorable: true },
     };
 
     /** `ooc` | `world`; a release derives its realm from this. */
@@ -147,6 +154,9 @@ export function PublisherMixin<
 
     /** Position keys allowed to publish; empty = any position. */
     public publishingPositions: string[] = [];
+
+    /** May put a release on the sign-in screen; false unless its row says so. */
+    public signInScreen: boolean = false;
 
     public getLabel(): string {
       // The base constraint guarantees an Organization (see the factory's
@@ -175,6 +185,10 @@ export function PublisherMixin<
 
     public getPublishingPositions(): readonly string[] {
       return [...this.publishingPositions];
+    }
+
+    public isForSignInScreen(): boolean {
+      return this.signInScreen === true;
     }
   }
   return PublisherMixin;

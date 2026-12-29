@@ -42,6 +42,14 @@ the phone's list, feeds and the session log — set with one verb and told on on
 15. **A lapsed run says one line, present or not:** "The run for Dave lapsed; the escrow went back to them. No harm done."
 16. **A house split evenly, so nobody has control:** an unpaid wage is told to every owner tied for the largest share.
 
+**Ruled at review (2026-12-29):**
+
+17. **The sign-in screen is the Office of the Prime Minister's and the press office's**, no other ministry's. A row says
+    `signInScreen: true`, and it counts only under `/compact/executive/organization/`. Replaces D15's folder-only rule.
+18. **`errors` prints a broken command's reference and finds it** (`errors --ref 7QF2`), by the listing's own rule.
+19. **`lint:subcommand-words` rises 74 → 78** for `log`. **The privacy policy's paragraph stands. An app with nothing to
+    open keeps a quiet tile.**
+
 Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 

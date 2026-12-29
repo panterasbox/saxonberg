@@ -612,12 +612,12 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const wave = await say(iffy, ';wave');
     expectOk(wave.r);
     expect(wave.text, wave.text).toMatch(/You wave/);
-    const happily = await say(iffy, 'dance happily');
+    const happily = await say(iffy, ';dance happily');
     expectOk(happily.r);
     expect(happily.text, happily.text).toMatch(/You dance happily/);
 
     const refusedLines = [
-      'dance like nobody is watching',
+      ';dance like nobody is watching',
       'say can you hear me',
       `dm ${beaId} psst`,
       'emote waves wildly',

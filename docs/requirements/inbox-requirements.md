@@ -346,9 +346,9 @@ Everyone sees the headline once when they next sign in.
 (the shipped success line)
 A security alert: it stays on each player's sign-in screen until they read it.
 > press post … --as <the Gazette> --at-sign-in
-Only the Compact's executive can put a headline on the sign-in screen.
+Only the Prime Minister's office and the press office can put a headline on the sign-in screen.
 > press post … --as <the Gazette> --kind security
-Only the Compact's executive can send a security alert.
+Only the Prime Minister's office and the press office can send a security alert.
 ```
 
 Every other notice keeps the words it ships with.
@@ -386,8 +386,8 @@ channel. Notifications make no sound in the room; only an alarm rings, as now.
 ### Costs and who may
 
 - Free. An app's notification spends the battery use a message spends today.
-- `--at-sign-in` and `--kind security`: a publishing position with a publisher of the Compact's executive (today the
-  Office of the Prime Minister and the press office).
+- `--at-sign-in` and `--kind security`: a publishing position with the Office of the Prime Minister or the press office,
+  and nobody else, another ministry included (owner, 2026-12-29).
 - **An app** may notify only the people who have it installed. Uninstalling stops it and clears its entries. It cannot
   reach the inbox except by the player's own forwarding, and it cannot raise its own level.
 - The court holds `verdicts`; the legislature holds `floor-results`.

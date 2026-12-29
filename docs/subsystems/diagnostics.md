@@ -211,7 +211,9 @@ command broke: it is on the diagnostic (`ref`), after the sentence they read
 keeps its line and prints none, since the sentence has just said so. What went
 wrong is under that line only for somebody `errors` would show the row to
 (`DiagnosticApi.shownToReader`, the listing's own rule); to anybody else the
-reference is all there is, in the line and in the frame.
+reference is all there is, in the line and in the frame. `errors` prints the
+reference on its row, and `errors --ref 7QF2` finds the row a player quotes, by the
+same rule. The search has no index: the rows are few and expire by themselves.
 
 ### ⭐ A refused claim goes to the lying code's keeper (call-security pass)
 
@@ -260,7 +262,7 @@ reach a guarded `runRoot` uncaught — command-controller throws (via the
 `content/platform/cmd/system/errors.yaml` + `Errors{List,Raw,Clear}Controller` (category `system`,
 AuthorMixin-afforded, no validator; the per-op gates above).
 Subcommands: `list` (default) —
-`--channel` / `--severity` / `--source` / `--mine` / `--limit` filters and
+`--channel` / `--severity` / `--source` / `--mine` / `--ref` / `--limit` filters and
 a greedy `path` prefix arg; `raw` — the Prime Minister's console ring
 (`--grep`); `clear <path>`. Live tailing is the mudlog author-push plus
 the per-author `compile.subscribe` List setting on `AuthorMixin` (default
