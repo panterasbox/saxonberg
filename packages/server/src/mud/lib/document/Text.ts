@@ -135,6 +135,8 @@ export interface TextContentsEntry {
    * on the rest.
    */
   listed: string | null;
+  /** What a reader types after the text's name to open it. */
+  typed: string;
   title: string | null;
   depth: number;
   state: PartState;
@@ -424,6 +426,13 @@ export class Text {
     if (lineage.length === 0) return line === null ? '' : `${this.root.lineNoun ?? 'line'} ${line}`;
     const name = lineage.map((p, i) => (i > 0 && NUMERAL.test(p.id) ? p.id : this.wordFor(p))).join(' ');
     return line === null ? name : `${name}:${line}`;
+  }
+
+  /** What a reader types after its name to open a part, or a line of it: *the judges 7*, *the kings 14:1*, *II.4*. */
+  public typedFor(at: string, line: string | null = null): string {
+    if (line !== null && (at === '' || !/^\d+$/.test(line))) return line;
+    const part = at.replace(/[/-]/g, ' ');
+    return line === null ? part : `${part}:${line}`;
   }
 
   /** Every place that tells a situation, in the text's order. */
@@ -848,13 +857,13 @@ export class TextLayout {
       const { page } = this.turns[turn]!;
       const entry = { title: part.title, depth: part.depth, state: part.state, page, turn };
       const whole = this.text.labelOf(part.at);
-      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: whole, name: this.text.headingOf(part.at).at(-1)!, listed: whole });
+      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: whole, name: this.text.headingOf(part.at).at(-1)!, listed: whole, typed: this.text.typedFor(part.at) });
       else {
         const above = part.at.slice(0, part.at.length - part.id.length);
         const run = this.text.labelOf(above.replace(/\/$/, ''));
         for (let n = Number(part.id); n <= part.through; n++) {
           const word = part.noun === null ? String(n) : `${part.noun} ${n}`;
-          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}`, name: word, listed: n === Number(part.id) ? whole : null });
+          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}`, name: word, listed: n === Number(part.id) ? whole : null, typed: this.text.typedFor(`${above}${n}`) });
         }
       }
       part.parts.forEach(add);

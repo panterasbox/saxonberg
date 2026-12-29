@@ -114,9 +114,9 @@ describe('⭐ a page, in the approved words', () => {
     const at = { at: '', depth: 1, turn: 0 };
     const [out] = await type({ contents: true }, {
       kind: 'contents', title: 'The Constitution', pages: 12, here: '', copy: 'live', entries: [
-        { ...at, id: 'II', label: 'article II', name: 'article II', listed: 'article II', title: 'The Houses', state: 'written', page: 3 },
-        { ...at, id: '3', label: 'article III', name: 'article III', listed: 'article III', title: null, state: 'described', page: 5 },
-        { ...at, id: 'x', label: 'The Schedule', name: 'The Schedule', listed: 'The Schedule', title: 'The Schedule', state: 'missing', page: 12 },
+        { ...at, id: 'II', label: 'article II', name: 'article II', listed: 'article II', typed: 'II', title: 'The Houses', state: 'written', page: 3 },
+        { ...at, id: '3', label: 'article III', name: 'article III', listed: 'article III', typed: '3', title: null, state: 'described', page: 5 },
+        { ...at, id: 'x', label: 'The Schedule', name: 'The Schedule', listed: 'The Schedule', typed: 'x', title: 'The Schedule', state: 'missing', page: 12 },
       ],
     });
     expect(asked).toEqual({ contents: true });
@@ -184,11 +184,11 @@ describe('⭐ the page the card is sent', () => {
     const at = { turn: 0, page: 3 };
     const [said] = await type({ contents: true }, {
       kind: 'contents', title: 'The Book of Jeruel', pages: 1180, here: 'the-kings/14', copy: { printedAtS: 0 }, entries: [
-        { ...at, at: 'the-kings', id: 'the-kings', label: 'The Kings', name: 'The Kings', listed: 'The Kings', title: 'The Kings', depth: 1, state: 'written' },
-        { ...at, at: 'the-kings/14', id: '14', label: 'The Kings, chapter 14', name: 'chapter 14', listed: 'The Kings, chapter 14', title: null, depth: 2, state: 'written' },
-        { ...at, at: 'the-kings/15', id: '15', label: 'The Kings, chapter 15', name: 'chapter 15', listed: 'The Kings, chapter 15', title: null, depth: 2, state: 'missing' },
-        { ...at, at: 'the-kings/17', id: '17', label: 'The Kings, chapter 17', name: 'chapter 17', listed: 'The Kings, chapters 17 to 18', title: null, depth: 2, state: 'described', page: 124 },
-        { ...at, at: 'the-kings/18', id: '18', label: 'The Kings, chapter 18', name: 'chapter 18', listed: null, title: null, depth: 2, state: 'described', page: 124 },
+        { ...at, at: 'the-kings', id: 'the-kings', label: 'The Kings', name: 'The Kings', listed: 'The Kings', typed: 'the kings', title: 'The Kings', depth: 1, state: 'written' },
+        { ...at, at: 'the-kings/14', id: '14', label: 'The Kings, chapter 14', name: 'chapter 14', listed: 'The Kings, chapter 14', typed: 'the kings 14', title: null, depth: 2, state: 'written' },
+        { ...at, at: 'the-kings/15', id: '15', label: 'The Kings, chapter 15', name: 'chapter 15', listed: 'The Kings, chapter 15', typed: 'the kings 15', title: null, depth: 2, state: 'missing' },
+        { ...at, at: 'the-kings/17', id: '17', label: 'The Kings, chapter 17', name: 'chapter 17', listed: 'The Kings, chapters 17 to 18', typed: 'the kings 17', title: null, depth: 2, state: 'described', page: 124 },
+        { ...at, at: 'the-kings/18', id: '18', label: 'The Kings, chapter 18', name: 'chapter 18', listed: null, typed: 'the kings 18', title: null, depth: 2, state: 'described', page: 124 },
       ],
     });
     // ⭐ A described run is one line of the list, and every number of it a row of the page.

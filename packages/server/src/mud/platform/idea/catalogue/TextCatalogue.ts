@@ -229,9 +229,14 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
    * is told from another.
    */
   public async publishedLayout(path: string): Promise<TextLayout | null> {
+    return (await this.publishedText(path)) === null ? null : this.layoutOf(path);
+  }
+
+  /** The same text's head alone — what is in it and what it tells — which reads none of its parts. */
+  public async publishedText(path: string): Promise<Text | null> {
     if (!(await this.isPublished(path))) return null;
     const text = await this.open(path);
-    return text !== null && (await this.showsWhatItPresents(text)) ? this.layoutOf(path) : null;
+    return text !== null && (await this.showsWhatItPresents(text)) ? text : null;
   }
 
   /** Whether anybody may find what is at `path`: its land is published, and its readers are everyone. */

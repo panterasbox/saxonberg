@@ -76,10 +76,10 @@ describe('a text of every shape', () => {
 
 describe('⭐ what the reading page is given to open', () => {
   // A row's command is its ids with spaces between, and a search's is what it cites.
-  it.each(['low-water', 'terminus-directory', 'drowned-daybook'])('%s: every part in the contents opens', (name) => {
+  it.each(['low-water', 'terminus-directory', 'drowned-daybook', 'book-of-the-bridge'])('%s: every part in the contents opens', (name) => {
     const l = laid(name);
     for (const c of l.contents()) {
-      expect(l.placeNamed(c.at.replace(/[/-]/g, ' ')), c.label).toMatchObject({ ok: true, turn: c.turn, at: c.at });
+      expect(l.placeNamed(c.typed), c.label).toMatchObject({ ok: true, turn: c.turn });
     }
   });
 

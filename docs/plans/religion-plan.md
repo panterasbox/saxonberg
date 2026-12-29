@@ -774,9 +774,52 @@ screenshots at a wide window, a laptop and a phone, judged in writing, fixed, re
 and who is involved on each. Before the move: record every paid trope's digest; after: `lint:tropes` rule 4 shows all
 seven pins unchanged. *Acceptance:* `lint:tropes`, `lint:untitled`, `lint:folders`; step 22. *Commit:* two.
 
+> ✅ **W5 done (2026-12-28), both halves**, without food-and-drink. The `situation` kind, `Situation`, `SituationCatalogue`, rules 5 and 6
+> of `lint:tropes` (which reads documents as the installer does now, so a nested one is seen, and is tested), 19 situations and 32 tropes
+> filed, 9 of them manners, the pen, `grep` over documents, *The Slight*'s line. The seven paid tropes read the digests they read before,
+> and so do the other 25 (recorded before the move and compared after).
+> **Decided:**
+> - *The organization is `/compact/executive/organization/tropes`, "the kit of tropes", with one seat, `keeper`* (D19 left the name open;
+>   ⚑ both words are perceived, by `house appoint`: **for the owner**). It is the platform's and not the roster pack's: under `/morality` a
+>   keeper could rewrite who appoints them. It extends a new abstract kind, `/platform/idea/kind/office-led`, which the Office and
+>   `office-appointed` now extend too. ⭐ **W8's organization for Jeruelism extends it and states a name and a seat.**
+> - *A situation in a home or a studio is never kept by the catalogue*, so it can never be the one a word finds.
+> - *`manners` and its path are on `Trope`*; the matcher's failure note named a path made from pieces, which the move would have made a lie.
+> - *`grep` shows what a document says as text, never as markup*, and refuses a private branch outright, as `ls` and `cat` do.
+> - *The filing is checked*: a situation is under one of its two acts, and a trope in its situation's folder.
+>
+> ⛔ **What the merge with food-and-drink must add** (rule 5 is red until it does): move `the-host` from `tropes/table/` to
+> `give-or-withhold/tropes/the-gift/the-host.yaml`; add its ending to `give-or-withhold/situations/the-gift.yaml` after
+> *You give when it is short.*, as `- name: You feed somebody who needed it.` / `trope: the-host`; put `manners: true` on `breaking-bread`,
+> `the-cooks-thanks` and `the-empty-chair` where that build has them; and let that build's move of `the-bad-meal` into `tropes/table/` stand
+> with the `manners: true` this one put on it. Its `roster.test.ts` keeps this branch's `read` (the shared pack reader), and the counts are 36
+> tropes, 12 of them manners.
+> **Open:** ⛔ `lint:boundary-roles` is **red, 54 over 53**: `SituationCatalogue` is `commons` as every document family's catalogue is.
+> Caller audit: `BooksApp.referencesTo` (the `chronicle` verb, any player's, inside any circle), and W7's wiki component. It holds what a
+> pack ships and anybody may read; a copy of *The Promise* to a parcel would be absurd.
+> **Deploy:** content reset (paths moved, a new title claim).
+
 **W6 — the chronicle's references.** D17. `BooksApp.referencesTo`, `ChronicleController`. A testbed text that tells
 *The Promise* proves it before Jeruel exists. *Acceptance:* steps 16–19, 21, 24; a unit test that a subject's app is
 never called and that a quieted or dropped book yields nothing. *Commit:* `feat(chronicle): references`.
+
+> ✅ **W6 done (2026-12-28).** `BooksApp.referencesTo`, `ChronicleController`, and two testbed faiths: *The Book of the Bridge* ships, and
+> *The Sayings of the Ferry* is published by the drive's author. The reader's own app is asked, whoever's chronicle it is; nothing is stored.
+> **Decided:**
+> - *Cited in the transcript's words*: the part without its article (*Judges 7*), and the short name before it when more than one BOOK tells
+>   that line; two chapters of one book are two places, each alone. A book that is one piece is cited by its name.
+> - ⛔ *A book in a language you cannot read is cited by its page*, in the line and in the command its link types: a part's name is a word of it.
+> - *Only a head is read for it* (`TextCatalogue.publishedText`), so a chronicle costs one small read to a kept book and none of its chapters.
+> - *A dead phone still points*: the reference is what you keep, and following it is what the app then refuses.
+> - *What a reader types to open a place* is `Text.typedFor`, one rule, which the reading page's contents use too.
+> **Two repairs beside it.** A typed contents list gives a described run one line (*The Kings, chapters 17 to 18 · page 124*; the page's own grid is as
+> it was). And ⭐ **W4 was right about translations**: `--next --in` turned the ORIGINAL's page and showed what stood beside it, so where one original
+> page is three of the translation's two were never shown, and where it is a third of one the same page came back three times (a test did
+> both). The app turns the translation's own pages now and the copy goes with them; it remembers which until the world restarts.
+> **Drives.** Steps 15 (every line of the *Count*'s translation, once each, by turning), 16, 17, 18, 19, 21, 22, 24 and 25.
+> **For W7:** *where it is told* is `TextCatalogue`'s to add (a card read on `tells`). `Situation` has every fact the component needs; an ending's
+> trope row is found by key. **For W8:** steps 16 to 19 are typed at the testbed's faith; the marker over the suite says so. Jeruel's head needs
+> `short: Jeruel`, and each part document's `tells:` belongs on the head's entry for it.
 
 **W7 — the wiki.** **W7a:** the `situation` component (what happens open; endings, what the game sees and pays —
 read from the ending's trope row and `StandingApi`'s published terms — where it is told, and the file's path, each

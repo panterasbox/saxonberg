@@ -9,12 +9,16 @@
 
 import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';
 import {
+  APPROACH,
   EXITS,
   LIBRARY,
+  NOTEBOOK,
+  PLAZA,
   Session,
   declareFile,
   dress,
   forceDocument,
+  fundedAccount,
   hand,
   plain,
   restartWorld,
@@ -24,11 +28,12 @@ import {
 
 declareFile({
   file: 'religion.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
+  packs: ['platform', 'test-fixtures', 'morality-commons', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
   dirtyReason:
     'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
     'published tide tables; carries off and tears the testbed ' +
-    'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, and restarts the world',
+    'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, posts jobs on the testbed\'s board, publishes a faith in the testbed, fills and empties the seat over the kit of tropes and two in ' +
+    'the Office of the Prime Minister, edits a situation and puts it back, and restarts the world',
 });
 
 const URL_ = (): string => process.env.WIRE_SERVER_URL!;
@@ -504,6 +509,13 @@ suite('the phone (W3)', () => {
     expect(await say(kay, 'read count 7 --in trade --phone')).toContain(LINE_7);
     // From the paper copy, and for somebody who cannot read the original.
     expect(await say(ben, 'read count 7 --in trade')).toContain(LINE_7);
+    // ⭐ Turned there, it is the translation's own pages that turn, and each line of it comes once.
+    const lines = (said: string): number[] => [...said.matchAll(/(?<=^|\D )(\d+) (?=[A-Z])/g)].map((m) => Number(m[1]));
+    const read = lines((await say(ben, 'read count 1 --in trade')).replace(/^.*? of \d+ /, ''));
+    for (let turned = await say(ben, 'read count --next --in trade'); !/That is the last page\./.test(turned); turned = await say(ben, 'read count --next --in trade')) {
+      read.push(...lines(turned.replace(/^.*? of \d+ /, '')));
+    }
+    expect(read).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
     expect(await say(ben, 'read novel --in hold')).toBe('Nobody has put Low Water into the hold tongue.');
     expect(await say(ben, 'read count --in elvish')).toMatch(/^There's no language called "elvish"\. Languages: /);
     // It was opened, not kept.
@@ -575,17 +587,217 @@ suite('a text of your own (W3)', () => {
   }, 60_000);
 });
 
+/** The links in what a line said, as they were sent: each one's words, and the command it types. */
+async function links(s: Session, line: string): Promise<Array<{ says: string; types: string }>> {
+  await say(s, line);
+  const said = s.allFrames().map((f) => f.body).join('\n');
+  return [...said.matchAll(/<link href="mudcmd:([^"]*)">(.*?)<\/link>/g)].map((m) => ({ says: flat(m[2]!), types: decodeURIComponent(m[1]!) }));
+}
+
+const idOf = async (s: Session): Promise<string> => `#${String((await s.query('me', { fields: ['displayName'] }))[0]!.stuffId)}`;
+
+/**
+ * ⚠ W8: steps 16 to 19 keep Jeruel in the requirements, and the old line reads
+ * *Judges 7*. Until its pack ships they keep the testbed's small faith (*The Book
+ * of the Bridge*, whose *Tolls 2* tells *The Promise*); W8 types them again.
+ */
 suite('the chronicle (W6)', () => {
-  it.todo('16. gives their word on a job and breaks it: the chronicle line has no reference');
-  it.todo('17. keeps Jeruel: the old line now reads Judges 7, and its link opens the chapter');
-  it.todo('18. quiets it, and the reference goes; turns it back on');
-  it.todo('19. a second player who keeps nothing reads that chronicle: no reference');
-  it.todo('21. an author publishes a second small faith that tells The Promise: the line carries both references');
-  it.todo('24. writes and publishes a short text that tells The Promise, in a place they hold: their own line cites it, and as a draft no second player finds it');
+  const BROKE = /gave their word to .*?, and broke it\./;
+  let mara: Session;
+  let ben: Session;
+  let boss: Session;
+  const handles = { mara: uniqueHandle('rel-mara'), ben: uniqueHandle('rel-ben6'), boss: uniqueHandle('rel-boss') };
+  /** The one line of her chronicle that tells it, as `reader` is shown it. */
+  const lineFor = async (reader: Session, whose = ''): Promise<string> => {
+    const said = await say(reader, `chronicle ${whose}`.trim());
+    const from = said.search(BROKE);
+    expect(from, said).toBeGreaterThan(-1);
+    return said.slice(from).replace(BROKE, '').trim();
+  };
+  beforeAll(async () => {
+    await fundedAccount(handles.boss, 100, 'religion drive: the board');
+    boss = await Session.open(handles.boss, { startLocation: PLAZA });
+    mara = await Session.open(handles.mara, { startLocation: PLAZA });
+    ben = await Session.open(handles.ben, { startLocation: PLAZA });
+  }, 420_000);
+  afterAll(() => {
+    for (const s of [mara, ben, boss]) s?.close();
+  });
+
+  it('16. gives their word on a job and breaks it: the chronicle line has no reference', async () => {
+    const parcel = await hand(boss, NOTEBOOK);
+    const onBoard = async (): Promise<string[]> => [...(await boss.prose('job')).matchAll(/\[(\d+)\]/g)].map((m) => m[1]!);
+    const before = await onBoard();
+    expect((await boss.cmd(`job post deliver #${parcel} to ${APPROACH} for 10`)).status).toBe('ok');
+    const job = (await onBoard()).find((id) => !before.includes(id));
+    expect(job, 'the new job').toBeDefined();
+    expect((await boss.cmd(`drop #${parcel}`)).status).toBe('ok');
+    expect((await mara.cmd(`job claim ${job}`)).status).toBe('ok');
+    expect((await mara.cmd(`job abandon ${job}`)).status).toBe('ok');
+    // The matcher reads off the act's path.
+    for (let i = 0; i < 20 && !BROKE.test(await say(mara, 'chronicle')); i++) await mara.listen(500).catch(() => '');
+    expect(await lineFor(mara)).toBe('');
+    expect(await links(mara, 'chronicle')).toEqual([]);
+  }, 180_000);
+
+  it('17. keeps a book that tells it: the old line now cites the chapter, and its link opens the chapter', async () => {
+    expect(await say(mara, 'books keep bridge')).toBe('The Book of the Bridge is on your phone.');
+    expect(await lineFor(mara)).toBe('· Tolls 2');
+    const [link, ...more] = await links(mara, 'chronicle');
+    expect(more).toEqual([]);
+    expect(link).toEqual({ says: 'Tolls 2', types: 'read bridge the tolls 2 --phone' });
+    expect(await say(mara, link!.types)).toMatch(/^The Book of the Bridge · The Tolls, chapter 2 · page \d+ of \d+ 1 A carter named Obed had no coin/);
+    // A run somebody has only described is one line of a typed list.
+    expect(await say(mara, 'read bridge --contents')).toMatch(/The Stones, chapter 1 · page 1 The Stones, chapters 2 to 9 · page 2 The Tolls · page 6 /);
+  }, 120_000);
+
+  it('18. quiets it, and the reference goes; turns it back on', async () => {
+    expect(await say(mara, 'books quiet bridge')).toBe("Your chronicle won't point to the Book of the Bridge.");
+    expect(await lineFor(mara)).toBe('');
+    expect(await say(mara, 'books quiet bridge --off')).toBe('Your chronicle points to the Book of the Bridge again.');
+    expect(await lineFor(mara)).toBe('· Tolls 2');
+  }, 60_000);
+
+  it('19. a second player who keeps nothing reads that chronicle: no reference, and nothing says there might be one', async () => {
+    expect((await mara.cmd('privacy history public')).status).toBe('ok');
+    const her = await idOf(mara);
+    expect(await lineFor(ben, her)).toBe('');
+    expect(await links(ben, `chronicle ${her}`)).toEqual([]);
+    expect(JSON.stringify([ben.allFrames(), ben.allEnvelopes()])).not.toMatch(/Bridge|Tolls/);
+    // ⭐ With a book of his own, her line points into his.
+    expect(await say(ben, 'books keep bridge')).toBe('The Book of the Bridge is on your phone.');
+    expect(await lineFor(ben, her)).toBe('· Tolls 2');
+    expect(await say(ben, 'books drop bridge')).toMatch(/^You take /);
+  }, 60_000);
+
+  it('21. an author publishes a second small faith that tells The Promise: the line carries both references', async () => {
+    const author = await Session.open(uniqueHandle('rel-author'), { startLocation: PLAZA, committees: ['/world/testbed'] });
+    try {
+      const saved = await save(author, '/world/testbed/texts/ferry-sayings', {
+        title: 'The Sayings of the Ferry', short: 'The Ferry', genre: 'scripture', keywords: ['ferry'], divisions: ['line'], tells: ['the-promise'],
+        lines: ['The river does not wait for you either.', 'Pay on the far side.', { text: 'A man who says Thursday has told you which day he will be sorry.', tells: 'the-promise' }],
+      });
+      expect(saved.status, saved.text).toBe(200);
+    } finally {
+      author.close();
+    }
+    expect(await say(mara, 'books keep ferry')).toBe('The Sayings of the Ferry is on your phone.');
+    expect(await lineFor(mara)).toBe('· the Bridge, Tolls 2 · the Ferry, line 3');
+    const both = await links(mara, 'chronicle');
+    expect(both.map((l) => l.types)).toEqual(['read bridge the tolls 2 --phone', 'read ferry 3 --phone']);
+    expect(await say(mara, both[1]!.types)).toMatch(/^The Sayings of the Ferry · page 1 of 1 .*3 A man who says Thursday/);
+  }, 180_000);
+
+  it('24. writes and publishes a short text that tells The Promise, in a place they hold: their own line cites it, and as a draft no second player finds it', async () => {
+    const texts = `/home/${mara.playerId}/texts`;
+    // A word of this run's own: a kept world may hold an earlier one's.
+    const word = `thursday${Date.now() % 1_000_000}`;
+    const own = await save(mara, `${texts}/${word}`, { title: 'What I Said on Thursday', keywords: [word], divisions: ['line'], tells: ['the-promise'], lines: ['I meant it.', { text: 'I did mean it.', tells: 'the-promise' }] });
+    expect(own.status, own.text).toBe(200);
+    // ⛔ A draft: by its title, by its path, in a listing, in a search of the land, and in the CMS.
+    expect(await say(ben, `books find ${word}`)).toBe(`Nothing published matches "${word}".`);
+    expect(await say(ben, `cat ${texts}/${word}`)).toMatch(/not public/);
+    expect(await say(ben, 'ls -R /home')).not.toContain(word);
+    expect(await say(ben, 'grep -r "I did mean it" /home')).not.toContain(word);
+    expect(await say(mara, `grep -r "I did mean it" ${texts}`)).toContain(`${texts}/${word}:`);
+    expect(await say(ben, `grep -r "I did mean it" ${texts}`)).not.toContain(`${word}:`);
+    expect((await cms(ben, 'search', { q: word })).text).not.toContain(texts);
+    expect((await mara.cmd(`title readers ${texts} public`)).status).toBe('ok');
+    expect(await say(mara, `books keep ${word}`)).toBe('What I Said on Thursday is on your phone.');
+    expect(await lineFor(mara)).toMatch(/ · What I Said on Thursday, line 2$/);
+    const mine = (await links(mara, 'chronicle')).at(-1)!;
+    expect(await say(mara, mine.types)).toMatch(/^What I Said on Thursday · page 1 of 1 1 I meant it\. 2 I did mean it\.$/);
+    // One that names a story nobody ships reads as any other, and points to nothing.
+    const odd = await save(mara, `${texts}/oddment`, { title: 'An Oddment', keywords: [`odd${word}`], tells: ['no-such-story'], lines: ['Nobody asked.'] });
+    expect(odd.status, odd.text).toBe(200);
+    expect(await say(mara, `books keep odd${word}`)).toBe('An Oddment is on your phone.');
+    expect(await say(mara, `read odd${word}`)).toBe('An Oddment · page 1 of 1 Nobody asked.');
+    expect(await links(mara, 'chronicle')).toHaveLength(3);
+  }, 180_000);
+
+  it('⛔ nothing she was sent names a trope', async () => {
+    await say(mara, 'chronicle');
+    expect(JSON.stringify([mara.allFrames(), mara.allEnvelopes()])).not.toMatch(/the-promise|broken-promise|trope|The Promise/i);
+  }, 60_000);
 });
 
 suite('the kit and the wiki (W5, W7)', () => {
-  it.todo('22. browses the kit in the CMS, then finds The Promise with grep from each of its two acts, and a situation the game cannot see');
+  const PROMISE = '/morality/keep-or-break/situations/the-promise';
+
+  it('22. browses the kit in the CMS, then finds The Promise with grep from each of its two acts, and a situation the game cannot see', async () => {
+    const ana = await Session.open(uniqueHandle('rel-kit'), { startLocation: LIBRARY });
+    try {
+      const found = await cms(ana, 'search', { q: 'the-promise' });
+      expect(found.text).toContain(PROMISE);
+      const row = await cms(ana, 'read', { backend: 'document', path: PROMISE });
+      expect(row.status, row.text).toBe(200);
+      expect(row.text).toContain('Somebody gives their word, someone else relies on it');
+      for (const act of ['keep or break', 'stand by or desert']) {
+        expect(await say(ana, `grep -r "${act}" /morality`), act).toContain(`${PROMISE}:`);
+      }
+      expect(await say(ana, 'grep -r "somebody who is relying" /morality')).toContain(`${PROMISE}:`);
+      // One no game could see: Somebody Will Have Gone.
+      const unseen = await say(ana, 'grep -r "being handled" /morality');
+      expect(unseen).toContain('/morality/stand-by-or-desert/situations/somebody-will-have-gone:');
+      expect(await say(ana, 'cat /morality/stand-by-or-desert/situations/somebody-will-have-gone')).not.toMatch(/trope:|"trope"/);
+      // Nobody has the pen by default.
+      const theirs = await save(ana, PROMISE, { name: 'Mine' });
+      expect(theirs.status, theirs.text).toBe(403);
+    } finally {
+      ana.close();
+    }
+  }, 180_000);
+
   it.todo('23. opens The Promise in the wiki with spoilers off, sees them folded, opens one, turns spoilers on; on the public web they are left out');
-  it.todo('25. the Prime Minister hands the kit on, the new holder edits a situation, and it is taken back');
+
+  // ⚠ G1: one act or one situation alone comes later; what ships hands on the whole kit.
+  it('25. the Prime Minister hands the kit on, the new holder edits a situation, and it is taken back; the two who speak for the office never had it', async () => {
+    const KIT = '/compact/executive/organization/tropes';
+    const OFFICE = '/compact/executive/organization/prime-minister';
+    const open = (who: string): Promise<Session> => Session.open(uniqueHandle(`rel-${who}`), { startLocation: LIBRARY });
+    const [ana, ben, kay] = [await open('keeper'), await open('comms'), await open('press')];
+    const pm = await Session.open(uniqueHandle('rel-pm'), { startLocation: LIBRARY, offices: ['prime-minister'] });
+    const stored = JSON.parse((await cms(pm, 'read', { backend: 'document', path: PROMISE })).text) as { body: string };
+    const kit = JSON.parse(stored.body) as { heard: string[] };
+    const edited = { ...kit, heard: [...kit.heard, 'Horatius, who said he would hold the bridge'] };
+    try {
+      expect(await say(pm, `house appoint ${await idOf(ben)} to communications-director at ${OFFICE}`)).toMatch(/ is now communications-director at the Office of the Prime Minister\./);
+      expect(await say(pm, `house appoint ${await idOf(kay)} to press-secretary at ${OFFICE}`)).toMatch(/ is now press-secretary at the Office of the Prime Minister\./);
+      const refused = async (s: Session, who: string, path = PROMISE, data: Record<string, unknown> = edited): Promise<void> => {
+        const tried = await save(s, path, data);
+        expect(tried.status, `${who}: ${tried.text}`).toBe(403);
+      };
+      await refused(ana, 'nobody yet');
+      // ⛔ Nobody puts themselves in the seat, by the door every other job has.
+      await say(ana, `job apply for keeper at ${KIT}`);
+      await refused(ana, 'somebody who asked for the job');
+      await refused(ben, 'the Communications Director');
+      await refused(kay, 'the Press Secretary');
+
+      expect(await say(pm, `house appoint ${await idOf(ana)} to keeper at ${KIT}`)).toMatch(/ is now keeper at the kit of tropes\./);
+      const wrote = await save(ana, PROMISE, edited);
+      expect(wrote.status, wrote.text).toBe(200);
+      expect(await say(ana, 'grep -r Horatius /morality')).toContain(`${PROMISE}:`);
+      const courtesy = JSON.parse((await cms(ana, 'read', { backend: 'document', path: '/morality/tropes/the-courtesy' })).text) as { body: string };
+      const trope = await save(ana, '/morality/tropes/the-courtesy', JSON.parse(courtesy.body) as Record<string, unknown>);
+      expect(trope.status, trope.text).toBe(200);
+      // One that does not read is refused by name, and the pen reaches nothing else.
+      const bad = await save(ana, PROMISE, { ...kit, acts: ['keep or break'] });
+      expect(bad.status).toBe(400);
+      expect(bad.text).toMatch(/the two it pulls between/);
+      await refused(ben, 'the Communications Director, while somebody keeps it');
+
+      expect(await say(pm, `house dismiss ${await idOf(ana)} at ${KIT}`)).toMatch(/ is off the books/);
+      await refused(ana, 'dismissed', PROMISE, kit);
+      await refused(ana, 'dismissed, a trope', '/morality/tropes/the-courtesy', JSON.parse(courtesy.body) as Record<string, unknown>);
+      // ⭐ The office itself writes, whoever is or is not in the seat.
+      const back = await save(pm, PROMISE, kit);
+      expect(back.status, back.text).toBe(200);
+    } finally {
+      for (const s of [ben, kay]) await pm.cmd(`house dismiss ${await idOf(s)} at ${OFFICE}`).catch(() => undefined);
+      for (const s of [ana, ben, kay, pm]) s.close();
+      // The seat goes back to whom the law gives it.
+      (await Session.open(uniqueHandle('rel-vacate'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
+    }
+  }, 300_000);
 });

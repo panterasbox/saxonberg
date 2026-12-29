@@ -20,6 +20,7 @@
 
 import App from './App';
 import TextCatalogue from './catalogue/TextCatalogue';
+import SituationCatalogue from './catalogue/SituationCatalogue';
 import type { CommandContributions } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -37,6 +38,9 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 
 /** What serves the texts. */
 const TEXT_CATALOGUE = '/platform/idea/catalogue/TextCatalogue';
+
+/** What serves the situations a text says it tells. */
+const SITUATION_CATALOGUE = '/platform/idea/catalogue/SituationCatalogue';
 
 /** One text kept, as it is written down. */
 export interface KeptText {
@@ -58,6 +62,14 @@ export interface KeptAs {
   place: string | null;
   /** Nobody publishes it any more. */
   gone: boolean;
+}
+
+/** Where one of their books tells a story something they read of is an ending of. */
+export interface TextReference {
+  /** How it is cited: *Judges 7*, or *Jeruel, Judges 7* among several books. */
+  label: string;
+  /** What they type to open it there, on their phone. */
+  open: string;
 }
 
 /** Why some words will not do for a text on the list. */
@@ -162,6 +174,61 @@ export default class BooksApp extends App {
     if (!mine.ok) return mine;
     this.change(mine.kept.text, { quiet: !on });
     return { ok: true, title: mine.kept.title };
+  }
+
+  // ---------- what they tell ----------
+
+  /**
+   * ⭐ Where the books on it tell the story each of `tropes` (by key) is one
+   * ending of, in the order they are kept; a trope none of them tells is absent.
+   * Asked of the READER's books, whoever the story happened to. A quieted book
+   * points to nothing, and neither does one nobody publishes any more.
+   *
+   * ⛔ Nothing in an answer names a trope: it is a place in a book.
+   */
+  @CallSecurity(ItsReader)
+  async referencesTo(tropes: ReadonlySet<string>): Promise<ReadonlyMap<string, readonly TextReference[]>> {
+    const told = new Map<string, Array<{ text: string; book: string; place: string; open: string }>>();
+    if (tropes.size === 0) return new Map();
+    const situations = StuffApi.singletonSync(SITUATION_CATALOGUE, () => new SituationCatalogue());
+    for (const kept of this.keptTexts) {
+      const text = kept.quiet ? null : await this.texts().publishedText(kept.text);
+      for (const { situation, at, line } of text?.tellsAt() ?? []) {
+        const endings = (await situations.byWord(situation)).flatMap(({ value }) => value.endings);
+        const seen = endings.flatMap((e) => (e.trope !== null && tropes.has(e.trope) ? [e.trope] : []));
+        if (seen.length === 0) continue;
+        const { cite, typed } = await this.cited(text!, at, line);
+        const open = `read ${this.wordFor(kept)}${typed === '' ? '' : ` ${typed}`} --phone`;
+        for (const trope of seen) told.set(trope, [...(told.get(trope) ?? []), { text: kept.text, book: GrammarApi.midSentence(text!.short), place: cite, open }]);
+      }
+    }
+    return new Map([...told].map(([trope, places]) => {
+      const alone = places.every((p) => p.text === places[0]!.text);
+      const label = ({ book, place }: { book: string; place: string }): string => (place === '' ? book : alone ? place : `${book}, ${place}`);
+      return [trope, places.map((p) => ({ label: label(p), open: p.open }))];
+    }));
+  }
+
+  /** How a place in a text is cited, and what is typed to open it. ⛔ In a language they cannot read, a part's name is a word of it. */
+  private async cited(text: Text, at: string, line: string | null): Promise<{ cite: string; typed: string }> {
+    const languages = CultureApi.languages();
+    if ((await languages.closedTo(this.getHost()!, text.language ?? '')) === null) {
+      return { cite: GrammarApi.withoutArticle(text.citeOf(at, line)), typed: text.typedFor(at, line) };
+    }
+    const layout = await this.texts().publishedLayout(text.path);
+    const page = layout === null ? '' : layout.placeSaid(layout.openAt(at, line), true);
+    return { cite: page, typed: page };
+  }
+
+  /** The first word a kept text answers to and no other of them does, or its title whole. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  private wordFor(kept: KeptText): string {
+    const all = this.keptTexts.map((k) => ({ value: k, keywords: k.keywords, title: k.title }));
+    const own = kept.keywords.find((word) => {
+      const named = GrammarApi.nameAmong(word, all);
+      return !/\s/.test(word) && named.kind === 'one' && named.one.text === kept.text;
+    });
+    return own ?? `"${kept.title}"`;
   }
 
   // ---------- reading ----------

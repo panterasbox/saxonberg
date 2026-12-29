@@ -10,6 +10,7 @@ import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BooksApp from '../BooksApp';
 import TextCatalogue from '../catalogue/TextCatalogue';
+import SituationCatalogue from '../catalogue/SituationCatalogue';
 import TemplateApplier from '../TemplateApplier';
 import AccessRegistry from '../registry/AccessRegistry';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
@@ -47,9 +48,9 @@ let ana: Person;
 let ben: Person;
 let books: BooksApp;
 
-function put(path: string, data: Record<string, unknown>): void {
+function put(path: string, data: Record<string, unknown>, kind = 'text'): void {
   docs = docs.filter((d) => d.path !== path);
-  docs.push({ _id: path, path, kind: 'text', owner: '', data, keys: DocumentApi.kinds().byName('text')!.cardOf(path, data) });
+  docs.push({ _id: path, path, kind, owner: '', data, keys: DocumentApi.kinds().byName(kind)!.cardOf(path, data) });
   texts.forget([path]);
 }
 function drop(path: string): void {
@@ -130,6 +131,7 @@ describe('⛔ nobody but the person it is on learns what is kept', () => {
     ['copyNamed', (app) => app.copyNamed('jeruel')],
     ['translated', (app) => app.translated('T', null, CultureApi.languages().need(TRADE))],
     ['translatedOn', (app) => app.translatedOn({ readFor: () => Promise.reject(new Error('read')) }, CultureApi.languages().need(TRADE), 'next')],
+    ['referencesTo', (app) => app.referencesTo(new Set(['the-broken-promise']))],
     ['readKept', (app) => app.readKept({ text: JERUEL, title: 'T', keywords: [], at: null, quiet: false })],
     ['its list, read as a field', (app) => app.keptTexts],
     ['its list, written', (app) => app.setKeptTexts([])],
@@ -329,6 +331,79 @@ describe('⭐ a language', () => {
   });
 });
 
+describe('⭐ where her books tell it', () => {
+  const BROKEN = 'the-broken-promise';
+  const promise = (tropes: string[]): Record<string, unknown> => ({
+    name: 'The Promise', happens: 'x', acts: ['keep or break', 'stand by or desert'], involved: ['x'], heard: ['x'], choice: 'x',
+    endings: [...tropes.map((trope) => ({ name: trope, trope })), { name: 'You keep it late.' }],
+  });
+  const FAITH = {
+    title: 'The Book of Jeruel', short: 'Jeruel', keywords: ['jeruel'], divisions: ['book', 'chapter', 'verse'],
+    tells: ['the-promise', 'nobody-ships-this'],
+    parts: [{ id: 'judges', title: 'The Judges', parts: [{ id: 6, lines: ['x'] }, { id: 7, lines: ['x'], tells: 'the-promise' }, { id: 8, lines: ['x'], tells: 'nobody-ships-this' }] }],
+  };
+  const COUNTS = { title: 'The Count of the Fourth Hall', short: 'The Count', keywords: ['count'], divisions: ['line'], tells: ['the-promise'], lines: ['a', 'b', { text: 'c', tells: 'the-promise' }] };
+  const told = async (...tropes: string[]): Promise<Record<string, unknown>> =>
+    Object.fromEntries(await as(ana, () => books.referencesTo(new Set(tropes))));
+  beforeEach(() => {
+    StuffApi.singletonSync('/platform/idea/catalogue/SituationCatalogue', () => new SituationCatalogue()).forget();
+    put('/morality/keep-or-break/situations/the-promise', promise(['the-word-kept', BROKEN]), 'situation');
+    put(JERUEL, FAITH);
+    put(COUNT, COUNTS);
+  });
+
+  it('one book: the place alone; several: each by its short name; and what opens each', async () => {
+    expect(await told(BROKEN)).toEqual({});
+    await keep('jeruel');
+    expect(await told(BROKEN)).toEqual({ [BROKEN]: [{ label: 'Judges 7', open: 'read jeruel judges 7 --phone' }] });
+    await keep('count');
+    expect(await told(BROKEN, 'the-gift')).toEqual({ [BROKEN]: [
+      { label: 'Jeruel, Judges 7', open: 'read jeruel judges 7 --phone' },
+      { label: 'the Count, line 3', open: 'read count 3 --phone' },
+    ] });
+    // What each opens is the place, as it is read.
+    expect(await pageOf('jeruel', { place: 'judges 7' })).toMatchObject({ label: 'The Judges, chapter 7' });
+    expect(await pageOf('count', { place: '3' })).toMatchObject({ line: '3' });
+  });
+
+  it('⛔ quieted, dropped or taken back, it points to nothing; heard again, it points', async () => {
+    await keep('jeruel');
+    await as(ana, () => books.quiet('jeruel', false));
+    expect(await told(BROKEN)).toEqual({});
+    await as(ana, () => books.quiet('jeruel', true));
+    expect(Object.keys(await told(BROKEN))).toEqual([BROKEN]);
+    vi.spyOn(AccessApi, 'readersOf').mockResolvedValueOnce({ mode: 'private' } as never);
+    expect(await told(BROKEN)).toEqual({});
+    await as(ana, () => books.drop('jeruel'));
+    expect(await told(BROKEN)).toEqual({});
+  });
+
+  it('a situation nobody ships is no reference, and the text reads as it would without it', async () => {
+    await keep('jeruel');
+    expect(await pageOf('jeruel', { place: 'judges 8' })).toMatchObject({ label: 'The Judges, chapter 8', body: { kind: 'lines' } });
+    drop('/morality/keep-or-break/situations/the-promise');
+    StuffApi.singletonSync('/platform/idea/catalogue/SituationCatalogue', () => new SituationCatalogue()).forget();
+    expect(await told(BROKEN)).toEqual({});
+  });
+
+  it('a book that is one piece is cited by its name, and two that answer to a word are told apart', async () => {
+    put('/home/ana/texts/short', { title: 'On Promises', keywords: ['jeruel', 'onp'], tells: ['the-promise'], lines: ['x'] });
+    vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as never);
+    await keep('on promises');
+    expect(await told(BROKEN)).toEqual({ [BROKEN]: [{ label: 'On Promises', open: 'read jeruel --phone' }] });
+    await keep('the book of jeruel');
+    const opens = ((await told(BROKEN))[BROKEN] as Array<{ open: string }>).map((r) => r.open);
+    expect(opens).toEqual(['read onp --phone', 'read "The Book of Jeruel" judges 7 --phone']);
+    for (const open of opens) expect(await as(ana, () => books.copyNamed(/^read ("[^"]+"|\S+)/.exec(open)![1]!))).toMatchObject({ ok: true });
+  });
+
+  it('⛔ of a book in a language she cannot read, no word is said: not even what its parts are called', async () => {
+    put(JERUEL, { ...FAITH, language: HOLD });
+    await keep('jeruel');
+    expect(await told(BROKEN)).toEqual({ [BROKEN]: [{ label: 'page 2', open: 'read jeruel page 2 --phone' }] });
+  });
+});
+
 describe('⭐ turning the pages of a translation', () => {
   const lines = (page: Record<string, unknown>): string[] => ((page.body as { lines: Array<{ id: string }> }).lines ?? []).map((l) => l.id);
   /** Her copy of the count, opened or turned in trade. */
@@ -349,7 +424,7 @@ describe('⭐ turning the pages of a translation', () => {
   /** Every page's lines from the first, turning until it says there are no more. */
   const throughout = async (): Promise<string[][]> => {
     const seen = [lines(await inTrade(undefined, 'page 1'))];
-    for (let page = await inTrade('next'); page.reason === undefined; page = await inTrade('next')) seen.push(lines(page));
+    for (let page = await inTrade('next'); page.reason === undefined && seen.length < 20; page = await inTrade('next')) seen.push(lines(page));
     return seen;
   };
   beforeEach(async () => void (await keep('count')));

@@ -440,7 +440,7 @@ export default class ReadController extends CommandController<ReadModel> {
               state: e.state,
               page: e.state === 'missing' ? null : e.page,
               here: e.at === facts.here,
-              open: at(e.at.replace(/[/-]/g, ' ')),
+              open: at(e.typed),
             })),
           },
           footer: this.footer(facts.copy),

@@ -23,6 +23,11 @@ import {
   makeStuffAtPath,
 } from '../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
+import BooksApp from '../../../BooksApp';
+import { HasLineMixin } from '../../../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../../../lib/credential/CredentialWallet';
+import Good from '../../../../../lib/stuff/Good';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 class Actor extends PersonaMixin(Idea) {}
@@ -115,6 +120,56 @@ describe('ChronicleController render', () => {
     const body = captured!.toString();
     expect(body).toContain('A blank slate.');
     expect(body).toContain('just beginning');
+  });
+});
+
+describe('⭐ where the reader\'s own books tell it (religion D17)', () => {
+  class Reader extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(PersonaMixin(Good)))) {
+    override appRefusal(): null {
+      return null;
+    }
+  }
+  const JUDGES = { label: 'Judges 7', open: 'read jeruel judges 7 --phone' };
+  /** A person with the app, whose books tell what `told` says. */
+  function person(path: string, told: Record<string, Array<{ label: string; open: string }>>): { who: Reader; asked: ReturnType<typeof vi.spyOn> } {
+    const who = makeStuffAtPath(() => new Reader(), path);
+    const app = makeStuff(() => new BooksApp());
+    who.hostApp(app);
+    return { who, asked: vi.spyOn(app, 'referencesTo').mockResolvedValue(new Map(Object.entries(told))) as never };
+  }
+  async function chronicle(reader: Reader, subject: Reader): Promise<string> {
+    const ctrl = makeStuff(() => new ChronicleController());
+    vi.spyOn(ctrl as never, 'resolveSubject').mockReturnValue({ kind: 'person', stuff: subject } as never);
+    await TestHarnessApi.actAs(reader, () => ctrl.execute({ subject: 'x' } as never, ctxFor(reader as never)));
+    return captured!.toString();
+  }
+
+  it('a deed points to the place; one no book tells, and one no trope told, is as it was', async () => {
+    const { who, asked } = person('/test/agent/mara', { 'the-broken-promise': [JUDGES, { label: 'the Count, line 3', open: 'read count 3 --phone' }] });
+    await who.recordDeed({ text: 'Mara broke it.', when: 1, tags: ['trope:the-broken-promise'] });
+    await who.recordDeed({ text: 'Mara gave blood.', when: 2, tags: ['trope:the-gift-blood'] });
+    await who.recordDeed({ text: 'Raised in Terminus.', when: 3, tags: ['culture:terminus'] });
+    const said = await chronicle(who, who);
+    expect(said).toContain(
+      '<li>Mara broke it. · <link href="mudcmd:read%20jeruel%20judges%207%20--phone"><strong>Judges 7</strong></link>' +
+      ' · <link href="mudcmd:read%20count%203%20--phone"><strong>the Count, line 3</strong></link></li>',
+    );
+    expect(said).toContain('<li>Mara gave blood.</li>');
+    expect(said).toContain('<li>Raised in Terminus.</li>');
+    expect(asked).toHaveBeenCalledWith(new Set(['the-broken-promise', 'the-gift-blood']));
+    expect(said).not.toMatch(/broken-promise|the-gift/);
+  });
+
+  it('⛔ somebody else\'s shows the reader\'s books: the subject\'s app is never asked, and one without the app sees the line alone', async () => {
+    const mara = person('/test/agent/mara', { 'the-broken-promise': [JUDGES] });
+    await mara.who.recordDeed({ text: 'Mara broke it.', when: 1, tags: ['trope:the-broken-promise'] });
+    const keepsNone = person('/test/agent/ben', {});
+    expect(await chronicle(keepsNone.who, mara.who)).toContain('<li>Mara broke it.</li>');
+    const appless = makeStuffAtPath(() => new Reader(), '/test/agent/cy');
+    expect(await chronicle(appless, mara.who)).toContain('<li>Mara broke it.</li>');
+    const his = person('/test/agent/dee', { 'the-broken-promise': [{ label: 'chapter 2', open: 'read other 2 --phone' }] });
+    expect(await chronicle(his.who, mara.who)).toContain('<strong>chapter 2</strong>');
+    expect(mara.asked).not.toHaveBeenCalled();
   });
 });
 
