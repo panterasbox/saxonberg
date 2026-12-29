@@ -243,6 +243,8 @@ export default class BooksApp extends App {
     const closed = await this.closedIn(layout);
     if (ask.find !== undefined) {
       if (closed !== null) return { ok: false, reason: 'language-closed', facts: { language: closed } };
+      const place = ask.place === undefined ? null : layout.placeNamed(ask.place);
+      if (place !== null && !place.ok) return place;
       return { ok: true, facts: { kind: 'places', words: ask.find, title: layout.text.named(), pages: layout.total, contents: layout.text.root.parts.length > 0, found: layout.placesOf(ask.find) } };
     }
     const moved = layout.moved(layout.resume(kept.at ?? { at: '', page: 0 }), ask, closed !== null);

@@ -50,15 +50,17 @@ describe('⭐ read: one written thing, then a place the text reads', () => {
     ['read jeruel --contents', { target: 'jeruel', contents: true }],
     ['read jeruel --find coat', { target: 'jeruel', words: 'coat' }],
     ['read jeruel --find "wyvern hide"', { target: 'jeruel', words: 'wyvern hide' }],
-    ['read jeruel --find wyvern hide', { target: 'jeruel', words: 'wyvern hide' }],
-    ['read jeruel --find=wyvern hide', { target: 'jeruel', words: 'wyvern hide' }],
-    ['read jeruel --find wyvern hide --phone', { target: 'jeruel', words: 'wyvern hide', phone: true }],
-    ['read jeruel kings --find wyvern hide', { target: 'jeruel', place: 'kings', words: 'wyvern hide' }],
+    // ⭐ An option takes one word or a quoted phrase, wherever in the line it is.
+    ['read --find "wyvern hide" jeruel', { target: 'jeruel', words: 'wyvern hide' }],
+    ['read jeruel --find "wyvern hide" --phone', { target: 'jeruel', words: 'wyvern hide', phone: true }],
+    ['read --phone --find coat jeruel', { target: 'jeruel', words: 'coat', phone: true }],
+    // Nobody quoted it: the second word is a place, and the text says it has none.
+    ['read jeruel --find wyvern hide', { target: 'jeruel', place: 'hide', words: 'wyvern' }],
     ['read jeruel --phone', { target: 'jeruel', phone: true }],
     ['read jeruel kings 14 --phone', { target: 'jeruel', place: 'kings 14', phone: true }],
     // As the reading page's search field sends it: the words are the reader's own.
     ["read jeruel --phone --find can't", { target: 'jeruel', words: "can't", phone: true }],
-    ["read jeruel --phone --find don't \"say", { target: 'jeruel', words: "don't say", phone: true }],
+    ['read jeruel --phone --find "a \\"thin\\" one"', { target: 'jeruel', words: 'a "thin" one', phone: true }],
     ['read count --in trade', { target: 'count', language: 'trade' }],
     ['read count 3 --in trade --phone', { target: 'count', place: '3', language: 'trade', phone: true }],
     // An option before the words binds the same model.
@@ -89,9 +91,7 @@ describe('what the shape does with words nobody quoted', () => {
     expect(bind('read city directory')).toEqual({ target: 'city', place: 'directory' });
   });
 
-  it('⭐ what `--find` looks for is every word after it, so the book is named first', () => {
-    expect(() => bind('read --find wyvern hide jeruel')).toThrow(/did not bind/);
-    expect(() => bind('read --find "wyvern hide" jeruel')).toThrow(/did not bind/);
+  it('`--find` with nothing to look for says so', () => {
     expect(() => bind('read jeruel --find')).toThrow(/requires a value/);
   });
 

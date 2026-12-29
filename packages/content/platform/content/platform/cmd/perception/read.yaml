@@ -30,8 +30,8 @@ help: |
   paper reads it — that is what paper is.
 
   With nothing here that answers to the name, or with `--phone`, you read the
-  copy on your phone (`books`). That one can be searched: `--find <words>`, at
-  the end of the line, lists every place they appear. `--in <language>` opens
+  copy on your phone (`books`). That one can be searched: `--find coat`, or
+  `--find "wyvern hide"`, lists every place it appears. `--in <language>` opens
   the same place in a translation, if somebody has published one.
 
   Used where it sits — in hand, in an open holder on you, or within
@@ -69,7 +69,6 @@ options:
     description: "List what is in it"
   find:
     type: string
-    greedy: true
     field: words
     description: "Every place these words appear (phone only)"
   phone:

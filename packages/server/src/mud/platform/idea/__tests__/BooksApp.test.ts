@@ -252,6 +252,8 @@ describe('⭐ a place stays with the chapter', () => {
 describe('⭐ looking for words', () => {
   it('says every place they are, cited as it is opened, with the words around them', async () => {
     await keep('jeruel');
+    // Two words nobody quoted: the second is a place, and there is none.
+    expect(await read('jeruel', { find: 'wyvern', place: 'hide' })).toMatchObject({ reason: 'not-in-text', facts: { typed: 'hide' } });
     expect(await read('jeruel', { find: 'coat' })).toEqual({
       kind: 'places', words: 'coat', title: 'the Book of Jeruel', pages: 15, contents: true,
       found: {

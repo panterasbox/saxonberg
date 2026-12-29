@@ -97,6 +97,11 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
 - **A kind of room is content**: what is in it and a few words of description. A new diversion takes no code.
 - **A kind may hold several things.** The owner is *"not as firm on this 1 diversion per room rule"*: *"most rooms want a
   screen, to not have a screen would be the feature. for people that want quiet."*
+- **Dim, but you can read** (the owner, 2026-12-29: *"we do want the rooms to be relatively dim, it's a lounge and people
+  sleep there even, but not so dark as you can't read letters on a page"*). The lounge has a light of its own, the least that
+  print can be read by, the same in every room; no lamp makes it.
+- **A small thing of its own gives each kind character.** The reading room's is a lamp: *"that lamp is less about providing
+  light and more about just giving each variant a little character."*
 - **Dealt like a deck**: every kind comes up before one repeats, and no two open rooms are the same kind while another is
   left.
 - **Swapping an empty lounge** is unseen: the next person walks into a different room.

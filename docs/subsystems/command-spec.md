@@ -2100,14 +2100,6 @@ Option types: `boolean`, `string`, `number`, `object`, `objects`,
 tokens into an array — orthogonal to `type: objects`, which makes
 the option's MQL resolution plural-cardinality.
 
-⭐ **`greedy: true`** (a `string` option only) takes every word up to the next
-option or the end of the line, quoted or not: `read jeruel --find wyvern hide`
-searches for *wyvern hide*. Without it an option takes one word, and a second
-one falls to the verb's own slots — a silent wrong answer when the last of them
-is greedy, as `read`'s place is. What the option belongs to is typed before it:
-`read --find coat jeruel` names no book, and says so. Help shows it as
-`--find <words...>`.
-
 A second occurrence of a non-`multiple` option is a `bind` error
 (`option --xyz specified more than once`). A boolean option given a
 `=value` is also a bind error.

@@ -153,7 +153,7 @@ describe("⭐ every button sends the command it was brought", () => {
     // An arrow in the field moves in the field.
     fireEvent.keyDown(field, { key: "ArrowRight" });
     fireEvent.submit(field);
-    expect(sent).toEqual(["read jeruel --phone --find wyvern hide"]);
+    expect(sent).toEqual(['read jeruel --phone --find "wyvern hide"']);
   });
 
   it("a refresh asks for the page again, and the pages are no history", () => {

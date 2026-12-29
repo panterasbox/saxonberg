@@ -1119,3 +1119,17 @@ It first found six more, all ours and all fixed: four act nulls that mean *nothi
 that a book's `text:` names a document; `Book.openAt` is declared a place and not a time; `lint:texts` is listed as reading no
 rows; the testbed library and stacks say they have no restroom; and *what a reader would type to name this thing* left
 `ReadController` for `CommandGiver.wordsNaming`, since naming is the binder's job run backward.
+
+### Review, 2026-12-29 — the lounge is light enough to read in
+
+The owner: brighter, not a lamp. `lounge.yaml` gains `ambientSource: glow` at 400 lumens (25 lux, on top of the bar's 40 through
+the doorway; print wants 60). A side room has the main room's light besides its own. ⚠ 1,040 lumens was tried first and is too much: every open doorway
+shares light (capped at the neighbor's own), so a side room of a busy lounge would have come near `blinding`. It joins `INHERENT_GLOWS`. The staged light left the drive, the walk and the soak drive, and step 0 went. The shelf's ten steps
+ran green on a fresh world with nothing staged, a restart among them; the walk runs at `/finalize`. ⚠ At the food-and-drink merge: keep these three lines, and re-measure with its lamps.
+
+### Review, 2026-12-29 — no greedy options
+
+The owner: *"opts are supposed to be able to be composed in any order you want on the commandline. but now if you make the opt arg
+greedy that's not true anymore."* The option key, its binder branch, its help form and its doc are gone; `greedy` on positionals is as it was. `--find`
+takes one word or a quoted phrase, and the page's search box quotes what it sends. Unquoted, the second word is a place, and the
+text answers in its shipped line (*There is no hide in the Book of Jeruel.*).

@@ -835,7 +835,7 @@ function renderOptionLines(
           ? ` <${def.values.join('|')}>`
           : def.type === 'duration'
             ? ` <duration>`
-            : ` <${def.field ?? name}${def.greedy === true ? '...' : ''}>`;
+            : ` <${def.field ?? name}>`;
     return { form: `${flag}${val}`, desc: def.description ?? '' };
   });
   const width = Math.max(...forms.map((f) => f.form.length));

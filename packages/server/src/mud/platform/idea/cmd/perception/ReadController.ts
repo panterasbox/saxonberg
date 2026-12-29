@@ -47,6 +47,7 @@ import { CommandApi, type CommandContext, type CommandModel } from '../../../../
 import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
+import { CommandLineApi } from '../../../../api/command-line';
 import { GrammarApi } from '../../../../api/grammar';
 import { Mml } from '../../../../api/mml';
 import { ExecutionContextApi } from '../../../../api/execution-context';
@@ -300,7 +301,9 @@ export default class ReadController extends CommandController<ReadModel> {
 
   /** What was typed beyond the thing's name, or nothing. */
   private askOf(model: ReadModel): ReadAsk | undefined {
-    if (model.words !== undefined) return { find: model.words };
+    // ⭐ Whatever else was typed goes with it: two words nobody quoted (`--find
+    // wyvern hide`) are a word to look for and a place, and the text says it has no such place.
+    if (model.words !== undefined) return { find: model.words, ...(model.place !== undefined && model.place.trim() !== '' ? { place: model.place } : {}) };
     if (model.contents === true) return { contents: true };
     if (model.place !== undefined && model.place.trim() !== '') return { place: model.place };
     if (model.next === true) return { turn: 'next' };
@@ -460,7 +463,7 @@ export default class ReadController extends CommandController<ReadModel> {
             more: rest[found.places.length] ?? '',
           },
           footer: this.footer('live'),
-          commands: { again: `${find}${words}`, page, back: null, next: null, contents: facts.contents ? contents : null, find },
+          commands: { again: `${find}${CommandLineApi.word(words)}`, page, back: null, next: null, contents: facts.contents ? contents : null, find },
         };
       }
     }

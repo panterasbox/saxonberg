@@ -27,6 +27,7 @@ import { useStore } from "../../store/index";
 import { Icon, tokens } from "../ui";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
+import { quoted } from "../govern/floorWords";
 
 /** How far a finger goes before it has turned the page. */
 const SWIPE_PX = 60;
@@ -521,7 +522,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            if (typed.trim() !== "") onSendCommand(`${commands.find}${typed.trim()}`);
+            if (typed.trim() !== "") onSendCommand(`${commands.find}${quoted(typed.trim())}`);
           }}
         >
           <SearchField

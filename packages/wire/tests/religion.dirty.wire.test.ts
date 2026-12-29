@@ -120,23 +120,16 @@ const jeruel = (part: string, first = ''): RegExp => new RegExp(`^The Book of Je
 suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
   let ana: Session;
   let ben: Session;
-  let wiz: Session;
   const handles = { ana: uniqueHandle('rel-ana9'), ben: uniqueHandle('rel-ben9') };
   /** ⭐ With no place named, where everybody wakes: the room with the shelf in it. */
   const enter = (handle: string): Promise<Session> => Session.open(handle);
-  /** ⚠ Print wants a bright light and the lounge is not one (step 0): the light is staged, for whoever is in the room. */
-  const lit = async (): Promise<void> => {
-    wiz = await Session.open(uniqueHandle('rel-light'), { wizard: true });
-    expect((await wiz.cmd('testharness light bright')).status).toBe('ok');
-  };
   beforeAll(async () => {
     ana = await enter(handles.ana);
     ben = await enter(handles.ben);
     // ⚠ Nobody is dressed for it: the lounge is warm, and a coat in there is a line about sweating.
   }, 240_000);
   afterAll(async () => {
-    await wiz?.cmd('testharness light clear').catch(() => undefined);
-    for (const s of [ana, ben, wiz]) s?.close();
+    for (const s of [ana, ben]) s?.close();
   });
 
   it('1. a new player wakes and looks: the shelf is there, with two books', async () => {
@@ -149,12 +142,6 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     expect(shelf).toContain('a copy of the Book of Jeruel');
     expect(await ana.query('~reachable:bookshelf', { fields: ['displayName'] })).toHaveLength(1);
   }, 60_000);
-
-  // ⚠ The owner's to settle: when the lounge has a light to read by, this step goes, and `lit` with it.
-  it('0. as the lounge is lit today (40 lux by day and by night; print wants 60) nobody can read print in it', async () => {
-    expect(await say(ana, 'read jeruel')).toMatch(/^There is writing on (?:a|the) copy of the Book of Jeruel, but you cannot make out a word of it in this light\.$/);
-    await lit();
-  }, 120_000);
 
   it('2. reads Jeruel from the shelf, opens the contents, goes to Crossing 2, turns to the next page', async () => {
     expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Crossing, chapter 1', '1 In the beginning there was talking\\.'));
@@ -276,12 +263,11 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
   it('26. the world restarts: the shelf, its open page, the kept books, places and the quieted book are as they were', async () => {
     expect(await say(ana, 'books quiet constitution')).toBe("Your chronicle won't point to the Constitution of the Compact.");
     await say(ben, 'read jeruel psalm 14');
-    for (const s of [ana, ben, wiz]) s.close();
+    for (const s of [ana, ben]) s.close();
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save finished inside its grace').toBe(false);
     ana = await enter(handles.ana);
     ben = await enter(handles.ben);
-    await lit();
     const room = await say(ana, 'look');
     expect(room).toContain(SHELF_LINE);
     expect(await ana.query('~reachable:bookshelf', { fields: ['displayName'] })).toHaveLength(1);
@@ -531,10 +517,12 @@ suite('the phone (W3)', () => {
     expect(found).toMatch(/^"midwife" is in \d+ places? in Low Water: Page \d+ — /);
     const page = /Page (\d+) — /.exec(found)![1]!;
     expect(await say(ana, `read low page ${page}`)).toMatch(/midwife/);
-    // Several words are one search, quoted or not.
-    const together = await say(ana, 'read low --find the midwife on the wrong side');
+    // Several words are one search, quoted as any option's are, wherever the option is.
+    const together = await say(ana, 'read low --find "the midwife on the wrong side"');
     expect(together).toMatch(/^"the midwife on the wrong side" is in 1 place in Low Water: Page \d+ — .*the midwife on the wrong side of the river\.$/);
-    expect(await say(ana, 'read low --find "the midwife on the wrong side"')).toBe(together);
+    expect(await say(ana, 'read --find "the midwife on the wrong side" low')).toBe(together);
+    // Unquoted, the second word is a place in it, and there is none.
+    expect(await say(ana, 'read low --find wrong side')).toContain('There is no side in Low Water.');
     expect(await say(ana, 'read low --find zeppelin')).toBe('"zeppelin" isn\'t in Low Water.');
     // A common word stops at twenty, and says how many more there are.
     const many = await say(ana, 'read low --find the');

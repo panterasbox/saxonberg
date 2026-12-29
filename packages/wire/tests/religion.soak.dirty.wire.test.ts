@@ -156,10 +156,9 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
     expect(landing, 'where a new character wakes').not.toBeNull();
     const land = landing![1]!;
     for (let i = 1; i <= ROOMS; i++) {
-      // ⭐ With no place named, everybody wakes in the main room. Print wants a bright light, so a wizard brings one,
-      // and, when the reader has gone, unmakes the room they are standing in.
+      // ⭐ With no place named, everybody wakes in the main room. A wizard, when
+      // the reader has gone, unmakes the room they are standing in.
       const maker = kept(await Session.open(uniqueHandle(`rels-wiz${i}`), { wizard: true, committees: [land] }));
-      expectOk(await maker.cmd('testharness light bright'));
       const reader = kept(await Session.open(handle));
       const [chapter, lies] = i % 2 === 0 ? ['judges 7', 'The Judges 7'] : ['kings 14', 'The Kings 14'];
       expect(await say(reader, `read jeruel ${chapter}`)).toContain('The Book of Jeruel');

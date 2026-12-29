@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import type { Browser, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { openWorldAs, runCommand, tipText } from './helpers';
 
@@ -10,10 +10,6 @@ import { openWorldAs, runCommand, tipText } from './helpers';
  * their phone, where they can also search. The rules of a text are proved by
  * `packages/wire/tests/religion.dirty.wire.test.ts`; this proves a person can
  * find the buttons and that each does what it says.
- *
- * ⚠ **The light on the shelf is staged.** Print wants a bright light, and the
- * lounge is not lit to one (the religion plan's W9 note): a wizard holds the room
- * bright for the walk. A phone needs none.
  */
 const BOOK = {
   place: '/world/lounge/idea/warren',
@@ -92,17 +88,6 @@ async function settled(what: Locator): Promise<void> {
   }, { timeout: 30_000, intervals: [2_500] }).toBe(true);
 }
 
-/** Hold the room with the shelf in it bright. Answers how to stop. */
-async function lightTheShelf(browser: Browser): Promise<() => Promise<void>> {
-  const { page, close } = await openWorldAs(browser, 'lamp', { startLocation: BOOK.place, wizard: true });
-  await expect(page.getByTestId('terminal').first()).toContainText(BOOK.shelf, { timeout: 60_000 });
-  await runCommand(page, 'testharness light bright');
-  return async () => {
-    await runCommand(page, 'testharness light clear');
-    await close();
-  };
-}
-
 test.describe('the reading page, in a browser', () => {
   test.beforeAll(() => {
     mkdirSync(OUT, { recursive: true });
@@ -110,7 +95,6 @@ test.describe('the reading page, in a browser', () => {
 
   test('⭐⭐ from the shelf to a chapter by clicks alone, and on', async ({ browser }) => {
     test.setTimeout(300_000);
-    const dark = await lightTheShelf(browser);
     const { page, close } = await openWorldAs(browser, 'book-walk', {
       startLocation: BOOK.place,
       contextOptions: { viewport: { width: 1920, height: 1080 } },
@@ -158,7 +142,6 @@ test.describe('the reading page, in a browser', () => {
       expect(await page.locator('[title]').filter({ has: page.getByTestId('reading-page') }).count(), 'no native tooltips').toBe(0);
     } finally {
       await close();
-      await dark();
     }
   });
 
