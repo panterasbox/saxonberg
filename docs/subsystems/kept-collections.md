@@ -41,10 +41,39 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
   },
   lifetime: 'live',                     // 'live' | 'relation'
   rebuild: () => …,                     // the one sanctioned full walk
-  readers: SecurityPolicies.…,          // who may read (a sync policy)
+  readers: SecurityPolicies.…,          // who may read (a sync policy about who is calling)
   writers: SecurityPolicies.…,          // who may set/drop (written only)
 };
 ```
+
+### Whose a keeper is
+
+⭐⭐ **A keeper belongs to the class that declares it** (sweep-2 D207). The first
+version asked the declaration in the CALLER's hand who may read, and found the
+keeper by its name: an object with the name `banking.accounts` and `readers` that
+say yes opened every account, and its `writers` raised a balance.
+
+- **Only the declaring class may present a declaration first.** The registry looks
+  for the very object among the statics of the class the caller is an instance of
+  (or one it extends), and files the keeper under **that class's module id** and the
+  name. Module ids are the loader's stamp, what `FromModule` reads; nothing in the
+  declaration says whose it is. So a name is nobody's to take first, and two modules
+  with one name keep two collections. ⚠ Another class may read a keeper its owner's
+  `readers` admit, but only once the owner has presented it: **the class that declares
+  a keeper reads it**, and others ask that class (`SubjectCatalogue.listedAt`).
+- **Every read and write is judged by the declaration as enrolled**: a frozen copy
+  taken then. What the caller presents is only looked up.
+- **Only the kernel's classes (`/platform`, `/lib`, `/api`) and a shipped pack's may
+  keep anything.** A derived keeper hears of every member in the world, which is
+  `RegistryWideReaders`' reach, not an author's to take.
+- **A pack's `rebuild` and `keysOf` run as the pack's class**, so they reach what the
+  pack reaches. A kernel declaration's run as the layer, which is what lets its rebuild
+  walk the registry.
+- **A hot reload of the owner** presents a fresh object from a fresh class with the same
+  module id: the keeper is re-pointed at it, its storage kept. A call of the old class
+  still running reads on. A reload that changes the storage, the feed's kind or the
+  lifetime is refused until a reboot.
+- **`eval` does not bind `KeptApi`.** The gates above would refuse it anyway.
 
 ### Storage — two shapes, value classes, no world knowledge
 
@@ -75,7 +104,8 @@ order of registration).
   Only an `index` can be derived.
 - **`written`** — the act that changes the relation writes the entry
   (`KeptApi.set` / `drop`). For relations between identities, and registries
-  that own non-`Stuff` entries. ⚠ **The act changes its source of truth
+  that own non-`Stuff` entries: it holds paths, ids and numbers, and refuses a live
+  object, which nothing would take out when it unloads (a `derived` keeper's). ⚠ **The act changes its source of truth
   first**: a keeper that has not been built yet ignores the write, because its
   first read rebuilds from that source.
 - **`rows`** — derived from content: `under` names path prefixes, and a template
@@ -114,12 +144,12 @@ order of registration).
 | `forget(member, dormant)` | `StuffApi` | this member unregistered |
 | `rowWritten(path)` | `DomainHook`, `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store) | a row under `path` changed |
 | `kindWritten(kind)` | the same, and `PackLogic` (an install) | a document of `kind` changed, wherever it lies |
-| `audit(decl)` | `TestHarnessApi` | recount one keeper against a fresh rebuild |
-| `auditNamed(name)` | `TestHarnessLogic` | the same, for a caller that holds a name and no declaration (the soak's route) |
+| `auditNamed(name)` | `TestHarnessLogic` | recount one keeper against a fresh rebuild (the soak's route); two of one name is an error |
 
-The readers and writers gates are the declaration's own policies, evaluated at
-the Api's gate (a `Custom` policy that reads the presented declaration) — the
-moment the caller is the top frame, so any policy kind works.
+The readers and writers are the ENROLLED declaration's own policies, asked by the
+layer of the caller the Api's gate saw (§ Whose a keeper is). They are policies about
+who is calling (`FromModule`, `FromClass`); one that reads the call stack
+(`FromTemplateMethod`) answers no.
 
 ⭐ **A cold read rebuilds; it never answers empty** (P3). A keeper whose
 `rebuild` is asynchronous cannot stand for a synchronous read: that read throws
@@ -151,13 +181,12 @@ logic (found at W1).
 
 ## The tiers (the `AccessApi` shape, P19)
 
-`KeptApi` (non-HMR, the gates) → `KeptLogic` at `/platform/idea/api/kept`
+`KeptApi` (non-HMR) → `KeptLogic` at `/platform/idea/api/kept`
 (stateless: decides which keepers a change reaches, a member's keys, when a cold
-keeper rebuilds) → `KeptRegistry` at `/platform/idea/registry/KeptRegistry` (every
-keeper's storage and state, and three lookups, each read by its key and never
-enumerated: mixin name → the derived keepers drawing from it, cached per class;
-a live member → the written keepers holding it; a path prefix → the rows keepers
-under it).
+keeper rebuilds, and whether a caller may) → `KeptRegistry` at `/platform/idea/registry/KeptRegistry` (every
+keeper's storage and state, whose it is, and two lookups, each read by its key and never
+enumerated: mixin name → the derived keepers drawing from it, cached per class; a
+path prefix → the rows keepers under it).
 
 - **A new registry retires the old one's marks**, destructed or not: a
   registry dropped without its teardown (a test world's `StuffApi.clearAll`)
@@ -190,7 +219,7 @@ under it).
 
 ## Audit
 
-`KeptApi.audit(decl)` (a test world's harness only) rebuilds one keeper fresh
+`KeptApi.auditNamed(name)` (a test world's harness only) rebuilds one keeper fresh
 and compares: `{ kept, recounted, missing (≤ 20, named), extra (a count), reads }`.
 Per keeper, not "every keeper": a list of every keeper would be the registry
 enumerating itself. `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` lives a week
@@ -208,22 +237,19 @@ W1, interleaved in one process: **+10.7 µs per `ContainmentApi.move` (+12 %),
 
 So whether a class's members feed anything is memoized **on the class**
 (`lib/collections/KeptMark`): `KeptRegistry` writes a `KeptMark` under the
-`KEPT_MARK` symbol the first time it works a class out (`drawsOn`, and `hold` for
-a written keeper's member), and the hot call sites read it **before any gate**:
+`KEPT_MARK` symbol when it works a class out (`drawsOn`, and nowhere else), and the hot call sites read it **before any gate**:
 
 ```ts
 const ctor = obj.constructor;
-if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) KeptApi.touch(obj);
+if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) KeptApi.touch(obj);
 ```
 
 - **Own property only.** Statics inherit through the class chain; `quietFor(ctor)`
   answers only for the class the mark was written on.
-- **Valid by epoch, never by search.** The registry holds a draw epoch (flipped
-  when a `derived` declaration enrolls or is replaced: a class may now feed it)
-  and a hold epoch (`held` survives a draw flip — a written keeper's members do
-  not depend on the derived set); both flip when the registry is destructed. A
-  stale or absent mark is never a "no": the report goes the full way and a fresh
-  mark is written.
+- **Valid by epoch, never by search.** The registry's epoch flips when a `derived`
+  declaration enrolls or is replaced (a class may now feed it) and when the registry
+  is destructed. A stale or absent mark is never a "no": the report goes the full way
+  and a fresh mark is written.
 - `KeptApi.touch` / `forget` ask the same mark themselves, for the rarer funnels
   that call them directly (the restore, the go-live, a member reporting itself).
 
@@ -259,7 +285,7 @@ Each tells the layer's one story; copy the one nearest your read.
 | `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, a roster, an arrival, a going — `w:<first letters>`, `p:<last segment>`, `hand:<person its roster names>` (W9, W10) |
 | ⭐ `floor.seatHolder` | `FloorLogic` | values · rows `within: ['/elections']` | any election filed, filed again, struck or wiped — a house's elections folder → its holder, its latest election, its latest decided one (W10) |
 | `standing.roll` | `StandingLogic` | index · written · **relation** | every line written, an account's holders re-answered, a refold, a stage — a ledger holder under `<stock>` and `<stock>\|<who it answers to>`; it says who to weigh, never what they weigh (W10) |
-| ⭐ `subject.byHome` | `SubjectCatalogue` | values · rows `kinds: ['subject']` | any subject filed, struck, installed or wiped — the subjects under each home, on nobody's ground, and all; it says where to look, and the read rule is asked of each one (W10) |
+| ⭐ `subject.byHome` | `SubjectCatalogue` (`listedAt`) | values · rows `kinds: ['subject']` | any subject filed, struck, installed or wiped — the subjects under each home, on nobody's ground, and all; it says where to look, and the read rule is asked of each one (W10) |
 | `moderation.open` | `ModerationLogic` | index · written · **relation** | the record's one writer: a report or a flag opens an entry under every node that covers it, the act or the resolution that refers to it closes it (W10) |
 | `recipes.byCapability`, `recipes.byInput` | `RecipeCatalogue` | index · written | the catalogue's load, which every recipe written, installed or struck runs again (W9) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |

@@ -939,7 +939,7 @@ export class StuffApi {
     }
     const chain = new Set(this.#establishing.getStore() ?? []);
     chain.add(path);
-    const p = this.#establishing.run(chain, () => this.#asItsPlaces(path, () => this.clone<T>(path, context)
+    const p = this.#establishing.run(chain, () => this.clone<T>(path, context)
       .then(async (inst) => {
         // A persistable SINGLETON's establishing context is this call:
         // one instance per template path, so its record is keyed by
@@ -987,7 +987,7 @@ export class StuffApi {
       })
       .finally(() => {
         this.#pendingSingletons.delete(path);
-      })));
+      }));
     this.#pendingSingletons.set(path, p as Promise<Stuff>);
     return p;
   }
@@ -1273,7 +1273,7 @@ export class StuffApi {
   static #reportKept(obj: Stuff): void {
     const ctor = obj.constructor;
     const kept = StuffApi.#kept;
-    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) kept.touch(obj);
+    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) kept.touch(obj);
   }
 
   /**
@@ -1286,7 +1286,7 @@ export class StuffApi {
    */
   static #createSyncCore<T extends Stuff>(
     factory: () => T,
-    opts?: { deferOnCreate?: boolean }
+    opts?: { deferOnCreate?: boolean; path?: string }
   ): T {
     const prevSentinel = Stuff._beginConstruction();
     let raw: T;
@@ -1295,7 +1295,7 @@ export class StuffApi {
     } finally {
       Stuff._endConstruction(prevSentinel);
     }
-    this.#stampScopeFromContext(raw);
+    this.#stampScopeFromContext(raw, opts?.path ?? null);
     const proxy = ProxyApi.wrap(
       raw,
       MixinApi.getWeakRefFields(raw.constructor as AnyConstructor)
@@ -1352,8 +1352,13 @@ export class StuffApi {
    * @throws if the index already holds more than one instance for
    *   `path` (a singleton-contract violation), mirroring
    *   {@link singleton}.
+   *
+   * ⚠ Not for `eval` (sweep-2 D208): it runs the caller's `factory` and gives what
+   * comes back a path of the world's. A typed line asks {@link singleton}, which
+   * makes only what a row says.
    * @internal
    */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
   public static singletonSync<T extends Stuff>(
     path: string,
     factory: () => T
@@ -1372,7 +1377,7 @@ export class StuffApi {
     // a path). Stamp the path on the raw slot, then insert into
     // byTemplatePath so the instance is MQL-addressable and a `dest`
     // empties the bucket for re-creation.
-    const raw = this.#asItsPlaces(path, () => this.#createSyncCore(factory));
+    const raw = this.#createSyncCore(factory, { path });
     Stuff._stampTemplatePath(raw, path);
     this._reindexTemplatePath(raw, null, path);
     StuffApi.#reportKept(raw);
@@ -1401,7 +1406,7 @@ export class StuffApi {
     // leave the slot null at zero cost. This single line beside the
     // register chokepoint is what makes the sandbox boundary hold for
     // every clone()/create() path.
-    this.#stampScopeFromContext(raw);
+    this.#stampScopeFromContext(raw, this.#singletonBeingMade(raw));
     // Wrap before registry insertion so every consumer that resolves
     // the object by `stuffId` (including hydration's own self-resolving
     // hooks) sees the proxy. Holding the raw in the registry would
@@ -1538,22 +1543,13 @@ export class StuffApi {
   }
 
   /**
-   * ⭐ A singleton belongs to its PATH, not to whoever asked first. Minted
-   * from inside a circle for a path outside it, it was stamped the circle's —
-   * and it is the world's one instance, so everybody in the field was refused
-   * it until the server restarted (one visitor's first `analyze` could take a
-   * channel from the whole world). So it is stood up as the system stands
-   * anything up; what the circle may then do with it is the boundary's to say,
-   * exactly as if it had been standing already. The circle's own paths stay
-   * the circle's.
+   * The singleton path `raw` is being cloned for, or null: it is the one this
+   * chain is establishing. (What its own making clones besides is not.)
    */
-  static #asItsPlaces<R>(path: string, mint: () => R): R {
-    const scope = ExecutionContextApi.getCircleScope();
-    if (scope === null || scope === OMNI_SCOPE || path === scope || path.startsWith(`${scope}/`)) return mint();
-    return ExecutionContextApi.runRoot(StuffApi, 'singleton.stand', mint, {
-      acting: { system: 'sandbox' },
-      circleScope: OMNI_SCOPE,
-    });
+  static #singletonBeingMade(raw: Stuff): string | null {
+    const path = raw.getTemplatePath();
+    if (path === null) return null;
+    return this.#establishing.getStore()?.has(path) === true ? path : null;
   }
 
   /**
@@ -1561,12 +1557,25 @@ export class StuffApi {
    * scope. A real circle scope (a parcel path) stamps; `null` (field)
    * and `'*'` (omni/system) leave the slot null — system-minted objects
    * are field objects. One ALS read per mint; nothing else.
+   *
+   * ⭐ A singleton belongs to its PATH, not to whoever asked first (`path`).
+   * Minted from inside a circle for a path outside it, it was stamped the
+   * circle's — and it is the world's one instance, so everybody in the field was
+   * refused it until the server restarted (one visitor's first `analyze` could
+   * take a channel from the whole world). The circle's own paths stay the
+   * circle's.
+   *
+   * ⚠ The STAMP is all that differs (sweep-2 D208). Whoever asked is still the
+   * one acting, and still inside: the class's code, or a caller's factory, runs
+   * with what they have and no more. One the boundary keeps from a circle cannot
+   * be made there either; it is refused, nothing stands, and the first to ask
+   * from outside makes it.
    */
-  static #stampScopeFromContext(raw: Stuff): void {
+  static #stampScopeFromContext(raw: Stuff, path: string | null): void {
     const scope = ExecutionContextApi.getCircleScope();
-    if (scope !== null && scope !== OMNI_SCOPE) {
-      Stuff._stampCircleScope(raw, scope);
-    }
+    if (scope === null || scope === OMNI_SCOPE) return;
+    if (path !== null && path !== scope && !path.startsWith(`${scope}/`)) return;
+    Stuff._stampCircleScope(raw, scope);
   }
 
   /**
@@ -1875,7 +1884,7 @@ export class StuffApi {
     // marked the object, so a proxied call would be inert.
     const ctor = object.constructor;
     const kept = StuffApi.#kept;
-    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, true)) {
+    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) {
       const raw = ProxyApi.unwrap(object);
       kept.forget(object, MixinApi.isPersistable(raw) && raw.hasStandingRecord());
     }

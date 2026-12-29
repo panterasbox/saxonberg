@@ -2,13 +2,13 @@
  * ⭐ Who is online, whose body is whose, and which places players are in —
  * kept as it changes (sweep-2 W7, K1–K3), over real bodies and real sockets.
  *
- * Every step is checked against a recount of the world (`KeptApi.audit`): the
+ * Every step is checked against a recount of the world (`recountKept`): the
  * kept answer must be what a fresh walk would find, whichever change came last.
  */
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { KeptApi, type KeptDeclaration } from '../kept';
+import type { KeptDeclaration } from '../kept';
 import { PersistApi } from '../persist';
 import { PlayerApi } from '../player';
 import { ConnectionApi } from '../connection';
@@ -18,7 +18,7 @@ import { ShadowApi } from '../shadow';
 import { EventApi } from '../event';
 import { ExecutionContextApi } from '../execution-context';
 import { ContainmentApi } from '../containment';
-import { TestHarnessApi } from '../test-harness';
+import { recountKept } from './kept-recount';
 import { ScheduleApi } from '../schedule';
 import { ModerationApi } from '../moderation';
 import { MessageApi } from '../message';
@@ -42,7 +42,7 @@ import {
   makeStuff,
   makeStuffAtPath,
   seedKernelContentStore,
-  withRootContext,
+  
 } from '../../lib/security/__tests__/test-setup';
 
 // The crossings run a whole session ceremony (see sandbox.crossing.test.ts).
@@ -80,7 +80,7 @@ const KEEPERS: KeptDeclaration<Stuff>[] = [PlayerLogic.BODIES, PlayerLogic.ONLIN
 /** Every keeper is what a fresh walk of the bodies would find. */
 async function recount(): Promise<void> {
   for (const decl of KEEPERS) {
-    const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(decl));
+    const a = await recountKept(decl === ConnectionLogic.OCCUPIED ? ConnectionLogic : PlayerLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: decl.name, missing: [], extra: 0 });
   }
 }

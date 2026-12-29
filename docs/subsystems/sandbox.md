@@ -445,7 +445,7 @@ where nothing refuses it. Each of these did:
 | the reception window | hearing somebody inside held the pair out of the field's count for a game day | the window is the circle's own |
 | the competence figures (`DerivedStandingCache`) | an hour's practice inside stayed on the card and in every sync read of a skill | a circle has its own figures, dropped with the body |
 | the account object | naming another Compact character: the save was refused and the pointer had already moved | the guard stands before the change |
-| a singleton first asked for inside | the world's one instance was stamped the circle's, and refused to everybody outside until a restart | a singleton is its path's (`StuffApi`) |
+| a singleton first asked for inside | the world's one instance was stamped the circle's, and refused to everybody outside until a restart | a singleton is stamped by its path (`StuffApi`); only the stamp differs — whoever asked is still acting, and still inside, so one the boundary keeps from a circle is refused and not made (sweep-2 D208) |
 
 ⭐ So for a new act that remembers something: **ask what saves it later, and
 from where.** Refuse before the memory moves, never at the save.

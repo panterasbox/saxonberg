@@ -511,7 +511,7 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ends here, so a keeper whose rule reads where a thing is hears it. A
       // class nothing draws from is told by its own mark, with no gate.
       const ctor = this.constructor;
-      if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) KeptApi.touch(this as unknown as Stuff);
+      if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) KeptApi.touch(this as unknown as Stuff);
       // Fire a `FieldChangedEvent { field: 'container' }` so MQL
       // subscriptions wake on movement (the holder entry, crowded-rooms D1)
       // (the inspection card's breadcrumb-root subscription is the

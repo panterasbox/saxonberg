@@ -11,7 +11,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { KeptApi, type KeptDeclaration } from '../kept';
 import { StuffApi } from '../stuff';
 import { ContainmentApi } from '../containment';
-import { TestHarnessApi } from '../test-harness';
+import { ModuleApi } from '../module';
+import { ExecutionContextApi } from '../execution-context';
+import EvalScript from '../../platform/idea/EvalScript';
+import { BankingLogic } from '../../platform/idea/api/BankingLogic';
 import { TestHarnessLogic } from '../../platform/idea/api/TestHarnessLogic';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { Idea } from '../../lib/stuff/Idea';
@@ -44,6 +47,33 @@ function whereKeys(member: Stuff): readonly string[] {
   const c = (member as Item).getContainer();
   return c === null ? [] : [`in:${c.stuffId}`];
 }
+
+/**
+ * A class of `module` that keeps collections, and every call as an instance of
+ * it: a declaration it is handed becomes its own static the first time.
+ */
+function keeping(module: string) {
+  class Keeping extends Idea {}
+  ModuleApi._stampForTest(Keeping, module);
+  const me = makeStuff(() => new Keeping());
+  const as = <T>(decl: { readonly name: string }, fn: () => T): T => {
+    Object.defineProperty(Keeping, decl.name, { value: decl, configurable: true });
+    return withRootContext(me, 'test', fn);
+  };
+  return {
+    me,
+    members: <M>(d: KeptDeclaration<M>, key?: string) => as(d, () => KeptApi.members(d, key)),
+    countOf: (d: KeptDeclaration, key?: string) => as(d, () => KeptApi.countOf(d, key)),
+    has: <M>(d: KeptDeclaration<M>, key: string, member: M) => as(d, () => KeptApi.has(d, key, member)),
+    value: <V>(d: KeptDeclaration<unknown, V>, key: string) => as(d, () => KeptApi.value(d, key)),
+    ready: (d: KeptDeclaration) => as(d, () => KeptApi.ready(d)),
+    settled: <V>(d: KeptDeclaration<unknown, V>, key: string) => as(d, () => KeptApi.settled(d, key)),
+    set: <M, V>(d: KeptDeclaration<M, V>, member: M, to: readonly string[] | V) => as(d, () => KeptApi.set(d, member, to)),
+    drop: <M>(d: KeptDeclaration<M>, member: M) => as(d, () => KeptApi.drop(d, member)),
+  };
+}
+const OWNER = '/platform/idea/api/KeptTestLogic#KeptTestLogic';
+let own: ReturnType<typeof keeping>;
 
 let rebuilds = 0;
 let seq = 0;
@@ -83,6 +113,7 @@ function recount(box: Stuff): Set<Stuff> {
 
 beforeEach(() => {
   rebuilds = 0;
+  own = keeping(OWNER);
 });
 
 describe('KeptApi — derived feed', () => {
@@ -92,28 +123,28 @@ describe('KeptApi — derived feed', () => {
     const b = makeStuff(() => new Box());
     const x = item();
     ContainmentApi.move(x, a);
-    expect([...KeptApi.members(decl, `in:${a.stuffId}`)]).toEqual([x]);
+    expect([...own.members(decl, `in:${a.stuffId}`)]).toEqual([x]);
     expect(rebuilds).toBe(1);
     ContainmentApi.move(x, b);
-    expect(KeptApi.countOf(decl, `in:${a.stuffId}`)).toBe(0);
-    expect(KeptApi.has(decl, `in:${b.stuffId}`, x)).toBe(true);
-    expect(new Set(KeptApi.members(decl, `in:${b.stuffId}`))).toEqual(recount(b));
+    expect(own.countOf(decl, `in:${a.stuffId}`)).toBe(0);
+    expect(own.has(decl, `in:${b.stuffId}`, x)).toBe(true);
+    expect(new Set(own.members(decl, `in:${b.stuffId}`))).toEqual(recount(b));
     expect(rebuilds).toBe(1);
   });
 
   it('the create funnel reports a newborn after onCreate', async () => {
     const decl = derivedDecl();
     const a = makeStuff(() => new Box());
-    KeptApi.members(decl, `in:${a.stuffId}`);
+    own.members(decl, `in:${a.stuffId}`);
     const y = await StuffApi.create(() => new Item());
     made.push(y);
     ContainmentApi.move(y, a);
-    expect(KeptApi.has(decl, `in:${a.stuffId}`, y)).toBe(true);
+    expect(own.has(decl, `in:${a.stuffId}`, y)).toBe(true);
     const z = StuffApi.createSync(() => new Item());
     made.push(z);
-    expect(KeptApi.has(decl, `in:${a.stuffId}`, z)).toBe(false);
+    expect(own.has(decl, `in:${a.stuffId}`, z)).toBe(false);
     ContainmentApi.move(z, a);
-    expect(new Set(KeptApi.members(decl, `in:${a.stuffId}`))).toEqual(recount(a));
+    expect(new Set(own.members(decl, `in:${a.stuffId}`))).toEqual(recount(a));
   });
 
   it('a destroyed live member leaves', () => {
@@ -121,9 +152,9 @@ describe('KeptApi — derived feed', () => {
     const a = makeStuff(() => new Box());
     const x = item();
     ContainmentApi.move(x, a);
-    expect(KeptApi.countOf(decl, `in:${a.stuffId}`)).toBe(1);
+    expect(own.countOf(decl, `in:${a.stuffId}`)).toBe(1);
     StuffApi.destruct(x);
-    expect(KeptApi.countOf(decl, `in:${a.stuffId}`)).toBe(0);
+    expect(own.countOf(decl, `in:${a.stuffId}`)).toBe(0);
   });
 
   it('eviction is not death: a relation keeper keeps a dormant member and drops a gone one', () => {
@@ -145,21 +176,21 @@ describe('KeptApi — derived feed', () => {
     gone.persists = false;
     const dormantId = dormant.getIdentityPath()!;
     const goneId = gone.getIdentityPath()!;
-    expect(KeptApi.has(decl, 'kept', dormantId)).toBe(true);
-    expect(KeptApi.has(decl, 'kept', goneId)).toBe(true);
+    expect(own.has(decl, 'kept', dormantId)).toBe(true);
+    expect(own.has(decl, 'kept', goneId)).toBe(true);
     StuffApi.destruct(dormant);
     StuffApi.destruct(gone);
-    expect(KeptApi.has(decl, 'kept', dormantId)).toBe(true);
-    expect(KeptApi.has(decl, 'kept', goneId)).toBe(false);
+    expect(own.has(decl, 'kept', dormantId)).toBe(true);
+    expect(own.has(decl, 'kept', goneId)).toBe(false);
   });
 
   it('a class no declaration draws from is not held by any keeper', () => {
     const decl = derivedDecl();
     const box = makeStuff(() => new Box());
-    KeptApi.members(decl, '');
+    own.members(decl, '');
     const inner = makeStuff(() => new Box());
-    expect(KeptApi.countOf(decl, `in:${box.stuffId}`)).toBe(0);
-    expect(KeptApi.has(decl, '', inner)).toBe(false);
+    expect(own.countOf(decl, `in:${box.stuffId}`)).toBe(0);
+    expect(own.has(decl, '', inner)).toBe(false);
   });
 });
 
@@ -179,34 +210,40 @@ describe('KeptApi — written feed', () => {
     };
   }
 
-  it('an index: the act writes the entry, a destroyed member leaves', () => {
+  it('an index: the act writes the entry, by id', () => {
     const decl = writtenDecl('index');
-    const x = item();
-    KeptApi.set(decl, x, ['on-air']); // cold: its first read rebuilds from the source
-    expect(KeptApi.countOf(decl, 'on-air')).toBe(0);
-    KeptApi.set(decl, x, ['on-air']);
-    expect([...KeptApi.members(decl, 'on-air')]).toEqual([x]);
-    StuffApi.destruct(x);
-    expect(KeptApi.countOf(decl, 'on-air')).toBe(0);
+    own.set(decl, 'x', ['on-air']); // cold: its first read rebuilds from the source
+    expect(own.countOf(decl, 'on-air')).toBe(0);
+    own.set(decl, 'x', ['on-air']);
+    expect([...own.members(decl, 'on-air')]).toEqual(['x']);
+    own.drop(decl, 'x');
+    expect(own.countOf(decl, 'on-air')).toBe(0);
+  });
+
+  it('holds no live object: nothing would take it out when it unloads', () => {
+    const decl = writtenDecl('index');
+    own.countOf(decl);
+    expect(() => own.set(decl, item(), ['on-air'])).toThrow(/derived keeper/);
+    expect(own.countOf(decl, 'on-air')).toBe(0);
   });
 
   it('values: one value per key', () => {
     const decl = writtenDecl('values');
-    expect(KeptApi.value(decl, 'seat')).toBeUndefined();
-    KeptApi.set(decl, 'seat', '/id/x');
-    expect(KeptApi.value(decl, 'seat')).toBe('/id/x');
-    KeptApi.drop(decl, 'seat');
-    expect(KeptApi.value(decl, 'seat')).toBeUndefined();
+    expect(own.value(decl, 'seat')).toBeUndefined();
+    own.set(decl, 'seat', '/id/x');
+    expect(own.value(decl, 'seat')).toBe('/id/x');
+    own.drop(decl, 'seat');
+    expect(own.value(decl, 'seat')).toBeUndefined();
   });
 
   it('a keeper with no writers refuses every write', () => {
     const decl = writtenDecl('index', false);
-    expect(() => KeptApi.set(decl, 'x', ['k'])).toThrow(/denied/);
+    expect(() => own.set(decl, 'x', ['k'])).toThrow(/denied/);
   });
 
   it('a keeper refuses a reader its declaration does not admit', () => {
     const decl = { ...writtenDecl('index'), readers: SecurityPolicies.FromModule('/nowhere#Nobody') };
-    expect(() => KeptApi.members(decl, '')).toThrow(/denied/);
+    expect(() => own.members(decl, '')).toThrow(/denied/);
   });
 });
 
@@ -224,13 +261,13 @@ describe('KeptApi — rows feed', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    expect(KeptApi.countOf(decl)).toBe(1);
+    expect(own.countOf(decl)).toBe(1);
     const hook = makeStuff(() => new DomainHook());
     rows = [...rows, '/stuff/test/kept/b'];
     withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/elsewhere/c'));
-    expect(KeptApi.countOf(decl)).toBe(1);
+    expect(own.countOf(decl)).toBe(1);
     withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/kept/b'));
-    expect(KeptApi.countOf(decl)).toBe(2);
+    expect(own.countOf(decl)).toBe(2);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
   });
@@ -247,14 +284,14 @@ describe('KeptApi — rows feed', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    KeptApi.countOf(decl);
+    own.countOf(decl);
     const hook = makeStuff(() => new DomainHook());
     withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/home/ana/garden'));
     withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('law'));
-    KeptApi.countOf(decl);
+    own.countOf(decl);
     expect(rebuilds).toBe(1);
     withRootContext(hook, 'aroundSave', () => KeptApi.kindWritten('subject'));
-    KeptApi.countOf(decl);
+    own.countOf(decl);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
   });
@@ -275,9 +312,9 @@ describe('KeptApi — rows feed', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    expect(() => KeptApi.countOf(decl, 'k')).toThrow(/not ready/);
-    await KeptApi.ready(decl);
-    expect(KeptApi.countOf(decl, 'k')).toBe(1);
+    expect(() => own.countOf(decl, 'k')).toThrow(/not ready/);
+    await own.ready(decl);
+    expect(own.countOf(decl, 'k')).toBe(1);
   });
 
   it('⭐ a row written while the rebuild reads is in the answer: ready and settled go round again', async () => {
@@ -302,15 +339,15 @@ describe('KeptApi — rows feed', () => {
       row = to;
       withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/race/a'));
     };
-    await KeptApi.ready(decl);
+    await own.ready(decl);
     write('one')();
     during = write('after');
-    expect(await KeptApi.settled(decl, 'k')).toBe('after');
+    expect(await own.settled(decl, 'k')).toBe('after');
     write('later')();
     during = write('last');
-    await KeptApi.ready(decl);
-    expect(KeptApi.value(decl, 'k')).toBe('last');
-    expect(await KeptApi.settled(decl, 'nothing')).toBeUndefined();
+    await own.ready(decl);
+    expect(own.value(decl, 'k')).toBe('last');
+    expect(await own.settled(decl, 'nothing')).toBeUndefined();
   });
 });
 
@@ -330,17 +367,20 @@ describe('KeptApi — the fast path (a class nothing draws from)', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    expect(KeptApi.has(decl, 'lone', before)).toBe(true);
+    expect(own.has(decl, 'lone', before)).toBe(true);
     const after = StuffApi.createSync(() => new Lone());
-    expect(KeptApi.has(decl, 'lone', after)).toBe(true);
+    expect(own.has(decl, 'lone', after)).toBe(true);
     StuffApi.destruct(after);
-    expect(KeptApi.has(decl, 'lone', after)).toBe(false);
+    expect(own.has(decl, 'lone', after)).toBe(false);
   });
 });
 
 describe('KeptApi — hot reload', () => {
   // A registry of its own: a stored keeper of an earlier test holds the last one.
-  beforeEach(() => StuffApi.clearAll());
+  beforeEach(() => {
+    StuffApi.clearAll();
+    own = keeping(OWNER);
+  });
 
   it('a logic reload keeps every keeper; a registry reload rebuilds on the next read', () => {
     const decl = derivedDecl();
@@ -348,22 +388,22 @@ describe('KeptApi — hot reload', () => {
     const x = item();
     ContainmentApi.move(x, a);
     const key = `in:${a.stuffId}`;
-    expect(KeptApi.countOf(decl, key)).toBe(1);
+    expect(own.countOf(decl, key)).toBe(1);
     expect(rebuilds).toBe(1);
 
     StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/kept')!);
-    expect(KeptApi.countOf(decl, key)).toBe(1);
+    expect(own.countOf(decl, key)).toBe(1);
     expect(rebuilds).toBe(1);
     const y = item();
     ContainmentApi.move(y, a);
-    expect(KeptApi.countOf(decl, key)).toBe(2);
+    expect(own.countOf(decl, key)).toBe(2);
 
     StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/registry/KeptRegistry')!);
-    expect(new Set(KeptApi.members(decl, key))).toEqual(recount(a));
+    expect(new Set(own.members(decl, key))).toEqual(recount(a));
     expect(rebuilds).toBe(2);
     // …and the fresh registry is fed by the funnels again.
     ContainmentApi.move(y, null);
-    expect(KeptApi.countOf(decl, key)).toBe(1);
+    expect(own.countOf(decl, key)).toBe(1);
   });
 
   it('the registry will not go while a keeper read from the records stands: every reader of it would throw', async () => {
@@ -378,9 +418,9 @@ describe('KeptApi — hot reload', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    await KeptApi.ready(decl);
+    await own.ready(decl);
     expect(() => StuffApi.destruct(StuffApi.findByTemplatePath(PATH)!)).toThrow(/test\.stored/);
-    expect(KeptApi.countOf(decl, 'k')).toBe(1);
+    expect(own.countOf(decl, 'k')).toBe(1);
   });
 
   it('a cold read that starts a rebuild nobody awaits reports the failure, and the next read starts another', async () => {
@@ -397,13 +437,13 @@ describe('KeptApi — hot reload', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    expect(() => KeptApi.countOf(decl, 'k')).toThrow(/not ready/);
+    expect(() => own.countOf(decl, 'k')).toThrow(/not ready/);
     await new Promise((r) => setTimeout(r, 0));
     expect(said).toHaveBeenCalledTimes(1); // an unhandled rejection would stop the server
     said.mockRestore();
     down = false;
-    await KeptApi.ready(decl);
-    expect(KeptApi.countOf(decl, 'k')).toBe(1);
+    await own.ready(decl);
+    expect(own.countOf(decl, 'k')).toBe(1);
   });
 });
 
@@ -413,8 +453,8 @@ describe('KeptApi — audit', () => {
     const a = makeStuff(() => new Box());
     const x = item();
     ContainmentApi.move(x, a);
-    KeptApi.countOf(decl, `in:${a.stuffId}`);
-    const report = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(decl));
+    own.countOf(decl, `in:${a.stuffId}`);
+    const report = (await withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(decl.name)))!;
     expect(report.missing).toEqual([]);
     expect(report.extra).toBe(0);
     expect(report.kept).toBe(report.recounted);
@@ -427,14 +467,114 @@ describe('KeptApi — audit', () => {
     expect(await named(decl.name)).toBeNull();
     const a = makeStuff(() => new Box());
     ContainmentApi.move(item(), a);
-    KeptApi.countOf(decl, `in:${a.stuffId}`);
+    own.countOf(decl, `in:${a.stuffId}`);
     const report = await named(decl.name);
     expect(report?.name).toBe(decl.name);
     expect(report?.missing).toEqual([]);
   });
 
   it('is the test harness’s only', async () => {
-    await expect(Promise.resolve().then(() => KeptApi.audit(derivedDecl()))).rejects.toThrow(/denied/);
     await expect(Promise.resolve().then(() => KeptApi.auditNamed('player.online'))).rejects.toThrow(/denied/);
+  });
+});
+
+describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)', () => {
+  const valuesDecl = (name: string, value: string, more: Partial<KeptDeclaration<unknown, string>> = {}) =>
+    ({
+      name,
+      storage: 'values',
+      feed: { kind: 'written' },
+      lifetime: 'live',
+      rebuild: () => [{ key: 'k', value }],
+      readers: SecurityPolicies.FromModule(OWNER),
+      writers: SecurityPolicies.FromModule(OWNER),
+      ...more,
+    }) satisfies KeptDeclaration<unknown, string>;
+  /** What a forger writes: the owner's name, and doors that say yes. */
+  const forged = (name: string) =>
+    valuesDecl(name, 'forged', { readers: SecurityPolicies.Public, writers: SecurityPolicies.Public });
+
+  it('a forged declaration with an owner\'s name reads nothing and writes nothing, inside a circle and out', () => {
+    const real = valuesDecl(unique('test.owned'), 'real');
+    expect(own.value(real, 'k')).toBe('real');
+    const wizard = keeping('/world/narnia/idea/Thief#Thief');
+    const bare = makeStuff(() => new Box());
+    for (const circleScope of [undefined, '/home/thief']) {
+      const as = <T>(who: unknown, fn: () => T): T =>
+        ExecutionContextApi.runRoot(who, 'test', fn, { acting: { boundary: 'test' }, circleScope });
+      const fake = forged(real.name);
+      // Declared by the forger's own class…
+      Object.defineProperty(wizard.me.constructor, real.name, { value: fake, configurable: true });
+      expect(() => as(wizard.me, () => KeptApi.value(fake, 'k'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => KeptApi.set(fake, 'k', 'stolen'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => KeptApi.drop(fake, 'k'))).toThrow(/by the class that declares it/);
+      // …made up on the spot, and the owner's own object in another's hand.
+      expect(() => as(bare, () => KeptApi.value(forged(real.name), 'k'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => KeptApi.value(real, 'k'))).toThrow(/readers denied/);
+      expect(() => as(wizard.me, () => KeptApi.set(real, 'k', 'stolen'))).toThrow(/writers denied/);
+    }
+    expect(own.value(real, 'k')).toBe('real');
+  });
+
+  it('a name is nobody\'s to take: two modules keep two collections, whoever came first', () => {
+    const name = unique('test.same');
+    const other = keeping('/platform/idea/api/OtherLogic#OtherLogic');
+    const theirs = forged(name);
+    expect(other.value(theirs, 'k')).toBe('forged');
+    const mine = valuesDecl(name, 'mine');
+    expect(own.value(mine, 'k')).toBe('mine');
+    other.set(theirs, 'k', 'changed');
+    expect(own.value(mine, 'k')).toBe('mine');
+    expect(() => withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(name))).rejects.toThrow(/kept twice/);
+  });
+
+  it('what is enrolled is a copy: its doors do not open when its object is changed', () => {
+    const real = valuesDecl(unique('test.copied'), 'real');
+    expect(own.value(real, 'k')).toBe('real');
+    Object.assign(real, { readers: SecurityPolicies.Public });
+    expect(() => withRootContext(makeStuff(() => new Box()), 'test', () => KeptApi.value(real, 'k'))).toThrow(/readers denied/);
+  });
+
+  it('a reloaded owner presents a fresh declaration and keeps its keeper; another shape is refused', () => {
+    const name = unique('test.reloaded');
+    const first = valuesDecl(name, 'first');
+    own.value(first, 'k');
+    own.set(first, 'k', 'written');
+    const reloaded = keeping(OWNER);
+    expect(reloaded.value(valuesDecl(name, 'second'), 'k')).toBe('written');
+    expect(own.value(first, 'k')).toBe('written'); // a call of the old class still running
+    expect(() => reloaded.value(valuesDecl(name, 'x', { feed: { kind: 'rows', under: [] } }), 'k')).toThrow(/fixed for the process/);
+  });
+
+  it('a pack\'s rebuild runs as the pack, a kernel class\'s as the layer', () => {
+    ModuleApi.registerPackSource('/tmp/kept-test-pack/src', '/trade/kepttest');
+    const pack = keeping('/trade/kepttest/idea/Roll#Roll');
+    const seen: unknown[] = [];
+    const watching = (name: string) =>
+      valuesDecl(name, 'v', {
+        readers: SecurityPolicies.Public,
+        rebuild: () => {
+          seen.push(ModuleApi.lookup(ExecutionContextApi.getCurrentTarget() as object));
+          return [];
+        },
+      });
+    pack.value(watching(unique('test.pack')), 'k');
+    own.value(watching(unique('test.kernel')), 'k');
+    expect(seen).toEqual(['/trade/kepttest/idea/Roll#Roll', null]); // the layer is an object, not a class
+  });
+
+  it('eval has no hold of it: not bound, and what it hands on is refused', async () => {
+    const script = makeStuff(() => new EvalScript());
+    const wizard = makeStuff(() => new Box());
+    script.setCode('return typeof KeptApi;');
+    expect(await script.run(wizard)).toBe('undefined');
+    // Had it the Api, the accounts would still not open.
+    const fake = forged(BankingLogic.ACCOUNTS.name);
+    await expect(
+      Promise.resolve().then(() => withRootContext(script, 'run', () => KeptApi.set(fake as never, 'acct', 'rich' as never))),
+    ).rejects.toThrow(/by the class that declares it/);
+    await expect(
+      Promise.resolve().then(() => withRootContext(script, 'run', () => KeptApi.value(BankingLogic.ACCOUNTS, 'acct'))),
+    ).rejects.toThrow(/by the class that declares it|readers denied/);
   });
 });

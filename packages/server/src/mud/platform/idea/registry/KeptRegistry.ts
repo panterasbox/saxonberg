@@ -10,17 +10,21 @@
  * synchronous readers would throw meanwhile (D107). Created lazily by `KeptLogic` (`StuffApi.singletonSync`) — no boot
  * entry. Every method is gated to the logic singleton.
  *
- * It holds, per keeper (by declaration name): the declared storage, its
+ * ⭐ **A keeper belongs to the class that declares it** (sweep-2 D207): it is
+ * filed under that class's module id and its name, read off the class the
+ * CALLER is an instance of, never off the declaration. A declaration somebody
+ * else wrote with a keeper's name opens nothing: it is another module's, and
+ * only the kernel's and a shipped pack's classes may keep anything.
+ *
+ * It holds, per keeper: the declared storage, its
  * state (`cold` until its first rebuild, or after a `rows` write or a reload;
  * `building` while an asynchronous rebuild runs; `ready`), the writes held
- * while it builds, and its read tally. Across keepers it holds the three
+ * while it builds, and its read tally. Across keepers it holds the two
  * lookups that keep a funnel call proportional to its answer:
  *
  *   - mixin name → the `derived` keepers drawing from it (and, cached per
  *     class, the keepers a class's members feed — **one lookup** for a class
  *     no declaration draws from);
- *   - a live member → the `written` keepers holding it (so its unload drops it
- *     from exactly those);
  *   - a path prefix → the `rows` keepers under it, and a run of segments (a
  *     branch under any root) → the `rows` keepers within it.
  *
@@ -31,12 +35,14 @@ import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import { SecurityError } from '../../../lib/security/errors';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
 import { KeptIndex } from '../../../lib/collections/KeptIndex';
 import { WarmedIndex } from '../../../lib/persistence/WarmedIndex';
 import { KEPT_MARK, KeptEpoch, KeptMark } from '../../../lib/collections/KeptMark';
 import { MixinApi } from '../../../api/mixin';
+import { ModuleApi } from '../../../api/module';
 import type { KeptDeclaration } from '../../../api/kept';
 
 /**
@@ -51,8 +57,20 @@ const KeptLogicCallers = SecurityPolicies.AnyOf(
 
 /** One keeper's storage and state — handed to `KeptLogic`, which works it. */
 export interface Keeper {
-  /** The declaration as last presented (a reloaded owner presents a fresh one). */
+  /** The module that owns it, and the declaration's name (`<module id> <name>`). */
+  readonly id: string;
+  /**
+   * The declaration as its owner last presented it (a reloaded owner presents
+   * a fresh one) — a frozen copy, so what admits a read and what a rebuild runs
+   * is what the owner declared, whatever is done to its object since.
+   */
   decl: KeptDeclaration;
+  /**
+   * Whom the declaration's own functions run as: null for a kernel class's
+   * (they run as the layer, which may walk the registry), a pack's class for
+   * its own — a pack gains no reach by keeping something.
+   */
+  runsAs: object | null;
   readonly index: KeptIndex<unknown> | null;
   readonly values: WarmedIndex<unknown> | null;
   state: 'cold' | 'building' | 'ready';
@@ -61,6 +79,28 @@ export interface Keeper {
   /** Changes heard while building, replayed once the rebuild lands. */
   readonly pending: Array<() => void>;
   readonly reads: { calls: number; maxReturned: number };
+}
+
+/** The kernel's own source trees, whose classes may keep a collection. */
+const KERNEL_ROOTS: readonly string[] = ['/platform/', '/lib/', '/api/'];
+
+/** The class `caller` is, or is an instance of. */
+function classOf(caller: unknown): object | null {
+  if (typeof caller === 'function') return caller;
+  if (caller === null || typeof caller !== 'object') return null;
+  return (caller as { constructor?: object }).constructor ?? null;
+}
+
+/**
+ * ⭐ The class that DECLARES `decl`: the caller's own, or one it extends, that
+ * carries this very object as a static. Null when none does — somebody else's
+ * declaration, or one made up for the call.
+ */
+function declaringClass(caller: unknown, decl: KeptDeclaration): object | null {
+  for (let cls = classOf(caller); typeof cls === 'function'; cls = Object.getPrototypeOf(cls) as object | null) {
+    for (const d of Object.values(Object.getOwnPropertyDescriptors(cls))) if (d.value === decl) return cls;
+  }
+  return null;
 }
 
 /** The answer for a class nothing draws from — shared, never mutated. */
@@ -96,32 +136,32 @@ export default class KeptRegistry extends Idea {
   }
 
   /* ─── state ─── */
-  /** declaration name → its keeper. */
+  /** keeper id → its keeper. */
   private keepers: Map<string, Keeper> = new Map();
+  /** a declaration its owner presented → its keeper (the read path's one lookup). */
+  private presented: WeakMap<KeptDeclaration, Keeper> = new WeakMap();
+  /** declaration name → the ids of the keepers so named. */
+  private named = new KeptIndex<string>();
   /** The last keeper whose rebuild came back from the records, or null. */
   private fromRecords: string | null = null;
-  /** mixin name → the names of the `derived` keepers drawing from it. */
+  /** mixin name → the ids of the `derived` keepers drawing from it. */
   private derivedFrom = new KeptIndex<string>();
   /** class → the `derived` keepers its members feed; dropped whole when a declaration enrolls. */
   private draws: WeakMap<object, readonly Keeper[]> = new WeakMap();
-  /** a live member → the names of the `written` keepers holding it. */
-  private heldIn: WeakMap<object, Set<string>> = new WeakMap();
-  /** path prefix → the names of the `rows` keepers under it. */
+  /** path prefix → the ids of the `rows` keepers under it. */
   private rowsUnder = new KeptIndex<string>();
   /** a run of path segments (a branch under any root) → the `rows` keepers within it. */
   private rowsWithin = new KeptIndex<string>();
   /** a document kind → the `rows` keepers its documents stale, wherever they lie. */
   private rowsOfKind = new KeptIndex<string>();
-  /** The generation of the class marks' `feeds` (flipped when a derived declaration enrolls). */
+  /** The generation of the class marks (flipped when a derived declaration enrolls). */
   private drawEpoch = new KeptEpoch();
-  /** The generation of the class marks' `held` (flipped only when this registry goes). */
-  private holdEpoch = new KeptEpoch();
 
   /**
-   * The epochs of the registry standing now, so the next one can retire them
-   * (below). Epochs only — never the registry, which would keep it alive.
+   * The epoch of the registry standing now, so the next one can retire it
+   * (below). The epoch only — never the registry, which would keep it alive.
    */
-  private static standing: { draw: KeptEpoch; readonly hold: KeptEpoch } | null = null;
+  private static standing: KeptEpoch | null = null;
 
   /**
    * ⚠ A new registry retires the marks the one before it wrote, whether or
@@ -132,51 +172,59 @@ export default class KeptRegistry extends Idea {
    */
   constructor() {
     super();
-    const was = KeptRegistry.standing;
-    if (was !== null) {
-      was.draw.stale = true;
-      was.hold.stale = true;
-    }
-    KeptRegistry.standing = { draw: this.drawEpoch, hold: this.holdEpoch };
+    if (KeptRegistry.standing !== null) KeptRegistry.standing.stale = true;
+    KeptRegistry.standing = this.drawEpoch;
   }
 
   /**
    * A reloaded registry starts empty, so no mark it wrote may answer for the
-   * next one: both epochs go stale, and every class is worked out afresh.
+   * next one: the epoch goes stale, and every class is worked out afresh.
    */
   public override onDestruct(): void {
     this.drawEpoch.stale = true;
-    this.holdEpoch.stale = true;
     super.onDestruct();
   }
 
   /**
-   * The keeper `decl` names — enrolled on first presentation (P7: lazy, no
-   * boot entry), and re-pointed at a fresh declaration when its owner
-   * reloads (D3), its storage kept.
+   * The keeper of `decl`, presented by `caller` — found by the object itself
+   * once its owner has presented it, else enrolled (P7: lazy, no boot entry),
+   * or re-pointed at the fresh declaration a reloaded owner presents (D3), its
+   * storage kept.
+   *
+   * ⭐ Only the class that declares it may present one first (D207): whose it is
+   * comes from the caller's class, so a name is nobody's to take, and two
+   * modules with one name keep two collections.
    */
   @CallSecurity(KeptLogicCallers)
-  public keeper(decl: KeptDeclaration): Keeper {
-    const known = this.keepers.get(decl.name);
-    if (known !== undefined) {
-      if (known.decl !== decl) {
-        if (known.decl.storage !== decl.storage) {
-          throw new Error(
-            `KeptRegistry: '${decl.name}' was declared '${known.decl.storage}' and is now ` +
-              `'${decl.storage}' — a keeper's storage is fixed for the process`,
-          );
-        }
-        this.unfile(known.decl);
-        known.decl = decl;
-        this.file(decl);
-      }
-      return known;
-    }
+  public keeper(decl: KeptDeclaration, caller: unknown): Keeper {
+    const known = this.presented.get(decl);
+    if (known !== undefined) return known;
+    const { module, runsAs } = this.ownerOf(decl, caller);
     if (decl.feed.kind === 'derived' && decl.storage !== 'index') {
       throw new Error(`KeptRegistry: '${decl.name}' is derived, so its storage is an index`);
     }
+    const own: KeptDeclaration = Object.freeze({ ...decl, feed: Object.freeze({ ...decl.feed }) });
+    const id = `${module} ${decl.name}`;
+    const was = this.keepers.get(id);
+    if (was !== undefined) {
+      const shape = (d: KeptDeclaration): string => `${d.storage}, ${d.feed.kind}, ${d.lifetime}`;
+      if (shape(was.decl) !== shape(own)) {
+        throw new Error(
+          `KeptRegistry: '${decl.name}' was declared '${shape(was.decl)}' and is now ` +
+            `'${shape(own)}' — a keeper's storage, feed and lifetime are fixed for the process`,
+        );
+      }
+      this.unfile(was);
+      was.decl = own;
+      was.runsAs = runsAs;
+      this.file(was);
+      this.presented.set(decl, was);
+      return was;
+    }
     const keeper: Keeper = {
-      decl,
+      id,
+      decl: own,
+      runsAs,
       index: decl.storage === 'index' ? new KeptIndex<unknown>() : null,
       values: decl.storage === 'values' ? new WarmedIndex<unknown>() : null,
       state: 'cold',
@@ -184,15 +232,40 @@ export default class KeptRegistry extends Idea {
       pending: [],
       reads: { calls: 0, maxReturned: 0 },
     };
-    this.keepers.set(decl.name, keeper);
-    this.file(decl);
+    this.keepers.set(id, keeper);
+    this.named.set(id, [decl.name]);
+    this.file(keeper);
+    this.presented.set(decl, keeper);
     return keeper;
   }
 
-  /** The enrolled keeper named `name`, or null. */
+  /**
+   * Whose `decl` is: the module of the class that declares it, and whom its
+   * functions run as. Refused for a declaration the caller's class does not
+   * carry, and for a class that is neither the kernel's nor a shipped pack's —
+   * a derived keeper hears of every member in the world, and that is not an
+   * author's to take by declaring one.
+   */
+  private ownerOf(decl: KeptDeclaration, caller: unknown): { module: string; runsAs: object | null } {
+    const cls = declaringClass(caller, decl);
+    const module = ModuleApi.lookup(cls);
+    if (cls !== null && module !== null) {
+      if (KERNEL_ROOTS.some((root) => module.startsWith(root))) return { module, runsAs: null };
+      if (ModuleApi.packSources().some(({ root }) => module.startsWith(`${root}/`))) return { module, runsAs: cls };
+    }
+    throw new SecurityError(
+      `KeptApi: '${String(decl.name)}' is not kept for this caller — a kept collection is presented ` +
+        `first by the class that declares it, of the kernel or of a shipped pack`,
+      { policyName: 'KeptDeclaration.owner' },
+    );
+  }
+
+  /** The enrolled keeper named `name`, or null. Two of one name is a mistake said out loud. */
   @CallSecurity(KeptLogicCallers)
   public keeperNamed(name: string): Keeper | null {
-    return this.keepers.get(name) ?? null;
+    const ids = [...this.named.members(name)];
+    if (ids.length > 1) throw new Error(`KeptRegistry: '${name}' is kept twice — ${ids.join('; ')}`);
+    return ids.length === 0 ? null : (this.keepers.get(ids[0]!) ?? null);
   }
 
   /**
@@ -207,9 +280,8 @@ export default class KeptRegistry extends Idea {
     let found: Keeper[] | null = null;
     for (const mixin of MixinApi.queryMixins(ctor as Parameters<typeof MixinApi.queryMixins>[0])) {
       if (mixin._mixinName === undefined) continue;
-      const names = this.derivedFrom.members(mixin._mixinName);
-      for (const name of names) {
-        const k = this.keepers.get(name);
+      for (const id of this.derivedFrom.members(mixin._mixinName)) {
+        const k = this.keepers.get(id);
         if (k === undefined) continue;
         if (found === null) found = [];
         if (!found.includes(k)) found.push(k);
@@ -217,35 +289,14 @@ export default class KeptRegistry extends Idea {
     }
     const answer = found ?? NONE;
     this.draws.set(ctor, answer);
-    this.markOf(ctor).feeds = answer.length > 0;
+    // ⭐ Written here and nowhere else: a mark says what this worked out.
+    Object.defineProperty(ctor, KEPT_MARK, {
+      value: new KeptMark(ctor, this.drawEpoch, answer.length > 0),
+      configurable: true,
+      writable: true,
+      enumerable: false,
+    });
     return answer;
-  }
-
-  /** The `written` keepers holding `member` (live lifetime), by name. */
-  @CallSecurity(KeptLogicCallers)
-  public heldBy(member: Stuff): ReadonlySet<string> | null {
-    return this.heldIn.get(member) ?? null;
-  }
-
-  /** Note that the `written` keeper `name` holds `member`. */
-  @CallSecurity(KeptLogicCallers)
-  public hold(member: Stuff, name: string): void {
-    let names = this.heldIn.get(member);
-    if (names === undefined) {
-      names = new Set();
-      this.heldIn.set(member, names);
-    }
-    names.add(name);
-    this.markOf((member as object).constructor).held = true;
-  }
-
-  /** Note that the `written` keeper `name` no longer holds `member`. */
-  @CallSecurity(KeptLogicCallers)
-  public release(member: Stuff, name: string): void {
-    const names = this.heldIn.get(member);
-    if (names === undefined) return;
-    names.delete(name);
-    if (names.size === 0) this.heldIn.delete(member);
   }
 
   /**
@@ -273,10 +324,10 @@ export default class KeptRegistry extends Idea {
     this.chill(this.rowsOfKind.members(kind));
   }
 
-  /** The named `rows` keepers go cold: each rebuilds on its next read. */
-  private chill(names: Iterable<string>): void {
-    for (const name of names) {
-      const k = this.keepers.get(name);
+  /** These `rows` keepers go cold: each rebuilds on its next read. */
+  private chill(ids: Iterable<string>): void {
+    for (const id of ids) {
+      const k = this.keepers.get(id);
       if (k === undefined) continue;
       if (k.state === 'ready') k.state = 'cold';
       // ⭐ Written while its rebuild reads: that read may have gone past the row,
@@ -285,50 +336,32 @@ export default class KeptRegistry extends Idea {
     }
   }
 
-  /**
-   * The class's mark in the current epochs — written on the class itself
-   * (`KeptMark`), kept when it is still this registry's, carrying `held`
-   * over a draw-epoch flip.
-   */
-  private markOf(ctor: object): KeptMark {
-    const was = (ctor as { [KEPT_MARK]?: KeptMark })[KEPT_MARK];
-    const own = was !== undefined && was.ctor === ctor ? was : null;
-    if (own !== null && own.drawEpoch === this.drawEpoch && own.holdEpoch === this.holdEpoch) return own;
-    const mark = new KeptMark(ctor, this.drawEpoch, this.holdEpoch);
-    if (own !== null && own.holdEpoch === this.holdEpoch) mark.held = own.held;
-    Object.defineProperty(ctor, KEPT_MARK, { value: mark, configurable: true, writable: true, enumerable: false });
-    return mark;
-  }
-
   /** What derived keepers a class feeds may have changed: forget every class's answer. */
   private redraw(): void {
     this.draws = new WeakMap();
     this.drawEpoch.stale = true;
     this.drawEpoch = new KeptEpoch();
-    // The hold epoch names this registry for its life: keep `standing` on the new draw epoch.
-    const standing = KeptRegistry.standing;
-    if (standing !== null && standing.hold === this.holdEpoch) standing.draw = this.drawEpoch;
+    KeptRegistry.standing = this.drawEpoch;
   }
 
-  /** File a declaration's feed in the lookup it is found by. */
-  private file(decl: KeptDeclaration): void {
-    const feed = decl.feed;
+  /** File a keeper's feed in the lookup it is found by. */
+  private file({ id, decl: { feed } }: Keeper): void {
     if (feed.kind === 'derived') {
-      this.derivedFrom.set(decl.name, [feed.from]);
+      this.derivedFrom.set(id, [feed.from]);
       this.redraw();
     } else if (feed.kind === 'rows') {
-      this.rowsUnder.set(decl.name, feed.under.map(normalPrefix));
-      this.rowsWithin.set(decl.name, (feed.within ?? []).map(normalPrefix));
-      this.rowsOfKind.set(decl.name, feed.kinds ?? []);
+      this.rowsUnder.set(id, feed.under.map(normalPrefix));
+      this.rowsWithin.set(id, (feed.within ?? []).map(normalPrefix));
+      this.rowsOfKind.set(id, feed.kinds ?? []);
     }
   }
 
-  /** Take a declaration out of the lookups (it is being replaced). */
-  private unfile(decl: KeptDeclaration): void {
-    this.derivedFrom.drop(decl.name);
-    this.rowsUnder.drop(decl.name);
-    this.rowsWithin.drop(decl.name);
-    this.rowsOfKind.drop(decl.name);
+  /** Take a keeper out of the lookups (its declaration is being replaced). */
+  private unfile({ id, decl }: Keeper): void {
+    this.derivedFrom.drop(id);
+    this.rowsUnder.drop(id);
+    this.rowsWithin.drop(id);
+    this.rowsOfKind.drop(id);
     if (decl.feed.kind === 'derived') this.redraw();
   }
 }

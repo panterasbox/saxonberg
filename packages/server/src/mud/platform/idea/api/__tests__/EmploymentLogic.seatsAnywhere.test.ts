@@ -18,7 +18,7 @@ import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
 import { StuffApi } from '../../../../api/stuff';
 import { KeptApi } from '../../../../api/kept';
-import { TestHarnessApi } from '../../../../api/test-harness';
+import { recountKept } from '../../../../api/__tests__/kept-recount';
 import BusinessEntity from '../../Business';
 import { EmploymentLogic } from '../EmploymentLogic';
 import { EmployedMixin } from '../../../../lib/employment/Employed';
@@ -110,7 +110,7 @@ describe('may somebody publish anywhere (Q8)', () => {
     roster([]);
     expect(agrees()).toEqual([false, false, false, false, false]);
     expect(PressApi.holdsAnyPublishingPosition(null)).toBe(false);
-    const audit = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(EmploymentLogic.ORGANIZATIONS as never));
+    const audit = await recountKept(EmploymentLogic, EmploymentLogic.ORGANIZATIONS);
     expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
   });
 });

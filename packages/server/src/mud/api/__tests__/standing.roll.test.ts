@@ -10,14 +10,13 @@
  *  - ⭐ as of an instant: what was earned since is not on it, and what was
  *    held then is, whatever became of it.
  *
- * Every step ends in a recount (`KeptApi.audit`).
+ * Every step ends in a recount (`recountKept`).
  */
 
 import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StandingApi, type RollMember, type StandingFact } from '../standing';
-import { KeptApi } from '../kept';
-import { TestHarnessApi } from '../test-harness';
+import { recountKept } from './kept-recount';
 import { VoteApi } from '../vote';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
@@ -99,7 +98,7 @@ async function same(at?: number): Promise<void> {
     expect([...kept.keys()].sort(), stock).toEqual([...plain.keys()].sort());
     for (const [id, scalar] of plain) expect(kept.get(id), `${stock} ${id}`).toBeCloseTo(scalar, 9);
   }
-  const audit = await ExecutionContextApi.runRoot(TestHarnessApi, 'audit', () => KeptApi.audit(StandingLogic.ROLL as never), { acting: { system: 'test' } });
+  const audit = await recountKept(StandingLogic, StandingLogic.ROLL);
   expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
 }
 

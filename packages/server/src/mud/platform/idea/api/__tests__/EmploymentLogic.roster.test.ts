@@ -11,7 +11,7 @@
  *    "everyone with a record" is the contract, not "everyone employed";
  *  - ⚠ somebody who is not loaded has not left (risk 4).
  *
- * Every step ends in a recount against the world (`KeptApi.audit`).
+ * Every step ends in a recount against the world (`recountKept`).
  */
 
 import '../../../../../test-bootstrap';
@@ -23,10 +23,10 @@ import { EmployedMixin } from '../../../../lib/employment/Employed';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../api/stuff';
 import { KeptApi, type KeptDeclaration } from '../../../../api/kept';
-import { TestHarnessApi } from '../../../../api/test-harness';
+import { recountKept } from '../../../../api/__tests__/kept-recount';
 import { EmploymentLogic } from '../EmploymentLogic';
 import { PersistableMixin } from '../../../../lib/persistence/Persistable';
-import { asModule, makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
 
 const BUSINESS = '/test/roster/idea/business';
 const BAR = '/test/roster/place/bar';
@@ -65,13 +65,13 @@ class Going extends BusinessEntity {
 }
 
 const LOGIC = '/platform/idea/api/EmploymentLogic#EmploymentLogic';
-const under = (decl: KeptDeclaration<never>, key: string): unknown[] => asModule(LOGIC, () => [...KeptApi.members(decl, key)]);
+const under = (decl: KeptDeclaration<never>, key: string): unknown[] => withRootContext(EmploymentLogic, 'test', () => [...KeptApi.members(decl, key)]);
 const roster = (key: string): string[] => (under(EmploymentLogic.ROSTER as never, key) as string[]).sort();
 const houses = (key: string): string[] =>
   (under(EmploymentLogic.BUSINESSES as never, key) as BusinessEntity[]).map((b) => b.getIdentityPath() ?? '');
 async function recount(): Promise<void> {
   for (const decl of [EmploymentLogic.ROSTER, EmploymentLogic.BUSINESSES, EmploymentLogic.ORGANIZATIONS]) {
-    const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(decl as never));
+    const a = await recountKept(EmploymentLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
 }

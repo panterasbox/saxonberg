@@ -9,10 +9,9 @@ import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CraftingApi } from '../../../../api/crafting';
 import { DocumentApi } from '../../../../api/document';
-import { KeptApi } from '../../../../api/kept';
 import { StuffApi } from '../../../../api/stuff';
-import { TestHarnessApi } from '../../../../api/test-harness';
-import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
+import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import RecipeCatalogue from '../RecipeCatalogue';
 
 const PATH = '/platform/idea/catalogue/RecipeCatalogue';
@@ -34,7 +33,7 @@ const ids = (list: readonly { getRecipeId(): string }[]): string[] => list.map((
 
 async function recount(): Promise<void> {
   for (const decl of [RecipeCatalogue.BY_CAPABILITY, RecipeCatalogue.BY_INPUT]) {
-    const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(decl));
+    const a = await recountKept(RecipeCatalogue, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
 }

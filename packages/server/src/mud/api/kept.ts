@@ -34,7 +34,7 @@
  *
  * Every declaration carries `rebuild()` — the one sanctioned full walk, run
  * at the first read, after the registry reloads, after a `rows` write, and
- * by `audit`.
+ * by `auditNamed`.
  *
  * ## The tiers (the `AccessApi` shape, P19)
  *
@@ -53,12 +53,22 @@
  * method that writes a field a `derived` declaration `reads` calls
  * `touch(this)` — `lint:set-scans` fails the method that does not (D5).
  *
+ * ## Whose a keeper is (D207)
+ *
+ * A keeper belongs to the class that DECLARES it — the one that carries the
+ * declaration as a static — and only that class may present it first. Who may
+ * read or write is the owner's declaration as enrolled, never the object the
+ * caller holds, so a made-up declaration with a keeper's name opens nothing.
+ * Only the kernel's and a shipped pack's classes may keep a collection, and
+ * `eval` does not bind this Api at all.
+ *
  * ⚠ The layer is called directly, never through `EventApi` (D4): an event
  * is delivered on a microtask and would leave a stale read in the same turn.
  */
 
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
+import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import {
@@ -133,13 +143,16 @@ export interface KeptDeclaration<M = unknown, V = unknown> {
   readonly lifetime: 'live' | 'relation';
   /** The one sanctioned full walk — every entry, from the source of truth. */
   rebuild(): KeptEntries<M, V> | Promise<KeptEntries<M, V>>;
-  /** Who may read it (a synchronous policy, checked at the Api's gate). */
+  /**
+   * Who may read it — a synchronous policy about WHO is calling (`FromModule`,
+   * `FromClass`), asked by the layer of the declaration as its owner enrolled it.
+   */
   readonly readers: SecurityPolicy;
   /** Who may `set` / `drop` (a `written` keeper; absent → nobody). */
   readonly writers?: SecurityPolicy;
 }
 
-/** A recount of one keeper against its source (`audit`). */
+/** A recount of one keeper against its source (`auditNamed`). */
 export interface KeptAudit {
   readonly name: string;
   /** Entries the keeper holds. */
@@ -177,9 +190,9 @@ function logic(): KeptLogic {
  * member's class carries a mark the registry still vouches for, saying it
  * feeds nothing (`KeptMark`). One property read on the class.
  */
-function quiet(member: Stuff, dropping: boolean): boolean {
+function quiet(member: Stuff): boolean {
   const ctor = (member as object).constructor;
-  return (ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, dropping) === true;
+  return (ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor) === true;
 }
 
 /** Is `member` not (yet) in the registry? Its create reports it once it is. */
@@ -188,28 +201,13 @@ function isUnregistered(member: unknown): boolean {
   return typeof id === 'string' && StuffApi.findById(id) === undefined;
 }
 
-/** The declaration a read or write presents (its first argument). */
-function declOf(args: readonly unknown[] | undefined): KeptDeclaration | null {
-  return ((args ?? [])[0] as KeptDeclaration | undefined) ?? null;
-}
-
-/** ⭐ A read is admitted by the declaration's own `readers` (D2). */
-const DeclaredReaders = SecurityPolicies.Custom(
-  (caller, target, method, args) => {
-    const d = declOf(args);
-    return d !== null && d.readers.allows(caller, target, method, args);
-  },
-  'KeptDeclaration.readers'
-);
-
-/** A write is admitted by the declaration's own `writers`; none declared, nobody. */
-const DeclaredWriters = SecurityPolicies.Custom(
-  (caller, target, method, args) => {
-    const d = declOf(args);
-    return d?.writers !== undefined && d.writers.allows(caller, target, method, args);
-  },
-  'KeptDeclaration.writers'
-);
+/**
+ * Some object is calling. ⚠ WHICH is the layer's question, not this gate's: it
+ * takes the caller here and asks the `readers` or `writers` of the declaration
+ * as its owner enrolled it ({@link KeptDeclaration}, D207) — asking them of the
+ * declaration in the caller's hand admitted whoever wrote one.
+ */
+const SomebodyCalling = SecurityPolicies.Custom((caller) => caller !== null, 'KeptDeclaration.caller');
 
 /**
  * `touch` is a member reporting itself (the move funnel, a declared field's
@@ -246,36 +244,36 @@ export class KeptApi {
    * read-only view. A keeper read before its first rebuild rebuilds; one
    * whose rebuild is asynchronous throws until `ready` has settled it.
    */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static members<M>(decl: KeptDeclaration<M>, key = ''): ReadonlySet<M> {
-    return logic().members(decl, key) as ReadonlySet<M>;
+    return logic().members(ExecutionContextApi.getCaller(), decl, key) as ReadonlySet<M>;
   }
 
   /** How many members sit under `key` (default `''`). */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static countOf(decl: KeptDeclaration, key = ''): number {
-    return logic().countOf(decl, key);
+    return logic().countOf(ExecutionContextApi.getCaller(), decl, key);
   }
 
   /** Is `member` under `key`? (A `relation` keeper's member is an identity path.) */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static has<M>(decl: KeptDeclaration<M>, key: string, member: M): boolean {
-    return logic().has(decl, key, member);
+    return logic().has(ExecutionContextApi.getCaller(), decl, key, member);
   }
 
   /** A `values` keeper's value for `key`, or `undefined`. */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static value<V>(decl: KeptDeclaration<unknown, V>, key: string): V | undefined {
-    return logic().value(decl, key) as V | undefined;
+    return logic().value(ExecutionContextApi.getCaller(), decl, key) as V | undefined;
   }
 
   /**
    * Settle a keeper whose rebuild is asynchronous, so its synchronous reads
    * answer. Resolves at once when it already stands.
    */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static ready(decl: KeptDeclaration): Promise<void> {
-    return logic().ready(decl);
+    return logic().ready(ExecutionContextApi.getCaller(), decl);
   }
 
   /**
@@ -284,9 +282,9 @@ export class KeptApi {
    * cold again between the two, and a reader that must never act on a stale
    * or a refused answer (who holds a seat) asks this.
    */
-  @CallSecurity(DeclaredReaders)
+  @CallSecurity(SomebodyCalling)
   public static settled<V>(decl: KeptDeclaration<unknown, V>, key: string): Promise<V | undefined> {
-    return logic().settled(decl, key) as Promise<V | undefined>;
+    return logic().settled(ExecutionContextApi.getCaller(), decl, key) as Promise<V | undefined>;
   }
 
   /**
@@ -296,19 +294,19 @@ export class KeptApi {
    * truth FIRST: a keeper not yet built ignores the write, because its
    * first read rebuilds from that source.
    */
-  @CallSecurity(DeclaredWriters)
+  @CallSecurity(SomebodyCalling)
   public static set<M, V>(
     decl: KeptDeclaration<M, V>,
     member: M,
     to: readonly string[] | V
   ): void {
-    logic().set(decl, member, to);
+    logic().set(ExecutionContextApi.getCaller(), decl, member, to);
   }
 
   /** Take `member` (a `values` keeper: the key) out of a `written` keeper. */
-  @CallSecurity(DeclaredWriters)
+  @CallSecurity(SomebodyCalling)
   public static drop<M>(decl: KeptDeclaration<M>, member: M): void {
-    logic().drop(decl, member);
+    logic().drop(ExecutionContextApi.getCaller(), decl, member);
   }
 
   /**
@@ -319,7 +317,7 @@ export class KeptApi {
    */
   @CallSecurity(TouchCallers)
   public static touch(member: Stuff): void {
-    if (quiet(member, false) || isUnregistered(member)) return;
+    if (quiet(member) || isUnregistered(member)) return;
     logic().report(member);
   }
 
@@ -329,7 +327,7 @@ export class KeptApi {
    */
   @CallSecurity(SecurityPolicies.FromModule('/api/stuff#StuffApi'))
   public static forget(member: Stuff, dormant: boolean): void {
-    if (quiet(member, true)) return;
+    if (quiet(member)) return;
     logic().forget(member, dormant);
   }
 
@@ -350,17 +348,18 @@ export class KeptApi {
   }
 
   /**
-   * Recount one keeper against a fresh rebuild — the soak's check that
-   * every keeper is fed (a test world's harness only).
+   * Run one of a pack's own declared functions as the class that declared it —
+   * the layer's one use of a frame of its own (D207), taken here because only
+   * the Api tier may push one.
    */
-  @CallSecurity(SecurityPolicies.FromModule('/api/test-harness#TestHarnessApi'))
-  public static audit(decl: KeptDeclaration): Promise<KeptAudit> {
-    return logic().audit(decl);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/KeptLogic#KeptLogic'))
+  public static asDeclarer<T>(declarer: object, fn: 'rebuild' | 'keysOf', run: () => T): T {
+    return ExecutionContextApi.run(KeptApi, declarer, fn, undefined, run);
   }
 
   /**
-   * Recount the keeper called `name` — the soak's end-of-week read (sweep-2
-   * PG4), which names each shipped keeper itself: nothing lists them (D21).
+   * Recount the keeper called `name` against a fresh rebuild — the soak's
+   * end-of-week check that every keeper is fed (sweep-2 PG4), which names each shipped keeper itself: nothing lists them (D21).
    * `null` when nobody has read it since the boot, so it keeps nothing yet.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))

@@ -14,13 +14,10 @@
  * composition: `KeptRegistry` writes a mark the first time it works a class
  * out, and `KeptApi` reads it before going further.
  *
- * Validity is by EPOCH, never by search: the registry holds two epochs, and
- * marks it no longer vouches for are stale the moment it flips one — the
- * draw epoch when a `derived` declaration enrolls or is replaced (a class
- * may now feed it), both when the registry itself is destructed (a reload
- * starts empty). `held` is the class's members having been held by a
- * `written` keeper; it outlives a draw-epoch flip, because a written keeper's
- * members do not depend on what derived keepers exist.
+ * Validity is by EPOCH, never by search: marks the registry no longer
+ * vouches for are stale the moment it flips its epoch — when a `derived`
+ * declaration enrolls or is replaced (a class may now feed it), and when the
+ * registry itself is destructed (a reload starts empty).
  *
  * A stale or absent mark is never a "no": it sends the report the full way,
  * where the registry writes a fresh one.
@@ -38,34 +35,28 @@ export class KeptEpoch {
 }
 
 export class KeptMark {
-  /** Members of this class feed at least one enrolled `derived` keeper. */
-  public feeds = false;
-  /** Members of this class have been held by a `written` keeper. */
-  public held = false;
-
   constructor(
     /** The class marked — a subclass reading its parent's mark is not marked. */
     public readonly ctor: object,
-    public readonly drawEpoch: KeptEpoch,
-    public readonly holdEpoch: KeptEpoch,
+    public readonly epoch: KeptEpoch,
+    /** Members of this class feed at least one enrolled `derived` keeper. */
+    public readonly feeds: boolean,
   ) {}
 
   /**
    * May a report about a member of `ctor` be skipped? Only when this mark is
-   * `ctor`'s own (not a parent's, read through the static chain) and its
-   * registry still vouches for it. `dropping`: the report is an unload (a
-   * written keeper holding the member must hear that too).
+   * `ctor`'s own (not a parent's, read through the static chain), its registry
+   * still vouches for it, and it feeds nothing.
    *
    * ⭐ The funnels ask this BEFORE calling `KeptApi`, so a class nothing
    * draws from pays one property read and no gate:
    *
    * ```ts
    * const ctor = obj.constructor;
-   * if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) KeptApi.touch(obj);
+   * if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) KeptApi.touch(obj);
    * ```
    */
-  public quietFor(ctor: object, dropping: boolean): boolean {
-    if (this.ctor !== ctor || this.drawEpoch.stale || this.feeds) return false;
-    return !dropping || !this.held || this.holdEpoch.stale;
+  public quietFor(ctor: object): boolean {
+    return this.ctor === ctor && !this.epoch.stale && !this.feeds;
   }
 }

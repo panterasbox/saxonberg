@@ -36,9 +36,8 @@ import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { Document } from '../../lib/persistence/Document';
-import { makeStuff, makeStuffAtPath, withRootContext } from '../../lib/security/__tests__/test-setup';
-import { KeptApi } from '../kept';
-import { TestHarnessApi } from '../test-harness';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { recountKept } from './kept-recount';
 import { ModerationLogic } from '../../platform/idea/api/ModerationLogic';
 import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import type { Sanction } from '../../lib/moderation/Sanction';
@@ -1106,7 +1105,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     await as(founder, () => ModerationApi.act({ act: 'mute', report: filed[2]!, duration: '10m' }));
     expect((await asked()).sort()).toEqual(walked().sort());
     expect((await asked()).sort()).toEqual([filed[1], filed[3]].sort());
-    const audit = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(ModerationLogic.OPEN));
+    const audit = await recountKept(ModerationLogic, ModerationLogic.OPEN);
     expect([audit.kept, audit.missing, audit.extra]).toEqual([2, [], 0]);
   });
 

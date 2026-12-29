@@ -13,7 +13,6 @@ import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { GrammarApi } from '../../../api/grammar';
-import { KeptApi } from '../../../api/kept';
 import { ModerationApi } from '../../../api/moderation';
 import { ParcelApi } from '../../../api/parcel';
 import { PlayerApi } from '../../../api/player';
@@ -605,7 +604,7 @@ async function readableImpl(person?: Stuff): Promise<Subject[]> {
   const catalogue = await requireCatalogue();
   const out: Subject[] = [];
   for (const place of await placesFor(person)) {
-    for (const { path, data } of (await KeptApi.settled(SubjectCatalogue.BY_HOME, place)) ?? []) {
+    for (const { path, data } of await catalogue.listedAt(place)) {
       const may = person !== undefined ? await AccessApi.mayReadAs(person, path) : await AccessApi.mayRead(path);
       if (!may) continue;
       out.push(catalogue.peek(path) ?? catalogue.remember(path, catalogue.parse(data, path)));

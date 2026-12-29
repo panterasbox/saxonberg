@@ -14,7 +14,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AttendantApi } from "../../../api/attendant";
 import { KeptApi } from "../../../api/kept";
-import { TestHarnessApi } from "../../../api/test-harness";
+import { recountKept } from "../../../api/__tests__/kept-recount";
 import { AttendantLogic } from "../../../platform/idea/api/AttendantLogic";
 import AttendantWarden from "../../../platform/idea/warden/AttendantWarden";
 import AttendancePoint from "../../../platform/thing/AttendancePoint";
@@ -30,7 +30,7 @@ import { Idea } from "../../stuff/Idea";
 import { EngagedMixin } from "../../activity/Engaged";
 import { SensorMixin } from "../../message/Sensor";
 import {
-  asModule,
+  
   makeStuff,
   makeStuffAtPath,
   withRootContext,
@@ -224,15 +224,13 @@ describe("Attendant — the busy points are kept (sweep-2 K5)", () => {
 
   /** The keeper as its logic reads it: the busy points under `key`. */
   const busy = (key = ""): Set<unknown> =>
-    asModule("/platform/idea/api/AttendantLogic#AttendantLogic", () =>
+    withRootContext(AttendantLogic, "test", () =>
       new Set(KeptApi.members(AttendantLogic.LEASED, key)),
     );
 
   /** What a walk of every point would answer — the recount. */
   const recount = async () =>
-    withRootContext(TestHarnessApi, "audit", () =>
-      KeptApi.audit(AttendantLogic.LEASED),
-    );
+    await recountKept(AttendantLogic, AttendantLogic.LEASED);
 
   it("⭐ holds the points somebody is at, by customer, as the point reports them", async () => {
     const point = makePoint({ attendDurationMs: 5000 });

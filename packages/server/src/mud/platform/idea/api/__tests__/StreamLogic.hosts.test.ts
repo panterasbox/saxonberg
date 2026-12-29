@@ -13,7 +13,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { AppApi } from '../../../../api/app';
 import { EventApi } from '../../../../api/event';
 import { ContainmentApi } from '../../../../api/containment';
-import { TestHarnessApi } from '../../../../api/test-harness';
+import { recountKept } from '../../../../api/__tests__/kept-recount';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import Avatar from '../../../agent/PrimaryAvatar';
 import RodneyApp from '../../RodneyApp';
@@ -42,11 +42,11 @@ async function streamer(id: string): Promise<{ person: Avatar; rodney: RodneyApp
 // ⚠ Ids, never the live objects: a failing assertion over a connected body
 // serializes the whole world to print its diff — minutes and gigabytes.
 const kept = (key: string): string[] =>
-  asModule('/platform/idea/api/StreamLogic#StreamLogic', () => [...KeptApi.members(StreamLogic.HOSTS, key)].map((a) => a.stuffId));
+  withRootContext(StreamLogic, 'test', () => [...KeptApi.members(StreamLogic.HOSTS, key)].map((a) => a.stuffId));
 const hosts = (): string[] =>
   asModule('/platform/idea/api/CourtLogic#CourtLogic', () => StreamApi.hostsOnline().map((a) => a.stuffId));
 async function recount(): Promise<void> {
-  const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(StreamLogic.HOSTS));
+  const a = await recountKept(StreamLogic, StreamLogic.HOSTS);
   expect({ missing: a.missing, extra: a.extra }).toEqual({ missing: [], extra: 0 });
 }
 

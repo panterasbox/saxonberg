@@ -18,11 +18,12 @@
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { DocumentApi } from '../../../api/document';
-import type { KeptDeclaration } from '../../../api/kept';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 import { ParcelApi } from '../../../api/parcel';
 import { SubscriptionApi } from '../../../api/subscription';
 import { EventApi } from '../../../api/event';
 import { Events } from '../../../lib/events';
+import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Subject, {
@@ -111,7 +112,8 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
    * {@link NO_HOME}, a home's path, and {@link EVERY_SUBJECT}. Kept by the
    * subject documents alone — filed, changed, struck, installed or wiped —
    * because a home a path lies in is the path's own fact. Who may READ one is
-   * not here and never was: the reader of this asks the read rule of each.
+   * not here and never was: who asks for them ({@link listedAt}) asks the read
+   * rule of each.
    */
   static readonly BY_HOME: KeptDeclaration<unknown, readonly ListedSubject[]> = {
     name: 'subject.byHome',
@@ -133,8 +135,18 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
       }
       return [...places].map(([key, value]) => ({ key, value }));
     },
-    readers: SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
+    readers: SecurityPolicies.FromClass(() => SubjectCatalogue),
   };
+
+  /**
+   * The subjects under `place` ({@link BY_HOME}'s keys), as their documents say.
+   * The logic asks, and asks the read rule of each: nobody else is told what
+   * lies in a home.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
+  public async listedAt(place: string): Promise<readonly ListedSubject[]> {
+    return (await KeptApi.settled(SubjectCatalogue.BY_HOME, place)) ?? [];
+  }
 
   /**
    * Forget `paths` (every subject when omitted) — the go-live of a subject

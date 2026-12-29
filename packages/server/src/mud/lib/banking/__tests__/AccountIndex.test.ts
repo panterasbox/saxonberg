@@ -12,7 +12,7 @@ import { BankingApi } from '../../../api/banking';
 import { KeptApi } from '../../../api/kept';
 import { PersistApi } from '../../../api/persist';
 import { StuffApi } from '../../../api/stuff';
-import { TestHarnessApi } from '../../../api/test-harness';
+import { recountKept } from '../../../api/__tests__/kept-recount';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { Collections } from '../../persistence/Collections';
 import { Idea } from '../../stuff/Idea';
@@ -21,7 +21,7 @@ import { BankingLogic } from '../../../platform/idea/api/BankingLogic';
 import AccountBalance from '../AccountBalance';
 import { Account } from '../Account';
 import { Money } from '../Money';
-import { asSystem, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
+import { asSystem, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import {
   asModule,
   col,
@@ -52,7 +52,7 @@ const stored = (accountId: string): Record<string, unknown> | undefined =>
 /** The index against its rows, and every balance against the ledger. */
 async function recount(): Promise<void> {
   for (const decl of [BankingLogic.ACCOUNTS, BankingLogic.ACCOUNTS_BY_OWNER]) {
-    const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(decl as never));
+    const a = await recountKept(BankingLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
   for (const id of heldAccountIds()) {
@@ -161,7 +161,7 @@ describe('the accounts are kept', () => {
 describe('the branches are kept', () => {
   const ids = (bank: string): string | undefined => BankingApi.branchOf(bank)?.stuffId;
   const recountBranches = async (): Promise<void> => {
-    const a = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(BankingLogic.BRANCHES));
+    const a = await recountKept(BankingLogic, BankingLogic.BRANCHES);
     expect({ missing: a.missing, extra: a.extra }).toEqual({ missing: [], extra: 0 });
   };
 

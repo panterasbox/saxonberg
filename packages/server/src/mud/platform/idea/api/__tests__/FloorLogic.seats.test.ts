@@ -11,7 +11,6 @@
 import '../../../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
-import { KeptApi } from '../../../../api/kept';
 import { DocumentApi } from '../../../../api/document';
 import { RecordApi } from '../../../../api/record';
 import { PackApi } from '../../../../api/pack';
@@ -19,7 +18,7 @@ import { BankingApi } from '../../../../api/banking';
 import { AccessApi } from '../../../../api/access';
 import { StandingApi } from '../../../../api/standing';
 import { FloorApi } from '../../../../api/floor';
-import { TestHarnessApi } from '../../../../api/test-harness';
+import { recountKept } from '../../../../api/__tests__/kept-recount';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { Document } from '../../../../lib/persistence/Document';
 import { Collections } from '../../../../lib/persistence/Collections';
@@ -71,7 +70,7 @@ function replay(house: string): string | null {
 
 async function agrees(): Promise<void> {
   for (const house of ['capital', 'labor']) expect(await holder(house), house).toBe(replay(house));
-  const audit = await ExecutionContextApi.runRoot(TestHarnessApi, 'audit', () => KeptApi.audit(FloorLogic.SEATS as never), { acting: { system: 'test' } });
+  const audit = await recountKept(FloorLogic, FloorLogic.SEATS);
   expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
 }
 

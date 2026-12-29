@@ -9,19 +9,18 @@ import { StuffApi } from '../../../api/stuff';
 import { SecurityApi } from '../../../api/security';
 import { ProxyApi } from '../../../api/proxy';
 import { HotReloadApi } from '../../../api/hot-reload';
+import { SecurityError } from '../../../lib/security/errors';
 import { KeptIndex } from '../../../lib/collections/KeptIndex';
-import type {
-  KeptAudit,
-  KeptDeclaration,
-  KeptEntries,
+import {
+  KeptApi,
+  type KeptAudit,
+  type KeptDeclaration,
+  type KeptEntries,
 } from '../../../api/kept';
 import KeptRegistryClass, { type Keeper } from '../registry/KeptRegistry';
 import { fileURLToPath } from 'url';
 
 const KeptApiCallers = SecurityPolicies.FromModule('/api/kept#KeptApi');
-
-/** The rebuild is also run by the logic itself (a read of a cold keeper). */
-const KeptApiOrSelf = SecurityPolicies.AnyOf(KeptApiCallers, SecurityPolicies.SelfOnly);
 
 const REGISTRY_PATH = '/platform/idea/registry/KeptRegistry';
 const REGISTRY_CLASS_FILE = fileURLToPath(
@@ -66,11 +65,20 @@ function told(value: unknown): string {
   return JSON.stringify(value, (key, x: unknown) => (key === 'createdAt' || key === 'updatedAt' ? undefined : x)) ?? '';
 }
 
+/**
+ * ⭐ Run one of a keeper's own functions as whoever owns it (D207): a kernel
+ * declaration's as this layer, a pack's as the class that declared it — so a
+ * pack's rebuild reaches what the pack reaches, and nothing of the layer's.
+ */
+function asOwner<T>(k: Keeper, fn: 'rebuild' | 'keysOf', run: () => T): T {
+  return k.runsAs === null ? run() : KeptApi.asDeclarer(k.runsAs, fn, run);
+}
+
 /** The keys `member` sits under, asked across the circle boundary (D7). */
-function keysFor(self: KeptLogic, decl: KeptDeclaration, member: Stuff): readonly string[] {
-  const feed = decl.feed;
+function keysFor(self: KeptLogic, k: Keeper, member: Stuff): readonly string[] {
+  const feed = k.decl.feed;
   if (feed.kind !== 'derived' || member.isDestroyed()) return [];
-  return SecurityApi.projectAcross(member, undefined, () => feed.keysOf(member), self);
+  return SecurityApi.projectAcross(member, undefined, () => asOwner(k, 'keysOf', () => feed.keysOf(member)), self);
 }
 
 /**
@@ -79,12 +87,12 @@ function keysFor(self: KeptLogic, decl: KeptDeclaration, member: Stuff): readonl
  * the unstamped clones of one row share its path (two guards of a kind), and
  * one of them quitting or leaving is not the other's.
  */
-function identityKeys(self: KeptLogic, decl: KeptDeclaration, identity: string, but?: Stuff): readonly string[] {
+function identityKeys(self: KeptLogic, k: Keeper, identity: string, but?: Stuff): readonly string[] {
   const gone = but === undefined ? null : but.stuffId;
   const keys = new Set<string>();
   for (const body of StuffApi.findByIdentityPath<Stuff>(identity)) {
     if (ProxyApi.unwrap(body).stuffId === gone) continue;
-    for (const key of keysFor(self, decl, body)) keys.add(key);
+    for (const key of keysFor(self, k, body)) keys.add(key);
   }
   return [...keys];
 }
@@ -93,27 +101,25 @@ function identityKeys(self: KeptLogic, decl: KeptDeclaration, identity: string, 
 function place(self: KeptLogic, k: Keeper, member: Stuff): void {
   const key = memberKey(k.decl, member);
   if (key === null || key === undefined) return;
-  k.index!.set(key, k.decl.lifetime === 'live' ? keysFor(self, k.decl, member) : identityKeys(self, k.decl, key as string));
+  k.index!.set(key, k.decl.lifetime === 'live' ? keysFor(self, k, member) : identityKeys(self, k, key as string));
 }
 
 /**
  * A keeper's contents worked out afresh from its declaration's entries — the
- * storage's own pairs (a derived member's keys asked of it now), and the live
- * members a written keeper holds. Built aside: a rebuild installs it, an audit
- * compares it.
+ * storage's own pairs (a derived member's keys asked of it now). Built aside: a
+ * rebuild installs it, an audit compares it.
  */
 export interface Fresh {
   /** member → its keys (an index keeper). */
   readonly memberKeys: Array<readonly [unknown, readonly string[]]>;
   /** key → its value (a values keeper). */
   readonly keyValues: Array<readonly [string, unknown]>;
-  readonly held: Stuff[];
 }
 
-/** Work a rebuild's entries into the storage `decl` declares. */
-function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries): Fresh {
-  const fresh: Fresh = { memberKeys: [], keyValues: [], held: [] };
-  const holds = decl.feed.kind !== 'derived' && decl.lifetime === 'live';
+/** Work a rebuild's entries into the storage the keeper declares. */
+function freshFrom(self: KeptLogic, k: Keeper, entries: KeptEntries): Fresh {
+  const decl = k.decl;
+  const fresh: Fresh = { memberKeys: [], keyValues: [] };
   const seen = new Set<unknown>();
   for (const raw of entries) {
     const e = raw as RawEntry;
@@ -121,26 +127,36 @@ function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries)
       fresh.keyValues.push([String(e.key), e.value]);
       continue;
     }
-    if (holds && e.member instanceof Stuff) fresh.held.push(e.member);
     if (decl.feed.kind === 'derived') {
       const member = e.member as Stuff;
       const key = memberKey(decl, member);
       if (key === null || key === undefined || seen.has(key)) continue;
       seen.add(key);
-      const keys = decl.lifetime === 'live' ? keysFor(self, decl, member) : identityKeys(self, decl, key as string);
+      const keys = decl.lifetime === 'live' ? keysFor(self, k, member) : identityKeys(self, k, key as string);
       if (keys.length > 0) fresh.memberKeys.push([key, keys]);
     } else {
-      fresh.memberKeys.push([e.member, e.keys ?? ['']]);
+      fresh.memberKeys.push([named(decl, e.member), e.keys ?? ['']]);
     }
   }
   return fresh;
 }
 
+/**
+ * What a `written` or `rows` index holds: a path, an id, a number. ⚠ Never a
+ * live object — nothing would take it out when it unloads; a `derived` keeper
+ * is what holds those.
+ */
+function named(decl: KeptDeclaration, member: unknown): unknown {
+  if (member instanceof Stuff) {
+    throw new Error(`KeptApi: '${decl.name}' is ${decl.feed.kind}, so it holds paths and ids — a live object is a derived keeper's`);
+  }
+  return member;
+}
+
 /** Install a fresh rebuild in a keeper, then replay what it heard meanwhile. */
-function fill(reg: KeptRegistryClass, k: Keeper, fresh: Fresh): void {
+function fill(k: Keeper, fresh: Fresh): void {
   k.index?.replaceWith(fresh.memberKeys);
   k.values?.replaceWith(fresh.keyValues);
-  for (const member of fresh.held) reg.hold(member, k.decl.name);
   k.state = 'ready';
   k.building = null;
   const heard = k.pending.splice(0);
@@ -149,15 +165,15 @@ function fill(reg: KeptRegistryClass, k: Keeper, fresh: Fresh): void {
 
 /** Start a keeper's rebuild: settled now when it is synchronous, else in flight. */
 function build(self: KeptLogic, reg: KeptRegistryClass, k: Keeper): Promise<void> | null {
-  const out = self.rebuild(k.decl);
+  const out = self.rebuild(k);
   if (!(out instanceof Promise)) {
-    fill(reg, k, out);
+    fill(k, out);
     return null;
   }
   k.state = 'building';
   const settling = out.then(
     (fresh) => {
-      fill(reg, k, fresh);
+      fill(k, fresh);
       reg.stoodFromRecords(k.decl.name);
     },
     (err: unknown) => {
@@ -172,39 +188,53 @@ function build(self: KeptLogic, reg: KeptRegistryClass, k: Keeper): Promise<void
 }
 
 /**
- * The keeper `decl` names, standing — rebuilt now if it is cold (P3: a cold
- * read rebuilds, it never answers empty). An asynchronous rebuild cannot
- * stand for a synchronous read: that throws until `ready` has settled it.
+ * ⭐⭐ The keeper of the declaration `caller` presents, once ITS OWN `readers`
+ * or `writers` have admitted them (D2, D207). The policy asked is the one the
+ * keeper's owner enrolled, never the one in the caller's hand: a declaration
+ * made up with a keeper's name and `readers` that say yes is refused at the
+ * registry, which knows a keeper by the class that declares it.
  */
-function standing(self: KeptLogic, decl: KeptDeclaration): Keeper {
-  const reg = registry();
-  const k = reg.keeper(decl);
+function admitted(self: KeptLogic, op: string, side: 'readers' | 'writers', decl: KeptDeclaration, caller: unknown): Keeper {
+  const k = registry().keeper(decl, caller);
+  if (k.decl[side]?.allows(caller, self, op, [k.decl]) !== true) {
+    throw new SecurityError(`Policy KeptDeclaration.${side} denied KeptApi.${op}() of '${k.decl.name}'`, {
+      methodName: op,
+      policyName: `KeptDeclaration.${side}`,
+    });
+  }
+  return k;
+}
+
+/**
+ * `k`, standing — rebuilt now if it is cold (P3: a cold read rebuilds, it never
+ * answers empty). An asynchronous rebuild cannot stand for a synchronous read:
+ * that throws until `ready` has settled it.
+ */
+function standing(self: KeptLogic, k: Keeper): Keeper {
   if (k.state === 'ready') return k;
   if (k.state === 'cold') {
     // This reader cannot wait: it is told below, and a rebuild it started and
     // nobody awaits reports its own failure (the next read starts another).
-    build(self, reg, k)?.catch((err: unknown) => {
-      console.error(`KeptApi: '${decl.name}' could not be rebuilt:`, err);
+    build(self, registry(), k)?.catch((err: unknown) => {
+      console.error(`KeptApi: '${k.decl.name}' could not be rebuilt:`, err);
     });
   }
   // `build` settles a synchronous rebuild in place; read the state afresh.
   if ((k.state as Keeper['state']) !== 'ready') {
     throw new Error(
-      `KeptApi: '${decl.name}' rebuilds asynchronously and is not ready — ` +
+      `KeptApi: '${k.decl.name}' rebuilds asynchronously and is not ready — ` +
         `await KeptApi.ready() before reading it synchronously`,
     );
   }
   return k;
 }
 
-/** The keeper `decl` names once it stands — rebuilt again if what it rests on was written while it was. */
-async function stand(self: KeptLogic, decl: KeptDeclaration): Promise<Keeper> {
-  for (;;) {
-    const reg = registry();
-    const k = reg.keeper(decl);
-    if (k.state === 'ready') return k;
-    await (k.state === 'building' && k.building !== null ? k.building : build(self, reg, k));
+/** `k` once it stands — rebuilt again if what it rests on was written while it was. */
+async function stand(self: KeptLogic, k: Keeper): Promise<Keeper> {
+  while (k.state !== 'ready') {
+    await (k.state === 'building' && k.building !== null ? k.building : build(self, registry(), k));
   }
+  return k;
 }
 
 /** Count one read and the size of its answer. */
@@ -226,25 +256,20 @@ function assertWritten(decl: KeptDeclaration, op: string): void {
 }
 
 /** Apply one write to a standing keeper. */
-function write(reg: KeptRegistryClass, k: Keeper, member: unknown, to: unknown): void {
+function write(k: Keeper, member: unknown, to: unknown): void {
   const decl = k.decl;
   if (k.index !== null) {
     if (!Array.isArray(to)) throw new Error(`KeptApi.set: '${decl.name}' is an index — give the member's keys`);
-    k.index.set(member, to as readonly string[]);
-    if (decl.lifetime === 'live' && member instanceof Stuff) {
-      if (to.length > 0) reg.hold(member, decl.name);
-      else reg.release(member, decl.name);
-    }
+    k.index.set(named(decl, member), to as readonly string[]);
   } else if (k.values !== null) {
     k.values.put(String(member), to);
   }
 }
 
 /** Apply one drop to a standing keeper. */
-function unwrite(reg: KeptRegistryClass, k: Keeper, member: unknown): void {
+function unwrite(k: Keeper, member: unknown): void {
   k.index?.drop(member);
   k.values?.remove(String(member));
-  if (member instanceof Stuff) reg.release(member, k.decl.name);
 }
 
 /** How an audit names an entry. */
@@ -269,8 +294,8 @@ function label(member: unknown): string {
 export class KeptLogic extends ApiLogic {
   /** See {@link KeptApi.members}. */
   @CallSecurity(KeptApiCallers)
-  public members(decl: KeptDeclaration, key: string): ReadonlySet<unknown> {
-    const k = standing(this, decl);
+  public members(caller: unknown, decl: KeptDeclaration, key: string): ReadonlySet<unknown> {
+    const k = standing(this, admitted(this, 'members', 'readers', decl, caller));
     const out = needIndex(k).members(key);
     tally(k, out.size);
     return out;
@@ -278,71 +303,69 @@ export class KeptLogic extends ApiLogic {
 
   /** See {@link KeptApi.countOf}. */
   @CallSecurity(KeptApiCallers)
-  public countOf(decl: KeptDeclaration, key: string): number {
-    const k = standing(this, decl);
+  public countOf(caller: unknown, decl: KeptDeclaration, key: string): number {
+    const k = standing(this, admitted(this, 'countOf', 'readers', decl, caller));
     tally(k, 1);
     return needIndex(k).countOf(key);
   }
 
   /** See {@link KeptApi.has}. */
   @CallSecurity(KeptApiCallers)
-  public has(decl: KeptDeclaration, key: string, member: unknown): boolean {
-    const k = standing(this, decl);
+  public has(caller: unknown, decl: KeptDeclaration, key: string, member: unknown): boolean {
+    const k = standing(this, admitted(this, 'has', 'readers', decl, caller));
     tally(k, 1);
     return needIndex(k).has(key, member);
   }
 
   /** See {@link KeptApi.value}. */
   @CallSecurity(KeptApiCallers)
-  public value(decl: KeptDeclaration, key: string): unknown {
-    const k = standing(this, decl);
-    if (k.values === null) throw new Error(`KeptApi: '${decl.name}' is a ${decl.storage} keeper, not values`);
+  public value(caller: unknown, decl: KeptDeclaration, key: string): unknown {
+    const k = standing(this, admitted(this, 'value', 'readers', decl, caller));
+    if (k.values === null) throw new Error(`KeptApi: '${k.decl.name}' is a ${k.decl.storage} keeper, not values`);
     tally(k, 1);
     return k.values.get(key);
   }
 
   /** See {@link KeptApi.ready}. */
   @CallSecurity(KeptApiCallers)
-  public async ready(decl: KeptDeclaration): Promise<void> {
-    await stand(this, decl);
+  public async ready(caller: unknown, decl: KeptDeclaration): Promise<void> {
+    await stand(this, admitted(this, 'ready', 'readers', decl, caller));
   }
 
   /** See {@link KeptApi.settled}. */
   @CallSecurity(KeptApiCallers)
-  public async settled(decl: KeptDeclaration, key: string): Promise<unknown> {
-    const k = await stand(this, decl);
-    if (k.values === null) throw new Error(`KeptApi: '${decl.name}' is a ${decl.storage} keeper, not values`);
+  public async settled(caller: unknown, decl: KeptDeclaration, key: string): Promise<unknown> {
+    const k = await stand(this, admitted(this, 'settled', 'readers', decl, caller));
+    if (k.values === null) throw new Error(`KeptApi: '${k.decl.name}' is a ${k.decl.storage} keeper, not values`);
     tally(k, 1);
     return k.values.get(key);
   }
 
   /** See {@link KeptApi.set}. */
   @CallSecurity(KeptApiCallers)
-  public set(decl: KeptDeclaration, member: unknown, to: unknown): void {
-    assertWritten(decl, 'set');
-    const reg = registry();
-    const k = reg.keeper(decl);
+  public set(caller: unknown, decl: KeptDeclaration, member: unknown, to: unknown): void {
+    const k = admitted(this, 'set', 'writers', decl, caller);
+    assertWritten(k.decl, 'set');
     // Not built: its first read rebuilds from the source this act already changed.
     if (k.state === 'cold') return;
     if (k.state === 'building') {
-      k.pending.push(() => write(reg, k, member, to));
+      k.pending.push(() => write(k, member, to));
       return;
     }
-    write(reg, k, member, to);
+    write(k, member, to);
   }
 
   /** See {@link KeptApi.drop}. */
   @CallSecurity(KeptApiCallers)
-  public drop(decl: KeptDeclaration, member: unknown): void {
-    assertWritten(decl, 'drop');
-    const reg = registry();
-    const k = reg.keeper(decl);
+  public drop(caller: unknown, decl: KeptDeclaration, member: unknown): void {
+    const k = admitted(this, 'drop', 'writers', decl, caller);
+    assertWritten(k.decl, 'drop');
     if (k.state === 'cold') return;
     if (k.state === 'building') {
-      k.pending.push(() => unwrite(reg, k, member));
+      k.pending.push(() => unwrite(k, member));
       return;
     }
-    unwrite(reg, k, member);
+    unwrite(k, member);
   }
 
   /**
@@ -369,10 +392,7 @@ export class KeptLogic extends ApiLogic {
   /** See {@link KeptApi.forget}. */
   @CallSecurity(KeptApiCallers)
   public forget(member: Stuff, dormant: boolean): void {
-    const reg = registry();
-    const draws = reg.drawsOn(member);
-    const held = reg.heldBy(member);
-    if (draws.length === 0 && held === null) return;
+    const draws = registry().drawsOn(member);
     for (const k of draws) {
       if (k.state === 'cold') continue;
       // ⭐ Eviction is not death (D6): an unloaded body whose record stands
@@ -381,18 +401,11 @@ export class KeptLogic extends ApiLogic {
       const key = memberKey(k.decl, member);
       // A relation's identity goes with the last body that answers to it.
       const leave = (): void => {
-        const left = k.decl.lifetime === 'live' || key === null ? [] : identityKeys(this, k.decl, key as string, member);
+        const left = k.decl.lifetime === 'live' || key === null ? [] : identityKeys(this, k, key as string, member);
         k.index!.set(key, left);
       };
       if (k.state === 'building') k.pending.push(leave);
       else leave();
-    }
-    if (held === null) return;
-    for (const name of [...held]) {
-      const k = reg.keeperNamed(name);
-      if (k === null || k.state === 'cold') continue;
-      if (k.state === 'building') k.pending.push(() => unwrite(reg, k, member));
-      else unwrite(reg, k, member);
     }
   }
 
@@ -411,20 +424,13 @@ export class KeptLogic extends ApiLogic {
   /** See {@link KeptApi.auditNamed}. */
   @CallSecurity(KeptApiCallers)
   public async auditNamed(name: string): Promise<KeptAudit | null> {
-    const keeper = registry().keeperNamed(name);
-    return keeper === null ? null : this.audit(keeper.decl);
-  }
-
-  /** See {@link KeptApi.audit}. */
-  @CallSecurity(KeptApiOrSelf)
-  public async audit(decl: KeptDeclaration): Promise<KeptAudit> {
-    const reg = registry();
-    const k = reg.keeper(decl);
+    const k = registry().keeperNamed(name);
+    if (k === null) return null;
     if (k.state !== 'ready') {
       if (k.state === 'building' && k.building !== null) await k.building;
-      else await build(this, reg, k);
+      else await build(this, registry(), k);
     }
-    const fresh = await this.rebuild(decl);
+    const fresh = await this.rebuild(k);
     const missing: string[] = [];
     const miss = (what: string): void => {
       if (missing.length < 20) missing.push(what);
@@ -452,7 +458,7 @@ export class KeptLogic extends ApiLogic {
       }
     }
     return {
-      name: decl.name,
+      name: k.decl.name,
       kept,
       recounted,
       missing,
@@ -468,10 +474,10 @@ export class KeptLogic extends ApiLogic {
    * (`RegistryWideReaders`: `/platform/idea/api/kept#rebuild`) — an
    * asynchronous walk keeps this frame across its awaits.
    */
-  @CallSecurity(KeptApiOrSelf)
-  public rebuild(decl: KeptDeclaration): Fresh | Promise<Fresh> {
-    const entries = decl.rebuild();
-    if (entries instanceof Promise) return entries.then((e) => freshFrom(this, decl, e));
-    return freshFrom(this, decl, entries);
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  public rebuild(k: Keeper): Fresh | Promise<Fresh> {
+    const entries = asOwner(k, 'rebuild', () => k.decl.rebuild());
+    if (entries instanceof Promise) return entries.then((e) => freshFrom(this, k, e));
+    return freshFrom(this, k, entries);
   }
 }
