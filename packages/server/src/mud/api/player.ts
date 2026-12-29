@@ -141,13 +141,13 @@ export class PlayerApi {
    * ⭐ Who is online — the `who` roster's source: every player's body with a
    * live connection (a linkdead one is not; a body parked while its player
    * is in a circle is), in the order their bodies came into the world. A
-   * kept answer, never a walk of the players (`PlayerLogic.ONLINE`).
+   * tracked answer, never a walk of the players (`PlayerLogic.ONLINE`).
    */
   public static connectedAvatars(): Avatar[] {
     return logic().connectedAvatars();
   }
 
-  /** Who is online in the place `placeId` — one bucket of the kept answer. */
+  /** Who is online in the place `placeId` — one bucket of the tracked answer. */
   @CallSecurity(SecurityPolicies.Public)
   public static onlineIn(placeId: string): Avatar[] {
     return logic().onlineIn(placeId);

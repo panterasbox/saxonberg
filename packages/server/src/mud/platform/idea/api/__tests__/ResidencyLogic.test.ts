@@ -88,7 +88,7 @@ describe('residency sweep', () => {
     ContainmentApi.move(holder, room);
     ContainmentApi.move(item, room);
     const itemId = item.stuffId;
-    // A player is in the room (the kept answer is `player.online.test.ts`').
+    // A player is in the room (the tracked answer is `player.online.test.ts`').
     const spy = vi
       .spyOn(ConnectionApi, 'occupiedPlaces')
       .mockReturnValue([room]);

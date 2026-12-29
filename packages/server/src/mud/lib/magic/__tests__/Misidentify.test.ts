@@ -13,7 +13,7 @@
  * same decoy (`docs/uncertainty.md` — the lie is a fact about the thing).
  *
  * ⚠ The read is silent when it breaks: an empty pool falls back to the
- * canned `'something entirely harmless'`, so a keeper that held nothing
+ * canned `'something entirely harmless'`, so a tracker that held nothing
  * would still plant *a* name and every existing test would pass. These
  * assert the decoy is a **real other kind's** name, which is the only
  * thing that can tell the two apart.
@@ -43,7 +43,7 @@ import Person from '../../../platform/idea/species/Person';
 import { Character } from '../../character/Character';
 import { Template } from '../../stuff/Template';
 import { IDENTIFICATION } from '../../belief/BeliefStore';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import {
   asModule,
   makeStuff,
@@ -132,7 +132,7 @@ function makeScroll(spellId: string): Scroll {
   return s;
 }
 
-/** Rows that carry an `identifiedName`, as the kept kinds read them. */
+/** Rows that carry an `identifiedName`, as the tracked kinds read them. */
 function kindRows(rows: ReadonlyArray<{ path: string; name: string; abstract?: boolean }>): void {
   vi.spyOn(Template, 'findWhereDataHas').mockImplementation(async (field: string) =>
     field !== 'identifiedName'
@@ -207,16 +207,16 @@ describe('misidentify — the decoy is borrowed from the identifiable kinds', ()
     expect(await curseOf(subject)).toBe(first);
   });
 
-  it('⭐ the kinds are kept: a row written anywhere re-reads them, and nothing else does', async () => {
+  it('⭐ the kinds are tracked: a row written anywhere re-reads them, and nothing else does', async () => {
     const subject = makeItem('a wand of firebolt');
     const own = { path: subject.getTemplatePath()!, name: 'a wand of firebolt' };
     kindRows([own, { path: '/stuff/thing/magic/old', name: 'an old kind' }]);
     expect(await curseOf(subject)).toBe('an old kind');
-    // The rows change, but nobody said so: the kept answer stands.
+    // The rows change, but nobody said so: the tracked answer stands.
     kindRows([own, { path: '/stuff/thing/magic/new', name: 'a new kind' }]);
     expect(await curseOf(subject)).toBe('an old kind');
     // A row write (the template funnel) marks the kinds cold.
-    asModule('/platform/idea/hooks/DomainHook', () => KeptApi.rowWritten('/stuff/thing/magic/new'));
+    asModule('/platform/idea/hooks/DomainHook', () => TrackedApi.rowWritten('/stuff/thing/magic/new'));
     expect(await curseOf(subject)).toBe('a new kind');
   });
 

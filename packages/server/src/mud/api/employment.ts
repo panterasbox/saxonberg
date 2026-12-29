@@ -473,7 +473,7 @@ export class EmploymentApi {
    *
    * This is the *keyed* form of a question that used to be asked of the
    * whole world once per wage settlement and once per holder read. The
-   * roster behind it is kept by the workers: every write of their records
+   * roster behind it is kept current by the workers: every write of their records
    * reports them.
    *
    * ⚠ Identity paths, not live objects — resolve with

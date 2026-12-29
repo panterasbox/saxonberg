@@ -889,7 +889,7 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   (`SocialLogic.relayPresence` → `PlayerApi.connectedAvatars()`)
   read the **slot-holding** bodies, among them the parked (connectionless)
   one — each resolves identity→active body to deliver.
-  ⭐ **Who is online is kept across the boundary** (sweep-2 W7): the parked
+  ⭐ **Who is online is tracked across the boundary** (sweep-2 W7): the parked
   body of record is the one online, and whether it is is the wire body's
   answer — so `SandboxLogic` (`tellParkedBody`), which alone knows which body
   is worn, tells it at the crossing, at a drop in there and at a return

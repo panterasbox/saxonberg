@@ -216,7 +216,7 @@ export class SocialApi {
 
   /**
    * Every currently-connected player avatar (linkdead / destroyed excluded).
-   * The roster source for `who` and the live card — a kept answer
+   * The roster source for `who` and the live card — a tracked answer
    * ({@link PlayerApi.connectedAvatars}).
    */
   public static online(): Avatar[] {

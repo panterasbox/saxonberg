@@ -29,7 +29,7 @@ import {
   makeStuff,
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import { KeptApi } from '@saxonberg/server/mud/api/kept';
+import { TrackedApi } from '@saxonberg/server/mud/api/tracked';
 import WatercourseCatalogue, {
   WATERCOURSE_CATALOGUE_PATH,
 } from '../idea/WatercourseCatalogue';
@@ -389,7 +389,7 @@ describe('the catalogue is lazy, never warmed', () => {
     expect(await c.reachesOf('kestrel')).toHaveLength(5);
   });
 
-  it('⭐ the rows are kept: a watercourse row written recompiles the drainage (sweep-2)', async () => {
+  it('⭐ the rows are tracked: a watercourse row written recompiles the drainage (sweep-2)', async () => {
     installCourses([KESTREL]);
     const c = catalogue();
     expect(await c.reachesOf('kestrel')).toHaveLength(5);
@@ -397,13 +397,13 @@ describe('the catalogue is lazy, never warmed', () => {
       KESTREL,
       { key: 'mirror', basin: 'mirror', nodes: [{ name: 'lake', elevation: 700 }] },
     ]);
-    expect(await c.reachesOf('mirror')).toEqual([]); // nobody said: the kept rows stand
+    expect(await c.reachesOf('mirror')).toEqual([]); // nobody said: the tracked rows stand
     // `invalidateCache` (HMR, a test world's staging) recompiles the SAME rows.
     c.invalidateCache();
     expect(await c.reachesOf('mirror')).toEqual([]);
     // The template write funnel reports the row: the next read reads the rows again.
     asModule('/platform/idea/hooks/DomainHook', () =>
-      KeptApi.rowWritten(`${WATERCOURSE_PATH_PREFIX}/mirror`),
+      TrackedApi.rowWritten(`${WATERCOURSE_PATH_PREFIX}/mirror`),
     );
     expect(await c.reachesOf('mirror')).toHaveLength(1);
     expect(await c.reachesOf('kestrel')).toHaveLength(5);

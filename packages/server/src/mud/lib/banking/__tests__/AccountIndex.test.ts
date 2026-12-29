@@ -1,5 +1,5 @@
 /**
- * ⭐ Whose accounts are whose, and what each holds — kept (sweep-2 K6, K7).
+ * ⭐ Whose accounts are whose, and what each holds — tracked (sweep-2 K6, K7).
  * The LEDGER is the truth: the index only finds the row a posting writes. So
  * every step below is a real act (open, post, escrow, close, wipe, restart),
  * and after each the index is recounted against the stored rows and each
@@ -9,10 +9,10 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BankingApi } from '../../../api/banking';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { PersistApi } from '../../../api/persist';
 import { StuffApi } from '../../../api/stuff';
-import { recountKept } from '../../../api/__tests__/kept-recount';
+import { recountTracked } from '../../../api/__tests__/tracked-recount';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { Collections } from '../../persistence/Collections';
 import { Idea } from '../../stuff/Idea';
@@ -52,7 +52,7 @@ const stored = (accountId: string): Record<string, unknown> | undefined =>
 /** The index against its rows, and every balance against the ledger. */
 async function recount(): Promise<void> {
   for (const decl of [BankingLogic.ACCOUNTS, BankingLogic.ACCOUNTS_BY_OWNER]) {
-    const a = await recountKept(BankingLogic, decl);
+    const a = await recountTracked(BankingLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
   for (const id of heldAccountIds()) {
@@ -62,14 +62,14 @@ async function recount(): Promise<void> {
 
 beforeEach(async () => {
   installBankingHarness();
-  await recount(); // warm: what follows is kept, not found
+  await recount(); // warm: what follows is tracked, not found
 });
 afterEach(() => {
   teardownBankingHarness();
   vi.restoreAllMocks();
 });
 
-describe('the accounts are kept', () => {
+describe('the accounts are tracked', () => {
   it('⭐ the account found is the row the ledger posts to: opened, posted, moved', async () => {
     const mine = await open(P, 'goodkin');
     const second = await open(P, 'central-bank');
@@ -107,7 +107,7 @@ describe('the accounts are kept', () => {
   it('⭐ a restart reads the same accounts and balances back', async () => {
     const mine = await open(P, 'goodkin');
     await BankingApi.mint(mine, Money.of(75, CUR()), 'seed');
-    StuffApi.clearAll(); // every keeper and every live thing gone; the rows stand
+    StuffApi.clearAll(); // every tracker and every live thing gone; the rows stand
     expect(await BankingApi.accountIdsOf(P)).toEqual([mine]);
     expect(heldBalance(mine)).toBe(75);
     // The first posting after it finds the row before the floor is read.
@@ -142,7 +142,7 @@ describe('the accounts are kept', () => {
     for (let i = 0; i < 20; i++) await open(`${Q}-${i}`, 'goodkin');
     const mine = await open(P, 'goodkin');
     const find = vi.spyOn(PersistApi, 'find');
-    const value = vi.spyOn(KeptApi, 'value');
+    const value = vi.spyOn(TrackedApi, 'value');
     expect(await BankingApi.accountIdsOf(P)).toEqual([mine]);
     expect(find.mock.calls.filter(([c]) => c === Collections.BankAccounts)).toHaveLength(0);
     expect(value).toHaveBeenCalledTimes(1);
@@ -158,10 +158,10 @@ describe('the accounts are kept', () => {
   });
 });
 
-describe('the branches are kept', () => {
+describe('the branches are tracked', () => {
   const ids = (bank: string): string | undefined => BankingApi.branchOf(bank)?.stuffId;
   const recountBranches = async (): Promise<void> => {
-    const a = await recountKept(BankingLogic, BankingLogic.BRANCHES);
+    const a = await recountTracked(BankingLogic, BankingLogic.BRANCHES);
     expect({ missing: a.missing, extra: a.extra }).toEqual({ missing: [], extra: 0 });
   };
 

@@ -32,7 +32,7 @@ import { SecurityApi } from '../../../api/security';
 import { CallSecurity } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { PathTrie } from "../../../lib/collections/PathTrie";
-import { KeptApi, type KeptDeclaration } from "../../../api/kept";
+import { TrackedApi, type TrackedDeclaration } from "../../../api/tracked";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import {
   ParcelRecord,
@@ -60,7 +60,7 @@ const ParcelApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate("/platform/idea/api/parcel"),
 );
 
-/** The registry alone reads and writes its keepers (sweep-2 K14). */
+/** The registry alone reads and writes its trackers (sweep-2 K14). */
 const RegistryOnly = SecurityPolicies.FromModule("/platform/idea/registry/ParcelRegistry");
 
 /**
@@ -124,7 +124,7 @@ function isInstitution(owner: ParcelOwner | null): owner is ParcelOwner {
 
 export default class ParcelRegistry extends ParcelRegistryBase {
   /**
-   * ⭐ **The titled extents, kept by key** (sweep-2 K14) — by owner, by
+   * ⭐ **The titled extents, tracked by key** (sweep-2 K14) — by owner, by
    * lease holder, and by the reach, feeder and water source a row cites.
    * Written by the title acts that change a row (`grant`, `transfer`,
    * `subdivide`, `grantUse`, `revokeUse`, the citations, `retire`), each
@@ -132,7 +132,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * at once. Replaces the four hand maps and the `findAll` walks in
    * `heldUnitOf` / `heldUnitsOf`.
    */
-  static readonly EXTENTS: KeptDeclaration<string> = {
+  static readonly EXTENTS: TrackedDeclaration<string> = {
     name: "parcel.extents",
     storage: "index",
     feed: { kind: "written" },
@@ -154,7 +154,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * rule) is not a key the subject carries, so each institution is asked.
    * An owner whose last extent went is dropped when next read.
    */
-  static readonly INSTITUTIONS: KeptDeclaration<string> = {
+  static readonly INSTITUTIONS: TrackedDeclaration<string> = {
     name: "parcel.institutions",
     storage: "index",
     feed: { kind: "written" },
@@ -439,8 +439,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   /** ⭐ Every extent `owner` holds title to — one bucket (sweep-2 K14). */
   @CallSecurity(ParcelApiCallers)
   public async extentsOwnedBy(owner: ParcelOwner): Promise<string[]> {
-    await KeptApi.ready(ParcelRegistry.EXTENTS);
-    return [...KeptApi.members(ParcelRegistry.EXTENTS, `owner:${ownerKeyOf(owner)}`)];
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    return [...TrackedApi.members(ParcelRegistry.EXTENTS, `owner:${ownerKeyOf(owner)}`)];
   }
 
   /**
@@ -454,12 +454,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   public async institutionExtentsHeldBy(
     admits: (owner: ParcelOwner) => Promise<boolean>,
   ): Promise<string[]> {
-    await KeptApi.ready(ParcelRegistry.EXTENTS);
-    await KeptApi.ready(ParcelRegistry.INSTITUTIONS);
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    await TrackedApi.ready(ParcelRegistry.INSTITUTIONS);
     const out = new Set<string>();
     const gone: string[] = [];
-    for (const key of KeptApi.members(ParcelRegistry.INSTITUTIONS)) {
-      const extents = KeptApi.members(ParcelRegistry.EXTENTS, `owner:${key}`);
+    for (const key of TrackedApi.members(ParcelRegistry.INSTITUTIONS)) {
+      const extents = TrackedApi.members(ParcelRegistry.EXTENTS, `owner:${key}`);
       const owner = ownerOfKey(key);
       if (extents.size === 0 || owner === null) {
         gone.push(key);
@@ -472,7 +472,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // meanwhile was put back on the list by that act — dropped here, its people
     // lost the land from their extents until its next title act or a restart.
     for (const key of gone) {
-      if (KeptApi.countOf(ParcelRegistry.EXTENTS, `owner:${key}`) === 0) KeptApi.drop(ParcelRegistry.INSTITUTIONS, key);
+      if (TrackedApi.countOf(ParcelRegistry.EXTENTS, `owner:${key}`) === 0) TrackedApi.drop(ParcelRegistry.INSTITUTIONS, key);
     }
     return [...out];
   }
@@ -652,9 +652,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     await this.appendEvent("transfer", extent, prior, newOwner);
     record.owner = newOwner;
     await record.save();
-    // ⚠ The kept owner moves with the owner (found by the scan sweep: a
+    // ⚠ The tracked owner moves with the owner (found by the scan sweep: a
     // bought lot stayed indexed under the subdivision's holder, so
-    // `AccessApi.heldExtents` never saw it) — after the save, so a keeper
+    // `AccessApi.heldExtents` never saw it) — after the save, so a tracker
     // rebuilding meanwhile reads the row it is told about.
     this.keep(extent, record);
     return record;
@@ -856,7 +856,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     }
     record.setFeeder(feeder);
     await record.save();
-    // Reindex AFTER the write so the kept feeder key reflects the new
+    // Reindex AFTER the write so the tracked feeder key reflects the new
     // citation — the read is a keyed index, not a scan.
     this.reindex(extent, record);
     return record;
@@ -1026,7 +1026,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
 
   /**
    * The unit parcel `holder` currently leases, or null — read from the
-   * extents `holder` has a grant on (kept by key, sweep-2 K14).
+   * extents `holder` has a grant on (tracked by key, sweep-2 K14).
    * `underExtent` scopes the answer to one institution's wing (the
    * dorm's already-housed check scopes to its dorms extent — residences
    * D16: the multi-residence ladder means a holder may hold one of
@@ -1086,7 +1086,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);
     }
-    KeptApi.drop(ParcelRegistry.EXTENTS, extent);
+    TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
     // Its leases ended with it.
     for (const holder of holders) await this.leaveCircleAt(extent, holder);
   }
@@ -1144,7 +1144,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       this.coverage.remove(extent, stale);
     }
     this.coverage.insert(extent, record);
-    // The kept extents move with the trie, always: they are written by the
+    // The tracked extents move with the trie, always: they are written by the
     // same acts, so there is no second lifecycle.
     this.keep(extent, record);
   }
@@ -1152,9 +1152,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   /** Write `extent`'s keys from its row (the act already saved it). */
   private keep(extent: string, record: ParcelRecord): void {
     if (extent.length === 0) return;
-    KeptApi.set(ParcelRegistry.EXTENTS, extent, keysOfRecord(record));
+    TrackedApi.set(ParcelRegistry.EXTENTS, extent, keysOfRecord(record));
     const owner = record.getOwner();
-    if (isInstitution(owner)) KeptApi.set(ParcelRegistry.INSTITUTIONS, ownerKeyOf(owner), [""]);
+    if (isInstitution(owner)) TrackedApi.set(ParcelRegistry.INSTITUTIONS, ownerKeyOf(owner), [""]);
   }
 
   /**
@@ -1162,9 +1162,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * in-memory grant mutations read consistently), else a DB load.
    */
   private async recordsUnder(key: string): Promise<ParcelRecord[]> {
-    await KeptApi.ready(ParcelRegistry.EXTENTS);
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
     const out: ParcelRecord[] = [];
-    for (const extent of KeptApi.members(ParcelRegistry.EXTENTS, key)) {
+    for (const extent of TrackedApi.members(ParcelRegistry.EXTENTS, key)) {
       const record = await this.recordFor(extent);
       if (record) out.push(record);
     }
@@ -1270,7 +1270,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   }
 
   /**
-   * Reload the coverage trie from the rows, and bring the kept extents to
+   * Reload the coverage trie from the rows, and bring the tracked extents to
    * the same rows: every row's keys written, every extent the rows no
    * longer hold dropped (a reset store, a test's fresh rows).
    */
@@ -1287,8 +1287,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       this.keep(extent, record);
       seen.add(extent);
     }
-    await KeptApi.ready(ParcelRegistry.EXTENTS);
-    const vanished = [...KeptApi.members(ParcelRegistry.EXTENTS)].filter((e) => !seen.has(e));
-    for (const extent of vanished) KeptApi.drop(ParcelRegistry.EXTENTS, extent);
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    const vanished = [...TrackedApi.members(ParcelRegistry.EXTENTS)].filter((e) => !seen.has(e));
+    for (const extent of vanished) TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
   }
 }

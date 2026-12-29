@@ -31,7 +31,7 @@ import {
 
 /**
  * A character in the world, not yet holding its slot. A real body: who holds a
- * slot and who is online are kept from what the body itself reports.
+ * slot and who is online are tracked from what the body itself reports.
  *
  * ⚠ Compared by id below, never as objects: a failing assertion would print
  * the whole world around the body.

@@ -20,7 +20,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { asModule } from "../../security/__tests__/test-setup";
 import { BankingApi } from "../../../api/banking";
-import { KeptApi } from "../../../api/kept";
+import { TrackedApi } from "../../../api/tracked";
 import { BankingLogic } from "../../../platform/idea/api/BankingLogic";
 
 let stores: Map<string, Map<string, Record<string, unknown>>>;
@@ -174,23 +174,23 @@ export function teardownBankingHarness(): void {
   StuffApi.clearAll();
 }
 
-/** Read the account rows a suite wrote by hand into the kept index, as the nightly wipe does. */
+/** Read the account rows a suite wrote by hand into the tracked index, as the nightly wipe does. */
 export function rewarmAccounts(): Promise<void> {
   return asModule("/api/record#RecordApi", () => BankingApi.rewarm());
 }
 
-/** The balance the kept index holds for an account — 0 for one it has never seen. */
+/** The balance the tracked index holds for an account — 0 for one it has never seen. */
 export function heldBalance(accountId: string): number {
   return asModule(
     "/platform/idea/api/BankingLogic#BankingLogic",
-    () => KeptApi.value(BankingLogic.ACCOUNTS, accountId)?.balance ?? 0,
+    () => TrackedApi.value(BankingLogic.ACCOUNTS, accountId)?.balance ?? 0,
   );
 }
 
-/** Every account id the kept index holds. */
+/** Every account id the tracked index holds. */
 export function heldAccountIds(): string[] {
   return asModule("/platform/idea/api/BankingLogic#BankingLogic", () => [
-    ...KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER),
+    ...TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER),
   ]);
 }
 

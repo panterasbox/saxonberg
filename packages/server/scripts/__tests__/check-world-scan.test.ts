@@ -12,7 +12,7 @@ const LIST = `
 const RegistryWideReaders = SecurityPolicies.AnyOf(
   // SecurityPolicies.FromTemplate('/a/comment'),
   SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/kept',
+    '/platform/idea/api/tracked',
     'rebuild',
   ),
   SecurityPolicies.FromTemplate('/platform/idea/api/mql'),
@@ -24,7 +24,7 @@ const Others = SecurityPolicies.FromTemplate('/x');
 describe("check-world-scan — the pinned readers", () => {
   it("counts each admitted caller once, and nothing outside the list", () => {
     expect(registryWideReaders(LIST)).toEqual([
-      "'/platform/idea/api/kept', 'rebuild'",
+      "'/platform/idea/api/tracked', 'rebuild'",
       "'/platform/idea/api/mql'",
       "'/platform/idea/api/FooLogic#FooLogic'",
     ]);

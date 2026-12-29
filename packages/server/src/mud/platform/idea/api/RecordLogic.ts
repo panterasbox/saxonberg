@@ -16,7 +16,7 @@ import { RESET_DISPOSITIONS } from '../../../lib/persistence/ResetPolicy';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { SubjectApi } from '../../../api/subject';
 import { Stuff } from '../../../lib/stuff/Stuff';
@@ -774,10 +774,10 @@ export class RecordLogic extends ApiLogic {
           lines.push({ collection: name, verb: d.verb, count: doomed.length });
         } else {
           const n = await PersistApi.deleteMany(name, filter);
-          // ⭐ Whatever is kept from the documents (who holds a seat) is told
+          // ⭐ Whatever is tracked from the documents (who holds a seat) is told
           // each one went: the wipe takes them past their store.
-          for (const kind of new Set(doomed.map((row) => row.kind))) if (typeof kind === 'string') KeptApi.kindWritten(kind);
-          if (name === Collections.HolderSnapshots) KeptApi.recordsTaken();
+          for (const kind of new Set(doomed.map((row) => row.kind))) if (typeof kind === 'string') TrackedApi.kindWritten(kind);
+          if (name === Collections.HolderSnapshots) TrackedApi.recordsTaken();
           lines.push({ collection: name, verb: d.verb, count: n });
         }
       } catch (err) {

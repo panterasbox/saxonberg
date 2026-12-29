@@ -25,13 +25,13 @@ import { dirname, join } from 'path';
  * population (every living body) is genuinely global; and the alternative
  * was the bespoke `getAllObjects()` scan `lint:world-scan` forbids.
  *
- * Lowered 13 → 12 (sweep-2 W3): the kept-collection layer's rebuild came in
- * (`/platform/idea/api/kept#rebuild`, the one sanctioned full walk) and
- * two went — the attendant's lease sweep (a kept index of the busy points)
- * and magic's decoy (the identifiable kinds, kept from the rows).
+ * Lowered 13 → 12 (sweep-2 W3): the tracked-collection layer's rebuild came in
+ * (`/platform/idea/api/tracked#rebuild`, the one sanctioned full walk) and
+ * two went — the attendant's lease sweep (a tracked index of the busy points)
+ * and magic's decoy (the identifiable kinds, tracked from the rows).
  *
  * Lowered 12 → 8 (sweep-2 W9): where a bank has a branch, the business
- * roster, who works at one, and an organization by its name — each kept now.
+ * roster, who works at one, and an organization by its name — each tracked now.
  *
  * Lowered 8 → 7 (sweep-2 W10): who may publish anywhere is asked of the
  * person's own seats.

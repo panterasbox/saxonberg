@@ -482,7 +482,7 @@ parcels. See [access.md](./access.md) for the consumer side. In brief:
   holder admits the subject through the same dispatch, plus the self-home
   root — what `broadcast`, `teleport`, `find` and the CMS tree scope to.
   ⭐ It asks the **owners**, not the parcels. A person's own titles are one
-  kept bucket (`ParcelApi.extentsOwnedBy`); the institutions are asked
+  tracked bucket (`ParcelApi.extentsOwnedBy`); the institutions are asked
   through `institutionExtentsHeldBy`, which takes the holder test as an
   argument, walks each DISTINCT one once and unions its extents. The holder test is the expensive half (it
   resolves groups, positions and offices) and used to run once per
@@ -494,9 +494,9 @@ parcels. See [access.md](./access.md) for the consumer side. In brief:
   `resolveOwnerGroupName`, `cachedOwnerNameRefs` (the mint-or-find moved to
   `ParcelRegistry`).
 
-### The registry's kept extents
+### The registry's tracked extents
 
-`ParcelRegistry.EXTENTS` is one keeper ([kept-collections](./kept-collections.md))
+`ParcelRegistry.EXTENTS` is one tracker ([tracked-collections](./tracked-collections.md))
 of every titled extent, by its owner, by each lease holder, and by the
 reach, the feeder and the water source its row cites. The writes that
 move the coverage trie write it, so there is no second lifecycle and no

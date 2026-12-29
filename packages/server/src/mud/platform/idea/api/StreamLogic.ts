@@ -33,7 +33,7 @@ import type { CrawlCandidate } from '../../../lib/livestream/Crawl';
 import type { StreamCrawlLine } from '@saxonberg/types';
 import { STREAM_CRAWL_SOURCES, STREAM_ALERT_KINDS } from '@saxonberg/types';
 import { SocialApi } from '../../../api/social';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { Mixins } from '../../../lib/mixin';
 import { SecurityApi } from '../../../api/security';
 import { AccountLink } from '../../../lib/identity/AccountLink';
@@ -125,11 +125,11 @@ export class StreamLogic extends ApiLogic {
   /**
    * ⭐ **The streams** (sweep-2 K4): every person's Rodney that is hosted, by
    * what it is doing — `''` all of them, `up` with a broadcast up (any phase
-   * but offline), `air` on the air, `program` running a program. Kept by the
+   * but offline), `air` on the air, `program` running a program. Kept current by the
    * stream itself, which reports each phase and program change; whether its
    * person is there to host is asked when it is read ({@link hostsOnline}).
    */
-  static readonly HOSTS: KeptDeclaration<Stuff> = {
+  static readonly HOSTS: TrackedDeclaration<Stuff> = {
     name: 'stream.hosts',
     storage: 'index',
     feed: {
@@ -2342,7 +2342,7 @@ function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
  */
 function hostsOnline(key: '' | 'up' | 'air' | 'program'): Array<Stuff & BroadcastHost> {
   const hosts: Array<Stuff & BroadcastHost> = [];
-  for (const app of KeptApi.members(StreamLogic.HOSTS, key)) {
+  for (const app of TrackedApi.members(StreamLogic.HOSTS, key)) {
     if (!MixinApi.isBroadcastHost(app)) continue;
     const online = SecurityApi.projectAcross(app, undefined, () => {
       const body = PlayerApi.findAvatarByPlayerId(app.getStreamerId() ?? '');

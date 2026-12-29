@@ -14,7 +14,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { StreamApi } from '../../../../api/stream';
 import { PlayerApi } from '../../../../api/player';
 import { MixinApi } from '../../../../api/mixin';
-import { KeptApi } from '../../../../api/kept';
+import { TrackedApi } from '../../../../api/tracked';
 import { ModerationApi } from '../../../../api/moderation';
 import { CompactApi } from '../../../../api/compact';
 import { User } from '../../../../lib/identity/User';
@@ -90,7 +90,7 @@ beforeEach(() => {
     getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
   // The one stream there is, its person on the line.
-  vi.spyOn(KeptApi, 'members').mockImplementation(((_d: unknown, key: string) =>
+  vi.spyOn(TrackedApi, 'members').mockImplementation(((_d: unknown, key: string) =>
     new Set(key === 'up' && phase === 'offline' ? [] : [host])) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
   vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);

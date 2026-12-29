@@ -1,7 +1,7 @@
 /**
- * KeptDeadlines — ⭐ **a heap by deadline, with removal**: what a registry
+ * DeadlineQueue — ⭐ **a heap by deadline, with removal**: what a registry
  * holds its own schedule in when it is asked "what is due" or "what is next"
- * (`docs/subsystems/kept-collections.md` § A schedule is not a keeper).
+ * (`docs/subsystems/tracked-collections.md` § A schedule is not a tracker).
  *
  * A binary min-heap keyed on `atS`, with a position map so a member is
  * re-timed or dropped in `O(log n)` without a search. `earliest()` is the
@@ -19,7 +19,7 @@ interface Slot<M> {
   atS: number;
 }
 
-export class KeptDeadlines<M> {
+export class DeadlineQueue<M> {
   #heap: Slot<M>[] = [];
   /** member → its index in the heap. */
   #pos = new Map<M, number>();

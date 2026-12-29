@@ -15,7 +15,7 @@ import { StreamApi } from '../../../../api/stream';
 
 import { StandingApi } from '../../../../api/standing';
 import { StuffApi } from '../../../../api/stuff';
-import { KeptApi } from '../../../../api/kept';
+import { TrackedApi } from '../../../../api/tracked';
 import { MixinApi } from '../../../../api/mixin';
 import { CommandApi } from '../../../../api/command';
 import { AccessApi } from '../../../../api/access';
@@ -123,7 +123,7 @@ beforeEach(() => {
     getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
   // The one stream there is, its person on the line.
-  vi.spyOn(KeptApi, 'members').mockImplementation(((_d: unknown, key: string) =>
+  vi.spyOn(TrackedApi, 'members').mockImplementation(((_d: unknown, key: string) =>
     new Set(key === 'up' && phase === 'offline' ? [] : [host])) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
   vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);

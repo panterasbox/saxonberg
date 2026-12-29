@@ -47,7 +47,7 @@ import { ShellApi } from '../../../api/shell';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { SecurityApi } from '../../../api/security';
 import { WorldClockApi } from '../../../api/worldclock';
-import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
+import { DeadlineQueue } from '../../../lib/collections/DeadlineQueue';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { ReactionFiredEvent } from '../../../lib/events/ReactionFiredEvent';
 import { ReactionScopeDeltaEvent } from '../../../lib/events/ReactionScopeDeltaEvent';
@@ -196,7 +196,7 @@ export default class ReactionRegistry extends Idea {
   /* ─── state ─── */
   private acts: Map<string, ActRecord> = new Map();
   /** Every act by the instant it is forgotten (sweep-2 K13) — kept beside `acts`. */
-  private expiry = new KeptDeadlines<string>();
+  private expiry = new DeadlineQueue<string>();
   private dirty: Set<string> = new Set();
   private scopeSinks: Map<string, Set<ReactionSink>> = new Map();
   private interactiveSinks: Map<Interactive, InteractiveReactionSink> =

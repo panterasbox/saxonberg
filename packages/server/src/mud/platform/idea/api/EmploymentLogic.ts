@@ -40,7 +40,7 @@ import { MqlApi } from '../../../api/mql';
 // re-enters through the face to acquire one — which is what lets the
 // gated methods below name a caller at all.
 import { EmploymentApi } from '../../../api/employment';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { CompactApi } from '../../../api/compact';
 import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
@@ -151,7 +151,7 @@ const EmploymentBootCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate('/platform/idea/EmploymentEngine'),
 );
 
-/** The kept businesses, organizations and rosters — this logic's own reads. */
+/** The tracked businesses, organizations and rosters — this logic's own reads. */
 const EmploymentLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic');
 
 /** What a player's identity path starts with. */
@@ -340,7 +340,7 @@ function seatOpen(organization: OrganizationStuff, position: Position): boolean 
 
 /** The identities under one of `EmploymentLogic.ROSTER`'s keys. */
 function workersUnder(key: string): string[] {
-  return [...KeptApi.members(EmploymentLogic.ROSTER, key)] as string[];
+  return [...TrackedApi.members(EmploymentLogic.ROSTER, key)] as string[];
 }
 
 /** What a person is called in a line someone else reads. */
@@ -1050,7 +1050,7 @@ function findOrganizationImpl(asked: string): Stuff | null {
   if (asked.trim() === '') return null;
   const byPart = asked.includes('/') && !asked.trim().startsWith('/');
   const key = byPart ? partKey(asked) : wordKey(asked.trim().replace(/["']/g, '').split(/\s+/).pop() ?? '');
-  const candidates = [...KeptApi.members(EmploymentLogic.ORGANIZATIONS, key)]
+  const candidates = [...TrackedApi.members(EmploymentLogic.ORGANIZATIONS, key)]
     .filter((s): s is OrganizationStuff => MixinApi.isOrganization(s))
     .sort((a, b) => (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''));
   // ⭐ A trailing part of a path (`goodkin/organization`, `executive/organization/press`)
@@ -1092,12 +1092,12 @@ function employeesOfImpl(organizationPath: string): EmployedActor[] {
 
 /** The standing organizations whose roster names the person at `identityPath`, oldest first. */
 function rosteringOf(identityPath: string): Stuff[] {
-  return identityPath === '' ? [] : [...KeptApi.members(EmploymentLogic.ORGANIZATIONS, `hand:${identityPath}`)];
+  return identityPath === '' ? [] : [...TrackedApi.members(EmploymentLogic.ORGANIZATIONS, `hand:${identityPath}`)];
 }
 
 /** The businesses under one of `EmploymentLogic.BUSINESSES`' keys, oldest first. */
 function businessesUnder(key: string): BusinessStuff[] {
-  return [...KeptApi.members(EmploymentLogic.BUSINESSES, key)].filter((s): s is BusinessStuff => MixinApi.isBusiness(s));
+  return [...TrackedApi.members(EmploymentLogic.BUSINESSES, key)].filter((s): s is BusinessStuff => MixinApi.isBusiness(s));
 }
 
 /** The first business under a key. ⭐ A miss is an answer, never a rescan. */
@@ -2813,13 +2813,13 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ **The businesses standing** (sweep-2 K8), kept by the houses
+   * ⭐ **The businesses standing** (sweep-2 K8), kept current by the houses
    * themselves: `''` all of them, `loc:<path>` by what they operate,
    * `prop:<path>` by the person or house that owns them, and `headed` those an
    * office, a seat, a committee or their owners' table heads. A house reports itself
    * when it stands up, goes, or is pointed somewhere else.
    */
-  static readonly BUSINESSES: KeptDeclaration<Stuff> = {
+  static readonly BUSINESSES: TrackedDeclaration<Stuff> = {
     name: 'employment.businesses',
     storage: 'index',
     feed: {
@@ -2849,10 +2849,10 @@ export class EmploymentLogic extends ApiLogic {
    * the first letters of every word it answers to and the last segment of
    * its path, so a name somebody typed reads the few it could mean
    * ({@link nameKeysOf}) — and under each person its roster names
-   * (`hand:<path>`), who may hold a seat with no record of their own. Kept by
+   * (`hand:<path>`), who may hold a seat with no record of their own. Kept current by
    * the organization: its name, its roster, its arrival, its going.
    */
-  static readonly ORGANIZATIONS: KeptDeclaration<Stuff> = {
+  static readonly ORGANIZATIONS: TrackedDeclaration<Stuff> = {
     name: 'employment.organizations',
     storage: 'index',
     feed: {
@@ -2874,12 +2874,12 @@ export class EmploymentLogic extends ApiLogic {
    * `holdersByPositionImpl`), and by the seat they hold now
    * (`<organization>#<position>`).
    *
-   * Kept by the worker: every write of their records reports them. ⚠ A
+   * Kept current by the worker: every write of their records reports them. ⚠ A
    * RELATION: somebody who is not loaded has not left. Their entry stands
    * while their record does (D6), and one with no record leaves when they
    * unload and is back when their place stands them up again.
    */
-  static readonly ROSTER: KeptDeclaration<Stuff | string> = {
+  static readonly ROSTER: TrackedDeclaration<Stuff | string> = {
     name: 'employment.roster',
     storage: 'index',
     feed: {
@@ -4271,7 +4271,7 @@ export class EmploymentLogic extends ApiLogic {
 
   /**
    * The withdrawal itself, inside the turns of `held`, the applicant's
-   * organizations (re-read there). ⚠ Only what is kept under those: an
+   * organizations (re-read there). ⚠ Only what is tracked under those: an
    * application filed elsewhere since the turns were taken is another
    * organization's to write, and a decline there may be landing now.
    */
@@ -4917,7 +4917,7 @@ export class EmploymentLogic extends ApiLogic {
     // help-wanted sign derives (headcount − holders) — nothing stored,
     // nothing new. A seat hired from a guild is Make's (the Labor House
     // lists it), and a reviewed seat no ad names has no way in, so neither
-    // is Play's. P36: the kept houses (what the roster tick reads)
+    // is Play's. P36: the tracked houses (what the roster tick reads)
     // and their seats — never the world.
     const found: { gig: FrontPlayGig; figure: number }[] = [];
     for (const house of businessesUnder('')) {

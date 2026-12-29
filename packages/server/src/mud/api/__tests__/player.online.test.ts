@@ -1,14 +1,14 @@
 /**
  * ⭐ Who is online, whose body is whose, and which places players are in —
- * kept as it changes (sweep-2 W7, K1–K3), over real bodies and real sockets.
+ * tracked as it changes (sweep-2 W7, K1–K3), over real bodies and real sockets.
  *
- * Every step is checked against a recount of the world (`recountKept`): the
- * kept answer must be what a fresh walk would find, whichever change came last.
+ * Every step is checked against a recount of the world (`recountTracked`): the
+ * tracked answer must be what a fresh walk would find, whichever change came last.
  */
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import type { KeptDeclaration } from '../kept';
+import type { TrackedDeclaration } from '../tracked';
 import { PersistApi } from '../persist';
 import { PlayerApi } from '../player';
 import { ConnectionApi } from '../connection';
@@ -18,7 +18,7 @@ import { ShadowApi } from '../shadow';
 import { EventApi } from '../event';
 import { ExecutionContextApi } from '../execution-context';
 import { ContainmentApi } from '../containment';
-import { recountKept } from './kept-recount';
+import { recountTracked } from './tracked-recount';
 import { ScheduleApi } from '../schedule';
 import { ModerationApi } from '../moderation';
 import { MessageApi } from '../message';
@@ -34,7 +34,7 @@ import Login from '../../platform/idea/Login';
 import Interactive from '../../platform/idea/Interactive';
 import Location from '../../platform/place/Location';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
-import KeptRegistry from '../../platform/idea/registry/KeptRegistry';
+import TrackedRegistry from '../../platform/idea/registry/TrackedRegistry';
 import { ConnectionLogic } from '../../platform/idea/api/ConnectionLogic';
 import { PlayerLogic } from '../../platform/idea/api/PlayerLogic';
 import {
@@ -76,11 +76,11 @@ const online = (): string[] => PlayerApi.connectedAvatars().map((a) => a.getName
 const occupied = (opts?: { circles?: boolean; away?: boolean }): string[] =>
   asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => ids(ConnectionApi.occupiedPlaces(opts)));
 
-const KEEPERS: KeptDeclaration<Stuff>[] = [PlayerLogic.BODIES, PlayerLogic.ONLINE, ConnectionLogic.OCCUPIED];
-/** Every keeper is what a fresh walk of the bodies would find. */
+const TRACKERS: TrackedDeclaration<Stuff>[] = [PlayerLogic.BODIES, PlayerLogic.ONLINE, ConnectionLogic.OCCUPIED];
+/** Every tracker is what a fresh walk of the bodies would find. */
 async function recount(): Promise<void> {
-  for (const decl of KEEPERS) {
-    const a = await recountKept(decl === ConnectionLogic.OCCUPIED ? ConnectionLogic : PlayerLogic, decl);
+  for (const decl of TRACKERS) {
+    const a = await recountTracked(decl === ConnectionLogic.OCCUPIED ? ConnectionLogic : PlayerLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: decl.name, missing: [], extra: 0 });
   }
 }
@@ -103,7 +103,7 @@ beforeEach(async () => {
   EventApi._clearAllForTesting();
   ExecutionContextApi._clearForTesting();
   await bootEvents();
-  // Warm every keeper first: what follows must be KEPT, never found by the first read's walk.
+  // Warm every tracker first: what follows must be TRACKED, never found by the first read's walk.
   await recount();
 });
 afterEach(() => {
@@ -244,7 +244,7 @@ describe('who is online', () => {
     await recount();
   });
 
-  it('⭐ a reload of the logic, or of the keepers themselves, loses nobody', async () => {
+  it('⭐ a reload of the logic, or of the trackers themselves, loses nobody', async () => {
     const room = place();
     const ada = person('p-ada', 'Ada', room);
     person('p-bo', 'Bo', room);
@@ -253,9 +253,9 @@ describe('who is online', () => {
     const before = standing();
     StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/player')!);
     expect(standing()).toEqual(before);
-    StuffApi.destruct(StuffApi.findByTemplatePath<KeptRegistry>('/platform/idea/registry/KeptRegistry')!);
+    StuffApi.destruct(StuffApi.findByTemplatePath<TrackedRegistry>('/platform/idea/registry/TrackedRegistry')!);
     expect(standing()).toEqual(before);
-    // …and what comes after is kept by the fresh one.
+    // …and what comes after is tracked by the fresh one.
     line().transferTo(PlayerApi.findAvatarByPlayerId('p-bo')!);
     expect(online()).toEqual(['Ada', 'Bo']);
     await recount();

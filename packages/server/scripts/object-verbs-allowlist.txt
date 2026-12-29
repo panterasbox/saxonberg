@@ -157,8 +157,6 @@ d | GrammarApi.article | prose over any Stuff at all, with a word for what decla
 d | GrammarApi.pluralize | prose over any Stuff at all, with a word for what declares none
 d | GrammarApi.possessive | prose over any Stuff at all, with a word for what declares none
 d | GrammarApi.pronoun | prose over any Stuff at all, with a word for what declares none
-b | KeptApi.forget | the unregister funnel telling the kept-collection layer a member left
-b | KeptApi.touch | a member reporting itself to the kept-collection layer
 d | LocomotionApi.announceArrival | the line a room is told of a move, built from the move; its first parameter is the move, not a body
 d | LocomotionApi.announceDeparture | the line a room is told of a move, built from the move; its first parameter is the move, not a body
 a | LocomotionApi.bodyPlanAllows | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
@@ -301,6 +299,8 @@ d | SubscriptionApi.perceivedAmong | what a live subscription read, noted for it
 d | SubscriptionApi.projectAspect | the fields any Stuff declares, read for one viewer
 d | SubscriptionApi.projectFields | the fields any Stuff declares, read for one viewer
 b | TemplateApi.restoreFromTemplate | a live clone hydrated again from its row
+b | TrackedApi.forget | the unregister funnel telling the tracked-collection layer a member left
+b | TrackedApi.touch | a member reporting itself to the tracked-collection layer
 a | WeatherApi.climateAt | the weather or the climate at a site on the map, which is numbers and not a place
 a | WeatherApi.dailyRangeAt | the weather or the climate at a site on the map, which is numbers and not a place
 a | WeatherApi.deviatedFieldFor | the weather's own share of a field, over a locality that may be null

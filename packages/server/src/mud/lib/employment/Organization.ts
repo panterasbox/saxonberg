@@ -55,7 +55,7 @@ import {
 import type { Employed } from './Employed';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { StuffApi } from '../../api/stuff';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import { Final, Unshadowable } from '../security/decorators';
 import type {
   OrganizationStuff,
@@ -432,7 +432,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
 
     public setName(value: string): void {
       this.name = typeof value === 'string' ? value.trim() : '';
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     public label(): string {

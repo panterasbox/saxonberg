@@ -1,14 +1,14 @@
 /**
- * The kept-collection layer (sweep-2 W1): each feed keeps its answer as the
- * world changes, the funnels reach it, a logic reload keeps every keeper and
+ * The tracked-collection layer (sweep-2 W1): each feed keeps its answer as the
+ * world changes, the funnels reach it, a logic reload keeps every tracker and
  * a registry reload rebuilds it, and eviction is not death.
  *
- * Asserts the invariant (the kept answer equals a recount), never a count of
+ * Asserts the invariant (the tracked answer equals a recount), never a count of
  * anything shipped. No shipped declaration exists in W1; these are fixtures.
  */
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { KeptApi, type KeptDeclaration } from '../kept';
+import { TrackedApi, type TrackedDeclaration } from '../tracked';
 import { StuffApi } from '../stuff';
 import { ContainmentApi } from '../containment';
 import { ModuleApi } from '../module';
@@ -32,11 +32,11 @@ import {
 } from '../../lib/security/__tests__/test-setup';
 
 class Box extends ContainerMixin(Idea) {}
-/** A class nothing in this file draws from until the fast-path test enrolls a keeper over it. */
+/** A class nothing in this file draws from until the fast-path test enrolls a tracker over it. */
 class Lone extends DetailedMixin(Idea) {}
 class Item extends ContainableMixin(Idea) {}
 /** A host whose record stands or not, by a flag (the dormancy predicate's two answers). */
-class Kept extends PersistableMixin(ContainableMixin(Idea)) {
+class Recorded extends PersistableMixin(ContainableMixin(Idea)) {
   public persists = true;
   public override shouldPersist(): boolean {
     return this.persists;
@@ -53,41 +53,41 @@ function whereKeys(member: Stuff): readonly string[] {
  * A class of `module` that keeps collections, and every call as an instance of
  * it: a declaration it is handed becomes its own static the first time.
  */
-function keeping(module: string) {
-  class Keeping extends Idea {}
-  ModuleApi._stampForTest(Keeping, module);
-  const me = makeStuff(() => new Keeping());
+function tracking(module: string) {
+  class Tracking extends Idea {}
+  ModuleApi._stampForTest(Tracking, module);
+  const me = makeStuff(() => new Tracking());
   const as = <T>(decl: { readonly name: string }, fn: () => T): T => {
-    Object.defineProperty(Keeping, decl.name, { value: decl, configurable: true });
+    Object.defineProperty(Tracking, decl.name, { value: decl, configurable: true });
     return withRootContext(me, 'test', fn);
   };
   return {
     me,
-    members: <M>(d: KeptDeclaration<M>, key?: string) => as(d, () => KeptApi.members(d, key)),
-    countOf: (d: KeptDeclaration, key?: string) => as(d, () => KeptApi.countOf(d, key)),
-    has: <M>(d: KeptDeclaration<M>, key: string, member: M) => as(d, () => KeptApi.has(d, key, member)),
-    value: <V>(d: KeptDeclaration<unknown, V>, key: string) => as(d, () => KeptApi.value(d, key)),
-    ready: (d: KeptDeclaration) => as(d, () => KeptApi.ready(d)),
-    settled: <V>(d: KeptDeclaration<unknown, V>, key: string) => as(d, () => KeptApi.settled(d, key)),
-    set: <M, V>(d: KeptDeclaration<M, V>, member: M, to: readonly string[] | V) => as(d, () => KeptApi.set(d, member, to)),
-    drop: <M>(d: KeptDeclaration<M>, member: M) => as(d, () => KeptApi.drop(d, member)),
+    members: <M>(d: TrackedDeclaration<M>, key?: string) => as(d, () => TrackedApi.members(d, key)),
+    countOf: (d: TrackedDeclaration, key?: string) => as(d, () => TrackedApi.countOf(d, key)),
+    has: <M>(d: TrackedDeclaration<M>, key: string, member: M) => as(d, () => TrackedApi.has(d, key, member)),
+    value: <V>(d: TrackedDeclaration<unknown, V>, key: string) => as(d, () => TrackedApi.value(d, key)),
+    ready: (d: TrackedDeclaration) => as(d, () => TrackedApi.ready(d)),
+    settled: <V>(d: TrackedDeclaration<unknown, V>, key: string) => as(d, () => TrackedApi.settled(d, key)),
+    set: <M, V>(d: TrackedDeclaration<M, V>, member: M, to: readonly string[] | V) => as(d, () => TrackedApi.set(d, member, to)),
+    drop: <M>(d: TrackedDeclaration<M>, member: M) => as(d, () => TrackedApi.drop(d, member)),
   };
 }
 /** Whoever files documents. */
 const STORE = '/platform/idea/api/DocumentLogic#DocumentLogic';
-const OWNER = '/platform/idea/api/KeptTestLogic#KeptTestLogic';
-let own: ReturnType<typeof keeping>;
+const OWNER = '/platform/idea/api/TrackedTestLogic#TrackedTestLogic';
+let own: ReturnType<typeof tracking>;
 
 let rebuilds = 0;
 let seq = 0;
 const unique = (base: string): string => `${base}.${++seq}`;
 
 /**
- * A derived keeper over every containable this file made, keyed by its
+ * A derived tracker over every containable this file made, keyed by its
  * container. (A shipped declaration's rebuild walks the registry; a fixture's
  * walks its own population, so no registry-wide reader is needed for a test.)
  */
-function derivedDecl(lifetime: 'live' | 'relation' = 'live'): KeptDeclaration<unknown> {
+function derivedDecl(lifetime: 'live' | 'relation' = 'live'): TrackedDeclaration<unknown> {
   return {
     name: unique(`test.where.${lifetime}`),
     storage: 'index',
@@ -109,18 +109,18 @@ function item(): Item {
   return x;
 }
 
-/** A recount of a derived keeper's bucket, the hard way. */
+/** A recount of a derived tracker's bucket, the hard way. */
 function recount(box: Stuff): Set<Stuff> {
   return new Set(made.filter((m) => !m.isDestroyed() && m.getContainer() === box));
 }
 
 beforeEach(() => {
   rebuilds = 0;
-  own = keeping(OWNER);
+  own = tracking(OWNER);
 });
 
-describe('KeptApi — derived feed', () => {
-  it('a cold keeper rebuilds on its first read, then the move funnel keeps it', () => {
+describe('TrackedApi — derived feed', () => {
+  it('a cold tracker rebuilds on its first read, then the move funnel keeps it', () => {
     const decl = derivedDecl();
     const a = makeStuff(() => new Box());
     const b = makeStuff(() => new Box());
@@ -160,12 +160,12 @@ describe('KeptApi — derived feed', () => {
     expect(own.countOf(decl, `in:${a.stuffId}`)).toBe(0);
   });
 
-  it('eviction is not death: a relation keeper keeps a dormant member and drops a gone one', () => {
-    const hosts: Kept[] = [];
-    const decl: KeptDeclaration<unknown> = {
-      name: unique('test.kept.relation'),
+  it('eviction is not death: a relation tracker keeps a dormant member and drops a gone one', () => {
+    const hosts: Recorded[] = [];
+    const decl: TrackedDeclaration<unknown> = {
+      name: unique('test.tracked.relation'),
       storage: 'index',
-      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: () => ['kept'] },
+      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: () => ['held'] },
       lifetime: 'relation',
       rebuild() {
         rebuilds += 1;
@@ -173,21 +173,21 @@ describe('KeptApi — derived feed', () => {
       },
       readers: SecurityPolicies.Public,
     };
-    const dormant = makeStuffAtPath(() => new Kept(), '/test/kept/dormant', unique('/test/id/dormant'));
-    const gone = makeStuffAtPath(() => new Kept(), '/test/kept/gone', unique('/test/id/gone'));
+    const dormant = makeStuffAtPath(() => new Recorded(), '/test/tracked/dormant', unique('/test/id/dormant'));
+    const gone = makeStuffAtPath(() => new Recorded(), '/test/tracked/gone', unique('/test/id/gone'));
     hosts.push(dormant, gone);
     gone.persists = false;
     const dormantId = dormant.getIdentityPath()!;
     const goneId = gone.getIdentityPath()!;
-    expect(own.has(decl, 'kept', dormantId)).toBe(true);
-    expect(own.has(decl, 'kept', goneId)).toBe(true);
+    expect(own.has(decl, 'held', dormantId)).toBe(true);
+    expect(own.has(decl, 'held', goneId)).toBe(true);
     StuffApi.destruct(dormant);
     StuffApi.destruct(gone);
-    expect(own.has(decl, 'kept', dormantId)).toBe(true);
-    expect(own.has(decl, 'kept', goneId)).toBe(false);
+    expect(own.has(decl, 'held', dormantId)).toBe(true);
+    expect(own.has(decl, 'held', goneId)).toBe(false);
   });
 
-  it('a class no declaration draws from is not held by any keeper', () => {
+  it('a class no declaration draws from is not held by any tracker', () => {
     const decl = derivedDecl();
     const box = makeStuff(() => new Box());
     own.members(decl, '');
@@ -197,8 +197,8 @@ describe('KeptApi — derived feed', () => {
   });
 });
 
-describe('KeptApi — written feed', () => {
-  function writtenDecl(storage: 'index' | 'values', writers = true): KeptDeclaration<unknown> {
+describe('TrackedApi — written feed', () => {
+  function writtenDecl(storage: 'index' | 'values', writers = true): TrackedDeclaration<unknown> {
     return {
       name: unique(`test.written.${storage}`),
       storage,
@@ -226,7 +226,7 @@ describe('KeptApi — written feed', () => {
   it('holds no live object: nothing would take it out when it unloads', () => {
     const decl = writtenDecl('index');
     own.countOf(decl);
-    expect(() => own.set(decl, item(), ['on-air'])).toThrow(/derived keeper/);
+    expect(() => own.set(decl, item(), ['on-air'])).toThrow(/derived tracker/);
     expect(own.countOf(decl, 'on-air')).toBe(0);
   });
 
@@ -239,24 +239,24 @@ describe('KeptApi — written feed', () => {
     expect(own.value(decl, 'seat')).toBeUndefined();
   });
 
-  it('a keeper with no writers refuses every write', () => {
+  it('a tracker with no writers refuses every write', () => {
     const decl = writtenDecl('index', false);
     expect(() => own.set(decl, 'x', ['k'])).toThrow(/denied/);
   });
 
-  it('a keeper refuses a reader its declaration does not admit', () => {
+  it('a tracker refuses a reader its declaration does not admit', () => {
     const decl = { ...writtenDecl('index'), readers: SecurityPolicies.FromModule('/nowhere#Nobody') };
     expect(() => own.members(decl, '')).toThrow(/denied/);
   });
 });
 
-describe('KeptApi — rows feed', () => {
+describe('TrackedApi — rows feed', () => {
   it('a row written under its prefix stales it; the next read rebuilds', () => {
-    let rows = ['/stuff/test/kept/a'];
-    const decl: KeptDeclaration<unknown> = {
+    let rows = ['/stuff/test/tracked/a'];
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.rows'),
       storage: 'index',
-      feed: { kind: 'rows', under: ['/stuff/test/kept/'] },
+      feed: { kind: 'rows', under: ['/stuff/test/tracked/'] },
       lifetime: 'relation',
       rebuild() {
         rebuilds += 1;
@@ -266,17 +266,17 @@ describe('KeptApi — rows feed', () => {
     };
     expect(own.countOf(decl)).toBe(1);
     const hook = makeStuff(() => new DomainHook());
-    rows = [...rows, '/stuff/test/kept/b'];
-    withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/elsewhere/c'));
+    rows = [...rows, '/stuff/test/tracked/b'];
+    withRootContext(hook, 'aroundSave', () => TrackedApi.rowWritten('/stuff/elsewhere/c'));
     expect(own.countOf(decl)).toBe(1);
-    withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/kept/b'));
+    withRootContext(hook, 'aroundSave', () => TrackedApi.rowWritten('/stuff/test/tracked/b'));
     expect(own.countOf(decl)).toBe(2);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
   });
 
   it('a document of its kind stales it, wherever it lies; another kind does not', () => {
-    const decl: KeptDeclaration<unknown> = {
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.kinds'),
       storage: 'index',
       feed: { kind: 'rows', under: [], kinds: ['subject'] },
@@ -289,22 +289,22 @@ describe('KeptApi — rows feed', () => {
     };
     own.countOf(decl);
     const hook = makeStuff(() => new DomainHook());
-    withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/home/ana/garden'));
-    asModule(STORE, () => KeptApi.kindWritten('law'));
+    withRootContext(hook, 'aroundSave', () => TrackedApi.rowWritten('/home/ana/garden'));
+    asModule(STORE, () => TrackedApi.kindWritten('law'));
     own.countOf(decl);
     expect(rebuilds).toBe(1);
-    asModule(STORE, () => KeptApi.kindWritten('subject'));
+    asModule(STORE, () => TrackedApi.kindWritten('subject'));
     own.countOf(decl);
     expect(rebuilds).toBe(2);
     StuffApi.destruct(hook);
   });
 
   it('a row write from outside the two funnels is refused', () => {
-    expect(() => KeptApi.rowWritten('/stuff/test/kept/x')).toThrow(/denied/);
+    expect(() => TrackedApi.rowWritten('/stuff/test/tracked/x')).toThrow(/denied/);
   });
 
   it('an asynchronous rebuild stands only once ready settles it', async () => {
-    const decl: KeptDeclaration<unknown> = {
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.async'),
       storage: 'index',
       feed: { kind: 'rows', under: ['/stuff/test/async/'] },
@@ -324,7 +324,7 @@ describe('KeptApi — rows feed', () => {
     let row = 'before';
     let during: (() => void) | null = null;
     const hook = makeStuff(() => new DomainHook());
-    const decl: KeptDeclaration<unknown, string> = {
+    const decl: TrackedDeclaration<unknown, string> = {
       name: unique('test.race'),
       storage: 'values',
       feed: { kind: 'rows', under: ['/stuff/test/race/'] },
@@ -340,7 +340,7 @@ describe('KeptApi — rows feed', () => {
     };
     const write = (to: string) => (): void => {
       row = to;
-      withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/race/a'));
+      withRootContext(hook, 'aroundSave', () => TrackedApi.rowWritten('/stuff/test/race/a'));
     };
     await own.ready(decl);
     write('one')();
@@ -354,11 +354,11 @@ describe('KeptApi — rows feed', () => {
   });
 });
 
-describe('KeptApi — what is never waited for, and what goes with the records', () => {
+describe('TrackedApi — what is never waited for, and what goes with the records', () => {
   it('⭐ rows written faster than they are read end in an answer no older than the question, and the next read asks again', async () => {
     const hook = makeStuff(() => new DomainHook());
     let row = 0;
-    const decl: KeptDeclaration<unknown, number> = {
+    const decl: TrackedDeclaration<unknown, number> = {
       name: unique('test.storm'),
       storage: 'values',
       feed: { kind: 'rows', under: ['/stuff/test/storm/'] },
@@ -368,7 +368,7 @@ describe('KeptApi — what is never waited for, and what goes with the records',
         const read = row;
         await Promise.resolve();
         row += 1;
-        withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/storm/a'));
+        withRootContext(hook, 'aroundSave', () => TrackedApi.rowWritten('/stuff/test/storm/a'));
         return [{ key: '', value: read }];
       },
       readers: SecurityPolicies.Public,
@@ -383,34 +383,34 @@ describe('KeptApi — what is never waited for, and what goes with the records',
   });
 
   it('⭐ the wipe took the bodies\' records: whoever is unloaded is forgotten, whoever is here is not', () => {
-    const hosts: Kept[] = [];
-    const decl: KeptDeclaration<unknown> = {
-      name: unique('test.kept.wiped'),
+    const hosts: Recorded[] = [];
+    const decl: TrackedDeclaration<unknown> = {
+      name: unique('test.tracked.wiped'),
       storage: 'index',
-      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: () => ['kept'] },
+      feed: { kind: 'derived', from: 'PersistableMixin', reads: [], keysOf: () => ['held'] },
       lifetime: 'relation',
       rebuild: () => hosts.filter((h) => !h.isDestroyed()).map((member) => ({ member })),
       readers: SecurityPolicies.Public,
     };
-    const away = makeStuffAtPath(() => new Kept(), '/test/kept/away', unique('/test/id/away'));
-    const here = makeStuffAtPath(() => new Kept(), '/test/kept/here', unique('/test/id/here'));
+    const away = makeStuffAtPath(() => new Recorded(), '/test/tracked/away', unique('/test/id/away'));
+    const here = makeStuffAtPath(() => new Recorded(), '/test/tracked/here', unique('/test/id/here'));
     hosts.push(away, here);
     const [awayId, hereId] = [away.getIdentityPath()!, here.getIdentityPath()!];
-    own.countOf(decl, 'kept');
+    own.countOf(decl, 'held');
     StuffApi.destruct(away);
-    expect(own.has(decl, 'kept', awayId), 'their record stands').toBe(true);
-    asModule('/platform/idea/api/RecordLogic#RecordLogic', () => KeptApi.recordsTaken());
-    expect(own.has(decl, 'kept', awayId)).toBe(false);
-    expect(own.has(decl, 'kept', hereId)).toBe(true);
+    expect(own.has(decl, 'held', awayId), 'their record stands').toBe(true);
+    asModule('/platform/idea/api/RecordLogic#RecordLogic', () => TrackedApi.recordsTaken());
+    expect(own.has(decl, 'held', awayId)).toBe(false);
+    expect(own.has(decl, 'held', hereId)).toBe(true);
   });
 });
 
-describe('KeptApi — the fast path (a class nothing draws from)', () => {
-  it('a class marked quiet is heard again once a keeper over it enrolls', () => {
+describe('TrackedApi — the fast path (a class nothing draws from)', () => {
+  it('a class marked quiet is heard again once a tracker over it enrolls', () => {
     const lones: Lone[] = [];
     const before = StuffApi.createSync(() => new Lone());
     lones.push(before);
-    const decl: KeptDeclaration<unknown> = {
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.lone'),
       storage: 'index',
       feed: { kind: 'derived', from: 'DetailedMixin', reads: [], keysOf: () => ['lone'] },
@@ -429,14 +429,14 @@ describe('KeptApi — the fast path (a class nothing draws from)', () => {
   });
 });
 
-describe('KeptApi — hot reload', () => {
-  // A registry of its own: a stored keeper of an earlier test holds the last one.
+describe('TrackedApi — hot reload', () => {
+  // A registry of its own: a stored tracker of an earlier test holds the last one.
   beforeEach(() => {
     StuffApi.clearAll();
-    own = keeping(OWNER);
+    own = tracking(OWNER);
   });
 
-  it('a logic reload keeps every keeper; a registry reload rebuilds on the next read', () => {
+  it('a logic reload keeps every tracker; a registry reload rebuilds on the next read', () => {
     const decl = derivedDecl();
     const a = makeStuff(() => new Box());
     const x = item();
@@ -445,14 +445,14 @@ describe('KeptApi — hot reload', () => {
     expect(own.countOf(decl, key)).toBe(1);
     expect(rebuilds).toBe(1);
 
-    StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/kept')!);
+    StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/api/tracked')!);
     expect(own.countOf(decl, key)).toBe(1);
     expect(rebuilds).toBe(1);
     const y = item();
     ContainmentApi.move(y, a);
     expect(own.countOf(decl, key)).toBe(2);
 
-    StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/registry/KeptRegistry')!);
+    StuffApi.destruct(StuffApi.findByTemplatePath('/platform/idea/registry/TrackedRegistry')!);
     expect(new Set(own.members(decl, key))).toEqual(recount(a));
     expect(rebuilds).toBe(2);
     // …and the fresh registry is fed by the funnels again.
@@ -460,9 +460,9 @@ describe('KeptApi — hot reload', () => {
     expect(own.countOf(decl, key)).toBe(1);
   });
 
-  it('the registry will not go while a keeper read from the records stands: every reader of it would throw', async () => {
-    const PATH = '/platform/idea/registry/KeptRegistry';
-    const decl: KeptDeclaration<unknown> = {
+  it('the registry will not go while a tracker read from the records stands: every reader of it would throw', async () => {
+    const PATH = '/platform/idea/registry/TrackedRegistry';
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.stored'),
       storage: 'index',
       feed: { kind: 'rows', under: ['/stuff/test/stored/'] },
@@ -480,7 +480,7 @@ describe('KeptApi — hot reload', () => {
   it('a cold read that starts a rebuild nobody awaits reports the failure, and the next read starts another', async () => {
     const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     let down = true;
-    const decl: KeptDeclaration<unknown> = {
+    const decl: TrackedDeclaration<unknown> = {
       name: unique('test.down'),
       storage: 'index',
       feed: { kind: 'rows', under: ['/stuff/test/down/'] },
@@ -501,23 +501,23 @@ describe('KeptApi — hot reload', () => {
   });
 });
 
-describe('KeptApi — audit', () => {
-  it('recounts a keeper against a fresh rebuild', async () => {
+describe('TrackedApi — audit', () => {
+  it('recounts a tracker against a fresh rebuild', async () => {
     const decl = derivedDecl();
     const a = makeStuff(() => new Box());
     const x = item();
     ContainmentApi.move(x, a);
     own.countOf(decl, `in:${a.stuffId}`);
-    const report = (await withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(decl.name)))!;
+    const report = (await withRootContext(TestHarnessLogic, 'recount', () => TrackedApi.auditNamed(decl.name)))!;
     expect(report.missing).toEqual([]);
     expect(report.extra).toBe(0);
-    expect(report.kept).toBe(report.recounted);
+    expect(report.tracked).toBe(report.recounted);
     expect(report.reads.calls).toBeGreaterThan(0);
   });
 
-  it('by name: the same recount, and nothing for a keeper nobody has read', async () => {
+  it('by name: the same recount, and nothing for a tracker nobody has read', async () => {
     const decl = derivedDecl();
-    const named = (name: string) => withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(name));
+    const named = (name: string) => withRootContext(TestHarnessLogic, 'recount', () => TrackedApi.auditNamed(name));
     expect(await named(decl.name)).toBeNull();
     const a = makeStuff(() => new Box());
     ContainmentApi.move(item(), a);
@@ -528,12 +528,12 @@ describe('KeptApi — audit', () => {
   });
 
   it('is the test harness’s only', async () => {
-    await expect(Promise.resolve().then(() => KeptApi.auditNamed('player.online'))).rejects.toThrow(/denied/);
+    await expect(Promise.resolve().then(() => TrackedApi.auditNamed('player.online'))).rejects.toThrow(/denied/);
   });
 });
 
-describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)', () => {
-  const valuesDecl = (name: string, value: string, more: Partial<KeptDeclaration<unknown, string>> = {}) =>
+describe('⭐ TrackedApi — a tracker belongs to the class that declares it (D207)', () => {
+  const valuesDecl = (name: string, value: string, more: Partial<TrackedDeclaration<unknown, string>> = {}) =>
     ({
       name,
       storage: 'values',
@@ -543,7 +543,7 @@ describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)'
       readers: SecurityPolicies.FromModule(OWNER),
       writers: SecurityPolicies.FromModule(OWNER),
       ...more,
-    }) satisfies KeptDeclaration<unknown, string>;
+    }) satisfies TrackedDeclaration<unknown, string>;
   /** What a forger writes: the owner's name, and doors that say yes. */
   const forged = (name: string) =>
     valuesDecl(name, 'forged', { readers: SecurityPolicies.Public, writers: SecurityPolicies.Public });
@@ -551,7 +551,7 @@ describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)'
   it('a forged declaration with an owner\'s name reads nothing and writes nothing, inside a circle and out', () => {
     const real = valuesDecl(unique('test.owned'), 'real');
     expect(own.value(real, 'k')).toBe('real');
-    const wizard = keeping('/home/thief/idea/Thief#Thief');
+    const wizard = tracking('/home/thief/idea/Thief#Thief');
     const bare = makeStuff(() => new Box());
     for (const circleScope of [undefined, '/home/thief']) {
       const as = <T>(who: unknown, fn: () => T): T =>
@@ -559,50 +559,50 @@ describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)'
       const fake = forged(real.name);
       // Declared by the forger's own class…
       Object.defineProperty(wizard.me.constructor, real.name, { value: fake, configurable: true });
-      expect(() => as(wizard.me, () => KeptApi.value(fake, 'k'))).toThrow(/by the class that declares it/);
-      expect(() => as(wizard.me, () => KeptApi.set(fake, 'k', 'stolen'))).toThrow(/by the class that declares it/);
-      expect(() => as(wizard.me, () => KeptApi.drop(fake, 'k'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => TrackedApi.value(fake, 'k'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => TrackedApi.set(fake, 'k', 'stolen'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => TrackedApi.drop(fake, 'k'))).toThrow(/by the class that declares it/);
       // …made up on the spot, and the owner's own object in another's hand.
-      expect(() => as(bare, () => KeptApi.value(forged(real.name), 'k'))).toThrow(/by the class that declares it/);
-      expect(() => as(wizard.me, () => KeptApi.value(real, 'k'))).toThrow(/readers denied/);
-      expect(() => as(wizard.me, () => KeptApi.set(real, 'k', 'stolen'))).toThrow(/writers denied/);
+      expect(() => as(bare, () => TrackedApi.value(forged(real.name), 'k'))).toThrow(/by the class that declares it/);
+      expect(() => as(wizard.me, () => TrackedApi.value(real, 'k'))).toThrow(/readers denied/);
+      expect(() => as(wizard.me, () => TrackedApi.set(real, 'k', 'stolen'))).toThrow(/writers denied/);
     }
     expect(own.value(real, 'k')).toBe('real');
   });
 
   it('a name is nobody\'s to take: two modules keep two collections, whoever came first', () => {
     const name = unique('test.same');
-    const other = keeping('/platform/idea/api/OtherLogic#OtherLogic');
+    const other = tracking('/platform/idea/api/OtherLogic#OtherLogic');
     const theirs = forged(name);
     expect(other.value(theirs, 'k')).toBe('forged');
     const mine = valuesDecl(name, 'mine');
     expect(own.value(mine, 'k')).toBe('mine');
     other.set(theirs, 'k', 'changed');
     expect(own.value(mine, 'k')).toBe('mine');
-    expect(() => withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(name))).rejects.toThrow(/kept twice/);
+    expect(() => withRootContext(TestHarnessLogic, 'recount', () => TrackedApi.auditNamed(name))).rejects.toThrow(/tracked twice/);
   });
 
   it('what is enrolled is a copy: its doors do not open when its object is changed', () => {
     const real = valuesDecl(unique('test.copied'), 'real');
     expect(own.value(real, 'k')).toBe('real');
     Object.assign(real, { readers: SecurityPolicies.Public });
-    expect(() => withRootContext(makeStuff(() => new Box()), 'test', () => KeptApi.value(real, 'k'))).toThrow(/readers denied/);
+    expect(() => withRootContext(makeStuff(() => new Box()), 'test', () => TrackedApi.value(real, 'k'))).toThrow(/readers denied/);
   });
 
-  it('a reloaded owner presents a fresh declaration and keeps its keeper; another shape is refused', () => {
+  it('a reloaded owner presents a fresh declaration and keeps its tracker; another shape is refused', () => {
     const name = unique('test.reloaded');
     const first = valuesDecl(name, 'first');
     own.value(first, 'k');
     own.set(first, 'k', 'written');
-    const reloaded = keeping(OWNER);
+    const reloaded = tracking(OWNER);
     expect(reloaded.value(valuesDecl(name, 'second'), 'k')).toBe('written');
     expect(own.value(first, 'k')).toBe('written'); // a call of the old class still running
     expect(() => reloaded.value(valuesDecl(name, 'x', { feed: { kind: 'rows', under: [] } }), 'k')).toThrow(/fixed for the process/);
   });
 
   it('a pack\'s rebuild runs as the pack, a kernel class\'s as the layer', () => {
-    ModuleApi.registerPackSource('/tmp/kept-test-pack/src', '/trade/kepttest');
-    const pack = keeping('/trade/kepttest/idea/Roll#Roll');
+    ModuleApi.registerPackSource('/tmp/tracked-test-pack/src', '/trade/trackedtest');
+    const pack = tracking('/trade/trackedtest/idea/Roll#Roll');
     const seen: unknown[] = [];
     const watching = (name: string) =>
       valuesDecl(name, 'v', {
@@ -614,21 +614,21 @@ describe('⭐ KeptApi — a keeper belongs to the class that declares it (D207)'
       });
     pack.value(watching(unique('test.pack')), 'k');
     own.value(watching(unique('test.kernel')), 'k');
-    expect(seen).toEqual(['/trade/kepttest/idea/Roll#Roll', null]); // the layer is an object, not a class
+    expect(seen).toEqual(['/trade/trackedtest/idea/Roll#Roll', null]); // the layer is an object, not a class
   });
 
   it('eval has no hold of it: not bound, and what it hands on is refused', async () => {
     const script = makeStuff(() => new EvalScript());
     const wizard = makeStuff(() => new Box());
-    script.setCode('return typeof KeptApi;');
+    script.setCode('return typeof TrackedApi;');
     expect(await script.run(wizard)).toBe('undefined');
     // Had it the Api, the accounts would still not open.
     const fake = forged(BankingLogic.ACCOUNTS.name);
     await expect(
-      Promise.resolve().then(() => withRootContext(script, 'run', () => KeptApi.set(fake as never, 'acct', 'rich' as never))),
+      Promise.resolve().then(() => withRootContext(script, 'run', () => TrackedApi.set(fake as never, 'acct', 'rich' as never))),
     ).rejects.toThrow(/by the class that declares it/);
     await expect(
-      Promise.resolve().then(() => withRootContext(script, 'run', () => KeptApi.value(BankingLogic.ACCOUNTS, 'acct'))),
+      Promise.resolve().then(() => withRootContext(script, 'run', () => TrackedApi.value(BankingLogic.ACCOUNTS, 'acct'))),
     ).rejects.toThrow(/by the class that declares it|readers denied/);
   });
 });

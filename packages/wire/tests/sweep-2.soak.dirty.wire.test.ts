@@ -3,21 +3,21 @@
  * lane after merge, never in a blocking run). The span twin of
  * `sweep-2.dirty.wire.test.ts` (docs/plans/sweep-2-plan.md, PG4).
  *
- * ⭐ **Every kept answer against a recount.** Sweep 2 replaced walks of the
+ * ⭐ **Every tracked answer against a recount.** Sweep 2 replaced walks of the
  * world by collections kept current as things change. A blocking step proves a
- * keeper right after one change; what it cannot prove is that NOTHING was
+ * tracker right after one change; what it cannot prove is that NOTHING was
  * missed in a week of them. So a week is lived — sign-ins, dropped lines,
  * sign-outs, a hire and a dismissal a day, the schedules and the weather of
- * seven game days — and at its end each keeper is recounted from its source
- * (`POST /auth/test-recount` → `KeptApi.auditNamed`), and what a leak would show
+ * seven game days — and at its end each tracker is recounted from its source
+ * (`POST /auth/test-recount` → `TrackedApi.auditNamed`), and what a leak would show
  * in is held to what stood when the week began.
  *
- *  S0. *(short)* the recount reaches every shipped keeper, and each is right
+ *  S0. *(short)* the recount reaches every shipped tracker, and each is right
  *      in the world as it opened. Run alone, it proves the file.
  *  S1. *(span)* the week.
- *  S2. *(short, after S1)* every keeper matches, and nothing grew without bound.
+ *  S2. *(short, after S1)* every tracker matches, and nothing grew without bound.
  *
- * ⚠ `extra` is a fault only in a keeper of LIVE bodies. One of a relation holds
+ * ⚠ `extra` is a fault only in a tracker of LIVE bodies. One of a relation holds
  * what a dormant body's record still says, which a rebuild from the bodies that
  * stand cannot find (D97): those are logged, and never failed.
  *
@@ -41,7 +41,7 @@ import {
   BANK_BUSINESS,
   PLAZA,
   TESTBED,
-  type KeeperRecount,
+  type TrackerRecount,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -54,8 +54,8 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-/** Every keeper this build shipped, by name; whether its members are live bodies (`extra` is then a fault). */
-const KEEPERS: Record<string, 'live' | 'relation'> = {
+/** Every tracker this build shipped, by name; whether its members are live bodies (`extra` is then a fault). */
+const TRACKERS: Record<string, 'live' | 'relation'> = {
   'attendant.leased': 'live',
   'banking.accounts': 'relation',
   'banking.accountsByOwner': 'relation',
@@ -94,27 +94,27 @@ async function say(s: Session, text: string): Promise<string> {
   return plain(await (await s.cmd(text)).said());
 }
 
-const line = (k: KeeperRecount): string =>
-  `${k.name} kept ${k.kept} recounted ${k.recounted} extra ${k.extra}` +
+const line = (k: TrackerRecount): string =>
+  `${k.name} tracked ${k.tracked} recounted ${k.recounted} extra ${k.extra}` +
   `${k.missing.length > 0 ? ` MISSING ${k.missing.slice(0, 4).join(' | ')}` : ''} (${k.reads.calls} reads, at most ${k.reads.maxReturned})`;
 
 /**
- * What a recount finds wrong. ⚠ A keeper whose source is read from the store
+ * What a recount finds wrong. ⚠ A tracker whose source is read from the store
  * is compared with a moment just gone, so a change landing between the two
  * reads as a fault; a real one is still there when it is asked again.
  */
 async function faults(label: string): Promise<{ wrong: string[]; seen: Awaited<ReturnType<typeof recount>> }> {
-  let seen = await recount(Object.keys(KEEPERS));
+  let seen = await recount(Object.keys(TRACKERS));
   let wrong: string[] = [];
   for (let i = 0; i < 4; i++) {
-    wrong = seen.keepers
-      .filter((k) => k.missing.length > 0 || (KEEPERS[k.name] !== 'relation' && k.extra > 0))
+    wrong = seen.trackers
+      .filter((k) => k.missing.length > 0 || (TRACKERS[k.name] !== 'relation' && k.extra > 0))
       .map(line);
     if (wrong.length === 0) break;
     await pause(3_000);
-    seen = await recount(Object.keys(KEEPERS));
+    seen = await recount(Object.keys(TRACKERS));
   }
-  log(label, `${JSON.stringify(seen.standing)}\n${seen.keepers.map(line).join('\n')}`);
+  log(label, `${JSON.stringify(seen.standing)}\n${seen.trackers.map(line).join('\n')}`);
   return { wrong, seen };
 }
 
@@ -130,9 +130,9 @@ afterAll(async () => {
   for (const s of [founder, officer, ...open.values()]) s?.close();
 });
 
-suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounted', () => {
-  it('S0 · [short] the recount reaches every shipped keeper, and each is right', async () => {
-    // Read what nobody has asked for yet: a keeper keeps nothing until it is.
+suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every tracker recounted', () => {
+  it('S0 · [short] the recount reaches every shipped tracker, and each is right', async () => {
+    // Read what nobody has asked for yet: a tracker keeps nothing until it is.
     await say(founder, 'mod queue');
     await say(founder, 'who');
     await say(founder, 'office');
@@ -158,8 +158,8 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounte
     expect(await say(paying, `pay ${officer.handle} 1`)).toMatch(/You pay 1 zorkmid/);
     paying.close();
     const { wrong, seen } = await faults('S0');
-    expect(wrong, 'each keeper matches its source').toEqual([]);
-    expect(seen.unread, 'every shipped keeper has been read').toEqual([]);
+    expect(wrong, 'each tracker matches its source').toEqual([]);
+    expect(seen.unread, 'every shipped tracker has been read').toEqual([]);
   }, 600_000);
 
   it('S1 · a week of sign-ins, drops, sign-outs, a hire a day, the schedules and the weather', async () => {
@@ -198,11 +198,11 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounte
     }
   }, 14_400_000);
 
-  it('S2 · [after S1] every keeper matches its recount, and nothing grew without bound', async () => {
+  it('S2 · [after S1] every tracker matches its recount, and nothing grew without bound', async () => {
     const { wrong, seen } = await faults('S2');
-    expect(wrong, 'each keeper matches its source after the week').toEqual([]);
+    expect(wrong, 'each tracker matches its source after the week').toEqual([]);
     expect(began, 'S1 ran').not.toBeNull();
-    const size = (r: typeof seen, name: string): number => r.keepers.find((k) => k.name === name)?.kept ?? 0;
+    const size = (r: typeof seen, name: string): number => r.trackers.find((k) => k.name === name)?.tracked ?? 0;
     // The same people, signed out at the same hour: six days on, what stands
     // may move with the weather and the roster, and may not add up by the day.
     for (const what of ['schedules', 'subscriptions', 'feeds'] as const) {

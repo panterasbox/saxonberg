@@ -17,7 +17,7 @@ import { SandboxApi } from "../../api/sandbox";
 import { AppApi } from "../../api/app";
 import { CallSecurity } from "../security/decorators";
 import { SecurityPolicies } from "../security/SecurityPolicies";
-import { KeptApi } from "../../api/kept";
+import { TrackedApi } from "../../api/tracked";
 import { Template } from "../stuff/Template";
 import { AppSettingKeys } from "../config/AppSettings";
 import { StuffApi } from "../../api/stuff";
@@ -770,7 +770,7 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setUser(value: User | undefined): void {
     this.user = value;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
@@ -811,14 +811,14 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setPlayerId(value: string): void {
     this.playerId = value;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
    * ⭐ Does this body hold its player's registry slot — is it the one
    * `PlayerApi` answers for them? The parked body of record holds it for a
    * whole crossing, a shade takes it at a death, a circle body never has it.
-   * Runtime only, and the source of truth: `PlayerLogic.BODIES` is kept
+   * Runtime only, and the source of truth: `PlayerLogic.BODIES` is tracked
    * from it, so the slot survives a reload of either.
    */
   private slotHeld = false;
@@ -843,7 +843,7 @@ export default abstract class Avatar extends AvatarBase {
   public setSlotHeld(held: boolean): void {
     if (held && !this.slotHeld) this.slotSince = performance.now();
     this.slotHeld = held;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
@@ -909,7 +909,7 @@ export default abstract class Avatar extends AvatarBase {
     if (context?.user) this.user = context.user;
     if (context?.playerId) this.playerId = context.playerId;
     if (context?.isGuest) this.isGuest = true;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
@@ -1015,7 +1015,7 @@ export default abstract class Avatar extends AvatarBase {
   private noteRecorded(): void {
     if (this.recorded) return;
     this.recorded = true;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
@@ -1275,7 +1275,7 @@ export default abstract class Avatar extends AvatarBase {
 
   public setParked(value: boolean): void {
     this.parked = value;
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**
@@ -1285,7 +1285,7 @@ export default abstract class Avatar extends AvatarBase {
    * alone knows which body is worn) tells this one, and it reports itself.
    */
   public noticePlayerElsewhere(): void {
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 
   /**

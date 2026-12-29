@@ -1407,10 +1407,10 @@ constant and a law, never a test sweep. `lint:clock-scale` holds it
 - ⚠ **One wire file at a time on a kept world.** A run purges every test
   character at its START, so a probe opened beside a running drive ends that
   drive's people (and two `eval`s at one parcel at once break it until a reboot).
-- **The kept collections are recounted from a drive** with
-  `recount(names)` (`POST /auth/test-recount`): each keeper against its source,
+- **The tracked collections are recounted from a drive** with
+  `recount(names)` (`POST /auth/test-recount`): each tracker against its source,
   and the schedules, feeds, subscriptions and objects that stand
-  ([kept-collections.md § Audit](./subsystems/kept-collections.md)).
+  ([tracked-collections.md § Audit](./subsystems/tracked-collections.md)).
 
 ### ⚠ The clock ceiling — what a wire file cannot drive
 

@@ -63,7 +63,7 @@ import { Events } from '../events';
 import { ScheduleApi } from '../../api/schedule';
 import type { ScheduleHandle } from '../../api/schedule';
 import { AppApi } from '../../api/app';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
@@ -319,11 +319,11 @@ export function BroadcastMixin<
 
     /**
      * ⭐ The one write of the phase: the stream reports itself, so who is on
-     * air is kept (`StreamLogic.HOSTS`), never asked of every player.
+     * air is tracked (`StreamLogic.HOSTS`), never asked of every player.
      */
     private enterPhase(phase: StreamPhase): void {
       this.streamPhase = phase;
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
     }
 
     /** `rodney start [in <dur>]` — Starting Soon, counting to `atMs`. */
@@ -472,7 +472,7 @@ export function BroadcastMixin<
         }
       }
       this.streamProgram = program;
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
     }
 
     /** `rodney pin|skip|unpin [<key>]` — steer the lower third. */
@@ -686,7 +686,7 @@ export function BroadcastMixin<
      */
     public onRestored(): void {
       // The record's fields came back past every setter: report them.
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
       this.cancelOutro();
       if (this.streamPhase !== 'ending') return;
       if (this.streamEndsAt === null || this.streamEndsAt <= Date.now()) {

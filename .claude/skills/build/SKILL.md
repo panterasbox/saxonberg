@@ -259,7 +259,7 @@ rules did not hold* 5). So every delegated brief includes, inline:
    to a class: *"11 methods that go together and 1 that obviously does not … or 6 methods for one thing and 6 for
    another."* With it, the four ways it goes wrong (P13): code put where the clock is; one trade's physics in a kernel
    mixin; a branch on the host's kind where a hook belongs; a subsystem with no Logic landing in its neighbor's. And
-   **before a wave adds a queue, a cache, an index or a lock**, it looks for the owner that already does it: `KeptApi`,
+   **before a wave adds a queue, a cache, an index or a lock**, it looks for the owner that already does it: `TrackedApi`,
    `Document.amend`, `DocumentApi.keptTurns`, an index in `schema/<collection>.yaml` (B1).
 11. ⛔ **A ceiling, a baseline or an exemption that must grow is not the wave's to grow.** The agent leaves the gate red,
    parks it in the plan with the reason, and says so; a rise is a commit of gate files only, quoting the owner's words

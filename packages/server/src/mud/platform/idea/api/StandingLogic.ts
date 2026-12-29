@@ -69,7 +69,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import Place from '../../../lib/stuff/Place';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 
 const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
@@ -186,7 +186,7 @@ function answersTo(fold: LedgerFold, holder: string): string | null {
   return fold.answers.get(holder) ?? (STOCKS.some((s) => fold.staged.has(`${s}|${holder}`)) ? holder : null);
 }
 
-/** What a holder is kept under in {@link StandingLogic.ROLL}: each stock it has standing in, whole and for whoever it answers to. */
+/** What a holder is tracked under in {@link StandingLogic.ROLL}: each stock it has standing in, whole and for whoever it answers to. */
 function rollKeysOf(fold: LedgerFold, holder: string): string[] {
   const subject = answersTo(fold, holder);
   if (subject === null) return [];
@@ -195,13 +195,13 @@ function rollKeysOf(fold: LedgerFold, holder: string): string[] {
 
 /** ⭐ A line, a link or a stage moved this holder: the roll keeps it where it now stands. */
 function keepOnRoll(fold: LedgerFold, holder: string): void {
-  KeptApi.set(StandingLogic.ROLL, holder, rollKeysOf(fold, holder));
+  TrackedApi.set(StandingLogic.ROLL, holder, rollKeysOf(fold, holder));
 }
 
 /** A subject's weighted units in `stock` at `now` (centi-units), over the holders that answer to it. */
 function weightedForSubject(fold: LedgerFold, subject: string, stock: Stock, now: number, h: number): number {
   let total = 0;
-  for (const holder of KeptApi.members(StandingLogic.ROLL, `${stock}|${subject}`)) total += fold.weighted(stock, holder, now, h);
+  for (const holder of TrackedApi.members(StandingLogic.ROLL, `${stock}|${subject}`)) total += fold.weighted(stock, holder, now, h);
   return total;
 }
 
@@ -242,14 +242,14 @@ function standingForAccountImpl(subject: string, members: readonly string[], sto
 
 /**
  * ⭐ See {@link StandingApi.rollOf}. The subjects with standing in the stock
- * come off the kept roll, and their accounts by the character: a read of who
+ * come off the tracked roll, and their accounts by the character: a read of who
  * is on it, never of every account.
  */
 async function rollImpl(stock: Stock): Promise<RollMember[]> {
   const fold = foldOrNull();
   if (!fold) return [];
   const subjects = new Set<string>();
-  for (const holder of KeptApi.members(StandingLogic.ROLL, stock)) {
+  for (const holder of TrackedApi.members(StandingLogic.ROLL, stock)) {
     const subject = answersTo(fold, holder);
     if (subject !== null) subjects.add(subject);
   }
@@ -2970,12 +2970,12 @@ export class StandingLogic extends ApiLogic {
   /**
    * ⭐⭐ **Who has standing in which chamber** (sweep-2 K15): a ledger holder
    * under each stock it has lines in, whole (`<stock>`) and for the character
-   * it answers to (`<stock>|<subject>`). Kept by what moves the fold: a line
+   * it answers to (`<stock>|<subject>`). Kept current by what moves the fold: a line
    * written, an account's holders re-answered (a link, an unlink, a new
    * Compact character, a login), a refold, a stage. It only says who to
    * weigh: the ledger is the truth, and a figure is folded and faded when read.
    */
-  static readonly ROLL: KeptDeclaration<string> = {
+  static readonly ROLL: TrackedDeclaration<string> = {
     name: 'standing.roll',
     storage: 'index',
     feed: { kind: 'written' },

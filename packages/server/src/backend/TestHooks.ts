@@ -701,7 +701,7 @@ export class TestHooks {
     );
   }
 
-  /** TEST-ONLY: the keepers named recounted, and what stands (sweep-2 PG4). Same three gates as {@link advanceClock}. */
+  /** TEST-ONLY: the trackers named recounted, and what stands (sweep-2 PG4). Same three gates as {@link advanceClock}. */
   public static recount(names: readonly string[]): Promise<RecountReport> {
     TestHooks.#assertTestMode('recount');
     return ExecutionContextApi.runRoot(TestHooks, 'recount', () => TestHarnessApi.recount(names), {

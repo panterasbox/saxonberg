@@ -374,8 +374,8 @@ WorldClockApi.cron(pattern: CronPattern, cb, opts? & { calendar? }): ClockHandle
   cadence stays correct. A small `FIRE_EPSILON_S` absorbs float drift
   from accumulating fractional-second deadlines.
 - ⭐ **What is due is asked of a heap, never of every schedule** (sweep-2
-  K12). The registry holds each schedule by its deadline (`KeptDeadlines`)
-  and under its host, its tag and the circle it was armed in (`KeptIndex`),
+  K12). The registry holds each schedule by its deadline (`DeadlineQueue`)
+  and under its host, its tag and the circle it was armed in (`TrackedIndex`),
   so a heartbeat, an arm and a cancel cost what they touch. `retime` is the
   one writer of a deadline. ⭐ **The order is a contract**: earliest first,
   and at one second in the order the schedules were registered (a repeating

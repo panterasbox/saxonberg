@@ -1,11 +1,11 @@
-# The platform's shape — kept collections, homes for misplaced logic, and guards (slate)
+# The platform's shape — tracked collections, homes for misplaced logic, and guards (slate)
 
 > **Status: IN BUILD** — sweep-2 (build-4, `build/sweep-2`) is the foundation; sweeps 3–5 follow in order.
 > **Maturity:** designed · 2026-12-24 (four full surveys, owner rulings below)
 > **Size:** four builds. The owner: *"write it up however you want but I'm gonna wanna do all of this."*
 
 The owner, 2026-12-24, opening the session: *"this is about elegance and performance"* — answers built by scanning when
-they could be kept, classes doing too much (Avatar, Bulkable, *"other mixins that are also doing too much"*), and
+they could be tracked, classes doing too much (Avatar, Bulkable, *"other mixins that are also doing too much"*), and
 *"agents being dumb about antipatterns and other rules and using @internal everywhere."* And the test he reads a class
 by: *"when I see an interface … has 11 methods that go together and 1 that obviously does not, it makes me wonder
 whats going on. or 6 methods for one thing and 6 for another … the weird decisions agents have made inventing
@@ -58,15 +58,15 @@ The full tables are in `docs/audits/` (2026-12-24): `scan-census.md` (607 hits, 
   subscribed description); the grid and drainage caches (no production caller); the online-player maps on a logic
   singleton (a hot reload empties them); nothing listens for `StuffCreated`.
 
-### The kept-collection layer — what exists to build it on
+### The tracked-collection layer — what exists to build it on
 
 - **Only the registry's own indexes are kept by construction** (by id, by path, by composed mixin; `StuffApi`'s
   `#updateIndexes`, seen at every register/unregister) — and they are closed to extension.
-- About ten keepers wire their own hooks (`employeesOf`/`noteEmployments`, `AddressRegistry`, `ChattelRegistry`,
+- About ten trackers wire their own hooks (`employeesOf`/`noteEmployments`, `AddressRegistry`, `ChattelRegistry`,
   `ParcelRegistry`, `LocationGraphRegistry`, the MQL subscription index, Scheduler/WorldClock per-entry listeners,
   Warren members); `WarmedIndex` separates storage from the warm; `DocumentCatalogue.forget` is the document side.
 - **Constraints any layer meets:** call security (registry-wide reads are gated per reader and their cost
-  attributed); hot reload (logic singletons hold no state); **eviction is destruct with no marker** (a keeper that
+  attributed); hot reload (logic singletons hold no state); **eviction is destruct with no marker** (a tracker that
   drops on destruct loses dormant members — Chattel's `keepTitleThroughDestruct`); `createSync`/`singletonSync` emit
   no `StuffCreated`; `placeDirect` skips containment witnesses; field changes are opt-in per setter (~36 setters);
   the event bus delivers on a microtask.
@@ -108,26 +108,26 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 
 | build | scope | drives it re-runs |
 |---|---|---|
-| **sweep-2: the foundation** (requirements: `docs/requirements/sweep-2-requirements.md`) | the kept-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
+| **sweep-2: the foundation** (requirements: `docs/requirements/sweep-2-requirements.md`) | the tracked-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
 | **sweep-3: subsystems that never got a home** | credit out of ContractLogic; the broadcast half out of StreamLogic; mortality out of ConditionLogic; assembly out of CraftingLogic; routing and the map out of NavigationLogic; spawning out of ResidencyLogic; DocumentLogic's privileged writers to their kinds; StandingLogic's wording to its controllers; estates out of PlayerLogic; street lighting off Locality | money, broadcast, death/reembody, crafting/repair, route, spawn |
 | **sweep-4: physics back where it belongs** | Vitals, Thermal, Atmospheric, Bulkable (+ the per-field blend hook; **G9 switches on**), Burner, Respiration, Growing, Soil, Metabolic, Creature's fronted stocks; trade physics to the trade packs; host-kind branches in these to override hooks; bugs #217 (its warm-air half only), #389, #305. (#314, #345 and #363 were one cause, a thermal clock run backwards, fixed on master in f46e340db5) | grain, sugar, ceramics, cooking, diving, farming, sleep, bulk |
-| **sweep-5: the ratchets to zero** | the scans left standing and the `KeptApi` retrofits (below); the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
+| **sweep-5: the ratchets to zero** | the scans left standing and the `TrackedApi` retrofits (below); the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
 
 ### Sweep-5: what sweep-2 left it (2026-12-27)
 
 The owner, 2026-12-27, on the retrofits below: *"just make sure it's documented but I'm fine with doing this as a follow
-on item."* The layer they use is [kept-collections](../../subsystems/kept-collections.md). Every scan still standing has a
+on item."* The layer they use is [tracked-collections](../../subsystems/tracked-collections.md). Every scan still standing has a
 line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 72 of them, and four more asked of the owner on 2026-12-29): most are bounded
 and may simply become `LEGIT`; about twenty are worth work, and several of those want a database index or a reverse map in
-their own registry, not a keeper.
+their own registry, not a tracker.
 
-**Retrofits onto `KeptApi`, best first:**
+**Retrofits onto `TrackedApi`, best first:**
 
 1. **Land held by institutions.** `ParcelApi.institutionExtentsHeldBy` asks every title-holding group, office and
    organization in turn whether the person belongs, and access checks reach it through `AccessApi.heldExtents`. A keyed
    answer needs an index from authority to institution that also covers organizations not loaded.
 2. **Which bodies a person belongs to** (`FloorLogic.myBodies`) and **which private channels they can see**
-   (`ChannelCatalogue.visibleChannels`): kept by member.
+   (`ChannelCatalogue.visibleChannels`): tracked by member.
 3. **Herds** (`HerdRegistry.all`, `reapStrays`): by name, and live animals by herd.
 4. **Finding a person by part of a name** (`findAvatarByName`) still ranks everybody loaded. `NameIndex`
    (`lib/collections/`, a name read by its letters: localities, spells, recipes and readings use it) is the pattern, and
@@ -139,13 +139,13 @@ again. The questions: does an installed, edited or struck row reach it; does a h
 its hand-written warm-up? No claim is made here that any of them is stale.
 
 **One write, two go-live channels.** A document written, removed or installed is told twice at the same lines: to its kind's
-catalogue (`DocumentCatalogue.forget(paths)`, by `catalogued.by`) and to the kept layer (`KeptApi.kindWritten`). They are not
+catalogue (`DocumentCatalogue.forget(paths)`, by `catalogued.by`) and to the tracked layer (`TrackedApi.kindWritten`). They are not
 yet one, because they promise different things. `forget` is AWAITED and names the paths, so a catalogue whose reads cannot wait
-(recipes, emotes, topics) has read the row again before the save returns; `kindWritten` only marks a keeper stale, to be built
-at the next read that can wait. One can go when the catalogues are keepers of the `rows` feed, which is the survey above; then
+(recipes, emotes, topics) has read the row again before the save returns; `kindWritten` only marks a tracker stale, to be built
+at the next read that can wait. One can go when the catalogues are trackers of the `rows` feed, which is the survey above; then
 the funnel is one call, made inside `StoredDocument`'s own write and delete.
 
-**Not for `KeptApi`:** a schedule (`KeptDeadlines` in the registry that owns it), and a short list that is cheap to read.
+**Not for `TrackedApi`:** a schedule (`DeadlineQueue` in the registry that owns it), and a short list that is cheap to read.
 
 **Two things a player would notice, left here by the owner (2026-12-27: *"sure your reocmmen ndations are fine"*, to leaving both for later):**
 
@@ -193,14 +193,14 @@ guard is shaped so that dodge cannot pass:
 
 | # | guard | the rule |
 |---|---|---|
-| G1 | kept collections | a new walk over a whole source is refused unless inside a registered keeper or on a named broadcast list; a **per-site** allowlist with reasons. The census's draft rules: in-memory M1 world sweeps (57), M1b root path globs (6), M2 kept-map enumeration (71), M2c connections (8), M3 `all*`/`list*` on catalogues (31) |
+| G1 | tracked collections | a new walk over a whole source is refused unless inside a registered tracker or on a named broadcast list; a **per-site** allowlist with reasons. The census's draft rules: in-memory M1 world sweeps (57), M1b root path globs (6), M2 kept-map enumeration (71), M2c connections (8), M3 `all*`/`list*` on catalogues (31) |
 | G2 | queries hit an index | D1 empty filter (~34), D2 unindexed filter (23), D3 dynamic filter (14), D4 document-tree reads (33), D5 index-defeating regex — parsed against `schema/*.yaml` |
 | G3 | cohesion everywhere | `mixin-clusters` widened to every class; a baseline per class |
 | G4 | no host-kind branches in general mixins | a baseline per file; the fix is an override hook |
 | G5 | no content in the kernel | material tags and trade names as literals in kernel `lib/`, counted then ratcheted |
 | G6 | `@internal` counted | in the ceiling; a new tag needs a reason the gate reads |
 | G7 | teardown chains | every hook override calls `super`; the `typeof` hook caller replaced |
-| G8 | no state on a logic singleton | keeper state lives in the layer |
+| G8 | no state on a logic singleton | tracker state lives in the layer |
 | G9 | every payload field folds | counted in sweep-2; enforced from sweep-4 |
 | G10 | a ceiling rise is its own commit | never inside a wave commit; lands alone quoting the owner; the hook refuses otherwise |
 

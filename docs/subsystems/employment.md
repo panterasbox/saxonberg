@@ -505,8 +505,8 @@ extends Idea` at `/platform/idea/api/employment`, HMR-able; every method gated
   reads the one holder-resolution path — routing it through a press logic
   singleton would mean either a thin wrapper or a cross-logic import, both
   banned. See [press.md](./press.md).
-- **Kept, not searched** (sweep-2 W9; [kept-collections.md](./kept-collections.md)).
-  Three keepers on `EmploymentLogic`, each fed by the thing itself:
+- **Tracked, not searched** (sweep-2 W9; [tracked-collections.md](./tracked-collections.md)).
+  Three trackers on `EmploymentLogic`, each fed by the thing itself:
   - `employment.businesses` — the houses standing, by what they operate
     (`loc:`), whose they are (`prop:`), whom their roster names (`hand:`) and
     those an office, a seat or a committee heads (`headed`).
@@ -1750,7 +1750,7 @@ plan. Notable design→implementation shifts:
 > Businesses.
 - **2026-11-28 — the agents pass** (MR !695): a seat carries `duties`, `kit` and `coveredBy`; `NPC.reconcileSeats` is the one join; 57 people's job work and 22 job garments moved from their rows to 46 houses' seats; the lounge's keeper seat became the head-bartender seat and Dave's hiring branch went.
 
-## ⭐ The employee roster — kept by the worker
+## ⭐ The employee roster — tracked by the worker
 
 *Who works at this organization* used to be answered by reading **every
 object in the world** and asking each one whether it held a record here.
@@ -1758,8 +1758,8 @@ It ran on the two hottest money paths — `holdersOf` (every position read)
 and `flowSplitsFor` (every revenue moment) — so the cost was the size of
 the realm multiplied by how often anybody got paid.
 
-`EmploymentLogic.ROSTER` is a keeper on the
-[kept-collection layer](./kept-collections.md): identities by the
+`EmploymentLogic.ROSTER` is a tracker on the
+[tracked-collection layer](./tracked-collections.md): identities by the
 organization they hold a record at, and by the seat they hold now
 (`<organization>#<position>`). `EmploymentApi.employeesOf(path)` is the
 read. What is load-bearing about it:
@@ -1769,13 +1769,13 @@ read. What is load-bearing about it:
   the contract is *everyone with a record*, not *everyone employed*.
 - **It is a relation.** Somebody who is not loaded has not left: their entry
   stands while their record does. ⚠ A restart forgets the unloaded, and so
-  does the nightly wipe (`KeptApi.recordsTaken`), because the rebuild reads
+  does the nightly wipe (`TrackedApi.recordsTaken`), because the rebuild reads
   the bodies that are here; a reader that must be right about somebody asks
   the live body.
-- **Kept by its writers.** `EmployedMixin`'s `employments` is an accessor
+- **Kept current by its writers.** `EmployedMixin`'s `employments` is an accessor
   pair, so every write lands on the setter — a hire, an exit, the applier's
   bracket-assign, the persistence spine's restore — and the setter reports
-  the worker (`KeptApi.touch(this)`), as every write of the records does.
+  the worker (`TrackedApi.touch(this)`), as every write of the records does.
   `_noteEmploymentChange()` is the witness beside it, for whoever stands on
   the mixin (an NPC reconciles its seats).
 

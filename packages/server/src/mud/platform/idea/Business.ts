@@ -35,7 +35,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { VetoResult } from '../../lib/errors';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import {
   OrganizationMixin,
   type Organization,
@@ -577,7 +577,7 @@ export function BusinessMixin<
     /** Point the house at what it operates — a minted stall's counter at rent, nothing at give-up. */
     public setOperatingLocations(paths: readonly string[]): void {
       this.operatingLocations = [...paths];
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     public getAccountPath(): string {

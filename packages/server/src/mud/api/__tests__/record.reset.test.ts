@@ -174,7 +174,7 @@ describe('an enforced run', () => {
     expect(PackApi.reprovision).toHaveBeenCalledTimes(1);
     // ⭐ The money's warmed mirrors re-load from the emptied rows.
     expect(BankingApi.rewarm).toHaveBeenCalledTimes(1);
-    // ⭐ So do the kept titles and leases, before the titles are granted again:
+    // ⭐ So do the tracked titles and leases, before the titles are granted again:
     // a grant that finds the old one standing files nothing (sweep-2 D213).
     expect(ParcelApi.rebuildCoverageIndex).toHaveBeenCalledTimes(1);
     // ⭐ And who owns what movable, or a wiped owner's goods stay theirs (D211's leftover).

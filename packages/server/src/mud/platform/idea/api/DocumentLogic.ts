@@ -46,7 +46,7 @@ import {
 } from '../../../lib/document/Edition';
 import { DocumentCatalogue, type ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 import { SerialQueue } from "../../../lib/SerialQueue";
 import { ContentVersion } from "../../../lib/persistence/ContentVersion";
@@ -644,7 +644,7 @@ async function writeDocument(req: {
   await doc.save();
   await residentService(kind)?.forget([path]);
   await forgetLaw(kind.getName(), path);
-  KeptApi.kindWritten(kind.getName());
+  TrackedApi.kindWritten(kind.getName());
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
   // ⭐ Screening (D13): a person's own save into a home, after it landed.
@@ -957,7 +957,7 @@ async function deleteStreamTokenImpl(hash: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(path);
   if (!doc || doc.getKind() !== STREAM_TOKEN_KIND) return false;
   await doc.delete();
-  KeptApi.kindWritten(STREAM_TOKEN_KIND);
+  TrackedApi.kindWritten(STREAM_TOKEN_KIND);
   return true;
 }
 
@@ -1516,7 +1516,7 @@ async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
   });
   if (!gone) return false;
   await catalogueForImpl(kind)?.forget([at]);
-  KeptApi.kindWritten(kind);
+  TrackedApi.kindWritten(kind);
   return true;
 }
 
@@ -1569,7 +1569,7 @@ async function deleteReadersImpl(path: string): Promise<boolean> {
   const doc = await StoredDocument.findByPath(at);
   if (!doc || doc.getKind() !== READERS_KIND) return false;
   await doc.delete();
-  KeptApi.kindWritten(READERS_KIND);
+  TrackedApi.kindWritten(READERS_KIND);
   return true;
 }
 
@@ -1769,7 +1769,7 @@ async function deleteImpl(path: string): Promise<boolean> {
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
   await forgetLaw(kind, path);
-  KeptApi.kindWritten(kind);
+  TrackedApi.kindWritten(kind);
   return true;
 }
 

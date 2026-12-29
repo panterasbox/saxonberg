@@ -1,6 +1,6 @@
 /**
  * ⭐ Who works where, what a house operates and whose it is, and what an
- * organization is called — kept by the workers and the houses themselves
+ * organization is called — tracked by the workers and the houses themselves
  * (sweep-2 K8, K9), never by a walk of the world.
  *
  *  - a hire is visible **immediately**, and so is an actor whose records
@@ -11,7 +11,7 @@
  *    "everyone with a record" is the contract, not "everyone employed";
  *  - ⚠ somebody who is not loaded has not left (risk 4).
  *
- * Every step ends in a recount against the world (`recountKept`).
+ * Every step ends in a recount against the world (`recountTracked`).
  */
 
 import '../../../../../test-bootstrap';
@@ -22,8 +22,8 @@ import BusinessEntity from '../../Business';
 import { EmployedMixin } from '../../../../lib/employment/Employed';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../api/stuff';
-import { KeptApi, type KeptDeclaration } from '../../../../api/kept';
-import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { TrackedApi, type TrackedDeclaration } from '../../../../api/tracked';
+import { recountTracked } from '../../../../api/__tests__/tracked-recount';
 import { EmploymentLogic } from '../EmploymentLogic';
 import { PersistableMixin } from '../../../../lib/persistence/Persistable';
 import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
@@ -65,13 +65,13 @@ class Going extends BusinessEntity {
 }
 
 const LOGIC = '/platform/idea/api/EmploymentLogic#EmploymentLogic';
-const under = (decl: KeptDeclaration<never>, key: string): unknown[] => withRootContext(EmploymentLogic, 'test', () => [...KeptApi.members(decl, key)]);
+const under = (decl: TrackedDeclaration<never>, key: string): unknown[] => withRootContext(EmploymentLogic, 'test', () => [...TrackedApi.members(decl, key)]);
 const roster = (key: string): string[] => (under(EmploymentLogic.ROSTER as never, key) as string[]).sort();
 const houses = (key: string): string[] =>
   (under(EmploymentLogic.BUSINESSES as never, key) as BusinessEntity[]).map((b) => b.getIdentityPath() ?? '');
 async function recount(): Promise<void> {
   for (const decl of [EmploymentLogic.ROSTER, EmploymentLogic.BUSINESSES, EmploymentLogic.ORGANIZATIONS]) {
-    const a = await recountKept(EmploymentLogic, decl);
+    const a = await recountTracked(EmploymentLogic, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
 }
@@ -155,7 +155,7 @@ describe('who works where', () => {
   it('⭐ by seat: held now, and not after the seat is left; a recount agrees at each step', async () => {
     const biz = seedBusiness();
     const tolla = seedWorker(TOLLA);
-    await recount(); // warm: what follows is kept, not found
+    await recount(); // warm: what follows is tracked, not found
     await biz.appoint(tolla, 'bartender');
     expect(roster(`${BUSINESS}#bartender`)).toEqual([TOLLA]);
     await recount();

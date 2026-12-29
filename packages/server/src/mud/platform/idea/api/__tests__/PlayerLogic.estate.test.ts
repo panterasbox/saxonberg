@@ -22,7 +22,7 @@ import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tes
 import { BankingApi } from '../../../../api/banking';
 import { ParcelApi } from '../../../../api/parcel';
 import { ExecutionContextApi } from '../../../../api/execution-context';
-import { KeptApi } from '../../../../api/kept';
+import { TrackedApi } from '../../../../api/tracked';
 import { Idea } from '../../../../lib/stuff/Idea';
 
 const DAY = 86_400_000;
@@ -184,10 +184,10 @@ describe('the estate reads the absent member\'s balance as the world (privacy-ho
         ExecutionContextApi.tagActingAuthor(bob);
         return fn();
       });
-    // Alice's one account, as the kept index knows it: 50 held.
+    // Alice's one account, as the tracked index knows it: 50 held.
     const entry = { balance: 50, currency: 'zorkmid', row: { owner: ALICE } };
     vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-    vi.spyOn(KeptApi, 'value').mockImplementation(((_decl: unknown, id: string) => (id === 'acct-alice' ? entry : undefined)) as never);
+    vi.spyOn(TrackedApi, 'value').mockImplementation(((_decl: unknown, id: string) => (id === 'acct-alice' ? entry : undefined)) as never);
     vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation((async (key: string) =>
       key === ALICE ? 'acct-alice' : null) as never);
     vi.spyOn(ContractApi, 'reconcileLoans').mockResolvedValue(undefined as never);

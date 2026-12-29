@@ -120,7 +120,7 @@ export interface Persistable {
    * host that never established a record: its unload is its end.
    *
    * Asked by a container's teardown (do its contents go with it?) and by the
-   * kept-collection layer's unload funnel (does a relation keeper keep it?).
+   * tracked-collection layer's unload funnel (does a relation tracker keep it?).
    */
   hasStandingRecord(): boolean;
 

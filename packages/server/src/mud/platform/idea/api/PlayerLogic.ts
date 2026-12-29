@@ -43,7 +43,7 @@ import { FloorApi } from '../../../api/floor';
 import { GroupApi } from '../../../api/group';
 import { ConnectionApi } from '../../../api/connection';
 import { SecurityApi } from '../../../api/security';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { PersistApi } from '../../../api/persist';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Refusal } from '../../../lib/errors';
@@ -166,7 +166,7 @@ function daysDial(key: string, floor: number): number {
   }
 }
 
-/** Who may read this logic's keepers: this logic, whose Api answers everybody else. */
+/** Who may read this logic's trackers: this logic, whose Api answers everybody else. */
 const PlayerLogicReads = SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic');
 
 /** The key of the online whose record has not been written since they came in. */
@@ -174,7 +174,7 @@ const UNRECORDED = 'unrecorded';
 
 /** The slot-holding bodies under one of `PlayerLogic.BODIES`' keys. */
 function bodiesUnder(key: string): Avatar[] {
-  return [...KeptApi.members(PlayerLogic.BODIES, key)] as Avatar[];
+  return [...TrackedApi.members(PlayerLogic.BODIES, key)] as Avatar[];
 }
 
 /** The body holding `playerId`'s slot, if one is in the world. */
@@ -197,8 +197,8 @@ const PlayerApiCallers = SecurityPolicies.AnyOf(
  * singleton and calls a method other than through the Api gets
  * `SecurityError`.
  *
- * ⭐ Whose body is whose, and who is online, are KEPT
- * (`docs/subsystems/kept-collections.md`): two declarations
+ * ⭐ Whose body is whose, and who is online, are TRACKED
+ * (`docs/subsystems/tracked-collections.md`): two declarations
  * below, fed by the bodies' own changes, their storage off this singleton —
  * so `dest` on it loses nobody, and no read here walks the players.
  *
@@ -217,11 +217,11 @@ export class PlayerLogic extends ApiLogic {
   /**
    * ⭐ **Character → live body** (sweep-2 K1): every body holding its
    * player's registry slot, under `''`, `p:<playerId>` and `u:<userId>` (all
-   * of an account's bodies). Kept by the slot itself — `registerAvatar` and
+   * of an account's bodies). Kept current by the slot itself — `registerAvatar` and
    * `unregisterAvatar` swap it at a create, a death, a return and a destruct
    * — so a reload of this logic loses nobody.
    */
-  static readonly BODIES: KeptDeclaration<Stuff> = {
+  static readonly BODIES: TrackedDeclaration<Stuff> = {
     name: 'player.body',
     storage: 'index',
     feed: {
@@ -244,12 +244,12 @@ export class PlayerLogic extends ApiLogic {
    * body with a live connection, under `''`, `name:<lower case name>` and,
    * until its record is written this session, {@link UNRECORDED}. A
    * linkdead body is not online; a parked one is while its player is on the
-   * line in the circle. Kept by what changes it: a connection taken or
+   * line in the circle. Kept current by what changes it: a connection taken or
    * dropped, the slot swapped, the body parked or unparked, its player going
    * on or off the line in a circle (`Avatar.noticePlayerElsewhere`), a rename,
    * its first save.
    */
-  static readonly ONLINE: KeptDeclaration<Stuff> = {
+  static readonly ONLINE: TrackedDeclaration<Stuff> = {
     name: 'player.online',
     storage: 'index',
     feed: {
@@ -313,7 +313,7 @@ export class PlayerLogic extends ApiLogic {
       return;
     }
 
-    if (KeptApi.countOf(PlayerLogic.BODIES, `p:${avatar.getPlayerId()}`) > 0) {
+    if (TrackedApi.countOf(PlayerLogic.BODIES, `p:${avatar.getPlayerId()}`) > 0) {
       console.warn(
         `PlayerApi.registerAvatar(): Avatar already registered for playerId ${avatar.getPlayerId()}`
       );
@@ -387,7 +387,7 @@ export class PlayerLogic extends ApiLogic {
    */
   @CallSecurity(PlayerApiCallers)
   public async activeMemberCount(): Promise<number> {
-    const unwritten = [...KeptApi.members(PlayerLogic.ONLINE, UNRECORDED)]
+    const unwritten = [...TrackedApi.members(PlayerLogic.ONLINE, UNRECORDED)]
       .map((a) => a.getIdentityPath())
       .filter((k): k is string => k !== null);
     const writtenAt = { $gt: nowMs() - daysDial(AppSettingKeys.estateDormantAfterDays, 30) * DAY_MS };
@@ -400,7 +400,7 @@ export class PlayerLogic extends ApiLogic {
       return recent + (unwritten.length - counted);
     } catch {
       // @quiet persistence offline (a unit fixture): the online set is the count.
-      return KeptApi.countOf(PlayerLogic.ONLINE);
+      return TrackedApi.countOf(PlayerLogic.ONLINE);
     }
   }
 
@@ -815,20 +815,20 @@ export class PlayerLogic extends ApiLogic {
   public connectedAvatars(): Avatar[] {
     // In the order they came into the world, whoever's line dropped since.
     // Bodies of record all, so they answer from the field to a reader in a circle.
-    const online = [...KeptApi.members(PlayerLogic.ONLINE)] as Avatar[];
+    const online = [...TrackedApi.members(PlayerLogic.ONLINE)] as Avatar[];
     return SecurityApi.projectAcross(null, undefined, () => online.sort((a, b) => a.getSlotSince() - b.getSlotSince()));
   }
 
   /** See {@link PlayerApi.onlineIn}. */
   @CallSecurity(PlayerApiCallers)
   public onlineIn(placeId: string): Avatar[] {
-    return ConnectionApi.bodiesIn(placeId).filter((b) => KeptApi.has(PlayerLogic.ONLINE, '', b)) as Avatar[];
+    return ConnectionApi.bodiesIn(placeId).filter((b) => TrackedApi.has(PlayerLogic.ONLINE, '', b)) as Avatar[];
   }
 
   /** See {@link PlayerApi.connectedCount}. */
   @CallSecurity(PlayerApiCallers)
   public connectedCount(): number {
-    return KeptApi.countOf(PlayerLogic.ONLINE);
+    return TrackedApi.countOf(PlayerLogic.ONLINE);
   }
 
   /** See {@link PlayerApi.connectedAvatarAt}. */
@@ -836,19 +836,19 @@ export class PlayerLogic extends ApiLogic {
   public connectedAvatarAt(identityPath: string): Avatar | null {
     if (!isAvatarIdentityPath(identityPath)) return null;
     const body = bodyOf(identityPath.slice(AVATAR_IDENTITY_PREFIX.length));
-    return body !== undefined && KeptApi.has(PlayerLogic.ONLINE, '', body as Stuff) ? body : null;
+    return body !== undefined && TrackedApi.has(PlayerLogic.ONLINE, '', body as Stuff) ? body : null;
   }
 
   /** See {@link PlayerApi.isNameOnline}. */
   @CallSecurity(PlayerApiCallers)
   public isNameOnline(name: string): boolean {
-    return KeptApi.countOf(PlayerLogic.ONLINE, `name:${name.toLowerCase()}`) > 0;
+    return TrackedApi.countOf(PlayerLogic.ONLINE, `name:${name.toLowerCase()}`) > 0;
   }
 
   /** See {@link PlayerApi.getAvatarCount}. */
   @CallSecurity(PlayerApiCallers)
   public getAvatarCount(): number {
-    return KeptApi.countOf(PlayerLogic.BODIES);
+    return TrackedApi.countOf(PlayerLogic.BODIES);
   }
 
   /** See {@link PlayerApi.loadAvatarsForUser}. */

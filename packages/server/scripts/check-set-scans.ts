@@ -17,8 +17,8 @@
  *
  * The fix is never a new name over the same walk. **The owner of a read is
  * the object whose state changes when the answer changes; name the event
- * that keeps the read current** — a keeper on the kept-collection layer
- * (`KeptApi`, fed by the create / destroy / move funnels or by the act that
+ * that keeps the read current** — a tracker on the tracked-collection layer
+ * (`TrackedApi`, fed by the create / destroy / move funnels or by the act that
  * changes the relation), or, for rows, an index the schema doc declares.
  *
  * ## The rules
@@ -35,7 +35,7 @@
  *        *Manager/*Store/*Api` class; made with `new`, or declared a Map or a
  *        Set and `null` at first): `values`/`keys`/`entries`/`forEach`,
  *        `for…of`, a spread, `Array.from`, `new Set(…)`, `yield*`. ⭐ And the
- *        whole of a keeper: `KeptApi.members(X)` with no key
+ *        whole of a tracker: `TrackedApi.members(X)` with no key
  *   M2c  enumeration of connections / sockets / sessions
  *   M3   `all*()` / `list*()` on an Api, catalogue, registry, index or
  *        class; on `this` in one; and any `all*()` that is a singleton's
@@ -74,7 +74,7 @@
  * ## How a hit passes
  *
  * Only two ways:
- *   1. it sits inside a kept-collection declaration's `rebuild` (an object
+ *   1. it sits inside a tracked-collection declaration's `rebuild` (an object
  *      literal carrying `storage` and `feed` — the one sanctioned full walk);
  *   2. it has a line in `scripts/set-scans-allowlist.txt`:
  *        `rule | file | enclosing function | source | verdict | reason`
@@ -94,9 +94,9 @@
  *
  * ## And the other half: every writer reports (D5)
  *
- * A `derived` keeper is kept by its members telling the layer they changed.
+ * A `derived` tracker is kept by its members telling the layer they changed.
  * So every method that writes a field some declaration's `feed.reads` names
- * must call `KeptApi.touch(this)` ({@link touchMisses}): AFTER the write, on
+ * must call `TrackedApi.touch(this)` ({@link touchMisses}): AFTER the write, on
  * every road the write is on, in the class itself and in whoever stands on it.
  * No allowlist: a writer that skips the report fails. (The one test a report
  * may stand behind is the layer's own `quietFor`.)
@@ -252,7 +252,7 @@ function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
 }
 
 /**
- * An accessor that hands over the whole of a kept collection, and says so by
+ * An accessor that hands over the whole of a tracked collection, and says so by
  * its name: `allSpells() { this.ensureCache(); return [...this.cache.values()] }`
  * on a singleton. Nothing is asked in it, so it is not where the walk is
  * wrong or right: each of its callers is, and each has its own line.
@@ -418,18 +418,18 @@ function innermostName(node: ts.Node, sf: ts.SourceFile): string | null {
 }
 
 /**
- * Inside a kept-collection declaration's `rebuild` — an object literal that
- * carries `storage` and `feed` (the `KeptDeclaration` shape) — the one
+ * Inside a tracked-collection declaration's `rebuild` — an object literal that
+ * carries `storage` and `feed` (the `TrackedDeclaration` shape) — the one
  * sanctioned full walk.
  */
 function typedAsDeclaration(owner: ts.ObjectLiteralExpression, sf: ts.SourceFile): boolean {
   for (let q: ts.Node | undefined = owner.parent; q && !ts.isBlock(q); q = q.parent) {
     if (ts.isAsExpression(q) || ts.isSatisfiesExpression(q)) {
-      if (ts.isSatisfiesExpression(q) && /\bKeptDeclaration\b/.test(q.type.getText(sf))) return true;
+      if (ts.isSatisfiesExpression(q) && /\bTrackedDeclaration\b/.test(q.type.getText(sf))) return true;
       if (ts.isAsExpression(q)) return false; // a cast is a claim, not a check
     }
     if (ts.isVariableDeclaration(q) || ts.isPropertyDeclaration(q) || ts.isFunctionLike(q)) {
-      return q.type !== undefined && /\bKeptDeclaration\b/.test(q.type.getText(sf));
+      return q.type !== undefined && /\bTrackedDeclaration\b/.test(q.type.getText(sf));
     }
   }
   return false;
@@ -516,7 +516,7 @@ function strip(e: ts.Expression): ts.Expression {
 /**
  * Is this a DRAIN — the collection emptied by the very function that took it,
  * after it took it? What came in since the last time is handled once each, so
- * the cost is the events', and a kept collection cannot be walked this way: it
+ * the cost is the events', and a tracked collection cannot be walked this way: it
  * would be gone. `X.clear()` after the take, a new one put in its place, or a
  * loop whose first act is `X.delete(<the one in hand>)`.
  */
@@ -696,11 +696,11 @@ function scanText(p: Project, path: string, text: string): Hit[] {
     }
     if (ts.isCallExpression(n) && COPIES.has(n.expression.getText(sf)) && n.arguments[0]) copied(n, n.arguments[0], "copy of");
     if (ts.isElementAccessExpression(n) && n.argumentExpression.getText(sf) === "Symbol.iterator") copied(n, n.expression, "iterator of");
-    // The whole of a keeper: its members, asked for with no key.
-    if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.members") {
+    // The whole of a tracker: its members, asked for with no key.
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === "TrackedApi.members") {
       const key = n.arguments[1] ? strip(n.arguments[1]) : null;
       if (!key || key.getText(sf) === "undefined" || (ts.isStringLiteralLike(key) && key.text === "")) {
-        add(n, "M2", `KeptApi.members(${n.arguments[0]?.getText(sf).split(".").pop() ?? "?"})`);
+        add(n, "M2", `TrackedApi.members(${n.arguments[0]?.getText(sf).split(".").pop() ?? "?"})`);
       }
     }
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
@@ -808,10 +808,10 @@ function scanText(p: Project, path: string, text: string): Hit[] {
 /* ─────────────── D5: every writer of a declared field reports ─────────────── */
 
 /**
- * ⭐ A `derived` keeper is kept by the members reporting their own changes:
+ * ⭐ A `derived` tracker is kept by the members reporting their own changes:
  * the layer re-evaluates a member when it is TOLD that member changed. So
  * every method that writes a field a declaration `reads` must call
- * `KeptApi.touch(this)` (sweep-2 D5) — a writer that does not is a keeper
+ * `TrackedApi.touch(this)` (sweep-2 D5) — a writer that does not is a tracker
  * that silently goes stale, the exact failure the layer exists to end.
  *
  * Read from the declarations themselves: an object literal carrying
@@ -819,7 +819,7 @@ function scanText(p: Project, path: string, text: string): Hit[] {
  * `'Class.field'` literals. For each, the class is found by name (a mixin's
  * class expression counts) and every method, accessor or arrow-property
  * that assigns, increments, deletes from or calls a mutator on `this.field`
- * must also call `KeptApi.touch(this…)`. The constructor and field
+ * must also call `TrackedApi.touch(this…)`. The constructor and field
  * initializers are exempt: the create funnel reports the newborn after
  * `onCreate`. No allowlist — a writer that skips the report fails.
  */
@@ -929,11 +929,11 @@ function writesOf(body: ts.Node, field: string, sf: ts.SourceFile): ts.Node[] {
   return found;
 }
 
-/** Where `body` reports the member — `KeptApi.touch(this…)`. */
+/** Where `body` reports the member — `TrackedApi.touch(this…)`. */
 function touchesOf(body: ts.Node, sf: ts.SourceFile): ts.Node[] {
   const found: ts.Node[] = [];
   const visit = (n: ts.Node): void => {
-    if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.touch") {
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === "TrackedApi.touch") {
       const a0 = n.arguments[0] ? strip(n.arguments[0]) : null;
       if (a0 && a0.kind === ts.SyntaxKind.ThisKeyword) found.push(n);
     }
@@ -944,7 +944,7 @@ function touchesOf(body: ts.Node, sf: ts.SourceFile): ts.Node[] {
 }
 
 /** The one test a report may stand behind: the layer's own word that nothing draws from this class. */
-const LAYERS_OWN_QUIET = /^![^&|?]*\[KEPT_MARK\]\?\.quietFor\([^&|?]*\)$/;
+const LAYERS_OWN_QUIET = /^![^&|?]*\[TRACKED_MARK\]\?\.quietFor\([^&|?]*\)$/;
 
 /** The arms `n` sits in: every branch, loop, catch, `&&` or inner function that may not run, as `[node, arm]`. */
 export function armsOf(n: ts.Node, body: ts.Node): Array<[ts.Node, ts.Node]> {
@@ -1064,7 +1064,7 @@ export function touchMisses(files: ReadonlyArray<{ path: string; text: string }>
                 line,
                 where: `${n.name.text}.${name}`,
                 field: r.field,
-                why: `writes it at line ${sf.getLineAndCharacterOfPosition(at.getStart(sf)).line + 1} and no KeptApi.touch(this) follows on every road from there — '${r.decl}' reads it`,
+                why: `writes it at line ${sf.getLineAndCharacterOfPosition(at.getStart(sf)).line + 1} and no TrackedApi.touch(this) follows on every road from there — '${r.decl}' reads it`,
               });
             }
           }
@@ -1187,7 +1187,7 @@ function main(): void {
     failed = true;
     console.error(
       `\ncheck-set-scans: ${r.unlisted.length} NEW whole-set read(s). The owner of a read is the object whose ` +
-        `state changes when the answer changes: keep the answer there (a keeper on KeptApi, fed by the event ` +
+        `state changes when the answer changes: keep the answer there (a tracker on TrackedApi, fed by the event ` +
         `that changes it — a create, a destroy, a move, the act that writes the relation), or query by a ` +
         `declared index (src/schema/<collection>.yaml). Name the event that keeps the read current. A new ` +
         `name, wrapper or boolean over the same walk is the same scan. A broadcast or a boot warm whose ` +
@@ -1208,9 +1208,9 @@ function main(): void {
   if (misses.length > 0) {
     failed = true;
     console.error(
-      `\ncheck-set-scans: ${misses.length} writer(s) of a field a derived keeper reads never report it (D5). ` +
+      `\ncheck-set-scans: ${misses.length} writer(s) of a field a derived tracker reads never report it (D5). ` +
         `The layer re-evaluates a member only when the member says it changed — a writer that does not ` +
-        `call KeptApi.touch(this) leaves every such keeper stale, silently:`,
+        `call TrackedApi.touch(this) leaves every such tracker stale, silently:`,
     );
     for (const m of misses) console.error(`  ✗ ${m.file}:${m.line}  ${m.where} — ${m.field}: ${m.why}`);
   }

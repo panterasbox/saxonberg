@@ -412,7 +412,7 @@ happens to be acting when the forum moves. ⭐ Which subjects a person may
 read is found by WHERE a subject can lie for them (`SubjectCatalogue.BY_HOME`,
 sweep-2 K18): on nobody's home ground, in their own home, and in the homes
 with a readers setting in them (`AccessApi.homesOpenTo`). Any other
-home is its member's alone, so its subjects are never asked about. The kept
+home is its member's alone, so its subjects are never asked about. The tracked
 part says only that; the read rule is asked of every candidate, live, so a
 group, an office or a setting that changes is right at the next read. The
 system, and a seat that may be inspecting a home, are asked about all of them.

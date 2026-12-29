@@ -371,7 +371,7 @@ Quorum prints in weight (*quorum met (2,500 of 2,500 has taken a position;
 
 **The roll** (D13, D41) is `StandingApi.rollOf(stock)`: every account's
 Compact character with standing in the stock, read as the world. Who has
-standing is kept (`standing.roll`, sweep-2 K15), and their accounts are found
+standing is tracked (`standing.roll`, sweep-2 K15), and their accounts are found
 by character. Gated to `VoteLogic`.
 
 ### Certification and the window (D15, N1, D72, D82, D83)
@@ -461,7 +461,7 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    body**: the Speaker's holder is the latest seating in the house's
    election record, never an `office_holders` row (the Speaker office row
    stays, the law creates it, and the registry reads its holder from this
-   seat; it is kept by the election records, `floor.seatHolder`, and any
+   seat; it is tracked from the election records, `floor.seatHolder`, and any
    record filed, struck or wiped has it read again) — and announces it through the one emitter of `Events.OfficeChanged` — the
    crawl's elected line, *The Capital House elected Wren as its Speaker.*
    A tie opens a **runoff** among the tied for another window.

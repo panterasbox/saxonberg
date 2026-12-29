@@ -39,8 +39,8 @@ import { ShadowApi } from './shadow';
 import { EventApi } from './event';
 import { Events } from '../lib/events';
 import { HotReloadApi } from './hot-reload';
-import type { KeptApi } from './kept';
-import { KEPT_MARK, type KeptMarked } from '../lib/collections/KeptMark';
+import type { TrackedApi } from './tracked';
+import { TRACKED_MARK, type TrackedMarked } from '../lib/collections/TrackedMark';
 import { DestructError, Refusal, type VetoResult } from '../lib/errors';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
@@ -93,11 +93,11 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
     '/platform/idea/api/persistable',
     'captureAtShutdown',
   ),
-  // ⭐ The kept-collection layer's rebuild (sweep-2, D2): the ONE sanctioned
-  // full walk, run at a keeper's first read, after a registry reload and by
+  // ⭐ The tracked-collection layer's rebuild (sweep-2, D2): the ONE sanctioned
+  // full walk, run at a tracker's first read, after a registry reload and by
   // the soak's audit — so a declaration's `rebuild` may walk a mixin bucket
   // and nothing else that answers a narrow read may.
-  SecurityPolicies.FromTemplateMethod('/platform/idea/api/kept', 'rebuild'),
+  SecurityPolicies.FromTemplateMethod('/platform/idea/api/tracked', 'rebuild'),
   // ⭐ Which streets an extent lights: the nightly civic settle needs
   // every scope that declares the public-lighting service, and there is
   // no locality→street index (nor should there be — a street belongs to
@@ -1237,49 +1237,49 @@ export class StuffApi {
     const proxy = this.#createSyncCore(factory, opts);
     // The create funnel (see `#registerAndInit`): a sync create has no
     // `onCreate`, so its fields are final here.
-    StuffApi.#reportKept(proxy);
+    StuffApi.#reportTracked(proxy);
     return proxy;
   }
 
   /**
-   * ⭐ The kept-collection layer's two funnel calls, handed over by
+   * ⭐ The tracked-collection layer's two funnel calls, handed over by
    * `BootstrapManager.installFrameworkWiring()` (and the vitest setup, which
-   * runs it before every suite). Not a static import: `KeptApi` reaches
-   * `KeptLogic` → `ApiLogic` → `Idea`, and this module loads inside
+   * runs it before every suite). Not a static import: `TrackedApi` reaches
+   * `TrackedLogic` → `ApiLogic` → `Idea`, and this module loads inside
    * `lib/stuff/Stuff`'s own definition — a static edge asked for `Stuff` while
    * it was still being defined (*Class extends value undefined*; the
    * registry-class-handoff rationale `Stuff._registerRecognitionFace` follows).
    * Unset — a bare harness, or a create during module load — nothing can be
-   * kept yet, so there is nothing to report.
+   * tracked yet, so there is nothing to report.
    */
-  static #kept: Pick<typeof KeptApi, 'touch' | 'forget'> | null = null;
+  static #tracked: Pick<typeof TrackedApi, 'touch' | 'forget'> | null = null;
 
   /**
-   * Framework wiring seam — see {@link StuffApi.#kept}. First wins: the wiring
+   * Framework wiring seam — see {@link StuffApi.#tracked}. First wins: the wiring
    * runs on every boot and suite with the same Api, and nothing may swap the
    * funnel for another afterwards.
    * @internal
    */
-  public static _registerKeptFunnel(kept: Pick<typeof KeptApi, 'touch' | 'forget'>): void {
-    if (StuffApi.#kept === null) StuffApi.#kept = kept;
+  public static _registerTrackedFunnel(tracked: Pick<typeof TrackedApi, 'touch' | 'forget'>): void {
+    if (StuffApi.#tracked === null) StuffApi.#tracked = tracked;
   }
 
   /**
-   * The create funnel's one call: tell the kept-collection layer about a
+   * The create funnel's one call: tell the tracked-collection layer about a
    * newborn — unless its class's own mark says nothing draws from it, which
    * costs one property read and no gate (sweep-2 risk 1: the funnel is on
    * every create).
    */
-  static #reportKept(obj: Stuff): void {
+  static #reportTracked(obj: Stuff): void {
     const ctor = obj.constructor;
-    const kept = StuffApi.#kept;
-    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) kept.touch(obj);
+    const tracked = StuffApi.#tracked;
+    if (tracked !== null && !(ctor as TrackedMarked)[TRACKED_MARK]?.quietFor(ctor)) tracked.touch(obj);
   }
 
   /**
    * {@link createSync}'s construction, register and guardrail, without the
    * create funnel — so {@link singletonSync} reports its singleton only once
-   * it carries its path. ⚠ Load-bearing: the kept-collection layer's own
+   * it carries its path. ⚠ Load-bearing: the tracked-collection layer's own
    * logic singleton is made here, and reporting it before its path is
    * stamped would make the report's own `singletonSync` miss it and build
    * another, forever.
@@ -1380,7 +1380,7 @@ export class StuffApi {
     const raw = this.#createSyncCore(factory, { path });
     Stuff._stampTemplatePath(raw, path);
     this._reindexTemplatePath(raw, null, path);
-    StuffApi.#reportKept(raw);
+    StuffApi.#reportTracked(raw);
     return raw;
   }
 
@@ -1443,12 +1443,12 @@ export class StuffApi {
       throw error;
     }
 
-    // ⭐ The create funnel (kept-collection layer, D3/D4): membership is
+    // ⭐ The create funnel (tracked-collection layer, D3/D4): membership is
     // evaluated HERE, after `onCreate` — at `register` every field still
     // holds its default. Called directly, never through an event: an event
     // lands on a microtask, and a read in this turn would be stale. A class
-    // nothing draws from is told by its own mark, with no gate (`KeptMark`).
-    StuffApi.#reportKept(proxy);
+    // nothing draws from is told by its own mark, with no gate (`TrackedMark`).
+    StuffApi.#reportTracked(proxy);
 
     // Lifecycle event. EventApi silently drops the emit during early
     // boot (e.g. when the EventRegistry itself is being created),
@@ -1878,15 +1878,15 @@ export class StuffApi {
 
     this.#updateIndexes(object, 'remove');
 
-    // ⭐ The unload funnel (kept-collection layer, D6). Eviction is not
-    // death: a persistable whose record stands is DORMANT, and a keeper of
+    // ⭐ The unload funnel (tracked-collection layer, D6). Eviction is not
+    // death: a persistable whose record stands is DORMANT, and a tracker of
     // relations keeps it. Read on the raw target — `destroy()` has already
     // marked the object, so a proxied call would be inert.
     const ctor = object.constructor;
-    const kept = StuffApi.#kept;
-    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor)) {
+    const tracked = StuffApi.#tracked;
+    if (tracked !== null && !(ctor as TrackedMarked)[TRACKED_MARK]?.quietFor(ctor)) {
       const raw = ProxyApi.unwrap(object);
-      kept.forget(object, MixinApi.isPersistable(raw) && raw.hasStandingRecord());
+      tracked.forget(object, MixinApi.isPersistable(raw) && raw.hasStandingRecord());
     }
 
     // Track for debugging

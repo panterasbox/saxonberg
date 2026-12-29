@@ -7,8 +7,8 @@
  * whole collection and replaces the map, a `cached()` that hands it out,
  * and a `putCached`/`removeCached` pair the writer keeps in step as it
  * posts: character for character the same three methods. Its users are
- * `SupplyAggregate`, the renown standing, and the kept-collection layer
- * (`KeptRegistry`), whose value keepers — the accounts among them — are each
+ * `SupplyAggregate`, the renown standing, and the tracked-collection layer
+ * (`TrackedRegistry`), whose value trackers — the accounts among them — are each
  * held in one.
  *
  * ## Why the shape exists at all

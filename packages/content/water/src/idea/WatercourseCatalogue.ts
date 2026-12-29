@@ -76,7 +76,7 @@ import type { PassagePlan, PassageRequest, PassageStopReason } from '@saxonberg/
 import type FisheryRegistry from './FisheryRegistry';
 import type { FisheryStanding } from './FisheryRegistry';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
-import { KeptApi, type KeptDeclaration } from '@saxonberg/server/mud/api/kept';
+import { TrackedApi, type TrackedDeclaration } from '@saxonberg/server/mud/api/tracked';
 import { SecurityPolicies } from '@saxonberg/server/mud/lib/security/SecurityPolicies';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { SecurityApi } from '@saxonberg/server/mud/api/security';
@@ -440,14 +440,14 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   static boundaryRole: BoundaryRole = 'place';
 
   /**
-   * ⭐ **The rows the drainage is compiled from — kept** (sweep-2, the five
+   * ⭐ **The rows the drainage is compiled from — tracked** (sweep-2, the five
    * caches): the watercourses, and the localities whose catchments feed
    * them. A row written or deleted under either marks it cold, and the next
    * read compiles the drainage again — it used to stand for the process,
    * whatever an author changed. A fresh read is a fresh value, which is how
    * {@link index} knows.
    */
-  static readonly ROWS: KeptDeclaration<never, DrainageRows> = {
+  static readonly ROWS: TrackedDeclaration<never, DrainageRows> = {
     name: 'water.drainageRows',
     storage: 'values',
     feed: { kind: 'rows', under: [WATERCOURSE_PATH_PREFIX, LOCALITY_PATH_PREFIX] },
@@ -464,7 +464,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
 
   /** `null` until the first read; the load promise once one is running. */
   private loading: Promise<CompiledIndex> | null = null;
-  /** The kept rows the running (or last) compile read — a new value is a change. */
+  /** The tracked rows the running (or last) compile read — a new value is a change. */
   private compiledFrom: DrainageRows | null = null;
 
   /** Per-segment flow memo — see {@link naturalFlowOf}. */
@@ -705,7 +705,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
 
   /**
    * Drop the compiled drainage; the next read rebuilds. Fired by HMR and a
-   * test world's staging; a ROW change needs no call — the kept `ROWS`
+   * test world's staging; a ROW change needs no call — the tracked `ROWS`
    * hear it.
    */
   public invalidateCache(): void {
@@ -1891,13 +1891,13 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   // ---------- the load ----------
 
   /**
-   * The compiled drainage — compiled again when the kept rows have changed
+   * The compiled drainage — compiled again when the tracked rows have changed
    * since the last compile (the per-segment memos go with the old one; the
    * sync reads keep the old index until the new one lands). Concurrent
    * callers coalesce onto one promise.
    */
   private async index(): Promise<CompiledIndex> {
-    const rows = (await KeptApi.settled(WatercourseCatalogue.ROWS, '')) ?? NO_ROWS;
+    const rows = (await TrackedApi.settled(WatercourseCatalogue.ROWS, '')) ?? NO_ROWS;
     const inFlight = this.loading;
     if (inFlight !== null && rows === this.compiledFrom) return inFlight;
     if (this.compiledFrom !== null && rows !== this.compiledFrom) this.forgetReads();

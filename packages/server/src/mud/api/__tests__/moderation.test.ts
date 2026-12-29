@@ -37,7 +37,7 @@ import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { Document } from '../../lib/persistence/Document';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
-import { recountKept } from './kept-recount';
+import { recountTracked } from './tracked-recount';
 import { ModerationLogic } from '../../platform/idea/api/ModerationLogic';
 import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import type { Sanction } from '../../lib/moderation/Sanction';
@@ -1083,7 +1083,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect((refused as Refusal).reason).toBe('moderation-not-seated');
   });
 
-  it('⭐ the open queue is kept as the record is written: what is open is what the whole record says is open', async () => {
+  it('⭐ the open queue is tracked as the record is written: what is open is what the whole record says is open', async () => {
     const asked = async (): Promise<number[]> => ((await as(founder, () => ModerationApi.queue())) as QueueRow[]).map((q) => q.entry);
     /** The walk it replaced: every report and flag ever filed, less every one an act or a resolution refers to. */
     const walked = (): number[] => {
@@ -1093,7 +1093,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
       );
       return rows.filter((r) => (r.kind === 'report' || r.kind === 'flag') && !answered.has(r.n)).map((r) => r.n as number).sort((a, b) => b - a);
     };
-    // Asked once first: what follows is KEPT, never found by the first read.
+    // Asked once first: what follows is TRACKED, never found by the first read.
     expect(await asked()).toEqual([]);
     const filed: number[] = [];
     for (let i = 0; i < 4; i++) {
@@ -1105,8 +1105,8 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     await as(founder, () => ModerationApi.act({ act: 'mute', report: filed[2]!, duration: '10m' }));
     expect((await asked()).sort()).toEqual(walked().sort());
     expect((await asked()).sort()).toEqual([filed[1], filed[3]].sort());
-    const audit = await recountKept(ModerationLogic, ModerationLogic.OPEN);
-    expect([audit.kept, audit.missing, audit.extra]).toEqual([2, [], 0]);
+    const audit = await recountTracked(ModerationLogic, ModerationLogic.OPEN);
+    expect([audit.tracked, audit.missing, audit.extra]).toEqual([2, [], 0]);
   });
 
   it('⭐ the log inside a seat\'s reach is paged by the store: the pages the whole log, filtered, would have', async () => {

@@ -17,8 +17,8 @@ import { EmploymentApi } from '../../../../api/employment';
 import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
 import { StuffApi } from '../../../../api/stuff';
-import { KeptApi } from '../../../../api/kept';
-import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { TrackedApi } from '../../../../api/tracked';
+import { recountTracked } from '../../../../api/__tests__/tracked-recount';
 import BusinessEntity from '../../Business';
 import { EmploymentLogic } from '../EmploymentLogic';
 import { EmployedMixin } from '../../../../lib/employment/Employed';
@@ -58,7 +58,7 @@ const slot = (positionKey: string, assignee: string) => ({ positionKey, assignee
 const roster = (slots: unknown[]): void =>
   withRootContext(press, 'restore', () => {
     press.rosterSlots = slots as never;
-    KeptApi.touch(press);
+    TrackedApi.touch(press);
   });
 
 beforeEach(() => {
@@ -110,7 +110,7 @@ describe('may somebody publish anywhere (Q8)', () => {
     roster([]);
     expect(agrees()).toEqual([false, false, false, false, false]);
     expect(PressApi.holdsAnyPublishingPosition(null)).toBe(false);
-    const audit = await recountKept(EmploymentLogic, EmploymentLogic.ORGANIZATIONS);
+    const audit = await recountTracked(EmploymentLogic, EmploymentLogic.ORGANIZATIONS);
     expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
   });
 });

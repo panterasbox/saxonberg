@@ -30,12 +30,12 @@ export function EmployedMixin(Base: any) {
 
     hire(org: string): void {
       this.employments.push(org);
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
     }
 
     fire(org: string): void {
       this.employments = this.employments.filter((e) => e !== org);
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     // MISS
@@ -50,21 +50,21 @@ export function EmployedMixin(Base: any) {
 
     // MISS
     touchedTooSoon(org: string): void {
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
       this.employments.push(org);
     }
 
     // MISS
     touchedSometimes(org: string): void {
       this.employments.push(org);
-      if (org !== '') KeptApi.touch(this);
+      if (org !== '') TrackedApi.touch(this);
     }
 
     // MISS
     leavesFirst(org: string): void {
       this.employments.push(org);
       if (org === '') return;
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
     }
 
     // MISS
@@ -76,18 +76,18 @@ export function EmployedMixin(Base: any) {
     // MISS
     toldLater(org: string): void {
       this.employments.push(org);
-      setImmediate(() => KeptApi.touch(this));
+      setImmediate(() => TrackedApi.touch(this));
     }
 
     onlyWhenItChanges(org: string): void {
       if (this.employments.includes(org)) return;
       if (org !== '') {
         this.employments.push(org);
-        KeptApi.touch(this);
+        TrackedApi.touch(this);
         return;
       }
       this.employments = [];
-      KeptApi.touch(this);
+      TrackedApi.touch(this);
     }
 
     whateverHappens(org: string): void {
@@ -95,7 +95,7 @@ export function EmployedMixin(Base: any) {
         this.employments.push(org);
         check(org);
       } finally {
-        KeptApi.touch(this);
+        TrackedApi.touch(this);
       }
     }
 
@@ -115,7 +115,7 @@ export class Porter extends PorterBase {
 
   carryAndSay(org: string): void {
     this.employments.push(org);
-    KeptApi.touch(this);
+    TrackedApi.touch(this);
   }
 }
 

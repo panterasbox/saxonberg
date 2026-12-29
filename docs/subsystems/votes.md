@@ -184,7 +184,7 @@ its kind:
 - a **stock**: `StandingApi.rollOf(stock)` — every account's Compact
   character with standing there, read as the world. Its gate is the vote
   substrate's alone: the floor reads every roll through `VoteApi.rollOf`.
-  Who has standing is kept (`standing.roll`); the figure is folded and faded
+  Who has standing is tracked (`standing.roll`); the figure is folded and faded
   when read, and only the accounts on the roll are read;
 - a **seat**'s holders, on the durable record (`EmploymentApi.rollOf` — the
   un-ended appointments at the seat, unioned with live holders who have no

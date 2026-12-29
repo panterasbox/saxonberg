@@ -13,8 +13,8 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AttendantApi } from "../../../api/attendant";
-import { KeptApi } from "../../../api/kept";
-import { recountKept } from "../../../api/__tests__/kept-recount";
+import { TrackedApi } from "../../../api/tracked";
+import { recountTracked } from "../../../api/__tests__/tracked-recount";
 import { AttendantLogic } from "../../../platform/idea/api/AttendantLogic";
 import AttendantWarden from "../../../platform/idea/warden/AttendantWarden";
 import AttendancePoint from "../../../platform/thing/AttendancePoint";
@@ -216,21 +216,21 @@ describe("Attendant — linkdead release", () => {
   });
 });
 
-describe("Attendant — the busy points are kept (sweep-2 K5)", () => {
+describe("Attendant — the busy points are tracked (sweep-2 K5)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     StuffApi.clearAll();
   });
 
-  /** The keeper as its logic reads it: the busy points under `key`. */
+  /** The tracker as its logic reads it: the busy points under `key`. */
   const busy = (key = ""): Set<unknown> =>
     withRootContext(AttendantLogic, "test", () =>
-      new Set(KeptApi.members(AttendantLogic.LEASED, key)),
+      new Set(TrackedApi.members(AttendantLogic.LEASED, key)),
     );
 
   /** What a walk of every point would answer — the recount. */
   const recount = async () =>
-    await recountKept(AttendantLogic, AttendantLogic.LEASED);
+    await recountTracked(AttendantLogic, AttendantLogic.LEASED);
 
   it("⭐ holds the points somebody is at, by customer, as the point reports them", async () => {
     const point = makePoint({ attendDurationMs: 5000 });
@@ -249,7 +249,7 @@ describe("Attendant — the busy points are kept (sweep-2 K5)", () => {
     expect(audit.missing).toEqual([]);
     expect(audit.extra).toBe(0);
 
-    // The lease ends: Alice leaves the keeper, Bob (still queued) stays.
+    // The lease ends: Alice leaves the tracker, Bob (still queued) stays.
     act(() => point.release(ALICE));
     expect(busy(`cust:${ALICE}`).size).toBe(0);
     expect(busy(`cust:${BOB}`)).toEqual(new Set([point]));

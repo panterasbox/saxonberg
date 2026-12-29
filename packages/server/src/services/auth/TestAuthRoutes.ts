@@ -431,15 +431,15 @@ export class TestAuthRoutes {
       );
     });
 
-    // ⭐ The keepers, recounted (sweep-2 PG4) — a read; nothing is mended.
+    // ⭐ The trackers, recounted (sweep-2 PG4) — a read; nothing is mended.
     app.post('/auth/test-recount', async (req: Request, res: Response) => {
       if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
-      const names = (req.body as { keepers?: unknown } | undefined)?.keepers;
+      const names = (req.body as { trackers?: unknown } | undefined)?.trackers;
       if (!Array.isArray(names) || !names.every((n): n is string => typeof n === 'string')) {
-        res.status(400).json({ error: 'keepers must be a list of names' });
+        res.status(400).json({ error: 'trackers must be a list of names' });
         return;
       }
       try {

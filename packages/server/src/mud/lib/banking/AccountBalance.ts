@@ -36,7 +36,7 @@ export interface AccountMeta {
   isActive: boolean;
 }
 
-/** One account as the kept index holds it (`BankingLogic.ACCOUNTS`). */
+/** One account as the tracked index holds it (`BankingLogic.ACCOUNTS`). */
 export interface AccountEntry {
   balance: number;
   currency: string;

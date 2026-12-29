@@ -11,7 +11,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import { PersistApi } from '../../../api/persist';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { AppApi } from '../../../api/app';
 import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
@@ -459,8 +459,8 @@ async function append(fields: Omit<ModerationEventFields, 'n' | 'at'> & { at?: n
 
 /** Keep the queue of open entries (`ModerationLogic.OPEN`) by the row just written. */
 function noteQueued(row: ModerationEvent): void {
-  if (QUEUED.has(row.kind)) KeptApi.set(ModerationLogic.OPEN, row.n, nodeOf(row).coveredBy());
-  else if (answers(row) && typeof row.refers === 'number') KeptApi.drop(ModerationLogic.OPEN, row.refers);
+  if (QUEUED.has(row.kind)) TrackedApi.set(ModerationLogic.OPEN, row.n, nodeOf(row).coveredBy());
+  else if (answers(row) && typeof row.refers === 'number') TrackedApi.drop(ModerationLogic.OPEN, row.refers);
 }
 
 /** Where an entry landed; a row with no node landed on the realm. */
@@ -2864,9 +2864,9 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
     const answered = await answeredOf([row.n]);
     return [await queueRowOf(row, !answered.has(row.n))];
   }
-  await KeptApi.ready(ModerationLogic.OPEN);
+  await TrackedApi.ready(ModerationLogic.OPEN);
   const open = new Set<number>();
-  for (const r of reaches) for (const n of KeptApi.members(ModerationLogic.OPEN, r.key())) open.add(n);
+  for (const r of reaches) for (const n of TrackedApi.members(ModerationLogic.OPEN, r.key())) open.add(n);
   if (open.size === 0) return [];
   const rows = await ModerationEvent.find<ModerationEvent>({ n: { $in: [...open] } }, { sort: { at: -1 }, limit: PAGE_SIZE });
   return Promise.all(rows.map((r) => queueRowOf(r, true)));
@@ -3148,12 +3148,12 @@ async function twitchOfferImpl(asked: ActRequest): Promise<TwitchOffer | null> {
 export class ModerationLogic extends ApiLogic {
   /**
    * ⭐ **The open queue** (sweep-2): the number of every report and flag
-   * nothing has answered, under each node that covers where it landed. Kept
+   * nothing has answered, under each node that covers where it landed. Kept current
    * by the record's one writer: a report or a flag opens one, and the act or
    * the resolution that refers to it closes it, once and for good. The record
    * outlives the nightly wipe, so nothing else moves it.
    */
-  static readonly OPEN: KeptDeclaration<number> = {
+  static readonly OPEN: TrackedDeclaration<number> = {
     name: 'moderation.open',
     storage: 'index',
     feed: { kind: 'written' },

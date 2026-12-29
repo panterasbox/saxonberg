@@ -22,7 +22,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import type { ClockHandle } from '@saxonberg/server/mud/api/worldclock';
 import { asModule, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import { KeptApi } from '@saxonberg/server/mud/api/kept';
+import { TrackedApi } from '@saxonberg/server/mud/api/tracked';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
@@ -247,7 +247,7 @@ describe('the grid compiles and energizes', () => {
     expect(await cat.supplyStateAt('main:bank')).toBeNull();
   });
 
-  it('⭐ the rows are kept: a feeder row written recompiles the grid, and nothing else does (sweep-2)', async () => {
+  it('⭐ the rows are tracked: a feeder row written recompiles the grid, and nothing else does (sweep-2)', async () => {
     const cat = catalogue();
     await cat.energizedAt(S_BANK);
     expect(cat.isStreetEnergizedSync(S_MAYFIELD)).toBe(true);
@@ -257,7 +257,7 @@ describe('the grid compiles and energizes', () => {
     await cat.energizedAt(S_BANK);
     expect(cat.isStreetEnergizedSync(S_MAYFIELD)).toBe(true);
     // The template write funnel reports the row: the next read recompiles.
-    asModule('/platform/idea/hooks/DomainHook', () => KeptApi.rowWritten('/world/t/idea/grid/spur'));
+    asModule('/platform/idea/hooks/DomainHook', () => TrackedApi.rowWritten('/world/t/idea/grid/spur'));
     await cat.energizedAt(S_BANK);
     expect(cat.isStreetEnergizedSync(S_MAYFIELD)).toBe(false);
     expect(cat.isStreetEnergizedSync(S_BANK)).toBe(true);

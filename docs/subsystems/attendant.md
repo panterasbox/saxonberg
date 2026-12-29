@@ -111,13 +111,13 @@ real-time idle-eviction sweep (a retained `ScheduleApi.recurring` handle) + the
 `PlayerDisconnected` subscription + the `boot` seam. It's the ResidencyLogic
 shape: the engine drives cadence and **informs** each point (`point.evictIdleLeases(now, threshold)`
 / `point.dropCustomer(key)`); the **point decides**. ⭐ It informs only the
-points somebody is at: `AttendantLogic.LEASED` (sweep-2 K5) is a kept index —
+points somebody is at: `AttendantLogic.LEASED` (sweep-2 K5) is a tracked index —
 key `''` holds every point with a live lease or a queue, `cust:<identity>` the
-points one customer holds a place at — kept by the point itself, whose every
-write of its queue or leases reports it (`KeptApi.touch`; `lint:set-scans`
+points one customer holds a place at — kept current by the point itself, whose every
+write of its queue or leases reports it (`TrackedApi.touch`; `lint:set-scans`
 fails a writer that does not). The 15 s sweep reads the busy points, a
 disconnect reads that customer's, and neither walks every counter in the
-world ([kept-collections.md](./kept-collections.md)). Booted after employment
+world ([tracked-collections.md](./tracked-collections.md)). Booted after employment
 (server resolution reads on-shift state).
 
 ## Instances

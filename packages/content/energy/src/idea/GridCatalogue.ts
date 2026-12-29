@@ -86,7 +86,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Piecewise, type Stretch } from '@saxonberg/server/mud/lib/Trajectory';
 import { Traversal } from '@saxonberg/server/mud/lib/place/Traversal';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
-import { KeptApi, type KeptDeclaration } from '@saxonberg/server/mud/api/kept';
+import { TrackedApi, type TrackedDeclaration } from '@saxonberg/server/mud/api/tracked';
 import { SecurityPolicies } from '@saxonberg/server/mud/lib/security/SecurityPolicies';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import type { ClockHandle } from '@saxonberg/server/mud/api/worldclock';
@@ -243,7 +243,7 @@ export default class GridCatalogue
   static boundaryRole: BoundaryRole = 'place';
 
   /**
-   * ⭐ **The rows the grid is compiled from — kept** (sweep-2, the five
+   * ⭐ **The rows the grid is compiled from — tracked** (sweep-2, the five
    * caches): every row under a `/idea/grid/` branch, any root (a city's
    * feeders and its utility). A row written or deleted there marks it cold,
    * and the next compile reads the rows again — the compiled grid used to
@@ -251,7 +251,7 @@ export default class GridCatalogue
    * rows as last read; a fresh read is a fresh array, which is how
    * {@link index} knows to recompile.
    */
-  static readonly ROWS: KeptDeclaration<never, readonly Template[]> = {
+  static readonly ROWS: TrackedDeclaration<never, readonly Template[]> = {
     name: 'energy.gridRows',
     storage: 'values',
     feed: { kind: 'rows', under: [], within: [GRID_INFIX] },
@@ -264,7 +264,7 @@ export default class GridCatalogue
 
   /** `null` until the first read; the load promise once one is running. */
   private loading: Promise<CompiledGrid> | null = null;
-  /** The kept rows the running (or last) compile read — a new array is a change. */
+  /** The tracked rows the running (or last) compile read — a new array is a change. */
   private compiledFrom: readonly Template[] | null = null;
 
   /** ⚠ In-memory, transient — see the class docstring. Node refs cut open. */
@@ -314,7 +314,7 @@ export default class GridCatalogue
   /**
    * Drop the compiled grid; the next read compiles it again (re-reading
    * every source). Fired by HMR and a test world's staging; a ROW change
-   * needs no call — the kept `ROWS` hear it. Cuts survive.
+   * needs no call — the tracked `ROWS` hear it. Cuts survive.
    *
    * ⭐ The plans go with it: they were made on the dropped grid's readings,
    * and a read that found one still cached served the old rate and carrying
@@ -335,12 +335,12 @@ export default class GridCatalogue
   }
 
   /**
-   * The compiled grid, compiled again when the kept rows have changed since
+   * The compiled grid, compiled again when the tracked rows have changed since
    * the last compile. Until a new compile lands, the sync reads keep serving
    * the grid they had (never a dark window for a row write).
    */
   private async index(): Promise<CompiledGrid> {
-    const rows = (await KeptApi.settled(GridCatalogue.ROWS, '')) ?? [];
+    const rows = (await TrackedApi.settled(GridCatalogue.ROWS, '')) ?? [];
     const inFlight = this.loading;
     if (inFlight !== null && rows === this.compiledFrom) return inFlight;
     this.compiledFrom = rows;
@@ -1255,7 +1255,7 @@ export default class GridCatalogue
 
   private static async loadGrid(templates: readonly Template[]): Promise<CompiledGrid> {
     // ⭐ By branch, under any root (D17): a city's feeders and its utility are
-    // its own rows — read by the kept `ROWS`, and sorted here by class.
+    // its own rows — read by the tracked `ROWS`, and sorted here by class.
     const feeders = new Map<string, FeederDescriptor>();
     const problems: string[] = [];
     // ⭐ Set when an adjacency check failed because a street room was not yet

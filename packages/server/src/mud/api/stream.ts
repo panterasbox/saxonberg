@@ -729,7 +729,7 @@ export class StreamApi {
 
   /**
    * ⭐ The stream of every online person who has one, on the air or not — for
-   * the court, whose day is part of a host's show. Kept (`StreamLogic.HOSTS`).
+   * the court, whose day is part of a host's show. Tracked (`StreamLogic.HOSTS`).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'))
   static hostsOnline(): Array<Stuff & BroadcastHost> {

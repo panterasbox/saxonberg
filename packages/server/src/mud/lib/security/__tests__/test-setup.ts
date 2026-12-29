@@ -28,7 +28,7 @@ import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ModuleApi } from '../../../api/module';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { Idea } from '../../stuff/Idea';
 import {
   installStore,
@@ -67,10 +67,10 @@ export function makeStuff<T extends Stuff>(factory: () => T): T {
 
 /**
  * The create funnel's report (every `StuffApi` create path ends in it): a
- * kept collection hears of a fixture as it hears of anything stood up.
+ * tracked collection hears of a fixture as it hears of anything stood up.
  */
 function reportCreated(stuff: Stuff): void {
-  ExecutionContextApi.run(stuff, stuff, 'keptReport', undefined, () => KeptApi.touch(stuff));
+  ExecutionContextApi.run(stuff, stuff, 'trackedReport', undefined, () => TrackedApi.touch(stuff));
 }
 
 /**

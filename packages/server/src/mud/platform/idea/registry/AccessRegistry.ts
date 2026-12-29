@@ -47,7 +47,7 @@ import FolderZone from '../zone/FolderZone';
 import Avatar from '../../../lib/character/Avatar';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
-import { KeptIndex } from '../../../lib/collections/KeptIndex';
+import { TrackedIndex } from '../../../lib/collections/TrackedIndex';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { EventApi } from '../../../api/event';
@@ -145,7 +145,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    */
   private readonly readers = new PathTrie<ReadersSetting>();
   /** The settings that lie in somebody's home, under that home. */
-  private readonly inHomes = new KeptIndex<string>();
+  private readonly inHomes = new TrackedIndex<string>();
   /** The homes {@link inHomes} holds something of. */
   private readonly sharedHomes = new Set<string>();
   /** The one load of {@link readers}, in flight or done; null until asked. */

@@ -142,7 +142,7 @@ export class ParcelApi {
   }
 
   /**
-   * ⭐ Every extent `owner` holds title to — one kept bucket, whatever
+   * ⭐ Every extent `owner` holds title to — one tracked bucket, whatever
    * else exists (sweep-2 K14). A person's titles: `{ kind: 'player',
    * templatePath: <identity path> }`. The title register is public record.
    */

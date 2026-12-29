@@ -19,7 +19,7 @@ import { CallSecurity } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { MixinApi } from "../../../api/mixin";
 import { EventApi, type Subscription } from "../../../api/event";
-import { KeptApi, type KeptDeclaration } from "../../../api/kept";
+import { TrackedApi, type TrackedDeclaration } from "../../../api/tracked";
 import { Events } from "../../../lib/events";
 import { Mixins } from "../../../lib/mixin";
 import type { Stuff } from "../../../lib/stuff/Stuff";
@@ -59,13 +59,13 @@ export class AttendantLogic extends ApiLogic {
   /**
    * ⭐ **The points somebody is waiting at or being served at** (sweep-2
    * K5) — key `''` holds every point with a live lease or a queue, and
-   * `cust:<identity>` the points that customer holds a place at. Kept by
+   * `cust:<identity>` the points that customer holds a place at. Kept current by
    * the point itself: every write of its queue or its leases reports it
-   * (`KeptApi.touch`), so the 15 s sweep reads only the busy points and a
+   * (`TrackedApi.touch`), so the 15 s sweep reads only the busy points and a
    * disconnect reads only that customer's — never every counter in the
    * world. A point with nobody at it sits under no key.
    */
-  static readonly LEASED: KeptDeclaration<Stuff> = {
+  static readonly LEASED: TrackedDeclaration<Stuff> = {
     name: "attendant.leased",
     storage: "index",
     feed: {
@@ -126,7 +126,7 @@ export class AttendantLogic extends ApiLogic {
     );
     const now = Date.now();
     // A copy: an eviction re-keys the point under the read.
-    for (const point of [...KeptApi.members(AttendantLogic.LEASED)]) {
+    for (const point of [...TrackedApi.members(AttendantLogic.LEASED)]) {
       if (MixinApi.isAttendant(point)) point.evictIdleLeases(now, threshold);
     }
   }
@@ -134,7 +134,7 @@ export class AttendantLogic extends ApiLogic {
   /** A player's leases + queue places drop the instant they go linkdead. */
   private onPlayerDisconnected(playerId: string): void {
     const key = `/platform/agent/Avatar/${playerId}`;
-    for (const point of [...KeptApi.members(AttendantLogic.LEASED, `cust:${key}`)]) {
+    for (const point of [...TrackedApi.members(AttendantLogic.LEASED, `cust:${key}`)]) {
       if (MixinApi.isAttendant(point)) point.dropCustomer(key);
     }
   }

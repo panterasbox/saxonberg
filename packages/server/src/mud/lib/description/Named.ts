@@ -112,7 +112,7 @@ import { Mixins } from '../mixin';
 import { MixinApi } from '../../api/mixin';
 import { AccessApi } from '../../api/access';
 import { GrammarApi } from '../../api/grammar';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import type { Perceptible } from './Perceptible';
 import { ShadowChangedEvent } from '../events/ShadowChangedEvent';
 import {
@@ -296,7 +296,7 @@ export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
         value,
       );
       // The online set is read by name too (`PlayerLogic.ONLINE`).
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     /**

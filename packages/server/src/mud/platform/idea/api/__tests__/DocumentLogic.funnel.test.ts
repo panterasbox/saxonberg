@@ -10,7 +10,7 @@ import '../../../../../test-bootstrap';
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DocumentApi } from '../../../../api/document';
-import { KeptApi } from '../../../../api/kept';
+import { TrackedApi } from '../../../../api/tracked';
 import { AccessApi } from '../../../../api/access';
 import { StuffApi } from '../../../../api/stuff';
 import { CultureApi } from '../../../../api/culture';
@@ -78,7 +78,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the write funnel', () => {
   it('⭐ every write and every delete of a document says its kind, the two transports\' own deletes too (sweep-2 D215)', async () => {
-    const said = vi.spyOn(KeptApi, 'kindWritten').mockImplementation(() => undefined);
+    const said = vi.spyOn(TrackedApi, 'kindWritten').mockImplementation(() => undefined);
     const hash = 'a'.repeat(64);
     rows = [
       { _id: 's', kind: 'stream-token', path: `/platform/stream-tokens/${hash}`, owner: '/platform/stream-tokens', data: {}, keys: {} },

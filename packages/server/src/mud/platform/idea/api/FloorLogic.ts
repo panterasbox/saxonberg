@@ -7,7 +7,7 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Refusal } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
@@ -277,12 +277,12 @@ export class FloorLogic extends ApiLogic {
    * ⭐⭐ **Who holds each body's own seat** (sweep-2 K16): a house's elections
    * folder → what its elections say, taken together ({@link SeatRecord}). A
    * house that never filed one is not in it, and its seat is vacant. An
-   * authority check asks this, so it is kept by the ELECTIONS themselves and
+   * authority check asks this, so it is kept current by the ELECTIONS themselves and
    * not by the acts that file them: any election filed, filed again, struck or
    * taken by the nightly wipe makes it cold, and a cold read reads the
    * elections again before it answers.
    */
-  static readonly SEATS: KeptDeclaration<unknown, SeatRecord> = {
+  static readonly SEATS: TrackedDeclaration<unknown, SeatRecord> = {
     name: 'floor.seatHolder',
     storage: 'values',
     feed: { kind: 'rows', under: [], kinds: [ELECTION_KIND] },
@@ -1867,7 +1867,7 @@ export class FloorLogic extends ApiLogic {
 
   /** What the house's elections say together — undefined where none was ever filed. */
   private seatRecord(body: Body, house: House): Promise<SeatRecord | undefined> {
-    return KeptApi.settled(FloorLogic.SEATS, body.electionsPath(house.key));
+    return TrackedApi.settled(FloorLogic.SEATS, body.electionsPath(house.key));
   }
 
   /** The house's election under way (D30): the latest with no seating — null for none. */

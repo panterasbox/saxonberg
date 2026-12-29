@@ -70,7 +70,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { ShellApi } from '../../../api/shell';
 import { WorldClockApi } from '../../../api/worldclock';
-import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
+import { DeadlineQueue } from '../../../lib/collections/DeadlineQueue';
 import { Mml } from '../../../api/mml';
 import { MqlApi } from '../../../api/mql';
 import { ChatApi } from '../../../api/chat';
@@ -378,7 +378,7 @@ export default class CardRegistry extends CardRegistryBase {
    * nearer says so by {@link lookAgain}: a card opened, unpinned, or out of
    * its role; the holder's `cards.*` settings; another holder.
    */
-  private looks = new KeptDeadlines<Interactive>();
+  private looks = new DeadlineQueue<Interactive>();
 
   /* ─── public surface ─── */
 

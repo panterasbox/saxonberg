@@ -1,9 +1,9 @@
 /**
- * ⭐⭐ Who holds a body's own seat is KEPT by its elections (sweep-2 K16).
+ * ⭐⭐ Who holds a body's own seat is TRACKED by its elections (sweep-2 K16).
  *
  * An authority check asks this, so a wrong answer hands somebody power they
  * do not have. Every way a seat fills or empties is an election record filed,
- * filed again or gone, through the real document store; after each, the kept
+ * filed again or gone, through the real document store; after each, the tracked
  * holder is the one a plain replay of every record names. A read while the
  * record is moving never answers what was true before.
  */
@@ -18,7 +18,7 @@ import { BankingApi } from '../../../../api/banking';
 import { AccessApi } from '../../../../api/access';
 import { StandingApi } from '../../../../api/standing';
 import { FloorApi } from '../../../../api/floor';
-import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { recountTracked } from '../../../../api/__tests__/tracked-recount';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { Document } from '../../../../lib/persistence/Document';
 import { Collections } from '../../../../lib/persistence/Collections';
@@ -70,7 +70,7 @@ function replay(house: string): string | null {
 
 async function agrees(): Promise<void> {
   for (const house of ['capital', 'labor']) expect(await holder(house), house).toBe(replay(house));
-  const audit = await recountKept(FloorLogic, FloorLogic.SEATS);
+  const audit = await recountTracked(FloorLogic, FloorLogic.SEATS);
   expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
 }
 

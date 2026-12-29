@@ -159,7 +159,7 @@ export class ConnectionApi {
 
   /**
    * ⭐ The places a player is in now — for the ticks that touch only what
-   * somebody is there to see. Kept as bodies move and connect
+   * somebody is there to see. Tracked as bodies move and connect
    * (`ConnectionLogic.OCCUPIED`). `circles`: the places inside circles too;
    * `away`: also a place holding only a body whose player is in a circle. A
    * slice of the world, so for the ticks that need it alone.

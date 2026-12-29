@@ -99,7 +99,7 @@ M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalog
 M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.under | DocumentApi.list() | FP | indexed prefix read
 D4 | packages/server/src/mud/lib/expanse/FrameSited.ts | FrameSitedMixin.lyingHere | DocumentApi.berthRollOf | FP | indexed exact-path read of one berth roll
 M1 | packages/server/src/mud/lib/ground/Floor.ts | FloorMixin.supportLoadKgOf | getDeepContents | FP | per-object subtree mass of one occupant
-D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | LEGIT | the rebuild source only: ParcelRegistry.rebuildIndex (boot) and the kept extents' rebuild; every per-act read is a kept bucket (sweep-2 W2, K14)
+D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | LEGIT | the rebuild source only: ParcelRegistry.rebuildIndex (boot) and the tracked extents' rebuild; every per-act read is a tracked bucket (sweep-2 W2, K14)
 D3 | packages/server/src/mud/lib/persistence/Document.ts | Document.find | PersistApi.find(?) | FP | generic find forwarder
 M3 | packages/server/src/mud/lib/persistence/KeyedHosts.ts | KeyedHosts.find | KeyedHosts.all() | FP | keyed pair index lookup
 M1b | packages/server/src/mud/lib/persistence/Persistable.ts | PersistableMixin.reseedCast | findAllByTemplatePath | FP | StuffApi.findAllByTemplatePath is a PathTrie keyed lookup (exact + own subtree), not a world scan
@@ -118,7 +118,7 @@ M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf |
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findAllByTemplatePath | FP | trie read of the structure's own extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findByPathGlob | FP | trie read of the structure's own extent
 D2 | packages/server/src/mud/lib/stuff/Template.ts | Template.findByClass | PersistApi.find(content) | LEGIT | catalogue boot warm by class (Brand/Discipline/Spell); unindexed {class} but boot-only
-D5 | packages/server/src/mud/lib/stuff/Template.ts | Template.findWhereDataHas | PersistApi.find(content) | sweep-5 | an unindexed {data.<field>: $exists} read of the rows: the spawn census once a game day, and the decoy keeper's rebuild when a row was written
+D5 | packages/server/src/mud/lib/stuff/Template.ts | Template.findWhereDataHas | PersistApi.find(content) | sweep-5 | an unindexed {data.<field>: $exists} read of the rows: the spawn census once a game day, and the decoy tracker's rebuild when a row was written
 D1 | packages/server/src/mud/lib/time/WorldClockState.ts | WorldClockState.loadOrSeed | WorldClockState.find | LEGIT | boot load/seed of the single world-clock row
 D3 | packages/server/src/mud/lib/trait/Dispositioned.ts | DispositionedMixin.dispositionEntries | DispositionEntry.find | FP | owner / owner+disposition — indexed
 M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.recordRevival | findAllByTemplatePath | FP | trie keyed lookup by identity path
@@ -356,20 +356,20 @@ M1b | packages/server/src/mud/platform/thing/HireBook.ts | HireBook.hiresOut | f
 D4 | packages/server/src/mud/platform/thing/RegisterBook.ts | RegisterBook.currentPage | DocumentApi.list | sweep-5 | census WARM; keep: sorted ranged query with limit LINES_PER_PAGE
 M2 | packages/server/src/mud/api/mixin.ts | MixinApi.declaredPackMixins | copy of declaredMixins | LEGIT | every mixin the packs declare, for the help and the wiki's index of them; a copy, so nobody edits the registry
 M2 | packages/server/src/mud/api/stuff.ts | StuffApi.settled | spread pendingSingletons | LEGIT | the boot waits for every place being stood up, whatever they are; empty once the world stands
-M2 | packages/server/src/mud/platform/idea/api/AttendantLogic.ts | AttendantLogic.runLeaseSweep | KeptApi.members(LEASED) | sweep-5 | every counter with somebody at it asked whether they have gone idle; keep: each lease's idle deadline (KeptDeadlines)
-M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | rewarmAccounts | KeptApi.members(ACCOUNTS_BY_OWNER) | LEGIT | the wipe's re-read: every account the rows no longer hold is dropped
-M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | accountTotals | KeptApi.members(ACCOUNTS_BY_OWNER) | LEGIT | the conservation audit sums every account
+M2 | packages/server/src/mud/platform/idea/api/AttendantLogic.ts | AttendantLogic.runLeaseSweep | TrackedApi.members(LEASED) | sweep-5 | every counter with somebody at it asked whether they have gone idle; keep: each lease's idle deadline (DeadlineQueue)
+M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | rewarmAccounts | TrackedApi.members(ACCOUNTS_BY_OWNER) | LEGIT | the wipe's re-read: every account the rows no longer hold is dropped
+M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | accountTotals | TrackedApi.members(ACCOUNTS_BY_OWNER) | LEGIT | the conservation audit sums every account
 M3 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.docket | this.allBills() | LEGIT | the docket lists every bill its body has filed, the settled ones too
 M3 | packages/server/src/mud/platform/idea/api/LocomotionLogic.ts | LocomotionLogic.eligibleModes | this.allModes() | LEGIT | each of the realm's eleven ways of going asked of one body
-M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.connectedAvatars | KeptApi.members(ONLINE) | FP | ACCESSOR: everybody online is the answer; each caller has its own line
+M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.connectedAvatars | TrackedApi.members(ONLINE) | FP | ACCESSOR: everybody online is the answer; each caller has its own line
 M2 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.indexSlice | topics.values() | LEGIT | the help index is every topic
 M2 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.search | topics.values() | sweep-5 | bounded: a phrase looked for in every topic's text; the topics are the content's, not the players'
 M2 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.typeaheadMatch | topics.values() | sweep-5 | bounded: the same topics, by title and keyword, at each keystroke; keep: an index of their words
 M2 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.buildIndexes | topics.values() | LEGIT | the build of the indexes the reads use
-M2 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.keepIndexes | KeptApi.members(BY_CAPABILITY) | LEGIT | a load of the recipes drops every one it no longer has
+M2 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.keepIndexes | TrackedApi.members(BY_CAPABILITY) | LEGIT | a load of the recipes drops every one it no longer has
 M2 | packages/server/src/mud/platform/idea/registry/AccessRegistry.ts | AccessRegistry.homesWithReaders | spread sharedHomes | LEGIT | the homes with a readers setting are the answer, a kept handful of all the homes
 M3 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.graphView | this.allNodes() | LEGIT | the view of the whole graph, made once a generation and kept
 M3 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.checkGraph | this.allNodes() | LEGIT | the unscoped check judges the whole graph; a scoped one reads its neighborhood
 M3 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.sweepStaleGenerations | this.allNodes() | LEGIT | the rebuild deletes every node it did not write
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.institutionExtentsHeldBy | KeptApi.members(INSTITUTIONS) | sweep-5 | every institution holding land asked whether it admits one person; keep: from a person's authority to the institution (platform-shape-slate)
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.rebuildIndex | KeptApi.members(EXTENTS) | LEGIT | the rebuild, at boot and after the wipe, drops every extent the rows no longer hold
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.institutionExtentsHeldBy | TrackedApi.members(INSTITUTIONS) | sweep-5 | every institution holding land asked whether it admits one person; keep: from a person's authority to the institution (platform-shape-slate)
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.rebuildIndex | TrackedApi.members(EXTENTS) | LEGIT | the rebuild, at boot and after the wipe, drops every extent the rows no longer hold

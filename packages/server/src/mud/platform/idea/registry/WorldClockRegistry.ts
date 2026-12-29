@@ -43,8 +43,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { Quantity } from '../../../lib/quantity';
 import type { Calendar, CalendarDate } from '../../../lib/time/Calendar';
-import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
-import { KeptIndex } from '../../../lib/collections/KeptIndex';
+import { DeadlineQueue } from '../../../lib/collections/DeadlineQueue';
+import { TrackedIndex } from '../../../lib/collections/TrackedIndex';
 import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
 import { WorldClockState } from '../../../lib/time/WorldClockState';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
@@ -208,9 +208,9 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
    * ⭐ Every schedule that can come due, by when (sweep-2 K12): one that is
    * held ({@link Schedule.suspended}) is not in it. Kept by {@link retime}.
    */
-  private deadlines = new KeptDeadlines<Schedule>();
+  private deadlines = new DeadlineQueue<Schedule>();
   /** Every schedule under its host, its tag and the circle it was armed in. */
-  private keyed = new KeptIndex<Schedule>();
+  private keyed = new TrackedIndex<Schedule>();
   private nextSeq = 0;
   private heartbeat: ScheduleHandle | null = null;
   private snapshotBackstop: ScheduleHandle | null = null;

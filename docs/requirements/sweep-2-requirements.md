@@ -5,7 +5,7 @@
 under (sign-in, `who`, `look`, hiring, the court, the floor, gigs, pay, forums, the stream, teleport, milling, pets),
 and the drive walks each one.
 **Scope estimate:** about 12 waves; a blocking drive of about 40 steps; packs `platform` and `trade-ranching` plus the
-packs the existing drives load. The shared mechanisms that change are **how a kept answer is maintained** (a new layer
+packs the existing drives load. The shared mechanisms that change are **how a tracked answer is maintained** (a new layer
 every scan site moves onto), **who is online**, and **the session's arrival and departure**. The plan owes a consumer
 census of each.
 
@@ -23,7 +23,7 @@ Seeds: the slate's §§ 2–4 and the four audits in `docs/audits/` (2026-12-24)
 ## What already exists
 
 - **Kept by construction:** only the object registry's own indexes (by id, by path, by composed mixin). They are
-  closed to extension. About ten other keepers wire their own hooks; several are filled once and never refreshed.
+  closed to extension. About ten other trackers wire their own hooks; several are filled once and never refreshed.
 - **145 narrow answers are built by scanning: 34 hot, 63 warm** (scan census). Online players is the commonest source
   (an online list rebuilt per ask, a quadratic `who`); then "rooms someone is in" rebuilt three times per tick;
   deadline sweeps over every schedule; recipe matching over every recipe; the account map walked on every payment; and
@@ -39,7 +39,7 @@ Seeds: the slate's §§ 2–4 and the four audits in `docs/audits/` (2026-12-24)
   statics); mixin-clusters is a global count whose rises were approved in prose.
 
 **Therefore what is genuinely new here is:**
-- the kept-collection layer every scan reports to;
+- the tracked-collection layer every scan reports to;
 - one answer to who is online;
 - the session split into the socket and the played body;
 - the ten guards.
@@ -48,16 +48,16 @@ What a person perceives changes only where a bug is fixed (*The transcript*).
 
 ## Goals
 
-- **The kept-collection layer.** A keeper declares the collection it keeps (a set of live objects matching a rule, an
+- **The tracked-collection layer.** A tracker declares the collection it keeps (a set of live objects matching a rule, an
   index by key, a count, the next deadline). It is maintained as objects are created, destroyed, moved and changed.
   It honors the four constraints the survey found:
   - **Call security:** a slice of the world is gated, like a registry read.
-  - **Hot reload:** keeper state is not on a logic singleton, and a reload rebuilds or keeps it.
+  - **Hot reload:** tracker state is not on a logic singleton, and a reload rebuilds or keeps it.
   - **Eviction is not death:** an unloaded member is not a gone one.
-  - **Every change reaches it:** a keeper hears the changes its rule reads, whichever path made them.
-- **Every hot scan is answered by a keeper** (the census's 34 and #383's 19, `audienceFor` excepted: build/forums has
-  it), and so is every warm one a shared keeper fixes for free. Each answer costs in proportion to the answer.
-- **The shared keepers:**
+  - **Every change reaches it:** a tracker hears the changes its rule reads, whichever path made them.
+- **Every hot scan is answered by a tracker** (the census's 34 and #383's 19, `audienceFor` excepted: build/forums has
+  it), and so is every warm one a shared tracker fixes for free. Each answer costs in proportion to the answer.
+- **The shared trackers:**
   - who is online, and character → live body;
   - occupied rooms (residency, fire, weather);
   - schedules by deadline, host, tag and scope (the world clock);
@@ -93,7 +93,7 @@ What a person perceives changes only where a bug is fixed (*The transcript*).
   (ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, ArchiveEvent, HeadSeed). Unreasoned tags on
   public world methods go, and CLAUDE.md is corrected.
 - **The ten guards** (owner: all ten), each at today's baseline, so the work of sweeps 3–5 cannot grow:
-  - **G1 kept collections:** a per-site allowlist with reasons; the census's M1–M3 rules.
+  - **G1 tracked collections:** a per-site allowlist with reasons; the census's M1–M3 rules.
   - **G2 queries hit an index:** D1–D5 against the schema docs.
   - **G3 cohesion in every class:** a baseline per class.
   - **G4 no host-kind branches in general mixins:** a baseline per file.
@@ -131,7 +131,7 @@ Each names its destination.
   estates, street lighting → **sweep-3** (platform-shape-slate § 3).
 - Vitals, Thermal, Atmospheric, Bulkable and the blend hook (G9's switch-on), Burner, Respiration, Growing, Soil,
   Metabolic, Creature's fronted stocks, trade physics to packs; #314/#345/#363, #217, #389, #305 → **sweep-4**.
-- The 63 warm scans no shared keeper covers; the frozen cohesion splits and host-kind branches; the rest of
+- The 63 warm scans no shared tracker covers; the frozen cohesion splits and host-kind branches; the rest of
   `@internal` (#286); drifted headers; Mobile's engaged mode and verbs → **sweep-5**.
 - `ChannelCatalogue.audienceFor` → build/forums (!916).
 - Ledger snapshots for boot replay → sweep-5 (boot-only cost).
@@ -169,9 +169,9 @@ the layer, presence, the session, the guards. A second venue needs no code.
 - **Names:** `PlayerMixin` (an author reads it in the docs). No name a player reads changes.
 - **Defaults and settings:** unchanged. The drop grace stays two hours.
 - **Costs and who may:** unchanged.
-- **What happens on its own:** each keeper and the events that keep it (the plan wires them; the drive watches them):
+- **What happens on its own:** each tracker and the events that keep it (the plan wires them; the drive watches them):
 
-  | kept answer | kept by |
+  | tracked answer | kept current by |
   |---|---|
   | who is online · character → live body | connect · drop · reconnect · grace expiry · sign-out · park/unpark |
   | occupied rooms | a body's move in or out · connect · disconnect |
@@ -191,7 +191,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
 
 - **The law's notes:** none. No institution's law changes. The floor counts by the same rule; the kept roll is read,
   not replayed.
-- **The author's surface:** `PlayerMixin` and the kept-collection layer are what authors meet. A keeper is declared,
+- **The author's surface:** `PlayerMixin` and the tracked-collection layer are what authors meet. A tracker is declared,
   never hand-wired. A moved `@internal` static is called through its Api (no author caller exists today; the plan
   confirms per static).
 - **Who carries it:**
@@ -199,7 +199,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
   - the socket half: anything connected (Login too);
   - the body state moved to the person: every person, player and NPC alike;
   - an NPC's linkdead freeze: "never".
-- **The examples it ships:** every keeper is the example later agents copy, and each tells one story: *the object
+- **The examples it ships:** every tracker is the example later agents copy, and each tells one story: *the object
   whose state changes holds the answer, and the event that changes it keeps it current.* The guards make the
   alternative fail at commit.
 - **The screen:** none.
@@ -217,14 +217,14 @@ the layer, presence, the session, the guards. A second venue needs no code.
    rates read them. "Current X" gets kept state instead. *(Lens 7.)*
 6. **`recall`'s fallback stays, capped at 50 results** (owner). Dropping it would change what `recall` finds. *(Lens 3a.)*
 7. **Pet names keep the shipped rule** (owner): `name` refuses a connected player's name, read from the online set.
-   No pet-name keeper; refusing another pet's name is the naming slate's.
+   No pet-name tracker; refusing another pet's name is the naming slate's.
 8. **The soak's recount is a test-harness route**, not a verb (owner). The command sheet stays empty.
 
 ## Lens pass
 
 1. **Pedagogy:** none at launch. Long term, cheap narrow reads keep every Discipline's verbs fast as the world grows.
    *Invariant.*
-2. **Expression:** the declared keeper is what authors copy; the ordinary narrow read becomes correct by default.
+2. **Expression:** the declared tracker is what authors copy; the ordinary narrow read becomes correct by default.
    *Grain.*
 3. **(a) Immersion:** sign-in in seconds after a restart; a disguise seen to change; the first command never dropped.
    *Invariant.* **(b) Participation:** none.
@@ -301,7 +301,7 @@ field-population (steps 7, 10), organism-sleep (8, 11, 17) and sleep (17).
 
 ### Soak drive
 
-- *(span, S)* A week of sign-ins, drops, sign-outs, hires, schedules and weather across the soak world. Every keeper
+- *(span, S)* A week of sign-ins, drops, sign-outs, hires, schedules and weather across the soak world. Every tracker
   matches a recount at the end, and nothing grows without bound (listeners, the employees record, schedules, cards).
 
 ## Acceptance criteria

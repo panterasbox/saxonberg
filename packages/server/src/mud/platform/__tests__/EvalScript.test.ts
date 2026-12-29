@@ -229,7 +229,7 @@ describe('EvalScript', () => {
       }
       for (const name of BOOTSTRAP_SPECIAL) exported.delete(name);
       // The kernel's own bookkeeping, withheld in `buildSandbox` (sweep-2 D207).
-      const withheld = ['KeptApi'];
+      const withheld = ['TrackedApi'];
       for (const name of withheld) exported.delete(name);
       script.setCode(
         `return ${JSON.stringify([...exported])}.filter((n) => typeof globalThis[n] !== 'object');`,

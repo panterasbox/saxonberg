@@ -468,13 +468,13 @@ circle).
 Below, `Avatar.enter` / `Avatar.onLinkdead` name the member as every body
 answers it; the code is `PlayerMixin`'s.
 
-### ⭐ Who is online is one kept answer (sweep-2 W7)
+### ⭐ Who is online is one tracked answer (sweep-2 W7)
 
 **Online = the body holding its player's slot, with a live connection.** A
 linkdead body is not; a body parked while its player is in a circle is, for as
 long as somebody is on the line in there; a guest never is (it has no slot). A
 second window counts once. Nothing walks the players to find out: the answer is
-kept by what changes it ([kept-collections.md](./kept-collections.md)). It is
+kept current by what changes it ([tracked-collections.md](./tracked-collections.md)). It is
 given in the order the bodies took their slots (`Avatar.getSlotSince`), so
 somebody who drops and comes back keeps their place in `who`, and somebody who
 signed out and returned comes last.

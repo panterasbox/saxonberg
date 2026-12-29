@@ -29,7 +29,7 @@ function providerCatalogue(): ProviderCatalogue {
 /** How long a session's end notice has on the wire before its socket closes. */
 const SESSION_END_GRACE_MS = 500;
 import { SerialQueue } from '../../../lib/SerialQueue';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { SecurityApi } from '../../../api/security';
 import { Mixins } from '../../../lib/mixin';
 import type { Container } from '../../../lib/spatial/Container';
@@ -148,11 +148,11 @@ export class ConnectionLogic extends ApiLogic {
    * is driving in a place now (a guest's and a circle body's too), `away`
    * every parked body standing in one while its player is in a circle —
    * online, with nobody in the room to see; `here:<place id>` and
-   * `away:<place id>` those in that place. Kept by the body's own move and
+   * `away:<place id>` those in that place. Kept current by the body's own move and
    * its connections. Declared here, not beside who-is-online: the fire and
    * residency ticks read it, and they load beneath the avatar's class.
    */
-  static readonly OCCUPIED: KeptDeclaration<Stuff> = {
+  static readonly OCCUPIED: TrackedDeclaration<Stuff> = {
     name: 'place.occupied',
     storage: 'index',
     feed: {
@@ -178,7 +178,7 @@ export class ConnectionLogic extends ApiLogic {
   public occupiedPlaces(opts: { circles?: boolean; away?: boolean } = {}): Array<Stuff & Container> {
     const out = new Set<Stuff & Container>();
     for (const where of opts.away === true ? [HERE, AWAY] : [HERE]) {
-      for (const body of KeptApi.members(ConnectionLogic.OCCUPIED, where)) {
+      for (const body of TrackedApi.members(ConnectionLogic.OCCUPIED, where)) {
         if (!MixinApi.isContainable(body)) continue;
         // A circle body's place is read from out here (the boundary's read aperture).
         const place = SecurityApi.projectAcross(body, undefined, () => body.getContainer(), this);
@@ -193,7 +193,7 @@ export class ConnectionLogic extends ApiLogic {
   /** See {@link ConnectionApi.bodiesIn}. */
   @CallSecurity(ConnectionApiCallers)
   public bodiesIn(placeId: string): Stuff[] {
-    return [HERE, AWAY].flatMap((where) => [...KeptApi.members(ConnectionLogic.OCCUPIED, `${where}:${placeId}`)]);
+    return [HERE, AWAY].flatMap((where) => [...TrackedApi.members(ConnectionLogic.OCCUPIED, `${where}:${placeId}`)]);
   }
 
   /** See {@link ConnectionApi.getInteractive}. */

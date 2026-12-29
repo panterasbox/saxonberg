@@ -1,11 +1,11 @@
 /**
- * KeptDeadlines — a heap by deadline, with removal (sweep-2 N2). The
+ * DeadlineQueue — a heap by deadline, with removal (sweep-2 N2). The
  * invariants: `earliest` is the least deadline, `due` answers exactly the
  * members at or before now in order, and re-timing or dropping any member
  * keeps both true.
  */
 import { describe, it, expect } from 'vitest';
-import { KeptDeadlines } from '../KeptDeadlines';
+import { DeadlineQueue } from '../DeadlineQueue';
 
 /** A seeded shuffle, so the randomized check is the same every run. */
 function lcg(seed: number): () => number {
@@ -16,9 +16,9 @@ function lcg(seed: number): () => number {
   };
 }
 
-describe('KeptDeadlines', () => {
+describe('DeadlineQueue', () => {
   it('answers the earliest member and its deadline', () => {
-    const d = new KeptDeadlines<string>();
+    const d = new DeadlineQueue<string>();
     expect(d.earliest()).toBeNull();
     d.set('b', 20);
     d.set('a', 10);
@@ -28,7 +28,7 @@ describe('KeptDeadlines', () => {
   });
 
   it('due is every member at or before now, earliest first, and removes nothing', () => {
-    const d = new KeptDeadlines<string>();
+    const d = new DeadlineQueue<string>();
     d.set('c', 30);
     d.set('a', 10);
     d.set('b', 20);
@@ -38,7 +38,7 @@ describe('KeptDeadlines', () => {
   });
 
   it('re-timing a member moves it either way', () => {
-    const d = new KeptDeadlines<string>();
+    const d = new DeadlineQueue<string>();
     d.set('a', 10);
     d.set('b', 20);
     d.set('a', 25);
@@ -49,7 +49,7 @@ describe('KeptDeadlines', () => {
   });
 
   it('dropping any member keeps the heap whole', () => {
-    const d = new KeptDeadlines<number>();
+    const d = new DeadlineQueue<number>();
     const rand = lcg(7);
     const live = new Map<number, number>();
     for (let i = 0; i < 200; i++) {

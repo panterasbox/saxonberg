@@ -1,16 +1,16 @@
 /**
- * KeptIndex — ⭐ **members under keys, with the reverse map**: the storage a
- * kept collection uses when its answer is "which things are X" (the
- * kept-collection layer, `docs/subsystems/kept-collections.md`).
+ * TrackedIndex — ⭐ **members under keys, with the reverse map**: the storage a
+ * tracked collection uses when its answer is "which things are X" (the
+ * tracked-collection layer, `docs/subsystems/tracked-collections.md`).
  *
  * A set is an index with one key (`''`); a count is a bucket's size. Every
  * member remembers the keys it sits under, so moving a member from one key
  * to another — or dropping it — costs its own keys, never the index.
  *
  * Storage only: no world knowledge, no rule, no feed. What a member's keys
- * ARE is the declaration's question (`KeptDeclaration.feed`); when they are
- * asked is the layer's (`KeptRegistry`). The sibling shapes are
- * `KeptDeadlines` (a heap by deadline) and `WarmedIndex` (one value per
+ * ARE is the declaration's question (`TrackedDeclaration.feed`); when they are
+ * asked is the layer's (`TrackedRegistry`). The sibling shapes are
+ * `DeadlineQueue` (a heap by deadline) and `WarmedIndex` (one value per
  * key, replaced atomically) — C4: they look alike on purpose, and differ in
  * that this one holds many members under a key and can find a member's keys.
  *
@@ -21,7 +21,7 @@
 /** The answer for a key nothing sits under — shared, never mutated. */
 const NONE: ReadonlySet<never> = new Set<never>();
 
-export class KeptIndex<M> {
+export class TrackedIndex<M> {
   /** key → the members under it. A bucket is deleted when it empties. */
   #byKey = new Map<string, Set<M>>();
   /** member → the keys it sits under (never empty: a keyless member is not held). */
@@ -99,7 +99,7 @@ export class KeptIndex<M> {
    * sees the old index whole.
    */
   public replaceWith(entries: Iterable<readonly [M, readonly string[]]>): void {
-    const next = new KeptIndex<M>();
+    const next = new TrackedIndex<M>();
     for (const [member, keys] of entries) next.set(member, keys);
     this.#byKey = next.#byKey;
     this.#keysOf = next.#keysOf;

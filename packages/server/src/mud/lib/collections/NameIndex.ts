@@ -11,15 +11,15 @@
  * singular does). This keeps entries under those letters and hands over that
  * bucket. The answer is the rule's own, a tie in the collection's order.
  *
- * Storage only, beside `KeptIndex` and `KeptDeadlines`: the owner says what a
+ * Storage only, beside `TrackedIndex` and `DeadlineQueue`: the owner says what a
  * member answers to, and says it again when that changes.
  */
 
 import { GrammarApi, type NameAnswer, type NameEntry } from '../../api/grammar';
-import { KeptIndex } from './KeptIndex';
+import { TrackedIndex } from './TrackedIndex';
 
 export class NameIndex<T> {
-  #byLetter = new KeptIndex<T>();
+  #byLetter = new TrackedIndex<T>();
   #entryOf = new Map<T, NameEntry<T>>();
   /** Every title in the collection's order: what a miss offers. Replaced at a change, never changed. */
   #titles: readonly string[] = [];

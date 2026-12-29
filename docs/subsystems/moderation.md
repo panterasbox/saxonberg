@@ -342,7 +342,7 @@ private line** (the owner: a DM is reported by its line, `conduct report
 counts as a third party. ⛔ No read ever returns the reporter. The
 **queue** is `report`/`flag` rows in reach with no later act or resolve that
 refers to them; an act taken `--report <#>` answers it. ⭐ What is open is
-KEPT (`moderation.open`, sweep-2): the record's one writer opens an entry
+TRACKED (`moderation.open`, sweep-2): the record's one writer opens an entry
 under every node that covers it and closes it when it is answered, so the
 queue reads a page of open rows and never the reports of years. The log
 inside a seat's reach is one page of the store's, by node. Appeals left the

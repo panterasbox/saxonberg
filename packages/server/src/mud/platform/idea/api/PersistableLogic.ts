@@ -11,7 +11,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { SpeciesApi } from "../../../api/species";
 import { StuffApi } from "../../../api/stuff";
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { PackApi } from "../../../api/pack";
 import { ContainmentApi } from "../../../api/containment";
 import type { Adornment } from "../../../lib/boundary/Adornment";
@@ -1948,11 +1948,11 @@ async function restoreRecordOnce(host: Stuff, record: PersistedRecord): Promise<
       );
     }
   }
-  // ⭐ The restore funnel (kept-collection layer): the record's state went in
+  // ⭐ The restore funnel (tracked-collection layer): the record's state went in
   // through the applier, which bypasses every setter, so the host reports
   // itself to the layer whole, once it stands — as itself, because a nested
   // restore runs here under its enclosing record's principal.
-  ExecutionContextApi.run(host, host, "keptReport", undefined, () => KeptApi.touch(host));
+  ExecutionContextApi.run(host, host, "trackedReport", undefined, () => TrackedApi.touch(host));
 }
 
 /**

@@ -28,7 +28,7 @@ import { CraftingApi } from '../../../api/crafting';
 import { MixinApi } from '../../../api/mixin';
 import type { NameAnswer } from '../../../api/grammar';
 import { NameIndex } from '../../../lib/collections/NameIndex';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -37,7 +37,7 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 const RecipeCatalogueBase = Idea;
 
 const CATALOGUE_PATH = '/platform/idea/catalogue/RecipeCatalogue';
-/** The kept recipe indexes — this catalogue's own reads and writes. */
+/** The tracked recipe indexes — this catalogue's own reads and writes. */
 const CatalogueOnly = SecurityPolicies.FromModule(CATALOGUE_PATH);
 
 /** What a recipe asks for, by the capability of the tools it is worked with (and `''`: every one). */
@@ -70,11 +70,11 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
   /**
    * ⭐ **The recipes by the tool they are worked with** (sweep-2 K11) —
-   * recipe ids by capability (`millstone`, `riving`, `cutting`). Kept by
+   * recipe ids by capability (`millstone`, `riving`, `cutting`). Kept current by
    * this catalogue's load, which every recipe written, installed or deleted
    * runs again ({@link forget}).
    */
-  static readonly BY_CAPABILITY: KeptDeclaration<string> = {
+  static readonly BY_CAPABILITY: TrackedDeclaration<string> = {
     name: 'recipes.byCapability',
     storage: 'index',
     feed: { kind: 'written' },
@@ -89,7 +89,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   };
 
   /** ⭐ **…and by what they take** — recipe ids by the category of each input. */
-  static readonly BY_INPUT: KeptDeclaration<string> = {
+  static readonly BY_INPUT: TrackedDeclaration<string> = {
     name: 'recipes.byInput',
     storage: 'index',
     feed: { kind: 'written' },
@@ -202,13 +202,13 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   /** The recipes worked with a tool of `capability`, in the catalogue's order. */
   public recipesWorkedWith(capability: string): Recipe[] {
     this.ensureCache();
-    return this.inOrder(KeptApi.members(RecipeCatalogue.BY_CAPABILITY, capability));
+    return this.inOrder(TrackedApi.members(RecipeCatalogue.BY_CAPABILITY, capability));
   }
 
   /** The recipes that take a thing of any of `categories`, in the catalogue's order. */
   public recipesTaking(categories: readonly string[]): Recipe[] {
     this.ensureCache();
-    return this.inOrder(new Set(categories.flatMap((c) => [...KeptApi.members(RecipeCatalogue.BY_INPUT, c)])));
+    return this.inOrder(new Set(categories.flatMap((c) => [...TrackedApi.members(RecipeCatalogue.BY_INPUT, c)])));
   }
 
   /** The recipes of one trade, in the catalogue's order: what a room of that trade is asked to answer. */
@@ -418,16 +418,16 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
   /** Both indexes follow the load: every recipe it holds, and none it dropped. */
   private keepIndexes(recipes: readonly Recipe[]): void {
-    for (const id of [...KeptApi.members(RecipeCatalogue.BY_CAPABILITY)]) {
+    for (const id of [...TrackedApi.members(RecipeCatalogue.BY_CAPABILITY)]) {
       if (this.cache!.has(id)) continue;
-      KeptApi.drop(RecipeCatalogue.BY_CAPABILITY, id);
-      KeptApi.drop(RecipeCatalogue.BY_INPUT, id);
+      TrackedApi.drop(RecipeCatalogue.BY_CAPABILITY, id);
+      TrackedApi.drop(RecipeCatalogue.BY_INPUT, id);
     }
     for (const recipe of recipes) {
       const id = recipe.getRecipeId();
       if (!id) continue;
-      KeptApi.set(RecipeCatalogue.BY_CAPABILITY, id, toolKeys(recipe));
-      KeptApi.set(RecipeCatalogue.BY_INPUT, id, inputKeys(recipe));
+      TrackedApi.set(RecipeCatalogue.BY_CAPABILITY, id, toolKeys(recipe));
+      TrackedApi.set(RecipeCatalogue.BY_INPUT, id, inputKeys(recipe));
     }
   }
 

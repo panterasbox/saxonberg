@@ -87,7 +87,7 @@ sign-out wage settle). Fixed in sweep-2.
 
 | concept | already doing it | reuse / generalize |
 |---|---|---|
-| who is online | `PlayerLogic.avatarsByPlayerId` filtered on `isConnected()`; `PresenceLogic.online`; `ConnectionLogic`'s socket map; `Avatar.isConnected` (+ parked) | **generalize** one kept set inside the existing presence/player logic — no new Api, no new collection |
+| who is online | `PlayerLogic.avatarsByPlayerId` filtered on `isConnected()`; `PresenceLogic.online`; `ConnectionLogic`'s socket map; `Avatar.isConnected` (+ parked) | **generalize** one tracked set inside the existing presence/player logic — no new Api, no new collection |
 | session events | `PlayerLoggedIn` / `Reconnected` / `Disconnected` / `LoggedOut` and their six listeners | **reuse**; add the second-connection edge to the same vocabulary |
 | a roster kept by events | `EmploymentLogic.employeesOf` + `noteEmployments` | **reuse** the shape; make it remove stale entries |
 | the session's life | `HasInteractive` (connection state, `onLinkdead?`, `canEvict`) | **generalize** — the Avatar session half moves here |

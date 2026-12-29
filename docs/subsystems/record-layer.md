@@ -370,8 +370,8 @@ Two traps, both recorded before they were hit:
    ⚠ **What is held in memory goes with the rows it mirrors**, before the
    titles are granted again: the balances (`BankingApi.rewarm`), the
    titles and leases (`ParcelApi.rebuildCoverageIndex`), who owns which
-   movable (`ChattelApi.rebuildIndex`), and the kept relations' unloaded
-   members (`KeptApi.recordsTaken`). A mirror the wipe does not tell
+   movable (`ChattelApi.rebuildIndex`), and the tracked relations' unloaded
+   members (`TrackedApi.recordsTaken`). A mirror the wipe does not tell
    answers with last night's world until a restart.
 
 2. **`WIZARD_PLAYER_IDS` names CHARACTERS**, and the wipe takes the

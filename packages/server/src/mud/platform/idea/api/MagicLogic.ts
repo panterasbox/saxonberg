@@ -46,7 +46,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { Template } from '../../../lib/stuff/Template';
 import { Seeded } from '../../../lib/Seeded';
 import { MixinApi } from '../../../api/mixin';
@@ -313,13 +313,13 @@ export class MagicLogic extends ApiLogic {
   /**
    * ⭐ **The identifiable kinds** (sweep-2 Q10) — every row whose effective
    * `data` carries an `identifiedName`, by path, with that name: the pool a
-   * cursed identify borrows its lie from. Kept from the rows, not walked
+   * cursed identify borrows its lie from. Tracked from the rows, not walked
    * from the world: any row written or deleted anywhere marks it cold
    * (`under: ['/']` — an identifiable kind may sit under any root), and its
    * next read reads the rows again. One value, sorted by path, so a seed
    * names the same kind on every boot.
    */
-  static readonly DECOY_KINDS: KeptDeclaration<never, readonly DecoyKind[]> = {
+  static readonly DECOY_KINDS: TrackedDeclaration<never, readonly DecoyKind[]> = {
     name: 'magic.decoyKinds',
     storage: 'values',
     feed: { kind: 'rows', under: ['/'] },
@@ -2005,11 +2005,11 @@ async function execMisidentify(ctx: EffectContext, target: Stuff | undefined): P
  * ⭐ **Seeded by the item, never drawn** (`docs/uncertainty.md`): the
  * kind is picked by the signature's hash, so the same item twice names
  * the same decoy — the lie is a fact about the thing, not a roll at the
- * act. Read from the kept identifiable kinds ({@link MagicLogic.DECOY_KINDS}),
+ * act. Read from the tracked identifiable kinds ({@link MagicLogic.DECOY_KINDS}),
  * one keyed value: no walk of the world's items (sweep-2 Q10).
  */
 async function decoyNameFor(signature: string): Promise<string> {
-  const kinds = (await KeptApi.settled(MagicLogic.DECOY_KINDS, '')) ?? [];
+  const kinds = (await TrackedApi.settled(MagicLogic.DECOY_KINDS, '')) ?? [];
   const n = kinds.length;
   if (n === 0) return 'something entirely harmless';
   let at = Seeded.ofString(signature) % n;

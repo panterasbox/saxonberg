@@ -18,7 +18,7 @@
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { DocumentApi } from '../../../api/document';
-import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { ParcelApi } from '../../../api/parcel';
 import { SubscriptionApi } from '../../../api/subscription';
 import { EventApi } from '../../../api/event';
@@ -109,13 +109,13 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
 
   /**
    * ⭐ **Every subject, under whose home it lies in** (sweep-2 K18):
-   * {@link NO_HOME}, a home's path, and {@link EVERY_SUBJECT}. Kept by the
+   * {@link NO_HOME}, a home's path, and {@link EVERY_SUBJECT}. Kept current by the
    * subject documents alone — filed, changed, struck, installed or wiped —
    * because a home a path lies in is the path's own fact. Who may READ one is
    * not here and never was: who asks for them ({@link listedAt}) asks the read
    * rule of each.
    */
-  static readonly BY_HOME: KeptDeclaration<unknown, readonly ListedSubject[]> = {
+  static readonly BY_HOME: TrackedDeclaration<unknown, readonly ListedSubject[]> = {
     name: 'subject.byHome',
     storage: 'values',
     feed: { kind: 'rows', under: [], kinds: ['subject'] },
@@ -145,7 +145,7 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
   public async listedAt(place: string): Promise<readonly ListedSubject[]> {
-    return (await KeptApi.settled(SubjectCatalogue.BY_HOME, place)) ?? [];
+    return (await TrackedApi.settled(SubjectCatalogue.BY_HOME, place)) ?? [];
   }
 
   /**

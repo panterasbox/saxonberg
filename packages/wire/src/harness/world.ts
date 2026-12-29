@@ -429,10 +429,10 @@ export async function advanceWallClock(
   return { before: body.before, after: body.after };
 }
 
-/** One keeper of the kept layer, recounted against its source (`KeptApi.audit`). */
-export interface KeeperRecount {
+/** One tracker of the tracked layer, recounted against its source (`TrackedApi.audit`). */
+export interface TrackerRecount {
   name: string;
-  kept: number;
+  tracked: number;
   recounted: number;
   missing: string[];
   extra: number;
@@ -440,20 +440,20 @@ export interface KeeperRecount {
 }
 
 /**
- * ⭐ Recount the keepers of the kept layer called `names`, and count what a
+ * ⭐ Recount the trackers of the tracked layer called `names`, and count what a
  * leak would show in (`POST /auth/test-recount`, sweep-2 PG4). A read:
- * nothing is mended. ⚠ `extra` is not a fault by itself in a keeper of a
+ * nothing is mended. ⚠ `extra` is not a fault by itself in a tracker of a
  * RELATION: it holds what a dormant body's record still says (sweep-2 D97).
  */
 export async function recount(names: readonly string[]): Promise<{
-  keepers: KeeperRecount[];
+  trackers: TrackerRecount[];
   /** Asked for, and read by nobody since the boot: they keep nothing yet. */
   unread: string[];
   standing: { schedules: number; feeds: number; subscriptions: number; objects: number };
 }> {
-  const res = await postTestRoute('/auth/test-recount', { keepers: names });
-  const body = (await res.json()) as { keepers?: KeeperRecount[]; standing?: Record<string, number>; error?: string };
-  if (!res.ok || !Array.isArray(body.keepers) || body.standing === undefined) {
+  const res = await postTestRoute('/auth/test-recount', { trackers: names });
+  const body = (await res.json()) as { trackers?: TrackerRecount[]; standing?: Record<string, number>; error?: string };
+  if (!res.ok || !Array.isArray(body.trackers) || body.standing === undefined) {
     throw new Error(`recount() failed (${res.status}): ${body.error ?? JSON.stringify(body).slice(0, 400)}`);
   }
   return body as Awaited<ReturnType<typeof recount>>;

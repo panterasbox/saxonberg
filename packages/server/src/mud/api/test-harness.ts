@@ -159,11 +159,11 @@ export class TestHarnessApi {
   }
 
   /**
-   * Recount the keepers named against their sources, and count
+   * Recount the trackers named against their sources, and count
    * what a leak would show in (sweep-2 PG4): the soak's end-of-week read.
-   * ⭐ It audits, so it changes nothing: a keeper found wrong stays wrong.
+   * ⭐ It audits, so it changes nothing: a tracker found wrong stays wrong.
    */
-  @TestOnly('In a test world, recount the keepers with the wire harness’s recount.')
+  @TestOnly('In a test world, recount the trackers with the wire harness’s recount.')
   public static recount(names: readonly string[]): Promise<RecountReport> {
     return logic().recount(names);
   }

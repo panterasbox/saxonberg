@@ -15,8 +15,8 @@
  * singletons and about 107 module-level mutable bindings anyway.
  *
  * The owner of state is the object whose state it is: a registry Idea (the
- * `AccessRegistry` shape), the record class, the host, or a kept collection
- * on `KeptApi` (whose storage lives on `KeptRegistry` for exactly this
+ * `AccessRegistry` shape), the record class, the host, or a tracked collection
+ * on `TrackedApi` (whose storage lives on `TrackedRegistry` for exactly this
  * reason). Name the event that keeps it current.
  *
  * ## What counts
@@ -38,7 +38,7 @@
  * class in the file. (A module binding counts too, so moving a static out of
  * the class to the module is not a way past.)
  *
- * `static readonly` declarations of data (a `KeptDeclaration`, a policy, a
+ * `static readonly` declarations of data (a `TrackedDeclaration`, a policy, a
  * vocabulary) pass.
  *
  * ## The ratchet
@@ -340,7 +340,7 @@ function main(): void {
     console.error(
       `\ncheck-logic-state: state grew on a logic singleton or an Api. A logic singleton is rebuilt on every ` +
         `hot reload and an Api never is: the owner of state is the object whose state it is — a registry Idea, ` +
-        `the record class, the host, or a kept collection (KeptApi). Name the event that keeps it current:`,
+        `the record class, the host, or a tracked collection (TrackedApi). Name the event that keeps it current:`,
     );
     for (const o of over) {
       console.error(`  ✗ ${o.file}: ${o.count} (allowed ${o.allowed})`);

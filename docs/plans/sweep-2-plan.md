@@ -1,7 +1,7 @@
 # Sweep 2 — the foundation — implementation plan
 
 Executes [sweep-2-requirements](../requirements/sweep-2-requirements.md). **Kind:** refactor/sweep. **Lead end:**
-kernel. It builds the kept-collection layer and moves every hot scan onto it, gives "who is online" one answer, splits
+kernel. It builds the tracked-collection layer and moves every hot scan onto it, gives "who is online" one answer, splits
 the player body's session into the socket (`HasInteractive`) and the played body (`PlayerMixin`), makes teardown chain,
 moves seven `@internal` classes' statics home, fixes the bugs on this ground, and lands ten guards at today's
 baselines. It is sweep-2 of four ([platform-shape-slate](../slates/tech-debt/platform-shape-slate.md) § 3); nothing
@@ -130,16 +130,16 @@ new file and every schema doc but `users.yaml` are untouched by all three.**
 
 | # | thing | category · home | ledger |
 |---|---|---|---|
-| N1 | `KeptIndex<M>` — key → set of members, with the reverse map | value class · `lib/collections/KeptIndex.ts` | genuinely new. Searched: `WarmedIndex` (key → one value, no reverse map), `PathTrie`, the MQL dependency index, `ParcelRegistry`'s hand maps, `employeeRosters` (the shape it generalizes; ledger row *a roster kept by events*) |
-| N2 | `KeptDeadlines<M>` — a heap by deadline with removal | value class · `lib/collections/KeptDeadlines.ts` | genuinely new. Searched: `WorldClockRegistry` (min over a map, `:917,988`), `SchedulerRegistry`, `CardRegistry`, `ReactionRegistry`: no heap exists |
-| N3 | `KeptApi` → `KeptLogic` → `KeptRegistry` | Api · logic singleton (`/platform/idea/api/kept`) · registry Idea (`platform/idea/registry/KeptRegistry.ts`) | genuinely new (the requirements name it so). Shape copied from `AccessApi` → `AccessLogic` → `AccessRegistry`; P19 holds: state must outlive a logic reload |
-| N4 | `KeptDeclaration` | a type exported by `api/kept.ts`; each instance a `static readonly` on the class that answers the read | genuinely new. Precedent for a declared static the framework reads: `static fieldMeta`, `static cleanupOnDestruct`, `static subscribableFields` |
+| N1 | `TrackedIndex<M>` — key → set of members, with the reverse map | value class · `lib/collections/TrackedIndex.ts` | genuinely new. Searched: `WarmedIndex` (key → one value, no reverse map), `PathTrie`, the MQL dependency index, `ParcelRegistry`'s hand maps, `employeeRosters` (the shape it generalizes; ledger row *a roster kept by events*) |
+| N2 | `DeadlineQueue<M>` — a heap by deadline with removal | value class · `lib/collections/DeadlineQueue.ts` | genuinely new. Searched: `WorldClockRegistry` (min over a map, `:917,988`), `SchedulerRegistry`, `CardRegistry`, `ReactionRegistry`: no heap exists |
+| N3 | `TrackedApi` → `TrackedLogic` → `TrackedRegistry` | Api · logic singleton (`/platform/idea/api/tracked`) · registry Idea (`platform/idea/registry/TrackedRegistry.ts`) | genuinely new (the requirements name it so). Shape copied from `AccessApi` → `AccessLogic` → `AccessRegistry`; P19 holds: state must outlive a logic reload |
+| N4 | `TrackedDeclaration` | a type exported by `api/tracked.ts`; each instance a `static readonly` on the class that answers the read | genuinely new. Precedent for a declared static the framework reads: `static fieldMeta`, `static cleanupOnDestruct`, `static subscribableFields` |
 | N5 | `PlayerMixin` | mixin · `lib/connection/Player.ts`, `Mixins.Player` | ledger row *the session's life*, as the owner split it (12-24) |
 | ~~N6~~ | ~~`Events.PlayerConnectionJoined`~~ — struck by the owner (PG3) | — | — |
 | N7 | protocol defaults: `Exitable.canEnter` / `onEntered` / `onExited`, `Mobile.onTraversed`, `Stuff.canDestruct` terminal | `@hook` methods on existing hosts | reuse: the `canExit` / `beforeTraverse` / `onDestruct` recipe. Each has 2+ implementers |
 | N8 | gates: `lint:set-scans` (G1+G2), `lint:logic-state` (G8), `lint:host-branches` (G4), `lint:kernel-content` (G5), `lint:hook-chains` (G7), `lint:payload-folds` (G9), `lint:ceiling-rises` (G10) | `packages/server/scripts/` | new scripts where no gate reads the shape; G3 and G6 extend `check-mixin-clusters` and `check-lib-statics` |
 
-Nothing else is new: no document kind, no collection, no new Api beside `KeptApi`, no new module category.
+Nothing else is new: no document kind, no collection, no new Api beside `TrackedApi`, no new module category.
 `WarmedIndex` is **reused** as the layer's third storage shape.
 
 ## The surface, by kind
@@ -148,24 +148,24 @@ Nothing else is new: no document kind, no collection, no new Api beside `KeptApi
 
 **Three storage shapes, three feeds, one registry.**
 
-- **Storage** (value classes, no world knowledge): `KeptIndex` (a set is an index with one key; a count is a
-  bucket's size), `KeptDeadlines`, `WarmedIndex` (key → value, unchanged).
-- **Feed** — how a keeper hears a change:
+- **Storage** (value classes, no world knowledge): `TrackedIndex` (a set is an index with one key; a count is a
+  bucket's size), `DeadlineQueue`, `WarmedIndex` (key → value, unchanged).
+- **Feed** — how a tracker hears a change:
   - `derived` — members are live `Stuff`. The declaration names `from` (a mixin name), a synchronous `keysOf(member)`
     that reads only the member's own state, and `reads` (the `Mixin.field` names that rule reads). The layer
     re-evaluates one member when it is told that member changed.
-  - `written` — the act that changes the relation writes the entry (`KeptApi.set` / `drop`). For registries that own
+  - `written` — the act that changes the relation writes the entry (`TrackedApi.set` / `drop`). For registries that own
     non-`Stuff` entries and for relations between identities.
-  - `rows` — the keeper is derived from content. The declaration names path prefixes; a template row or document
-    written or deleted under one marks the keeper stale and its next read rebuilds.
+  - `rows` — the tracker is derived from content. The declaration names path prefixes; a template row or document
+    written or deleted under one marks the tracker stale and its next read rebuilds.
 - **Lifetime** — `live` (a member that unregisters leaves) or `relation` (members are `getIdentityPath()` strings; an
   unregister of a body whose record stands is **not** a change).
 - Every declaration also carries `rebuild()` (the one sanctioned full walk: first read, registry reload, audit) and
   `readers` / `writers` (call-security policies).
 
 ```ts
-// api/kept.ts — call shapes only
-export interface KeptDeclaration<M = unknown, V = unknown> {
+// api/tracked.ts — call shapes only
+export interface TrackedDeclaration<M = unknown, V = unknown> {
   readonly name: string;                         // 'player.online'
   readonly storage: 'index' | 'deadlines' | 'values';
   readonly feed:
@@ -174,15 +174,15 @@ export interface KeptDeclaration<M = unknown, V = unknown> {
     | { kind: 'written' }
     | { kind: 'rows'; under: readonly string[] };
   readonly lifetime: 'live' | 'relation';
-  rebuild(): KeptEntries<M, V> | Promise<KeptEntries<M, V>>;
+  rebuild(): TrackedEntries<M, V> | Promise<TrackedEntries<M, V>>;
   readonly readers: SecurityPolicy;
   readonly writers?: SecurityPolicy;
 }
 ```
 
-| `KeptApi` static | gate | P34 · P35 · P36 |
+| `TrackedApi` static | gate | P34 · P35 · P36 |
 |---|---|---|
-| `members(decl, key?)`, `countOf(decl, key?)`, `has(decl, key, member)` | `decl.readers`, checked in `KeptLogic` against the calling frame and counted per reader like `#recordRead` | the keeper's owner is the class that declares it · its feed · one bucket read |
+| `members(decl, key?)`, `countOf(decl, key?)`, `has(decl, key, member)` | `decl.readers`, checked in `TrackedLogic` against the calling frame and counted per reader like `#recordRead` | the tracker's owner is the class that declares it · its feed · one bucket read |
 | `value(decl, key)`; `earliest(decl)`, `due(decl, nowS)` | `decl.readers` | same |
 | `set(decl, member, keys \| atS \| value)`, `drop(decl, member)` | `decl.writers` | writes |
 | `touch(member)` | the member itself, `StuffApi`, `PersistableLogic`, `TemplateLogic` (participant contract: `FromMixin` with `where: caller === member`, `AnyOf` the three modules) | — |
@@ -197,7 +197,7 @@ it enters `check-object-verbs`' per-method exemptions with that reason (W11).
 
 | change | funnel | call |
 |---|---|---|
-| created | the tail of all five create paths in `api/stuff.ts`, after `onCreate` | `KeptApi.touch(obj)` |
+| created | the tail of all five create paths in `api/stuff.ts`, after `onCreate` | `TrackedApi.touch(obj)` |
 | restored | `PersistableLogic` after `onRestored` (`:1875`); `TemplateApi.restoreFromTemplate` | `touch` (the hydrator bypasses setters) |
 | destroyed / unloaded | `StuffApi.unregister` (`:1766`) | `forget(obj, dormant)` |
 | moved | `ContainableMixin.setContainer` | `touch(this)` |
@@ -205,12 +205,12 @@ it enters `check-object-verbs`' per-method exemptions with that reason (W11).
 | a relation changed | the act | `set` / `drop` |
 | content changed | document save / delete, beside `DocumentCatalogue.forget`; template save / move / delete | `rowWritten(path)` |
 
-### Kept answers (every HOT site, and the WARM ones a shared keeper answers)
+### Tracked answers (every HOT site, and the WARM ones a shared tracker answers)
 
-K-rows are keepers; I-rows are indexes; Q-rows are a narrower query with no keeper. "Census" numbers are the row's
+K-rows are trackers; I-rows are indexes; Q-rows are a narrower query with no tracker. "Census" numbers are the row's
 line in the scan census.
 
-| # | keeper | storage · feed · lifetime | declared on | kept by | replaces (site) | wave |
+| # | tracker | storage · feed · lifetime | declared on | kept current by | replaces (site) | wave |
 |---|---|---|---|---|---|---|
 | K1 | `player.body` — player id, user id → the body of record | index · written · live | `PlayerLogic` | `registerAvatar` / `unregisterAvatar` (create, die, reembody, destruct) | `avatarsByPlayerId`, `avatarsByUserId` | W7 |
 | K2 | `player.online` — keys `''` and `name:<lower>` | index · derived from `Player` · live; reads `HasInteractiveMixin.interactives`, `PlayerMixin.parked`, `NamedMixin.name` | `PlayerLogic` | connect · last drop · reconnect · sign-out · park / unpark · a vessel's connect or drop (it touches its parked body) · the slot swap | `connectedAvatars` (HOT `:592`) and its 15 callers; `online()`'s 6; `Bonded.ts:751`; `activeMemberCount`'s first half | W7 |
@@ -306,7 +306,7 @@ Mobile: `autoLookOnArrival`, `autoIntroduceOnArrival` and the `movement.arrivalC
 `businessCache*`, `businessBy*`, `employeeRosters`, `rostersFilled`, `fillRosters`;
 `BusinessMixin.getOperatingRevision`; `PerceptionLogic`'s modality caches and `_resetModalityCacheForTest`;
 `StandingApi.#staged` and the body of `StandingApi.rollOf` (it forwards); the seven classes' statics; seven
-`RegistryWideReaders` pairs (attendant, banking, employment ×3, press, magic) with one added (`/platform/idea/api/kept`,
+`RegistryWideReaders` pairs (attendant, banking, employment ×3, press, magic) with one added (`/platform/idea/api/tracked`,
 `rebuild`); `MIXIN_CLUSTERS_CEILING` (replaced by the per-class baseline); `MagicApi.decoyNameFor`,
 `EmploymentApi.organizationLabel`, `CombatApi.moraleBand`, `MaterialApi.servingKgOf` / `servingsOf`,
 `PartyApi.activePartyOf`; `Login`'s message handlers; the local sign-out helpers in the sleep and hiring drives.
@@ -318,7 +318,7 @@ None. No view, verb, option or line is added. `movement.arrivalCommand`, `world.
 
 ### Names
 
-`Kept*` collides with nothing in `api/` or `lib/` (the existing words are `fileKept` / `listKept` / `findKept` on
+`Tracked*` collides with nothing in `api/` or `lib/` (the existing words are `fileKept` / `listKept` / `findKept` on
 `DocumentApi`, which mean *a document a kind's keeper files*; the layer's doc states the difference in its first
 paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already mean the played character.
 `Mixins.Player` is free.
@@ -339,48 +339,48 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 ## Convergence and divergence
 
 - **C1.** The layer sits beside the registry's own indexes (the type axis), `WarmedIndex`, `DocumentCatalogue.forget`
-  and about ten hand-wired keepers. It reuses the first three and absorbs the hand-wired ones on this ground.
+  and about ten hand-wired trackers. It reuses the first three and absorbs the hand-wired ones on this ground.
 - **C2 — survivors, each with its retirement.** Six other `WarmedIndex` statics on record classes
   (`SupplyAggregate`, the standings, `AppSettings`, `WorldClockState`): sweep-5 with #286. `AddressRegistry`,
-  `ChattelRegistry`, `LocationGraphRegistry`, the MQL subscription index, `Warren` members: sound keepers, enrolled
+  `ChattelRegistry`, `LocationGraphRegistry`, the MQL subscription index, `Warren` members: sound trackers, enrolled
   for audit only when sweep-5 touches them. `ChannelCatalogue`'s audience set: build/forums. The 63 WARM rows not
   listed above: sweep-5, each on the allowlist. `Events.StuffCreated`: left emitting; delete in sweep-5 if still
   unread. `Chattel.keepTitleThroughDestruct`: stays (D6); `containment.ts`'s own hook probe: counted by G7, sweep-5.
   **`MqlSubscriptionApi` is not touched** and is not a second layer: it re-resolves queries, it keeps no answer.
-- **C2 — the family.** One declaration type, not a keeper class per subsystem. `KeptApi` is one Api for all of them.
+- **C2 — the family.** One declaration type, not a tracker class per subsystem. `TrackedApi` is one Api for all of them.
 - **C3.** `touch` and `forget` are generic words; they are the layer's only two world-facing verbs and their
   docstrings say *re-evaluate this member* and *this member unregistered*.
-- **C4.** `KeptIndex` and `WarmedIndex` will look like siblings. Intended: one holds members under keys with a
+- **C4.** `TrackedIndex` and `WarmedIndex` will look like siblings. Intended: one holds members under keys with a
   reverse map, the other one value per key with an atomic replace.
-- **C5.** Row-side answers use a database index, not a keeper, wherever one index serves (I1–I7): the database
+- **C5.** Row-side answers use a database index, not a tracker, wherever one index serves (I1–I7): the database
   already keeps it.
-- **C6.** For the Api pass: `PlayerApi` now fronts three keepers; `StandingApi.rollOf`'s move leaves the Api thin.
+- **C6.** For the Api pass: `PlayerApi` now fronts three trackers; `StandingApi.rollOf`'s move leaves the Api thin.
 
 ## Plan-level decisions
 
 - **D1 — The layer is an Api, a logic singleton and a registry Idea, with value classes in `lib/collections/`.**
-  Weighed: opening `StuffApi`'s indexes to declared keepers (refused by the ruling at `api/stuff.ts:294`, and it
+  Weighed: opening `StuffApi`'s indexes to declared trackers (refused by the ruling at `api/stuff.ts:294`, and it
   would put feature rules in a bootstrap Api); state on each logic (lost at reload); state on each record class
   (what `@internal` statics grew from). The registry Idea is the doctrine's own answer (`WarmedIndex` header).
-- **D2 — Call security.** A read presents its declaration; `KeptLogic` checks the caller against `decl.readers`
+- **D2 — Call security.** A read presents its declaration; `TrackedLogic` checks the caller against `decl.readers`
   and counts the read per reader. `lint:gates` resolves every `(template, method)` pair in a declaration, as it does
   for `RegistryWideReaders`. A `rebuild` is the only code that may walk a whole source, under one new
   `RegistryWideReaders` pair.
-- **D3 — Hot reload.** All keeper storage is held by `KeptRegistry` under the declaration's name. A reloaded logic
-  finds its keeper intact and presents its fresh declaration, which replaces the stale one (rule closures included).
-  A reloaded `KeptRegistry` starts empty and each keeper rebuilds on its next read. Enrollment is lazy, on first read
+- **D3 — Hot reload.** All tracker storage is held by `TrackedRegistry` under the declaration's name. A reloaded logic
+  finds its tracker intact and presents its fresh declaration, which replaces the stale one (rule closures included).
+  A reloaded `TrackedRegistry` starts empty and each tracker rebuilds on its next read. Enrollment is lazy, on first read
   (P7): no boot entry.
 - **D4 — Every change reaches it, synchronously.** The layer is called directly, never through `EventApi` (which
   delivers on a microtask and would leave a stale read in the same turn). Membership is evaluated at the create
   tail, not at `register` (fields are still defaults there), and again after a restore.
 - **D5 — The setter rule is a gate, not a convention.** `lint:set-scans` reads every `derived` declaration's
   `reads`, finds the class that declares each named field, and fails unless every method in that class that assigns
-  or mutates it also calls `KeptApi.touch(this)`. A setter that does not fire fails at commit.
-- **D6 — Eviction is not death.** A `live` keeper holds loaded objects, and an unloaded one has left the loaded
-  world, which is what such a keeper means. A `relation` keeper holds identities and ignores an unregister whose
+  or mutates it also calls `TrackedApi.touch(this)`. A setter that does not fire fails at commit.
+- **D6 — Eviction is not death.** A `live` tracker holds loaded objects, and an unloaded one has left the loaded
+  world, which is what such a tracker means. A `relation` tracker holds identities and ignores an unregister whose
   body is **dormant**: persistable with a record that stands. That predicate is hoisted from
   `Container.ts:917–918` onto `PersistableMixin` as one method both call. No destruct marker is added.
-- **D7 — Rules read the member only.** `keysOf` is synchronous, reads own state (or another keeper), and is
+- **D7 — Rules read the member only.** `keysOf` is synchronous, reads own state (or another tracker), and is
   evaluated under `SecurityApi.projectAcross`, as the residency walk is, so a wire body in a circle still counts.
 - **D8 — `PlayerMixin` lives at `lib/connection/Player.ts`** and composes outermost on `AvatarBase`
   (`PlayerMixin(WardrobeMixin(…))`): it overrides `isConnected`, `canEvict`, `hasLiveSession`, `executeCommand`,
@@ -390,7 +390,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D10 — Teardown.** `#destructCore` calls `object.canDestruct()` and `object.onDestruct()` directly (a `@hook`
   terminal `canDestruct` joins `Stuff`). `Avatar`, `Employed` and `Behaved` chain with `super.onDestruct()`.
   `lint:hook-chains` (G7) holds `onDestruct` at zero un-chained and pins the other witness hooks at census.
-- **D11 — Presence order.** The split (W6) lands before the keepers (W7), so K2 and K3 are declared once, over
+- **D11 — Presence order.** The split (W6) lands before the trackers (W7), so K2 and K3 are declared once, over
   `Mixins.Player`.
 - **D12 — Mobile's hooks.** `canEnter` (answers ok), `onEntered`, `onExited` (no-ops) become `@hook` defaults on
   `ExitableMixin` beside `canExit`; `onTraversed` on `MobileMixin`. W6b first censuses every exit destination; if
@@ -443,27 +443,27 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   three tiers is a gated static plus two proxied dispatches, and with nothing declared it cost **+10.7 µs per
   `ContainmentApi.move` (+12 %), +30.7 µs per sync create-and-destroy (+37 %), +22.9 µs per async one (+13.5 %)**
   (interleaved in one process, *Drive record § W1 cost*). Whether a class's members feed anything is a pure function
-  of the class and of which declarations are enrolled, so `KeptRegistry` memoizes it ON the class (`KeptMark`, a
+  of the class and of which declarations are enrolled, so `TrackedRegistry` memoizes it ON the class (`TrackedMark`, a
   symbol-keyed own property, as `MixinApi` memoizes composition) and the hot call sites read it before any gate:
   one property read for a class nothing draws from. Validity is by epoch, never by search — the registry flips its
   draw epoch when a derived declaration enrolls and both when it is destructed; a stale or absent mark sends the
   report the full way, where a fresh one is written. Weighed: a cheaper policy chain alone (a static call is still
   ~3 µs, +4 % on a move and +14 % on create); the answer cached on the logic or the Api (G8); the Api reading the
   registry directly (the tier order).
-- **D21 — `audit(decl)` per keeper; reads tallied per keeper (build W1).** An `audit()` of every keeper would be the
+- **D21 — `audit(decl)` per tracker; reads tallied per tracker (build W1).** An `audit()` of every tracker would be the
   registry enumerating itself (an M2 line in `lint:set-scans`, a rise); the soak names the shipped declarations
-  (W12). `extra` is a count, not a list, for the same reason. The read tally is `calls` + `maxReturned` per keeper,
+  (W12). `extra` is a count, not a list, for the same reason. The read tally is `calls` + `maxReturned` per tracker,
   not per reader: attributing a reader materializes the call stack on every read, and `maxReturned` is the column
   step 11's "no per-row scan" needs.
-- **D22 — names and one added static (build W1).** `KeptLogic`'s report is `report`, not `touch`:
+- **D22 — names and one added static (build W1).** `TrackedLogic`'s report is `report`, not `touch`:
   `Stuff.touch()` is residency's recency mark, which every proxied dispatch calls on its target, so a logic
-  method named `touch` was called with no member on every call into the logic. `KeptApi.ready(decl)` is added
-  (not in the table above): a `rows` keeper over documents rebuilds asynchronously, and P3 (a cold read never
+  method named `touch` was called with no member on every call into the logic. `TrackedApi.ready(decl)` is added
+  (not in the table above): a `rows` tracker over documents rebuilds asynchronously, and P3 (a cold read never
   answers empty) needs a way to settle it before a synchronous read; such a read throws until then. Not
   perceivable. The template write funnel is `DomainHook` (its header: *the real template write chokepoint* —
   the pack installer bypasses `TemplateLogic`), beside `WikiApi.forgetComposers()`.
-- **D23 — `lint:object-verbs` gains per-method exemptions now (build W1).** `KeptApi.touch` and `KeptApi.forget`
-  are subject-first by nature (mandate b, framework lifecycle); the gate went red the moment `KeptApi` existed, so
+- **D23 — `lint:object-verbs` gains per-method exemptions now (build W1).** `TrackedApi.touch` and `TrackedApi.forget`
+  are subject-first by nature (mandate b, framework lifecycle); the gate went red the moment `TrackedApi` existed, so
   W11's per-method mechanism (`EXEMPT_METHODS`, `Api.method` → its mandate) lands here with these two lines only.
   `forget` is not named in the plan; it is the same shape as `touch`. The whole-Api list is untouched.
 - **D24 — G8's census (build W1).** `lint:logic-state` measured **277 sites on 77 files** (75 instance fields on
@@ -471,36 +471,36 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   ≈201 + 107 was a grep of initialized fields; G8 counts a collection or literal only when its file writes into it
   (a vocabulary nobody writes is data), every instance of a class (`new SerialQueue()` is state), and module
   bindings in `api/*.ts` as well as statics (so moving a static to module scope is not a way past).
-  `KeptApi`/`KeptLogic` hold none; one of `api/stuff.ts`'s eight is the kept funnel's wiring slot (D26).
+  `TrackedApi`/`TrackedLogic` hold none; one of `api/stuff.ts`'s eight is the tracked funnel's wiring slot (D26).
 - **D25 — the D5 clause is its own check, with no allowlist (build W1).** `touchMisses` in `check-set-scans`
   reads every `derived` declaration's `reads` (literals `'Class.field'`; a non-literal or a class that declares no
   such field fails), finds the class by name (a mixin's class expression counts), and fails every method, accessor
   or arrow property that assigns, increments, deletes from or calls a mutator on `this.<field>` without
-  `KeptApi.touch(this…)`. Constructors and field initializers are exempt (the create funnel reports the newborn).
-  `KeptLogic.rebuild` does the rebuild's work (works the entries into fresh storage) rather than forwarding
+  `TrackedApi.touch(this…)`. Constructors and field initializers are exempt (the create funnel reports the newborn).
+  `TrackedLogic.rebuild` does the rebuild's work (works the entries into fresh storage) rather than forwarding
   `decl.rebuild()`, which `lint:thin-forwarder` refused. The `RegistryWideReaders` pair
-  `('/platform/idea/api/kept', 'rebuild')` does **not** land in W1: no shipped rebuild walks the registry yet, and
+  `('/platform/idea/api/tracked', 'rebuild')` does **not** land in W1: no shipped rebuild walks the registry yet, and
   `registry-wide-readers.test.ts` holds the list at its high-water mark (13). It lands with the first declaration
   whose rebuild needs it — W3's K5, which retires the attendant pair in the same commit (net zero). The W1
   fixtures rebuild from their own populations.
-- **D26 — `StuffApi` reaches `KeptApi` through a wiring seam, not an import (build W1).** A static
-  `api/stuff` → `api/kept` edge reaches `KeptLogic` → `ApiLogic` → `Idea`, and `api/stuff` loads inside
+- **D26 — `StuffApi` reaches `TrackedApi` through a wiring seam, not an import (build W1).** A static
+  `api/stuff` → `api/tracked` edge reaches `TrackedLogic` → `ApiLogic` → `Idea`, and `api/stuff` loads inside
   `lib/stuff/Stuff`'s own definition: four `mml.*` suites failed at import with *Class extends value undefined*. The
   fix is the registry-class-handoff precedent (`Stuff._registerRecognitionFace`): `BootstrapManager.
   installFrameworkWiring()` (which the vitest setup runs before every suite) calls
-  `StuffApi._registerKeptFunnel(KeptApi)`, first wins; unset means nothing can be kept yet. It is one static field on
+  `StuffApi._registerTrackedFunnel(TrackedApi)`, first wins; unset means nothing can be kept yet. It is one static field on
   `StuffApi`, counted in G8's census. Weighed: `createRequire` at first use (would load a second, unstamped copy
   of the class graph under tsx), and an Api-roster lookup by module id (a scan on every unmarked report). The
   restore funnel reports the host AS ITSELF (`ExecutionContextApi.run(host, host, …)`): a nested restore runs
   under its enclosing record's principal, so a module gate on `PersistableLogic` was the wrong question.
 
 - **D27 — K14 is one written index over EXTENTS, plus the institutions that hold title (build W2).** The plan named
-  `parcel.byHolder` and `parcel.byOwnerKey` and the reverse maps; they are one `index` keeper, `parcel.extents`
+  `parcel.byHolder` and `parcel.byOwnerKey` and the reverse maps; they are one `index` tracker, `parcel.extents`
   (member = an extent; keys `''`, `owner:<key>`, `holder:<lessee>`, `reach:`, `feeder:`, `water:`), because every
   title act rewrites all of an extent's keys at once and the index's reverse map drops it from every bucket in one
-  call — two keepers would be two rebuilds and two writes per act. Members are extents, not `ParcelRecord`s: the
+  call — two trackers would be two rebuilds and two writes per act. Members are extents, not `ParcelRecord`s: the
   coverage trie keeps the live handle and the read resolves it there, so an in-memory grant change reads consistently.
-  The keeper is written after each act's `save` (`transfer` wrote its owner index BEFORE the save; moved). The four
+  The tracker is written after each act's `save` (`transfer` wrote its owner index BEFORE the save; moved). The four
   hand maps, `deindexExtent`'s four walks and the `findAll` walks in `heldUnitOf`/`heldUnitsOf` are gone; the three
   cold-box fallback scans in `ParcelLogic.parcelsOn*` (#383-15) degrade to `[]` like `ownerOf`'s (the registry stands
   at install; `parcelsOnFeeder`/`parcelsOnWaterSource` have no production caller). `citeReach` on an
@@ -510,14 +510,14 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   purge): they read `ParcelApi.extentsOwnedBy(owner)`, one bucket (`Public` — the title register is public record).
   `AccessApi.heldExtents` reads the subject's two `player` keys (identity and self-home, `subjectOwnsAsPlayer`'s two
   stored forms) and calls `ParcelApi.institutionExtentsHeldBy(admits)` (gated to `AccessRegistry`), which asks each
-  INSTITUTION holding title — group, office, organization — once, from a second written keeper,
+  INSTITUTION holding title — group, office, organization — once, from a second written tracker,
   `parcel.institutions` (an owner whose last extent went is dropped when next read). ⚠ **Residual, named, not
   hidden:** the institution half still costs one `admits` per titled institution, not per answer. An institution's
   membership is not a key the subject carries — organization staff and an appointing authority (`entity`, `office`
   with its vacancy rule, `committee`, `owners` cap table, `account`, caretaker) resolve at the act — so a keyed answer
   needs an authority → organization index over organizations that are not loaded. The population that grows with
   players (player-held titles) is off the walk; institutions grow with law, charters and companies. `lint:set-scans`
-  does not see this loop (it iterates a keeper), so it is recorded here for sweep-5, not as an allowlist line (adding
+  does not see this loop (it iterates a tracker), so it is recorded here for sweep-5, not as an allowlist line (adding
   one is a rise). `lint:api-gates`' ceiling fell 1530 → 1529 (the two new statics are gated; the old one was not).
 - **D29 — Q1 is a neighborhood, not a range alone (build W2).** `checkGraph(scope)` (every content-row save, via
   `DomainHook.keepGraph`) reads the row's own nodes (`identity` or `template` equal to the path) and the nodes their
@@ -532,9 +532,9 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   doc's old caution (*a unique index that fails takes the boot down*) is no longer true — `createIndexes` builds each
   index in isolation — and was replaced. I3 also narrows `everCast` to `{ voter, vote: $in }`.
 
-- **D31 — a new `KeptRegistry` retires the marks of the one before it (build W3).** K5's unit test failed only in
+- **D31 — a new `TrackedRegistry` retires the marks of the one before it (build W3).** K5's unit test failed only in
   the full file: `StuffApi.clearAll` drops the registry without `onDestruct`, so its epochs never went stale and a
-  class it had marked quiet (`feeds = false`) skipped every later report — every later registry's derived keeper
+  class it had marked quiet (`feeds = false`) skipped every later report — every later registry's derived tracker
   went unfed by that class. The registry's constructor stales the epochs of the one standing before it (a private
   static holding only the epoch pair, never the registry; `redraw` keeps it on the current draw epoch). Production
   replaces the registry only by destruct, so this is test-world hygiene that also closes a real seam.
@@ -543,9 +543,9 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `within: ['/idea/grid']` is looked up by each run of the written path's segments (keyed, O(segments²), a handful).
   Not new substrate: the same index the `under` lookup uses, one more key shape. The decoy kinds use `under: ['/']`
   (an identifiable kind may sit under any root; writes are rare and the rebuild is one `findWhereDataHas`).
-- **D33 — the grid and drainage keepers hold the ROWS, not the compiled form (build W3).** The compiled grid carries
-  live runtime state (source handles, readings refreshed on the hour tick, mutated in place), which is no keeper's
-  business. So `ROWS` is a `values` keeper whose value is the rows as read; `index()` awaits it and recompiles when
+- **D33 — the grid and drainage trackers hold the ROWS, not the compiled form (build W3).** The compiled grid carries
+  live runtime state (source handles, readings refreshed on the hour tick, mutated in place), which is no tracker's
+  business. So `ROWS` is a `values` tracker whose value is the rows as read; `index()` awaits it and recompiles when
   the value is a new one (identity), while the sync reads keep serving the old compile until the new lands — no dark
   window, unlike `invalidateCache`. A row change is therefore heard at the next ASYNC read (the hour tick's dispatch
   at the latest, any `trace`/`look`/cut sooner). `invalidateCache` (HMR, staging) now recompiles the same kept rows;
@@ -796,12 +796,12 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   fell 958 → 957.
 
 - **D75 — the slot is a fact on the body, and K1 is kept from it (build W7).** The plan had `player.body` *written* by
-  `registerAvatar` / `unregisterAvatar`; a written keeper rebuilds from its source, and the maps being retired WERE the
+  `registerAvatar` / `unregisterAvatar`; a written tracker rebuilds from its source, and the maps being retired WERE the
   source. So the two acts (D9: unchanged — first wins, only the holder gives it up) now set `Avatar.slotHeld` and K1 is
-  *derived* from it: a reload of the logic or of the keepers loses nobody, and D5 holds every writer. An account's bodies
+  *derived* from it: a reload of the logic or of the trackers loses nobody, and D5 holds every writer. An account's bodies
   are one bucket (`u:<account>`), so `avatarsOfUser` no longer answers nobody when the body stood up last leaves first
   (a latent hole of the two maps). `who` lists people in the order they came online: a player who dropped and returned is
-  last, where they kept their place before *(restored: D88)*. `KeptIndex.set` moves only the keys that changed, so a rename keeps a place.
+  last, where they kept their place before *(restored: D88)*. `TrackedIndex.set` moves only the keys that changed, so a rename keeps a place.
 - **D76 — K3 is declared on `ConnectionLogic`, not `PlayerLogic` (build W7).** The fire and residency ticks load beneath the
   avatar's class; importing `PlayerApi` there broke load for `seed-repoint.test.ts` (*VisibleMixin is not a function*).
   Its keys are `here` / `away` (each also with the place's id): `here` is somebody driving a body there, `away` a parked
@@ -811,7 +811,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D77 — a parked body's answer rests on the body worn, and `SandboxLogic` tells it (build W7, risk 8).** It alone knows
   which body is worn: at the crossing, a drop in there, a return and a quit it calls `Avatar.noticePlayerElsewhere`, across
   the boundary. Weighed: an "also re-ask" member on the declaration (new substrate for one consumer).
-- **D78 — `KeptApi.touch` admits a thing still being made (build W7).** The D5 rule put `touch(this)` in setters that
+- **D78 — `TrackedApi.touch` admits a thing still being made (build W7).** The D5 rule put `touch(this)` in setters that
   constructors and factories call on a raw newborn, whom the gate refused (a `Login` could not be built). An unregistered
   subject is admitted and answers nothing; its create reports it.
 - **D79 — K4 is derived from the streams, and holds every one (build W7).** The stream reports its phase and program through
@@ -845,7 +845,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   whether they are in the jury pool: tenure passes with time, so no event could keep it (`LEGIT`, a changed verdict).
   `tellAuthorities` waits for K9 (W9) and `committeeMembersOf` for Q9 (W10), still `sweep-2`. ⚠ **Residual, named:**
   `PlayerApi.findAvatarByName` still ranks every LOADED body by the words of its name — a fuzzy match with ties, which no
-  exact key answers. It iterates a keeper, so `lint:set-scans` no longer sees it (its `sweep-5` line went stale with the
+  exact key answers. It iterates a tracker, so `lint:set-scans` no longer sees it (its `sweep-5` line went stale with the
   map, as D28's did); it is sweep-5's, recorded here. A ship's "is anybody aboard" is not moved: it counts held bodies
   too, who are not online, and reads her own rooms.
 
@@ -865,7 +865,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   them widens the boundary and raises `lint:boundary-roles`' ceiling. Not done; parked.
 - **D88 — `who`'s order is the slot's (build W8).** Before W7 it was the insertion order of the slot map. The body remembers when
   it took its slot (`Avatar.getSlotSince`) and `connectedAvatars` sorts the answer by it, asked from the field, because
-  `who` in a circle asks it too. Weighed: filtering `player.body`'s bucket, which is in that order until the keepers reload,
+  `who` in a circle asks it too. Weighed: filtering `player.body`'s bucket, which is in that order until the trackers reload,
   and costs every body in the world per ask.
 - **D89 — the pick waited for the lobby, the corridor and the lane, and no longer does (build W8, D13b).** The probe
   (*Drive record § W8*) shows the two parts of `admitFor` that are not the player's own place: the INSTITUTION, whose
@@ -902,20 +902,20 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   of five) and five in the light (named, five of five), on the merge point and the same on this branch. Not fixed: what a list of who
   is online says of somebody you know who is standing in the dark is a product decision. Parked for the owner (11).
 
-- **D96 — the accounts are two written keepers with one writer (build W9).** `banking.accounts` (id → balance, currency,
+- **D96 — the accounts are two written trackers with one writer (build W9).** `banking.accounts` (id → balance, currency,
   standing) and `banking.accountsByOwner` (`''`, `o:`, `ob:`) on `BankingLogic`; `AccountBalance` lost its nine statics AND
   its `save` override: every row is saved by one function, `saveAccount`, which keeps both, and the audits recount it. Both
   read `bank_accounts`, as the retired warm did; a posting, its order and the chokepoint are untouched, but for one settled
   await inside the currency's section, so the first posting after a reload finds the row before the floor is read. ⚠ A
   synchronous read of a cold index THROWS (the layer's rule) where it used to answer 0: `CentralBank` stands it up before
-  any content does, and only a reload of the keepers' own registry can chill it, for one read. The conservation report sums
+  any content does, and only a reload of the trackers' own registry can chill it, for one read. The conservation report sums
   every account: every account is its answer.
 - **D97 — a `relation` member sits where its live bodies say, together (build W9, risk 4).** K9 is the layer's first derived
   relation, and the unstamped clones of one row share an identity: one of two guards quitting would have taken the other's
-  entry. `KeptLogic` asks every live body that answers to the identity; it goes with the last of them, unless that body's
+  entry. `TrackedLogic` asks every live body that answers to the identity; it goes with the last of them, unless that body's
   record stands. So a hand who is not loaded keeps their entry while their record does; one with no record leaves when they
   unload, as after a reload today, and the hour pass puts them back when their place does. `holdersByPosition` did not
-  misread: it resolves a body, as before. An audit may count `extra` for such a keeper (W12's soak must not read that as a
+  misread: it resolves a body, as before. An audit may count `extra` for such a tracker (W12's soak must not read that as a
   fault).
 - **D98 — `buysFor` asks the houses that could be the hand's (build W9).** It took every business and was *a kept list
   walked per command*. K8 also keeps `hand:` (whom a roster names) and `headed` (an office, a seat or a committee over it,
@@ -923,7 +923,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   Residual, named: the `headed` houses are asked one by one, as D28's institutions are. A person with several houses now
   reads them own record first, then rostered, then owned; it was the order they had loaded in.
 - **D99 — `employment.organizations`: a name is read by its first letters (build W9).** The plan's row retires
-  `findOrganization`'s `RegistryWideReaders` pair and named no keeper for it. An organization sits under the first one, two
+  `findOrganization`'s `RegistryWideReaders` pair and named no tracker for it. An organization sits under the first one, two
   and three letters of each word it answers to (and of their plurals) and the last part of its path; the last word typed is
   always a word of the name, so the one key read holds every answer the naming rule could give. The rule itself is
   unchanged. The labor market's three pairs and banking's one are gone: 12 → 8.
@@ -956,17 +956,17 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D106 — steps 14 and 23 are `hiring.dirty`'s (build W9).** They need a rostered buyer and a second bank, which only the
   reference world has, and `lint:wire-content` holds the count of drives that name it. The mill's grain, the paint's ochre
   and the smithy's by-hand build (step 24) are `grain-chain`, `paint` and `crafting`.
-- **D107 — the keepers' registry stays once a keeper has been read from the records (build W9).** D96's throw, walked reader
+- **D107 — the trackers' registry stays once a tracker has been read from the records (build W9).** D96's throw, walked reader
   by reader. The synchronous readers are `balanceOf` (some twenty callers), `canSettle`, `escrowBalanceOf`, `reconcile` and
   the preconditions inside banking's own acts. None can run cold at boot: `CentralBank` is the fifth thing the manifest
   stands, before it only an event registry, the void, the press board and the group registry; its failure stops the boot; an
   organization opens its account through reads that await; the world clock is held until the world opens. A reload of
   `BankingLogic` keeps the entries, the nightly wipe rereads them standing, and the sweeps never evict the registry. One way
-  was left: `dest` of `KeptRegistry` by hand, after which every synchronous reader of the accounts, and of the parcel titles,
+  was left: `dest` of `TrackedRegistry` by hand, after which every synchronous reader of the accounts, and of the parcel titles,
   threw until the rows came back. The registry now refuses that, as the other system singletons do; one that holds only
-  rebuildable keepers still reloads. Amends D3.
+  rebuildable trackers still reloads. Amends D3.
 - **D108 — a rebuild nobody awaits reports its own failure (build W9).** The server stops on an unhandled rejection. Two reads
-  could start one: a cold synchronous read of a stored keeper, and the electric grid's *kick it and answer false* (W3 put an
+  could start one: a cold synchronous read of a stored tracker, and the electric grid's *kick it and answer false* (W3 put an
   await in front of the compile, so its catch no longer covered the read). The second was the energy suite's exit 1. Both
   now say so in the log, and the next read starts another.
 - **D109 — `economic-bootstrap.dirty`: the money is right; the drive was not (build W9).** 9 red of 14 to 2 (12 green), and each
@@ -999,21 +999,21 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D112 — `WorldClockApi.realAt` (build W10a, not in the ledger of new substrate).** A vote closes in game time and the ledger is
   in real time, and the two are not one ratio apart: the game clock stands still while the world is down (which is exactly
   when a close is missed), and a jump passes many game seconds at once. The clock is the only thing that knows, so it says.
-- **D113 — K16 is a `rows` keeper over the elections, not `written` (build W10a).** A seat's holder must hear every way a seat fills
+- **D113 — K16 is a `rows` tracker over the elections, not `written` (build W10a).** A seat's holder must hear every way a seat fills
   or empties, and the one thing they share is an election's record: *filled* by a certified election (its `seated` event filed)
   and again by a later one; *emptied* only by the record going — struck by the floor, or taken by the nightly wipe. There is no
   other way: `office assign` and `office vacate` refuse an elected seat, and no law ends one by resignation, removal or term. So
-  any election written or gone makes the keeper cold and a cold read reads the elections again before it answers. The wipe takes
-  documents past their store; it now tells the layer each path that went. ⚠ Found: a row written WHILE a rows keeper was
+  any election written or gone makes the tracker cold and a cold read reads the elections again before it answers. The wipe takes
+  documents past their store; it now tells the layer each path that went. ⚠ Found: a row written WHILE a rows tracker was
   rebuilding was lost, for the grid and the drainage too; the rebuild is stale the moment it lands now.
-- **D114 — `KeptApi.settled` (build W10a).** `ready` then `value` leaves a gap a write can fall into, and the second then throws. A
+- **D114 — `TrackedApi.settled` (build W10a).** `ready` then `value` leaves a gap a write can fall into, and the second then throws. A
   read of who holds a seat may neither be stale nor fail for that, so it is one call.
-- **D115 — an election is read by its number off the same record (build W10a, Q2).** The keeper also holds each house's latest and
+- **D115 — an election is read by its number off the same record (build W10a, Q2).** The tracker also holds each house's latest and
   latest decided election, so the one under way is one document. A bill's card gains `open` (no `enacted` and no `lapsed`
   event); a reading, a count and a chamber read the open ones. The docket lists every bill, so it still reads them all, and
   its line says so. `mine` no longer answers a position on a closed bill: the screen shows one only on an open bill.
 - **D116 — Q8 and Q9 are asked of the person and of the organization (build W10a).** *May this person publish anywhere* reads their
-  own records and the rosters that name them; the roster's key moved from the businesses' keeper to the organizations', which
+  own records and the rosters that name them; the roster's key moved from the businesses' tracker to the organizations', which
   the purchase read uses too. *Who of the committee is signed in* reads its records, its roster and whoever could head it, then
   asks the shipped rule of each, and lists them in the order they came in, as before. The registry-wide readers fall to 7.
 - **D117 — standing keeps one real clock (merge !927).** The floor's closes moved to `WorldClockApi.wallNowMs()`, which a test
@@ -1033,12 +1033,12 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D123 — step 39's listed B was a connection the harness left open (merge !927).** The step before it timed out inside
   `Session.open`, after the socket had opened: the session was thrown away and the socket kept, so B was on the line and the list was
   right. `Session.open` closes what it cannot bring in. No hole in `player.online`.
-- **D124 — a schedule is not a keeper (build W10b; changes K12's and K13's rows).** The plan put the clock's schedules, the
-  card sweep and the reactions' expiry behind `KeptApi`. They are held by the registries that own them, in the same storage
-  classes (`KeptDeadlines`, `KeptIndex`): the entries are that registry's own (a callback, a socket's cards), nobody else asks,
+- **D124 — a schedule is not a tracker (build W10b; changes K12's and K13's rows).** The plan put the clock's schedules, the
+  card sweep and the reactions' expiry behind `TrackedApi`. They are held by the registries that own them, in the same storage
+  classes (`DeadlineQueue`, `TrackedIndex`): the entries are that registry's own (a callback, a socket's cards), nobody else asks,
   one method writes each deadline, and through the layer's gated tiers an arm costs more than the walk it replaced, with the
   world's clock standing on a second singleton. So the layer's `deadlines` storage had no reader; it is gone, with
-  `KeptApi.earliest` and `due`. Weighed: a declaration whose rebuild reads the registry back out (an audit of the registry by
+  `TrackedApi.earliest` and `due`. Weighed: a declaration whose rebuild reads the registry back out (an audit of the registry by
   itself). The proof is the walk itself, kept in the tests.
 - **D125 — two due at one second fire in the order they were registered, and that is a contract (build W10b, K12).** The walk
   sorted a list in registration order by deadline; the heap promises no order among equals, so the clock sorts by a number each
@@ -1048,7 +1048,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   brings an end nearer says so: a card opened, unpinned or out of its role, a `cards.*` setting, another holder. Cards and
   reactions count on `wallNowMs` now.
 - **D127 — K17 was already kept, by forums (build W10b).** Forums' own audit put the count on each thread's root, written by the
-  claim that changes it, so a second keeper by subject would hold the same number twice. What was left: the badge read every
+  claim that changes it, so a second tracker by subject would hold the same number twice. What was left: the badge read every
   root of every argument board. It asks for the roots that have an open objection, by a new index. The whole-board read is the
   board being opened, and says its filter.
 - **D128 — K18 keeps WHERE a subject lies, never who may read it (build W10b; changes K18's row).** By audience, the keys would
@@ -1058,7 +1058,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   ground, their own home, and the homes with a readers setting in them (`AccessRegistry`, the one writer of settings). Any other
   home is its member's alone by the read rule itself. The rule is then asked of every candidate, live, exactly as before. The
   system, and a person with a moderating seat (who may be inspecting any home), are asked about every subject.
-- **D129 — a `rows` keeper may name document KINDS (build W10b).** A subject lies wherever its holder put it, so no prefix hears
+- **D129 — a `rows` tracker may name document KINDS (build W10b).** A subject lies wherever its holder put it, so no prefix hears
   it but `/`, and that rebuilt at every draft saved. `kindWritten` is said beside every `rowWritten`, by the nightly wipe, and by
   a pack's sync, which told the kind's service and never the layer.
 - **D130 — `DocumentApi.documentsIn`, `isFolder`, and a `limit` on `foldersUnder` (build W10b, Q5).** One level of a folder, whether
@@ -1110,7 +1110,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   over one group (553 groups), 48 of them mixins (44 before). ⭐ Of what this build made or grew: `PlayerMixin`, `HasInteractive`,
   `CombatLogic`, `CraftingLogic` and `HerdRegistry` are one group each. `LedgerFold` had two and its staged figures left for `StagedStanding`. Six gained one
   and stay, each read: `PrimaryAvatar` (autosave beside the body of record: ruling H1), `Character` (the held-absent hook beside the night: H4),
-  `KeptRegistry` (what keeps the registry itself standing), `CirculationWarren` (its ways in, driven by its subclasses), `Material` (water activity, one
+  `TrackedRegistry` (what keeps the registry itself standing), `CirculationWarren` (its ways in, driven by its subclasses), `Material` (water activity, one
   more property of a class of properties), `Business` (the opening advance asked once). `Avatar` 4 → 3, `EmploymentLogic` 4 → 3, `Persistable` 3 → 2.
 - **D142 — G6 counts 144, and 39 methods had to say why (build W11).** `LIB_STATICS_CEILING` 320 → 464, its own commit with the owner's words. A public `_`
   static must carry a reasoned tag too, because the underscore takes it out of the count. Four have no honest reason and say so, owed to sweep-5:
@@ -1124,8 +1124,8 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D144 — `lint:object-verbs`' 316 lines carry their Api's surveyed reason (build W11).** The plan said 63; that was the clean-up's guess, and the gate counts
   302, then 314 with the subjects it had missed behind a local type name, `ContainmentApi.move` among them. A method written on an exempt Api since that sweep
   carries its Api's reason unexamined, and the file's head says so: sweep-5 reads them one by one.
-- **D145 — the soak names the keepers, and the route takes names (build W12).** `POST /auth/test-recount { keepers }` → `KeptApi.auditNamed`,
-  because the layer enumerates nothing (D21) and a pack's keeper is no import of the kernel's. A name nobody has read since the boot is answered
+- **D145 — the soak names the trackers, and the route takes names (build W12).** `POST /auth/test-recount { trackers }` → `TrackedApi.auditNamed`,
+  because the layer enumerates nothing (D21) and a pack's tracker is no import of the kernel's. A name nobody has read since the boot is answered
   *unread*, not zero. Beside it the route counts what a leak shows in: schedules, connections with a feed of cards, event subscriptions, objects. Three small
   reads (`CardApi.feedCount` and one on each of two registries), gated to `TestHarnessLogic`; substrate not in the ledger, one consumer, PG4's.
 - **D146 — #379: a request starves behind the world living the skipped hours, not behind the heap (build W12).** Measured in § Drive record. The
@@ -1252,7 +1252,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   way: one player in a circle ended every `goto` typed outside in the boundary's own error, because a search over rows asked the circle's room for its details before dropping it. A search leaves the other side out first now.
   ⚠ A circle's body carries no phone, so the wallet, the forums and a direct message answer *Nothing you carry reaches your line* in there: the shipped refusal, and a question for the owner whether it should carry one.
 - **D183 — !939's checks on this branch's paths (review).** *Rolls:* this branch reads them by three more routes than master. `seatsOf`, `seatHolders` (so the rosters, the floor's count and the vote) and the hire and its end all ask
-  `keepsRoll`; `membershipsOf` finds a seat by climbing from the group, so its answer is always the organization's own, and a test says so; the K9 keeper holds employment records and K16 the winners of elections, never a group's roll, and
+  `keepsRoll`; `membershipsOf` finds a seat by climbing from the group, so its answer is always the organization's own, and a test says so; the K9 tracker holds employment records and K16 the winners of elections, never a group's roll, and
   `committeeMembersOf` names candidates `holdsAuthority` still decides. *Press:* the person-side `mayPublish` (Q8) says only whether you hold a position anywhere; publish, edit and retract each ask the release's own publisher. *Input:* a frame
   is judged before it takes its turn in the socket's lane, so one held for an entry was judged already. ⭐ Two ways round: `notify` ordering a rule nobody had set stored it past both limits (master's too: the limit stands where a rule is stored
   now), and a full contact list would have thrown on the way out of a circle and kept its owner in there (what does not fit is left behind).
@@ -1271,14 +1271,14 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   host is composed. Nothing else of !933's needed a new home: the calendar's own two hooks on `Avatar` and `PrimaryAvatar` are gone with it.
 - **D189 — a far side must take an entry, and three of !933's suites crossed into a bare `Place` (merge !933).** `Footing`, `Footing.tread` and the horseshoe's stood nowhere anybody can enter since D12 of this build, so twelve cases failed with the crossing's own fault. They cross into a `Location`, as `Hazard.resolve`
   does. Every place that ships is one (no content changed). The record of whose glass it was is written after a lookup, which a real floor makes a little longer: the test waits for the row.
-- **D190 — a clock's waits are two, and neither is a keeper (merge !933).** An hour of the game day is `WorldClockApi.at` with the thing as host, so it is in the heap, goes with its host, and is held while a hand is off stage; two due at one second fire in the order they were set. A span is real seconds: one Node timer
+- **D190 — a clock's waits are two, and neither is a tracker (merge !933).** An hour of the game day is `WorldClockApi.at` with the thing as host, so it is in the heap, goes with its host, and is held while a hand is off stage; two due at one second fire in the order they were set. A span is real seconds: one Node timer
   that reads the wall clock again when it wakes, which is what the floor's closes do too. ⚠ Neither hears a test world's wall jump (nor did the floor's): a timer jumped over is told at the person's next act. The thing keeps each moment itself, so a restart, a dropped line and a missed week are answered from the entry.
 - **D191 — `LawCatalogue` stays `commons` (merge !933; asks D174 again).** What a house rule may speak of is now found in the source, a constant beside whoever judges it. A player types nothing that changes it: a reader passes that same constant, and the map of words is filled from source files and
   from those constants. A place's rules are still read from saved documents alone (a document written in a circle is a real one, by the policy table, and the title gate governs it). The one new writer is `PackLogic`, after an install.
 - **D192 — a sold-out size is said by the row after a restart, until the shelf is next filled (merge !933 with D184).** A counter whose record stands is not stocked as it is made, so the peoples its sizes are cut for are not stood by the stocking either. Each piece names its people and brings them with it (a constituent), so
   a piece on the shelf reads and sells by size at once; a line with nothing on it lists `1, 2, 3` where it would have read `1–3`. Nothing was changed for that.
 - **D193 — three gates red on !933's own code, not raised (merge !933; with the owner).** `lint:host-branches`: `LineCarrier` 2, `Footing` 6, `Attired` 2, `Battery` 1, `Timekeeping` 1 (each allowed 0), `Wearable` 3 / 2, `Organism` 4 / 3. `lint:mixin-clusters`: `SizeChart` 2 / 1, `BodyPlan` 4 / 2, `AlarmClock` 2 / 1.
-  `lint:set-scans`: `LawCatalogue.subjectWords` lists its own few words for an error. None is a read a keeper answers, nor a missing declaration. Two that were are fixed: the clock's and the calendar's `onRestored` did not chain, and `CompactLogic` had two groups of this build's own making (#378), which are its file's functions now.
+  `lint:set-scans`: `LawCatalogue.subjectWords` lists its own few words for an error. None is a read a tracker answers, nor a missing declaration. Two that were are fixed: the clock's and the calendar's `onRestored` did not chain, and `CompactLogic` had two groups of this build's own making (#378), which are its file's functions now.
   `lint:set-scans` lost the tailor's line, which master's own change had emptied.
 - **D194 — nobody is let in until what the boot is standing up has stood (review; parked 5, owner 2026-12-28: *"okay yeah do it"*).** The rule is the one map `StuffApi.singleton` already keeps: a singleton whose establishment is under way. `StuffApi.settled` waits for all of them and what they bring up,
   until nothing has been under way for half a second (a hand is fetched a read after his room stands). No place is named, and none is asked for that the boot had not begun: the launch world's list came to the bar, Market Street's far end, the trade court and Saxonberg's post, eight things. It runs with the world closed and
@@ -1305,27 +1305,28 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D206 — a job that ends mid-shift pays the hours stood (review; owner 2026-12-28: *"yes pay them for the hours"*).** `house dismiss` said "and paid up to now" and nobody paid. The one ending settles that house's open shift first, by the settle a sign-out and a death use (`leaveShift`, one house's; `leaveShifts` is each of them), then ends the
   record: dismissed, quit, vacated. D58's join is by house now, so a second ending or a death on its heels waits for the same wage, and a job already ended is not ended again (before, a quit after a dismissal rewrote it). A short house owes it on its book, and the dismissal then says only "is off the books". An unpaid hand has their say before
   the record ends, and one past what they will stand has quit by it. A settle that fails leaves them on shift, as a failed `clock off` does. The drilling outfit's own settle-then-dismiss, which nothing called, is deleted, and its payday claims the shift before it pays, or a hand let go during it was paid twice.
-- **D207 — a keeper belongs to the class that declares it (finalize audit 3 #1, #6).** `KeptApi` asked the declaration in the caller's hand who may read, and found the keeper by name: a made-up one opened every account, seat and roll, from `eval` in a quarantined circle too. Now the registry looks for the very object among the statics of the caller's class, files the keeper under that class's module id and its name, and judges every call by a frozen copy taken then. First come takes nothing: two modules with one name keep two collections. Only the kernel's and a shipped pack's classes may keep one (a derived keeper hears of every member in the world), and a pack's `rebuild` and `keysOf` run as the pack. `eval` does not bind the Api. Cut with it: `audit(decl)` (the harness recounts by name) and the class mark's `held` half, which no shipped keeper used and which marked an unworked class quiet. `subject.byHome` is read by the catalogue that declares it.
+- **D207 — a tracker belongs to the class that declares it (finalize audit 3 #1, #6).** `TrackedApi` asked the declaration in the caller's hand who may read, and found the tracker by name: a made-up one opened every account, seat and roll, from `eval` in a quarantined circle too. Now the registry looks for the very object among the statics of the caller's class, files the tracker under that class's module id and its name, and judges every call by a frozen copy taken then. First come takes nothing: two modules with one name keep two collections. Only the kernel's and a shipped pack's classes may keep one (a derived tracker hears of every member in the world), and a pack's `rebuild` and `keysOf` run as the pack. `eval` does not bind the Api. Cut with it: `audit(decl)` (the harness recounts by name) and the class mark's `held` half, which no shipped tracker used and which marked an unworked class quiet. `subject.byHome` is read by the catalogue that declares it.
 - **D208 — a singleton first named inside a circle takes the world's STAMP, and nothing else of the world's (audit 3 #2, audit 1 #9; corrects D179's twin in `StuffApi`).** It was stood up as the system with the omni scope, so a class the visitor wrote, or a factory they passed, ran as nobody and outside the boundary. Whoever asked is now still acting and still inside. The cost, on purpose: a singleton the boundary keeps from a circle cannot be made from there; it is refused, nothing stands, and the first ask from outside makes it. `singletonSync` is closed to `eval`.
 - **D209 — nobody is left between two bodies (audit 1 #2, #5).** The crossing is on file from its first step and the vessel before the first socket moves; a sign-out, a drop or an error at any await of the way in calls the entry off, or is answered by the vessel. The way out runs every step whatever became of the last. A body nobody is on when the crossing ends answers for whoever left it: that also ends the visit nobody came back to, whose field body used to stand in the world with no window running. Friends read *disconnected* then, when the circle's ten minutes are out, and not at the drop.
 - **D210 — the line is asked, not the body (audit 1 #6, #7, #8).** An entry goes on only while ITS connection is on the body. *Has reconnected* is told of the first line back since a drop that was told (`returned` on the event), which corrects D186: two windows back from one blip counted two and told nobody. A socket that closed while its account was read makes no login.
 - **D211 — what is sent says no more than what is printed (audit 1 #1, #3, #4, and the family).** Changed: `score`'s card of a hooded acquaintance; the came-and-went notice; the roster's key (a veiled row's is its own, so a veiled person's coming and going sends the list afresh); every reference in a `Scene`'s payload (speech, direct messages, the rest) and in a command's notes, named to its reader; a channel line that lets people go unnamed, and its ring; the reaction tally, which carried the author's id to every reader of an `--anon` line; a platform chatter's character, told only to who knows them, and to no overlay; the `name` field anybody may subscribe to. Left as printed on purpose: a naming channel's speaker, a channel's member list, a post's author, a group message's ring, a mention's candidates. Left as it is: a body's `stuffId` in a line about somebody present is the same with a hood on; what a click needs is an id that works. The phone's line menu offers no *Tell* for somebody you cannot name.
 - **D212 — a lease ends last (audit 2 #1).** Empty the unit, box the goods, clear the records, drop the shell, and only then the row its grants are on. With nobody inside no landing is asked for at all. A good whose custody could not be recorded goes back where it stood. The circle a lease let somebody into is left when the parcel is retired, as it was when the grant was revoked.
-- **D213 — the wipe tells every keeper (audit 2 #3, #2; audit 3 #8, #9).** Titles and leases are read again before the packs' titles are granted, or the grant found each standing and filed nothing. A derived relation forgets the unloaded, whose records are gone. An institution granted land while the others are being asked keeps its place on the list. ⚠ `ChattelRegistry`'s index of owners is no keeper and still outlives the wipe, as on master.
+- **D213 — the wipe tells every tracker (audit 2 #3, #2; audit 3 #8, #9).** Titles and leases are read again before the packs' titles are granted, or the grant found each standing and filed nothing. A derived relation forgets the unloaded, whose records are gone. An institution granted land while the others are being asked keeps its place on the list. ⚠ `ChattelRegistry`'s index of owners is no tracker and still outlives the wipe, as on master.
 - **D214 — an enactment is finished once (audit 2 #4, #5).** The bill stays on the open list until its law is written, so the boot's catch-up finds one a crash cut short, with no walk over old bills. In a tie, who left is out of it: one left standing wins, none reopens nominations.
 - **D215 — documents are heard by kind, rows by path (audit 3 #7, #10, #11).** `under` and `within` are template rows; `floor.seatHolder` rests on the kind `election`, which an install reports. The two transports' own deletes report too. `settled` in the three readers that asked `ready` then `value`; six rounds at most. `amend` on a row that is gone is refused (a forum entry: *no such entry*), and files nothing.
 - **D216 — the two low ones of audit 1 (#10, #11).** #10 real, fixed: a fire is kept to the end of its turn with who was told, so a listener that names the object a moment later is owed it though somebody else had named it first. #11 real as read, not changed: a guest's reap destroys an untitled thing packed in a bag of their own. Nothing on the thing says whether it was found or came in the bag (the matches of a bought box are untitled too), and setting all of it down spills what D71 keeps together. It wants a mark at the taking; the owner's to ask for.
 - **D217 — a gate that reads nothing fails (finalize audit 3 #3).** `ceiling-rises --lint` said *"nothing to replay"* and passed with no merge base, which is what CI's shallow clone gave it. It fails now (no checkout, a shallow one, no base, no scripts), and CI's `lint` job clones whole and fetches master. It replays merges as well, each against what its two sides say together: a side's own rises and falls added to where both began. Asked of every gate this branch added or changed, with the tree emptied and again with the packs gone: `lib-statics`, `mixin-order`, `thin-forwarder` and (packs gone) a dozen at a ceiling of 0 passed. The readers they share refuse an empty tree, and a ceiling above its count fails in `lib-statics` too.
 - **D218 — a limit is found by what it is (audit 3 #4).** Every number and every list a gate's script declares counts, however written; 125 constants that let nothing off are named, each with what it is, in `ceiling-rises-data.txt`. Naming one that was counted is a rise, a new list in a gate that stood without it is a rise unless the commit took as many out of another, and a list of what a gate looks for rises when it SHRINKS. A test reads every literal list of every `check-*.ts`. What it cannot read is made by code, and all of that is lengths and sums of counted lists. ⚠ More lists need the owner's words than did, by decision: a content row's exemption in `check-location-classes`, `INDIVIDUAL_FIELDS`, `SLEEP_MIND_VERBS`.
-- **D219 — set-scans sees the copy, the late map and the whole keeper (audit 3 #5).** Also a module map called `cache`, seven more ways to walk an array, and an `all*()` asked under any name of its holder; the accessor itself is no hit any more, its callers are. Not hits, by what they are: a vocabulary written once in the source, a map a function made for itself, a drain. Fixed because they should not walk: a locality, a spell, a recipe and a reading named by a player (`NameIndex`, new substrate: `lib/collections/`, the holder's side of `nameAmong`, held to it phrase by phrase); the disciplines read off the body, which every read of anybody's bands walked and copied the whole canon for; a trade's recipes; who is online in a place; the words of the house-rule subjects (that settles !933's `LawCatalogue` line); and `settleKinetics`, where a firing waited for every casting in the world and now waits for its own. Nineteen more sites stand and need a line: left red, with the owner (the table below D227).
+- **D219 — set-scans sees the copy, the late map and the whole tracker (audit 3 #5).** Also a module map called `cache`, seven more ways to walk an array, and an `all*()` asked under any name of its holder; the accessor itself is no hit any more, its callers are. Not hits, by what they are: a vocabulary written once in the source, a map a function made for itself, a drain. Fixed because they should not walk: a locality, a spell, a recipe and a reading named by a player (`NameIndex`, new substrate: `lib/collections/`, the holder's side of `nameAmong`, held to it phrase by phrase); the disciplines read off the body, which every read of anybody's bands walked and copied the whole canon for; a trade's recipes; who is online in a place; the words of the house-rule subjects (that settles !933's `LawCatalogue` line); and `settleKinetics`, where a firing waited for every casting in the world and now waits for its own. Nineteen more sites stand and need a line: left red, with the owner (the table below D227).
 - **D220 — the reporting half asks for the report after the write (audit 3, *gates on paper*).** A touch before it, one that may not run when the write did, a way out between them, a write under a local name, and a write in a class that stands on the declaring one are all found. No shipped writer was wrong. The one report behind a condition is the move funnel's, whose condition is the layer's own `quietFor`.
 - **D221 — a broken hook chain is counted where it is (audit 3 #12).** One line a site, the same 69; the 26 witnesses are a list checked against the tree both ways. `ceiling-rises` admits a line told apart into parts that say no more. A `super` behind an `&&`, in a `catch`, or handed to somebody else is *sometimes* now.
 - **D222 — a listed static says why IT is not its first parameter's (audit 3 #13).** All 316 lines rewritten from each method's signature and doc; 71 changed mandate too. Nothing moved: the one named, `StreamApi.programGate`, is a title check. The cohesion and host-branches baselines give no reasons at all, only numbers. In set-scans fifteen reasons were not true and are.
 - **D223 — a law cites code that is there (audit 3 #14).** No gate read a `deliberation`. `lint:laws` does: fifteen citations named nothing, in ten laws (`Freshness.*` and `HeadSeed` among them), all corrected.
 - **D224 — dead code out (audit 3 #15).** `LaneCatalogue.allLanes`, `WatercourseCatalogue.allReaches`, `GovernmentApi.listGovernments` with its catalogue read, and four found beside them: `NavigationApi.edgesIntoUnpublished`, `ShipRegister.entries`, `SpellCatalogue.spellsAtCell`. Tests that leaned on one ask a shipped read.
-- **D225 — one document write is told twice, and stays so for now (audit 3's table).** `DocumentCatalogue.forget(paths)` is awaited and re-reads what a synchronous reader will ask next; `KeptApi.kindWritten` only marks a keeper stale. One goes when the catalogues are keepers: platform-shape-slate § Sweep-5.
+- **D225 — one document write is told twice, and stays so for now (audit 3's table).** `DocumentCatalogue.forget(paths)` is awaited and re-reads what a synchronous reader will ask next; `TrackedApi.kindWritten` only marks a tracker stale. One goes when the catalogues are trackers: platform-shape-slate § Sweep-5.
 - **D226 — what a wage did is said by the employment Api (settles `mixin-clusters` on `Employed`, D206).** `wageLine` read nothing of the worker. Not settled, each tried again: `SizeChart`, `BodyPlan`, `AlarmClock` (properties of one row that share nothing by nature; joining them would be for the gate) and `Footing` 5, `Attired` 2 (real branches: livestock have feet and no senses, and only some bodies hold things; the honest move is four hooks on `Creature` answered by `Actor` and `Carrying`, which is sweep-5's work and not a leftover).
 - **D227 — who owns what movable is read again after the wipe (D211's leftover).** The same shape as the titles, the same place, before the titles are granted. The index is read from the rows first and emptied after, as D213 did for the extents.
+- **D228 — the layer is `TrackedApi`, not `KeptApi` (the owner, 2026-12-29: "yes rename it to TrackedApi before we merge").** *Kept* already meant a saved document filed under a path, a thing that keeps its contents, and a pet; none of those moved. Everything of the layer did: Api, logic, registry and its row, the types, `lib/collections/`, the doc, the allowlist lines that name it, the recount's `trackers` and `tracked`; one of its collections is a *tracker*. The heap is `DeadlineQueue`: a schedule is not one of these (D124). Earlier entries here were reworded, so an older commit's names are the old ones. Nothing behaves differently.
 
   Run on these (2026-12-29): `platform-smoke` 10/10 on a fresh database; `test:near` 16,292 green and one red, a stand-in D205 had left
   behind, fixed and green alone (26 of 26); every gate that reads what moved, by name: green but the three in the table.
@@ -1336,23 +1337,23 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   |---|---|---|---|
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/api/mixin.ts \| MixinApi.declaredPackMixins \| copy of declaredMixins \| LEGIT` | every mixin the packs declare, for the help and the wiki's index of them; a copy, so nobody edits the registry |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/api/stuff.ts \| StuffApi.settled \| spread pendingSingletons \| LEGIT` | the boot waits for every place being stood up, whatever they are; empty once the world stands |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/AttendantLogic.ts \| AttendantLogic.runLeaseSweep \| KeptApi.members(LEASED) \| sweep-5` | every counter with somebody at it asked whether they have gone idle; keep: each lease's idle deadline (KeptDeadlines) |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/BankingLogic.ts \| rewarmAccounts \| KeptApi.members(ACCOUNTS_BY_OWNER) \| LEGIT` | the wipe's re-read: every account the rows no longer hold is dropped |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/BankingLogic.ts \| accountTotals \| KeptApi.members(ACCOUNTS_BY_OWNER) \| LEGIT` | the conservation audit sums every account |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/AttendantLogic.ts \| AttendantLogic.runLeaseSweep \| TrackedApi.members(LEASED) \| sweep-5` | every counter with somebody at it asked whether they have gone idle; keep: each lease's idle deadline (DeadlineQueue) |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/BankingLogic.ts \| rewarmAccounts \| TrackedApi.members(ACCOUNTS_BY_OWNER) \| LEGIT` | the wipe's re-read: every account the rows no longer hold is dropped |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/BankingLogic.ts \| accountTotals \| TrackedApi.members(ACCOUNTS_BY_OWNER) \| LEGIT` | the conservation audit sums every account |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M3 \| packages/server/src/mud/platform/idea/api/FloorLogic.ts \| FloorLogic.docket \| this.allBills() \| LEGIT` | the docket lists every bill its body has filed, the settled ones too |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M3 \| packages/server/src/mud/platform/idea/api/LocomotionLogic.ts \| LocomotionLogic.eligibleModes \| this.allModes() \| LEGIT` | each of the realm's eleven ways of going asked of one body |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/PlayerLogic.ts \| PlayerLogic.connectedAvatars \| KeptApi.members(ONLINE) \| FP` | ACCESSOR: everybody online is the answer; each caller has its own line |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/api/PlayerLogic.ts \| PlayerLogic.connectedAvatars \| TrackedApi.members(ONLINE) \| FP` | ACCESSOR: everybody online is the answer; each caller has its own line |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts \| HelpCatalogue.indexSlice \| topics.values() \| LEGIT` | the help index is every topic |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts \| HelpCatalogue.search \| topics.values() \| sweep-5` | bounded: a phrase looked for in every topic's text; the topics are the content's, not the players' |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts \| HelpCatalogue.typeaheadMatch \| topics.values() \| sweep-5` | bounded: the same topics, by title and keyword, at each keystroke; keep: an index of their words |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts \| HelpCatalogue.buildIndexes \| topics.values() \| LEGIT` | the build of the indexes the reads use |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts \| RecipeCatalogue.keepIndexes \| KeptApi.members(BY_CAPABILITY) \| LEGIT` | a load of the recipes drops every one it no longer has |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts \| RecipeCatalogue.keepIndexes \| TrackedApi.members(BY_CAPABILITY) \| LEGIT` | a load of the recipes drops every one it no longer has |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/registry/AccessRegistry.ts \| AccessRegistry.homesWithReaders \| spread sharedHomes \| LEGIT` | the homes with a readers setting are the answer, a kept handful of all the homes |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M3 \| packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts \| LocationGraphRegistry.graphView \| this.allNodes() \| LEGIT` | the view of the whole graph, made once a generation and kept |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M3 \| packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts \| LocationGraphRegistry.checkGraph \| this.allNodes() \| LEGIT` | the unscoped check judges the whole graph; a scoped one reads its neighborhood |
   | `set-scans` · `set-scans-allowlist.txt` | no line | `M3 \| packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts \| LocationGraphRegistry.sweepStaleGenerations \| this.allNodes() \| LEGIT` | the rebuild deletes every node it did not write |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts \| ParcelRegistry.institutionExtentsHeldBy \| KeptApi.members(INSTITUTIONS) \| sweep-5` | every institution holding land asked whether it admits one person; keep: from a person's authority to the institution (platform-shape-slate) |
-  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts \| ParcelRegistry.rebuildIndex \| KeptApi.members(EXTENTS) \| LEGIT` | the rebuild, at boot and after the wipe, drops every extent the rows no longer hold |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts \| ParcelRegistry.institutionExtentsHeldBy \| TrackedApi.members(INSTITUTIONS) \| sweep-5` | every institution holding land asked whether it admits one person; keep: from a person's authority to the institution (platform-shape-slate) |
+  | `set-scans` · `set-scans-allowlist.txt` | no line | `M2 \| packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts \| ParcelRegistry.rebuildIndex \| TrackedApi.members(EXTENTS) \| LEGIT` | the rebuild, at boot and after the wipe, drops every extent the rows no longer hold |
   | `mixin-clusters` · `cohesion-baseline.txt` · `packages/server/src/mud/lib/slot/SizeChart.ts#SizeChart` | 1 (no line) | 2 | what sizes there are, and which of them a shop stocks: two facts of one chart |
   | `mixin-clusters` · `packages/server/src/mud/platform/idea/species/BodyPlan.ts#BodyPlan` | 2 | 4 | a row of independent facts: its height, its size chart, its parts, its voice |
   | `mixin-clusters` · `packages/server/src/mud/platform/thing/AlarmClock.ts#AlarmClock` | 1 (no line) | 2 | when it rings, and how loud |
@@ -1374,7 +1375,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 | message send / handle on `HasInteractive` | 4 classes | a socket holder delivers frames to its connections | 4 of 4 (`Login` has the duplicate today) |
 | arrival look / introduce on `Focused` | `ShelledCharacter` → the avatar family | a focused command giver looks when it arrives | 3 of 3 |
 | `touch` in `HasInteractive`'s three mutators and `Containable.setContainer` | every socket holder; every containable | nothing: a report, not a capability. A class no declaration draws from costs one map lookup | n/a |
-| `KeptDeclaration` statics | the logic, registry, catalogue or mixin that answers the read | — | — |
+| `TrackedDeclaration` statics | the logic, registry, catalogue or mixin that answers the read | — | — |
 
 No guard re-narrows a host in this plan. H1–H3 are quiet-no shapes the requirements wrote down; **each is put to the
 owner at the once-over, and `/build` does not start on an unanswered one.**
@@ -1385,14 +1386,14 @@ owner at the once-over, and `/build` does not start on an unanswered one.**
   global clusters ceiling.
 - **P2** — *Host placement*; five flags.
 - **P3** — a non-speaking destination throws (D12); a declaration's reader that is not admitted is denied by the
-  gate, never answered empty; a keeper read before its first rebuild rebuilds, it does not answer empty.
+  gate, never answered empty; a tracker read before its first rebuild rebuilds, it does not answer empty.
 - **P4** — both hook probes are deleted; pack catalogues are invalidated through the layer's `rows` feed.
 - **P5** — no controller gains a decision. `WhoController` loses its per-row origin scan to `PlayerMixin`.
 - **P6** — one persisted field is added: the roll stamp on a ranked vote record (D16), collection `documents`,
   written once at close, absent on every vote that is not ranked or not yet closed; it mirrors `standing_ledger` as
-  of an instant and so cannot go stale. W10 confirms both collections' `reset:` agree before writing it. No keeper
+  of an instant and so cannot go stale. W10 confirms both collections' `reset:` agree before writing it. No tracker
   is persisted: each rebuilds.
-- **P7** — keepers enroll on first read; K16 and K17 fill one key on its first read. No boot entry is added.
+- **P7** — trackers enroll on first read; K16 and K17 fill one key on its first read. No boot entry is added.
 - **P10** — no new metadata. **P11** — no caller branches on a destination. **P12** — `touch` / `forget` / `set` /
   `drop` name acts nothing else does; moved members keep their names. **P13** — the member table; `Avatar` gains
   nothing.
@@ -1404,10 +1405,10 @@ owner at the once-over, and `/build` does not start on an unanswered one.**
   **P21** — the session is a mixin. **P22** — no shim: a stale snapshot field name is cleared by the nightly
   `holder_snapshots` wipe; W6a keeps every persisted field's name. **P23, P25, P27, P29, P31, P37** — not
   applicable: no carve-out, table, outside input, authorable substrate, person field or premises rule is added.
-  **P24** — D16; `KeptApi.set` changes one entry. **P26** — no file a test builds a path to is moved; `Player.ts`
+  **P24** — D16; `TrackedApi.set` changes one entry. **P26** — no file a test builds a path to is moved; `Player.ts`
   is new. **P28** — "online" has three producers (own sockets, a connected vessel, K1's slot) and each touches K2.
   **P30** — `sendMessage` on `HasInteractive` keeps sending to every connection, as today; nothing connection-only
-  is re-routed. **P32** — a restart loses every keeper; each rebuilds on first read, and step 39 reads them after
+  is re-routed. **P32** — a restart loses every tracker; each rebuilds on first read, and step 39 reads them after
   one. **P33** — no private record is added.
 - **P34–P36** — per read, in the K/I/Q tables: the declaring class is the owner, *kept by* is the event, and each
   read is one bucket or one indexed query.
@@ -1416,7 +1417,7 @@ owner at the once-over, and `/build` does not start on an unanswered one.**
 
 American English. No new module category; `lib/collections/` already exists. Module scope declares (declarations
 are `static readonly`). The import boundary: `lib/connection/Player.ts` reaches logic only through Apis. Api ↔ Logic
-split kept for `KeptApi`. Inter-Stuff contract: methods only; no `#` on mixin state. Persisted fields stay public.
+split kept for `TrackedApi`. Inter-Stuff contract: methods only; no `#` on mixin state. Persisted fields stay public.
 `Mixins.Player` is added to `lib/mixin.ts` (`lint:mixin-names`). Gates this build must pass: the whole family, and
 by name `lint:gates`, `lint:world-scan`, `lint:whole-table`, `lint:object-verbs`, `lint:thin-forwarder`,
 `lint:lib-statics`, `lint:mixin-clusters`, `lint:mixin-shadows`, `lint:mixin-names`, `lint:duck-typing` (falls),
@@ -1468,19 +1469,19 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   fixtures; the allowlist is seeded with the census's verdicts (D17, D18).
 - **W1 — the layer.** N1–N4, the funnels in `api/stuff.ts`, `PersistableLogic`, the template and document write
   funnels and `Containable.setContainer`; the dormancy predicate on `PersistableMixin` (D6); `audit()`; the D5
-  clause in `lint:set-scans`; G8 at its measured baseline; `docs/subsystems/kept-collections.md`. Unit tests: each
+  clause in `lint:set-scans`; G8 at its measured baseline; `docs/subsystems/tracked-collections.md`. Unit tests: each
   storage class; each feed; a reload of a logic and of the registry; a dormant vs a destroyed member; a write that
-  skips `touch` fails the gate. *Acceptance:* no keeper is declared yet and nothing reads differently.
-  ✅ **Done (build W1).** `KeptApi` → `KeptLogic` → `KeptRegistry`, `KeptIndex` / `KeptDeadlines` (+ `WarmedIndex`
+  skips `touch` fails the gate. *Acceptance:* no tracker is declared yet and nothing reads differently.
+  ✅ **Done (build W1).** `TrackedApi` → `TrackedLogic` → `TrackedRegistry`, `TrackedIndex` / `DeadlineQueue` (+ `WarmedIndex`
   for values), the funnels (five create tails, restore, go-live, unregister, `setContainer`, `DomainHook`,
   `DocumentLogic`), `PersistableMixin.hasStandingRecord()` shared with `Container`, the D5 check, G8 at 277, and
-  `docs/subsystems/kept-collections.md`. The surprise was risk 1: the tiers cost 12–37 % on create and move, so the
+  `docs/subsystems/tracked-collections.md`. The surprise was risk 1: the tiers cost 12–37 % on create and move, so the
   "one lookup" is a mark on the class read before any gate (D20); and `StuffApi` reaches the layer through a wiring
-  seam (D26). No keeper is declared. World boot (twice, `platform-smoke` on 2019, 10–16 min): 9/10; the red step
+  seam (D26). No tracker is declared. World boot (twice, `platform-smoke` on 2019, 10–16 min): 9/10; the red step
   (`chat list` expects `/platform/help`) is red at the merge point by content — `saxonberg`'s help subject sits at
   `/world/saxonberg/post/channels/help` there and nothing ships `/platform/help` — so it is a stale smoke
-  assertion, not W1's; no kept or security error in the server log. ⚠ **Owed to the
-  `/finalize` sweep:** the CLAUDE.md map line for `kept-collections.md`.
+  assertion, not W1's; no tracked-layer or security error in the server log. ⚠ **Owed to the
+  `/finalize` sweep:** the CLAUDE.md map line for `tracked-collections.md`.
 - **W2 — the database half.** I2, I3, I5, I6, I7, Q1, Q4, K14; `pnpm gen:schema`; the sibling guard of #264
   (`ChattelLogic.handsTitle`, `:334`, admits `undefined`). *Drive:* 28, 29, 26, 33, 36.
   ✅ **Done (build W2).** Seven indexes (108 built at boot, was 101), every W2 query `explain`ed IXSCAN on the booted
@@ -1489,7 +1490,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   is named, not hidden (D28). Surprise: a `$type` partial unique index is never chosen for an equality (D30). 18
   allowlist lines deleted, 2 re-verdicted `LEGIT`; `lint:api-gates` 1530 → 1529. World boot: 9/10 (the stale
   `/platform/help` step only).
-- **W3 — caches and small keepers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
+- **W3 — caches and small trackers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
   returns a `VetoResult`); `HeadSeed` → `HerdRegistry`. *Drive:* 27, 32, 25's pet half, pets.
   ✅ **Done (build W3).** K5 (`attendant.leased`, derived, the point reports its own queue/lease writes) and Q10
   (`magic.decoyKinds`, rows under `/`, seeded by the item) landed, swapping the attendant and magic
@@ -1566,13 +1567,13 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   step), `identity-kernel`, `avatar-family` 5/6 (step 4, #378), `hiring.dirty` 19/19, `sleep.dirty` 1–8 and 17,
   `sweep-2.dirty` 8/8 (step 6 re-run once: its own check compared a body's shiver beside its kit). For W7: a player whose line drops WHILE `enter` runs is marked in session after the drop (the grace
   is cancelled with nobody on the line), so the body stands until its next sign-in — found by reading, not driven;
-  who-is-online's keeper hears both events in that order.
+  who-is-online's tracker hears both events in that order.
 - **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11; every consumer in the census
   moved; `PresenceLogic`'s and `StandingApi`'s subscription handles off the singletons (held by `PresenceRelay`,
   which already arms them, and by a standings Idea); (K10 not built — PG2.) *Drive:* 1–5, 11, 31, 4, 39.
   ✅ **Done (build W7, `e6c86ffcc2`, `6fb435b4b6` + the sign-out line and the drive).** K1–K4, Q6, Q7, Q11 and every consumer (D75–D84). `lint:set-scans` lines 421 → 400, of
   them `sweep-2` 49 → 33; `lint:logic-state` baseline 275 → 263, `SocialLogic` green again. Surprise: a tick's own
-  timer was refused by the gate its reads now carry (D85), seen only by booting. Each keeper's test recounts it, and fails
+  timer was refused by the gate its reads now carry (D85), seen only by booting. Each tracker's test recounts it, and fails
   with any one of its writes removed. `test:near` 1246 files: `check-soak-drives` (until W12), and two that pass alone (a
   same-millisecond forums flake, a 5 s timeout under load). World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale
   `/platform/help` step), `identity-kernel` green, `avatar-family` 5/6 (step 4, #378), `stream-arrival` 8/9 (step 7),
@@ -1626,7 +1627,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   line is there for a new character, and for one who signs out elsewhere and in again there (a probe, seven of seven), and step 40 reads it. The likely
   cause is D134's (she starved, and a shade was asked), and that is not proven. `test:near` 14,443 green, two red: `lint:soak-drives`
   (known, W12) and `lint:wire-content`, on the probe's own file, green with it gone. It took 54 min beside the drive and two sibling builds.
-  ⭐ **`CLAUDE.md` is owed these lines at `/finalize`:** (a) the documentation-map line for `kept-collections.md` (W1); (b) § The lint family's
+  ⭐ **`CLAUDE.md` is owed these lines at `/finalize`:** (a) the documentation-map line for `tracked-collections.md` (W1); (b) § The lint family's
   *"`@internal` is never the answer to a ceiling … the gate now counts them"* was false from the day it was written and is true only since W11: say *every
   tagged static counts, and a tag must say why*; (c) *"48 files, one per collection"* and *"grown to 48"*: there are 43; (d) the `lint:object-verbs`
   sentence (*"drove it to 0"*) may add that each static the mandates keep has a line of its own; (e) in § Go Through the API Layer, a row: a
@@ -1640,7 +1641,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `e2e/tests/sweep-2-walk.spec.ts` (sign in, `who`, a second window, sign out and back). Then the full suite.
   **W12a, the code half (2026-12-27).** D145–D155; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
   drink (#376). Everything else on the list was the drive's, or the harness's. Six of the forty steps had nobody driving them (25, 26, 27, 28, 32, 36) and are in `sweep-2.dirty`; 29's holder's
-  read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 keepers named, each equal to its recount.
+  read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 trackers named, each equal to its recount.
   `test:near` 14,197 green of 14,220 in 75 min beside three siblings (load 15 to 34): seven tests red, one of them this wave's (the soak's read reached the card registry past its Api: fixed) and six on their
   5 s limits, all of them green alone (63 of 63). The whole gate roster by name: `lint:template-scans` alone is red (parked 8).
 
@@ -1648,8 +1649,8 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 
 No verb, affordance or argument gate is added. The two links that can fail silent here:
 
-- **Data** — a keeper nothing feeds. Held by D5 for derived feeds, by `audit()` in the soak for written ones.
-- **Load** — a keeper read before anything enrolled it. Held by D3: the first read rebuilds.
+- **Data** — a tracker nothing feeds. Held by D5 for derived feeds, by `audit()` in the soak for written ones.
+- **Load** — a tracker read before anything enrolled it. Held by D3: the first read rebuilds.
 
 `PlayerMixin`'s affordances are the ones `Avatar.commandContributions` holds today, moved with their members;
 `lint:reachability` and `lint:self-contributions` must read the same before and after W6a.
@@ -1692,7 +1693,7 @@ step lists**; the default for any doubt is the new file.
 
 ## Test and gate strategy
 
-Unit tests: the layer (W1), each keeper against a recount, the roll as of an instant (D16), the chain
+Unit tests: the layer (W1), each tracker against a recount, the roll as of an instant (D16), the chain
 (`Contacts` and `Employed` teardown run on a destructed player), each gate's positive fixture. Only the drive can
 prove: sign-in timing, the second window, re-login on one boot, the restart. Fire and weather over occupied rooms are
 proved by unit test and the soak, since a blocking step cannot wait for a tick. `pnpm test` runs at code-complete
@@ -1702,7 +1703,7 @@ and at `/finalize` only.
 
 1. **The funnel is on every create and every move.** A class no declaration draws from must cost one lookup. W1
    measures create and `move` cost against `call-security-performance.baseline.json`; a regression over the noise
-   floor is fixed before any keeper is declared.
+   floor is fixed before any tracker is declared.
 2. **Three siblings in the same files.** `Avatar.ts`, `PlayerLogic.ts`, `Login.ts`, `EmploymentLogic.ts`,
    `FloorLogic.ts` and `Mobile.ts` will conflict. W6a moves ~1,190 lines out of `Avatar.ts`; build/forums' edits to
    that file must be re-applied by hand to `Player.ts` if it lands after. Land W6a soon after forums merges, or ask
@@ -1765,7 +1766,7 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    declarations, one ceiling raised, and a gate that a new registry or catalogue must say what it is. It widens the sandbox's
    boundary, so it needs your word. #378 stays open for it.
    ✅ **Fixed** (owner, 2026-12-27: *"yes build the circle fix in this MR"*): D174–D180. The shared-class ceiling rises 52 → 59, by exactly the seven that are pure reference.
-8. ✅ **Settled by the owner, 2026-12-27 (`c0aa718832`).** `lint:template-scans` lists the keeper of the cursed kinds' names (`MagicLogic`, 25 → 26); the gate is green.
+8. ✅ **Settled by the owner, 2026-12-27 (`c0aa718832`).** `lint:template-scans` lists the tracker of the cursed kinds' names (`MagicLogic`, 25 → 26); the gate is green.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
    ✅ **Kept as built** (owner, 2026-12-27).
@@ -1893,7 +1894,7 @@ schema and no file this branch edits; nothing to re-run. build/front-page (its o
 2026-12-26, after W10a — build/front-page (!927, `82e7247ee0`): merge commit `fc11ababb8`, 13 conflicts and as many
 quiet ones (D117–D123). What it brought: the floor on real time, one courier run a house, the staged float and opening orders, account
 closing in `PlayerApi`, the age mark, public calendars, the books. Read by hand on both sides: the 52 files both had changed. Its new
-writes reach the keepers through the writers W9 and W10a made: a run's escrow opens and closes through the ledger, a closing account's
+writes reach the trackers through the writers W9 and W10a made: a run's escrow opens and closes through the ledger, a closing account's
 hands leave the roster by `vacate`, its titles by `transfer`, its body and its line by the same slot and socket as a sign-out; the
 holders its re-answers move are kept on the roll. Drives, each on a fresh database: `sweep-2.dirty` end to end 22 of 23 (24 red on a founder
 who had not drunk for fifteen game hours, moved before the clock does); `floor.dirty` 17 of 18, from 11; `court.dirty` 14 of 18, the same four
@@ -1986,7 +1987,7 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 | 8 | `sleep.dirty` | fresh | – | 9, 10, 17 green |
 | 9 | `zone-instancing.dirty` | fresh | – | 11 of 11 (review, after D170) |
 | 10 | `hiring.dirty`, `floor.census.dirty`, `blood-economy.dirty`, `pets.wire`, `pets-offer.dirty`, `stream-arrival`, `platform-smoke` | any | – | `platform-smoke` 10 of 10; `pets.wire` 17 of 17; `stream-arrival` 7 green; ⚠ `pets-offer` 1's third and 4 not seen green (the wait is two beats now) |
-| soak lane | `sweep-2.soak.dirty` | its own | `WIRE_SOAK=1` | its short part green, 22 keepers; the week not run |
+| soak lane | `sweep-2.soak.dirty` | its own | `WIRE_SOAK=1` | its short part green, 22 trackers; the week not run |
 
 ### The record run (2026-12-28, build-4, one world at a time on 2019, every pack, local Mongo, the box quiet from 02:20: load 0.3 to 5)
 
@@ -2072,7 +2073,7 @@ One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/serv
 - Before D184 the same picks took 25 s after one restart, 34 after two and 55 after three.
 - One pick with every pack took 3.3 s, 123 s after the doors. Not looked into.
 
-**The kept layer's own cost** (W1's bench again, quiet box, load 1.1 to 1.4; the layer's three calls on and off in one process; two runs): create and destruct +3.4 % · −0.7 %; `createSync` +0.8 % · 0.0 %; `ContainmentApi.move` −1.3 % · +2.2 %. Nothing that can be told from noise.
+**The tracked layer's own cost** (W1's bench again, quiet box, load 1.1 to 1.4; the layer's three calls on and off in one process; two runs): create and destruct +3.4 % · −0.7 %; `createSync` +0.8 % · 0.0 %; `ContainmentApi.move` −1.3 % · +2.2 %. Nothing that can be told from noise.
 
 **The walk** (`e2e/tests/sweep-2-walk.spec.ts`, Chromium 1680 × 950, every shot looked at): 3 of 3, the third on a fresh world.
 
@@ -2191,7 +2192,7 @@ What must survive on OUR side. Our moves emptied places their edits land in, so 
 | `platform/idea/api/CraftingLogic.ts` | The doneness arithmetic is here. Delete our `resolveSpoilage` hunk with theirs, after moving its four calls (above). `material.servingKgOf()`, `MaterialApi.isPerishable`. Wearables added `enoughFor` (the claim loop in `craftImpl`) and the hoof branch in `fitImpl`: both must still be there. |
 | `api/crafting.ts` | `defaultHoldS`, `doseOver`, `scorchOver`, `scorchCeilingFor` and the band; `enoughFor`; `FitReplaced.words`. |
 | `lib/craft/Recipe.ts` | A stage with no hold takes `CraftingApi.defaultHoldS()`. |
-| `platform/idea/catalogue/RecipeCatalogue.ts` | Both keepers are rewritten by the load, which every written recipe runs again; an answer keeps the catalogue's order (`rank`). A new way to ask for recipes is a third key, not a walk. |
+| `platform/idea/catalogue/RecipeCatalogue.ts` | Both trackers are rewritten by the load, which every written recipe runs again; an answer keeps the catalogue's order (`rank`). A new way to ask for recipes is a third key, not a walk. |
 | `lib/craft/ManualBuild.ts` · `Butcherable.ts` · `Comminuting.ts` | `MaterialApi.blendSpoilageLoads`; a cut starts from `advanceSpoilage(spoilageInoculum(), …)`; `material.servingKgOf()`. |
 | `lib/bulk/Bulkable.ts` · `platform/idea/api/BulkableLogic.ts` | A pour blends by `MaterialApi.blendSpoilageLoads`. In `Bulkable` only a comment is ours. |
 | `lib/thermal/ThermalDose.ts` | No statics. `BLACKENING`, `isStillToCook`, `writeDownIfRuined`, `blacken` stay on the gauge and the mixin, asking `CraftingApi` for the band. First touch is known by the sample, not by a stamp of 0 (theirs, and right). |
@@ -2251,7 +2252,7 @@ The six reds of the first privacy run were the file's: it had not been touched s
 
 **Cost of D207 and D208** (W1's bench, three interleaved pairs, load 9–12, medians): create 169 · 255 · 161 µs before,
 198 · 163 · 144 after; sync create 89 · 118 · 83, then 104 · 94 · 78; move 110 · 176 · 103, then 144 · 111 · 100. Nothing
-outside the box's noise: neither path asks whose a keeper is. A read of a keeper through its Api costs about 1.6 µs more
+outside the box's noise: neither path asks whose a tracker is. A read of a tracker through its Api costs about 1.6 µs more
 (7.6 → 9.2).
 
 ### W1 cost (2026-12-24, build-4, risk 1)
@@ -2270,7 +2271,7 @@ funnel is invisible — so the bench above is the measurement, and the drive's t
 | createSync + destruct | 83 µs | +30.7 µs (+36.8 %) | +7.1 % · −2.1 % |
 | `ContainmentApi.move` | 89 µs | +10.7 µs (+12.1 %) | +4.1 % · +3.4 % |
 
-Stages of the through-the-tiers path (move, separate runs): the `KeptApi.touch` static alone ≈ +1.5 µs; `logic()`
+Stages of the through-the-tiers path (move, separate runs): the `TrackedApi.touch` static alone ≈ +1.5 µs; `logic()`
 ≈ +1.5 µs more; the logic's and the registry's proxied dispatches the rest. Wall time of the bench runs: ~45 s each.
 
 ### W8 probe (2026-12-26, build-4, wire world on 2019, every pack, local Mongo, three sibling builds on the box)

@@ -104,7 +104,7 @@ describe('check-set-scans — D5, every writer of a declared field reports', () 
   const lines = touchText.split('\n');
   const marked = lines.flatMap((l, i) => (/^\s*\/\/ MISS$/.test(l) ? [i + 2] : []));
 
-  it('refuses each writer that skips KeptApi.touch(this), and only those', () => {
+  it('refuses each writer that skips TrackedApi.touch(this), and only those', () => {
     const writers = misses.filter((m) => m.field === 'employments').map((m) => m.line).sort((a, b) => a - b);
     expect(marked.length).toBeGreaterThan(0);
     expect(writers).toEqual(marked);
@@ -153,8 +153,8 @@ describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
     ['a map of the class kept as null at first', 'return [...this.later!.values()];', 'M2'],
     ['a set kept as null at first', 'for (const t of this.ids!) t.x();', 'M2'],
     ['a module map called cache', 'return [...cache];', 'M2'],
-    ['the whole of a keeper', 'return [...KeptApi.members(ThingCatalogue.ROLL)].filter((t) => t.x);', 'M2'],
-    ['the whole of a keeper, said as its empty key', "return KeptApi.members(ThingCatalogue.ROLL, '');", 'M2'],
+    ['the whole of a tracker', 'return [...TrackedApi.members(ThingCatalogue.ROLL)].filter((t) => t.x);', 'M2'],
+    ['the whole of a tracker, said as its empty key', "return TrackedApi.members(ThingCatalogue.ROLL, '');", 'M2'],
     ['an array spread', 'return [...this.rows].sort();', 'M4'],
     ['an array through flatMap', 'return this.rows.flatMap((r) => r.x);', 'M4'],
     ['an array searched by includes', 'return this.rows.includes(t);', 'M4'],
@@ -169,7 +169,7 @@ describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
   });
 
   it.each([
-    ['one key of a keeper', "return [...KeptApi.members(ThingCatalogue.ROLL, 'here')];"],
+    ['one key of a tracker', "return [...TrackedApi.members(ThingCatalogue.ROLL, 'here')];"],
     ['a drain: taken, then emptied', 'const batch = [...this.items]; this.items.clear(); for (const [, t] of batch) t.x();'],
     ['a drain, one at a time', 'for (const id of [...this.ids!]) { this.ids!.delete(id); go(id); }'],
     ['a vocabulary written in the source', 'return [...WORDS].join();'],
@@ -193,10 +193,10 @@ describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
     expect(rules('const batch = this.rows; this.rows = []; for (const r of batch) r.x();')).toEqual([]);
   });
 
-  it('only a literal the compiler holds to KeptDeclaration may sweep in its rebuild', () => {
+  it('only a literal the compiler holds to TrackedDeclaration may sweep in its rebuild', () => {
     const decl = (type: string) =>
       `const D${type} = { name: 'x', storage: 'values', feed: { kind: 'live' }, rebuild() { return StuffApi.findByMixin('X'); } };`;
-    expect(rules('', decl(': KeptDeclaration<Thing>'))).toEqual([]);
+    expect(rules('', decl(': TrackedDeclaration<Thing>'))).toEqual([]);
     expect(rules('', decl(''))).toEqual(['M1']);
   });
 });

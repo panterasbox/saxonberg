@@ -48,7 +48,7 @@ import type { DrawResult, IndemnifyRequest, IndemnifyResult } from "../../../api
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { WorldClockApi } from "../../../api/worldclock";
 import { PersistApi } from "../../../api/persist";
-import { KeptApi, type KeptDeclaration } from "../../../api/kept";
+import { TrackedApi, type TrackedDeclaration } from "../../../api/tracked";
 import {
   ExecutionContextApi,
   OMNI_SCOPE,
@@ -96,7 +96,7 @@ const BankingBootCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate("/platform/idea/CentralBank"),
 );
 
-/** The kept accounts and branches — this logic's own reads and writes. */
+/** The tracked accounts and branches — this logic's own reads and writes. */
 const BankingLogicOnly = SecurityPolicies.FromModule(
   "/platform/idea/api/BankingLogic#BankingLogic",
 );
@@ -230,20 +230,20 @@ async function ownerOfAccount(accountId: string): Promise<string> {
 }
 
 /**
- * ⭐ What the kept index holds of one account, or undefined for one no row
+ * ⭐ What the tracked index holds of one account, or undefined for one no row
  * stands for (and for every account while there is no database). Sync: the
  * posting path never awaits a round trip to learn a balance or a currency.
  */
 function accountEntry(accountId: string): AccountEntry | undefined {
   if (!active()) return undefined;
-  return KeptApi.value(BankingLogic.ACCOUNTS, accountId);
+  return TrackedApi.value(BankingLogic.ACCOUNTS, accountId);
 }
 
 /** Both account indexes standing — awaited wherever an act can still await. */
 async function accountsStanding(): Promise<void> {
   if (!active()) return;
-  await KeptApi.ready(BankingLogic.ACCOUNTS);
-  await KeptApi.ready(BankingLogic.ACCOUNTS_BY_OWNER);
+  await TrackedApi.ready(BankingLogic.ACCOUNTS);
+  await TrackedApi.ready(BankingLogic.ACCOUNTS_BY_OWNER);
 }
 
 /** The accounts under one of `ACCOUNTS_BY_OWNER`'s keys, as fresh rows. */
@@ -251,7 +251,7 @@ async function accountsUnder(key: string): Promise<AccountBalance[]> {
   if (!active()) return [];
   await accountsStanding();
   const out: AccountBalance[] = [];
-  for (const id of KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER, key)) {
+  for (const id of TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER, key)) {
     const row = accountRow(id);
     if (row !== null) out.push(row);
   }
@@ -310,26 +310,26 @@ async function saveAccount(row: AccountBalance, posted = false): Promise<void> {
 
 /** Write one account into both indexes. */
 function keepAccount(row: AccountBalance, balance: number, currency: string): void {
-  KeptApi.set(BankingLogic.ACCOUNTS, row.accountId, { balance, currency, row: row.meta() });
-  KeptApi.set(BankingLogic.ACCOUNTS_BY_OWNER, row.accountId, keysOfAccount(row));
+  TrackedApi.set(BankingLogic.ACCOUNTS, row.accountId, { balance, currency, row: row.meta() });
+  TrackedApi.set(BankingLogic.ACCOUNTS_BY_OWNER, row.accountId, keysOfAccount(row));
 }
 
 /** Take one account out of both indexes (its row is deleted). */
 function dropAccount(accountId: string): void {
-  KeptApi.drop(BankingLogic.ACCOUNTS, accountId);
-  KeptApi.drop(BankingLogic.ACCOUNTS_BY_OWNER, accountId);
+  TrackedApi.drop(BankingLogic.ACCOUNTS, accountId);
+  TrackedApi.drop(BankingLogic.ACCOUNTS_BY_OWNER, accountId);
 }
 
 /** Read every row again into both indexes — the nightly wipe emptied them. */
 async function rewarmAccounts(): Promise<void> {
   if (!active()) return;
   await accountsStanding();
-  const gone = new Set(KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER));
+  const gone = new Set(TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER));
   for (const e of await BankingLogic.ACCOUNTS.rebuild()) {
     const { key, value } = e as { key: string; value: AccountEntry };
     gone.delete(key);
-    KeptApi.set(BankingLogic.ACCOUNTS, key, value);
-    KeptApi.set(BankingLogic.ACCOUNTS_BY_OWNER, key, keysOfAccount(value.row));
+    TrackedApi.set(BankingLogic.ACCOUNTS, key, value);
+    TrackedApi.set(BankingLogic.ACCOUNTS_BY_OWNER, key, keysOfAccount(value.row));
   }
   for (const accountId of gone) dropAccount(accountId);
 }
@@ -425,7 +425,7 @@ function defaultCustodianBankImpl(): string {
 /** `bank` (an institution key) → its first live branch, or null. */
 function branchOfImpl(bank: string): (Stuff & Bank) | null {
   if (!bank) return null;
-  for (const branch of KeptApi.members(BankingLogic.BRANCHES, bank)) {
+  for (const branch of TrackedApi.members(BankingLogic.BRANCHES, bank)) {
     if (MixinApi.isBank(branch)) return branch;
   }
   return null;
@@ -2732,7 +2732,7 @@ function accountTotals(currency: string): { total: number; overdraft: number } {
   let total = 0;
   let overdraft = 0;
   if (!active()) return { total, overdraft };
-  for (const id of KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER)) {
+  for (const id of TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER)) {
     const held = accountEntry(id);
     if (held === undefined || held.currency !== currency) continue;
     total += held.balance;
@@ -3136,7 +3136,7 @@ async function postWithin(
   // legs could still move zorkmids into a scrip account, which is an
   // invisible mint by a different door.
   //
-  // Reads the kept index only — never an await per endpoint. A cost on the
+  // Reads the tracked index only — never an await per endpoint. A cost on the
   // posting path is a cost someone eventually removes, and this check must
   // never be the thing that gets removed. An account the cache has never seen
   // is NEW (applyDelta is about to create it), so an empty currency adopts
@@ -3449,7 +3449,7 @@ export class BankingLogic extends ApiLogic {
    * Written by {@link saveAccount} after each row's save, dropped when a row
    * is deleted (an escrow closed), read again after the nightly wipe.
    */
-  static readonly ACCOUNTS: KeptDeclaration<string, AccountEntry> = {
+  static readonly ACCOUNTS: TrackedDeclaration<string, AccountEntry> = {
     name: "banking.accounts",
     storage: "values",
     feed: { kind: "written" },
@@ -3470,7 +3470,7 @@ export class BankingLogic extends ApiLogic {
    * The same accounts by who holds them — `o:<owner>`, `ob:<owner>|<bank>`,
    * and `''` for all of them (the conservation audit sums every one).
    */
-  static readonly ACCOUNTS_BY_OWNER: KeptDeclaration<string> = {
+  static readonly ACCOUNTS_BY_OWNER: TrackedDeclaration<string> = {
     name: "banking.accountsByOwner",
     storage: "index",
     feed: { kind: "written" },
@@ -3486,10 +3486,10 @@ export class BankingLogic extends ApiLogic {
   };
 
   /**
-   * ⭐ **The branches standing, by institution** (sweep-2 K6) — kept by the
+   * ⭐ **The branches standing, by institution** (sweep-2 K6) — kept current by the
    * counters themselves: one standing up, going, or changing whose it is.
    */
-  static readonly BRANCHES: KeptDeclaration<Stuff> = {
+  static readonly BRANCHES: TrackedDeclaration<Stuff> = {
     name: "banking.branches",
     storage: "index",
     feed: {

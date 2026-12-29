@@ -28,7 +28,7 @@
  * State lives on `EventSubscriptions`, which owns the one
  * {@link EventAudiences}; `EventApi` keeps a pointer to it because the
  * question is asked on every setter in the game and a gated call to ask it
- * would cost what it saves (the `KeptMark` precedent). It holds ids, never
+ * would cost what it saves (the `TrackedMark` precedent). It holds ids, never
  * objects: a destroyed object nobody has let go of yet keeps an id here.
  */
 

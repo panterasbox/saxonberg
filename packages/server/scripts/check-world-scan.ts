@@ -154,7 +154,7 @@ function checkReaders(): boolean {
     readers.length,
     REGISTRY_WIDE_READERS_CEILING,
     readers,
-    "⭐ Declare a keeper (KeptApi) fed by the event that changes the answer; its\n  `rebuild` is the one full walk, and it is on the list already.",
+    "⭐ Declare a tracker (TrackedApi) fed by the event that changes the answer; its\n  `rebuild` is the one full walk, and it is on the list already.",
   );
 }
 

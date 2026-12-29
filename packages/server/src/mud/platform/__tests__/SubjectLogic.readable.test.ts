@@ -20,7 +20,7 @@ import { AccessApi } from "../../api/access";
 import { DocumentApi } from "../../api/document";
 import { ExecutionContextApi } from "../../api/execution-context";
 import { GroupApi } from "../../api/group";
-import { KeptApi } from "../../api/kept";
+import { TrackedApi } from "../../api/tracked";
 import { ModerationApi } from "../../api/moderation";
 import { PlayerApi } from "../../api/player";
 import { StuffApi } from "../../api/stuff";
@@ -140,7 +140,7 @@ function strike(path: string): void {
 }
 
 function told(): void {
-  asModule("/platform/idea/api/DocumentLogic#DocumentLogic", () => KeptApi.kindWritten("subject"));
+  asModule("/platform/idea/api/DocumentLogic#DocumentLogic", () => TrackedApi.kindWritten("subject"));
 }
 
 /** The walk it replaced: every subject there is, each asked. */

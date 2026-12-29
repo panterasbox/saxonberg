@@ -27,7 +27,7 @@ import { Template } from '../../../lib/stuff/Template';
 import { AddressApi } from '../../../api/address';
 import { WikiApi } from '../../../api/wiki';
 import { StuffApi } from '../../../api/stuff';
-import { KeptApi } from '../../../api/kept';
+import { TrackedApi } from '../../../api/tracked';
 import { TemplatePathPrefixes, TemplatePaths } from '../../../lib/paths';
 
 const DomainHookBase = AroundSaveHookMixin(AroundDeleteHookMixin(Idea));
@@ -53,8 +53,8 @@ export default class DomainHook extends DomainHookBase {
     // ⭐ What composes a mixin is read from the rows (cms W5): a row write
     // can change it, so the wiki's composers index is dropped.
     WikiApi.forgetComposers();
-    // …and every kept collection over rows under this path goes stale.
-    if (typeof doc.path === 'string') KeptApi.rowWritten(doc.path);
+    // …and every tracked collection over rows under this path goes stale.
+    if (typeof doc.path === 'string') TrackedApi.rowWritten(doc.path);
     await this.keepGraph(doc);
     await this.keepAddressIndex(typeof doc.path === 'string' ? doc.path : null);
     return id;
@@ -77,7 +77,7 @@ export default class DomainHook extends DomainHookBase {
     }
     await next(id);
     WikiApi.forgetComposers();
-    if (path !== null) KeptApi.rowWritten(path);
+    if (path !== null) TrackedApi.rowWritten(path);
     if (path && NavigationApi.isGraphWarm()) {
       try {
         await NavigationApi.removeRow(path);

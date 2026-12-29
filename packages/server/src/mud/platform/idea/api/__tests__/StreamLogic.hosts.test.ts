@@ -1,19 +1,19 @@
 /**
- * ⭐ Who is on the air — kept by the streams themselves (sweep-2 W7, K4), and
+ * ⭐ Who is on the air — tracked by the streams themselves (sweep-2 W7, K4), and
  * asked of nobody else: each phase and program change is the stream's own
  * report, checked here against a recount of the world.
  */
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { KeptApi } from '../../../../api/kept';
+import { TrackedApi } from '../../../../api/tracked';
 import { PlayerApi } from '../../../../api/player';
 import { StreamApi } from '../../../../api/stream';
 import { StuffApi } from '../../../../api/stuff';
 import { AppApi } from '../../../../api/app';
 import { EventApi } from '../../../../api/event';
 import { ContainmentApi } from '../../../../api/containment';
-import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { recountTracked } from '../../../../api/__tests__/tracked-recount';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import Avatar from '../../../agent/PrimaryAvatar';
 import RodneyApp from '../../RodneyApp';
@@ -41,12 +41,12 @@ async function streamer(id: string): Promise<{ person: Avatar; rodney: RodneyApp
 
 // ⚠ Ids, never the live objects: a failing assertion over a connected body
 // serializes the whole world to print its diff — minutes and gigabytes.
-const kept = (key: string): string[] =>
-  withRootContext(StreamLogic, 'test', () => [...KeptApi.members(StreamLogic.HOSTS, key)].map((a) => a.stuffId));
+const tracked = (key: string): string[] =>
+  withRootContext(StreamLogic, 'test', () => [...TrackedApi.members(StreamLogic.HOSTS, key)].map((a) => a.stuffId));
 const hosts = (): string[] =>
   asModule('/platform/idea/api/CourtLogic#CourtLogic', () => StreamApi.hostsOnline().map((a) => a.stuffId));
 async function recount(): Promise<void> {
-  const a = await recountKept(StreamLogic, StreamLogic.HOSTS);
+  const a = await recountTracked(StreamLogic, StreamLogic.HOSTS);
   expect({ missing: a.missing, extra: a.extra }).toEqual({ missing: [], extra: 0 });
 }
 
@@ -57,7 +57,7 @@ beforeEach(async () => {
   vi.spyOn(AppApi, 'setting').mockReturnValue('' as never);
   vi.spyOn(StreamApi, 'programs').mockReturnValue({ ensure: async () => ({}), resident: () => null, get: () => null } as never);
   room = makeStuff(() => new Location());
-  await recount(); // warm: what follows is kept, not found
+  await recount(); // warm: what follows is tracked, not found
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -67,11 +67,11 @@ afterEach(() => {
 describe('who is on the air', () => {
   it('⭐ follows each phase, and only where the person stands', async () => {
     const { rodney, person } = await streamer('p-host');
-    expect(kept('')).toEqual([rodney.stuffId]);
-    expect(kept('up')).toEqual([]);
+    expect(tracked('')).toEqual([rodney.stuffId]);
+    expect(tracked('up')).toEqual([]);
     rodney.startStream(null);
-    expect(kept('up')).toEqual([rodney.stuffId]);
-    expect(kept('air')).toEqual([rodney.stuffId]);
+    expect(tracked('up')).toEqual([rodney.stuffId]);
+    expect(tracked('air')).toEqual([rodney.stuffId]);
     await recount();
     rodney.goLive();
     expect(StreamApi.isAnyoneOnAirAt(room.stuffId)).toBe(true);
@@ -87,11 +87,11 @@ describe('who is on the air', () => {
     expect(StreamApi.isAnyoneOnAirAt(yard.stuffId)).toBe(true);
     expect(StreamApi.isAnyoneOnAirAt(room.stuffId)).toBe(false);
     rodney.goStandby(StandbyReason.fromData('coffee', { label: 'Coffee', copy: 'Back soon.' }), null);
-    expect(kept('air'), 'away: up, not on the air').toEqual([]);
-    expect(kept('up')).toEqual([rodney.stuffId]);
+    expect(tracked('air'), 'away: up, not on the air').toEqual([]);
+    expect(tracked('up')).toEqual([rodney.stuffId]);
     await recount();
     rodney.goOffline();
-    expect(kept('up')).toEqual([]);
+    expect(tracked('up')).toEqual([]);
     expect(StreamApi.isAnyoneOnAirAt(yard.stuffId)).toBe(false);
     await recount();
   });
@@ -99,14 +99,14 @@ describe('who is on the air', () => {
   it('⭐ a program run and cleared; and one restored past every setter', async () => {
     const { rodney } = await streamer('p-host');
     await rodney.setStreamProgram(PROGRAM);
-    expect(kept('program')).toEqual([rodney.stuffId]);
+    expect(tracked('program')).toEqual([rodney.stuffId]);
     await rodney.setStreamProgram(null);
-    expect(kept('program')).toEqual([]);
+    expect(tracked('program')).toEqual([]);
     rodney.streamPhase = 'live';
     rodney.streamProgram = PROGRAM;
     rodney.onRestored();
-    expect(kept('air')).toEqual([rodney.stuffId]);
-    expect(kept('program')).toEqual([rodney.stuffId]);
+    expect(tracked('air')).toEqual([rodney.stuffId]);
+    expect(tracked('program')).toEqual([rodney.stuffId]);
     await recount();
   });
 
@@ -121,7 +121,7 @@ describe('who is on the air', () => {
     expect(hosts()).toEqual([rodney.stuffId]);
     StuffApi.destruct(person);
     expect(hosts()).toEqual([]);
-    expect(kept('')).toEqual([]);
+    expect(tracked('')).toEqual([]);
     await recount();
   });
 });

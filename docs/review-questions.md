@@ -613,7 +613,7 @@ record's (`Document.amend`), and the turn of a path that several records lie und
 Name it: a connection or presence event, a subscribe/unsubscribe, the write that changes the relation. A narrow read
 with no such event is a scan behind a new name. *Evidence:* the same audit — the right fix for the followers was a
 follower record written at `follow` and removed at `unfollow`.
-⭐ Name every writer, not only the obvious one: a keeper is only as current as the writer nobody listed. `lint:set-scans` checks that each writer of a field a derived keeper reads reports itself (`KeptApi.touch`).
+⭐ Name every writer, not only the obvious one: a tracker is only as current as the writer nobody listed. `lint:set-scans` checks that each writer of a field a derived tracker reads reports itself (`TrackedApi.touch`).
 
 ### P36. Does each call cost in proportion to the answer, or to the world?
 
@@ -649,8 +649,8 @@ nobody asked again when players could write them too; the first fix closed the w
 If so, it is not a stop: fold it into what already does the job, or
 re-plan the wave in place with a P1 line saying why it is genuinely new.
 And re-check the host table whenever a wave adds a mixin.
-⭐ **Before adding a queue, a cache, an index or a lock, ask whether one owner for that need already exists**: the kept
-layer (`KeptApi`), the record's own turn (`Document.amend`), a kept path's turns (`DocumentApi.keptTurns`), an index the
+⭐ **Before adding a queue, a cache, an index or a lock, ask whether one owner for that need already exists**: the tracked
+layer (`TrackedApi`), the record's own turn (`Document.amend`), a kept path's turns (`DocumentApi.keptTurns`), an index the
 schema doc declares. *Evidence:* sweep-2 W11 found three new write queues on logic singletons, merged from master. Two
 were a need an owner already had or should have had (a record's turn, a home's), and the third took the place of a board's
 queue the store could keep.

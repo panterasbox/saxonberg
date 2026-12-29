@@ -74,7 +74,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { StuffApi } from '../../api/stuff';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import { DocumentNotResidentError } from '../errors';
 import { MixinApi } from '../../api/mixin';
 import { EXITED_STATUSES, Employment, type EmploymentData, type EmploymentStatus } from './Employment';
@@ -505,7 +505,7 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     @Unshadowable
     public _keepEmployments(value: StoredEmployment[] | null): void {
       this._employments = value;
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
       this._noteEmploymentChange();
     }
 
@@ -848,7 +848,7 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       // say so, or a dismissed NPC keeps its seat's duties and kit
       // (agent-taxonomy D6). A shift flip needs nothing — a duty's gate
       // reads the record.
-      KeptApi.touch(this as unknown as Stuff);
+      TrackedApi.touch(this as unknown as Stuff);
       if (INACTIVE.includes(status)) this._noteEmploymentChange();
     }
 

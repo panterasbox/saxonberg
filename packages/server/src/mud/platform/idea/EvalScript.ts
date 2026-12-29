@@ -14,7 +14,7 @@
  * the sandbox SURFACE (`buildSandbox`): ⭐ every Api class that
  * self-decorates (`SecurityApi.decoratedApiClasses()` — the runtime's
  * roster, never a hand-kept list), each as a frozen facade of its own
- * statics, plus `console`, `self` and `target`. One is left out: `KeptApi`,
+ * statics, plus `console`, `self` and `target`. One is left out: `TrackedApi`,
  * the kernel's own bookkeeping, which a typed line owns none of.
  * Not the security boundary — that is `@CallSecurity` on whatever the
  * eval'd code touches, so binding an Api exposes exactly what its own
@@ -59,7 +59,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import { ScriptApi, type CompiledSandbox } from '../../api/script';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { SecurityApi } from '../../api/security';
-import { KeptApi } from '../../api/kept';
+import { TrackedApi } from '../../api/tracked';
 import { MudlogApi } from '../../api/mudlog';
 import { ProxyApi } from '../../api/proxy';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -331,9 +331,9 @@ function facadeOf(cls: object, run: EvalRun): Readonly<Record<string, unknown>> 
 function buildSandbox(receiver: Stuff, run: EvalRun): Record<string, unknown> {
   const sandbox: Record<string, unknown> = {};
   for (const cls of SecurityApi.decoratedApiClasses()) {
-    // ⭐ The kept collections are the kernel's own bookkeeping, read through the
+    // ⭐ The tracked collections are the kernel's own bookkeeping, read through the
     // Api of whoever keeps one; a typed line owns none (sweep-2 D207).
-    if (cls === KeptApi) continue;
+    if (cls === TrackedApi) continue;
     const name = apiName(cls);
     if (name) sandbox[name] = facadeOf(cls, run);
   }

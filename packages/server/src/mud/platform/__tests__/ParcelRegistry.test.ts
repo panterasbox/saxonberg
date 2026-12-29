@@ -1307,12 +1307,12 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
 });
 
 /**
- * ⭐ sweep-2 K14 — the titled extents are KEPT by the title acts, never
+ * ⭐ sweep-2 K14 — the titled extents are TRACKED by the title acts, never
  * walked at the read. Each read is checked against a recount over the
  * rows themselves (the store is the source of truth), after every kind of
  * act that moves a key.
  */
-describe("ParcelRegistry — the kept extents (sweep-2 K14)", () => {
+describe("ParcelRegistry — the tracked extents (sweep-2 K14)", () => {
   beforeEach(() => {
     reset();
     installStore();
@@ -1419,7 +1419,7 @@ describe("ParcelRegistry — the kept extents (sweep-2 K14)", () => {
     seedParcel({ extent: "/hall", owner: DUNCAN });
     await boot();
     const ACCESS = "/platform/idea/registry/AccessRegistry";
-    // Read once, so what follows is kept and not found.
+    // Read once, so what follows is tracked and not found.
     await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async () => false));
     // The guild sells its yard: it holds nothing, and is dropped when next read…
     await ParcelApi.transfer("/yard", { kind: "player", templatePath: BOB });
@@ -1441,7 +1441,7 @@ describe("ParcelRegistry — the kept extents (sweep-2 K14)", () => {
     expect((await ParcelApi.parcelsOnReach("/stuff/idea/Watercourse/kestrel/lower")).map((r) => r.getExtent())).toEqual(["/bank/lot"]);
   });
 
-  it("a rebuilt coverage index brings the kept extents to the rows (a reset store)", async () => {
+  it("a rebuilt coverage index brings the tracked extents to the rows (a reset store)", async () => {
     seedParcel({ extent: "/a", owner: DUNCAN });
     seedParcel({ extent: "/b", owner: DUNCAN });
     await boot();

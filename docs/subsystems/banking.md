@@ -760,7 +760,7 @@ Collections (`backend/PersistenceManager.ts`): `bank_ledger` (indexed
 indexed `owner`/`bank`), `bank_supply` (**one row per currency**, unique
 `currency`). All three carry a persisted `currency`.
 
-⭐ **Whose accounts, and what each holds, is kept** (sweep-2 W9):
+⭐ **Whose accounts, and what each holds, is tracked** (sweep-2 W9):
 `banking.accounts` (id → balance, currency, standing) and
 `banking.accountsByOwner` (`o:<owner>`, `ob:<owner>|<bank>`) on `BankingLogic`,
 and `banking.branches`, fed by the counters. The LEDGER is the truth: a posting
@@ -1207,8 +1207,8 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
 
 ## Reads that do not reach the database (db-performance, 2026-11)
 
-**Which accounts a person holds is answered from two keepers**
-([kept-collections](./kept-collections.md)): `BankingLogic.ACCOUNTS`, each
+**Which accounts a person holds is answered from two trackers**
+([tracked-collections](./tracked-collections.md)): `BankingLogic.ACCOUNTS`, each
 account's balance with its row's meta beside it (owner, bank, primary,
 active), and `ACCOUNTS_BY_OWNER`, its ids by who holds them. Every account
 row is written through the logic's one `saveAccount`, which keeps both

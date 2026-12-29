@@ -125,8 +125,8 @@ export class FixtureLogic {
     return Ballot.find({ voter: { $ne: voter } });
   }
 
-  /** The one sanctioned full walk: a kept declaration's `rebuild`. */
-  static readonly online: KeptDeclaration = {
+  /** The one sanctioned full walk: a tracked declaration's `rebuild`. */
+  static readonly online: TrackedDeclaration = {
     name: 'player.online',
     storage: 'index',
     feed: { kind: 'written' },

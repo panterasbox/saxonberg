@@ -1,6 +1,6 @@
 /**
  * ⭐ The recipes by the tool they are worked with and by what they take
- * (sweep-2 K11) — kept by the catalogue's own load, so the quern, the froe,
+ * (sweep-2 K11) — tracked by the catalogue's own load, so the quern, the froe,
  * a carving, a cure and a build off the bench each read the few recipes that
  * could answer. Recounted against the catalogue after every load.
  */
@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CraftingApi } from '../../../../api/crafting';
 import { DocumentApi } from '../../../../api/document';
 import { StuffApi } from '../../../../api/stuff';
-import { recountKept } from '../../../../api/__tests__/kept-recount';
+import { recountTracked } from '../../../../api/__tests__/tracked-recount';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import RecipeCatalogue from '../RecipeCatalogue';
 
@@ -33,7 +33,7 @@ const ids = (list: readonly { getRecipeId(): string }[]): string[] => list.map((
 
 async function recount(): Promise<void> {
   for (const decl of [RecipeCatalogue.BY_CAPABILITY, RecipeCatalogue.BY_INPUT]) {
-    const a = await recountKept(RecipeCatalogue, decl);
+    const a = await recountTracked(RecipeCatalogue, decl);
     expect({ name: a.name, missing: a.missing, extra: a.extra }).toEqual({ name: a.name, missing: [], extra: 0 });
   }
 }
@@ -52,7 +52,7 @@ beforeEach(async () => {
   );
   catalogue = makeStuffAtPath(() => new RecipeCatalogue(), PATH);
   await catalogue.warm();
-  await recount(); // warm: what follows is kept, not found
+  await recount(); // warm: what follows is tracked, not found
 });
 afterEach(() => {
   vi.restoreAllMocks();

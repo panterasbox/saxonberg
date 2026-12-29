@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ A chamber's roll is KEPT, and a roll can be read as of an instant
+ * ⭐⭐ A chamber's roll is TRACKED, and a roll can be read as of an instant
  * (sweep-2 K15, D16, #319).
  *
  *  - the roll a count reads now equals the whole ledger replayed by a plain
@@ -10,13 +10,13 @@
  *  - ⭐ as of an instant: what was earned since is not on it, and what was
  *    held then is, whatever became of it.
  *
- * Every step ends in a recount (`recountKept`).
+ * Every step ends in a recount (`recountTracked`).
  */
 
 import '../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StandingApi, type RollMember, type StandingFact } from '../standing';
-import { recountKept } from './kept-recount';
+import { recountTracked } from './tracked-recount';
 import { VoteApi } from '../vote';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
@@ -93,12 +93,12 @@ function replayed(stock: Stock, at = now): Map<string, number> {
 
 async function same(at?: number): Promise<void> {
   for (const stock of ['consumer', 'labor', 'capital'] as const) {
-    const kept = new Map((await roll(stock, at)).filter((m) => m.scalar > 1e-9).map((m) => [m.accountKey.slice(8), m.scalar]));
+    const tracked = new Map((await roll(stock, at)).filter((m) => m.scalar > 1e-9).map((m) => [m.accountKey.slice(8), m.scalar]));
     const plain = replayed(stock, at ?? now);
-    expect([...kept.keys()].sort(), stock).toEqual([...plain.keys()].sort());
-    for (const [id, scalar] of plain) expect(kept.get(id), `${stock} ${id}`).toBeCloseTo(scalar, 9);
+    expect([...tracked.keys()].sort(), stock).toEqual([...plain.keys()].sort());
+    for (const [id, scalar] of plain) expect(tracked.get(id), `${stock} ${id}`).toBeCloseTo(scalar, 9);
   }
-  const audit = await recountKept(StandingLogic, StandingLogic.ROLL);
+  const audit = await recountTracked(StandingLogic, StandingLogic.ROLL);
   expect({ missing: audit.missing, extra: audit.extra }).toEqual({ missing: [], extra: 0 });
 }
 
@@ -156,7 +156,7 @@ async function mixed(): Promise<void> {
   await refold();
 }
 
-describe('the roll — kept, and equal to the ledger replayed', () => {
+describe('the roll — tracked, and equal to the ledger replayed', () => {
   it('⭐⭐ over a mixed ledger, then as each thing that moves it happens', async () => {
     await same();
     await mixed();
@@ -238,7 +238,7 @@ describe('⭐⭐ #319 — the roll as it stood at an instant', () => {
     expect(then.get('account:bea')).toBeCloseTo(60 * Math.pow(2, -1 / 14), 9);
   });
 
-  it('as of now it is the kept roll, over the mixed ledger', async () => {
+  it('as of now it is the tracked roll, over the mixed ledger', async () => {
     await mixed();
     links.set('twitch:77', 'dee');
     await asStandingApi((l) => l.accountChanged('dee'));
