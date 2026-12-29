@@ -28,11 +28,11 @@ import {
   uniqueHandle,
 } from '../src/harness';
 
-export const DIRTY_REASON = 'opens a bank account with money in it, takes the title to the clothes rows and moves the wall clock';
+export const DIRTY_REASON = 'opens a bank account with money in it, takes the title to the clothes and the cooking rows and moves the wall clock';
 
 declareFile({
   file: 'circle.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law', 'trade-cooking'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -41,6 +41,10 @@ const BEDROOM = '/stuff/place/room/bedroom';
 /** Whose rows P holds, so that P may stand one up: an ordinary player has nothing in a circle to handle. */
 const CLOTHES = '/stuff/thing/clothes';
 const COAT = `${CLOTHES}/greatcoat`;
+/** And a kitchen's rows: something to season with, and to taste. */
+const KITCHEN = '/trade/cooking';
+const SALT = `${KITCHEN}/thing/package/kitchen-salt`;
+const ROAST = `${KITCHEN}/thing/provision/roast-loin`;
 /** Longer than a play bucket stays open (the law's 600 s), so one opened before it is saved by now. */
 const PAST_A_BUCKET = '30 minutes';
 
@@ -93,14 +97,14 @@ const refusing = [...collectionsBy('refuse').filter((c) => !NOT_THE_GAMES.has(c)
 const reverting = collectionsBy('stamp');
 
 /** What the world says of P, asked before going in and again once out. */
-const ASKED = ['wallet', 'standing', 'inventory', 'competence', 'contacts', 'settings get cards.window'] as const;
+const ASKED = ['wallet', 'standing', 'inventory', 'competence', 'contacts', 'settings get cards.window', 'diet'] as const;
 const before = { rows: new Map<string, string[]>(), said: new Map<string, string>() };
 
 beforeAll(async () => {
   pHandle = uniqueHandle('circle-p');
   await fundedAccount(pHandle, 25, 'the circle drive');
   o = await Session.embody(uniqueHandle('circle-o'), { name: 'Orrin' });
-  p = await Session.open(pHandle, { startLocation: BEDROOM, parcels: [CLOTHES] });
+  p = await Session.open(pHandle, { startLocation: BEDROOM, parcels: [CLOTHES, KITCHEN] });
   await arrive(p);
   await hand(p, COAT);
   const link = storedRows('account_links').find((l) => JSON.stringify(l).includes(pHandle));
@@ -208,6 +212,8 @@ suite('a circle', () => {
       ['timer 5s', /count/i],
       ['listen', /./],
       ['smell', /./],
+      ['taste', /something in reach to taste/i],
+      ['diet', /haven't said/i],
     ]);
   }, 300_000);
 
@@ -247,11 +253,27 @@ suite('a circle', () => {
     ]);
   }, 120_000);
 
-  it('5 — what they learn to do in there is real in there', async () => {
+  it('5 — ⭐ a kitchen\'s things made in there are seasoned, tasted and refused as they are outside', async () => {
+    await holds([
+      ['arrange greatcoat', /can't lay places on/i],
+      ['arrange table', /don't see any 'table'/i],
+      ['season greatcoat', /Season it with what/i],
+      ['season greatcoat with salt', /can't season/i],
+      [`clone ${ROAST}`, /./],
+      ['season loin with salt', /no salt in reach/i],
+      [`clone ${SALT}`, /./],
+      ['season loin with salt', /You add a pinch of salt/i],
+      ['taste loin', /small bite of .*salty/i],
+    ]);
+  }, 120_000);
+
+  it('6 — what they learn to do in there is real in there', async () => {
     await holds([
       ['practice medicine', /novice/i],
       ['competence', /Medicine/],
       ['settings set cards.window 700', /700/],
+      ['diet add meat', /You don't eat meat/i],
+      ['diet', /You don't eat meat/i],
     ]);
     // Long enough for any bucket opened in there to be due.
     await advanceWallClock(PAST_A_BUCKET);
@@ -262,7 +284,7 @@ suite('a circle', () => {
     expect(reverting.flatMap((c) => aboutP(c).filter((r) => r.includes(scope) && r.includes('circleScope'))).length, 'and what may be, is marked').toBeGreaterThan(0);
   }, 180_000);
 
-  it('6 — ⭐ and none of it comes out', async () => {
+  it('7 — ⭐ and none of it comes out', async () => {
     const out = await p.cmd('go out');
     expect(out.status, squash(plain(await out.said()))).toBe('ok');
     const said = new Map<string, string>();

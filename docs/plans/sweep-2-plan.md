@@ -1970,6 +1970,20 @@ reconcile. **The four ⛔ of the notes below, and what holds each:** 1, `Craftin
   ⚠ **For !936 while it is in review.** (1) `BankingLogic.isAnotherPersons` asks `findByTemplatePath(owner)`, which throws when two bodies wear one identity, as somebody in a circle has. Then whoever holds that person's card and
   asks a price gets an engine error in place of the refusal. Proved in a unit test (*expected singleton, found 2*), not kept. Master's rule asked `PlayerApi.isAvatarIdentityPath(owner)` first. (2) Step 26, above. Neither was changed here.
 
+  **The held drives on the combined tree** (2026-12-29, `f4dcd04932`, fresh databases, load 2 to 14; stopped part way, when food and drink fell behind and this build went on alone). Green: `court` + `moderation-go-live` 42,
+  `floor` 18, `organism-sleep` 18, `zone-instancing` 11, `paths` 48, `public-calendar` 5, `clinical-medicine` 11, `input-limits` · `avatar-family` · `forums`, `hiring` · `floor.census` · `blood-economy` · `pets.wire`.
+  Red, and read:
+
+  | drive | what it said | what it is |
+  |---|---|---|
+  | `field-population` 6a, and what follows it; `rubber` 12, 23 | *"seed wheat" isn't for sale here* in the general store | ⛔ food's, over an older gap. The grocery stands before the main counter in `shop-floor.yaml`, so a bare `buy` binds it, and `ForSale.sellerFor` finds the other only by `Stock.offers`, which asks a line's last path word and never a good's own keywords. `sellUnvoiced` does ask them (`resolveBuy`) |
+  | `front-page` G, I | *Nothing you carry reaches your line* | the drive's: its six stood seven game hours on a winter plaza and froze |
+  | `sleep` 10 | *drowsy* | the drive's: the pinned air reached the sleeper two jumps late |
+  | `economic-bootstrap` 12, `field-population` 11, `pets-offer` 4 | – | as before |
+  | `platform-smoke` 2 cases, `wearables` 17, `repair`, `rubber` 15 to 17 | – | not known on this tree; run on `build/sweep-2` next |
+
+  `circle.dirty` has `diet`, `season`, `arrange` and `taste` now; ⚠ its last order of steps was not run.
+
   **Left for when !936 lands:** merge master and read only `f7004a0689..<their merge>`; rerun the gates; `circle.dirty` gains `diet`, `season`, `arrange` and `taste`; D67's skipped case of their step 35 (a signed-out body in the
   lounge) can be unskipped; then the held drives.
 
