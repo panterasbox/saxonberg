@@ -414,7 +414,7 @@ A price shown must be the amount that will be taken, so three reads answer
   The Phase-4 `TabMixin` / `tab` verb described here no longer exist
   (`world/lounge/place/Bar.ts` records the retirement; no `tab.yaml`,
   no controller). Soft credit at a venue is the credit ladder's rung 2 in
-  [economic-bootstrap-requirements](../requirements/economic-bootstrap-requirements.md);
+  [credit.md](./credit.md);
   the original tab design survives in the crafting slate. *(Corrected
   2026-09 by the slate-compaction pass — the code proved the bullet
   false.)*

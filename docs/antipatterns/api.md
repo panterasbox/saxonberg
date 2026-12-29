@@ -204,8 +204,7 @@ public override async onCreate(): Promise<void> { await this.warm(); }
 
 Decided 2026-09-01 (the fermentation MR review). The surviving
 `Api.boot()` family (Material, Condition, WorldClock, Renown, Record)
-is slated for the same conversion:
-[api-boot-retirement-slate](../slates/builds/api-boot-retirement-slate.md).
+is slated for the same conversion.
 Never add a new one.
 
 ### ⚠⚠ And the sibling failure: a roster warmed by an ENUMERATED boot list
