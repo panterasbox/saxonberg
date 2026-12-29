@@ -128,7 +128,6 @@ beforeEach(() => {
     const app = makeStuff(() => (path === MESSAGES ? new MessagesApp() : new App()));
     stampTemplatePathForTest(app, path);
     Object.assign(app, APPS[path]);
-    await app.onCreate();
     return app;
   }) as never);
   vi.spyOn(Template, 'findByPath').mockImplementation((async (p: string) => (APPS[p] ? { data: APPS[p] } : null)) as never);

@@ -1509,6 +1509,7 @@ export class MixinApi {
   }
 
   /** Does `obj` keep a log of its session (every played body, no NPC)? */
+  @CallSecurity(SecurityPolicies.Public)
   public static isLog(obj: Stuff): obj is Stuff & Log {
     return this.hasMixin(obj, Mixins.Log);
   }

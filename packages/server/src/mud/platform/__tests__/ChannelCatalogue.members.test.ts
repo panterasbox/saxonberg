@@ -114,6 +114,19 @@ describe('a channel’s live members are kept by the presence events', () => {
     expect(await listed(channels)).toEqual([ava.getIdentityPath()]);
   });
 
+  it('⭐ a body destroyed without signing out is struck at the next read, listed or not', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    const bo = member('bo');
+    const cal = member('cal');
+    await world.signIn(ava, bo, cal);
+    // Closed before the channel was ever read, and after.
+    StuffApi.destruct(cal as unknown as Stuff);
+    expect(await listed(channels)).toEqual(ids([ava, bo]));
+    StuffApi.destruct(bo as unknown as Stuff);
+    expect(await listed(channels)).toEqual([ava.getIdentityPath()]);
+  });
+
   it('a leave takes them off the record and a join puts them back', async () => {
     const channels = await world.catalogue();
     const ava = member('ava');

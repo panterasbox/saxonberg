@@ -37,6 +37,7 @@ import { TemplatePaths } from "../../lib/paths";
 import type { FieldMeta } from "../../lib/mixin";
 import type { RefusalFacts } from "../../lib/errors";
 import type { Stuff } from "../../lib/stuff/Stuff";
+import type { AetherHost } from "../../lib/augmentation/AetherHost";
 import { CallSecurity } from "../../lib/security/decorators";
 import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
 import { Mixins } from "../../lib/mixin";
@@ -92,7 +93,8 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     notifications: { persistent: true },
     notifyDefault: { persistent: true },
     _notifyLevel: { persistent: true, runtimeState: true },
-    _forwardedSince: { persistent: true, runtimeState: true },
+    // Wall-clock ms, as a filed entry's stamp is: never the game's time.
+    _forwardedSince: { persistent: true, runtimeState: true, clock: false },
   };
 
   /** Authored: what this app may tell its person ({@link AppNotifications}). */
@@ -110,11 +112,13 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   /** Reachable when last asked, so `reached` is sent once each time and not at every act. Runtime. */
   private _wasReachable = false;
 
-  /** A new app has nobody's choices yet, whatever its row wrote in them. */
-  override async onCreate(context?: unknown): Promise<void> {
-    await super.onCreate(context);
-    this._notifyLevel = undefined;
-    this._forwardedSince = undefined;
+  /** Whoever's line it goes on has chosen nothing about it yet, whatever its row wrote as if they had. */
+  override setHost(host: (Stuff & AetherHost) | null): void {
+    if (host !== null) {
+      this._notifyLevel = undefined;
+      this._forwardedSince = undefined;
+    }
+    super.setHost(host);
   }
 
   /** What it may tell its person, read off its row. */

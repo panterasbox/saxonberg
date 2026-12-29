@@ -100,13 +100,13 @@ const open = (path: string): Subject => new Subject(path, { title: path, surface
 /** `notify level <name> <level>`, as it reads. */
 async function level(name: string, to?: string): Promise<string> {
   const answer = await TestHarnessApi.actAs(ava, () =>
-    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.setReachLevel(name, to ?? '')),
+    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.chooseReach(name, to ?? '')),
   );
   return word(answer);
 }
 async function forward(name: string, on: boolean): Promise<string> {
   const answer = await TestHarnessApi.actAs(ava, () =>
-    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.setReachForward(name, on)),
+    ExecutionContextApi.run(null, new Verb(), 'execute', undefined, async () => ava.forwardToInbox(name, on ? 'on' : 'off')),
   );
   return word(answer);
 }
@@ -242,7 +242,7 @@ describe('⭐ who may raise one', () => {
   it('an app in its person’s own command does not: only the verb', async () => {
     await expect(
       TestHarnessApi.actAs(ava, () =>
-        ExecutionContextApi.run(null, new Trader(), 'onPersonActed', undefined, async () => ava.setReachLevel('messages', 'toast')),
+        ExecutionContextApi.run(null, new Trader(), 'onPersonActed', undefined, async () => ava.chooseReach('messages', 'toast')),
       ),
     ).rejects.toThrow(/denied/);
     await expect(

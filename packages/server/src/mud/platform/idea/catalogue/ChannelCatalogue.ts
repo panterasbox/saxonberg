@@ -318,6 +318,14 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   private async tunedInMembers(channel: Subject): Promise<Avatar[]> {
     const path = channel.getPath();
     let entry = this.tunedIn.get(path);
+    // ⭐ A body destroyed without signing out (its account closed) is struck
+    // here: asked anything, it answers nothing, and one line's fan-out broke
+    // for every reader on it (found by the inbox drive).
+    for (const [id, body] of entry?.members ?? this.present) {
+      if (!body.isDestroyed()) continue;
+      this.unlist(path, id);
+      if (this.present.get(id) === body) this.present.delete(id);
+    }
     if (entry === undefined) {
       const built = { channel, members: new Map<string, Avatar>() };
       const tuned = [...this.present.values()].filter((b) => subscriptionsOf(b, path).followed);

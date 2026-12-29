@@ -722,6 +722,10 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   to post, `follow: joined` and the post that files a forwarder's entry are W8's, and until W8 anyone may post on a feed.
   `LogMixin` (N3) is here with the printing level alone: **W9** adds the lines, the `log` verb and the check in `MudlogLogic.emit`.
   A quiet feed's line carries `attention:channel-only`: **W10** keeps it out of the terminal.
+  Found by the drive and fixed here, in W8's file: a body destroyed without signing out (a closed account) stayed on its channels'
+  live records, and one line there then failed for everyone; `tunedInMembers` strikes it. **W8**: D22's catch-up keeps that.
+  ⚠ `lint:subcommand-words` is red at 74 over 72: `notifications read` and `messages read` share a word with the flat `read`, as
+  `inbox read` does. The command sheet names both, so the ceiling is the owner's to raise.
 - **Do:** the five groups; `notify level`; `notify forward`; the three stores; name resolution; live delivery by level.
 - **Files:** `lib/social/NotifyPolicy.ts`, `lib/forum/SubjectSubscriber.ts`, `platform/idea/App.ts`, `SocialLogic.ts`,
   `…/cmd/social/people/notify.yaml`, three controllers, reasons (`notify-level-set-*`, `notify-no-such`,

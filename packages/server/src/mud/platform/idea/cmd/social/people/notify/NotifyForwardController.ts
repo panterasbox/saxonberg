@@ -11,6 +11,6 @@ interface NotifyForwardModel extends NotifyModel {
 
 export default class NotifyForwardController extends NotifyReachControllerBase {
   async execute(model: NotifyForwardModel, context: CommandContext): Promise<void> {
-    await this.answer(context, (host) => host.setReachForward(model.name, model.to === "on"));
+    await this.answer(context, (host) => host.forwardToInbox(model.name, model.to));
   }
 }

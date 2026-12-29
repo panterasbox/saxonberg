@@ -121,9 +121,9 @@ export interface NotifyPolicy {
   /** Everything that reaches them, and how: the game's kinds, their apps, their feeds, their log. */
   reachSettings(): Promise<ReachSettings>;
   /** `notify level <name> <level>`: whichever of those `name` is, or why it is none. */
-  setReachLevel(name: string, level: string): Promise<ReachAnswer>;
+  chooseReach(name: string, level: string): Promise<ReachAnswer>;
   /** `notify forward <name> on|off`: also to their inbox, for an app or a feed. */
-  setReachForward(name: string, on: boolean): Promise<ReachAnswer>;
+  forwardToInbox(name: string, onOff: "on" | "off"): Promise<ReachAnswer>;
 
   // The viewer face (F2) — policy resolution + display lensing,
   // forwarding into the social logic singletons.
@@ -312,13 +312,13 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     @CallSecurity(NotifyVerb)
-    public setReachLevel(name: string, level: string): Promise<ReachAnswer> {
-      return socialLogic().setReachLevel(this as unknown as Stuff, name, level);
+    public chooseReach(name: string, level: string): Promise<ReachAnswer> {
+      return socialLogic().chooseReach(this as unknown as Stuff, name, level);
     }
 
     @CallSecurity(NotifyVerb)
-    public setReachForward(name: string, on: boolean): Promise<ReachAnswer> {
-      return socialLogic().setReachForward(this as unknown as Stuff, name, on);
+    public forwardToInbox(name: string, onOff: "on" | "off"): Promise<ReachAnswer> {
+      return socialLogic().forwardToInbox(this as unknown as Stuff, name, onOff);
     }
 
     public resolveNotifyRule(

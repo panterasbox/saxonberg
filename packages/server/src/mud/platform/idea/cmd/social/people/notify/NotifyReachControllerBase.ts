@@ -12,7 +12,7 @@ export abstract class NotifyReachControllerBase extends NotifyControllerBase {
   /** Say what was set, or refuse in its reason's words. */
   protected async answer(
     context: CommandContext,
-    set: (host: NotifyPolicy) => ReturnType<NotifyPolicy["setReachLevel"]>,
+    set: (host: NotifyPolicy) => ReturnType<NotifyPolicy["chooseReach"]>,
   ): Promise<void> {
     const me = this.hostOf(context);
     if (me === null) return;

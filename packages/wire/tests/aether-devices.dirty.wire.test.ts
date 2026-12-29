@@ -94,6 +94,13 @@ async function say(s: Session, line: string, ms = 600): Promise<string> {
   }
 }
 
+/** Wearing a pack takes a moment: wait until it is on, as a player would glance at what they carry. */
+async function packOn(s: Session): Promise<void> {
+  for (let i = 0; i < 15 && !/Packed: a canvas rucksack/.test(await say(s, 'i')); i++) {
+    await new Promise((done) => setTimeout(done, 1_000));
+  }
+}
+
 /** What `s` hears over the next `ms` (prose only — see `heard` for frames). */
 async function hears(s: Session, ms = 1_500): Promise<string> {
   return squash(await s.listen(ms).catch(() => ''));
@@ -277,12 +284,8 @@ suite('aether devices', () => {
     // A pack on the back is reached by taking it off (carrying D15).
     await say(A, 'remove rucksack');
     expect(await say(A, 'put phone in rucksack')).toMatch(/phone/i);
-    // Wearing a pack takes a moment: wait until it is on (as a player would
-    // glance at their inventory), never type through the act.
     await say(A, 'wear rucksack');
-    for (let i = 0; i < 15 && !/Packed: a canvas rucksack/.test(await say(A, 'i')); i++) {
-      await new Promise((done) => setTimeout(done, 1_000));
-    }
+    await packOn(A);
     expect(await say(A, 'i'), 'the rucksack is on, the phone in it').toMatch(/Packed: a canvas rucksack/);
     const refused = await say(A, `dm ${nameB} from the bottom of the bag`);
     expect(refused).toMatch(/is in your pack\. Ready it\./);
@@ -310,18 +313,29 @@ suite('aether devices', () => {
     await say(A, 'get phone from rucksack');
     await say(A, 'get rucksack');
     await say(A, 'wear rucksack');
+    await packOn(A);
   });
 
   it('8 · local emotes need no phone (packed)', async () => {
-    await say(A, 'put phone in rucksack');
+    // ⭐ In one room: step 4 left B in the bar, and step 5, which took A
+    // there, has no subject today (#419). B comes back.
+    await say(B, 'south');
+    expect(await say(B, 'look')).toMatch(new RegExp(nameA));
+    await say(A, 'remove rucksack');
+    expect(await say(A, 'put phone in rucksack')).toMatch(/phone/i);
+    await say(A, 'wear rucksack');
+    await packOn(A);
     B.clearCaptures();
     await say(A, 'smile');
-    expect(await heard(B, /smiles/i)).toMatch(new RegExp(`${nameA} smiles`, 'i'));
+    const smiled = await heard(B, /smiles/i);
+    // The phone back in hand first, so a miss here is this step's alone.
     await say(A, 'remove rucksack');
     await say(A, 'drop rucksack');
     expect(await say(A, 'get phone from rucksack')).toMatch(/phone/i);
     await say(A, 'get rucksack');
     await say(A, 'wear rucksack');
+    await packOn(A);
+    expect(smiled).toMatch(new RegExp(`${nameA} smiles`, 'i'));
   });
 
   it('9 · off: refused (switch phone on), held; on: it goes', async () => {

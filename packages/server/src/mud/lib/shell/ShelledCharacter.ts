@@ -18,7 +18,7 @@
  *
  * Composition order:
  *
- *   `WorkspaceMixin(FocusedMixin(EnvironmentMixin(LogMixin(
+ *   `WorkspaceMixin(LogMixin(FocusedMixin(EnvironmentMixin(
  *     AuthorMixin(AliasMixin(Character))))))`
  *
  * `WorkspaceMixin` sits between Alias and Author so its
@@ -42,10 +42,12 @@ import { AuthorMixin } from './Author';
 import { LogMixin } from './Log';
 
 const ShelledCharacterBase = WorkspaceMixin(
-  FocusedMixin(
-    EnvironmentMixin(
-      LogMixin(
-        AuthorMixin(AliasMixin(Character)),
+  LogMixin(
+    FocusedMixin(
+      EnvironmentMixin(
+        AuthorMixin(
+          AliasMixin(Character),
+        ),
       ),
     ),
   ),

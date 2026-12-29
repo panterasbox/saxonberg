@@ -11,6 +11,6 @@ interface NotifyLevelModel extends NotifyModel {
 
 export default class NotifyLevelController extends NotifyReachControllerBase {
   async execute(model: NotifyLevelModel, context: CommandContext): Promise<void> {
-    await this.answer(context, (host) => host.setReachLevel(model.name, model.level ?? ""));
+    await this.answer(context, (host) => host.chooseReach(model.name, model.level ?? ""));
   }
 }

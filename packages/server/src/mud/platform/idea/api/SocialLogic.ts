@@ -1612,32 +1612,39 @@ function levelFor(person: Stuff, kind: NewsKind): NewsLevel {
 }
 
 /**
- * ⭐ What `word` names among everything that reaches `person` (D12): the log
- * and security first, whose answers are fixed; then a kind of news by its
- * name, an app of theirs by its word or its own name, and a feed they follow
- * by its last word. A path names the one thing at it. Two things by one word
- * are refused, both named; and nothing is.
+ * ⭐ What `word` names among everything that reaches `person` (D12), by the one
+ * naming rule: the log and security, whose answers are fixed and win a tie; a
+ * kind of news by its name; an app of theirs by its word or its own name; a
+ * feed they follow by its last word. Something typed with a `/` is a path, and
+ * names what lies there. Two things by one word are refused, both named; and
+ * nothing is.
  */
 async function resolveReach(person: Stuff, word: string): Promise<{ ok: true; to: Reached } | (ReachAnswer & { ok: false })> {
   const typed = word.trim().replace(/^#/, "");
-  const name = typed.toLowerCase();
-  if (name === "log") return { ok: true, to: { is: "log" } };
-  if (name === "security") return { ok: true, to: { is: "security" } };
   const [kinds, feeds] = await Promise.all([newsKinds(), feedsOf(person)]);
-  const hits: Reached[] = [
+  const things: { value: Exclude<Reached, { is: "log" | "security" }>; keywords: string[] }[] = [
     ...kinds
-      .filter((k) => k.getName() === name || k.getPath() === typed)
-      .map((k) => ({ is: "kind" as const, name: k.getName(), path: k.getPath() })),
-    ...notifyingApps(person)
-      .filter((a) => a.name === name || a.app.getAppName().toLowerCase() === name || a.path === typed)
-      .map((a) => ({ is: "app" as const, ...a })),
-    ...feeds
-      .filter((f) => f.name === name || f.path === typed || f.path.endsWith(`/${typed}`))
-      .map((f) => ({ is: "feed" as const, name: f.name, path: f.path })),
+      .filter((k) => k.getPath() !== SECURITY)
+      .map((k) => ({ value: { is: "kind" as const, name: k.getName(), path: k.getPath() }, keywords: [k.getName()] })),
+    ...notifyingApps(person).map((a) => ({ value: { is: "app" as const, ...a }, keywords: [a.name, a.app.getAppName().toLowerCase()] })),
+    ...feeds.map((f) => ({ value: { is: "feed" as const, name: f.name, path: f.path }, keywords: [f.name] })),
   ];
-  const [hit] = hits;
-  if (hit === undefined) return { ok: false, reason: "notify-no-such", facts: { name: typed } };
-  if (hits.length === 1) return { ok: true, to: hit };
+  let hits: Reached[];
+  if (typed.includes("/")) {
+    const at = GrammarApi.pathAmong(typed, things.map((t) => t.value.path));
+    const paths = at.kind === "one" ? [at.one] : at.kind === "tie" ? at.tie : [];
+    hits = things.map((t) => t.value).filter((t) => paths.includes(t.path));
+  } else {
+    const fixed: { value: Reached; keywords: string[] }[] = [
+      { value: { is: "log" }, keywords: ["log"] },
+      { value: { is: "security" }, keywords: ["security"] },
+    ];
+    const named = GrammarApi.nameAmong<Reached>(typed, [...fixed, ...things].map((t) => ({ ...t, title: t.keywords[0]! })));
+    hits = named.kind === "one" ? [named.one] : named.kind === "tie" ? [...named.tie] : [];
+  }
+  const sure = hits.find((h) => h.is === "log" || h.is === "security") ?? (hits.length === 1 ? hits[0] : undefined);
+  if (sure !== undefined) return { ok: true, to: sure };
+  if (hits.length === 0) return { ok: false, reason: "notify-no-such", facts: { name: typed } };
   const apps = hits.filter((h) => h.is === "app").length;
   const these = hits.map((h) => {
     if (h.is === "app") return apps === 1 ? "the app" : `the app ${h.path}`;
@@ -1648,6 +1655,12 @@ async function resolveReach(person: Stuff, word: string): Promise<{ ok: true; to
     reason: "notify-ambiguous",
     facts: { name: typed, these: these.join(" or "), channel: hits.some((h) => h.is === "feed") ? 1 : 0 },
   };
+}
+
+/** The level a player's word names among `levels`, or undefined. */
+function levelNamed<L extends string>(word: string, levels: readonly L[]): L | undefined {
+  const named = GrammarApi.nameAmong(word, levels.map((l) => ({ value: l, keywords: [l], title: l })));
+  return named.kind === "one" ? named.one : undefined;
 }
 
 /** See {@link SocialLogic.reachSettings}. */
@@ -1665,20 +1678,19 @@ async function reachSettingsImpl(person: Stuff): Promise<ReachSettings> {
   };
 }
 
-/** See {@link SocialLogic.setReachLevel}. */
-async function setReachLevelImpl(person: Stuff, word: string, typed: string): Promise<ReachAnswer> {
+/** See {@link SocialLogic.chooseReach}. */
+async function chooseReachImpl(person: Stuff, word: string, typed: string): Promise<ReachAnswer> {
   const named = await resolveReach(person, word);
   if (!named.ok) return named;
   const { to } = named;
-  const wanted = typed.trim().toLowerCase();
   if (to.is === "log") {
-    const level = MUDLOG_LEVELS.find((l) => l === wanted);
+    const level = levelNamed(typed, MUDLOG_LEVELS);
     if (level === undefined || !MixinApi.isLog(person)) return { ok: false, reason: "notify-pick-log-level", facts: {} };
     person.setLogPrints(level);
     return { ok: true, reason: "notify-level-log", facts: { level } };
   }
   if (to.is === "security") return { ok: false, reason: "notify-security-always", facts: {} };
-  const level = LEVEL_WORDS.find((l) => l === wanted);
+  const level = levelNamed(typed, LEVEL_WORDS);
   if (level === undefined) return { ok: false, reason: "notify-pick-level", facts: {} };
   if (to.is === "app") to.app.setNotifyLevel(level);
   else if (to.is === "kind" && MixinApi.isNotifyPolicy(person)) person.setNewsLevel(to.path, level);
@@ -1686,11 +1698,12 @@ async function setReachLevelImpl(person: Stuff, word: string, typed: string): Pr
   return { ok: true, reason: level === "quiet" ? `notify-level-quiet-${to.is}` : `notify-level-${level}`, facts: { name: to.name } };
 }
 
-/** See {@link SocialLogic.setReachForward}. */
-async function setReachForwardImpl(person: Stuff, word: string, on: boolean): Promise<ReachAnswer> {
+/** See {@link SocialLogic.forwardToInbox}. */
+async function forwardToInboxImpl(person: Stuff, word: string, onOff: "on" | "off"): Promise<ReachAnswer> {
   const named = await resolveReach(person, word);
   if (!named.ok) return named;
   const { to } = named;
+  const on = onOff === "on";
   if (to.is === "log") return { ok: false, reason: "notify-log-stays", facts: {} };
   if (to.is === "kind" || to.is === "security") {
     return { ok: false, reason: "notify-forward-already", facts: { name: to.is === "kind" ? to.name : to.is } };
@@ -1884,14 +1897,14 @@ export class SocialLogic extends ApiLogic {
 
   /** ⭐ `notify level <name> <level>`: finds what `name` is, and keeps the choice where that thing keeps it. */
   @CallSecurity(SocialViewerCallers)
-  public setReachLevel(person: Stuff, name: string, level: string): Promise<ReachAnswer> {
-    return setReachLevelImpl(person, name, level);
+  public chooseReach(person: Stuff, name: string, level: string): Promise<ReachAnswer> {
+    return chooseReachImpl(person, name, level);
   }
 
   /** `notify forward <name> on|off`: an app's or a feed's entries, also in the inbox. */
   @CallSecurity(SocialViewerCallers)
-  public setReachForward(person: Stuff, name: string, on: boolean): Promise<ReachAnswer> {
-    return setReachForwardImpl(person, name, on);
+  public forwardToInbox(person: Stuff, name: string, onOff: "on" | "off"): Promise<ReachAnswer> {
+    return forwardToInboxImpl(person, name, onOff);
   }
 
   // ── The inbox (forums W3) ──
