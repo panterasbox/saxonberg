@@ -1094,3 +1094,10 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   step 16 now reads the feed's history: an election, a certification, a veto, an enactment by silence and one by override · `capital-faucet.dirty`
   15/15, on its second world: step 12's staged count read standing through a door the Api tier alone may open (older than this branch; the
   files are the merge base's, byte for byte), and the harness acts as the system, so it asks plainly now.
+- **2026-12-29, W8b + W9, the whole `inbox.dirty` for the record** (a fresh world, port 2033): 34 pass, the two that fail are W10's and W10b's
+  stubs (26, 29). New: **10a** (a `dm` to a contact signed out, answered; a block, here and signed out, in the same words), **22, 23, 24, 27** (27 over
+  a real restart), **24a** (the log through a death and back). 6b was red in two whole runs and green alone: step 3 leaves the founder in the bank.
+- **2026-12-29, the older drives these waves rest on, each on its own fresh world:** `failure-model-content.dirty` 2/2 · `aether-devices.dirty` 27/27
+  (5 skipped, as shipped) · `standing-make-play.dirty` 23/23 · `moderation-go-live.dirty` 23/24, with 19 and 24 as W8b rewrote them; its step 12
+  types a bare `wave`, which has been no emote since the sigil reversal, and this branch touches neither. `failure-model` 10/10, on the inbox
+  drive's world.
