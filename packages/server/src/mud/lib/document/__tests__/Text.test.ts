@@ -160,6 +160,9 @@ describe('⭐ pages', () => {
     expect(kings.map((e) => e.id)).toEqual([...Array.from({ length: 14 }, (_, i) => String(i + 1)), '16']);
     expect(kings.slice(0, 13).every((e) => e.page === 2 && e.state === 'described')).toBe(true);
     expect(contents.find((e) => e.at === 'kings/3')!.label).toBe('The Kings, chapter 3');
+    // A list with a line to each gives the run one, in the words its page is headed by.
+    expect(kings.map((e) => e.listed).filter((l) => l !== null)).toEqual(['The Kings, chapters 1 to 13', 'The Kings, chapter 14', 'The Kings, chapter 16']);
+    expect(l.turns[kings[0]!.turn]!.label).toBe('The Kings, chapters 1 to 13');
     expect(contents.find((e) => e.at === 'kings')).toMatchObject({ page: 2, depth: 1, label: 'The Kings' });
     for (const e of contents) expect(l.turns[e.turn]!.page).toBe(e.page);
   });

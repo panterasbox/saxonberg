@@ -25,11 +25,13 @@ import type { TextContentsEntry, TextCopy, TextPage, TextFindings, TextPlaceRefu
 /**
  * What a read asks for beyond the thing itself, as typed: the thing works out
  * what the words mean. One of these at a time; `place` is any place the text
- * answers to (`page 3` · `kings 14:3` · `II.4`).
+ * answers to (`page 3` · `kings 14:3` · `II.4`), and `stands` is where a copy of the
+ * same text, or a translation of it, is open.
  */
 export interface ReadAsk {
   place?: string;
   turn?: 'next' | 'back';
+  stands?: TextStanding;
   contents?: true;
   find?: string;
 }

@@ -358,7 +358,7 @@ export default class Book extends BookBase {
       else this._openFor.set(key, before);
       return read;
     }
-    const turned = ask.place !== undefined || ask.turn !== undefined;
+    const turned = ask.place !== undefined || ask.turn !== undefined || ask.stands !== undefined;
     if (turned || (this.openAt === null && ask.contents !== true)) this.layOpen(viewer, at, printed);
     // The ink ran, or it burnt: what the reading fails at, it fails at whole.
     if (made?.kind === 'marks' && this.getMarkText() !== this.markText) return read;

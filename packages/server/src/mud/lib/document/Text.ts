@@ -129,6 +129,12 @@ export interface TextContentsEntry {
   label: string;
   /** What it is called on its own, below the part that holds it (*chapter 14*). */
   name: string;
+  /**
+   * What a plain list calls it. A described run is one line there, named as the
+   * run is (*The Kings, chapters 17 to 18*): it is its first number's, and null
+   * on the rest.
+   */
+  listed: string | null;
   title: string | null;
   depth: number;
   state: PartState;
@@ -757,10 +763,11 @@ export class TextLayout {
 
   /**
    * ⭐ Where `ask` sends a reader who is at `from`: the place its words name, the
-   * next turn or the one before, or nowhere new. `closed` — they do not know its
-   * language, so an answer names no part of it.
+   * next turn or the one before, where another copy of it `stands`, or nowhere
+   * new. `closed` — they do not know its language, so an answer names no part of it.
    */
-  public moved(from: TextOpenAt, ask: { place?: string; turn?: 'next' | 'back' }, closed: boolean): TextMove {
+  public moved(from: TextOpenAt, ask: { place?: string; turn?: 'next' | 'back'; stands?: TextStanding }, closed: boolean): TextMove {
+    if (ask.stands !== undefined) return { ok: true, at: ask.stands.within(this), line: null };
     if (ask.turn !== undefined) {
       const turn = from.turn + (ask.turn === 'next' ? 1 : -1);
       if (turn < 0) return { ok: false, reason: 'first-page' };
@@ -784,7 +791,7 @@ export class TextLayout {
   /** The place at `at` of the text at `path`: the `line` asked for, else the first on the page. */
   public standing(path: string, at: TextOpenAt, line: string | null): TextStanding {
     const turn = this.turns[at.turn];
-    return new TextStanding(path, turn?.at ?? '', line ?? turn?.lines?.[0]?.id ?? null);
+    return new TextStanding(path, turn?.at ?? '', line ?? turn?.lines?.[0]?.id ?? null, at);
   }
 
   /** The page a line is on, else where its part begins. */
@@ -840,13 +847,14 @@ export class TextLayout {
       const turn = this.firstTurnOf(part);
       const { page } = this.turns[turn]!;
       const entry = { title: part.title, depth: part.depth, state: part.state, page, turn };
-      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: this.text.labelOf(part.at), name: this.text.headingOf(part.at).at(-1)! });
+      const whole = this.text.labelOf(part.at);
+      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: whole, name: this.text.headingOf(part.at).at(-1)!, listed: whole });
       else {
         const above = part.at.slice(0, part.at.length - part.id.length);
         const run = this.text.labelOf(above.replace(/\/$/, ''));
         for (let n = Number(part.id); n <= part.through; n++) {
           const word = part.noun === null ? String(n) : `${part.noun} ${n}`;
-          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}`, name: word });
+          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}`, name: word, listed: n === Number(part.id) ? whole : null });
         }
       }
       part.parts.forEach(add);
@@ -1034,16 +1042,24 @@ export class TextStanding {
   readonly #text: string;
   readonly #at: string;
   readonly #line: string | null;
+  readonly #open: TextOpenAt;
 
-  constructor(text: string, at: string, line: string | null) {
+  /** `open` is the turn and page it was taken from, of the copy it was taken from. */
+  constructor(text: string, at: string, line: string | null, open: TextOpenAt) {
     this.#text = text;
     this.#at = at;
     this.#line = line;
+    this.#open = open;
   }
 
   /** The text it is a place in, by its path. */
   public textPath(): string {
     return this.#text;
+  }
+
+  /** Whether `other` was taken from the same page of the same text. */
+  public onPageOf(other: TextStanding): boolean {
+    return this.#text === other.#text && this.#open.turn === other.#open.turn && this.#open.page === other.#open.page;
   }
 
   /** The line of it, or null when it is a part of the text alone. */

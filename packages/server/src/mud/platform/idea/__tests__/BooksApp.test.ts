@@ -129,6 +129,7 @@ describe('⛔ nobody but the person it is on learns what is kept', () => {
     ['quiet', (app) => app.quiet('jeruel', false)],
     ['copyNamed', (app) => app.copyNamed('jeruel')],
     ['translated', (app) => app.translated('T', null, CultureApi.languages().need(TRADE))],
+    ['translatedOn', (app) => app.translatedOn({ readFor: () => Promise.reject(new Error('read')) }, CultureApi.languages().need(TRADE), 'next')],
     ['readKept', (app) => app.readKept({ text: JERUEL, title: 'T', keywords: [], at: null, quiet: false })],
     ['its list, read as a field', (app) => app.keptTexts],
     ['its list, written', (app) => app.setKeptTexts([])],
@@ -325,6 +326,64 @@ describe('⭐ a language', () => {
     expect(await as(ana, () => books.translated('The Book of Jeruel', kings.stands, CultureApi.languages().need(HOLD)))).toEqual({
       ok: false, reason: 'no-translation', facts: { title: 'the Book of Jeruel', language: 'the hold tongue' },
     });
+  });
+});
+
+describe('⭐ turning the pages of a translation', () => {
+  const lines = (page: Record<string, unknown>): string[] => ((page.body as { lines: Array<{ id: string }> }).lines ?? []).map((l) => l.id);
+  /** Her copy of the count, opened or turned in trade. */
+  const inTrade = (turn?: 'next' | 'back', place?: string): Promise<Record<string, unknown>> =>
+    as(ana, async () => {
+      const named = await books.copyNamed('count');
+      if (named === null || !named.ok) throw new Error('not kept');
+      const trade = CultureApi.languages().need(TRADE);
+      if (turn !== undefined) {
+        const out = await named.copy.readFor(ana).then(() => books.translatedOn(named.copy, trade, turn));
+        return out.ok ? (out.facts as unknown as { page: Record<string, unknown> }).page : { reason: out.reason };
+      }
+      const read = await named.copy.readFor(ana, place === undefined ? undefined : { place });
+      const facts = (read as unknown as { facts: { stands: never; page: { title: string } } }).facts;
+      const out = await books.translated(facts.page.title, facts.stands, trade);
+      return (out as unknown as { facts: { page: Record<string, unknown> } }).facts.page;
+    });
+  /** Every page's lines from the first, turning until it says there are no more. */
+  const throughout = async (): Promise<string[][]> => {
+    const seen = [lines(await inTrade(undefined, 'page 1'))];
+    for (let page = await inTrade('next'); page.reason === undefined; page = await inTrade('next')) seen.push(lines(page));
+    return seen;
+  };
+  beforeEach(async () => void (await keep('count')));
+  const ALL = Array.from({ length: 9 }, (_, i) => String(i + 1));
+
+  it('one longer than its original: every line of it is read, in order, and none twice', async () => {
+    const pages = await throughout();
+    expect(pages.length).toBeGreaterThan((await pageOf('count')).pages as number);
+    expect(pages.flat()).toEqual(ALL);
+    // And back again.
+    const last = pages.pop()!;
+    expect(last).toContain('9');
+    for (const page of pages.reverse()) expect(lines(await inTrade('back'))).toEqual(page);
+    expect(await inTrade('back')).toEqual({ reason: 'first-page' });
+  });
+
+  it('one shorter: the same', async () => {
+    put('/studio/texts/count-in-trade', { title: 'The Count, in Trade', translates: COUNT, divisions: ['line'], lines: ALL.map((n) => `Stone ${n}`) });
+    expect(await throughout()).toEqual([ALL]);
+  });
+
+  it('⭐ her own copy goes with it, and where she goes in that one is where the translation opens', async () => {
+    const pages = await throughout();
+    const own = await pageOf('count');
+    expect(own.page).toBe(own.pages);
+    await read('count', { place: 'page 1' });
+    expect(lines(await inTrade('next'))).toEqual(pages[1]);
+  });
+
+  it('from a line asked for, it turns on from the page that line is on', async () => {
+    const pages = await throughout();
+    const at = pages.findIndex((page, i) => i > 0 && i < pages.length - 1);
+    expect(lines(await inTrade(undefined, pages[at]!.at(-1)))).toEqual(pages[at]);
+    expect(lines(await inTrade('next'))).toEqual(pages[at + 1]);
   });
 });
 

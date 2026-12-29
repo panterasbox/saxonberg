@@ -53,6 +53,7 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
 import { CultureApi } from '../../../../api/culture';
+import type { Language } from '../../../../lib/culture/Language';
 import type { AetherHosted } from '../../../../lib/augmentation/AetherHosted';
 import type { ReadAsk, ReadDone, Reading, ReadRefusal, Readable } from '../../../../lib/description/Readable';
 import BooksApp from '../../BooksApp';
@@ -159,7 +160,10 @@ export default class ReadController extends CommandController<ReadModel> {
   /** Read `copy` — the thing it is, when it is one — and say what it says. */
   private async readCopy(copy: Readable, target: Stuff | null, model: ReadModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const read = await this.inLanguage(await copy.readFor(giver, this.askOf(model)), model, context);
+    const ask = this.askOf(model);
+    const read = model.language !== undefined && ask?.turn !== undefined
+      ? await this.turnedIn(copy, model.language, ask.turn, context)
+      : await this.inLanguage(await copy.readFor(giver, ask), model, context);
     if (read === null) return;
     if (!read.ok) {
       // ⭐ The first word found it, and the rest was the rest of its name.
@@ -249,14 +253,24 @@ export default class ReadController extends CommandController<ReadModel> {
     context: CommandContext,
   ): Promise<ReadDone | ReadRefusal | null> {
     if (model.language === undefined || !read.ok || read.facts.kind !== 'page') return read;
-    const language = await this.named(context, await CultureApi.languages().languageNamed(model.language), 'language', model.language);
+    const into = await this.translator(model.language, context);
+    return into === null ? null : into.app.translated(read.facts.page.title, read.facts.stands, into.language);
+  }
+
+  /** `--next --in <language>`: the pages turned are the translation's. Null when they have been answered. */
+  private async turnedIn(copy: Readable, word: string, turn: 'next' | 'back', context: CommandContext): Promise<ReadDone | ReadRefusal | null> {
+    const into = await this.translator(word, context);
+    return into === null ? null : into.app.translatedOn(copy, into.language, turn);
+  }
+
+  /** The language a word names, and the app that opens a text in it; null when they have been told what is wrong. */
+  private async translator(word: string, context: CommandContext): Promise<{ app: BooksApp; language: Language } | null> {
+    const language = await this.named(context, await CultureApi.languages().languageNamed(word), 'language', word);
     if (language === null) return null;
     const app = this.booksOf(context.commandGiver);
-    if (app === null) {
-      this.refuse(context, { ok: false, reason: 'no-books-app' });
-      return null;
-    }
-    return app.translated(read.facts.page.title, read.facts.stands, language);
+    if (app !== null) return { app, language };
+    this.refuse(context, { ok: false, reason: 'no-books-app' });
+    return null;
   }
 
   /** *"coat" is in 5 places in the Book of Jeruel:* and a line to each it lists. */
@@ -329,17 +343,17 @@ export default class ReadController extends CommandController<ReadModel> {
     return this.joined(lines);
   }
 
-  /** What is in it, a line to a part: described ones italic, a missing one said to be. */
+  /** What is in it, a line to a part, or to a described run of them: described ones italic, a missing one said to be. */
   private contentsLines(of: Extract<Reading, { kind: 'contents' }>): Mml {
     const heading = `${of.title} · ${of.pages.toLocaleString('en-US')} ${of.pages === 1 ? 'page' : 'pages'}`;
-    return this.joined([Mml.text(heading), ...of.entries.map((e) => this.contentsLine(e))]);
+    return this.joined([Mml.text(heading), ...of.entries.flatMap((e) => (e.listed === null ? [] : [this.contentsLine(e, e.listed)]))]);
   }
 
-  private contentsLine(entry: TextContentsEntry): Mml {
+  private contentsLine(entry: TextContentsEntry, name: string): Mml {
     const where = entry.state === 'missing' ? 'missing' : `page ${entry.page.toLocaleString('en-US')}`;
     // A numbered part that has a title too (*article II*) is listed by both.
-    const title = entry.title === null || entry.label.endsWith(entry.title) ? '' : entry.title;
-    const line = [entry.label, title, where].filter((w) => w !== '').join(' · ');
+    const title = entry.title === null || name.endsWith(entry.title) ? '' : entry.title;
+    const line = [name, title, where].filter((w) => w !== '').join(' · ');
     return entry.state === 'described' ? Mml.em(line) : Mml.text(line);
   }
 

@@ -103,6 +103,8 @@ export default class BooksApp extends App {
   // `#` (CLAUDE.md special case 2): a field of the app is read by anybody who
   // holds the app. This one is reached through the two doors below alone.
   static #kept = new WeakMap<BooksApp, readonly KeptText[]>();
+  // `#` for the same reason: it says what a person is reading.
+  static #translation = new WeakMap<BooksApp, { of: TextStanding; text: string; at: TextBookmark }>();
 
   /** The list as the person's record keeps it. */
   @CallSecurity(ItsRecord)
@@ -204,8 +206,47 @@ export default class BooksApp extends App {
   async translated(title: string, stands: TextStanding | null, language: Language): Promise<ReadDone | ReadRefusal> {
     this.mustShow();
     const layout = stands === null ? null : await this.texts().inLanguage(stands.textPath(), language);
-    if (layout === null) return { ok: false, reason: 'no-translation', facts: { title: GrammarApi.midSentence(title), language: language.inWords() } };
-    return this.showing(layout, stands!.within(layout), await this.closedIn(layout), stands!.line(), null);
+    if (layout === null) return this.untranslated(title, language);
+    const at = stands!.within(layout);
+    this.besides(stands!, layout, at);
+    return this.showing(layout, at, await this.closedIn(layout), stands!.line(), null);
+  }
+
+  /**
+   * ⭐ Turn a page of the translation in `language`, opened beside `copy`, which
+   * goes where the page turned to is. The pages turned are the translation's own:
+   * the same words rarely fill the same pages in two languages, so a copy's page
+   * may stand beside two of its translation's, and neither is skipped.
+   */
+  @CallSecurity(ItsReader)
+  async translatedOn(copy: Readable, language: Language, turn: 'next' | 'back'): Promise<ReadDone | ReadRefusal> {
+    this.mustShow();
+    const reader = this.getHost()!;
+    const open = await copy.readFor(reader);
+    // A thing with no pages answers a turn as it does any reader.
+    if (!open.ok || open.facts.kind !== 'page') return copy.readFor(reader, { turn });
+    const { page, stands } = open.facts;
+    const layout = stands === null ? null : await this.texts().inLanguage(stands.textPath(), language);
+    if (layout === null) return this.untranslated(page.title, language);
+    const closed = await this.closedIn(layout);
+    const last = BooksApp.#translation.get(this);
+    // Where they had it open, while the copy is still where that left it.
+    const from = last !== undefined && last.text === layout.text.path && last.of.onPageOf(stands!) ? layout.resume(last.at) : stands!.within(layout);
+    const moved = layout.moved(from, { turn }, closed !== null);
+    if (!moved.ok) return moved;
+    const beside = await copy.readFor(reader, { stands: layout.standing(layout.text.path, moved.at, null) });
+    if (beside.ok && beside.facts.kind === 'page' && beside.facts.stands !== null) this.besides(beside.facts.stands, layout, moved.at);
+    return this.showing(layout, moved.at, closed, null);
+  }
+
+  /** Remember, until the world restarts, which page of a translation is open beside `of`. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  private besides(of: TextStanding, layout: TextLayout, at: TextOpenAt): void {
+    BooksApp.#translation.set(this, { of, text: layout.text.path, at: layout.bookmarkAt(at) });
+  }
+
+  private untranslated(title: string, language: Language): ReadRefusal {
+    return { ok: false, reason: 'no-translation', facts: { title: GrammarApi.midSentence(title), language: language.inWords() } };
   }
 
   /** One page of `layout`, as the person reads it, at `line`; `marked` is the line they asked for by name. */

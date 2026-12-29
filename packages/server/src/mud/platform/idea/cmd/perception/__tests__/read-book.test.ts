@@ -114,9 +114,9 @@ describe('⭐ a page, in the approved words', () => {
     const at = { at: '', depth: 1, turn: 0 };
     const [out] = await type({ contents: true }, {
       kind: 'contents', title: 'The Constitution', pages: 12, here: '', copy: 'live', entries: [
-        { ...at, id: 'II', label: 'article II', name: 'article II', title: 'The Houses', state: 'written', page: 3 },
-        { ...at, id: '3', label: 'article III', name: 'article III', title: null, state: 'described', page: 5 },
-        { ...at, id: 'x', label: 'The Schedule', name: 'The Schedule', title: 'The Schedule', state: 'missing', page: 12 },
+        { ...at, id: 'II', label: 'article II', name: 'article II', listed: 'article II', title: 'The Houses', state: 'written', page: 3 },
+        { ...at, id: '3', label: 'article III', name: 'article III', listed: 'article III', title: null, state: 'described', page: 5 },
+        { ...at, id: 'x', label: 'The Schedule', name: 'The Schedule', listed: 'The Schedule', title: 'The Schedule', state: 'missing', page: 12 },
       ],
     });
     expect(asked).toEqual({ contents: true });
@@ -175,24 +175,32 @@ describe('⭐ the page the card is sent', () => {
   });
 
   it('⛔ where the page stands in the text is never in it', async () => {
-    const stands = new TextStanding('/x/texts/count', 'lumarbrik', '1');
+    const stands = new TextStanding('/x/texts/count', 'lumarbrik', '1', { turn: 0, page: 1 });
     await type({}, { ...page('', 1, { kind: 'closed', language: 'the hold tongue' }), stands } as Reading);
     expect(JSON.stringify(sent)).not.toMatch(/lumarbrik|texts\/count/);
   });
 
   it('contents: a row to a part, and the command that opens each', async () => {
     const at = { turn: 0, page: 3 };
-    await type({ contents: true }, {
+    const [said] = await type({ contents: true }, {
       kind: 'contents', title: 'The Book of Jeruel', pages: 1180, here: 'the-kings/14', copy: { printedAtS: 0 }, entries: [
-        { ...at, at: 'the-kings', id: 'the-kings', label: 'The Kings', name: 'The Kings', title: 'The Kings', depth: 1, state: 'written' },
-        { ...at, at: 'the-kings/14', id: '14', label: 'The Kings, chapter 14', name: 'chapter 14', title: null, depth: 2, state: 'written' },
-        { ...at, at: 'the-kings/15', id: '15', label: 'The Kings, chapter 15', name: 'chapter 15', title: null, depth: 2, state: 'missing' },
+        { ...at, at: 'the-kings', id: 'the-kings', label: 'The Kings', name: 'The Kings', listed: 'The Kings', title: 'The Kings', depth: 1, state: 'written' },
+        { ...at, at: 'the-kings/14', id: '14', label: 'The Kings, chapter 14', name: 'chapter 14', listed: 'The Kings, chapter 14', title: null, depth: 2, state: 'written' },
+        { ...at, at: 'the-kings/15', id: '15', label: 'The Kings, chapter 15', name: 'chapter 15', listed: 'The Kings, chapter 15', title: null, depth: 2, state: 'missing' },
+        { ...at, at: 'the-kings/17', id: '17', label: 'The Kings, chapter 17', name: 'chapter 17', listed: 'The Kings, chapters 17 to 18', title: null, depth: 2, state: 'described', page: 124 },
+        { ...at, at: 'the-kings/18', id: '18', label: 'The Kings, chapter 18', name: 'chapter 18', listed: null, title: null, depth: 2, state: 'described', page: 124 },
       ],
     });
+    // ⭐ A described run is one line of the list, and every number of it a row of the page.
+    expect(said!.split('\n').slice(1)).toEqual([
+      'The Kings · page 3', 'The Kings, chapter 14 · page 3', 'The Kings, chapter 15 · missing', '<em>The Kings, chapters 17 to 18 · page 124</em>',
+    ]);
     expect(sent[0]!.body).toMatchObject({ kind: 'contents', entries: [
       { name: 'The Kings', title: null, number: null, here: false, open: 'read jeruel the kings' },
       { name: 'chapter 14', number: '14', here: true, page: 3, open: 'read jeruel the kings 14' },
       { state: 'missing', page: null, open: 'read jeruel the kings 15' },
+      { name: 'chapter 17', open: 'read jeruel the kings 17' },
+      { name: 'chapter 18', open: 'read jeruel the kings 18' },
     ] });
     expect(sent[0]!.commands).toMatchObject({ page: 'read jeruel', again: 'read jeruel --contents', next: null, find: null });
   });
