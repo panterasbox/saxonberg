@@ -1275,7 +1275,7 @@ down, D13). See [culture.md](./culture.md) and
 script*, because kind titles are unique words and `script` is the people
 kind's.
 
-### Texts and situations (religion, 2026-12)
+### Texts and tropes (religion, 2026-12)
 
 `text` (`kinds/paper/text.yaml`) is the first catalogued kind that is private until its path is opened, and the first a person
-makes by saving it; `situation` sits beside `trope`. `grep` reads documents now as well as rows, each as the text it says.
+makes by saving it. `trope` is one document to a trope, its endings in it, and its word is unique ([narrative.md](./narrative.md)). `grep` reads documents now as well as rows, each as the text it says.

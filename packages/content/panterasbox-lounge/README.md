@@ -46,7 +46,7 @@ already printed keeps the description it was printed with. ⭐ A number, once he
 never moves, for people quote them: `lint:texts` compares with what was shipped
 last. A verse withdrawn stays as `~`.
 
-**What a chapter tells.** `tells:` names a situation from the kit of tropes by the
+**What a chapter tells.** `tells:` names a trope from the kit by the
 word it is filed under, on the chapter and in the head's own list. It is how a
 line of somebody's chronicle finds the chapter. ⛔ This pack does not need the kit:
 where nobody ships one the words name nothing, and the book reads the same.

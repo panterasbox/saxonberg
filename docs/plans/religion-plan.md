@@ -3,7 +3,7 @@
 Executes [religion-requirements](../requirements/religion-requirements.md) (AGREED 2026-12-28). **Kind:** feature.
 **Leads from:** kernel (first consumers: the Book of Jeruel, and a testbed shelf with one book of every shape). It
 builds a text as stored structure separate from its copies, one reading page for paper and phone, the Books app, the
-kit's situations beside the shipped `trope` rows, chronicle references derived for the viewer, and the first faith as a
+kit of tropes, each with its endings, chronicle references derived for the viewer, and the first faith as a
 content-only pack. **Starts after `build/food-and-drink` merges.** Planned at `3eebf88845` (master) with the three
 siblings read at their pushed refs; § *Re-check after the siblings land* lists what must be opened again.
 
@@ -13,14 +13,14 @@ Nothing below is decided by this plan. Each names the wave it blocks; every othe
 
 | # | gap | what the surface says | blocks |
 |---|---|---|---|
-| **G1** | **Handing on the pen over one act or one situation, and taking it back.** No shipped command does either on a document branch. `title subdivide <name>` carves only the zone the actor stands in, one level down, and mints a `FolderZone` there (`TitleSubdivideController.ts:43-85`); `title transfer` resolves the covering parcel, admits a player or `--group` and never an organization; nothing revokes, merges or reclaims a title. So the command (or option) that hands on, who it may name, and the one that takes back are missing from the command sheet. | *"can hand an act or a single situation to somebody else and take it back"*; drive step 25 | W10 only |
+| **G1** | **Handing on the pen over one act or one trope, and taking it back.** No shipped command does either on a document branch. `title subdivide <name>` carves only the zone the actor stands in, one level down, and mints a `FolderZone` there (`TitleSubdivideController.ts:43-85`); `title transfer` resolves the covering parcel, admits a player or `--group` and never an organization; nothing revokes, merges or reclaims a title. So the command (or option) that hands on, who it may name, and the one that takes back are missing from the command sheet. | *"can hand an act or a single trope to somebody else and take it back"*; drive step 25 | W10 only |
 | **G2** | The words a `look` at a shelf copy uses to say where it lies open. | *"looking at it says where"* — no line | one line in W2 |
 | **G3** | The Slight's new chronicle line: how often it is kept (`every` · `once` · `once-per-other`). | the line's words only | one field in W5 |
 | **G4** | Two author fields the transcript implies and the author's surface does not list: the kind-of-book word in `books find` (*"(scripture, 1,180 pages)"*) and the short name a reference uses when two books tell it (*"Jeruel, Judges 7"*, *"the Count, line 3"*); and what each line reads when the field is absent. | transcript only | wording in W3, W6 |
 | **G5** | Lines the sheet has no words for: `read <book> --contents` typed with no reading page (the terminal form of a contents list) · a verse past the end (`read jeruel kings 14:99`) · `--find` or `--contents` on a text whose language you cannot read · `read`/`books` for a kept text that has since been deleted, unpublished or made private · `read <book> --phone` or the fallback when the Books app is uninstalled · more than a screenful of `--find` or `books find` results. | — | wording in W2, W3 |
 | **G6** | The shelf copy after a nightly reset or a content reset. Paper is frozen at mint; the book's binding rides `holder_snapshots` (wiped nightly), so after a wipe the shelf holds a fresh printing of the current text, and its footer date is the first day that wording was frozen. | *"A paper copy never changes."* | nothing; a behavior to accept or change |
-| **G7** | The kit's filing table: which act and situation each of the 36 shipped rows is filed under, the two acts and *who is involved* for each of the 19 situations, which rows are marked manners, and the folder name for each act (the acts are *provisional*). The slates fix 12 situations' endings and no situation's second act. | *"Every shipped one is filed under a situation"* | W5's content half (draft-approval step A2) |
-| **G8** | The prose of the scripture's wiki pages (the faith, each book, who recurs, where each story was heard before) and of each situation page's *writing with it* section. New words for players, never approved. | *"Scripture gets wiki pages too"* | W7's content half (step A3) |
+| **G7** | The kit's filing table: which act and trope each of the 36 shipped endings is filed under, the two acts and *who is involved* for each of the 19 tropes, which rows are marked manners, and the folder name for each act (the acts are *provisional*). The slates fix 12 tropes' endings and no trope's second act. | *"Every shipped ending belongs to one"* | W5's content half (draft-approval step A2) |
+| **G8** | The prose of the scripture's wiki pages (the faith, each book, who recurs, where each story was heard before) and of each trope page's *writing with it* section. New words for players, never approved. | *"Scripture gets wiki pages too"* | W7's content half (step A3) |
 | **G9** | Where the Constitution's text head lives. Its natural home is the law pack, which the requirements list as *read only*. This plan ships it in the lounge pack beside its paper copy (D5) so the scope line holds. | scope line | nothing; flagged |
 
 ### What the build runs on (2026-12-28)
@@ -28,7 +28,7 @@ Nothing below is decided by this plan. Each names the wave it blocks; every othe
 The owner was shown the items below and typed `/build` without answering them one by one. The build therefore ships the
 **recommended** answer to each. ⚠ They are not quoted approvals: the MR lists them first, for the owner to confirm or change.
 
-- **G1** — the whole kit can be handed on now (`house appoint` / `house dismiss`); one act or one situation comes later. W10 is
+- **G1** — the whole kit can be handed on now (`house appoint` / `house dismiss`); one act or one trope comes later. W10 is
   out of this build and drive step 25 runs with the whole kit, recorded as such.
 - **G2** — *It lies open at The Judges 7.*
 - **G3** — *The Slight*'s line is kept `once-per-other`.
@@ -170,8 +170,8 @@ opened again by the wave that relies on it. `S/` = `packages/server/src/mud`, `C
 | N5 | `catalogued` trait parameter **`readers: path`** | a catalogued kind whose reads still ask its path's readers | none: today every catalogued kind is world-readable; searched `readsRegardless`' two callers |
 | N6 | class **`BooksApp`** (`S/platform/idea/BooksApp.ts`) | the kept list, the place in each, the quiet mark; the `books` verb | *an app with per-person state* — `CalendarApp`/`ClockApp` |
 | N7 | class **`Bookshelf`** (`S/platform/thing/Bookshelf.ts`) | a kept, self-seating holder whose stock does not leave | *a shelf that follows the main room* — `FixtureMixin`; nearest is `Locker` (see P2) |
-| N8 | document kind **`situation`** + value **`Situation`** (`S/lib/narrative/`) + **`SituationCatalogue`** | a trope's situation and its endings, detectable or not | *a situation the game cannot detect* — genuinely new, beside `trope` |
-| N9 | wiki component **`situation`** (`S/lib/wiki/components/situation.ts`) | a situation's facts, live, with their spoilers | the eight shipped components; `law` is the nearest (one kind, one document) |
+| N8 | none: the shipped **`trope`** kind, `Trope` and `TropeCatalogue`, and a value **`Ending`** (`S/lib/narrative/`) in it | a trope and its endings, detectable or not | *a trope the game cannot detect* is one with no detected ending |
+| N9 | wiki component **`trope`** (`S/lib/wiki/components/trope.ts`) | a trope's facts, live, with their spoilers | the eight shipped components; `law` is the nearest (one kind, one document) |
 | N10 | gate **`lint:texts`** | every shipped text parses whole: its parts exist, a translation's numbers are its original's | none checks cross-document structure for a kind |
 | N11 | card `book` + `CardPayload` arm `textPage` | the reading page | *a page in the client* — cards |
 | N12 | pack **`religion-jeruelism`**, root `/religion/jeruelism` | the first faith; content only | — |
@@ -190,8 +190,8 @@ hosts, listed below.
 | `readers: path` | data on the declaration | the read gate asks the kind, callers unchanged | — | `DocumentKind` |
 | `BooksApp` | per-person state of an opt-in app, on the app | `read` asks whichever copy it found the same `readFor` | — | *a piece of software on a person's line* |
 | `Bookshelf` | a thing in the world | `take` asks the container's shipped veto | not `Locker` (held FOR somebody) | *a holder that keeps its stock* |
-| `situation`, `Situation`, catalogue | document + value | found by word through the kind's card | `trope` rows untouched and still the only thing matched | `lib/narrative/` |
-| wiki `situation` | — | — | `law` component reads laws only | `lib/wiki/components/` |
+| `trope`, `Trope`, `Ending` | document + value | found by word through the kind's card | an ending is matched as a row was | `lib/narrative/` |
+| wiki `trope` | — | — | `law` component reads laws only | `lib/wiki/components/` |
 
 ## ⭐⭐⭐ The surface, by kind
 
@@ -208,12 +208,12 @@ No new Api. No new static: every read below goes through shipped `DocumentApi` s
 | `TextCatalogue.layoutOf(path): Promise<TextLayout>` — the turns and the page of each | as `open` | the text's own words | the same `forget` | **one read of each document its parts are in when cold**, by exact path, proportional to the text asked for and never to the store or to its printed copies; a map get after, and one readers check per part document. Honest ceiling: the first open of a text after boot or after an edit reads that whole text once |
 | `TextCatalogue.named(words, opts): one · tie · none` — a published text by a word it answers to | each candidate passes `mayRead` and `ParcelApi.isPathPublished` | the texts' cards | the write funnel deriving the card | ≤ 3 equality reads on the card index (`word`, `subject`, `author`), each capped |
 | `TextCatalogue.translationsOf(path)` | as `open` per result | the translating texts' cards (`translates`) | the card | one equality read on `translates` |
-| `TextCatalogue.telling(situationWord)` — published texts whose head lists the word | as `named` | the texts' cards (`tells`) | the card | one equality read |
+| `TextCatalogue.telling(tropeWord)` — published texts whose head lists the word | as `named` | the texts' cards (`tells`) | the card | one equality read |
 | `TextCatalogue.findIn(path, words)` — every place the words appear | as `open`; refused for a reader who does not know the text's language | the text's words | — (a search) | the text asked for, which is the answer's domain; capped results |
-| `SituationCatalogue.byWord(word)` / `ensure(path)` | none needed: `/morality` is public and the kind is `unique` by word; a situation saved under a home is fenced out of `byWord` (P29, the language roster's rule) | the situation row | `forget` | one card read, a map get after |
+| `TropeCatalogue.byWord(word)` / `ensure(path)` | none needed: `/morality` is public and the kind is `unique` by word; a trope saved under a home is fenced out of everything it serves (P29, the language roster's rule) | the trope row | `forget` | one card read, a map get after |
 | `BooksApp.kept()`, `placeIn(path)`, `referencesTo(tropeKeys)` | `@CallSecurity`: the app itself, or a caller acting as the person hosting it (`ClockApp.mayBeSetBy`'s rule as a policy). Nobody else, `eval` included, learns what a person keeps | the app's own kept list | `keep` · `drop` · `quiet` (its own writes) and the texts' `forget` | the viewer's kept texts × the parts of each that name a trope; never the texts in the world |
 
-`TextCatalogue` and `SituationCatalogue` are reached as `DocumentApi.catalogueFor('text' | 'situation')`, the shipped
+`TextCatalogue` and `TropeCatalogue` are reached as `DocumentApi.catalogueFor('text' | 'trope')`, the shipped
 door; no domain Api grows a forwarding static for them.
 
 ### Mixin and class methods
@@ -247,7 +247,7 @@ a class in a new category, it is the app's own nested answer and is not exported
 | `Text` | a text: its head fields, its part tree, `placeNamed(words)`, `contents()`, `tellsAt()` | `TextCatalogue.parse`; `lint:texts` |
 | `TextLayout` (in `Text.ts`) | the turns of a text in order — each `{ at, label, page, span, state, lines \| description \| note }` — and the total | `Text.layoutOver(words)`; stored as-is in an edition |
 | `TextPage` (in `Text.ts`) | one turn as ONE reader reads it: title, heading, page n of N, body (verses · description · missing note · hands · torn stub · *closed, in <language>*), footer (*printed <date>* or *always current*), `canFind` | `TextLayout.pageFor(reader, where, form)` — **the one place the language question is asked** |
-| `Situation` | name, what happens, the two acts, who is involved, heard before, the choice, endings `[{ name, trope?, mark? }]` | `SituationCatalogue.parse` |
+| `Trope` | name, what happens, the two acts, who is involved, heard before, the choice, `manners?`, endings `[{ name, mark?, key?, title?, cast?, plot?, writes?, telling?, repeat? }]` | `TropeCatalogue.parse` |
 | `ReadAsk` (type in `Readable.ts`) | what a read asks for: `{ place?: string, turn?: 'next' \| 'back', contents?: true, find?: string, language?: string }` | `ReadController`, from the bound model |
 
 ### Documents, kinds and catalogues
@@ -256,7 +256,7 @@ a class in a new category, it is the app's own nested answer and is not exported
 |---|---|---|---|
 | `text` | `C/platform/content/kinds/paper/text.yaml` | `shipped: { dir: texts }` · `catalogued: { by: …/TextCatalogue, load: per-path, readers: path }` · `keyworded: { keywords: keywords }` (not unique) · `titled: { field: title }` · `tree: { parent: folder }` | nothing acts on it; its mutable state is none; nobody queries through it |
 | `text-part` | `…/kinds/paper/text-part.yaml` | `shipped: { dir: texts }` is not possible for two kinds (one dir, one kind) → **a part is a `text` document too**: see D2 | — |
-| `situation` | `…/kinds/…/situation.yaml` (beside `trope`) | `shipped: { dir: situations }` · `catalogued: { by: …/SituationCatalogue, load: per-path }` · `keyworded: { keywords: keywords, unique: true }` · `titled: { field: name }` | as `trope` |
+| `trope` | `…/kinds/shell/trope.yaml` (shipped) | `shipped: { dir: tropes }` · `catalogued: { by: …/TropeCatalogue, load: whole }` · `keyworded: { keywords: keywords, unique: true }` · `titled: { field: name }` | as `trope` |
 
 ⚠ **N2 folds into N1 (D2):** one kind, `text`, whose document is either a head (it has `title`) or a part (it has
 `lines` and sits under a head). The table in *New substrate* keeps N2's row so the fold is visible; the build makes one
@@ -272,7 +272,7 @@ kind and one declaration.
 | `text` (seed), `boundEdition`, sparse `leaves`, `openPage` | `Book` | `holder_snapshots` through whatever keeps it | wiped nightly | `text`/`boundEdition` on notebooks; `leaves` empty on an unmarked printed book | `text`: a text path — the freeze is by possession, paper's shipped rule (*printing a private record is the printer's risk*); a row is written by whoever holds the row's path |
 | `_openFor` | `Book` | **memory only** | — | until someone reads it | reader identity paths, never shown |
 | `kept: [{ text, at, page, quiet }]` | `BooksApp` | nested in the host's snapshot | wiped nightly | every character who keeps nothing | `text`: a text path, kept only through `named` (readable and published at the act) and **re-asked at every read** |
-| `name`, `happens`, `acts`, `involved`, `heard`, `choice`, `endings`, `keywords` | a `situation` | `documents` | kept | `endings[].trope` empty on an ending nothing detects — by design | `endings[].trope` is a trope **key**; `lint:tropes` checks it; at runtime an unknown key is simply an ending nothing sees |
+| `name`, `happens`, `acts`, `involved`, `heard`, `choice`, `endings`, `keywords` | a `trope` | `documents` | kept | `endings[].key` empty on an ending nothing detects — by design | `endings[].key` is what the law and the ledgers cite; `lint:tropes` holds that it is one ending's |
 | `manners: true` | a `trope` row | `documents` | kept | every row that is a story | no; outside the digest |
 | `telling` | `the-slight` | `documents` | kept | — | no; outside the digest |
 
@@ -312,7 +312,7 @@ one view; `CommandGiver` already merges sources giving the same view.
 | `books` | `BooksProjection` and [books.md](../subsystems/books.md) (the real-money books); no game verb `books` exists | the verb is the sheet's; the class is `BooksApp`; the subsystem doc is `texts.md`, never `books.md` |
 | card `book` / payload `textPage` | `wikiPage`, `helpTopic` | distinct |
 | `Bookshelf` | rows named `bakery-shelf`, `shelf consign` (retail) | a class name, no verb |
-| `situation` | none found in `kinds/`, `lib/` | — |
+| `trope` | shipped, one document per ending | one document per trope, its endings in it |
 | `/religion` | none | a new root; see *Convention conformance* |
 
 ## ⭐⭐ A shared mechanism changed — the consumer census
@@ -366,15 +366,15 @@ contents and are reached by `~reachable` through an open holder (W0 proves it).
 ## ⭐⭐⭐ Convergence and divergence
 
 - **C1 — what already does this.** A text sits beside `law` (numbered parts, ids never reused) and `edition` (frozen
-  pages); a `BooksApp` beside `CalendarApp`; a `Bookshelf` beside `Locker`; a `situation` beside `trope`; the book card
+  pages); a `BooksApp` beside `CalendarApp`; a `Bookshelf` beside `Locker`; the book card
   beside the `wiki` card; `TextCatalogue.named` uses `GrammarApi.nameAmong`, the one naming rule.
 - **C2 — unifying or adding a head.** *Replaces:* the dense leaf array (deleted), the `page` arg (deleted), the
   directory's shipped edition (deleted). *Survivors:* a row may still name a shipped `edition:` (bearer paper, the
   Gazette's formes print editions with no text behind them) — a second way to bind a book, kept because an edition
   with no text is real (a forme's misprints); `seedText` and `seedEdition` end in the same `boundEdition`. *The
-  family:* the catalogue-per-kind family gains two members. Asked whether the family should be one: `TextCatalogue`
-  already serves head and part as one kind (D2); folding `SituationCatalogue` into `TropeCatalogue` would put an
-  unmatched document into the catalogue the matcher loads whole, which is the failure the requirements forbid.
+  family:* the catalogue-per-kind family gains one member. Asked whether the family should be one: `TextCatalogue`
+  already serves head and part as one kind (D2), and `TropeCatalogue` serves a trope and its endings as one, handing the
+  matcher only the endings the game can see.
 - **C3 — generic names.** `text` is the requirements' own word and the kind's; `Text` the value. `TextPage`,
   `TextLayout` say what they are. No `Record`, `State` or `Entry`.
 - **C4 — look-alikes.** Two reading cards (`wiki`, `book`); two catalogues in `lib/narrative`'s family; `law` and
@@ -482,23 +482,22 @@ by name (`nameAmong` over leaf titles). It answers a place or one of `no-such-pa
 `part-past-end { part, count, noun }`, `no-such-page { pages }`. Nothing in the controller or the binder knows a
 chapter from a verse.
 
-**D15 — Situations beside tropes.** `situation` documents under `situations/`; `trope` rows keep kind, key, cast,
-plot and digest. **Layout, one folder down** (the cultures pack's precedent, the only depth the installer reads):
-`content/<act>/situations/<situation>.yaml` and `content/<act>/tropes/<situation>/<ending>.yaml`, landing at
-`/morality/<act>/situations/<situation>` and `/morality/<act>/tropes/<situation>/<ending>`. One act is one folder —
-one extent for whoever holds its pen. Rows marked `manners: true` stay in `content/tropes/` where they are. A
-situation names both its `acts`, so it is filed under one and found by `grep` under either.
+**D15 — One trope, several endings** (as the owner ruled at review, 2026-12-29). A `trope` document is the story and holds its
+endings; an ending the game can see has a key, cast and plot, and its digest covers what it always did. **Layout, one folder down** (the cultures pack's precedent):
+`content/<act>/tropes/<trope>.yaml`, landing at `/morality/<act>/tropes/<trope>`. One act is one folder —
+one extent for whoever holds its pen. Those marked `manners: true` stay in `content/tropes/` where they are. A
+trope names both its `acts`, so it is filed under one and found by `grep` under either.
 
-**D16 — Citations are words, checked by `lint:tropes`.** A part's `tells:` and a head's `tells:` are situation
-**words**; an ending's `trope:` is a trope **key**. At runtime an unknown word reads as nothing (a text reads normally
-with no roster installed). `check-tropes.ts` gains rule 5 — every situation parses, every ending's `trope` is a
-shipped key, every shipped trope is one ending of exactly one situation or carries `manners: true` — and rule 6 —
-every `tells:` in any pack's shipped text names a shipped situation. The script reads content off disk across packs;
+**D16 — Citations are words, checked by `lint:tropes`.** A part's `tells:` and a head's `tells:` are trope
+**words**; the law and the ledgers cite an ending's **key**. At runtime an unknown word reads as nothing (a text reads normally
+with no roster installed). `check-tropes.ts` gains rule 5 — every trope parses, has endings and is under one of its acts or
+carries `manners: true`, and a key is one ending's — and rule 6 —
+every `tells:` in any pack's shipped text names a shipped trope. The script reads content off disk across packs;
 **no pack's `pack.yaml` or `package.json` names `morality-commons`**, so rule 3 holds and gains no exemption.
 
 **D17 — References are derived for the viewer.** `ChronicleController`, after `chronicleRecord()`, collects the
 deeds' `trope:<key>` tags and asks the **actor's** `BooksApp.referencesTo(keys)`. For each kept, un-quieted text the
-app opens it, takes its parts that name a situation, asks `SituationCatalogue.byWord` for each word and matches the
+app opens it, takes its parts that name a trope, asks `TropeCatalogue.byWord` for each word and matches the
 ending keys. Nothing is stored on a line; the subject's app is never asked; a viewer with no app gets none. A
 reference is worded `<place label>` for one book and `<short name>, <place label>` for several, each a
 `mudcmd:read <word> <place> --phone` link. A head's top-level `tells:` is the index the wiki's *where it is told*
@@ -520,7 +519,7 @@ whoever they put in the seat writes as staff.
 - **Handing the whole kit on and taking it back therefore ships**: `house appoint <who> to <seat> at <organization>` and
   `house dismiss <who>` (`HouseAppointController` resolves any organization by path or name). W5a proves both, with a
   write that succeeds and then fails.
-- **One act or one situation alone does not ship** (G1): that needs a title of its own under `/morality`.
+- **One act or one trope alone does not ship** (G1): that needs a title of its own under `/morality`.
 - `/religion/jeruelism` takes an organization of the same shape, for the same reason.
 
 **D20 — Who ships the shelf.** The lounge pack ships the `Bookshelf` row (`seatIn` the warren, fixed in place, its
@@ -575,7 +574,7 @@ subsystem's home, not a stack of mixins; the text logic is in `Text`, and the bo
 - **P23** a text under a home is the member's alone: the read gate is asked at `open`, and a `readers` setting above
   a home already cannot open one (privacy-holes). A `text` under `/ops` is not possible to publish (private by rule).
 - **P24** `BooksApp`'s writes change one entry of its own list, in its own instance; freezing is the shipped
-  transport. **P25** no code table: divisions, genres, acts, situations are rows or fields. The second instance for
+  transport. **P25** no code table: divisions, genres, acts, tropes are rows or fields. The second instance for
   each: a second faith (step 21), a second presented document (a charter), a sixteenth act (a folder).
 - **P27** not applicable (no outside input). **P28** no rule narrows how a state is reached; `tear`'s new refusal
   lists its producers above. **P29** a text is authorable by anyone with a path: it reaches no office, crawl, law,
@@ -649,7 +648,7 @@ Hall* (`language:` the hold tongue) and its translation, a manuscript with missi
 >   title and `keywords`. No `tree` trait: a chapter's folder is not a document. G4's two fields are `short` and `genre`.
 > - *`published` = the land is published **and** its readers are everyone*, uncapped at the store: a cap would count private drafts, and
 >   twenty of them under one word would hide a published text. sweep-2's kept index is not used: it has not merged, and a card key serves.
-> - *A line may name a situation* (`{ text, tells }`), because the transcript cites *the Count, line 3*. The head's `tells:` must list
+> - *A line may name a trope* (`{ text, tells }`), because the transcript cites *the Count, line 3*. The head's `tells:` must list
 >   exactly what its parts tell.
 > - *An orphan part cannot be refused at save* (D2): `parse` reads only its arguments. `lint:texts` finds a shipped one.
 > **Open:** `lint:boundary-roles` is **red, 53 over 52**, left for the owner: `TextCatalogue` is `commons` as every document family's
@@ -768,35 +767,35 @@ screenshots at a wide window, a laptop and a phone, judged in writing, fixed, re
 > **For W8:** the walk's `BOOK`. **For W9:** the shelf's card says *read*, which asks *Read what?*; one more click answers it.
 > **For W11:** `help read` might name the page; `texts.md` owns the reading page, card-surface.md has a paragraph.
 
-**W5 — the kit.** D15, D16, D19, fork 11. **W5a (unblocked):** `situation.yaml`, `Situation`, `SituationCatalogue`,
+**W5 — the kit.** D15, D16, D19, fork 11. **W5a (unblocked):** `trope.yaml`, `Trope`, `Ending`, `TropeCatalogue`,
 `check-tropes.ts` rules 5–6, `GrepController`'s document pass, the `/morality` title claim, `the-slight`'s telling
-(**G3's field**). **W5b (after A2):** the 19 situation rows, the refile of the 36 rows, the manners marks, both acts
+(**G3's field**). **W5b (after A2):** the 19 tropes with the 36 shipped readings as their endings, the manners marks, both acts
 and who is involved on each. Before the move: record every paid trope's digest; after: `lint:tropes` rule 4 shows all
 seven pins unchanged. *Acceptance:* `lint:tropes`, `lint:untitled`, `lint:folders`; step 22. *Commit:* two.
 
-> ✅ **W5 done (2026-12-28), both halves**, without food-and-drink. The `situation` kind, `Situation`, `SituationCatalogue`, rules 5 and 6
-> of `lint:tropes` (which reads documents as the installer does now, so a nested one is seen, and is tested), 19 situations and 32 tropes
-> filed, 9 of them manners, the pen, `grep` over documents, *The Slight*'s line. The seven paid tropes read the digests they read before,
+> ✅ **W5 done (2026-12-28), both halves**, without food-and-drink. Rules 5 and 6
+> of `lint:tropes` (which reads documents as the installer does now, so a nested one is seen, and is tested), 19 tropes and 9 manners with 32 endings the game can see, the pen, `grep` over documents, *The Slight*'s line. ⚠ The first shape of it, a second kind beside `trope`, was undone at review: see
+> *Review, 2026-12-29 — one trope, several endings*. The seven paid endings read the digests they read before,
 > and so do the other 25 (recorded before the move and compared after).
 > **Decided:**
 > - *The organization is `/compact/executive/organization/tropes`, "the kit of tropes", with one seat, `keeper`* (D19 left the name open;
 >   ⚑ both words are perceived, by `house appoint`: **for the owner**). It is the platform's and not the roster pack's: under `/morality` a
 >   keeper could rewrite who appoints them. It extends a new abstract kind, `/platform/idea/kind/office-led`, which the Office and
 >   `office-appointed` now extend too. ⭐ **W8's organization for Jeruelism extends it and states a name and a seat.**
-> - *A situation in a home or a studio is never kept by the catalogue*, so it can never be the one a word finds.
+> - *A trope in a home or a studio is never kept by the catalogue*, so it can never be the one a word finds.
 > - *`manners` and its path are on `Trope`*; the matcher's failure note named a path made from pieces, which the move would have made a lie.
 > - *`grep` shows what a document says as text, never as markup*, and refuses a private branch outright, as `ls` and `cat` do.
-> - *The filing is checked*: a situation is under one of its two acts, and a trope in its situation's folder.
+> - *The filing is checked*: a trope is under one of its two acts.
 >
-> ⛔ **What the merge with food-and-drink must add** (rule 5 is red until it does): move `the-host` from `tropes/table/` to
-> `give-or-withhold/tropes/the-gift/the-host.yaml`; add its ending to `give-or-withhold/situations/the-gift.yaml` after
-> *You give when it is short.*, as `- name: You feed somebody who needed it.` / `trope: the-host`; put `manners: true` on `breaking-bread`,
-> `the-cooks-thanks` and `the-empty-chair` where that build has them; and let that build's move of `the-bad-meal` into `tropes/table/` stand
-> with the `manners: true` this one put on it. Its `roster.test.ts` keeps this branch's `read` (the shared pack reader), and the counts are 36
-> tropes, 12 of them manners.
-> **Open:** ⛔ `lint:boundary-roles` is **red, 54 over 53**: `SituationCatalogue` is `commons` as every document family's catalogue is.
-> Caller audit: `BooksApp.referencesTo` (the `chronicle` verb, any player's, inside any circle), and W7's wiki component. It holds what a
-> pack ships and anybody may read; a copy of *The Promise* to a parcel would be absurd.
+> ⛔ **What the merge with food-and-drink must add** (four endings and one move; `lint:tropes` is red until it does). That build has five
+> one-ending files in `content/tropes/table/`. Each becomes:
+> - `the-host` → an ending of `give-or-withhold/tropes/the-gift.yaml`, after *You give when it is short.*: `- name: You feed somebody who needed it.`,
+>   then that file's own lines from `key:` down, indented under it. Delete `tropes/table/the-host.yaml`.
+> - `breaking-bread`, `the-cooks-thanks` and `the-empty-chair` → manners, where they are: the comment first, `name:` (what was `title:`), `manners: true`,
+>   `endings:`, and the rest of the file as the one ending (`- key: …`), as `tropes/the-courtesy.yaml` reads.
+> - `the-bad-meal` → its **move** to `tropes/table/` and its new comment and `provided: {}` go onto this branch's shape of it. ⚠ That cast is a new digest
+>   (nothing pays it).
+> - `roster.test.ts` keeps this branch's `read`, and its `VERSIONS` gains the four and changes `the-bad-meal`; the counts are 19 tropes and 12 manners, 36 endings.
 > **Deploy:** content reset (paths moved, a new title claim).
 
 **W6 — the chronicle's references.** D17. `BooksApp.referencesTo`, `ChronicleController`. A testbed text that tells
@@ -820,21 +819,21 @@ never called and that a quieted or dropped book yields nothing. *Commit:* `feat(
 > *The Broken Promise*'s debt, *Making an Acquaintance* and *Keeping the Peace* among them. Its first run lost step 9, and 10 with it, to a name that did
 > not resolve with the box at load 25; the same code passed on a quieter one. ⚠ It needs `pnpm gen:authorship` once in a new worktree.
 > **Drives.** `religion.dirty` whole on a fresh world: 33 passed, 8 are later waves'. New here: steps 15 (every line of the *Count*'s translation, once each, by turning), 16, 17, 18, 19, 21, 22, 24 and 25.
-> **For W7:** *where it is told* is `TextCatalogue`'s to add (a card read on `tells`). `Situation` has every fact the component needs; an ending's
+> **For W7:** *where it is told* is `TextCatalogue`'s to add (a card read on `tells`). `Trope` has every fact the component needs; an ending's
 > trope row is found by key. **For W8:** steps 16 to 19 are typed at the testbed's faith; the marker over the suite says so. Jeruel's head needs
 > `short: Jeruel`, and each part document's `tells:` belongs on the head's entry for it.
 
-**W7 — the wiki.** **W7a:** the `situation` component (what happens open; endings, what the game sees and pays —
+**W7 — the wiki.** **W7a:** the `trope` component (what happens open; endings, what the game sees and pays —
 read from the ending's trope row and `StandingApi`'s published terms — where it is told, and the file's path, each
-`level="1"`); `wiki.yaml`'s greedy page. **W7b (after A3):** `content/wiki/main/<situation>.md` in
+`level="1"`); `wiki.yaml`'s greedy page. **W7b (after A3):** `content/wiki/main/<trope>.md` in
 `morality-commons` — front matter, the author's prose, one component tag — for all 19, the kit's own page, the
-`who-you-become` link; the religion pack's pages. `check-tropes.ts` rule 5 also requires a page per situation.
+`who-you-become` link; the religion pack's pages. `check-tropes.ts` rule 5 also requires a page per trope.
 *Acceptance:* step 23, including the public route at level 0. *Commit:* two.
 
-> ✅ **W7 done (2026-12-29), both halves.** The `situation` component, `TextCatalogue.telling`, nineteen situation pages, the kit's page, the faith's
-> ten, the link in *Who you become*, `wiki the promise` unquoted, and `lint:tropes` asking a page of every situation.
+> ✅ **W7 done (2026-12-29), both halves.** The `trope` component, `TextCatalogue.telling`, nineteen trope pages, the kit's page, the faith's
+> ten, the link in *Who you become*, `wiki the promise` unquoted, and `lint:tropes` asking a page of every trope.
 > **Decided:**
-> - ⭐ *Nothing is restated, the first sentence included.* Every drafted story opens with the situation's own *what happens*, so the page says it live and
+> - ⭐ *Nothing is restated, the first sentence included.* Every drafted story opens with the trope's own *what happens*, so the page says it live and
 >   the author's sentence runs on from it: the paragraph reads word for word as drafted, and an edit to the row is on the page.
 > - *A fold says what is in it*: `<spoiler label="…">`, because the approved transcript's do (*▸ Spoiler: how it can end*) and a covered bar could not. The gate
 >   carries the label; `writing with it` is a fold in the page's own source, so a diff or a history is gated as well.
@@ -860,7 +859,7 @@ page number agrees with the contents. *Commit:* one per book.
 > covering 97 chapters, Wandering 6 eaten, *The Names* last. 508 pages. The pack's test compares every chapter with the slate, verse by verse, zero
 > difference, and pins a digest of each (what a chapter is called included). It answers to `jeruel` and `scripture`; `books find bees` finds it.
 > **Decided:**
-> - *A chapter names one situation, the wiki pages' one.* The slate's tropes line names two for some (*Keeping the Peace* → *Because She Said So*).
+> - *A chapter names one trope, the wiki pages' one.* The slate's tropes line names two for some (*Keeping the Peace* → *Because She Said So*).
 > - ⭐ *`The Names` is **described**, one page, in place of its text.* Listed *missing* it would say that the open book is lost, and there is one missing
 >   part. It is last in the contents, after the Psalms, as the requirements say; ⚑ the drafted wiki page puts it before them.
 > - *Italics are the slate's.* A verse is plain words; a psalm's ` / ` and the five laws' lines are line breaks, which every page now keeps.
@@ -900,7 +899,7 @@ line in no room description: the shelf's own presence line is the sentence. *Acc
 > - ⭐ *A fixture seats itself as it is created* (`FixtureMixin.onCreate`), so `Locker` and `Bookshelf` no longer say so, and a TPA booth no longer waits for its console.
 >   `lint:on-create` was over by one since W2's `Bookshelf` and by two with the book; it is at its ceiling again.
 > **Drives** (fresh worlds): `religion.dirty` whole, 44 passed and 1 later wave's, in 23½ minutes at load 15; the shelf's suite again on the last kernel, 11
-> of 11, restart included; `tropes-no-roster` with Jeruel read in a world that ships no situations. Steps 1 to 7, 9, 16 to 20 and 26 are typed at Jeruel.
+> of 11, restart included; `tropes-no-roster` with Jeruel read in a world that ships no tropes. Steps 1 to 7, 9, 16 to 20 and 26 are typed at Jeruel.
 > The walk goes from the lounge's shelf to Kings 14 by clicks alone (3 of 3, against a built client). ⚠ Against `pnpm dev`'s client the first tooltip
 > anybody opens redraws the page in another font for a moment, and the tooltip then lies over the name it is for and takes the click; the walk opens
 > one elsewhere first. A built client does not do it.
@@ -936,9 +935,9 @@ blocking drive whole; the walk; `religion.soak` handed to the lane.
 | read a kept text | `read` | `BooksApp.commandContributions.self` | `kept` on the app | `TextCatalogue.open` on use | the object arg may bind nothing; the controller's shipped null branch is the phone's door |
 | `books …` | `books` | `BooksApp` self contribution; gated by `appRefusal` at the match (shipped) | listing + app row + `PrimaryAvatar` line | on install | subcommands |
 | take / tear refused | `take`, `tear` | shipped | `Bookshelf` row; the book's title | — | — |
-| a reference | `chronicle` | `PersonaMixin` (shipped) | part `tells:` → situation word → ending `trope:` | `byWord` on use | — |
-| a situation's page | `wiki` | shipped | `wiki/main/<slug>.md` + the component | the component's `byWord` | greedy `page` |
-| find a situation | `grep` | `WorkspaceMixin` (every Avatar) | the situation's `acts` | `DocumentApi.list` | — |
+| a reference | `chronicle` | `PersonaMixin` (shipped) | part `tells:` → trope word → ending `key:` | `byWord` on use | — |
+| a trope's page | `wiki` | shipped | `wiki/main/<slug>.md` + the component | the component's `byWord` | greedy `page` |
+| find a trope | `grep` | `WorkspaceMixin` (every Avatar) | the trope's `acts` | `DocumentApi.list` | — |
 | the pen | `cat`/CMS save | title | the pack claim | install | — |
 
 Each fails closed and silent if a link is missing; W11's drive types every row's verb.
@@ -950,7 +949,7 @@ Each fails closed and silent if a link is missing; W11's drive types every row's
 | shelf to Kings 14 without being told how | W2, W4, W9 | the walk, by clicks; step 2 |
 | nothing new to read it on a phone | W3, W4 | steps 6–7; one card body for both |
 | every approved chapter and the psalm exactly as approved | W8a | the pinned comparison test |
-| nothing in play names a trope, except the pay list | W5, W6 | a reference names a chapter, never a trope; a grep of every new reason row and line for a situation or trope title |
+| nothing in play names a trope, except the pay list | W5, W6 | a reference names a chapter, never a trope; a grep of every new reason row and line for a trope's or an ending's title |
 | everything about a trope from the wiki alone; never more than the story shown unasked | W7 | step 23 at appetite 0 and 1, and the public route |
 | from a chronicle line to a written telling | W6, W7 | step 24 |
 | nothing shows, counts or hints who keeps which book | W3, W6 | `BooksApp`'s gate test; no field on a person; no line to peers on keep, drop, quiet or a phone read |
@@ -963,7 +962,7 @@ Each fails closed and silent if a link is missing; W11's drive types every row's
 
 - **Unit:** `Text` (layout, places, numbers), `TextCatalogue` (gate on every call, `forget` by a part's path),
   `DocumentKind` (`readers`), `Book` (sparse leaves, per-reader pages, torn turn, kept-copy rule), `BooksApp`
-  (gate, place follows the chapter through an edit, references), `Situation`, the binder matrix, `GrepController`.
+  (gate, place follows the chapter through an edit, references), `Trope`, the binder matrix, `GrepController`.
 - **Only the drive proves:** the shelf following the host, a restart, two connections on one copy, the card.
 - **Pace of every blocking step:** 1–14, 17–19, 22, 23 `instant`; 15, 16, 20, 21, 24, 25, 26 `staged`. Staging tools,
   all shipped: `TestHarnessApi.stage(<person>, 'addLanguage', [path])` (15); a testbed job and its lapse (16, as the
@@ -1087,13 +1086,13 @@ the test that types it, and where it was driven differently from its words. Step
 | 22 | *22. browses the kit in the CMS…* | ✅ | over the CMS's own routes; no browser |
 | 23 | *23. opens The Promise in the wiki…* | ✅ | opening ONE fold is a click, so it is the walk's; typed, `--spoiler 1` opens the reading. The public page's whole response is searched |
 | 24 | *24. writes and publishes a short text…* | ✅ | begins at the page's *writing with it* and its link to the file, and ends with the page saying where theirs is told |
-| 25 | *25. the Prime Minister hands the kit on…*, *25b. the same for a faith* | ✅ **in part** | ⛔ **G1: the whole kit, not one act.** The new keeper edits a situation; that they are *refused in another act* cannot be driven, because one act cannot be handed on alone yet. The dismissal is driven. *25b* is `house appoint … to scribe`, typed |
+| 25 | *25. the Prime Minister hands the kit on…*, *25b. the same for a faith* | ✅ **in part** | ⛔ **G1: the whole kit, not one act.** The new keeper edits a trope; that they are *refused in another act* cannot be driven, because one act cannot be handed on alone yet. The dismissal is driven. *25b* is `house appoint … to scribe`, typed |
 | 26 | *26. the world restarts* on the shelf, and *26. (paper, and the phone)* in the testbed | ✅ | two restarts |
 
 ### The browser walk (W11, 2026-12-29)
 
 `religion-walk.spec.ts`, once, on the world that drive left, against the built client: 4 of 4 in 22 seconds. From the shelf to Kings 14 by clicks alone at 1920, with
-the page and its footer whole in view as it opens; over the terminal at 1366; searched on a phone at 390; and a situation in the wiki, folded, one fold
+the page and its footer whole in view as it opens; over the terminal at 1366; searched on a phone at 390; and a trope in the wiki, folded, one fold
 opened alone, the chapter that tells it opened from there, and a covered fold whose links cannot be seen or clicked. The light on the shelf is staged there too.
 
 ### The older drives this build leans on (W11, 2026-12-29), each once on a fresh database
@@ -1114,7 +1113,7 @@ opened alone, the chapter that tells it opened from there, and a covered fold wh
 
 ### Code-complete (2026-12-29)
 
-`lint:family` whole: 146 of 147 green. ⛔ `lint:boundary-roles` stays red at 54 over 53 (`SituationCatalogue`) for the owner.
+`lint:family` whole: 146 of 147 green. `lint:boundary-roles` was red at 54 over 53 then, and is 53 of 53 since the review's *one trope, several endings*.
 It first found six more, all ours and all fixed: four act nulls that mean *nothing here* now say so (`@nothing`); the census learned
 that a book's `text:` names a document; `Book.openAt` is declared a place and not a time; `lint:texts` is listed as reading no
 rows; the testbed library and stacks say they have no restroom; and *what a reader would type to name this thing* left
@@ -1170,3 +1169,24 @@ committees never usernames"*, and *"yeah a committee is right, do the studio too
   any Prime Minister can still reach the committee in two commands. The last step is one line in each `pack.yaml` (`holder:` becomes the committee), once
   somebody is on it, and after it no office reaches either committee. A title held by the office itself could not be moved so: the
   installer calls it a conflict, and `title transfer` refuses a path that is no zone.
+
+### Review, 2026-12-29 — one trope, several endings
+
+The owner: *"we've only ever talked about plot beats, character, setting, tropes, arcs, and quests. so what the fuck is a situation"*, and
+*"yeah one trope, several endings, get rid of situations"*. W5 had made the story a kind of its own, called a situation, beside the `trope` rows that were its
+endings. The words are the ones decided on 12-22 ([npc-behavior-slate](../slates/engine/npc-behavior-slate.md)): a trope is the story, how it came out is an ending. The
+word, the kind, its value, its catalogue and its folder are gone, and nothing replaces the word. The notes above say it as it now is.
+
+- **One document per trope**, `/morality/<act>/tropes/<trope>`, its endings in it. `Trope` is the story; an `Ending` is a name; a `DetectedEnding` is
+  one with a key, cast and plot, and is what the matcher reads, flat, each knowing its trope. A trope with none of those is whole.
+- ⭐ **Nothing that pays changed.** All 32 digests were recorded before and compared after, with the writes, the tellings and the titles: identical. `roster.test.ts`
+  now pins them. A digest covers cast, plot and repetition as it did, so an ending's name, or the story around it, is no new version.
+- **A deed still carries `trope:<key>`, the key being the ending's**, as the law's schedule and every ledger's `trope` column do. A chapter names the trope, so
+  its reference reads that one trope's endings and no other. Tagging the trope as well would have gone stale the first time an ending was refiled, as the food-and-drink merge will (W5's note).
+- **Manners** are a name, `manners: true` and one ending, with none of the five things a choice has: they had none, and no words were invented for them.
+- ⛔ **One fence.** A trope in a home or a studio is served to nobody: not by its word, not on a page, not to the matcher (`TropeCatalogue`), tested to
+  the write and the pay, and typed at in the drive (step 22b). `trope` words are unique, as a story's word had to be for `tells:`.
+- `lint:tropes` refuses two endings with one key, an ending with a plot and no key, a trope with no endings, and a paid key no ending has.
+  `lint:boundary-roles` is back to 53 of 53.
+- **Words a player reads that changed** (besides a file's own path): *A trope is a **story** people keep finding themselves in* (the kit's page) and *The **tropes** are nobody's* (the
+  faith's page).

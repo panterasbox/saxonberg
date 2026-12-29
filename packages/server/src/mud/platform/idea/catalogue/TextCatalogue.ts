@@ -48,7 +48,7 @@ export interface TextFound {
   pages: number;
 }
 
-/** One place a published text tells a situation, for a page anybody may read. */
+/** One place a published text tells a trope, for a page anybody may read. */
 export interface TextTelling {
   /** The text's title, as it stands inside a sentence. */
   title: string;
@@ -213,19 +213,19 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   }
 
   /**
-   * ⭐ The published texts that tell a situation, by its word, and where in
+   * ⭐ The published texts that tell a trope, by its word, and where in
    * each: how the place is cited, and what is typed to open it. One read of the
    * card's `tells`; never who keeps them. Whoever asks is not known here, so a
    * text that is not in the common tongue is cited by its page, and the line opens
    * their phone's copy — a page of the wiki does not know what is on the shelf
    * beside them, or how dark it is there — or tells them how to keep one.
    */
-  public async telling(situation: string): Promise<TextTelling[]> {
+  public async telling(trope: string): Promise<TextTelling[]> {
     const out: TextTelling[] = [];
-    for (const { text } of await this.published('tells', situation)) {
+    for (const { text } of await this.published('tells', trope)) {
       const closed = text.language !== null && !(await CultureApi.languages().ensure(text.language)).common;
       const word = await this.wordFor(text);
-      for (const told of text.tellsAt().filter((t) => t.situation === situation)) {
+      for (const told of text.tellsAt().filter((t) => t.trope === trope)) {
         const { cite, typed } = await this.cited(text, told.at, told.line, closed);
         out.push({ title: text.named(), place: cite, open: `read ${word}${typed === '' ? '' : ` ${typed}`} --phone` });
       }

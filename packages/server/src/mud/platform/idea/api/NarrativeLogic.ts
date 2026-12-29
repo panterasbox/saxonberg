@@ -1,20 +1,20 @@
 /**
  * ⭐⭐⭐ **NarrativeLogic** — the trope matcher (tropes D15–D19), behind
  * {@link NarrativeApi}. Mechanism only: it holds no reading. Every reading
- * is a `trope` document a roster pack ships; with none installed the
- * catalogue is empty and nothing characterizes anyone.
+ * is an ending of a `trope` document a roster pack ships; with none installed
+ * the catalogue is empty and nothing characterizes anyone.
  *
  * Per occurrence (a beat a ledger writer or a kernel site hands over):
- *  1. the tropes whose closing step is this beat;
+ *  1. the endings whose closing step is this beat;
  *  2. bind the closing step's roles; check its `where`;
  *  3. look back at the earlier steps by asking the LEDGERS (D16) — nothing
  *     is cached, so a restart loses nothing; a `never` step blocks;
  *  4. check the cast (person / animal / institution / a stranger);
- *  5. diminish by the trope's own past trait rows (D17); write through the
- *     three existing doors, citing trope and act (D18); keep the telling in
+ *  5. diminish by the ending's own past trait rows (D17); write through the
+ *     three existing doors, citing its key and the act (D18); keep the telling in
  *     the chronicle, said aloud only when it runs against the grain (D19);
  *  6. hand the match to the law's schedule (`StandingApi.tropeMatched`,
- *     standing D18) — Play or a debt, only where the law adopted the trope.
+ *     standing D18) — Play or a debt, only where the law adopted the ending.
  *
  * A failure inside never breaks the act that fired it: it is recorded
  * through `DiagnosticApi`.
@@ -44,7 +44,7 @@ import { TraitBand } from '../../../lib/trait/TraitBand';
 import { DIFFICULTIES, OUTCOMES } from '../../../lib/advancement/ActSignature';
 import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrative/Beat';
 import type { Document } from '../../../lib/persistence/Document';
-import { WITNESSES_ROLE, type Trope, type TropeStep } from '../../../lib/narrative/Trope';
+import { WITNESSES_ROLE, type DetectedEnding, type TropeStep } from '../../../lib/narrative/Ending';
 import TropeCatalogue from '../catalogue/TropeCatalogue';
 import { SerialQueue } from '../../../lib/SerialQueue';
 
@@ -144,10 +144,10 @@ async function lookBackRows(
 }
 
 /** Bind every earlier step; `null` when one is missing or a `never` one happened. */
-async function lookBack(trope: Trope, close: BeatOccurrence, binding: Binding, now: number): Promise<Binding | null> {
+async function lookBack(ending: DetectedEnding, close: BeatOccurrence, binding: Binding, now: number): Promise<Binding | null> {
   let bound = binding;
-  const closing = trope.closingStep();
-  for (const step of trope.earlierSteps()) {
+  const closing = ending.closingStep();
+  for (const step of ending.earlierSteps()) {
     // `same:` links two steps from either side; `within:` likewise.
     const same = [...new Set([...step.same, ...closing.same])];
     const within = step.within ?? closing.within;
@@ -174,8 +174,8 @@ async function lookBack(trope: Trope, close: BeatOccurrence, binding: Binding, n
 }
 
 /** Is every cast condition met (D15 step 4)? */
-function castHolds(trope: Trope, binding: Binding): boolean {
-  for (const [role, cond] of Object.entries(trope.cast)) {
+function castHolds(ending: DetectedEnding, binding: Binding): boolean {
+  for (const [role, cond] of Object.entries(ending.cast)) {
     const id = binding[role];
     if (id === undefined) continue;
     const body = bodyOf(id);
@@ -190,15 +190,15 @@ function castHolds(trope: Trope, binding: Binding): boolean {
   return true;
 }
 
-/** `falloff ^ n` over the trope's own trait rows in its window (D17). */
-async function repetitionFactor(trope: Trope, binding: Binding, now: number): Promise<number> {
-  const repeat = trope.repeat;
+/** `falloff ^ n` over the ending's own trait rows in its window (D17). */
+async function repetitionFactor(ending: DetectedEnding, binding: Binding, now: number): Promise<number> {
+  const repeat = ending.repeat;
   if (!repeat) return 1;
-  const chooserRole = trope.writes.find((w) => w.kind === 'trait')?.to;
+  const chooserRole = ending.writes.find((w) => w.kind === 'trait')?.to;
   const chooser = chooserRole ? binding[chooserRole] : undefined;
   if (!chooser) return 1;
   const toward = repeat.per ? binding[repeat.per] ?? '' : null;
-  const rows = (await DispositionEntry.find<DispositionEntry>({ owner: chooser, trope: trope.key })).filter(
+  const rows = (await DispositionEntry.find<DispositionEntry>({ owner: chooser, trope: ending.key })).filter(
     (r) => (r.when ?? 0) >= now - repeat.window && (toward === null || r.counterparty === toward),
   );
   const firings = new Set(rows.map((r) => r.actId)).size;
@@ -260,18 +260,18 @@ function ownsItsIdentity(body: Stuff): boolean {
   return body.getDurableHandle() === id;
 }
 
-async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
+async function fire(ending: DetectedEnding, close: BeatOccurrence): Promise<void> {
   const now = WorldClockApi.getNow().rawValue();
-  let binding = bindStep(trope.closingStep(), close, {});
+  let binding = bindStep(ending.closingStep(), close, {});
   if (!binding) return;
-  binding = await lookBack(trope, close, binding, now);
-  if (!binding || !castHolds(trope, binding)) return;
-  const factor = await repetitionFactor(trope, binding, now);
-  const perOther = trope.repeat?.per ? binding[trope.repeat.per] ?? '' : '';
+  binding = await lookBack(ending, close, binding, now);
+  if (!binding || !castHolds(ending, binding)) return;
+  const factor = await repetitionFactor(ending, binding, now);
+  const perOther = ending.repeat?.per ? binding[ending.repeat.per] ?? '' : '';
   let againstGrain: Stuff | null = null;
   let grainBand: string = TraitBand.FLOOR;
 
-  for (const write of trope.writes) {
+  for (const write of ending.writes) {
     if (write.kind === 'trait') {
       const w = write;
       const body = bodyOf(binding[w.to] ?? '');
@@ -287,7 +287,7 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       await body.imprintFromTrope({
         disposition: w.trait,
         valence,
-        trope: trope.key,
+        trope: ending.key,
         actId: close.actId,
         counterparty: perOther,
       });
@@ -310,7 +310,7 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
         subject,
         source: binding[w.from] ?? subject,
         kind: 'reaction',
-        signal: { emote: w.renown, trope: trope.key, actId: close.actId, tags: [`trope:${trope.key}`] },
+        signal: { emote: w.renown, trope: ending.key, actId: close.actId, tags: [`trope:${ending.key}`] },
         locality: null,
       });
       ScheduleApi.schedule(RENOWN_FOLD_DELAY_MS, () => {
@@ -319,14 +319,14 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
     }
   }
 
-  if (trope.telling) await tell(trope, binding, close, perOther, againstGrain);
+  if (ending.telling) await tell(ending, binding, close, perOther, againstGrain);
   // ⭐ The fourth write, declared in law (standing D18): the Standing Act's
   // Schedule C may pay the chooser Play for this match, or record a debt —
-  // only for the version of the trope it adopted (its digest).
+  // only for the version of the ending it adopted (its digest).
   await StandingApi.tropeMatched({
-    key: trope.key,
-    title: trope.title,
-    digest: trope.digest(),
+    key: ending.key,
+    title: ending.title,
+    digest: ending.digest(),
     beat: close.beat,
     binding,
     params: close.params,
@@ -343,31 +343,31 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
   }
 }
 
-/** The trope's telling: recorded on each person bound, said aloud only against the grain. */
+/** The ending's telling: recorded on each person bound, said aloud only against the grain. */
 async function tell(
-  trope: Trope,
+  ending: DetectedEnding,
   binding: Binding,
   close: BeatOccurrence,
   perOther: string,
   againstGrain: Stuff | null,
 ): Promise<void> {
-  if (!trope.telling) return;
+  if (!ending.telling) return;
   for (const [role, id] of Object.entries(binding)) {
     const body = bodyOf(id);
     if (!body || !MixinApi.isPersona(body) || MixinApi.isBonded(body)) continue;
     // ⭐ No telling in an Extra's chronicle (decision 26).
     if (!ownsItsIdentity(body)) continue;
     // ⭐ Told as THIS owner knows the others (finalize audit).
-    const text = told(trope.telling.text, tellingVars(binding, close, body)).toString();
+    const text = told(ending.telling.text, tellingVars(binding, close, body)).toString();
     const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
-    const fields = { text, who, where: close.where, tags: [`trope:${trope.key}`] };
-    if (trope.telling.keep === 'every') await body.recordDeed(fields);
-    else if (trope.telling.keep === 'once') await body.recordChronicleOnce(`trope:${trope.key}`, fields);
-    else await body.recordChronicleOnce(`trope:${trope.key}:${perOther || who.join(',')}`, fields);
+    const fields = { text, who, where: close.where, tags: [`trope:${ending.key}`] };
+    if (ending.telling.keep === 'every') await body.recordDeed(fields);
+    else if (ending.telling.keep === 'once') await body.recordChronicleOnce(`trope:${ending.key}`, fields);
+    else await body.recordChronicleOnce(`trope:${ending.key}:${perOther || who.join(',')}`, fields);
   }
   // ⭐ Said aloud only when surprising (D19 rule 2): against the grain.
   if (againstGrain && MixinApi.isSensor(againstGrain)) {
-    const line = told(trope.telling.text, tellingVars(binding, close, againstGrain));
+    const line = told(ending.telling.text, tellingVars(binding, close, againstGrain));
     MessageApi.scene(againstGrain).topic('self.standing').toSelf(line).send();
   }
 }
@@ -434,10 +434,10 @@ export class NarrativeLogic extends ApiLogic {
     );
   }
 
-  /** Match each occurrence against the tropes that close on its beat. */
+  /** Match each occurrence against the endings that close on its beat. */
   private async matchNow(occurrences: readonly BeatOccurrence[]): Promise<void> {
     for (const occ of occurrences) {
-      let closing: readonly Trope[];
+      let closing: readonly DetectedEnding[];
       try {
         closing = await tropes().closingOn(occ.beat);
       } catch (err) {
@@ -450,16 +450,16 @@ export class NarrativeLogic extends ApiLogic {
         }).catch(() => undefined);
         return;
       }
-      for (const trope of closing) {
+      for (const ending of closing) {
         try {
-          await fire(trope, occ);
+          await fire(ending, occ);
         } catch (err) {
           // @quiet the act that fired it must never break; the failure is recorded.
           void DiagnosticApi.record({
-            path: trope.path,
+            path: ending.trope.path,
             channel: 'narrative',
             severity: 'error',
-            message: `trope '${trope.key}' on '${occ.beat}' (act ${occ.actId}): ${(err as Error).message}`,
+            message: `ending '${ending.key}' of ${ending.trope.name} on '${occ.beat}' (act ${occ.actId}): ${(err as Error).message}`,
           }).catch(() => undefined);
         }
       }

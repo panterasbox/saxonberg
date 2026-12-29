@@ -13,7 +13,21 @@ heard:
 choice: Say so while it is still yours to say.
 endings:
   - name: You tell them.
-    trope: the-confession
+    key: the-confession
+    title: The Confession
+    reference: ours
+    # Owning up to someone.
+    cast:
+      speaker: { is: person }
+      listener: {}
+    plot:
+      - beat: confess
+        roles: { speaker: speaker, listener: listener }
+    writes:
+      - { to: speaker, trait: honesty, valence: 1 }
+      - { to: listener, regard: 3, of: speaker }
+    telling:
+      text: "{{ speaker }} owned up to {{ listener }}."
   - name: You tell them, and it is not forgiven.
   - name: Someone else gets the blame.
   - name: You are found out.

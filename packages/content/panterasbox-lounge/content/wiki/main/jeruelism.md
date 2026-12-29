@@ -30,4 +30,4 @@ There is a copy on the shelf in the lounge. `books keep jeruel` puts one on your
 
 ## Another faith {#another-faith}
 
-Another community could tell the same stories its own way, and mean something else by them. The situations are nobody's; see [[main:tropes|Tropes]]. What belongs to the Jeruelites is how they tell them.
+Another community could tell the same stories its own way, and mean something else by them. The tropes are nobody's; see [[main:tropes|Tropes]]. What belongs to the Jeruelites is how they tell them.

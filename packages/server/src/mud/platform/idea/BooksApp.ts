@@ -20,7 +20,7 @@
 
 import App from './App';
 import TextCatalogue from './catalogue/TextCatalogue';
-import SituationCatalogue from './catalogue/SituationCatalogue';
+import TropeCatalogue from './catalogue/TropeCatalogue';
 import type { CommandContributions } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -39,8 +39,8 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 /** What serves the texts. */
 const TEXT_CATALOGUE = '/platform/idea/catalogue/TextCatalogue';
 
-/** What serves the situations a text says it tells. */
-const SITUATION_CATALOGUE = '/platform/idea/catalogue/SituationCatalogue';
+/** What serves the tropes a text says it tells. */
+const TROPE_CATALOGUE = '/platform/idea/catalogue/TropeCatalogue';
 
 /** One text kept, as it is written down. */
 export interface KeptText {
@@ -179,34 +179,33 @@ export default class BooksApp extends App {
   // ---------- what they tell ----------
 
   /**
-   * ⭐ Where the books on it tell the story each of `tropes` (by key) is one
-   * ending of, in the order they are kept; a trope none of them tells is absent.
+   * ⭐ Where the books on it tell the trope each of `endings` (by key) is one
+   * ending of, in the order they are kept; one none of them tells is absent.
    * Asked of the READER's books, whoever the story happened to. A quieted book
    * points to nothing, and neither does one nobody publishes any more.
    *
    * ⛔ Nothing in an answer names a trope: it is a place in a book.
    */
   @CallSecurity(ItsReader)
-  async referencesTo(tropes: ReadonlySet<string>): Promise<ReadonlyMap<string, readonly TextReference[]>> {
+  async referencesTo(endings: ReadonlySet<string>): Promise<ReadonlyMap<string, readonly TextReference[]>> {
     const told = new Map<string, Array<{ text: string; book: string; place: string; open: string }>>();
-    if (tropes.size === 0) return new Map();
-    const situations = StuffApi.singletonSync(SITUATION_CATALOGUE, () => new SituationCatalogue());
+    if (endings.size === 0) return new Map();
+    const tropes = StuffApi.singletonSync(TROPE_CATALOGUE, () => new TropeCatalogue());
     for (const kept of this.keptTexts) {
       const text = kept.quiet ? null : await this.texts().publishedText(kept.text);
       const closed = text !== null && (await CultureApi.languages().closedTo(this.getHost()!, text.language ?? '')) !== null;
-      for (const { situation, at, line } of text?.tellsAt() ?? []) {
-        const endings = (await situations.byWord(situation)).flatMap(({ value }) => value.endings);
-        const seen = endings.flatMap((e) => (e.trope !== null && tropes.has(e.trope) ? [e.trope] : []));
+      for (const { trope, at, line } of text?.tellsAt() ?? []) {
+        const seen = (await tropes.byWord(trope)).flatMap(({ value }) => value.detected()).map((e) => e.key).filter((key) => endings.has(key));
         if (seen.length === 0) continue;
         const { cite, typed } = await this.texts().cited(text!, at, line, closed);
         const open = `read ${this.wordFor(kept)}${typed === '' ? '' : ` ${typed}`} --phone`;
-        for (const trope of seen) told.set(trope, [...(told.get(trope) ?? []), { text: kept.text, book: GrammarApi.midSentence(text!.short), place: cite, open }]);
+        for (const key of seen) told.set(key, [...(told.get(key) ?? []), { text: kept.text, book: GrammarApi.midSentence(text!.short), place: cite, open }]);
       }
     }
-    return new Map([...told].map(([trope, places]) => {
+    return new Map([...told].map(([key, places]) => {
       const alone = places.every((p) => p.text === places[0]!.text);
       const label = ({ book, place }: { book: string; place: string }): string => (place === '' ? book : alone ? place : `${book}, ${place}`);
-      return [trope, places.map((p) => ({ label: label(p), open: p.open }))];
+      return [key, places.map((p) => ({ label: label(p), open: p.open }))];
     }));
   }
 

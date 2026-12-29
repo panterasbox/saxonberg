@@ -229,12 +229,12 @@ same setting.
 
 ### ⭐ A line may point to a chapter (religion W6)
 
-Where a book the READER keeps tells a story that a deed's trope is one ending of, the line carries the place, as a link
+A chapter tells a trope; a deed closed an ending of one. Where a book the READER keeps tells that trope, the line carries the place, as a link
 that opens it on their phone: *Mara Voss gave their word to Dave, and broke it. · Judges 7*, or *· Jeruel, Judges 7 · the
 Ferry, line 3* when more than one book tells it.
 
-- ⭐ **Derived for whoever is reading, stored nowhere.** `ChronicleController` collects the deeds' `trope:<key>` tags and asks
-  the acting person's own Books app (`BooksApp.referencesTo`). So it appears as soon as a book is kept, for old lines too, and
+- ⭐ **Derived for whoever is reading, stored nowhere.** `ChronicleController` collects the deeds' `trope:<key>` tags (the key is the
+  ending's) and asks the acting person's own Books app (`BooksApp.referencesTo`), which looks up only the tropes its books tell. So it appears as soon as a book is kept, for old lines too, and
   goes when the book is dropped, quieted (`books quiet`) or taken back.
 - ⛔ The subject's app is never asked. Somebody reading your chronicle sees THEIR books' references, and nothing on it says
   that you keep any.

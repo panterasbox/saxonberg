@@ -69,7 +69,7 @@ describe('a head', () => {
       ['psalms/14', 'written'],
     ]);
     expect(t.ownDocuments()[0]).toEqual({ at: 'the-judges/7', path: `${PATH}/the-judges/7` });
-    expect(t.tellsAt()).toEqual([{ situation: 'the-promise', at: 'the-judges/7', line: null }]);
+    expect(t.tellsAt()).toEqual([{ trope: 'the-promise', at: 'the-judges/7', line: null }]);
   });
 
   it('unsaid: the common tongue, whole, a book by its whole title', () => {
@@ -87,11 +87,11 @@ describe('a head', () => {
     expect(text({ title: 'T', divisions: ['line'], lines: ['a', 'b', 'c'] }).citeOf('', '3')).toBe('line 3');
   });
 
-  it('a line of a text with no parts may tell a situation', () => {
+  it('a line of a text with no parts may tell a trope', () => {
     const t = text({ title: 'T', divisions: ['line'], tells: ['the-count'], lines: ['a', { text: 'b', tells: 'the-count' }] });
-    expect(t.tellsAt()).toEqual([{ situation: 'the-count', at: '', line: '2' }]);
+    expect(t.tellsAt()).toEqual([{ trope: 'the-count', at: '', line: '2' }]);
     // …or the whole of it does.
-    expect(text({ title: 'T', tells: ['the-count'], lines: ['a'] }).tellsAt()).toEqual([{ situation: 'the-count', at: '', line: null }]);
+    expect(text({ title: 'T', tells: ['the-count'], lines: ['a'] }).tellsAt()).toEqual([{ trope: 'the-count', at: '', line: null }]);
   });
 
   const refused: Array<[string, Record<string, unknown>, RegExp]> = [
@@ -105,8 +105,8 @@ describe('a head', () => {
     ['a described part with no pages', { title: 'T', parts: [{ id: 1, described: { text: 'x' } }] }, /how many pages/],
     ['a run that is not numbered', { title: 'T', parts: [{ id: 'a', described: { pages: 1, through: 5, text: 'x' } }] }, /only a numbered part/],
     ['the printed copies\' folder', { title: 'T', parts: [{ id: 'editions' }] }, /taken by its printed copies/],
-    ['a situation no part tells', { title: 'T', tells: ['x'], parts: [{ id: 1 }] }, /tells 'x', which no part/],
-    ['a situation the head leaves out', { title: 'T', parts: [{ id: 1, tells: 'x' }] }, /a part tells 'x'/],
+    ['a trope no part tells', { title: 'T', tells: ['x'], parts: [{ id: 1 }] }, /tells 'x', which no part/],
+    ['a trope the head leaves out', { title: 'T', parts: [{ id: 1, tells: 'x' }] }, /a part tells 'x'/],
     ['a blank line', { title: 'T', lines: ['a', ''] }, /line 2 must be words, or ~/],
     ['a language that is not a path', { title: 'T', lines: ['a'], language: 'hold' }, /language must be a path/],
     ['words of its own for a presented part', { title: 'T', parts: [{ id: 1, presented: [] }] }, /unknown key 'presented'/],

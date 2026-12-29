@@ -91,8 +91,8 @@ export interface TextPart {
   through: number | null;
   /** What a missing part says of itself. */
   note: string | null;
-  /** The situations it tells, each with the line that tells it when one does. */
-  tells: ReadonlyArray<{ situation: string; line: string | null }>;
+  /** The tropes it tells, each with the line that tells it when one does. */
+  tells: ReadonlyArray<{ trope: string; line: string | null }>;
 }
 
 /** How a head reads its parts and lines out of another document (`presents:`). */
@@ -290,9 +290,9 @@ function lineOf(id: string, authored: string): TextLine {
 function linesOf(
   raw: unknown,
   bad: (why: string) => never,
-): { lines: TextLine[]; tells: Array<{ situation: string; line: string }> } {
+): { lines: TextLine[]; tells: Array<{ trope: string; line: string }> } {
   if (!Array.isArray(raw)) return bad('lines must be a list');
-  const tells: Array<{ situation: string; line: string }> = [];
+  const tells: Array<{ trope: string; line: string }> = [];
   const lines = raw.map((line, i): TextLine => {
     const id = String(i + 1);
     if (line === null) return { id, text: null };
@@ -300,8 +300,8 @@ function linesOf(
     if (isMap(line) && typeof line.text === 'string' && line.text.trim() !== '') {
       for (const key of Object.keys(line)) if (key !== 'text' && key !== 'tells') bad(`line ${id}: unknown key '${key}' (text, tells)`);
       if (line.tells !== undefined) {
-        if (typeof line.tells !== 'string' || line.tells === '') bad(`line ${id}: tells must name one situation`);
-        tells.push({ situation: line.tells as string, line: id });
+        if (typeof line.tells !== 'string' || line.tells === '') bad(`line ${id}: tells must name one trope`);
+        tells.push({ trope: line.tells as string, line: id });
       }
       return lineOf(id, line.text.trim());
     }
@@ -469,10 +469,10 @@ export class Text {
     return line === null ? part : `${part}:${line}`;
   }
 
-  /** Every place that tells a situation, in the text's order. */
-  public tellsAt(): Array<{ situation: string; at: string; line: string | null }> {
-    const out: Array<{ situation: string; at: string; line: string | null }> = [];
-    for (const part of this.byAt.values()) for (const t of part.tells) out.push({ situation: t.situation, at: part.at, line: t.line });
+  /** Every place that tells a trope, in the text's order. */
+  public tellsAt(): Array<{ trope: string; at: string; line: string | null }> {
+    const out: Array<{ trope: string; at: string; line: string | null }> = [];
+    for (const part of this.byAt.values()) for (const t of part.tells) out.push({ trope: t.trope, at: part.at, line: t.line });
     return out;
   }
 
@@ -613,13 +613,13 @@ export class Text {
     const parts = partsData === undefined ? [] : this.readParts(partsData, '', 1, this.divisions, bad);
     const told = own?.tells ?? [];
     // A text with no parts tells what its head says it does, by the line that does or as a whole.
-    const whole = parts.length > 0 ? [] : tells.filter((w) => !told.some((t) => t.situation === w));
+    const whole = parts.length > 0 ? [] : tells.filter((w) => !told.some((t) => t.trope === w));
     const root: TextPart = {
       id: '', at: '', title: null, noun: null,
       lineNoun: parts.length === 0 ? (this.divisions[0] ?? null) : null,
       depth: 0, state: 'written', parts,
       lines: own?.lines ?? null, described: null, through: null, note: null,
-      tells: [...whole.map((situation) => ({ situation, line: null })), ...told],
+      tells: [...whole.map((trope) => ({ trope, line: null })), ...told],
     };
     // First, so a text with no parts is named by the empty place.
     this.byAt.set('', root);
@@ -702,15 +702,15 @@ export class Text {
     return raw.note.trim();
   }
 
-  private readTells(raw: unknown, bad: (why: string) => never): Array<{ situation: string; line: null }> {
+  private readTells(raw: unknown, bad: (why: string) => never): Array<{ trope: string; line: null }> {
     if (raw === undefined || raw === null) return [];
     const words = Array.isArray(raw) ? raw : [raw];
-    if (!words.every((w) => typeof w === 'string' && w !== '')) return bad('tells names a situation, or a list of them');
-    return (words as string[]).map((situation) => ({ situation, line: null }));
+    if (!words.every((w) => typeof w === 'string' && w !== '')) return bad('tells names a trope, or a list of them');
+    return (words as string[]).map((trope) => ({ trope, line: null }));
   }
 
   /**
-   * The head's `tells:` is how a text is found by a situation, so it lists
+   * The head's `tells:` is how a text is found by a trope, so it lists
    * exactly what the parts tell: a word no part tells finds nothing, and a
    * part's word left off the head is never found.
    */
@@ -719,7 +719,7 @@ export class Text {
       if (listed.length > 0) bad('a text that presents another tells nothing of its own');
       return;
     }
-    const told = new Set(this.tellsAt().map((t) => t.situation));
+    const told = new Set(this.tellsAt().map((t) => t.trope));
     for (const word of listed) if (!told.has(word)) bad(`tells '${word}', which no part of it does`);
     for (const word of told) if (!listed.includes(word)) bad(`a part tells '${word}', which the head's tells: does not list`);
   }

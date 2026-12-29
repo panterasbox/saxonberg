@@ -9,11 +9,11 @@ related:
 ---
 # Standing a Round {#standing-a-round}
 
-<situation of="standing-a-round">
+<trope of="standing-a-round">
 
 You have been in this one. It costs a little more than drinking alone, and most people agree that it is cheap.
 
-</situation>
+</trope>
 
 <spoiler level="1" label="writing with it">
 
@@ -21,6 +21,6 @@ You have been in this one. It costs a little more than drinking alone, and most 
 
 A room with a counter in it, a dozen people who do not know each other, and a reason they cannot leave. Weather is good. Make sure one of them has no money, and that they have had eleven drinks before anyone finds out.
 
-<situation file="standing-a-round"/>
+<trope file="standing-a-round"/>
 
 </spoiler>

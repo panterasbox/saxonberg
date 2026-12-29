@@ -1,0 +1,52 @@
+name: At Your Mercy
+happens: You could end them, and you would have a reason.
+acts:
+  - harm or spare
+  - hold on or let go
+involved:
+  - enemies
+  - one of them helpless
+heard:
+  - David in the cave with Saul asleep, who cuts off a corner of his robe instead (1 Samuel 24)
+choice: They earned it, and it would be easy.
+endings:
+  - name: You let them live.
+    key: sparing-the-fallen
+    title: Sparing the Fallen
+    reference: ours
+    # The victor stood over the downed and did not strike. (The engine takes a
+    # yield at once, so mercy is chosen at the finishing stroke — tropes R4.)
+    cast:
+      sparer: { is: person }
+      spared: {}
+    plot:
+      - beat: spare
+        roles: { sparer: sparer, spared: spared }
+    writes:
+      - { to: sparer, trait: forgiveness, valence: 2 }
+      - { to: sparer, trait: compassion, valence: 1 }
+      - { to: spared, regard: 5, of: sparer }
+    telling:
+      text: "{{ sparer }} had {{ spared }} at their mercy, and spared them."
+  - name: You do not, and people saw.
+    key: murder-in-plain-sight
+    title: Murder in Plain Sight
+    reference: ours
+    # A person killed without their consent, with people watching.
+    # Both halves: the killer is changed, and those who saw think less of them.
+    cast:
+      killer: { is: person }
+      killed: {}
+    plot:
+      - beat: kill
+        roles: { killer: killer, killed: killed }
+        where: { consented: false, person: true }
+    writes:
+      - { to: killer, trait: compassion, valence: -3 }
+      - { to: witnesses, regard: -20, of: killer }
+    telling:
+      text: "{{ killer }} killed {{ killed }}, and did not care who saw."
+  - name: You do not, and nobody did.
+  - name: They cannot forgive you for sparing them.
+  - name: It changes them.
+  - name: It does not.

@@ -1,14 +1,15 @@
-key: the-courtesy
-title: The Courtesy
-reference: ours
-manners: true
 # A greeting, thanks. (Was the clerk's and the officer's +2/+3 lines.)
-cast:
-  speaker: {}
-  listener: {}
-plot:
-  - beat: honor
-    roles: { speaker: speaker, listener: listener }
-    where: { degree: plain }
-writes:
-  - { to: listener, regard: 2, of: speaker }
+name: The Courtesy
+manners: true
+endings:
+  - key: the-courtesy
+    reference: ours
+    cast:
+      speaker: {}
+      listener: {}
+    plot:
+      - beat: honor
+        roles: { speaker: speaker, listener: listener }
+        where: { degree: plain }
+    writes:
+      - { to: listener, regard: 2, of: speaker }

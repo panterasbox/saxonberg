@@ -158,10 +158,10 @@ describe('the whole book', () => {
     for (const c of laid.contents()) expect(laid.turns[c.turn]!.page, c.label).toBe(c.page);
   });
 
-  it('⭐ a chapter that tells a situation says which, and seven tell none', () => {
+  it('⭐ a chapter that tells a trope says which, and seven tell none', () => {
     const silent = [...written.keys()].filter((at) => book.partAt(at)!.tells.length === 0);
     expect(silent.sort()).toEqual(['the-crossing/1', 'the-crossing/2', 'the-judges/2', 'the-kings/2', 'the-kings/4', 'the-psalms/14', 'the-signing/7']);
-    expect(book.tellsAt().find((t) => t.situation === 'the-promise')).toEqual({ situation: 'the-promise', at: 'the-judges/7', line: null });
+    expect(book.tellsAt().find((t) => t.trope === 'the-promise')).toEqual({ trope: 'the-promise', at: 'the-judges/7', line: null });
   });
 
   it('it answers to what people type', () => {

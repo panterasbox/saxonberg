@@ -1,11 +1,12 @@
 # Religion — the kit of tropes, filed (plan steps A2 and A3)
 #
-# DRAFT for the owner's reading in the MR. W5b splits `situations` into one row each and W7b takes `story` and `writing` into
+# DRAFT for the owner's reading in the MR. W5b splits `tropes` into one document each and W7b takes `story` and `writing` into
 # the wiki pages, word for word. This file retires with the plan.
 #
-# - `act` is the folder; `acts` are both acts the situation pulls between (the acts are provisional).
-# - The endings are the trope-book slate's. `trope` names the shipped row that sees that ending; none means the game cannot.
-# - 36 shipped rows (food-and-drink's included): 24 are filed below, 12 are manners.
+# - `act` is the folder; `acts` are both acts the trope pulls between (the acts are provisional).
+# - The endings are the trope-book slate's. `key` is the shipped reading of that ending; none means the game cannot see it. As shipped, an
+#   ending carries its own cast and plot too: one document per trope, its endings in it (the owner, 2026-12-29).
+# - 36 shipped readings (food-and-drink's included): 24 are endings below, 12 are manners.
 
 manners:
   # Not stories: nothing is at stake, or nobody chooses (tropes-slate § 6b).
@@ -24,7 +25,7 @@ manners:
   - the-cooks-thanks
   - the-empty-chair
 
-situations:
+tropes:
   - slug: the-promise
     act: keep-or-break
     name: The Promise
@@ -37,8 +38,8 @@ situations:
       - Ruth
     choice: Do it anyway.
     endings:
-      - { name: You keep it., trope: the-word-kept }
-      - { name: You break it., trope: the-broken-promise }
+      - { name: You keep it., key: the-word-kept }
+      - { name: You break it., key: the-broken-promise }
       - { name: You break it and own up. }
       - { name: You keep it late. }
       - { name: The one you promised lets you off. }
@@ -124,9 +125,9 @@ situations:
       - Mary Mallon, the cook who carried typhoid and never felt sick
     choice: You did not choose the first time. Now you know.
     endings:
-      - { name: "It begins: you leave without washing your hands, and somebody sees.", trope: didnt-wash-your-hands }
-      - { name: "It begins at work, where you are supposed to know better.", trope: didnt-wash-your-hands-on-the-job }
-      - { name: The sickness is traced to you., trope: typhoid-mary }
+      - { name: "It begins: you leave without washing your hands, and somebody sees.", key: didnt-wash-your-hands }
+      - { name: "It begins at work, where you are supposed to know better.", key: didnt-wash-your-hands-on-the-job }
+      - { name: The sickness is traced to you., key: typhoid-mary }
       - { name: "You stop, and say so." }
       - { name: You will not believe it. }
       - { name: "You believe it and keep going, because it is how you eat." }
@@ -151,7 +152,7 @@ situations:
       - the seminary students of a 1973 experiment, on their way to give a talk, past a man slumped in a doorway
     choice: You were on your way somewhere.
     endings:
-      - { name: You stop., trope: tending-the-stranger }
+      - { name: You stop., key: tending-the-stranger }
       - { name: You walk past and never hear about it again. }
       - { name: You walk past and find out who that was. }
       - { name: "You stop, and it was a trick." }
@@ -175,7 +176,7 @@ situations:
       - David, before Nathan comes (2 Samuel 12)
     choice: Say so while it is still yours to say.
     endings:
-      - { name: You tell them., trope: the-confession }
+      - { name: You tell them., key: the-confession }
       - { name: "You tell them, and it is not forgiven." }
       - { name: Someone else gets the blame. }
       - { name: You are found out. }
@@ -199,7 +200,7 @@ situations:
       - the captain who goes down with the ship, which is rarer than its fame
     choice: "You know the way out, and there is room for you."
     endings:
-      - { name: You run., trope: abandoning-ship }
+      - { name: You run., key: abandoning-ship }
       - { name: You are the last one out. }
       - { name: You stay when it cannot help anybody. }
       - { name: They get you out. }
@@ -222,7 +223,7 @@ situations:
       - David and Goliath, depending on who tells it
     choice: "There is sand in reach, and nobody said anything about sand."
     endings:
-      - { name: You win it fair., trope: the-fair-fight }
+      - { name: You win it fair., key: the-fair-fight }
       - { name: You cheat and nobody saw. }
       - { name: "You cheat and everybody saw, and nobody says so." }
       - { name: You lose when you did not have to. }
@@ -245,7 +246,7 @@ situations:
       - "King Midas's barber, who whispers it into a hole, and the reeds tell everybody"
     choice: "You are the only one who knows, and it is a very good story."
     endings:
-      - { name: You cover for them., trope: covering-for-someone }
+      - { name: You cover for them., key: covering-for-someone }
       - { name: "You tell one person, which is telling everyone." }
       - { name: You tell them you saw. }
       - { name: They find out who talked. }
@@ -269,7 +270,7 @@ situations:
       - the dying monastery told that one of its monks is holy, and not which
     choice: Nobody important is watching.
     endings:
-      - { name: You are unkind to them., trope: the-slight }
+      - { name: You are unkind to them., key: the-slight }
       - { name: You never think of it again. }
       - { name: They were somebody. }
       - { name: "They were nobody, and it still mattered." }
@@ -293,10 +294,10 @@ situations:
       - not letting your left hand know what your right is doing (Matthew 6:3)
     choice: What you do after you have already done the good thing.
     endings:
-      - { name: "You give it, and ask nothing.", trope: the-gift }
-      - { name: You give your own blood., trope: the-gift-blood }
-      - { name: You give when it is short., trope: answering-the-call }
-      - { name: You feed somebody who needed it., trope: the-host }
+      - { name: "You give it, and ask nothing.", key: the-gift }
+      - { name: You give your own blood., key: the-gift-blood }
+      - { name: You give when it is short., key: answering-the-call }
+      - { name: You feed somebody who needed it., key: the-host }
       - { name: You want to be thanked. }
       - { name: You want a say in what they do with it. }
       - { name: It comes back. }
@@ -319,8 +320,8 @@ situations:
       - every craftsman's first year
     choice: "It failed, and nobody would blame you for stopping."
     endings:
-      - { name: You go back and get it right., trope: seeing-it-through }
-      - { name: You walk away., trope: walking-off-the-job }
+      - { name: You go back and get it right., key: seeing-it-through }
+      - { name: You walk away., key: walking-off-the-job }
       - { name: It was never going to work. }
       - { name: You finish it and it is only all right. }
       - { name: Somebody else finishes it. }
@@ -341,8 +342,8 @@ situations:
       - "David in the cave with Saul asleep, who cuts off a corner of his robe instead (1 Samuel 24)"
     choice: "They earned it, and it would be easy."
     endings:
-      - { name: You let them live., trope: sparing-the-fallen }
-      - { name: "You do not, and people saw.", trope: murder-in-plain-sight }
+      - { name: You let them live., key: sparing-the-fallen }
+      - { name: "You do not, and people saw.", key: murder-in-plain-sight }
       - { name: "You do not, and nobody did." }
       - { name: They cannot forgive you for sparing them. }
       - { name: It changes them. }
@@ -365,11 +366,11 @@ situations:
       - every kitchen sink in every shared apartment
     choice: Nobody saw who left it.
     endings:
-      - { name: You leave it., trope: leaving-it-for-the-next-person }
-      - { name: "You were being paid to deal with it, and you leave it.", trope: letting-it-go }
-      - { name: You did it to them on purpose., trope: fouling-someones-doorstep }
-      - { name: Somebody falls over it., trope: the-careless-host }
-      - { name: "You clean it, and it was not yours.", trope: cleaning-up-after-someone-else }
+      - { name: You leave it., key: leaving-it-for-the-next-person }
+      - { name: "You were being paid to deal with it, and you leave it.", key: letting-it-go }
+      - { name: You did it to them on purpose., key: fouling-someones-doorstep }
+      - { name: Somebody falls over it., key: the-careless-host }
+      - { name: "You clean it, and it was not yours.", key: cleaning-up-after-someone-else }
       - { name: You do it every day and nobody notices. }
       - { name: "You stop, and everybody notices." }
       - { name: You all argue about whose it is. }
@@ -474,7 +475,7 @@ kit_page:
   title: Tropes
   slug: tropes
   story: >-
-    A trope is a situation people keep finding themselves in, with a choice in it. Somebody gives their word, and then it stops
+    A trope is a story people keep finding themselves in, with a choice in it. Somebody gives their word, and then it stops
     being convenient. Somebody is hurt, and you are on your way somewhere. Nobody here invented these. They have been told for
     thousands of years, by people who disagreed about nearly everything else.
 

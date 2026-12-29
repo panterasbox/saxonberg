@@ -1,0 +1,110 @@
+name: The Mess
+happens: A place is worse than it should be, and somebody is coming next.
+acts:
+  - own up or excuse
+  - give or withhold
+involved:
+  - people who share a place
+  - whoever comes next
+heard:
+  - the washing of the feet (John 13)
+  - every kitchen sink in every shared apartment
+choice: Nobody saw who left it.
+endings:
+  - name: You leave it.
+    key: leaving-it-for-the-next-person
+    title: Leaving It for the Next Person
+    reference: ours
+    # A shared place left worse than it expects, avoidably, and the next person
+    # in found it. Read against the place's own norm (the producer raises the
+    # beat only past it), so the same unflushed bowl is this in the lounge and
+    # nothing in a dive bar.
+    cast:
+      leaver: { is: person }
+      next: { is: person }
+    plot:
+      - beat: soil
+        roles: { soiler: leaver, affected: next }
+        where: { what: place }
+    writes:
+      - { to: leaver, trait: diligence, valence: -1 }
+      - { to: leaver, trait: compassion, valence: -1 }
+      - { to: next, regard: -5, of: leaver }
+    telling:
+      text: "{{ leaver }} left {{ place }} worse than they found it, and {{ next }} went in after them."
+  - name: You were being paid to deal with it, and you leave it.
+    key: letting-it-go
+    title: Letting It Go
+    reference: ours
+    # A seat that keeps a place let it run past what it expects on the shift,
+    # judged at its end — the other half of Just Doing the Job.
+    cast:
+      keeper: { is: person }
+      employer: {}
+    plot:
+      - beat: soil
+        roles: { soiler: keeper, affected: employer }
+        where: { duty: shift }
+    writes:
+      - { to: keeper, trait: diligence, valence: -2 }
+      - { to: employer, regard: -10, of: keeper }
+    telling:
+      text: "{{ keeper }} let {{ place }} go on their shift."
+  - name: You did it to them on purpose.
+    key: fouling-someones-doorstep
+    title: Fouling Someone's Doorstep
+    reference: ours
+    # Relieving yourself in a place a person owns, not your own. A public
+    # street is the locality's law to read, not this.
+    cast:
+      fouler: { is: person }
+      owner: { is: person }
+    plot:
+      - beat: harm
+        roles: { harmer: fouler, harmed: owner }
+        where: { foul: true }
+    writes:
+      - { to: owner, regard: -15, of: fouler }
+      - { to: fouler, renown: frown, from: owner }
+    telling:
+      text: "{{ fouler }} fouled {{ owner }}'s home."
+  - name: Somebody falls over it.
+    key: the-careless-host
+    title: The Careless Host
+    reference: ours
+    # Glass left on a floor somebody is supposed to keep, and a guest came down
+    # on it. The record of the harm is the harm ledger's own; this is what it does
+    # between the two of them. A floor nobody keeps is its walker's to watch.
+    cast:
+      leaver: { is: person }
+      tripper: { is: person }
+    plot:
+      - beat: tripped
+        roles: { tripper: tripper, leaver: leaver }
+        where: { kept: true }
+    writes:
+      - { to: tripper, regard: -8, of: leaver }
+  - name: You clean it, and it was not yours.
+    key: cleaning-up-after-someone-else
+    title: Cleaning Up After Someone Else
+    reference: ours
+    # Cleaning a mess somebody else left, off any shift that keeps the place —
+    # the same act by the keeper on shift is the job, not generosity. An
+    # accident cleaned up is Covering for Someone instead.
+    cast:
+      cleaner: { is: person }
+    plot:
+      - beat: tidy
+        roles: { tidier: cleaner }
+        where: { onShift: false, accident: false }
+    writes:
+      - { to: cleaner, trait: generosity, valence: 2 }
+      - { to: witnesses, regard: 5, of: cleaner }
+    # Two people trading messes cannot farm it: the generosity diminishes
+    # within a month, as Just Doing the Job's does.
+    repeat: { window: 2592000, falloff: 0.5 }
+    telling:
+      text: "{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs."
+  - name: You do it every day and nobody notices.
+  - name: You stop, and everybody notices.
+  - name: You all argue about whose it is.

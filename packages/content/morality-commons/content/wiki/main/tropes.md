@@ -7,7 +7,7 @@ related:
 ---
 # Tropes {#tropes}
 
-A trope is a situation people keep finding themselves in, with a choice in it. Somebody gives their word, and then it stops being convenient. Somebody is hurt, and you are on your way somewhere. Nobody here invented these. They have been told for thousands of years, by people who disagreed about nearly everything else.
+A trope is a story people keep finding themselves in, with a choice in it. Somebody gives their word, and then it stops being convenient. Somebody is hurt, and you are on your way somewhere. Nobody here invented these. They have been told for thousands of years, by people who disagreed about nearly everything else.
 
 Some of them the game can see. When one comes out a certain way in your life, your chronicle may keep a line about it. Others no game could see, and they are here anyway, because you can still tell one.
 
@@ -19,12 +19,12 @@ Pick one below that you would like to tell. Each page says what a place needs be
 
 ## By act {#by-act}
 
-<situation by="act"/>
+<trope by="act"/>
 
 ## By who is in it {#by-who}
 
-<situation by="involved"/>
+<trope by="involved"/>
 
 ## Manners {#manners}
 
-<situation by="manners"/>
+<trope by="manners"/>

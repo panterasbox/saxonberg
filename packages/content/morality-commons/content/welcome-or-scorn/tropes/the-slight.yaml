@@ -13,7 +13,21 @@ heard:
 choice: Nobody important is watching.
 endings:
   - name: You are unkind to them.
-    trope: the-slight
+    key: the-slight
+    title: The Slight
+    reference: ours
+    # Treating someone as beneath you.
+    cast:
+      speaker: {}
+      listener: {}
+    plot:
+      - beat: slight
+        roles: { speaker: speaker, listener: listener }
+    writes:
+      - { to: listener, regard: -3, of: speaker }
+    telling:
+      text: "{{ speaker }} was unkind to {{ listener }}."
+      keep: once-per-other
   - name: You never think of it again.
   - name: They were somebody.
   - name: They were nobody, and it still mattered.

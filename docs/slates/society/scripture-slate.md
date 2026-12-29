@@ -1040,7 +1040,7 @@ From a survey of the code at `3eebf88845`. The plan accounts for every row.
 | handwriting, torn leaves | `Book.leaves`, passages with hands, `TearableMixin` | reuse |
 | an app with per-person state | `App` rows, listings, `CalendarApp`, `ClockApp` | reuse |
 | a page in the client | cards (`CardPayload`), the wiki card | reuse the card; navigation inside it is new |
-| a situation the game cannot detect | none: a `trope` row fails its whole pack without a `plot` | genuinely new, beside the shipped rows, which stay as they are |
+| a trope the game cannot detect | none: a `trope` row fails its whole pack without a `plot` | one document per trope with its endings in it; an ending needs a plot only when the game can see it |
 | paid tropes left undisturbed | the digest covers `cast`, `plot`, `repeat` and never the path; the law cites the key | refile freely, never rename a key |
 | a chronicle line that cites a chapter | lines are tagged `trope:<key>` | derive when read; store nothing |
 | a pen that can be handed out | parcel title, `title subdivide`, an organization with an appointing office | reuse; `/morality` has no title claim |

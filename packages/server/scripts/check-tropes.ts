@@ -12,21 +12,21 @@
  *      community's reading; a load-bearing pack that needed it would put
  *      a moral opinion in the water (the Nazi test, tropes slate § 3.10).
  *   4. ⭐ Every law's schedule entry (`trope: { key, roster, version }`,
- *      standing plan N13) names a trope its roster ships and pins that
- *      trope's CURRENT digest — so a trope edited in the repo is adopted
+ *      standing plan N13) names, by its key, an ending its roster ships and pins that
+ *      ending's CURRENT digest — so one edited in the repo is adopted
  *      by the law in the same change. (In a world, an edit the floor has
  *      not adopted simply pays nothing; here the shipped pair must agree.)
  *
- *   5. ⭐ Every `situation` parses and is filed under one of the two acts it
- *      names; an ending's `trope:` is a shipped trope, filed in its
- *      situation's own folder; and every shipped trope is the ending of
- *      exactly one situation, or says it is `manners: true` — so an author
- *      finds every one of them from the story it belongs to, or is told that
- *      it is not one. ⭐ And every situation has its wiki page, in its own pack,
- *      called what it is called: the page reads the facts live (`<situation
+ *   5. ⭐ Every trope has endings, and is filed at `<one of its acts>/tropes/
+ *      <its word>`, or says it is `manners: true` and is filed under no act; an
+ *      ending the game can see has a key, and no two endings anywhere have the
+ *      same one, because the law and every ledger cite an ending by it. An
+ *      ending no game could see needs none, and a trope with nothing but those
+ *      is whole. ⭐ And every trope but manners has its wiki page, in its own
+ *      pack, called what it is called: the page reads the facts live (`<trope
  *      of=…>`), says where the file is, and folds nothing above level 1 —
  *      what no player can open would be a prohibition, not a spoiler.
- *   6. Every `tells:` in a shipped text names a shipped situation. (In a
+ *   6. Every `tells:` in a shipped text names a shipped trope. (In a
  *      world, a word nothing answers to is no reference and nothing else.)
  *
  *   tsx scripts/check-tropes.ts --lint
@@ -35,11 +35,9 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
 import { CONTENT, packManifests, shippedDocuments, walkYamlFiles } from './pack-roots';
-import TropeCatalogue from '../src/mud/platform/idea/catalogue/TropeCatalogue';
 import BeatCatalogue from '../src/mud/platform/idea/catalogue/BeatCatalogue';
 import { DETECTED_BEATS } from '../src/mud/lib/narrative/Beat';
-import type { Trope } from '../src/mud/lib/narrative/Trope';
-import { Situation } from '../src/mud/lib/narrative/Situation';
+import { Trope } from '../src/mud/lib/narrative/Trope';
 import { Text } from '../src/mud/lib/document/Text';
 
 const ROSTER = 'morality-commons';
@@ -51,7 +49,7 @@ interface Shipped {
   file: string;
   pack: string;
   path: string;
-  /** `keep-or-break/tropes/the-promise/the-word-kept`. */
+  /** `keep-or-break/tropes/the-promise`. */
   rel: string;
   data: Data;
 }
@@ -59,7 +57,8 @@ interface Shipped {
 export interface TropeCheck {
   problems: string[];
   tropes: number;
-  situations: number;
+  /** The endings the game can see, over all of them. */
+  endings: number;
   beats: number;
   pinned: number;
 }
@@ -74,6 +73,11 @@ function scheduleEntries(node: unknown, out: Data[] = []): Data[] {
     }
   }
   return out;
+}
+
+/** The word a trope answers to: its file's name. */
+function wordOf(d: { rel: string }): string {
+  return d.rel.slice(d.rel.lastIndexOf('/') + 1);
 }
 
 export function checkTropes(content: string = CONTENT): TropeCheck {
@@ -105,14 +109,15 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
   // 1. The rows parse.
   const beats = read('beats', (d) => BeatCatalogue.prototype.parse.call(Object.create(BeatCatalogue.prototype) as BeatCatalogue, d.data, d.path));
   const shippedBeats = new Set(beats.map((b) => b.value.key));
-  const tropes = read('tropes', (d): Trope => TropeCatalogue.prototype.parse.call(Object.create(TropeCatalogue.prototype) as TropeCatalogue, d.data, d.path));
-  /** `<roster pack>|<key>` → the trope's digest, for rule 4. */
-  const digests = new Map(tropes.map((t) => [`${t.pack}|${t.value.key}`, t.value.digest()]));
-  for (const t of tropes) {
+  const tropes = read('tropes', (d) => new Trope(d.data, d.path));
+  const endings = tropes.flatMap((t) => t.value.detected().map((ending) => ({ file: t.file, pack: t.pack, ending })));
+  /** `<roster pack>|<key>` → the ending's digest, for rule 4. */
+  const digests = new Map(endings.map(({ pack, ending }) => [`${pack}|${ending.key}`, ending.digest()]));
+  for (const { file, ending } of endings) {
     // A step on a beat the kernel does not detect must be a beat some pack ships.
-    for (const step of t.value.plot) {
+    for (const step of ending.plot) {
       if (!Object.prototype.hasOwnProperty.call(DETECTED_BEATS, step.beat) && !shippedBeats.has(step.beat)) {
-        say(t.file, `'${step.beat}' is neither a detected beat nor one any pack ships`);
+        say(file, `'${step.beat}' is neither a detected beat nor one any pack ships`);
       }
     }
   }
@@ -137,7 +142,7 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
     }
   }
 
-  // 4. Every schedule entry pins its trope's current digest.
+  // 4. Every schedule entry pins its ending's current digest.
   let pinned = 0;
   for (const l of docsOf('law')) {
     for (const entry of scheduleEntries(l.data)) {
@@ -147,53 +152,43 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
       if (digest === undefined) {
         say(l.file, `schedules '${key}', which ${roster || 'no roster'} does not ship`);
       } else if (entry.version !== digest) {
-        say(l.file, `'${key}' pins version ${String(entry.version ?? '(none)')}, but the trope reads ${digest} — adopt the edit in the law`);
+        say(l.file, `'${key}' pins version ${String(entry.version ?? '(none)')}, but the ending reads ${digest} — adopt the edit in the law`);
       } else {
         pinned += 1;
       }
     }
   }
 
-  // 5. Every situation parses, and every trope is one's ending or is manners.
-  const situations = read('situations', (d) => new Situation(d.data, d.path));
-  const endingOf = new Map<string, string[]>();
-  for (const s of situations) {
-    const [act, , ...leaf] = s.rel.split('/');
-    if (!s.value.acts.some((a) => a.toLowerCase().replace(/\s+/g, '-') === act) || leaf.length !== 1) {
-      say(s.file, `is filed at '${s.rel}': a situation is at <one of its acts>/situations/<its word>`);
-    }
-    for (const { trope } of s.value.endings) {
-      if (trope === null) continue;
-      endingOf.set(trope, [...(endingOf.get(trope) ?? []), s.rel]);
-      const row = tropes.find((t) => t.value.key === trope);
-      const at = `${act}/tropes/${leaf.join('/')}/${trope}`;
-      if (row === undefined) say(s.file, `an ending names the trope '${trope}', which nothing ships`);
-      else if (row.rel !== at) say(row.file, `is an ending of '${s.value.name}', so it is filed at ${at}.yaml`);
+  // 5. Every trope is filed under its act or is manners, no key is two endings', and every story has its page.
+  for (const t of tropes) {
+    const inAct = t.value.acts.some((a) => t.rel === `${a.toLowerCase().replace(/\s+/g, '-')}/tropes/${wordOf(t)}`);
+    if (t.value.manners ? !t.rel.startsWith('tropes/') : !inAct) {
+      say(t.file, `is filed at '${t.rel}': ${t.value.manners ? 'one that is manners is under no act, at tropes/<its word>' : 'a trope is at <one of its acts>/tropes/<its word>'}`);
     }
   }
-  for (const s of situations) {
-    const word = s.rel.slice(s.rel.lastIndexOf('/') + 1);
-    const page = join(content, relative(content, s.file).split('/')[0]!, 'content/wiki/main', `${word}.md`);
+  const claimed = new Map<string, string>();
+  for (const { file, ending } of endings) {
+    const first = claimed.get(ending.key);
+    if (first !== undefined) say(file, `has an ending with the key '${ending.key}', which is ${first}'s: a key is one ending's`);
+    else claimed.set(ending.key, relative(content, file));
+  }
+  for (const t of tropes.filter((x) => !x.value.manners)) {
+    const word = wordOf(t);
+    const page = join(content, relative(content, t.file).split('/')[0]!, 'content/wiki/main', `${word}.md`);
     if (!existsSync(page)) {
-      say(s.file, `has no wiki page: write ${relative(content, page)}`);
+      say(t.file, `has no wiki page: write ${relative(content, page)}`);
       continue;
     }
     const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(readFileSync(page, 'utf8')) ?? [];
     const matter = (YAML.parse(front) ?? {}) as Data;
-    if (matter.title !== s.value.name) say(page, `is titled '${String(matter.title ?? '')}', and the situation is '${s.value.name}'`);
-    for (const tag of [`<situation of="${word}"`, `<situation file="${word}"`]) if (!body.includes(tag)) say(page, `does not read its situation: put ${tag}…> on it`);
+    if (matter.title !== t.value.name) say(page, `is titled '${String(matter.title ?? '')}', and the trope is '${t.value.name}'`);
+    for (const tag of [`<trope of="${word}"`, `<trope file="${word}"`]) if (!body.includes(tag)) say(page, `does not read its trope: put ${tag}…> on it`);
     if (Number(matter.spoilerLevel ?? 0) > 0) say(page, 'is folded whole: what the story is about is open to anybody');
     if (/<spoiler[^>]*\blevel="?[23]/.test(body)) say(page, 'folds something above level 1, which no player could open');
   }
-  for (const t of tropes) {
-    const of = endingOf.get(t.value.key) ?? [];
-    if (t.value.manners && of.length > 0) say(t.file, `says it is manners, and is an ending of ${of.join(' and ')}`);
-    else if (!t.value.manners && of.length === 0) say(t.file, 'is the ending of no situation: file it under one, or say `manners: true`');
-    else if (of.length > 1) say(t.file, `is an ending of ${of.length} situations: ${of.join(', ')}`);
-  }
 
-  // 6. Every text tells a shipped situation.
-  const words = new Set(situations.map((s) => s.rel.slice(s.rel.lastIndexOf('/') + 1)));
+  // 6. Every text tells a shipped trope.
+  const words = new Set(tropes.map(wordOf));
   for (const t of docsOf('texts')) {
     if (t.data.title === undefined) continue; // a part's own document tells nothing: its head does.
     let text: Text;
@@ -202,24 +197,24 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
     } catch {
       continue; // @quiet `lint:texts` says why a text does not read.
     }
-    for (const word of new Set(text.tellsAt().map((w) => w.situation))) {
-      if (!words.has(word)) say(t.file, `tells '${word}', which is no shipped situation`);
+    for (const word of new Set(text.tellsAt().map((w) => w.trope))) {
+      if (!words.has(word)) say(t.file, `tells '${word}', which is no shipped trope`);
     }
   }
 
-  return { problems, tropes: tropes.length, situations: situations.length, beats: shippedBeats.size, pinned };
+  return { problems, tropes: tropes.length, endings: endings.length, beats: shippedBeats.size, pinned };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { problems, tropes, situations, beats, pinned } = checkTropes();
+  const { problems, tropes, endings, beats, pinned } = checkTropes();
   if (problems.length > 0) {
     console.error(`check-tropes: ✗ ${problems.length} problem(s):\n`);
     for (const p of problems) console.error(`  ✗ ${p}`);
-    console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  the roster is a community's reading — nothing may require it; a law's schedule pins the digest of the trope it\n  adopts; every trope is one situation's ending or says it is manners; every situation has its wiki page; and a text tells a situation somebody ships.");
+    console.error("\n⭐ A trope or beat row must read as the installer reads it; an `assert` must name a shipped beat;\n  the roster is a community's reading — nothing may require it; a law's schedule pins the digest of the trope it\n  adopts, by the key of the ending; a key is one ending's; every trope is filed under one of its acts and has its\n  wiki page, or says it is manners; and a text tells a trope somebody ships.");
     process.exit(1);
   }
   console.log(
-    `check-tropes: ✔ ${tropes} tropes, ${situations} situations and ${beats} beats parse; every trope is filed; every assert names a beat; ` +
-      `nothing depends on ${ROSTER}; ${pinned} schedule entries pin their trope's digest.`,
+    `check-tropes: ✔ ${tropes} tropes, ${endings} endings the game can see and ${beats} beats parse; every trope is filed; every assert names a beat; ` +
+      `nothing depends on ${ROSTER}; ${pinned} schedule entries pin their ending's digest.`,
   );
 }

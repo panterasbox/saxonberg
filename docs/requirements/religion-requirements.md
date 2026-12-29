@@ -20,7 +20,7 @@ Seeds: [scripture-slate](../slates/society/scripture-slate.md) (designed) · [tr
 
 ## What these things are
 
-- **A trope** is a situation people keep finding themselves in, with a choice in it. It is agnostic, belongs to nobody, and
+- **A trope** is a story people keep finding themselves in, with a choice in it. It is agnostic, belongs to nobody, and
   is what stories are made of. Nothing in play announces one; the wiki documents them all, behind spoilers.
 - ⭐ **Authors and players are the same people.** The owner: *"we're unifying labor, capital, and consumers under one product …
   you must understand them in order to participate as labor. So unless someone is really just pigeonholing themselves into one
@@ -49,7 +49,7 @@ Seeds: [scripture-slate](../slates/society/scripture-slate.md) (designed) · [tr
 - **Religion:** nothing.
 
 **Therefore what is genuinely new:** a text with structure and a language, separate from its copies; one reading page for
-paper and phone; the Books app; parts of a text that are described or missing; a trope's situation as a thing of its own,
+paper and phone; the Books app; parts of a text that are described or missing; a trope as one thing with several endings,
 which need not be detectable; a faith; and a chronicle line that cites a chapter.
 
 The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
@@ -63,7 +63,7 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 - A text in a language you do not know stays closed to you in every form, and a translation lines up with its original.
 - Anyone can find the trope they have in mind from either of the acts it pulls between, or from who is in it, and go from
   reading about one to writing with it without leaving the wiki.
-- The book holds situations the game cannot yet see.
+- The book holds tropes the game cannot yet see.
 - Jeruelism exists, and its book feels like a holy book rather than a pamphlet.
 - Someone whose life has played out a story they keep can find the chapter that tells it.
 
@@ -193,11 +193,11 @@ The reuse ledger is in scripture-slate § *Reuse ledger for the plan*.
 > `take jeruel` — *It belongs on the shelf. You can read it here.*
 > `tear jeruel page 3` — *It belongs to the lounge, and somebody else will want that page.*
 
-**Finding a trope**, with tools that ship. Each situation writes out both its acts and who is in it, so a search from either
+**Finding a trope**, with tools that ship. Each trope writes out both its acts and who is in it, so a search from either
 side finds the file:
 > `grep -r "stand by or desert" /morality` — lists *The Promise* among its matches, though it is filed under *keep or break*.
 
-**A trope in the wiki.** Every situation has a page, and so does the kit as a whole. Prose and layout are the author's; the
+**A trope in the wiki.** Every trope has a page, and so does the kit as a whole. Prose and layout are the author's; the
 facts are read live from the kit, so a page never goes stale.
 > `wiki the promise`
 > ***The Promise.** Somebody gives their word, someone else relies on it, and then it stops being convenient. People have told
@@ -236,7 +236,7 @@ described, missing* · the acts, as the trope-book slate lists them (provisional
 - **Anyone who can publish content somewhere can publish a text there.** It can be found once that place is open to the
   public, and never before.
 - **Changing a trope** takes the pen over it. The Prime Minister's office holds it all, and can hand an act or a single
-  situation to somebody else and take it back. No player has one by default.
+  trope to somebody else and take it back. No player has one by default.
 
 ### What happens on its own
 
@@ -269,8 +269,8 @@ holds the tropes or that a faith keeps its own book; both are recorded for the l
 - **A translation** names the text it translates.
 - **A copy on paper** names its text.
 - **A chapter may name the trope it tells**, or none.
-- **A trope's situation**: name, what happens, the two acts, who is involved, where it was heard before, the choice, and its
-  endings. An ending the game can see names the shipped trope that sees it.
+- **A trope**: name, what happens, the two acts, who is involved, where it was heard before, the choice, and its
+  endings. An ending the game can see also says what the game looks for, what it does, and how it is told.
 - Each ending may carry the alignment mark (*owes* · *leans to the rule* · *leans to the person*). Nothing reads it yet.
 
 ### The examples it ships
@@ -286,7 +286,7 @@ holds the tropes or that a faith keeps its own book; both are recorded for the l
 | a damaged manuscript | testbed | missing parts, and torn pages |
 | *The Count of the Fourth Hall* and its translation | testbed | a language, and matching numbers |
 
-Tropes: every shipped one is filed under a situation. The sixteen situations already written are joined by the three the
+Tropes: every shipped ending belongs to one. The sixteen tropes already written are joined by the three the
 chapters need: *Because She Said So*, *You're Better at It* and *I Told You So*. Rows that fail the trope test stay where
 the engine needs them and are marked as manners, so an author reading them knows they are not stories.
 
@@ -390,10 +390,10 @@ One reading page, for paper and phone:
 | 19 | A second player who keeps nothing reads that chronicle: no reference | instant | player |
 | 20 | An author replaces a described chapter with words. The phone shows them at once and the reader keeps their place; the shelf copy still describes it | staged | staged |
 | 21 | An author publishes a second small faith in the testbed that tells *The Promise*. The line carries both references | staged | staged |
-| 22 | An author browses the kit in the CMS, then finds *The Promise* with `grep` from each of its two acts, and a situation the game cannot see | instant | player |
+| 22 | An author browses the kit in the CMS, then finds *The Promise* with `grep` from each of its two acts, and a trope the game cannot see | instant | player |
 | 23 | A player opens *The Promise* in the wiki with spoilers off, sees them folded, opens one, then turns spoilers on and sees them open. On the public web they are left out | instant | player |
 | 24 | That player follows *writing with it*, and in a place they hold publishes a short text that tells *The Promise*. They keep it, and their own chronicle line now cites it | staged | player |
-| 25 | The Prime Minister hands one act to somebody, who edits a situation in it and is refused in another act. The Prime Minister takes it back | staged | player |
+| 25 | The Prime Minister hands one act to somebody, who edits a trope in it and is refused in another act. The Prime Minister takes it back | staged | player |
 | 26 | The world restarts. The shelf, its open page, the kept books, places, quieted book and torn page are as they were | staged | player |
 
 ### Soak drive

@@ -4,8 +4,7 @@
 > [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
 > never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
 > thirty read against it are [tropes-slate](../engine/tropes-slate.md) § 6b.
-> **Left:** the rest of the entries · a home for an entry the game cannot see (a `trope` row must
-> have a plot today) · who holds the book after the owner.
+> **Left:** the rest of the entries · who holds the book after the owner.
 
 ## How the book works **[DECIDED 2026-12-27 — the owner, "that's right"; "regroup the 18 that way"]**
 
@@ -13,11 +12,12 @@
 2. ⭐⭐ **The book comes first, and what the game can see is a note on each entry.** *I Told You So* belongs in it though no
    code will ever know. When a build teaches the game to see something, a *not yet* becomes a *yes*, and a story people had
    only read starts happening to them. An author can look through it for a story worth telling, with no code behind it.
-3. ⭐⭐ **An entry is a question, not a verdict.** It is one situation with a choice in it and more than one ending. *The
+3. ⭐⭐ **An entry is a question, not a verdict.** It is one story with a choice in it and more than one ending. *The
    Broken Promise* and *The Word Kept* are the two ways one story, *The Promise*, can end, and nobody knows which they are
    in until it is over (the *thread* of [npc-behavior-slate](../engine/npc-behavior-slate.md)).
-4. **What ships is endings.** A shipped row matches one ending, so an entry gathers rows. The rows keep their names and
-   keys: the Standing Act pays them by name and version.
+4. **One trope, several endings.** An entry is one document with its endings in it (the owner, 2026-12-29, of a build that had made
+   the story a second kind of its own beside them: *"one trope, several endings"*). The game matches an ending, and one it cannot
+   see is only its name. An ending keeps its name and key wherever it is filed: the Standing Act pays it by key and version.
 
 **An entry has:** its name and what happens · where it was heard before · the choice · how it can end · who tells it ·
 whether the game can see it (**yes**, **not yet**, or **only a person could**).
@@ -36,8 +36,8 @@ have all that documentation created and available to them with all the right spo
 Invisible means nothing in play announces them, never that they are withheld.
 
 **One home, found under both acts.** The owner: *"yeah one home, findable under both acts."*
-- **A trope lives once**: act, then situation, then its endings, so *The Promise* and all its endings share a folder.
-- **It is found several ways**: each situation names **both** acts it pulls between, and who is involved (family,
+- **A trope lives once**: one file under its act, with its endings in it.
+- **It is found several ways**: each names **both** acts it pulls between, and who is involved (family,
   strangers, a ruler, animals).
 - **[ours] Everything else cites a trope by its name, never its folder**, so refiling breaks nothing.
 - **[ours, provisional] The acts:** keep or break · tell or hide · own up or excuse · give or withhold · give in or resist ·
@@ -46,7 +46,7 @@ Invisible means nothing in play announces them, never that they are withheld.
   retested in this form.
 
 **Why, tested first.** The owner: the shipped roster is *"maybe 5% of the total number of tropes we're gonna have in the
-game … think a bit before you commit to an organizing principle."* 247 story situations from eight kinds of source were
+game … think a bit before you commit to an organizing principle."* 247 stories from eight kinds of source were
 sorted blind, by two sorters per scheme:
 
 | | headings by subject | headings by act |
@@ -60,7 +60,7 @@ one AI model, which may flatter the agreement, and the stories came from its mem
 
 **The pen** is write access to `/morality`, which nobody in the game holds today. **The Prime Minister's office holds it
 and can delegate.** The owner: *"the PM has to be able to delegate. not everything in that morality document is sensitive
-some of it is just normal old RPG gameplay."* **[ours]** A whole act or one situation can be handed over, since how
+some of it is just normal old RPG gameplay."* **[ours]** A whole act or one trope can be handed over, since how
 sensitive a trope is does not follow the acts. Not the Minister of Culture's: a culture is one people's, and every people
 and faith shares these. What a trope pays stays pinned in law, so an edit cannot quietly change it.
 

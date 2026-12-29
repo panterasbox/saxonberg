@@ -1,20 +1,21 @@
-key: just-doing-the-job
-title: Just Doing the Job
-reference: ours
-manners: true
 # A seat that keeps a place kept it within what it expects through the
 # shift, judged at its end. The upkeep, never the job contract. Ordinary
 # work: it counts for less each time within a month.
-cast:
-  keeper: { is: person }
-  employer: {}
-plot:
-  - beat: tidy
-    roles: { tidier: keeper, for: employer }
-    where: { duty: shift }
-writes:
-  - { to: keeper, trait: diligence, valence: 1 }
-  - { to: employer, regard: 3, of: keeper }
-telling:
-  text: "{{ keeper }} kept {{ place }} clean through their shift."
-repeat: { window: 2592000, falloff: 0.5 }
+name: Just Doing the Job
+manners: true
+endings:
+  - key: just-doing-the-job
+    reference: ours
+    cast:
+      keeper: { is: person }
+      employer: {}
+    plot:
+      - beat: tidy
+        roles: { tidier: keeper, for: employer }
+        where: { duty: shift }
+    writes:
+      - { to: keeper, trait: diligence, valence: 1 }
+      - { to: employer, regard: 3, of: keeper }
+    telling:
+      text: "{{ keeper }} kept {{ place }} clean through their shift."
+    repeat: { window: 2592000, falloff: 0.5 }

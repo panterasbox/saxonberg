@@ -33,7 +33,7 @@ declareFile({
     'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
     'published tide tables; writes a chapter of Jeruel and takes it back, fills and empties its committee, turns the pages of the lounge\'s books and holds that room bright; carries off and tears the testbed ' +
     'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, posts jobs on the testbed\'s board, publishes a faith in the testbed, fills and empties the seat over the kit of tropes and two in ' +
-    'the Office of the Prime Minister, edits a situation and puts it back, and restarts the world',
+    'the Office of the Prime Minister, edits a trope and puts it back, and restarts the world',
 });
 
 const URL_ = (): string => process.env.WIRE_SERVER_URL!;
@@ -858,7 +858,7 @@ suite('the chronicle (W6)', () => {
     // ⭐ From the page: *writing with it* says what the story needs and where its file is, and the file says how it is named.
     expect(flat(await (async () => { await say(mara, 'wiki the promise --spoiler 1'); return mara.allFrames().map((f) => f.body).join('\n'); })())).toContain('Two people and something to promise.');
     const file = (await links(mara, 'wiki the promise --spoiler 1')).at(-1)!;
-    expect(file.types).toBe('cat /morality/keep-or-break/situations/the-promise');
+    expect(file.types).toBe('cat /morality/keep-or-break/tropes/the-promise');
     expect(await say(mara, file.types)).toContain('Somebody gives their word');
     const texts = `/home/${mara.playerId}/texts`;
     // A word of this run's own: a kept world may hold an earlier one's.
@@ -896,9 +896,9 @@ suite('the chronicle (W6)', () => {
 });
 
 suite('the kit and the wiki (W5, W7)', () => {
-  const PROMISE = '/morality/keep-or-break/situations/the-promise';
+  const PROMISE = '/morality/keep-or-break/tropes/the-promise';
 
-  it('22. browses the kit in the CMS, then finds The Promise with grep from each of its two acts, and a situation the game cannot see', async () => {
+  it('22. browses the kit in the CMS, then finds The Promise with grep from each of its two acts, and one the game cannot see', async () => {
     const ana = await Session.open(uniqueHandle('rel-kit'), { startLocation: LIBRARY });
     try {
       const found = await cms(ana, 'search', { q: 'the-promise' });
@@ -912,13 +912,39 @@ suite('the kit and the wiki (W5, W7)', () => {
       expect(await say(ana, 'grep -r "somebody who is relying" /morality')).toContain(`${PROMISE}:`);
       // One no game could see: Somebody Will Have Gone.
       const unseen = await say(ana, 'grep -r "being handled" /morality');
-      expect(unseen).toContain('/morality/stand-by-or-desert/situations/somebody-will-have-gone:');
-      expect(await say(ana, 'cat /morality/stand-by-or-desert/situations/somebody-will-have-gone')).not.toMatch(/trope:|"trope"/);
+      expect(unseen).toContain('/morality/stand-by-or-desert/tropes/somebody-will-have-gone:');
+      expect(await say(ana, 'cat /morality/stand-by-or-desert/tropes/somebody-will-have-gone')).not.toMatch(/key:|"key"|plot/);
       // Nobody has the pen by default.
       const theirs = await save(ana, PROMISE, { name: 'Mine' });
       expect(theirs.status, theirs.text).toBe(403);
     } finally {
       ana.close();
+    }
+  }, 180_000);
+
+  it('⛔ 22b. a trope somebody saves in their own home reads as they wrote it, and is matched, listed and told by nobody', async () => {
+    const ana = await Session.open(uniqueHandle('rel-own'), { startLocation: LIBRARY });
+    const ben = await Session.open(uniqueHandle('rel-met'), { startLocation: LIBRARY });
+    try {
+      const word = `hero${Date.now() % 1_000_000}`;
+      const own = `/home/${ana.playerId}/tropes/${word}`;
+      const made = await save(ana, own, {
+        name: 'The Hero', happens: 'Somebody says their name.', acts: ['keep or break', 'stand by or desert'], involved: ['everybody'], heard: ['here'], choice: 'Say it.',
+        // The cast and plot of *Making an Acquaintance*, which the law pays.
+        endings: [{
+          name: 'You say it.', key: 'making-an-acquaintance', title: 'The Hero', cast: { teller: {}, told: {} },
+          plot: [{ beat: 'tell', roles: { teller: 'teller', told: 'told' }, where: { what: 'identity' } }],
+          writes: [{ to: 'teller', trait: 'honesty', valence: 100 }], telling: { text: 'Everybody heard of {{ teller }}.' },
+        }],
+      });
+      expect(made.status, made.text).toBe(200);
+      expect(await say(ana, `cat ${own}`)).toContain('Somebody says their name.');
+      await say(ana, 'introduce');
+      await ana.listen(3_000).catch(() => '');
+      for (const s of [ana, ben]) expect(await say(s, 'chronicle')).not.toContain('Everybody heard of');
+      expect(await say(ana, 'wiki tropes --spoiler 1')).not.toContain('The Hero');
+    } finally {
+      for (const s of [ana, ben]) s.close();
     }
   }, 180_000);
 
@@ -971,8 +997,8 @@ suite('the kit and the wiki (W5, W7)', () => {
     }
   }, 180_000);
 
-  // ⚠ G1: one act or one situation alone comes later; what ships hands on the whole kit.
-  it('25. the Prime Minister hands the kit on, the new holder edits a situation, and it is taken back; the two who speak for the office never had it', async () => {
+  // ⚠ G1: one act or one trope alone comes later; what ships hands on the whole kit.
+  it('25. the Prime Minister hands the kit on, the new holder edits a trope, and it is taken back; the two who speak for the office never had it', async () => {
     const KIT = '/compact/executive/organization/tropes';
     const OFFICE = '/compact/executive/organization/prime-minister';
     const open = (who: string): Promise<Session> => Session.open(uniqueHandle(`rel-${who}`), { startLocation: LIBRARY });

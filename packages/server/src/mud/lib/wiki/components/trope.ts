@@ -1,14 +1,13 @@
 /**
- * `<situation of="…">` — a situation people keep finding themselves in, on
- * its own page: the facts of it read from the kit as the page is read, so no
- * page restates one and none goes stale (religion D15, W7).
+ * `<trope of="…">` — a trope on its own page: the facts of it read from the
+ * kit as the page is read, so no page restates one and none goes stale (religion D15, W7).
  *
  * ```
- * <situation of="the-promise">the rest of the author's paragraph</situation>
- * <situation file="the-promise"/>     where it is kept
- * <situation by="act"/>               every one, under both its acts
- * <situation by="involved"/>          every one, under who is in it
- * <situation by="manners"/>           what the game notices that is no story
+ * <trope of="the-promise">the rest of the author's paragraph</trope>
+ * <trope file="the-promise"/>     where it is kept
+ * <trope by="act"/>               every one, under both its acts
+ * <trope by="involved"/>          every one, under who is in it
+ * <trope by="manners"/>           what the game notices with no choice in it
  * ```
  *
  * ⭐ What the story IS about is open: what happens, the acts it pulls between,
@@ -27,12 +26,11 @@ import { StuffApi } from '../../../api/stuff';
 import { Mml, type MmlNode } from '../../../api/mml';
 import { GrammarApi } from '../../../api/grammar';
 import { DETECTED_BEATS, type BeatShape } from '../../narrative/Beat';
-import type { Situation } from '../../narrative/Situation';
-import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../narrative/Trope';
+import { DetectedEnding, WITNESSES_ROLE, type TropeStep, type TropeWrite } from '../../narrative/Ending';
+import type { Trope } from '../../narrative/Trope';
 import { Disposition } from '../../trait/Disposition';
 import BeatCatalogue from '../../../platform/idea/catalogue/BeatCatalogue';
 import LawCatalogue from '../../../platform/idea/catalogue/LawCatalogue';
-import SituationCatalogue from '../../../platform/idea/catalogue/SituationCatalogue';
 import TextCatalogue from '../../../platform/idea/catalogue/TextCatalogue';
 import TropeCatalogue from '../../../platform/idea/catalogue/TropeCatalogue';
 import type { ComponentContext } from '../render';
@@ -40,8 +38,8 @@ import type { ComponentContext } from '../render';
 const CATALOGUES = '/platform/idea/catalogue';
 const DAY_S = 86_400;
 
-export const component = class WikiSituation {
-  static label = 'situation';
+export const component = class WikiTrope {
+  static label = 'trope';
 
   static async render(
     props: Readonly<Record<string, string>>,
@@ -52,15 +50,16 @@ export const component = class WikiSituation {
     if (by === 'act' || by === 'involved') return [await listedBy(by)];
     if (by === 'manners') return [await manners()];
     const word = (props.of ?? props.file ?? '').trim();
-    if (word === '') return [note('<situation> needs `of`, `file`, or `by` (act, involved, manners)')];
-    const situation = (await situations().byWord(word)).find(({ path }) => path.endsWith(`/${word}`))?.value;
-    if (situation === undefined) return [note(`no situation '${word}'`)];
-    if (props.file !== undefined) return [text('Its file is '), link(`mudcmd:cat ${situation.path}`, situation.path), text('.')];
+    if (word === '') return [note('<trope> needs `of`, `file`, or `by` (act, involved, manners)')];
+    const trope = (await tropes().byWord(word)).find(({ path }) => path.endsWith(`/${word}`))?.value;
+    // One that is manners has no story to tell on a page of its own.
+    if (trope === undefined || trope.manners) return [note(`no trope '${word}'`)];
+    if (props.file !== undefined) return [text('Its file is '), link(`mudcmd:cat ${trope.path}`, trope.path), text('.')];
     return [
-      strong(`${situation.name}.`), text(` ${situation.happens} `), ...opening(children), text('\n\n'),
-      facts(situation), text('\n'),
-      fold('how it can end', 'How it can end', [list(situation.endings.map((e) => [text(e.name)]))]),
-      fold('what the game can see, and what it does about it', 'What the game can see, and what it does about it', await seen(situation)),
+      strong(`${trope.name}.`), text(` ${trope.happens} `), ...opening(children), text('\n\n'),
+      facts(trope), text('\n'),
+      fold('how it can end', 'How it can end', [list(trope.endings.map((e) => [text(e.name)]))]),
+      fold('what the game can see, and what it does about it', 'What the game can see, and what it does about it', await seen(trope)),
       fold('where it is told', 'Where it is told', await told(word)),
     ];
   }
@@ -79,7 +78,7 @@ function opening(children: readonly MmlNode[]): MmlNode[] {
   return out;
 }
 
-function facts(s: Situation): MmlNode {
+function facts(s: Trope): MmlNode {
   return tag('table', [
     row('Between', [text(s.acts.join(' · '))]),
     row('Who is in it', [text(s.involved.join(' · '))]),
@@ -88,58 +87,59 @@ function facts(s: Situation): MmlNode {
   ]);
 }
 
-/** Every situation, under each of the words `by` gives it. */
+/** Every trope with a choice in it, under each of the words `by` gives it. */
 async function listedBy(by: 'act' | 'involved'): Promise<MmlNode> {
-  const under = new Map<string, Situation[]>();
-  for (const s of await situations().roster()) {
+  const under = new Map<string, Trope[]>();
+  for (const s of (await tropes().roster()).filter((t) => !t.manners)) {
     for (const word of by === 'act' ? s.acts : s.involved) under.set(word, [...(under.get(word) ?? []), s]);
   }
   return tag('table', [...under].sort(([a], [b]) => a.localeCompare(b)).map(([word, held]) =>
     row(word, held.flatMap((s, i) => [...(i === 0 ? [] : [text(' · ')]), link(`mudcmd:wiki ${pageOf(s)}`, s.name)]))));
 }
 
-/** ⭐ Folded whole: with no story to stand under, a trope that is manners is its name, what it sees and what it does. */
+/** ⭐ Folded whole: with no choice in it, a trope that is manners is its name, what the game sees and what it does. */
 async function manners(): Promise<MmlNode> {
   const out: MmlNode[] = [];
-  for (const trope of await tropes().manners()) out.push(strong(trope.title), text('\n'), await does(trope), text('\n\n'));
+  for (const trope of (await tropes().roster()).filter((t) => t.manners)) {
+    for (const ending of trope.detected()) out.push(strong(trope.name), text('\n'), await does(ending), text('\n\n'));
+  }
   return fold('the manners it notices', 'The manners it notices', out);
 }
 
-/** A situation's page is called by the situation's word. */
-function pageOf(s: Situation): string {
+/** A trope's page is called by its word. */
+function pageOf(s: Trope): string {
   return `main:${s.path.slice(s.path.lastIndexOf('/') + 1)}`;
 }
 
 // ---------- what is folded ----------
 
 /** Each ending the game can see: what it sees, and what it does. */
-async function seen(s: Situation): Promise<MmlNode[]> {
+async function seen(s: Trope): Promise<MmlNode[]> {
   const out: MmlNode[] = [];
   const unseen: string[] = [];
   for (const ending of s.endings) {
-    const trope = ending.trope === null ? undefined : (await tropes().byWord(ending.trope)).find(({ value }) => value.key === ending.trope)?.value;
-    if (trope === undefined) unseen.push(ending.name);
-    else out.push(strong(ending.name), text(' '), tag('em', [text(trope.title)]), text('\n'), await does(trope), text('\n\n'));
+    if (!(ending instanceof DetectedEnding)) unseen.push(ending.name);
+    else out.push(strong(ending.name), text(' '), tag('em', [text(ending.title)]), text('\n'), await does(ending), text('\n\n'));
   }
   if (unseen.length > 0) out.push(text(out.length === 0 ? 'The game cannot see any of these: ' : 'The game cannot see these: '), text(unseen.join(' ')));
   return out;
 }
 
 /** What the game looks for, and everything it does when it finds it. */
-async function does(trope: Trope): Promise<MmlNode> {
+async function does(ending: DetectedEnding): Promise<MmlNode> {
   const steps: string[] = [];
-  for (const step of trope.plot) steps.push(await sees(step));
+  for (const step of ending.plot) steps.push(await sees(step));
   const rows: MmlNode[] = [row('It sees', [text(steps.join('; then '))])];
-  if (trope.telling !== null) rows.push(row('Your chronicle says', [...Mml.parseTree(said(trope).toString())]));
-  if (trope.writes.length > 0) rows.push(row('It changes', [text(trope.writes.map(changes).join('; '))]));
-  if (trope.repeat !== null) {
-    const { window, falloff, per } = trope.repeat;
+  if (ending.telling !== null) rows.push(row('Your chronicle says', [...Mml.parseTree(said(ending).toString())]));
+  if (ending.writes.length > 0) rows.push(row('It changes', [text(ending.writes.map(changes).join('; '))]));
+  if (ending.repeat !== null) {
+    const { window, falloff, per } = ending.repeat;
     rows.push(row('Again', [text(`within ${Math.round(window / DAY_S)} game days${per === undefined ? '' : ` with the same ${per}`}, it counts ${Math.round(falloff * 100)}% as much`)]));
   }
-  for (const entry of (await laws().schedule(trope.key)).filter((e) => e.adopts(trope.digest()))) {
+  for (const entry of (await laws().schedule(ending.key)).filter((e) => e.adopts(ending.digest()))) {
     rows.push(row('The law', [link('mudcmd:standing terms play', entry.inWords())]));
   }
-  rows.push(row('Its file', [link(`mudcmd:cat ${trope.path}`, trope.path)]));
+  rows.push(row('Its file', [link(`mudcmd:cat ${ending.trope.path}`, ending.trope.path)]));
   return tag('table', rows);
 }
 
@@ -157,10 +157,10 @@ async function sees(step: TropeStep): Promise<string> {
 }
 
 /** The chronicle's line, with the part each person plays where their name goes. */
-function said(trope: Trope): Mml {
-  const line = trope.telling!.text;
+function said(ending: DetectedEnding): Mml {
+  const line = ending.telling!.text;
   const names = [...line.matchAll(/\{\{\s*(\w+)/g)].map((m) => m[1]!);
-  return ProseApi.format(line, Object.fromEntries(names.map((n) => [n, Object.prototype.hasOwnProperty.call(trope.cast, n) ? `the ${n}` : '…']))).capitalized();
+  return ProseApi.format(line, Object.fromEntries(names.map((n) => [n, Object.prototype.hasOwnProperty.call(ending.cast, n) ? `the ${n}` : '…']))).capitalized();
 }
 
 function changes(write: TropeWrite): string {
@@ -180,7 +180,6 @@ async function told(word: string): Promise<MmlNode[]> {
 
 // ---------- the kit ----------
 
-const situations = (): SituationCatalogue => StuffApi.singletonSync(`${CATALOGUES}/SituationCatalogue`, () => new SituationCatalogue());
 const tropes = (): TropeCatalogue => StuffApi.singletonSync(`${CATALOGUES}/TropeCatalogue`, () => new TropeCatalogue());
 const beats = (): BeatCatalogue => StuffApi.singletonSync(`${CATALOGUES}/BeatCatalogue`, () => new BeatCatalogue());
 const laws = (): LawCatalogue => StuffApi.singletonSync(`${CATALOGUES}/LawCatalogue`, () => new LawCatalogue());

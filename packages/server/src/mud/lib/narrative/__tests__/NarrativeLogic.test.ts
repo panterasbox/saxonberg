@@ -82,9 +82,11 @@ const settle = async (): Promise<void> => {
   for (let i = 0; i < 60; i++) await new Promise((r) => setTimeout(r, 5));
 };
 
-function trope(key: string, data: Record<string, unknown>): void {
-  tropeDocs.push({ path: `/morality/tropes/${key}`, data: { key, ...data } });
+/** One a pack ships, with the one ending under test. */
+function trope(key: string, data: Record<string, unknown>, path = `/morality/tropes/${key}`): void {
+  tropeDocs.push({ path, data: ofOne({ key, ...data }) });
 }
+const ofOne = (ending: Record<string, unknown>): Record<string, unknown> => ({ name: String(ending.title ?? ending.key), manners: true, endings: [ending] });
 
 const GATHER = Exercise.from('/trade/glass/thing/gather', { discipline: 'glasswork', difficulty: 'hard' })!;
 
@@ -258,6 +260,30 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect(String(told[0]!.text)).toBe('A tall woman kept at it, and a tall woman knew it.');
   });
 
+  it('⛔ one somebody saved in their own home, or in a studio, characterizes nobody and is paid by nobody', async () => {
+    const walked = {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
+      writes: [{ to: 'worker', trait: 'patience', valence: 100 }],
+      telling: { text: '{{ worker }} is a hero.' },
+    };
+    const paid = vi.spyOn(StandingApi, 'tropeMatched').mockResolvedValue(1);
+    trope('the-word-kept', walked, '/home/wren/tropes/the-word-kept');
+    trope('the-slight', walked, '/studio/guild/tropes/the-slight');
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
+    const walk = (id: string): Promise<void> => asAct(id, wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
+    await walk('cmd-home');
+    await settle();
+    expect([rows('disposition_events'), rows('chronicles'), paid.mock.calls]).toEqual([[], [], []]);
+    // The same reading, where the community writes: it fires, once.
+    trope('walking-off-the-job', walked);
+    NarrativeApi.tropes().forget();
+    await walk('cmd-shipped');
+    await settle();
+    expect(rows('disposition_events').map((r) => r.trope)).toEqual(['walking-off-the-job']);
+    expect(paid.mock.calls.map(([m]) => m.key)).toEqual(['walking-off-the-job']);
+  });
+
   it('with no tropes installed, nothing characterizes anyone', async () => {
     const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-x', wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));
@@ -269,14 +295,15 @@ describe('the trope matcher (tropes D13–D19)', () => {
   it('a trope that looks back at a beat no ledger keeps is refused at install (D14)', () => {
     expect(() =>
       NarrativeApi.tropes().parse(
-        {
+        ofOne({
+          key: 'x',
           cast: { a: {}, b: {} },
           plot: [
             { beat: 'tell', roles: { teller: 'a', told: 'b' } },
             { beat: 'give', roles: { giver: 'a', receiver: 'b' } },
           ],
           writes: [],
-        },
+        }),
         '/morality/tropes/x',
       ),
     ).toThrow(/not durable/);
@@ -358,8 +385,8 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect([...automod.occurrences(), ...report.occurrences(), ...unanswered.occurrences()]).toEqual([]);
   });
 
-  it('⭐ a trope\'s digest is its version: cast, plot and repetition move it; its writes and telling do not', () => {
-    const parse = (data: Record<string, unknown>) => NarrativeApi.tropes().parse({ key: 'k', ...data }, '/morality/tropes/k');
+  it('⭐ an ending\'s digest is its version: cast, plot and repetition move it; its writes and telling do not', () => {
+    const parse = (data: Record<string, unknown>) => NarrativeApi.tropes().parse(ofOne({ key: 'k', ...data }), '/morality/tropes/k').detected()[0]!;
     const base = parse(SEEING_IT_THROUGH);
     expect(parse({ ...SEEING_IT_THROUGH, writes: [{ to: 'worker', trait: 'patience', valence: 5 }] }).digest()).toBe(base.digest());
     expect(parse({ ...SEEING_IT_THROUGH, telling: { text: 'Another telling.' } }).digest()).toBe(base.digest());

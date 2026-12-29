@@ -9,11 +9,11 @@ related:
 ---
 # The Unjust Steward {#the-unjust-steward}
 
-<situation of="the-unjust-steward">
+<trope of="the-unjust-steward">
 
 Everybody loves them for it, except one person, who has not noticed yet. It is the steward in Luke, and every bartender with a heavy hand.
 
-</situation>
+</trope>
 
 <spoiler level="1" label="writing with it">
 
@@ -21,6 +21,6 @@ Everybody loves them for it, except one person, who has not noticed yet. It is t
 
 Somebody who hands out what they do not own, and people who are better off for it. A counter, a pantry, a gate. It works best when the owner can afford it and the people cannot, because then the kindness is real and so is the theft.
 
-<situation file="the-unjust-steward"/>
+<trope file="the-unjust-steward"/>
 
 </spoiler>

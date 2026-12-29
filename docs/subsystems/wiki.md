@@ -608,27 +608,27 @@ Shipped: `infobox` (pure presentation), `image` (a key; **no upload
 path**), `help` (transclude a help topic by `id` — `<help id="mixin.X"/>`
 renders the reference block; any other id the topic's body; no id renders
 *"[wiki: <help> needs a topic]"*; the old `verb=` prop is gone), and
-`composition` (the live architecture panel), and `situation` (below).
+`composition` (the live architecture panel), and `trope` (below).
 
-⭐ **`<situation>` — a story's facts, live** (religion W7). The kit of tropes is documented here and nowhere in play. One component,
+⭐ **`<trope>` — a trope's facts, live** (religion W7). The kit of tropes is documented here and nowhere in play. One component,
 four uses:
 
 | tag | puts on the page |
 |---|---|
-| `<situation of="the-promise">…</situation>` | its name and what happens, run on into the author's own sentence between the tags; a table of what is open to anybody (the two acts, who is in it, where it was heard before, the choice); then three folds, *how it can end* · *what the game can see, and what it does about it* · *where it is told* |
-| `<situation file="the-promise"/>` | the path of its file, for *writing with it*; the page puts it inside a fold of its own |
-| `<situation by="act"/>` · `by="involved"` | every situation, under both its acts, or under who is in it, each a link to its page |
-| `<situation by="manners"/>` | in one fold, the tropes that are no story's ending |
+| `<trope of="the-promise">…</trope>` | its name and what happens, run on into the author's own sentence between the tags; a table of what is open to anybody (the two acts, who is in it, where it was heard before, the choice); then three folds, *how it can end* · *what the game can see, and what it does about it* · *where it is told* |
+| `<trope file="the-promise"/>` | the path of its file, for *writing with it*; the page puts it inside a fold of its own |
+| `<trope by="act"/>` · `by="involved"` | every trope, under both its acts, or under who is in it, each a link to its page |
+| `<trope by="manners"/>` | in one fold, the ones that are manners |
 
-Nothing is restated. The second fold reads the trope's own row and what stands beside it: the beats its plot looks for in the beat
+Nothing is restated. The second fold reads each ending the game can see and what stands beside it: the beats its plot looks for in the beat
 vocabulary's own words, the line it writes in a chronicle, the traits and regard it moves, how it counts for less when it is repeated,
-and the law's own provision, shown only while the law has adopted that version of the trope. The third is `TextCatalogue.telling`:
+and the law's own provision, shown only while the law has adopted that version of the ending. The third is `TextCatalogue.telling`:
 published texts only, each place a link that opens the chapter on the reader's phone, or says how to keep the book (*Judges 7, in the Book of
 Jeruel*), and nothing about who keeps one. A
 text that is not in the common tongue is cited by its page, since the component does not know its reader.
 
 ⛔ **Nothing about tropes or scripture is at level 2 or 3**: no player can open those, so it would be prohibition, not a spoiler
-(the owner). `lint:tropes` holds that, and that every situation has its page. On the public page the folds are absent.
+(the owner). `lint:tropes` holds that, and that every trope has its page. On the public page the folds are absent.
 
 ⭐ **The composers index** (cms W5, `WikiRegistry.composersOf`). The mixin
 panel's inverse — *what in this world composes it* — reads an index the

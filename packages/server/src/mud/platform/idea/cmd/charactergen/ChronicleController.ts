@@ -65,7 +65,7 @@ import BooksApp from '../../BooksApp';
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
 
-/** What the matcher tags a deed it told with, before the trope's key. */
+/** What the matcher tags a deed it told with, before the key of the ending that closed. */
 const TROPE_TAG = 'trope:';
 
 interface ChronicleModel extends CommandModel {
@@ -173,13 +173,13 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
 
   /** Each deed, and after it where the reader's own books tell it. */
   private async deedLines(deeds: readonly ChronicleEntry[], reader: Stuff): Promise<Mml[]> {
-    const tropesOf = (deed: ChronicleEntry): string[] => deed.tags.filter((t) => t.startsWith(TROPE_TAG)).map((t) => t.slice(TROPE_TAG.length));
+    const endingsOf = (deed: ChronicleEntry): string[] => deed.tags.filter((t) => t.startsWith(TROPE_TAG)).map((t) => t.slice(TROPE_TAG.length));
     const books = MixinApi.isHasLine(reader)
       ? reader.getHostedApp((app): app is Stuff & AetherHosted & BooksApp => app instanceof BooksApp)
       : null;
-    const told = await books?.referencesTo(new Set(deeds.flatMap(tropesOf)));
+    const told = await books?.referencesTo(new Set(deeds.flatMap(endingsOf)));
     return deeds.map((deed) => {
-      const places = tropesOf(deed).flatMap((trope) => told?.get(trope) ?? []);
+      const places = endingsOf(deed).flatMap((key) => told?.get(key) ?? []);
       return Mml.li(places.reduce(
         (line, { label, open }) => Mml.compose`${line} · ${Mml.link(`mudcmd:${encodeURIComponent(open)}`, Mml.strong(label))}`,
         Mml.fromMarkup(deed.text),

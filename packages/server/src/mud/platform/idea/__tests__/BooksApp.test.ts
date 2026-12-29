@@ -10,7 +10,7 @@ import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BooksApp from '../BooksApp';
 import TextCatalogue from '../catalogue/TextCatalogue';
-import SituationCatalogue from '../catalogue/SituationCatalogue';
+import TropeCatalogue from '../catalogue/TropeCatalogue';
 import TemplateApplier from '../TemplateApplier';
 import AccessRegistry from '../registry/AccessRegistry';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
@@ -335,9 +335,10 @@ describe('⭐ a language', () => {
 
 describe('⭐ where her books tell it', () => {
   const BROKEN = 'the-broken-promise';
-  const promise = (tropes: string[]): Record<string, unknown> => ({
+  const seen = (key: string): Record<string, unknown> => ({ name: key, key, cast: { a: {}, b: {} }, plot: [{ beat: 'tell', roles: { teller: 'a', told: 'b' } }] });
+  const promise = (keys: string[]): Record<string, unknown> => ({
     name: 'The Promise', happens: 'x', acts: ['keep or break', 'stand by or desert'], involved: ['x'], heard: ['x'], choice: 'x',
-    endings: [...tropes.map((trope) => ({ name: trope, trope })), { name: 'You keep it late.' }],
+    endings: [...keys.map(seen), { name: 'You keep it late.' }],
   });
   const FAITH = {
     title: 'The Book of Jeruel', short: 'Jeruel', keywords: ['jeruel'], divisions: ['book', 'chapter', 'verse'],
@@ -345,11 +346,11 @@ describe('⭐ where her books tell it', () => {
     parts: [{ id: 'judges', title: 'The Judges', parts: [{ id: 6, lines: ['x'] }, { id: 7, lines: ['x'], tells: 'the-promise' }, { id: 8, lines: ['x'], tells: 'nobody-ships-this' }] }],
   };
   const COUNTS = { title: 'The Count of the Fourth Hall', short: 'The Count', keywords: ['count'], divisions: ['line'], tells: ['the-promise'], lines: ['a', 'b', { text: 'c', tells: 'the-promise' }] };
-  const told = async (...tropes: string[]): Promise<Record<string, unknown>> =>
-    Object.fromEntries(await as(ana, () => books.referencesTo(new Set(tropes))));
+  const told = async (...endings: string[]): Promise<Record<string, unknown>> =>
+    Object.fromEntries(await as(ana, () => books.referencesTo(new Set(endings))));
   beforeEach(() => {
-    StuffApi.singletonSync('/platform/idea/catalogue/SituationCatalogue', () => new SituationCatalogue()).forget();
-    put('/morality/keep-or-break/situations/the-promise', promise(['the-word-kept', BROKEN]), 'situation');
+    StuffApi.singletonSync('/platform/idea/catalogue/TropeCatalogue', () => new TropeCatalogue()).forget();
+    put('/morality/keep-or-break/tropes/the-promise', promise(['the-word-kept', BROKEN]), 'trope');
     put(JERUEL, FAITH);
     put(COUNT, COUNTS);
   });
@@ -380,11 +381,11 @@ describe('⭐ where her books tell it', () => {
     expect(await told(BROKEN)).toEqual({});
   });
 
-  it('a situation nobody ships is no reference, and the text reads as it would without it', async () => {
+  it('a trope nobody ships is no reference, and the text reads as it would without it', async () => {
     await keep('jeruel');
     expect(await pageOf('jeruel', { place: 'judges 8' })).toMatchObject({ label: 'The Judges, chapter 8', body: { kind: 'lines' } });
-    drop('/morality/keep-or-break/situations/the-promise');
-    StuffApi.singletonSync('/platform/idea/catalogue/SituationCatalogue', () => new SituationCatalogue()).forget();
+    drop('/morality/keep-or-break/tropes/the-promise');
+    StuffApi.singletonSync('/platform/idea/catalogue/TropeCatalogue', () => new TropeCatalogue()).forget();
     expect(await told(BROKEN)).toEqual({});
   });
 

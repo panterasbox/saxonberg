@@ -273,7 +273,7 @@ export class ScheduleEntry {
     return this._ref;
   }
 
-  /** The trope's key — `the-word-kept`. */
+  /** The key of the ending it pays for — `the-word-kept`. */
   getTrope(): string {
     return this._trope;
   }

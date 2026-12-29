@@ -36,5 +36,5 @@ keep the book.
 
 ## Another faith {#another-faith}
 
-Another community could tell the same stories its own way, and mean something else by them. The situations are nobody's; see
+Another community could tell the same stories its own way, and mean something else by them. The tropes are nobody's; see
 [[main:tropes|Tropes]]. What belongs to the Jeruelites is how they tell them.

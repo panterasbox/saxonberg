@@ -1,6 +1,6 @@
 /**
  * The pages about the kit (religion W7), as they ship: every page's own source
- * through the real renderer and the real `<situation>` component, over the
+ * through the real renderer and the real `<trope>` component, over the
  * shipped kit, law and scripture. What somebody sees with spoilers off, with
  * them on, and with no account at all — where a spoiler is not hidden but absent.
  */
@@ -28,19 +28,19 @@ import { StuffApi } from '../../../api/stuff';
 import AccessRegistry from '../../../platform/idea/registry/AccessRegistry';
 import WikiRenderer from '../../../platform/idea/WikiRenderer';
 import TextCatalogue from '../../../platform/idea/catalogue/TextCatalogue';
-import SituationCatalogue from '../../../platform/idea/catalogue/SituationCatalogue';
 import TropeCatalogue from '../../../platform/idea/catalogue/TropeCatalogue';
 import LawCatalogue from '../../../platform/idea/catalogue/LawCatalogue';
 import BeatCatalogue from '../../../platform/idea/catalogue/BeatCatalogue';
-import { Situation } from '../../narrative/Situation';
+import { Trope } from '../../narrative/Trope';
+import { DetectedEnding } from '../../narrative/Ending';
 
 type Data = Record<string, unknown>;
 type Doc = Data & { path: string; kind: string; data: Data };
 
 const PAGES = join(CONTENT, 'morality-commons/content/wiki/main');
 const FAITH = join(CONTENT, 'panterasbox-lounge/content/wiki/main');
-const KINDS: Record<string, string> = { tropes: 'trope', situations: 'situation', beats: 'beat', law: 'law', texts: 'text' };
-const CATALOGUES = { TextCatalogue, SituationCatalogue, TropeCatalogue, LawCatalogue, BeatCatalogue } as const;
+const KINDS: Record<string, string> = { tropes: 'trope', beats: 'beat', law: 'law', texts: 'text' };
+const CATALOGUES = { TextCatalogue, TropeCatalogue, LawCatalogue, BeatCatalogue } as const;
 
 let shipped: Array<{ path: string; kind: string; data: Data }>;
 let docs: Doc[];
@@ -130,18 +130,20 @@ describe('⭐ The Promise, as a player reads it', () => {
       'The game cannot see these: You break it and own up. You keep it late. The one you promised lets you off.',
       'Judges 7, in the Book of Jeruel',
       'Two people and something to promise.',
-      'Its file is /morality/keep-or-break/situations/the-promise.',
+      'Its file is /morality/keep-or-break/tropes/the-promise.',
     ]) expect(said).toContain(words);
     expect(sent).toContain('<link href="mudcmd:read jeruel the judges 7 --phone">Judges 7</link>');
     // Read as they stand: an edit nobody carried to the page is on it.
-    docs = docs.map((d) => (d.path === '/morality/keep-or-break/situations/the-promise' ? { ...d, data: { ...d.data, choice: 'Think it over.' } } : d));
-    StuffApi.findByTemplatePath<Stuff & { forget(p: string[]): void }>('/platform/idea/catalogue/SituationCatalogue')!.forget(['/morality/keep-or-break/situations/the-promise']);
+    docs = docs.map((d) => (d.path === '/morality/keep-or-break/tropes/the-promise' ? { ...d, data: { ...d.data, choice: 'Think it over.' } } : d));
+    StuffApi.findByTemplatePath<Stuff & { forget(p: string[]): void }>('/platform/idea/catalogue/TropeCatalogue')!.forget(['/morality/keep-or-break/tropes/the-promise']);
     expect(flat(await page(ana, source(PAGES, 'the-promise')))).toContain('Think it over.');
   });
 
-  it('a trope edited since the law adopted it shows no pay', async () => {
+  it('an ending edited since the law adopted it shows no pay', async () => {
     appetite = 1;
-    docs = docs.map((d) => (d.path.endsWith('/the-word-kept') ? { ...d, data: { ...d.data, repeat: { window: 60, falloff: 0.5 } } } : d));
+    docs = docs.map((d) => (d.path.endsWith('/the-promise')
+      ? { ...d, data: { ...d.data, endings: (d.data.endings as Data[]).map((e) => (e.key === 'the-word-kept' ? { ...e, repeat: { window: 60, falloff: 0.5 } } : e)) } }
+      : d));
     const said = flat(await page(ana, source(PAGES, 'the-promise')));
     expect(said).toContain('The Word Kept');
     expect(said).not.toContain('pays its promiser');
@@ -151,13 +153,13 @@ describe('⭐ The Promise, as a player reads it', () => {
 
 describe('⭐⭐ on the public web a spoiler is absent, not hidden', () => {
   it.each(slugsOf(PAGES).filter((s) => s !== 'tropes'))('%s: the story is there, and nothing that was folded', async (slug) => {
-    const row = shipped.find((d) => d.kind === 'situation' && d.path.endsWith(`/${slug}`))!;
-    const s = new Situation(row.data, row.path);
+    const row = shipped.find((d) => d.kind === 'trope' && d.path.endsWith(`/${slug}`))!;
+    const s = new Trope(row.data, row.path);
     const sent = await page(null, source(PAGES, slug));
     expect(flat(sent)).toContain(s.happens);
     expect(sent).not.toMatch(/spoiler|Jeruel|\/morality\/|It sees|The law|Your chronicle|How it can end|Writing with it/i);
     // An ending may be the choice said again; every other one is nowhere in it.
-    for (const e of s.endings) if (e.trope === null) expect(flat(sent), e.name).not.toContain(e.name);
+    for (const e of s.endings) if (!(e instanceof DetectedEnding)) expect(flat(sent), e.name).not.toContain(e.name);
     // …and the same page says all of it to a player who asked.
     appetite = 1;
     const asked = flat(await page(ana, source(PAGES, slug)));
@@ -168,7 +170,7 @@ describe('⭐⭐ on the public web a spoiler is absent, not hidden', () => {
 
   it('the kit\'s own page lists every one, under both its acts, and folds the manners', async () => {
     const sent = await page(null, source(PAGES, 'tropes'));
-    for (const d of shipped.filter((x) => x.kind === 'situation')) {
+    for (const d of shipped.filter((x) => x.kind === 'trope' && x.data.manners !== true)) {
       const link = `<link href="mudcmd:wiki main:${d.path.split('/').at(-1)}">${Mml.escape(d.data.name as string)}</link>`;
       expect(sent.split(link).length - 1, link).toBe(2 + (d.data.involved as string[]).length);
     }
@@ -190,13 +192,15 @@ describe('⭐⭐ on the public web a spoiler is absent, not hidden', () => {
 
 describe('what a page cannot find', () => {
   it('says so in its place', async () => {
-    expect(await page(ana, '<situation of="nobody"/>')).toContain("[wiki: no situation 'nobody']");
-    expect(await page(ana, '<situation/>')).toContain('needs `of`, `file`, or `by`');
+    expect(await page(ana, '<trope of="nobody"/>')).toContain("[wiki: no trope 'nobody']");
+    expect(await page(ana, '<trope/>')).toContain('needs `of`, `file`, or `by`');
+    // One that is manners has no page of its own.
+    expect(await page(ana, '<trope of="the-courtesy"/>')).toContain("no trope 'the-courtesy'");
   });
 
   it('⭐ one in somebody\'s home is on nobody\'s page', async () => {
-    docs.push(doc({ path: '/home/ben/situations/the-lie', kind: 'situation', data: { ...shipped.find((d) => d.kind === 'situation')!.data, name: 'The Lie' } }));
-    expect(await page(ana, '<situation by="act"/>')).not.toContain('The Lie');
-    expect(await page(ana, '<situation of="the-lie"/>')).toContain('no situation');
+    docs.push(doc({ path: '/home/ben/tropes/the-lie', kind: 'trope', data: { ...shipped.find((d) => d.path.endsWith('/the-promise'))!.data, name: 'The Lie' } }));
+    expect(await page(ana, '<trope by="act"/>')).not.toContain('The Lie');
+    expect(await page(ana, '<trope of="the-lie"/>')).toContain('no trope');
   });
 });

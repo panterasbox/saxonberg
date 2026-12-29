@@ -4,8 +4,8 @@ The source of truth for what a text is, how it is laid into pages, what a copy o
 app, and how a text points at the stories it tells. Read it before editing `lib/document/Text.ts`, `TextCatalogue`, `Book`,
 `Bookshelf`, `BooksApp`, `ReadController` or `TextPageBody.tsx`.
 
-What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./paper.md). How a trope is a situation's ending is
-[narrative.md](./narrative.md). The page about a situation is [wiki.md](./wiki.md).
+What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./paper.md). What a trope and an ending are is
+[narrative.md](./narrative.md). The page about a trope is [wiki.md](./wiki.md).
 
 ## ⭐⭐ A text, a copy, a faith
 
@@ -95,7 +95,7 @@ at boot.
 | `publishedText(path)` · `publishedLayout(path)` | the same while ANYBODY may find it, else null |
 | `named(words)` | the published text some words name, one · tie · none |
 | `search(words)` | what `books find` lists |
-| `telling(situation)` | the published texts that tell a situation, each place cited, with the line that opens it |
+| `telling(trope)` | the published texts that tell a trope, by its word, each place cited, with the line that opens it |
 | `cited(text, at, line, closed)` | how a place is cited and typed; by its page where the language is closed |
 | `inLanguage(path, language)` · `translationsOf(path)` | the same text in another language |
 
@@ -165,15 +165,15 @@ page, and nothing in it knows which it is, so a tablet or a wall can show it. Se
 
 ## ⭐ What a text tells
 
-A part, or a line (`{ text, tells }`), may name the **situation** it is a telling of, by the situation's word; the head's
+A part, or a line (`{ text, tells }`), may name the **trope** it is a telling of, by the trope's word; the head's
 `tells:` lists exactly those, and is the card key both readers below use. A word nothing answers to is no reference and nothing
 else, so a book reads the same in a world with no roster installed. ⛔ Nothing in play names a trope: what a reader is shown is
 a place in a book.
 
-- **Your chronicle.** `BooksApp.referencesTo(tropeKeys)` answers where the reader's own, un-quieted books tell a story a
-  deed's trope is one ending of: *· Judges 7*, or *· Jeruel, Judges 7 · the Ferry, line 3* when more than one book tells it.
+- **Your chronicle.** `BooksApp.referencesTo(endingKeys)` answers where the reader's own, un-quieted books tell the trope a
+  deed closed an ending of: *· Judges 7*, or *· Jeruel, Judges 7 · the Ferry, line 3* when more than one book tells it.
   The READER's app is asked, whoever's chronicle it is; nothing is stored on a line. See [chronicle.md](./chronicle.md).
-- **The wiki.** `TextCatalogue.telling(word)` lists the published ones on the situation's page, behind a fold.
+- **The wiki.** `TextCatalogue.telling(word)` lists the published ones on the trope's page, behind a fold.
 
 ## Publishing one
 
@@ -205,7 +205,7 @@ missing parts, *The Count of the Fourth Hall* and its translation, and a faith.
 | a text too large for one edition; a division with more than 25 written parts | an edition per top division; grouping folders in the part path | [scripture-slate](../slates/society/scripture-slate.md) |
 | the `presents` mapping as a trait of a kind | the third head presenting one kind | here |
 | a shade's kept books | `ForkableMixin` on `BooksApp` | [exchange.md](./exchange.md) |
-| handing on one act or one situation alone | `ParcelApi.subdivide` by path | [executive-slate](../slates/society/executive-slate.md) Part 10 |
+| handing on one act or one trope alone | `ParcelApi.subdivide` by path | [executive-slate](../slates/society/executive-slate.md) Part 10 |
 
 ## History
 

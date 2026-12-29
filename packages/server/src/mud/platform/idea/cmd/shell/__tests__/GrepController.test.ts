@@ -32,7 +32,7 @@ class Author extends WorkspaceMixin(EnvironmentMixin(CommandGiverMixin(SensorMix
 const doc = (path: string, kind: string, data: Record<string, unknown>): Record<string, unknown> & { path: string } => ({ _id: path, path, kind, owner: '', data, keys: {} });
 const PROMISE = { name: 'The Promise', acts: ['keep or break', 'stand by or desert'], heard: ['<b>Ruth</b>'] };
 const DOCS = [
-  doc('/morality/keep-or-break/situations/the-promise', 'situation', PROMISE),
+  doc('/morality/keep-or-break/tropes/the-promise', 'trope', PROMISE),
   doc('/morality/tropes/the-courtesy', 'trope', { key: 'the-courtesy' }),
   doc('/home/ana/texts/draft', 'text', { title: 'A Draft', lines: ['somebody will desert somebody'] }),
 ];
@@ -64,9 +64,9 @@ async function grep(who: Author, pattern: string, path: string, recursive = true
 }
 
 describe('grep', () => {
-  it('⭐ finds a situation from the act it is not filed under, and a row beside it', async () => {
+  it('⭐ finds a trope from the act it is not filed under, and a row beside it', async () => {
     const said = await grep(ben, 'desert', '/morality');
-    expect(said).toContain('/morality/keep-or-break/situations/the-promise:2: acts: ');
+    expect(said).toContain('/morality/keep-or-break/tropes/the-promise:2: acts: ');
     expect(said).toContain('/morality/idea/row:1: long: they desert it');
     expect(said).not.toContain('the-courtesy');
   });
