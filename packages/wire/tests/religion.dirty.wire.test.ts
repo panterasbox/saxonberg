@@ -24,6 +24,7 @@ import {
   restartWorld,
   stage,
   uniqueHandle,
+  storedRows,
 } from '../src/harness';
 
 declareFile({
@@ -116,8 +117,15 @@ suite('texts in the store (W1)', () => {
 const SHELF_LINE = 'A small bookshelf leans against the wall with two books on it.';
 /** Who heads the faith: nobody, as shipped. */
 const COMMITTEE = '/religion/jeruelism/groups/committee';
-/** Who holds that roll until the committee has somebody: the pack's team. */
-const TEAM = '/world/lounge/groups/lounge';
+/**
+ * Who holds that roll until the committee has somebody: the team of whichever
+ * pack carries the faith, read off the title (it is to move when there is a realm for it).
+ */
+const teamOf = (roll: string): string => {
+  const [parcel] = storedRows('parcels', { extent: roll }) as Array<{ owner?: { path?: string } }>;
+  expect(parcel?.owner?.path, `who holds ${roll}`).toMatch(/^\//);
+  return parcel!.owner!.path!;
+};
 /** A page of the Book of Jeruel, headed as the transcript heads it. */
 const jeruel = (part: string, first = ''): RegExp => new RegExp(`^The Book of Jeruel · ${part} · page [\\d,]+ of [\\d,]+ ${first}`);
 
@@ -248,7 +256,7 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     try {
       for (const s of [ana, pm]) expect((await save(s, HEAD, written)).status, 'nobody has the pen by default').toBe(403);
       // As at launch: onto the team that carries the faith, and from there onto its committee.
-      for (const roll of [TEAM, COMMITTEE]) expect(await say(pm, `group add ${roll} me`), roll).toMatch(/ is now a member of /);
+      for (const roll of [teamOf(COMMITTEE), COMMITTEE]) expect(await say(pm, `group add ${roll} me`), roll).toMatch(/ is now a member of /);
       const words = await save(pm, `${HEAD}/the-kings/1`, { lines: ['Nobody asked for a king.', 'They asked who would mind the road.'] });
       expect(words.status, words.text).toBe(200);
       const said = await save(pm, HEAD, written);
@@ -260,7 +268,7 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     } finally {
       const back = await save(pm, HEAD, book);
       expect(back.status, back.text).toBe(200);
-      for (const roll of [COMMITTEE, TEAM]) await say(pm, `group remove ${roll} ${pm.playerId}`);
+      for (const roll of [COMMITTEE, teamOf(COMMITTEE)]) await say(pm, `group remove ${roll} ${pm.playerId}`);
       pm.close();
       (await Session.open(uniqueHandle('rel-vacate9'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
     }
@@ -1059,7 +1067,7 @@ suite('the kit and the wiki (W5, W7)', () => {
     let next: Session | null = null;
     try {
       expect(await say(kay, `group add ${COMMITTEE} me`), 'a stranger').not.toMatch(/is now a member/);
-      expect(await say(pm, `group add ${TEAM} me`)).toMatch(/ is now a member of /);
+      expect(await say(pm, `group add ${teamOf(COMMITTEE)} me`)).toMatch(/ is now a member of /);
       expect(await say(pm, `group add ${COMMITTEE} ${await idOf(kay)}`)).toMatch(/ is now a member of the Jeruelites' committee\./);
       // The Prime Minister put her there, and has no pen over the faith.
       expect(await say(pm, `house appoint ${await idOf(ana)} to scribe at ${FAITH}`)).not.toMatch(/is now scribe/);
@@ -1085,9 +1093,9 @@ suite('the kit and the wiki (W5, W7)', () => {
       const back = await save(kay, HEAD, was);
       expect(back.status, back.text).toBe(200);
       const last = await Session.open(uniqueHandle('rel-pm4'), { startLocation: LIBRARY, offices: ['prime-minister'] });
-      await say(last, `group add ${TEAM} me`);
+      await say(last, `group add ${teamOf(COMMITTEE)} me`);
       await say(last, `group remove ${COMMITTEE} ${kay.playerId}`);
-      for (const who of [pm.playerId, last.playerId]) await say(last, `group remove ${TEAM} ${who}`);
+      for (const who of [pm.playerId, last.playerId]) await say(last, `group remove ${teamOf(COMMITTEE)} ${who}`);
       last.close();
       for (const s of [ana, kay, pm, next]) if (s?.isOpen()) s.close();
       (await Session.open(uniqueHandle('rel-vacate2'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();

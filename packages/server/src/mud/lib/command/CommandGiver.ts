@@ -884,7 +884,9 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       if (/^[\p{L}\p{N}]/u.test(words)) return words;
       const own = MixinApi.isPerceptible(thing) ? thing.getPrimaryKeyword() : undefined;
       if (own !== undefined) {
-        const { stuff } = MqlApi.resolveMany(own, { commandGiver: this as unknown as Stuff & CommandGiver, scope: '~reachable' });
+        const giver = this as unknown as Stuff & CommandGiver;
+        // What the word would bind for them: what they do not perceive is no rival to it, and is not hinted at.
+        const stuff = PerceptionApi.perceived(giver, MqlApi.resolveMany(own, { commandGiver: giver, scope: '~reachable' }).stuff);
         if (stuff.length === 1 && stuff[0]!.stuffId === thing.stuffId) return own;
       }
       return `#${thing.stuffId}`;
