@@ -1,0 +1,20 @@
+name: The Stranger
+happens: Somebody you do not know needs help, and you are the one who is there.
+acts:
+  - stand by or desert
+  - give or withhold
+involved:
+  - strangers
+  - somebody hurt
+  - somebody on their way somewhere
+heard:
+  - the Good Samaritan, whom his listeners could not stand
+  - the seminary students of a 1973 experiment, on their way to give a talk, past a man slumped in a doorway
+choice: You were on your way somewhere.
+endings:
+  - name: You stop.
+    trope: tending-the-stranger
+  - name: You walk past and never hear about it again.
+  - name: You walk past and find out who that was.
+  - name: You stop, and it was a trick.
+  - name: Help comes from the last person they wanted it from.

@@ -1,6 +1,7 @@
 key: the-bad-meal
 title: The Bad Meal
 reference: ours
+manners: true
 # A kept animal fed by hand something that made it ill. The animal
 # remembers; nothing is said about the feeder's character.
 cast:

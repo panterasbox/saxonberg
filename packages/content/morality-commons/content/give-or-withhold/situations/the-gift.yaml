@@ -1,0 +1,23 @@
+name: The Gift
+happens: You give somebody something, and then you find out what you wanted for it.
+acts:
+  - give or withhold
+  - hold on or let go
+involved:
+  - somebody who gives
+  - somebody who needed it
+heard:
+  - the widow's two coins (Mark 12:41–44)
+  - not letting your left hand know what your right is doing (Matthew 6:3)
+choice: What you do after you have already done the good thing.
+endings:
+  - name: You give it, and ask nothing.
+    trope: the-gift
+  - name: You give your own blood.
+    trope: the-gift-blood
+  - name: You give when it is short.
+    trope: answering-the-call
+  - name: You want to be thanked.
+  - name: You want a say in what they do with it.
+  - name: It comes back.
+  - name: It goes on to somebody else.

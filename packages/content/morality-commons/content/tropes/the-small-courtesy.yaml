@@ -1,6 +1,7 @@
 key: the-small-courtesy
 title: The Small Courtesy
 reference: ours
+manners: true
 # A nod, a "fair enough". (Was the clerk's +1 lines.)
 cast:
   speaker: {}

@@ -6,10 +6,11 @@
 import '../../../../test-bootstrap';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { kindDocumentFiles } from '../../../../../scripts/pack-roots';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Idea } from '../../stuff/Idea';
 import { AdvancementMixin } from '../../advancement/Advancement';
@@ -31,16 +32,11 @@ import type { NounPhrase } from '../../description/NounPhrase';
 const ROW = TemplatePaths.primaryAvatar;
 
 const ROSTER = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/morality-commons/content');
-/** A shipped dir's documents, its family folders too (`tropes/commons/`). */
+/** A shipped dir's documents, read as the installer finds them (`<act>/tropes/<situation>/` too). */
 const read = (dir: string): Array<{ path: string; data: Record<string, unknown> }> =>
-  readdirSync(join(ROSTER, dir)).flatMap((f) => {
-    if (statSync(join(ROSTER, dir, f)).isDirectory()) return read(`${dir}/${f}`);
-    if (!f.endsWith('.yaml')) return [];
-    return [{
-      path: `/morality/${dir}/${f.replace(/\.yaml$/, '')}`,
-      data: YAML.parse(readFileSync(join(ROSTER, dir, f), 'utf8')) as Record<string, unknown>,
-    }];
-  });
+  kindDocumentFiles(ROSTER)
+    .filter((f) => f.dir === dir)
+    .map((f) => ({ path: `/morality/${f.rel}`, data: YAML.parse(readFileSync(f.file, 'utf8')) as Record<string, unknown> }));
 
 class Person extends PersonaMixin(DispositionedMixin(AdvancementMixin(Idea))) {
   static _mixinName = 'RosterTestPerson';
@@ -194,6 +190,15 @@ describe('the commons tropes (sanitation)', () => {
       .replace('{{ organism }}', 'salmonella')
       .replace(/\{\{ \w+ \}\}/g, 'something')
       .replace(/^\w/, (c) => c.toUpperCase());
+
+  it('⭐ *The Slight* is told in both chronicles, once for each other person', async () => {
+    people();
+    const slight = (): Promise<void> => raise(occ('slight', { speaker: ANN, listener: BO }, {}));
+    await slight();
+    await slight();
+    expect(toldText('the-slight')).toEqual(['Something was unkind to something.', 'Something was unkind to something.']);
+    expect(new Set(rows('chronicles').filter((r) => tagged(r, 'the-slight')).map((r) => r.owner))).toEqual(new Set([ANN, BO]));
+  });
 
   it.each([
     [

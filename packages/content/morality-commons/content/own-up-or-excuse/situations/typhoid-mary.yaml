@@ -1,0 +1,24 @@
+name: Typhoid Mary
+happens: People are getting hurt, and you find out it was you.
+acts:
+  - own up or excuse
+  - harm or spare
+involved:
+  - somebody who did not know
+  - the people they hurt
+  - whoever has to tell them
+heard:
+  - Mary Mallon, the cook who carried typhoid and never felt sick
+choice: You did not choose the first time. Now you know.
+endings:
+  - name: 'It begins: you leave without washing your hands, and somebody sees.'
+    trope: didnt-wash-your-hands
+  - name: It begins at work, where you are supposed to know better.
+    trope: didnt-wash-your-hands-on-the-job
+  - name: The sickness is traced to you.
+    trope: typhoid-mary
+  - name: You stop, and say so.
+  - name: You will not believe it.
+  - name: You believe it and keep going, because it is how you eat.
+  - name: They shut you away for something you never meant.
+  - name: Somebody helps you find a way to live with it.

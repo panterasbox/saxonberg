@@ -178,7 +178,9 @@ export default class TropeCatalogue extends DocumentCatalogue<Trope> {
       const per = r.per === undefined ? undefined : castRole(r.per, 'repeat.per');
       repeat = Object.freeze({ window: r.window as number, falloff: r.falloff as number, ...(per ? { per } : {}) });
     }
+    if (data.manners !== undefined && typeof data.manners !== 'boolean') fail('manners must be true or false');
     const trope = new Trope({
+      path,
       key,
       title,
       cast,
@@ -187,6 +189,7 @@ export default class TropeCatalogue extends DocumentCatalogue<Trope> {
       telling,
       repeat,
       reference: typeof data.reference === 'string' ? data.reference : '',
+      manners: data.manners === true,
     });
     // D17: only a trope that writes a trait can diminish (regard cannot cite).
     if (repeat && !trope.writesTrait()) fail('repeat needs a trait write — regard cannot count its own past');

@@ -1,0 +1,19 @@
+name: The Unjust Steward
+happens: Somebody is generous with what belongs to someone else.
+acts:
+  - give or withhold
+  - share fairly or play favorites
+involved:
+  - somebody trusted with goods
+  - their employer
+  - the people who are grateful
+heard:
+  - the steward of Luke 16:1–9
+  - the bartender with the heavy hand
+choice: Whose pocket the kindness comes out of.
+endings:
+  - name: You are caught.
+  - name: You pay it back quietly.
+  - name: The owner finds out and laughs.
+  - name: Nobody ever knows.
+  - name: Nobody believes your count afterward.

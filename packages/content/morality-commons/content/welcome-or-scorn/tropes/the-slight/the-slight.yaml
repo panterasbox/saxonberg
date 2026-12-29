@@ -10,3 +10,6 @@ plot:
     roles: { speaker: speaker, listener: listener }
 writes:
   - { to: listener, regard: -3, of: speaker }
+telling:
+  text: "{{ speaker }} was unkind to {{ listener }}."
+  keep: once-per-other

@@ -1,0 +1,17 @@
+name: You're Better at It
+happens: You are offered a share of the power, and you hand it back, because whoever has it is good at it.
+acts:
+  - trust or doubt
+  - hold on or let go
+involved:
+  - a good ruler
+  - the people who are glad to be ruled
+heard:
+  - the people who ask Samuel for a king (1 Samuel 8)
+  - Cincinnatus, who gave the power back, which is why anyone remembers him
+choice: Take your turn at something somebody else does better.
+endings:
+  - name: You take your turn and do it badly for a while.
+  - name: You hand it back, and it goes well for years.
+  - name: They die, and nobody else knows how.
+  - name: The next one is not wicked. They are busy.

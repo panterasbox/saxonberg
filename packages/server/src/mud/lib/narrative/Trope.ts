@@ -63,6 +63,8 @@ export interface TropeRepeat {
 export const WITNESSES_ROLE = 'witnesses';
 
 export class Trope {
+  /** The document it was read from. */
+  readonly path: string;
   readonly key: string;
   readonly title: string;
   readonly cast: Readonly<Record<string, TropeCastRole>>;
@@ -72,9 +74,16 @@ export class Trope {
   readonly repeat: TropeRepeat | null;
   /** Where the reading comes from (`ours`, a work cited). */
   readonly reference: string;
+  /**
+   * Its author says it is manners: something the game notices with nothing at
+   * stake and no choice in it, so it is no ending of any `situation`. Matched
+   * and paid as every trope is; not part of its version ({@link digest}).
+   */
+  readonly manners: boolean;
 
   /** ⚠ Built only by `TropeCatalogue.parse`, which validates every field. */
   constructor(fields: {
+    path: string;
     key: string;
     title: string;
     cast: Record<string, TropeCastRole>;
@@ -83,7 +92,9 @@ export class Trope {
     telling: TropeTelling | null;
     repeat: TropeRepeat | null;
     reference: string;
+    manners: boolean;
   }) {
+    this.path = fields.path;
     this.key = fields.key;
     this.title = fields.title;
     this.cast = Object.freeze({ ...fields.cast });
@@ -92,6 +103,7 @@ export class Trope {
     this.telling = fields.telling;
     this.repeat = fields.repeat;
     this.reference = fields.reference;
+    this.manners = fields.manners;
     Object.freeze(this);
   }
 

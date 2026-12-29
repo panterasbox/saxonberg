@@ -1,6 +1,7 @@
 key: pet-the-dog
 title: Pet the Dog
 reference: ours
+manners: true
 # Comfort given to a kept animal. (Was petting's flat regard bump.) Each
 # time smaller, per animal; told once per animal.
 cast:

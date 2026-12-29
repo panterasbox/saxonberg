@@ -1,0 +1,26 @@
+name: The Mess
+happens: A place is worse than it should be, and somebody is coming next.
+acts:
+  - own up or excuse
+  - give or withhold
+involved:
+  - people who share a place
+  - whoever comes next
+heard:
+  - the washing of the feet (John 13)
+  - every kitchen sink in every shared apartment
+choice: Nobody saw who left it.
+endings:
+  - name: You leave it.
+    trope: leaving-it-for-the-next-person
+  - name: You were being paid to deal with it, and you leave it.
+    trope: letting-it-go
+  - name: You did it to them on purpose.
+    trope: fouling-someones-doorstep
+  - name: Somebody falls over it.
+    trope: the-careless-host
+  - name: You clean it, and it was not yours.
+    trope: cleaning-up-after-someone-else
+  - name: You do it every day and nobody notices.
+  - name: You stop, and everybody notices.
+  - name: You all argue about whose it is.

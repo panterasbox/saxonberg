@@ -1,0 +1,19 @@
+name: Those in Your Charge
+happens: It has gone wrong, and they are relying on you.
+acts:
+  - stand by or desert
+  - risk or hold back
+involved:
+  - somebody in charge
+  - the people relying on them
+heard:
+  - the hired hand who runs from the wolf (John 10:12–13)
+  - the captain who goes down with the ship, which is rarer than its fame
+choice: You know the way out, and there is room for you.
+endings:
+  - name: You run.
+    trope: abandoning-ship
+  - name: You are the last one out.
+  - name: You stay when it cannot help anybody.
+  - name: They get you out.
+  - name: You go back for someone who is not there.

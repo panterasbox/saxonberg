@@ -470,7 +470,7 @@ export class NarrativeLogic extends ApiLogic {
         } catch (err) {
           // @quiet the act that fired it must never break; the failure is recorded.
           void DiagnosticApi.record({
-            path: `/morality/tropes/${trope.key}`,
+            path: trope.path,
             channel: 'narrative',
             severity: 'error',
             message: `trope '${trope.key}' on '${occ.beat}' (act ${occ.actId}): ${(err as Error).message}`,

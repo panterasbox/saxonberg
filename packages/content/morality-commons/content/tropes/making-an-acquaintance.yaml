@@ -1,6 +1,7 @@
 key: making-an-acquaintance
 title: Making an Acquaintance
 reference: ours
+manners: true
 # Telling someone who you are. (Was the introduction's regard bump.)
 cast:
   teller: {}
