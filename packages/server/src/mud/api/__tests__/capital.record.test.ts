@@ -224,8 +224,8 @@ describe('⭐ a holder is told when support becomes standing (the inbox build, D
   const linked = (): Promise<void> =>
     ExecutionContextApi.runRoot(CompactLogic, 'test', () => StandingApi.accountChanged('u1'), { acting: { system: 'test' } }) as Promise<void>;
   const told = (): unknown[] => vi.mocked(SocialApi.notice).mock.calls.map(([who, { reason, facts, ...rest }]) => {
-    // ⭐ B9: whose it is, the words and their three facts; nothing else goes with it.
-    expect(rest).toEqual({ kind: '/platform/news/standing' });
+    // ⭐ Whose it is, the words, their three facts and what opens it; nothing else goes with it.
+    expect(rest).toEqual({ kind: '/platform/news/standing', opens: { runs: 'standing' } });
     return [who, reason, facts];
   });
 
@@ -420,7 +420,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(units('bob')).toBe(1);
     // ⭐ Whoever it counted for is told, once; the founder's match is no gift of theirs.
     expect(vi.mocked(SocialApi.notice).mock.calls.slice(1)).toEqual([
-      ['u1', { kind: '/platform/news/standing', reason: 'standing-reversed', facts: { units: '2.49', money: '$4.99' } }],
+      ['u1', { kind: '/platform/news/standing', reason: 'standing-reversed', facts: { units: '2.49', money: '$4.99' }, opens: { runs: 'standing' } }],
     ]);
     expect(await asSeat(() => StandingApi.reverse('2', 'x', 'again'))).toEqual({
       ok: false,

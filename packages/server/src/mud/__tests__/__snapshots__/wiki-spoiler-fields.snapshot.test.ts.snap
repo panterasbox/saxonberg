@@ -74,6 +74,7 @@ App._notifyLevel = 0
 App.floor = 0
 App.notifications = 0
 App.notifyDefault = 0
+App.opens = 0
 App.ridesField = 0
 AppSettings.values = 0
 ArcaneMixin.carriedSpellPath = 0
