@@ -878,13 +878,15 @@ the house find it by `Patron.setOutAtWork`. While one there is good he bakes no 
 - **`critical` with a pie in hand, `pressing` when one is owed, else `idle`**, so the cleaning seat's `tidies`
   (`wanted`) has the body the rest of the time. While a place in `first` is past its house rule it asks for
   nothing; after `patienceS` one pie goes out anyway, or a stain no wash lifts would starve the room.
-- **`nextDish(dishes, room, served)`** is the one place that decides which. It reads no palate, culture or person.
+- **`dishesInTurn(dishes, room, turn)`** is the one place that decides which. It reads no palate, culture or person. One
+  he has not the makings of is passed over for the next he has, and waits for its turn to come round again.
 - **It makes a dish by typing the trade's command** (`by: cook pizza with olives`). ⚠ A brain has no acting author
   outside a command, so `CraftingApi.craft` from a brain answers `no-maker`; and what the cook can make is what its
   dossier says (Stew: baking *proficient*, cooking *competent*). What a dish is made of that is itself made it makes
   first (`prepares:`, the dough leavened as it goes), and what the kitchen has under a making's worth of (`pantry:`,
   kilograms) it fetches off the house's shelf (`store:`), so the par sheet sees it gone and the head bartender orders
-  more. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
+  more. ⚠ The sheet counts what has turned as stock, so a fetch brings that off the shelf too, after what is good, and it
+  goes in the bin. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
 - **`tidies` finds its own way back**: standing somewhere none of its round leads out of (the kitchen, a room off the
   lounge), it leaves by the way there is.
 - ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map

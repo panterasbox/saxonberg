@@ -22,13 +22,15 @@
  * so after `patienceS` one pie goes out all the same. A pie already in hand is
  * delivered before anything.
  *
- * ⭐ **Which pie is decided in one place** ({@link nextDish}), and it reads
+ * ⭐ **Which pie is decided in one place** ({@link dishesInTurn}), and it reads
  * nobody: no palate, no culture, no person. It is given the room, so the
- * lounge's own build can answer by the room later.
+ * lounge's own build can answer by the room later. One he has not the makings
+ * of is passed over, and waits for its turn to come round again.
  *
  * ⭐ **Nothing to bake with is nothing to say.** What the kitchen lacks comes
- * off the house's shelf, and when the shelf is bare no pie comes until a
- * delivery does. It tries again after `retryS`.
+ * off the house's shelf, what has turned there is thrown out so the house sees
+ * it is short, and when the shelf is bare no pie comes until a delivery does.
+ * It tries again after `retryS`.
  *
  * It cooks and walks by the verbs a player uses, so what it can make is what
  * its dossier says it can, and a room sees what it would see of anybody.
@@ -89,8 +91,8 @@ interface Preparation {
 
 /** Runtime scratch, never persisted: a restart begins the turn again at the first pie. */
 interface CookState {
-  /** Pies set down so far: whose turn it is. */
-  served?: number;
+  /** Where in `dishes` the turn has come to: the one after the last he baked. */
+  turn?: number;
   /** Short of an input: not again before this, game seconds. */
   retryAtS?: number;
   /** Since when it has stood aside for the restroom, game seconds. */
@@ -153,12 +155,12 @@ export const brain = class {
 // ───────────────────────── what is owed ─────────────────────────
 
 /**
- * ⭐ Which pie: the next in turn, whoever is in `room` (`null` for the house's own). The one place that is
- * decided. It takes the room so that what a pie means there can be read later;
- * it means nothing now (R17).
+ * ⭐ Which pie: the next in turn, then the ones after it for want of the makings, whoever
+ * is in `room` (`null` for the house's own). The one place that is decided. It takes the
+ * room so that what a pie means there can be read later; it means nothing now (R17).
  */
-function nextDish(dishes: readonly Dish[], _room: Room | null, served: number): Dish | null {
-  return dishes.length > 0 ? dishes[served % dishes.length]! : null;
+function dishesInTurn(dishes: readonly Dish[], _room: Room | null, turn: number): Dish[] {
+  return dishes.map((_, i) => dishes[(turn + i) % dishes.length]!);
 }
 
 /** ⭐ Are the house's own owed one: none left in a while, and none in the kitchen anybody would eat? */
@@ -254,7 +256,6 @@ async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
   if (houseIsOwed(ctx, state)) {
     state.houseAtS = nowS();
     state.housePie = pie.stuffId;
-    state.served = (state.served ?? 0) + 1;
   }
   ContainmentApi.move(pie, surfaceIn(kitchen, ctx.config.counter) ?? kitchen);
   await setOut(cook, pie);
@@ -269,7 +270,6 @@ async function setDown(ctx: BrainContext, cook: Cook, room: Room, pie: Pie): Pro
   const state = ctx.state as CookState;
   const table = surfaceIn(room, ctx.config.setsOn);
   ContainmentApi.move(pie, table ?? room);
-  state.served = (state.served ?? 0) + 1;
   delete state.asideSinceS;
   await setOut(cook, pie);
   if (!table || pie.getPlacement()?.host !== table) return;
@@ -295,27 +295,32 @@ async function throwOut(ctx: BrainContext, kitchen: Room, thing: Stuff): Promise
 
 // ───────────────────────── baking ─────────────────────────
 
-/** 3 — the next pie in turn, made in the kitchen; `null` when there is nothing to make it of. */
+/** 3 — the next pie in turn that he has the makings of, made in the kitchen; `null` when there are none for any. */
 async function bake(ctx: BrainContext, cook: Cook, room: Room | null): Promise<Pie | null> {
   const state = ctx.state as CookState;
   const kitchen = await kitchenOf(ctx);
-  const dish = nextDish(dishesOf(ctx), room, state.served ?? 0);
-  if (!kitchen || !dish || !(await walkTo(ctx, cook, kitchen))) return null;
+  const dishes = dishesOf(ctx);
+  if (!kitchen || dishes.length === 0 || !(await walkTo(ctx, cook, kitchen))) return null;
   // One that came back for want of anybody to eat it is still a pie; the house's own is theirs.
   const ready = (): Pie | undefined =>
     kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t) && t.stuffId !== state.housePie);
   const kept = ready();
   if (kept) return inHand(ctx, cook, kept, room);
   await makeReady(ctx, cook, kitchen);
-  for (let tries = 0; tries < MOST_TRIES; tries++) {
-    // The trade's own command, as anybody at that oven would type it.
-    await cook.executeCommand(dish.by);
-    const made = pieInHand(ctx, cook) ?? ready();
-    // Hands full, it was set down where he stood.
-    if (made) return inHand(ctx, cook, made, room);
-    // Something made first (the dough, the sauce), else something off the shelf.
-    if (await prepare(ctx, cook, kitchen)) continue;
-    if (!(await stockUp(ctx, cook, kitchen))) break;
+  for (const dish of dishesInTurn(dishes, room, state.turn ?? 0)) {
+    for (let tries = 0; tries < MOST_TRIES; tries++) {
+      // The trade's own command, as anybody at that oven would type it.
+      await cook.executeCommand(dish.by);
+      const made = pieInHand(ctx, cook) ?? ready();
+      if (made) {
+        state.turn = (dishes.indexOf(dish) + 1) % dishes.length;
+        // Hands full, it was set down where he stood.
+        return inHand(ctx, cook, made, room);
+      }
+      // Something made first (the dough, the sauce), else something off the shelf.
+      if (await prepare(ctx, cook, kitchen)) continue;
+      if (!(await stockUp(ctx, cook, kitchen))) break;
+    }
   }
   state.retryAtS = nowS() + (positive(ctx.config.retryS) || 3600);
   return null;
@@ -357,9 +362,7 @@ async function makeReady(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<
   for (const fire of kitchen.getContents()) {
     if (MixinApi.isBurner(fire) && !fire.isLit() && fire.fuelRemaining() > 0) await cook.executeCommand(`light #${fire.stuffId}`);
   }
-  for (const food of within(kitchen)) {
-    if (MixinApi.isFresh(food) && food.getFreshnessBand() !== 'fresh') await throwOut(ctx, kitchen, food);
-  }
+  for (const food of within(kitchen)) if (hasTurned(food)) await throwOut(ctx, kitchen, food);
   // The empty bags. ⚠ An empty bottle is no scrap: the bin will not have it, and it stays.
   const house = typeof ctx.config.house === 'string' ? StuffApi.findByTemplatePath(ctx.config.house) : null;
   const sold = house && MixinApi.isBusiness(house) ? house.getParLines().map((l) => l.exemplar) : [];
@@ -394,7 +397,9 @@ async function pourAway(ctx: BrainContext, cook: Cook, kitchen: Room, from: Stuf
 /**
  * ⭐ What the kitchen has too little of, fetched off the house's shelf: as much as two
  * hands will take. The house sees it gone and orders more; a bare shelf is
- * nothing to say. `true` when anything came back.
+ * nothing to say. ⚠ What has turned there comes too, after what is good, and goes in
+ * the bin: left standing it is counted as stock, and nobody ever orders another.
+ * `true` when anything good came back.
  */
 async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<boolean> {
   const lacking = Object.entries(record(ctx.config.pantry))
@@ -402,7 +407,10 @@ async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<bo
     .map(([tag]) => tag);
   const store = typeof ctx.config.store === 'string' ? StuffApi.findByTemplatePath(ctx.config.store) : null;
   if (lacking.length === 0 || !store || !MixinApi.isPlacing(store) || !MixinApi.isContainable(store)) return false;
-  const wanted = lacking.flatMap((tag) => store.getPlaced().find((t) => holdsWithin(t, tag)) ?? []);
+  const [good, turned] = [false, true].map((off) =>
+    lacking.flatMap((tag) => store.getPlaced().find((t) => holdsWithin(t, tag, off)) ?? []),
+  );
+  const wanted = [...good!, ...turned!];
   const where = store.getContainer();
   if (wanted.length === 0 || !where || !MixinApi.isContainer(where) || !(await walkTo(ctx, cook, where))) return false;
   const took: (Stuff & Containable)[] = [];
@@ -417,7 +425,12 @@ async function stockUp(ctx: BrainContext, cook: Cook, kitchen: Room): Promise<bo
   if (took.length === 0 || !(await walkTo(ctx, cook, kitchen))) return false;
   const counter = surfaceIn(kitchen, ctx.config.counter) ?? kitchen;
   for (const thing of took) if (thing.getContainer() === cook) ContainmentApi.move(thing, counter);
-  return true;
+  for (const thing of took) {
+    for (const food of [thing, ...(MixinApi.isContainer(thing) ? thing.getContents() : [])]) {
+      if (hasTurned(food)) await throwOut(ctx, kitchen, food);
+    }
+  }
+  return took.some((thing) => !thing.isDestroyed() && lacking.some((tag) => holdsWithin(thing, tag, false)));
 }
 
 // ───────────────────────── the ways ─────────────────────────
@@ -534,8 +547,14 @@ function isUsedUp(thing: Stuff): boolean {
   return MixinApi.isContainer(thing) && thing.getContents().length === 0;
 }
 
-function holdsWithin(thing: Stuff, tag: string): boolean {
-  return holds(thing, tag) || (MixinApi.isContainer(thing) && thing.getContents().some((t) => holds(t, tag)));
+/** Some of `tag` in it that has turned (`off`), or that has not. */
+function holdsWithin(thing: Stuff, tag: string, off: boolean): boolean {
+  return [thing, ...(MixinApi.isContainer(thing) ? thing.getContents() : [])].some((t) => holds(t, tag) && hasTurned(t) === off);
+}
+
+/** Gone off, however little. */
+function hasTurned(thing: Stuff): boolean {
+  return MixinApi.isFresh(thing) && thing.getFreshnessBand() !== 'fresh';
 }
 
 function dishesOf(ctx: BrainContext): Dish[] {

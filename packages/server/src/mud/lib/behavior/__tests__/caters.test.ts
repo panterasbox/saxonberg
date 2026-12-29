@@ -19,6 +19,7 @@ import { CommandGiverMixin } from '../../command/CommandGiver';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
 import type { Exitable } from '../../boundary/Exitable';
+import Crop from '../../../platform/thing/Crop';
 import Fitting from '../../../platform/thing/Fitting';
 import KitchenBin from '../../../platform/thing/KitchenBin';
 import Receptacle from '../../../platform/thing/Receptacle';
@@ -266,6 +267,82 @@ describe('caters', () => {
       await StuffApi.destruct(pies(lounge)[0]!);
     }
     expect(seen).toEqual(['red pizza', 'red pizza with olives', 'white pizza', 'red pizza']);
+  });
+
+  it('⭐ one he has not the makings of is passed over for the next he has, and keeps no claim on the turn', async () => {
+    const lounge = openRoom();
+    enter(lounge);
+    const c = ctx();
+    const seen: string[] = [];
+    let short = '';
+    vi.spyOn(stew, 'executeCommand').mockImplementation(async (line) => {
+      stew.typed.push(line);
+      if (line.startsWith('cook') && line !== short) cookPie(line);
+      return undefined as never;
+    });
+    for (short of ['', '', 'cook white-pizza', 'cook white-pizza', '', '']) {
+      await beat(c);
+      seen.push(...names(lounge));
+      for (const pie of pies(lounge)) await StuffApi.destruct(pie);
+    }
+    // No white in the third place; its turn comes round again, and by then there is garlic.
+    expect(seen).toEqual(['red pizza', 'red pizza with olives', 'red pizza', 'red pizza with olives', 'white pizza', 'red pizza']);
+    expect(c.emoteFree).toHaveBeenCalledTimes(6);
+  });
+
+  describe('⭐ what has turned on the house’s shelf', () => {
+    let shelf: Fitting;
+    let garlic: Material;
+    beforeEach(() => {
+      shelf = at(makeStuff(() => new Fitting()), '/test/caters/shelf', bar);
+      garlic = makeStuffAtPath(() => {
+        const m = new Material();
+        m.setName('garlic');
+        m.setTags(['garlic', 'food']);
+        return m;
+      }, '/test/caters/garlic');
+      vi.spyOn(KitchenBin.prototype, 'takeRefuse').mockImplementation(async (thing) => {
+        await StuffApi.destruct(thing);
+        return { ok: true, name: 'garlic' };
+      });
+    });
+    const head = (band: string): Crop => {
+      const it = makeStuff(() => new Crop());
+      it.setMaterial(garlic);
+      it.setMass(Quantity.of(0.06, 'kg'));
+      vi.spyOn(it, 'getFreshnessBand').mockReturnValue(band as never);
+      ContainmentApi.move(it as never, shelf as never);
+      return it;
+    };
+    const wantsGarlic = (): BrainContext => {
+      const lounge = openRoom();
+      enter(lounge);
+      const c = ctx();
+      c.config.pantry = { garlic: 0.02 };
+      // The trade bakes with whatever is there, turned or not.
+      vi.spyOn(stew, 'executeCommand').mockImplementation(async (line) => {
+        stew.typed.push(line);
+        if (line.startsWith('cook') && kitchen.getContents().some((t) => t instanceof Crop)) cookPie(line);
+        return undefined as never;
+      });
+      return c;
+    };
+
+    it('is never baked with: it goes in the bin, so the house sees it is short', async () => {
+      const off = head('tainted');
+      await beat(wantsGarlic());
+      expect(made).toEqual([]);
+      expect(off.isDestroyed()).toBe(true);
+      expect(shelf.getPlaced()).toHaveLength(0);
+    });
+
+    it('does not hide a good one behind it', async () => {
+      const off = head('rotten');
+      const good = head('fresh');
+      await beat(wantsGarlic());
+      expect(made).toEqual(['cook pizza']);
+      expect([off.isDestroyed(), good.isDestroyed()]).toEqual([true, false]);
+    });
   });
 
   it('two rooms at once: one pie each, the first room first, and none for the empty one', async () => {

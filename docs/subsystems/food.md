@@ -110,10 +110,11 @@ like, at no more than a quarter of what they have, and pays with their own card 
 ## Stew's kitchen
 
 Dave's Bar has a kitchen, and its cook is Stew's second seat. Nobody orders: a room of the lounge with somebody in it
-and no pie is owed one, and he bakes the next in turn and carries it there. The restroom comes first. A pie is
+and no pie is owed one, and he bakes the next in turn that he has the makings of and carries it there. The restroom comes first. A pie is
 nobody's once he sets it down (`Chattel.setOutBy`), so `look` names no owner, and a hungry hand of the house may have a
 portion of one standing in the kitchen. ⭐ Once a game day he leaves one there for them, whoever is in the lounge (R31). What he bakes
-with is on the bar's par sheet like the gin, so a bare shelf is a night with no pizza. The brain is `caters` ([behavior
+with is on the bar's par sheet like the gin, so a bare shelf is a night with no pizza. ⚠ Garlic, basil and oregano turn in about a day and a half
+in those rooms, so pies last about that long past the last delivery, however much was laid in. The brain is `caters` ([behavior
 § `caters`](./behavior.md#caters-food-taken-to-people-food-and-drink-w18)); every word and place in it is the seat's
 row, so another house's cook is rows.
 
