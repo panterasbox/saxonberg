@@ -131,7 +131,8 @@ export type CardPayloadKind =
   | 'which'
   | 'illustration'
   | 'illustrationSet'
-  | 'receipt';
+  | 'receipt'
+  | 'textPage';
 
 /** Everything the server needs to open one named card. */
 export interface CardDefinition {
@@ -542,6 +543,25 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     pinnedByDefault: false,
     live: false,
     command: 'standing receipt <subject>',
+  },
+
+  /**
+   * ⭐ **The page a reader has open** (religion W4) — paper or phone, one
+   * card. A singleton keyed `book`: turning a page replaces the one that is
+   * up. Apart from the `wiki` card on purpose: a wiki page is one scrolled
+   * body, a book has a place in it and pages either side, and looking
+   * something up must not shut the book. It goes to the connection that asked
+   * (P30: what somebody keeps on their phone is nobody's to know).
+   */
+  book: {
+    label: 'a book',
+    source: { kind: 'payload', producer: 'textPage' },
+    pinnedByDefault: false,
+    live: false,
+    command: 'read <subject>',
+    singleton: true,
+    // ⭐ Two columns make a line of print a comfortable length.
+    span: 2,
   },
 };
 

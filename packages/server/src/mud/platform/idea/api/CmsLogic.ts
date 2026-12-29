@@ -560,12 +560,21 @@ export class CmsLogic extends ApiLogic {
     await gateRead(backend, backend === 'document' ? path : undefined);
     const listing = await this.listTreeImpl(backend, path);
     const actor = actingActor();
+    const home = actor === null ? null : ParcelApi.homePathFor(actor.getIdentityPath());
+    if (backend === 'document') {
+      // ⭐ A home with nothing in it yet is still where its reader's first text goes.
+      const way = home === null ? [] : ['/home', home];
+      const missing = way.find((at) => at.slice(0, at.lastIndexOf('/')) === (barePath(path) === '/' ? '' : barePath(path)));
+      if (missing !== undefined && !listing.entries.some((e) => e.path === missing)) {
+        listing.entries.push({ backend, path: missing, name: lastSegment(missing), kind: 'folder' });
+      }
+      listing.writable = actor !== null && (await mayWriteLeaf(actor, backend, path));
+    }
     // ⭐ `/home` lists the reader's OWN home and no other (owner, cms
     // /finalize) — in every tree: a character's home is not named to
     // anybody else. This supersedes, for the CMS, the documents' "every
     // folder is named" (privacy-holes D3).
     if (barePath(path) === '/home') {
-      const home = actor === null ? null : ParcelApi.homePathFor(actor.getIdentityPath());
       return { ...listing, entries: listing.entries.filter((entry) => home !== null && entry.path === home) };
     }
     // The document listing is already the reader's: `list` omits what they
@@ -1174,7 +1183,7 @@ export class CmsLogic extends ApiLogic {
       const unreadable = err instanceof Refusal && err.reason === 'invalid-document';
       throw new CmsError(unreadable ? 'invalid' : 'denied', (err as Error).message);
     }
-    return { backend: 'document', path, version: saved, reloaded: false, reloadDetail: 'saved' };
+    return { backend: 'document', path, version: saved, reloaded: false };
   }
 
   /**

@@ -39,6 +39,7 @@ import { NavCard } from "../nav/NavCard";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { StreamControls } from "./StreamControls";
 import { WhichBody } from "./WhichBody";
+import { TextPageBody } from "./TextPageBody";
 import { IllustrationBody } from "./IllustrationBody";
 import { IllustrationSetBody } from "./IllustrationSetBody";
 import { useOnAir } from "../../lib/stream/onAir";
@@ -1338,6 +1339,8 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
       return <SurveyBody survey={payload.survey} />;
     case 'receipt':
       return <ReceiptBody receipt={payload.receipt} />;
+    case 'textPage':
+      return <TextPageBody page={payload.page} onSendCommand={onSendCommand} {...(onCommandPreview ? { onCommandPreview } : {})} />;
     case 'cmsTarget':
       // Only the `cms` card carries a target, and its client body reads it.
       return <ClientBody card={card} />;

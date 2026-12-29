@@ -250,7 +250,7 @@ describe('⭐ looking for words', () => {
   it('says every place they are, cited as it is opened, with the words around them', async () => {
     await keep('jeruel');
     expect(await read('jeruel', { find: 'coat' })).toEqual({
-      kind: 'places', words: 'coat', title: 'the Book of Jeruel',
+      kind: 'places', words: 'coat', title: 'the Book of Jeruel', pages: 15, contents: true,
       found: {
         count: 2,
         places: [

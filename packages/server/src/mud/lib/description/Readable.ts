@@ -20,7 +20,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
 import type { Mml } from '../../api/mml';
-import type { TextContentsEntry, TextPage, TextFindings, TextPlaceRefusal, TextStanding } from '../document/Text';
+import type { TextContentsEntry, TextCopy, TextPage, TextFindings, TextPlaceRefusal, TextStanding } from '../document/Text';
 
 /**
  * What a read asks for beyond the thing itself, as typed: the thing works out
@@ -54,10 +54,13 @@ export type Reading =
    * the text it is a copy of (null for one of no text), to open a translation at.
    */
   | { kind: 'page'; page: TextPage; stands: TextStanding | null; device: string | null; taught: string | null }
-  /** Every place some words are, in the copy that can look for them. */
-  | { kind: 'places'; words: string; title: string; found: TextFindings }
-  /** What is in a book, in order. */
-  | { kind: 'contents'; title: string; pages: number; entries: TextContentsEntry[] };
+  /**
+   * Every place some words are, in the copy that can look for them; `contents`
+   * says whether its parts can be listed.
+   */
+  | { kind: 'places'; words: string; title: string; pages: number; contents: boolean; found: TextFindings }
+  /** What is in a book, in order, and the part of it the reader has open (its place). */
+  | { kind: 'contents'; title: string; pages: number; here: string; copy: TextCopy; entries: TextContentsEntry[] };
 
 /**
  * ⭐ Every reason a read is refused — `read` words each.

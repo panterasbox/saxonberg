@@ -23,9 +23,9 @@ import {
 describe('the card catalogue', () => {
   // + the image's label and the set (images D14).
   // − the rulebook: one reading card (cms D16).
-  it('ships exactly eighteen cards, and the list and the map agree', () => {
-    expect(CARD_IDS.length).toBe(18);
-    expect(Object.keys(CARDS).length).toBe(18);
+  it('ships exactly nineteen cards, and the list and the map agree', () => {
+    expect(CARD_IDS.length).toBe(19);
+    expect(Object.keys(CARDS).length).toBe(19);
     // + the `receipt` (standing plan W9).
     expect([...CARD_IDS].sort()).toEqual(Object.keys(CARDS).sort());
   });
@@ -64,8 +64,8 @@ describe('the card catalogue', () => {
     expect(pinnedAndLive).toEqual(['stock']);
     // + `illustration-set` (a reading, like `who`).
     // + the `receipt` (standing plan W9): a reading — unpinned, static.
-    // − the rulebook: one reading card (cms D16).
-    expect(unpinnedAndStatic.length).toBe(5);
+    // − the rulebook: one reading card (cms D16). + the `book` (religion W4).
+    expect(unpinnedAndStatic.length).toBe(6);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
     );
@@ -118,8 +118,9 @@ describe('the card catalogue', () => {
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
     // − the rulebook (cms D16): its producer is the reading card's second payload.
-    expect(producers.length).toBe(9);
-    expect(new Set(producers).size).toBe(9);
+    // + the reading page (religion W4).
+    expect(producers.length).toBe(10);
+    expect(new Set(producers).size).toBe(10);
   });
 
   it('⭐ one reading card: `wiki` is a singleton carrying a page or a reference entry (cms D16)', () => {
@@ -198,10 +199,12 @@ describe('the card catalogue', () => {
         `${retired} should have been retired`,
       ).toBe(false);
     }
-    // …and the union really is the eighteen we expect, by name.
+    // …and the union really is the nineteen we expect, by name.
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
+          // ⭐ The page a reader has open (religion W4).
+          'book',
           'cms',
           'git',
           // ⭐ An image's label and a set of them (images D14).

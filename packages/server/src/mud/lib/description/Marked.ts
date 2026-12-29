@@ -48,6 +48,7 @@ import { PerceptionApi } from '../../api/perception';
 import type { MarkupAugmenter } from '../../api/mml';
 import { RecipeKnowledge } from '../craft/RecipeKnowledge';
 import type { EditionTeaching } from '../document/Edition';
+import type { TextHand } from '../document/Text';
 import { ReadableMixin, type Readable, type ReadAsk, type ReadDone, type ReadRefusal, type ScriptRefusal } from './Readable';
 import { CultureApi } from '../../api/culture';
 
@@ -387,11 +388,19 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return name ? `${name}'s hand` : 'a hand you do not know';
     }
 
-    /** Passages in words, each run of one hand named as this viewer knows it. */
+    /** Passages by the hand that wrote them, in order, each run of one hand named as this viewer knows it. */
+    protected handsIn(viewer: Stuff, passages: readonly Passage[]): TextHand[] {
+      const runs: Array<{ whose: string; passages: string[] }> = [];
+      passages.forEach((p, i) => {
+        if (passages[i - 1]?.hand === p.hand) runs.at(-1)!.passages.push(p.text);
+        else runs.push({ whose: this.handFor(viewer, p.hand), passages: [p.text] });
+      });
+      return runs;
+    }
+
+    /** The same in one line of words. */
     protected passagesFor(viewer: Stuff, passages: readonly Passage[]): string {
-      return passages
-        .map((p, i) => (passages[i - 1]?.hand === p.hand ? p.text : `(in ${this.handFor(viewer, p.hand)}) ${p.text}`))
-        .join(' / ');
+      return this.handsIn(viewer, passages).map((h) => `(in ${h.whose}) ${h.passages.join(' / ')}`).join(' / ');
     }
 
     /**

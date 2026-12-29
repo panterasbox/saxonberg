@@ -98,6 +98,8 @@ const InlineStack = styled.div`
   max-height: 40vh;
   overflow-y: auto;
   padding: 0 ${tokens.space.md};
+  /* A book put away under the terminal is a few lines of its page; a tap opens it. */
+  --book-page: 16rem;
 `;
 
 const Video = styled.div`
@@ -214,6 +216,15 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
     [cards, resultDisplay, kinds, mode],
   );
   const sheetCard = sheet ? cards[sheet] : undefined;
+  // ⭐ A book opens to be read: on a phone its page is the sheet, each time one
+  // is opened or asked for again. *Done* puts it back under the terminal.
+  const book = live.find((c) => c.cardId === "book" && !c.minimized);
+  const openedPage = React.useRef(book?.payload);
+  React.useEffect(() => {
+    if (book === undefined || book.payload === openedPage.current) return;
+    openedPage.current = book.payload;
+    setSheet(book.instanceId);
+  }, [book]);
   const here = live.find((c) => c.role === "here");
   const tray = live.filter((c) => c.minimized);
 
@@ -254,8 +265,10 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
     [roster, channels, emotes],
   );
 
+  // A book on the sheet is its title and its page: *done* puts it away, and its
+  // card's own controls are on the one under the terminal.
   const renderCard = (card: CardState): React.ReactElement => (
-    <Card card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview}>
+    <Card card={card} docked={card.cardId === "book"} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview}>
       <CardBody card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
     </Card>
   );
@@ -358,7 +371,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
                 onClick={(e) => {
                   // A tap on the card (not on one of its controls) opens
                   // it at stage.
-                  if ((e.target as HTMLElement).closest("button")) return;
+                  if ((e.target as HTMLElement).closest("button, input")) return;
                   setSheet(card.instanceId);
                 }}
               >

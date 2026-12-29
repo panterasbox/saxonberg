@@ -10,13 +10,19 @@ import ReadController from '../ReadController';
 import type { CommandContext } from '../../../../../api/command';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
+import { CardApi } from '../../../../../api/card';
+import { MqlApi } from '../../../../../api/mql';
+import { CommandApi } from '../../../../../api/command';
+import type { TextPageFrame } from '@saxonberg/types';
 import { StuffApi } from '../../../../../api/stuff';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import type { ReadAsk, Reading } from '../../../../../lib/description/Readable';
-import type { TextBody } from '../../../../../lib/document/Text';
+import type { TextBody, TextPage } from '../../../../../lib/document/Text';
 import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import { MarkedMixin } from '../../../../../lib/description/Marked';
 import Good from '../../../../../lib/stuff/Good';
+import { TextStanding } from '../../../../../lib/document/Text';
+import { DefaultCalendar } from '../../../../../lib/time/DefaultCalendar';
 import Book from '../../../../thing/Book';
 
 class Sign extends MarkedMixin(Good) {}
@@ -24,9 +30,18 @@ class Sign extends MarkedMixin(Good) {}
 let said: string[];
 let notes: Array<Record<string, unknown>>;
 let asked: ReadAsk | undefined;
+/** The page each read sent to the card. */
+let sent: TextPageFrame[];
 
 beforeEach(() => {
-  [said, notes, asked] = [[], [], undefined];
+  [said, notes, asked, sent] = [[], [], undefined, []];
+  vi.spyOn(CardApi, 'open').mockImplementation((_context, _id, opts) => {
+    sent.push((opts!.payload as { page: TextPageFrame }).page);
+    return 'card';
+  });
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) =>
+    ({ line: Mml.text(`<${code} ${Object.values(facts).join(' ')}>`), topic: 't' }),
+  );
   const scene = {
     topic: () => scene, toPeers: () => scene, send: () => undefined,
     toSelf: (line: Mml) => (said.push(line.toString()), scene),
@@ -56,8 +71,14 @@ async function type(model: Record<string, unknown>, facts: Reading | null): Prom
   return said;
 }
 
-const page = (label: string, n: number | null, body: TextBody, title = 'The Book of Jeruel'): Reading =>
-  ({ kind: 'page', page: { title, label, page: n, pages: 1180, body }, stands: null, device: null, taught: null });
+const page = (label: string, n: number | null, body: TextBody, title = 'The Book of Jeruel', over: Partial<TextPage> = {}): Reading => ({
+  kind: 'page',
+  page: {
+    title, label, heading: label === '' ? [] : label.split(', '), page: n, pages: 1180, body, line: null,
+    copy: { printedAtS: 0 }, offers: { back: true, next: true, contents: true, find: false }, ...over,
+  },
+  stands: null, device: null, taught: null,
+});
 
 describe('⭐ a page, in the approved words', () => {
   it('written: the title, the part and the page, then a line to a verse', async () => {
@@ -92,10 +113,10 @@ describe('⭐ a page, in the approved words', () => {
   it('contents: a line to a part, a missing one said to be', async () => {
     const at = { at: '', depth: 1, turn: 0 };
     const [out] = await type({ contents: true }, {
-      kind: 'contents', title: 'The Constitution', pages: 12, entries: [
-        { ...at, id: 'II', label: 'article II', title: 'The Houses', state: 'written', page: 3 },
-        { ...at, id: '3', label: 'article III', title: null, state: 'described', page: 5 },
-        { ...at, id: 'x', label: 'The Schedule', title: 'The Schedule', state: 'missing', page: 12 },
+      kind: 'contents', title: 'The Constitution', pages: 12, here: '', copy: 'live', entries: [
+        { ...at, id: 'II', label: 'article II', name: 'article II', title: 'The Houses', state: 'written', page: 3 },
+        { ...at, id: '3', label: 'article III', name: 'article III', title: null, state: 'described', page: 5 },
+        { ...at, id: 'x', label: 'The Schedule', name: 'The Schedule', title: 'The Schedule', state: 'missing', page: 12 },
       ],
     });
     expect(asked).toEqual({ contents: true });
@@ -114,6 +135,80 @@ describe('⭐ a page, in the approved words', () => {
     expect(asked).toEqual({ turn: 'back' });
     await type({}, blank);
     expect(asked).toBeUndefined();
+  });
+});
+
+describe('⭐ the page the card is sent', () => {
+  const LINES: TextBody = { kind: 'lines', numbered: true, lines: [{ id: '1', text: 'A coat.' }, { id: '2', text: null }, { id: '3', text: 'A crown.' }] };
+
+  it('carries what is on it, how old it is, and the whole of every command its buttons send', async () => {
+    await type({}, page('The Kings, chapter 14', 412, LINES, undefined, { line: '3' }));
+    expect(sent[0]).toEqual({
+      title: 'The Book of Jeruel', heading: ['The Kings', 'chapter 14'], page: 412, pages: 1180,
+      body: { kind: 'lines', numbered: true, marked: '3', lines: [{ id: '1', text: 'A coat.' }, { id: '3', text: 'A crown.' }] },
+      footer: `printed 1 ${DefaultCalendar.singleton().monthNames[0]}`,
+      commands: { again: 'read jeruel', page: null, back: 'read jeruel --back', next: 'read jeruel --next', contents: 'read jeruel --contents', find: null },
+    });
+  });
+
+  it('at an end, or in a book with nothing to list, brings no command for what is not there', async () => {
+    await type({}, page('', 2, LINES, 'Before You Drink It', { offers: { back: true, next: false, contents: false, find: false } }));
+    expect(sent[0]!.commands).toMatchObject({ next: null, contents: null, find: null });
+  });
+
+  it("each hand is apart, and the transcript's line is the one it always was", async () => {
+    const hands = [{ whose: 'your hand', passages: ['noon', 'and after'] }, { whose: "Hester's hand", passages: ['no'] }];
+    const [line] = await type({}, page('', 3, { kind: 'hands', hands }, 'A notebook', { copy: 'handwritten' }));
+    expect(line).toBe("A notebook · page 3 of 1,180\n(in your hand) noon / and after / (in Hester's hand) no");
+    expect(sent[0]).toMatchObject({ body: { kind: 'hands', hands }, footer: '' });
+  });
+
+  it('torn, blank and closed pages are a line that says so', async () => {
+    await type({}, page('The Kings, chapter 14', 412, { kind: 'torn' }));
+    await type({}, page('', 4, { kind: 'blank' }));
+    await type({}, page('', 1, { kind: 'closed', language: 'the hold tongue' }));
+    expect(sent.map((p) => p.body)).toEqual([
+      { kind: 'torn', line: 'Page 412 of 1,180 has been torn out; a stub of it is left at the spine.' },
+      { kind: 'blank', line: 'A notebook is blank.' },
+      { kind: 'closed', line: '<language-closed the hold tongue>' },
+    ]);
+  });
+
+  it('⛔ where the page stands in the text is never in it', async () => {
+    const stands = new TextStanding('/x/texts/count', 'lumarbrik', '1');
+    await type({}, { ...page('', 1, { kind: 'closed', language: 'the hold tongue' }), stands } as Reading);
+    expect(JSON.stringify(sent)).not.toMatch(/lumarbrik|texts\/count/);
+  });
+
+  it('contents: a row to a part, and the command that opens each', async () => {
+    const at = { turn: 0, page: 3 };
+    await type({ contents: true }, {
+      kind: 'contents', title: 'The Book of Jeruel', pages: 1180, here: 'the-kings/14', copy: { printedAtS: 0 }, entries: [
+        { ...at, at: 'the-kings', id: 'the-kings', label: 'The Kings', name: 'The Kings', title: 'The Kings', depth: 1, state: 'written' },
+        { ...at, at: 'the-kings/14', id: '14', label: 'The Kings, chapter 14', name: 'chapter 14', title: null, depth: 2, state: 'written' },
+        { ...at, at: 'the-kings/15', id: '15', label: 'The Kings, chapter 15', name: 'chapter 15', title: null, depth: 2, state: 'missing' },
+      ],
+    });
+    expect(sent[0]!.body).toMatchObject({ kind: 'contents', entries: [
+      { name: 'The Kings', title: null, number: null, here: false, open: 'read jeruel the kings' },
+      { name: 'chapter 14', number: '14', here: true, page: 3, open: 'read jeruel the kings 14' },
+      { state: 'missing', page: null, open: 'read jeruel the kings 15' },
+    ] });
+    expect(sent[0]!.commands).toMatchObject({ page: 'read jeruel', again: 'read jeruel --contents', next: null, find: null });
+  });
+
+  it('the word it is asked for by: as typed, quoted when it is two; its own when it was clicked, unless that finds another', async () => {
+    const book = makeStuff(() => new Book());
+    book.setKeywords(['novel']);
+    const reach = vi.spyOn(MqlApi, 'resolveMany').mockReturnValue({ stuff: [book] } as never);
+    await type({ target: { stuff: book, raw: 'low water' } }, page('', 1, LINES));
+    await type({ target: { stuff: book, raw: '$focus' } }, page('', 1, LINES));
+    await type({ target: { stuff: book, raw: `#${book.stuffId}` } }, page('', 1, LINES));
+    reach.mockReturnValue({ stuff: [book, makeStuff(() => new Book())] } as never);
+    await type({ target: { stuff: book, raw: `#${book.stuffId}` } }, page('', 1, LINES));
+    expect(sent.map((p) => p.commands.next)).toEqual([
+      'read "low water" --next', 'read novel --next', 'read novel --next', `read #${book.stuffId} --next`,
+    ]);
   });
 });
 

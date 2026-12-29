@@ -114,9 +114,13 @@ const TerminalColumn = styled.div`
 `;
 
 /** Medium: a landscape card across the top of the terminal column (~16:9). */
-const MediumSlot = styled.div`
+const MediumSlot = styled.div<{ $page?: boolean }>`
   flex: none;
-  max-height: ${(tokens.width.measure * 9) / 16}rem;
+  /* A page of a book is upright, and the slot is the height it needs. */
+  ${(p) =>
+    p.$page
+      ? "max-height: 66dvh; --book-page: calc(66dvh - 5.5rem);"
+      : `max-height: ${(tokens.width.measure * 9) / 16}rem;`}
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -143,9 +147,11 @@ const FullStage = styled.div`
   min-height: 0;
 `;
 
-const FullCard = styled.div<{ $over: boolean }>`
+const FullCard = styled.div<{ $over: boolean; $page: boolean }>`
   flex: 1;
   min-height: 0;
+  /* A page of a book is as tall as the stage leaves it, its buttons in view. */
+  ${(p) => (p.$page ? "container-type: size; --book-page: clamp(16rem, calc(100cqh - 4.5rem), 46rem);" : "")}
   overflow-y: auto;
   padding: ${tokens.space.sm};
   outline: ${(p) => (p.$over ? `2px dashed ${tokens.color.fgEmphasis}` : "none")};
@@ -363,6 +369,13 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   };
   const medium = placeable.find((c) => c.size === "medium");
   /*
+   * ⭐ With no room for a card column a card is a chip, and a book is no use as
+   * one: the page somebody opened sits over the terminal instead, unless a card
+   * they made bigger is there. The window decides how a card is disclosed; its
+   * size, which is the server's, does not change.
+   */
+  const page = config.body === undefined && medium === undefined && units <= 0 ? placeable.find((c) => c.cardId === "book") : undefined;
+  /*
    * ⭐ The room card is an ORDINARY card in the gallery (owner, 11-01):
    * looking at a room inspects it like anything else. The explore panel
    * is the navigator — zone-level, about where you are — and does not
@@ -376,8 +389,9 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
     const ids = new Set<string>();
     if (primary) ids.add(primary.instanceId);
     if (panelOpen && navigator) ids.add(navigator.instanceId);
+    if (page) ids.add(page.instanceId);
     return ids;
-  }, [primary, panelOpen, navigator]);
+  }, [primary, panelOpen, navigator, page]);
 
   // ⭐ The primary's view is the console's active view, so the view
   // editor edits what the terminal shows.
@@ -565,6 +579,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
           */}
           <FullCard
             data-testid="full-drop"
+            $page={full.cardId === "book"}
             $over={swapOver}
             onDragOver={(e) => {
               if (!e.dataTransfer.types.includes("application/x-saxonberg-card-id")) return;
@@ -650,8 +665,10 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
       ) : (
         <>
           <TerminalColumn data-testid="terminal-column">
-            {medium ? (
-              <MediumSlot data-testid="medium-slot">{renderCard(medium, true)}</MediumSlot>
+            {medium ?? page ? (
+              <MediumSlot data-testid="medium-slot" $page={(medium ?? page)!.cardId === "book"}>
+                {renderCard((medium ?? page)!, true)}
+              </MediumSlot>
             ) : config.focal ? (
               <FocalSlot data-testid="focal-slot" $video={config.focal === "video"}>
                 <Focal kind={config.focal} />

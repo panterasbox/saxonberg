@@ -745,6 +745,29 @@ seeded with the novel's longest chapter, a described run, a notebook in two hand
 screenshots at a wide window, a laptop and a phone, judged in writing, fixed, repeated. *Acceptance:* the walk spec
 `e2e/tests/religion-walk.spec.ts` reaches Kings 14 by clicks alone. *Commit:* `feat(client): the reading page`.
 
+> ✅ **W4 done (2026-12-28).** The `book` card and its `textPage` arm (a singleton, two columns wide, to the connection that asked),
+> `TextPageBody` for every state, contents and search in the same page, and *New text* in the CMS. The walk goes from the testbed shelf to a
+> named chapter by clicks alone at 1920, opens over the terminal at 1366, and searches at 390; W8 changes its one `BOOK` constant to Kings 14.
+> **Decided:**
+> - *What a page is, is the text's answer* (P5): `TextPage` gained `heading`, `line`, `copy` (live · handwritten · printed when) and `offers`
+>   (which ways lead on), and `hands` is a list, a hand to each run (`Marked.handsIn`); the transcript's lines are unmoved. `ReadController`
+>   composes the frame and every command in it. `stands` is never in it.
+> - ⭐ *What the buttons call the book*: the reader's own word; a book that was clicked (`#id`) by its own word when that finds nothing else in reach,
+>   else by its id, so a turn never turns another book.
+> - *Contents and a search are bodies of the one page*, asked for by a command as a page is, not a list every page carries (P36). The chapters of a
+>   book of books run together as numbers under it; the part you are in is marked. A translation opened with `--in` offers neither.
+> - *A torn page keeps its heading*: the contents say the same, so nothing is given away.
+> - ⭐ *Where the page shows is the window's to decide* (client-shell's own rule). With no room for a card column a card is a chip, and a book was
+>   one at 1366 and at 1440; it now opens over the terminal there, and as the sheet on a phone. No size changes on the server.
+> - *New text* is a draft until it is saved (`version: new`), filed under the folder's `texts/`. A listing says `writable`, and a home with nothing in it
+>   is listed to its own member. Two CMS faults were in its way and are fixed: the editor was one line tall in its card, and saving any document said
+>   *saved (not live: saved)*.
+> **Surprised us.** Every tap on a phone asks before it sends (client-shell § *The command sheet*, *no obvious case exception*), so a page turn there is
+> two taps. It is the owner's rule and was left alone: ⚑ **for the owner.**
+> **Drives.** `religion.dirty` whole (24 passed, the rest are later waves'), and its closed-language search now covers the page that was sent.
+> **For W8:** the walk's `BOOK`. **For W9:** the shelf's card says *read*, which asks *Read what?*; one more click answers it.
+> **For W11:** `help read` might name the page; `texts.md` owns the reading page, card-surface.md has a paragraph.
+
 **W5 — the kit.** D15, D16, D19, fork 11. **W5a (unblocked):** `situation.yaml`, `Situation`, `SituationCatalogue`,
 `check-tropes.ts` rules 5–6, `GrepController`'s document pass, the `/morality` title claim, `the-slight`'s telling
 (**G3's field**). **W5b (after A2):** the 19 situation rows, the refile of the 36 rows, the manners marks, both acts

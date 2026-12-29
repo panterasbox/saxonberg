@@ -230,6 +230,10 @@ suite('paper, in the testbed (W2)', () => {
     };
     expect(await typed(ben, 'read count')).toMatch(/^The Count of the Fourth Hall · page 1 of \d+ This is written in the hold tongue, which you can't read\.$/);
     expect(await typed(ben, 'read count --next')).toMatch(/· page 2 of \d+ This is written in the hold tongue/);
+    // ⭐ The reading page was sent too (W4), closed, and so it is in the search below.
+    const card = sent.at(-1)!;
+    expect(card).toMatch(/"kind":"textPage"/);
+    expect(card).toMatch(/"kind":"closed","line":"This is written in the hold tongue/);
     expect(await typed(ben, 'read count --contents')).toContain(CLOSED);
     expect(await typed(ben, 'read count 7')).toContain(CLOSED);
     expect(await typed(ben, 'look count')).toMatch(/It lies open at page \d+\./);

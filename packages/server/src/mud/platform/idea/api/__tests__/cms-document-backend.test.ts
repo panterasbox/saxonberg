@@ -124,6 +124,22 @@ describe("CMS document backend (scripts as kind=msh)", () => {
     expect(names).toEqual(["greet", "wave"]);
     expect(listing.entries.every((e) => e.kind === "leaf")).toBe(true);
   });
+
+  it("⭐ a home with nothing in it is still listed, to its own member, and says they may save there", async () => {
+    const list = (path: string): Promise<{ entries: string[]; writable?: boolean }> =>
+      runAs(async () => {
+        const { entries, writable } = await CmsApi.listTree("document", path);
+        return { entries: entries.map((e) => e.path), writable };
+      });
+    expect((await list("/")).entries).toContain("/home");
+    expect((await list("/home")).entries).toEqual(["/home/test"]);
+    expect(await list("/home/test")).toEqual({ entries: [], writable: true });
+    vi.spyOn(DocumentApi, "mayWrite").mockResolvedValue(false);
+    expect(await list("/home/test")).toEqual({ entries: [], writable: false });
+    // Once there is something in it, it is one folder and not two.
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION));
+    expect((await list("/home")).entries).toEqual(["/home/test"]);
+  });
 });
 
 describe("⭐ a new document is of the kind its folder makes", () => {

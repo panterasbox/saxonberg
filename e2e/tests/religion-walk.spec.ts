@@ -1,0 +1,190 @@
+import { test, expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { openWorldAs, runCommand, tipText } from './helpers';
+
+/**
+ * ⭐⭐ **The reading page, walked in a browser** (religion W4). Somebody who has
+ * never seen the game goes from a shelf to a named chapter by clicks alone,
+ * reads on, comes back by the contents, and then does the same with the copy on
+ * their phone, where they can also search. The rules of a text are proved by
+ * `packages/wire/tests/religion.dirty.wire.test.ts`; this proves a person can
+ * find the buttons and that each does what it says.
+ *
+ * ⚠ **W8 switches this to Jeruel**: `BOOK` below is the testbed's novel until
+ * the religion pack ships; then it is the Book of Jeruel on the lounge's shelf,
+ * *The Kings, chapter 14*, and the word looked for is *coat*.
+ */
+const BOOK = {
+  place: '/world/testbed/building/place/library',
+  shelf: 'a bookshelf',
+  copy: 'a copy of Low Water',
+  title: 'Low Water',
+  /** The words `books keep` and `read` know it by. */
+  word: 'low water',
+  chapter: { row: /^chapter 14/, heading: 'chapter 14' },
+  after: 'chapter 15',
+  search: 'midwife',
+};
+
+const OUT = process.env.RELIGION_WALK_OUT ?? 'test-results/religion-walk';
+
+let shot = 0;
+const snap = (page: Page, name: string): Promise<Buffer> =>
+  page.screenshot({ path: `${OUT}/${String(++shot).padStart(2, '0')}-${name}.png` });
+
+/** The page that is open: on a phone, the one on the sheet. */
+const book = (page: Page): Locator => page.getByTestId('reading-page').last();
+const part = (page: Page, id: string): Locator => book(page).getByTestId(`book-${id}`);
+
+/** Which page it says it is. */
+async function pageNow(page: Page): Promise<number> {
+  const said = /page ([\d,]+) of/.exec(await part(page, 'folio').innerText());
+  return Number(said![1]!.replace(/,/g, ''));
+}
+
+/** Click it — on a phone, tap it and then Send, since a tap names its command first. */
+async function press(page: Page, what: Locator): Promise<void> {
+  await what.click();
+  if ((page.viewportSize()?.width ?? 0) < 760) await page.getByTestId('command-sheet-send').click();
+}
+
+/** Click, and the page that comes of it has `heading`. */
+async function open(page: Page, what: Locator, heading: string): Promise<void> {
+  await press(page, what);
+  await expect(part(page, 'heading')).toHaveText(heading, { timeout: 30_000 });
+}
+
+/** Turn on until the page is headed `heading`; the page number goes up by one each time. */
+async function readOnTo(page: Page, heading: string): Promise<void> {
+  for (let turned = 0; turned < 12; turned++) {
+    if ((await part(page, 'heading').innerText()) === heading) return;
+    const from = await pageNow(page);
+    await press(page, part(page, 'next'));
+    await expect.poll(() => pageNow(page), { timeout: 30_000 }).toBe(from + 1);
+  }
+  expect(await part(page, 'heading').innerText()).toBe(heading);
+}
+
+/** From wherever the book is open to the chapter named, by its contents. */
+async function toChapter(page: Page): Promise<void> {
+  await open(page, part(page, 'contents'), 'Contents');
+  await open(page, part(page, 'words').getByRole('button', { name: BOOK.chapter.row }), BOOK.chapter.heading);
+}
+
+test.describe('the reading page, in a browser', () => {
+  // A lamp lights the shelf, so the hour does not matter.
+  test.beforeAll(() => {
+    mkdirSync(OUT, { recursive: true });
+  });
+
+  test('⭐⭐ from the shelf to a chapter by clicks alone, and on', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { page, close } = await openWorldAs(browser, 'book-walk', {
+      startLocation: BOOK.place,
+      contextOptions: { viewport: { width: 1920, height: 1080 } },
+    });
+    try {
+      // The room's card names the shelf; the shelf's names the book; the book says it can be read.
+      const card = (title: string): Locator => page.locator('article[data-card-kind="subject"]').filter({ has: page.getByRole('heading', { name: title }) }).last();
+      const room = page.locator('article[data-card-kind="subject"]').last();
+      await expect(room).toBeVisible({ timeout: 60_000 });
+      await snap(page, 'the-room');
+      await room.getByText(BOOK.shelf, { exact: true }).first().click();
+      await expect(card(BOOK.shelf)).toBeVisible({ timeout: 30_000 });
+      await card(BOOK.shelf).getByText(BOOK.copy, { exact: true }).first().click();
+      await expect(card(BOOK.copy)).toBeVisible({ timeout: 30_000 });
+      await snap(page, 'the-book-on-the-shelf');
+      await card(BOOK.copy).getByText('read', { exact: true }).first().click();
+      // *Read what?* — the answer is any of its names on the screen; here, the first of the choices under the terminal.
+      await expect(page.getByText('Read what?').first()).toBeVisible({ timeout: 30_000 });
+      await page.getByRole('button', { name: BOOK.copy, exact: true }).last().click();
+
+      // The shelf's copy lies open where its last reader left it.
+      await expect(book(page)).toBeVisible({ timeout: 30_000 });
+      await expect(part(page, 'age')).toHaveText(/^printed \d+ [A-Z][a-z]+$/);
+      // Paper is not searched.
+      await expect(part(page, 'search')).toHaveCount(0);
+      await snap(page, 'opened');
+
+      await toChapter(page);
+      await snap(page, 'the-chapter');
+      expect(await tipText(page, part(page, 'next'))).toContain('--next');
+      await readOnTo(page, BOOK.after);
+
+      // …and back, with the keyboard alone.
+      const at = await pageNow(page);
+      await part(page, 'words').focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(part(page, 'heading')).toHaveText(BOOK.chapter.heading, { timeout: 30_000 });
+      await expect.poll(() => pageNow(page)).toBe(at - 1);
+      expect(await page.locator('[title]').filter({ has: page.getByTestId('reading-page') }).count(), 'no native tooltips').toBe(0);
+    } finally {
+      await close();
+    }
+  });
+
+  test('⭐ in a window with no room for cards, the page opens over the terminal, its buttons in view', async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { page, close } = await openWorldAs(browser, 'laptop-walk', {
+      startLocation: BOOK.place,
+      contextOptions: { viewport: { width: 1366, height: 768 } },
+    });
+    try {
+      await expect(page.getByTestId('terminal').first()).toContainText(BOOK.shelf, { timeout: 60_000 });
+      await runCommand(page, `books keep ${BOOK.word}`);
+      await runCommand(page, `read "${BOOK.word}" --phone`);
+      await expect(page.getByTestId('medium-slot').getByTestId('reading-page')).toBeVisible({ timeout: 30_000 });
+      await toChapter(page);
+      await expect(part(page, 'next')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByPlaceholder('Enter command...')).toBeInViewport({ ratio: 1 });
+      await snap(page, 'laptop-the-chapter');
+    } finally {
+      await close();
+    }
+  });
+
+  test('⭐⭐ the same on a phone, where it can be searched', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { page, close } = await openWorldAs(browser, 'phone-walk', {
+      startLocation: BOOK.place,
+      contextOptions: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    });
+    try {
+      await expect(page.getByTestId('terminal').first()).toBeVisible({ timeout: 60_000 });
+      await runCommand(page, `books keep ${BOOK.word}`);
+      await expect(page.getByText(`${BOOK.title} is on your phone.`).last()).toBeVisible({ timeout: 30_000 });
+      await runCommand(page, `read "${BOOK.word}" --phone`);
+      // It opens to be read, without another tap.
+      await expect(page.getByTestId('card-sheet')).toBeVisible({ timeout: 30_000 });
+      await expect(part(page, 'age')).toHaveText('always current');
+      await toChapter(page);
+      await snap(page, 'phone-the-chapter');
+      await readOnTo(page, BOOK.after);
+
+      const left = await pageNow(page);
+      await part(page, 'search').click();
+      await part(page, 'search-words').fill(BOOK.search);
+      await page.keyboard.press('Enter');
+      await page.getByTestId('command-sheet-send').click();
+      const found = part(page, 'words').getByRole('button');
+      await expect(part(page, 'words')).toContainText(`"${BOOK.search}" is in`, { timeout: 30_000 });
+      await snap(page, 'phone-found');
+      const cite = /[Pp]age ([\d,]+)/.exec(await found.first().innerText())?.[1];
+      await press(page, found.first());
+      await expect(part(page, 'words')).toContainText(new RegExp(BOOK.search, 'i'), { timeout: 30_000 });
+      await expect(part(page, 'folio')).toBeVisible();
+      if (cite !== undefined) expect(await pageNow(page)).toBe(Number(cite));
+
+      // The phone keeps the place; typing works with the page put away.
+      await page.getByText('done', { exact: true }).click();
+      await expect(page.getByTestId('card-sheet')).toHaveCount(0);
+      await runCommand(page, `read "${BOOK.word}" page ${left} --phone`);
+      await expect(part(page, 'heading')).toHaveText(BOOK.after, { timeout: 30_000 });
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(wide, 'nothing is wider than the phone').toBeLessThanOrEqual(0);
+    } finally {
+      await close();
+    }
+  });
+});

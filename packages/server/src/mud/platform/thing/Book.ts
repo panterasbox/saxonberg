@@ -42,7 +42,7 @@
 import Good from '../../lib/stuff/Good';
 import { MarkedMixin, type Passage } from '../../lib/description/Marked';
 import type { ReadAsk, ReadDone, ReadRefusal } from '../../lib/description/Readable';
-import { Text, TextLayout, type TextOpenAt, type TextMove, type TextPage, type TextTurn } from '../../lib/document/Text';
+import { Text, TextLayout, type TextCopy, type TextOpenAt, type TextMove, type TextPage, type TextTurn } from '../../lib/document/Text';
 import type { EditionData } from '../../lib/document/Edition';
 import Place from '../../lib/stuff/Place';
 import { AssembledMixin } from '../../lib/craft/Assembled';
@@ -90,6 +90,8 @@ interface Printed {
   /** The text it is a copy of, by its path; empty for an edition of anything else. */
   source: string;
   teaches: NonNullable<EditionData['teaches']>;
+  /** When it was printed, in game seconds. */
+  atS: number;
 }
 
 /** A look at a book says where it lies open, and which pages are gone. */
@@ -252,6 +254,7 @@ export default class Book extends BookBase {
       language: data.language ?? '',
       source: data.head === undefined ? '' : data.source,
       teaches: data.teaches ?? [],
+      atS: data.frozenAtS,
     };
   }
 
@@ -360,15 +363,18 @@ export default class Book extends BookBase {
     // The ink ran, or it burnt: what the reading fails at, it fails at whole.
     if (made?.kind === 'marks' && this.getMarkText() !== this.markText) return read;
 
+    const copy: TextCopy = printed === null ? 'handwritten' : { printedAtS: printed.atS };
     if (ask.contents === true && closed === null) {
       const entries = printed?.layout.contents() ?? [];
       const title = printed?.layout.text.title ?? this.titleWords();
-      return { ok: true, facts: { kind: 'contents', title, pages: this.getPageCount(), entries } };
+      return { ok: true, facts: { kind: 'contents', title, pages: this.getPageCount(), here: printed?.layout.turns[at.turn]?.at ?? '', copy, entries } };
     }
     const page = printed === null
       ? this.writtenPage(viewer, at.page)
       : printed.layout.pageAt(at.turn, {
+          copy,
           page: at.page,
+          line: asked.line,
           torn: printed.layout.turns[at.turn]!.state !== 'missing' && this.isTorn(at.page),
           closed: closed?.inWords() ?? null,
         });
@@ -380,11 +386,13 @@ export default class Book extends BookBase {
   /** A notebook's page as this reader reads it: each hand named as they know its writer. */
   private writtenPage(viewer: Stuff, page: number): TextPage {
     const passages = this.getPassages(page);
+    const pages = this.getPageCount();
     return {
-      title: this.titleWords(), label: '', page, pages: this.getPageCount(),
+      title: this.titleWords(), label: '', heading: [], page, pages, line: null, copy: 'handwritten',
+      offers: { back: page > 1, next: page < pages, contents: false, find: false },
       body: this.isTorn(page)
         ? { kind: 'torn' }
-        : passages.length === 0 ? { kind: 'blank' } : { kind: 'hands', text: this.passagesFor(viewer, passages) },
+        : passages.length === 0 ? { kind: 'blank' } : { kind: 'hands', hands: this.handsIn(viewer, passages) },
     };
   }
 

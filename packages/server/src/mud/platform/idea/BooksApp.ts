@@ -184,12 +184,12 @@ export default class BooksApp extends App {
     const closed = await this.closedIn(layout);
     if (ask.find !== undefined) {
       if (closed !== null) return { ok: false, reason: 'language-closed', facts: { language: closed } };
-      return { ok: true, facts: { kind: 'places', words: ask.find, title: layout.text.named(), found: layout.placesOf(ask.find) } };
+      return { ok: true, facts: { kind: 'places', words: ask.find, title: layout.text.named(), pages: layout.total, contents: layout.text.root.parts.length > 0, found: layout.placesOf(ask.find) } };
     }
     const moved = layout.moved(layout.resume(kept.at ?? { at: '', page: 0 }), ask, closed !== null);
     if (!moved.ok) return moved;
     if (ask.contents === true && closed === null) {
-      return { ok: true, facts: { kind: 'contents', title: layout.text.title, pages: layout.total, entries: layout.contents() } };
+      return { ok: true, facts: { kind: 'contents', title: layout.text.title, pages: layout.total, here: layout.turns[moved.at.turn]!.at, copy: 'live', entries: layout.contents() } };
     }
     this.change(kept.text, { at: layout.bookmarkAt(moved.at), ...(await this.nameOf(layout.text)) });
     return this.showing(layout, moved.at, closed, moved.line);
@@ -205,12 +205,12 @@ export default class BooksApp extends App {
     this.mustShow();
     const layout = stands === null ? null : await this.texts().inLanguage(stands.textPath(), language);
     if (layout === null) return { ok: false, reason: 'no-translation', facts: { title: GrammarApi.midSentence(title), language: language.inWords() } };
-    return this.showing(layout, stands!.within(layout), await this.closedIn(layout), stands!.line());
+    return this.showing(layout, stands!.within(layout), await this.closedIn(layout), stands!.line(), null);
   }
 
-  /** One page of `layout`, as the person reads it. */
-  private showing(layout: TextLayout, at: TextOpenAt, closed: string | null, line: string | null): ReadDone {
-    const page = layout.pageAt(at.turn, { page: at.page, closed });
+  /** One page of `layout`, as the person reads it, at `line`; `marked` is the line they asked for by name. */
+  private showing(layout: TextLayout, at: TextOpenAt, closed: string | null, line: string | null, marked = line): ReadDone {
+    const page = layout.pageAt(at.turn, { copy: 'live', page: at.page, closed, line: marked });
     return { ok: true, facts: { kind: 'page', page, stands: layout.standing(layout.text.path, at, line), device: null, taught: null } };
   }
 

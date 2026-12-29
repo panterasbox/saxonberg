@@ -127,6 +127,8 @@ export interface TextContentsEntry {
   /** The id as its author wrote it (`14`, `II`, `the-judges`). */
   id: string;
   label: string;
+  /** What it is called on its own, below the part that holds it (*chapter 14*). */
+  name: string;
   title: string | null;
   depth: number;
   state: PartState;
@@ -179,6 +181,19 @@ export interface TextBookmark {
   page: number;
 }
 
+/** Handwriting in one hand: whose, as the reader knows its writer, and each thing they wrote. */
+export interface TextHand {
+  whose: string;
+  passages: readonly string[];
+}
+
+/**
+ * What sort of copy is being read: a `live` one, which is the text as it stands
+ * and can be searched; one printed, and when (game seconds); or one written by
+ * hand.
+ */
+export type TextCopy = 'live' | 'handwritten' | { printedAtS: number };
+
 /** What a page shows, as ONE reader reads it. */
 export type TextBody =
   | { kind: 'lines'; lines: readonly TextLine[]; numbered: boolean }
@@ -186,8 +201,7 @@ export type TextBody =
   | { kind: 'described'; text: string }
   /** What a missing part says of itself. */
   | { kind: 'missing'; note: string }
-  /** Handwriting, each hand named as the reader knows its writer. */
-  | { kind: 'hands'; text: string }
+  | { kind: 'hands'; hands: readonly TextHand[] }
   | { kind: 'blank' }
   /** Torn out of this copy. */
   | { kind: 'torn' }
@@ -199,11 +213,18 @@ export interface TextPage {
   title: string;
   /** The part it is (*The Judges, chapter 7*); empty for a text with no parts, and for one closed to the reader. */
   label: string;
+  /** That part, level by level (*The Judges* · *chapter 7*); empty when the label is. */
+  heading: readonly string[];
   /** Its page, or null for a missing part, which has none. */
   page: number | null;
   /** How many pages there are. */
   pages: number;
   body: TextBody;
+  /** The line of it that was asked for, when one was. */
+  line: string | null;
+  copy: TextCopy;
+  /** Which ways lead on from here: a page either side, a list of parts, a search. */
+  offers: { back: boolean; next: boolean; contents: boolean; find: boolean };
 }
 
 /** A text's head as a printed copy keeps it: its map, never its words. */
@@ -381,7 +402,12 @@ export class Text {
 
   /** What a part is called in full: *The Judges, chapter 7*. Empty for the text itself. */
   public labelOf(at: string): string {
-    return this.lineage(at).map((p) => this.wordFor(p)).join(', ');
+    return this.headingOf(at).join(', ');
+  }
+
+  /** What a part is called, level by level, outermost first. */
+  public headingOf(at: string): string[] {
+    return this.lineage(at).map((p) => this.wordFor(p));
   }
 
   /** How a part, or a line of it, is cited: *The Judges 7*, *The Kings 14:1*, *line 3*. */
@@ -672,17 +698,29 @@ export class TextLayout {
    * ⭐ One turn as one reader reads it. `closed` names the language when they
    * do not know it, and then no word of the text is in the answer — not its
    * lines, not what a part says of itself, not a part's title. `page` is the
-   * page asked for, of a described part that takes several.
+   * page asked for, of a described part that takes several, and `line` the line.
    */
-  public pageAt(turn: number, how: { page?: number; torn?: boolean; closed?: string | null } = {}): TextPage {
+  public pageAt(
+    turn: number,
+    how: { copy: TextCopy; page?: number; torn?: boolean; closed?: string | null; line?: string | null },
+  ): TextPage {
     const t = this.turns[turn];
     if (t === undefined) throw new RangeError(`text '${this.text.path}' has no turn ${turn}`);
     const closed = how.closed ?? null;
     return {
       title: this.text.title,
       label: closed === null ? t.label : '',
+      heading: closed === null ? this.text.headingOf(t.at) : [],
       page: t.span === 0 ? null : (how.page ?? t.page),
       pages: this.total,
+      line: closed === null ? (how.line ?? null) : null,
+      copy: how.copy,
+      offers: {
+        back: turn > 0,
+        next: turn < this.turns.length - 1,
+        contents: closed === null && this.text.root.parts.length > 0,
+        find: closed === null && how.copy === 'live',
+      },
       body: how.torn === true ? { kind: 'torn' } : closed !== null ? { kind: 'closed', language: closed } : this.bodyOf(t),
     };
   }
@@ -802,13 +840,13 @@ export class TextLayout {
       const turn = this.firstTurnOf(part);
       const { page } = this.turns[turn]!;
       const entry = { title: part.title, depth: part.depth, state: part.state, page, turn };
-      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: this.text.labelOf(part.at) });
+      if (part.through === null) out.push({ ...entry, at: part.at, id: part.id, label: this.text.labelOf(part.at), name: this.text.headingOf(part.at).at(-1)! });
       else {
         const above = part.at.slice(0, part.at.length - part.id.length);
         const run = this.text.labelOf(above.replace(/\/$/, ''));
         for (let n = Number(part.id); n <= part.through; n++) {
           const word = part.noun === null ? String(n) : `${part.noun} ${n}`;
-          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}` });
+          out.push({ ...entry, at: `${above}${n}`, id: String(n), label: run === '' ? word : `${run}, ${word}`, name: word });
         }
       }
       part.parts.forEach(add);

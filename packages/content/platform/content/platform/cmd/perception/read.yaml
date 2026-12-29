@@ -2,6 +2,8 @@ verbs: [read]
 category: perception
 controller: /platform/idea/cmd/perception/ReadController
 description: "Take in the marks on a written thing and decode them"
+# A book, or a text on a phone, opens as a page beside its line.
+opens_card: book
 help: |
   Reading is two things at once, and they come apart.
 

@@ -44,6 +44,7 @@ function freeze(path: string, data: Record<string, unknown>): void {
   editions[path] = {
     title: text.title,
     source: path.slice(0, path.indexOf('/editions/')),
+    frozenAtS: 0,
     ...text.layoutOver(new Map()).frozen(),
     ...(text.language !== null ? { language: text.language } : {}),
   };
@@ -206,11 +207,47 @@ describe('⭐ a copy of a text', () => {
     const n = makeStuff(() => new Book());
     n.setShortDescription('notebook');
     expect(await n.readFor(ann, { contents: true })).toEqual({
-      ok: true, facts: { kind: 'contents', title: 'A notebook', pages: 16, entries: [] },
+      ok: true, facts: { kind: 'contents', title: 'A notebook', pages: 16, here: '', copy: 'handwritten', entries: [] },
     });
     expect(await n.readFor(ann, { place: 'page 17' })).toMatchObject({ facts: { title: 'A notebook', pages: '16' } });
     expect(await n.readFor(ann, { place: 'page 16' })).toMatchObject({ facts: { page: { page: 16, pages: 16, body: { kind: 'blank' } } } });
     expect(lookOf(n, ann)).toBe('It lies open at page 16.');
+  });
+});
+
+describe('what the reading page is told', () => {
+  const at = async (b: Book, by: Stuff, ask?: ReadAsk): Promise<Record<string, unknown>> => {
+    const r = await b.readFor(by, ask);
+    if (!r.ok || r.facts.kind !== 'page') throw new Error('no page');
+    return r.facts.page as unknown as Record<string, unknown>;
+  };
+
+  it('the day it was printed, the line asked for, and which ways lead on', async () => {
+    editions[SCRIPTURE]!.frozenAtS = 86_400;
+    const [b, ann] = [await copyOf(SCRIPTURE), person()];
+    expect(await at(b, ann)).toMatchObject({
+      heading: ['The Judges', 'chapter 1'], copy: { printedAtS: 86_400 }, line: null,
+      offers: { back: false, next: true, contents: true, find: false },
+    });
+    expect(await at(b, ann, { place: 'kings 3:3' })).toMatchObject({ line: '3', offers: { back: true, next: false } });
+    // A torn page still says which part of the book it was.
+    b.leaves = { 6: { torn: true } };
+    expect(await at(b, ann)).toMatchObject({ heading: ['The Kings', 'chapter 3'], body: { kind: 'torn' } });
+  });
+
+  it('closed: neither a part nor a list of them', async () => {
+    const b = await copyOf(COUNT);
+    expect(await at(b, person(), { place: '1:2' })).toMatchObject({ heading: [], line: null, offers: { contents: false, find: false, next: true } });
+  });
+
+  it('a notebook in two hands: each apart, as the reader knows them', async () => {
+    const [n, ann] = [makeStuff(() => new Book()), person()];
+    n.setShortDescription('notebook');
+    n.leaves = { 1: { passages: [{ text: 'noon', hand: ann.getIdentityPath()! }, { text: 'one', hand: ann.getIdentityPath()! }, { text: 'no', hand: '/x' }] } };
+    expect(await at(n, ann)).toMatchObject({
+      copy: 'handwritten', offers: { back: false, next: true, contents: false, find: false },
+      body: { kind: 'hands', hands: [{ whose: 'your hand', passages: ['noon', 'one'] }, { whose: 'a hand you do not know', passages: ['no'] }] },
+    });
   });
 });
 
@@ -298,7 +335,10 @@ describe('⭐ a language the reader does not know', () => {
       facts: {
         kind: 'page', device: null, taught: null,
         stands: expect.any(TextStanding),
-        page: { title: 'The Count', label: '', page: 1, pages: 2, body: { kind: 'closed', language: 'the hold tongue' } },
+        page: {
+          title: 'The Count', label: '', heading: [], page: 1, pages: 2, line: null, copy: { printedAtS: 0 },
+          offers: { back: false, next: true, contents: false, find: false }, body: { kind: 'closed', language: 'the hold tongue' },
+        },
       },
     });
     for (const ask of [{ turn: 'next' }, { turn: 'back' }, { place: 'page 2' }, { place: '1' }, { place: 'dor 9' }, { contents: true }] as const) {

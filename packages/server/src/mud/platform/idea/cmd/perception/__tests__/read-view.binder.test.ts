@@ -56,6 +56,9 @@ describe('⭐ read: one written thing, then a place the text reads', () => {
     ['read jeruel kings --find wyvern hide', { target: 'jeruel', place: 'kings', words: 'wyvern hide' }],
     ['read jeruel --phone', { target: 'jeruel', phone: true }],
     ['read jeruel kings 14 --phone', { target: 'jeruel', place: 'kings 14', phone: true }],
+    // As the reading page's search field sends it: the words are the reader's own.
+    ["read jeruel --phone --find can't", { target: 'jeruel', words: "can't", phone: true }],
+    ["read jeruel --phone --find don't \"say", { target: 'jeruel', words: "don't say", phone: true }],
     ['read count --in trade', { target: 'count', language: 'trade' }],
     ['read count 3 --in trade --phone', { target: 'count', place: '3', language: 'trade', phone: true }],
     // An option before the words binds the same model.

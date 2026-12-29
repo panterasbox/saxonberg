@@ -7,6 +7,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { CardState } from "../../../store/cardFeedSlice";
 import { useStore } from "../../../store/index";
 import { PhoneShell } from "../PhoneShell";
 import { lineActions } from "../LinePressMenu";
@@ -115,6 +116,24 @@ describe("PhoneShell", () => {
     });
     expect(screen.getByTestId("card-sheet")).toBeTruthy();
     expect(screen.getByTestId("terminal-strip")).toBeTruthy();
+  });
+
+  it("⭐ a book opens as a sheet when it is read, and again when it is asked for after *done*", () => {
+    const book = (next: string): CardState => ({
+      instanceId: "b1", cardId: "book", key: "book", live: false, pinned: false, openedAt: 1, records: [],
+      payload: { kind: "textPage", page: {
+        title: "Low Water", heading: ["chapter 12"], page: 34, pages: 96, body: { kind: "blank", line: "Low Water is blank." }, footer: "always current",
+        commands: { again: "read low --phone", page: null, back: null, next, contents: null, find: null },
+      } },
+    });
+    render(<PhoneShell {...base} storedMode="explore" />);
+    expect(screen.queryByTestId("card-sheet")).toBeNull();
+    act(() => useStore.setState({ cards: { b1: book("read low --next --phone") } }));
+    expect(screen.getByTestId("card-sheet").querySelector('[data-testid="reading-page"]')).toBeTruthy();
+    fireEvent.click(screen.getByText("done"));
+    expect(screen.queryByTestId("card-sheet")).toBeNull();
+    act(() => useStore.setState({ cards: { b1: book("read low --next --phone ") } }));
+    expect(screen.getByTestId("card-sheet")).toBeTruthy();
   });
 
   it("⭐ chat's feed is the conversation: the room card is not inline there, but is in explore", () => {

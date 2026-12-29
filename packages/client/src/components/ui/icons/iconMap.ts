@@ -110,6 +110,7 @@ import {
   Users,
   Swords,
   BookOpen,
+  Search,
   Puzzle,
   FileCode,
   Tag,
@@ -213,6 +214,9 @@ export const ICONS = {
   "ui.closed": ChevronRight,
   // ── verbs (the which card) ─────────────────────────────────────
   "verb.help": BookOpen,
+  // ── the reading page (religion W4) ─────────────────────────────
+  "book.contents": List,
+  "book.find": Search,
   "verb.mixin": Puzzle,
   "verb.view": FileCode,
   "verb.category": Tag,

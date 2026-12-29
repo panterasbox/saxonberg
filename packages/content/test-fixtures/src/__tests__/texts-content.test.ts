@@ -74,6 +74,29 @@ describe('a text of every shape', () => {
   });
 });
 
+describe('⭐ what the reading page is given to open', () => {
+  // A row's command is its ids with spaces between, and a search's is what it cites.
+  it.each(['low-water', 'terminus-directory', 'drowned-daybook'])('%s: every part in the contents opens', (name) => {
+    const l = laid(name);
+    for (const c of l.contents()) {
+      expect(l.placeNamed(c.at.replace(/[/-]/g, ' ')), c.label).toMatchObject({ ok: true, turn: c.turn, at: c.at });
+    }
+  });
+
+  it('every place a search lists opens at the line it cites', () => {
+    for (const [name, words] of [['low-water', 'river'], ['count-in-trade', 'lamp']] as const) {
+      const l = laid(name);
+      const { places } = l.placesOf(words);
+      expect(places.length).toBeGreaterThan(3);
+      for (const { cite } of places) {
+        const found = l.placeNamed(cite);
+        expect(found, cite).toMatchObject({ ok: true });
+        if (found.ok) expect(l.turns[found.turn]!.lines!.some((x) => (x.text ?? '').toLowerCase().includes(words)), cite).toBe(true);
+      }
+    }
+  });
+});
+
 describe('⭐ the shipped Constitution, presented', () => {
   const file = join(PACKS, 'compact-law', 'content', 'law', 'constitution.yaml');
   it.runIf(existsSync(file))('every provision opens by its own number, and no word is copied into the head', () => {

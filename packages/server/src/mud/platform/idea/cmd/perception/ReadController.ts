@@ -27,6 +27,10 @@
  * hands on what was typed and words the answer; it knows no chapter from a
  * verse.
  *
+ * ⭐ A page is said twice: as lines in the transcript, for whoever plays by
+ * typing, and as the `book` card ({@link ReadController.pageFrame}), which
+ * carries the commands its buttons send.
+ *
  * ⭐ **What is in reach is read before what is on your phone** (the rule
  * `read`'s view states). With nothing here that answers to the name, or
  * `--phone`, it is the copy on the reader's own line ({@link BooksApp}), and it
@@ -39,8 +43,8 @@
  */
 
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
-import type { CommandContext, CommandModel } from '../../../../api/command';
-import type { MqlOneResult } from '../../../../api/mql';
+import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
+import { MqlApi, type MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { GrammarApi } from '../../../../api/grammar';
@@ -53,7 +57,11 @@ import type { AetherHosted } from '../../../../lib/augmentation/AetherHosted';
 import type { ReadAsk, ReadDone, Reading, ReadRefusal, Readable } from '../../../../lib/description/Readable';
 import BooksApp from '../../BooksApp';
 import TextCatalogue from '../../catalogue/TextCatalogue';
-import type { TextContentsEntry, TextPage } from '../../../../lib/document/Text';
+import type { TextContentsEntry, TextCopy, TextPage } from '../../../../lib/document/Text';
+import type { TextPageBody, TextPageFrame } from '@saxonberg/types';
+import { CardApi } from '../../../../api/card';
+import { Quantity } from '../../../../lib/quantity';
+import { DefaultCalendar } from '../../../../lib/time/DefaultCalendar';
 
 const TOPIC = 'sense.survey';
 
@@ -167,6 +175,10 @@ export default class ReadController extends CommandController<ReadModel> {
     if (target !== null) ExecutionContextApi.notePresence('text', target.getTemplatePath() ?? '');
 
     const facts = read.facts;
+    if (facts.kind === 'page' || facts.kind === 'contents' || facts.kind === 'places') {
+      const page = await this.pageFrame(facts, this.typedFor(giver, model, target, facts.kind), target);
+      CardApi.open(context, 'book', { key: 'book', title: page.title, payload: { kind: 'textPage', page } });
+    }
     const it = target === null ? null : Mml.thing(target);
     const say = (line: Mml): void => {
       MessageApi.scene(giver).topic(TOPIC).toSelf(line).send();
@@ -291,9 +303,7 @@ export default class ReadController extends CommandController<ReadModel> {
     const { body } = page;
     const total = page.pages.toLocaleString('en-US');
     const number = page.page?.toLocaleString('en-US') ?? null;
-    if (body.kind === 'torn') {
-      return Mml.text(`Page ${number} of ${total} has been torn out; a stub of it is left at the spine.`);
-    }
+    if (body.kind === 'torn') return Mml.text(this.tornLine(page));
     const about = body.kind === 'described' || body.kind === 'missing';
     const heading = [about && page.label !== '' ? '' : page.title, page.label, number === null ? '' : `page ${number} of ${total}`];
     const lines: Mml[] = [Mml.text(heading.filter((h) => h !== '').join(' · '))];
@@ -308,7 +318,7 @@ export default class ReadController extends CommandController<ReadModel> {
         lines.push(Mml.em(body.note));
         break;
       case 'hands':
-        lines.push(Mml.text(body.text));
+        lines.push(Mml.text(body.hands.map((h) => `(in ${h.whose}) ${h.passages.join(' / ')}`).join(' / ')));
         break;
       case 'blank':
         lines.push(Mml.compose`${it.capitalized()} is blank.`);
@@ -331,6 +341,155 @@ export default class ReadController extends CommandController<ReadModel> {
     const title = entry.title === null || entry.label.endsWith(entry.title) ? '' : entry.title;
     const line = [entry.label, title, where].filter((w) => w !== '').join(' · ');
     return entry.state === 'described' ? Mml.em(line) : Mml.text(line);
+  }
+
+  private tornLine({ page, pages }: TextPage): string {
+    return `Page ${page?.toLocaleString('en-US')} of ${pages.toLocaleString('en-US')} has been torn out; a stub of it is left at the spine.`;
+  }
+
+  // ---------- the page, on the card ----------
+
+  /**
+   * What a reader types to have this copy open: the words they named it by,
+   * which found it, and what goes at the end of the line to have the same copy
+   * again. ⭐ One that was clicked, or is a seed (`$focus`), is called by its own
+   * word, so the buttons show a line somebody could type — unless that word finds
+   * anything else in reach, when it is named exactly.
+   */
+  private typedFor(giver: CommandContext['commandGiver'], model: ReadModel, target: Stuff | null, kind: 'page' | 'contents' | 'places'): { open: string; tail: string } {
+    const raw = model.target?.raw?.trim() ?? '';
+    const word = target === null || /^[\p{L}\p{N}]/u.test(raw) ? raw : this.ownWord(giver, target);
+    const translated = kind === 'page' && model.language !== undefined ? ` --in ${model.language}` : '';
+    return { open: `read ${/\s/.test(word) ? `"${word}"` : word}`, tail: `${target === null ? ' --phone' : ''}${translated}` };
+  }
+
+  /** A thing by its own word when that finds it and nothing else in reach, else by its id. */
+  private ownWord(giver: CommandContext['commandGiver'], target: Stuff): string {
+    const word = MixinApi.isPerceptible(target) ? target.getPrimaryKeyword() : undefined;
+    if (word !== undefined) {
+      const { stuff } = MqlApi.resolveMany(word, { commandGiver: giver, scope: '~reachable' });
+      if (stuff.length === 1 && stuff[0]!.stuffId === target.stuffId) return word;
+    }
+    return `#${target.stuffId}`;
+  }
+
+  /**
+   * The reading page. ⛔ It is made of what the copy answered and nothing else:
+   * where the page stands in the text (`stands`) is never in it, since a
+   * part's id can be a word the reader may not read.
+   */
+  private async pageFrame(
+    facts: Extract<Reading, { kind: 'page' | 'contents' | 'places' }>,
+    { open, tail }: { open: string; tail: string },
+    target: Stuff | null,
+  ): Promise<TextPageFrame> {
+    const at = (place: string): string => `${open} ${place}${tail}`;
+    const page = `${open}${tail}`;
+    const contents = at('--contents');
+    const find = `${page} --find `;
+    switch (facts.kind) {
+      case 'page': {
+        const { offers, copy } = facts.page;
+        const translated = tail.includes(' --in ');
+        return {
+          title: facts.page.title,
+          heading: [...facts.page.heading],
+          page: facts.page.page,
+          pages: facts.page.pages,
+          body: await this.pageBody(facts.page, target),
+          footer: this.footer(copy),
+          commands: {
+            again: page,
+            page: null,
+            back: offers.back ? at('--back') : null,
+            next: offers.next ? at('--next') : null,
+            // What is in it, and a search, are of the copy itself, never of a translation opened from it.
+            contents: offers.contents && !translated ? contents : null,
+            find: offers.find && !translated ? find : null,
+          },
+        };
+      }
+      case 'contents':
+        return {
+          title: facts.title,
+          heading: [],
+          page: null,
+          pages: facts.pages,
+          body: {
+            kind: 'contents',
+            entries: facts.entries.map((e) => ({
+              name: e.name,
+              label: e.label,
+              title: e.title === null || e.name === e.title ? null : e.title,
+              number: /^\d+$/.test(e.id) ? e.id : null,
+              depth: e.depth,
+              state: e.state,
+              page: e.state === 'missing' ? null : e.page,
+              here: e.at === facts.here,
+              open: at(e.at.replace(/[/-]/g, ' ')),
+            })),
+          },
+          footer: this.footer(facts.copy),
+          commands: { again: contents, page, back: null, next: null, contents, find: facts.copy === 'live' ? find : null },
+        };
+      case 'places': {
+        const { words, title, found } = facts;
+        const [line, ...rest] = await Promise.all(this.placeRows(facts).map((row) => this.worded(row)));
+        return {
+          title: GrammarApi.cap(title),
+          heading: [],
+          page: null,
+          pages: facts.pages,
+          body: {
+            kind: 'places',
+            line: line!,
+            places: found.places.map(({ cite, excerpt }) => ({ cite: GrammarApi.cap(cite), excerpt, open: at(cite) })),
+            more: rest[found.places.length] ?? '',
+          },
+          footer: this.footer('live'),
+          commands: { again: `${find}${words}`, page, back: null, next: null, contents: facts.contents ? contents : null, find },
+        };
+      }
+    }
+  }
+
+  private async pageBody(page: TextPage, target: Stuff | null): Promise<TextPageBody> {
+    const { body } = page;
+    switch (body.kind) {
+      case 'lines':
+        return {
+          kind: 'lines',
+          lines: body.lines.flatMap(({ id, text }) => (text === null ? [] : [{ id, text }])),
+          numbered: body.numbered,
+          marked: page.line,
+        };
+      case 'described':
+        return { kind: 'described', text: body.text };
+      case 'missing':
+        return { kind: 'missing', note: body.note };
+      case 'hands':
+        return { kind: 'hands', hands: body.hands.map(({ whose, passages }) => ({ whose, passages: [...passages] })) };
+      case 'blank':
+        return { kind: 'blank', line: `${GrammarApi.cap(target === null ? page.title : target.getPresentation())} is blank.` };
+      case 'torn':
+        return { kind: 'torn', line: this.tornLine(page) };
+      case 'closed':
+        return { kind: 'closed', line: await this.worded({ reason: 'language-closed', facts: { language: body.language } }) };
+    }
+  }
+
+  /** How old the copy is: the day it was printed, or that it never is. */
+  private footer(copy: TextCopy): string {
+    if (copy === 'live') return 'always current';
+    if (copy === 'handwritten') return '';
+    return `printed ${DefaultCalendar.singleton().formatDate(Quantity.of(copy.printedAtS, 's'), '{day} {month}')}`;
+  }
+
+  /** A reason's row, as plain words. */
+  private async worded({ reason, facts }: ReasonLine): Promise<string> {
+    const said = await CommandApi.wordReason(reason, facts);
+    if (said === null) throw new Error(`ReadController: the row '${reason}' did not word`);
+    return Mml.stripTags(said.line.toString());
   }
 
   private joined(lines: readonly Mml[]): Mml {

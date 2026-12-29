@@ -186,6 +186,13 @@ export function readingCommand(payload: CardPayload | undefined): string | null 
   return null;
 }
 
+/** What a card's refresh sends: what it SHOWS, asked again, never a bare key. */
+export function againCommand(card: Pick<CardState, "payload" | "key">): string {
+  // A book's pages are not history: its own ‹ back turns them.
+  if (card.payload?.kind === "textPage") return card.payload.page.commands.again;
+  return readingCommand(card.payload) ?? card.key;
+}
+
 /**
  * How many closed husks the feed keeps.
  *

@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { CmsReadResult, CmsSearchResult, CmsTreeListing } from "@saxonberg/types";
+import type { CmsReadResult, CmsSearchResult, CmsStatResult, CmsTreeListing } from "@saxonberg/types";
 import { useStore } from "../../../store/index";
 import { CmsExplorer } from "../CmsExplorer";
 import { CmsEditor } from "../CmsEditor";
@@ -23,6 +23,7 @@ const searchMock = vi.fn<(q: string) => Promise<CmsSearchResult>>();
 const listTreeMock = vi.fn<(b: string, p: string) => Promise<CmsTreeListing>>();
 const readMock = vi.fn<(b: string, p: string) => Promise<CmsReadResult>>();
 const writeMock = vi.fn();
+const statMock = vi.fn<(b: string, p: string) => Promise<CmsStatResult>>();
 vi.mock("../cmsClient", async (orig) => {
   const actual = await orig<typeof import("../cmsClient")>();
   return {
@@ -32,6 +33,7 @@ vi.mock("../cmsClient", async (orig) => {
       search: (q: string) => searchMock(q),
       listTree: (b: string, p: string) => listTreeMock(b, p),
       read: (b: string, p: string) => readMock(b, p),
+      stat: (b: string, p: string) => statMock(b, p),
       write: (...a: unknown[]) => writeMock(...a),
     },
   };
@@ -49,8 +51,76 @@ beforeEach(() => {
   listTreeMock.mockReset();
   readMock.mockReset();
   writeMock.mockReset();
+  statMock.mockReset();
 });
 afterEach(() => vi.restoreAllMocks());
+
+describe("⭐ a new text (religion W4)", () => {
+  const HOME = "/home/p-ana";
+  /** The document tree as a person with an empty home finds it; what is saved joins it. */
+  function tree(saved: string[]): void {
+    listTreeMock.mockImplementation(async (backend, path) => {
+      const under = path === "/" ? "/" : `${path}/`;
+      const paths = [HOME, "/studio/notes", ...saved].filter((p) => p.startsWith(under));
+      const names = [...new Set(paths.map((p) => p.slice(under.length).split("/")[0]!))];
+      return {
+        backend: backend as "document", path, writable: path.startsWith(HOME),
+        entries: names.map((name) => ({ backend: backend as "document", path: `${under}${name}`, name, kind: saved.includes(`${under}${name}`) ? "leaf" : "folder" })),
+      };
+    });
+  }
+  const open = async (path: string): Promise<void> => {
+    fireEvent.click(await screen.findByTestId(`cms-node-document:${path}`));
+    await act(async () => undefined);
+  };
+
+  it("in a folder they may save in, and no other: a name opens its head, and saving it files it with the texts", async () => {
+    const saved: string[] = [];
+    tree(saved);
+    statMock.mockResolvedValue({ backend: "document", path: "", exists: false, version: "new" });
+    writeMock.mockImplementation(async (_b: string, path: string) => {
+      saved.push(path);
+      return { backend: "document", path, version: "v2", reloaded: false };
+    });
+    render(<><CmsExplorer /><CmsEditor /></>);
+    await open("/");
+    for (const path of ["/home", "/studio"]) {
+      await open(path);
+      expect(screen.queryByText("New text")).toBeNull();
+    }
+    await open(HOME);
+    fireEvent.click(screen.getByText("New text"));
+    const field = screen.getByLabelText("What is it called?");
+    fireEvent.change(field, { target: { value: "Hester’s Café, in Winter" } });
+    fireEvent.submit(field);
+    const path = `${HOME}/texts/hesters-cafe-in-winter`;
+    await waitFor(() => expect(screen.getByTestId("cms-editor-path").textContent).toBe(`documents:${path}`));
+    expect(JSON.parse(screen.getByTestId("monaco-stub").textContent!)).toEqual({ title: "Hester’s Café, in Winter", lines: ["Write the first line here."] });
+    // Nobody has it until it is saved.
+    expect(writeMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Save"));
+    await waitFor(() => expect(screen.getByTestId(`cms-node-document:${path}`)).toBeTruthy());
+    expect(screen.getByText("saved")).toBeTruthy();
+    expect(writeMock.mock.calls[0]!.slice(0, 2)).toEqual(["document", path]);
+    expect(writeMock.mock.calls[0]![3]).toBe("new");
+    // In the texts folder itself it is filed there, and inside a text there is none to start.
+    expect(screen.getByTestId(`cms-new-text-${HOME}/texts`)).toBeTruthy();
+  });
+
+  it("a name already taken is refused, and the field stays", async () => {
+    tree([]);
+    statMock.mockResolvedValue({ backend: "document", path: "", exists: true, kind: "leaf", version: "v1" });
+    render(<><CmsExplorer /><CmsEditor /></>);
+    for (const path of ["/", "/home", HOME]) await open(path);
+    fireEvent.click(screen.getByText("New text"));
+    fireEvent.change(screen.getByLabelText("What is it called?"), { target: { value: "Notes" } });
+    fireEvent.submit(screen.getByLabelText("What is it called?"));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(`There is already something at ${HOME}/texts/notes.`));
+    expect(screen.getByLabelText("What is it called?")).toBeTruthy();
+    fireEvent.keyDown(screen.getByLabelText("What is it called?"), { key: "Escape" });
+    expect(screen.getByText("New text")).toBeTruthy();
+  });
+});
 
 describe("the search box", () => {
   it("carries the placeholder, groups results by tree and prints an empty tree as (none)", async () => {
