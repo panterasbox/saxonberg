@@ -1327,6 +1327,9 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D226 — what a wage did is said by the employment Api (settles `mixin-clusters` on `Employed`, D206).** `wageLine` read nothing of the worker. Not settled, each tried again: `SizeChart`, `BodyPlan`, `AlarmClock` (properties of one row that share nothing by nature; joining them would be for the gate) and `Footing` 5, `Attired` 2 (real branches: livestock have feet and no senses, and only some bodies hold things; the honest move is four hooks on `Creature` answered by `Actor` and `Carrying`, which is sweep-5's work and not a leftover).
 - **D227 — who owns what movable is read again after the wipe (D211's leftover).** The same shape as the titles, the same place, before the titles are granted. The index is read from the rows first and emptied after, as D213 did for the extents.
 
+  Run on these (2026-12-29): `platform-smoke` 10/10 on a fresh database; `test:near` 16,292 green and one red, a stand-in D205 had left
+  behind, fixed and green alone (26 of 26); every gate that reads what moved, by name: green but the three in the table.
+
   **With the owner, after D217–D227 — every line or number that would have to go up:**
 
   | gate · file | now | needed | the reason |
