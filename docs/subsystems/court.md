@@ -233,6 +233,11 @@ The case itself remembers nobody.
 | the moderator who filed (their account, found by the character) | a plea, a contest, a verdict, a lapse | — |
 | the jury pool | — | each contested case but their own, until it is decided (`court-notice-jury`) |
 
+⭐ **Every verdict is also on the court's own feed** (`verdictsFeed` on its document,
+`/compact/court/verdicts`), in the words the overlay's ticker says: the accused by
+handle once contested, *a player* otherwise, and never who decided it
+([chat.md § Feeds](./chat.md)). What awaits decision goes to no feed (Court Act 5.2).
+
 Both waiting lines are also said once, live, to whoever is signed in when the
 case is filed or contested. A guest has no account to keep news, so an outcome is
 said to the body that is there. An account held at the door is told by
@@ -307,7 +312,6 @@ closed. The panel shows at most three rows (D25).
 | a second matter, the fiction's courts, filing at a courthouse | `Case.matter`, `Case.court`; `CourtLogic`'s calls into `ModerationApi` are the `Matter` protocol's future cut | courts-slate |
 | appeal from a verdict | a `decided` case is terminal | courts-slate § appeal |
 | a binding jury | `verdict.advice` beside the verdict | moderation-slate § 14a |
-| one *owed to this person* read | three calls in `Avatar.enter` | api-normalization-slate § 8.7 |
 | a timer for lapses | D6 | not slated |
 | a verdict on Twitch | a `--twitch` hold timed the chatter out for the hold's length; a verdict does not touch Twitch | named, not built |
 

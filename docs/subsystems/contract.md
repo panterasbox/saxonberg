@@ -521,6 +521,5 @@ up on intent: the engine checks the thing is clean now. See [cleanliness.md](./c
   `ContractApi.owedNotices` deleted: a lapse is a message, filed when it
   happens.
 - **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — a
-  claim's expiry lapses instead of breaching (`lapsed`, `lapsesOwed`, the
-  owed notice at sign-in); `contract.breachRegardPenalty` and the issuer's
+  claim's expiry lapses instead of breaching (`lapsed`); `contract.breachRegardPenalty` and the issuer's
   regard nudge were already gone (the breach is a trope's reading).

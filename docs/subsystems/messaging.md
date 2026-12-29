@@ -814,9 +814,8 @@ single `Stuff` or a `readonly Stuff[]` — multi-target stamps
 `payload.recipients: StuffRef[]` + (when chat-backed) the cohort's
 `meta.channelId`, and the per-target frame includes a
 `"(also to: …)"` cohort hint so each recipient sees who else was
-addressed. Cohort tracking lives on AetherMixin itself as runtime-
-only state: `getLastInboundCohort()` / `getLastOutboundCohort()`
-power the `reply` and `dm .` pronoun verbs.
+addressed. The last cohort heard from is the person's, runtime-only, and
+`CommsMixin.whoToAnswer` reads it for `reply` ([comms.md](./comms.md)).
 
 Avatar composes `AetherMixin` because players have implants per the
 char-gen / augmentation slates' diegetic story. NPCs opt in
@@ -1032,7 +1031,7 @@ frame of its own and never comes here.
 
 ```typescript
 class MudlogApi {
-  // Body-only — topic shell.diagnostic.<level>
+  // Body-only
   static trace(body: Mml, opts?: MudlogOptions): void;
   static debug(body: Mml, opts?: MudlogOptions): void;
   static info (body: Mml, opts?: MudlogOptions): void;
@@ -1040,7 +1039,7 @@ class MudlogApi {
   static error(body: Mml, opts?: MudlogOptions): void;
   static fatal(body: Mml, opts?: MudlogOptions): void;
 
-  // Categorized — topic shell.diagnostic.<category>.<level>
+  // Categorized — the category rides the frame's tags
   static trace(category: string, body: Mml, opts?: MudlogOptions): void;
   // …debug/info/warn/error/fatal same shape
 
@@ -1051,8 +1050,9 @@ class MudlogApi {
 }
 
 interface MudlogOptions {
-  to?: SensorStuff | SensorStuff[];   // explicit recipient(s)
+  to?: SensorStuff | SensorStuff[];   // from two modules only, below
   payload?: unknown;
+  told?: boolean;   // said another way already: kept in the log, not printed
 }
 ```
 
@@ -1091,22 +1091,20 @@ if (MudlogApi.isEnabled('combat', 'debug')) {
   MudlogApi.debug('combat',
     Mml.compose`${Mml.actor(attacker)} swing detail: ${expensive.computation()}`);
 }
-
-MudlogApi.info('admin',
-  Mml.compose`${Mml.actor(player)} just hit level 50`,
-  { to: [admin1, admin2] });
 ```
 
-The standard level constants are exported as `MUDLOG_LEVELS` for
-diagnostic UIs that want to render every level.
+The levels, quietest first, are `LOG_LEVELS` (`lib/shell/Log.ts`).
+⭐ A log is its holder's alone: it is read by their own act, written by
+`MudlogLogic`, and carried between their bodies (a circle in and out, a death
+and back) by its fork slice, which nobody else may ask for.
 
-### Input echo at `shell.diagnostic.*`
+### Input echo at `shell.diagnostic`
 
 `CommandGiverMixin.executeCommand` fires an **input-echo** MessageFrame
 at the *start* of every dispatch — before parsing, matching, or
-controller execution. The frame carries topic
-`shell.diagnostic.info` when the parser succeeded or
-`shell.diagnostic.warn` when it failed; payload is:
+controller execution. The frame carries topic `shell.diagnostic`, tagged
+`level:info` when the parser succeeded or `level:warn` when it failed;
+payload is:
 
 ```typescript
 {

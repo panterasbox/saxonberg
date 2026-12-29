@@ -456,7 +456,8 @@ level on the client.
   alone, so the card is born `private` and is a husk on the air.
 - **A row's click sends what it is about**, by the entry's `opens` (a command
   line, and the channel or post it is when it is one): a channel opens in Chat
-  mode and a post in Post mode, anything else runs its command. Several commands
+  mode and a post in Post mode, anything else runs its command. A message on the
+  phone's list has none: reading it by its number says the whole of it. Several commands
   from one click travel as lines of one string through the one click path
   (`noticeOpener.ts`), so the status bar and the phone's sheet name them all.
 - **The bell's card is put in front of whoever rang** (`store.sheetAsked`): over

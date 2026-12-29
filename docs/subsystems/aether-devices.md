@@ -75,7 +75,7 @@ A circle body gets no tuner: the holodeck forces no decision on its user.
 
 An app is an `App` (`platform/idea/App.ts`) — an incorporeal `Idea` bound
 to its host for life. Rows live under `/platform/idea/app/`: `messages`,
-`forums`, `wallet`, `calendar`, `rodney`. An app's **key** is its row's
+`forums`, `wallet`, `calendar`, `clock`, `rodney`. An app's **key** is its row's
 last segment.
 
 - `installApp(path)` is the **one** way software gets onto a host: clone the
@@ -188,12 +188,34 @@ anybody. The words are the app **row's**, read at the act: its
 the app's own root), the command clicking it `runs`, and `when` it is sent if
 no code sends it — `restored`, `reached`, `{ acted: <verb> }`,
 `{ client: <key> }` (`lib/social/AppNotifications.ts`). A pack's app defaults
-to a `line` at most; louder is the person's choice (`notify level`).
+to a `line` at most; louder is the person's choice (`notify level`). An app
+uninstalled and put back has forgotten what was chosen for it.
 
 An entry shown in full as it arrives is filed read, and shown costs one use of
 the battery; one that could not be shown is unread, and *"3 notifications
 waited for you."* when the line can show again. Uninstalling an app clears
 its entries (`SocialApi.clearApp`).
+
+⭐ **A message is filed as it is sent.** `CommsMixin.tell` files one entry for
+each recipient, read when their screen showed it. So a `dm` reaches a **contact**
+who is signed out ([comms.md](./comms.md)), and `messages` always holds the whole
+of what was said to you. A business may message a character
+(`SocialApi.message`: a decided application, a vacated seat, a wage it cannot
+pay, a lapsed run); such an entry has a sender's words and no cohort, so `reply`
+never answers one. A calendar reminder nobody could show you is filed as missed
+and never told late. Asleep with only a screen to read, both lists are refused
+in the shipped `aether-asleep` words.
+
+### The home screen
+
+`HasLineMixin.homeScreen()` is what whatever shows the line looks like from the
+inside: the first working carrier's own name, what the apps said, then every
+installed app as a tile with its unread count, in the order `apps` prints. An
+app's row may name the one command that `opens` it; one that names none offers
+the verbs its class gives its person. With no working carrier it is the refusal
+and its fix, and nothing else. The answer is a plain description
+(`AppScreen` in `@saxonberg/types`), so any screen may draw it; the
+notifications card's Phone tab does ([card-surface.md](./card-surface.md)).
 
 ## The battery and the charger
 
@@ -283,6 +305,8 @@ starting brand (lineage-slate).
 
 ## History
 
+- **The inbox build (2026-12)** — what arrives is no longer held and replayed: the line keeps a list, any app
+  may file on it, and the home screen shows it.
 - **The aether-devices build** (`build/aether-devices`, MR !615, 2026-11-18/19) — waves W1–W10
   as above. Its blocking drive (`packages/wire/tests/aether-devices.dirty.wire.test.ts`, 21 steps)
   took seventeen runs and found thirteen defects no unit test could, among them: authored row

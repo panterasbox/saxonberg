@@ -7,17 +7,23 @@ opens_card: notifications
 controller: /platform/idea/cmd/social/people/inbox/InboxListController
 description: "What you have been told: mentions, replies, followed threads and your own news, newest first, unread marked"
 help: |
-  What you have been told while you were busy, or away: somebody wrote
-  your name in a channel or a post (`@you`), somebody replied to your
-  post, or somebody wrote in a thread on a board you follow. Newest
-  first, numbered, the unread ones marked with a dot. News of your
-  account shows on whichever character you play, and reading it once
-  reads it for all of them.
+  What the game has told you, whether you were busy or away. What waits
+  on you comes first and stays until it is done: applications to decide,
+  a case that needs your answer. Then the news, newest first, numbered,
+  the unread ones marked with a dot: somebody wrote your name in a
+  channel or a post (`@you`) or replied to your post, a thread you follow
+  has a new one, a bill of yours moved, a case of yours did, support you
+  gave became standing. News of your account shows on whichever character
+  you play, and reading it once reads it for all of them.
 
-  A mention or a reply also reaches you at once if you are online — a
-  line and a toast. A followed thread only waits here, one line per
-  thread however many posts it gains. A mention reaches you even in a
-  channel you have muted; one from somebody you block never does.
+  Most of it also reaches you at once if you are online. `notify` lists
+  how each kind does, and `notify level` changes it. A followed thread is
+  one line here however many posts it gains. A mention reaches you even
+  in a channel you have muted; one from somebody you block never does.
+
+  What your apps told you is on your phone: `notifications`. An app or a
+  feed you forward with `notify forward` is here too, and says where it
+  came from.
 
   `inbox read 2` marks the second entry read; `inbox read all` marks
   every one. Your inbox keeps its last 500 entries, and an entry you

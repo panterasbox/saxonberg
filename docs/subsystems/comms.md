@@ -82,16 +82,17 @@ Before anything goes, the person asks `sendOrHold(commandText)`: is there
 a host that tunes them right now (`aetherHostNow` — tuned by nature, or the
 first augment they bear that nothing stops), and does it run **Messages**
 (`/platform/idea/app/messages`)? If not, the typed line is held and the
-refusal names the fix; it re-runs when it can. A frame arriving over the
-aether that cannot be taken now is held the same way. See
-[aether-devices.md § Held, never silent](./aether-devices.md).
+refusal names the fix; it re-runs when it can. What **arrives** is never
+held: every message is on the recipient's phone list from the moment it is
+sent. See [aether-devices.md § Held, never silent](./aether-devices.md) and
+§ The phone's list there.
 
 ## The verb surface
 
-Six verbs ship across the two transports. Three acoustic (gated by
+Seven verbs ship across the two transports. Three acoustic (gated by
 `VocalMixin`), one aether directed-message (asked of the person's
 `sendOrHold`), plus the two aether pronoun/broadcast verbs that ride
-alongside.
+alongside, and `messages`, which reads back what arrived.
 
 | Verb | YAML | Controller | Transport | Mixin method |
 |---|---|---|---|---|
@@ -100,14 +101,14 @@ alongside.
 | `shout` | `cmd/shout.yaml` | `ShoutController` | acoustic | `VocalMixin.shout` |
 | `dm` | `cmd/dm.yaml` | `DmController` | aether | `CommsMixin.tell` (the person's) |
 | `reply` | `cmd/reply.yaml` | `ReplyController` | aether | cohort replay of `CommsMixin.tell` |
-| `broadcast` | `cmd/broadcast.yaml` | `BroadcastController` | aether | composes its own Scene |
+| `broadcast` | `cmd/broadcast.yaml` | `BroadcastController` | aether | `CommsMixin.announce` (kept for whoever could not be shown it) |
+| `messages` | `cmd/messages.yaml` | `MessagesList`/`ReadController` | — | `HasLineMixin.notifications(app)` ([aether-devices.md](./aether-devices.md)) |
 
 The acoustic verbs are contributed via
 `VocalMixin.commandContributions.self`
 (`['say.yaml', 'whisper.yaml', 'shout.yaml']`); the aether verbs via
-`CommsMixin.commandContributions.self`
-(`['dm.yaml', 'reply.yaml', 'broadcast.yaml', 'chat.yaml']`) — the
-person's own `self` bucket, since comms lives on the person. The
+the Messages app (`MessagesApp.commandContributions.self`), which is on every
+line. The
 `chat.yaml` contribution is the channel surface — its substrate lives in
 [chat](./chat.md), not here.
 
@@ -155,32 +156,30 @@ haunted room — addresses its own contents). See
 ### Implant — dm
 
 `dm` is the directed-message verb (its `tell` alias was deleted by controllers-are-io's one view, one word). `dm.yaml` takes a
-`type: objects` target with `cardinality: { min: 1, max: 10 }` at
-`scope: online`, plus a greedy `message`. `DmController` asks the
-person's `sendOrHold` (held + a refusal naming the fix, or go) and
-delegates to `CommsMixin.tell`, which stamps `meta.modality:
+`type: objects` target, at most ten, scoped to who is here and the giver's
+contacts, plus a greedy `message`. `DmController` asks the person who the words
+mean (`addressees`, § Moderation) and whether it can go now (`sendOrHold`: held
++ a refusal naming the fix, or go), and hands both to `CommsMixin.message`,
+whose `tell` stamps `meta.modality:
 'verbal-esp'` and fires `speech.comms` *from the person*.
 
 Three cardinality cases inside the controller (`comms` = the person):
 
-1. **Single target** → `comms.tell(target, message)` — the classic
+1. **One** → the classic
    1:1 rendering ("X → Y: msg" to self, "X → you: msg" to target).
-2. **2–10 targets** → opens an **ad-hoc Channel** via
-   `ChatApi.openAdHoc` so subsequent `chat <handle> ...` posts route
-   to the same cohort, then `comms.tell(targets, message, {
-   channelId })`. The ad-hoc channel half is documented in
-   [chat.md § Three channel kinds](./chat.md).
+2. **Up to ten** → everybody who is **here** also shares an **ad-hoc
+   channel**, so subsequent `chat <handle> ...` posts route to the same
+   cohort ([chat.md § Two channel kinds](./chat.md)). Somebody signed out is in
+   no thread: the message waits for them alone.
 3. **> 10 targets** → refused with a `controller-rejected`
    (`recipient-cap-exceeded`) note and a self-frame steering the
    player to `subject make <name>` then `chat on <name>`. Groups that size belong on a real
    channel with membership / subscription / moderation.
 
-DM **cohort state** (`getLastInboundCohort` / `getLastOutboundCohort`)
-lives on the **person** (`CommsMixin`), stamped automatically by `tell` —
-runtime-only, never persisted: with none in memory, `reply` answers the newest
-direct message on the phone's list. On send, `tell` records the recipient's inbound
-cohort on the recipient (`MixinApi.isComms(t)` — a person composes it).
-`reply` reads the cohort for reply-all. The `dm <ad-hoc-handle>
+The **cohort** a `reply` answers lives on the **person** (`CommsMixin`): `tell`
+records it on each recipient (`recordInboundCohort`), runtime-only, and
+`whoToAnswer` reads it; with none in memory, `reply` answers the newest
+direct message on the phone's list. The `dm <ad-hoc-handle>
 ...` post-to-known-channel shape is **not** in v1; posting to an ad-hoc
 cohort goes through `chat <handle> ...`.
 

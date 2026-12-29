@@ -47,8 +47,9 @@ help: |
   not the game's clock.
 
   An entry says nothing when it comes unless you ask: `--remind 30m` tells
-  you half an hour before it, every time it comes round. One you were away
-  for tells you when you are back. `calendar snooze` has the last reminder
+  you half an hour before it, every time it comes round. One that
+  nothing could show you, because you were away or your phone was dead,
+  waits in `notifications` as a reminder you missed. `calendar snooze` has the last reminder
   come again in ten minutes, or in as long as you say (`calendar snooze
   1h`). Only your own calendar reminds you; nothing you follow does.
 

@@ -234,6 +234,8 @@ shell ending in `SecurityApi.decorateApiClass`; the logic is `@internal
   behind `requiresPublisher`. ⚠ It **selects nothing**, which is what
   keeps it from being the banned pick-a-publisher helper: that shape turns
   a refusal into a downgrade.
+- ⭐ `onSignIn()` → `Release[]` — what is on the sign-in screen now, newest
+  first, whoever has seen it; `SocialLogic`'s alone to read.
 - `toRow(release)` → `ReleaseRow` — the pure projection shared by the
   frame fan-out and the session-establish window.
 - `boot()` — a warm/activation seam for call-site symmetry; the board
@@ -244,16 +246,17 @@ shell ending in `SecurityApi.decorateApiClass`; the logic is `@internal
 `/platform/idea/PressBoard`) is a warm cache **over the tree** owning the window
 semantics — `recentWindow()` = pins-first then `date`-desc,
 excluding retracted and expired, the pin block capped at `press.maxPins`
-and the whole window at `press.tickerWindow`. Soft-retracted releases stay
-cached (reachable by id) and drop out of the window. ⭐ Its warm is **two
-bounded reads** by the card — `pinned` eq true, and the newest
-`date` descending, each over-fetching its cap ×4 so filtered rows
-do not shorten the window — never a read of every release. It stays on
+and the whole window at `press.tickerWindow`; and `onSignIn()`, the sign-in
+screen's, whatever their age. Soft-retracted releases stay
+cached (reachable by id) and drop out of the window. ⭐ Its warm is **three
+reads** by the card — `pinned` eq true, `signIn` above zero, and the newest
+`date` descending, the first and last over-fetching their caps ×4 so filtered
+rows do not shorten the window — never a read of every release. It stays on
 the boot list because `PressApi.recent()` is read synchronously at
 session entry.
 
-A release's card declares three keys (its kind declaration, `/platform/kinds/paper/release`): `date`
-(the order, from the `dated` trait), `pinned` (the ticker's pins) and `releaseId` (the load by
+A release's card declares four keys (its kind declaration, `/platform/kinds/paper/release`): `date`
+(the order, from the `dated` trait), `pinned` (the ticker's pins), `signIn` (what is on the sign-in screen) and `releaseId` (the load by
 id) — each derived from the release's data on write
 ([document-store.md](./document-store.md)). The document store's
 `callUp` (an in-game reader naming a release by a word) searches the
@@ -273,7 +276,8 @@ no-arg shape in `press-read.yaml`, ungated, opens the `news` card).
   would turn a refusal ("you hold no publishing position anywhere") into a
   silent downgrade ("...so here is the one you do hold").
 - `--visibility` — narrows only.
-- `--kind` — `changelog | decision | event | notice | repost`.
+- `--kind` — `changelog | decision | event | notice | repost | security`.
+- `--at-sign-in` — § The sign-in screen.
 - `--source` — where a `repost`'s substance came from.
 - `--pin`, `--expires` (the view's `type: duration` — `2h` / `7d` / `1h30m`; a bare number is refused, a duration names its unit).
 - ⛔ No `--on` / `--at` / `--zone` (retired by W8): date an event with
@@ -303,6 +307,30 @@ founder included**, and the shipped gate refused the verb outright.
 The affordance was never the barrier — `AuthorMixin` rides
 `Shell`, so every Avatar already carries the contribution. The
 **validator** was.
+
+## ⭐ The sign-in screen
+
+Two forms of a release reach every player as they arrive
+([social-graph.md § Arriving](./social-graph.md)):
+
+- **`--at-sign-in`** — its headline, shown once per account.
+- **`--kind security`** — an **alert**: on the screen at every sign-in until each
+  person reads it by its number in their inbox. It cannot be turned down.
+
+⭐ **They are the Compact's executive's alone**: a publisher whose row lies under
+`/compact/executive/organization/` (the Office of the Prime Minister, the press
+office, and any other the executive keeps there), refused `press-sign-in-executive`
+or `press-alert-executive` to anybody else. A publisher is one by lying there, so
+another joins as a row. It is asked at the post, at the edit, and again at the read,
+so a release that slipped in by another door shows nobody anything.
+
+A release holds `signInSinceMs`: the real moment it was **put** on the screen,
+`0` when it is not there. One put there by `press edit` is therefore new to
+everybody who came in since it was published. An alert is on the screen while it is
+one; made into another kind it leaves. `press retract` takes either off.
+`PressBoard` keeps those few releases warm (found by the card's `signIn` key), and
+**nothing is written per player** when one goes out. `SocialApi.onSignInChanged`
+tells whoever is playing at once.
 
 ## The publisher's calendar (front-page-sources W8)
 

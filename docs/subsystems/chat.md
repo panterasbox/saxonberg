@@ -22,9 +22,9 @@ wiring.
 
 Chat is distinct from `dm` (a single-cohort directed-speech verb that
 mints one off the cuff frame and does not lay down a channel) and from
-**MudlogApi** (`shell.diagnostic.*` — the game narrating to the player, not
-agents conversing with one another). Game-event feeds belong on
-`MudlogApi`; chat is for messages between actors.
+**MudlogApi** (`shell.diagnostic`, a person's own log of what the machinery told
+them). A stream of public events is a channel too, one only its holder posts on
+(§ Feeds).
 
 ## Two channel kinds (the floor build, 2026-12)
 
@@ -91,6 +91,32 @@ somebody could already hold.
 
 Full argument: [presentation.md](./presentation.md).
 
+### ⭐⭐ Feeds — a channel only its holder posts on
+
+`chat posting <channel> open|holder`, its holder's (the pen at the subject's
+path), stored beside `anonymity` as `surfaces['open-chat'].posting`. A channel set
+to `holder` is **read-only** (`Subject.isReadOnly()`): `SubjectApi.mayPost` refuses
+anybody else with `chat-read-only`, for a post and for an edit alike. It is asked
+of the **surface**, so a board on the same subject stays open. `chat list` and the
+client's channel list mark one *read-only*, and only its holder has a composer.
+
+- **Who hears it before they choose** is a fact of its own, `follow: everyone |
+  joined`, authored on a feed's row and written by nothing else. The two shipped
+  feeds are heard by joining; ⭐ a channel its holder turns read-only keeps
+  everybody who heard it.
+- **An institution posts on its own feed**: `ChatApi.announce(by, at, reason,
+  facts)`, the court's and the floor's alone. The court's document names its
+  `verdictsFeed` (`/compact/court/verdicts`) and a body's its `resultsFeed`
+  (`/compact/legislature/floor-results`): a second court or body runs a feed with
+  rows. The feed must lie under the institution's own path and be read-only, asked
+  at each post; one that is not is a diagnostic, never thrown at the act. ⭐ The
+  line is signed with the institution's name; the frame has no speaker **and no
+  command id**, which would tell who gave the verdict.
+- **How a line reaches a follower** is theirs to set (`notify level <feed>`):
+  `quiet` stamps `attention:channel-only`, which the channel's own pane and count
+  read and the terminal does not print. `notify forward <feed> on` files the line
+  in their inbox as well, away or not ([social-graph.md](./social-graph.md)).
+
 
 ## Membership ≠ subscription
 
@@ -105,7 +131,8 @@ Full argument: [presentation.md](./presentation.md).
 The chat-facing `{ tunedIn, muted }` maps onto the subject's `{ followed,
 mutedSurfaces }` (`muted` ⇔ `'open-chat'` in `mutedSurfaces`); a subject
 you may read is followed by default, so a party member hears the party's
-chat without `chat join`.
+chat without `chat join`; a feed whose row says `follow: joined` is not
+(§ Feeds). `level` and `forward` sit on the same stored choice.
 
 ## `ChannelCatalogue` — the chat runtime chokepoint
 
@@ -123,11 +150,16 @@ thin gated facade (`ChatLogic` the HMR-able logic singleton).
 ⭐⭐ **A channel's live members are a record** (the forums audit fix wave):
 `present` (who is in the world, by player id) and `tunedIn` (path →
 members in the world who are tuned in and read it) are kept by the
-events that change them — `PlayerLoggedIn`/`PlayerReconnected` list a
-person on each live channel record they are tuned in to and read,
-`PlayerLoggedOut` strikes them (a dropped line stays: the body stands
-until it signs out), and `setSubscription` (a join, a leave, a mute)
-moves one record. The taps are armed in `onCreate` (the catalogue is
+events that change them — `PlayerLoggedOut` strikes a person from each
+(a dropped line stays: the body stands until it signs out), and
+`setSubscription` (a join, a leave, a mute) moves one record. ⭐ **Signing
+in asks no channel anything** (#399): `PlayerLoggedIn`/`PlayerReconnected`
+write one numbered entry in a list of the last 500 arrivals, and a record
+takes account of those it has not seen when it is next **read** (a post,
+`@here`, `chat who`), asking the read rule of them alone; one further behind
+than the list is built again. So a sign-in costs the same however many
+channels there are. `sharesChannel` first catches the live records up on the
+two people it is asked about. The taps are armed in `onCreate` (the catalogue is
 warmed at boot, before anyone signs in). A record is built once, at its
 channel's first read, from `present`, and DROPPED by two events (the
 /finalize audit, P35): `ReadersChanged` — from the one writer of a readers
@@ -153,6 +185,8 @@ audience-fanout chokepoint for persistent channels. The shape:
 0. Ask the subject first: the speaker must be one of its readers, and a
    closed subject refuses (`subject-is-closed`, with its pointer) — then
    the moderation question at the channel's node (`channel:<path>`).
+   A feed refuses everyone but its holder (§ Feeds). All of it is
+   `SubjectApi.mayPost`, asked of the surface.
 1. Resolve audience via `audienceFor(channel)` — the channel's live
    record (above): the members in the world who are tuned in, the
    subject's read rule asked of each (a public path admits all; a private
@@ -311,6 +345,7 @@ subcommands:
   on:     { args: [{ name: name, type: string, required: true }] }
   history:{ args: [{ name: name, type: string, required: true }] }
   anonymity: { args: [{ name: name }, { name: setting, type: enum }] }
+  posting: { args: [{ name: name }, { name: setting, type: enum }] }
   promote:{ args: [{ name: handle }, { name: new_name }] }
 args:
   - name: channel
@@ -425,11 +460,13 @@ composer with *"Your line is kept in the composer."*
 [cockpit.md](./cockpit.md)) lists your channels in groups — Compact ·
 Saxonberg Post · /forum · Your boards · Shared with you · Direct messages
 (each channel in the first group it fits, *yours before the commons*) —
-with an unread count (lines after your `chatReadAt`, not yours) and a
-mention badge (`@2`); the stream shows who · time · the `<msg>`, each
+with an unread count (lines after your `chatReadAt`, not yours), a
+mention badge (`@2`) and a feed's *read-only* mark; the stream shows who · time · the `<msg>`, each
 line's hover menu sending the sheet's command (react · reply · edit ·
-delete · pin/unpin); the inline composer sends `chat <path>` / `dm
-#<id>` with the message on `fields` (Enter sends, Shift+Enter a newline);
+delete · pin/unpin); the inline composer sends `chat <path>`, or `dm` to who
+the conversation is with (by `@<id>` while the roster shows exactly one person
+by that name, else by name, which is how a contact who has signed out is
+reached), with the message on `fields` (Enter sends, Shift+Enter a newline);
 the member list is the `channel` subscription scope
 ([forums.md](./forums.md)). Opening a channel marks it read. ⚠ The
 screen words (*No channels yet.*, *Pick a channel.*, *No one here.*, the
@@ -461,9 +498,9 @@ in the design space that v1 deliberately defers:
 - **Channel role overlay** (`post / invite / manage / moderate /
   admin`) — v1 carries a coarse `owner / admin / member` role on
   the backing Group, but no role-gated actions wire to it yet.
-- **The channel config block** (`editPolicy`, `retention`,
-  `postPermission`, default notification level) — sensible
-  hardcoded defaults in v1; per-channel tuning waits.
+- **The channel config block** (`editPolicy`, `retention`) — sensible
+  hardcoded defaults in v1; per-channel tuning waits. (Who may post shipped as
+  `chat posting`, § Feeds.)
 - ~~Edit / delete with "(edited)" markers~~ — shipped (forums build, §
   Edit, delete and pins); `editPolicy` (a time window) and a durable
   edit trail still wait (a chat edit's prior text lives only as long as
@@ -473,11 +510,11 @@ in the design space that v1 deliberately defers:
   (forums.md § Known gaps); a member by default only, and an away member
   of a private channel, wait for the person handle
   ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
-- ~~Pinned messages~~ — shipped; **announcement mode** still out.
+- ~~Pinned messages, announcement mode~~ — shipped (§ Feeds).
 - **DM read marks on the account** — a DM's unread lasts the session
   only (the client's `chatView.dmReadAt`); deferred.
-- **Notification fine-tuning** beyond mute / unmute — no
-  `all / ambient / mentions-only` axis yet.
+- **Notification fine-tuning** of an ordinary channel beyond mute / unmute —
+  no `all / ambient / mentions-only` axis yet; a feed has a level.
 - **Group-projected channels** — guild chat and zone chat. Party chat
   and the committee channel shipped as **bound channels** (§ Bound
   channels); guilds and zones-as-social still have no source, and the
@@ -501,6 +538,8 @@ into this doc as they ship.
 
 ## History
 
+- **The inbox build (2026-12).** Read-only channels, the two institutions'
+  feeds, and a sign-in that asks no channel anything (#399).
 - **The forums build (2026-12, `5d2cfc333f..a16104467e`).** #263 fixed
   (a tag typed mid-line crossed as markup); lines stamp mentions and
   references; the inbox and the toast; `chat edit|delete|pin|unpin|pins`;

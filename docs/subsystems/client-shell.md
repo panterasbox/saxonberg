@@ -781,8 +781,12 @@ unchanged.
   `(pinned ▸)` sends `chat pins <path>` and shows only when a line in the
   stream is pinned; the inline composer (Enter sends, Shift+Enter a
   newline, `@`/`[[` autocomplete, [☺] inserts `;word`); the members, ●
-  present / ○ not. A DM is sent `dm #<stuffId>`; DM unread lasts the
-  session. Chat opens on the last channel you read. The details are
+  present / ○ not. A DM is sent `dm @<id>` while the roster shows exactly one
+  person by that name, by name once it does not (they have signed out, and a
+  contact is still reached), and by `#<stuffId>` only for somebody described
+  and not named; what you say to somebody away joins their conversation. DM
+  unread lasts the session. A read-only channel is marked, and only its holder
+  has a composer. Chat opens on the last channel you read. The details are
   [chat.md § Mentions, references and the stamp](./chat.md).
 - **Post** (`components/post/` — `BoardList`, `Feed`, `Thread`,
   `CreatePost`, `PostPage`; store `postView`; the Hot rule in `sort.ts`):
@@ -800,8 +804,10 @@ unchanged.
   under the box with *"Your post / reply / line / edit is kept in the
   composer."*; only a send that was not refused clears.
 - ⭐ **`Toast`** (`components/frame/Toast.tsx`) shows a frame carrying the
-  `attention:toast` tag — a mention or a reply — at the top of the screen.
-  Presence still never toasts ([social-graph.md](./social-graph.md)).
+  `attention:toast` tag — whatever its reader set to pop up — at the bottom
+  right, clear of the status bar. ⭐ A click opens what it is about: the channel
+  in Chat mode, the post in Post mode, the conversation, or the command its
+  frame's `opens` names. Presence still never toasts ([social-graph.md](./social-graph.md)).
 - **The phone** keeps master-detail for both: a Post tab and `PostPhone`
   (Govern's drawer pattern); Chat's right drawer is `ChannelList`
   (the subject rail left Chat).
@@ -1834,7 +1840,8 @@ that a primitive with no consumer can drift. Build B closed it.)
 `starting`, `live` or `ending` (`lib/stream/onAir.ts`): a frame tagged
 `privacy:private` renders as *[private message]* and a card the server
 flagged `private` renders as a husk (title only) — on the server's stamps
-only, never a topic guess; the root font size goes to 140% (every width
+only, never a topic guess; the bell shows no number and no toast pops up; the
+root font size goes to 140% (every width
 class is rem, so the layout follows); the tuned rail and `speech.relay`
 lines hide (the overlay's sidebar shows the chat). While any stream is up
 the client reports `stream.foreground` — `saxonberg`, `other-tab` or
@@ -1891,6 +1898,9 @@ can run chromeless under a display capture.
 
 ## History
 
+- **The inbox build (2026-12)** — the bell and the card it opens, the log card,
+  the settings panel's five groups, toasts that open their subject, read-only
+  channels, the log's own color.
 - **The forums build (2026-12, `5d2cfc333f..e8969598d3`)** — Chat and
   Post screens, the editor engine and its two chromes, drafts on the
   account, the toast's return for notices, the phone's Post tab; W11–W12c

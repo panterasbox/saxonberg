@@ -266,7 +266,7 @@ vetoed · enacted (signed · by silence · overridden) · lapsed**. The events
 a bill grows (`ledger: { grows: [versions, events] }`) are `seconded`,
 `crossed`, `voided`, `certified { by: itself | the Speaker, support%,
 oppose% }`, `held { reason }`, `released`, `vetoed { reason }`, `enacted {
-how }`, `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
+how }`, `lapsed { how: unseconded | floor }`. *Passed* is
 derived (a version's second certification), never appended. An event kind
 the ledger does not know throws.
 
@@ -605,6 +605,10 @@ at its next walk (a write, a deadline or a restart).
   house or reason. As an author signs in, the bodies holding their bills are
   brought up to now (`settleBillsOf`), so a window that ended while nobody
   read the floor is news on that screen.
+- ⭐ **The results feed**: a body that names a `resultsFeed` (a read-only channel
+  under its own path) posts the same lines there for anyone who joins it, and the
+  office's own sentence when an election seats somebody (`ChatApi.announce`;
+  [chat.md § Feeds](./chat.md)). Any body may; only the Compact's reach the crawl.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by
   `StreamApi.offerRealmLine({ key, source: 'floor', text })` — a call, not

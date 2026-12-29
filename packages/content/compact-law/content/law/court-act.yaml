@@ -158,8 +158,10 @@ articles:
         text: >-
           The accused, the moderator who brought the case, and the jury pool
           are each told once of every step that concerns them: at once if
-          signed in, otherwise at their next sign-in.
+          signed in, otherwise at their next sign-in. A case that awaits their
+          act is shown at each sign-in until it is done.
         enforcement: wall
+        deliberation: ["SocialApi.notice, kind /platform/news/court; CourtApi.waitingOn"]
       - id: "5.2"
         text: >-
           Every verdict is announced on the stream's overlay. The cases awaiting

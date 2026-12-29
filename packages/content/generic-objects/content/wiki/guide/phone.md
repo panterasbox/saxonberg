@@ -47,6 +47,18 @@ still there. `apps` lists them; `apps install` and `apps uninstall` change
 them. **Messages** carries `dm`, and like the **Wallet** it can't be
 uninstalled. See [[Apps and the Exchange]].
 
+An app can **tell you something**: a message, a reminder you missed, an
+answer to a job you applied for. `notifications` lists what they have said,
+newest first, and `messages` lists your messages alone. The list is on your
+line too, so losing the phone loses none of it, but reading it takes
+something that works. `notify level <app> quiet` keeps an app from
+interrupting you: what it says still waits in the list. Uninstall an app
+and what it told you goes with it.
+
+The **bell** opens the same list as a screen, on its **Phone** tab: what
+your apps said, then a tile for each app. Tap a tile to open the app, or to
+see the commands it gives you.
+
 Some apps bring **commands** with them. They're yours to type while a phone
 shows your line. Leave it in a pack, switch it off or let it die, and the
 command tells you why it won't go, the same way a message does.
@@ -69,4 +81,4 @@ given away. One you buy is yours to pass on: `title transfer <phone> to
 
 ## See also {#see-also}
 
-`help dm`, `help apps`, `help program`, `help rodney`, `help switch`, `help title`.
+`help dm`, `help messages`, `help notifications`, `help notify`, `help apps`, `help program`, `help rodney`, `help switch`, `help title`.

@@ -909,12 +909,18 @@ online is told as an application lands, and what still waits on them is one
 count, read off the hires at each sign-in and in `inbox` until the last is
 decided (`EmploymentApi.waitingOn`). A decision is a **message** from the house
 to the applicant, away or not (`SocialApi.message`); the hire keeps no mark.
+So is a seat **vacated** by absence (Estate Act 0.3): `vacate(actor, awayDays)`
+sends it as it happens, whether the holder's own return or somebody's look at the
+roster found them gone.
+
 ⭐ A wage the house cannot pay (Commerce Act 2.2): a named proprietor who is
 there hears it at once, and one who is away has a message. A house with no single
-proprietor messages whoever holds its appointing authority (the one that covers both its
-staff and its books, where a seat opens the books alone), by the roll of that authority
-(`holdersOfAuthority`), never the Prime Minister's override; a table split with
-no majority has nobody who runs it, and nobody is told.
+proprietor messages whoever answers for its appointing authority (the one that
+covers both its staff and its books, where a seat opens the books alone), kind by
+kind (`whoAnswersFor`), never the Prime Minister's override. ⭐ A table nobody
+controls appoints no one and still has owners to **tell**: whoever holds the
+largest share, all of them when it is tied (`CapTable.largestHolders`). It says
+whom to tell, never who may act.
 
 **Guilds.** A guild is **any organization with a `membership` seat** —
 nothing names "the" guild. Its seat may list `hiredBy: [{organization,

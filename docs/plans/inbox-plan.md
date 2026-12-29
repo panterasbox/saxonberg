@@ -925,7 +925,16 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 - **Acceptance:** step 29; the visual pass at wide, laptop and phone widths, with one app and with a dozen.
 - **Commit:** `feat(phone): the home screen — what your apps told you, and the apps`
 
-### W11 — Law, words, docs, the drive · 9 h
+### W11 — Law, words, docs, the drive · 9 h · ✅ done (the full drive and the walk are the parent session's)
+- ⭐ **Note.** *Said once:* a message on the phone's list has no `opens`, since reading it by its number says the whole of it (a toast of one still opens
+  `messages`); a broken command's log line is kept and not printed (`MudlogOptions.told`), which is what the transcript shows. *Found by writing the soak's
+  twin (step 6c):* a holder found gone by somebody else's look at the roster lost the seat with no word; the house sends it wherever the seat is vacated
+  (`EmploymentApi.vacate(actor, awayDays)`), and `PlayerLogic` files nothing. *Found by the sweep:* the log's fork slice, and `collectForkSlices` with
+  every slice in it, answered anybody; `shownToReader` and `vacate` had no gate; `getLastInboundCohort`/`getLastOutboundCohort` were dead.
+  *Found by `wearables.dirty` 22, never run on this branch before:* W2's rule called a reminder missed whenever the clock was read a minute late, to
+  somebody playing with a phone that worked. Now what comes while they are there is told by the calendar's own call; only what is found due on a return,
+  more than five minutes old, was missed. ⚠ Soak: the lane drops its database before each world, so both spans seed and skip there; a standing world
+  holds them. The decisions code cites as *the inbox build, Dn* are indexed in `social-graph.md` § History, so they outlive this plan.
 - **Do:** Court Act 5.1's sentence, word for word; the privacy policy's sentence (messages and notifications: kept,
   for whom, how long); `dm`'s help and `inbox`'s; `social-graph.md`, `aether-devices.md`, `chat.md`,
   `diagnostics.md`, `press.md`, `client-shell.md` expanded; `inbox.soak.dirty.wire.test.ts` with its two spans; the
@@ -1119,3 +1128,8 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 - **2026-12-29, W10 + W10b** (`inbox.dirty`, a fresh world, port 2033): **25, 26, 27** and **29** pass, so no step is a stub any more. The walk,
   `e2e/tests/inbox-walk.spec.ts`, 3/3 on a fresh world: steps 1, 2, 5, 6, 10, 10a, 13, 14, 17, 19, 22, 24, 26 and 29 by clicks, and the bell on a phone.
   The whole `inbox.dirty` has not run since; it is W11's.
+- **2026-12-29, W11** (`inbox.dirty`, three runs of the touched steps, each on a fresh world, port 2033): **3 to 6, 6a, 6b, 6c** (new: the soak
+  drive's twin), **10a, 11, 13 to 16, 22 to 26, 24a** pass; 22 also asks that the break is told once. 26 would have failed a whole run (step 11 leaves B in
+  the market), so B comes back to the plaza for it. `wearables.dirty` 19 and 22 pass, 22 after the calendar fix above. `economic-bootstrap.dirty` was
+  stopped: its step 2 waits for a farm hand's limes that never come, in retail code this branch does not touch; not compared with master. Its estate step
+  (10) is therefore not run; 6c is the same rule.
