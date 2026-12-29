@@ -2629,7 +2629,7 @@ in turn; the restroom first; out of flour), `lint:roster-stations`, `lint:menu-s
 - **The pantry**: dough and sauce are made first, the dough leavened from the crock; what is under a making's worth he fetches off the back-bar,
   so the par sheet sees it go. What has turned and the paper it came in go in the bin (a `Midden` with `takesScraps`).
 - **Three more shelf lines than the plan's six**: garlic, oregano and salt, 1 zorkmid each. The white pie and the sauce want them.
-- **`ManaOven`** as re-planned; `fireLook()` is the one new hook, on `Burner`, so a heat with no fire does not talk about a flame.
+- **`ManaOven`** as re-planned; `fireLook()` is the one new hook, on `Burner`, so a heat with no fire does not talk about a flame. `drawsAir()` is a second (2026-12-28, found by drive step 33): bad air smothered it.
 - **The floor**: `covering`, `shedsSoil` on `FloorMixin`; `restRead` reads a floor only where it rests better or worse than the ground does.
 - **The waterskin**: `toAnyone: true` on a trade-only counter's line.
 - ⭐ **A lounge room that closes** moves what is loose in it to the first room. It destroyed it, and Stew standing there with a pie would have

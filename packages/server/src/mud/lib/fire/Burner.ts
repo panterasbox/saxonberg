@@ -191,6 +191,8 @@ export interface Burner extends Pumpable {
    * whether it is banked. A heat with no fire in it says its own.
    */
   fireLook(): string;
+  /** @hook Does it want air to go on? Every fire does, a conjured one too; a heat with no fire in it does not. */
+  drawsAir(): boolean;
   /** What it is burning, heaviest first. Empty when the bed is empty. */
   fuelMaterials(): Material[];
   /** What the fire gives the air, by its fuel's own `burning`; empty unlit. */
@@ -1032,6 +1034,10 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      */
     protected fuelSlot(): BulkSlot | null {
       return null;
+    }
+
+    public drawsAir(): boolean {
+      return true;
     }
 
     // ---------- the fuel ----------

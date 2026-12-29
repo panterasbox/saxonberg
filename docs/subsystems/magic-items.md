@@ -402,8 +402,8 @@ failure that is nobody's fault and is recoverable.
 #### An oven on the line (`ManaOven`, food-and-drink W18)
 
 `/system/arcana/thing/ManaOven` is the kernel's `Oven` on `ManaPoweredMixin`, with the lamp's bay. It is a
-`Burner`, because that is what a craft asks of a heat, whose `fuelSource()` is `worked`; it draws no air, gives no
-exhaust and holds `burnTemperatureK` while its supply answers. ⭐ *Lit* is derived: with the line shut it is dark
+`Burner`, because that is what a craft asks of a heat, whose `fuelSource()` is `worked`; it draws no air (`drawsAir()`, so bad air
+does not put it out as it does a fire), gives no exhaust and holds `burnTemperatureK` while its supply answers. ⭐ *Lit* is derived: with the line shut it is dark
 in the supply's own words (`fireLook()`, the hook a burner says its look with), and it is hot again when the line
 is, because nobody put it out. `standbyWatts` is what holding the heat costs, drawn when it is read. The
 lounge's kitchen has the first.

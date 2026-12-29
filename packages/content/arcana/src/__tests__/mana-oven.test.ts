@@ -96,6 +96,8 @@ describe('the mana oven', () => {
     expect(BiomeApi.resolveAtmosphereContentsFor(room as never).map((c) => [c.type, c.amount])).toEqual(before);
     expect(oven.stoke(makeStuff(() => new Creature()))).toEqual({ ok: false, reason: 'no-bed' });
     expect(oven.isFlameEnclosed()).toBe(true);
+    // …so air gone bad does not put it out (`FireChemistry`: a heat that wants none).
+    expect(oven.drawsAir()).toBe(false);
     oven.setDraught(0);
     expect(oven.getHeldTemperatureK()).toBe(700);
   });

@@ -70,6 +70,10 @@ export default class ManaOven extends ManaOvenBase {
     return this.isSupplied() ? Infinity : 0;
   }
 
+  public override drawsAir(): boolean {
+    return false;
+  }
+
   /** Nothing burns, so no air is wanted and no draught changes it. */
   public override completeness(): number {
     return 1;
