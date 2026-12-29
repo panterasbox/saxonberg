@@ -78,7 +78,7 @@ articles:
           The founder, and so the Prime Minister, is known by a credential kept
           outside the polity, in the server's configuration, and never shown.
         enforcement: wall
-        deliberation: [OfficeRegistry.isFounder; legal census — a pen outside the polity]
+        deliberation: [OfficeRegistry.founderSeatHolder; legal census — a pen outside the polity]
       - id: "5"
         text: Anyone may read who holds each office.
         enforcement: wall

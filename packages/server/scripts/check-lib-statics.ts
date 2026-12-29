@@ -44,8 +44,9 @@
  * Being type-level makes a static legitimate to EXIST; it does not make
  * it discoverable, and it is no argument for growing the population.
  *
- * ⭐ World-level statics are the sweep: `Freshness.growthRate`,
- * `Contamination.advance`, `CombatNarration.narrate` compute facts about
+ * ⭐ World-level statics are the sweep: `Contamination.advance` and
+ * `CombatNarration.narrate` (and `Freshness`'s, until sweep-2 moved them to
+ * `MaterialLogic`) compute facts about
  * the world, which is a **logic singleton**'s job
  * (`platform/idea/api/<X>Logic.ts`, `@internal`, `FromModule`-gated,
  * HMR-able) with the subsystem Api forwarding. `CLAUDE.md` already calls

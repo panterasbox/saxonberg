@@ -1,6 +1,6 @@
 # Hydraulic power — a law of nature, received from the code that implements it
 # (water pack: ControlStructure.generationW, HydroStation.outputW, Conduit's
-# pump bill; platform PumpController effort; Pump.deliverableM3S). Census:
+# pump bill; platform PumpController effort; Pumping.deliverableM3S). Census:
 # docs/slates/society/principle-census.md § Water, air and earth.
 title: Hydraulic Power
 instrument: natural
@@ -62,7 +62,7 @@ articles:
           otherwise the least of its throughput, the demand, and what its
           power can lift: min(throughput, demand, P_mover·η/(ρ·g·h)).
         enforcement: wall
-        deliberation: ["Powered.deliverableM3S(head, demand)"]
+        deliberation: ["Pumping.deliverableM3S(head, demand)"]
       - id: "1.6"
         text: >-
           A person working a pump by hand spends the pump's power for one

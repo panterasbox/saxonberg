@@ -69,4 +69,4 @@ articles:
           A material marked as ruined by freezing does not set. It stays
           liquid at its melting point and is spoiled.
         enforcement: wall
-        deliberation: [Material.ruinedByFreezing (blood)]
+        deliberation: [Fusion.ruinedByFreezing (blood)]

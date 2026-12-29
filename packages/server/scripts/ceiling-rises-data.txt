@@ -3,7 +3,8 @@
 # Every list and every number a gate's script declares is a limit: an entry more, or a bigger number, is a rise,
 # which lands in a commit of its own with the owner's words. What a constant IS decides, never its name. The ones
 # below are lists all the same but not limits: another entry makes the gate look at more or ask for more, or it is
-# a vocabulary the code owns. Naming a constant that was counted until now is itself a rise.
+# a vocabulary the code owns. Naming a constant that was counted until now is itself a rise. Where the line says
+# "one more …", an entry TAKEN OUT is the rise: the gate sees less.
 #
 # <script> <constant> — <what it is>
 check-actor-claims.ts ACTOR_PREDICATES — what the gate looks for; one more catches more
@@ -64,6 +65,7 @@ check-hand-matchers.ts DURATION_WORDS — what the gate looks for; one more catc
 check-hand-matchers.ts NUMBER_WORDS — what the gate looks for; one more catches more
 check-hand-matchers.ts COMPARE_CALLS — what the gate looks for; one more catches more
 check-hand-matchers.ts MUST_FIND — what a row must carry or be; one more asks more
+check-hook-chains.ts WITNESSES — what the gate looks for; one more catches more
 check-host-escapes.ts HOST_NAMES — what the gate looks for; one more catches more
 check-identity.ts NAMED_KEYS — what the gate looks for; one more catches more
 check-idle-cadence.ts TASK_KINDS — a vocabulary the code declares and this mirrors
@@ -109,6 +111,8 @@ check-record-reads.ts PRIVATE_RECORD_MODULES — what the gate looks for; one mo
 check-restrooms.ts LOCATION_ROOTS — the class roots a walk starts from; one more is walked
 check-row-repeats.ts REASON_TEXT — the words of a report
 check-schema-docs.ts DEFAULT_ROOTS — where the gate looks; one more is read
+check-set-scans.ts ARRAY_WALKS — what the gate looks for; one more catches more
+check-set-scans.ts COPIES — what the gate looks for; one more catches more
 check-set-scans.ts RULES — what the gate looks for; one more catches more
 check-set-scans.ts WORLD_SWEEPS — what the gate looks for; one more catches more
 check-set-scans.ts PATH_INDEX — what the gate looks for; one more catches more

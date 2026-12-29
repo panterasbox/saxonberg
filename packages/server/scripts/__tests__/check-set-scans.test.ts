@@ -122,10 +122,11 @@ describe('check-set-scans — D5, every writer of a declared field reports', () 
 
 describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
   const PATH = 'packages/server/src/mud/platform/idea/catalogue/ThingCatalogue.ts';
+  const HEAD = "const cache = new Map<string, Thing>();\nconst WORDS = new Set(['a', 'b']);";
   const rules = (body: string, head = ''): string[] => {
     const src =
       `import { StuffApi } from '../../../api/stuff';\n${head}\n` +
-      `export class ThingCatalogue {\n private items = new Map<string, Thing>();\n private rows: Thing[] = [];\n f() { ${body} }\n}`;
+      `export class ThingCatalogue {\n private items = new Map<string, Thing>();\n private rows: Thing[] = [];\n private later: Map<string, Thing> | null = null;\n private ids: Set<Thing> | null = null;\n f() { ${body} }\n}`;
     return scanFile(buildProject([{ path: PATH, text: src }], indexes), PATH, src).map((h) => h.rule);
   };
 
@@ -142,6 +143,48 @@ describe('check-set-scans — the ways past it (sweep-2 W11)', () => {
     ['a sweep by its string name', "return StuffApi['findByMixin']('X');", 'M1'],
   ])('%s is still the scan', (_n, body, rule) => {
     expect(rules(body)).toEqual([rule]);
+  });
+
+  it.each([
+    ['a spread', 'return [...this.items].filter(([, t]) => t.x);', 'M2'],
+    ['a spread handed over', 'pick(...this.items);', 'M2'],
+    ['Array.from', 'return Array.from(this.items);', 'M2'],
+    ['a copy in a new Map', 'return new Map(this.items);', 'M2'],
+    ['a map of the class kept as null at first', 'return [...this.later!.values()];', 'M2'],
+    ['a set kept as null at first', 'for (const t of this.ids!) t.x();', 'M2'],
+    ['a module map called cache', 'return [...cache];', 'M2'],
+    ['the whole of a keeper', 'return [...KeptApi.members(ThingCatalogue.ROLL)].filter((t) => t.x);', 'M2'],
+    ['the whole of a keeper, said as its empty key', "return KeptApi.members(ThingCatalogue.ROLL, '');", 'M2'],
+    ['an array spread', 'return [...this.rows].sort();', 'M4'],
+    ['an array through flatMap', 'return this.rows.flatMap((r) => r.x);', 'M4'],
+    ['an array searched by includes', 'return this.rows.includes(t);', 'M4'],
+    ['its own accessor', 'return this.allThings().filter((t) => t.x);', 'M3'],
+    ['a map cleared BEFORE it is taken', 'this.items.clear(); for (const t of this.items) t.x();', 'M2'],
+    ['a map emptied and filled again', 'for (const [k, t] of this.items) t.x(); this.items.clear(); this.items.set(1, t);', 'M2'],
+    ['a vocabulary somebody adds to', 'WORDS.add(w); return [...WORDS];', 'M2'],
+  ])('%s is the scan (audit 3 #5)', (_n, body, rule) => {
+    expect(rules(body, HEAD)).toEqual([rule]);
+  });
+
+  it.each([
+    ['one key of a keeper', "return [...KeptApi.members(ThingCatalogue.ROLL, 'here')];"],
+    ['a drain: taken, then emptied', 'const batch = [...this.items]; this.items.clear(); for (const [, t] of batch) t.x();'],
+    ['a drain, one at a time', 'for (const id of [...this.ids!]) { this.ids!.delete(id); go(id); }'],
+    ['a vocabulary written in the source', 'return [...WORDS].join();'],
+    ['a local of the same name', 'const cache = new Map(); return [...cache];'],
+  ])('%s is not', (_n, body) => {
+    expect(rules(body, HEAD)).toEqual([]);
+  });
+
+  it('an accessor says all it hands over, and its callers are the reads', () => {
+    const catalogue =
+      'export class ThingCatalogue {\n private items = new Map<string, Thing>();\n' +
+      ' allThings() { return [...this.items.values()]; }\n allNear(x: Place) { return [...this.items.values()].filter((t) => t.at(x)); }\n}';
+    const caller = 'export function near(cat: ThingCatalogue) { return cat.allThings().filter((t) => t.x); }';
+    const files = [{ path: PATH, text: catalogue }, { path: 'lib/Near.ts', text: caller }];
+    const known = buildProject(files, indexes);
+    expect(scanFile(known, PATH, catalogue).map((h) => h.enclosing)).toEqual(['ThingCatalogue.allNear']);
+    expect(scanFile(known, 'lib/Near.ts', caller).map((h) => [h.rule, h.source])).toEqual([['M3', 'cat.allThings()']]);
   });
 
   it('a buffer swapped out is not the field any more', () => {

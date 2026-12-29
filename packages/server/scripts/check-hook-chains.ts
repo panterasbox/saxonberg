@@ -39,10 +39,20 @@
  *      parameter>]`, asks `typeof x === 'function'`, and calls `x` (directly,
  *      or by `.apply` / `.call`) — or does both in place (`o[hook]?.()`).
  *
- * ⭐ Census, then ratchet (docs/lint-family.md): per HOOK (`<name> count`)
- * and per caller FILE (`caller:<file> count`) in `hook-chains-baseline.txt`.
- * A line may fall, never rise; a rise is its own commit quoting the owner
- * (G10).
+ * ⭐ Census, then ratchet (docs/lint-family.md): per SITE
+ * (`<hook>:<file>#<class> 1`) and per caller FILE (`caller:<file> count`) in
+ * `hook-chains-baseline.txt`. A line may fall, never rise; a rise is its own
+ * commit quoting the owner (G10). Counted per hook until 2026-12-29, when one
+ * chain mended paid for another broken (sweep-2 audit 3 #12).
+ *
+ * ⭐ The witnesses themselves are {@link WITNESSES}, checked against what the
+ * tree declares, both ways. A hook is known only by its doc, so one whose
+ * sentence was reworded used to leave the gate with nothing said: every
+ * override of it was free to stop chaining. Now it is a change the gate
+ * reports, and the list may lose a name only as a rise does.
+ *
+ * ⚠ What it cannot see: a chain through a helper method, and a `super` call
+ * inside a function handed to somebody else.
  *
  * Usage:
  *   tsx scripts/check-hook-chains.ts            # the gate
@@ -56,14 +66,24 @@ import { fileURLToPath } from "url";
 import ts from "typescript";
 import { mudSourceFiles } from "./pack-roots";
 import { judge, parseBaseline } from "./check-logic-state";
+import { armsOf } from "./check-set-scans";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..");
 export const BASELINE_FILE = join(HERE, "hook-chains-baseline.txt");
 
+/** Every witness hook the tree declares, by name. */
+export const WITNESSES: readonly string[] = [
+  "_noteEmploymentChange", "announceSessionPresence", "comeIntoView", "onBypassed", "onContractSettled",
+  "onCoupBegun", "onCreate", "onDefeated", "onDefeatedFoe", "onDestruct", "onDowned", "onEntered",
+  "onExchangeResolved", "onExited", "onLinkdead", "onParry", "onPoiseBandChanged", "onRestored",
+  "onReturnedToStory", "onSessionEntered", "onStrikeResolved", "onStruck", "onTraversed", "onUnwielded",
+  "onWielded", "rebaseClocks",
+];
+
 /** One un-chained override or one hook caller. `file` is the baseline key. */
 export interface ChainSite {
-  /** The baseline key: the hook's name, or `caller:<file>`. */
+  /** The baseline key: `<hook>:<file>#<class>`, or `caller:<file>`. */
   file: string;
   /** Where it is, repo-relative. */
   where: string;
@@ -131,37 +151,35 @@ function callsSuper(body: ts.Node, name: string): boolean {
 }
 
 /**
- * Can the body end before its `super` call? An `if` with a bare `return` above
- * it, or a call that sits inside a branch, tells the layers beneath only
- * sometimes. (A `return` after the call is the override's own business.)
+ * Can the body end before its `super` call? A `return` or a `throw` above it,
+ * or a call in an arm that may not run (a branch, a loop, a `catch`, an `&&`,
+ * a function handed to somebody), tells the layers beneath only sometimes. (A
+ * `return` after the call is the override's own business.)
  */
 function chainsSometimes(body: ts.Node, name: string): boolean {
-  let at = -1;
-  let branched = false;
-  const find = (n: ts.Node, inBranch: boolean): void => {
-    if (at >= 0) return;
+  const calls: ts.Node[] = [];
+  const find = (n: ts.Node): void => {
     if (
       ts.isCallExpression(n) &&
       ts.isPropertyAccessExpression(n.expression) &&
       n.expression.expression.kind === ts.SyntaxKind.SuperKeyword &&
       n.expression.name.text === name
     ) {
-      at = n.getStart();
-      branched = inBranch;
-      return;
+      calls.push(n);
     }
-    const branch = ts.isIfStatement(n) || ts.isConditionalExpression(n) || ts.isIterationStatement(n, false) || ts.isSwitchStatement(n);
-    ts.forEachChild(n, (c) => find(c, inBranch || branch));
+    ts.forEachChild(n, find);
   };
-  find(body, false);
-  let returned = false;
+  find(body);
+  const sure = calls.find((c) => armsOf(c, body).length === 0);
+  if (!sure) return true;
+  let left = false;
   const early = (n: ts.Node): void => {
     if (n !== body && ts.isFunctionLike(n)) return;
-    if (ts.isReturnStatement(n) && n.getStart() < at && !n.getText().includes("super.")) returned = true;
+    if ((ts.isReturnStatement(n) || ts.isThrowStatement(n)) && n.getStart() < sure.getStart() && !n.getText().includes("super.")) left = true;
     ts.forEachChild(n, early);
   };
   early(body);
-  return branched || returned;
+  return left;
 }
 
 /** The witness hook names one file declares. */
@@ -182,6 +200,11 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
   const out: ChainSite[] = [];
   const lineOf = (n: ts.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
+  const site = (name: string, n: ts.Node): string => {
+    const cls = ts.findAncestor(n, (q) => ts.isClassDeclaration(q) || ts.isClassExpression(q)) as ts.ClassLikeDeclaration | undefined;
+    return `${name}:${file}#${cls?.name?.text ?? "<anonymous>"}`;
+  };
+
   const visit = (n: ts.Node): void => {
     // `onDestruct = () => {…}` hides the hook beneath it and can chain nothing.
     if (
@@ -191,13 +214,13 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
       witnesses.has(n.name.getText(sf))
     ) {
       const name = n.name.getText(sf);
-      out.push({ file: name, where: file, line: lineOf(n), what: `${name} is a field holding a function — it hides every ${name} beneath it` });
+      out.push({ file: site(name, n), where: file, line: lineOf(n), what: `${name} is a field holding a function — it hides every ${name} beneath it` });
     }
     if (ts.isMethodDeclaration(n) && n.body) {
       const name = methodName(n);
       if (name && witnesses.has(name) && callsSuper(n.body, name) && chainsSometimes(n.body, name)) {
         out.push({
-          file: name,
+          file: site(name, n),
           where: file,
           line: lineOf(n),
           what: `${name} chains super.${name}() only on some paths — the layers beneath it hear it only sometimes`,
@@ -213,7 +236,7 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
         const terminal = rootClass || (declaresWitness(n, sf) && isInertBody(n.body));
         if (!terminal) {
           out.push({
-            file: name,
+            file: site(name, n),
             where: file,
             line: lineOf(n),
             what: `${name} does not chain super.${name}() — the layers beneath it never hear it`,
@@ -298,6 +321,14 @@ export function scanFile(file: string, text: string, witnesses: ReadonlySet<stri
   return out;
 }
 
+/** What the roster and the tree say of each other: a witness gone from its doc, or declared and not on the list. */
+export function rosterMisses(declared: ReadonlySet<string>, roster: readonly string[] = WITNESSES): { gone: string[]; unlisted: string[] } {
+  return {
+    gone: roster.filter((w) => !declared.has(w)),
+    unlisted: [...declared].filter((w) => !roster.includes(w)).sort(),
+  };
+}
+
 /** Every site, files repo-relative. */
 export function scanAll(): { sites: ChainSite[]; witnesses: Set<string> } {
   const files = mudSourceFiles()
@@ -326,6 +357,17 @@ function main(): void {
     `check-hook-chains: ${witnesses.size} witness hook(s) declared; ${sites.length} un-chained override(s) or hook caller(s).`,
   );
   let failed = false;
+  const roster = rosterMisses(witnesses);
+  if (roster.gone.length + roster.unlisted.length > 0) {
+    failed = true;
+    for (const w of roster.gone) {
+      console.error(
+        `  ✗ ${w} is a witness no declaration states any more: its doc says \`@hook\` and tells an override to chain ` +
+          `\`super.${w}(\`, or no gate watches the ${w} chain. Put the sentence back, or, if the hook is gone, take it off WITNESSES`,
+      );
+    }
+    for (const w of roster.unlisted) console.error(`  ✗ ${w} is a new witness — add it to WITNESSES, so it cannot leave again unsaid`);
+  }
   if (over.length > 0) {
     failed = true;
     console.error(

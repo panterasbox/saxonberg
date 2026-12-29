@@ -31,11 +31,21 @@
  *   M1b  path-index population — `findAllByTemplatePath` / `findByPathGlob`
  *        whose argument is not a literal concrete path
  *   M2   enumeration of a kept map or set (a static field, a module-level
- *        `new Map/Set`, or a field of a `*Catalogue/*Registry/*Index/*Logic/
- *        *Manager/*Store/*Api` class)
+ *        binding, or a field of a `*Catalogue/*Registry/*Index/*Logic/
+ *        *Manager/*Store/*Api` class; made with `new`, or declared a Map or a
+ *        Set and `null` at first): `values`/`keys`/`entries`/`forEach`,
+ *        `for…of`, a spread, `Array.from`, `new Set(…)`, `yield*`. ⭐ And the
+ *        whole of a keeper: `KeptApi.members(X)` with no key
  *   M2c  enumeration of connections / sockets / sessions
- *   M3   `all*()` / `list*()` on an Api, catalogue, registry, index or class
+ *   M3   `all*()` / `list*()` on an Api, catalogue, registry, index or
+ *        class; on `this` in one; and any `all*()` that is a singleton's
+ *        accessor (`isAccessor`), whatever name its holder goes by. The
+ *        accessor's own body is not a hit: each caller is
  *   M4   iteration over an array field of a singleton-shaped class
+ *
+ * Three walks are not reads of the world, by what they are: a map written
+ * once in the source and never again (a vocabulary), a map the function has
+ * just made for itself, and a DRAIN (`isDrain`), which empties what it took.
  *
  * Against the database (G2), read against `src/schema/<collection>.yaml`'s
  * declared indexes (the gate carries that knowledge itself):
@@ -55,10 +65,11 @@
  * (`canonicalText`): `const rows = this.rows`, `const { items } = this`, a
  * cast and a sweep held in a const are no way past.
  *
- * ⚠ What it cannot see: an array field handed to a helper that walks it, a
- * declaration's own `rebuild()` called straight from a command (`BankingLogic`'s
- * audit does, on purpose), and a sweep under a new accessor name. P34–P36 are
- * a reader's questions for that reason.
+ * ⚠ What it cannot see: a collection handed whole to a helper that walks it,
+ * or returned by a getter not called `all*`; a declaration's own `rebuild()`
+ * called straight from a command (`BankingLogic`'s audit does, on purpose);
+ * and a key that holds everything (`members(X, 'any')`). P34–P36 are a
+ * reader's questions for that reason.
  *
  * ## How a hit passes
  *
@@ -85,8 +96,16 @@
  *
  * A `derived` keeper is kept by its members telling the layer they changed.
  * So every method that writes a field some declaration's `feed.reads` names
- * must call `KeptApi.touch(this)` ({@link touchMisses}). No allowlist: a
- * writer that skips the report fails.
+ * must call `KeptApi.touch(this)` ({@link touchMisses}): AFTER the write, on
+ * every road the write is on, in the class itself and in whoever stands on it.
+ * No allowlist: a writer that skips the report fails. (The one test a report
+ * may stand behind is the layer's own `quietFor`.)
+ *
+ * ⚠ What that half cannot see: a write from outside the class (`other.field =
+ * …`, which the inter-stuff contract forbids, or a getter's live array pushed
+ * into by its caller), a write reached through a helper that is handed the
+ * array, and a write made while an `await` holds the report back, when the
+ * reader comes in between.
  *
  * ⛔ Never meet this gate by moving the walk behind a new name, a wrapper,
  * a boolean or an `@internal`. The census's own § Step 3 lists the shapes
@@ -104,7 +123,7 @@ import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
 import YAML from "yaml";
-import { canonicalText, packSources } from "./pack-roots";
+import { canonicalText, extendsExpressions, packSources } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = join(HERE, "..");
@@ -153,6 +172,8 @@ export interface Project {
   classArrays: Map<string, Set<string>>;
   /** `Collections.<Member>` → the collection name. */
   collections: Map<string, string>;
+  /** `all*` methods of singleton-shaped classes: each CALLER is the hit, whatever it calls the holder ({@link isAccessor}). */
+  accessors: Set<string>;
 }
 
 const WORLD_SWEEPS = new Set([
@@ -182,8 +203,16 @@ const DOCUMENT_TREE = new Set([
 const SINGLETON_CLASS = /(Catalogue|Registry|Index|Logic|Api|Manager|Store)$/;
 const SINGLETON_RECEIVER = /(Catalogue|Registry|Index|catalogue|registry|index)\b|Catalogue\(\)|Registry\(\)/;
 const CONNECTIONS = /interactive|connection|socket|clients|sessions/i;
-/** Generic local names too common to treat as a kept map. */
-const GENERIC = new Set(["map", "set", "seen", "out", "result", "cache"]);
+/** A map or set by how it is made, and by what it is declared to be (`cache: Map<…> | null = null` is one). */
+const KEPT_NEW = /^new (Map|Set|WeakMap|WarmedIndex)\b/;
+const KEPT_TYPE = /(^|\|)\s*(readonly\s+)?(Readonly)?(Map|Set|WarmedIndex)\b/;
+/** What copies a whole collection out without a method of its own. */
+/** Every method of an array that reads all of it. */
+const ARRAY_WALKS = new Set([
+  "filter", "map", "flatMap", "find", "findIndex", "findLast", "some", "every", "forEach", "reduce", "reduceRight",
+  "includes", "indexOf", "join", "slice", "concat", "toSorted", "entries", "values",
+]);
+const COPIES = new Set(["Array.from", "Object.fromEntries", "structuredClone"]);
 /** Index-defeating operators when they are a field's only predicate. */
 const DEFEATING = new Set(["$exists", "$nin", "$ne"]);
 
@@ -222,6 +251,21 @@ function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
   return (ts.canHaveModifiers(node) ? ts.getModifiers(node) ?? [] : []).some((m) => m.kind === kind);
 }
 
+/**
+ * An accessor that hands over the whole of a kept collection, and says so by
+ * its name: `allSpells() { this.ensureCache(); return [...this.cache.values()] }`
+ * on a singleton. Nothing is asked in it, so it is not where the walk is
+ * wrong or right: each of its callers is, and each has its own line.
+ */
+function isAccessor(m: ts.MethodDeclaration, sf: ts.SourceFile): boolean {
+  const cls = m.parent;
+  if (!/^all[A-Z]\w*$/.test(m.name.getText(sf)) || !m.body || m.parameters.length > 0) return false;
+  if (!ts.isClassDeclaration(cls) || !SINGLETON_CLASS.test(cls.name?.text ?? "")) return false;
+  const last = m.body.statements.at(-1);
+  const said = last && ts.isReturnStatement(last) ? (last.expression?.getText(sf) ?? "") : "";
+  return m.body.statements.length <= 2 && /^\[\.\.\.this\.\w+!?\.(values|keys|entries)\(\)\](\.map\(\w+\)|\.sort\([^;{}]*\))?$/s.test(said);
+}
+
 /** Build the project's knowledge from every file's text. */
 export function buildProject(
   files: ReadonlyArray<{ path: string; text: string }>,
@@ -236,7 +280,22 @@ export function buildProject(
     fileMaps: new Map(),
     classArrays: new Map(),
     collections: collectionsEnum,
+    accessors: new Set(),
   };
+  // A map made once from what is written in the source, and never written again, is a vocabulary: it does not grow
+  // with the world. `X.add(…)` in its file makes it a collection; for a static, or one the file exports, in any file.
+  const writtenIn = new Map<string, Set<string>>();
+  for (const { path, text } of files) {
+    for (const m of text.matchAll(/\b([A-Z][A-Z0-9_]+)\b\s*\)*!?\.(?:set|add|delete|clear)\(/g)) {
+      writtenIn.set(m[1]!, (writtenIn.get(m[1]!) ?? new Set()).add(path));
+    }
+  }
+  const written = (name: string, path: string, shared: boolean): boolean =>
+    shared ? writtenIn.has(name) : (writtenIn.get(name)?.has(path) ?? false);
+  const fixed = (name: string, decl: ts.VariableDeclaration | ts.PropertyDeclaration, constant: boolean, path: string, shared: boolean): boolean =>
+    constant && !written(name, path, shared) && /^[A-Z][A-Z0-9_]+$/.test(name) && madeOnce(decl.initializer?.getText() ?? "");
+  // The map itself, or another vocabulary under its own name (`static readonly WORDS = WORDS`).
+  const madeOnce = (init: string): boolean => /^new (Map|Set)\b/.test(init) || (/^[A-Z][A-Z0-9_]+$/.test(init) && !writtenIn.has(init));
   for (const { path, text } of files) {
     const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
     const visit = (n: ts.Node): void => {
@@ -248,6 +307,7 @@ export function buildProject(
           }
         }
         for (const m of n.members) {
+          if (ts.isMethodDeclaration(m) && isAccessor(m, sf)) p.accessors.add(m.name.getText(sf));
           if (!ts.isPropertyDeclaration(m) || !m.name) continue;
           const name = m.name.getText(sf).replace(/^#/, "");
           const init = m.initializer?.getText(sf) ?? "";
@@ -255,7 +315,9 @@ export function buildProject(
             const e = /Collections\.(\w+)/.exec(init);
             p.docCollection.set(cn, e ? collectionsEnum.get(e[1]!) ?? e[1]! : init.replace(/['"]/g, ""));
           }
-          if (/^new (Map|Set|WeakMap)\b/.test(init)) {
+          if (KEPT_NEW.test(init) || KEPT_TYPE.test(m.type?.getText(sf) ?? "")) {
+            const constant = hasModifier(m, ts.SyntaxKind.StaticKeyword) && hasModifier(m, ts.SyntaxKind.ReadonlyKeyword);
+            if (fixed(name, m, constant, path, true)) continue;
             if (hasModifier(m, ts.SyntaxKind.StaticKeyword) || SINGLETON_CLASS.test(cn)) {
               if (!p.classMaps.has(cn)) p.classMaps.set(cn, new Set());
               p.classMaps.get(cn)!.add(name);
@@ -271,7 +333,8 @@ export function buildProject(
       if (ts.isVariableStatement(n) && n.parent === sf) {
         for (const d of n.declarationList.declarations) {
           const name = d.name.getText(sf);
-          if (d.initializer && /^new (Map|Set)\b/.test(d.initializer.getText(sf)) && !GENERIC.has(name)) {
+          if (fixed(name, d, (n.declarationList.flags & ts.NodeFlags.Const) !== 0, path, hasModifier(n, ts.SyntaxKind.ExportKeyword))) continue;
+          if (KEPT_NEW.test(d.initializer?.getText(sf) ?? "") || KEPT_TYPE.test(d.type?.getText(sf) ?? "")) {
             if (!p.fileMaps.has(path)) p.fileMaps.set(path, new Set());
             p.fileMaps.get(path)!.add(name);
           }
@@ -392,8 +455,44 @@ function inDeclarationRebuild(node: ts.Node, sf: ts.SourceFile): boolean {
   return false;
 }
 
+/** Is `id` a local or a parameter of a function round it, and not the module's own binding? */
+function declaredInside(id: ts.Identifier, sf: ts.SourceFile): boolean {
+  const binds = (name: ts.Node): boolean =>
+    ts.isIdentifier(name)
+      ? name.text === id.text
+      : (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) &&
+        name.elements.some((el) => ts.isBindingElement(el) && binds(el.name));
+  for (let q: ts.Node | undefined = id.parent; q && q !== sf; q = q.parent) {
+    if (ts.isFunctionLike(q) && q.parameters.some((pm) => binds(pm.name))) return true;
+    if (ts.isBlock(q) || ts.isCaseClause(q)) {
+      for (const st of q.statements) {
+        if (ts.isVariableStatement(st) && st.declarationList.declarations.some((d) => binds(d.name))) return true;
+      }
+    }
+    if ((ts.isForOfStatement(q) || ts.isForStatement(q)) && q.initializer && ts.isVariableDeclarationList(q.initializer)) {
+      if (q.initializer.declarations.some((d) => binds(d.name))) return true;
+    }
+  }
+  return false;
+}
+
+/** Is `e` a map the function round it has just made for itself, whatever it is called (`const index = new Map()`)? */
+function madeHere(e: ts.Expression, sf: ts.SourceFile): boolean {
+  if (!ts.isIdentifier(e)) return false;
+  for (let q: ts.Node | undefined = e.parent; q && q !== sf; q = q.parent) {
+    if (!ts.isBlock(q)) continue;
+    for (const st of q.statements) {
+      if (!ts.isVariableStatement(st)) continue;
+      for (const d of st.declarationList.declarations) {
+        if (d.name.getText(sf) === e.text) return /^new (Map|Set)\b/.test(d.initializer?.getText(sf) ?? "");
+      }
+    }
+  }
+  return false;
+}
+
 function isKeptMap(p: Project, e: ts.Expression, sf: ts.SourceFile, path: string): boolean {
-  if (ts.isIdentifier(e)) return p.fileMaps.get(path)?.has(e.text) ?? false;
+  if (ts.isIdentifier(e)) return (p.fileMaps.get(path)?.has(e.text) ?? false) && !declaredInside(e, sf);
   if (ts.isPropertyAccessExpression(e)) {
     const base = e.expression.getText(sf);
     const tail = e.name.getText(sf).replace(/^#/, "");
@@ -412,6 +511,41 @@ function strip(e: ts.Expression): ts.Expression {
     q = q.expression;
   }
   return q;
+}
+
+/**
+ * Is this a DRAIN — the collection emptied by the very function that took it,
+ * after it took it? What came in since the last time is handled once each, so
+ * the cost is the events', and a kept collection cannot be walked this way: it
+ * would be gone. `X.clear()` after the take, a new one put in its place, or a
+ * loop whose first act is `X.delete(<the one in hand>)`.
+ */
+function isDrain(node: ts.Node, taken: ts.Expression, sf: ts.SourceFile): boolean {
+  const said = (n: ts.Node): string => n.getText(sf).replace(/!/g, "");
+  const what = said(strip(taken));
+  let fn: ts.Node | undefined = node.parent;
+  while (fn && !ts.isFunctionLike(fn)) fn = fn.parent;
+  if (!fn) return false;
+  const loop = ts.isForOfStatement(node) ? node : ts.findAncestor(node, (q) => q === fn || ts.isForOfStatement(q));
+  if (loop && ts.isForOfStatement(loop) && loop.expression.pos <= node.pos && ts.isBlock(loop.statement)) {
+    const first = loop.statement.statements[0];
+    if (first && said(first).startsWith(`${what}.delete(`)) return true;
+  }
+  let emptied = false;
+  let refilled = false;
+  const after = node.getEnd();
+  const visit = (q: ts.Node): void => {
+    if (ts.isCallExpression(q) && ts.isPropertyAccessExpression(q.expression) && said(q.expression.expression) === what) {
+      if (q.expression.name.text === "clear" && q.getStart(sf) > after) emptied = true;
+      if (q.expression.name.text === "set" || q.expression.name.text === "add") refilled = true;
+    }
+    if (ts.isBinaryExpression(q) && q.operatorToken.kind === ts.SyntaxKind.EqualsToken && q.getStart(sf) > after) {
+      if (said(q.left) === what && /^(new (Map|Set)\b|\[\]$)/.test(q.right.getText(sf))) emptied = true;
+    }
+    ts.forEachChild(q, visit);
+  };
+  visit(fn);
+  return emptied && !refilled;
 }
 
 /** A filter's top-level keys, `$or`/`$and` branches flattened. */
@@ -519,8 +653,11 @@ export function scanFile(p: Project, path: string, text: string): Hit[] {
 function scanText(p: Project, path: string, text: string): Hit[] {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
   const hits: Hit[] = [];
-  const add = (node: ts.Node, rule: Rule, source: string): void => {
+  const add = (node: ts.Node, rule: Rule, source: string, taken?: ts.Expression): void => {
     if (inDeclarationRebuild(node, sf)) return;
+    if (taken && isDrain(node, taken, sf)) return;
+    const own = ts.findAncestor(node, (q): q is ts.MethodDeclaration => ts.isMethodDeclaration(q));
+    if (rule === "M2" && own && isAccessor(own, sf)) return;
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
     hits.push({ rule, file: path, line: line + 1, enclosing: enclosingOf(node, sf), source });
   };
@@ -537,7 +674,31 @@ function scanText(p: Project, path: string, text: string): Hit[] {
     return collectionOf(p, c[1]!);
   };
 
+  /** A whole collection taken in one word: a spread, `Array.from`, `new Set(…)`, `yield*`. */
+  const copied = (n: ts.Node, taken: ts.Expression, how: string): void => {
+    const e = strip(taken);
+    const tail = (e.getText(sf).split(".").pop() ?? "").replace(/^#/, "");
+    if (isKeptMap(p, e, sf, path)) add(n, "M2", `${how} ${tail}`, e);
+    else if (/^this\.#?\w+$/.test(e.getText(sf))) {
+      const c = classOf(n);
+      if (c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(tail)) add(n, "M4", `${how} ${tail}`, e);
+    }
+  };
+
   const visit = (n: ts.Node): void => {
+    if (ts.isSpreadElement(n)) copied(n, n.expression, "spread");
+    if (ts.isYieldExpression(n) && n.asteriskToken && n.expression) copied(n, n.expression, "yield*");
+    if (ts.isNewExpression(n) && n.arguments?.length === 1 && /^(Map|Set|Array)$/.test(n.expression.getText(sf))) {
+      copied(n, n.arguments[0]!, "copy of");
+    }
+    if (ts.isCallExpression(n) && COPIES.has(n.expression.getText(sf)) && n.arguments[0]) copied(n, n.arguments[0], "copy of");
+    // The whole of a keeper: its members, asked for with no key.
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.members") {
+      const key = n.arguments[1] ? strip(n.arguments[1]) : null;
+      if (!key || key.getText(sf) === "undefined" || (ts.isStringLiteralLike(key) && key.text === "")) {
+        add(n, "M2", `KeptApi.members(${n.arguments[0]?.getText(sf).split(".").pop() ?? "?"})`);
+      }
+    }
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
       const name = n.expression.name.getText(sf);
       const recvNode = n.expression.expression;
@@ -556,8 +717,10 @@ function scanText(p: Project, path: string, text: string): Hit[] {
       } else if (["values", "entries", "keys", "forEach"].includes(name) && n.arguments.length === (name === "forEach" ? 1 : 0)) {
         if (recv === "Object") {
           /* a plain object's own keys */
+        } else if (madeHere(recvNode, sf)) {
+          /* made by this function, for this function */
         } else if (SINGLETON_RECEIVER.test(recv) || isKeptMap(p, recvNode, sf, path)) {
-          add(n, "M2", `${recvTail}.${name}()`);
+          add(n, "M2", `${recvTail}.${name}()`, recvNode);
         } else if (CONNECTIONS.test(recvTail)) {
           add(n, "M2c", `${recvTail}.${name}()`);
         }
@@ -565,6 +728,12 @@ function scanText(p: Project, path: string, text: string): Hit[] {
         if (recv === "DocumentApi" && DOCUMENT_TREE.has(name)) add(n, "D4", `DocumentApi.${name}`);
         else if (name === "all" && collectionOf(p, recv)) add(n, "D1", `${recv}.all`);
         else if (!/^(Promise|Array|Object)$/.test(recv)) add(n, "M3", `${recv.length > 40 ? recvTail : recv}.${name}()`);
+      }
+      // The same accessor asked by its own class, or by whoever holds the catalogue under another name.
+      const own = recv === "this" && /^all[A-Z]\w*$/.test(name) && SINGLETON_CLASS.test(classOf(n)?.name?.text ?? "");
+      const held = p.accessors.has(name) && !SINGLETON_RECEIVER.test(recv) && !/Api$/.test(recv) && !/^[A-Z]\w*$/.test(recv);
+      if ((own || held) && innermostName(n, sf) !== name) {
+        add(n, "M3", `${recv.length > 40 ? recvTail : recv}.${name}()`);
       }
       if (recv === "DocumentApi" && DOCUMENT_TREE.has(name) && !/^(all|list)/.test(name)) add(n, "D4", `DocumentApi.${name}`);
 
@@ -591,7 +760,7 @@ function scanText(p: Project, path: string, text: string): Hit[] {
       }
 
       // ── M4: an array field of a singleton-shaped class ──
-      if (["filter", "map", "find", "some", "every", "forEach", "reduce"].includes(name) && /^this\.#?\w+$/.test(recv)) {
+      if (ARRAY_WALKS.has(name) && !(name === "slice" && n.arguments.length > 0) && /^this\.#?\w+$/.test(recv)) {
         const c = classOf(n);
         const field = recv.replace(/^this\.#?/, "");
         if (c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(field)) {
@@ -614,7 +783,9 @@ function scanText(p: Project, path: string, text: string): Hit[] {
       const t = e.getText(sf);
       if (ts.isPropertyAccessExpression(e) || ts.isIdentifier(e)) {
         const tail = (t.split(".").pop() ?? "").replace(/^#/, "");
-        if (isKeptMap(p, e, sf, path) || SINGLETON_RECEIVER.test(t)) add(n, "M2", `for-of ${tail}`);
+        if (madeHere(e, sf)) {
+          /* made by this function, for this function */
+        } else if (isKeptMap(p, e, sf, path) || SINGLETON_RECEIVER.test(t)) add(n, "M2", `for-of ${tail}`, e);
         else if (CONNECTIONS.test(tail) && !/Of$|^args/.test(tail)) add(n, "M2c", `for-of ${tail}`);
         else if (/^this\.#?\w+$/.test(t)) {
           const c = classOf(n);
@@ -725,9 +896,9 @@ function isThisField(e: ts.Expression, field: string, sf: ts.SourceFile): boolea
   return false;
 }
 
-/** Does `body` write `this.<field>` — assign, increment, delete from, or call a mutator on it? */
-function writesField(body: ts.Node, field: string, sf: ts.SourceFile): boolean {
-  let found = false;
+/** Where `body` writes `this.<field>`: assigned, incremented, deleted from, or a mutator called on it. */
+function writesOf(body: ts.Node, field: string, sf: ts.SourceFile): ts.Node[] {
+  const found: ts.Node[] = [];
   const under = (e: ts.Expression): boolean => {
     // `this.f`, or something reached through it: `this.f.x`, `this.f[k]`
     let q: ts.Expression = strip(e);
@@ -738,16 +909,15 @@ function writesField(body: ts.Node, field: string, sf: ts.SourceFile): boolean {
     }
   };
   const visit = (n: ts.Node): void => {
-    if (found) return;
     if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
-      if (under(n.left)) found = true;
+      if (under(n.left)) found.push(n);
     } else if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
       (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)) {
-      if (under(n.operand)) found = true;
+      if (under(n.operand)) found.push(n);
     } else if (ts.isDeleteExpression(n)) {
-      if (under(n.expression)) found = true;
+      if (under(n.expression)) found.push(n);
     } else if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && FIELD_MUTATORS.has(n.expression.name.text)) {
-      if (under(n.expression.expression)) found = true;
+      if (under(n.expression.expression)) found.push(n);
     }
     ts.forEachChild(n, visit);
   };
@@ -755,68 +925,152 @@ function writesField(body: ts.Node, field: string, sf: ts.SourceFile): boolean {
   return found;
 }
 
-/** Does `body` report the member — `KeptApi.touch(this…)`? */
-function reportsTouch(body: ts.Node, sf: ts.SourceFile): boolean {
-  let found = false;
+/** Where `body` reports the member — `KeptApi.touch(this…)`. */
+function touchesOf(body: ts.Node, sf: ts.SourceFile): ts.Node[] {
+  const found: ts.Node[] = [];
   const visit = (n: ts.Node): void => {
-    if (found) return;
     if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.touch") {
       const a0 = n.arguments[0] ? strip(n.arguments[0]) : null;
-      let q = a0;
-      while (q && ts.isAsExpression(q)) q = strip(q.expression);
-      if (q && q.kind === ts.SyntaxKind.ThisKeyword) found = true;
+      if (a0 && a0.kind === ts.SyntaxKind.ThisKeyword) found.push(n);
     }
     ts.forEachChild(n, visit);
   };
   visit(body);
   return found;
+}
+
+/** The one test a report may stand behind: the layer's own word that nothing draws from this class. */
+const LAYERS_OWN_QUIET = /^![^&|?]*\[KEPT_MARK\]\?\.quietFor\([^&|?]*\)$/;
+
+/** The arms `n` sits in: every branch, loop, catch, `&&` or inner function that may not run, as `[node, arm]`. */
+export function armsOf(n: ts.Node, body: ts.Node): Array<[ts.Node, ts.Node]> {
+  const out: Array<[ts.Node, ts.Node]> = [];
+  for (let c = n, q = n.parent; q && c !== body; c = q, q = q.parent) {
+    const may =
+      ts.isIfStatement(q) || ts.isConditionalExpression(q)
+        ? c !== (ts.isIfStatement(q) ? q.expression : q.condition) && !(ts.isIfStatement(q) && LAYERS_OWN_QUIET.test(q.expression.getText()))
+        : ts.isBinaryExpression(q)
+          ? c === q.right &&
+            [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(q.operatorToken.kind)
+          : ts.isCaseOrDefaultClause(q) || ts.isCatchClause(q) || ts.isFunctionLike(q) || (ts.isIterationStatement(q, false) && c === q.statement);
+    if (may) out.push([q, c]);
+  }
+  return out;
+}
+
+/**
+ * Is `write` told by `touch`? It must come after it, wherever the write runs
+ * the touch must run too (every arm the touch sits in is one the write sits
+ * in), and nothing between them may leave the method.
+ */
+function tells(touch: ts.Node, write: ts.Node, body: ts.Node, sf: ts.SourceFile): boolean {
+  if (touch.getStart(sf) < write.getEnd()) return false;
+  const writeArms = armsOf(write, body);
+  if (!armsOf(touch, body).every(([q, arm]) => writeArms.some(([w, a]) => w === q && a === arm))) return false;
+  let left = false;
+  const visit = (n: ts.Node): void => {
+    if (left || (n !== body && ts.isFunctionLike(n))) return;
+    if ((ts.isReturnStatement(n) || ts.isThrowStatement(n)) && n.getStart(sf) > write.getEnd() && n.getEnd() < touch.getStart(sf)) {
+      // A way out in the other arm of the write's own branch is not on the write's road.
+      const other = armsOf(n, body).some(([q, arm]) => writeArms.some(([w, a]) => w === q && a !== arm));
+      if (!other) left = true;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(body);
+  return !left;
+}
+
+/** Each write of `field` in `body` that nothing tells the layer of. */
+function untold(body: ts.Node, field: string, sf: ts.SourceFile): ts.Node[] {
+  const touches = touchesOf(body, sf);
+  return writesOf(body, field, sf).filter((w) => !touches.some((t) => tells(t, w, body, sf)));
+}
+
+/** The members of a class that hold code, by name. */
+function bodiesOf(c: ts.ClassLikeDeclaration, sf: ts.SourceFile): Array<{ name: string; body: ts.Node }> {
+  const out: Array<{ name: string; body: ts.Node }> = [];
+  for (const m of c.members) {
+    if ((ts.isMethodDeclaration(m) || ts.isSetAccessor(m) || ts.isGetAccessor(m)) && m.body) {
+      out.push({ name: m.name.getText(sf), body: m.body });
+    } else if (ts.isPropertyDeclaration(m) && m.initializer && (ts.isArrowFunction(m.initializer) || ts.isFunctionExpression(m.initializer))) {
+      out.push({ name: m.name.getText(sf), body: m.initializer.body });
+    }
+  }
+  return out;
+}
+
+const declaresField = (c: ts.ClassLikeDeclaration, field: string, sf: ts.SourceFile): boolean =>
+  c.members.some((m) => (ts.isPropertyDeclaration(m) || ts.isGetAccessor(m)) && m.name.getText(sf).replace(/^#/, "") === field);
+
+/** Every class of the tree, with the names its `extends` is built from (same-file `const` bases written out). */
+function classesOf(files: ReadonlyArray<{ path: string; text: string }>): Map<string, Set<string>> {
+  const bases = new Map<string, Set<string>>();
+  for (const { text } of files) {
+    const names = [...text.matchAll(/\bclass\s+(\w+)[^{]*\bextends\b/g)].map((m) => m[1]!);
+    if (names.length === 0) continue;
+    const ids = extendsExpressions(text).flatMap((e) => e.match(/[A-Za-z_$][\w$]*/g) ?? []);
+    for (const n of names) {
+      if (!bases.has(n)) bases.set(n, new Set());
+      for (const id of ids) if (id !== n) bases.get(n)!.add(id);
+    }
+  }
+  return bases;
 }
 
 /** Every writer of a declared field that does not report (D5). */
 export function touchMisses(files: ReadonlyArray<{ path: string; text: string }>): TouchMiss[] {
   const { reads, misses } = declaredReads(files);
   if (reads.length === 0) return misses;
-  const wanted = new Set(reads.map((r) => r.cls));
-  const classes = new Map<string, Array<{ path: string; sf: ts.SourceFile; c: ts.ClassLikeDeclaration }>>();
-  for (const { path, text } of files) {
-    if (![...wanted].some((w) => text.includes(w))) continue;
-    const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
-    const visit = (n: ts.Node): void => {
-      if ((ts.isClassDeclaration(n) || ts.isClassExpression(n)) && n.name && wanted.has(n.name.text)) {
-        if (!classes.has(n.name.text)) classes.set(n.name.text, []);
-        classes.get(n.name.text)!.push({ path, sf, c: n });
-      }
-      ts.forEachChild(n, visit);
-    };
-    visit(sf);
-  }
+  const bases = classesOf(files);
+  const reaches = (cls: string, to: string, seen = new Set<string>()): boolean => {
+    if (seen.has(cls)) return false;
+    seen.add(cls);
+    const up = bases.get(cls);
+    return up !== undefined && (up.has(to) || [...up].some((b) => bases.has(b) && reaches(b, to, seen)));
+  };
+  const parsed = new Map<string, ts.SourceFile>();
+  /** A file as it reads with its local names written out: `const q = this.queue; q.push(…)` writes the queue. */
+  const parse = (path: string, text: string): ts.SourceFile => {
+    if (!parsed.has(path)) parsed.set(path, ts.createSourceFile(path, canonicalText(path, text), ts.ScriptTarget.ES2022, true));
+    return parsed.get(path)!;
+  };
   for (const r of reads) {
-    const found = classes.get(r.cls) ?? [];
-    if (found.length === 0) {
-      misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `no class ${r.cls} declares it` });
-      continue;
-    }
-    for (const { path, sf, c } of found) {
-      const declares = c.members.some((m) => ts.isPropertyDeclaration(m) && m.name?.getText(sf).replace(/^#/, "") === r.field)
-        || c.members.some((m) => ts.isGetAccessor(m) && m.name.getText(sf) === r.field);
-      if (!declares) {
-        misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `${r.cls} declares no field '${r.field}'` });
-        continue;
-      }
-      for (const m of c.members) {
-        let body: ts.Node | undefined;
-        let name = "";
-        if ((ts.isMethodDeclaration(m) || ts.isSetAccessor(m) || ts.isGetAccessor(m)) && m.body) {
-          body = m.body;
-          name = m.name.getText(sf);
-        } else if (ts.isPropertyDeclaration(m) && m.initializer && (ts.isArrowFunction(m.initializer) || ts.isFunctionExpression(m.initializer))) {
-          body = m.initializer.body;
-          name = m.name.getText(sf);
+    let found = 0;
+    for (const { path, text } of files) {
+      if (!text.includes(r.field)) continue;
+      const sf = parse(path, text);
+      const visit = (n: ts.Node): void => {
+        if ((ts.isClassDeclaration(n) || ts.isClassExpression(n)) && n.name) {
+          const own = n.name.text === r.cls;
+          if (own) {
+            found += 1;
+            if (!declaresField(n, r.field, sf)) {
+              misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `${r.cls} declares no field '${r.field}'` });
+            }
+          }
+          // The class itself, and whoever stands on it and writes the same field.
+          if (own ? declaresField(n, r.field, sf) : !declaresField(n, r.field, sf) && reaches(n.name.text, r.cls)) {
+            for (const { name, body } of bodiesOf(n, sf)) {
+              const at = untold(body, r.field, sf)[0];
+              if (!at) continue;
+              const line = sf.getLineAndCharacterOfPosition(body.parent.getStart(sf)).line + 1;
+              misses.push({
+                file: path,
+                line,
+                where: `${n.name.text}.${name}`,
+                field: r.field,
+                why: `writes it at line ${sf.getLineAndCharacterOfPosition(at.getStart(sf)).line + 1} and no KeptApi.touch(this) follows on every road from there — '${r.decl}' reads it`,
+              });
+            }
+          }
         }
-        if (!body || !writesField(body, r.field, sf) || reportsTouch(body, sf)) continue;
-        const line = sf.getLineAndCharacterOfPosition(m.getStart(sf)).line + 1;
-        misses.push({ file: path, line, where: `${r.cls}.${name}`, field: r.field, why: `writes it and never calls KeptApi.touch(this) — '${r.decl}' reads it` });
-      }
+        ts.forEachChild(n, visit);
+      };
+      visit(sf);
+    }
+    if (found === 0) {
+      misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `no class ${r.cls} declares it` });
     }
   }
   return misses;

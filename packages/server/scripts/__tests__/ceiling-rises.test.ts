@@ -38,6 +38,12 @@ describe('ceiling-rises — what a rise is', () => {
     expect(risesIn(LIST, [a], a + a)).toHaveLength(1);
   });
 
+  it('a line that only says what a method is excused for may be explained better, and no line more', () => {
+    const a = 'a | XApi.f | why\n';
+    expect(risesIn(LIST, [a], 'c | XApi.f | a truer reason\n')).toEqual([]);
+    expect(risesIn(LIST, [a], `${a}a | XApi.g | why\n`)).toHaveLength(1);
+  });
+
   it('a read re-keyed (same rule and verdict, another site) is a move, not a rise (owner, 2026-12-25)', () => {
     const before = 'M2 | a.ts | A.f | src | sweep-5 | why\nM2 | a.ts | A.g | src | LEGIT | why\n';
     const moved = 'M2 | b.ts | B.f | src | sweep-5 | why\nM2 | a.ts | A.g | src | LEGIT | why\n';
@@ -101,6 +107,27 @@ describe('ceiling-rises — what a rise is', () => {
     expect(risesIn(GATE, ["const LOOKS = ['a'];\n"], two, { data, datas: [new Map()] })).toHaveLength(1);
     // a line that does not say what the list is names nothing
     expect(dataOf('check-thing.ts LOOKS\n').size).toBe(0);
+  });
+
+  it('a list of what a gate looks for that shrinks is a rise: it sees less', () => {
+    const looks = dataOf('check-thing.ts LOOKS — what the gate looks for; one more catches more\n');
+    const words = dataOf('check-thing.ts LOOKS — a vocabulary the code declares\n');
+    const two = "const LOOKS = ['a', 'b'];\n";
+    const one = "const LOOKS = ['a'];\n";
+    expect(risesIn(GATE, [two], one, { data: looks, datas: [looks] })).toHaveLength(1);
+    expect(risesIn(GATE, [two], 'const X = 1;\n', { data: looks, datas: [looks] })).toHaveLength(1);
+    expect(risesIn(GATE, [two], one, { data: words, datas: [words] })).toEqual([]);
+    expect(risesIn(GATE, [one], two, { data: looks, datas: [looks] })).toEqual([]);
+  });
+
+  it('a line told apart by site is no rise while the parts say no more', () => {
+    const whole = 'onCreate 3\nonGone 1\n';
+    expect(risesIn(LIST, [whole], 'onCreate:a.ts#A 1\nonCreate:b.ts#B 2\nonGone 1\n')).toEqual([]);
+    expect(risesIn(LIST, [whole], 'onCreate:a.ts#A 2\nonCreate:b.ts#B 2\nonGone 1\n')).toHaveLength(2);
+    // once apart, one mended does not pay for another broken
+    expect(risesIn(LIST, ['onCreate:a.ts#A 1\n'], 'onCreate:b.ts#B 1\n')).toHaveLength(1);
+    // and a part beside its whole is a line more
+    expect(risesIn(LIST, [whole], `${whole}onCreate:a.ts#A 1\n`)).toHaveLength(1);
   });
 
   it('a list renamed at its size, or split in two, is not a rise', () => {

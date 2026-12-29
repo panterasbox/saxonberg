@@ -35,7 +35,10 @@
  *     scan, re-keyed) is a move, not a rise; more added than deleted in one
  *     (rule, verdict) is a rise, so a real new scan still needs the owner
  *     (owner, 2026-12-25: *"yes to all four recommendations"*). Any other line
- *     is keyed by its text with the numbers taken out.
+ *     is keyed by its text with the numbers taken out; a line told apart
+ *     (`x 3` into `x:a 1` and `x:b 1`) is no rise while the parts say no more;
+ *   - a list of what a gate looks for, or asks for, that lost an entry (its
+ *     line in the data file says `one more …`): the gate sees less.
  *
  * A script or a list file that did not exist before is not a rise: a new
  * gate's first baseline is its census. ⚠ Unless it took the place of one: a
@@ -296,21 +299,25 @@ export function listsOf(text) {
   return out;
 }
 
-/** `script name → Set of constants` — the lists and numbers that let nothing off, and what each is. */
+/**
+ * `script name → constant → is it WATCHED` — the lists and numbers that let
+ * nothing off, and what each is. One whose line says `one more …` is what the
+ * gate looks at or asks for, so taking an entry OUT is what lets something by.
+ */
 export function dataOf(text) {
   const out = new Map();
   for (const raw of (text ?? "").split("\n")) {
-    const m = /^(\S+\.\w+) ([\w$]+) — \S/.exec(raw);
+    const m = /^(\S+\.\w+) ([\w$]+) — (\S.*)$/.exec(raw);
     if (!m) continue;
-    if (!out.has(m[1])) out.set(m[1], new Set());
-    out.get(m[1]).add(m[2]);
+    if (!out.has(m[1])) out.set(m[1], new Map());
+    out.get(m[1]).set(m[2], /\bone more\b/.test(m[3]));
   }
   return out;
 }
 
 /** The limits in a script: what `listsOf` read, less what the table names as data. */
 function limitsOf(path, text, data) {
-  const named = data.get(path.slice(SCRIPTS.length)) ?? new Set();
+  const named = data.get(path.slice(SCRIPTS.length)) ?? new Map();
   return new Map([...listsOf(text)].filter(([name, l]) => l.kind !== "computed" && !named.has(name)));
 }
 
@@ -346,6 +353,11 @@ export function sitesOf(text) {
     const line = raw.trim();
     if (!line || line.startsWith("#") || !line.includes(" | ")) continue;
     const fields = line.split(" | ").map((f) => f.trim());
+    if (fields.length < 5) {
+      // `kind | name | reason`: the name is the site, and how it is explained may change.
+      out.set(fields[1], [...(out.get(fields[1]) ?? []), { rule: "a", verdict: "line" }]);
+      continue;
+    }
     const site = fields.slice(0, 4).join(" | ");
     const list = out.get(site) ?? [];
     list.push({ rule: fields[0] ?? "", verdict: fields[4] ?? "" });
@@ -394,13 +406,27 @@ export function risesIn(path, befores, after, { base = null, data = new Map(), d
   const merging = present.length > 1 && base !== null;
   const rises = [];
   if (isGateScript(path)) {
-    const mine = data.get(path.slice(SCRIPTS.length)) ?? new Set();
+    const mine = data.get(path.slice(SCRIPTS.length)) ?? new Map();
     const now = limitsOf(path, after, data);
     const then = present.map((t, i) => limitsOf(path, t, datas[i] ?? new Map()));
     const was = merging ? limitsOf(path, base, new Map()) : new Map();
     const asked = (name, limit) =>
       rules === "all" || (limit.kind === "number" ? LIMIT_NAME_RE.test(name) : rules === "lists" && LIST_NAME_RE.test(name));
     const read = listsOf(after);
+    // What a gate looks for, shrunk, is a thing it no longer sees.
+    if (rules === "all") {
+      const before = present.map(listsOf);
+      for (const [i, t] of before.entries()) {
+        for (const [name, watched] of datas[i]?.get(path.slice(SCRIPTS.length)) ?? []) {
+          const had = t.get(name);
+          if (!watched || had?.kind !== "list" || before.some((b) => (b.get(name)?.size ?? Infinity) < had.size)) continue;
+          const has = read.get(name)?.size ?? 0;
+          if (has < had.size && !rises.some((r) => r.includes(` ${name} `))) {
+            rises.push(`${path}: ${name} looks for ${has}, from ${had.size}`);
+          }
+        }
+      }
+    }
     let gone = spare;
     for (const [name, limit] of then[0]) if (!now.has(name) && !mine.has(name)) gone += limit.size;
 
@@ -454,6 +480,17 @@ export function risesIn(path, befores, after, { base = null, data = new Map(), d
     const now = linesOf(after);
     const thens = present.map(linesOf);
     const from = merging ? linesOf(base) : new Map();
+    // A line told apart: `x 3` gone and `x:a 1`, `x:b 1` in its place say less, never more.
+    const apart = new Map();
+    for (const [key, { count, max }] of now) {
+      const m = /^([^\s:]+):\S+ #$/.exec(key);
+      if (!m || now.has(`${m[1]} #`) || !thens.every((t) => t.has(`${m[1]} #`) && !t.has(key))) continue;
+      const of = apart.get(m[1]) ?? { sum: 0, keys: [] };
+      apart.set(m[1], { sum: of.sum + count * max, keys: [...of.keys, key] });
+    }
+    for (const [whole, { sum, keys }] of apart) {
+      if (thens.every((t) => sum <= t.get(`${whole} #`).max)) for (const key of keys) now.delete(key);
+    }
     for (const [key, { count, max }] of now) {
       const had = thens.filter((t) => t.has(key)).map((t) => t.get(key).max);
       const start = from.get(key);
@@ -597,7 +634,7 @@ function readCommit(paths, parents, rev) {
   const data = dataOf(show(rev, DATA_FILE));
   const all = new Set(paths);
   for (const [script, held] of data) {
-    if ([...held].some((name) => datas.every((d) => !d.get(script)?.has(name)))) all.add(SCRIPTS + script);
+    if ([...held.keys()].some((name) => datas.every((d) => !d.get(script)?.has(name)))) all.add(SCRIPTS + script);
   }
   const changes = [...all].map((path) => ({
     path,
@@ -651,7 +688,7 @@ function auditTable(root) {
       continue;
     }
     const all = listsOf(readFileSync(dir + f, "utf8"));
-    for (const name of held) if (!all.has(name)) problems.push(`${DATA_FILE} names ${name} in ${f}, which declares no such constant`);
+    for (const name of held.keys()) if (!all.has(name)) problems.push(`${DATA_FILE} names ${name} in ${f}, which declares no such constant`);
   }
   return { scripts, problems, counted, unread, named };
 }

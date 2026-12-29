@@ -1,7 +1,7 @@
 # The energy partitioning cascade — a law of nature, received from the code that
 # implements it (platform lib/metabolism/Metabolic partitionFlesh, run last in
 # the metabolic slice; lib/husbandry/Producing.productionFactor;
-# trade-ranching Livestock and HeadSeed). Census:
+# trade-ranching Livestock and HerdRegistry). Census:
 # docs/slates/society/principle-census.md § Life.
 title: The Energy Partitioning Cascade
 instrument: natural
@@ -64,4 +64,4 @@ articles:
           low-frame heads thin first. Its satiation for 1.2 is 90 when f ≥
           0.95, 75 when f ≥ 0.8, 50 when f ≥ 0.5, and 50 × f below that.
         enforcement: wall
-        deliberation: [trade-ranching HeadSeed.tailFactor, satiationFor; Livestock.partitionFlesh]
+        deliberation: [trade-ranching HerdRegistry.tailFactor, satiationFor; Livestock.partitionFlesh]
