@@ -1,7 +1,7 @@
 # The cuisine pack: the list (2026-12-29)
 
 What [food-pack-move.md](food-pack-move.md) rules, carried out on paper. Every file is a line in [move/mapping.tsv](move/mapping.tsv); the rules that wrote it are at the top of
-[move/food_pack_move.py](move/food_pack_move.py). Counted at `01bd3a6a39`. **Nothing has moved.**
+[move/food_pack_move.py](move/food_pack_move.py). Counted at `01bd3a6a39`. **The move is made**: `c5fd1b1f14`, then the steps by hand ([below](#done-by-hand)).
 
 **571 files move: 424 to the new pack, 139 to species-and-names, 6 to the cultures, 2 to sugar.** 432 of them change their path; the 139 species change only which pack ships them. Three more files go because they said a thing twice, and six
 small ones are written.
@@ -175,3 +175,14 @@ person's and the kitchen's). It may only fall. ⚠ It compares names, so two nam
 ## Where this strains a ruling
 - **"They don't ship with any food"**: cooking keeps the cuts of meat, and baking keeps bread as a substance. You have seen both (ruling 10).
 - **One root for content and documents**: true of cuisine. Not of the cultures, whose brakk is written at `/culture/ninefold-hold/…` for both but sits in two folders of the pack; the path is one, which is what a committee is given.
+
+## Done by hand
+Steps 3 to 6, 2026-12-29. Step 7 (the boot, the drive, the walk) is not.
+
+- **`libations-annexes`** says what is true now: the floors sell cuisine's goods, all but the bag of ice and Veshko's own bottle; each floor's count; no trade ships a serving recipe. Its check that a hand asks a price for every key had compared nothing since the
+  stock took the lines over from the goods; it works again, and names the one key with no price of its own (the reference world's tea, which goes up at the default).
+- **Orange juice**: `servingKg: 0.25` on the one row. A recipe states its own measure, so the screwdriver takes its 150 ml; a pour by hand takes a glass, or all there is.
+- **`row-folders` step 12** plants its 26th file in `garden-crop`.
+- **Tests**: five whose every row is cuisine's (the larder, curing, wheat, produce nutrition, cane inversion) are in `test-fixtures/src/__tests__/cuisine/`. The others stay with their trade and open cuisine's rows by file, which needs no dependency.
+- **Two gates**: `lint:goods-packs` (0; it also follows what a trade's dependencies depend on, and does not read tests) and `lint:one-substance` (0, with three words that name two things listed by row: ash, blood, plaster).
+- **For the owner**: *plaster* is two substances with one word, the powder and the set cast. A second word would be a player's to read, so none was chosen.

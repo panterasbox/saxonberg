@@ -639,7 +639,8 @@ Compact to publish, and the taxonomy did not have it:
 | `/home/<self>` | **workspace** — personal |
 | `/studio/<group>` | **workspace** — the multiseat `/home` |
 | `/world/<locality>` | **content** — a *place*, with rooms and NPCs, locally administered |
-| `/trade/<industry>` | **content** — an *industry*: what a trade introduces (its stations, stock, recipes), held by the trade's own group |
+| `/trade/<industry>` | **content** — an *industry*: what a trade introduces (its stations, its process, the stuff it makes), held by the Ministry of Trade |
+| `/goods/<pack>` | **content** — *what you get*: goods and their recipes (`cuisine`), held by the Ministry of Trade, rows and documents under one claim |
 | `/compact` | **an institution's own branch** — the Compact's; it keeps publications there |
 | `/corpo/<key>` | **an institution's own branch** — a company's |
 

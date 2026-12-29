@@ -1426,14 +1426,11 @@ homed by what they *are*:
   `GlassRack` and `CocktailShaker` (the build vessel) are hospitality's, `CookPot` cooking's, `SpiritBottle`
   and `Still` distilling's. See [content-packs.md](./content-packs.md) § *Where a class lives*.
 - **Singleton** → `obj/`: `RecipeCatalogue`.
-- **Recipes** live where the trade that introduces them lives (content
-  packs wave 4a/4b): `trade-smithing` ships the smithing five at
-  `/trade/smithing/recipes/<id>`, `trade-cooking` its roster (nineteen
-  since the cooking + food-safety builds — § *The roster* below),
-  `trade-hospitality` the bar's 21 cocktails + coffee and the four
-  presses, each stub trade its serving recipe (`pint`, `glass-of-{red,
-  white,sparkling}`, `soft-drink`, `simple-syrup`) — the 24-line menu of the
-  libations slate; `generic-objects` ships none. The
+- **Recipes** live with what they make. A trade ships the recipes for its
+  own process and the stuff that comes of it (`/trade/smithing/recipes/<id>`,
+  a mash, a must, a dough, a pressed juice); a dish or a drink is a good, and
+  its recipe is `cuisine`'s (`/goods/cuisine/recipes/…` — § *The roster*
+  below, and the bar's menu). The
   catalogue is **path-agnostic** — it rebuilds from every `recipe`
   document whoever installed it — so a venue's `craft` never knows
   which pack its recipe came from.
@@ -1449,11 +1446,11 @@ tv, remote) and `agent/` (dave and the five bartenders). **The `Bar` populates N
 — the rail is stocked by the head bartender's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).
 Every libation `Material` lives with the trade whose PROCESS makes it
-(`/trade/{distilling,brewing,winemaking,bottling,produce,cooking}/idea/material/`);
+(`/trade/{distilling,brewing,winemaking,bottling,hospitality}/idea/material/`; coffee, tea and the syrup are `cuisine`'s);
 base-library keeps water, air, salt-water. `trade-hospitality/content/
 archetypes/hospitality.yaml` is the venue archetype its own `menu.test.ts`
-materializes a bar from (`archetype.materialize()`) to order all 24
-lines. Crafted drinks are transient runtime matter (persisted nowhere;
+materializes a bar from (`archetype.materialize()`) to order every
+line. Crafted drinks are transient runtime matter (persisted nowhere;
 reset on restart).
 
 ## Persistence story
@@ -1736,7 +1733,7 @@ never a free lunch.
 
 ### The roster — one ingredient, four outcomes
 
-`trade-cooking/content/recipes/` fills the method × difficulty grid the
+`cuisine/content/recipes/` fills the method × difficulty grid the
 medium rule implies, and every rung teaches one thing. **Wet** —
 `boiled-roots` (trivial: you cannot ruin it, and it never browns),
 `root-mash` · `stewed-orchard-fruit` · `simple-syrup` (easy),

@@ -2666,6 +2666,23 @@ shipped that way (the timber yard, the Rejection till, the lounge bar, the
 bloodworks, the haulage depot, the bale store); the assembly drive found
 it when no stave was ever sold.
 
+**`lint:goods-packs` — a trade never depends on a pack of goods (ceiling 0
+from the first day; the food build, 2026-12).** A pack rooted at `/goods/…`
+names the trades that make what it sells; a trade that names one good back
+cannot ship without all of them. Read for every `/trade/` pack: its
+`package.json` (dev dependencies included, and what its dependencies depend
+on), every path in its rows, documents and shipped code, and a `recipe:` word
+only a pack of goods answers. A trade asks by tag. ⚠ Its tests are not read:
+one may open a good's row by file to prove the trade's own work on it.
+
+**`lint:one-substance` — a substance is defined once (ceiling 0; the food
+build, 2026-12).** Two material rows with one name are two different things
+to a palate, a pile and a pour: the carton's orange juice never met the
+juice from the press. Kinds are not substances and do not count. Three words
+name two things each (ash, blood, plaster) and are listed in `TWO_THINGS`
+with their rows and the reason; a listing whose rows are gone fails. ⚠ It
+compares names, so two names for one substance pass it.
+
 **`lint:water-citations` — a water a place cites is a feature of that
 place (ceiling 0; storage-and-ice build, 2026-10).** A shore honours a
 `waters:` key only when the place also has a `details:` feature of that

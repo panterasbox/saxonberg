@@ -118,6 +118,14 @@ in those rooms, so pies last hardly longer than that past the last delivery, how
 § `caters`](./behavior.md#caters-food-taken-to-people-food-and-drink-w18)); every word and place in it is the seat's
 row, so another house's cook is rows.
 
+## Where it ships
+
+The food and drink themselves, the crops they come from and every recipe for them are the **`cuisine`** pack's, at
+`/goods/cuisine`. A trade ships how a thing is made and the substance its process gives: dough and bread are baking's, ale
+is brewing's, a cut of meat is cooking's. So a substance has one owner, and any number of goods are made of it. The goods
+depend on the trades and never the other way: a trade asks for *any grain*, by tag. A culture's own food is its culture's
+(brakk is Ninefold Hold's). See [content-packs](./content-packs.md#-a-trade-and-a-pack-of-goods).
+
 ## Writing a food
 
 - **A raw food** is a material row: what it is made of, a few tastes in grams a kilogram, a smell, its water, and the

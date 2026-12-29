@@ -367,8 +367,8 @@ difference and nothing else.
     an abstract row in a `kind/` folder beside its family's rows, never in
     the family folder itself (a row has no rows under it):
     `/stuff/idea/material/kind/<family>` (`wood`, `bast-fiber`, `cereal`,
-    `dairy`, `fired-ceramic`, `glaze`, `muscle-cut`, …; a trade's under its
-    root, `/trade/distilling/idea/material/kind/spirit`),
+    `dairy`, `fired-ceramic`, `glaze`, `muscle-cut`, …; a trade's or a pack of goods' under its
+    root, `/trade/distilling/idea/material/kind/spirit`, `/goods/cuisine/idea/material/kind/…`),
     `/stuff/idea/species/kind/<family>` (`animal`, `plant`, `fungus` and the
     sleep families under them), `/platform/idea/Condition/kind/{toxin,
     infection}`, `/platform/idea/Discipline/kind/knowledge`,
