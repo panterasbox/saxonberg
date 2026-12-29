@@ -35,9 +35,10 @@ slate ([printing-slate](../slates/trades/printing-slate.md)).
 - **`read`** takes a written thing (`MarkedMixin`) or a screen
   (`DisplayMixin`). A screen is read off what it shows (no light gate — it
   is its own light); a written thing is perceived, decoded, read. Each is
-  the host's answer to one protocol, `ReadableMixin.readFor(viewer, page?)`
-  (`lib/description/`, controller-liquidity W8), and `Book` opens at the
-  page first; the controller only words the facts.
+  the host's answer to one protocol, `ReadableMixin.readFor(viewer, ask?)`
+  (`lib/description/`, controller-liquidity W8). An ask is a place, a turn, the
+  contents or some words to find; only a book answers one, and the rest say they
+  have no pages. The controller only words the facts.
 - **Derived marks.** `Marked.refreshMarks(viewer)` (`@hook`, harbors' too)
   runs before a read: a printed sheet reads its edition, a book its open
   page, a ledger its house's papers. `getMarkText()` stays sync.
@@ -57,9 +58,12 @@ slate ([printing-slate](../slates/trades/printing-slate.md)).
   written only by **`DocumentApi.freezeEdition`**: path pinned, kind pinned,
   owner derived from the source (or the records under a register prefix),
   idempotent by the pages, throws on a source that names nothing.
-- **`DocumentApi.pagesOf(path)`** renders any stored document as pages,
-  exhaustive over the closed kind table (a new kind is a compile error);
-  `null` for a kind that does not read as a page.
+- **`DocumentApi.pagesOf(path)`** renders any document that is not secret as
+  pages, by its kind's `paper.template` or as one summary line
+  ([document-store.md](./document-store.md) § *Kinds are declared*).
+- ⭐ **An edition of a text keeps its map** (`turns`, `head`) beside the plain
+  pages, and any edition says what `language` it is in, so a book, a sheet and a
+  screen all stay closed to whoever does not read it ([texts.md](./texts.md)).
 - An edition freezes the text **as set** (a forme's misprints included);
   an edit or retraction of the source never reaches it.
 - **Access by possession**: a sheet reads its edition with no title
@@ -91,28 +95,28 @@ slate ([printing-slate](../slates/trades/printing-slate.md)).
   (the vatman's band), `formed`, `pressed` — formed and dried unpressed it
   is `isCockled()`.
 - **`Book`** (`platform/thing/Book.ts`) — ⭐ **a book is its leaves, and
-  a leaf is a sheet still bound** (the owner, 2026-11-04/05). The assembly record carries
-  the physical set (the leaves' paper, the boards, the spine); the book
-  keeps one record per leaf (`leaves`): **passages, each with the hand that
-  wrote it**, or the edition page it was printed with. There is no document
-  behind a notebook — handwriting lives on the paper. Whoever holds it
-  writes (ink in hand, sized leaves, room on the page); `read` names each
-  hand as the reader knows its writer (*your hand*, *Hester's hand*, *a
-  hand you do not know* — `Marked.readFor`, the device mark's rule).
-  `read` / `write` / `tear <book> page <n>`. A row authors a **printed
-  book** by naming its edition (`edition:`, seeded at mint) — the Gazette's
-  Terminus Directory. **Tearing a page out** takes the leaf whole into a
-  loose `Sheet` in the tearer's hand — its passages and hands, or its
-  edition page — named *a torn-out page*, saying *a page torn from …*, and
-  **still the book's owner's paper** (made from the book; a book nobody
-  holds title to, like an authored prop, makes no claim, so the page is
-  the tearer's — the chattel rule). A stub is left, and a look at the book
-  names the pages gone. `read`'s target is one word or a quoted name,
-  then `page <n>` (`read "city directory" page 3`, `read "torn-out page"`)
-  — greedy object names retired with controller-liquidity D3.
-  ⚠ Binding sheets into a book (`fit notebook`) is deferred; so are
-  leafing for a word (`read … for`), a compiled directory and who is
-  listed in it — the slate's § 12.
+  a leaf is a sheet still bound** (the owner, 2026-11-04/05). The assembly record
+  carries the physical set (the leaves' paper, the boards, the spine). What the
+  leaves say is handwriting, or the ONE edition the whole book was printed from
+  (`boundEdition`), so `leaves` keeps a record only of a page that differs from a
+  clean one: `{ passages?, torn? }`, by page. There is no document behind a
+  notebook — handwriting lives on the paper. Whoever holds it writes (ink in hand,
+  sized leaves, room on the page); `read` names each hand as the reader knows its
+  writer (*your hand*, *Hester's hand*, *a hand you do not know*).
+  A row authors a **printed book** by naming its text (`text:`, printed as it
+  stands at mint) or an edition already frozen (`edition:`). Places, turns,
+  where a copy lies open and the reading page are [texts.md](./texts.md)'s.
+  **Tearing a page out** takes the leaf whole into a loose `Sheet` in the
+  tearer's hand — its passages and hands, or its edition page — named *a torn-out
+  page*, saying *a page torn from …*, and **still the book's owner's paper** (made
+  from the book; a book nobody holds title to, like an authored prop, makes no
+  claim, so the page is the tearer's — the chattel rule). A stub is left, and a
+  look at the book names the pages gone. ⭐ A book kept on a shelf or in a chest
+  its reader does not own loses no pages to them (`kept-copy`).
+  `read`'s target is one word or a quoted name, then a place
+  (`read "city directory" page 3`, `read "torn-out page"`).
+  ⚠ Binding sheets into a book (`fit notebook`) is deferred; so are a compiled
+  directory and who is listed in it — the slate's § 12.
 - **`RegisterBook`**: a fixed book that holds nothing — `registerPrefix`
   names the branch it lists on each read (the Gazette's feed; a
   government's register of ships). ⭐ What a line says is the record's

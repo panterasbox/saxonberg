@@ -132,6 +132,30 @@ ledger; `adjustRegard`, which cannot yet cite; `RenownApi.append`) → the
 telling in each person's chronicle, said aloud only when it runs against
 the grain. A failure never breaks the act; it is a diagnostic.
 
+### ⭐ Situations — a trope before anybody has done anything (religion W5)
+
+A trope is a reading of what somebody DID, so the kit held endings and nothing they were endings of. A **`situation`** document
+is that: `name`, `happens`, the two `acts` it pulls between (*keep or break*, *stand by or desert*), who is `involved`, where it
+was `heard` before, the `choice`, and its `endings`, each `{ name, trope?, mark? }`. An ending the game can see names the trope
+that sees it, by key; one it cannot is written down all the same, because it can still be told. ⛔ Nothing is matched, paid or
+recorded by a situation, and nothing in play announces one.
+
+- **Filed** one folder down, by act, so an act is one extent: `/morality/<act>/situations/<situation>` and
+  `/morality/<act>/tropes/<situation>/<ending>`. A situation names both its acts and is filed under one; `grep` finds it from
+  either. The kit is nineteen situations.
+- **`manners: true`** on a trope says it is no story: something the game notices with nothing at stake. It stays in
+  `/morality/tropes/`, is matched and paid as every trope is, and the mark is outside the digest.
+- **Served** by `SituationCatalogue` (`byWord`, `roster`). ⛔ One in a home or a studio is never found by its word, and is on
+  nobody's page: anybody may write there. `Situation` (`lib/narrative/`) is the value.
+- **Read** by a kept book's chronicle references ([chronicle.md](./chronicle.md)) and by the wiki's `<situation>` component,
+  which puts every fact of the kit on a page, live and behind level-1 folds ([wiki.md](./wiki.md)).
+- **The pen** over `/morality` is an organization of its own, `/compact/executive/organization/tropes`, with one seat,
+  `keeper`: the Prime Minister writes as its authority, and hands the whole kit on with `house appoint … to keeper at …`. ⚠ Not
+  the Office's own organization, whose title every one of its staff would write with. Handing on one act alone is not built.
+
+⭐ A paid trope that is edited pays nothing until the law adopts its new digest (`ScheduleEntry.adopts`); its page then stops
+showing the law's line.
+
 ## Gates
 
 `lint:characterization` (no trait/regard/renown write outside the matcher,
@@ -139,7 +163,9 @@ two named regard residuals — the lounge's dialogue effect and the hand-fed
 bond; the non-durable seats), `lint:discipline-by-name` (the legacy
 credit-by-name count only falls; no Exercise names its Discipline in code),
 `lint:tropes` (every row parses; every assert names a shipped beat; nothing
-depends on the roster; every Schedule C pin is its trope's current digest). See [lint-family.md](../lint-family.md).
+depends on the roster; every Schedule C pin is its trope's current digest;
+every trope is filed under one situation or says it is manners; every situation has
+its wiki page; every `tells:` in a shipped text names one). See [lint-family.md](../lint-family.md).
 
 ## History
 
@@ -152,3 +178,6 @@ vocabulary v2 (`resolve`), the moderation record as the sixth `BeatSource`,
 the trope digest and Schedule C's pins, and the matcher's fourth write
 (`StandingApi.tropeMatched`) — the law, not the kernel, decides what a trope
 pays.
+
+**Religion** (`build/religion`, 2026-12): situations, the refile of the kit by act, `manners`, the kit's pen, and the
+wiki's page for every situation. *The Slight* gained a telling.

@@ -620,7 +620,9 @@ column at `scrollTop: 0` with `scrollHeight` 854 over `clientHeight`
 583. Nothing is broken; nothing is shown either, and the player has no
 cue that scrolling is what is wanted. *Newest at the bottom* is the
 LOG's shape (above) — it wants the column pinned to the bottom as the
-transcript is, or a cue when a card lands off-screen.
+transcript is, or a cue when a card lands off-screen. ⭐ The book card is the
+one that does come to its reader: a page asked for is brought into view whole
+(*The reading page*).
 
 ## ⚠ No migration ships, and here is why
 

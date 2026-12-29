@@ -20,7 +20,7 @@ the phone, buy another, and everything is still there.
 | `LineReach` | `lib/augmentation/LineReach.ts` | how the line reaches a person for one reader: `through` (every working carrier — never a pick), `byNature`, `blocked`; words the refusal, the `which` heading and mark, and who earns a royalty (`makers`) |
 | `AppWorksMixin` | `lib/augmentation/AppWorks.ts` | the kernel shape the Exchange's works answer (the `TravelNode` precedent): `worksRefusal`, `sell` |
 | `Exchange` | `packages/content/exchange/src/idea/Exchange.ts`, row `/system/exchange/idea/exchange` | ONE object: the Exchange is a `Business` (its cut lands on its own operating account) composing `AppWorksMixin` — up/down state, and the sale (the split below) |
-| `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `RodneyApp`, `BankApp`, `PowerApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6); `PowerApp` is a utility's (`power` — Terminus Power's, free; [energy.md](./energy.md)) |
+| `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `ClockApp`, `BooksApp`, `RodneyApp`, `BankApp`, `PowerApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6); `PowerApp` is a utility's (`power` — Terminus Power's, free; [energy.md](./energy.md)) |
 | `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
 | `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
 | an app's own state | `platform/idea/App.ts`; the instance the line hosts | ⭐ an installed app is a per-person instance (the line clones the row and owns it), so an app that keeps something declares persistent `runtimeState` fields as any Stuff does — no record, no key; the line saves them (§ Persistence). Rodney is the first: the whole stream is its ([livestream.md](./livestream.md)) |
@@ -167,7 +167,9 @@ entry, and a host with no stateful app writes no map. At restore the field
 pass re-hosts the apps from `installedApps` first, then `hydrateSlice` gives
 each its fields back; an entry whose app is no longer installed is skipped
 with a warning. Uninstalling destructs the instance, so what it kept is gone
-and a reinstall starts empty. ⚠ The fork slice `Line` carries the installed
+and a reinstall starts empty. ⭐ State nobody else may read is not a plain field: a field of an app is read by whoever holds
+the app, so Books keeps its list in a hard-private map behind a gated getter that the person's record alone passes
+([texts.md](./texts.md) § *The phone*). ⚠ The fork slice `Line` carries the installed
 list and not what an app keeps: a shade's Rodney is a fresh, offline one. An app
 that has something to send along composes `ForkableMixin` and answers its own
 fork slices, which ride `Line` under its row path: the Calendar sends what is

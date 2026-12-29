@@ -523,6 +523,22 @@ sidekick by accident. The lounge's map stays knowable at a glance — the
 commons, the elastic rooms, one door north — and anything that needs a
 place of its own goes to the bar or the city, not here.
 
+### ⭐ What follows the main room — fixtures (religion W9)
+
+A thing that names a warren as its seat (`seatIn:`, `FixtureMixin` in `lib/stuff/Fixture.ts`) stands in the warren's host and
+follows it: the terminal, the weapons rack, the bookshelf. `Warren.registerFixture` remembers its path.
+
+- **It seats itself as it is created** (`FixtureMixin.onCreate`), once it is a registered singleton. A class with something to do
+  first calls `seatSelf()` where that belongs and does not chain. ⭐ Naming a `seatIn` is also what LOADS it: the citation is a
+  `fixture` edge of the location graph, so what stands in a place is resident with the place, and nothing else need name it.
+- ⭐ **When the host's room is lost, what of it is KEPT goes on its record first** (`Warren.putAwayFixtures`, while the room still
+  holds it), and comes back in the next host as it was: a shelf with its books open where they lay, a rack with what was
+  checked. `migrateHost` re-seats every one (`reseatFixtures`), and so does a warren that has to make itself a new host.
+- **A room says what stands in it**: a fixture's `placeLine` is a sentence, and a room of a warren adds the line of each one it
+  holds (`WarrenMemberMixin`). The lounge's rooms are one row, so what is only in the host cannot be written in its description.
+- ⭐ **A record asked for a thing there is only one of resolves it, never mints a second** (`PersistableLogic.restoreItem`): the
+  place may have stood the book up at the moment the shelf's record does.
+
 ## Landing: the `startLocation` spawn instruction
 
 `container` only ever names an actual container. A Warren isn't one, so

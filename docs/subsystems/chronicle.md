@@ -227,6 +227,22 @@ the `'their-own'` arm are gone, and `chronicleEntries` throws
 `reportFailure` words by its row. The card's prologue and deeds follow the
 same setting.
 
+### ⭐ A line may point to a chapter (religion W6)
+
+Where a book the READER keeps tells a story that a deed's trope is one ending of, the line carries the place, as a link
+that opens it on their phone: *Mara Voss gave their word to Dave, and broke it. · Judges 7*, or *· Jeruel, Judges 7 · the
+Ferry, line 3* when more than one book tells it.
+
+- ⭐ **Derived for whoever is reading, stored nowhere.** `ChronicleController` collects the deeds' `trope:<key>` tags and asks
+  the acting person's own Books app (`BooksApp.referencesTo`). So it appears as soon as a book is kept, for old lines too, and
+  goes when the book is dropped, quieted (`books quiet`) or taken back.
+- ⛔ The subject's app is never asked. Somebody reading your chronicle sees THEIR books' references, and nothing on it says
+  that you keep any.
+- ⛔ Nothing names the trope. A book in a language the reader does not know is cited by its page.
+- It costs one read of the head of each kept book, and none of their chapters.
+
+See [texts.md](./texts.md) § *What a text tells*.
+
 ### ⭐ Resolving the subject — `RecordControllerBase`
 
 `chronicle` and `competence` share it (the `BankingControllerBase`
