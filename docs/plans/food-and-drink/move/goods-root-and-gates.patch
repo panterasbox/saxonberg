@@ -110,25 +110,6 @@ index 210505d..e2ab27b 100644
        const rel = relative(REPO_ROOT, file);
        const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
        const base = data.baseGradeBand;
-diff --git a/packages/server/scripts/check-descriptor-banks.ts b/packages/server/scripts/check-descriptor-banks.ts
-index 41c768e..3e0554d 100644
---- a/packages/server/scripts/check-descriptor-banks.ts
-+++ b/packages/server/scripts/check-descriptor-banks.ts
-@@ -156,11 +156,10 @@ interface Finding {
- /** Every word the materials vocabulary reserves, with its source. */
- function collectMaterialWords(): Map<string, string> {
-   const reserved = new Map<string, string>();
--  const roots = [
--    ...packContentRoots().map((p) => join(p, 'stuff', 'idea', 'material')),
--  ];
--  for (const root of roots) {
-+  // Every pack's materials, at whatever root it ships them (`/stuff`, `/trade/<industry>`, `/goods/<pack>`).
-+  for (const root of packContentRoots()) {
-     for (const file of walkYaml(root)) {
-+      if (!file.includes('/idea/material/')) continue;
-       let parsed: unknown;
-       try {
-         parsed = YAML.parse(readFileSync(file, 'utf-8'));
 diff --git a/packages/server/scripts/check-doneness.ts b/packages/server/scripts/check-doneness.ts
 index 3cc93cc..93dc3f3 100644
 --- a/packages/server/scripts/check-doneness.ts
