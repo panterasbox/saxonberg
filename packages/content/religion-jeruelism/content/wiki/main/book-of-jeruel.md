@@ -24,9 +24,7 @@ The Book of Jeruel is the scripture of [[main:jeruelism|the Jeruelites]]. You ca
 
 ## Parts nobody has written {#unwritten}
 
-Most of the book is described rather than written. Where a chapter has no words yet, there is a short note in italics about what
-is on those pages. A chapter can be written later, and it takes the number that was waiting for it. No number ever changes, so
-*Kings 14* will always be Kings 14.
+Most of the book is described rather than written. Where a chapter has no words yet, there is a short note in italics about what is on those pages. A chapter can be written later, and it takes the number that was waiting for it. No number ever changes, so *Kings 14* will always be Kings 14.
 
 One chapter is missing altogether. The page says why.
 
@@ -38,5 +36,4 @@ Wandering 6 is the account that the mage wrote in Wandering 5. Tirzah fed it to 
 
 ## Numbers you can check {#numbers}
 
-The sums in the book come out. If a chapter says what coal cost and how much a drake eats, you can work out how long the coal
-lasted, and somebody in the chapter usually has.
+The sums in the book come out. If a chapter says what coal cost and how much a drake eats, you can work out how long the coal lasted, and somebody in the chapter usually has.

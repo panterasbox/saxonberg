@@ -62,11 +62,11 @@ const digestOf = (at: string): string => createHash('sha256').update(JSON.string
  * The approved chapters as the slate sets them: a block quote with `**n**` at the
  * head of each verse. A line of it is wrapped wherever the page ended, so it is
  * joined by a space; but each law of *Signing 7* is set on a line of its own, and
- * a psalm's lines are parted by ` / `, and those are line breaks. Italics are the
- * slate's; a verse is plain words.
+ * a psalm's lines are parted by ` / `, and those are line breaks. What it sets
+ * in italic is `leant`, by verse: the words are compared without it, then it.
  */
-function approved(): Map<string, { called: string | null; verses: string[] }> {
-  const out = new Map<string, { called: string | null; verses: string[] }>();
+function approved(): Map<string, { called: string | null; verses: string[]; leant: string[] }> {
+  const out = new Map<string, { called: string | null; verses: string[]; leant: string[] }>();
   if (!existsSync(SLATE)) return out;
   for (const section of readFileSync(SLATE, 'utf8').split(/^(?=#{2,3} )/m)) {
     const heading = section.slice(0, section.indexOf('\n'));
@@ -85,7 +85,8 @@ function approved(): Map<string, { called: string | null; verses: string[] }> {
       } else if (verses.length === 0) called = line.replace(/\*/g, '');
       else verses.push(`${verses.pop()!}${/^\*.*\*$/.test(line) ? '\n' : ' '}${line}`);
     }
-    out.set(at, { called, verses: verses.map((v) => v.replace(/ \/ /g, '\n').replace(/\*/g, '')) });
+    const leant = verses.flatMap((v, i) => [...v.matchAll(/\*([^*]+)\*/g)].map((m) => `${i + 1} ${m[1]!}`));
+    out.set(at, { called, leant, verses: verses.map((v) => v.replace(/ \/ /g, '\n').replace(/\*/g, '')) });
   }
   return out;
 }
@@ -99,6 +100,15 @@ describe('⭐⭐ the approved words', () => {
       expect(versesOf(at), at).toEqual(verses);
       expect(book.partAt(at)!.title, at).toBe(called);
     }
+  });
+
+  it('⭐ the laws they kept are set apart as they were approved, and nothing else is', () => {
+    const leant = [...written].flatMap(([at, lines]) => lines.flatMap((l) => (l.runs ?? []).filter((r) => r.em).map((r) => `${at} ${l.id} ${r.text}`)));
+    expect(leant).toHaveLength(10);
+    // The five, where each was learned, and together where they were signed.
+    const laws = leant.filter((l) => !l.startsWith('the-signing/7')).map((l) => l.replace(/^\S+ \d+ /, ''));
+    expect(leant.filter((l) => l.startsWith('the-signing/7 5')).map((l) => l.replace(/^\S+ \d+ /, ''))).toEqual(laws);
+    if (slate.size > 0) expect(leant.sort()).toEqual([...slate].flatMap(([at, c]) => c.leant.map((l) => `${at} ${l}`)).sort());
   });
 
   it('⭐ every written chapter is the one that was approved, and none was slipped in', () => {

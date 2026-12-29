@@ -11,8 +11,7 @@ related:
 
 <situation of="those-in-your-charge">
 
-The hired hand runs from the wolf, because the sheep are not his. The captain goes down with the
-ship, which happens less often than people say.
+The hired hand runs from the wolf, because the sheep are not his. The captain goes down with the ship, which happens less often than people say.
 
 </situation>
 
@@ -20,9 +19,7 @@ ship, which happens less often than people say.
 
 ### Writing with it {#writing}
 
-One person with the lamp and the map, and others without. A ship's master is the case the game can
-see today. A mine, a kitchen on fire or a crossing at night will do as well in a story. Say how many
-went in.
+One person with the lamp and the map, and others without. A ship's master is the case the game can see today. A mine, a kitchen on fire or a crossing at night will do as well in a story. Say how many went in.
 
 <situation file="those-in-your-charge"/>
 

@@ -1582,8 +1582,8 @@ export interface TextPageFrame {
 }
 
 export type TextPageBody =
-  /** `marked`: the line that was asked for by its number. */
-  | { kind: 'lines'; lines: Array<{ id: string; text: string }>; numbered: boolean; marked: string | null }
+  /** `marked`: the line that was asked for by its number. `runs`: the same words, when some are set apart in italic. */
+  | { kind: 'lines'; lines: Array<{ id: string; text: string; runs?: Array<{ text: string; em: boolean }> }>; numbered: boolean; marked: string | null }
   /** A part somebody has only described. */
   | { kind: 'described'; text: string }
   | { kind: 'missing'; note: string }

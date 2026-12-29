@@ -58,7 +58,7 @@ import type { AetherHosted } from '../../../../lib/augmentation/AetherHosted';
 import type { ReadAsk, ReadDone, Reading, ReadRefusal, Readable } from '../../../../lib/description/Readable';
 import BooksApp from '../../BooksApp';
 import TextCatalogue from '../../catalogue/TextCatalogue';
-import type { TextContentsEntry, TextCopy, TextPage } from '../../../../lib/document/Text';
+import type { TextContentsEntry, TextCopy, TextLine, TextPage } from '../../../../lib/document/Text';
 import type { TextPageBody, TextPageFrame } from '@saxonberg/types';
 import { CardApi } from '../../../../api/card';
 import { Quantity } from '../../../../lib/quantity';
@@ -324,7 +324,7 @@ export default class ReadController extends CommandController<ReadModel> {
     if (page.called !== null) lines.push(Mml.em(page.called));
     switch (body.kind) {
       case 'lines':
-        for (const l of body.lines) if (l.text !== null) lines.push(Mml.text(body.numbered ? `${l.id} ${l.text}` : l.text));
+        for (const l of body.lines) if (l.text !== null) lines.push(this.verse(l, body.numbered));
         break;
       case 'described':
         lines.push(Mml.em(body.text));
@@ -342,6 +342,12 @@ export default class ReadController extends CommandController<ReadModel> {
         break;
     }
     return this.joined(lines);
+  }
+
+  /** One line as it is set: its number, and its words with what the author set apart in italic. */
+  private verse({ id, text, runs }: TextLine, numbered: boolean): Mml {
+    const words = runs === undefined ? Mml.text(text!) : runs.map((r) => (r.em ? Mml.em(r.text) : Mml.text(r.text))).reduce((all, run) => Mml.compose`${all}${run}`);
+    return numbered ? Mml.compose`${id} ${words}` : words;
   }
 
   /** What is in it, a line to a part, or to a described run of them: described ones italic, a missing one said to be. */
@@ -477,7 +483,7 @@ export default class ReadController extends CommandController<ReadModel> {
       case 'lines':
         return {
           kind: 'lines',
-          lines: body.lines.flatMap(({ id, text }) => (text === null ? [] : [{ id, text }])),
+          lines: body.lines.flatMap(({ id, text, runs }) => (text === null ? [] : [{ id, text, ...(runs === undefined ? {} : { runs: runs.map((r) => ({ ...r })) }) }])),
           numbered: body.numbered,
           marked: page.line,
         };

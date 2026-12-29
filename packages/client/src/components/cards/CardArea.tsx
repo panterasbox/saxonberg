@@ -39,6 +39,9 @@ const Area = styled.section<{ $overflow: boolean }>`
   padding: ${tokens.space.sm};
   background: ${tokens.color.surfaceMuted};
   border-left: 1px solid ${tokens.color.border};
+  /* A page of a book is no taller than the area, so the whole of it can be in view. */
+  container-type: size;
+  --book-page: clamp(16rem, calc(100cqh - 4.5rem), 46rem);
   /* ⭐ Overflow scrolls the AREA as one surface, never per column. */
   overflow-y: ${(p) => (p.$overflow ? "auto" : "hidden")};
 `;

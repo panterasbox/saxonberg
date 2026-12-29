@@ -23,7 +23,8 @@ help: |
   open it there: a page (`read notebook page 3`), or a part of it, by the
   book's own words (`read jeruel kings 14:3`). `--next` and `--back` turn
   the page, and `--contents` lists what is in it. Turning your page never
-  turns anybody else's.
+  turns anybody else's. It opens as a page beside what it prints, with
+  buttons for all of this.
 
   A printed sheet reads whatever was printed on it, and whoever holds the
   paper reads it — that is what paper is.

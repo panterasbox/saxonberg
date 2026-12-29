@@ -122,11 +122,11 @@ describe('⭐ The Promise, as a player reads it', () => {
     const said = flat(sent);
     for (const words of [
       'You break it and own up.',
-      'It sees: someone took on a job — a promise (the contract ledger); then a promise was broken',
-      'Your chronicle says: The promiser gave their word to the promisee, and broke it.',
-      'It changes: the promiser is more Fickle (2); the promisee thinks less of the promiser (15).',
-      'The law: The Word Kept pays its promiser 3 each match, at most 15 a week.',
-      'The law: The Broken Promise records a debt of 3 against its promiser.',
+      'someone took on a job — a promise (the contract ledger); then a promise was broken', '[the same contract]',
+      'The promiser gave their word to the promisee, and broke it.',
+      'the promiser is more Fickle (2); the promisee thinks less of the promiser (15)',
+      'The Word Kept pays its promiser 3 each match, at most 15 a week.',
+      'The Broken Promise records a debt of 3 against its promiser.',
       'The game cannot see these: You break it and own up. You keep it late. The one you promised lets you off.',
       'Judges 7, in the Book of Jeruel',
       'Two people and something to promise.',

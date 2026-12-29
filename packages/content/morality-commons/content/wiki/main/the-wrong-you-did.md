@@ -11,8 +11,7 @@ related:
 
 <situation of="the-wrong-you-did">
 
-It is the heart under the floorboards, and it is King David, listening to a story about a stolen
-lamb and getting angry at the man who took it.
+It is the heart under the floorboards, and it is King David, listening to a story about a stolen lamb and getting angry at the man who took it.
 
 </situation>
 
@@ -20,9 +19,7 @@ lamb and getting angry at the man who took it.
 
 ### Writing with it {#writing}
 
-Damage that somebody would have to ask about, and an innocent explanation lying close by. A fire
-that could have been the neighbor's drake. Time does most of the work here, so choose something that
-is still standing there, burned, every day.
+Damage that somebody would have to ask about, and an innocent explanation lying close by. A fire that could have been the neighbor's drake. Time does most of the work here, so choose something that is still standing there, burned, every day.
 
 <situation file="the-wrong-you-did"/>
 

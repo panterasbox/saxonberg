@@ -11,8 +11,7 @@ related:
 
 <situation of="the-slight">
 
-Lazarus lay at the rich man's gate. Odysseus came home dressed as a beggar, and remembered afterward
-who had thrown the footstool.
+Lazarus lay at the rich man's gate. Odysseus came home dressed as a beggar, and remembered afterward who had thrown the footstool.
 
 </situation>
 
@@ -20,9 +19,7 @@ who had thrown the footstool.
 
 ### Writing with it {#writing}
 
-Somebody at a door who looks like nobody, and somebody busy. Resist making the beggar a king. The
-better version is the one where they really were nobody, and the people who had been kind just in
-case had gotten used to it.
+Somebody at a door who looks like nobody, and somebody busy. Resist making the beggar a king. The better version is the one where they really were nobody, and the people who had been kind just in case had gotten used to it.
 
 <situation file="the-slight"/>
 

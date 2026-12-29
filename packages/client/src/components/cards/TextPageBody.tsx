@@ -34,6 +34,9 @@ const SWIPE_PX = 60;
 /** How long the cards take to move to their places. */
 const SETTLED_MS = 250;
 
+/** How long a card around it may still be growing after a page is asked for. */
+const MOVING_MS = 4_000;
+
 const focusRing = css`
   &:focus-visible {
     outline: 2px solid currentColor;
@@ -431,9 +434,30 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
 
   // A page somebody asked for is in front of them, whole, not below the fold —
   // once the cards around it have moved to make its room.
+  // ⚠ They go on moving for a while (a picture loads in the one above it), so it is brought back as they do,
+  // until the reader scrolls for themselves.
   React.useEffect(() => {
-    const timer = setTimeout(() => root.current?.closest("article[data-card-kind]")?.scrollIntoView?.({ block: "nearest" }), SETTLED_MS);
-    return () => clearTimeout(timer);
+    const own = root.current?.closest("article[data-card-kind]") ?? null;
+    const around = own?.closest("[data-testid='card-grid']") ?? null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = (): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => own?.scrollIntoView?.({ block: "nearest" }), SETTLED_MS);
+    };
+    show();
+    const moved = around === null || typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
+    if (around !== null) moved?.observe(around);
+    const stop = (): void => {
+      moved?.disconnect();
+      clearTimeout(timer);
+    };
+    const enough = setTimeout(() => moved?.disconnect(), MOVING_MS);
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    return () => {
+      stop();
+      clearTimeout(enough);
+      window.removeEventListener("wheel", stop);
+    };
   }, [page]);
 
   const go = (command: string | null): void => {
@@ -601,13 +625,13 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
       return (
         <Words {...at}>
           {title}
-          {body.lines.map(({ id, text }) =>
+          {body.lines.map(({ id, text, runs }) =>
             body.numbered ? (
               <Verse key={id} $marked={body.marked === id} {...(body.marked === id ? { "data-here": "" } : {})}>
-                <Number>{id}</Number> {setLine(text)}
+                <Number>{id}</Number> {setLine(text, runs)}
               </Verse>
             ) : (
-              <Paragraph key={id}>{setLine(text)}</Paragraph>
+              <Paragraph key={id}>{setLine(text, runs)}</Paragraph>
             ),
           )}
         </Words>
@@ -714,10 +738,22 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
   }
 }
 
-/** What is on a line of the text: prose as it runs, or verse, broken where its author broke it. */
-function setLine(text: string): React.ReactNode {
-  const broken = text.split("\n");
-  return broken.length === 1 ? text : broken.map((line, i) => <Sung key={i}>{line}</Sung>);
+/**
+ * What is on a line of the text: prose as it runs, or verse, broken where its
+ * author broke it; and in italic what its author set apart (`runs`).
+ */
+function setLine(text: string, runs?: ReadonlyArray<{ text: string; em: boolean }>): React.ReactNode {
+  const broken: Array<Array<{ text: string; em: boolean }>> = [[]];
+  for (const run of runs ?? [{ text, em: false }]) {
+    run.text.split("\n").forEach((words, i) => {
+      if (i > 0) broken.push([]);
+      broken.at(-1)!.push({ text: words, em: run.em });
+    });
+  }
+  const lines = broken.map((line) =>
+    line.map((run, i) => (run.em ? <em key={i}>{run.text}</em> : <React.Fragment key={i}>{run.text}</React.Fragment>)),
+  );
+  return lines.length === 1 ? lines[0] : lines.map((line, i) => <Sung key={i}>{line}</Sung>);
 }
 
 /** Where a part is, in words. */

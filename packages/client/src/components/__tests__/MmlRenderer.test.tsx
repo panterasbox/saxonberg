@@ -596,4 +596,28 @@ describe("a spoiler its author named (religion W7)", () => {
     expect(screen.queryByRole("button")).toBeNull();
     act(() => useStore.setState({ clientState: {} }));
   });
+
+  it("⛔ a link under the cover cannot be seen or clicked", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = renderRenderer('<spoiler level="1">it tells <link href="mudcmd:wiki main:the-promise">The Promise</link></spoiler>');
+    const cover = container.querySelector('[data-open="false"]')!;
+    const link = cover.querySelector("*")!;
+    expect(link.textContent).toBe("The Promise");
+    expect(getComputedStyle(link).color).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+    expect(getComputedStyle(link).pointerEvents).toBe("none");
+    fireEvent.click(cover);
+    expect(getComputedStyle(container.querySelector('[data-open="true"] *')!).pointerEvents).not.toBe("none");
+  });
+
+  it("in an article a fold of paragraphs is a block, and opens as paragraphs", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = render(
+      <MmlRenderer article onCommandClick={vi.fn()} onCommandPreview={vi.fn()} text={'Before.\n\n<spoiler level="1">\n\nOne.\n\nTwo.\n\n</spoiler>\n\nAfter, <spoiler level="1">a word</spoiler>.'} />,
+    );
+    const [block, inline] = Array.from(container.querySelectorAll("[data-spoiler-level]"));
+    expect(block!.tagName).toBe("DIV");
+    expect(Array.from(block!.querySelectorAll("p"), (p) => p.textContent)).toEqual(["One.", "Two."]);
+    expect(inline!.tagName).toBe("SPAN");
+    expect(inline!.closest("p")!.textContent).toBe("After, a word.");
+  });
 });

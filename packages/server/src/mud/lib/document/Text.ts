@@ -59,6 +59,12 @@ export type PartState = 'written' | 'described' | 'missing';
 export interface TextLine {
   id: string;
   text: string | null;
+  /**
+   * The same words in runs, when its author set some of them apart (`*so*`):
+   * what is searched, cited and printed plain is {@link text}, and only a page
+   * that can lean its letters reads these. Absent on a line of one voice.
+   */
+  runs?: ReadonlyArray<{ text: string; em: boolean }>;
 }
 
 /** One part of a text, as its head names it. */
@@ -262,6 +268,24 @@ function isMap(v: unknown): v is Data {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+/** Words set apart (`*so*`): the marks hug what they mark, as everywhere an author writes. */
+const SET_APART = /(?<![*\\\w])\*(?=[^\s*])([^*]*[^\s*])\*(?![*\w])/g;
+
+/** An author's line: its words, and its runs when some are set apart. `\*` is an asterisk. */
+function lineOf(id: string, authored: string): TextLine {
+  const plain = (s: string): string => s.replace(/\\\*/g, '*');
+  const runs: Array<{ text: string; em: boolean }> = [];
+  let from = 0;
+  for (const m of authored.matchAll(SET_APART)) {
+    if (m.index > from) runs.push({ text: plain(authored.slice(from, m.index)), em: false });
+    runs.push({ text: plain(m[1]!), em: true });
+    from = m.index + m[0].length;
+  }
+  if (runs.length === 0) return { id, text: plain(authored) };
+  if (from < authored.length) runs.push({ text: plain(authored.slice(from)), em: false });
+  return { id, text: runs.map((r) => r.text).join(''), runs };
+}
+
 /** Lines read off an authored list: a string, `~`, or `{ text, tells }`. */
 function linesOf(
   raw: unknown,
@@ -272,14 +296,14 @@ function linesOf(
   const lines = raw.map((line, i): TextLine => {
     const id = String(i + 1);
     if (line === null) return { id, text: null };
-    if (typeof line === 'string' && line.trim() !== '') return { id, text: line.trim() };
+    if (typeof line === 'string' && line.trim() !== '') return lineOf(id, line.trim());
     if (isMap(line) && typeof line.text === 'string' && line.text.trim() !== '') {
       for (const key of Object.keys(line)) if (key !== 'text' && key !== 'tells') bad(`line ${id}: unknown key '${key}' (text, tells)`);
       if (line.tells !== undefined) {
         if (typeof line.tells !== 'string' || line.tells === '') bad(`line ${id}: tells must name one situation`);
         tells.push({ situation: line.tells as string, line: id });
       }
-      return { id, text: line.text.trim() };
+      return lineOf(id, line.text.trim());
     }
     return bad(`line ${id} must be words, or ~ for one withdrawn`);
   });

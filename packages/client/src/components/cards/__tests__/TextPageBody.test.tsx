@@ -76,6 +76,13 @@ describe("⭐ what each page shows", () => {
     expect(words().querySelector("[data-here]")?.textContent).toContain("It rained.");
   });
 
+  it("⭐ words set apart are italic, on a line of their own where the author broke it", () => {
+    const runs = [{ text: "If you see it, go.", em: true }, { text: "\n", em: false }, { text: "Give your reasons.", em: true }];
+    show(frame({ ...LINES, kind: "lines", numbered: true, marked: null, lines: [{ id: "5", text: "If you see it, go.\nGive your reasons.", runs }] }));
+    expect(Array.from(words().querySelectorAll("em"), (e) => e.textContent)).toEqual(["If you see it, go.", "Give your reasons."]);
+    expect(words().querySelector("em")!.parentElement!.textContent).toBe("If you see it, go.");
+  });
+
   it("prose has no numbers", () => {
     show(frame({ ...LINES, numbered: false }));
     expect(words().textContent).toBe("There was a catfolk named Naaman.It rained.");

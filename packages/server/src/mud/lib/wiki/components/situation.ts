@@ -70,7 +70,8 @@ export const component = class WikiSituation {
 
 /** The author's own words, run on from what happens. */
 function opening(children: readonly MmlNode[]): MmlNode[] {
-  const out = [...children];
+  // One paragraph, however its author's editor wrapped it.
+  const out = children.map((c) => (c.kind === 'text' ? text(c.text.replace(/\s*\n\s*/g, ' ')) : c));
   const first = out[0];
   if (first?.kind === 'text') out[0] = text(first.text.replace(/^\s+/, ''));
   const last = out.at(-1);
@@ -99,9 +100,9 @@ async function listedBy(by: 'act' | 'involved'): Promise<MmlNode> {
 
 /** ⭐ Folded whole: with no story to stand under, a trope that is manners is its name, what it sees and what it does. */
 async function manners(): Promise<MmlNode> {
-  const items: MmlNode[][] = [];
-  for (const trope of await tropes().manners()) items.push([strong(trope.title), list(await does(trope))]);
-  return fold('the manners it notices', 'The manners it notices', [list(items)]);
+  const out: MmlNode[] = [];
+  for (const trope of await tropes().manners()) out.push(strong(trope.title), text('\n'), await does(trope), text('\n\n'));
+  return fold('the manners it notices', 'The manners it notices', out);
 }
 
 /** A situation's page is called by the situation's word. */
@@ -113,34 +114,33 @@ function pageOf(s: Situation): string {
 
 /** Each ending the game can see: what it sees, and what it does. */
 async function seen(s: Situation): Promise<MmlNode[]> {
-  const items: MmlNode[][] = [];
+  const out: MmlNode[] = [];
   const unseen: string[] = [];
   for (const ending of s.endings) {
     const trope = ending.trope === null ? undefined : (await tropes().byWord(ending.trope)).find(({ value }) => value.key === ending.trope)?.value;
     if (trope === undefined) unseen.push(ending.name);
-    else items.push([strong(ending.name), text(' '), tag('em', [text(trope.title)]), list(await does(trope))]);
+    else out.push(strong(ending.name), text(' '), tag('em', [text(trope.title)]), text('\n'), await does(trope), text('\n\n'));
   }
-  return [
-    ...(items.length === 0 ? [] : [list(items)]),
-    ...(unseen.length === 0 ? [] : [text(items.length === 0 ? 'The game cannot see any of these: ' : 'The game cannot see these: '), text(unseen.join(' '))]),
-  ];
+  if (unseen.length > 0) out.push(text(out.length === 0 ? 'The game cannot see any of these: ' : 'The game cannot see these: '), text(unseen.join(' ')));
+  return out;
 }
 
-async function does(trope: Trope): Promise<MmlNode[][]> {
+/** What the game looks for, and everything it does when it finds it. */
+async function does(trope: Trope): Promise<MmlNode> {
   const steps: string[] = [];
   for (const step of trope.plot) steps.push(await sees(step));
-  const out: MmlNode[][] = [[text(`It sees: ${steps.join('; then ')}.`)]];
-  if (trope.telling !== null) out.push([text('Your chronicle says: '), ...Mml.parseTree(said(trope).toString())]);
-  if (trope.writes.length > 0) out.push([text(`It changes: ${trope.writes.map(changes).join('; ')}.`)]);
+  const rows: MmlNode[] = [row('It sees', [text(steps.join('; then '))])];
+  if (trope.telling !== null) rows.push(row('Your chronicle says', [...Mml.parseTree(said(trope).toString())]));
+  if (trope.writes.length > 0) rows.push(row('It changes', [text(trope.writes.map(changes).join('; '))]));
   if (trope.repeat !== null) {
     const { window, falloff, per } = trope.repeat;
-    out.push([text(`Again within ${Math.round(window / DAY_S)} game days${per === undefined ? '' : ` with the same ${per}`}, it counts ${Math.round(falloff * 100)}% as much.`)]);
+    rows.push(row('Again', [text(`within ${Math.round(window / DAY_S)} game days${per === undefined ? '' : ` with the same ${per}`}, it counts ${Math.round(falloff * 100)}% as much`)]));
   }
   for (const entry of (await laws().schedule(trope.key)).filter((e) => e.adopts(trope.digest()))) {
-    out.push([text('The law: '), link('mudcmd:standing terms play', entry.inWords())]);
+    rows.push(row('The law', [link('mudcmd:standing terms play', entry.inWords())]));
   }
-  out.push([text('Its file is '), link(`mudcmd:cat ${trope.path}`, trope.path), text('.')]);
-  return out;
+  rows.push(row('Its file', [link(`mudcmd:cat ${trope.path}`, trope.path)]));
+  return tag('table', rows);
 }
 
 /** What one step of a plot looks for, in the vocabulary's own words. */
@@ -149,7 +149,8 @@ async function sees(step: TropeStep): Promise<string> {
   const words = detected ?? (await beats().byWord(step.beat))[0]?.value.description.replace(/\.$/, '') ?? step.beat;
   const only = [
     ...Object.entries(step.where).map(([param, value]) => `${param}: ${String(value)}`),
-    ...step.same.map((param) => `the same ${param}`),
+    // `contractId` is *the same contract*.
+    ...step.same.map((param) => `the same ${param.replace(/Id$/, '')}`),
     ...(step.within === null ? [] : [`within ${Math.round(step.within / DAY_S)} game days`]),
   ];
   return `${step.never ? 'never ' : ''}${words}${only.length === 0 ? '' : ` [${only.join(', ')}]`}`;

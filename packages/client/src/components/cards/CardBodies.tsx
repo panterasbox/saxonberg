@@ -2010,14 +2010,24 @@ function WikiPageBody({
           })}
         </>
       )}
-      <MmlRenderer
-        text={page.body}
-        onCommandClick={onSendCommand}
-        onCommandPreview={onCommandPreview ?? (() => undefined)}
-      />
+      <WikiArticle>
+        <MmlRenderer
+          text={page.body}
+          onCommandClick={onSendCommand}
+          onCommandPreview={onCommandPreview ?? (() => undefined)}
+          article
+        />
+      </WikiArticle>
     </div>
   );
 }
+
+/** A page's source is wrapped where its author's editor wrapped it: a line break inside a paragraph is a space. */
+const WikiArticle = styled.div`
+  && [data-article] p {
+    white-space: normal;
+  }
+`;
 
 /**
  * ⚠ The topic body is **already valid, gated MML** — the catalogue

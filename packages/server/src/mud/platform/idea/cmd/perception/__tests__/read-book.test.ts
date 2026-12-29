@@ -96,6 +96,15 @@ describe('⭐ a page, in the approved words', () => {
     expect(sent[0]).toMatchObject({ called: 'A song for the way up.' });
   });
 
+  it('words set apart are in italic, in the transcript and on the card', async () => {
+    const runs = [{ text: 'They kept this: ', em: false }, { text: 'Give your reasons.', em: true }];
+    const line = { id: '26', text: 'They kept this: Give your reasons.', runs };
+    expect(await type({}, page('The Judges, chapter 9', 9, { kind: 'lines', lines: [line], numbered: true }))).toEqual([
+      `The Book of Jeruel · The Judges, chapter 9 · page 9 of 1,180\n26 They kept this: ${Mml.em('Give your reasons.').toString()}`,
+    ]);
+    expect(sent[0]).toMatchObject({ body: { lines: [line] } });
+  });
+
   it('described, and missing: headed by the part alone, in italic, no numbers', async () => {
     await type({}, page('The Kings, chapter 1', 398, { kind: 'described', text: 'The names of everyone.' }));
     await type({}, page('The Wandering, chapter 6', null, { kind: 'missing', note: 'This chapter was eaten.' }));

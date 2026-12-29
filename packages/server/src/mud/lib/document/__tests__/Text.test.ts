@@ -168,6 +168,28 @@ describe('⭐ pages', () => {
   });
 });
 
+describe('⭐ words an author sets apart', () => {
+  const one = (authored: string): TextLine => new PartWords({ lines: [authored] }, `${PATH}/1`).lines[0]!;
+
+  it('are the same words in runs; what is searched and printed plain has no mark in it', () => {
+    const line = one('They kept this: *Give your reasons.* And\n*nothing* else.');
+    expect(line.text).toBe('They kept this: Give your reasons. And\nnothing else.');
+    expect(line.runs).toEqual([
+      { text: 'They kept this: ', em: false }, { text: 'Give your reasons.', em: true }, { text: ' And\n', em: false },
+      { text: 'nothing', em: true }, { text: ' else.', em: false },
+    ]);
+    const layout = text({ title: 'T', divisions: ['line'], lines: ['Keep *this* one.'] }).layoutOver(new Map());
+    expect(layout.placesOf('this one').count).toBe(1);
+    expect(layout.frozen().pages).toEqual(['1 Keep this one.']);
+    // A printed copy leans them too.
+    expect(new TextLayout(new Text(layout.frozen().head, PATH), layout.frozen().turns).turns[0]!.lines![0]!.runs).toHaveLength(3);
+  });
+
+  it.each([['2 * 3 * 4', '2 * 3 * 4'], ['a\\*b\\* c', 'a*b* c'], ['5*6*7', '5*6*7'], ['one * only', 'one * only']])('%s is no emphasis', (authored, words) => {
+    expect(one(authored)).toEqual({ id: '1', text: words });
+  });
+});
+
 describe('⭐ a number never moves', () => {
   it('a withdrawn line keeps its number, and every line after it', () => {
     const t = text({ title: 'T', divisions: ['line'], lines: ['a', null, 'c'] });

@@ -140,6 +140,8 @@ test.describe('the reading page, in a browser', () => {
       await expect(part(page, 'age')).toHaveText(/^printed \d+ [A-Z][a-z]+$/);
       // Paper is not searched.
       await expect(part(page, 'search')).toHaveCount(0);
+      // ⭐ The whole page, its age under the buttons, with the shelf's card and the book's own above it.
+      await expect(part(page, 'age')).toBeInViewport({ ratio: 1, timeout: 10_000 });
       await snap(page, 'opened');
 
       await toChapter(page);
@@ -219,6 +221,39 @@ test.describe('the reading page, in a browser', () => {
       await expect(part(page, 'heading')).toHaveText(BOOK.after, { timeout: 30_000 });
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(wide, 'nothing is wider than the phone').toBeLessThanOrEqual(0);
+    } finally {
+      await close();
+    }
+  });
+
+  test('⭐⭐ a story in the wiki: folded, one fold opened alone, and from it to the chapter that tells it', async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { page, close } = await openWorldAs(browser, 'wiki-walk', {
+      startLocation: BOOK.place,
+      contextOptions: { viewport: { width: 1920, height: 1080 } },
+    });
+    try {
+      await expect(page.getByTestId('terminal').first()).toContainText(BOOK.shelf, { timeout: 60_000 });
+      await runCommand(page, `books keep ${BOOK.word}`);
+      await runCommand(page, 'wiki the promise');
+      const article = page.locator('article[data-card-kind]').filter({ has: page.getByRole('heading', { name: 'The Promise' }) }).last();
+      await expect(article).toContainText('Somebody gives their word', { timeout: 30_000 });
+      await expect(article).not.toContainText('own up');
+      await expect(article).not.toContainText(BOOK.title);
+      await settled(article);
+      await snap(page, 'wiki-folded');
+      await article.getByRole('button', { name: 'Spoiler: where it is told' }).click();
+      await expect(article).toContainText('Judges 7, in the Book of Jeruel');
+      await expect(article).not.toContainText('own up');
+      await snap(page, 'wiki-one-open');
+      await article.getByText('Judges 7', { exact: true }).click();
+      await expect(part(page, 'heading')).toHaveText('The Judges · chapter 7', { timeout: 30_000 });
+      // …and a page about a book of it covers its links with the rest.
+      await runCommand(page, 'wiki the judges');
+      const cover = page.locator('article[data-card-kind] [data-spoiler-level][data-open="false"]').last();
+      await expect(cover).toBeVisible({ timeout: 30_000 });
+      await expect(cover.getByText('Typhoid Mary')).toHaveCSS('pointer-events', 'none');
+      await snap(page, 'wiki-covered');
     } finally {
       await close();
     }
