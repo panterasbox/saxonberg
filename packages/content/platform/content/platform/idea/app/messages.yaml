@@ -6,6 +6,7 @@
 class: /platform/idea/MessagesApp
 data:
   appName: Messages
+  opens: messages
   ridesField: true
   floor: true
   # A message pops up as it arrives, until somebody turns it down.

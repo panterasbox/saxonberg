@@ -576,10 +576,12 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       return this.getInstalledApps().map((path) => {
         const app = running.get(path);
         const license = licenses?.forApp(path);
+        const opens = app instanceof App ? app.getOpens() : null;
         return {
           path,
           name: this.nameOf(path),
           ...(license && licenses!.stateOf(license.listing, this.nowS()) === 'lapsed' ? { lapsed: true as const } : {}),
+          ...(opens === null ? {} : { opens }),
           commands:
             app === undefined
               ? []

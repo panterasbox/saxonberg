@@ -910,7 +910,11 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
   people, long and short entries) and on a fresh one, at wide, laptop and phone widths.
 - **Commit:** `feat(client): the bell, its card, the log card — the no-bell rule retired`
 
-### W10b — The phone's home screen · 6 h · D26
+### W10b — The phone's home screen · 6 h · D26 · ✅ done
+- ⭐ **Note.** *First, check:* bare `calendar`, `wallet` and `rodney` each print and refuse nothing, so all three and `messages` are their apps'
+  `opens`; build-1's plan leaves the field to us and adds `opens: books` when it lands. `HasLineMixin.homeScreen()` is the read; the tiles' verbs
+  are what the app's class affords its host. An app that opens by nothing and gives nothing to type (the test app) is a tile that only says its
+  name and count. An app's mark is its initial, so a shipped app and anybody's own look alike.
 - **Goal:** the card's Phone tab is the phone (added by the owner, 2026-12-28).
 - **Do:** the tab's heading, tiles, unread counts, the unfolded commands, *Get apps*, the refusal state; `opens` on the
   four shipped app rows; the test app gets a tile from its rows alone.

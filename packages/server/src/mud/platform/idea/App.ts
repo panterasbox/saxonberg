@@ -92,6 +92,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     floor: { persistent: true },
     notifications: { persistent: true },
     notifyDefault: { persistent: true },
+    opens: { persistent: true },
     _notifyLevel: { persistent: true, runtimeState: true },
     // Wall-clock ms, as a filed entry's stamp is: never the game's time.
     _forwardedSince: { persistent: true, runtimeState: true, clock: false },
@@ -102,6 +103,12 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
 
   /** Authored: how it reaches them until they choose. A pack's app is held to a line. */
   notifyDefault: NewsLevel = 'line';
+
+  /**
+   * Authored: the one command that opens it (`calendar`), run by whoever taps
+   * its tile. Empty, and the tile offers what the app gives to type.
+   */
+  opens = '';
 
   /** The person's own choice for this app, unset for its default. Dies with the app. */
   _notifyLevel: NewsLevel | undefined = undefined;
@@ -122,6 +129,16 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
       this._forwardedSince = undefined;
     }
     super.setHost(host);
+  }
+
+  /**
+   * The command that opens it: one line, since whoever taps it is shown one.
+   *
+   * @nothing its author named none, or no single command.
+   */
+  getOpens(): string | null {
+    const line = this.opens.trim();
+    return line === '' || /[\r\n]/.test(line) ? null : line;
   }
 
   /** What it may tell its person, read off its row. */

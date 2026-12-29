@@ -350,6 +350,7 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     vi.spyOn(EmploymentApi, 'waitingOn').mockResolvedValue([{ reason: 'hired', facts: {}, runs: 'house applications' }]);
     const ava = await person('ava', [MESSAGES, NUDGE]);
     ava.app(MESSAGES)._notifyLevel = 'quiet';
+    ava.app(MESSAGES).opens = 'messages';
     ava.app(MESSAGES)._forwardedSince = 0;
     await hired();
     const card = await asSelf(ava, () => ava.notificationsCard('phone'));
@@ -364,7 +365,7 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     expect(card.phone.heading).toBeUndefined();
     expect(card.phone.entries).toMatchObject([{ ...row, reads: 'notifications read 1' }]);
     expect(card.phone.apps).toMatchObject([
-      { name: 'Messages', unread: 1 },
+      { name: 'Messages', unread: 1, opens: 'messages' },
       { name: 'Nudge', unread: 0, commands: [] },
     ]);
     expect(card.phone.apps[0]!.commands.map((c) => c.verb)).toEqual(expect.arrayContaining(['dm', 'messages']));

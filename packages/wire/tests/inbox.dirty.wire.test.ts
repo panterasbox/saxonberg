@@ -35,6 +35,7 @@ import {
   SERVER_URL,
 } from '../src/harness';
 import type { CapturedFrame, CommandResult } from '../src/harness';
+import type { AppScreen, NotificationsAnswer } from '@saxonberg/types';
 
 declareFile({
   file: 'inbox.dirty.wire.test.ts',
@@ -1400,4 +1401,67 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(c, 'inbox')).text).toContain('Your inbox is empty.');
     c.close();
   }, 60_000);
+
+  it("29 · the phone's home screen: every app has a tile; the test app's appears and goes; phone off shows the fix", async () => {
+    /** The card's phone tab, as the next envelope that carries it says it. */
+    const screenAfter = async (line: string): Promise<AppScreen> => {
+      expectOk(await a.cmd(line));
+      type Carries = { payload?: { kind: string; answer: NotificationsAnswer } };
+      const until = Date.now() + 10_000;
+      for (;;) {
+        const all = [...a.envelopesOf<Carries>('card-opened'), ...a.envelopesOf<Carries>('card-touched')].filter((e) => e.payload?.kind === 'notifications');
+        const last = all[all.length - 1]?.payload?.answer;
+        if (last !== undefined) return last.phone;
+        if (Date.now() > until) throw new Error(`${line} opened no notifications card`);
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    };
+    /** What the open card is sent next, with nothing typed for it. */
+    const pushed = async (holds: (screen: AppScreen) => boolean, what: string): Promise<AppScreen> => {
+      type Delta = { changes: { key: string; fields: NotificationsAnswer }[] };
+      const until = Date.now() + 15_000;
+      for (;;) {
+        for (const e of a.envelopesOf<Delta>('subscription-delta')) {
+          for (const c of e.changes) if (c.key === 'answer' && c.fields.phone !== undefined && holds(c.fields.phone)) return c.fields.phone;
+        }
+        if (Date.now() > until) throw new Error(`the open card was never sent ${what}`);
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    };
+
+    const screen = await screenAfter('notifications');
+    const listed = /Installed: ([^.]+)\./.exec((await run(a, 'apps')).text)?.[1]?.split(', ') ?? [];
+    expect(listed.length).toBeGreaterThan(3);
+    expect(screen.apps.map((t) => t.name)).toEqual(listed);
+    expect(screen.heading, 'the carrier by its own name').toMatch(/\w/);
+    expect(screen.more).toBe('apps');
+    const tile = (s: AppScreen, name: string): AppScreen['apps'][number] | undefined => s.apps.find((t) => t.name === name);
+    expect(tile(screen, 'Calendar')?.opens).toBe('calendar');
+    expect(tile(screen, 'Messages')?.opens).toBe('messages');
+    // The Clock names no one command, so it offers what it gives to type.
+    expect(tile(screen, 'Clock')?.opens).toBeUndefined();
+    expect(tile(screen, 'Clock')?.commands.map((c) => c.verb)).toEqual(['timer', 'stopwatch', 'alarm']);
+
+    // ⭐ The card is open: an app installed, its word, and its going each reach it.
+    a.clearCaptures();
+    expect((await run(a, 'apps install testbed-nudge')).text).toMatch(/You install Nudge/);
+    await pushed((s) => tile(s, 'Nudge') !== undefined, 'the new tile');
+    expectOk(await a.cmd('notify level nudge quiet'));
+    a.clearCaptures();
+    expectOk(await a.cmd('score'));
+    const told = await pushed((s) => (tile(s, 'Nudge')?.unread ?? 0) > 0, "the app's unread");
+    expect(told.entries[0]).toMatchObject({ app: 'Nudge', unread: true, reads: 'notifications read 1', opens: { runs: 'score' } });
+    expectOk(await a.cmd('apps uninstall nudge'));
+    await pushed((s) => tile(s, 'Nudge') === undefined, 'the tile going');
+
+    // Off: the reason and the fix, and nothing else.
+    a.clearCaptures();
+    expectOk(await a.cmd('switch phone off'));
+    const off = await pushed((s) => s.refusal !== undefined, 'the refusal');
+    expect(decoded(off.refusal ?? '')).toMatch(/^Notifications can't reach your line: your .+ is off — `switch .+ on`/);
+    expect([off.apps, off.entries, off.heading]).toEqual([[], [], undefined]);
+    a.clearCaptures();
+    expectOk(await a.cmd('switch phone on'));
+    expect((await pushed((s) => s.refusal === undefined, 'the screen again')).apps.map((t) => t.name)).toEqual(listed);
+  }, 120_000);
 });
