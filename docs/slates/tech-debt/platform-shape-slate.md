@@ -110,7 +110,7 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 |---|---|---|
 | **sweep-2: the foundation** (requirements: `docs/requirements/sweep-2-requirements.md`) | the kept-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
 | **sweep-3: subsystems that never got a home** | credit out of ContractLogic; the broadcast half out of StreamLogic; mortality out of ConditionLogic; assembly out of CraftingLogic; routing and the map out of NavigationLogic; spawning out of ResidencyLogic; DocumentLogic's privileged writers to their kinds; StandingLogic's wording to its controllers; estates out of PlayerLogic; street lighting off Locality | money, broadcast, death/reembody, crafting/repair, route, spawn |
-| **sweep-4: physics back where it belongs** | Vitals, Thermal, Atmospheric, Bulkable (+ the per-field blend hook; **G9 switches on**), Burner, Respiration, Growing, Soil, Metabolic, Creature's fronted stocks; trade physics to the trade packs; host-kind branches in these to override hooks; bugs #314/#345/#363 (negative thermal clock), #217, #389, #305 | grain, sugar, ceramics, cooking, diving, farming, sleep, bulk |
+| **sweep-4: physics back where it belongs** | Vitals, Thermal, Atmospheric, Bulkable (+ the per-field blend hook; **G9 switches on**), Burner, Respiration, Growing, Soil, Metabolic, Creature's fronted stocks; trade physics to the trade packs; host-kind branches in these to override hooks; bugs #217 (its warm-air half only), #389, #305. (#314, #345 and #363 were one cause, a thermal clock run backwards, fixed on master in f46e340db5) | grain, sugar, ceramics, cooking, diving, farming, sleep, bulk |
 | **sweep-5: the ratchets to zero** | the scans left standing and the `KeptApi` retrofits (below); the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
 
 ### Sweep-5: what sweep-2 left it (2026-12-27)
@@ -174,6 +174,9 @@ one re-resolve before and after, because the owner's concern is that shadows may
 - `ConditionLogic.playerBodyOf` is a structural probe (P4).
 - `Avatar`'s undecided members: `setClientState`, `installDefaultLoadout`, `subscribableFields`.
 - `Events.StuffCreated` is emitted and nobody listens: delete it if that is still so.
+- **A little out of place** (2026-12-28): `takeAlong` in `Player.ts` (who comes along when a person is moved is not about their
+  session) and `getPortraitUrl` in `HasInteractive.ts` (a face is not a socket's). And **food sits on the base `Material`**:
+  servings and water activity are asked of iron and glass too, where an edible material's own class would carry them.
 - `Archetype.effectiveRows` still walks every recipe for one industry.
 
 ## 4. The guards (owner: all ten; built in sweep-2)
