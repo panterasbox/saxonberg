@@ -28,7 +28,11 @@ import { AppApi } from '../app';
 import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { Collections } from '../../lib/persistence/Collections';
 import { ExecutionContextApi } from '../execution-context';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { DiagnosticApi } from '../diagnostics';
+import { DocumentApi } from '../document';
+import { MessageApi } from '../message';
+import { TestHarnessApi } from '../test-harness';
+import { asModule, makeStuff } from '../../lib/security/__tests__/test-setup';
 import {
   installRecordTestDb,
   type RecordTestDb,
@@ -456,5 +460,109 @@ describe('the retraction key (moderation-go-live D13)', () => {
     await expect(
       (async () => RecordApi.amend({ commandId: 'cmd-7' }, '<msg>changed</msg>'))(),
     ).rejects.toThrow(/denied/);
+  });
+});
+
+describe('⭐ the session\'s log (the inbox build)', () => {
+  const line = (body: string, ...more: string[]): MessageFrame => ({
+    ...frame(body, 'shell.diagnostic'),
+    tags: ['level:warn', 'category:shell', 'log:line', ...more],
+  });
+  const asAvatar = <T>(fn: () => T): T => asModule('/lib/character/Avatar', fn);
+  const signIn = (a: Avatar): void => asAvatar(() => RecordApi.sessionStarts(a));
+  const signOut = (a: Avatar): void => asAvatar(() => RecordApi.sessionEnds(a));
+  const as = <T>(a: Avatar, fn: () => Promise<T>): Promise<T> => TestHarnessApi.actAs(a, fn);
+  const log = async (a: Avatar): Promise<string[]> =>
+    (await as(a, () => RecordApi.sessionLog())).map((l) => `${l.level} ${l.category}: ${l.text}`);
+
+  it('is the lines tagged for it, printed or not, stored or still to be; never the echo or an answer', async () => {
+    const a = makeAvatar('p1');
+    signIn(a);
+    deliver(a, line('stored', 'attention:quiet'));
+    deliver(a, { ...frame('look', 'shell.diagnostic'), tags: ['level:info', 'category:command'] });
+    deliver(a, frame('pong', 'shell.diagnostic'));
+    await RecordApi.flush();
+    deliver(a, line('pending'));
+    deliver(makeAvatar('p2'), line('another\'s'));
+    expect(await log(a)).toEqual(['warn shell: stored', 'warn shell: pending']);
+  });
+
+  it('holds a line whose write is under way', async () => {
+    const a = makeAvatar('p1');
+    signIn(a);
+    deliver(a, line('in flight'));
+    let land!: () => void;
+    vi.spyOn(PersistenceManager.get(), 'saveMany').mockImplementationOnce(() => new Promise((r) => { land = () => r([] as never); }));
+    const flushed = RecordApi.flush();
+    expect(await log(a)).toEqual(['warn shell: in flight']);
+    land();
+    await flushed;
+  });
+
+  it('begins at sign-in, goes on through another body of theirs, and ends at sign-out', async () => {
+    const a = makeAvatar('p1');
+    signIn(a);
+    deliver(a, line('first'));
+    // A circle's body, a shade, or a dropped connection: the same player enters again.
+    const other = makeAvatar('p1');
+    signIn(other);
+    deliver(other, line('second'));
+    expect(await log(other)).toEqual(['warn shell: first', 'warn shell: second']);
+    signOut(other);
+    signIn(a);
+    expect(await log(a)).toEqual([]);
+  });
+
+  it('shows 500 at most, the newest, and asks the store for no more', async () => {
+    const a = makeAvatar('p1');
+    signIn(a);
+    for (let i = 0; i < 503; i++) deliver(a, line(`line ${i}`));
+    await RecordApi.flush();
+    const asked = vi.spyOn(PersistenceManager.get(), 'find');
+    const lines = await log(a);
+    expect(lines).toHaveLength(500);
+    expect(lines[0]).toBe('warn shell: line 3');
+    expect(asked).toHaveBeenCalledWith(Collections.PlayerFrames, expect.objectContaining({ owner: 'p1', seq: { $gte: expect.any(Number) } }), expect.objectContaining({ limit: 500 }));
+  });
+
+  it('⭐ what went wrong is under a broken command only when `errors` lists it to them', async () => {
+    const a = makeAvatar('p1');
+    signIn(a);
+    deliver(a, { ...frame('It broke. Reference 7QF2.', 'shell.error'), tags: MessageApi.Tags.Log.broke('7QF2') });
+    const listed = vi.spyOn(DiagnosticApi, 'list').mockResolvedValue([]);
+    expect(await log(a)).toEqual(['error command: It broke. Reference 7QF2.']);
+    expect(listed).toHaveBeenCalledWith({ ref: ['7QF2'], limit: 1 });
+    listed.mockResolvedValue([{ ref: '7QF2', message: "'<b>' is not a band" } as never]);
+    expect(await log(a)).toEqual(["error command: It broke. Reference 7QF2.\n'&lt;b&gt;' is not a band"]);
+  });
+
+  it('a guest has none, and nobody else begins or ends one', async () => {
+    const guest = makeAvatar('');
+    signIn(guest);
+    expect(await log(guest)).toEqual([]);
+    const a = makeAvatar('p1');
+    expect(() => asModule('/test/x#X', () => RecordApi.sessionEnds(a))).toThrow(/denied/i);
+  });
+
+  it('`log save` keeps the lines as words under ~/logs, never over an earlier one', async () => {
+    const stored = new Map<string, Record<string, unknown>>();
+    vi.spyOn(DocumentApi, 'read').mockImplementation(async (path) => (stored.has(path) ? ({ data: stored.get(path) } as never) : null));
+    vi.spyOn(DocumentApi, 'save').mockImplementation(async (path, _kind, data) => {
+      stored.set(path, data);
+      return 'v1';
+    });
+    const remy = makeAvatar('remy');
+    signIn(remy);
+    const save = (who: Avatar, name: string) => as(who, () => RecordApi.saveSessionLog(name));
+    expect(await save(remy, 'x')).toEqual({ ok: false, reason: 'log-nothing-to-save', facts: {} });
+    deliver(remy, { ...line('unknown variable: $foo &lt;b&gt;'), meta: { timestamp: Date.UTC(2026, 11, 29, 10, 14) } });
+    expect(await save(remy, 'Wear broke!')).toEqual({ ok: true, path: '~/logs/wear-broke' });
+    expect(stored.get('/home/remy/logs/wear-broke')).toEqual({
+      savedAt: expect.any(Number),
+      lines: ['2026-12-29T10:14:00.000Z warn shell: unknown variable: $foo <b>'],
+    });
+    expect(await save(remy, 'wear-broke')).toEqual({ ok: false, reason: 'log-already-saved', facts: { name: 'wear-broke' } });
+    const guest = makeAvatar('');
+    expect(await save(guest, 'x')).toEqual({ ok: false, reason: 'log-no-home', facts: {} });
   });
 });

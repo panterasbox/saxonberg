@@ -6,16 +6,15 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { MudlogApi } from '../mudlog';
-import { ShellApi } from '../shell';
+import { MUDLOG_LEVELS, MudlogApi } from '../mudlog';
 import { Mml } from '../mml';
 import { ScheduleApi } from '../schedule';
 import { ExecutionContextApi, FrameKind } from '../execution-context';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { ContainableMixin } from '../../lib/spatial/Containable';
+import { NotifyPolicyMixin } from '../../lib/social/NotifyPolicy';
 import { asModule, makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { MessageFrame } from '@saxonberg/types';
-import { LogMixin } from '../../lib/shell/Log';
 import { Idea } from "../../lib/stuff/Idea";
 
 class CapSensor extends SensorMixin(ContainableMixin(Idea)) {
@@ -25,123 +24,10 @@ class CapSensor extends SensorMixin(ContainableMixin(Idea)) {
   }
 }
 
-/** The shell, one of the two modules that may name a recipient. */
-const asShell = <T>(fn: () => T): T => asModule('/platform/idea/api/ShellLogic#ShellLogic', fn);
-
-/** Run `fn` inside a command of `giver`'s. */
-function inCommandOf(giver: unknown, fn: () => void): void {
-  ExecutionContextApi.runRoot(null, 'r', () => {
-    ExecutionContextApi.run(
-      null,
-      giver as never,
-      'executeCommand',
-      {
-        kind: FrameKind.Command,
-        metadata: {
-          commandContext: { commandGiver: giver, commandText: 'x', executionId: 'e', commandId: 'cmd-1' } as never,
-          causingCommandId: 'cmd-1',
-        },
-      },
-      fn,
-    );
-  }, { acting: { boundary: 'test' } });
-}
-
-/** A body with a log. */
-class Logged extends LogMixin(SensorMixin(ContainableMixin(Idea))) {
-  public received: MessageFrame[] = [];
-  protected override handleMessage(frame: unknown): void {
-    this.received.push(frame as MessageFrame);
-  }
-}
-
-describe('⭐ whom a line reaches (the inbox build, D17)', () => {
-  it('⛔ a caller that may not name a recipient reaches its own giver, and nobody it names', () => {
-    const giver = makeStuff(() => new Logged());
-    const other = makeStuff(() => new Logged());
-    inCommandOf(giver, () => MudlogApi.fatal('hello', Mml.compose`psst`, { to: other }));
-    expect(other.received).toEqual([]);
-    expect(other.sessionLog()).toEqual([]);
-    expect(giver.received.map((f) => f.body)).toEqual(['psst']);
-  });
-
-  it('the shell is one that may: its warning reaches the giver it expands for, with no command of theirs running', () => {
-    const giver = makeStuff(() => new Logged());
-    expect(ShellApi.expandVariables('$nope', giver as never)).toBe('');
-    expect(giver.sessionLog().map((l) => `${l.category}: ${l.said}`)).toEqual(['shell: unknown variable: $nope']);
-  });
-
-  it('⛔ with nobody’s command running it reaches nobody at all', () => {
-    const other = makeStuff(() => new Logged());
-    expect(() => asModule('/test/somebody/idea/Script#Script', () => MudlogApi.info(Mml.compose`psst`, { to: other }))).toThrow(/no recipient/);
-    expect(other.received).toEqual([]);
-  });
-});
-
-describe('⭐ a person’s log (the inbox build, D16)', () => {
-  const lines = (who: Logged): string[] => who.sessionLog().map((l) => `${l.level} ${l.category ?? ''}: ${l.said}`);
-
-  it('a line below their level is kept and not shown; one at it is both; the frame says no more than the line, privately', () => {
-    const giver = makeStuff(() => new Logged());
-    inCommandOf(giver, () => {
-      MudlogApi.info('eval', Mml.compose`3 lines run`);
-      MudlogApi.warn('shell', Mml.compose`unknown variable: $foo`);
-    });
-    expect(lines(giver)).toEqual(['info eval: 3 lines run', 'warn shell: unknown variable: $foo']);
-    expect(giver.received).toHaveLength(1);
-    expect(giver.received[0]).toMatchObject({ body: 'unknown variable: $foo', tags: ['level:warn', 'category:shell', 'privacy:private'] });
-    expect(giver.received[0]!.payload).toBeUndefined();
-    asModule('/platform/idea/api/SocialLogic#SocialLogic', () => giver.setLogPrints('error'));
-    inCommandOf(giver, () => MudlogApi.warn('shell', Mml.compose`unknown variable: $bar`));
-    expect(giver.received).toHaveLength(1);
-    expect(lines(giver)).toHaveLength(3);
-  });
-
-  it('⭐ a line they were told another way is kept and not printed, whatever their level', () => {
-    const giver = makeStuff(() => new Logged());
-    inCommandOf(giver, () => MudlogApi.error('command', Mml.compose`wear broke.`, { told: true }));
-    expect(lines(giver)).toEqual(['error command: wear broke.']);
-    expect(giver.received).toEqual([]);
-  });
-
-  it('somebody with no log, an NPC, is shown it as ever and keeps nothing', () => {
-    const npc = makeStuff(() => new CapSensor());
-    inCommandOf(npc, () => MudlogApi.info(Mml.compose`hm`));
-    expect(npc.received).toHaveLength(1);
-  });
-
-  it('keeps the last 500; only MudlogLogic writes one', () => {
-    const giver = makeStuff(() => new Logged());
-    inCommandOf(giver, () => {
-      for (let i = 0; i < 503; i++) MudlogApi.info(Mml.text(`line ${i}`));
-    });
-    expect(giver.sessionLog()).toHaveLength(500);
-    expect(giver.sessionLog()[0]!.said).toBe('line 3');
-    expect(() => asModule('/test/x#X', () => giver.keepLogLine({ id: 'x', at: 1, level: 'info', category: null, said: 'forged' }))).toThrow(/access denied|denied/i);
-  });
-
-  it('⭐ goes into their other body and comes back, each line once, in order; the level with it', () => {
-    const own = makeStuff(() => new Logged());
-    const other = makeStuff(() => new Logged());
-    inCommandOf(own, () => MudlogApi.warn(Mml.compose`before`));
-    const carried = <T>(fn: () => T): T => asModule('/platform/idea/api/ConditionLogic#ConditionLogic', fn);
-    carried(() => other.mergeSlice_Log(own.forkSlice_Log()));
-    asModule('/platform/idea/api/SocialLogic#SocialLogic', () => other.setLogPrints('debug'));
-    inCommandOf(other, () => MudlogApi.warn(Mml.compose`inside`));
-    carried(() => own.mergeSlice_Log(other.forkSlice_Log()));
-    expect(own.sessionLog().map((l) => l.said)).toEqual(['before', 'inside']);
-    expect(own.logPrints()).toBe('debug');
-    // ⭐ What carries it is no way for anybody else to read a log, or to write in one.
-    const somebody = <T>(fn: () => T): T => asModule('/test/somebody/idea/Script#Script', fn);
-    expect(() => somebody(() => own.forkSlice_Log())).toThrow(/denied/i);
-    expect(() => somebody(() => own.mergeSlice_Log({ prints: 'trace', lines: [] }))).toThrow(/denied/i);
-  });
-});
-
 describe('MudlogApi recipient resolution', () => {
-  it('opts.to (single sensor), from a module that may say, overrides everything', () => {
+  it('opts.to (single sensor) overrides everything', () => {
     const s = makeStuff(() => new CapSensor());
-    asShell(() => MudlogApi.info(Mml.compose`hello`, { to: s }));
+    MudlogApi.info(Mml.compose`hello`, { to: s });
     expect(s.received).toHaveLength(1);
     expect(s.received[0]!.topic).toBe('shell.diagnostic');
   });
@@ -149,7 +35,7 @@ describe('MudlogApi recipient resolution', () => {
   it('opts.to as an array delivers to all listed sensors', () => {
     const a = makeStuff(() => new CapSensor());
     const b = makeStuff(() => new CapSensor());
-    asShell(() => MudlogApi.warn('admin', Mml.compose`heads up`, { to: [a, b] }));
+    MudlogApi.warn('admin', Mml.compose`heads up`, { to: [a, b] });
     expect(a.received).toHaveLength(1);
     expect(b.received).toHaveLength(1);
     expect(a.received[0]!.topic).toBe('shell.diagnostic');
@@ -220,13 +106,13 @@ describe('MudlogApi recipient resolution', () => {
 describe('MudlogApi topic + frame shape', () => {
   it('every level has body-only and categorized overloads', () => {
     const s = makeStuff(() => new CapSensor());
-    asShell(() => MudlogApi.trace(Mml.compose`t`, { to: s }));
-    asShell(() => MudlogApi.debug(Mml.compose`d`, { to: s }));
-    asShell(() => MudlogApi.info(Mml.compose`i`, { to: s }));
-    asShell(() => MudlogApi.warn(Mml.compose`w`, { to: s }));
-    asShell(() => MudlogApi.error(Mml.compose`e`, { to: s }));
-    asShell(() => MudlogApi.fatal(Mml.compose`f`, { to: s }));
-    asShell(() => MudlogApi.info('cat', Mml.compose`ic`, { to: s }));
+    MudlogApi.trace(Mml.compose`t`, { to: s });
+    MudlogApi.debug(Mml.compose`d`, { to: s });
+    MudlogApi.info(Mml.compose`i`, { to: s });
+    MudlogApi.warn(Mml.compose`w`, { to: s });
+    MudlogApi.error(Mml.compose`e`, { to: s });
+    MudlogApi.fatal(Mml.compose`f`, { to: s });
+    MudlogApi.info('cat', Mml.compose`ic`, { to: s });
 
     // ⭐ One topic for every level and category. The level used to be
     // a path segment, which made the LOG LEVEL — literally the `weight`
@@ -239,7 +125,7 @@ describe('MudlogApi topic + frame shape', () => {
 
   it('frames carry level: tag and (when categorized) category: tag', () => {
     const s = makeStuff(() => new CapSensor());
-    asShell(() => MudlogApi.warn('hot-reload', Mml.compose`x`, { to: s }));
+    MudlogApi.warn('hot-reload', Mml.compose`x`, { to: s });
     expect(s.received[0]!.tags).toEqual(
       expect.arrayContaining(['level:warn', 'category:hot-reload'])
     );
@@ -247,7 +133,7 @@ describe('MudlogApi topic + frame shape', () => {
 
   it('passes through opts.payload onto the frame', () => {
     const s = makeStuff(() => new CapSensor());
-    asShell(() => MudlogApi.info(Mml.compose`x`, { to: s, payload: { extra: 1 } }));
+    MudlogApi.info(Mml.compose`x`, { to: s, payload: { extra: 1 } });
     expect(s.received[0]!.payload).toEqual({ extra: 1 });
   });
 });
@@ -305,13 +191,11 @@ describe('MudlogApi attribution stamping', () => {
             metadata: {
               commandContext: fakeCtx,
               causingCommandId: 'cmd-B',
-              causingAuthor: s,
             },
           },
           () => {
             ScheduleApi.schedule(50, () => {
-              // Nobody is named: late work is still its causer's.
-              MudlogApi.info(Mml.compose`from async`);
+              MudlogApi.info(Mml.compose`from async`, { to: s });
             });
           }
         );
@@ -324,6 +208,44 @@ describe('MudlogApi attribution stamping', () => {
       expect(s.received[0]!.meta.commandId).toBeUndefined();
       expect(s.received[0]!.meta.causingCommandId).toBe('cmd-B');
     });
+  });
+});
+
+describe('⭐ the level its reader lets print (the inbox build)', () => {
+  class Reader extends NotifyPolicyMixin(CapSensor) {}
+  const LINE = ['log:line', 'privacy:private'];
+
+  it('a line under it is delivered and marked not to print; at it or over it prints; an NPC has no level', () => {
+    const reader = makeStuff(() => new Reader());
+    MudlogApi.info('eval', Mml.compose`3 lines run`, { to: reader });
+    MudlogApi.warn(Mml.compose`unknown variable: $foo`, { to: reader });
+    expect(reader.received.map((f) => f.tags)).toEqual([
+      ['level:info', 'category:eval', ...LINE, 'attention:quiet'],
+      ['level:warn', ...LINE],
+    ]);
+    const npc = makeStuff(() => new CapSensor());
+    MudlogApi.trace(Mml.compose`hm`, { to: npc });
+    expect(npc.received[0]!.tags).toEqual(['level:trace', ...LINE]);
+  });
+
+  it('⭐ `fatal` prints whatever the level: there is none above it to choose', () => {
+    const reader = makeStuff(() => new Reader());
+    expect(MUDLOG_LEVELS.at(-1)).toBe('fatal');
+    for (const level of MUDLOG_LEVELS) {
+      asModule('/platform/idea/api/SocialLogic#SocialLogic', () => reader.setLogLevel(level));
+      MudlogApi.fatal(Mml.compose`now`, { to: reader });
+    }
+    expect(reader.received).toHaveLength(MUDLOG_LEVELS.length);
+    for (const f of reader.received) expect(f.tags).not.toContain('attention:quiet');
+  });
+
+  it('a line landing after its command was answered goes to whoever ran it', async () => {
+    const reader = makeStuff(() => new Reader());
+    await ExecutionContextApi.runRoot(null, 'late', async () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: reader });
+      MudlogApi.warn(Mml.compose`late`);
+    }, { acting: { boundary: 'test' } });
+    expect(reader.received.map((f) => f.body)).toEqual(['late']);
   });
 });
 

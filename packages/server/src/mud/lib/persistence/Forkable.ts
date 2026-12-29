@@ -45,8 +45,8 @@ const MERGE_PREFIX = 'mergeSlice_';
 /**
  * ⭐ Who reads all that a host would carry into another body: the engine, which
  * makes the crossing and acts for nobody; the host itself; and, of an app, the
- * line it is hosted on. Among the slices are a person's lists, their credentials
- * and their log, so it is nobody else's to ask for.
+ * line it is hosted on. Among the slices are a person's lists and their
+ * credentials, so it is nobody else's to ask for.
  */
 const SliceCollectors = SecurityPolicies.AnyOf(
   SecurityPolicies.NobodyActing,

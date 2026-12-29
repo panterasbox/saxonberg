@@ -527,9 +527,8 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   method-name convention; surfaced on `PersistableApi.
   forkRuntimeState/mergeRuntimeState` (no new facade). First slices:
   `Presentation` (Avatar name parts; fork-only) and `Contacts`
-  (epistemic). The sandbox merge allowlist is `Contacts` and `Log`: whom
-  they met and what they were told are theirs either way. ⭐ Among the
-  slices are a person's lists, credentials and log, so
+  (epistemic; the ONE entry on the sandbox merge allowlist). ⭐ Among the
+  slices are a person's lists and credentials, so
   `collectForkSlices` answers the engine, the host itself and, for an app,
   the line it is on, and nobody else.
 

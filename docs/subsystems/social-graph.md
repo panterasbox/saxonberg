@@ -570,7 +570,8 @@ Apps, Feeds, Log; a group with nothing in it is left out.
   The choice is stored where the thing is, by path: a kind's in
   `NotifyPolicyMixin._newsLevels`, an app's on the app instance
   (`App.setNotifyLevel`, gone when it is uninstalled), a feed's on the person's
-  follow of it. `notify level log <level>` is `LogMixin`'s printing level.
+  follow of it. `notify level log <level>` is `NotifyPolicyMixin._logLevel`: a
+  line under it is told and kept, and does not print.
 - **`notify forward <app or feed> on|off`**. An app's is resolved at the read
   (its entries since `forwardedSince`); a feed's is a flag on the follow record,
   which is how a follower who is away is found when a line is posted.

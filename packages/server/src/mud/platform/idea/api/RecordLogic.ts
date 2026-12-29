@@ -2,6 +2,8 @@
 // (Doc comment on the class so @internal lands on the reflection.)
 
 import type {
+  LogCardLine,
+  LogLevel,
   MessageFrame,
   RecallHit,
   RecallScope,
@@ -19,6 +21,10 @@ import { PersistApi } from '../../../api/persist';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { Mml } from '../../../api/mml';
 import { MessageApi } from '../../../api/message';
+import { MixinApi } from '../../../api/mixin';
+import { DiagnosticApi } from '../../../api/diagnostics';
+import { DocumentApi } from '../../../api/document';
+import type { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WikiPage } from '../../../lib/wiki/WikiPage';
 
@@ -42,6 +48,12 @@ const DEFAULT_FLUSH_MS = 1000;
 
 /** Hits per scope in one `recall`. */
 const DEFAULT_RECALL_LIMIT = 20;
+
+/** How many lines of a session's log `log` shows. */
+const LOG_LINES = 500;
+
+/** The tag that names a broken command's reference on its sentence's frame. */
+const REF_TAG = 'ref:';
 
 /**
  * How many inserts one owner may accumulate before the window is
@@ -93,6 +105,16 @@ export interface WipeReport {
   /** How many collections were left alone. */
   readonly kept: number;
   readonly ms: number;
+}
+
+/** What `log save` answers: where the copy is, or why there is none. */
+export type LogSaved =
+  | { ok: true; path: string }
+  | { ok: false; reason: 'log-no-home' | 'log-nothing-to-save' | 'log-already-saved'; facts: Record<string, string> };
+
+/** What follows `prefix` in the tag that carries it. */
+function tagged(row: StoredFrameRecord, prefix: string): string | undefined {
+  return row.tags?.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 }
 
 /** Rows out of Mongo, narrowed to the wire shape. */
@@ -247,6 +269,15 @@ export class RecordLogic extends ApiLogic {
   /** Pending rows, oldest first. Drained by {@link flush}. */
   private buffer: StoredFrameRow[] = [];
 
+  /** Batches a drain has taken and the store may not hold yet. */
+  private writing: Set<StoredFrameRow[]> = new Set();
+
+  /**
+   * Where each signed-in player's session began, as a sequence number. In
+   * memory, as the session is: a restart, or signing out, ends it.
+   */
+  private sessions: Map<string, number> = new Map();
+
   /** Last sequence number handed out, per owner. */
   private lastSeq: Map<string, number> = new Map();
 
@@ -327,6 +358,7 @@ export class RecordLogic extends ApiLogic {
     const batch = this.buffer;
     this.buffer = [];
     if (!connected()) return;
+    this.writing.add(batch);
 
     // Frames per owner in this drain: the trim counts FRAMES (D10), so the
     // store runs to `window + slack` frames as the schema doc says, not to
@@ -342,6 +374,8 @@ export class RecordLogic extends ApiLogic {
       );
     } catch (err) {
       console.warn(`[record] frame write failed (${batch.length} row(s))`, err);
+    } finally {
+      this.writing.delete(batch);
     }
 
     const window = readInt(AppSettingKeys.recordFrameWindow, DEFAULT_WINDOW);
@@ -531,6 +565,102 @@ export class RecordLogic extends ApiLogic {
     const seen = new Set(stored.map((r) => r.seq));
     const merged = [...stored, ...pending.filter((r) => !seen.has(r.seq))];
     return merged.slice(-limit);
+  }
+
+  /* ─── the session's log ─── */
+
+  /** See {@link RecordApi.sessionStarts}. */
+  @CallSecurity(RecordApiCallers)
+  public sessionStarts(owner: string): void {
+    if (owner) this.sessionOf(owner);
+  }
+
+  /** Where `owner`'s session began: here, when none is under way (or a reload of this module forgot it). */
+  private sessionOf(owner: string): number {
+    const since = this.sessions.get(owner) ?? Math.max(Date.now(), (this.lastSeq.get(owner) ?? 0) + 1);
+    this.sessions.set(owner, since);
+    return since;
+  }
+
+  /** See {@link RecordApi.sessionEnds}. */
+  @CallSecurity(RecordApiCallers)
+  public sessionEnds(owner: string): void {
+    this.sessions.delete(owner);
+  }
+
+  /** See {@link RecordApi.sessionLog}. */
+  @CallSecurity(RecordApiCallers)
+  public async sessionLog(owner: string): Promise<LogCardLine[]> {
+    return this.readLog(owner);
+  }
+
+  /** See {@link RecordApi.saveSessionLog}. */
+  @CallSecurity(RecordApiCallers)
+  public async saveSessionLog(owner: string, person: Stuff | null, name: string): Promise<LogSaved> {
+    const home = person !== null && MixinApi.isWorkspace(person) ? person.getHomePath() : null;
+    if (home === null) return { ok: false, reason: 'log-no-home', facts: {} };
+    const lines = await this.readLog(owner);
+    if (lines.length === 0) return { ok: false, reason: 'log-nothing-to-save', facts: {} };
+    // A file name, whatever was typed: the answer says what it became.
+    const leaf = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'log';
+    const path = `${home}/logs/${leaf}`;
+    if ((await DocumentApi.read(path)) !== null) return { ok: false, reason: 'log-already-saved', facts: { name: leaf } };
+    await DocumentApi.save(
+      path,
+      'log',
+      {
+        savedAt: Date.now(),
+        lines: lines.map((l) => `${new Date(l.at).toISOString()} ${l.level} ${l.category ?? '-'}: ${Mml.flatten(l.text)}`),
+      },
+      'new',
+    );
+    return { ok: true, path: `~/logs/${leaf}` };
+  }
+
+  /**
+   * The newest {@link LOG_LINES} log lines since `owner` signed in, oldest
+   * first. The store reads the owner's rows from the session's start and no
+   * further back (`{owner, seq}`), and stops at the last it needs.
+   *
+   * What the store has not got yet is taken first, so a line said a moment
+   * ago is in it. An access token reads it as it reads `recall`'s frames.
+   */
+  private async readLog(owner: string): Promise<LogCardLine[]> {
+    const noRead = AccessApi.agentRefusal('read', null);
+    if (noRead !== null) throw noRead;
+    if (!owner || !connected() || ExecutionContextApi.getActingAgent()?.bounded() === true) return [];
+    const since = this.sessionOf(owner);
+    const unstored = [...[...this.writing].flat(), ...this.buffer].filter(
+      (r) => r.owner === owner && r.seq >= since && r.tags?.includes(MessageApi.Tags.Log.Line),
+    );
+    const stored = await PersistApi.find(
+      Collections.PlayerFrames,
+      { owner, seq: { $gte: since }, tags: MessageApi.Tags.Log.Line },
+      { sort: { seq: -1 }, limit: LOG_LINES },
+    );
+    const bySeq = new Map([...stored.map(toRecord), ...unstored].map((r) => [r.seq, r]));
+    const rows = [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-LOG_LINES);
+    const details = await this.detailsOf(rows.map((r) => tagged(r, REF_TAG)).filter((ref) => ref !== undefined));
+    return rows.map((r) => {
+      const category = tagged(r, 'category:');
+      const detail = details.get(tagged(r, REF_TAG) ?? '');
+      return {
+        at: r.at,
+        level: tagged(r, 'level:') as LogLevel,
+        ...(category === undefined ? {} : { category }),
+        text: detail === undefined ? r.body : Mml.compose`${Mml.fromMarkup(r.body)}\n${detail}`.toString(),
+      };
+    });
+  }
+
+  /**
+   * What went wrong under each reference, of those `errors` would show the
+   * person asking: the listing itself is asked, so no frame ever carries it.
+   */
+  private async detailsOf(refs: readonly string[]): Promise<Map<string, string>> {
+    if (refs.length === 0) return new Map();
+    const rows = await DiagnosticApi.list({ ref: refs, limit: refs.length });
+    return new Map(rows.map((d) => [d.ref ?? '', d.message]));
   }
 
   /* ─── recall ─── */
@@ -773,6 +903,7 @@ export class RecordLogic extends ApiLogic {
     this.buffer = [];
     this.lastSeq.clear();
     this.sinceEvict.clear();
+    this.sessions.clear();
     if (this.writer) {
       ScheduleApi.cancel(this.writer);
       this.writer = null;

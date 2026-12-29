@@ -15,7 +15,6 @@ import type { Template } from './TemplateRegistry';
 import { renderTree } from './renderHelpers';
 import { applyTreatment } from '../style/applyTreatment';
 import { tokens } from '../../components/ui/tokens';
-import { isPrivateFrame } from '../stream/onAir';
 
 const Wrapper = styled.span<{
   $fg?: string;
@@ -49,8 +48,8 @@ export const defaultTemplate: Template = (ctx) => {
   const topicTreatment = ctx.stylesheet.topicTreatment(ctx.frame.topic);
   const { css: cssProps, prefix } = applyTreatment(topicTreatment);
   // ⭐ Your log prints in a color of its own (the inbox build). It shares its
-  // topic and its level with the echo of what you typed; only the log is private.
-  const isLog = isPrivateFrame(ctx.frame.tags) && ctx.frame.tags?.some((t) => t.startsWith('level:')) === true;
+  // topic and its level with the echo of what you typed; only the log is tagged so.
+  const isLog = ctx.frame.topic === 'shell.diagnostic' && ctx.frame.tags?.includes('log:line') === true;
   const fg = cssProps.color ?? (isLog && !ctx.stylesheet.isPlain() ? tokens.palette.sky : undefined);
 
   return (

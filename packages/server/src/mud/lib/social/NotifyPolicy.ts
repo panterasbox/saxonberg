@@ -16,7 +16,9 @@
  * path. An app's level is on the app and a feed's on the person's follow of
  * it; `notify level` and `notify forward` find which one a word names.
  *
- * Both stores go to the person's other bodies (a shade, a circle's) at the
+ * `_logLevel` is the same choice for their log: the lowest level that prints.
+ *
+ * All of it goes to the person's other bodies (a shade, a circle's) at the
  * mint, and nothing comes back.
  *
  * See [docs/subsystems/social-graph.md].
@@ -35,7 +37,7 @@ import type { Mml } from "../../api/mml";
 import type { NewsLevel } from "./NewsKind";
 import { CallSecurity } from "../security/decorators";
 import { SecurityPolicies } from "../security/SecurityPolicies";
-import type { PersonTip } from "@saxonberg/types";
+import type { LogLevel, PersonTip } from "@saxonberg/types";
 import type {
   ResolvedRule,
   RuleForOptions,
@@ -118,6 +120,10 @@ export interface NotifyPolicy {
   newsLevel(kindPath: string): NewsLevel | null;
   /** Keep that choice (`notify level <kind> …`). */
   setNewsLevel(kindPath: string, level: NewsLevel): void;
+  /** The lowest level of a log line that prints for them (`notify level log`). */
+  logLevel(): LogLevel;
+  /** Keep that choice. */
+  setLogLevel(level: LogLevel): void;
   /** Everything that reaches them, and how: the game's kinds, their apps, their feeds, their log. */
   reachSettings(): Promise<ReachSettings>;
   /** `notify level <name> <level>`: whichever of those `name` is, or why it is none. */
@@ -168,6 +174,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     static fieldMeta: FieldMeta = {
       _notifyRules: { persistent: true, runtimeState: true },
       _newsLevels: { persistent: true, runtimeState: true },
+      _logLevel: { persistent: true, runtimeState: true },
     };
 
 
@@ -218,9 +225,11 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * Player-facing verb operating on this mixin's store. Picked up by
      * `CommandGiver` discovery via the `self` slot (the Contacts pattern).
+     * `log` stands beside it: the log is what `notify level log` sets, and a
+     * shade, which has no verb of `Avatar`'s own list, reads its own too.
      */
     static commandContributions: CommandContributions = {
-      self: ["platform/cmd/social/people/notify.yaml"],
+      self: ["platform/cmd/social/people/notify.yaml", "platform/cmd/shell/log.yaml"],
       peers: [],
       environment: [],
     };
@@ -235,6 +244,9 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** How each kind of news reaches them, by its row's path; only what they chose. */
     _newsLevels: Record<string, NewsLevel> = {};
 
+    /** The lowest level of their log that prints. */
+    _logLevel: LogLevel = "warn";
+
     newsLevel(kindPath: string): NewsLevel | null {
       return this._newsLevels[kindPath] ?? null;
     }
@@ -244,17 +256,27 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
       this._newsLevels[kindPath] = level;
     }
 
+    logLevel(): LogLevel {
+      return this._logLevel;
+    }
+
+    @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/SocialLogic#SocialLogic"))
+    setLogLevel(level: LogLevel): void {
+      this._logLevel = level;
+    }
+
     /** Their rules and their levels, for another body of theirs. */
     forkSlice_NotifyPolicy(): unknown {
-      return structuredClone({ rules: this._notifyRules, levels: this._newsLevels });
+      return structuredClone({ rules: this._notifyRules, levels: this._newsLevels, log: this._logLevel });
     }
 
     /** Taken at the mint only: what is set inside a circle goes with it. */
     @CallSecurity(SecurityPolicies.SelfOnly)
     mergeSlice_NotifyPolicy(slice: unknown): void {
-      const s = slice as { rules: NotifyRule[]; levels: Record<string, NewsLevel> };
+      const s = slice as { rules: NotifyRule[]; levels: Record<string, NewsLevel>; log: LogLevel };
       this._notifyRules = [...s.rules];
       this._newsLevels = { ...s.levels };
+      this._logLevel = s.log;
     }
 
     notifyRules(): readonly NotifyRule[] {

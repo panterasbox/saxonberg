@@ -35,7 +35,7 @@ import type {
   ReachSettings,
   SocialNotificationPayload,
 } from "@saxonberg/types";
-import { LOG_LEVELS } from "../../../lib/shell/Log";
+import { MUDLOG_LEVELS } from "../../../api/mudlog";
 import type { SubjectSubscription } from "../../../lib/forum/SubjectSubscriber";
 import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
 import { DocumentApi } from "../../../api/document";
@@ -2040,7 +2040,7 @@ async function reachSettingsImpl(person: Stuff): Promise<ReachSettings> {
     })),
     apps: notifyingApps(person).map(({ name, path, app }) => ({ name, path, level: app.getNotifyLevel(), forwarded: app.isForwarded() })),
     feeds: feeds.map(({ name, path, sub }) => ({ name, path, level: sub.level ?? "line", forwarded: sub.forward === true })),
-    log: MixinApi.isLog(person) ? person.logPrints() : null,
+    log: MixinApi.isNotifyPolicy(person) ? person.logLevel() : null,
   };
 }
 
@@ -2053,9 +2053,9 @@ async function chooseReachImpl(person: Stuff, word: string, typed: string): Prom
   if (!named.ok) return named.reason === "notify-no-such" && typed.trim() === "" && levelNamed(word, LEVEL_WORDS) !== undefined ? usage : named;
   const { to } = named;
   if (to.is === "log") {
-    const level = levelNamed(typed, LOG_LEVELS);
-    if (level === undefined || !MixinApi.isLog(person)) return { ok: false, reason: "notify-pick-log-level", facts: {} };
-    person.setLogPrints(level);
+    const level = levelNamed(typed, MUDLOG_LEVELS);
+    if (level === undefined || !MixinApi.isNotifyPolicy(person)) return { ok: false, reason: "notify-pick-log-level", facts: {} };
+    person.setLogLevel(level);
     return { ok: true, reason: "notify-level-log", facts: { level } };
   }
   if (to.is === "security") return { ok: false, reason: "notify-security-always", facts: {} };

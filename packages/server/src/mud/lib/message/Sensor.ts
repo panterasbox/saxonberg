@@ -86,6 +86,9 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * shadow's host.
      */
     protected filterMessage(frame: MessageFrame): MessageFrame | null {
+      // ⭐ A line of their log is told to the person, not the body: no sense
+      // hears it, and sleep keeps nothing from it.
+      if (frame.tags?.includes(MessageApi.Tags.Log.Line)) return frame;
       // ⭐ A sleeper's senses (sleep D5): the body and the room are gone.
       // Its own cues and its commands' answers pass, and the aether's
       // messages (the mind's channel — a phone holds them upstream);

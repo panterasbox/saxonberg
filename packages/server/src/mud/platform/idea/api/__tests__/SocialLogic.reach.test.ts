@@ -25,7 +25,6 @@ import { NotifyPolicyMixin } from '../../../../lib/social/NotifyPolicy';
 import { SubjectSubscriberMixin, type SubjectSubscription } from '../../../../lib/forum/SubjectSubscriber';
 import Subject from '../../../../lib/forum/Subject';
 import { AetherHostMixin } from '../../../../lib/augmentation/AetherHost';
-import { LogMixin } from '../../../../lib/shell/Log';
 import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
 import { SensorMixin } from '../../../../lib/message/Sensor';
 import { ForkableMixin } from '../../../../lib/persistence/Forkable';
@@ -64,9 +63,7 @@ function rows(dir: string): Map<string, Record<string, unknown>> {
 const NEWS = rows('news');
 const REASONS = rows('reasons/notify');
 
-class Person extends LogMixin(
-  NotifyPolicyMixin(SubjectSubscriberMixin(AetherHostMixin(HasInteractiveMixin(SensorMixin(ForkableMixin(Good)))))),
-) {
+class Person extends NotifyPolicyMixin(SubjectSubscriberMixin(AetherHostMixin(HasInteractiveMixin(SensorMixin(ForkableMixin(Good)))))) {
   override getIdentityPath(): string {
     return AVA;
   }
@@ -212,7 +209,7 @@ describe('⭐ `notify level` finds what a word names (D12)', () => {
 
   it('the log keeps its own level', async () => {
     expect(await level('log', 'error')).toBe('Your log prints error and above now. `log` still shows the rest.');
-    expect(ava.logPrints()).toBe('error');
+    expect(ava.logLevel()).toBe('error');
   });
 
   it('⭐ a word that names two things is refused and lists both; its path names one', async () => {
@@ -332,8 +329,8 @@ describe('⭐ another body of theirs', () => {
     await shade.applyForkedState(ava.collectForkSlices());
     expect(shade.newsLevel('/platform/news/bills')).toBe('quiet');
     expect(shade.getSubjectSubscription(VERDICTS)).toMatchObject({ level: 'quiet' });
-    expect(shade.logPrints()).toBe('fatal');
-    // Their lists, their credentials and their log ride in it: nobody else asks for them.
+    expect(shade.logLevel()).toBe('fatal');
+    // Their lists and their credentials ride in it: nobody else asks for them.
     expect(() => asModule('/test/somebody/idea/Script#Script', () => ava.collectForkSlices())).toThrow(/denied/i);
   });
 });

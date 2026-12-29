@@ -881,6 +881,8 @@ export interface ControllerErrorNote {
   kind: 'controller-error';
   controller: string;
   detail: string;
+  /** The reference `detail` ends with, when it broke for a person. */
+  ref?: string;
 }
 
 /* ---- Engagement lifecycle (reserved; no v1 producer) ------------ */
@@ -7234,8 +7236,8 @@ export interface RawConsoleLine {
 export interface DiagnosticListFilter {
   channels?: readonly string[];
   pathPrefix?: string;
-  /** The reference a person whose command broke was given (`7QF2`); case does not matter. */
-  ref?: string;
+  /** The reference a person whose command broke was given (`7QF2`), or several; case does not matter. */
+  ref?: string | readonly string[];
   severity?: DiagnosticSeverity;
   source?: DiagnosticSource;
   /** Restrict to rows whose `author` equals this explicit value. */

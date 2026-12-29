@@ -817,11 +817,13 @@ export class Session extends GameConnection {
       this.drain(this.identityWaiters);
       return true;
     }
+    const f = frame as { meta?: unknown; tags?: unknown };
+    const tags = Array.isArray(f.tags) ? (f.tags as string[]) : [];
     if (topic === 'shell.diagnostic') {
-      if (typeof frame.body === 'string') this.diagnosticFrames.push(frame.body);
+      // What a terminal would print of it: a line its reader keeps quiet is not.
+      if (typeof frame.body === 'string' && !tags.includes('attention:quiet')) this.diagnosticFrames.push(frame.body);
       return true;
     }
-    const f = frame as { meta?: unknown; tags?: unknown };
     this.pushRing(this.rawFrames, {
       topic,
       body: typeof frame.body === 'string' ? frame.body : '',

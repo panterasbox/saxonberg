@@ -838,7 +838,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       });
       const who = a.getIdentityPath();
       const plays = MixinApi.isHasInteractive(a) && a.isConnected();
-      if (who !== null && plays && !own.includes(MessageApi.Tags.Attention.ChannelOnly)) shown.add(who);
+      if (who !== null && plays && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
     }
     return shown;
   }
@@ -1506,7 +1506,7 @@ function avatarPlayerIdOf(s: Stuff): string {
 async function feedTags(reader: Stuff, channel: Subject): Promise<string[]> {
   if (!channel.isReadOnly() || !MixinApi.isSubjectSubscriber(reader)) return [];
   const { level } = await reader.subjectSubscription(channel.getPath());
-  if (level === 'quiet') return [MessageApi.Tags.Attention.ChannelOnly];
+  if (level === 'quiet') return [MessageApi.Tags.Attention.Quiet];
   return level === 'toast' ? [MessageApi.Tags.Attention.Toast] : [];
 }
 

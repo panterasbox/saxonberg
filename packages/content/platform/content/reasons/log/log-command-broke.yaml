@@ -1,9 +1,0 @@
-# The line a broken command leaves in the log of whoever ran it (the inbox
-# build, D18). `verb` is absent for work that landed after the command was
-# answered.
-facts:
-  ref: text
-  verb: text?
-says: "{% if verb %}{{ verb }} broke. {% endif %}Reference {{ ref }}."
-topic: shell.diagnostic
-catchable: false

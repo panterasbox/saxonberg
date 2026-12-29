@@ -366,6 +366,9 @@ async function emitDispatchResponse(ctx: CommandContext): Promise<void> {
       if (prose === null) continue;
       MessageApi.scene(sensor)
         .topic('shell.error')
+        // ⭐ A broken command's sentence is its line in their log too: said
+        // once, on a topic no level of theirs turns down.
+        .tags(note.kind === 'controller-error' && note.ref !== undefined ? MessageApi.Tags.Log.broke(note.ref) : [])
         .toSelf(prose instanceof Mml ? prose : Mml.compose`${prose}`)
         .send();
     }

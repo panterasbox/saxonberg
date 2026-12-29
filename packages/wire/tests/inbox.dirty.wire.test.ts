@@ -908,7 +908,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     // ⭐ A feed's line at quiet is its channel's alone, and at toast pops up.
     a.clearCaptures();
     expectOk(await b.cmd('chat testbed-gazette the works are open w3feed'));
-    expect((await frameSaying(a, 'w3feed')).tags ?? []).toContain('attention:channel-only');
+    expect((await frameSaying(a, 'w3feed')).tags ?? []).toContain('attention:quiet');
     expectOk(await a.cmd('notify level testbed-gazette toast'));
     a.clearCaptures();
     expectOk(await b.cmd('chat testbed-gazette and closed w3pop'));
@@ -1203,26 +1203,31 @@ suite('the inbox — the blocking drive (29 steps)', () => {
       outputTemplate: '/generic-objects/thing/knife',
       baseGradeBand: 'shoddy',
     });
+    const broke = `Something is wrong with the ${word} recipe\\. Whoever keeps it has been told\\.`;
     const breaks = async (s: Session): Promise<{ ref: string; log: string }> => {
+      // ⭐ Said whatever their level, and once.
+      expectOk(await s.cmd('notify level log fatal'));
       const { r, text } = await run(s, `fit ${word}`);
       expect(r.status, text).toBe('error');
-      const ref = new RegExp(`Something is wrong with the ${word} recipe\\. Whoever keeps it has been told\\. Reference ([2-9A-Z]{4})\\. \\(\`log\`\\)`).exec(text)?.[1];
-      expect(ref, text).toBeDefined();
-      expect(s.diagnostics(), 'told once: the log keeps its line and prints none').not.toContain('fit broke');
+      const said = [...text.matchAll(new RegExp(`${broke} Reference ([2-9A-Z]{4})\\. \\(\`log\`\\)`, 'g'))];
+      expect(said, text).toHaveLength(1);
+      const ref = said[0]![1];
+      expect(s.diagnostics(), 'and nothing of it beside').not.toContain(ref);
+      expectOk(await s.cmd('notify level log warn'));
       return { ref: ref!, log: (await run(s, 'log')).text };
     };
     // ⭐ A keeps nothing there: the reference alone, and nothing they were sent says more.
     const frames: string[] = [];
     a.observe((f) => frames.push(JSON.stringify(f)));
     const mine = await breaks(a);
-    expect(mine.log, mine.log).toMatch(new RegExp(`Your log this session\\n[\\s\\S]*\\d\\d:\\d\\d error command: fit broke\\. Reference ${mine.ref}\\.`));
+    expect(mine.log, mine.log).toMatch(new RegExp(`Your log this session\\n[\\s\\S]*\\d\\d:\\d\\d error command: ${broke} Reference ${mine.ref}\\.`));
     expect(mine.log).not.toMatch(/shoddy|legendary|grade band/);
     expect(frames.join('\n'), 'the whole frames').toContain(`Reference ${mine.ref}`);
     expect(frames.join('\n')).not.toMatch(/shoddy|legendary|grade band/);
     // B holds the ground: what went wrong stands under the line.
     const theirs = await breaks(b);
     expect(theirs.ref).not.toBe(mine.ref);
-    expect(theirs.log, theirs.log).toMatch(new RegExp(`error command: fit broke\\. Reference ${theirs.ref}\\.\\s+.*'shoddy' is not a grade band`));
+    expect(theirs.log, theirs.log).toMatch(new RegExp(`error command: ${broke} Reference ${theirs.ref}\\. \\(\`log\`\\)\\s+.*'shoddy' is not a grade band`));
     // ⭐ And A's break had already told B, whose row it is: the diagnostics line, in B's log and in nobody else's.
     expect(theirs.log, theirs.log).toMatch(/error diagnostic\.content-error: ⚠ content-error: .*'shoddy' is not a grade band/);
     expect(theirs.log, 'a log is one person\'s').not.toContain(mine.ref);
@@ -1232,10 +1237,16 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     await run(a, 'say $w9seen');
     expect(a.diagnostics(), 'printed as it happens').toContain('unknown variable: $w9seen');
     expect((await run(a, 'notify level log error')).text).toContain('Your log prints error and above now. `log` still shows the rest.');
+    const marked: string[] = [];
+    a.observe((f) => {
+      const { body, tags } = f as { body?: unknown; tags?: string[] };
+      if (String(body).includes('unknown variable') && tags?.includes('attention:quiet')) marked.push(String(body));
+    });
     const hushed = await run(a, 'say $w9hushed');
     expect(hushed.r.status).toBe('ok');
     expect(a.diagnostics(), 'the echo of the line, and no warning').toContain('say $w9hushed');
     expect(a.diagnostics()).not.toContain('unknown variable');
+    expect(marked, 'delivered, and marked not to print').toHaveLength(1);
     const log = (await run(a, 'log')).text;
     expect(log, log).toMatch(/\d\d:\d\d warn shell: unknown variable: \$w9seen/);
     expect(log, log).toMatch(/\d\d:\d\d warn shell: unknown variable: \$w9hushed/);
@@ -1247,7 +1258,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect((await run(a, 'log save wear-broke')).text).toContain('You already have a log called wear-broke. Pick another name.');
     const copy = (await run(a, 'cat ~/logs/wear-broke')).text;
     expect(copy, copy).toContain('unknown variable: $w9hushed');
-    expect(copy, copy).toMatch(/error command: fit broke\. Reference [2-9A-Z]{4}\./);
+    expect(copy, copy).toMatch(/error command: Something is wrong with the .* recipe\. Whoever keeps it has been told\. Reference [2-9A-Z]{4}\./);
     const peeked = await run(b, `cat /home/${a.playerId}/logs/wear-broke`);
     expect(peeked.r.status, peeked.text).not.toBe('ok');
     expect(peeked.text, peeked.text).not.toContain('w9hushed');

@@ -49,8 +49,16 @@ the phone's list, feeds and the session log — set with one verb and told on on
 18. **`errors` prints a broken command's reference and finds it** (`errors --ref 7QF2`), by the listing's own rule.
 19. **`lint:subcommand-words` rises 74 → 78** for `log`. **The privacy policy's paragraph stands. An app with nothing to
     open keeps a quiet tile.**
+20. **`LogMixin` is dropped; `log` reads the frames the server already keeps for a player** (the record layer). Accepted:
+    a guest has no log, and the shared 2,000-frame window can push out old lines. `MudlogApi` is master's again: anybody
+    may name `to:`, and it prints a message to a player with a level. Replaces D16 and D17, and N3 and H1 with them.
+    *How it was built:* the printing level is `NotifyPolicyMixin._logLevel`, beside the person's other levels, and goes into
+    a circle and a shade with them. A line under it is told and tagged `attention:quiet`, W8's tag for a quiet feed under a
+    name that fits both. `log:line` marks a log line: the input echo has a level **and** a category, so those tags could not
+    tell it apart. A broken command's one sentence is itself the log line, on `shell.error`, which no level turns down;
+    its detail is asked of `errors`' listing as `log` reads, and is on no frame.
 
-Placements: **H1** the session log on every played body, never an NPC · **H2** per-kind loudness on `NotifyPolicyMixin` ·
+Placements: **H1** the session log on every played body, never an NPC (replaced by ruling 20) · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 
 **Not in the list the owner approved, so still build defaults — name each in the MR:** G1 (the feed reuses the shipped
@@ -217,7 +225,7 @@ The goal was a short list. Everything else in the build is a generalization or a
 |---|---|---|---|
 | N1 | **`news` document kind** — one row per kind of news at `<root>/news/<kind>` (`name`, `scope: character \| account`, `default`, `words: [reason codes]`, `producers`, `atArrival`) | *genuinely new* — searched `kinds/`, `ReasonCatalogue`, `ReadingCatalogue`: nothing says "which sentences are one kind, whose it is, how loud" | P10 a document, read by path on use and listed with `findByKey`; **no catalogue class, no Api** · P11 n/a · P12 not a reason row: a reason is one sentence, a kind groups several and carries a default · P13 n/a |
 | N2 | **`news-mark` document kind** — one record per account: `headlinesSeenAt`, `alertsRead[]` | *genuinely new* — the ledger says "read since last seen"; searched `User` (holds no state, and has only a whole-record save: P24), `_readMarks` (per body) | P10 a document · P12 not a `notice`: it is a cursor, not an entry · kept by `SocialLogic` under a home, found by the `account` card key |
-| N3 | **`LogMixin`** (`lib/shell/Log.ts`, `Mixins.Log`) — this session's log lines, the printing level, `log` | *generalize* the `MudlogApi` row: "keep this session's lines" needs a place to keep them | P13 header: *"a person's log of this session: what the machinery told them about their own commands"* · P21 a ring, a level, two verbs and a fork slice are a concern, so a mixin and not members on `Avatar` · count below |
+| N3 | ⛔ *dropped, ruling 20* · **`LogMixin`** (`lib/shell/Log.ts`, `Mixins.Log`) — this session's log lines, the printing level, `log` | *generalize* the `MudlogApi` row: "keep this session's lines" needs a place to keep them | P13 header: *"a person's log of this session: what the machinery told them about their own commands"* · P21 a ring, a level, two verbs and a fork slice are a concern, so a mixin and not members on `Avatar` · count below |
 | N4 | **`log` document kind** — a saved log under `~/logs/` | ledger: "a kind of its own only if no shipped kind fits". **Conditional**: W9 first reads what `write ~/x` stores; if a plain shipped kind fits, N4 is not made | P10 a document |
 | N5 | **Api statics on `SocialApi`** — `notification`, `arrival`, `doorNotices`, `clearApp` (table below); `notice` changes signature | *generalize* row 1 and row 14 | each has a gate, below · P12: `notification` is not `notice` — different list, different gate, and a reviewer must be able to read each gate alone |
 | N6 | **`ChatApi.announce`** — a line posted to a read-only channel as its holder | ledger: "the game posting to a channel … reuse the lines and events" | P17: **no new event**; the audience is the channel's tuned-in members, the existing fan-out · P11: callers pass a path; the catalogue decides |
@@ -264,7 +272,7 @@ protocol (two consumers; D9), a session-log registry, a new event, a new top-lev
 | `messages` verb contributed | `MessagesApp` | it is the Messages app's view of the line's list |
 | `newsLevel(kind)`, `setNewsLevel(kind, level)`; field `_newsLevels` | `NotifyPolicyMixin` (Avatar; NPCs that opt in) | header: the per-character attention rules. A kind's level is attention by *what*; the who-rules are untouched |
 | `level?`, `forward?` on the stored subscription | `SubjectSubscriberMixin._subjectSubscriptions[path]` | the person's per-channel choices already live in that record |
-| `keepLogLine`, `sessionLog()`, `saveLog(name)`, `logPrints()`, `setLogPrints(level)`, `forkSlice_Log`, `mergeSlice_Log`; `log` verb | `LogMixin` (new, N3) | — |
+| `logLevel()`, `setLogLevel(level)` (the level); `RecordApi.sessionLog()`, `saveSessionLog(name)`, `sessionStarts`, `sessionEnds` (the lines) | `NotifyPolicyMixin`; the record layer (ruling 20) | — |
 | `posting` on the `open-chat` surface; `isReadOnly()` | `Subject` (value class) | beside `anonymity` |
 
 ### Protocols / interfaces
@@ -288,8 +296,7 @@ removed), `case` (four fields removed), `subject` (surface field), `app` rows (+
 | `_newsLevels` | `NotifyPolicyMixin` | `holder_snapshots` | wiped nightly | on everyone who never changes a level | keys are `news` row paths |
 | `notifyLevel`, `forwardedSince` | `App` | nested in the host's snapshot | same | on every app never touched | no |
 | `level`, `forward` | the stored subscription; `forward` mirrored on the kept `follow` record | snapshot; `content` | both go with the accounts | on every ordinary channel | the channel path the person already follows |
-| `_logPrints` | `LogMixin` | snapshot | wiped nightly | — (has a default) | no |
-| `_sessionLog` | `LogMixin` | **memory only** | — | until a first line | no |
+| `_logLevel` | `NotifyPolicyMixin` (ruling 20) | snapshot | wiped nightly | — (has a default) | no |
 | `posting`, `follow` | subject surface | the `subject` document | as subjects are | every channel but the feeds | set by whoever holds the pen at the subject's path, asked in `SubjectApi.light` (shipped) |
 | `producers`, `words` | `news` row | pack content | — | — | gate checks (2)–(4) |
 | `notifications` | `app` row | pack content | — | most apps | the words are the row's own; `runs` is a command line the **reader** runs as themselves |
@@ -316,7 +323,7 @@ doc paragraphs.
 | `inbox`, `inbox read` | `…/cmd/social/people/inbox.yaml` (exists; help rewritten) | `inbox/InboxListController`, `InboxReadController` (exist) | `opens_card: notifications` |
 | `notifications`, `notifications read` | new `…/cmd/device/notifications.yaml` | new `…/idea/cmd/device/notifications/Notifications{List,Read}Controller` | contributed by `HasLineMixin`; reach is asked by the mixin's read, not the controller |
 | `messages`, `messages read` | new `…/cmd/social/speech/messages.yaml` | new `…/idea/cmd/social/speech/messages/Messages{List,Read}Controller` | contributed by `MessagesApp`; same mixin read with the app named |
-| `log`, `log save` | new `…/cmd/shell/log.yaml` | new `…/idea/cmd/shell/log/Log{List,Save}Controller` | contributed by `LogMixin`; `opens_card: log` |
+| `log`, `log save` | new `…/cmd/shell/log.yaml` | new `…/idea/cmd/shell/log/Log{List,Save}Controller` | contributed by `Avatar`, beside `recall`; `opens_card: log` |
 | `notify` (list), `notify level`, `notify forward` | `notify.yaml` (exists) + two subcommands | `notify/NotifyListController` (widened), new `NotifyLevelController`, `NotifyForwardController` | the name is resolved in `SocialLogic` (D12); controllers word the answer |
 | `chat posting` | `chat.yaml` + one subcommand | new `chat/ChatPostingController` | `chat anonymity`'s twin |
 | `press post|edit … --at-sign-in`, `--kind security` | `press.yaml`: one boolean option; `kind`'s description gains `security` | `PressPostController`, `PressEditController` (exist) | the refusal is `PressLogic`'s |
@@ -327,7 +334,7 @@ well under 25 files) — listed in W3, W8, W9. Controllers return `this.refuse(c
 ### Names
 `news` (kind) — checked against `kinds/`: free; `release`'s card is called "news" (`CardId 'news'`), so the **card ids
 are `notifications` and `log`**, never `news`. `notification` (Api static) vs `notify` (verb) vs `notice` (kind): three
-near-words; the rule is *notice = an entry, notification = a phone entry, notify = the verb*. `LogMixin` vs `MudlogApi`:
+near-words; the rule is *notice = an entry, notification = a phone entry, notify = the verb*. The log and `MudlogApi`:
 "Mudlog" is never shown to a player (requirements) and the Api keeps its name. `posting` vs `mayPost`: fine. The
 verbs `messages`, `notifications`, `log` are taken here (religion's reader app is told in *Collisions*).
 
@@ -520,7 +527,7 @@ act, unless the publishing organization's row lies under the Compact executive's
 instance: a private world's executive gets the screen by shipping its publisher rows there — rows, no code. P29: a
 publisher row a player writes in their home is outside the folder, and the check is at `post` and again at `edit`.
 
-**D16 — The log's home and its echo.** Lines are kept in `LogMixin._sessionLog` (memory, last 500, whatever the
+**D16 — The log's home and its echo.** ⛔ *Superseded by ruling 20.* Lines are kept in `LogMixin._sessionLog` (memory, last 500, whatever the
 printing level), fed **only** by `MudlogLogic.emit` — never by topic at the delivery seam, so the command echo, `ping`,
 `errors` and `git`, which share the topic, are out by construction. A recipient without the mixin (an NPC) is
 delivered to as today and keeps nothing. `emit` delivers the frame only at or above `logPrints()`. The session ends
@@ -530,11 +537,11 @@ exit applies only `EPISTEMIC_MERGE_ALLOWLIST` (`SandboxLogic.ts:90`, `['Contacts
 shade's return applies no slices at all, only equanimity by hand (`ConditionLogic.ts:1328,1349`), so W9 adds the log
 beside it. `log save` writes one document under `~/logs/`, private as the home is; a guest has no home.
 
-**D17 — `MudlogApi`'s `to` is gated.** Today any authored code can write a line to any Sensor — the free-text channel
+**D17 — `MudlogApi`'s `to` is gated.** ⛔ *Superseded by ruling 20: `to` is open.* Today any authored code can write a line to any Sensor — the free-text channel
 the notification slate forbids. `to` is honored from `DiagnosticLogic` (maintainers) and `ShellLogic` (the giver);
 every other caller reaches the running command's giver.
 
-**D18 — A broken command.** `reportFailure` mints a four-character reference before recording, stores it on the
+**D18 — A broken command.** *(How the line is kept: ruling 20.)* `reportFailure` mints a four-character reference before recording, stores it on the
 diagnostic (`ref`), appends `Reference <ref>. (`log`)` to the shipped sentence on both paths (the envelope note and
 `sayLate`), and writes one `error` log line to the person it broke for. The detail under it is the diagnostic's own
 message **only** for a person `DiagnosticApi.list` would show that diagnostic to — the `errors` verb's own rule, one
@@ -587,7 +594,6 @@ The payload is a plain description of a screen, so another screen can render it 
 
 | what | host | it claims | share that answers yes |
 |---|---|---|---|
-| `LogMixin` | `ShelledCharacter` | every played body has a session log | **3 of 3** bodies; every player in time. **Owner question H1** |
 | the inbox reads (widened) | `SubjectSubscriberMixin` → `Avatar` | every player has an inbox | all players; a guest's reads answer empty by the shipped `homePathFor` (the requirements: guests have none) |
 | the phone reads, `notifications` verb | `HasLineMixin` → `Avatar` | every player has a line with a list | all players; no NPC composes it |
 | `_newsLevels` | `NotifyPolicyMixin` → `Avatar` (+ opted-in NPCs) | everyone with attention rules may set a kind's level | authored data, empty until set (P2's authored-data note). An NPC that composes the mixin holds an empty map and no verb reaches it. **Owner question H2** |
@@ -963,7 +969,7 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 | levels / forward | `notify level|forward` | `NotifyPolicyMixin` (shipped) | three stores | — | ⚠ `name` and the value are **required with no default**; the binder's refusal must be the transcript's line, so both args are `required: false` in the view and the controller refuses with the row (the instrumentation doc's fail-closed-and-silent trap) |
 | read-only channel | `chat posting` | Messages (ships `chat`) | the subject's surface | — | `open|holder` checked in the logic |
 | a feed's line | — | the institution's `verdictsFeed` / `resultsFeed` | two subject rows | the institution document, already loaded at the act | the feed must lie under the institution |
-| the log | `log`, `log save` | `LogMixin.commandContributions` | memory; `~/logs/` | — | `name` refused when empty |
+| the log | `log`, `log save` | `Avatar.commandContributions` | the frame store; `~/logs/` | — | `name` refused when empty |
 | arrival | — | `Avatar.enter` | everything above | — | — |
 | the bell | click → `inbox` | `opens_card: notifications` | `InboxSource` | the session subscription (shipped) | — |
 

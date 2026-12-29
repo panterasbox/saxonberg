@@ -1326,8 +1326,6 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   // back with them. Read before the shade goes; applied to the restored body
   // before its save, so this write and the shade's own handback agree.
   const mind = MixinApi.isEquanimity(shade) ? shade.forkSlice_Equanimity() : null;
-  // Their session goes on in the new body, and its log with it.
-  const log = MixinApi.isLog(shade) ? shade.forkSlice_Log() : null;
 
   // Free the identity path and the registry slot first.
   PlayerApi.unregisterAvatar(shade as unknown as never);
@@ -1349,7 +1347,6 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
   // unmarked again, and the next login gets an ordinary body.
   body.setMortalArc(null);
   if (mind !== null && MixinApi.isEquanimity(stuff)) stuff.mergeSlice_Equanimity(mind);
-  if (log !== null && MixinApi.isLog(stuff)) stuff.mergeSlice_Log(log);
   try {
     await body.save();
   } catch {

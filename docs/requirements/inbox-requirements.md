@@ -249,7 +249,7 @@ There is no message 40.
 Your log this session
 10:02  info   eval: 3 lines run
 10:14  warn   shell: unknown variable: $foo
-10:20  error  command: wear broke. Reference 7QF2.
+10:20  error  command: Something went wrong there. It has been noted for whoever looks after it. Reference 7QF2. (`log`)
         <what went wrong, in the detail this person may see>
 > log                     (nothing)
 Your log is empty. It keeps what the game told you about its own workings since you signed in.
@@ -371,8 +371,10 @@ channel. Notifications make no sound in the room; only an alarm rings, as now.
 - `quiet` never discards: it still waits in its list and still counts.
 - Inbox and phone each keep 500 entries; a read entry goes after 30 days; an unread one waits however long you are away.
   Security alerts are outside the 500.
-- The log keeps this session's last 500 lines, whatever the printing level, and ends when you sign out. A dropped
-  connection that comes back is the same session.
+- `log` shows this session's last 500 lines, whatever the printing level, and ends when you sign out. A dropped
+  connection that comes back is the same session. It is read from the lines the server already keeps for you, so a long
+  busy session can lose its oldest ones with the rest of the scrollback, and a guest, whose lines are not kept, has none
+  (owner, 2026-12-29).
 - Nobody follows `verdicts` or `floor-results` until they join. A channel its holder turns read-only keeps its followers
   (owner, 2026-12-28).
 - A `broadcast` missed while the phone can't take it is kept as a notification (owner, 2026-12-28).

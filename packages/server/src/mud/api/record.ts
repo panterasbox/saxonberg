@@ -38,6 +38,7 @@
  */
 
 import type {
+  LogCardLine,
   MessageFrame,
   RecallHit,
   RecallScope,
@@ -61,12 +62,13 @@ import {
   type RetractResult,
   type AmendResult,
   type WipeReport,
+  type LogSaved,
 } from '../platform/idea/api/RecordLogic';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
-export type { WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
+export type { LogSaved, WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
 
 /** A day. The reset is nightly by name and by default. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
@@ -112,6 +114,9 @@ function ownerKeyOf(subject: unknown): string {
     return '';
   }
 }
+
+/** Who begins and ends a session: the body its player signs in and out of. */
+const TheirBody = SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true });
 
 /** The context-derived subject for every read. Never a parameter. */
 function actingOwner(): string {
@@ -191,6 +196,41 @@ export class RecordApi {
         return RecordApi.recent(limit);
       }, { acting: { actor: owner } },
     );
+  }
+
+  /* ─── the session's log ─── */
+
+  /**
+   * `who` signed in: their log begins here. Said at every entry, and only the
+   * first counts, so a dropped connection, a circle, a death and the way back
+   * are all one session.
+   */
+  @CallSecurity(TheirBody)
+  public static sessionStarts(who: Stuff): void {
+    logic().sessionStarts(ownerKeyOf(who));
+  }
+
+  /** `who` signed out: their log is over. */
+  @CallSecurity(TheirBody)
+  public static sessionEnds(who: Stuff): void {
+    logic().sessionEnds(ownerKeyOf(who));
+  }
+
+  /**
+   * ⭐ **The acting player's log of this session**, oldest first: what
+   * `MudlogApi` said to them, printed or not, and the commands of theirs that
+   * broke. What went wrong is under a broken one only for somebody `errors`
+   * would show it to. A guest has none: their frames are not kept.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async sessionLog(): Promise<LogCardLine[]> {
+    return logic().sessionLog(actingOwner());
+  }
+
+  /** Keep a copy of that log in the acting player's home, under `name`. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async saveSessionLog(name: string): Promise<LogSaved> {
+    return logic().saveSessionLog(actingOwner(), ExecutionContextApi.getActingAuthor() as Stuff | null, name);
   }
 
   /**

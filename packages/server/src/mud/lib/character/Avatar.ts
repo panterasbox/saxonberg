@@ -1137,6 +1137,7 @@ export default abstract class Avatar extends AvatarBase {
   ): Promise<void> {
     const startingLocation = this.assertStartingLocation();
     this.armSession();
+    RecordApi.sessionStarts(this);
     // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
     // the first snapshot already says watch and no other mode is painted.
     // `watching` absent = a reconnect: leave this visit's mode alone.
@@ -2040,6 +2041,7 @@ export default abstract class Avatar extends AvatarBase {
     if (this.leaveIntent) {
       this.leaveIntent = false;
       this.sessionActive = false;
+      RecordApi.sessionEnds(this);
       EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
       // ⭐⭐ Signed out, the body leaves the world (owner, D30). Only a linkdead
       // body stays, where it stands.
@@ -2071,6 +2073,7 @@ export default abstract class Avatar extends AvatarBase {
         this.dropGrace = null;
         if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
         this.sessionActive = false;
+        RecordApi.sessionEnds(this);
         EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
         this.retireSignedOutBody().catch((err: unknown) =>
           console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),

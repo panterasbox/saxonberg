@@ -85,10 +85,9 @@ const DEFAULT_GRACE_MS = 10 * 60 * 1000;
 /**
  * The sandbox merge allowlist (Decision Q): the ONLY slices that flow
  * back from a vessel at exit — the discard doctrine expressed as a
- * list. Epistemic only; material slices have no merge path. ⭐ The log is what
- * they were told, so it comes back too.
+ * list. Epistemic only; material slices have no merge path.
  */
-const EPISTEMIC_MERGE_ALLOWLIST: readonly string[] = ['Contacts', 'Log'];
+const EPISTEMIC_MERGE_ALLOWLIST: readonly string[] = ['Contacts'];
 
 /** The STAMP collections (derived from PM's policy table; cannot drift). */
 const STAMP_COLLECTIONS: readonly string[] = (

@@ -80,31 +80,13 @@ describe('the diagnostic router', () => {
   });
 });
 
-describe('⭐ the push reaches whoever it names (the inbox build, D17: the router is one of two that may)', () => {
-  it('a title holder with no command running has the line, and it is in their log', async () => {
+describe('⭐ the push reaches whoever it names (the inbox build)', () => {
+  it('a title holder with no command running has the line', async () => {
     vi.mocked(MudlogApi.error).mockRestore();
     const keeper = makeAvatar('keeper');
+    const told = vi.spyOn(keeper, 'onMessage');
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'player', templatePath: '/platform/agent/Avatar/keeper' } as never);
     await fire({ channel: 'content-error', path: '/home/keeper/recipes/x', message: 'not a band' });
-    expect(keeper.sessionLog().map((l) => `${l.level} ${l.category}: ${l.said}`)).toEqual(['error diagnostic.content-error: ⚠ content-error: not a band']);
-  });
-});
-
-describe('⭐ shownToReader — the listing\'s own rule, of one that just happened (the inbox build, D18)', () => {
-  it('is yours under an extent you hold, a pack\'s when you maintain it, and nobody else\'s', async () => {
-    const reader = makeAvatar('reader');
-    class Dispatcher {}
-    ModuleApi._stampForTest(Dispatcher, '/platform/idea/api/CommandLogic#CommandLogic');
-    vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/test/mine']);
-    vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue(null as never);
-    const ask = (row: { path: string | null; channel?: string }) => TestHarnessApi.actAs(reader, () =>
-      ExecutionContextApi.run(null, new Dispatcher(), 'reportFailure', undefined, async () => DiagnosticApi.shownToReader(row)),
-    );
-    expect(await ask({ path: '/test/mine/recipes/x', channel: 'content-error' })).toBe(true);
-    expect(await ask({ path: '/test/mineral/x' })).toBe(false);
-    expect(await ask({ path: '/platform/idea/cmd/shell/CatController' })).toBe(false);
-    expect(await ask({ path: null })).toBe(false);
-    // Nobody but the dispatcher asks it of anybody.
-    await expect(TestHarnessApi.actAs(reader, async () => DiagnosticApi.shownToReader({ path: null }))).rejects.toThrow(/denied/i);
+    expect(told.mock.calls.map(([f]) => [f.body, f.tags])).toEqual([['⚠ content-error: not a band', ['level:error', 'category:diagnostic.content-error', 'log:line', 'privacy:private']]]);
   });
 });

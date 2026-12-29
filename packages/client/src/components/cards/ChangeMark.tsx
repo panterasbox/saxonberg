@@ -24,6 +24,7 @@ import React from "react";
 import styled, { keyframes } from "styled-components";
 import { useStore } from "../../store/index";
 import type { Frame } from "../../store/index";
+import { prints } from "../../store/prints";
 import { tokens } from "../ui";
 import { Tip } from "../tooltip/Tip";
 import { hoverDoc } from "../doc/docs";
@@ -87,6 +88,7 @@ function causeLine(frames: readonly Frame[], causes: readonly string[]): Frame |
   let descended: Frame | null = null;
   for (let i = frames.length - 1; i >= 0; i--) {
     const f = frames[i]!;
+    if (!prints(f)) continue;
     if (f.commandId !== undefined && wanted.has(f.commandId)) return f;
     if (descended === null && f.causingCommandId !== undefined && wanted.has(f.causingCommandId)) descended = f;
   }

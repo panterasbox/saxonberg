@@ -1018,16 +1018,8 @@ skip `handleMessage` and break delivery. Game content uses
 ## MudlogApi
 
 `MudlogApi` (`mud/api/mudlog.ts`) is the in-game messaging facility for
-log-style content: a line to the person whose command is running. The topic is
-`shell.diagnostic`; the level and category ride the frame's tags, and every
-frame is `privacy:private`.
-
-⭐ **A player's line is kept** (the inbox build, D16): `LogMixin`, on every played
-body, holds this session's last 500 whatever their level, and a line below the
-person's own level (`notify level log <level>`, `warn` as it ships) is kept and
-not delivered. `log` lists them; `log save <name>` keeps a copy at
-`~/logs/<name>`. An NPC is shown its line and keeps nothing. The input echo is a
-frame of its own and never comes here.
+log-style content. Every call delivers to a Sensor. The topic is
+`shell.diagnostic`; the level and category ride the frame's tags.
 
 ```typescript
 class MudlogApi {
@@ -1050,9 +1042,8 @@ class MudlogApi {
 }
 
 interface MudlogOptions {
-  to?: SensorStuff | SensorStuff[];   // from two modules only, below
+  to?: SensorStuff | SensorStuff[];   // explicit recipient(s)
   payload?: unknown;
-  told?: boolean;   // said another way already: kept in the log, not printed
 }
 ```
 
@@ -1061,13 +1052,12 @@ loose `Sensor` interface.
 
 Recipient resolution:
 
-1. If `opts.to` is provided **by the diagnostics router or the shell**
-   (`DiagnosticLogic`, `ShellLogic`) → deliver to those Sensor(s). ⭐ From any
-   other caller it is passed over: the log is no way to write to somebody.
+1. If `opts.to` is provided → deliver to those Sensor(s).
 2. Else look up the active command giver via
    `ExecutionContextApi.getCurrentCommandContext()?.commandGiver` and
    check via `MixinApi.isSensor`. If present → deliver to them.
-3. Else whoever caused the work running now (a command's own late work).
+3. Else whoever ran the command this work comes from, when it lands after the
+   command was answered.
 4. Else **throw**. There is no stdout fallback. MudlogApi is purely an
    in-game messaging facility; stdout / file logging is a separate
    concern that has nothing to do with MudlogApi.
@@ -1091,12 +1081,29 @@ if (MudlogApi.isEnabled('combat', 'debug')) {
   MudlogApi.debug('combat',
     Mml.compose`${Mml.actor(attacker)} swing detail: ${expensive.computation()}`);
 }
+
+MudlogApi.info('admin',
+  Mml.compose`${Mml.actor(player)} just hit level 50`,
+  { to: [admin1, admin2] });
 ```
 
-The levels, quietest first, are `LOG_LEVELS` (`lib/shell/Log.ts`).
-⭐ A log is its holder's alone: it is read by their own act, written by
-`MudlogLogic`, and carried between their bodies (a circle in and out, a death
-and back) by its fork slice, which nobody else may ask for.
+The levels, quietest first, are `MUDLOG_LEVELS`: the one list.
+
+⭐ **Three tags beside the level and category.** `privacy:private`: a line is
+its reader's, so it does not show on the air. `log:line`: it is a line of their
+**log**. `attention:quiet`: it is under the level they let print
+(`notify level log <level>`, `warn` as it ships, kept by `NotifyPolicyMixin`), so
+the terminal skips it. A quiet feed's lines carry the same tag. Nothing prints
+less than `fatal`, so `fatal` always prints. An NPC has no level.
+
+⭐ **`log`** lists this session's lines, printed or not, and `log save <name>`
+keeps a copy at `~/logs/<name>`. MudlogApi keeps nothing itself: the lines are
+frames, and the server keeps a player's frames already
+([record-layer.md § The session's log](./record-layer.md)). The input echo has a
+level and a category and is no line of the log; `ping`, `errors` and `git` share
+the topic and are none either.
+
+A log line is told to the person, not the body, so a sleeper hears it.
 
 ### Input echo at `shell.diagnostic`
 

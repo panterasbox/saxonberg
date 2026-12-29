@@ -113,8 +113,8 @@ client's channel list mark one *read-only*, and only its holder has a composer.
   line is signed with the institution's name; the frame has no speaker **and no
   command id**, which would tell who gave the verdict.
 - **How a line reaches a follower** is theirs to set (`notify level <feed>`):
-  `quiet` stamps `attention:channel-only`, which the channel's own pane and count
-  read and the terminal does not print. `notify forward <feed> on` files the line
+  `quiet` stamps `attention:quiet`: the channel's own pane and count show the
+  line and the terminal does not print it. `notify forward <feed> on` files the line
   in their inbox as well, away or not ([social-graph.md](./social-graph.md)).
 
 

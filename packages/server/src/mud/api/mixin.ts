@@ -91,7 +91,6 @@ import type { BroadcastHost } from '../lib/livestream/Broadcast';
 import type { RecordingHost } from '../lib/livestream/BroadcastRecord';
 import type { SaxonbergClient } from '../lib/connection/SaxonbergClient';
 import type { Environment } from '../lib/shell/Environment';
-import type { Log } from '../lib/shell/Log';
 import type { Alias } from '../lib/shell/Alias';
 import type { Singleton } from '../lib/stuff/Singleton';
 import type { SubscriptionSource } from '../lib/subscription/SubscriptionSource';
@@ -1506,12 +1505,6 @@ export class MixinApi {
     obj: Stuff,
   ): obj is Stuff & SaxonbergClient {
     return this.hasMixin(obj, Mixins.SaxonbergClient);
-  }
-
-  /** Does `obj` keep a log of its session (every played body, no NPC)? */
-  @CallSecurity(SecurityPolicies.Public)
-  public static isLog(obj: Stuff): obj is Stuff & Log {
-    return this.hasMixin(obj, Mixins.Log);
   }
 
   public static isEnvironment(obj: Stuff): obj is Stuff & Environment {

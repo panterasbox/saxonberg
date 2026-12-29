@@ -55,7 +55,6 @@ import {
 } from '../../../api/mql';
 import { CompactApi } from '../../../api/compact';
 import { MixinApi } from '../../../api/mixin';
-import { MudlogApi } from '../../../api/mudlog';
 import { type MixinName } from '../../../lib/mixin';
 import { PerceptionApi } from '../../../api/perception';
 import { AccessApi } from '../../../api/access';
@@ -1112,49 +1111,25 @@ export class CommandLogic extends ApiLogic {
       this.sayLate(worded?.line ?? Mml.compose`${LAST_RESORT}`, worded?.topic ?? 'shell.error');
       return;
     }
-    // ⭐ A command that broke leaves its details with the person it broke for
-    // (the inbox build, D18): one reference on the line, in their log and on the
-    // diagnostic. An NPC keeps no log, and the world's own work is nobody's.
+    // ⭐ A command that broke gives the person it broke for a reference (the
+    // inbox build, D18): one, on the line they read and on the diagnostic. An
+    // NPC reads nothing, and the world's own work is nobody's.
     const person = context?.commandGiver ?? ExecutionContextApi.getCausingAuthor();
-    const ref = person instanceof Stuff && !person.isDestroyed() && MixinApi.isLog(person) ? newReference() : undefined;
+    const ref = person instanceof Stuff && !person.isDestroyed() && MixinApi.isHasInteractive(person) ? newReference() : undefined;
     let line: string;
-    let broke: { path: string | null; message: string; channel?: string };
     if (error instanceof ContentError) {
-      broke = { path: error.row, message: error.message, channel: 'content-error' };
+      record(error.row, error.message, 'content-error', ref);
       line = await this.sentence('content-error', { what: error.what });
     } else {
       const message = error instanceof Error ? error.message : String(error);
-      broke = { path: where ?? null, message: `${where ?? '?'}: ${message}` };
+      record(where ?? null, `${where ?? '?'}: ${message}`, undefined, ref);
       line = await this.sentence('went-wrong', {});
     }
-    record(broke.path, broke.message, broke.channel, ref);
-    if (ref !== undefined) {
-      line = `${line} ${await this.sentence('broke-reference', { ref })}`;
-      await this.logBroken(ref, context?.verb, broke);
-    }
+    if (ref !== undefined) line = `${line} ${await this.sentence('broke-reference', { ref })}`;
     if (context) {
-      context.note({ kind: 'controller-error', controller: where ?? '?', detail: line });
+      context.note({ kind: 'controller-error', controller: where ?? '?', detail: line, ...(ref !== undefined ? { ref } : {}) });
     } else {
-      this.sayLate(Mml.compose`${line}`, 'shell.error');
-    }
-  }
-
-  /**
-   * The line a broken command leaves in the log of whoever ran it: which
-   * command and its reference; and what went wrong, only for somebody
-   * `errors` would show that to. Kept and not printed: the failure's own
-   * sentence is what they see, and it names the reference. Never throws: it is
-   * said on the way out of a failure.
-   */
-  private async logBroken(ref: string, verb: string | undefined, broke: { path: string | null; message: string; channel?: string }): Promise<void> {
-    try {
-      const said = await this.wordReason('log-command-broke', { ref, ...(verb ? { verb } : {}) });
-      if (said === null) return;
-      const detailed = await DiagnosticApi.shownToReader({ path: broke.path, ...(broke.channel ? { channel: broke.channel } : {}) });
-      MudlogApi.error('command', detailed ? Mml.compose`${said.line}\n${broke.message}` : said.line, { told: true });
-    } catch (err: unknown) {
-      // @quiet the failure itself is recorded: reporting this one would come back here.
-      console.error(`[dispatch] could not log the broken command ${ref}`, err);
+      this.sayLate(Mml.compose`${line}`, 'shell.error', ref === undefined ? [] : MessageApi.Tags.Log.broke(ref));
     }
   }
 
@@ -1165,10 +1140,10 @@ export class CommandLogic extends ApiLogic {
    * its `causingCommandId`. Nobody to tell (an NPC's own tick): nothing
    * is said, and the diagnostic, when there is one, is already recorded.
    */
-  private sayLate(line: Mml, topic: string): void {
+  private sayLate(line: Mml, topic: string, tags: string[] = []): void {
     const author = ExecutionContextApi.getCausingAuthor();
     if (!(author instanceof Stuff) || !MixinApi.isSensor(author) || author.isDestroyed()) return;
-    MessageApi.scene(author).topic(topic).toSelf(line).send();
+    MessageApi.scene(author).topic(topic).tags(tags).toSelf(line).send();
   }
 
   /** A defect's row, as plain text — never the exception's own words. */

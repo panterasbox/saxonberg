@@ -24,6 +24,7 @@ import {
   ensureSeededViews,
   setActiveFacetFilter,
 } from "../store/consoleActions";
+import { prints } from "../store/prints";
 import type { LayoutProps } from "./types";
 import { tokens } from "../components/ui";
 import { useWidthTier } from "../lib/style/useWidthTier";
@@ -346,6 +347,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
     if (tabsLoaded) ensureSeededViews();
   }, [tabsLoaded]);
   const allFrames = useStore((s) => s.frames);
+  const inBuffer = React.useMemo(() => allFrames.filter(prints).length, [allFrames]);
   const activeTabName = useStore(
     (s) => (s.clientState["console.activeTab"] as string | undefined) ?? "All",
   );
@@ -550,9 +552,9 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
           onCommandPreview={onCommandPreview}
           onCommandSend={onCommandSend}
         />
-        {!strip && frames.length === 0 && allFrames.length > 0 ? (
+        {!strip && frames.length === 0 && inBuffer > 0 ? (
           <FilteredNotice data-testid="all-filtered-notice">
-            {allFrames.length} in the buffer, all hidden by <strong>{activeTabName}</strong>.{" "}
+            {inBuffer} in the buffer, all hidden by <strong>{activeTabName}</strong>.{" "}
             <FilterLink aria-label="clear this view's filter" onClick={() => setActiveFacetFilter({})}>
               clear it
             </FilterLink>

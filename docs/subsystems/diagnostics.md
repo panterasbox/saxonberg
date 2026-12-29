@@ -206,12 +206,12 @@ message and stack.
 
 `CommandApi.reportFailure` mints a four-character reference for a person whose
 command broke: it is on the diagnostic (`ref`), after the sentence they read
-(*Reference 7QF2.*), and on the `error` line in their session log
-([messaging.md § MudlogApi](./messaging.md)). They are told once: the log
-keeps its line and prints none, since the sentence has just said so. What went
-wrong is under that line only for somebody `errors` would show the row to
-(`DiagnosticApi.shownToReader`, the listing's own rule); to anybody else the
-reference is all there is, in the line and in the frame. `errors` prints the
+(*Reference 7QF2.*). ⭐ That sentence is one frame, on `shell.error`, which no
+log level turns down, tagged as an `error` line of their log
+(`MessageApi.Tags.Log.broke`), so it is said once and `log` shows it
+([record-layer.md § The session's log](./record-layer.md)). What went wrong is on
+no frame: `log` asks `DiagnosticApi.list` for the reference as it reads, and shows
+what the listing gives that person. `errors` prints the
 reference on its row, and `errors --ref 7QF2` finds the row a player quotes, by the
 same rule. The search has no index: the rows are few and expire by themselves.
 

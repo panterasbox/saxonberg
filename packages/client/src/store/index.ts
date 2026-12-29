@@ -59,6 +59,7 @@ export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | Forum
 import { createCmsSlice, type CmsSlice } from "./cmsSlice";
 import { createStudioSlice, type StudioSlice } from "./studioSlice";
 import { createCardFeedSlice, type CardFeedSlice } from "./cardFeedSlice";
+import { prints } from "./prints";
 import { createNavSlice, type NavSlice } from "./navSlice";
 import { createChangeSlice, type ChangeSlice } from "./changeSlice";
 import { createTooltipSlice, type TooltipSlice } from "./tooltipSlice";
@@ -2037,7 +2038,7 @@ export const useStore = create<StoreState>((set, get) => ({
       let unreadChanged = false;
       const nextUnread: Record<string, number> = { ...unreadCounts };
       for (const tab of tabs) {
-        if (tab.name === active) continue;
+        if (tab.name === active || !prints(frame)) continue;
         if (tab.muted.includes(frame.topic)) continue;
         const prev = nextUnread[tab.name] ?? 0;
         nextUnread[tab.name] = prev + 1;
