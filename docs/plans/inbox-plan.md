@@ -975,3 +975,10 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 
 *(appended at build time)* — blocking drive: `packages/wire/tests/inbox.dirty.wire.test.ts`; walk:
 `e2e/tests/inbox-walk.spec.ts`; soak: `inbox.soak.dirty`.
+
+- **2026-12-28, W2 + W3** (`inbox.dirty`, a fresh world and again after two restarts, port 2033): steps **2, 9, 10, 13, 15** and
+  **6a** (step 6's half with a producer today: a dm) pass; the 24 stubs still fail, each naming its wave. Step 14's rule is
+  driven inside 13 on `mentions`, a kind that files today. A far emote being dropped is a unit test (`Comms.held`): #181 keeps the
+  wire from saying one.
+- `aether-devices.dirty`, rewritten where a message used to be replayed (6, 7, 16) and mended where #419 left it unable to pass:
+  B comes back to A's room for 8 and 11, the pack is waited for, and an emote is typed with its sigil.

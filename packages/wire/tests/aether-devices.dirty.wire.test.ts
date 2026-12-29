@@ -261,7 +261,7 @@ suite('aether devices', () => {
   it.fails('4 · a directed emote reaches someone in another room', async () => {
     expect(await say(B, 'north')).toMatch(/Dave/i);
     B.clearCaptures();
-    console.log('4 A waves:', await say(A, `wave ${nameB}`));
+    console.log('4 A waves:', await say(A, `;wave ${nameB}`));
     expect(await heard(B, /wave/i)).toMatch(new RegExp(`${nameA}.*wave`, 'i'));
   });
 
@@ -273,7 +273,7 @@ suite('aether devices', () => {
   it.skip('5 · the room carries emotes to NPCs: the swing bartender reacts', async () => {
     expect(await say(A, 'north')).toMatch(/Dave/i);
     await hears(A, 5_000);
-    await say(A, 'wave');
+    await say(A, ';wave');
     expect(await heard(A, /the spirit|you're talking/i, 8_000)).toMatch(/the spirit|you're talking/i);
   });
 
@@ -326,7 +326,7 @@ suite('aether devices', () => {
     await say(A, 'wear rucksack');
     await packOn(A);
     B.clearCaptures();
-    await say(A, 'smile');
+    await say(A, ';smile');
     const smiled = await heard(B, /smiles/i);
     // The phone back in hand first, so a miss here is this step's alone.
     await say(A, 'remove rucksack');
@@ -367,7 +367,7 @@ suite('aether devices', () => {
     expect(refused).toMatch(/Messages can't reach your line: your Hollis Pal is dead\. Charge it\./i);
     expect(await examine(A, 'phone')).toMatch(/battery is dead/);
     B.clearCaptures();
-    await say(A, 'nod');
+    await say(A, ';nod');
     expect(await heard(B, /nods/i)).toMatch(new RegExp(`${nameA} nods`, 'i'));
   });
 
