@@ -1289,6 +1289,19 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D196 — the goods are still laid down one at a time (review).** The record's positions are how a worn or a set-down thing finds what it was on, each move answers the next, and #305 is what an overlap would reopen. With the doors held nobody waits for it, so it was not tried.
 - **D197 — the testbed's mare died of thirst between two steps of !933's drive (merge !933; the drive's, not this build's).** Unwatered her water is gone in some six game hours and she is dead between the twelfth and the eighteenth (a probe, every six hours). Her hoof is staged just before the restart, at the other end of the file, and the hours
   a wet floor takes to dry vary with the weather. The file knew it once (*a mare a longer run has lost to thirst has another of the row stand in*), and no one run of it on its own branch reached that step with her alive from the start. She is watered either side of each such wait now, and before the nights. Nothing in this build touches how a body thirsts.
+- **D198 — a contract's row is changed only in its own turn, and money that follows a row moves after it (review; owner 2026-12-28: *"sure do it"*).** Seven writes saved a copy read earlier. Each is red on `7333412da5` and green now: a return paid twice, a note recovered twice, a repayment undone by a sale's share or by the horizon's read (which also
+  wrote a paid loan in default), a discharge and a recovery both, a claim undone as its paper was first filed, an abandoned watch put back by a sample. `claimRecord` was the pattern and still is; under it `flipRecord` is the turn without the paper, so a watch's sample does not file a gig's paper again each sweep.
+- **D199 — a crash between the mark and the money leaves the money where it was (review).** The ledger has no key that says a posting was made: `txId` is minted in the posting, nothing looks one up by what it was for. So the row settles first, a posting that fails opens it again, and a process that dies between the two leaves a settled row: a returning
+  member unpaid, and findable (a settled `unclaimed` row with no `reclaimed` event), or a note's balance untaken, which the escheat then passes with the rest. The other order pays twice. A reason key on `bank_ledger` would close it and is a money change of its own.
+- **D200 — two lines for a saved document, on `StoredDocument` (review).** `keeperTurns` outside, `writes` inside, so the survey's certain deadlocks (a keeper filing at its own key) cannot be written. More of the store took the inner one than was asked: the plain save and `enactLaw` too, so a save of a law as a bill enacts it is refused as stale and not
+  lost. `DocumentLogic` holds no state now; its first line in `DeployNeed`'s suite went to `StoredDocument`.
+- **D201 — a group's turn is its own path, not its folder's (review; departs from the survey, which wrote before D200).** `/guild/moderators/members` lies under a body and an organization, whose path is a floor's and a hire's turn; a folder key would have made a roll written inside either wait for itself. A rename takes both ends' turns, in path order.
+- **D202 — what each exit does (review; #392).** One funnel ends every employment, and now ends with the leaving: the last act if they were on shift, then where any hand goes off shift. A dismissal, a quit (the unpaid hand's line said first, since they are gone after it) and a vacated seat alike. A house that closes lets nobody go. The hour pass keeps asking
+  where the hours of one who has gone put them, so a restart does not stand them back at the counter. A player is not moved. Such a shift is not judged (D21 of sanitation's): it did not end, it was ended.
+- **D203 — `lint:turns` reads two shapes and a closed list of 30 (review).** A census and its gate together. What gets past it is in `lint-family.md`; the one that matters is a save of a found row outside its turn, which no reading of one function can tell from a new row's.
+- **D204 — our client's welcome is our client's (review).** `buildWelcomePayload` is on `SaxonbergClientMixin` with the four subscriptions it opens; `Player` hands it who has joined. It is public only because one mixin cannot call another's private, and it carries what a person was told, so it admits the person alone.
+- **D205 — of !933's three red gates, five files are right and the rest stay listed (review; asks D193 again).** `host-branches`: `LineCarrier`, `Battery` and `Timekeeping` answer by a hook or ask the body that wears them; `Organism` lets `Cast` say there is one of them; `Wearable` asks what cloth it is once. Left: `Footing` 5 (was 6), `Attired` 2, each
+  allowed 0. `mixin-clusters` as before: `SizeChart` 2 / 1, `BodyPlan` 4 / 2, `AlarmClock` 2 / 1, properties of a row that share nothing by nature. `set-scans`: `LawCatalogue.subjectWords`, one line. A fourth, of this branch's own (D194's `StuffApi.settled` listing what is late), is gone.
 
 ## Host placement
 
@@ -1858,7 +1871,7 @@ body and a shade run their own Calendar that begins by following what the person
 | 10 | `sweep-2.dirty` | *step 10*; *step 10, the death* (parked 3) |
 | 11 | `sweep-2.dirty` | *step 11 — ten online* |
 | 12, 13 | `sweep-2.dirty` | *step 12*, *step 13* |
-| 14 | `hiring.dirty` | *step 14 — a dismissed hand is dealt no house card at the next hour pass (#392)* |
+| 14 | `hiring.dirty` | *step 14 — a dismissed hand leaves the room, and is dealt no house card at the next hour pass (#392)* |
 | 15, 16 | `sweep-2.dirty` | *step 15*, *step 16* |
 | 17 | `court.dirty` | the jury pool told and the ballot: *step 3*; Court Day and the host's overlay: *step 13*; pleading while signed out, told at sign-in: *step 7*; the clock moves: *step 9* |
 | 18 | `floor.dirty`, `sweep-2.dirty` | filed, seconded, signed and told: `floor.dirty` *steps 2, 6, 8, 10*; the roll against a recount: `sweep-2.dirty` *step 18* and `floor.census.dirty` |
@@ -2053,6 +2066,17 @@ in pieces of up to 6.5 s. The same step took 54 and 96 s in the two runs before,
 The suites both sides touched: 205 files, 10 cases red (D189), green since. Twenty-four packs: 2,439 green, two red (D189), green since.
 
 With every pack the wait for the places is 5 to 9 s of a boot of 120 to 224: a potter's shop and the smithy; the rest had stood by then.
+
+**And after the lines were put together** (D198 to D205), each on a fresh database, one world at a time on port 2019, every pack:
+
+| drive | at | result | wall | load | what it holds up |
+|---|---|---|---|---|---|
+| `platform-smoke` + `hiring.dirty` | `11b7937e95`; from its restart `1be00445d9` | 31 of 31 | 3,439 s | 21 to 33 | the boot files every group; applications, decisions, a restart; 14: the dismissed dyer is gone from her vats, and her old hours do not bring her back |
+| `floor.dirty` | `1be00445d9` | 18 of 18 | 986 s | 23 → 7 | bills, elections and votes, one inside the other |
+| `court.dirty` | the same | 18 of 18 | 697 s | 7 → 6 | cases, the jury's vote inside the court's turn, told at sign-in, a restart |
+| `economic-bootstrap.dirty` | the same | 13 of 14 | 955 s | 6 | the Note, wages, repayments, a default, an estate escheated and reclaimed. 12 is red as before, the editor cold at her post |
+
+⚠ A first run of the first line never opened: at a load of 22 to 32 the boot passed the harness's fifteen minutes, still standing places up; the second, at the same load, opened after some twenty. Nothing waited on itself: the three since opened in a few minutes each. The limit was forty for all four.
 
 ⭐ **Held for after the food and drink merge** (!936 goes in first: owner, 2026-12-28, *"food and drink goes first"*). Each goes through a file !936 changes, so a run now would be run again. The files are `git diff --name-only origin/master...origin/build/food-and-drink` at `560cb06ca6`.
 
