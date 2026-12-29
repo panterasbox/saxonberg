@@ -571,7 +571,8 @@ and finishes it once. A write that keeps failing is a diagnostic and is tried ag
 every five minutes. ⭐ The law itself is written ONCE, and the bill says so (`written`,
 D229): a step after it that keeps failing keeps the bill on the list, and no later try
 puts its text back over a law a later bill enacted. One whose write never landed is not
-written over a later one either. In an election, somebody whose account closed during the vote is out
+written over a later one either. ⚠ A law changed by hand between a bill's enactment and
+that first write IS written over: nothing dates such a change against an enactment. In an election, somebody whose account closed during the vote is out
 of a tie too: one left standing has won.
 
 ⭐⭐ **The floor catches up before the doors open** (#319, sweep-2).
@@ -637,7 +638,7 @@ at its next walk (a write, a deadline or a restart).
   author who may no longer read the body is told nothing of it, and owed it
   until they may (D218).
   Untold ones are returned by `FloorApi.owedNotices` at the author's next
-  entry (`Avatar.enter`, beside the court's read), found by the `author`
+  entry (`PlayerMixin.enter`, beside the court's read), found by the `author`
   key on the bill kind's card.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by

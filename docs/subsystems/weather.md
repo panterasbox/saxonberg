@@ -292,8 +292,8 @@ now-weathered ambient.
    `WeatherApi.onBoundary` facade, so it survives `WeatherLogic` HMR. The
    boundary is recomputed from `getNow()` every boot, never persisted.
 2. **On fire (`onBoundary`)** — the **presence-gated** restamp fan-out
-   (D-G): walk each `ConnectionApi.getAllInteractives()` to its avatar's
-   room, dedupe by `stuffId`, sky-gate (`BiomeApi.isSkyExposed`), and
+   (D-G): walk each `ConnectionApi.occupiedPlaces()` (tracked, field places
+   only), sky-gate (`BiomeApi.isSkyExposed`), and
    call `BiomeApi.restampThermalContentsOf(room)` (D-F — the gated
    wrapper over the same fan-out `AtmosphericMixin` runs on an ambient
    shift; the mixin method stays private). `restamp` re-resolves
@@ -665,8 +665,8 @@ A materialless object reads `wetness.absorptionCapacityDefaultPct`.
 and presence-gated.** The biome field-fold (`resolveQuantityFor`) is a
 pure pull, so an instrument or NPC reading temperature in an empty room
 still gets the correct weathered value. But every consequence here rides
-`runBoundaryFanout` / `runStormFanout`, which walk **live Interactives →
-their rooms** only — an unoccupied scope gets none of them. Two of the
+`runBoundaryFanout` / `runStormFanout`, which walk the **occupied
+places** only — an unoccupied scope gets none of them. Two of the
 five have no lazy catch-up at all (flagged inline); design consequence
 for any new consumer: prefer the pull side, as wetness does.
 

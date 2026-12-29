@@ -369,7 +369,7 @@ inside the window.
 
 ## The first-ever arrival and the goal
 
-`Avatar.announceFirstArrival` calls `StreamApi.noteArrival` (D7), which
+`PlayerMixin.announceFirstArrival` calls `StreamApi.noteArrival` (D7), which
 hashes each provider identity the account holds (`google:<id>`,
 `twitch:<id>`, `kick:<id>`): if any has a `stream-arrival` document the
 arrival is **re-told** (a second character, a returning player, a

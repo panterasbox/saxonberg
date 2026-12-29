@@ -40,7 +40,7 @@ under "Event System (Framework 9)."
 | Achievement: "Phil visited 100 rooms" | Shadow on Phil's `onMoverDeparted`, installed at login |
 | Tracking aggregate movement | Don't. Use shadows on each player; install via the `PlayerLoggedIn` event |
 | **Login / logout** | **EventApi** (no Connection object exists before login) |
-| **`StuffCreated`** (any new Stuff of any kind) | **EventApi** (no target exists yet) |
+| **`StuffCreated`** (any new Stuff of any kind) | **EventApi** (no target exists yet). ⚠ Nobody listens today, and a collection of live things is not built on it: that is a tracker ([tracked-collections.md](./tracked-collections.md)) |
 | **`Module*` lifecycle (reloaded / rolledBack / unloaded / reloadFailed)** | **EventApi** (no target object) |
 | **Audit / mudlog / server-wide metrics** | **EventApi** (cross-cutting, no target) |
 | **Mod plugin hooks** for engine-wide phenomena | **EventApi** |
@@ -143,10 +143,10 @@ Container (any container — chest, location, backpack):
   onContainableRemoved?(thing: Containable): void
 
 Exitable (locations with exits):
-  canEnter?(mover: Mobile, via: Exit): VetoResult
-  canExit?(mover: Mobile, via: Exit): VetoResult
-  onEntered?(mover: Mobile, via: Exit): void
-  onExited?(mover: Mobile, via: Exit): void
+  canEnter(mover: Mobile, via: Exit): VetoResult   // defaults: yes, yes,
+  canExit(mover: Mobile, via: Exit): VetoResult    // nothing, nothing —
+  onEntered(mover: Mobile, via: Exit): void        // an override of a
+  onExited(mover: Mobile, via: Exit): void         // witness chains super
 
 HasInteractive (any Stuff that can hold a connection):
   onConnectionAttached?(conn: Interactive): void

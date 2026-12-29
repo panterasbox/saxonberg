@@ -94,7 +94,7 @@ past the 2³¹−1 ms timer limit). It announces at T−10, or at once with the 
 first line carries the reason, later marks do not. The PM's own connections get their command's answer
 instead of the broadcast. `reboot cancel` (*The reboot is called off.*) is told only to those who were told it
 was coming. The lines go to every `Interactive` — two tabs get one line each, a token's MCP connection
-included. Someone who logs in during a countdown is told at once, at the end of `Avatar.enter`.
+included. Someone who logs in during a countdown is told at once, at the end of `PlayerMixin.enter`.
 
 **The last minute.** `SchedulerRegistry.start` asks `AppApi.scheduledReboot()`: with a reboot under a minute
 away, an act that cannot finish before zero — a sustained one, or a durative one with more real time to run

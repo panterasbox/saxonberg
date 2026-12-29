@@ -241,7 +241,7 @@ triggers). Three moments, ONE rule:
 - **A join** (`chat join` — any `setSubscription` that tunes in)
   introduces BOTH ways: the joiner to every audience member, by the
   joiner's setting; each member to the joiner, by the member's own.
-- **Coming online** (`Avatar.announceSessionPresence`, a fresh login, not
+- **Coming online** (`PlayerMixin.announceSessionPresence`, a fresh login, not
   a reconnect or a circle's return; fire-and-forget) is joining again every
   channel you JOINED — a stored subscription that follows it and has not
   muted it. ⚠ Not the channels followed only by default: the seeded

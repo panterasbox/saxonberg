@@ -119,7 +119,7 @@ third-party content by construction. The gate is on the **store**, not
 on each frame's content, and that is the only tractable place for it.
 
 The one exception is `RecordApi.backfill(owner)`, and it is mechanical
-rather than a relaxation: `Avatar.enter` runs outside any command frame,
+rather than a relaxation: `PlayerMixin.enter` runs outside any command frame,
 so there is no acting context to derive from — and only framework files
 (`mud/api/**`, `mud/lib/security/**`, `backend/**`) may open one. The
 frame is opened inside the Api tier and `recent()` stays the single
@@ -241,6 +241,8 @@ markup — an entity like `&quot;` is a quote mark, not a word.
   a subject you may not read and what lies outside a token's extent are
   dropped BEFORE the cap is counted, so they never hide one you may have. The
   forums are read by the subjects you may read; the wiki by its live pages.
+  ⚠ Part of a word has no index, so a search that finds nothing still makes the
+  database read every one of those pages; nothing of it comes back to the server.
 
 ⚠ Excerpts are **quoted, not re-rendered**. `Mml.flatten` strips the
 stored body to plain text before it is escaped into the readout; pasting
@@ -388,7 +390,7 @@ Two traps, both recorded before they were hit:
    that, because it was never a stored grant.
 
    ⚠ An earlier pass added `WIZARD_EMAILS` / `ARCHWIZARD_EMAILS`,
-   granting group membership by account email at `Avatar.enter`. It is
+   granting group membership by account email at `PlayerMixin.enter`. It is
    **removed**: it was a second credential surface beside the founder
    id, and a stored grant survives the handoff that was supposed to end
    it — hand the office on and the old holder silently keeps code trust.

@@ -357,7 +357,7 @@ the issuer, `lapsed` + `released-back` (each stamped with the claim's own
 act, never the reader's whose touch noticed it), the gig reopened — **no
 `breached` row, so no `break` beat and no debt.** The claimant is always
 **owed word of it**, never told on the spot: `ContractRecord.lapsesOwed`
-holds one claimant key per lapse, and `Avatar.enter` reads
+holds one claimant key per lapse, and `PlayerMixin.enter` reads
 `ContractApi.owedNotices(identity)` (beside the court's and the floor's),
 words `contract-lapsed-notice` (*The run for Dave lapsed while you were
 away; the escrow went back to him. No harm done.*) and removes the mark. A

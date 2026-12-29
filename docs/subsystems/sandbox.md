@@ -503,7 +503,7 @@ circle door from the test scaffold.
 The reverse is never needed and was a hole. These are `@hook` methods —
 public and deliberately **ungateable**, since a subclass's
 `super.onLinkdead()` is author code, so no `@CallSecurity` can sit on
-one — and `Avatar.onLinkdead` has a real body: it emits presence,
+one — and `PlayerMixin.onLinkdead` has a real body: it emits presence,
 saves, and destructs a guest outright. A symmetric exemption therefore
 let content standing inside a circle call `someFieldAvatar.onLinkdead()`
 and force any of that on the far side. (Public ungated hooks were
@@ -883,11 +883,9 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   (`onMessage`/`filterMessage`/`handleMessage` + envelope trio) cannot
   smuggle a dispatchable reference by construction.
 - **Recipient resolution to repoint at the active body** (Decision N,
-  comms are seamless): `dm` resolves via the `online` MQL scope
-  → `ConnectionApi.getAllInteractives()` → holders (wire bodies are
-  holders while a session lives — resolves correctly by construction);
-  channel fan-out (`ChannelCatalogue.audienceFor` →
-  `PlayerApi.getAllAvatars()` + tunedIn gate) and the presence relay
+  comms are seamless): a `dm` to somebody by name, the
+  channel fan-out (`ChannelCatalogue.audienceFor`, the channel's own members
+  who are tuned in) and the presence relay
   (`SocialLogic.relayPresence` → `PlayerApi.connectedAvatars()`)
   read the **slot-holding** bodies, among them the parked (connectionless)
   one — each resolves identity→active body to deliver.
@@ -1084,6 +1082,9 @@ them are fixed on this branch.
 
 - ✅ *Denial prose was security-error-shaped* — closed by the sweep-2
   review: one reason row words every one of them (above).
+- **A circle's body carries no phone**, so the wallet, the forums and a direct
+  message answer *Nothing you carry reaches your line* in there: the shipped
+  refusal. Whether it should carry one is the owner's question (sweep-2 D182).
 - **A guest cannot be let in.** A linked door asks `hasUseGrant` with the
   mover's `getTemplatePath()`, which every player shares, and no verb files
   a grant; so a personal circle has never held two people outside a test.

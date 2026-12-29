@@ -559,7 +559,7 @@ step:
    since `PlayerApi` warns-and-returns on a taken slot and `byTemplatePath`
    throws on two live objects at one path;
 8. **only now** may the shade take the slot and the sockets — and it is
-   **stood up in the room before it is handed them**. `Avatar.enter`
+   **stood up in the room before it is handed them**. `PlayerMixin.enter`
    refuses a body with no container (the spawn contract), and a shade is
    an Avatar, so a shade minted in mid-air throws straight out of the
    dying clock's expiry. Live, that surfaced as the client dropping to
@@ -627,8 +627,8 @@ the state unused; this is its first consumer.
 
 **It holds the registry slot**, unlike `SandboxAvatar` — whose rationale is that
 the parked field avatar keeps it. In death there is no field avatar. Every
-`getAllAvatars()` consumer (channels, presence, social, bulletin, stream)
-is a platform-half surface that must keep reaching a dead player, so
+reader of who holds a slot or who is online (channels, presence, social,
+the stream) is a platform-half surface that must keep reaching a dead player, so
 registration is not merely safe: it is the point.
 
 **Attuned with no hardware.** A ghost wearing a cranial implant would be

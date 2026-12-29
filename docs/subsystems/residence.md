@@ -365,13 +365,12 @@ opens with no key (`freeFrom`), and it latches behind you
 `unprovision <player>` (`duncan-hall` content namespace, same dorms-agent
 authorization as `provision`, so Katie fronts move-out via a `dispatch
 unprovision $player`): resolve the tenant's held unit (`heldUnitOf`, symmetric
-with `provision`) → `ParcelApi.revokeUse` → `DormWarren.dropUnit(unit,
-{revert:true})` (`markForRevert` → tear down the live room → no recapture
-races the delete) → `PersistableApi.deleteAllFor(unitExtent)` (clear the prose
-overlay record) → `ParcelApi.retire(unitExtent)` (free the slot for gap
-reuse) → `refreshProvisioned`. The shell re-leases clean; a re-provision to
-that slot materializes at the **default** look. A live occupant is ejected to
-the floor corridor first (best-effort).
+with `provision`) → `LettingWarren.endLet`: whoever is inside is put out to the
+floor corridor, what the tenant left is boxed (below), the unit's records are
+cleared, the live room comes down (`dropUnit(unit, { revert: true })`), and last
+of all `ParcelApi.retire(unitExtent)` takes the row the lease is on and frees the
+slot. The shell re-leases clean; a re-provision to that slot materializes at the
+**default** look.
 
 ⭐ **What the tenant left is boxed, not destroyed** (persistence-model D11,
 2026-11-24). Before the shell reverts, `LettingWarren.endLet` calls
@@ -388,7 +387,9 @@ before anything moves. ⭐ The lease ends LAST, with the parcel row its grants a
 (sweep-2 D212), so an end-let that fails at any step leaves the let whole and, asked
 for again, finishes with each good boxed once. The door still opens until then, so
 whoever came back in is put out again in the moment before the shell comes down (D237);
-somebody inside with no landing to stand on is a failure, not a way through. One end-let
+somebody inside with no landing to stand on is a failure, not a way through. ⚠ What such a
+person SETS DOWN in that moment goes with the unit: closing that means shutting the door,
+which a player would see. One end-let
 of a unit at a time: a second waits, and finds nothing left to end. Duncan Hall's `storeroom:` is the lobby, whose
 storeroom cage is the locker; Seznick House's is its lobby boxroom.
 

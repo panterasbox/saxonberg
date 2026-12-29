@@ -40,7 +40,7 @@ builds on [contacts.md](./contacts.md),
 | Gated dev-facing face | `api/social.ts` (`SocialApi`) |
 | Hot-reloadable logic singleton | `platform/idea/api/SocialLogic.ts` (`/platform/idea/api/social`) |
 | The `notify` verb | `cmd/social/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/people/notify/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`) |
-| Presence events | `Avatar.enter` / `Avatar.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
+| Presence events | `PlayerMixin.enter` / `PlayerMixin.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
 | Country of origin | `lib/connection/HasInteractive.ts` (`getConnectionCountry`, the read side); capture writes `Interactive.recordOrigin` directly from `backend/Application.ts` (the backend layer, not the mudlib, owns the `geoip-lite` import and the raw request) |
 | Client settings panel | `components/settings/SocialNotificationsPanel.tsx` (presence frames render inline — no bespoke client component) |
 
@@ -243,10 +243,10 @@ OAuth/user layer never surface):
 
 | Event | Fires from | Meaning |
 |---|---|---|
-| `PlayerLoggedIn` | `Avatar.enter` (fresh instance) | a character entered the game |
-| `PlayerReconnected` | `Avatar.enter` (instance survived linkdead) | a connection returned to a still-in-world body |
-| `PlayerDisconnected` | `Avatar.onLinkdead` (no leave intent) | the last socket dropped involuntarily (linkdead); the body lingers |
-| `PlayerLoggedOut` | `Avatar.onLinkdead` (leave intent set) | a deliberate sign-out / switch-character |
+| `PlayerLoggedIn` | `PlayerMixin.enter` (fresh instance) | a character entered the game |
+| `PlayerReconnected` | `PlayerMixin.enter` (instance survived linkdead) | a connection returned to a still-in-world body |
+| `PlayerDisconnected` | `PlayerMixin.onLinkdead` (no leave intent) | the last socket dropped involuntarily (linkdead); the body lingers |
+| `PlayerLoggedOut` | `PlayerMixin.onLinkdead` (leave intent set) | a deliberate sign-out / switch-character |
 
 The fresh-vs-reconnect split keys on a transient per-instance
 `sessionActive` flag (set in `enter`, surviving the linkdead window — a
@@ -255,7 +255,7 @@ The drop-vs-logout split keys on a transient `leaveIntent` flag: the
 client closes the socket with the **`INTENTIONAL_LEAVE_CLOSE_CODE`**
 (4000) on a deliberate teardown, threaded `Backend.handleWebSocketClose`
 → `Application.handleUserDisconnect(socketId, intentional)` →
-`Avatar.setLeaveIntent` before the linkdead edge fires. A raw drop leaves
+`PlayerMixin.setLeaveIntent` before the linkdead edge fires. A raw drop leaves
 the flag unset. The relay's only non-test consumer of these events is
 itself, so the taxonomy is free to be precise.
 

@@ -248,8 +248,8 @@ path prefix → the rows trackers under it).
   its first read rebuilds anyway.
 - **The rebuild runs as `TrackedLogic.rebuild`** (which works the entries into fresh
   storage), so a rebuild that walks the registry can be admitted by name — the
-  `RegistryWideReaders` pair `('/platform/idea/api/tracked', 'rebuild')` lands with
-  the first shipped declaration that needs it — and `lint:set-scans` passes a
+  `RegistryWideReaders` pair `('/platform/idea/api/tracked', 'rebuild')` in
+  `api/stuff.ts` — and `lint:set-scans` passes a
   walk that sits inside a declaration's `rebuild`.
 - **`StuffApi` reaches the layer through a wiring seam.** `api/stuff` loads
   inside `lib/stuff/Stuff`'s own definition, so it cannot import `TrackedApi`
@@ -295,8 +295,10 @@ if (!(ctor as TrackedMarked)[TRACKED_MARK]?.quietFor(ctor)) TrackedApi.touch(obj
 
 With the mark, the same bench reads within the box's noise floor (±6 %; nothing
 under 10 % is real): move +3.4 % / +4.1 %, create −4.2 % / +6.1 %, sync create
-−2.1 % / +7.1 % over two runs. The numbers and method are in the sweep-2 plan's
-*Drive record § W1 cost*.
+−2.1 % / +7.1 % over two runs, and on a quiet box with every tracker enrolled create
+−0.7 % / +3.4 %, move −1.3 % / +2.2 %. ⭐ The method, for whoever measures it again: switch
+the funnels on and off alternately **inside one process** (medians of 11 trials);
+separate runs drift ±25 % with the box's load and resolve nothing.
 
 ## Guards
 

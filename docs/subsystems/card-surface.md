@@ -1705,7 +1705,7 @@ subscription it owns — `chrome: 'self'`, the widget shelf — and nothing
 else. The CARD set is server state on the `CardRegistry`, keyed by
 `Interactive`; a reconnect that lands on the same Interactive still has
 its cards, and one that does not is a new session whose arrangement
-`Avatar.enter` applies.
+`PlayerMixin.enter` applies.
 
 ⚠ That is a real simplification over the predecessor, which replayed
 every subscription's stored spec and had to reconcile the results

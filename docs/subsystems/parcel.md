@@ -309,7 +309,8 @@ exactly the nearest-parcel-bearing-ancestor query the hierarchy needs). (The
 mint-or-find group-ref resolution once here is retired with paths W3: a
 group holder IS its path.) `onCreate` rebuilds the index idempotently from the
 `parcels` collection, as the nightly wipe does after it. A title, a lease or a
-retirement written while the rows are read stands (sweep-2 D235).
+retirement written while the rows are read stands (sweep-2 D235). ⚠ One whose row the wipe
+  deleted after its save, and whose index write fell inside the re-read, is held until a restart.
 
 Every public method carries
 `@CallSecurity(AnyOf(FromModule('/api/parcel#ParcelApi'),

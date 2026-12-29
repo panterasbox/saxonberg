@@ -837,7 +837,7 @@ browser until the live drive found it. See
 - ⭐⭐ **A body leaving the world ends its shift, paid to the moment it
   left** (water supply, the payroll gap). `Employed.leaveShifts()` (each open
   shift through `leaveShift`, one house's) runs from
-  `Avatar.onLinkdead` (a dropped line), from the signed-out body's
+  `PlayerMixin.onLinkdead` (a dropped line), from the signed-out body's
   retirement **before its save** (controllers-are-io D30: otherwise the
   record said on-shift and a return's `clock off` paid the whole absence),
   and from the mixin's `onDestruct` (an unloaded hand; a player's too since
@@ -955,7 +955,7 @@ hire's `awaiting` card) is only how the bare list finds candidates. `appoint` no
 with `considerApplicant`) and returns a verdict. Notices: an authority
 online is told as an application lands; an applicant online is told of a
 decision; whoever was not is told once at sign-in
-(`EmploymentApi.owedHiringNotices` from `Avatar.enter`), marked on the row.
+(`EmploymentApi.owedHiringNotices` from `PlayerMixin.enter`), marked on the row.
 
 **Guilds.** A guild is **any organization with a `membership` seat** —
 nothing names "the" guild. Its seat may list `hiredBy: [{organization,

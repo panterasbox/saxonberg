@@ -807,6 +807,10 @@ decides which shadows exist and when they go on. The cost of one nobody is
 watching is therefore a lookup (above), and the cost of one somebody is
 watching is a full emit and a re-resolve.
 
+⚠ **A worn hood is not a shadow and not an imposed disguise.** Putting one on fires the
+`occupants` field change alone, so a card whose fields do not include `occupants` may keep
+the bare-faced name until something else refreshes it (read in the code; not driven).
+
 ⚠ `changes` is read for a subscription's own subjects only, not for the rows
 nested in them: a shadow put on a cup wakes the card open on the cup, and not
 the room's card that lists it.

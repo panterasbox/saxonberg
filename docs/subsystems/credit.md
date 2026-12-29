@@ -335,8 +335,11 @@ state. `PlayerApi.estateStateOf(identityPath)`:
 | **dormant** | absent past the short clock | the account is **frozen** — outflows refused with the reason (withdraw, transfer, draw, a settled charge's payer), credits still land; a seat held is **vacated** (`vacated`, a terminal exit the roster never resurrects; the house card leaves the wallet); a shop kept shows the **closed sign** (`Business.isClosed()`, the counter's `requestAttention` answers `closed`, no shifts run); a login lifts it — what dormancy did stays done |
 | **escheated** | absent past `estate.escheatAfterDays` | on the next touch the estate **passes** (below); the treasury holds the balance as **unclaimed property**, a claim the state cannot refuse |
 
-`PlayerApi.activeMemberCount()` — the perpetual rule's denominator — is
-the connected set ∪ every avatar row inside the short clock, one query.
+`PlayerApi.activeMemberCount()` — the perpetual rule's denominator — is every
+avatar record written inside the short clock, and whoever is online with none
+written yet this session: two counts, nothing fetched. ⚠ Between a nightly wipe and
+somebody's next save they are online and not counted, so a shortfall is bought a few
+minutes later.
 **An NPC is never absent**: every read narrows on an Avatar identity
 before it consults the snapshot.
 

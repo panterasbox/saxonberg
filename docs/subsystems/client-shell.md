@@ -1610,7 +1610,7 @@ Guest lifecycle:
   single guard covering autosave, onDestruct, and the client-state
   don't-flush seam in `backend/inbound/clientState.ts`); autosave never
   starts.
-- **Reaped on disconnect.** `Avatar.onLinkdead` destructs a guest
+- **Reaped on disconnect.** `PlayerMixin.onLinkdead` destructs a guest
   immediately (no reconnect window — there's nothing to resume). The
   client routes a dropped guest to the start screen.
 
@@ -1638,7 +1638,7 @@ freeze it stale); resolution is read-time only. The resolved URL rides
 ## Connection loss (linkdead) on the client
 
 The spine: the server does **not** reap a real avatar on linkdead
-(`Avatar.onLinkdead` just emits an event), so a real user can reconnect
+(`PlayerMixin.onLinkdead` just emits an event), so a real user can reconnect
 any time and resume — be generous, preserve context. A guest is reaped,
 so it has nothing to resume.
 

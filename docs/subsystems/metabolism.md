@@ -197,7 +197,7 @@ with a price, and the freeze is bounded rather than gone.
   ⭐ Bounded: a dropped connection is held for `connection.dropGraceMs` (two
   real hours), then the drop becomes a sign-out, billed from the drop.
 - **Logout** — the avatar leaves the world; its metabolic state rides the
-  Avatar save/restore. At the return, `Avatar.wakeFromAbsence` bills the gap
+  Avatar save/restore. At the return, `PlayerMixin.wakeFromAbsence` bills the gap
   as **at most one night asleep** where the body lies (the rest read prices
   *where* you signed out: the bed, what you wear, the heat). The time past
   the night is basal food and water down to a floor (`drainFallow`, 15 %:

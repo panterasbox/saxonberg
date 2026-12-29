@@ -1214,7 +1214,7 @@ active), and `ACCOUNTS_BY_OWNER`, its ids by who holds them. Every account
 row is written through the logic's one `saveAccount`, which keeps both
 current and never pushes a row's balance over the posted one (a posting
 keeps the index fresher than any row an earlier read handed out). So
-`accountsOf` / `accountAt` / `accountById` cost no round trip once warm. ⚠
+`accountsOf` and a read of one account cost no round trip once warm. ⚠
 A path that saved an account row any other way would leave them stale —
 there is none today; keep it so. The nightly wipe reads both again
 (`BankingApi.rewarm`).

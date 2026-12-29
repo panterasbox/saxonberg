@@ -1406,7 +1406,16 @@ constant and a law, never a test sweep. `lint:clock-scale` holds it
   at a time.
 - ⚠ **One wire file at a time on a kept world.** A run purges every test
   character at its START, so a probe opened beside a running drive ends that
-  drive's people (and two `eval`s at one parcel at once break it until a reboot).
+  drive's people.
+- ⚠ **What one drive leaves, the next one meets.** `stream-arrival` seats another
+  Prime Minister, so nothing that needs the founder's offices runs after it on one
+  world; `front-page.dirty` opens a vote and `public-calendar.dirty` wants none.
+- **A `look` typed right behind `play`** waits its turn behind the pick, and the pick
+  waits for the place to stand. Of master's soak time-outs that name their line, most
+  were that `look`: the world was standing a room up, not losing a command.
+- ⚠ **Time a thing on the monotonic clock.** Under WSL the wall clock can step some
+  twelve seconds forward and back (two services set it), so a figure from
+  `Date.now()` shows stalls that never were.
 - **The tracked collections are recounted from a drive** with
   `recount(names)` (`POST /auth/test-recount`): each tracker against its source,
   and the schedules, feeds, subscriptions and objects that stand

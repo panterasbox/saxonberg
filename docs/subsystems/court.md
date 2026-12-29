@@ -236,10 +236,10 @@ held after its connection dropped is not told.
 | the jury pool (identity path) | each case contested and awaiting the court | `toldJury` |
 
 `owedNotices(accountKey, playerId)` (D17) is gated to a moderated avatar
-asking for its own account and character, or the `Login`. `Avatar.enter`
+asking for its own account and character, or the `Login`. `PlayerMixin.enter`
 reads it beside moderation's standing notices and hiring's; `Login.enter`
 reads it only in the barred branch (an account ban) — any other sign-in
-reaches `Avatar.enter`. A read that fails logs and leaves the marks unset
+reaches `PlayerMixin.enter`. A read that fails logs and leaves the marks unset
 (told at the next entry). ⚠ Moderation's own notices are different facts —
 repeated at every sign-in while a sanction stands.
 
@@ -310,7 +310,7 @@ closed. The panel shows at most three rows (D25).
 | a second matter, the fiction's courts, filing at a courthouse | `Case.matter`, `Case.court`; `CourtLogic`'s calls into `ModerationApi` are the `Matter` protocol's future cut | courts-slate |
 | appeal from a verdict | a `decided` case is terminal | courts-slate § appeal |
 | a binding jury | `verdict.advice` beside the verdict | moderation-slate § 14a |
-| one *owed to this person* read | three calls in `Avatar.enter` | api-normalization-slate § 8.7 |
+| one *owed to this person* read | three calls in `PlayerMixin.enter` | api-normalization-slate § 8.7 |
 | a timer for lapses | D6 | not slated |
 | a verdict on Twitch | a `--twitch` hold timed the chatter out for the hold's length; a verdict does not touch Twitch | named, not built |
 

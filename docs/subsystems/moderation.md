@@ -87,7 +87,7 @@ A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
 `--rule`, `--lift`) and the court's entries, evaluated against the **moderation clock** at every read —
 **nothing is scheduled to lift anything**; a lapsed act simply stops
 answering. `ModerationRegistry` (a lazily created singleton) caches active
-sanctions per subject, warmed on first use and at `Avatar.enter`; node modes
+sanctions per subject, warmed on first use and at `PlayerMixin.enter`; node modes
 and tunes are loaded on the first warm. Its working maps (sanctions, automod's
 buckets and rings, slow-mode lines) stay bounded **on touch, with no timer**:
 a touch moves its key to the back and lets the oldest-touched idle keys go — a
