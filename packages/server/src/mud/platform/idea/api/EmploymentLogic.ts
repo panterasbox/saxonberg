@@ -3169,7 +3169,7 @@ export class EmploymentLogic extends ApiLogic {
               .judgeShift(business.getOrganizationPath(), emp.positionKey)
               .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
           : Promise.resolve();
-        void judged.then(() => goOffShift(actor, true));
+        void judged.then(() => goOffShift(actor, true)).catch((err: unknown) => CommandApi.reportFailure(err));
       }
     }
     // ⭐ Cover is evaluated here rather than on a brain's own 30 s poll,

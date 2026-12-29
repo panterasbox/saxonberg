@@ -299,7 +299,7 @@ describe('one line per path, the keepers outside it (sweep-2 review, turns)', ()
   });
 
   it("⭐ two ships making fast at one quay at once are both on its roll, and one leaving takes only herself off", async () => {
-    const QUAY = '/world/test/quay';
+    const QUAY = '/test/quay';
     class FakeShip extends Idea {
       berth: string | null = QUAY;
       constructor(private readonly handle: string) {
