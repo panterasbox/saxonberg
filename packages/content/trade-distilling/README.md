@@ -3,40 +3,26 @@
 The distilling trade — a **capability** pack (it ships `src/`).
 
 - `src/thing/SpiritBottle.ts` — `/platform/thing/Package` with the spirits
-  preset (0.75 L, sealed, `spirit` keyword). Every floor row is a row over
-  it.
+  preset (0.75 L, sealed, `spirit` keyword). Every filled bottle is a row
+  over it.
 - `src/thing/Still.ts` — the distiller's station: the furnace family's
-  composition plus the `still` tool capability. No recipe names it yet —
-  the distillery build's.
-- `content/trade/distilling/idea/material/` — the ten spirit materials
-  (`ConsumableMaterial` rows; the `tags` carry the recipe category).
-- `content/trade/distilling/thing/` — the generic floor bottles (one per
-  material, `censusKey: spirit:<x>`, at target through the spawn sweep,
-  home `container:` the floor outfit's Stock), `crowsfoot-gin` (flagged:
-  consigned by the "small outfit" until the distillery build replaces it),
-  the cash-and-carry `counter` (a `Stock` with **no** `stockLines` — a pure
-  brokerage), the two outfit stocks, the racking, the still.
-- `content/trade/distilling/place/` — the `cash-and-carry` (the
-  distributor's showroom), the `warehouse` bundle exemplar, the two floors.
-- `content/trade/distilling/idea/` — the distributor Business (`clerk`,
-  `keeper` (purchases)), the two outfits (`hand` (purchases)), and the
-  `distilling` discipline row.
-- `content/trade/distilling/agent/` — the clerk and the two hands (the
-  kernel's `consigns` brain, configured to the counter).
+  composition plus the `still` tool capability.
+- `content/trade/distilling/idea/material/` — the worts, the washes, and the
+  spirits as substances (`spirit/`; the `tags` carry the recipe category).
+- `content/recipes/`, `content/maturation-profiles/`,
+  `content/fraction-schedules/` — the mashes, the infusions, the ferments
+  and the cuts.
+- `content/trade/distilling/thing/` — the stills, the mash tun, the vats and
+  casks, the still book, the racking, and the empty spirit bottle.
 
-- `content/world/terminus/city/goods-yards/veshko.yaml` + `location/veshko-yard/{location,thing,agent,idea}/` — **Veshko's yard**:
-  the zone that authors `stocks:` (the exemplar), the distillery floor,
-  Veshko Distilling (`idea/outfit`, `parentOrganization: /corpo/veshko/organization`),
-  its stock, its hand, and the floor rows — Volk and the unbranded
-  whiskey / rum / gin Hollis private-labels.
-- the `hollis-*` rows under `content/trade/distilling/{agent,idea,location,thing}/` — **Hollis's bottling floor**: a
-  warehouse that distils nothing; `old-hollis` / `hollis-cane` are rows
-  whose `interiorMaterial` is distilling's whiskey / dark rum (the
-  private-label fact, legible on `look`); Hollis Bottling (`idea/outfit`,
-  `parentOrganization: /corpo/hollis/organization`), its stock, its hand.
+⭐ The **filled** bottles are goods and ship in `cuisine`
+(`/goods/cuisine/thing/drink/spirit-bottle/…`), which depends on this pack;
+this one never names them (`lint:goods-packs`). The producers' premises (the
+yards below, their stock, their outfits, and Volk) are rows of the place they
+stand in, `/world/terminus/city/goods-yards/`.
 
-A corpo pack supplies capital + the mark; a corpo-owned producer is a
-product of the trade and lives here, pointing UP at its owner. The trade
+A corpo pack supplies capital + the mark; a corpo-owned producer
+points UP at its owner. The trade
 names nobody downstream. Every stub trade names
 `/world/terminus/city/counting-houses/distributor/thing/counter` in its hand's `consigns` config.
 
@@ -58,9 +44,9 @@ the rail, and again as *Old Hollis* wearing Hollis's mark. A curious
 player who reads `interiorMaterial` finds the same liquid at two prices —
 the Kirkland structure, and the point of the whole exercise.
 
-⭐ **The rail carries no mark, so it lives at the TRADE's paths**
-(`/goods/cuisine/thing/drink/spirit-bottle/gin`), not under Veshko's yard; only its
-`container:` says who makes it. That gap is deliberate: **the corpo is in
+⭐ **The rail carries no mark, so it lives at the goods' own paths**
+(`/goods/cuisine/thing/drink/spirit-bottle/gin`), not under Veshko's yard; only the
+stock line that names it says who makes it. That gap is deliberate: **the corpo is in
 your glass even when there is no mark on the bottle.**
 
 ⭐ **The independent has a real position, not a curiosity's.** A negroni

@@ -49,6 +49,8 @@
     "lint:discipline-by-name": "tsx scripts/check-discipline-by-name.ts --lint",
     "lint:tropes": "tsx scripts/check-tropes.ts --lint",
     "lint:self-contributions": "tsx scripts/check-self-contributions.ts",
+    "lint:goods-packs": "tsx scripts/check-goods-packs.ts",
+    "lint:one-substance": "tsx scripts/check-one-substance.ts",
     "lint:pack-extends": "tsx scripts/check-pack-extends.ts",
     "lint:create-sites": "tsx scripts/check-create-sites.ts",
     "lint:census": "tsx scripts/check-template-census.ts",

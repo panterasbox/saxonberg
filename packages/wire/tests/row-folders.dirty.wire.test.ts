@@ -516,16 +516,16 @@ function planted(file: string, body: string, gate: string): { status: number | n
 
 suite('12 — the gate', () => {
   it('⭐ a 26th file in a full folder fails and names its families', () => {
-    const dir = join(CONTENT, 'trade-hospitality/content/recipes');
+    // The garden's plants are the full folder now: the bar's recipes moved to
+    // cuisine, which splits them by family.
+    const dir = join(CONTENT, 'cuisine/content/goods/cuisine/thing/plant/garden-crop');
     const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
-    expect(files.length, 'the hospitality recipes folder is full').toBe(25);
-    const body = readFileSync(join(dir, files[0]!), 'utf8')
-      .replace(/^name:.*$/m, 'name: Planted Drink')
-      .replace(/^keywords:.*$/m, 'keywords: [planted-drink-zz]');
-    const r = planted(join(dir, 'planted-drink-zz.yaml'), body, 'lint:folders');
+    expect(files.length, 'the garden-crop folder is full').toBe(25);
+    const body = readFileSync(join(dir, files[0]!), 'utf8');
+    const r = planted(join(dir, 'planted-crop-zz.yaml'), body, 'lint:folders');
     note(`12a: lint:folders → ${r.status}\n${r.out.slice(-600)}`);
     expect(r.status).not.toBe(0);
-    expect(r.out).toMatch(/recipes/);
+    expect(r.out).toMatch(/thing\/plant\/garden-crop/);
   }, 900_000);
 
   it('⭐ a repeated reason code fails', () => {

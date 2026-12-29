@@ -21,8 +21,9 @@ A folder means only who may edit it: the Minister may give a deputy one
 culture, which is then one title over one extent. The map link is the
 culture's `homeland:` field, and kinship is `relations:` — never the folder.
 The installer recognizes a kind's folder (`cultures`, `languages`,
-`scripts`, `name-banks`) at a pack's content root and one folder below it,
-so no folder here is a template row.
+`scripts`, `name-banks`, `recipes` …) at a pack's content root and one folder
+below it, so nothing in those is a template row. A culture's rows sit at their
+own path under `content/culture/` (`content/culture/ninefold-hold/idea/material/brakk.yaml`).
 
 ## What ships
 
@@ -33,7 +34,9 @@ so no folder here is a template row.
   and the hall the family cut), **the hold tongue** (its sounds, a core of
   words each citing the claim it expresses, and the two set phrases the city
   knows by sound), **tally script**, **First Cut** on 1 Ingot, and its
-  **names** (given names in the hold tongue's sounds; the nine halls).
+  **names** (given names in the hold tongue's sounds; the nine halls). And
+  **brakk**, its beer: the wort, the ferment, both recipes, and how the Hold
+  sets a place.
 - **Terminus** — the city every alpha player is raised in, and its **names**:
   from everywhere, one bank tiered common · uncommon · rare (80 / 17 / 3),
   a hold name now and then at the rare tier. Its map is not built yet.

@@ -2,7 +2,7 @@
   "name": "@saxonberg/content-trade-brewing",
   "version": "0.1.0",
   "private": true,
-  "description": "The brewing trade \u2014 a STUB (libations): everything downstream of production and nothing of production.",
+  "description": "The brewing trade \u2014 the mash, the ferment, the cask and the keg: ale and lager from malt to the cellar. The pint is cuisine's; brakk is its culture's.",
   "type": "module",
   "dependencies": {
     "@saxonberg/content-base-library": "workspace:*",

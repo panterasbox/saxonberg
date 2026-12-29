@@ -21,7 +21,7 @@ import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/Wor
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const CONTENT = fileURLToPath(new URL('../../../cuisine/content', import.meta.url));
+const CONTENT = fileURLToPath(new URL('../../../../cuisine/content', import.meta.url));
 const DAY = 24 * 3600;
 let clockS = 0;
 

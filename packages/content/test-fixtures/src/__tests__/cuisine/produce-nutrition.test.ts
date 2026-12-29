@@ -13,7 +13,7 @@ import { dirname, join } from "path";
 import YAML from "yaml";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MATERIAL = join(here, "..", "..", "..", "cuisine", "content", "goods", "cuisine", "idea", "material");
+const MATERIAL = join(here, "..", "..", "..", "..", "cuisine", "content", "goods", "cuisine", "idea", "material");
 
 /** A produce row as the game reads it: a fruit extends the `fruit` kind (idea-rows W4), whose lines sit under its own. */
 function data(name: string): Record<string, unknown> {

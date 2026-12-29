@@ -26,8 +26,8 @@ import { dirname, join } from "path";
 import YAML from "yaml";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const CONTENT = join(here, "..", "..", "..", "species-and-names", "content");
-const CUISINE = join(here, "..", "..", "..", "cuisine", "content", "goods", "cuisine");
+const CONTENT = join(here, "..", "..", "..", "..", "species-and-names", "content");
+const CUISINE = join(here, "..", "..", "..", "..", "cuisine", "content", "goods", "cuisine");
 const POACEAE = join(
   CONTENT, "stuff", "idea", "species",
   "plantae", "tracheophyta", "liliopsida", "poales", "poaceae",

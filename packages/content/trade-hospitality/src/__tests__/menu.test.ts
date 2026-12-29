@@ -1,12 +1,11 @@
 /**
  * The hospitality pack's own suite (libations 3e): the venue is built
  * from the `hospitality` ARCHETYPE (`Archetype.materialize()`), stocked
- * from the trades' own shipped rows (one floor bottle per spirit, kegs,
+ * from the shipped rows, cuisine's and the trades' (one floor bottle per spirit, kegs,
  * wine, the mixers, bagged ice, a crate of each fruit, the pantry sacks,
  * the glass rack), and every line of the menu is ordered through the
- * real resolve path (`CraftingApi.craft` as the maker) — the 21 recipes
- * here plus the pint (brewing), the three wines (winemaking) and the
- * mixer (bottling) = the slate's 24 lines; the four presses feed the
+ * real resolve path (`CraftingApi.craft` as the maker) — the recipes are
+ * cuisine's, and the four presses here feed the
  * sours. Each order consumes real matter; a garnish is a thing IN the
  * glass; an iced drink carries ice; the technique is stamped from the
  * tool; the coupe pool bounds service and a washed glass serves again.

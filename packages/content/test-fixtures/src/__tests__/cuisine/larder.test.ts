@@ -34,7 +34,7 @@ function held(path: string, kelvin: number, minutes: number): Note {
   };
 }
 
-const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
+const PACKS = fileURLToPath(new URL('../../../../', import.meta.url));
 type Row = { extends?: string; class?: string; abstract?: boolean; data?: Record<string, unknown> };
 
 /** The shipped row at a template path, from whichever of these packs holds it. */

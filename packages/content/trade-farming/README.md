@@ -1,28 +1,23 @@
 # trade-farming
 
-**Growing, end to end.** A trade is a *process*; **produce is one of
-farming's outputs**, not a trade of its own — so this pack owns both
-halves, the way `trade-distilling` owns the still and the bottle.
+**Growing.** A trade is a *process*, so this pack owns the ground worked for
+a crop and the work itself, and grows whatever is sown.
 
-- **Production** — the growing apparatus the husbandry/smallholding
-  substrate drives: three pots, the garden bed, the seeds, and the plants
-  they become — plus the domesticated species rows themselves (the trade
-  ships what it domesticates). (A pot is horticulture's vessel the way a
-  keg is brewing's. A dorm room owning one no more makes pots household
-  content than the bar owning a keg makes kegs hospitality's.)
-- **Output** — ten food materials tagged by category (lime, lemon,
-  orange, grapefruit, mint, cherry, olive, cranberry, grape, juniper),
-  each a graded `Provision` item; the larder (the kitchen garden's
-  vegetables, herbs and spices, the mushroom, the field's grains and
-  pulses, and the orchard, under `garden-crop`/`field-crop`/
-  `orchard-tree`); the `crate`/`basket` presets over the
-  platform `Crate`; a crate of each at target in the farm's stock; and
-  the farm hand running the pack's own `farms` brain
-  (`/trade/farming/behavior/farms` — tends, picks, consigns onto
-  `/world/terminus/city/counting-houses/distributor/thing/counter`).
+- **The apparatus** the husbandry and smallholding substrate drives: the
+  tract and its fields, the garden bed, the pots, marl, the plough, scythe,
+  sickle, spade and seed drill, the soil kit.
+- **The crops nobody eats**: flax and hemp, the dye plants (madder, woad,
+  weld, the kermes oak), clover and hay, the rubber dandelion.
+- **The `crate` and `basket`** over the platform `Crate`, and the `farms`
+  brain (`/trade/farming/behavior/farms` — tends, picks, consigns onto the
+  distributor's counter).
+
+⭐ **What is grown to be eaten or drunk is not here.** Those plants, their
+seeds, the produce and its crates ship in `cuisine`
+(`/goods/cuisine/thing/{plant,seed,crop,produce,crate}`), which depends on
+this pack; this one never names it (`lint:goods-packs`). Every crop's species
+ships in `species-and-names`.
 
 **Horticulture is farming too.** The ornamentals — peace lily, snake
 plant — are grown here rather than filed under food, and they are the
 reason the pack is named for the *process* and not for the groceries.
-
-No serving recipe: produce is an input (`press` is hospitality's).
