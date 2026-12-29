@@ -1,0 +1,13 @@
+# ⭐ An OFFICE-LED organization — one the Prime Minister's office appoints for.
+# The authority is the office, never a person, so a handover moves who appoints
+# with no row touched. The executive's own bodies extend it (the Office of the
+# Prime Minister, the keepers of the kit of tropes), and so does the house that
+# trades besides (`office-appointed`).
+#
+# ABSTRACT: a kind is never an organization.
+abstract: true
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister
