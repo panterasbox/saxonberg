@@ -278,6 +278,58 @@ describe('FloorApi.catchUp — a vote that ended while the server was down', () 
     expect(enact, 'done once').toHaveBeenCalledTimes(1);
   });
 
+  it('⭐⭐ a bill still on the open list never writes its law over one enacted after it (sweep-2 D229)', async () => {
+    const laws = `${GUILD}/rules/lamps`;
+    const enactment = async (n: number, atS: number, open: boolean): Promise<void> => {
+      const vote = (await asModule(FLOOR, () =>
+        VoteApi.askOwned({
+          question: `Bill ${n}, version 1`, answers: ['support', 'oppose'], where: { under: `${GUILD}/bills/${n}`, as: { folder: 'votes', n: 1 } },
+          secrecy: 'public', counting: 'standing', electorate: 'account', wipedWithAccounts: true,
+        } as never),
+      )) as string;
+      const bill = {
+        n, title: `Lamps ${n}`, target: laws, author: ASH, filedAtS: 1, open, wipedWithAccounts: true,
+        versions: [{ version: 1, author: ASH, atS: 1, body: {} }],
+        events: [{ kind: 'seconded', version: 1, by: MOSS, atS: 1, vote }, { kind: 'enacted', version: 1, atS, how: 'passed' }],
+      };
+      await asModule(FLOOR, () => DocumentApi.fileKept('bill', GUILD, bill as never, { n }));
+    };
+    const filed = (n: number): { open: boolean; events: Array<{ kind: string }> } =>
+      (db.all(Collections.Documents) as Array<{ kind: string; data: { n: number } }>).find((d) => d.kind === 'bill' && d.data.n === n)!.data as never;
+    const standing = { by: [] as string[] };
+    const read = DocumentApi.read.bind(DocumentApi);
+    vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) =>
+      path === laws ? { getKind: () => 'law', getData: () => ({ enactment: { deliberation: standing.by } }) } : read(path)) as never);
+    const enact = vi.spyOn(DocumentApi, 'enactLaw').mockImplementation(async (billPath: string) => {
+      standing.by = [billPath];
+      return laws;
+    });
+    // A step after the law keeps failing.
+    const project = vi.spyOn(AppApi, 'projectLaw').mockRejectedValue(new Error('a number did not word'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await enactment(5, nowS, true);
+    await boot();
+    expect(standing.by).toEqual([`${GUILD}/bills/5`]);
+    expect(filed(5).open, 'still owed the steps after its law').toBe(true);
+
+    // Bill 7 amends the same law and is enacted; bill 5 is tried again.
+    await enactment(7, nowS + 10, false);
+    standing.by = [`${GUILD}/bills/7`];
+    goDown();
+    nowS += 1000;
+    await boot();
+    expect(enact, 'written once').toHaveBeenCalledTimes(1);
+    expect(standing.by).toEqual([`${GUILD}/bills/7`]);
+
+    // Bill 6's law was never written at all, and it is older than the one standing.
+    await enactment(6, nowS - 995, true);
+    project.mockResolvedValue(undefined as never);
+    goDown();
+    await boot();
+    expect(enact).toHaveBeenCalledTimes(1);
+    expect([filed(5).open, filed(6).open]).toEqual([false, false]);
+  });
+
   it('⭐ a body with nothing under way costs nothing: it is not read', async () => {
     await file(GUILD, 1, [{ kind: 'seated', subject: WREN, atS: nowS, vote: '/v/1' }]);
     expect(await boot()).toEqual([]);

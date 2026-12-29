@@ -2063,7 +2063,7 @@ export class FloorLogic extends ApiLogic {
    * ⭐⭐ The rest of an enactment the server stopped in the middle of (sweep-2
    * D214): the bill says enacted, and the law, the vote's close, the crawl and
    * the author's notice may not have followed. Each is done again as if for the
-   * first time — the law only when the one at its path is not this bill's — and
+   * first time — but the law, which is written once ({@link writeLaw}) — and
    * the bill then leaves the open list, so it is done once. One that fails is
    * said aloud and tried again; it holds up nothing else before the body.
    */
@@ -2313,6 +2313,7 @@ export class FloorLogic extends ApiLogic {
     let record = bill;
     const told: BillEvent[] = [];
     for (const e of events) {
+      if (e.kind === 'enacted') record = await this.writeLaw(body, record, e);
       const notice = await this.consequenceOf(body, record, e);
       // One already told keeps to it: an enactment finished later says nothing twice.
       if (notice !== null && !this.ledgerOf(body, record).told(notice.what) && (await this.tellAuthor(body, record, notice))) {
@@ -2343,11 +2344,34 @@ export class FloorLogic extends ApiLogic {
     }
   }
 
-  /** Is the law standing at the bill's target the one this bill enacted? */
-  private async isLawAlready(body: Body, bill: BillRecord): Promise<boolean> {
+  /**
+   * ⭐⭐ An enacted bill's law, written ONCE and the bill told so (sweep-2 D229).
+   * A step after it that fails keeps the bill on the open list, and asking only
+   * whose law stands there now let its next try put the old text back over what
+   * a later bill had enacted.
+   */
+  private async writeLaw(body: Body, bill: BillRecord, enacted: EnactedEvent): Promise<BillRecord> {
+    if (bill.events.some((e) => e.kind === 'written')) return bill;
+    if (!(await this.isLawOrOvertaken(body, bill, enacted))) await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
+    const record: BillRecord = { ...bill, events: [...bill.events, { kind: 'written', atS: this.nowS() }] };
+    await this.refile(body, record, true);
+    return record;
+  }
+
+  /** Does the law at the bill's target come from this bill, or from one enacted after it (of one moment, the higher number)? */
+  private async isLawOrOvertaken(body: Body, bill: BillRecord, enacted: EnactedEvent): Promise<boolean> {
     const there = await this.asWorld(() => DocumentApi.read(bill.target));
     const by = (there?.getData().enactment as { deliberation?: unknown } | undefined)?.deliberation;
-    return Array.isArray(by) && by.includes(body.billPath(bill.n));
+    if (!Array.isArray(by)) return false;
+    if (by.includes(body.billPath(bill.n))) return true;
+    for (const path of by) {
+      const doc = typeof path === 'string' ? await this.asWorld(() => DocumentApi.read(path)) : null;
+      if (doc === null || doc.getKind() !== BILL_KIND) continue;
+      const other = doc.getData() as unknown as BillRecord;
+      const at = other.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1)?.atS ?? Number.NEGATIVE_INFINITY;
+      if (at > enacted.atS || (at === enacted.atS && other.n > bill.n)) return true;
+    }
+    return false;
   }
 
   /** What an event does beyond the record — and the notice it owes the author, if any. */
@@ -2381,7 +2405,6 @@ export class FloorLogic extends ApiLogic {
       case 'enacted': {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
         if (second !== undefined) await VoteApi.closeOwned(second.vote);
-        if (!(await this.isLawAlready(body, bill))) await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
         // ⭐ The law's numbers go live with the law (standing plan D2); a
         // body's own laws project nothing (P29 — the catalogue reads only
         // the Compact's root).
