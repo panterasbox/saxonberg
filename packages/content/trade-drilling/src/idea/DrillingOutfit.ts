@@ -168,31 +168,6 @@ export default class DrillingOutfit extends BusinessEntity {
   }
 
   /**
-   * ⭐ Pay a hand what they are owed and let them go — the owner's
-   * decision to stop paying, which is the only thing that stops the
-   * meter.
-   *
-   * Settle first, then end the shift, then dismiss: a hand dismissed
-   * before settlement would lose the hours they had already stood there
-   * for, which is the sort of quiet theft a wage ledger exists to
-   * prevent.
-   */
-  public async payOff(actor: Stuff): Promise<void> {
-    if (MixinApi.isEmployed(actor)) {
-      const employment = actor.getEmployment(this.getOrganizationPath());
-      if (employment) {
-        await EmploymentApi.settleShiftWage(
-          this as unknown as Parameters<typeof EmploymentApi.settleShiftWage>[0],
-          actor.getIdentityPath() ?? '',
-          employment,
-        );
-      }
-      this.endShift(actor as Stuff & Employed);
-    }
-    await this.dismiss(actor);
-  }
-
-  /**
    * ⭐⭐ Settle a game-day's wages, if one has passed.
    *
    * *Paid off at the end of the day and signed on again* — which is what
@@ -214,13 +189,15 @@ export default class DrillingOutfit extends BusinessEntity {
       if (!MixinApi.isEmployed(hand)) continue;
       const employment = hand.getEmployment(this.getOrganizationPath());
       if (!employment) continue;
+      // Claimed, then paid (money-sweep D3): the clock is reset before the
+      // wage moves, so a hand let go meanwhile is paid these hours once.
+      this.endShift(hand as Stuff & Employed);
+      this.beginShift(hand as Stuff & Employed, now);
       await EmploymentApi.settleShiftWage(
         this as unknown as Parameters<typeof EmploymentApi.settleShiftWage>[0],
         hand.getIdentityPath() ?? '',
         employment,
       );
-      this.endShift(hand as Stuff & Employed);
-      this.beginShift(hand as Stuff & Employed, now);
     }
   }
 

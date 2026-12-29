@@ -55,7 +55,7 @@ afterEach(() => {
 
 describe("a destructed player", () => {
   it("⭐ runs each link once: the slot, the connection, the groups, the shift, the terminal", () => {
-    const settle = vi.spyOn(EmploymentLogic.prototype, "leaveShifts").mockReturnValue(new Promise(() => undefined));
+    const settle = vi.spyOn(EmploymentLogic.prototype, "leaveShift").mockReturnValue(new Promise(() => undefined));
     const slot = vi.spyOn(PlayerApi, "unregisterAvatar");
     const terminal = vi.spyOn(Stuff.prototype, "onDestruct");
     const a = player(() => new Avatar(), "td-once");
@@ -88,7 +88,7 @@ describe("a destructed player", () => {
   });
 
   it("…and off shift, with no groups and no line, nothing is settled", () => {
-    const settle = vi.spyOn(EmploymentLogic.prototype, "leaveShifts").mockResolvedValue(undefined);
+    const settle = vi.spyOn(EmploymentLogic.prototype, "leaveShift").mockResolvedValue(null);
     const a = player(() => new Avatar(), "td-idle");
     StuffApi.destruct(a);
     expect(settle).not.toHaveBeenCalled();

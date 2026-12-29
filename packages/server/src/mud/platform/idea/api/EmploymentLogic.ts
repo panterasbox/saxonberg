@@ -1391,7 +1391,8 @@ async function issueHouseCardImpl(
 /** The house card's spend cap: the position's authority is the seat's, not a number. */
 const UNCAPPED_HOUSE_CARD = UNCAPPED;
 
-/** Fire / quit — flip the record's status (history is preserved). The
+/** Fire / quit / vacate — settle the shift they are on, then flip the
+ * record's status (history is preserved). The
  * mutation is the business's own transition when its Idea is standing;
  * lazy standup means a record can outlive the live instance, so the
  * engine's janitorial arm covers the direct write. */
@@ -1415,11 +1416,41 @@ async function endEmploymentImpl(
       if (await GroupApi.dropMember(position.roll, who)) leftRoll = true;
     }
   }
-  if ((actor as EmployedActor).getEmployment(organizationPath) === undefined) {
+  // …nor has a job that has already ended (a second ending of the same one).
+  const record = (actor as EmployedActor).getEmployment(organizationPath);
+  if (record === undefined || TERMINAL.includes(record.status)) {
     if (leftRoll) await stampEndedImpl(actor, organizationPath);
     return;
   }
-  const midShift = (actor as EmployedActor).isOnShiftFor(organizationPath);
+  // ⭐⭐ The hours stood are paid before the record ends (sweep-2 D206; owner:
+  // "yes pay them for the hours"): this house's shift alone, by the settle a
+  // sign-out uses, which a second ending or a death at the same moment joins.
+  // A house that cannot pay owes it on its book. A settle that FAILS leaves
+  // them on shift and employed, as a failed `clock off` does.
+  const midShift = record.isOnShift();
+  const leftAt = WorldClockApi.getNow().rawValue();
+  let wage: WagePayment | null = null;
+  if (midShift) {
+    try {
+      [wage] = await Promise.all([(actor as EmployedActor).leaveShift(organizationPath, true), lastActOf(actor)]);
+    } catch (err) {
+      const now = actor.isDestroyed() ? undefined : (actor as EmployedActor).getEmployment(organizationPath);
+      if (now && !TERMINAL.includes(now.status) && organization && MixinApi.isOrganization(organization)) {
+        organization.beginShift(actor as EmployedActor, record.onShiftSince ?? leftAt);
+      }
+      throw err;
+    }
+  }
+  const house = organization && MixinApi.isBusiness(organization) ? organization : null;
+  const refused = house !== null && wage !== null && !wage.ok && wage.reason === 'insufficient-funds';
+  const player = PlayerApi.isAvatarStuff(actor);
+  // An unpaid hand has their say while they still work here (and may walk
+  // off with it, which is their own quit: the check below finds it).
+  if (refused && !player) await reportRefusedWage(house, who, leftAt);
+  // Someone else's ending of the same job got here first, or the body went.
+  if (actor.isDestroyed()) return;
+  const standing = (actor as EmployedActor).getEmployment(organizationPath);
+  if (!standing || TERMINAL.includes(standing.status)) return;
   if (organization && MixinApi.hasMixin(organization, Mixins.Organization)) {
     (organization as OrganizationStuff).endEmployment(
       actor as EmployedActor,
@@ -1427,6 +1458,15 @@ async function endEmploymentImpl(
     );
   } else {
     (actor as EmployedActor)._setEmploymentStatus(organizationPath, status);
+  }
+  if (player && house !== null) {
+    if (refused) await reportRefusedWage(house, who, leftAt);
+    else if (wage?.ok && wage.paidMinor > 0) {
+      MessageApi.scene(actor)
+        .topic('act.deed')
+        .toSelf(Mml.compose`You clock off at ${house.label()}. ${(actor as EmployedActor).wageLine(settledAs(wage))}`)
+        .send();
+    }
   }
   // Leaving the position takes the house account out of the wallet: the
   // link was the position's, never the holder's. Best-effort — a business
@@ -1451,22 +1491,31 @@ async function endEmploymentImpl(
   // dismissed or was vacated is off shift for good, so the roster will not
   // move them again but to wherever their own hours call them. A player's
   // body stays where they stand, as ever.
-  await goOffShift(actor, midShift);
+  await goOffShift(actor);
+}
+
+/** What a settled wage did, as `clock on`, `clock off` and an ending say it. */
+function settledAs(wage: WagePayment | null): { paidInCoinMinor?: number; settledMinor?: number } {
+  if (!wage?.ok || wage.paidMinor <= 0) return {};
+  return wage.inCoin ? { paidInCoinMinor: wage.paidMinor } : { settledMinor: wage.paidMinor };
 }
 
 /**
- * ⭐ A hand's shift is over and they go: their last act where they stand
- * (`endsShift` — Tolla takes the First Cut lamp down before she leaves the
- * bar) when `lastAct` says one is due, then the move off. ⚠ The move runs
- * whatever the last act did, or a hand whose last act threw would stand at
- * the station until a restart. A hand on shift somewhere else stays at it.
+ * ⭐ A hand's last act of a shift, where they stand (`endsShift` — Tolla
+ * takes the First Cut lamp down before she leaves the bar). ⚠ One that
+ * throws is reported and stops nothing: the pay and the move off still run,
+ * or the hand would stand at the station until a restart.
  */
-async function goOffShift(actor: Stuff, lastAct: boolean): Promise<void> {
+async function lastActOf(actor: Stuff): Promise<void> {
   try {
-    if (lastAct && MixinApi.isEmployed(actor)) await actor.endsShift();
+    if (MixinApi.isEmployed(actor)) await actor.endsShift();
   } catch (err) {
     CommandApi.reportFailure(err);
   }
+}
+
+/** A hand's shift is over and they go. One on shift somewhere else stays at it. */
+async function goOffShift(actor: Stuff): Promise<void> {
   if (MixinApi.isEmployed(actor) && actor.isOnShift()) return;
   try {
     await placeOffShift(actor);
@@ -2594,26 +2643,7 @@ async function settleShiftWageImpl(
   // gone, and loading them back to hear it would undo the leaving. The
   // arrear stands on the book either way.
   if (!paid.ok && paid.reason === 'insufficient-funds' && opts.tell !== false) {
-    const owed = business.arrearsOwedTo(employeeKey);
-    // ⭐ LOADED on use, not looked up: a hand on a holding nobody is
-    // standing in is not resident, and a resident-only read skipped their
-    // decision forever — the island estate ran 2170 zorkmids into arrears
-    // with every hand still on shift (sugar drive 7). A player is only
-    // told while they are here; an offline body is never loaded for it.
-    let worker: Stuff | null | undefined;
-    if (PlayerApi.isAvatarIdentityPath(employeeKey)) {
-      worker = StuffApi.findByTemplatePath(employeeKey);
-    } else {
-      worker = await StuffApi.singleton(employeeKey).catch(() => null);
-    }
-    if (owed && worker && MixinApi.isEmployed(worker)) {
-      await worker.onWageRefused(
-        business,
-        owed.amountMinor,
-        owed.oldestAtS,
-        offTimeRaw,
-      );
-    }
+    await reportRefusedWage(business, employeeKey, offTimeRaw);
   }
   if (!paid.ok && paid.reason === 'no-account') {
     console.info(
@@ -2622,6 +2652,29 @@ async function settleShiftWageImpl(
     );
   }
   return paid;
+}
+
+/**
+ * A wage the house could not pay, put to the worker whose wage it is: a
+ * person is told what stands owed, a hand past what they will stand walks
+ * off ({@link Employed.onWageRefused}).
+ */
+async function reportRefusedWage(business: BusinessStuff, employeeKey: string, atRaw: number): Promise<void> {
+  const owed = business.arrearsOwedTo(employeeKey);
+  // ⭐ LOADED on use, not looked up: a hand on a holding nobody is
+  // standing in is not resident, and a resident-only read skipped their
+  // decision forever — the island estate ran 2170 zorkmids into arrears
+  // with every hand still on shift (sugar drive 7). A player is only
+  // told while they are here; an offline body is never loaded for it.
+  let worker: Stuff | null | undefined;
+  if (PlayerApi.isAvatarIdentityPath(employeeKey)) {
+    worker = StuffApi.findByTemplatePath(employeeKey);
+  } else {
+    worker = await StuffApi.singleton(employeeKey).catch(() => null);
+  }
+  if (owed && worker && MixinApi.isEmployed(worker)) {
+    await worker.onWageRefused(business, owed.amountMinor, owed.oldestAtS, atRaw);
+  }
 }
 
 /**
@@ -3169,7 +3222,10 @@ export class EmploymentLogic extends ApiLogic {
               .judgeShift(business.getOrganizationPath(), emp.positionKey)
               .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
           : Promise.resolve();
-        void judged.then(() => goOffShift(actor, true)).catch((err: unknown) => CommandApi.reportFailure(err));
+        void judged
+          .then(() => lastActOf(actor))
+          .then(() => goOffShift(actor))
+          .catch((err: unknown) => CommandApi.reportFailure(err));
       }
     }
     // ⭐ Cover is evaluated here rather than on a brain's own 30 s poll,
@@ -3610,11 +3666,7 @@ export class EmploymentLogic extends ApiLogic {
       ok: true,
       organizationPath: employment.organizationPath,
       positionKey: employment.positionKey,
-      ...(wage?.ok && wage.paidMinor > 0
-        ? wage.inCoin
-          ? { paidInCoinMinor: wage.paidMinor }
-          : { settledMinor: wage.paidMinor }
-        : {}),
+      ...settledAs(wage),
     };
   }
 
@@ -3632,35 +3684,41 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * See {@link Employed.leaveShifts}. Every shift the actor is on ends NOW
-   * and settles to now — the instant is read before anything awaits, so a
-   * body being unloaded is paid to the moment it left. The record on a body
-   * that is gone is not touched (an unsaved hand's record goes with it).
+   * See {@link Employed.leaveShift}. The shift ends NOW and settles to now —
+   * the instant is read before anything awaits, so a body being unloaded is
+   * paid to the moment it left. The record on a body that is gone is not
+   * touched (an unsaved hand's record goes with it). `there`: the worker can
+   * take a wage in coin. Nobody is told here: a body leaving the world is not
+   * loaded back to hear it, and an ending has its own words. Throws when the
+   * wage could not settle; the shift has ended all the same.
    */
   @CallSecurity(EmployedCallers)
-  public async leaveShifts(actor: Stuff): Promise<void> {
-    if (!MixinApi.isEmployed(actor)) return;
+  public async leaveShift(actor: Stuff, organizationPath: string, there: boolean): Promise<WagePayment | null> {
+    if (!MixinApi.isEmployed(actor)) return null;
     const key = actor.getIdentityPath() ?? '';
     const nowRaw = WorldClockApi.getNow().rawValue();
-    const open = actor.getEmployments().filter((e) => e.status === 'on-shift');
-    for (const employment of open) {
-      const business = await StuffApi.singleton(employment.organizationPath).catch(() => null);
-      if (!business || !MixinApi.isBusiness(business)) continue;
-      // ⭐ Claimed, then paid (money-sweep D3): a shift the roster tick or a
-      // `clock off` ended while this awaited is theirs, already paid. The
-      // shift ends whether or not the wage could settle: a shift left open
-      // is exactly what a later `clock off` paid the whole absence for.
-      if (!actor.isDestroyed()) {
-        // The shift's own state, re-read after the await (a state check, not
-        // a permission: `isOnShiftFor` is the staff-claim predicate).
-        if (!actor.getEmployment(employment.organizationPath)?.isOnShift()) continue;
-        business.endShift(actor as EmployedActor);
-      }
-      try {
-        await settleShiftWageImpl(business, key, employment, nowRaw, { tell: false });
-      } catch (err) {
-        console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
-      }
+    const employment = actor.getEmployment(organizationPath);
+    if (!employment?.isOnShift()) return null;
+    const business = await StuffApi.singleton(organizationPath).catch(() => null);
+    if (!business || !MixinApi.isBusiness(business)) return null;
+    // ⭐ Claimed, then paid (money-sweep D3): a shift the roster tick or a
+    // `clock off` ended while this awaited is theirs, already paid. The
+    // shift ends whether or not the wage could settle: a shift left open
+    // is exactly what a later `clock off` paid the whole absence for.
+    if (!actor.isDestroyed()) {
+      // The shift's own state, re-read after the await (a state check, not
+      // a permission: `isOnShiftFor` is the staff-claim predicate).
+      if (!actor.getEmployment(organizationPath)?.isOnShift()) return null;
+      business.endShift(actor as EmployedActor);
+    }
+    try {
+      return await settleShiftWageImpl(business, key, employment, nowRaw, {
+        tell: false,
+        coinTo: there && !actor.isDestroyed() && MixinApi.isContainer(actor) ? actor : null,
+      });
+    } catch (err) {
+      console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
+      throw err;
     }
   }
 

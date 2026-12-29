@@ -23,10 +23,11 @@
  * that can only reach your own house. By the time `execute` runs the
  * giver is authorized and this controller re-derives no authority.
  *
- * ⭐ The wage settlement is not this file's: `fire` flips the record and
- * the shift's own accrual is what the hand is owed. A controller that
+ * ⭐ The wage settlement is not this file's: `dismiss` settles the shift the
+ * hand is on, to that moment, before the record ends. A controller that
  * computed a final figure would be a second source of truth for a number
- * the employment ledger already holds.
+ * the employment ledger already holds; this one asks the house whether it
+ * still owes them, and says "paid up to now" only when it does not.
  */
 
 import { EmploymentApi } from '../../../../../api/employment';
@@ -86,9 +87,11 @@ export default class HouseDismissController extends HouseControllerBase<DismissM
     }
 
     await organization.dismiss(hand);
+    const owes =
+      MixinApi.isBusiness(organization) && organization.arrearsOwedTo(hand.getIdentityPath() ?? '') !== null;
     this.tell(
       context,
-      `\n${hand.getPresentation()} is off the books, and paid up to now.\n`,
+      `\n${hand.getPresentation()} is off the books${owes ? '' : ', and paid up to now'}.\n`,
     );
   }
 }

@@ -9,7 +9,8 @@
  *    nothing (drive 5);
  *  - Q2/PG6 the wage of a worker with no account is paid in coin into their
  *    hands at `clock off`, and one they were not there for is owed and paid
- *    in coin at their next `clock on` (the coin half of drive 4).
+ *    in coin at their next `clock on` (the coin half of drive 4);
+ *  - D206 (sweep-2) a job that ends mid-shift pays the hours stood first.
  */
 
 import "../../../../test-bootstrap";
@@ -20,6 +21,7 @@ import { EmploymentApi } from "../../../api/employment";
 import { ContractApi } from "../../../api/contract";
 import { PlayerApi } from "../../../api/player";
 import { StuffApi } from "../../../api/stuff";
+import { MessageApi } from "../../../api/message";
 import { MixinApi } from "../../../api/mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -341,5 +343,158 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
     EmploymentApi.tickRoster();
     await settled();
     expect(issue).not.toHaveBeenCalled();
+  });
+});
+
+describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D206; owner: \"yes pay them for the hours\")", () => {
+  const HAND = "/test/authority/agent/hand";
+  const held = (): number => asSystem(() => BankingApi.balanceOf(houseAccount)).minor;
+  const bankOf = async (key: string): Promise<number> => {
+    const id = await BankingApi.primaryAccountIdOf(key);
+    return id ? asSystem(() => BankingApi.balanceOf(id)).minor : 0;
+  };
+  const balanced = (): boolean => BankingApi.reconcile(BankingApi.compactCurrency()).balanced;
+  const statusAt = (p: Person): string | undefined => p.getEmployment(HOUSE)?.status;
+
+  const ways: [string, string, (p: Person) => Promise<unknown>][] = [
+    ["dismissed", "fired", (p) => house.dismiss(p as never)],
+    ["quit", "quit", (p) => p.quitJob(HOUSE)],
+    ["vacated (away too long, a closed account)", "vacated", (p) => EmploymentApi.vacate(p as never)],
+  ];
+
+  it.each(ways)("%s: two hours are paid, once, and the ledger balances", async (_how, status, end) => {
+    const hand = person(HAND, "a hand");
+    seat(hand, "bartender", "on-shift", now - 2 * HOUR);
+    await withRootContext(null, "test", () => end(hand));
+    expect(statusAt(hand)).toBe(status);
+    expect(await bankOf(HAND)).toBe(600);
+    expect(held()).toBe(10_000 - 600);
+    expect(house.arrearsOwedTo(HAND)).toBeNull();
+    // Asked again, and the world leaving with them: nothing more.
+    await withRootContext(null, "test", () => end(hand));
+    await hand.leaveShifts();
+    expect(held()).toBe(10_000 - 600);
+    expect(statusAt(hand)).toBe(status);
+    expect(balanced()).toBe(true);
+  });
+
+  it.each(ways)("%s off shift: nothing is paid", async (_how, status, end) => {
+    const hand = person(HAND, "a hand");
+    seat(hand, "bartender");
+    await withRootContext(null, "test", () => end(hand));
+    expect(statusAt(hand)).toBe(status);
+    expect(held()).toBe(10_000);
+  });
+
+  it("a person with no account is paid in coin, and told as a clock off tells them", async () => {
+    const heard: string[] = [];
+    const scene = { topic: () => scene, toSelf: (m: unknown) => (heard.push(String(m).replace(/<[^>]+>/g, "")), scene), send: () => undefined };
+    vi.spyOn(MessageApi, "scene").mockReturnValue(scene as never);
+    const iffy = person(IFFY, "Iffy");
+    seat(iffy, "bartender", "on-shift", now - 2 * HOUR);
+    await withRootContext(null, "test", () => house.dismiss(iffy as never));
+    expect(coinOn(iffy)).toBe(600);
+    expect(heard).toEqual(["You clock off at Dave's Bar. Your wage, ⊙6, is paid to you in coin."]);
+    expect(balanced()).toBe(true);
+  });
+
+  it("a house that cannot pay owes it on the book, tells the person so, and the job still ends", async () => {
+    const refused = vi.spyOn(Person.prototype as unknown as Person, "onWageRefused").mockResolvedValue(undefined);
+    vi.spyOn(BankingApi, "branchOf").mockReturnValue(null as never);
+    const iffy = person(IFFY, "Iffy");
+    seat(iffy, "bartender", "on-shift", now - 40 * HOUR); // 120 zorkmids; the house holds 100
+    await withRootContext(null, "test", () => iffy.quitJob(HOUSE));
+    expect(statusAt(iffy)).toBe("quit");
+    expect(house.arrearsOwedTo(IFFY)?.amountMinor).toBe(12_000);
+    expect(held()).toBe(10_000);
+    expect(refused).toHaveBeenCalledTimes(1);
+  });
+
+  it("an unpaid hand past what they will stand has their say before they are off the books", async () => {
+    vi.spyOn(BankingApi, "branchOf").mockReturnValue(null as never);
+    const hand = person(HAND, "a hand");
+    now = 200 * HOUR;
+    house.addPayrollArrear({ workerKey: HAND, amountMinor: 600, at: 0 }); // eight days old
+    seat(hand, "bartender", "on-shift", now - 40 * HOUR);
+    let atTheirSay: string | undefined;
+    const said = hand.onWageRefused.bind(hand);
+    vi.spyOn(Person.prototype as unknown as Person, "onWageRefused").mockImplementation(async function (this: Person, ...a) {
+      atTheirSay = statusAt(hand);
+      return said(...a);
+    });
+    vi.spyOn(Person.prototype as unknown as Person, "getPresentation").mockReturnValue("a hand");
+    await withRootContext(null, "test", () => house.dismiss(hand as never));
+    expect(atTheirSay).toBe("off-shift");
+    expect(["fired", "quit"]).toContain(statusAt(hand));
+    expect(house.arrearsOwedTo(HAND)?.amountMinor).toBe(12_600);
+  });
+
+  it("two at once, and a sign-out on their heels: one wage, one ending, saved as ended", async () => {
+    const hand = person(HAND, "a hand");
+    seat(hand, "bartender", "on-shift", now - 2 * HOUR);
+    let saved: string | undefined;
+    await withRootContext(null, "test", () =>
+      Promise.all([
+        house.dismiss(hand as never),
+        house.dismiss(hand as never),
+        hand.quitJob(HOUSE),
+        hand.leaveShifts().then(() => (saved = statusAt(hand))),
+      ]),
+    );
+    expect(held()).toBe(10_000 - 600);
+    expect(await bankOf(HAND)).toBe(600);
+    expect(statusAt(hand)).toBe("fired");
+    expect(saved).toBe("fired");
+  });
+
+  it("destroyed in the same breath: the joined settle pays once", async () => {
+    const hand = person(HAND, "a hand");
+    seat(hand, "bartender", "on-shift", now - 2 * HOUR);
+    await withRootContext(null, "test", async () => {
+      const going = house.dismiss(hand as never);
+      await StuffApi.destruct(hand as never);
+      await going;
+    });
+    await vi.waitFor(() => expect(held()).toBe(10_000 - 600));
+    expect(balanced()).toBe(true);
+  });
+
+  it("a `clock off` at the same moment: one wage", async () => {
+    const iffy = person(IFFY, "Iffy");
+    seat(iffy, "bartender", "on-shift", now - 2 * HOUR);
+    await as(iffy, () => Promise.allSettled([iffy.clockOff(HOUSE), house.dismiss(iffy as never)]));
+    expect(coinOn(iffy)).toBe(600);
+    expect(held()).toBe(10_000 - 600);
+    expect(statusAt(iffy)).toBe("fired");
+  });
+
+  it("a shift at another house goes on, unpaid and unended", async () => {
+    const OTHER = "/test/authority/idea/other";
+    makeStuffAtPath(() => {
+      const b = new BusinessEntity();
+      b.banksAt = BankingApi.defaultCustodianBank();
+      b.positions = [{ key: "sweep", label: "sweeping", wageRate: 3 }] as never;
+      return b;
+    }, OTHER);
+    const hand = person(HAND, "a hand");
+    hand.employments = [
+      { organizationPath: HOUSE, positionKey: "bartender", status: "on-shift", hiredAt: 0, onShiftSince: now - 2 * HOUR },
+      { organizationPath: OTHER, positionKey: "sweep", status: "on-shift", hiredAt: 0, onShiftSince: now - HOUR },
+    ] as never;
+    await withRootContext(null, "test", () => house.dismiss(hand as never));
+    expect(await bankOf(HAND)).toBe(600);
+    expect(hand.getEmployment(OTHER)).toMatchObject({ status: "on-shift", onShiftSince: now - HOUR });
+  });
+
+  it("a settle that fails leaves them employed and on the same shift, as a failed clock off does", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const pay = vi.spyOn(BankingApi, "payWage").mockRejectedValueOnce(new Error("the ledger is away"));
+    const hand = person(HAND, "a hand");
+    seat(hand, "bartender", "on-shift", now - 2 * HOUR);
+    await expect(withRootContext(null, "test", () => house.dismiss(hand as never))).rejects.toThrow(/ledger is away/);
+    expect(hand.getEmployment(HOUSE)).toMatchObject({ status: "on-shift", onShiftSince: now - 2 * HOUR });
+    pay.mockRestore();
+    await withRootContext(null, "test", () => house.dismiss(hand as never));
+    expect(held()).toBe(10_000 - 600);
   });
 });

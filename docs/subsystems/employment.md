@@ -431,13 +431,28 @@ Same declarative gate as `house appoint`, same derivation when the
 organization is omitted. It refuses on the subject when the person is not
 on those books, because letting go of somebody who never worked for you
 must not read as a dismissal. ⚠ The final wage is **not** the
-controller's: `fire` flips the record and the shift's own accrual is what
-the hand is owed — a controller computing a figure would be a second
-source of truth for a number the ledger already holds.
+controller's: a controller computing a figure would be a second source of
+truth for a number the ledger already holds.
+
+⭐⭐ **Whoever goes mid-shift is paid for the hours they stood** (sweep-2
+D206; the owner, asked: *"yes pay them for the hours"*). Dismissed, quit or
+vacated, the ending settles that house's open shift to the moment, through
+`Employed.leaveShift` (what a sign-out and a death use), and only then ends
+the record. A shift at another house goes on. It pays once: a second
+ending, a sign-out or a death at the same moment joins the settle under
+way, a `clock off` or the roster tick that claimed the shift first has paid
+it, and a job already ended is not ended again. An online person reads what
+a clock-off says (*"You clock off at Dave's Bar. Your wage, ⊙6, is paid to
+you in coin."*). A house that **cannot pay** owes it, as at a clock-off: the
+arrear stands on its book, the worker is told or has their say, the
+proprietor reads *Payroll refused*, and `house dismiss` says only *"… is off
+the books."*; it says *"and paid up to now"* when nothing is owed them. A
+settle that **fails** leaves them employed and on shift, as a failed `clock
+off` does.
 
 ⭐ **They go, as at the end of any shift** (#392). Every exit is one funnel
 (`endEmploymentImpl`: a dismissal, a quit, a seat vacated), and it ends with
-the hand's last act where they stand, when they were on shift, and the move
+the hand's last act where they stand and their pay, when they were on shift, and the move
 off (`goOffShift`, the tick's own): out of the story, home, or wherever their
 own hours call them now. A hand who quits over unpaid wages says so first,
 then goes. A hand on shift at another house stays at it. A **player** is never
@@ -820,7 +835,8 @@ browser until the live drive found it. See
   the organization decides. ⭐ Standing is conferred by the employer.
   Every refusal names the number and what lifts it.
 - ⭐⭐ **A body leaving the world ends its shift, paid to the moment it
-  left** (water supply, the payroll gap). `Employed.leaveShifts()` runs from
+  left** (water supply, the payroll gap). `Employed.leaveShifts()` (each open
+  shift through `leaveShift`, one house's) runs from
   `Avatar.onLinkdead` (a dropped line), from the signed-out body's
   retirement **before its save** (controllers-are-io D30: otherwise the
   record said on-shift and a return's `clock off` paid the whole absence),
@@ -1672,7 +1688,7 @@ why a role fielded by a body that does not trade (a watch) states its
 
 A refused wage is a **fact the payroll reports**; what to do about it is
 the **worker's decision**. `settleShiftWageImpl` is where both shift ends
-settle (the roster tick and `clock off`). On an `insufficient-funds`
+settle (the roster tick and `clock off`), and an ending settles through it too. On an `insufficient-funds`
 refusal it calls `worker.onWageRefused(business, owed, oldestAt, now)`,
 reading the book through `Business.arrearsOwedTo(workerKey)`. A person is
 told what stands owed to them by name. A hired NPC works on until the

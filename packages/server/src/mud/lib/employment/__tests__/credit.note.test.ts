@@ -425,6 +425,9 @@ describe("the Arrival Note and the standing facility", () => {
 
     // Three game days on, still unpaid: they walk off, and say so.
     gameNow += 3 * GAME_DAY_S;
+    // (A shift end claims the shift before it settles; one left open would be
+    // settled by the walking off itself, D206.)
+    hand.employments = [shift(gameNow).withStatus("off-shift", null).serialize()];
     await EmploymentApi.settleShiftWage(shop, handKey, shift(gameNow - 8 * 3_600));
     expect(shop.arrearsOwedTo(handKey)?.amountMinor).toBe(16000);
     expect(hand.getEmployment(SHOP)?.status).toBe("quit");

@@ -797,6 +797,55 @@ suite('hiring — an ad, an application (W2)', () => {
       iffy = await Session.open(handle, { startLocation: MARKET });
       note(`step 15: Iffy admitted to the Criers' Guild, appointed crier, clocked on from the market, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
     }, 240_000);
+
+    /**
+     * ⭐ The hours stood are paid when the job ends (sweep-2 D206; owner,
+     * 2026-12-28: *"yes pay them for the hours"*). At the newsroom, which step
+     * 14 funded; Iffy is appointed again after each, for the steps that follow.
+     */
+    it('sweep-2 step 14 [short · player] — quit mid-shift, then dismissed mid-shift: each pays the two hours stood, once, and says so', async () => {
+      const handle = iffy!.handle;
+      const at = async (startLocation: string): Promise<Session> => {
+        if (iffy?.isOpen()) iffy.close();
+        iffy = await Session.open(handle, { startLocation });
+        return iffy;
+      };
+      const balance = async (): Promise<number> => {
+        const said = (await say(await at(BANK_HALL), 'bank')).text;
+        const held = /Your balance is (\d+(?:\.\d+)?) zorkmids?/.exec(said)?.[1];
+        expect(held, said).toBeDefined();
+        return Math.round(Number(held) * 100);
+      };
+      const PAID = 'You clock off at the testbed newsroom. The wage settles to your account';
+      let before = await balance();
+      const paid: string[] = [];
+      for (const way of ['quit', 'dismissed'] as const) {
+        await at(MARKET);
+        expectOk((await say(iffy!, 'clock on at newsroom')).r);
+        await advanceWorldClock('2 hours');
+        if (way === 'quit') {
+          const quit = await say(iffy!, 'job quit newsroom');
+          expectOk(quit.r);
+          expect(quit.text, quit.text).toContain(PAID);
+          expect(quit.text, quit.text).toContain('You quit the testbed newsroom.');
+        } else {
+          const gone = await say(founder, `house dismiss ${handle} at ${NEWSROOM}`);
+          expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now\./);
+          const told = await iffy!.listen(800, { sinceDrain: true });
+          expect(told, told).toContain(PAID);
+        }
+        // Off the books, and nothing left on the clock to be paid again.
+        expect(reasonOf((await say(iffy!, 'clock off at newsroom')).r)).not.toBeNull();
+        const after = await balance();
+        expect(after - before, `${way}: before ${before}, after ${after} (hundredths)`).toBeGreaterThanOrEqual(200);
+        expect(after - before, `${way}: before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
+        paid.push(`${way} ${((after - before) / 100).toFixed(2)}z`);
+        before = after;
+        expectOk((await say(founder, `house appoint ${handle} to crier at ${NEWSROOM}`)).r);
+      }
+      await at(MARKET);
+      note(`sweep-2 step 14: two hours stood, then ${paid.join(', ')}`);
+    }, 300_000);
   });
   /**
    * ⭐ **Step 17 — a restart** (*staged*). Set up first, so every kind of
@@ -1017,6 +1066,8 @@ suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () 
       const HER = /hands are blue to the wrist/;
       const before = await say(pm, 'look dyer');
       expect(before.text, 'she is at the vats').toMatch(HER);
+      // The house can pay her, so the line about her pay is true (D206).
+      expectOk((await say(pm, `treasury appropriate 500 to ${DYEHOUSE}/idea/outfit`)).r);
       const gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
       expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now/);
       expect((await say(pm, 'look dyer')).text, 'dismissed, she is gone from the room').not.toMatch(HER);

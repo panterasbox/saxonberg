@@ -80,7 +80,7 @@ import { MixinApi } from '../../api/mixin';
 import { EXITED_STATUSES, Employment, type EmploymentData, type EmploymentStatus } from './Employment';
 import type { OrganizationStuff, BusinessStuff } from '../../api/employment';
 // eslint-disable-next-line no-restricted-imports -- the F4 actor face: an employee's quitJob()/buysFor()/cover verbs forward into the employment logic singleton exactly as the api/employment facade does (the Combustible/Energized precedent)
-import { EmploymentLogic } from '../../platform/idea/api/EmploymentLogic';
+import { EmploymentLogic, type WagePayment } from '../../platform/idea/api/EmploymentLogic';
 import { TemplatePaths } from '../paths';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -338,6 +338,20 @@ export interface Employed {
    * for the whole absence at `clock off`).
    */
   leaveShifts(): Promise<void>;
+  /**
+   * ⭐ The one shift, at the one house, ends now and is paid to now — what
+   * {@link leaveShifts} does for each, and what a dismissal, a quit or a
+   * vacated seat does before the job ends (sweep-2 D206). `there`: the
+   * worker is present to take a wage in coin. Answers the wage it settled;
+   * `null` when there was none, or when another ask is settling it.
+   */
+  leaveShift(organizationPath: string, there?: boolean): Promise<WagePayment | null>;
+  /**
+   * ⭐ What a wage DID, said to the worker (money-sweep Q2): paid in coin into
+   * their hands, landed in their account, or nothing settled (empty) — never
+   * "settles" when it didn't.
+   */
+  wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string;
   buysFor(): Promise<BusinessStuff[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
   shiftState(): 'on-shift' | 'off-shift';
@@ -947,24 +961,42 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       );
     }
 
-    /** The settle under way, if one is — see {@link leaveShifts}. Runtime only. */
-    private leaving: Promise<void> | null = null;
+    /** The settles under way, by house — see {@link leaveShift}. Runtime only. */
+    private leaving = new Map<string, Promise<WagePayment | null>>();
 
     /**
      * ⭐ One leaving is one settle: a second ask while the first is still
-     * finding the house JOINS it. A played body destroyed with its line still
-     * up asks twice in one tick — the drop, then the teardown — and both
-     * would pay, because a destroyed hand's shift cannot be claimed.
+     * finding the house JOINS it, and has no wage of its own to tell. A
+     * played body destroyed with its line still up asks twice in one tick —
+     * the drop, then the teardown — and both would pay, because a destroyed
+     * hand's shift cannot be claimed; so would a dismissal and the sign-out
+     * or death right after it.
      */
-    public leaveShifts(): Promise<void> {
-      if (this.leaving !== null) return this.leaving;
+    public leaveShift(organizationPath: string, there = false): Promise<WagePayment | null> {
+      const under = this.leaving.get(organizationPath);
+      if (under) return under.then(() => null);
       const settle = employedLogic()
-        .leaveShifts(this as unknown as Stuff)
+        .leaveShift(this as unknown as Stuff, organizationPath, there)
         .finally(() => {
-          this.leaving = null;
+          this.leaving.delete(organizationPath);
         });
-      this.leaving = settle;
+      this.leaving.set(organizationPath, settle);
       return settle;
+    }
+
+    public async leaveShifts(): Promise<void> {
+      const open = this.getEmployments().filter((e) => e.isOnShift());
+      const houses = new Set([...this.leaving.keys(), ...open.map((e) => e.organizationPath)]);
+      // A wage that did not settle was logged where it failed; the body goes.
+      await Promise.all([...houses].map((path) => this.leaveShift(path).catch(() => null)));
+    }
+
+    /** See {@link Employed.wageLine}. */
+    public wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+      if (wage.paidInCoinMinor !== undefined) {
+        return `Your wage, ${Money.of(wage.paidInCoinMinor, BankingApi.compactCurrency()).renderSign()}, is paid to you in coin.`;
+      }
+      return wage.settledMinor !== undefined ? 'The wage settles to your account — `bank` reads it.' : '';
     }
 
     /**
