@@ -26,7 +26,7 @@ export class NameIndex<T> {
   #members: readonly T[] = [];
   #compare: (a: T, b: T) => number;
 
-  /** `compare` is the collection's order: a tie, and an ordinal, count in it. */
+  /** `compare` is the collection's order: a tie, and an ordinal, count in it. It reads what does not change while a member is held. */
   constructor(compare: (a: T, b: T) => number) {
     this.#compare = compare;
   }
@@ -45,7 +45,9 @@ export class NameIndex<T> {
     if (!this.#entryOf.delete(member)) return;
     this.#byLetter.drop(member);
     let at = this.#placeOf(member) - 1;
-    while (this.#members[at] !== member) at--;
+    while (at >= 0 && this.#members[at] !== member) at--;
+    // Not where the order puts it: what it is ordered by changed while it was held. It answers to nothing either way.
+    if (at < 0) return;
     this.#members = spliced(this.#members, at, 1);
     this.#titles = spliced(this.#titles, at, 1);
   }

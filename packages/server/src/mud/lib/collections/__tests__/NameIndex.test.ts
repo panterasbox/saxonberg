@@ -61,6 +61,17 @@ describe('NameIndex', () => {
     index.drop('never held');
   });
 
+  it('a member whose order changed under it is dropped all the same', () => {
+    const rank = new Map([['a', 1], ['b', 2]]);
+    const index = new NameIndex<string>((x, y) => rank.get(x)! - rank.get(y)!);
+    index.set(entry('a', 'ash'));
+    index.set(entry('b', 'birch'));
+    rank.set('b', 0);
+    index.drop('b');
+    expect(index.named('birch').kind).toBe('none');
+    expect(index.named('ash')).toEqual({ kind: 'one', one: 'a' });
+  });
+
   it('among narrows who may be named', () => {
     const index = new NameIndex<string>(order);
     index.replaceWith(ENTRIES);
