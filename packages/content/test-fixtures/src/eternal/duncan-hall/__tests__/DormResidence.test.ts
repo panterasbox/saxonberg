@@ -602,6 +602,66 @@ describe('unprovision — revert + free slot; re-provision = default look', () =
     expect(snapshots().filter((s) => String(s.owner).startsWith(k1))).toEqual([]);
   });
 
+  /** Iris in her let unit with a cup, and staff who may end it. */
+  async function letToIris(): Promise<{ k1: string; w: DormWarren; iris: Avatar; room: Stuff & Container; end: () => ReturnType<DormWarren['endLet']> }> {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    await ParcelApi.grantUse(k1, '/platform/agent/Avatar/iris', null);
+    const iris = makeAvatar('iris');
+    const room = (await w.admit(k1)) as Stuff & Container;
+    ContainmentApi.move(iris, room);
+    ContainmentApi.move(await StuffApi.clone<Stuff & Containable>(CUP), room);
+    const op = makeAvatar('op');
+    const end = (): ReturnType<DormWarren['endLet']> =>
+      ExecutionContextApi.runRoot(op, 'test', () => w.endLet(op, iris), { acting: { actor: op } });
+    return { k1, w, iris, room, end };
+  }
+
+  it('⭐⭐ the tenant who walks back in while the let is ended is put out again before the unit comes down (sweep-2 D237)', async () => {
+    const { k1, w, iris, end } = await letToIris();
+    const landing = await w.ensureFloor(1);
+    const forget = PersistableApi.deleteAllFor.bind(PersistableApi);
+    let back: Stuff | null = null;
+    vi.spyOn(PersistableApi, 'deleteAllFor').mockImplementation(async (key) => {
+      if (back === null) {
+        back = await w.admit(k1);
+        ContainmentApi.move(iris, back as Stuff & Container);
+      }
+      return forget(key);
+    });
+    expect(await end()).toMatchObject({ ok: true, unitExtent: k1 });
+    expect((back as Stuff | null)?.isDestroyed(), 'the unit came down').toBe(true);
+    expect(iris.isDestroyed()).toBe(false);
+    expect(iris.getContainer()?.stuffId).toBe(landing?.stuffId);
+  });
+
+  it('⭐ somebody inside and no landing to put them on: it throws, and nothing has changed (D237)', async () => {
+    const { k1, iris, room, end } = await letToIris();
+    vi.spyOn(DormWarren.prototype as never as { ensureNode(n: string): Promise<unknown> }, 'ensureNode').mockResolvedValue(null);
+    await expect(end()).rejects.toThrow(/no landing/);
+    expect(iris.getContainer()?.stuffId).toBe(room.stuffId);
+    expect(room.getContents().some((c) => c.getTemplatePath() === CUP)).toBe(true);
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/iris')).toBe(true);
+  });
+
+  it('⭐⭐ two staff end one let at once: one does it, and the other never touches who is let the unit next (D237)', async () => {
+    const { k1, w, end } = await letToIris();
+    const retire = ParcelApi.retire.bind(ParcelApi);
+    const retired = vi.spyOn(ParcelApi, 'retire').mockImplementation(async (extent) => {
+      await retire(extent);
+      // Let again the moment it is free.
+      seedUnit(1, 1);
+      await ParcelApi.grantUse(k1, '/platform/agent/Avatar/moss', null);
+    });
+    const answers = await Promise.all([end(), end()]);
+    expect(answers.map((a) => (a.ok ? 'ended' : a.reason))).toEqual(['ended', 'not-housed']);
+    expect(retired).toHaveBeenCalledTimes(1);
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/moss')).toBe(true);
+    await w.refreshProvisioned();
+  });
+
   it('provision stamps the domicile; unprovision leaves it standing', async () => {
     await bootRegistries();
     await warren();

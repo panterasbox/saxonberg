@@ -28,10 +28,10 @@
  */
 
 import { CirculationWarren } from "@saxonberg/server/mud/lib/place/CirculationWarren";
-import { Warren } from "@saxonberg/server/mud/lib/place/Warren";
 import { FloorplanWarren } from "@saxonberg/server/mud/lib/place/FloorplanWarren";
 import { Floorplan } from "@saxonberg/server/mud/lib/place/Floorplan";
 import { Template } from "@saxonberg/server/mud/lib/stuff/Template";
+import { SerialQueue } from "@saxonberg/server/mud/lib/SerialQueue";
 import { Character } from "@saxonberg/server/mud/lib/character/Character";
 import { Lock, type LockType } from "@saxonberg/server/mud/lib/lock/Lock";
 import { BoundaryApi } from "@saxonberg/server/mud/api/boundary";
@@ -99,6 +99,9 @@ export abstract class LettingWarren extends CirculationWarren {
    * standing in it is its store. Required — an end-let refuses without it.
    */
   public storeroom: string = "";
+
+  /** The end-lets, one unit's one at a time ({@link endLet}). Runtime only. */
+  private ending = new SerialQueue();
 
   public getStoreroom(): string {
     return this.storeroom;
@@ -264,6 +267,21 @@ export abstract class LettingWarren extends CirculationWarren {
     if (!held) return { ok: false, reason: "not-housed", detail: `${tenantPath} holds no unit here` };
     const unit = held.getExtent();
 
+    // ⭐ One end-let of a unit at a time (sweep-2 D237): a second waits for the
+    // first, and by then may find nothing to end — the unit retired, or let again.
+    return this.ending.run(unit, () => this.endLetOf(unit, tenant as Stuff & Container, tenantPath, store));
+  }
+
+  /** {@link endLet}, once it is this end-let's turn: still their unit, then every step of it. */
+  private async endLetOf(
+    unit: string,
+    tenant: Stuff & Container,
+    tenantPath: string,
+    store: Stuff & Container & HeldGoodsShelf,
+  ): Promise<EndLetAnswer> {
+    if (!(await ParcelApi.hasUseGrant(unit, tenantPath))) {
+      return { ok: false, reason: "not-housed", detail: `${tenantPath} holds no unit here` };
+    }
     // ⭐⭐ The lease ends LAST (sweep-2 D212), with the row its grants are on: until
     // then the unit is theirs, so an end-let that fails at any step is asked for
     // again and finishes. The grants went first, and a landing that would not
@@ -271,7 +289,7 @@ export abstract class LettingWarren extends CirculationWarren {
     await this.evacuate(unit);
     // ⭐ The tenant's goods go into the house's store before the shell
     // reverts (persistence-model D11).
-    const { boxed, lost } = await this.boxGoods(unit, tenant as Stuff & Container, store);
+    const { boxed, lost } = await this.boxGoods(unit, tenant, store);
     // ⚠ The records go before the shell and again after it: a unit woken by a
     // second try must not restore the goods the first one boxed, and the shell
     // may be captured once more while it still stands.
@@ -280,6 +298,10 @@ export abstract class LettingWarren extends CirculationWarren {
       for (const key of keys) await PersistableApi.deleteAllFor(key);
     };
     await forget();
+    // ⭐ The let is alive until now, so its door still opened: whoever came back
+    // in goes out again, with no await between finding it empty and the shell
+    // coming down (`dropHolding` takes it down before its first).
+    while (this.peopleIn(unit).length > 0) await this.evacuate(unit);
     await this.dropHolding(unit, { revert: true });
     await forget();
     await ParcelApi.retire(unit);
@@ -442,21 +464,21 @@ export abstract class LettingWarren extends CirculationWarren {
 
   /**
    * Move any live occupant of the unit out to its landing. Nobody in it asks for
-   * no landing; somebody in it and none to stand on throws, before anything
-   * about the let has changed.
+   * no landing; somebody in it and none to stand on throws, while the let still
+   * stands and before they are touched.
    */
   private async evacuate(unit: string): Promise<void> {
-    const holding = this.holdingFor(unit);
-    if (!holding) return;
-    const rooms: MemberStuff[] =
-      holding instanceof Warren ? (holding.getMembers() as MemberStuff[]) : [holding];
-    const inside = (): Stuff[] =>
-      (rooms.length > 0 ? rooms : [holding]).flatMap((room) => room.getContents().filter((c) => MixinApi.isHasInteractive(c)));
-    if (inside().length === 0) return;
+    if (this.peopleIn(unit).length === 0) return;
     const node = this.getPlatPlan().nodeOfSlot(LettingWarren.leafOf(unit));
     const landing = node ? await this.ensureNode(node) : null;
-    if (!landing) return;
-    for (const occ of inside()) ContainmentApi.move(occ as Stuff & Containable, landing);
+    if (!landing) throw new Error(`LettingWarren: somebody is in ${unit}, and it has no landing to put them out on`);
+    for (const occ of this.peopleIn(unit)) ContainmentApi.move(occ as Stuff & Containable, landing);
+  }
+
+  /** The people in the unit's standing rooms now. */
+  private peopleIn(unit: string): Stuff[] {
+    const holding = this.holdingFor(unit);
+    return holding === null ? [] : this.occupantsOf(holding);
   }
 
   /** The last segment of an extent. */
