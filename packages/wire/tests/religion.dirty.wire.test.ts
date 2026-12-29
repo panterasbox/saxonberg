@@ -28,10 +28,10 @@ import {
 
 declareFile({
   file: 'religion.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'morality-commons', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
+  packs: ['platform', 'test-fixtures', 'morality-commons', 'religion-jeruelism', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
   dirtyReason:
     'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
-    'published tide tables; carries off and tears the testbed ' +
+    'published tide tables; writes a chapter of Jeruel and takes it back, turns the pages of the lounge\'s books and holds that room bright; carries off and tears the testbed ' +
     'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, posts jobs on the testbed\'s board, publishes a faith in the testbed, fills and empties the seat over the kit of tropes and two in ' +
     'the Office of the Prime Minister, edits a situation and puts it back, and restarts the world',
 });
@@ -113,14 +113,183 @@ suite('texts in the store (W1)', () => {
   }, 60_000);
 });
 
-suite('the shelf in the main room (W9)', () => {
-  it.todo('1. a new player wakes and looks: the shelf is there, with two books');
-  it.todo('2. reads Jeruel from the shelf, opens the contents, goes to Crossing 2, turns to the next page');
-  it.todo('3. reads on past Wandering 5: the eaten chapter, then a described run as one turn');
-  it.todo('4. tries to take it, tear it and search it: refused each time, in the approved lines');
-  it.todo("5. a second player reads the same copy at another chapter: neither page moves the other's");
-  it.todo('9. reads the Constitution at an article, on paper and phone');
-  it.todo('26. the world restarts: the shelf, its open page, the kept books, places, quieted book and torn page are as they were');
+const SHELF_LINE = 'A small bookshelf leans against the wall with two books on it.';
+/** A page of the Book of Jeruel, headed as the transcript heads it. */
+const jeruel = (part: string, first = ''): RegExp => new RegExp(`^The Book of Jeruel · ${part} · page [\\d,]+ of [\\d,]+ ${first}`);
+
+suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
+  let ana: Session;
+  let ben: Session;
+  let wiz: Session;
+  const handles = { ana: uniqueHandle('rel-ana9'), ben: uniqueHandle('rel-ben9') };
+  /** ⭐ With no place named, where everybody wakes: the room with the shelf in it. */
+  const enter = (handle: string): Promise<Session> => Session.open(handle);
+  /** ⚠ Print wants a bright light and the lounge is not one (step 0): the light is staged, for whoever is in the room. */
+  const lit = async (): Promise<void> => {
+    wiz = await Session.open(uniqueHandle('rel-light'), { wizard: true });
+    expect((await wiz.cmd('testharness light bright')).status).toBe('ok');
+  };
+  beforeAll(async () => {
+    ana = await enter(handles.ana);
+    ben = await enter(handles.ben);
+    // ⚠ Nobody is dressed for it: the lounge is warm, and a coat in there is a line about sweating.
+  }, 240_000);
+  afterAll(async () => {
+    await wiz?.cmd('testharness light clear').catch(() => undefined);
+    for (const s of [ana, ben, wiz]) s?.close();
+  });
+
+  it('1. a new player wakes and looks: the shelf is there, with two books', async () => {
+    const room = await say(ana, 'look');
+    expect(room).toContain(SHELF_LINE);
+    expect(room.split(SHELF_LINE)).toHaveLength(2);
+    expect(room).toMatch(/You also see: .*a small bookshelf/);
+    const shelf = await say(ana, 'look shelf');
+    expect(shelf).toContain('a copy of the Constitution');
+    expect(shelf).toContain('a copy of the Book of Jeruel');
+    expect(await ana.query('~reachable:bookshelf', { fields: ['displayName'] })).toHaveLength(1);
+  }, 60_000);
+
+  // ⚠ The owner's to settle: when the lounge has a light to read by, this step goes, and `lit` with it.
+  it('0. as the lounge is lit today (40 lux by day and by night; print wants 60) nobody can read print in it', async () => {
+    expect(await say(ana, 'read jeruel')).toMatch(/^There is writing on (?:a|the) copy of the Book of Jeruel, but you cannot make out a word of it in this light\.$/);
+    await lit();
+  }, 120_000);
+
+  it('2. reads Jeruel from the shelf, opens the contents, goes to Crossing 2, turns to the next page', async () => {
+    expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Crossing, chapter 1', '1 In the beginning there was talking\\.'));
+    const contents = await say(ana, 'read jeruel --contents');
+    expect(contents).toMatch(/^The Book of Jeruel · [\d,]+ pages The Crossing · page 1 The Crossing, chapter 1 · page 1 The Crossing, chapter 2 · page \d+ /);
+    expect(contents).toContain('The Wandering, chapter 6 · missing');
+    expect(contents).toMatch(/The Kings, chapters 17 to 18 · page \d+/);
+    expect(contents).toMatch(/The Names · page [\d,]+$/);
+    // The page the list gives a chapter is the page it opens at.
+    const at = /The Crossing, chapter 2 · page (\d+)/.exec(contents)![1]!;
+    const second = await say(ana, 'read jeruel crossing 2');
+    expect(second).toMatch(new RegExp(`^The Book of Jeruel · The Crossing, chapter 2 · page ${at} of `));
+    const next = await say(ana, 'read jeruel --next');
+    expect(next).toContain(`page ${Number(at) + 1} of `);
+    expect(await say(ana, 'read jeruel kings 14')).toMatch(jeruel('The Kings, chapter 14', '1 There was a catfolk named Naaman who had a coat of wyvern hide\\.'));
+    expect(await say(ana, 'read jeruel kings 40')).toContain('The Kings has 22 chapters.');
+    expect(await say(ana, 'read jeruel leviticus')).toContain('There is no Leviticus in the Book of Jeruel.');
+    expect(await say(ana, 'read jeruel page 2000')).toMatch(/^The Book of Jeruel has [\d,]+ pages\.$/);
+    // Its last page is the open book's, and a psalm is headed by what it is called.
+    expect(await say(ana, 'read jeruel names')).toMatch(/^The Names · page ([\d,]+) of \1 This book is not finished\.$/);
+    expect(await say(ana, 'read jeruel --next')).toContain('That is the last page.');
+    expect(await say(ana, 'read jeruel psalm 14')).toMatch(jeruel('The Psalms, psalm 14', 'A song for the way up\\. Of Zebulun the halfling\\. For seven voices, or one hydra\\. 1 I used to go up in the dark'));
+  }, 180_000);
+
+  it('3. reads on past Wandering 5: the eaten chapter, then a described run as one turn', async () => {
+    expect(await say(ana, 'read jeruel wandering 5')).toMatch(jeruel('The Wandering, chapter 5', '1 '));
+    let turned = '';
+    for (let i = 0; i < 4 && !turned.includes('chapter 6'); i++) turned = await say(ana, 'read jeruel --next');
+    expect(turned).toBe('The Wandering, chapter 6 The account of the mage. This chapter was eaten.');
+    expect(await say(ana, 'read jeruel --next')).toMatch(/^The Wandering, chapter 7 · page \d+ of [\d,]+ The hour of sunrise /);
+    const run = /^The Wandering, chapters 8 to 10 · page (\d+) of /.exec(await say(ana, 'read jeruel --next'));
+    expect(run).not.toBeNull();
+    const after = await say(ana, 'read jeruel --next');
+    expect(after).toMatch(jeruel('The Wandering, chapter 11', '1 '));
+    // Twenty-one pages, one turn.
+    expect(after).toContain(`page ${Number(run![1]) + 21} of `);
+  }, 120_000);
+
+  it('4. tries to take it, tear it and search it: refused each time, in the approved lines', async () => {
+    expect(await say(ana, 'get jeruel')).toBe('It belongs on the shelf. You can read it here.');
+    expect(await say(ana, 'tear jeruel page 3')).toBe('It belongs to the lounge, and somebody else will want that page.');
+    expect(await say(ana, 'read jeruel --find coat')).toBe("You'd have to turn the pages and look. The copy on your phone can search.");
+    expect(await say(ana, 'get constitution')).toBe('It belongs on the shelf. You can read it here.');
+  }, 60_000);
+
+  it("5. a second player reads the same copy at another chapter: neither page moves the other's, and a look says where it lies", async () => {
+    await say(ana, 'read jeruel kings 14');
+    expect(await say(ben, 'read jeruel judges 7')).toMatch(jeruel('The Judges, chapter 7', '1 A man named Reuben promised an elf named Keturah'));
+    expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Kings, chapter 14'));
+    expect(await say(ana, 'look jeruel')).toContain('It lies open at The Judges 7.');
+  }, 60_000);
+
+  it('6. finds Jeruel, keeps it, walks out of reach of the shelf and reads it', async () => {
+    expect(await say(ana, 'books find bees')).toMatch(/^The Book of Jeruel \(scripture, [\d,]+ pages\)\.$/);
+    expect(await say(ana, 'read jeruel --phone')).toBe("You don't have the Book of Jeruel. `books keep jeruel` puts it on your phone.");
+    expect(await say(ana, 'books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
+    expect(await say(ana, 'books keep scripture')).toBe('You already have the Book of Jeruel.');
+    expect(await say(ana, 'books')).toBe('On your phone: the Book of Jeruel, not started.');
+    expect((await ana.cmd('go north')).status).toBe('ok');
+    expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Crossing, chapter 1', '1 In the beginning'));
+  }, 120_000);
+
+  it('7. searches it for coat, opens a result at its verse, leaves, returns to the same place', async () => {
+    const found = await say(ana, 'read jeruel --find coat');
+    expect(found).toMatch(/^"coat" is in \d+ places in the Book of Jeruel: The Wandering 5:\d+ — /);
+    expect(found).toMatch(/The Kings 14:1 — …had a coat of wyvern hide\./);
+    expect(await say(ana, 'read jeruel --find zeppelin')).toBe('"zeppelin" isn\'t in the Book of Jeruel.');
+    expect(await say(ana, 'read jeruel kings 14:1')).toMatch(jeruel('The Kings, chapter 14'));
+    expect((await ana.cmd('go south')).status).toBe('ok');
+    expect(await say(ana, 'read jeruel --phone')).toMatch(jeruel('The Kings, chapter 14'));
+    expect(await say(ana, 'books')).toBe('On your phone: the Book of Jeruel, at The Kings 14.');
+  }, 120_000);
+
+  it('9. reads the Constitution at an article, on paper and phone', async () => {
+    const paper = await say(ana, 'read constitution II.3');
+    expect(paper).toMatch(/^The Constitution of the Compact · article II · page \d+ of \d+ /);
+    expect(paper).toMatch(/II\.3 /);
+    expect(await say(ana, 'read constitution II.4')).toBe('There is no II.4 in the Constitution of the Compact.');
+    expect(await say(ana, 'read constitution --contents')).toMatch(/article II · Influence · page \d+/);
+    expect(await say(ana, 'books keep constitution')).toBe('The Constitution of the Compact is on your phone.');
+    expect(await say(ana, 'read constitution II.3 --phone')).toBe(paper);
+    expect(await say(ana, 'read constitution III')).toMatch(/^The Constitution of the Compact · article III · page \d+ of \d+ The Legislature III\.1 /);
+  }, 60_000);
+
+  it('20. the Prime Minister writes a described chapter: the phone has it at once and the reader keeps their place; the shelf still describes it', async () => {
+    const HEAD = '/religion/jeruelism/texts/jeruel';
+    const DESCRIBED = /^The Kings, chapter 1 · page \d+ of [\d,]+ The names of everyone who asked for a king/;
+    expect(await say(ana, 'read jeruel kings 1 --phone')).toMatch(DESCRIBED);
+    await say(ana, 'read jeruel kings 14 --phone');
+    const pm = await Session.open(uniqueHandle('rel-pm9'), { startLocation: LIBRARY, offices: ['prime-minister'] });
+    const head = JSON.parse((await cms(pm, 'read', { backend: 'document', path: HEAD })).text) as { body: string };
+    const book = JSON.parse(head.body) as { parts: Array<{ id: string; parts?: Array<Record<string, unknown>> }> };
+    const written = structuredClone(book);
+    written.parts.find((p) => p.id === 'the-kings')!.parts![0] = { id: 1 };
+    try {
+      expect((await save(ana, HEAD, written)).status, 'nobody has the pen by default').toBe(403);
+      const words = await save(pm, `${HEAD}/the-kings/1`, { lines: ['Nobody asked for a king.', 'They asked who would mind the road.'] });
+      expect(words.status, words.text).toBe(200);
+      const said = await save(pm, HEAD, written);
+      expect(said.status, said.text).toBe(200);
+      // Twelve pages are one now, and she is in Kings 14 still.
+      expect(await say(ana, 'read jeruel --phone')).toMatch(jeruel('The Kings, chapter 14', '1 There was a catfolk'));
+      expect(await say(ana, 'read jeruel kings 1 --phone')).toMatch(jeruel('The Kings, chapter 1', '1 Nobody asked for a king\\. 2 They asked'));
+      expect(await say(ana, 'read jeruel kings 1')).toMatch(DESCRIBED);
+    } finally {
+      const back = await save(pm, HEAD, book);
+      expect(back.status, back.text).toBe(200);
+      pm.close();
+      (await Session.open(uniqueHandle('rel-vacate9'), { startLocation: LIBRARY, vacate: ['prime-minister'] })).close();
+    }
+    expect(await say(ana, 'read jeruel kings 1 --phone')).toMatch(DESCRIBED);
+    await say(ana, 'read jeruel kings 14 --phone');
+  }, 180_000);
+
+  it('26. the world restarts: the shelf, its open page, the kept books, places and the quieted book are as they were', async () => {
+    expect(await say(ana, 'books quiet constitution')).toBe("Your chronicle won't point to the Constitution of the Compact.");
+    await say(ben, 'read jeruel psalm 14');
+    for (const s of [ana, ben, wiz]) s.close();
+    const stop = await restartWorld();
+    expect(stop?.killed ?? false, 'the shutdown save finished inside its grace').toBe(false);
+    ana = await enter(handles.ana);
+    ben = await enter(handles.ben);
+    await lit();
+    const room = await say(ana, 'look');
+    expect(room).toContain(SHELF_LINE);
+    expect(await ana.query('~reachable:bookshelf', { fields: ['displayName'] })).toHaveLength(1);
+    const shelf = await say(ana, 'look shelf');
+    for (const one of ['a copy of the Constitution', 'a copy of the Book of Jeruel']) expect(shelf.split(one), shelf).toHaveLength(2);
+    expect(await say(ana, 'look jeruel')).toContain('It lies open at The Psalms 14.');
+    expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Psalms, psalm 14'));
+    expect(await say(ana, 'get jeruel')).toBe('It belongs on the shelf. You can read it here.');
+    expect(await say(ana, 'books')).toBe('On your phone: the Book of Jeruel, at The Kings 14 · the Constitution of the Compact, at article II.');
+    expect(await say(ana, 'read jeruel --phone')).toMatch(jeruel('The Kings, chapter 14'));
+    expect(await say(ana, 'books quiet constitution --off')).toBe('Your chronicle points to the Constitution of the Compact again.');
+  }, 1_200_000);
 });
 
 /** The rows a drive is handed a copy of. */
@@ -192,7 +361,7 @@ suite('paper, in the testbed (W2)', () => {
     expect(await say(ana, 'read novel')).toMatch(/^Low Water · chapter 12 /);
     expect(await say(ana, 'look novel')).toContain('It lies open at chapter 20.');
     expect(await say(ana, 'get novel')).toContain('It belongs on the shelf. You can read it here.');
-    expect(await say(ana, 'tear novel page 3')).toContain('It belongs to the testbed library, and somebody else will want that page.');
+    expect(await say(ana, 'tear novel page 3')).toContain('It belongs to the library, and somebody else will want that page.');
     expect(await say(ana, 'read novel page 3')).not.toMatch(/torn/);
   }, 120_000);
 
@@ -304,10 +473,8 @@ async function daybookPath(s: Session): Promise<string> {
 }
 
 /**
- * ⚠ W8: these steps name Jeruel in the requirements. Until its pack ships they
- * are typed at the testbed's texts (*Low Water*, the Drowned Daybook, the
- * directory); the lines, the lists and the refusals are the approved ones. W8
- * types 6, 7 and 20 again with `jeruel`, its `kings 14:3` and its *coat*.
+ * The phone, over texts of every shape: the same lines the shelf's suite types at
+ * Jeruel, at a novel, a manuscript and a directory.
  */
 suite('the phone (W3)', () => {
   let ana: Session;
@@ -602,11 +769,6 @@ async function links(s: Session, line: string): Promise<Array<{ says: string; ty
 
 const idOf = async (s: Session): Promise<string> => `#${String((await s.query('me', { fields: ['displayName'] }))[0]!.stuffId)}`;
 
-/**
- * ⚠ W8: steps 16 to 19 keep Jeruel in the requirements, and the old line reads
- * *Judges 7*. Until its pack ships they keep the testbed's small faith (*The Book
- * of the Bridge*, whose *Tolls 2* tells *The Promise*); W8 types them again.
- */
 suite('the chronicle (W6)', () => {
   const BROKE = /gave their word to .*?, and broke it\./;
   let mara: Session;
@@ -647,21 +809,19 @@ suite('the chronicle (W6)', () => {
   }, 180_000);
 
   it('17. keeps a book that tells it: the old line now cites the chapter, and its link opens the chapter', async () => {
-    expect(await say(mara, 'books keep bridge')).toBe('The Book of the Bridge is on your phone.');
-    expect(await lineFor(mara)).toBe('· Tolls 2');
+    expect(await say(mara, 'books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
+    expect(await lineFor(mara)).toBe('· Judges 7');
     const [link, ...more] = await links(mara, 'chronicle');
     expect(more).toEqual([]);
-    expect(link).toEqual({ says: 'Tolls 2', types: 'read bridge the tolls 2 --phone' });
-    expect(await say(mara, link!.types)).toMatch(/^The Book of the Bridge · The Tolls, chapter 2 · page \d+ of \d+ 1 A carter named Obed had no coin/);
-    // A run somebody has only described is one line of a typed list.
-    expect(await say(mara, 'read bridge --contents')).toMatch(/The Stones, chapter 1 · page 1 The Stones, chapters 2 to 9 · page 2 The Tolls · page 6 /);
+    expect(link).toEqual({ says: 'Judges 7', types: 'read jeruel the judges 7 --phone' });
+    expect(await say(mara, link!.types)).toMatch(jeruel('The Judges, chapter 7', '1 A man named Reuben promised an elf named Keturah'));
   }, 120_000);
 
   it('18. quiets it, and the reference goes; turns it back on', async () => {
-    expect(await say(mara, 'books quiet bridge')).toBe("Your chronicle won't point to the Book of the Bridge.");
+    expect(await say(mara, 'books quiet jeruel')).toBe("Your chronicle won't point to the Book of Jeruel.");
     expect(await lineFor(mara)).toBe('');
-    expect(await say(mara, 'books quiet bridge --off')).toBe('Your chronicle points to the Book of the Bridge again.');
-    expect(await lineFor(mara)).toBe('· Tolls 2');
+    expect(await say(mara, 'books quiet jeruel --off')).toBe('Your chronicle points to the Book of Jeruel again.');
+    expect(await lineFor(mara)).toBe('· Judges 7');
   }, 60_000);
 
   it('19. a second player who keeps nothing reads that chronicle: no reference, and nothing says there might be one', async () => {
@@ -669,8 +829,8 @@ suite('the chronicle (W6)', () => {
     const her = await idOf(mara);
     expect(await lineFor(ben, her)).toBe('');
     expect(await links(ben, `chronicle ${her}`)).toEqual([]);
-    expect(JSON.stringify([ben.allFrames(), ben.allEnvelopes()])).not.toMatch(/Bridge|Tolls/);
-    // ⭐ With a book of his own, her line points into his.
+    expect(JSON.stringify([ben.allFrames(), ben.allEnvelopes()])).not.toMatch(/Jeruel|Judges/);
+    // ⭐ With a book of his own, and another faith's, her line points into his.
     expect(await say(ben, 'books keep bridge')).toBe('The Book of the Bridge is on your phone.');
     expect(await lineFor(ben, her)).toBe('· Tolls 2');
     expect(await say(ben, 'books drop bridge')).toMatch(/^You take /);
@@ -688,9 +848,9 @@ suite('the chronicle (W6)', () => {
       author.close();
     }
     expect(await say(mara, 'books keep ferry')).toBe('The Sayings of the Ferry is on your phone.');
-    expect(await lineFor(mara)).toBe('· the Bridge, Tolls 2 · the Ferry, line 3');
+    expect(await lineFor(mara)).toBe('· Jeruel, Judges 7 · the Ferry, line 3');
     const both = await links(mara, 'chronicle');
-    expect(both.map((l) => l.types)).toEqual(['read bridge the tolls 2 --phone', 'read ferry 3 --phone']);
+    expect(both.map((l) => l.types)).toEqual(['read jeruel the judges 7 --phone', 'read ferry 3 --phone']);
     expect(await say(mara, both[1]!.types)).toMatch(/^The Sayings of the Ferry · page 1 of 1 .*3 A man who says Thursday/);
   }, 180_000);
 

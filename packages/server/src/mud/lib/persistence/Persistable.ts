@@ -264,7 +264,7 @@ export interface Persistable {
 // mixin-order: outside SingletonMixin -- getDurableHandle: this layer wraps the inner one's
 // mixin-order: outside SlottedMixin -- cleanupOnDestruct: the framework walks this layer first
 // mixin-order: outside ImprovableMixin -- _reverting: this layer's answer stands over the inner one's
-// mixin-order: outside WorkingMixin -- onCreate: this layer wraps the inner one's
+// mixin-order: outside WorkingMixin, FixtureMixin -- onCreate: this layer wraps the inner one's
 export function PersistableMixin<
   TBase extends MixinConstructor<Stuff & Partial<Staged>>,
 >(Base: TBase) {

@@ -39,10 +39,4 @@ export default class Bookshelf extends BookshelfBase {
     if (MixinApi.isChattel(thing) && thing.stampedOwner()?.kind === 'player') return { ok: true };
     return { ok: false, reason: 'belongs-on-shelf' };
   }
-
-  /** Seat into the declared `seatIn` once registered; a no-op when unset. */
-  async onCreate(): Promise<void> {
-    await super.onCreate();
-    await this.seatSelf();
-  }
 }

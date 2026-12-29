@@ -1,0 +1,11 @@
+# The Constitution on the lounge's shelf.
+extends: /platform/thing/book
+data:
+  shortDescription: copy of the Constitution
+  primaryKeyword: constitution
+  keywords: [constitution, compact]
+  longDescription: >-
+    A slim book in blue boards. THE CONSTITUTION OF THE COMPACT is printed on the
+    front, and nothing at all is printed on the back.
+  mass: 0.3
+  text: /world/lounge/texts/constitution

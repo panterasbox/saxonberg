@@ -12,6 +12,8 @@ packs wave 4b). Root `/world/lounge`; the `lounge` group holds title over
 | `content/world/lounge/idea/` | `warren`, `business` |
 | `content/world/lounge/agent/` | the cast: `ambrose`, `bev`, `dave`, `jory`, `tolla`, `wren` |
 | `content/stuff/idea/lounge.yaml` | the library root |
+| `content/world/lounge/thing/bookshelf/main-room.yaml` | the one bookshelf: it stands in the main room and follows it, keeps where its books lie open, and is stocked with `thing/book/constitution`. A book another pack puts on it names it (`seatIn:`), so the lounge needs none of them |
+| `content/texts/constitution.yaml` | the Constitution as a book to read: it presents the law, and copies none of it |
 | `content/msh/` | `martini`, `daiquiri`, `last-call` — the `msh` document kind, run with `run /world/lounge/msh/<name>` |
 | `content/settings/lounge.yaml` | `defaultStartLocation: /world/lounge/idea/warren` |
 

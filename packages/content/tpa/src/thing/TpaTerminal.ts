@@ -33,7 +33,6 @@ import { FastTravelMixin } from "../lib/FastTravel";
 import { DialogueEffectRegistry, type DialogueEffectHandler } from "@saxonberg/server/mud/lib/npc/DialogueEffects";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
 import { Refusal } from "@saxonberg/server/mud/lib/errors";
-import TpaBooth from "./TpaBooth";
 import TeleportAuthority from "../idea/TeleportAuthority";
 import { TpaPaths } from "../lib/paths";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
@@ -209,11 +208,8 @@ export default class TpaTerminal extends TpaTerminalBase {
     // cache-registration, so reentrant route lookups (and the warren's
     // re-seat) hit the in-flight instance.
     await this.seatSelf();
-    // ⭐ A console in a booth stands its booth up where the booth sits
-    // (eternal-city D4): a remote route load arrives here first, and the
-    // booth has no birth hook of its own to seat itself with.
-    const at = this.getContainer();
-    if (at instanceof TpaBooth && at.getContainer() === null) await at.seatSelf();
+    // (A console in a booth stands its booth up, which seats itself on the
+    // corner — eternal-city D4: a remote route load arrives here first.)
     await this.armSupply();
     await this.armNetwork();
     this.armTimetable();

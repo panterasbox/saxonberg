@@ -529,13 +529,16 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect(sasha.getContainer()).toBe(yard);
   });
 
-  it("a console stood up inside its booth seats the booth where it sits", async () => {
+  it("a booth seats itself where it sits, and the console inside it arrives there", async () => {
     const street = makeStuffAtPath(() => new Location(), STREET);
-    const booth = await StuffApi.create(() => new TpaBooth());
-    booth.setSeatIn(STREET);
     // The landing resolves a row path to its live place; the street is live.
     vi.spyOn(ContainmentApi, "resolveLanding").mockImplementation((async (ref: string) =>
       ({ container: ref === STREET ? street : null, warren: null })) as never);
+    const booth = await StuffApi.create(() => {
+      const made = new TpaBooth();
+      made.setSeatIn(STREET);
+      return made;
+    });
     const console = makeStuffAtPath(() => new TpaTerminal(), "/world/test/booth/corner-console");
     ContainmentApi.move(console as never, booth as never);
     await console.onCreate();

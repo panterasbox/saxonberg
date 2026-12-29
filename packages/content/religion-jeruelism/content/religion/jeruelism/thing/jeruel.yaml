@@ -1,0 +1,15 @@
+# The Book of Jeruel on the lounge's shelf. It names the shelf, and not the other
+# way about: the lounge has never heard of the faith, and stands without it.
+extends: /platform/thing/book
+class: /platform/thing/SingletonBook
+data:
+  seatIn: /world/lounge/thing/bookshelf/main-room
+  shortDescription: copy of the Book of Jeruel
+  primaryKeyword: jeruel
+  keywords: [jeruel, scripture, "book of jeruel"]
+  longDescription: >-
+    A thick book in brown hide, heavier than it looks. JERUEL is stamped on the
+    spine, and the edges of the pages have gone gray in the places where people
+    open it.
+  mass: 2.4
+  text: /religion/jeruelism/texts/jeruel

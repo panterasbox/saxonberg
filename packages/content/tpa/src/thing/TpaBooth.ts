@@ -36,9 +36,8 @@
  * show-out they end in, the ask, the chime, an arrival's priority and the
  * way out's words while an arrival is inside. ⚠ A dropped connection is
  * nothing special here: the body stays where it stands, and if it came
- * by the gate the booth's own clocks still see it out (sanitation D140). Placed by `seatIn` — stood up where it sits by the
- * console it encloses (no `onCreate` of its own; `TpaTerminal.onCreate`
- * seats it) or by its place's `props:`. Its folding door is a seal, not a
+ * by the gate the booth's own clocks still see it out (sanitation D140). It seats itself (`seatIn`),
+ * stood up by the console it encloses or by its place's `props:`. Its folding door is a seal, not a
  * lock: it does not lock (sanitation surface decision 16).
  */
 

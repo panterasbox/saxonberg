@@ -840,11 +840,57 @@ are pinned in the test so the slate's later compaction cannot loosen it (B5). **
 book's descriptions and page counts. *Acceptance:* `lint:texts`, `lint:tropes` rule 6, `lint:untitled`; every
 page number agrees with the contents. *Commit:* one per book.
 
+> ✅ **W8 done (2026-12-29), both halves.** `religion-jeruelism`, content alone: the head, 26 written chapters as part documents, 55 descriptions
+> covering 97 chapters, Wandering 6 eaten, *The Names* last. 508 pages. The pack's test compares every chapter with the slate, verse by verse, zero
+> difference, and pins a digest of each (what a chapter is called included). It answers to `jeruel` and `scripture`; `books find bees` finds it.
+> **Decided:**
+> - *A chapter names one situation, the wiki pages' one.* The slate's tropes line names two for some (*Keeping the Peace* → *Because She Said So*).
+> - ⭐ *`The Names` is **described**, one page, in place of its text.* Listed *missing* it would say that the open book is lost, and there is one missing
+>   part. It is last in the contents, after the Psalms, as the requirements say; ⚑ the drafted wiki page puts it before them.
+> - *Italics are the slate's.* A verse is plain words; a psalm's ` / ` and the five laws' lines are line breaks, which every page now keeps.
+> - ⭐ *A numbered part's own title is shown where it begins* (`TextPage.called`): a psalm's superscription, and *The Legislature* over article III, which
+>   the page never said. No new field for an author: it is the part's `title`.
+> - *The organization* is `/compact/executive/organization/jeruelism`, "the Jeruelites", with one seat, `scribe`, label *keeping the Book of Jeruel*
+>   (⚑ provisional words, perceived by `house appoint`: **for the owner**). It is the platform's, as the tropes' is.
+> **For W7:** `main:the-names` has no page; the book's page lists it before the Psalms. **For W11:** content-packs.md's table and `CLAUDE.md`'s axes owe `/religion`.
+
 **W9 — the shelf** (launch content; after W2, W8a). The lounge pack: `thing/bookshelf.yaml`, the Constitution's head
 (`texts/constitution`, `presents`) and paper copy; the religion pack: the Book of Jeruel's copy on the shelf. One
 line in no room description: the shelf's own presence line is the sentence. *Acceptance:* steps 1–5, 9, 26;
 `LoungeWarren`'s host migration and food-and-drink's `reapMember` both leave the shelf and its books in the host
 (the books are the shelf's contents, and the shelf is fixed and registered). *Commit:* `content(lounge): the shelf`.
+
+> ✅ **W9 done (2026-12-29)**, before food-and-drink. In the lounge pack: the shelf (`thing/bookshelf/main-room`), the Constitution's head and its copy
+> (`thing/book/constitution`), in folders because `thing/` is full. In the religion pack: the Book of Jeruel's copy, which seats itself on that shelf.
+> ⛔ **For the owner: nobody can read paper in the lounge.** It is 40 lux by day and by night, and print wants 60. All of it is the bar's, through the open
+> doorway (635 lumens over 16 m²); the lounge has no light of its own. Nothing was changed. The smallest answers: (a) one lamp of 400 lumens by the
+> shelf, a row and a line (65 lux); (b) leave it, and the shelf is a thing to find while the phone is what is read; (c) let print be read by an ordinary
+> light, everywhere in the game (the `fine` band from *bright* to *lit*, 20 lux), which is the kernel's and changes every page there is. **The drive and
+> the walk stage the light**, and a step says so and goes when this is settled.
+> **Decided:**
+> - ⭐ *`SingletonBook`* (new, B1): the lounge may not name the faith's book, so the book names the shelf, as a terminal names its room (`seatIn`). A `Book`
+>   composed none of that; on every book it would be a field that means something to one row in twenty.
+> - ⭐ *A record asked for a thing there is only one of resolves it, never mints it* (`PersistableLogic.restoreItem`): the place stood the book up at the moment
+>   the shelf's record did, the second mint threw, and the shelf lost everything it held.
+> - ⭐ *What follows the main room leaves on its record when that room is destroyed* (`Warren.putAwayFixtures`), so the books are open where they lay. The
+>   weapons rack had the same hole: whatever changed in it since its last save was lost.
+> - *The sentence is the shelf's* (`Fixture.placeLine`), said by a warren's room of what stands in it. Nothing did that: the plan supposed a presence line, and
+>   the lounge's description is one row that every side room shares.
+> - *`It belongs to the lounge`* names the place by its own word; its sign says *The Pantera's Box Lounge*.
+> - *The seat is the lounge's row*, not its warren: the same place, and `lint:row-repeats` had three rows stating the other.
+> **What the merge with food-and-drink must check:** `reapMember` moves out of a dying side room only what is loose, and never touches the main room, so the
+> shelf is safe; `thing/` loses three files there. Its new description has *no furniture to speak of*, which the shelf now stands beside. Its kitchen has a lamp: read the lounge's lux again. `Container.ts` and the lounge's rows merge cleanly by
+> eye; nothing of it was merged.
+> - ⭐ *A fixture seats itself as it is created* (`FixtureMixin.onCreate`), so `Locker` and `Bookshelf` no longer say so, and a TPA booth no longer waits for its console.
+>   `lint:on-create` was over by one since W2's `Bookshelf` and by two with the book; it is at its ceiling again.
+> **Drives** (fresh worlds): `religion.dirty` whole, 44 passed and 1 later wave's, in 23½ minutes at load 15; the shelf's suite again on the last kernel, 11
+> of 11, restart included; `tropes-no-roster` with Jeruel read in a world that ships no situations. Steps 1 to 7, 9, 16 to 20 and 26 are typed at Jeruel.
+> The walk goes from the lounge's shelf to Kings 14 by clicks alone (3 of 3, against a built client). ⚠ Against `pnpm dev`'s client the first tooltip
+> anybody opens redraws the page in another font for a moment, and the tooltip then lies over the name it is for and takes the click; the walk opens
+> one elsewhere first. A built client does not do it.
+> **Judged by eye, and fixed:** a psalm's line that ran over looked like the next line, and is set in now; *Psalm 14*'s superscription split the forty
+> numbers of the contents in two, and stays in its tooltip; a heading broke before its dot; two blank lines stood over the shelf's sentence.
+> **For W7 and W11:** nobody has checked `house appoint … to scribe` by typing it; step 20 writes with the Prime Minister's own pen.
 
 **W10 — handing on the pen.** Blocked on G1. Ready when it is ruled: `ParcelApi.subdivide` is path-addressed and
 ships; a take-back does not exist in any form. Step 25 is recorded as *not driven, G1* until then.

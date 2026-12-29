@@ -92,12 +92,6 @@ export default class Locker extends LockerBase {
     return null;
   }
 
-  /** Seat into the declared `seatIn` once registered; a no-op when unset. */
-  async onCreate(): Promise<void> {
-    await super.onCreate();
-    await this.seatSelf();
-  }
-
   static commandContributions: CommandContributions = {
     self: [],
     peers: ['platform/cmd/retail/rack.yaml'],

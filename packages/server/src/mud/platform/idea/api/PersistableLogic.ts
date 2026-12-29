@@ -1093,8 +1093,21 @@ async function restoreItem(
   const path = entry.templatePath;
   // ⚠ `host` is null for a hung fixture (Adornable re-hangs it by slot).
   const where = host ? `an item in ${host.getIdentityPath() ?? host.stuffId}` : 'a hung fixture';
-  const clone = await setAsideIfStale(path, where, () =>
-    StuffApi.clone<Stuff>(path),
+  // ⭐ A thing there is only one of is resolved, never minted beside itself, as a
+  // keyed host is ({@link cloneHost}): a book that seats itself on a kept shelf
+  // is being stood up by its place at the moment the shelf's record asks for it,
+  // and a second mint threw and lost the shelf everything it held. One that
+  // stands somewhere else already lives there (`props:` has the same rule).
+  const [standing] = StuffApi.findByIdentityPath<Stuff>(path);
+  if (standing && MixinApi.isSingleton(standing) && MixinApi.isContainable(standing)) {
+    const at = standing.getContainer() as Stuff | null;
+    if (at !== null && at !== host) {
+      console.warn(`PersistableLogic: '${path}' stands in ${at.getIdentityPath() ?? at.stuffId} — not restored to ${where}`);
+      return null;
+    }
+  }
+  const clone = await setAsideIfStale(path, where, async () =>
+    (await isOneOfAKind(path)) ? StuffApi.singleton<Stuff>(path) : StuffApi.clone<Stuff>(path),
   );
   if (clone === null) return null;
   clearSeededContents(clone, entry.state);
@@ -1238,6 +1251,12 @@ async function setAsideIfStale<T>(path: string, what: string, mint: () => Promis
     );
     return null;
   }
+}
+
+/** Is there only ever one instance of the row at `path`? No row answers no: the clone says it is missing. */
+async function isOneOfAKind(path: string): Promise<boolean> {
+  const row = await Template.findByPath(path);
+  return row !== null && MixinApi.hasMixin((await StuffApi.loadClassByPath(row.class)) as AnyConstructor, Mixins.Singleton);
 }
 
 /**

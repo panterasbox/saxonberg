@@ -474,7 +474,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
     <>
       {heading !== "" || commands.contents !== null || commands.find !== null ? (
         <Head>
-          {heading !== "" ? <Part data-testid="book-heading">{heading}</Part> : null}
+          {heading !== "" ? <Part data-testid="book-heading">{heading.replace(/ · /g, "\u00a0· ")}</Part> : null}
           {commands.contents !== null ? (
             <Tip tip={controlDoc(listing ? "Back to the page" : "What is in it", contents ?? undefined)}>
               <Tool type="button" data-testid="book-contents" aria-pressed={listing} onClick={() => go(contents)} {...previewed(contents)}>
@@ -658,12 +658,12 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
               "numbers" in group ? (
                 <Numbers key={group.numbers[0]!.open}>
                   {group.numbers.map((e) => (
-                    <Tip key={e.open} tip={controlDoc(`${e.label}, ${whereabouts(e)}`, e.open)}>
+                    <Tip key={e.open} tip={controlDoc(said(e), e.open)}>
                       <NumberButton
                         type="button"
                         $dim={e.state !== "written"}
                         $here={e.here}
-                        aria-label={`${e.label}, ${whereabouts(e)}`}
+                        aria-label={said(e)}
                         {...(e.here ? { "data-here": "", "aria-current": "page" as const } : {})}
                         onClick={() => onOpen(e.open)}
                         {...previewed(e.open)}
@@ -725,18 +725,28 @@ function whereabouts(entry: TextContentsRow): string {
   return entry.page === null ? "missing" : `page ${entry.page.toLocaleString("en-US")}`;
 }
 
+/** What a bare number is, for whoever asks: its part, what it is called, and where. */
+function said(entry: TextContentsRow): string {
+  return [entry.label, entry.title?.replace(/\.$/, "") ?? null, whereabouts(entry)].filter((w) => w !== null).join(", ");
+}
+
 /**
  * The rows of a contents list, with the bare numbers of one book run together:
- * *chapter 1* to *chapter 22* of The Kings are a line of numbers under it. A
- * text with chapters alone keeps a row to each.
+ * *chapter 1* to *chapter 22* of The Kings are a line of numbers under it. ⭐ One
+ * that has a name among many that have none (a psalm with a superscription) keeps
+ * its place in the line; a book whose chapters are all named, and a text with
+ * chapters alone, keep a row to each.
  */
 function inGroups(entries: readonly TextContentsRow[]): Array<{ row: TextContentsRow } | { numbers: TextContentsRow[] }> {
   const out: Array<{ row: TextContentsRow } | { numbers: TextContentsRow[] }> = [];
-  for (const e of entries) {
-    const last = out.at(-1);
-    if (e.number === null || e.title !== null || e.depth < 2) out.push({ row: e });
-    else if (last !== undefined && "numbers" in last) last.numbers.push(e);
-    else out.push({ numbers: [e] });
+  const numbered = (e: TextContentsRow | undefined): e is TextContentsRow => e !== undefined && e.number !== null && e.depth >= 2;
+  for (let i = 0; i < entries.length; ) {
+    const run: TextContentsRow[] = [];
+    while (numbered(entries[i + run.length])) run.push(entries[i + run.length]!);
+    if (run.length === 0) out.push({ row: entries[i]! });
+    else if (run.every((e) => e.title !== null)) out.push(...run.map((row) => ({ row })));
+    else out.push({ numbers: run });
+    i += Math.max(1, run.length);
   }
   return out;
 }

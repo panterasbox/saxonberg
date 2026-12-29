@@ -65,7 +65,7 @@ afterEach(() => {
 describe("⭐ what each page shows", () => {
   it("written, numbered: where it is, each line by its number, the page and the age of the copy", () => {
     show(frame(LINES));
-    expect(screen.getByTestId("book-heading").textContent).toBe("The Kings · chapter 14");
+    expect(screen.getByTestId("book-heading").textContent).toBe("The Kings\u00a0· chapter 14");
     expect(Array.from(words().querySelectorAll("p"), (p) => p.textContent)).toEqual(["1 There was a catfolk named Naaman.", "3 It rained."]);
     expect(screen.getByTestId("book-folio").textContent).toBe("page 412 of 1,180");
     expect(screen.getByTestId("book-age").textContent).toBe("printed 3 Ingot");
@@ -174,6 +174,16 @@ describe("contents, and what a search found", () => {
     expect(buttons[3]!.getAttribute("aria-current")).toBe("page");
     fireEvent.click(buttons[3]!);
     expect(sent).toEqual(["read jeruel kings 14"]);
+  });
+
+  it("⭐ a psalm with a name keeps its place among those with none; a book of named chapters keeps a row each", () => {
+    const entries = [row({}), at(13), at(14, { title: "A song for the way up." }), at(15)];
+    const { change } = show(frame({ kind: "contents", entries }, listed, back));
+    const buttons = Array.from(words().querySelectorAll("button"));
+    expect(buttons.map((b) => b.textContent)).toEqual(["The Kings398", "13", "14", "15"]);
+    expect(buttons[2]!.getAttribute("aria-label")).toBe("The Kings, chapter 14, A song for the way up, page 411");
+    change(frame({ kind: "contents", entries: [row({}), at(1, { title: "The Ferry" }), at(2, { title: "The Bridge" })] }, listed, back));
+    expect(Array.from(words().querySelectorAll("button"), (b) => b.textContent)).toEqual(["The Kings398", "chapter 1 · The Ferry398", "chapter 2 · The Bridge399"]);
   });
 
   it("a number that goes away takes its tooltip with it", () => {

@@ -100,6 +100,9 @@ export abstract class Warren extends RelatingMixin(Idea) {
    */
   private _fixturePaths: Set<string> = new Set();
 
+  /** The records of what this warren has taken out of the world: written before a fixture is asked back. */
+  private _leaving: Promise<unknown> = Promise.resolve();
+
   /** Coalescing flag for `notifyPopulationChange` → `reconcile`. */
   private _reconcilePending = false;
 
@@ -200,11 +203,23 @@ export abstract class Warren extends RelatingMixin(Idea) {
       (m as unknown as WarrenMember).setWarren(null);
     }
     if (had && this._hostMember === m) {
+      this.putAwayFixtures(m);
       // Host lost. Re-designation + exit re-wiring happens in getHost()
       // (the kernel), which migrates to a survivor on next access.
       this._hostMember = null;
     }
     return had;
+  }
+
+  /**
+   * ⭐ What follows the host goes with the host's room, and what of it is KEPT
+   * goes on its record: a shelf comes back in the next one with its books open
+   * where they lay. Run while the room still holds them.
+   */
+  private putAwayFixtures(room: MemberStuff): void {
+    for (const f of room.getContents()) {
+      if (this._fixturePaths.has(f.getTemplatePath() ?? '') && MixinApi.isPersistable(f)) this.takeDown(f);
+    }
   }
 
   /** Membership predicate. */
@@ -363,6 +378,7 @@ export abstract class Warren extends RelatingMixin(Idea) {
   private async reseatFixtures(): Promise<void> {
     const host = this._hostMember;
     if (!host) return;
+    await this._leaving;
     for (const path of [...this._fixturePaths]) {
       try {
         const fixture = await StuffApi.singleton<Stuff & Containable>(path);
@@ -585,23 +601,24 @@ export abstract class Warren extends RelatingMixin(Idea) {
   }
 
   /**
-   * ⭐ One member out of the world (money-sweep W7): a KEPT member — it
-   * persists, under a key — leaves on its record (`PersistableApi.retire`,
+   * ⭐ One member, or one kept fixture, out of the world (money-sweep W7): a
+   * KEPT one — it persists, under a key — leaves on its record (`PersistableApi.retire`,
    * snapshot and destruct before it returns: a teardown is synchronous);
    * any other is destructed. A kept room destructed bare left whatever
    * changed since its last capture behind, and said so.
    */
-  private takeDown(m: MemberStuff): void {
+  private takeDown(m: Stuff): void {
     if (MixinApi.isPersistable(m) && m.shouldPersist() && m.getPersistenceKey() !== null) {
-      void PersistableApi.retire(m as unknown as Stuff, { now: true }).catch((err: unknown) => {
-        console.error(`Warren.teardown: the record of ${m.stuffId} was not written`, err);
+      const written = PersistableApi.retire(m, { now: true }).catch((err: unknown) => {
+        console.error(`Warren.takeDown: the record of ${m.stuffId} was not written`, err);
         // A record refused before the destruct leaves the member standing in a
         // graph that is gone: it goes too, on its last good record.
-        if (!m.isDestroyed()) StuffApi.destruct(m as unknown as Stuff);
+        if (!m.isDestroyed()) StuffApi.destruct(m);
       });
+      this._leaving = Promise.all([this._leaving, written]);
       return;
     }
-    StuffApi.destruct(m as unknown as Stuff);
+    StuffApi.destruct(m);
   }
 
   /**

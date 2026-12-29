@@ -100,7 +100,7 @@ describe('⭐ a restore that meets a missing row', () => {
       if (path === '/t/moved') throw new Error('a real defect');
       return makeStuffAtPath(() => new Cup(), path);
     }) as unknown as typeof StuffApi.clone);
-    vi.spyOn(Template, 'findByPath').mockResolvedValue({ path: '/t/moved' } as unknown as Template);
+    vi.spyOn(Template, 'findByPath').mockResolvedValue({ path: '/t/moved', class: '/platform/thing/Thing' } as unknown as Template);
 
     const again = makeStuffAtPath(() => new Room(), '/w/room');
     await expect(PersistableApi.materialize(again)).rejects.toThrow('a real defect');
