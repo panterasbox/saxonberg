@@ -33,6 +33,8 @@ export class NewsKind {
   private readonly scope: NewsScope;
   private readonly level: NewsLevel;
   private readonly atArrival: NewsAtArrival;
+  /** One of it and several, for a kind the screen counts (`mention`, `mentions`). */
+  private readonly counts: readonly string[];
   private readonly order: number;
   private readonly words: readonly string[];
   private readonly producers: readonly string[];
@@ -59,6 +61,10 @@ export class NewsKind {
     this.scope = oneOf('scope', SCOPES);
     this.level = oneOf('default', LEVELS);
     this.atArrival = oneOf('atArrival', AT_ARRIVAL);
+    this.counts = strings('counted');
+    if (this.atArrival === 'count' ? this.counts.length !== 2 : this.counts.length !== 0) {
+      throw new Error(`news '${path}': counted lists the words for one and for several, on a kind the sign-in screen counts`);
+    }
     const order = data.order ?? Number.MAX_SAFE_INTEGER;
     if (typeof order !== 'number') throw new Error(`news '${path}': order is a number`);
     this.order = order;
@@ -94,6 +100,11 @@ export class NewsKind {
 
   getAtArrival(): NewsAtArrival {
     return this.atArrival;
+  }
+
+  /** `n` of them in the sign-in screen's words (`2 mentions`), or nothing for none. */
+  counted(n: number): string {
+    return n === 0 ? '' : `${n} ${this.counts[n === 1 ? 0 : 1] ?? this.name}`;
   }
 
   /** May an entry of this kind be worded by the reason row `code`? */

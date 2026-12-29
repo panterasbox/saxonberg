@@ -11,7 +11,6 @@
  */
 
 import { AppApi } from '../../api/app';
-import { SecurityApi } from '../../api/security';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
@@ -34,10 +33,6 @@ import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
-import { EmploymentApi } from "../../api/employment";
-import { CourtApi } from "../../api/court";
-import { FloorApi } from '../../api/floor';
-import { ContractApi } from '../../api/contract';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1191,87 +1186,17 @@ export default abstract class Avatar extends AvatarBase {
     if (arrival) await this.sayArrival(arrival);
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
-    // ⭐ Logged in during a reboot's countdown: told at once when the world
-    // reboots (the shutdown procedure, point 3) — on THIS
-    // connection, whose arrival it is; the others already heard the marks.
-    const reboot = AppApi.scheduledReboot();
-    if (reboot !== null && reboot.counting && reboot.zero === null) {
-      const { CommandApi } = await import('../../api/command');
-      const told = await CommandApi.wordReason('reboot-in', { left: reboot.left, why: reboot.reason });
-      if (told !== null) {
-        interactive.sendMessage({
-          id: SecurityApi.uuid(),
-          topic: told.topic,
-          body: told.line.toString(),
-          meta: { timestamp: Date.now() },
-        });
-      }
-    }
-    // ⭐ The notice at the door (moderation-slate § 12): every act in force
-    // on the account says what, which rule, which seat, until when, and how
-    // to contest it in the court — at once, and again at the next login.
-    for (const notice of await this.owedNotices()) {
-      MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
-    }
-    // ⭐ Hiring's notices, beside moderation's (hiring D5): a decided job of
-    // yours not yet told, and how many applications wait on jobs you
-    // appoint for — once each, then marked on the record.
-    // A guest has no record; records that cannot be read are logged and
-    // the notices wait for the next sign-in (they are marked only once told).
-    const hiring = this.isGuest
-      ? []
-      : await EmploymentApi.owedHiringNotices(this.getIdentityPath() ?? '').catch((err: unknown) => {
-          console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
-          return [];
-        });
-    for (const notice of hiring) {
-      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-    }
-    // ⭐ The court's notices (court D7), hiring's told-once shape: a case
-    // filed against this account and its outcome; the plea, contest,
-    // verdict or lapse of a case this character filed; each contested case
-    // awaiting the court, for the jury pool. Read here, marked told.
-    const court = await CourtApi.owedNotices(this.moderationSubject().key, this.getPlayerId()).catch((err: unknown) => {
-      console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
-      return [];
-    });
-    for (const notice of court) {
-      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-    }
-    // ⭐ A bill author's notices (floor D33, G12), the court's told-once
-    // shape: seconded, carried, law, vetoed or lapsed while they were away.
-    const identity = this.getIdentityPath();
-    const floor =
-      this.isGuest || identity === null
-        ? []
-        : await FloorApi.owedNotices(identity).catch((err: unknown) => {
-            console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
-            return [];
-          });
-    for (const notice of floor) {
-      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-    }
-    // ⭐ A claim that lapsed while you were away (standing D23, R-G2), the
-    // court's told-once shape: the escrow went back, no harm done.
-    const lapses =
-      this.isGuest || identity === null
-        ? []
-        : await ContractApi.owedNotices(identity).catch((err: unknown) => {
-            console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
-            return [];
-          });
-    for (const notice of lapses) {
-      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-    }
-    // Whatever waited while you were gone (aether-devices D8).
-    await this.flushHeld();
-    this.notifyAppsReached();
+    // ⭐ What this person is told as they come in, on THIS connection (the
+    // inbox build, D10): what is in force, what waits on them, the news.
+    this.arrivalToldAtMs = await this.tellArrival(interactive, this.arrivalToldAtMs);
   }
 
   /** What tunes this person may have changed: their messages move, and an app that owes them something tries again. */
   public override noticeTuning(): void {
     super.noticeTuning();
-    this.notifyAppsReached();
+    void this.notifyAppsReached().catch((err: unknown) =>
+      console.warn(`Avatar.noticeTuning: an app's failure was not kept (${this.getPlayerId()})`, err),
+    );
   }
 
   /**
@@ -1671,39 +1596,14 @@ export default abstract class Avatar extends AvatarBase {
         userId: interactive.getUserId() ?? "",
       },
     );
-    // ⭐ The estate touch on a RETURN (economic bootstrap D16/D17): unclaimed
-    // property reclaimed, or seats held past the short clock vacated.
-    // Fire-and-forget — a login never waits on the ledger. A reconnect to
-    // a body that lingered counts too: the clock ran while nobody was on
-    // the socket, and the touch is idempotent.
-    if (!this.isGuest) {
-      const key = this.getIdentityPath();
-      if (key) {
-        void PlayerApi.touchEstate(key, { returning: true }).catch((err) =>
-          console.warn(`Avatar.enter: the estate touch failed for ${key}: ${String(err)}`),
-        );
-      }
-    }
     // ⭐ Coming online is JOINING every channel you are tuned into (the
     // owner's 2026-12-16 ruling): the both-way channel introductions, once
-    // per login — a reconnect was already here. Fire-and-forget like the
-    // estate touch: a login never waits on who knows whom.
+    // per login — a reconnect was already here. Fire-and-forget: a login
+    // never waits on who knows whom.
     if (!reconnect) {
       void this.introduceOnChannels().catch((err) =>
         console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
       );
-    }
-    // ⭐ The login digest (forums D10): one line, what waits in the inbox —
-    // silent when nothing is unread. Once per login, beside the estate's
-    // *While you were away* lines; a login never waits on it.
-    if (!reconnect && !this.isGuest) {
-      void this.inboxDigest()
-        .then((line) => {
-          if (line !== null && !this.isDestroyed()) {
-            MessageApi.scene(this).topic('session.inbox').toSelf(line).send();
-          }
-        })
-        .catch((err) => console.warn(`Avatar.enter: the inbox digest failed for ${this.getPlayerId()}: ${String(err)}`));
     }
   }
 
@@ -1733,6 +1633,14 @@ export default abstract class Avatar extends AvatarBase {
    * `#`-private slots).
    */
   private sessionActive: boolean = false;
+
+  /**
+   * When this person was last told what waited for them (real ms), or `null`
+   * before the first time: another window, or a connection coming back, is
+   * told what is new since. Runtime, as `sessionActive` is: after a sign-out
+   * everything unread is told.
+   */
+  private arrivalToldAtMs: number | null = null;
 
   /** How long a signed-out body something is holding waits before it asks again. */
   static SIGN_OUT_RECHECK_MS = 5_000;

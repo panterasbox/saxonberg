@@ -147,6 +147,7 @@ const FromFilers = SecurityPolicies.AnyOf(
  * account it holds at the door (an account ban), with no character.
  */
 const FromTheOwedThemselves = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
   SecurityPolicies.FromMixin(Mixins.Citizen, {
     where: (caller, _target, _method, args) => {
       const body = caller as Stuff;

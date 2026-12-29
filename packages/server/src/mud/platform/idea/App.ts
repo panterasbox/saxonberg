@@ -112,6 +112,9 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   /** Reachable when last asked, so `reached` is sent once each time and not at every act. Runtime. */
   private _wasReachable = false;
 
+  /** What it is telling its person now. Runtime. */
+  private _telling: Promise<unknown> = Promise.resolve();
+
   /** Whoever's line it goes on has chosen nothing about it yet, whatever its row wrote as if they had. */
   override setHost(host: (Stuff & AetherHost) | null): void {
     if (host !== null) {
@@ -162,7 +165,9 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   async notify(key: string, facts: Readonly<Record<string, NoticeFact>> = {}): Promise<void> {
     const person = this.getHost();
     if (person === null || !MixinApi.isHasLine(person)) return;
-    await person.takeNotification(this, key, facts);
+    const told = person.takeNotification(this, key, facts);
+    this._telling = Promise.allSettled([this._telling, told]);
+    await told;
   }
 
   /** Send every notification the row ties to `moment`; one that cannot be sent is said where its author looks. */
@@ -184,11 +189,12 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     this.sendAt({ at: 'restored' });
   }
 
-  override onReached(): void {
+  override async onReached(): Promise<void> {
     const person = this.getHost();
     const reachable = person !== null && MixinApi.isHasLine(person) && person.lineReach(null).ok();
     if (reachable && !this._wasReachable) this.sendAt({ at: 'reached' });
     this._wasReachable = reachable;
+    await this._telling;
   }
 
   override onPersonActed(verb: string): void {

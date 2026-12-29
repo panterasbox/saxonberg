@@ -9,7 +9,8 @@
 # character the person plays, and read once for all of them). `default` is
 # how it reaches somebody playing until they choose: `toast` (a line and a
 # pop-up), `line`, or `quiet` (it only waits). `atArrival` says how the
-# sign-in screen gives it: each entry's own `line`, or a `count`.
+# sign-in screen gives it: each entry's own `line`, or a `count`, in the
+# words `counted` lists for one of them and for several.
 #
 # ⭐ `words` are the reason rows an entry of this kind may be worded by, and
 # `producers` the code that may file one: a module (`…/CourtLogic#CourtLogic`),
@@ -27,5 +28,6 @@ fields:
   scope: { type: string, required: true }
   default: { type: string, required: true }
   atArrival: { type: string, required: true }
+  counted: { type: list }
   words: { type: list }
   producers: { type: list }

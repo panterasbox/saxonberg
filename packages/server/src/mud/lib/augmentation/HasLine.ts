@@ -92,16 +92,6 @@ const ThatAppItself = SecurityPolicies.FromMixin('AetherHostedMixin', {
     (person as AetherHost).hostsApp(app as Stuff) && (args[0] as Stuff | undefined)?.stuffId === (app as Stuff).stuffId,
 });
 
-/** Whose list it is: the person's own act, or the engine's for them. Nobody reads another's. */
-const TheirOwnAct = SecurityPolicies.AnyOf(
-  SecurityPolicies.SelfOnly,
-  SecurityPolicies.NobodyActing,
-  SecurityPolicies.Custom(
-    (_caller, target) => (ExecutionContextApi.getActor() as Stuff | null)?.stuffId === (target as Stuff).stuffId,
-    'TheirOwnAct',
-  ),
-);
-
 /** The line's own upkeep, asked by itself or by the logic that keeps its list. */
 const LineUpkeep = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfOnly,
@@ -252,8 +242,8 @@ export interface HasLine extends AetherHost, CredentialWallet {
   notifications(app?: (Stuff & AetherHosted) | null): Promise<NotificationsRead>;
   /** Mark read the entry that listing numbers `which` (from 1), or `all` the unread ones. */
   readNotifications(which: string, app?: (Stuff & AetherHosted) | null): Promise<NotificationsMarked>;
-  /** Something was filed at `atMs` that could not be shown: said when the line can show again. */
-  noteWaiting(atMs: number): void;
+  /** Something was filed at `atMs` that could not be shown: said when the line can show again. `null`: they have been told the count. */
+  noteWaiting(atMs: number | null): void;
   /** Is something waiting that could be shown now? */
   hasWaitingToSay(): boolean;
   /** Say how many notifications waited, once, now that the line can show them. */
@@ -514,7 +504,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       });
     }
 
-    @CallSecurity(TheirOwnAct)
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async notifications(app: (Stuff & AetherHosted) | null = null): Promise<NotificationsRead> {
       const refusal = this.listRefusal(app);
       if (refusal !== null) return refusal;
@@ -522,7 +512,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       return { ok: true, entries: who === null ? [] : await SocialApi.phoneList(who, app?.getTemplatePath() ?? null) };
     }
 
-    @CallSecurity(TheirOwnAct)
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async readNotifications(which: string, app: (Stuff & AetherHosted) | null = null): Promise<NotificationsMarked> {
       const refusal = this.listRefusal(app);
       if (refusal !== null) return refusal;
@@ -533,8 +523,8 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     }
 
     @CallSecurity(LineUpkeep)
-    noteWaiting(atMs: number): void {
-      this._waitingSinceMs ??= atMs;
+    noteWaiting(atMs: number | null): void {
+      this._waitingSinceMs = atMs === null ? null : (this._waitingSinceMs ?? atMs);
     }
 
     hasWaitingToSay(): boolean {

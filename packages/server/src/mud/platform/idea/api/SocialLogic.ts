@@ -10,6 +10,11 @@ import type { Stuff } from "../../../lib/stuff/Stuff";
 import { MixinApi } from "../../../api/mixin";
 import { GroupApi } from "../../../api/group";
 import { PlayerApi } from "../../../api/player";
+import { CourtApi } from "../../../api/court";
+import { EmploymentApi } from "../../../api/employment";
+import { FloorApi } from "../../../api/floor";
+import { ContractApi } from "../../../api/contract";
+import { SecurityApi } from "../../../api/security";
 import { SandboxApi } from "../../../api/sandbox";
 import { ShellApi } from "../../../api/shell";
 import { GrammarApi } from "../../../api/grammar";
@@ -44,6 +49,7 @@ import { TemplatePaths } from "../../../lib/paths";
 import type { AetherHosted } from "../../../lib/augmentation/AetherHosted";
 import type { HasLine } from "../../../lib/augmentation/HasLine";
 import App from "../App";
+import type Interactive from "../Interactive";
 import { User } from "../../../lib/identity/User";
 import { AVATAR_IDENTITY_PREFIX } from "../../../lib/character/Estate";
 import type { StoredDocument } from "../../../lib/document/StoredDocument";
@@ -940,10 +946,9 @@ const NOTICE_KIND = "notice";
 const NEWS_KIND = "news";
 /** The two lists, each its own folder in a home (`/home/<key>/inbox/<n>`, `…/phone/<n>`; D1). */
 const LISTS: readonly NoticeList[] = ["inbox", "phone"];
-/** The platform's kinds the counts and the digest name. */
+/** The kinds that name somebody: the counts say how many of the unread do. */
 const MENTIONS = "/platform/news/mentions";
 const REPLIES = "/platform/news/replies";
-const FOLLOWED = "/platform/news/followed";
 /** How many entries a list keeps (forums G10). */
 const LIST_KEEPS = 500;
 /** A read entry older than this drops (forums G10). */
@@ -953,6 +958,8 @@ const EXCERPT_CHARS = 40;
 
 /** One home's writes at a time: a coalesce and a prune read what the last wrote. */
 const inboxWrites = new SerialQueue();
+/** Who is coming in now (identity paths): what is filed for them waits, and is told with the rest. */
+const arriving = new Set<string>();
 
 /** The player id an avatar identity path names, or null. */
 function playerIdOfIdentity(identityPath: string): string | null {
@@ -1467,7 +1474,7 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
   const app = body === null ? null : (hostedApps(body).get(spec.app) ?? null);
   if (body !== null && app === null) return;
   const line = body !== null && MixinApi.isHasLine(body) ? body : null;
-  const canShow = line !== null && line.canBeShown();
+  const canShow = line !== null && !arriving.has(identity) && line.canBeShown();
   const level = app?.getNotifyLevel() ?? "quiet";
   const at = Date.now();
   const shown = spec.shown ?? (canShow && level !== "quiet");
@@ -1488,7 +1495,7 @@ async function notificationImpl(identity: string, spec: NotificationSpec): Promi
   if (line === null || app === null || loaded === null) return;
   if (shown && spec.shown !== true) await showNow(line, app, filed, level);
   // Somebody away is told the count as they sign in, not by the phone.
-  if (!canShow && !(MixinApi.isHasInteractive(line) && !line.isConnected())) line.noteWaiting(at);
+  if (!canShow && !arriving.has(identity) && !(MixinApi.isHasInteractive(line) && !line.isConnected())) line.noteWaiting(at);
   await pokeInboxes([loaded]);
 }
 
@@ -1719,19 +1726,192 @@ async function forwardToInboxImpl(person: Stuff, word: string, onOff: "on" | "of
   return { ok: true, reason: on ? "notify-forward-on" : "notify-forward-off", facts: { name: to.name } };
 }
 
-/** See {@link SocialLogic.inboxDigest}. */
-async function inboxDigestImpl(holder: Stuff): Promise<Mml | null> {
-  const unread = (await inboxEntries(holder)).filter((f) => f.notice.isUnread());
-  const count = (kind: string): number => unread.filter((f) => f.notice.getKind() === kind).length;
-  const mentions = count(MENTIONS);
-  const replies = count(REPLIES);
-  const threads = count(FOLLOWED);
-  const parts: string[] = [];
-  if (mentions > 0) parts.push(`${mentions} ${mentions === 1 ? "mention" : "mentions"}`);
-  if (replies > 0) parts.push(`${replies} ${replies === 1 ? "reply" : "replies"}`);
-  if (threads > 0) parts.push(`${threads} followed ${threads === 1 ? "thread" : "threads"} with new posts`);
-  if (parts.length === 0) return null;
-  return Mml.compose`While you were away: ${parts.join(", ")} — ${Mml.link("mudcmd:inbox", "inbox")}.`;
+/* ── what a person is told as they arrive (the inbox build, D10) ── */
+
+/** At most this many pieces of news are told in full; the rest are counted. */
+const NEWS_IN_FULL = 8;
+/** The phone's line names at most this many apps. */
+const APPS_NAMED = 3;
+/** The connections that have been told: one that crosses into a circle, or out of a death, has arrived already. */
+const toldConnections = new WeakSet<Interactive>();
+
+/** One part of the arrival: what cannot be read is kept as a diagnostic, and the rest is still told. */
+async function orElse<T>(what: string, who: string, work: () => Promise<T>, otherwise: T): Promise<T> {
+  try {
+    return await work();
+  } catch (err) {
+    void DiagnosticApi.record({
+      path: who,
+      message: `the sign-in screen could not read ${what}: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    }).catch((lost: unknown) => console.warn(`SocialLogic: ${what} of ${who} could not be read, and that was not kept`, err, lost));
+    return otherwise;
+  }
+}
+
+/** A row's line, or `null` with a diagnostic when no row words it. */
+async function wordedLine(reason: string, facts: Readonly<Record<string, unknown>>): Promise<{ line: Mml; topic: string } | null> {
+  const said = await CommandApi.wordReason(reason, facts);
+  if (said === null) sayDefect(reason, `no reason row '${reason}': its line was not shown`);
+  return said;
+}
+
+/** Say `line` to the connection that arrived, and to no other of theirs (P30). */
+function tellConnection(interactive: Interactive, person: Stuff, topic: string, line: Mml): void {
+  interactive.sendMessage({
+    id: SecurityApi.uuid(),
+    topic,
+    tags: [MessageApi.Tags.Privacy.Private],
+    body: line.toString(MixinApi.isSensor(person) ? person : undefined),
+    meta: { timestamp: Date.now() },
+  });
+}
+
+/** Has the connection gone since, or gone to another body? */
+function hasLeft(interactive: Interactive, person: Stuff): boolean {
+  return interactive.isDestroyed() || interactive.getHolder()?.stuffId !== person.stuffId;
+}
+
+/** Whoever is told, when they are somebody a list is kept for; a guest is nobody. */
+function keptIdentity(person: Stuff): string | null {
+  const identity = person.getIdentityPath();
+  return identity !== null && ParcelApi.homePathFor(identity) !== null ? identity : null;
+}
+
+/**
+ * ⭐ What is in force, above everything else, in its shipped words: the world
+ * about to reboot, and each act that holds on their account.
+ */
+async function tellInForce(person: Stuff, interactive: Interactive): Promise<void> {
+  const reboot = AppApi.scheduledReboot();
+  if (reboot !== null && reboot.counting && reboot.zero === null) {
+    const told = await wordedLine("reboot-in", { left: reboot.left, why: reboot.reason });
+    if (told !== null) tellConnection(interactive, person, told.topic, told.line);
+  }
+  if (!MixinApi.isCitizen(person)) return;
+  for (const notice of await person.owedNotices()) tellConnection(interactive, person, "shell.error", notice);
+}
+
+/** The entries as lines of the screen, a long one's later lines set in like its first. */
+function screenLines(lines: readonly Mml[]): Mml | undefined {
+  if (lines.length === 0) return undefined;
+  return Mml.fromMarkup(lines.map((l) => `  ${l.toString().replace(/\n/g, "\n  ")}`).join("\n"));
+}
+
+/**
+ * ⭐ The news since they were last told: each kind that is told in full, newest
+ * first and at most eight; then the count of the rest, the count of each kind
+ * that is counted, and what the phone's list gained. The entries told in full
+ * come back, to be marked read. ⚠ What an app they forward has said is the
+ * phone's to count, not told here twice.
+ */
+async function newsSince(person: Stuff, identity: string, since: number | null): Promise<{ lines: Mml[]; full: Filed[] }> {
+  const home = ParcelApi.homePathFor(identity);
+  if (home === null) return { lines: [], full: [] };
+  const isNew = (f: Filed): boolean => f.notice.isUnread() && (since === null || f.notice.getAt() >= since);
+  const kinds = new Map((await newsKinds()).map((k) => [k.getPath(), k]));
+  const news = (await inboxEntries(person)).filter((f) => f.notice.getKind() !== null && isNew(f));
+  const phone = (await phoneEntries(home, null)).filter(isNew);
+
+  const counted = [...kinds.values()].filter((k) => k.getAtArrival() === "count");
+  const isCounted = (f: Filed): boolean => counted.some((k) => k.getPath() === f.notice.getKind());
+  const inFull = await worded(person, news.filter((f) => !isCounted(f)));
+  const full = inFull.slice(0, NEWS_IN_FULL);
+  const lines = [...(await owedLines(person, identity)), ...full.map((f) => f.notice.sentence())];
+  const say = async (reason: string, facts: Record<string, unknown>): Promise<void> => {
+    const said = await wordedLine(reason, facts);
+    if (said !== null) lines.push(said.line);
+  };
+
+  if (inFull.length > full.length) await say("arrival-more", { count: inFull.length - full.length });
+  const counts = counted
+    .map((k) => k.counted(news.filter((f) => f.notice.getKind() === k.getPath()).length))
+    .filter((c) => c !== "");
+  if (counts.length > 0) await say("arrival-counts", { counts: counts.join(", ") });
+
+  if (phone.length > 0 && MixinApi.isHasLine(person)) {
+    const per = new Map<string, number>();
+    for (const f of phone) per.set(f.notice.getApp() ?? "", (per.get(f.notice.getApp() ?? "") ?? 0) + 1);
+    const most = [...per].sort((a, b) => b[1] - a[1]);
+    await say("arrival-phone", {
+      count: phone.length,
+      apps: most.slice(0, APPS_NAMED).map(([app, n]) => `${person.nameOf(app)} ${n}`).join(", "),
+      others: Math.max(0, most.length - APPS_NAMED),
+      // An implant is known, not looked at: only what is read off a screen is a phone.
+      where: person.getCarriers().some((c) => c.getManifestsAs() !== "known") ? "phone" : "line",
+    });
+  }
+  return { lines, full };
+}
+
+/** What the four told-once doors owe them: read, and marked told there. Gone with the marks (W5). */
+async function owedLines(person: Stuff, identity: string): Promise<Mml[]> {
+  const account = accountOf(person);
+  const player = PlayerApi.isAvatarStuff(person) ? person.getPlayerId() : null;
+  const doors: [string, () => Promise<Mml[]>][] = [
+    ["the hiring notices", () => EmploymentApi.owedHiringNotices(identity)],
+    ["the court's notices", () => CourtApi.owedNotices(account === null ? null : `account:${account}`, player)],
+    ["the floor's notices", () => FloorApi.owedNotices(identity)],
+    ["the lapsed claims", () => ContractApi.owedNotices(identity)],
+  ];
+  const out: Mml[] = [];
+  for (const [what, read] of doors) out.push(...(await orElse(what, identity, read, [])));
+  return out;
+}
+
+/** See {@link SocialLogic.doorNotices}. */
+function doorNoticesImpl(userId: string): Promise<Mml[]> {
+  return orElse("the court's notices", `account ${userId}`, () => CourtApi.owedNotices(`account:${userId}`, null), []);
+}
+
+/** See {@link SocialLogic.arrival}. */
+async function arrivalImpl(person: Stuff, interactive: Interactive, since: number | null): Promise<number | null> {
+  if (interactive.getHolder()?.stuffId !== person.stuffId) {
+    throw new TypeError("SocialLogic.arrival: a person arrives by a connection of their own");
+  }
+  const identity = keptIdentity(person);
+  const arrives = !toldConnections.has(interactive);
+  // ⭐ An access token's connection is an agent's: nothing is told to it, so nothing it passed over counts as read.
+  const agent = interactive.getGrant() !== null;
+  const who = identity ?? person.stuffId;
+
+  let estate: { reason: string; facts: Record<string, string> } | undefined;
+  if (identity !== null) arriving.add(identity);
+  try {
+    // An estate that passed is given back, and said, when the person comes themself.
+    if (identity !== null && arrives && !(agent && PlayerApi.isAvatarStuff(person) && person.getEscheatedAt() > 0)) {
+      estate = (await orElse("the estate", who, () => PlayerApi.touchEstate(identity, { returning: true }), null))?.notice;
+    }
+    if (MixinApi.isAetherHost(person)) await person.notifyAppsReached();
+  } finally {
+    // From here on what is filed is told as it is filed: the lists are read after it.
+    if (identity !== null) arriving.delete(identity);
+  }
+  if (hasLeft(interactive, person)) return since;
+  if (!arrives) return since;
+  toldConnections.add(interactive);
+  await orElse("what is in force", who, () => tellInForce(person, interactive), undefined);
+  if (estate !== undefined) {
+    const passed = await wordedLine(estate.reason, estate.facts);
+    if (passed !== null) tellConnection(interactive, person, passed.topic, passed.line);
+  }
+  if (identity === null || agent) return since;
+
+  const at = Date.now();
+  const { lines, full } = await orElse("the news", who, () => newsSince(person, identity, since), { lines: [], full: [] });
+  if (hasLeft(interactive, person)) return since;
+  if (lines.length > 0) {
+    const screen = await wordedLine("arrival-screen", { news: screenLines(lines) });
+    if (screen === null) return since;
+    tellConnection(interactive, person, screen.topic, screen.line);
+  }
+  // They have the count now: the phone does not say it again.
+  if (MixinApi.isHasLine(person) && person.canBeShown()) person.noteWaiting(null);
+  if (full.length > 0) {
+    await markRead(full);
+    await pokeInboxes(PlayerApi.isAvatarStuff(person) && accountOf(person) !== null ? PlayerApi.avatarsOfUser(accountOf(person)!) : [person]);
+  }
+  return at;
 }
 
 /**
@@ -1963,13 +2143,16 @@ export class SocialLogic extends ApiLogic {
     return markInboxReadImpl(holder, which);
   }
 
-  /**
-   * The login digest (D10): one line counting the unread notices by kind,
-   * or null when nothing is unread.
-   */
+  /** The sign-in screen: see `SubjectSubscriber.tellArrival`, which asks it of the person themself. */
   @CallSecurity(InboxOwnerCallers)
-  public inboxDigest(holder: Stuff): Promise<Mml | null> {
-    return inboxDigestImpl(holder);
+  public arrival(person: Stuff, interactive: Interactive, since: number | null): Promise<number | null> {
+    return arrivalImpl(person, interactive, since);
+  }
+
+  /** See {@link SocialApi.doorNotices}. */
+  @CallSecurity(SocialApiCallers)
+  public doorNotices(userId: string): Promise<Mml[]> {
+    return doorNoticesImpl(userId);
   }
 
   /** What the inbox subscription shows for the person (`InboxSource`). */

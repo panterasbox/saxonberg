@@ -46,13 +46,19 @@ import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
 import { SocialLogic, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
 import type { Notice } from '../social/Notice';
+import type Interactive from '../../platform/idea/Interactive';
 import type { NewsLevel } from '../social/NewsKind';
-import type { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import type { DraftRecord, InboxState } from '@saxonberg/types';
 import type { MentionPick } from '../wiki/render';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/** Whose counts they are, and the subscription that shows them to that person's own client. */
+const InboxCountReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.TheirOwnAct,
+  SecurityPolicies.FromModule('/platform/idea/source/InboxSource'),
+);
 
 /** Resolve the HMR-able comms logic singletons (sync). */
 function subjectLogic(): SubjectLogic {
@@ -202,8 +208,17 @@ export interface SubjectSubscriber {
   inbox(): Promise<Notice[]>;
   /** Mark read the entry the listing numbers `which` (from 1), or `all` the unread ones; refused when it shows no such number. */
   readInbox(which: string): Promise<InboxReadAnswer>;
-  /** The login digest line, or null when nothing is unread (D10). */
-  inboxDigest(): Promise<Mml | null>;
+  /**
+   * ⭐ You have come in on `interactive`: be told what waited (the inbox build,
+   * D10), on that connection and no other. What is in force, then one screen
+   * of what waits on you and your news since `since` (`null`: all that is
+   * unread). First your apps and your estate settle, so what those file is
+   * counted. What is told in full is marked read; nothing to say prints
+   * nothing. A connection already told (you crossed into another body) and
+   * one an access token opened are told no screen. Answers what to pass as
+   * `since` the next time.
+   */
+  tellArrival(interactive: Interactive, since: number | null): Promise<number | null>;
   /** Your inbox's counts — what the inbox subscription shows. */
   inboxState(): Promise<InboxState>;
   // Drafts (forums W6, D12, P2-a) — what this person is writing, per place,
@@ -486,18 +501,22 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       return forumsLogic().matureArgument(this as unknown as Stuff, board);
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     public inbox(): Promise<Notice[]> {
       return socialLogic().inboxOf(this as unknown as Stuff);
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     public readInbox(which: string): Promise<InboxReadAnswer> {
       return socialLogic().markInboxRead(this as unknown as Stuff, which);
     }
 
-    public inboxDigest(): Promise<Mml | null> {
-      return socialLogic().inboxDigest(this as unknown as Stuff);
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    public tellArrival(interactive: Interactive, since: number | null): Promise<number | null> {
+      return socialLogic().arrival(this as unknown as Stuff, interactive, since);
     }
 
+    @CallSecurity(InboxCountReaders)
     public inboxState(): Promise<InboxState> {
       return socialLogic().inboxState(this as unknown as Stuff);
     }

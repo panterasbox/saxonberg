@@ -84,6 +84,8 @@ export interface EstateTouch {
   reclaimedMinor: number;
   /** The balance that passed on an escheat run by this touch (minor units). */
   escheatedMinor: number;
+  /** What a returning member is told of an estate that passed: a reason row and its facts. Whoever brought them in says it. */
+  notice?: { reason: string; facts: Record<string, string> };
 }
 
 /**
@@ -475,15 +477,15 @@ export class PlayerLogic extends ApiLogic {
       if (avatar.getEscheatedAt() > 0) {
         const paid = await ContractApi.reclaimUnclaimed(identityPath);
         avatar.setEscheatedAt(0);
-        MessageApi.scene(avatar)
-          .topic(ESTATE_TOPIC)
-          .toSelf(
-            paid > 0
-              ? Mml.compose`You were away long enough for your estate to pass to the Compact. The Treasury pays you ${Money.of(paid, BankingApi.compactCurrency()).render()} — held unclaimed, reclaimed on your return.`
-              : Mml.compose`You were away long enough for your estate to pass to the Compact; what it held has gone where you directed.`,
-          )
-          .send();
-        return { state: 'escheated', vacated: [], reclaimedMinor: paid, escheatedMinor: 0 };
+        const facts: Record<string, string> =
+          paid > 0 ? { paid: Money.of(paid, BankingApi.compactCurrency()).render() } : {};
+        return {
+          state: 'escheated',
+          vacated: [],
+          reclaimedMinor: paid,
+          escheatedMinor: 0,
+          notice: { reason: 'estate-passed', facts },
+        };
       }
       const clock = daysDial(AppSettingKeys.employmentAbsenceVacatesAfterDays, 14);
       if (away >= clock) {

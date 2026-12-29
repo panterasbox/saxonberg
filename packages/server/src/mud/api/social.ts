@@ -330,6 +330,12 @@ export class SocialApi {
     return logic().readPhone(identity, which, app);
   }
 
+  /** What an account held at the door is still told, which has no body to tell: its court's notices. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/Login'))
+  public static doorNotices(userId: string): Promise<Mml[]> {
+    return logic().doorNotices(userId);
+  }
+
   /** `app` was uninstalled from the line of the person at `identity`: what it told them goes with it. */
   @CallSecurity(TheirOwnLine)
   public static clearApp(identity: string, app: string): Promise<void> {

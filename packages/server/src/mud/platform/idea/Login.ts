@@ -32,6 +32,7 @@ import { AppSettingKeys } from "../../lib/config/AppSettings";
 import { ConnectionApi } from "../../api/connection";
 import { ConditionApi } from "../../api/condition";
 import { PlayerApi } from "../../api/player";
+import { SocialApi } from "../../api/social";
 import { SandboxApi } from "../../api/sandbox";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
@@ -59,7 +60,6 @@ import type Species from "../../lib/species/Species";
 import type { User } from "../../lib/identity/User";
 import { CultureApi } from '../../api/culture';
 import { ModerationApi } from '../../api/moderation';
-import { CourtApi } from '../../api/court';
 import { CommandApi } from '../../api/command';
 import { GrammarApi } from '../../api/grammar';
 import type { StoredRosterBody } from '../../api/player';
@@ -256,17 +256,10 @@ export default class Login extends LoginBase {
     const barred = await this.entryRefusal(null);
     if (barred) {
       MessageApi.scene(this).topic("session.notice").toSelf(await this.words(barred)).send();
-      // ⭐ The court's notices owed to the account (court D7), told once —
-      // here, because a barred account reaches no body that would tell
-      // them. A record that cannot be read is logged; the notices wait.
-      const owed = await CourtApi.owedNotices(
-        `account:${String(interactive.getUser()._id ?? "")}`,
-        null,
-      ).catch((err: unknown) => {
-        console.warn("Login.enter: could not read the court's notices", err);
-        return [];
-      });
-      for (const notice of owed) MessageApi.scene(this).topic("session.notice").toSelf(notice).send();
+      // ⭐ Here, because a held account reaches no body that would tell it.
+      for (const notice of await SocialApi.doorNotices(String(interactive.getUser()._id ?? ""))) {
+        MessageApi.scene(this).topic("session.notice").toSelf(notice).send();
+      }
       return;
     }
 

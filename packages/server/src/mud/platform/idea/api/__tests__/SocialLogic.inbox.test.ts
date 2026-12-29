@@ -14,8 +14,7 @@
  *     any of its characters, and read once for all;
  *   - `inbox read <#>` names the listing's number, newest first; `all`
  *     marks every unread one; a number it does not show is refused;
- *   - each list keeps its newest 500 and drops a read entry past 30 days;
- *   - the login digest counts the unread by kind, silent when none.
+ *   - each list keeps its newest 500 and drops a read entry past 30 days.
  *
  * The logic is driven unwrapped, with the shipped rows' own producers as the
  * caller; the gate itself is `api/__tests__/social.notice.test.ts`'s.
@@ -389,17 +388,10 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(await logic.inboxOf(holder(AVA))).toHaveLength(1);
   });
 
-  it('the digest counts the unread by kind, and is silent when none', async () => {
-    expect(await logic.inboxDigest(holder(AVA))).toBeNull();
-    await file(AVA, mention());
+  it('the counts are of the unread', async () => {
     await file(AVA, mention());
     await file(AVA, reply('Bo', 'floor'));
     await file(AVA, followed('a', 'A'));
-    await file(AVA, followed('b', 'B'));
-    const line = await logic.inboxDigest(holder(AVA));
-    expect(Mml.flatten(line!.toString())).toBe(
-      'While you were away: 2 mentions, 1 reply, 2 followed threads with new posts — inbox.',
-    );
-    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 5, mentions: 3, phone: 0, total: 5, alerts: 0 });
+    expect(await logic.inboxState(holder(AVA))).toEqual({ unread: 3, mentions: 2, phone: 0, total: 3, alerts: 0 });
   });
 });

@@ -459,7 +459,7 @@ export class EmploymentApi {
    * body whose identity it is (the `ModerationApi.activeSanctions` shape) —
    * `Avatar.enter`, for itself.
    */
-  @CallSecurity(FromTheBodyItself)
+  @CallSecurity(SecurityPolicies.AnyOf(FromTheBodyItself, SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic')))
   public static owedHiringNotices(identityPath: string): Promise<Mml[]> {
     return logic().owedHiringNotices(identityPath);
   }

@@ -4,5 +4,6 @@ order: 2
 scope: character
 default: toast
 atArrival: count
+counted: [reply, replies]
 words: [notify-replied]
 producers: [/platform/idea/api/ForumsLogic#ForumsLogic]

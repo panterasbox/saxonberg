@@ -1,0 +1,5 @@
+# Under the eight newest pieces of news told in full: how many more wait.
+topic: session.inbox
+facts:
+  count: number
+says: "{{ count }} more. (`inbox`)"

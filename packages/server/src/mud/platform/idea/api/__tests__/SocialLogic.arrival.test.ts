@@ -1,0 +1,333 @@
+/**
+ * The sign-in screen (the inbox build, D10) — one call says what waited, on
+ * the connection that arrived, over the kept transport's in-memory fake and
+ * the shipped news and reason rows, with a real line and real apps.
+ *
+ *   - nothing to say prints nothing;
+ *   - ⭐ one screen: the news in full, newest first and at most eight, then
+ *     the counts, then the phone; a line told in full is read, a count is not;
+ *   - ⭐ what an app files as its person comes in is counted, not printed;
+ *   - another window is told only what is new since;
+ *   - ⭐ a token's connection is told no screen and reads nothing; a
+ *     connection that crossed into another body is not told twice;
+ *   - ⭐ nobody else asks for it, and nobody else reads or marks the inbox.
+ */
+
+import '../../../../../test-bootstrap';
+import { readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import { parse as parseYaml } from 'yaml';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SocialApi } from '../../../../api/social';
+import { SocialLogic } from '../SocialLogic';
+import App from '../../App';
+import MessagesApp from '../../MessagesApp';
+import type Interactive from '../../Interactive';
+import { HasLineMixin } from '../../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../../lib/credential/CredentialWallet';
+import { ForkableMixin } from '../../../../lib/persistence/Forkable';
+import { SubjectSubscriberMixin } from '../../../../lib/forum/SubjectSubscriber';
+import { Template } from '../../../../lib/stuff/Template';
+import Good from '../../../../lib/stuff/Good';
+import type { StoredDocument } from '../../../../lib/document/StoredDocument';
+import { AccessApi } from '../../../../api/access';
+import { AppApi } from '../../../../api/app';
+import { CommandApi } from '../../../../api/command';
+import { ContractApi } from '../../../../api/contract';
+import { CourtApi } from '../../../../api/court';
+import { DiagnosticApi } from '../../../../api/diagnostics';
+import { DocumentApi } from '../../../../api/document';
+import { EmploymentApi } from '../../../../api/employment';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { FloorApi } from '../../../../api/floor';
+import { ModuleApi } from '../../../../api/module';
+import { Mml } from '../../../../api/mml';
+import { ParcelApi } from '../../../../api/parcel';
+import { PersistableApi } from '../../../../api/persistable';
+import { PlayerApi } from '../../../../api/player';
+import { SandboxApi } from '../../../../api/sandbox';
+import { StuffApi } from '../../../../api/stuff';
+import { SubscriptionApi } from '../../../../api/subscription';
+import { makeStuff, stampTemplatePathForTest } from '../../../../lib/security/__tests__/test-setup';
+import { installKeptFake } from '../../../../lib/document/__tests__/kept-fake';
+
+const AVA = '/platform/agent/Avatar/ava';
+const MESSAGES = '/platform/idea/app/messages';
+const HELLO = '/test/pack/idea/app/hello';
+const CONTENT = join(process.cwd(), '../content/platform/content');
+const yaml = (at: string): Record<string, unknown> => parseYaml(readFileSync(join(CONTENT, at), 'utf8')) as Record<string, unknown>;
+const under = (dir: string): Map<string, Record<string, unknown>> =>
+  new Map(
+    (readdirSync(join(CONTENT, dir), { recursive: true }) as string[])
+      .filter((f) => f.endsWith('.yaml'))
+      .map((f) => [f.slice(f.lastIndexOf('/') + 1, -5), yaml(`${dir}/${f}`)]),
+  );
+const NEWS = under('news');
+const REASONS = under('reasons');
+const APPS: Record<string, Record<string, unknown>> = {
+  [MESSAGES]: yaml('platform/idea/app/messages.yaml').data as Record<string, unknown>,
+  [HELLO]: { appName: 'Hello', notifications: { hi: { reason: '/test/pack/reasons/hi', when: 'reached' } } },
+};
+
+class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(ForkableMixin(Good))))) {
+  identity = '';
+  override tunedByNature(): boolean {
+    return true;
+  }
+  override getIdentityPath(): string {
+    return this.identity;
+  }
+}
+
+interface Window {
+  it: Interactive;
+  heard: string[];
+}
+
+let people: Record<string, Person>;
+
+async function person(id: string, apps: string[] = [MESSAGES]): Promise<Person> {
+  const p = makeStuff(() => new Person()) as unknown as Person;
+  p.identity = `/platform/agent/Avatar/${id}`;
+  people[id] = p;
+  await p.setInstalledApps(apps);
+  return p;
+}
+
+/** A connection `p` plays by; `token` for one an access token opened. */
+function connection(p: Person, token = false): Window {
+  const heard: string[] = [];
+  const it = {
+    isDestroyed: () => false,
+    getHolder: () => p,
+    getGrant: () => (token ? {} : null),
+    sendMessage: (f: { body: string; tags?: string[] }) => {
+      expect(f.tags).toContain('privacy:private');
+      heard.push(Mml.stripTags(f.body));
+    },
+  };
+  return { it: it as unknown as Interactive, heard };
+}
+
+const asSelf = <T>(who: object, act: () => Promise<T>): Promise<T> =>
+  ExecutionContextApi.run(null, who as never, 'act', undefined, async () => act()) as Promise<T>;
+const arrive = (p: Person, w: Window, since: number | null = null): Promise<number | null> =>
+  asSelf(p, () => p.tellArrival(w.it, since));
+
+class Forums {}
+class Floor {}
+class Employment {}
+const mention = (who = 'Bo'): Promise<void> =>
+  asSelf(new Forums(), () =>
+    SocialApi.notice(AVA, { kind: '/platform/news/mentions', reason: 'notify-mentioned', facts: { who, where: '#floor' } }),
+  );
+const law = (n: number): Promise<void> =>
+  asSelf(new Floor(), () => SocialApi.notice(AVA, { kind: '/platform/news/bills', reason: 'floor-notice-law', facts: { n } }));
+const hired = (): Promise<void> =>
+  asSelf(new Employment(), () =>
+    SocialApi.notification(AVA, { app: MESSAGES, key: 'message', facts: { text: "You've been appointed." }, who: "Dave's Bar" }),
+  );
+/** File `what` while nobody plays Ava, as her sign-in finds it. */
+async function away(...what: (() => Promise<void>)[]): Promise<void> {
+  const { ava } = people;
+  delete people.ava;
+  for (const file of what) {
+    clock += 1_000;
+    await file();
+  }
+  if (ava) people.ava = ava;
+  clock += 1_000;
+}
+
+let clock: number;
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+  ModuleApi._stampForTest(Forums, '/platform/idea/api/ForumsLogic#ForumsLogic');
+  ModuleApi._stampForTest(Floor, '/platform/idea/api/FloorLogic#FloorLogic');
+  ModuleApi._stampForTest(Employment, '/platform/idea/api/EmploymentLogic#EmploymentLogic');
+  ModuleApi._stampForTest(SocialLogic, '/platform/idea/api/SocialLogic#SocialLogic');
+  installKeptFake();
+  people = {};
+  clock = 1_000_000;
+  vi.spyOn(Date, 'now').mockImplementation(() => clock);
+  vi.spyOn(DocumentApi, 'shippedOfKind').mockImplementation(async (_kind, at) =>
+    [...NEWS]
+      .map(([name, data]) => ({ getPath: () => `/platform/news/${name}`, getData: () => data }) as unknown as StoredDocument)
+      .filter((d) => at === undefined || d.getPath() === at),
+  );
+  vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
+    const app = makeStuff(() => (path === MESSAGES ? new MessagesApp() : new App()));
+    stampTemplatePathForTest(app, path);
+    Object.assign(app, APPS[path]);
+    return app;
+  }) as never);
+  vi.spyOn(Template, 'findByPath').mockImplementation((async (p: string) => (APPS[p] ? { data: APPS[p] } : null)) as never);
+  const reasons = CommandApi.reasons();
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+    const row = code === '/test/pack/reasons/hi' ? { topic: 'session.notice', says: 'Good morning.' } : REASONS.get(code);
+    if (row === undefined) return null;
+    const reason = reasons.parse(row, `/platform/reasons/x/${code.slice(code.lastIndexOf('/') + 1)}`);
+    expect(reason.mismatch(facts)).toBeNull();
+    return { line: reason.say(facts), topic: reason.getTopic() };
+  });
+  vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+  vi.spyOn(PlayerApi, 'isAvatarIdentityPath').mockImplementation((p) => typeof p === 'string' && p.startsWith('/platform/agent/Avatar/'));
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false);
+  vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((id) => people[id] as never);
+  vi.spyOn(PlayerApi, 'touchEstate').mockResolvedValue({ state: 'active', vacated: [], reclaimedMinor: 0, escheatedMinor: 0 });
+  vi.spyOn(SandboxApi, 'activeBodyFor').mockReturnValue(null as never);
+  vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) =>
+    p === '/platform/agent/Avatar/guest' ? null : `/home/${String(p).slice(String(p).lastIndexOf('/') + 1)}`,
+  );
+  vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
+  vi.spyOn(PersistableApi, 'storedField').mockResolvedValue(undefined);
+  vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
+  vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
+  vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as Awaited<ReturnType<typeof AccessApi.readersOf>>);
+  vi.spyOn(AppApi, 'scheduledReboot').mockReturnValue(null);
+  vi.spyOn(EmploymentApi, 'owedHiringNotices').mockResolvedValue([]);
+  vi.spyOn(CourtApi, 'owedNotices').mockResolvedValue([]);
+  vi.spyOn(FloorApi, 'owedNotices').mockResolvedValue([]);
+  vi.spyOn(ContractApi, 'owedNotices').mockResolvedValue([]);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('⭐ the sign-in screen (D10)', () => {
+  it('with nothing to say, says nothing', async () => {
+    const ava = await person('ava');
+    const w = connection(ava);
+    expect(await arrive(ava, w)).toBe(clock);
+    expect(w.heard).toEqual([]);
+  });
+
+  it('⭐ one screen: the news in full, the counts, the phone', async () => {
+    const ava = await person('ava');
+    await away(() => law(7), mention, mention, hired);
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard).toEqual([
+      [
+        'While you were away',
+        '',
+        'News',
+        '  Your bill 7 is law.',
+        '  2 mentions. (`inbox`)',
+        '  1 new notification on your line: Messages 1. (`notifications`)',
+      ].join('\n'),
+    ]);
+    // Told in full, the bill is read; a count reads nothing.
+    expect(await asSelf(ava, () => ava.inboxState())).toEqual({ unread: 2, mentions: 2, phone: 1, total: 3, alerts: 0 });
+  });
+
+  it('⭐ at most eight in full, newest first; the rest are counted and stay unread', async () => {
+    const ava = await person('ava');
+    await away(...Array.from({ length: 13 }, (_, i) => () => law(i + 1)));
+    const w = connection(ava);
+    await arrive(ava, w);
+    const lines = w.heard[0]!.split('\n').slice(3);
+    expect(lines[0]).toBe('  Your bill 13 is law.');
+    expect(lines[7]).toBe('  Your bill 6 is law.');
+    expect(lines.slice(8)).toEqual(['  5 more. (`inbox`)']);
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ unread: 5 });
+  });
+
+  it('⭐ what an app files as its person comes in is counted once, unread, and not printed beside the screen', async () => {
+    const ava = await person('ava', [MESSAGES, HELLO]);
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard).toHaveLength(1);
+    expect(w.heard[0]).toContain('1 new notification on your line: Hello 1. (`notifications`)');
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ phone: 1 });
+  });
+
+  it('⭐ another window is told only what is new since, on that window', async () => {
+    const ava = await person('ava');
+    await away(mention);
+    const first = connection(ava);
+    const since = await arrive(ava, first);
+    const second = connection(ava);
+    clock += 1_000;
+    const then = await arrive(ava, second, since);
+    expect(second.heard).toEqual([]);
+    await away(mention);
+    const third = connection(ava);
+    await arrive(ava, third, then);
+    expect(third.heard[0]).toContain('  1 mention. (`inbox`)');
+    expect(first.heard).toHaveLength(1);
+  });
+
+  it('⭐ a token’s connection is told no screen, and nothing it passed over is read', async () => {
+    const ava = await person('ava');
+    await away(() => law(7));
+    const agent = connection(ava, true);
+    expect(await arrive(ava, agent)).toBeNull();
+    expect(agent.heard).toEqual([]);
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toContain('Your bill 7 is law.');
+  });
+
+  it('a connection that crossed into another body has been told already', async () => {
+    const ava = await person('ava');
+    const w = connection(ava);
+    await arrive(ava, w);
+    await away(mention);
+    await arrive(ava, w);
+    expect(w.heard).toEqual([]);
+  });
+
+  it('⭐ an estate that passed is said above the screen, and is no news', async () => {
+    const ava = await person('ava');
+    vi.spyOn(PlayerApi, 'touchEstate').mockResolvedValue({
+      state: 'escheated', vacated: [], reclaimedMinor: 37, escheatedMinor: 0, notice: { reason: 'estate-passed', facts: { paid: '37z' } },
+    });
+    await away(mention);
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toBe(
+      'You were away long enough for your estate to pass to the Compact. The Treasury pays you 37z — held unclaimed, reclaimed on your return.',
+    );
+    expect(w.heard[1]).toContain('While you were away');
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ unread: 1 });
+  });
+
+  it('a guest is told what is in force, and no news', async () => {
+    const guest = await person('guest');
+    vi.spyOn(AppApi, 'scheduledReboot').mockReturnValue({ counting: true, zero: null, left: '5 minutes', reason: 'an update' } as never);
+    const w = connection(guest);
+    expect(await arrive(guest, w)).toBeNull();
+    expect(w.heard).toEqual(['The world reboots in 5 minutes — an update.']);
+  });
+});
+
+describe('⭐ whose inbox it is', () => {
+  it('nobody else has a person’s arrival told, by any connection', async () => {
+    const ava = await person('ava');
+    const bo = await person('bo');
+    await expect(asSelf(bo, async () => ava.tellArrival(connection(ava).it, null))).rejects.toThrow(/tellArrival/);
+    await expect(asSelf(ava, async () => ava.tellArrival(connection(bo).it, null))).rejects.toThrow(/connection of their own/);
+  });
+
+  it('nobody else reads it, marks it or counts it, though they hold the body', async () => {
+    const ava = await person('ava');
+    const bo = await person('bo');
+    await away(mention);
+    for (const by of [bo, new Employment()]) {
+      await expect(asSelf(by, async () => ava.inbox())).rejects.toThrow(/inbox/);
+      await expect(asSelf(by, async () => ava.readInbox('all'))).rejects.toThrow(/readInbox/);
+      await expect(asSelf(by, async () => ava.inboxState())).rejects.toThrow(/inboxState/);
+    }
+    expect(await asSelf(ava, () => ava.inbox())).toHaveLength(1);
+    // A command of theirs, whoever's code runs it.
+    const theirs = await ExecutionContextApi.runRoot(null, 'typed', () => asSelf(new Employment(), async () => ava.inbox()), {
+      acting: { actor: ava },
+    });
+    expect(theirs).toHaveLength(1);
+  });
+});

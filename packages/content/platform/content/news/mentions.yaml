@@ -5,6 +5,7 @@ order: 1
 scope: character
 default: toast
 atArrival: count
+counted: [mention, mentions]
 words: [notify-mentioned]
 producers:
   - /platform/idea/api/ForumsLogic#ForumsLogic

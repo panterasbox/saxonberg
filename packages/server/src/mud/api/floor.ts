@@ -405,7 +405,7 @@ export class FloorApi {
    * law, vetoed, lapsed — each told once: those not told when they happened,
    * read at the author's next entry. Reading marks them told.
    */
-  @CallSecurity(FromTheOwedThemselves)
+  @CallSecurity(SecurityPolicies.AnyOf(FromTheOwedThemselves, SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic')))
   public static owedNotices(identityPath: string): Promise<Mml[]> {
     return logic().owedNotices(identityPath);
   }

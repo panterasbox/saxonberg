@@ -116,9 +116,46 @@ async function counts(s: Session): Promise<Record<string, number>> {
   return answer.snapshot as Record<string, number>;
 }
 
+/** The sign-in screen's own words. */
+const SCREEN = 'While you were away';
+
+/**
+ * Somebody signs in, every frame watched from before they enter: what they
+ * are told comes as they enter, ahead of any command of theirs.
+ */
+async function signIn(handle: string): Promise<{ s: Session; screens: string[]; told: string }> {
+  const door = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+  const frames: string[] = [];
+  door.session.observe((f) => {
+    const said = f as { topic?: string; body?: string };
+    if (typeof said.body === 'string') frames.push(decoded(said.body));
+  });
+  door.session.playerId = door.playerId;
+  await door.session.play(door.playerId);
+  // The screen is the last thing an arrival says.
+  await new Promise((r) => setTimeout(r, 2_500));
+  return { s: door.session, screens: frames.filter((f) => f.includes(SCREEN)), told: frames.join('\n') };
+}
+
+/** Out of the world: a deliberate leave, never a dropped line. */
+async function signOut(s: Session): Promise<void> {
+  s.close();
+  await new Promise((r) => setTimeout(r, 2_500));
+}
+
 suite('the inbox — the blocking drive (29 steps)', () => {
-  it('1 · A, new, signs in: no arrival block, no number on the bell', () =>
-    owed('W4', 'a first sign-in', 'no "While you were away"; the inbox state 0'));
+  it('1 · A, new, signs in: no arrival block, no number on the bell', async () => {
+    const handle = uniqueHandle('inbox-new');
+    // The first entry makes the character; its first sign-in after is as new.
+    const made = await Session.open(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    expect(made.allFrames().map((f) => decoded(String(f.body ?? ''))).join('\n')).not.toContain(SCREEN);
+    expect(await counts(made)).toEqual({ unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 });
+    await signOut(made);
+    const again = await signIn(handle);
+    expect(again.told, again.told).not.toContain(SCREEN);
+    expect(await counts(again.s)).toEqual({ unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 });
+    again.s.close();
+  });
 
   it('2 · B mentions A in a channel while A plays: a line, a toast, the number rises', async () => {
     const before = await counts(a);
@@ -142,6 +179,35 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expect(missing.text, missing.text).toContain('There is no entry 40 in your inbox.');
     expect((await run(a, 'inbox read 1')).text).toContain('You mark 1 entry read.');
     expect(await counts(a)).toEqual(before);
+  });
+
+  it('5a · told on the window that arrived, once: a second window hears only what is new, and the first nothing', async () => {
+    await clearLists(a);
+    await signOut(a);
+    expectOk(await b.cmd(`chat help while you were out @${a.handle} w4away`));
+    const back = await signIn(a.handle);
+    a = back.s;
+    expect(back.screens, back.told).toHaveLength(1);
+    const [screen] = back.screens;
+    expect(screen, screen).toContain('1 mention. (`inbox`)');
+    // A count is not a reading.
+    expect(await counts(a)).toMatchObject({ unread: 1, total: 1 });
+
+    a.clearCaptures();
+    const second = await signIn(a.handle);
+    expect(second.screens, second.told).toEqual([]);
+    second.s.close();
+    // Kept quiet, a mention prints nowhere: it is what the next window has not been told.
+    expectOk(await a.cmd('notify level mentions quiet'));
+    expectOk(await b.cmd(`chat help and once more @${a.handle} w4second`));
+    a.clearCaptures();
+    const third = await signIn(a.handle);
+    expect(third.screens, third.told).toHaveLength(1);
+    expect(third.screens[0]).toContain('1 mention. (`inbox`)');
+    await neverSays(a, SCREEN, 500);
+    third.s.close();
+    expectOk(await a.cmd('notify level mentions toast'));
+    await clearLists(a);
   });
 
   it('3 · [staged] A is out: a reply, a decline and an acceptance, a carried bill, a lapsed run, a reminder', () =>

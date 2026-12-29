@@ -53,8 +53,8 @@ export default class CalendarApp extends CalendarMixin(App) {
     this.rescheduleCalendarPing();
   }
 
-  override onReached(): void {
-    super.onReached();
+  override async onReached(): Promise<void> {
     this.tellDueCalendarEntries();
+    await super.onReached();
   }
 }

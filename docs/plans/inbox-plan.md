@@ -742,7 +742,16 @@ a measured velocity; W10 and the drive are the least certain. Total ≈ 86 h, ab
 - **Acceptance:** steps 10, 13, 14; every refusal line in the transcript, word for word (B5).
 - **Commit:** `feat(notify): level and forward — a kind, an app, a feed, the log`
 
-### W4 — Arrival is one call · 6 h · D9 (composer), D10, D11
+### W4 — Arrival is one call · 6 h · D9 (composer), D10, D11 · ✅ done
+- ⭐ **Note.** Decided here: the call is **`this.tellArrival(interactive, since)`** on `SubjectSubscriberMixin`, not `SocialApi.arrival`
+  (`lint:object-verbs`: a verb whose subject is a person lives on the person; it takes `inboxDigest`'s place there). ⚠ **D11 for
+  sweep-2:** `PlayerMixin.enter` takes the same one line and `arrivalToldAtMs`. A connection arrives **once**: crossing into a circle or
+  out of a death runs `enter` again on the same connection and tells no screen. The estate settles first, before any app can save
+  the record its clock is read from; its line is a row (`estate-passed`) said above the screen; an agent's connection leaves an estate that
+  passed for the person to be told of. While somebody arrives, what is filed for them is unread and unprinted, then counted; `onReached`
+  settles when the app's filings are kept. A counted kind's words are its row's (`counted: [mention, mentions]`). What a forwarded app
+  said is the phone's count, not a second line. `inbox()`, `readInbox()` answer the person's own act alone (`SecurityPolicies.TheirOwnAct`,
+  shared with the phone's reads); the counts also answer their subscription.
 - **Do:** `SocialApi.arrival` and `doorNotices`; the one edit to `Avatar.enter` and `announceSessionPresence`;
   `Login`'s door. ⚠ Until W5 the composer still calls the four `owed*` doors and prints their lines under News, so
   this wave lands alone.

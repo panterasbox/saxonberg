@@ -52,6 +52,7 @@ import type {
   MixinSlice,
 } from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { StuffApi } from '../../api/stuff';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -129,8 +130,13 @@ export interface AetherHost {
   notifyAppsActed(verb: string): void;
   /** One of the person's client facts moved. */
   notifyAppsClientFact(key: string): void;
-  /** The person may be reachable now where they were not (they came in, woke, acted, readied a phone). */
-  notifyAppsReached(): void;
+  /**
+   * The person may be reachable now where they were not (they came in, woke,
+   * acted, readied a phone). Settles once every app has told them what it
+   * owed; one app's failure is said where its author looks, and stops nobody
+   * else's.
+   */
+  notifyAppsReached(): Promise<void>;
 }
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
@@ -319,8 +325,18 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const app of [...this._hostedApps]) app.onClientFact(key);
     }
 
-    notifyAppsReached(): void {
-      for (const app of [...this._hostedApps]) app.onReached();
+    async notifyAppsReached(): Promise<void> {
+      await Promise.all(
+        this._hostedApps.map((app) =>
+          app.onReached().catch((err: unknown) =>
+            DiagnosticApi.record({
+              path: app.getTemplatePath() ?? '',
+              message: `the app could not tell what it owed: ${err instanceof Error ? err.message : String(err)}`,
+              stack: err instanceof Error ? (err.stack ?? null) : null,
+            }),
+          ),
+        ),
+      );
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

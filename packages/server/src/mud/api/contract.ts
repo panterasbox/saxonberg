@@ -181,12 +181,14 @@ export class ContractApi {
    * (`Avatar.enter`) for the arriving body's own identity.
    */
   @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
     SecurityPolicies.FromMixin(Mixins.Citizen, {
       where: (caller, _target, _method, args) => {
         const body = caller as Stuff;
         return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
       },
-    }),
+    })),
   )
   public static async owedNotices(identityPath: string): Promise<Mml[]> {
     return logic().owedNotices(identityPath);
