@@ -2187,6 +2187,27 @@ potter's shop, 4,910 ms, ran beside it on the loop) · the body's `restoreState`
 `restoreState` 38 · `recordFirstArrival` 23 · `restorePlacement` 16. `applyStartLocation` never ran (D19). Wall time
 of the probe run: 518 s (two boots).
 
+### The finalize audit's fixes, the security half (2026-12-28, build-4, D207–D216)
+
+Each file on a fresh database, port 2019, load 3–8, commit `25a72588c6`.
+
+| file | result | wall |
+|---|---|---|
+| `platform-smoke` + `circle.dirty` (on D207, D208) | 16 of 16 | 244 s |
+| `circle.dirty`, again on all of them | 6 of 6 | 235 s |
+| `avatar-family` + `identity-kernel` | 7 of 7 | 238 s |
+| `sweep-2.dirty`, steps 1–7, 11, 32 | 6 of 6 | 364 s |
+| `zone-instancing.dirty` | 11 of 11 | 564 s |
+| `privacy-holes.dirty` | 8 of 14, then 14 of 14 | 464 · 609 s |
+
+The six reds of the first privacy run were the file's: it had not been touched since 12-18, and read *horticulture* for
+*Horticulture*, an old readers' line, and a folder's own name as something found inside it.
+
+**Cost of D207 and D208** (W1's bench, three interleaved pairs, load 9–12, medians): create 169 · 255 · 161 µs before,
+198 · 163 · 144 after; sync create 89 · 118 · 83, then 104 · 94 · 78; move 110 · 176 · 103, then 144 · 111 · 100. Nothing
+outside the box's noise: neither path asks whose a keeper is. A read of a keeper through its Api costs about 1.6 µs more
+(7.6 → 9.2).
+
 ### W1 cost (2026-12-24, build-4, risk 1)
 
 A micro-bench over the test bootstrap (no world): `StuffApi.create` + `destruct` of a `ContainableMixin(DetailedMixin(Idea))`
