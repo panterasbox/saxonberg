@@ -471,6 +471,12 @@ export class GrammarApi {
     return words.length > 1 && ARTICLES.has(words[0]!.toLowerCase()) ? words.slice(1).join(' ') : t;
   }
 
+  /** A title as it stands mid-sentence: *The Book of Jeruel* is *the Book of Jeruel*. */
+  @CallSecurity(SecurityPolicies.Public)
+  static midSentence(title: string): string {
+    return title.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+  }
+
   /**
    * Split text into lowercase word atoms — on runs of non-alphanumerics,
    * dropping articles (`a` / `an` / `the`) and single characters.

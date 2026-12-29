@@ -4,9 +4,6 @@
  * six options. Every written thing in the world shares this verb, so the
  * matrix is every form on the religion requirements' command sheet plus the
  * forms signs, sheets and pages already answer to.
- *
- * ⚠ The view is the shipped one; three of the options are W3's, held here
- * until it adds them. That wave deletes {@link OPTIONS} and reads the view whole.
  */
 
 import '../../../../../../test-bootstrap';
@@ -26,15 +23,8 @@ const READ = join(
   'content', 'platform', 'content', 'platform', 'cmd', 'perception', 'read.yaml',
 );
 
-/** The options W3 gives the view. */
-const OPTIONS = `
-  find: { type: string, description: "Every place these words appear" }
-  phone: { type: boolean, description: "Your phone's copy" }
-  in: { type: string, field: language, description: "The same place in a translation" }
-`;
-
 function readView(): CommandDefinition {
-  return CommandDefinition.fromYaml(`${readFileSync(READ, 'utf8').trimEnd()}${OPTIONS}`, 'read.yaml');
+  return CommandDefinition.fromYaml(readFileSync(READ, 'utf8'), 'read.yaml');
 }
 
 const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };
@@ -58,8 +48,12 @@ describe('⭐ read: one written thing, then a place the text reads', () => {
     ['read jeruel --next', { target: 'jeruel', next: true }],
     ['read jeruel --back', { target: 'jeruel', back: true }],
     ['read jeruel --contents', { target: 'jeruel', contents: true }],
-    ['read jeruel --find coat', { target: 'jeruel', find: 'coat' }],
-    ['read jeruel --find "wyvern hide"', { target: 'jeruel', find: 'wyvern hide' }],
+    ['read jeruel --find coat', { target: 'jeruel', words: 'coat' }],
+    ['read jeruel --find "wyvern hide"', { target: 'jeruel', words: 'wyvern hide' }],
+    ['read jeruel --find wyvern hide', { target: 'jeruel', words: 'wyvern hide' }],
+    ['read jeruel --find=wyvern hide', { target: 'jeruel', words: 'wyvern hide' }],
+    ['read jeruel --find wyvern hide --phone', { target: 'jeruel', words: 'wyvern hide', phone: true }],
+    ['read jeruel kings --find wyvern hide', { target: 'jeruel', place: 'kings', words: 'wyvern hide' }],
     ['read jeruel --phone', { target: 'jeruel', phone: true }],
     ['read jeruel kings 14 --phone', { target: 'jeruel', place: 'kings 14', phone: true }],
     ['read count --in trade', { target: 'count', language: 'trade' }],
@@ -92,8 +86,10 @@ describe('what the shape does with words nobody quoted', () => {
     expect(bind('read city directory')).toEqual({ target: 'city', place: 'directory' });
   });
 
-  it('⚠ an option takes one word: a second word falls to the place', () => {
-    expect(bind('read jeruel --find wyvern hide')).toEqual({ target: 'jeruel', find: 'wyvern', place: 'hide' });
+  it('⭐ what `--find` looks for is every word after it, so the book is named first', () => {
+    expect(() => bind('read --find wyvern hide jeruel')).toThrow(/did not bind/);
+    expect(() => bind('read --find "wyvern hide" jeruel')).toThrow(/did not bind/);
+    expect(() => bind('read jeruel --find')).toThrow(/requires a value/);
   });
 
   it('a bare `read` names no thing and does not bind', () => {

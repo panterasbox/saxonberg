@@ -1,0 +1,337 @@
+/**
+ * Books on a line (religion W3): a kept text is the text as it stands now, the
+ * reader's place stays with the chapter through its author's edits, a text taken
+ * back is only a name, and ⛔ nobody but the person it is on learns what is on
+ * it — by a method, by a field, or by what a method they may call answers.
+ */
+
+import '../../../../test-bootstrap';
+import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import BooksApp from '../BooksApp';
+import TextCatalogue from '../catalogue/TextCatalogue';
+import TemplateApplier from '../TemplateApplier';
+import AccessRegistry from '../registry/AccessRegistry';
+import { HasLineMixin } from '../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../lib/credential/CredentialWallet';
+import { LinguistMixin } from '../../../lib/culture/Linguist';
+import Good from '../../../lib/stuff/Good';
+import { Stuff } from '../../../lib/stuff/Stuff';
+import { Refusal } from '../../../lib/errors';
+import type { ReadAsk } from '../../../lib/description/Readable';
+import { findDocuments } from '../../../lib/document/__tests__/document-query';
+import { AccessApi } from '../../../api/access';
+import { CultureApi } from '../../../api/culture';
+import { DocumentApi } from '../../../api/document';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { StuffApi } from '../../../api/stuff';
+import { PersistenceManager } from '../../../../backend/PersistenceManager';
+import { asModule, makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+
+class Person extends LinguistMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(Good)))) {
+  shown: Refusal | null = null;
+  override appRefusal(): Refusal | null {
+    return this.shown;
+  }
+}
+
+const HOLD = '/culture/_books/languages/hold';
+const TRADE = '/platform/languages/trade';
+const JERUEL = '/studio/texts/jeruel';
+const COUNT = '/studio/texts/count';
+
+let docs: Array<Record<string, unknown> & { path: string }>;
+let texts: TextCatalogue;
+let ana: Person;
+let ben: Person;
+let books: BooksApp;
+
+function put(path: string, data: Record<string, unknown>): void {
+  docs = docs.filter((d) => d.path !== path);
+  docs.push({ _id: path, path, kind: 'text', owner: '', data, keys: DocumentApi.kinds().byName('text')!.cardOf(path, data) });
+  texts.forget([path]);
+}
+function drop(path: string): void {
+  docs = docs.filter((d) => d.path !== path);
+  texts.forget([path]);
+}
+const as = <T>(who: Stuff | null, fn: () => T | Promise<T>): Promise<T> =>
+  ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: who === null ? { boundary: 'test' } : { actor: who } }) as Promise<T>;
+
+const KINGS = (extra: unknown[] = []): Record<string, unknown> => ({
+  title: 'The Book of Jeruel', genre: 'scripture', author: 'Edda Marsh', keywords: ['jeruel'], subjects: ['bees', 'the law'],
+  divisions: ['book', 'chapter', 'verse'],
+  parts: [{
+    id: 'kings', title: 'The Kings',
+    parts: [
+      { id: 1, described: { pages: 13, text: 'Who asked for a king.' } },
+      ...extra,
+      { id: 14, lines: [`There was a catfolk named Naaman who had a coat of wyvern hide. It had cost him ninety zorkmids.${' x'.repeat(700)}`, `He took off the coat.${' y'.repeat(700)}`, 'It rained.'] },
+    ],
+  }],
+});
+
+beforeEach(() => {
+  AccessApi._resetRegistryRefForReload();
+  docs = [];
+  vi.spyOn(PersistenceManager, 'get').mockReturnValue(withSaveMany({
+    isConnected: () => true,
+    find: vi.fn(async (c: string, q: Record<string, unknown>, o?: { sort?: Record<string, 1 | -1>; limit?: number }) =>
+      (c === 'documents' ? findDocuments(docs, q, o) : [])),
+    save: vi.fn(async () => 'id'), findById: vi.fn(), delete: vi.fn(),
+  }) as unknown as PersistenceManager);
+  makeStuffAtPath(() => new AccessRegistry(), '/platform/idea/registry/AccessRegistry');
+  texts = StuffApi.singletonSync('/platform/idea/catalogue/TextCatalogue', () => new TextCatalogue());
+  texts.forget();
+  const languages = CultureApi.languages();
+  languages.remember(HOLD, languages.parse({ name: 'the hold tongue', handle: 'hold' }, HOLD));
+  languages.remember(TRADE, languages.parse({ name: 'the trade tongue', handle: 'trade', common: true }, TRADE));
+  put(JERUEL, KINGS());
+  put(COUNT, {
+    title: 'The Count', language: HOLD, keywords: ['count'], divisions: ['line'],
+    lines: [...Array.from({ length: 9 }, (_, i) => `Brik ${i + 1}${' ak'.repeat(150)}`)],
+  });
+  put('/studio/texts/count-in-trade', {
+    title: 'The Count, in Trade', translates: COUNT, divisions: ['line'],
+    lines: [...Array.from({ length: 9 }, (_, i) => `Stone ${i + 1}${' and'.repeat(300)}`)],
+  });
+  ana = makeStuffAtPath(() => new Person(), '/platform/agent/Avatar/ana');
+  ben = makeStuffAtPath(() => new Person(), '/platform/agent/Avatar/ben');
+  books = makeStuff(() => new BooksApp());
+  ana.hostApp(books);
+});
+afterEach(() => {
+  texts.forget();
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+const keep = (words: string): Promise<unknown> => as(ana, () => books.keep(words));
+/** What Ana is handed when she reads her copy. */
+const read = (words: string, ask?: ReadAsk): Promise<Record<string, unknown>> =>
+  as(ana, async () => {
+    const named = await books.copyNamed(words);
+    if (named === null || !named.ok) return { ...named };
+    const out = await named.copy.readFor(ana, ask);
+    return out.ok ? { ...out.facts } : { reason: out.reason, facts: out.facts };
+  });
+const pageOf = async (words: string, ask?: ReadAsk): Promise<Record<string, unknown>> =>
+  (await read(words, ask)).page as Record<string, unknown>;
+
+describe('⛔ nobody but the person it is on learns what is kept', () => {
+  beforeEach(async () => void (await keep('jeruel')));
+
+  const doors: Array<[string, (app: BooksApp) => unknown]> = [
+    ['kept', (app) => app.kept()],
+    ['keep', (app) => app.keep('jeruel')],
+    ['drop', (app) => app.drop('jeruel')],
+    ['quiet', (app) => app.quiet('jeruel', false)],
+    ['copyNamed', (app) => app.copyNamed('jeruel')],
+    ['translated', (app) => app.translated('T', null, CultureApi.languages().need(TRADE))],
+    ['readKept', (app) => app.readKept({ text: JERUEL, title: 'T', keywords: [], at: null, quiet: false })],
+    ['its list, read as a field', (app) => app.keptTexts],
+    ['its list, written', (app) => app.setKeptTexts([])],
+    ['a private method, by its name', (app) => (app as unknown as { keptNamed(w: string): unknown }).keptNamed('jeruel')],
+    ['another, that writes', (app) => (app as unknown as { change(p: string, to: object): void }).change(JERUEL, { quiet: true })],
+  ];
+  for (const [name, door] of doors) {
+    it(`${name}: another player, and code nobody is behind, are refused`, async () => {
+      await expect(as(ben, async () => door(books))).rejects.toThrow(/denied/i);
+      await expect(as(null, async () => door(books))).rejects.toThrow(/denied/i);
+    });
+  }
+
+  it('nothing on the app holds it: no key, own or inherited, says a word of it', async () => {
+    const seen = await as(ben, () => {
+      const said: string[] = [];
+      for (let o: object | null = books; o !== null; o = Object.getPrototypeOf(o) as object | null) {
+        for (const key of Object.getOwnPropertyNames(o)) {
+          try {
+            const v = (books as unknown as Record<string, unknown>)[key];
+            if (typeof v !== 'function') said.push(`${key}=${JSON.stringify(v)}`);
+          } catch {
+            said.push(`${key} refused`);
+          }
+        }
+      }
+      return said.join('\n');
+    });
+    expect(seen).toContain('keptTexts refused');
+    expect(seen).not.toMatch(/jeruel/i);
+  });
+
+  it('⭐ the person themself is answered, and the record that keeps it', async () => {
+    expect(await as(ana, () => books.kept())).toEqual([{ title: 'The Book of Jeruel', place: null, gone: false }]);
+    const kept = asModule('/platform/idea/api/PersistableLogic#PersistableLogic', () => books.keptTexts);
+    expect(kept.map((k) => k.text)).toEqual([JERUEL]);
+    const again = makeStuff(() => new BooksApp());
+    const applier = makeStuff(() => new TemplateApplier());
+    await applier.apply(again as never, { keptTexts: JSON.parse(JSON.stringify(kept)) }, { mode: 'restore' });
+    ana.unhostApp(books);
+    ana.hostApp(again);
+    expect(await as(ana, () => again.kept())).toEqual([{ title: 'The Book of Jeruel', place: null, gone: false }]);
+  });
+});
+
+describe('the list', () => {
+  it('keeps a published text once, takes it off, and says why not', async () => {
+    expect(await keep('jeruel')).toEqual({ ok: true, title: 'The Book of Jeruel' });
+    expect(await keep('the book of jeruel')).toMatchObject({ reason: 'already-kept', facts: { title: 'the Book of Jeruel' } });
+    expect(await keep('zeppelin')).toEqual({ ok: false, reason: 'no-such-text', facts: { word: 'zeppelin' } });
+    expect(await as(ana, () => books.drop('count'))).toMatchObject({ reason: 'not-kept', facts: { title: 'the Count' } });
+    expect(await as(ana, () => books.drop('zeppelin'))).toMatchObject({ reason: 'no-such-text' });
+    expect(await as(ana, () => books.drop('jeruel'))).toEqual({ ok: true, title: 'The Book of Jeruel' });
+    expect(await as(ana, () => books.kept())).toEqual([]);
+  });
+
+  it('two that answer to a word are asked between, in the words of both', async () => {
+    put('/studio/texts/a', { title: 'The City Directory', keywords: ['directory'], lines: ['x'] });
+    put('/studio/texts/b', { title: 'The Harbor Directory', keywords: ['directory'], lines: ['x'] });
+    expect(await keep('directory')).toEqual({
+      ok: false, reason: 'which-text', facts: { word: 'directory', titles: 'The City Directory, or the Harbor Directory' },
+    });
+  });
+
+  it('a private draft cannot be kept, by its writer either', async () => {
+    put('/home/ana/texts/draft', { title: 'The Draft', keywords: ['draft'], lines: ['x'] });
+    expect(await keep('draft')).toMatchObject({ reason: 'no-such-text' });
+  });
+
+  it('quieted and heard again, it is still kept', async () => {
+    await keep('jeruel');
+    expect(await as(ana, () => books.quiet('jeruel', false))).toEqual({ ok: true, title: 'The Book of Jeruel' });
+    const quiet = (): boolean => asModule('/platform/idea/api/PersistableLogic#PersistableLogic', () => books.keptTexts)[0]!.quiet;
+    expect(quiet()).toBe(true);
+    await as(ana, () => books.quiet('jeruel', true));
+    expect(quiet()).toBe(false);
+  });
+});
+
+describe('⭐ a place stays with the chapter', () => {
+  it('through the chapter before it being written, and through its own being cut short', async () => {
+    await keep('jeruel');
+    expect(await pageOf('jeruel', { place: 'kings 14:2' })).toMatchObject({ label: 'The Kings, chapter 14', page: 15, pages: 15 });
+    expect((await as(ana, () => books.kept()))[0]!.place).toBe('The Kings 14');
+    // Its author writes chapter 2 out of the described run: two hundred lines, some twenty pages.
+    put(JERUEL, KINGS([{ id: 2, lines: Array.from({ length: 200 }, (_, i) => `Line ${i}${' z'.repeat(80)}`) }]));
+    const now = await pageOf('jeruel');
+    expect(now.label).toBe('The Kings, chapter 14');
+    expect(now.page).toBeGreaterThan(20);
+    expect(JSON.stringify(now.body)).toContain('He took off the coat');
+    const short = KINGS() as { parts: Array<{ parts: Array<{ lines?: string[] }> }> };
+    short.parts[0]!.parts.at(-1)!.lines = ['Only this.'];
+    put(JERUEL, short);
+    expect(await pageOf('jeruel')).toMatchObject({ label: 'The Kings, chapter 14', page: 14, body: { kind: 'lines' } });
+  });
+
+  it('a page inside a described run is kept, and the words are there at once when it is written', async () => {
+    await keep('jeruel');
+    expect(await pageOf('jeruel', { place: 'page 5' })).toMatchObject({ page: 5, body: { kind: 'described' } });
+    expect(await pageOf('jeruel')).toMatchObject({ page: 5 });
+    const written = KINGS() as { parts: Array<{ parts: unknown[] }> };
+    written.parts[0]!.parts[0] = { id: 1, lines: ['They asked for a king.'] };
+    put(JERUEL, written);
+    expect(await pageOf('jeruel')).toMatchObject({
+      label: 'The Kings, chapter 1', page: 1, body: { kind: 'lines', lines: [{ id: '1', text: 'They asked for a king.' }] },
+    });
+  });
+
+  it('turning past either end says which it is, and moves nothing', async () => {
+    await keep('jeruel');
+    expect(await read('jeruel', { turn: 'back' })).toMatchObject({ reason: 'first-page' });
+    await read('jeruel', { place: 'kings 14:3' });
+    expect(await read('jeruel', { turn: 'next' })).toMatchObject({ reason: 'last-page' });
+    expect(await pageOf('jeruel')).toMatchObject({ page: 15 });
+  });
+});
+
+describe('⭐ looking for words', () => {
+  it('says every place they are, cited as it is opened, with the words around them', async () => {
+    await keep('jeruel');
+    expect(await read('jeruel', { find: 'coat' })).toEqual({
+      kind: 'places', words: 'coat', title: 'the Book of Jeruel',
+      found: {
+        count: 2,
+        places: [
+          { cite: 'The Kings 14:1', excerpt: '…had a coat of wyvern hide.' },
+          { cite: 'The Kings 14:2', excerpt: '…off the coat.' },
+        ],
+        more: null,
+      },
+    });
+    const count = async (find: string): Promise<number> => ((await read('jeruel', { find })).found as { count: number }).count;
+    expect(await count('WYVERN   hide')).toBe(1);
+    for (const nowhere of ['zeppelin', 'oat', 'hide wyvern', '.*', '']) {
+      expect(await count(nowhere), nowhere).toBe(0);
+    }
+    // What a described part says of itself is not the text's words.
+    expect(await count('asked for a king')).toBe(0);
+  });
+});
+
+describe('⛔ a kept text its author takes back', () => {
+  const gone: Array<[string, () => void]> = [
+    ['deleted', () => drop(JERUEL)],
+    ['made private', () => void vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'private' } as never)],
+  ];
+  for (const [how, take] of gone) {
+    it(`${how}: every way of reading it answers its name and none of its words`, async () => {
+      await keep('jeruel');
+      await read('jeruel', { place: 'kings 14' });
+      take();
+      for (const ask of [undefined, { turn: 'next' }, { contents: true }, { find: 'coat' }, { place: 'kings 14' }] as Array<ReadAsk | undefined>) {
+        const answered = await read('jeruel', ask);
+        expect(answered).toEqual({ reason: 'text-gone', facts: { title: 'The Book of Jeruel' } });
+      }
+      expect(await as(ana, () => books.kept())).toEqual([{ title: 'The Book of Jeruel', place: null, gone: true }]);
+      expect(await as(ana, () => books.drop('jeruel'))).toMatchObject({ ok: true });
+    });
+  }
+
+  it('unpublished: the same', async () => {
+    await keep('jeruel');
+    const { ParcelApi } = await import('../../../api/parcel');
+    vi.spyOn(ParcelApi, 'isPathPublished').mockReturnValue(false);
+    expect(await read('jeruel')).toEqual({ reason: 'text-gone', facts: { title: 'The Book of Jeruel' } });
+  });
+});
+
+describe('⭐ a language', () => {
+  beforeEach(async () => void (await keep('count')));
+
+  it('they do not know: the title and the pages answer, and no word of it is handed over', async () => {
+    const handed = [
+      await read('count'), await read('count', { turn: 'next' }), await read('count', { contents: true }),
+      await read('count', { place: '7' }), await read('count', { find: 'brik' }), await as(ana, () => books.kept()),
+    ];
+    expect(handed[0]).toMatchObject({ kind: 'page', page: { title: 'The Count', page: 1, body: { kind: 'closed', language: 'the hold tongue' } } });
+    expect(handed[4]).toEqual({ reason: 'language-closed', facts: { language: 'the hold tongue' } });
+    expect(JSON.stringify(handed)).not.toMatch(/brik|ak ak/i);
+    vi.spyOn(ana, 'knowsLanguage').mockReturnValue(true);
+    expect(JSON.stringify(await read('count'))).toMatch(/Brik/);
+  });
+
+  it('a translation opens at the same line, though its pages fall elsewhere, and is not kept', async () => {
+    const { stands, page } = (await read('count', { place: '7' })) as { stands: never; page: { title: string } };
+    const into = (word: string): Promise<unknown> =>
+      as(ana, async () => books.translated(page.title, stands, CultureApi.languages().need(word)));
+    const other = (await into(TRADE)) as { facts: { page: { title: string; body: { lines: Array<{ id: string }> } } } };
+    expect(other.facts.page.title).toBe('The Count, in Trade');
+    expect(other.facts.page.body.lines.map((l) => l.id)).toContain('7');
+    expect(await as(ana, () => books.kept())).toHaveLength(1);
+    await keep('jeruel');
+    const kings = (await read('jeruel')) as { stands: never };
+    expect(await as(ana, () => books.translated('The Book of Jeruel', kings.stands, CultureApi.languages().need(HOLD)))).toEqual({
+      ok: false, reason: 'no-translation', facts: { title: 'the Book of Jeruel', language: 'the hold tongue' },
+    });
+  });
+});
+
+describe('with nothing to show it on', () => {
+  it('reading refuses as every app does, before it says anything of the text', async () => {
+    await keep('jeruel');
+    ana.shown = new Refusal('aether-none', { app: 'Books' });
+    await expect(read('jeruel')).rejects.toMatchObject({ reason: 'aether-none' });
+  });
+});

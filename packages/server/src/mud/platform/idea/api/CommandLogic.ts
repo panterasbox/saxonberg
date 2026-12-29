@@ -3187,6 +3187,25 @@ interface BindErr {
   refusal?: { reason: string; facts: Record<string, string> };
 }
 
+/**
+ * ⭐ The words from `from` that are an option's value: one, unless it says
+ * otherwise. A `greedy` option takes every word up to the next option; a
+ * duration may be written as two (`--for 2 hours`), so a number followed by a
+ * unit is one value. `begun` — the value began in the option's own token
+ * (`--find=wyvern`, `-n5`): only a greedy one goes on.
+ */
+function optionWords(def: OptionDefinition, tokens: readonly RawToken[], from: number, begun: boolean): string[] {
+  const words: string[] = [];
+  for (let k = from; k < tokens.length; k++) {
+    const t = tokens[k]!;
+    if (t.kind !== 'word') break;
+    words.push(t.value);
+  }
+  if (def.greedy === true) return words;
+  if (begun) return [];
+  return words.slice(0, def.type === 'duration' ? durationWidth(words) : 1);
+}
+
 function bindOptionToken(
   command: CommandDefinition,
   scope: 'verb' | string,
@@ -3216,19 +3235,13 @@ function bindOptionToken(
       // Value-bearing short flag — peel everything after this char as
       // the value, or consume the next word token if nothing left.
       const tail = flags.substring(f + 1);
-      let value: string;
-      let nextI: number;
-      if (tail.length > 0) {
-        value = tail;
-        nextI = i + 1;
-      } else {
-        const next = tokens[i + 1];
-        if (!next || next.kind !== 'word') {
-          return { ok: false, summary: `option -${ch} requires a value` };
-        }
-        value = next.value;
-        nextI = i + 2;
+      const first = tokens[i + 1];
+      if (tail.length === 0 && (!first || first.kind !== 'word')) {
+        return { ok: false, summary: `option -${ch} requires a value` };
       }
+      const rest = optionWords(opt.def, tokens, i + 1, tail.length > 0);
+      const value = [...(tail.length > 0 ? [tail] : []), ...rest].join(' ');
+      const nextI = i + 1 + rest.length;
       const coerced = coerceOptionValue(opt.def, value);
       if (!coerced.ok) {
         return { ok: false, summary: `option -${ch}: ${coerced.error}` };
@@ -3255,22 +3268,15 @@ function bindOptionToken(
     if (!next || next.kind !== 'word') {
       return { ok: false, summary: `option --${t.name} requires a value` };
     }
-    // ⭐ A duration may be written as two words (`--for 2 hours`): a
-    // number followed by a unit is one value.
-    let width = 1;
-    if (opt.def.type === 'duration') {
-      const words: string[] = [];
-      for (let k = i + 1; k < tokens.length && tokens[k]!.kind === 'word'; k++) words.push((tokens[k] as WordToken).value);
-      width = durationWidth(words);
-    }
-    const text = tokens.slice(i + 1, i + 1 + width).map((w) => (w as WordToken).value).join(' ');
+    const words = optionWords(opt.def, tokens, i + 1, false);
+    const text = words.join(' ');
     const coerced = coerceOptionValue(opt.def, text);
     if (!coerced.ok) {
       return { ok: false, summary: `option --${t.name}: ${coerced.error}`, ...(coerced.refusal ? { refusal: coerced.refusal } : {}) };
     }
     const r = applyOptionValue(fields, fname, opt.def, coerced.value, opt.name);
     if (!r.ok) return r;
-    return { ok: true, nextIndex: i + 1 + width };
+    return { ok: true, nextIndex: i + 1 + words.length };
   }
 
   if (t.kind === 'long-with-value') {
@@ -3285,13 +3291,14 @@ function bindOptionToken(
         summary: `boolean option --${t.name} cannot take a value`,
       };
     }
-    const coerced = coerceOptionValue(opt.def, t.value);
+    const rest = optionWords(opt.def, tokens, i + 1, true);
+    const coerced = coerceOptionValue(opt.def, [t.value, ...rest].join(' '));
     if (!coerced.ok) {
       return { ok: false, summary: `option --${t.name}: ${coerced.error}` };
     }
     const r = applyOptionValue(fields, fname, opt.def, coerced.value, opt.name);
     if (!r.ok) return r;
-    return { ok: true, nextIndex: i + 1 };
+    return { ok: true, nextIndex: i + 1 + rest.length };
   }
 
   return { ok: false, summary: 'option binding error' };

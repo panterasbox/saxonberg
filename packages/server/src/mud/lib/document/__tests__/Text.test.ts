@@ -109,7 +109,6 @@ describe('a head', () => {
     ['a situation the head leaves out', { title: 'T', parts: [{ id: 1, tells: 'x' }] }, /a part tells 'x'/],
     ['a blank line', { title: 'T', lines: ['a', ''] }, /line 2 must be words, or ~/],
     ['a language that is not a path', { title: 'T', lines: ['a'], language: 'hold' }, /language must be a path/],
-    ['a subject nobody would type', { title: 'T', lines: ['a'], subjects: ['Bees'] }, /subject 'Bees'/],
     ['words of its own for a presented part', { title: 'T', parts: [{ id: 1, presented: [] }] }, /unknown key 'presented'/],
   ];
   for (const [what, data, why] of refused) it(`refuses ${what}`, () => expect(() => text(data)).toThrow(why));
@@ -176,7 +175,7 @@ describe('⭐ a number never moves', () => {
 
   it('writing a chapter out of a run moves no other place, and a reader keeps theirs', () => {
     const before = scripture();
-    const mark = before.bookmarkAt(found(before, 'kings 14:9').turn);
+    const mark = before.bookmarkAt(before.openAt('kings/14', '9'));
     expect(mark).toEqual({ at: 'kings/14', page: 2 });
     const parts = structuredClone(SCRIPTURE.parts) as Array<{ id: string; parts: unknown[] }>;
     parts[1]!.parts.splice(
@@ -186,15 +185,15 @@ describe('⭐ a number never moves', () => {
       { id: 6, described: { pages: 90, through: 13, text: 'y' } },
     );
     const after = text({ ...SCRIPTURE, parts }).layoutOver(new Map([...SCRIPTURE_WORDS, ['kings/5', lines(2, 5)]]));
-    const now = after.turns[after.resume(mark)]!;
+    const now = after.turns[after.resume(mark).turn]!;
     expect(now.at).toBe('kings/14');
     expect(now.lines!.some((l) => l.id === '9')).toBe(true);
     expect(now.page).not.toBe(before.turns[found(before, 'kings 14:9').turn]!.page);
     // A place inside the old run opens at the run its number is in now.
-    expect(after.turns[after.resume({ at: 'kings/7', page: 0 })]!.at).toBe('kings/6');
+    expect(after.turns[after.resume({ at: 'kings/7', page: 0 }).turn]!.at).toBe('kings/6');
     // A chapter that shrank opens at its last page; a part that is gone, at the start.
-    expect(after.resume({ at: 'kings/14', page: 99 })).toBe(after.turns.map((t) => t.at).lastIndexOf('kings/14'));
-    expect(after.resume({ at: 'numbers/1', page: 0 })).toBe(0);
+    expect(after.resume({ at: 'kings/14', page: 99 }).turn).toBe(after.turns.map((t) => t.at).lastIndexOf('kings/14'));
+    expect(after.resume({ at: 'numbers/1', page: 0 })).toEqual({ turn: 0, page: 1 });
   });
 });
 

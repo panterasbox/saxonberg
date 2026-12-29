@@ -43,6 +43,9 @@ const PART_ID = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
 /** An id that is a number, which a label words with its noun (*chapter 14*, *article II*). */
 const NUMERAL = /^(?:\d+|[IVXLCDM]+)$/;
 
+/** How many of anything a search lists; the rest are counted. */
+export const LISTED_MAX = 20;
+
 /** The folder a text's frozen copies are filed in — no part may take its name. */
 const RESERVED_IDS: ReadonlySet<string> = new Set(['editions']);
 
@@ -141,13 +144,36 @@ export interface TextPlace {
   line: string | null;
 }
 
+/** Where a copy is open: a turn, and the page of it — a described part is one turn of several. */
+export interface TextOpenAt {
+  turn: number;
+  page: number;
+}
+
+/** Where an ask sends a reader, and the line it named when it named one. */
+export type TextMove =
+  | { ok: true; at: TextOpenAt; line: string | null }
+  | TextPlaceRefusal
+  | { ok: false; reason: 'first-page' }
+  | { ok: false; reason: 'last-page' };
+
+/** Where some words are in a text. */
+export interface TextFindings {
+  /** How many places they are in. */
+  count: number;
+  /** The first {@link LISTED_MAX}: what each is cited by, which opens it, and the words around them. */
+  places: Array<{ cite: string; excerpt: string }>;
+  /** How many there are beyond those; null when that is all of them. */
+  more: number | null;
+}
+
 /** Why words name no place in a text. */
 export type TextPlaceRefusal =
   | { ok: false; reason: 'not-in-text'; facts: { typed: string; title: string } }
   | { ok: false; reason: 'part-past-end'; facts: { part: string; count: number; noun: string } }
   | { ok: false; reason: 'no-such-page'; facts: { title: string; pages: string } };
 
-/** A place that keeps through an edit: a part, and how many of its turns in. */
+/** A place that keeps through an edit: a part, and how many pages into it. */
 export interface TextBookmark {
   at: string;
   page: number;
@@ -260,6 +286,8 @@ export class Text {
   public readonly language: string | null;
   /** Whether it claims to be whole. */
   public readonly complete: boolean;
+  /** The words it answers to besides its title. */
+  public readonly keywords: readonly string[];
   /** What its divisions are called, outermost first, the lines' last. */
   public readonly divisions: readonly string[];
   /** The text this one translates, by its path, or null. */
@@ -310,9 +338,8 @@ export class Text {
     this.divisions = list('divisions');
     this.translates = at('translates');
     if (this.translates === path) bad('it cannot translate itself');
-    list('keywords');
-    // The card is asked for the word as a person types it, so a subject is written the way it is asked.
-    for (const word of list('subjects')) if (/\p{Lu}/u.test(word)) bad(`subject '${word}' is written in lowercase`);
+    this.keywords = list('keywords');
+    list('subjects');
 
     const homes = ['parts', 'lines', 'presents'].filter((k) => data[k] !== undefined);
     if (homes.length > 1) bad(`its words have one home, not ${homes.join(' and ')}`);
@@ -326,7 +353,7 @@ export class Text {
 
   /** The words every card and contents list needs: the title as it stands mid-sentence (*the Book of Jeruel*). */
   public named(): string {
-    return this.title.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+    return GrammarApi.midSentence(this.title);
   }
 
   /** The part at `at`, or null. */
@@ -668,24 +695,104 @@ export class TextLayout {
     return lines.length === 0 ? { kind: 'blank' } : { kind: 'lines', lines, numbered: turn.numbered === true };
   }
 
-  /** What a copy lying open at `turn` keeps: the part, and how far into it. */
-  public bookmarkAt(turn: number): TextBookmark {
-    const at = this.turns[turn]?.at ?? '';
-    return { at, page: Math.max(0, turn - this.turns.findIndex((t) => t.at === at)) };
+  /** What a reader open at `at` keeps: the part, and how far into it. */
+  public bookmarkAt(at: TextOpenAt): TextBookmark {
+    const part = this.turns[at.turn]?.at ?? '';
+    const first = this.turns.find((t) => t.at === part);
+    return { at: part, page: Math.max(0, at.page - (first?.page ?? 1)) };
   }
 
   /**
-   * The turn a kept place is at NOW: the same part, whatever page it has
-   * moved to; its last turn when it has grown shorter; the run that covers it
-   * when its number is in one; the first turn when the part is gone.
+   * Where a kept place is NOW: the same part, whatever page it has
+   * moved to; its last page when it has grown shorter; the run that covers it
+   * when its number is in one; the first page when the part is gone.
    */
-  public resume(mark: TextBookmark): number {
+  public resume(mark: TextBookmark): TextOpenAt {
     const at = this.partCovering(mark.at);
-    if (at === null) return 0;
-    const first = this.turns.findIndex((t) => t.at === at);
-    if (first === -1) return 0;
-    const pages = this.turns.filter((t) => t.at === at).length;
-    return first + Math.min(Math.max(0, mark.page), pages - 1);
+    const turns = this.turns.filter((t) => t.at === at);
+    if (turns.length === 0) return { turn: 0, page: this.turns[0]?.page ?? 1 };
+    const last = turns.at(-1)!;
+    if (last.span === 0) return { turn: this.turns.indexOf(last), page: last.page };
+    const page = Math.min(turns[0]!.page + Math.max(0, mark.page), last.page + last.span - 1);
+    return { turn: this.turnAtPage(page)!, page };
+  }
+
+  /**
+   * ⭐ Where `ask` sends a reader who is at `from`: the place its words name, the
+   * next turn or the one before, or nowhere new. `closed` — they do not know its
+   * language, so an answer names no part of it.
+   */
+  public moved(from: TextOpenAt, ask: { place?: string; turn?: 'next' | 'back' }, closed: boolean): TextMove {
+    if (ask.turn !== undefined) {
+      const turn = from.turn + (ask.turn === 'next' ? 1 : -1);
+      if (turn < 0) return { ok: false, reason: 'first-page' };
+      if (turn >= this.turns.length) return { ok: false, reason: 'last-page' };
+      return { ok: true, at: { turn, page: this.turns[turn]!.page }, line: null };
+    }
+    if (ask.place === undefined) return { ok: true, at: from, line: null };
+    const words = ask.place.trim();
+    const found = this.placeNamed(words);
+    if (found.ok) {
+      const typed = /^page\s+(\d+)$/i.exec(words);
+      return { ok: true, at: { turn: found.turn, page: typed === null ? this.turns[found.turn]!.page : Number(typed[1]) }, line: found.line };
+    }
+    // How many chapters a part has would name the part, which is a word of the text.
+    if (closed && found.reason === 'part-past-end' && found.facts.part !== this.text.title) {
+      return { ok: false, reason: 'not-in-text', facts: { typed: words, title: this.text.named() } };
+    }
+    return found;
+  }
+
+  /** The place at `at` of the text at `path`: the `line` asked for, else the first on the page. */
+  public standing(path: string, at: TextOpenAt, line: string | null): TextStanding {
+    const turn = this.turns[at.turn];
+    return new TextStanding(path, turn?.at ?? '', line ?? turn?.lines?.[0]?.id ?? null);
+  }
+
+  /** The page a line is on, else where its part begins. */
+  public openAt(at: string, line: string | null): TextOpenAt {
+    const turn = line === null ? -1 : this.turns.findIndex((t) => t.at === at && (t.lines ?? []).some((l) => l.id === line));
+    return turn === -1 ? this.resume({ at, page: 0 }) : { turn, page: this.turns[turn]!.page };
+  }
+
+  /**
+   * How a reader's place is said: the part (*The Judges 7*), or the page of a
+   * text whose parts have no name — or whose names are words the reader cannot
+   * read (`closed`).
+   */
+  public placeSaid(at: TextOpenAt, closed: boolean): string {
+    const part = closed ? '' : this.text.citeOf(this.turns[at.turn]?.at ?? '');
+    return part === '' ? `page ${at.page.toLocaleString('en-US')}` : part;
+  }
+
+  /**
+   * ⭐ Every line these words are in, together and in order, each word where one
+   * begins (*coat* is in *coats* and not in *petticoat*). A line nobody numbers is
+   * cited by its page. What a described or a missing part says of itself is not
+   * the text's words.
+   */
+  public placesOf(words: string): TextFindings {
+    const typed = words.trim().split(/\s+/).filter((w) => w !== '').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]"));
+    if (typed.length === 0) return { count: 0, places: [], more: null };
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${typed.join('\\s+')}`, 'iu');
+    const all = this.turns.flatMap((t) =>
+      (t.lines ?? []).flatMap((l): TextFindings['places'] => {
+        const hit = l.text === null ? null : pattern.exec(l.text);
+        if (hit === null) return [];
+        const cite = t.numbered === true ? this.text.citeOf(t.at, l.id) : `page ${t.page.toLocaleString('en-US')}`;
+        return [{ cite, excerpt: this.around(l.text!, hit.index, hit[0].length) }];
+      }),
+    );
+    return { count: all.length, places: all.slice(0, LISTED_MAX), more: all.length > LISTED_MAX ? all.length - LISTED_MAX : null };
+  }
+
+  /** The words around a match: a couple before it, and on to the end of its sentence or a dozen more. */
+  private around(text: string, at: number, length: number): string {
+    const before = /(?:\S+\s+){0,2}\S*$/.exec(text.slice(0, at))![0];
+    const rest = text.slice(at + length);
+    const sentence = /^.*?[.!?]["'”’]?(?=\s|$)/s.exec(rest)?.[0] ?? rest;
+    const after = /^\S*(?:\s+\S+){0,12}/.exec(sentence)![0];
+    return `${before.length < at ? '…' : ''}${before}${text.slice(at, at + length)}${after}${after.length < sentence.trimEnd().length ? '…' : ''}`;
   }
 
   /** What is in it, in order: every division and every part, a described run number by number. */
@@ -875,5 +982,39 @@ export class TextLayout {
 
   private pastEnd(part: string, count: number, noun: string): TextPlaceRefusal {
     return { ok: false, reason: 'part-past-end', facts: { part, count, noun: count === 1 ? noun : GrammarApi.pluralWord(noun) } };
+  }
+}
+
+/**
+ * A place in a text by its numbers, which its translations share — so another
+ * text can be opened where this one is. ⛔ A part's id may be a word of the text,
+ * and a reader who cannot read it may ask for the translation all the same, so
+ * the numbers are never handed out: a place is asked where it is in another
+ * layout, and says nothing written down.
+ */
+export class TextStanding {
+  readonly #text: string;
+  readonly #at: string;
+  readonly #line: string | null;
+
+  constructor(text: string, at: string, line: string | null) {
+    this.#text = text;
+    this.#at = at;
+    this.#line = line;
+  }
+
+  /** The text it is a place in, by its path. */
+  public textPath(): string {
+    return this.#text;
+  }
+
+  /** The line of it, or null when it is a part of the text alone. */
+  public line(): string | null {
+    return this.#line;
+  }
+
+  /** Where it is in `layout`, a text with the same numbers. */
+  public within(layout: TextLayout): TextOpenAt {
+    return layout.openAt(this.#at, this.#line);
   }
 }

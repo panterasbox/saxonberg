@@ -42,7 +42,7 @@
 import Good from '../../lib/stuff/Good';
 import { MarkedMixin, type Passage } from '../../lib/description/Marked';
 import type { ReadAsk, ReadDone, ReadRefusal } from '../../lib/description/Readable';
-import { Text, TextLayout, type TextPage, type TextTurn } from '../../lib/document/Text';
+import { Text, TextLayout, type TextOpenAt, type TextMove, type TextPage, type TextTurn } from '../../lib/document/Text';
 import type { EditionData } from '../../lib/document/Edition';
 import Place from '../../lib/stuff/Place';
 import { AssembledMixin } from '../../lib/craft/Assembled';
@@ -81,18 +81,14 @@ export interface Leaf {
   torn?: true;
 }
 
-/** Where a book is open: a turn of what it was printed from (a notebook turns a page at a time), and the page. */
-interface OpenAt {
-  turn: number;
-  page: number;
-}
-
 /** What it was printed from, read once: an edition never changes. */
 interface Printed {
   layout: TextLayout;
   /** Each turn as plain writing. */
   pages: readonly string[];
   language: string;
+  /** The text it is a copy of, by its path; empty for an edition of anything else. */
+  source: string;
   teaches: NonNullable<EditionData['teaches']>;
 }
 
@@ -154,14 +150,14 @@ export default class Book extends BookBase {
   /** The edition it was printed from; `''` = a notebook. */
   public boundEdition = '';
   /** Where the copy lies open, and how a look says so; null until somebody opens it. */
-  public openAt: (OpenAt & { said: string }) | null = null;
+  public openAt: (TextOpenAt & { said: string }) | null = null;
   /** The text a row names (the seed's value; `boundEdition` is the record). */
   public text = '';
   /** The edition a row names (likewise). */
   public edition = '';
 
   /** Where each reader has THIS copy open. A restart forgets it, and they find it where it lies. */
-  private _openFor = new Map<string, OpenAt>();
+  private _openFor = new Map<string, TextOpenAt>();
   private _printed: { edition: string; read: Printed } | null = null;
 
   public getPageCount(): number {
@@ -254,6 +250,7 @@ export default class Book extends BookBase {
       layout: new TextLayout(new Text(data.head ?? { title: data.title }, path), turns),
       pages: data.pages,
       language: data.language ?? '',
+      source: data.head === undefined ? '' : data.source,
       teaches: data.teaches ?? [],
     };
   }
@@ -261,7 +258,7 @@ export default class Book extends BookBase {
   // ---------- where it is open ----------
 
   /** Where `reader` has this copy open: the page they opened, else where it lies. */
-  private openFor(reader: Stuff): OpenAt {
+  private openFor(reader: Stuff): TextOpenAt {
     const own = this._openFor.get(this.readerKey(reader)) ?? this.openAt;
     return own === null ? { turn: 0, page: 1 } : { turn: own.turn, page: own.page };
   }
@@ -271,12 +268,9 @@ export default class Book extends BookBase {
   }
 
   /** `reader` turns the copy to `at`: it is their place, and where the copy lies. */
-  private layOpen(reader: Stuff, at: OpenAt, printed: Printed | null): void {
+  private layOpen(reader: Stuff, at: TextOpenAt, printed: Printed | null): void {
     this._openFor.set(this.readerKey(reader), at);
-    const turn = printed?.layout.turns[at.turn];
-    // A part's title is a word of the text: in a tongue of its own, only the page is said.
-    const part = turn === undefined || printed!.language !== '' ? '' : printed!.layout.text.citeOf(turn.at);
-    this.openAt = { ...at, said: part === '' ? `page ${at.page.toLocaleString('en-US')}` : part };
+    this.openAt = { ...at, said: printed === null ? `page ${at.page}` : printed.layout.placeSaid(at, printed.language !== '') };
   }
 
   /** Open it at a page, or say why not. */
@@ -293,31 +287,13 @@ export default class Book extends BookBase {
   }
 
   /** Where `ask` sends `reader`, from where they are — or why it names no place here. */
-  private placeAsked(reader: Stuff, ask: ReadAsk, printed: Printed | null, closed: boolean): { ok: true; at: OpenAt } | ReadRefusal {
-    const at = this.openFor(reader);
-    if (ask.turn !== undefined) {
-      const turn = at.turn + (ask.turn === 'next' ? 1 : -1);
-      if (turn < 0) return { ok: false, reason: 'first-page' };
-      if (turn >= (printed?.layout.turns.length ?? this.getPageCount())) return { ok: false, reason: 'last-page' };
-      return { ok: true, at: { turn, page: printed?.layout.turns[turn]!.page ?? turn + 1 } };
-    }
-    if (ask.place === undefined) return { ok: true, at };
-    const words = ask.place.trim();
+  private placeAsked(reader: Stuff, ask: ReadAsk, printed: Printed | null, closed: boolean): TextMove {
     // A notebook has pages and nothing else to call them by.
     const layout = printed?.layout ?? new TextLayout(
       new Text({ title: this.titleWords() }, '/notebook'),
       Array.from({ length: this.getPageCount() }, (_, i): TextTurn => ({ at: '', label: '', page: i + 1, span: 1, state: 'written' })),
     );
-    const found = layout.placeNamed(words);
-    if (found.ok) {
-      const typed = /^page\s+(\d+)$/i.exec(words);
-      return { ok: true, at: { turn: found.turn, page: typed === null ? layout.turns[found.turn]!.page : Number(typed[1]) } };
-    }
-    // How many chapters a part has would name the part, which is a word of the text.
-    if (closed && found.reason === 'part-past-end' && found.facts.part !== layout.text.title) {
-      return { ok: false, reason: 'not-in-text', facts: { typed: words, title: layout.text.named() } };
-    }
-    return found;
+    return layout.moved(this.openFor(reader), ask, closed);
   }
 
   /** A notebook, as a page's heading calls it (*A notebook*). */
@@ -397,7 +373,8 @@ export default class Book extends BookBase {
           closed: closed?.inWords() ?? null,
         });
     const { device, taught } = made?.kind === 'marks' ? made : { device: null, taught: null };
-    return { ok: true, facts: { kind: 'page', page, device, taught } };
+    const stands = printed === null || printed.source === '' ? null : printed.layout.standing(printed.source, at, asked.line);
+    return { ok: true, facts: { kind: 'page', page, stands, device, taught } };
   }
 
   /** A notebook's page as this reader reads it: each hand named as they know its writer. */

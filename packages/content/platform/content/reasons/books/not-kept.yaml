@@ -1,0 +1,6 @@
+# A published text that is not on your phone. Read, the `word` typed for it says how to put it there.
+facts:
+  title: text
+  word: text?
+topic: shell.result
+says: "You don't have {{ title }}.{% if word %} `books keep {{ word }}` puts it on your phone.{% endif %}"

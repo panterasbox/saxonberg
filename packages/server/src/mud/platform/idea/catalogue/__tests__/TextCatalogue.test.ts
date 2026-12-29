@@ -241,6 +241,47 @@ describe('⭐ finding a published text', () => {
   });
 });
 
+describe('⭐ a search of what is published', () => {
+  const find = async (words: string): Promise<string[]> => (await as(ben, () => texts.search(words))).found.map((f) => f.title);
+  beforeEach(() => {
+    put('/studio/texts/bees', 'text', { title: 'On the Keeping of Bees', author: 'Edda Marsh', subjects: ['hives', 'cold winters'], lines: ['x'] });
+    put('/studio/texts/river', 'text', { title: 'Low Water', author: 'Edda Marsh', genre: 'novel', lines: ['x'] });
+  });
+
+  it('by a word of the title, the author or the subject, whatever its capitals', async () => {
+    for (const typed of ['bees', 'BEES', 'keeping of bees', 'hives', 'winters', 'cold winters', 'marsh bees']) {
+      expect(await find(typed), typed).toEqual(['On the Keeping of Bees']);
+    }
+    for (const typed of ['edda marsh', 'Edda', 'Marsh', '"edda marsh"']) expect(await find(typed), typed).toEqual(['Low Water', 'On the Keeping of Bees']);
+  });
+
+  it('⭐ the store itself is asked as the card was written, so no caller has to know', async () => {
+    const by = async (key: string, eq: string): Promise<string[]> =>
+      (await as(ben, () => DocumentApi.findByKey('text', key, { eq }))).map((d) => d.getPath());
+    expect(await by('author', 'Edda Marsh')).toHaveLength(2);
+    expect(await by('word', 'Low Water')).toEqual(['/studio/texts/river']);
+  });
+
+  it('every word has to find it, and one of no use finds nothing', async () => {
+    for (const typed of ['bees zeppelin', 'edda haul', 'zeppelin', 'bee', '']) expect(await find(typed), typed).toEqual([]);
+  });
+
+  it('⭐ stops at twenty and says how many more, and a private one is neither listed nor counted', async () => {
+    for (let i = 0; i < 32; i++) put(`/studio/texts/t${i}`, 'text', { title: `Tide ${String(i).padStart(2, '0')}`, lines: ['x'] });
+    for (let i = 0; i < 9; i++) put(`/home/ana/texts/t${i}`, 'text', { title: `Tide A${i}`, lines: ['x'] });
+    const { found, more } = await as(ana, () => texts.search('tide'));
+    expect(found.map((f) => f.title)).toEqual(Array.from({ length: 20 }, (_, i) => `Tide ${String(i).padStart(2, '0')}`));
+    expect(more).toBe(12);
+  });
+
+  it('asks the store for the longest word alone, never for a common one', async () => {
+    reads = [];
+    await find('the keeping of bees');
+    const asked = reads.flatMap((q) => Object.entries(q).filter(([k]) => k.startsWith('keys.')).map(([, v]) => v));
+    expect([...new Set(asked)].sort()).toEqual(['keeping', 'keeping of bees']);
+  });
+});
+
 describe('parse — the check at install and at every save', () => {
   it('a document with a title is a head, one with lines alone is a part, and a malformed one is refused by name', () => {
     expect(texts.parse({ title: 'T', lines: ['a'] }, NOVEL)).toBeInstanceOf(Text);

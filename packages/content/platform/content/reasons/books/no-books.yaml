@@ -1,0 +1,4 @@
+# Bare `books` with nothing kept.
+facts: {}
+topic: shell.result
+says: "There are no books on your phone. `books find` looks for some."

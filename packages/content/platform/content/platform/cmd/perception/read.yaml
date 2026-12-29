@@ -26,6 +26,11 @@ help: |
   A printed sheet reads whatever was printed on it, and whoever holds the
   paper reads it — that is what paper is.
 
+  With nothing here that answers to the name, or with `--phone`, you read the
+  copy on your phone (`books`). That one can be searched: `--find <words>`, at
+  the end of the line, lists every place they appear. `--in <language>` opens
+  the same place in a translation, if somebody has published one.
+
   Used where it sits — in hand, in an open holder on you, or within
   reach; a shut holder says `open` it first, a pack on your back says
   take it off.
@@ -59,3 +64,15 @@ options:
   contents:
     type: boolean
     description: "List what is in it"
+  find:
+    type: string
+    greedy: true
+    field: words
+    description: "Every place these words appear (phone only)"
+  phone:
+    type: boolean
+    description: "Your phone's copy, when a paper one is in reach too"
+  in:
+    type: string
+    field: language
+    description: "The same place in a translation"

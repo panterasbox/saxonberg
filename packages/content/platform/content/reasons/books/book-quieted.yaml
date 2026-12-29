@@ -1,0 +1,6 @@
+# `books quiet <title>`.
+facts:
+  title: text
+  named: text
+topic: shell.result
+says: "Your chronicle won't point to {{ named }}."

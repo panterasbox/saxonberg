@@ -418,6 +418,10 @@
       ],
       "allOf": [
         {
+          "if": {"properties": {"greedy": {"const": true}}, "required": ["greedy"]},
+          "then": {"properties": {"type": {"const": "string"}}}
+        },
+        {
           "if": {"properties": {"type": {"const": "enum"}}, "required": ["type"]},
           "then": {"required": ["values"]},
           "else": {"not": {"required": ["values"]}}
@@ -489,6 +493,10 @@
         "required": {
           "type": "boolean",
           "description": "Used by payload fields (the structured-form-only family) to declare that the client MUST attach this key. Verb-scoped options ignore this \u2014 options are by convention optional."
+        },
+        "greedy": {
+          "type": "boolean",
+          "description": "⭐ A `type: string` option whose value is every word up to the next option or the end of the line, quoted or not (`--find wyvern hide`), so what the option belongs to is typed before it. Absent: one word, or a quoted phrase."
         },
         "multiple": {
           "type": "boolean"

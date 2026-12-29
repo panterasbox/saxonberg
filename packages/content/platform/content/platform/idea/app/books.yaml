@@ -1,0 +1,6 @@
+# Books — the texts a person keeps on their line and their place in each, on
+# every line by the default loadout. What is kept lives on the app, so
+# uninstalling it forgets it all.
+class: /platform/idea/BooksApp
+data:
+  appName: Books

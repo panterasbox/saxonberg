@@ -17,7 +17,7 @@ import Cast from '../../agent/Cast';
 import Person from '../../idea/species/Person';
 import Holder from '../../../lib/stuff/Holder';
 import Location from '../../../lib/place/Location';
-import { Text } from '../../../lib/document/Text';
+import { Text, TextStanding } from '../../../lib/document/Text';
 import type { ReadAsk } from '../../../lib/description/Readable';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { CommandApi } from '../../../api/command';
@@ -43,6 +43,7 @@ function freeze(path: string, data: Record<string, unknown>): void {
   const text = new Text(data, path);
   editions[path] = {
     title: text.title,
+    source: path.slice(0, path.indexOf('/editions/')),
     ...text.layoutOver(new Map()).frozen(),
     ...(text.language !== null ? { language: text.language } : {}),
   };
@@ -296,6 +297,7 @@ describe('⭐ a language the reader does not know', () => {
       ok: true,
       facts: {
         kind: 'page', device: null, taught: null,
+        stands: expect.any(TextStanding),
         page: { title: 'The Count', label: '', page: 1, pages: 2, body: { kind: 'closed', language: 'the hold tongue' } },
       },
     });

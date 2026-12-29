@@ -26,7 +26,8 @@ declareFile({
   file: 'religion.dirty.wire.test.ts',
   packs: ['platform', 'test-fixtures', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
   dirtyReason:
-    'saves a private text in a home (the purge takes the home with its person); carries off and tears the testbed ' +
+    'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
+    'published tide tables; carries off and tears the testbed ' +
     'library\'s pamphlet and writes in its notebook, turns the pages of the books on its shelf, and restarts the world',
 });
 
@@ -48,7 +49,7 @@ async function cms(s: Session, route: string, query: Record<string, string>): Pr
   return { status: res.status, text: await res.text() };
 }
 
-/** Save over a document as a person does, through the CMS (which keeps the kind already there). */
+/** Save a document as a person does, through the CMS (which keeps the kind already there; a new one's is its folder's). */
 async function save(s: Session, path: string, data: Record<string, unknown>): Promise<{ status: number; text: string }> {
   const { token } = JSON.parse((await cms(s, 'csrf', {})).text) as { token: string };
   const { version } = JSON.parse((await cms(s, 'stat', { backend: 'document', path })).text) as { version?: string };
@@ -68,9 +69,8 @@ suite('texts in the store (W1)', () => {
     ana = await Session.open(uniqueHandle('rel-ana'), { startLocation: '/world/testbed/place/yard' });
     ben = await Session.open(uniqueHandle('rel-ben'), { startLocation: '/world/testbed/place/yard' });
     draft = `/home/${ana.playerId}/texts/quietword`;
-    // ⚠ Staged: nothing in the game creates a `text` yet — a new document
-    // saved in the CMS is always a script. Ana edits it as her own from here.
-    await forceDocument(draft, 'text', { title: 'A Quiet Word', lines: ['nothing yet'] });
+    const made = await save(ana, draft, { title: 'A Quiet Word', lines: ['nothing yet'] });
+    expect(made.status, made.text).toBe(200);
   }, 180_000);
   afterAll(() => {
     ana?.close();
@@ -204,7 +204,6 @@ suite('paper, in the testbed (W2)', () => {
     // The words went with the page.
     expect(await say(ana, 'read "torn-out page"')).toContain(second.replace(/^.*? of 2 /, '').slice(0, 60));
   }, 120_000);
-  it.todo('12b. the phone copy of the same text is whole (W3)');
 
   it('13. reads a paper book in a dark room, and cannot', async () => {
     expect((await ana.cmd('open door')).status).toBe('ok');
@@ -218,7 +217,6 @@ suite('paper, in the testbed (W2)', () => {
     expect((await ana.cmd('close door')).status).toBe('ok');
     expect(await say(ana, 'read pamphlet page 1')).toMatch(/^Before You Drink It · page 1 of 2 /);
   }, 120_000);
-  it.todo('13b. in the same dark, the phone still reads (W3)');
 
   it('14. (paper) opens the Count not knowing the hold tongue: closed, and no word of it reaches them', async () => {
     // Everything the person was sent, whatever its shape: each frame, its data, and what the command answered.
@@ -251,14 +249,18 @@ suite('paper, in the testbed (W2)', () => {
     expect(sent.at(-1)).toMatch(COUNT_WORDS);
   }, 180_000);
 
-  it('26. (paper) the world restarts: the shelf, where its books lie, the torn page and the notebook are as they were', async () => {
+  it('26. (paper, and the phone) the world restarts: the shelf, where its books lie, the torn page, the notebook, the kept books and their places are as they were', async () => {
     await say(ben, 'read novel 20');
+    for (const line of ['books keep low water', 'read low 12 --phone', 'books keep daybook']) await say(ben, line);
     for (const s of [ana, ben, kay]) s.close();
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save finished inside its grace').toBe(false);
     ana = await enter(handles.ana);
     ben = await enter(handles.ben);
     expect(await say(ben, 'look novel')).toContain('It lies open at chapter 20.');
+    // ⭐ The phone remembers its reader, where the shelf's copy forgets them.
+    expect(await say(ben, 'books')).toBe('On your phone: Low Water, at chapter 12 · the Drowned Daybook, not started.');
+    expect(await say(ben, 'read low --phone')).toMatch(/^Low Water · chapter 12 /);
     // Nobody's own page is remembered: a reader finds it where it lies.
     expect(await say(ana, 'read novel')).toMatch(/^Low Water · chapter 20 /);
     expect(await say(ana, 'read daybook 2')).toMatch(/has been torn out/);
@@ -272,13 +274,301 @@ suite('paper, in the testbed (W2)', () => {
   }, 1_200_000);
 });
 
+/** Which phone a person carries, for staging its battery. */
+async function phoneOf(s: Session): Promise<string> {
+  const [phone] = await s.query('phone', { cardinality: 'one', fields: 'ref' });
+  expect(phone, 'a phone in reach').toBeDefined();
+  return String(phone!.stuffId);
+}
+
+/** Where the testbed's daybook is kept, as the CMS finds it; the other testbed texts are beside it. */
+async function daybookPath(s: Session): Promise<string> {
+  const found = /"([^"]*\/texts\/drowned-daybook)"/.exec((await cms(s, 'search', { q: 'drowned-daybook' })).text);
+  expect(found, 'the daybook, by the CMS\'s search').not.toBeNull();
+  return found![1]!;
+}
+
+/**
+ * ⚠ W8: these steps name Jeruel in the requirements. Until its pack ships they
+ * are typed at the testbed's texts (*Low Water*, the Drowned Daybook, the
+ * directory); the lines, the lists and the refusals are the approved ones. W8
+ * types 6, 7 and 20 again with `jeruel`, its `kings 14:3` and its *coat*.
+ */
 suite('the phone (W3)', () => {
-  it.todo('6. runs `books` with none, finds Jeruel, keeps it, walks out of reach of the shelf and reads it');
-  it.todo('7. searches it for coat, opens a result at its verse, leaves, returns to the same place');
-  it.todo('8. every command on the sheet once by typing alone; a sign, a sheet, a screen, a ledger and the tally board read as before');
-  it.todo('14. (phone) opens the Count not knowing the hold tongue: closed there too');
-  it.todo('15. opens it knowing the hold tongue, and switches to the translation at the same line');
-  it.todo('20. an author replaces a described chapter with words: the phone shows them at once and the reader keeps their place; the paper copy still describes it');
+  let ana: Session;
+  let ben: Session;
+  let kay: Session;
+  const open = (who: string): Promise<Session> => Session.open(uniqueHandle(`rel-${who}`), { startLocation: LIBRARY });
+  beforeAll(async () => {
+    ana = await open('ana3');
+    ben = await open('ben3');
+    kay = await open('kay3');
+    const [me] = await kay.query('me', { fields: ['displayName'] });
+    await stage(`#${String(me!.stuffId)}`, 'addLanguage', HOLD);
+    for (const s of [ana, ben, kay]) await dress(s);
+  }, 180_000);
+  afterAll(() => {
+    for (const s of [ana, ben, kay]) s?.close();
+  });
+
+  it('6. runs `books` with none, finds a book, keeps it, walks out of reach of the shelf and reads it', async () => {
+    expect(await say(ana, 'books')).toBe('There are no books on your phone. `books find` looks for some.');
+    expect(await say(ana, 'books find ferries')).toMatch(/^Low Water \(novel, \d+ pages\)\.$/);
+    // By its author, however she is typed; and by the start of nothing.
+    expect(await say(ana, 'books find edda marsh')).toMatch(/^Low Water \(novel, /);
+    expect(await say(ana, 'books find Marsh')).toMatch(/^Low Water \(novel, /);
+    expect(await say(ana, 'books find zeppelin')).toBe('Nothing published matches "zeppelin".');
+    expect(await say(ana, 'books keep zeppelin')).toBe('Nothing published is called "zeppelin".');
+    expect(await say(ana, 'books keep low water')).toBe('Low Water is on your phone.');
+    expect(await say(ana, 'books keep low water')).toBe('You already have Low Water.');
+    expect(await say(ana, 'books')).toBe('On your phone: Low Water, not started.');
+
+    // In reach of the shelf's copy it is the paper that is read.
+    await say(ana, 'read novel 3');
+    expect(await say(ana, 'books')).toBe('On your phone: Low Water, not started.');
+    expect((await ana.cmd('open door')).status).toBe('ok');
+    expect((await ana.cmd(`go ${EXITS.library.stacks}`)).status).toBe('ok');
+    expect(await say(ana, 'read "low water"')).toMatch(/^Low Water · chapter 1 · page 1 of \d+ /);
+    expect(await say(ana, 'read low 12')).toMatch(/^Low Water · chapter 12 · page \d+ of \d+ /);
+    expect(await say(ana, 'books')).toBe('On your phone: Low Water, at chapter 12.');
+  }, 180_000);
+
+  it('13b. in the same dark that hides a paper book, the phone reads', async () => {
+    await hand(ana, '/world/testbed/thing/book/pamphlet');
+    expect((await ana.cmd('close door')).status).toBe('ok');
+    expect(await say(ana, 'read pamphlet')).toMatch(/you cannot make out a word of it in this light\.$/);
+    expect(await say(ana, 'read low 12')).toMatch(/^Low Water · chapter 12 · page \d+ of \d+ [A-Z]/);
+  }, 60_000);
+
+  it('7. searches it, opens a result at its place, leaves, and returns to the same place', async () => {
+    const found = await say(ana, 'read low --find midwife');
+    expect(found).toMatch(/^"midwife" is in \d+ places? in Low Water: Page \d+ — /);
+    const page = /Page (\d+) — /.exec(found)![1]!;
+    expect(await say(ana, `read low page ${page}`)).toMatch(/midwife/);
+    // Several words are one search, quoted or not.
+    const together = await say(ana, 'read low --find the midwife on the wrong side');
+    expect(together).toMatch(/^"the midwife on the wrong side" is in 1 place in Low Water: Page \d+ — .*the midwife on the wrong side of the river\.$/);
+    expect(await say(ana, 'read low --find "the midwife on the wrong side"')).toBe(together);
+    expect(await say(ana, 'read low --find zeppelin')).toBe('"zeppelin" isn\'t in Low Water.');
+    // A common word stops at twenty, and says how many more there are.
+    const many = await say(ana, 'read low --find the');
+    expect(many.match(/Page [\d,]+ — /g)).toHaveLength(20);
+    expect(many).toMatch(/ and \d+ more\.$/);
+    // Searching moved nothing.
+    expect(await say(ana, 'read low')).toMatch(new RegExp(`^Low Water · chapter \\d+ · page ${page} of `));
+    expect((await ana.cmd('open door')).status).toBe('ok');
+    expect((await ana.cmd(`go ${EXITS.stacks.library}`)).status).toBe('ok');
+    expect((await ana.cmd('close door')).status).toBe('ok');
+    // The shelf's copy lies where it lay; the phone is where she left it.
+    expect(await say(ana, 'read novel')).toMatch(/^Low Water · chapter 3 /);
+    expect(await say(ana, 'read low --phone')).toMatch(new RegExp(`· page ${page} of `));
+  }, 180_000);
+
+  it('8. every command on the sheet once by typing, with its refusals', async () => {
+    expect(await say(ana, 'read novel --find midwife')).toBe("You'd have to turn the pages and look. The copy on your phone can search.");
+    const next = await say(ana, 'read low --phone --next');
+    expect(next).toMatch(/^Low Water · chapter \d+ · page \d+ of /);
+    expect(await say(ana, 'read low --phone --back')).not.toBe(next);
+    expect(await say(ana, 'read low --phone --contents')).toMatch(/^Low Water · \d+ pages chapter 1 · page 1 chapter 2 · page \d+ /);
+    expect(await say(ana, 'read low 25 --phone')).toBe('Low Water has 24 chapters.');
+    expect(await say(ana, 'read low leviticus --phone')).toBe('There is no Leviticus in Low Water.');
+    expect(await say(ana, 'read low page 2000 --phone')).toMatch(/^Low Water has \d+ pages\.$/);
+    // What is no book reads as it did, whatever is asked of it.
+    await hand(ben, '/world/testbed/thing/tablet');
+    expect(await say(ben, 'read tablet')).toMatch(/ is dark\.$/);
+    // A published text she does not have, by the word she typed for it.
+    expect(await say(ben, 'read manuscript --phone')).toBe("You don't have the Drowned Daybook. `books keep manuscript` puts it on your phone.");
+    expect(await say(ben, 'read zeppelin')).toBe("You don't see any 'zeppelin' to read.");
+    expect(await say(ana, 'books drop manuscript')).toBe("You don't have the Drowned Daybook.");
+    expect(await say(ana, 'books quiet low water')).toBe("Your chronicle won't point to Low Water.");
+    expect(await say(ana, 'books quiet low water --off')).toBe('Your chronicle points to Low Water again.');
+    expect(await say(ana, 'books drop low water')).toBe('You take Low Water off your phone.');
+    expect(await say(ana, 'books drop low water')).toBe("You don't have Low Water.");
+    // Kept again, it is opened from the start: dropping it forgot the place.
+    await say(ana, 'books keep low water');
+    expect(await say(ana, 'books')).toBe('On your phone: Low Water, not started.');
+  }, 180_000);
+
+  it('8b. two that answer to one word are named; more than twenty are counted', async () => {
+    const texts = (await daybookPath(ana)).replace(/drowned-daybook$/, '');
+    await forceDocument(`${texts}harbor-directory`, 'text', { title: 'The Harbor Directory', keywords: ['directory'], subjects: ['tides'], lines: ['Berths.'] });
+    expect(await say(ana, 'books keep directory')).toBe('Which directory? The Harbor Directory, or the Terminus Directory.');
+    for (let i = 10; i < 41; i++) {
+      await forceDocument(`${texts}tide-table-${i}`, 'text', { title: `Tide Table ${i}`, subjects: ['tides'], lines: ['High.'] });
+    }
+    const tides = await say(ana, 'books find tides');
+    expect(tides).toMatch(/^The Harbor Directory \(book, 1 page\)\. Tide Table 10 \(book, 1 page\)\. /);
+    expect(tides.match(/\(book, 1 page\)\./g)).toHaveLength(20);
+    expect(tides).toMatch(/ and 12 more\.$/);
+  }, 120_000);
+
+  it('8c. ⛔ nobody else sees any of it, and nobody can ask', async () => {
+    const mark = async (): Promise<void> => {
+      await ben.drainProse();
+      ben.clearCaptures();
+    };
+    await mark();
+    for (const line of ['books', 'books keep manuscript', 'read low 3 --phone', 'read low --phone --find midwife', 'books quiet manuscript', 'books drop manuscript']) {
+      await say(ana, line);
+    }
+    await ben.listen(1_500).catch(() => '');
+    const saw = JSON.stringify([ben.allFrames(), ben.allEnvelopes()]);
+    expect(saw).not.toMatch(/Low Water|Daybook|manuscript|books|phone/i);
+
+    // Asked every way there is to ask.
+    const [her] = await ana.query('me', { fields: ['displayName'] });
+    const id = `#${String(her!.stuffId)}`;
+    const asked: string[] = [];
+    for (const line of [`look ${id}`, `look ${id}:~apps`, `query ${id}:~apps`, `read ${id}:~apps`, `which ${id}:~apps`, 'recall low']) {
+      asked.push(await say(ben, line));
+    }
+    for (const fields of ['detail', ['displayName', 'keptTexts', 'kept']] as const) {
+      asked.push(JSON.stringify(await ben.query(`${id}:~apps`, { fields: fields as never }).catch((e: unknown) => String(e))));
+    }
+    expect(asked.join('\n')).not.toMatch(/Low Water|low-water|Daybook/i);
+
+    // …with the source of the game open in front of them.
+    const wiz = await Session.open(uniqueHandle('rel-wiz'), { startLocation: LIBRARY, wizard: true });
+    try {
+      const book = `(await (async () => { const her = StuffApi.findById('${String(her!.stuffId)}'); return her.getHostedApps().find((a) => a.getAppName() === 'Books'); })())`;
+      const tries: string[] = [];
+      for (const expr of [`await ${book}.kept()`, `${book}.keptTexts`, `${book}._kept`, `Object.values(${book})`, `await ${book}.copyNamed('low')`]) {
+        tries.push(await say(wiz, `eval return (async () => 'EXV' + JSON.stringify(${expr}))()`));
+      }
+      expect(tries.join('\n')).not.toMatch(/Low Water|low-water/i);
+      // Her line is outside an eval's reach altogether; the app's own refusal of
+      // one is `BooksApp.test.ts`'s, where nothing stands in front of it.
+      for (const tried of tries) expect(tried).toMatch(/denied/i);
+    } finally {
+      wiz.close();
+    }
+  }, 240_000);
+
+  it('8d. with a dead phone it answers as every app does, and paper still reads; without the app it says how to get it', async () => {
+    await stage(`#${await phoneOf(ana)}`, 'setChargeFraction', 0);
+    const dead = /^Books can't reach your line: your Hollis Pal is dead\. Charge it\.$/;
+    expect(await say(ana, 'books')).toMatch(dead);
+    expect(await say(ana, 'read low --phone')).toMatch(dead);
+    expect(await say(ana, 'read novel 4')).toMatch(/^Low Water · chapter 4 /);
+    await stage(`#${await phoneOf(ana)}`, 'setChargeFraction', 1);
+    expect(await say(ana, 'books')).toMatch(/^On your phone: Low Water, /);
+    expect(await say(ana, 'apps uninstall books')).toMatch(/You uninstall Books\./);
+    const gone = "You don't have the Books app. `apps install books` gets it back.";
+    expect(await say(ana, 'read low --phone')).toBe(gone);
+    expect(await say(ana, 'read manuscript --phone')).toBe(gone);
+    expect(await say(ana, 'read novel 4')).toMatch(/^Low Water · chapter 4 /);
+    expect(await say(ana, 'apps install books')).toMatch(/You install Books — free\./);
+    expect(await say(ana, 'books')).toBe('There are no books on your phone. `books find` looks for some.');
+  }, 180_000);
+
+  it('12b. the phone copy of a torn book is whole', async () => {
+    expect(await say(ana, 'read daybook 2')).toContain('Page 2 of 6 has been torn out; a stub of it is left at the spine.');
+    await say(ana, 'books keep daybook');
+    expect(await say(ana, 'read daybook 2 --phone')).toMatch(/^The Drowned Daybook · folio 2 · page 2 of 6 Water up a foot\./);
+  }, 60_000);
+
+  it('14. (phone) opens the Count not knowing the hold tongue: closed there too, in everything it was sent', async () => {
+    const sent: string[] = [];
+    const typed = async (s: Session, line: string): Promise<string> => {
+      await s.drainProse();
+      const r = await s.cmd(line);
+      const said = flat(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
+      sent.push(JSON.stringify([said, r, s.allFrames(), s.allEnvelopes()]));
+      return said;
+    };
+    expect(await typed(ben, 'books find halls')).toMatch(/The Count of the Fourth Hall \(book, \d+ pages\)\./);
+    expect(await typed(ben, 'books keep count')).toBe('The Count of the Fourth Hall is on your phone.');
+    expect(await typed(ben, 'read count --phone')).toMatch(/^The Count of the Fourth Hall · page 1 of \d+ This is written in the hold tongue, which you can't read\.$/);
+    expect(await typed(ben, 'read count --phone --next')).toMatch(/· page 2 of \d+ This is written in/);
+    expect(await typed(ben, 'read count 7 --phone')).toContain(CLOSED);
+    expect(await typed(ben, 'read count --phone --contents')).toContain(CLOSED);
+    expect(await typed(ben, 'read count --phone --find lumar')).toBe(CLOSED);
+    expect(await typed(ben, 'books')).toMatch(/^On your phone: the Count of the Fourth Hall, at page \d+\.$/);
+    await typed(ben, 'recall count');
+    // What he typed himself is his own word, not the text's.
+    expect(sent.join('\n').replace(/--find lumar|"lumar"/g, '')).not.toMatch(COUNT_WORDS);
+    // ⭐ The control: somebody who knows it is sent the words by the same phone.
+    await say(kay, 'books keep count');
+    expect(await typed(kay, 'read count page 1 --phone')).toMatch(COUNT_WORDS);
+    expect(await typed(kay, 'read count --phone --find lumar')).toMatch(/^"lumar" is in \d+ places in the Count of the Fourth Hall: Line \d+ — /);
+  }, 180_000);
+
+  it('15. opens it knowing the hold tongue, and switches to the translation at the same line', async () => {
+    const LINE_7 = '7 A trader from the outside said: the count is nine.';
+    expect(await say(kay, 'read count 7 --phone')).toMatch(/7 Ik taggar dun ul hottar kald/);
+    expect(await say(kay, 'read count 7 --in trade --phone')).toMatch(/^The Count of the Fourth Hall, in the Trade Tongue · page \d+ of \d+ /);
+    expect(await say(kay, 'read count 7 --in trade --phone')).toContain(LINE_7);
+    // From the paper copy, and for somebody who cannot read the original.
+    expect(await say(ben, 'read count 7 --in trade')).toContain(LINE_7);
+    expect(await say(ben, 'read novel --in hold')).toBe('Nobody has put Low Water into the hold tongue.');
+    expect(await say(ben, 'read count --in elvish')).toMatch(/^There's no language called "elvish"\. Languages: /);
+    // It was opened, not kept.
+    expect(await say(kay, 'books')).toMatch(/^On your phone: the Count of the Fourth Hall, at page \d+\.$/);
+  }, 120_000);
+
+  it('20. an author writes a described folio: the phone has it at once and the reader keeps their place; the paper still describes it', async () => {
+    const DESCRIBED = /^folio 6 · page 4 of 6 Two sides of close writing/;
+    expect(await say(ana, 'read daybook 6 --phone')).toMatch(DESCRIBED);
+    expect(await say(ana, 'read daybook 6')).toMatch(DESCRIBED);
+    const path = await daybookPath(ana);
+    const stored = JSON.parse((await cms(ana, 'read', { backend: 'document', path })).text) as { body: string };
+    const book = JSON.parse(stored.body) as { parts: Array<Record<string, unknown>> };
+    book.parts = book.parts.map((p) =>
+      String(p.id) === '6' ? { id: 6, lines: ['The box is warm.'] }
+        : String(p.id) === '2' ? { ...p, lines: Array.from({ length: 40 }, (_, n) => `Sounding ${n + 1}: ${'the water is deep here and very cold, '.repeat(4)}`) } : p);
+    await forceDocument(path, 'text', book);
+    // Folio 2 is now several pages longer, and she is in folio 6 still.
+    expect(await say(ana, 'read daybook --phone')).toMatch(/^The Drowned Daybook · folio 6 · page (?:[7-9]|\d\d) of \d+ The box is warm\.$/);
+    expect(await say(ana, 'read daybook 6')).toMatch(DESCRIBED);
+  }, 120_000);
+});
+
+suite('a text of your own (W3)', () => {
+  let ana: Session;
+  let ben: Session;
+  let home = '';
+  beforeAll(async () => {
+    ana = await Session.open(uniqueHandle('rel-ana4'), { startLocation: LIBRARY });
+    ben = await Session.open(uniqueHandle('rel-ben4'), { startLocation: LIBRARY });
+    home = `/home/${ana.playerId}/texts`;
+  }, 180_000);
+  afterAll(() => {
+    ana?.close();
+    ben?.close();
+  });
+
+  it('⭐ a new document saved in a folder of texts is a text, private until its folder is opened, then anybody\'s to keep', async () => {
+    const saved = await save(ana, `${home}/herons`, { title: 'On Herons', author: 'Ana', subjects: ['Wading Birds'], divisions: ['chapter'], parts: [{ id: 1 }, { id: 2, described: { pages: 3, text: 'What a heron eats.' } }] });
+    expect(saved.status, saved.text).toBe(200);
+    expect((await save(ana, `${home}/herons/1`, { lines: ['It stands on one leg.'] })).status).toBe(200);
+    for (const s of [ana, ben]) expect(await say(s, 'books find wading birds')).toBe('Nothing published matches "wading birds".');
+    expect(await say(ben, 'books keep on herons')).toBe('Nothing published is called "on herons".');
+    expect((await ana.cmd(`title readers ${home} public`)).status).toBe('ok');
+    expect(await say(ben, 'books find wading birds')).toBe('On Herons (book, 4 pages).');
+    expect(await say(ben, 'books keep on herons')).toBe('On Herons is on your phone.');
+    expect(await say(ben, 'read herons')).toBe('On Herons · chapter 1 · page 1 of 4 It stands on one leg.');
+  }, 120_000);
+
+  it('⛔ nobody writes one in somebody else\'s home, open or not, and one that does not read is refused by name', async () => {
+    const theirs = await save(ben, `${home}/mine-now`, { title: 'Mine Now', lines: ['x'] });
+    expect(theirs.status, theirs.text).toBe(403);
+    const over = await save(ben, `${home}/herons/1`, { lines: ['It falls over.'] });
+    expect(over.status, over.text).toBe(403);
+    const bad = await save(ana, `${home}/bad`, { title: 'Bad', parts: [{ id: 2 }, { id: 1 }] });
+    expect(bad.status, bad.text).toBe(400);
+    expect(bad.text).toMatch(/numbers run upward/);
+    expect(await say(ben, 'read herons 1')).toContain('It stands on one leg.');
+  }, 60_000);
+
+  it('⛔ taken back, it is a name on the phone and nothing more', async () => {
+    expect((await ana.cmd(`title readers ${home} private`)).status).toBe('ok');
+    const GONE = "On Herons isn't published any more.";
+    for (const line of ['read herons', 'read herons --next', 'read herons 1', 'read herons --contents', 'read herons --find leg', 'books']) {
+      expect(await say(ben, line), line).toBe(GONE);
+    }
+    expect(await say(ben, 'books drop herons')).toBe('You take On Herons off your phone.');
+    expect(await say(ben, 'books')).toBe('There are no books on your phone. `books find` looks for some.');
+  }, 60_000);
 });
 
 suite('the chronicle (W6)', () => {

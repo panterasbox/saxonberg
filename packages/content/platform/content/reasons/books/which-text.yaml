@@ -1,0 +1,6 @@
+# Words two or more texts answer to; `titles` are all of them, as the end of the sentence.
+facts:
+  word: text
+  titles: text
+topic: shell.result
+says: "Which {{ word }}? {{ titles }}."

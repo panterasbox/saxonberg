@@ -20,7 +20,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
 import type { Mml } from '../../api/mml';
-import type { TextContentsEntry, TextPage, TextPlaceRefusal } from '../document/Text';
+import type { TextContentsEntry, TextPage, TextFindings, TextPlaceRefusal, TextStanding } from '../document/Text';
 
 /**
  * What a read asks for beyond the thing itself, as typed: the thing works out
@@ -49,8 +49,13 @@ export type Reading =
    * the reader (a chart's places, a printed recipe's known-of), if anything.
    */
   | { kind: 'marks'; text: string; device: string | null; taught: string | null }
-  /** ⭐ One page of a book, as this reader reads it. */
-  | { kind: 'page'; page: TextPage; device: string | null; taught: string | null }
+  /**
+   * ⭐ One page of a book, as this reader reads it. `stands` is where that is in
+   * the text it is a copy of (null for one of no text), to open a translation at.
+   */
+  | { kind: 'page'; page: TextPage; stands: TextStanding | null; device: string | null; taught: string | null }
+  /** Every place some words are, in the copy that can look for them. */
+  | { kind: 'places'; words: string; title: string; found: TextFindings }
   /** What is in a book, in order. */
   | { kind: 'contents'; title: string; pages: number; entries: TextContentsEntry[] };
 
@@ -58,7 +63,8 @@ export type Reading =
  * ⭐ Every reason a read is refused — `read` words each.
  * `not-a-book`: a place was asked of a thing with none; a place the text does
  * not have (its {@link TextPlaceRefusal}); a turn past either end; a search of
- * paper, which has none; `too-dark-to-read` (inked marks need light) · `no-channel-for-marks` (no
+ * paper, which has none; a kept text nobody publishes any more; a language
+ * nobody has put it into; `too-dark-to-read` (inked marks need light) · `no-channel-for-marks` (no
  * sense of the reader's reaches them); a {@link ScriptRefusal} (the marks
  * are in a script the reader does not read).
  */
@@ -68,6 +74,8 @@ export type ReadRefusal =
   | ActRefusal<'first-page'>
   | ActRefusal<'last-page'>
   | ActRefusal<'paper-has-no-search'>
+  | ActRefusal<'text-gone', { title: string }>
+  | ActRefusal<'no-translation', { title: string; language: string }>
   | ActRefusal<'too-dark-to-read'>
   | ActRefusal<'no-channel-for-marks'>
   | ScriptRefusal;

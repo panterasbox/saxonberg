@@ -122,6 +122,7 @@ export const PINNED_VIEW_KEYS: Readonly<Record<ViewSurface, Readonly<Record<stri
     required: "a payload field the client must attach",
     multiple: "accumulates values into a list",
     default: "the value used when the option is absent",
+    greedy: "the option's value is every word up to the next option (`--find wyvern hide`); shown in help as `<words...>`",
     description: "the option's line in help",
     validators: "checks run on the bound value",
     cardinality: "how many resolved objects the option accepts",

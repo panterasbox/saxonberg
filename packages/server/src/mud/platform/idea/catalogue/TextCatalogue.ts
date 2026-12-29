@@ -24,9 +24,11 @@
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
-import { PartWords, Text, type TextLayout, type TextLine } from '../../../lib/document/Text';
+import { LISTED_MAX, PartWords, Text, type TextLayout, type TextLine } from '../../../lib/document/Text';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
+import type { DocumentKeyValue } from '../../../lib/document/DocumentKind';
+import type { Language } from '../../../lib/culture/Language';
 import { Refusal } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
 import { ParcelApi } from '../../../api/parcel';
@@ -34,6 +36,22 @@ import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 
 /** How many of a typed name's words are looked for one by one. */
 const NAME_WORDS_MAX = 6;
+
+/** What a search reads of a card: the words a text answers to, and those of its title, author and subjects. */
+const SEARCHED = ['word', 'title', 'author', 'subject'] as const;
+
+/** A published text as a search lists it. */
+export interface TextFound {
+  title: string;
+  genre: string;
+  pages: number;
+}
+
+/** One published text, and the card it was found by. */
+interface Published {
+  text: Text;
+  card: Record<string, DocumentKeyValue>;
+}
 
 /** One text as it was last read. */
 interface KnownText {
@@ -46,6 +64,12 @@ interface KnownText {
   words: Map<string, readonly TextLine[]>;
   /** The text laid out with every part's words. */
   layout: TextLayout | null;
+}
+
+/** The words a card holds under `key`. */
+function wordsOn(card: Record<string, DocumentKeyValue>, key: string): string[] {
+  const held = card[key];
+  return (Array.isArray(held) ? held : [held]).filter((w): w is string => typeof w === 'string');
 }
 
 export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
@@ -130,7 +154,7 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
    */
   public override async named(typed: string): Promise<NameAnswer<{ path: string; value: Text }>> {
     const phrase = GrammarApi.withoutArticle(typed.trim().toLowerCase());
-    const found = new Map((await this.published('word', phrase)).map((p) => [p.text.path, p]));
+    const found = new Map<string, Published>((await this.published('word', phrase)).map((p) => [p.text.path, p]));
     if (found.size === 0) {
       for (const word of phrase.split(/\s+/).slice(0, NAME_WORDS_MAX)) {
         for (const p of await this.published('word', word)) found.set(p.text.path, p);
@@ -138,8 +162,43 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     }
     return GrammarApi.nameAmong(
       typed,
-      [...found.values()].map(({ text, keywords }) => ({ value: { path: text.path, value: text }, keywords, title: text.title })),
+      [...found.values()].map(({ text, card }) => ({ value: { path: text.path, value: text }, keywords: wordsOn(card, 'word'), title: text.title })),
     );
+  }
+
+  /**
+   * ⭐ The published texts that every word typed finds, by title, author or
+   * subject, by title. Only the longest word is asked of the store: the others
+   * are looked for on the cards it brings back, so a search reads the texts that
+   * may answer it and no others. `more` is how many it found beyond those
+   * listed; null when that is all of them.
+   */
+  public async search(asked: string): Promise<{ typed: string; found: TextFound[]; more: number | null }> {
+    const typed = asked.trim().replace(/^(["'])(.*)\1$/, '$2');
+    const phrase = GrammarApi.withoutArticle(typed.toLowerCase());
+    const words = phrase.split(/\s+/).filter((w) => w !== '');
+    const longest = [...words].sort((a, b) => b.length - a.length)[0];
+    if (longest === undefined) return { typed, found: [], more: null };
+    const hits = new Map<string, Text>();
+    for (const key of SEARCHED) {
+      for (const { text, card } of await this.published(key, longest)) {
+        if (words.every((w) => SEARCHED.some((k) => wordsOn(card, k).includes(w)))) hits.set(text.path, text);
+      }
+      if (words.length > 1) for (const { text } of await this.published(key, phrase)) hits.set(text.path, text);
+    }
+    const listed = [...hits.values()].sort((a, b) => a.title.localeCompare(b.title) || a.path.localeCompare(b.path));
+    const found: TextFound[] = [];
+    for (const text of listed.slice(0, LISTED_MAX)) {
+      const layout = await this.layoutOf(text.path);
+      if (layout !== null) found.push({ title: text.title, genre: text.genre, pages: layout.total });
+    }
+    return { typed, found, more: listed.length > LISTED_MAX ? listed.length - LISTED_MAX : null };
+  }
+
+  /** The words a text answers to, as its card has them. */
+  public async wordsFor(text: Text): Promise<string[]> {
+    const { DocumentApi } = await import('../../../api/document');
+    return DocumentApi.kinds().byName(this.kind)?.keywordsOf(text.path, { title: text.title, keywords: [...text.keywords] }) ?? [];
   }
 
   /** The published texts that translate the one at `path`, in path order. */
@@ -148,22 +207,59 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   }
 
   /**
-   * The texts whose card carries `value` under `key`, with the words each
-   * answers to, that anybody may find: the path's readers are everyone, and
+   * ⭐ The text at `path` in `language`: itself, the one it translates, or
+   * another translation of that — of those anybody may find. Null when nobody
+   * has put it into that language.
+   */
+  public async inLanguage(path: string, language: Language): Promise<TextLayout | null> {
+    const own = await this.publishedLayout(path);
+    const original = own?.text.translates ?? path;
+    const others = [original, ...(await this.translationsOf(original)).map((t) => t.path)];
+    for (const at of [path, ...others.filter((p) => p !== path)]) {
+      const layout = await this.publishedLayout(at);
+      // A text that names no language is in the common tongue.
+      if (layout !== null && (layout.text.language === language.path || (layout.text.language === null && language.common))) return layout;
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ The text at `path` laid into pages while anybody may find it, or null —
+   * it was deleted, taken back, or its place was closed, and none of the three
+   * is told from another.
+   */
+  public async publishedLayout(path: string): Promise<TextLayout | null> {
+    if (!(await this.isPublished(path))) return null;
+    const text = await this.open(path);
+    return text !== null && (await this.showsWhatItPresents(text)) ? this.layoutOf(path) : null;
+  }
+
+  /** Whether anybody may find what is at `path`: its land is published, and its readers are everyone. */
+  private async isPublished(path: string): Promise<boolean> {
+    return ParcelApi.isPathPublished(path) && (await AccessApi.readersOf(path)).mode === 'public';
+  }
+
+  /** A text that presents another document is as open as that document. */
+  private async showsWhatItPresents(text: Text): Promise<boolean> {
+    return text.presents === null || AccessApi.mayRead(text.presents.path);
+  }
+
+  /**
+   * The texts whose card carries `value` under `key`, each with its card, that
+   * anybody may find: the path's readers are everyone, and
    * its land is published. ⚠ Not capped at the store: a cap there would count
    * private drafts, so a handful of them under one word would hide a published
    * text that answers to it.
    */
-  private async published(key: string, value: string): Promise<Array<{ text: Text; keywords: string[] }>> {
+  private async published(key: string, value: string): Promise<Published[]> {
     if (value === '') return [];
     const { DocumentApi } = await import('../../../api/document');
-    const kind = DocumentApi.kinds().byName(this.kind);
-    const out: Array<{ text: Text; keywords: string[] }> = [];
+    const out: Published[] = [];
     for (const doc of await DocumentApi.findByKey(this.kind, key, { eq: value })) {
       const path = doc.getPath();
-      if (!ParcelApi.isPathPublished(path) || (await AccessApi.readersOf(path)).mode !== 'public') continue;
+      if (!(await this.isPublished(path))) continue;
       const text = this.parse(doc.getData(), path);
-      if (text instanceof Text) out.push({ text, keywords: kind?.keywordsOf(path, doc.getData()) ?? [] });
+      if (text instanceof Text && (await this.showsWhatItPresents(text))) out.push({ text, card: doc.getKeys() });
     }
     return out.sort((a, b) => a.text.path.localeCompare(b.text.path));
   }

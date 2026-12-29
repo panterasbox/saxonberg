@@ -1245,6 +1245,13 @@ export interface OptionDefinition {
    * (the default) means a second occurrence is a bind error.
    */
   multiple?: boolean;
+  /**
+   * ⭐ A `string` option whose value is every word up to the next option, or
+   * the end of the line: `--find wyvern hide` is one value, quoted or not. So
+   * what the option belongs to is typed before it. False (the default) takes
+   * one word, or a quoted phrase.
+   */
+  greedy?: boolean;
   default?: unknown;
   description?: string;
   validators?: string[];

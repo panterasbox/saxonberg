@@ -703,6 +703,42 @@ steps 10–13 and the paper half of 14 green; `lint:instanceable`, `lint:view-ke
 `read.yaml`'s `find`, `phone`, `in`, `ReadController`'s second copy. *Acceptance:* steps 6, 7, 8, 14, 15, 20 green on
 testbed texts; a frame search proves a closed page carries no word of the text. *Commit:* `feat(texts): Books`.
 
+> ✅ **W3 done (2026-12-28).** `BooksApp` (its row, its free listing, the sixth default app), `books` with a controller to a
+> subcommand (`lint:multi-act` holds one act each, so not the one switched controller above), `read`'s `--find` ·
+> `--phone` · `--in`, nineteen reason rows under `reasons/books/` (what `read` says in `read/`), a search of what is published. A new document
+> saved in a folder of texts is a text.
+> **Decided:**
+> - ⛔ *The kept list is in no field.* A field of a Stuff is read by whoever holds it, so the list is a static hard-private map behind a gated
+>   getter and setter that the person's record alone passes; every method asks that the person whose line it is on is the one acting, and the
+>   private ones that would tell are gated too (TypeScript's `private` is no wall).
+> - ⭐ *Creation is a declared opt-in*, `shipped: { dir: texts, authored: true }`, read by `DocumentKindCatalogue.madeAt`. The bare rule (*the
+>   kind whose `dir` it is in*) would have let anybody make a `kind`, `law`, `reason`, `emote`, `trope`, `beat`, `app-listing`, `language`,
+>   `culture`, `recipe` or `topic` in their own home, most of them served to the whole game from wherever they lie, and would have turned
+>   every home's `scripts/` from a player's own scripts into the engine's. Only `text` says it; a test names the list.
+> - ⭐ *`greedy: true` on a string option* takes every word to the next option (`--find wyvern hide`), beside the shipped two-word duration; no
+>   shipped view states it but `read`. The book is named before it: `read --find coat jeruel` names none, and it asks which.
+> - *A field of `words: true`* is on the card in lowercase, whole and word by word, and asked so, for any kind (`author`, `title`, `subjects`
+>   of a text). ⚠ Not every indexed string: `bill.author` and `hire.applicant` are paths, whose capitals matter, on records already kept.
+> - *`books find` wants every word* (D18 said any): the longest is asked of the store and the rest looked for on the cards it brings back, so a
+>   search for *the bees* does not read every book with a *the* in it.
+> - *`--in` opens on the phone, from whatever copy was open* (lens 3a): paper holds no tongue it was not printed in. The place crosses as a
+>   `TextStanding`, which hands out no part's name, for a part's id can be a word of a closed text.
+> - *One place, one rule:* turning, naming and clamping are `TextLayout.moved` · `resume` · `placeSaid`, asked by `Book` and the app alike. A
+>   bookmark counts pages, so page 5 of a described run is kept. `findIn` is `TextLayout.placesOf`, for the reason `placeNamed` moved.
+> - *What a search looks in* is the lines; a described part's words about it are not the text's. A line nobody numbers is cited by its page.
+> **For W4:** the page a phone shows is the `page` arm with `device: null`; `stands` is never sent. **For W6:** `quiet` is on the kept entry; read
+> it inside `BooksApp`. **For W8:** the phone steps are typed at *Low Water* and the daybook; the marker over the suite says which to type again
+> with Jeruel. **For W11:** document-store.md owes `authored` and `words`; command-spec.md has `greedy`.
+> **Open:** ⛔ `lint:subcommand-words` is **red, 74 over 72**: the approved sheet's `books find` and `books drop` share a word with the flat
+> `find` (a shell search of paths) and `drop` (what is in your hand). Caller audit: each is reached only after `books`, one searches published
+> texts, the other names a text that is in nobody's hand. The precedent is `timer cancel` (wearables W9), which the owner raised it for.
+> `lint:boundary-roles` and `lint:soak-drives` stand as W1 left them.
+> **Drives.** `religion.dirty` 6, 7, 8 (a to d), 12b, 13b, 14, 15, 20 and the phone's half of 26 type the commands, and three steps publish, keep
+> and take back a text of a player's own. Removing any one gate, the closed-language check, the published check or the opt-in turns a test red.
+> **For the owner:** the CMS screen has no *new document* button: a new text is saved by the write door (an agent's tools use it), so step 24 has a
+> door and no button. With the app off a line and nothing written in reach, the game's own line answers before ours (*Books isn't on your line —
+> `apps install books` puts it there.*); the approved one shows wherever `read` can run.
+
 **W4 — the reading page.** D12. `packages/types` (`TextPageFrame`, the arm), `Cards.ts`, `CardBodies.tsx`
 (`TextPageBody`: header, contents drawer, body by state, turn bar, footer), the client's card registry. Then B8:
 seeded with the novel's longest chapter, a described run, a notebook in two hands, a closed page, a torn page;

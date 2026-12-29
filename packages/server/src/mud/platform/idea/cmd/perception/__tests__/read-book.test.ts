@@ -57,7 +57,7 @@ async function type(model: Record<string, unknown>, facts: Reading | null): Prom
 }
 
 const page = (label: string, n: number | null, body: TextBody, title = 'The Book of Jeruel'): Reading =>
-  ({ kind: 'page', page: { title, label, page: n, pages: 1180, body }, device: null, taught: null });
+  ({ kind: 'page', page: { title, label, page: n, pages: 1180, body }, stands: null, device: null, taught: null });
 
 describe('⭐ a page, in the approved words', () => {
   it('written: the title, the part and the page, then a line to a verse', async () => {

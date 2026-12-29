@@ -1,0 +1,5 @@
+# Bare `books`: what is on your phone, each with your place in it, on one line.
+facts:
+  books: text
+topic: shell.result
+says: "On your phone: {{ books }}."
