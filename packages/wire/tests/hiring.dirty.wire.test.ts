@@ -841,9 +841,9 @@ suite('hiring — an ad, an application (W2)', () => {
         expect(after - before, `${way}: before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
         paid.push(`${way} ${((after - before) / 100).toFixed(2)}z`);
         before = after;
+        await at(MARKET); // where the founder stands
         expectOk((await say(founder, `house appoint ${handle} to crier at ${NEWSROOM}`)).r);
       }
-      await at(MARKET);
       note(`sweep-2 step 14: two hours stood, then ${paid.join(', ')}`);
     }, 300_000);
   });

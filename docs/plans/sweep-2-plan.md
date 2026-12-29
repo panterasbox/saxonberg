@@ -2075,6 +2075,7 @@ With every pack the wait for the places is 5 to 9 s of a boot of 120 to 224: a p
 | drive | at | result | wall | load | what it holds up |
 |---|---|---|---|---|---|
 | `platform-smoke` + `hiring.dirty` | `11b7937e95`; from its restart `1be00445d9` | 31 of 31 | 3,439 s | 21 to 33 | the boot files every group; applications, decisions, a restart; 14: the dismissed dyer is gone from her vats, and her old hours do not bring her back |
+| `hiring.dirty` | the commit after `1633c5ca8c` | 22 of 22 | 584 s | 5 to 14 | D206: a quit and a dismissal two hours into a shift, each landing its two hours in her account once and saying so; the dismissed dyer is paid, then gone. A first run was 20 of 22: the step appointed her again from another room, and 17 read the empty seat |
 | `floor.dirty` | `1be00445d9` | 18 of 18 | 986 s | 23 → 7 | bills, elections and votes, one inside the other |
 | `court.dirty` | the same | 18 of 18 | 697 s | 7 → 6 | cases, the jury's vote inside the court's turn, told at sign-in, a restart |
 | `economic-bootstrap.dirty` | the same | 13 of 14 | 955 s | 6 | the Note, wages, repayments, a default, an estate escheated and reclaimed. 12 is red as before, the editor cold at her post |
