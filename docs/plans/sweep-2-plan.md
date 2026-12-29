@@ -1951,6 +1951,28 @@ reconcile. **The four ⛔ of the notes below, and what holds each:** 1, `Craftin
   | `object-verbs` | `MaterialApi.advanceMakeup` | no line | 1 |
   | `ceiling-rises` | six commits of theirs that raised a number beside other work | — | falls away when they are master's; the merge itself is not refused |
 
+  **Run on the merged tree** (2026-12-29; code as at `06ec228f38`): typecheck of server, client and wire clean; both sides' touched suites, 4,264 server cases and 21 packs, green; `test:near` once, no world up,
+  18,038 server cases and 682 in packs, none red (35 min); `gen:schema` nothing to write.
+
+  **One world on a fresh database** (port 2019, every pack): `platform-smoke` 10 of 10, then food's blocking drive once, 33 of its 38 cases green, in 63 minutes with the boot. The five red were run again, and none is the
+  merge's:
+
+  | step | what it said | what it is |
+  |---|---|---|
+  | 26, a meal and bites feed alike | 1.6 and 4.5 points apart (their record: the same to two decimals, before wearables) | ⛔ theirs, the script's: two people are born of two sizes since wearables, and a body burns by its weight. Red again on a fresh world (72.4 kg and 69.8 kg: 1.11 of water, just what the weights make). Both set to 70 kg: 0.01 and 0.005 apart, green |
+  | 27, a table laid | *occupied* | 26's diner was still in the chair. Green when 26 is |
+  | 23, a regular's round | she yawned and went home | the world was days old: their own record has the same red and says a fresh one is wanted. Green on one |
+  | beside 32, the staff's pie | nobody ate | the same. Green on a fresh world |
+  | 32, two rooms, two pies | the first room's pie came and nobody read it set down | both pies came; the first, it seems, before the step began to listen. Green on a fresh world |
+
+  So all 38 have been green here at least once: 33 in the one run, 23 · 32 and the two beside them on a second fresh world, 26 and 27 with the two diners of one weight (the script's change was not kept).
+
+  ⚠ **For !936 while it is in review.** (1) `BankingLogic.isAnotherPersons` asks `findByTemplatePath(owner)`, which throws when two bodies wear one identity, as somebody in a circle has. Then whoever holds that person's card and
+  asks a price gets an engine error in place of the refusal. Proved in a unit test (*expected singleton, found 2*), not kept. Master's rule asked `PlayerApi.isAvatarIdentityPath(owner)` first. (2) Step 26, above. Neither was changed here.
+
+  **Left for when !936 lands:** merge master and read only `f7004a0689..<their merge>`; rerun the gates; `circle.dirty` gains `diet`, `season`, `arrange` and `taste`; D67's skipped case of their step 35 (a signed-out body in the
+  lounge) can be unskipped; then the held drives.
+
 ## Drive record
 
 *(appended at build time)*
