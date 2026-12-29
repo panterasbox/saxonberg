@@ -1133,3 +1133,12 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
   the market), so B comes back to the plaza for it. `wearables.dirty` 19 and 22 pass, 22 after the calendar fix above. `economic-bootstrap.dirty` was
   stopped: its step 2 waits for a farm hand's limes that never come, in retail code this branch does not touch; not compared with master. Its estate step
   (10) is therefore not run; 6c is the same rule.
+- **2026-12-29, the whole `inbox.dirty` for the record, on the final server code** (2435741098, a fresh world, port 2033): **37 of 37, every one of
+  the 29 steps**, 15 min.
+- **2026-12-29, the walk on the final code:** first run 2 of 3. A press on the bell just after sign-in was lost in the browser: the first tooltip
+  rewrote the one style sheet that held the font faces (dev server only), the bar jumped, and the release landed off the bell. Fixed in the client
+  with a second loss beside it, a line half typed at sign-in (0742217872). Then 3 of 3 on a fresh world, with the walk's own wait removed. Client
+  suite 1555 of 1555. No server code changed, so the drive's record stands.
+- **2026-12-29, two older drives compared with master** (the soak lane, 3eebf88845, a fresh database each): `moderation-go-live.dirty` step 12 is
+  red there too, a bare `wave`; the step types `;wave` here now. `economic-bootstrap.dirty` step 2 times out there too; sweep-2 carries its repair,
+  so the file is left to them, and its estate step (10) has not run on this branch.
