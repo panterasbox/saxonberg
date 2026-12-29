@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The food-and-drink pack move (docs/plans/food-and-drink/food-pack-move.md).
+"""The cuisine pack move (docs/plans/food-and-drink/food-pack-move.md).
 
   python3 food_pack_move.py                    # dry run: changes nothing but mapping.tsv
   python3 food_pack_move.py --census           # the two proposed gates, counted over the tree
   python3 food_pack_move.py --apply --root DIR # git mv + rewrite, in DIR (a clean checkout)
+  python3 food_pack_move.py --dangling --root DIR # after an apply: what still names an old path
 
 The RULES below decide where each row goes; mapping.tsv is written from them, so a row that
 arrived since the last run is picked up. A row a DEFAULT rule caught is printed by name: read
@@ -16,12 +17,17 @@ that is the prefix of another is never cut. It does NOT rewrite, and lists inste
 relative to a pack's own root (`content/trade/...`), a folder or a glob that covers moved rows, a
 path glued together in code. Bare recipe words (`recipe:tomato-sauce`, `cook pizza`) need no
 rewrite: no leaf is renamed, and the run fails if one would be, or if two recipes share a word.
+
+MERGED names a substance defined twice: the second file is deleted and every mention of it becomes the
+first. FIXES are single edits in files a person has read (a path built from pieces, a line to drop); each
+is skipped, and said so, when its text is no longer there. An apply on a tree that has the pack already
+stops and changes nothing.
 """
 import argparse, collections, json, os, re, subprocess, sys
 import yaml
 
-NEW = "food-and-drink"
-NEW_ROOT = "/food-and-drink"
+NEW = "cuisine"
+NEW_ROOT = "/goods/cuisine"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
@@ -52,8 +58,10 @@ GOOD_CLASS = {"/platform/thing/Provision", "/platform/thing/PortionedFood", "/tr
 FRUIT = {"apple", "cherry", "cranberry", "grape", "white-grape", "grapefruit", "lemon", "lime", "olive", "orange",
          "coffee-cherry", "wet-cocoa"}
 OILSEED = {"almond", "sesame", "cocoa"}
-M = "/stuff/idea/material/food"
-T = "/stuff/thing"
+M = NEW_ROOT + "/idea/material"
+T = NEW_ROOT + "/thing"
+
+OLD_FOOD = "/stuff/idea/material/food"
 
 GROUPS = {
     "crop-material": "What a field yields to eat or drink, as a substance|5",
@@ -70,11 +78,94 @@ GROUPS = {
 }
 
 
+# A substance defined twice becomes one (ruling 10). The left file goes; every mention of it becomes the right one.
+MERGED = {
+    # The pressed juice is the thing itself; a carton holds it. Bottling presses no orange anywhere.
+    "/trade/bottling/idea/material/orange-juice": "/trade/hospitality/idea/material/orange-juice",
+    # A distiller mashes as a brewer does, and mashing is the brewer's craft: brewing runs two mashes that leave it, and
+    # needs nothing from distilling, so the arrow points one way. Distilling's own leaving is its stillage.
+    "/trade/distilling/idea/material/spent-grain": "/trade/brewing/idea/material/spent-grain",
+    "/trade/distilling/thing/spent-grain": "/trade/brewing/thing/spent-grain",  # the same sack, word for word
+}
+
+# Single edits a person has read. `new` is final text; a whole old path left in it is still rewritten.
+W = "packages/server/src/mud/world/__tests__/"
+FT = "packages/content/trade-farming/src/__tests__/"
+TF = "packages/content/test-fixtures/src/__tests__/"
+HOME = '  { prefix: "/trade/farming/", dir: () => PRODUCE_DIR },\n'
+CUISINE_HOME = HOME + '  { prefix: "/goods/cuisine/", dir: () => fileURLToPath(new URL("../../../cuisine/content/goods/cuisine/", import.meta.url)) },\n'
+BARLEY = "content/stuff/idea/material/food/cereal/barley-grain.yaml"
+FIXES = [
+    # brewing's board names a culture's recipe
+    ("packages/content/trade-brewing/content/trade/brewing/thing/brewhouse-board.yaml", "    - /trade/brewing/recipes/brakk-mash\n", ""),
+    # prose that says spent grain ships twice
+    ("packages/content/species-and-names/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus.yaml",
+     "# `spent-grain` ships in BOTH trade-brewing and trade-distilling with\n# nowhere to go.", "# Brewing and distilling both leave `spent-grain`, and it had nowhere\n# to go."),
+    ("docs/subsystems/ranching.md", "`spent-grain` ships in two packs with nowhere to go", "brewing and distilling both leave `spent-grain`, with nowhere to go"),
+    # tests that build a path, or read a file from the old pack
+    ("packages/content/trade-quarrying/src/__tests__/salt.test.ts", "'../../../trade-cooking/', import.meta.url))}content/trade/cooking/thing/package/salt-sack.yaml",
+     f"'../../../{NEW}/', import.meta.url))}}content{T}/larder/salt-sack.yaml"),
+    (TF + "general-store-content.test.ts", HOME, CUISINE_HOME),
+    (TF + "general-store-standup.integration.test.ts", HOME, CUISINE_HOME),
+    ("packages/content/test-fixtures/src/hills/hinkley-hills/__tests__/HinkleyHills.test.ts", "/trade/farming/thing/crop/", f"{T}/crop/"),
+    (FT + "larder.test.ts", "['trade-farming', 'base-library', 'trade-forestry']", f"['{NEW}', 'trade-farming', 'base-library', 'trade-forestry']"),
+    (FT + "larder.test.ts", "join(PACKS, 'trade-farming', 'content', path)", f"join(PACKS, '{NEW}', 'content', path)"),
+    (FT + "larder.test.ts", "/trade/farming/thing/plant/", f"{T}/plant/"),
+    (FT + "larder.test.ts", "const FARM = '/trade/farming/idea/material';", f"const FARM = '{M}';"),
+    (FT + "produce-nutrition.test.ts", 'join(here, "..", "..", "content", "trade", "farming", "idea", "material")', f'join(here, "..", "..", "..", "{NEW}", "content", "goods", "cuisine", "idea", "material")'),
+    (FT + "produce-nutrition.test.ts", '"/trade/farming/idea/material/"', f'"{M}/"'),
+    (FT + "produce-nutrition.test.ts", '["orange", "lemon", "lime", "grapefruit"]', '["fruit/orange", "fruit/lemon", "fruit/lime", "fruit/grapefruit"]'),
+    (FT + "produce-nutrition.test.ts", '"cherry", "cranberry", "grape", "olive",', '"fruit/cherry", "fruit/cranberry", "fruit/grape", "fruit/olive",'),
+    (FT + "produce-nutrition.test.ts", 'data("orange")', 'data("fruit/orange")'),
+    (FT + "produce-nutrition.test.ts", 'data("olive")', 'data("fruit/olive")'),
+    (FT + "fibre-and-dye-rows.test.ts", 'here, "..", "..", "content", "stuff", "idea", "species",', 'here, "..", "..", "..", "species-and-names", "content", "stuff", "idea", "species",'),
+    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "/trade/distilling/thing/spirit-bottle/${p}", f"{T}/drink/spirit-bottle/${{p}}"),
+    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "'cranberry-juice', 'orange-juice', 'ice-bag']) {\n    await stock(`/trade/bottling/thing/${p}`);\n  }\n",
+     f"'cranberry-juice', 'orange-juice']) {{\n    await stock(`{T}/drink/mixer-bottle/${{p}}`);\n  }}\n  await stock('/trade/bottling/thing/ice-bag');\n"),
+    ("packages/content/trade-hospitality/src/__tests__/menu.test.ts", "/trade/farming/thing/crate/crate-of-${p}", f"{T}/crate/crate-of-${{p}}"),
+    (W + "bar-makers.test.ts", "/trade/farming/idea/material/${leaf}", f"{M}/fruit/${{leaf}}"),
+    (W + "farming-families.test.ts", "/trade/farming/thing/seed/${key}", f"{T}/seed/${{key}}"),
+    (W + "libations-annexes.test.ts", "/trade/distilling/thing/spirit-bottle/${n}", f"{T}/drink/spirit-bottle/${{n}}"),
+    (W + "libations-annexes.test.ts", "['lime', 'lemon', 'orange', 'grapefruit', 'kitchen-herb/mint', 'cherry', 'olive', 'cranberry']",
+     "['fruit/lime', 'fruit/lemon', 'fruit/orange', 'fruit/grapefruit', 'kitchen-herb/mint', 'fruit/cherry', 'fruit/olive', 'fruit/cranberry']"),
+    (W + "libations-annexes.test.ts", "/trade/farming/idea/material/${key}", f"{M}/${{key}}"),
+    *[(W + t, a, b) for t in ("malting-chain.test.ts", "whiskey-vertical.test.ts") for a, b in (
+        ("const FARMING = join(PACKS, 'trade-farming');", f"const CUISINE = join(PACKS, '{NEW}');"),
+        (f"FARMING, '{BARLEY}'", f"CUISINE, 'content{M}/cereal/barley-grain.yaml'"))],
+    (W + "malting-chain.test.ts", f"FARMING,\n      '{BARLEY}'", f"CUISINE,\n      'content{M}/cereal/barley-grain.yaml'"),
+    (W + "whiskey-run.test.ts", "'trade-hospitality', 'content', 'recipes', 'whiskey-sour.yaml'", f"'{NEW}', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'"),
+    ("packages/server/src/mud/world/hearthworks/__tests__/hearthworks-venues.integration.test.ts", "['trade-smithing', 'trade-cooking', 'trade-hospitality']", f"['trade-smithing', 'trade-cooking', 'trade-hospitality', '{NEW}']"),
+    ("packages/wire/tests/food-and-drink.soak.dirty.wire.test.ts", "/trade/farming/thing/seed/${seed}", f"{T}/seed/${{seed}}"),
+    ("packages/wire/tests/row-folders.dirty.wire.test.ts", "'trade-farming', 'trade/farming/thing/crate'", f"'{NEW}', 'goods/cuisine/thing/crate'"),
+    ("packages/wire/tests/row-folders.dirty.wire.test.ts", "join(CONTENT, 'trade-farming/content')", f"join(CONTENT, '{NEW}/content')"),
+    ("packages/wire/tests/row-folders.dirty.wire.test.ts", "'trade/farming/thing/planted-crate-zz.yaml'", "'goods/cuisine/thing/planted-crate-zz.yaml'"),
+    ("e2e/tests/row-folders-walk.spec.ts", "/trade/distilling/thing/spirit-bottle/'", f"{T}/drink/spirit-bottle/'"),
+    # comments and docs that give a crop's path as their example
+    *[(f, f"/trade/farming/thing/{k}/…", f"{T}/{k}/…") for f, k in (
+        ("docs/architecture.md", "plant"), ("packages/server/src/mud/lib/husbandry/Growing.ts", "crop"),
+        ("packages/server/src/mud/lib/husbandry/Plantable.ts", "plant"), ("packages/server/src/mud/platform/thing/Plant.ts", "seed"))],
+]
+
+
+# Rungs of the plant tree the citruses and the vine climb through, written as the other crops' are (food-and-drink W10,
+# W11). They make six folders the address of a rung, which is what keeps lint:folders under its ceiling.
+TREE = "/stuff/idea/species/plantae/tracheophyta/magnoliopsida"
+RUNGS = {"sapindales": "order", "sapindales/rutaceae": "family", "sapindales/rutaceae/citrus": "genus",
+         "vitales": "order", "vitales/vitaceae": "family", "vitales/vitaceae/vitis": "genus"}
+
+
+def rung_rows(tree):
+    """-> {path: text} for each rung nobody has written yet"""
+    return {f"{TREE}/{k}": "# A rung of the living tree: a Clade the crops below it climb through. No folk\n# name, so nobody calls a thing by it.\n"
+            f"extends: /stuff/idea/species/kind/{rank}\ndata:\n  name: {k.rsplit('/', 1)[-1].capitalize()}\n  parent: {(TREE + '/' + k).rsplit('/', 1)[0]}\n"
+            for k, rank in RUNGS.items() if f"{TREE}/{k}" not in tree.rows}
+
+
 class Tree:
     """Every shipped row and document, by path."""
 
     def __init__(self, root):
-        self.root = root
+        self.root, self.stale = root, []
         self.files = [f for f in subprocess.check_output(["git", "ls-files"], cwd=root, text=True).split("\n") if f]
         self.roots, self.deps, self.kind_dirs, self.rows = {}, {}, set(), {}
         for f in self.files:
@@ -108,9 +199,23 @@ class Tree:
             if isinstance(r["raw"].get("extends"), str) and not r["doc"]:
                 self.children[r["raw"]["extends"]].append(p)
 
-    def read(self, f):
+    def disk(self, f):
         with open(os.path.join(self.root, f), encoding="utf-8", errors="replace") as h:
             return h.read()
+
+    def read(self, f):
+        """The file with its FIXES in."""
+        text = self.disk(f)
+        for g, old, new in FIXES:
+            if g == f:
+                if old in text:
+                    text = text.replace(old, new)
+                elif (f, old) not in self.stale:
+                    self.stale.append((f, old))
+        for k, rank in RUNGS.items():
+            if rank == "genus" and f"{TREE}/{k}/" in f and "\n  clade:" not in text:
+                text = text.replace("\ndata:\n", f"\ndata:\n  clade: {TREE}/{k}\n", 1)
+        return text
 
     def cls(self, p):
         seen = 0
@@ -127,6 +232,8 @@ def decide(tree):
     out = {}
     for p, r in tree.rows.items():
         pack, leaf, raw = r["pack"], p.rsplit("/", 1)[1], r["raw"]
+        if p in MERGED:
+            continue
         put = lambda new, group, to=NEW, default=False: out.__setitem__(p, (new, to, group, default))
 
         # ── brakk and the Hold's table (ruling 6) ──
@@ -150,12 +257,10 @@ def decide(tree):
         if pack == "trade-farming" and leaf not in NOT_FOOD:
             m = re.match(r"/trade/farming/idea/material/(?:(vegetable|pulse|spice|kitchen-herb)/)?([^/]+)$", p)
             if m:
-                # Not `vegetable/` and `fruit/`: those are kinds, and lint:folders would send the plant tissues
-                # in base-library that extend them into the food's folder.
-                fam = "garden" if m[1] == "vegetable" else m[1] or ("orchard" if leaf in FRUIT else "oilseed" if leaf in OILSEED else None)
+                fam = m[1] or ("fruit" if leaf in FRUIT else "oilseed" if leaf in OILSEED else None)
                 put(f"{M}/{fam + '/' if fam else ''}{leaf}", "crop-material", default=fam is None and leaf != "coffee-bean")
             elif p.startswith("/stuff/idea/material/food/cereal/"):
-                put(p, "crop-material")
+                put(f"{M}/cereal/{leaf}", "crop-material")
             elif p == "/stuff/idea/material/organic/saffron":
                 put(f"{M}/spice/saffron", "crop-material")
             m = re.match(r"/trade/farming/thing/(plant|seed|crop|provision|crate)/(.+)$", p)
@@ -192,7 +297,7 @@ def decide(tree):
             if p == "/trade/fishing/thing/smoked-fish":
                 put(f"{T}/food/smoked-fish", "dish")
             if pack == "trade-cooking" and "/thing/package/" in p and leaf != "sack" and p not in out:
-                put(f"{T}/food/larder/{leaf}", "larder")
+                put(f"{T}/larder/{leaf}", "larder")
             if pack == "trade-hospitality" and leaf in {"coffee-grounds", "tea-leaves"}:
                 put(f"{T}/drink/{leaf}", "drink")
             if pack == "trade-bottling" and "/thing/" in p and not raw.get("abstract") and leaf not in {"can", "mixer-bottle"} \
@@ -201,22 +306,21 @@ def decide(tree):
             if pack == "trade-distilling" and "/thing/spirit-bottle/" in p and leaf != "empty-spirit-bottle":
                 put(f"{T}/drink/spirit-bottle/{leaf}", "drink")
             if p == "/trade/fishing/thing/fish-food":  # crumbs for a pet, as the dog's loaf is
-                put(f"{T}/food/larder/fish-food", "larder")
+                put(f"{T}/larder/fish-food", "larder")
             if p == "/stuff/thing/vessel/urn":  # a coffee urn: it is full of coffee, which moves
                 put(f"{T}/drink/urn", "drink")
             # ── substances a recipe makes (hard case 2) ──
             if pack == "trade-cooking" and "/idea/material/" in p and leaf not in TRADE_SUBSTANCE[pack] and p not in out:
-                put(f"{M}/prepared/{leaf}",
-                    "drink-material" if leaf in {"coffee", "tea"} else "dish-material")
+                put(f"{M}/{leaf}", "drink-material" if leaf in {"coffee", "tea"} else "dish-material")
             if pack == "trade-baking" and "/idea/material/" in p and "/kind/" not in p and leaf not in TRADE_SUBSTANCE[pack]:
-                put(p, "dish-material")
+                put(f"{M}/{leaf}", "dish-material")
             # ── the shared packs' food ──
-            if p == f"{M}/dog-bread":
-                put(p, "dish-material")
-            if p in {f"{M}/prune", f"{M}/root-vegetable", f"{M}/trail-ration", f"{M}/spoiled-ration"}:
-                put(p, "shared-food")
+            if p == f"{OLD_FOOD}/dog-bread":
+                put(f"{M}/dog-bread", "dish-material")
+            if p in {f"{OLD_FOOD}/" + x for x in ("prune", "root-vegetable", "trail-ration", "spoiled-ration")}:
+                put(f"{M}/{'vegetable/' if leaf == 'root-vegetable' else ''}{leaf}", "shared-food")
             if p in {"/stuff/thing/items/" + x for x in ("prunes", "ration-stock", "root-vegetables")}:
-                put(f"{T}/food/larder/{leaf}", "shared-food")
+                put(f"{T}/larder/{leaf}", "shared-food")
 
     # ── a kind moves when every row that extends it moves, and only then (run to a fixed point) ──
     again = True
@@ -276,6 +380,8 @@ def rel_of(path, pack, doc, roots):
 
 class Rewriter:
     def __init__(self, tree, moves):
+        merged = {a: (b, tree.rows[b]["pack"], "merged", False) for a, b in MERGED.items() if a in tree.rows and b in tree.rows}
+        moves = {**moves, **merged}
         self.tree, self.moves = tree, moves
         self.roots = dict(tree.roots, **{NEW: NEW_ROOT})
         self.by_rel = {}
@@ -350,6 +456,19 @@ class Rewriter:
         return [f for f in self.tree.files if TEXT.search(f) and not SKIP.search(f) and os.path.isfile(os.path.join(self.tree.root, f))]
 
 
+PACKS_LIST = re.compile(r"(packs:|function PACKS\(\)[^{]*\{\s*return|const PACKS\b[^=]*=)\s*\[(\s*)")
+
+
+def declare(f, text, moves):
+    """A drive that names food says it needs the pack. -> (text, needs it, could say so)"""
+    if not re.search(r"\.wire\.test\.ts$", f) or f"'{NEW}'" in text or not any(t in moves and moves[t][1] == NEW or t.startswith(NEW_ROOT) for t in TOKEN.findall(text)):
+        return text, False, True
+    m = PACKS_LIST.search(text)
+    if not m:
+        return text, True, "declareFile" not in text
+    return text[:m.end()] + f"'{NEW}'," + (m[2] or " ") + text[m.end():], True, True
+
+
 def cited(raw, rows, acc=None):
     """Every shipped path a row's own data names (comments do not count)."""
     acc = set() if acc is None else acc
@@ -375,11 +494,14 @@ def class_pack(cls, roots, srcs):
 
 def edges(tree, moves):
     """(from pack, to pack) -> ["row -> cited row"], after the move. Test code is not an edge."""
-    where = lambda p: moves[p][1] if p in moves else tree.rows[p]["pack"]
+    one = lambda p: MERGED.get(p, p) if moves else p
+    where = lambda p: moves[one(p)][1] if one(p) in moves else tree.rows[one(p)]["pack"]
     srcs = {m[1] for f in tree.files if (m := re.match(r"packages/content/([^/]+)/src/", f))}
     out = collections.defaultdict(list)
     ext = set()
     for p, r in tree.rows.items():
+        if moves and p in MERGED:
+            continue
         a = where(p)
         for q in cited(r["raw"], tree.rows):
             if where(q) != a:
@@ -416,9 +538,40 @@ def closure(deps, pack, seen=None):
     return seen
 
 
+def dependencies(tree, moves):
+    """What each package.json gains and loses. A line goes only when the move ended its last reason."""
+    before, _ = edges(tree, {})
+    after, ext = edges(tree, moves)
+    deps = {k: set(v) for k, v in tree.deps.items()}
+    deps[NEW] = {b for a, b in after if a == NEW} | {"platform"}
+    add, drop = collections.defaultdict(set), collections.defaultdict(set)
+    for pack in sorted(tree.deps):
+        for b in sorted({b for a, b in after if a == pack and b in deps and b != pack}):
+            # An `extends:` or a class the install refuses without; and, for whoever may need it, a moved or merged row.
+            cites = {x.split(" -> ")[-1].split(" (")[0] for x in after[(pack, b)]}
+            names = {q for q in cites if q in moves or q in MERGED} or (pack == "cultures" and any(x.split(" -> ")[0] in moves for x in after[(pack, b)]))
+            wanted = (pack, b) in ext or bool(names and (b != NEW or is_venue(pack, tree)))
+            if (pack, b) not in ext and pack in closure(deps, b):
+                continue  # it only names the row, and naming it back would make a circle (as today)
+            if wanted and b not in deps[pack] and (b == NEW or b not in closure(deps, pack)):
+                deps[pack].add(b)
+                add[pack].add(b)
+    code = {p: "\n".join(tree.read(f) for f in tree.files if re.match(rf"packages/content/{p}/(src|wire)/.*\.ts$", f)) for p in tree.deps}
+    for pack in sorted(tree.deps):
+        for b in sorted(tree.deps[pack] - {"platform"}):
+            if (pack, b) not in before or (pack, b) in after or re.search(rf"content-{b}\b|[/\"']{b}[/\"']", code[pack]):
+                continue
+            less = {**deps, pack: deps[pack] - {b}}
+            if all(y in closure(less, x) for x, y in ext if x in less and y in closure(deps, x)):
+                deps = less
+                drop[pack].add(b)
+    rings = [p for p in deps if p in closure(deps, p)]
+    return deps, add, drop, rings
+
+
 def is_venue(pack, tree):
     """Who may need food: places, peoples, and the test scaffold."""
-    return tree.roots.get(pack, "").startswith(("/world/", "/culture", "/corpo/")) or pack == NEW
+    return tree.roots.get(pack, "").startswith(("/world/", "/culture", "/corpo/", "/goods/")) or pack == NEW
 
 
 def report(tree, moves, verbose):
@@ -430,6 +583,13 @@ def report(tree, moves, verbose):
     for p, m in sorted(moves.items()):
         if m[3]:
             print(f"  ⚠ caught by a default, read it: {p} -> {m[0]}")
+
+    for a, b in MERGED.items():
+        print(f"  merged: {a} -> {b}" if a in tree.rows else f"  merged already: {a}")
+    print(f"  rungs of the plant tree to write: {', '.join(p.rsplit('/', 1)[1] for p in rung_rows(tree)) or 'none'}")
+    print("\nTHE TREE UNDER", NEW_ROOT)
+    for d, n in sorted(collections.Counter(m[0].rsplit("/", 1)[0] for m in moves.values() if m[1] == NEW).items()):
+        print(f"  {n:4}  {d[len(NEW_ROOT) + 1:]}")
 
     print("\nCOLLISIONS")
     bad = 0
@@ -470,6 +630,9 @@ def report(tree, moves, verbose):
     for f in rw.files():
         text = tree.read(f)
         new, n, h = rw.rewrite(f, text)
+        _, need, could = declare(f, new, moves)
+        if need and not could:
+            h.append((1, "a drive that names food and lists its packs in a way this cannot read", "packs"))
         if n:
             by[kind_of(f)] += n
             fs[kind_of(f)] += 1
@@ -497,8 +660,12 @@ def report(tree, moves, verbose):
         if lane.startswith("trade-"):
             for f, n in sorted(c.items()):
                 print(f"      {f.split('/')[-1]} ({n})")
-    decl = [f for f in tests.get("wire drives", ()) if f.endswith(".wire.test.ts")]
-    print(f"  {len(decl)} of the wire drives declare their packs and need '{NEW}' in the list")
+    decl = [f for f in tests.get("wire drives", ()) if declare(f, tree.read(f), moves)[1]]
+    print(f"  {len(decl)} of the wire drives declare their packs and are given '{NEW}'")
+    print("\nSINGLE EDITS WHOSE TEXT IS GONE (read them: the file changed)")
+    for f, old in tree.stale:
+        print(f"  {f}: {old!r}")
+    print(f"  {len(tree.stale)} found")
 
     e, ext = edges(tree, moves)
     print(f"\nTHE NEW PACK DEPENDS ON: {', '.join(sorted(b for a, b in e if a == NEW))}")
@@ -520,7 +687,12 @@ def report(tree, moves, verbose):
             wrong += len(rows)
             print(f"  ✗ {a} names a culture's row  ← the wrong way\n        " + "\n        ".join(rows))
     print(f"  {wrong} rows or lines point the wrong way")
-    print("\nOTHER EDGES THE MOVE MAKES OR ENDS, against package.json")
+    _, add, drop, rings = dependencies(tree, moves)
+    print("\nPACKAGE.JSON")
+    for p in sorted(set(add) | set(drop)):
+        print(f"  {p}:" + "".join(f" +{x}" for x in sorted(add[p])) + "".join(f" -{x}" for x in sorted(drop[p])))
+    print(f"  {'✗ a circle: ' + ', '.join(rings) if rings else 'no circle'}")
+    print("\nOTHER EDGES THE MOVE MAKES, against package.json")
     for (a, b), rows in sorted(e.items()):
         touched = any(r.split(" -> ")[0] in moves or r.split(" -> ")[-1].split(" (")[0] in moves for r in rows)
         if touched and NEW not in (a, b) and a in deps and b not in closure(deps, a):
@@ -533,8 +705,11 @@ def apply(tree, moves):
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=tree.root, text=True).strip():
         sys.exit("the tree is not clean")
     rw = Rewriter(tree, moves)
-    e, ext = edges(tree, moves)
-    changed = {f: new for f in rw.files() for new, n, _ in [rw.rewrite(f, tree.read(f))] if n}
+    deps, add, drop, rings = dependencies(tree, moves)
+    if rings:
+        sys.exit(f"the packs would go in a circle: {rings}")
+    final = {f: declare(f, rw.rewrite(f, tree.read(f))[0], moves)[0] for f in rw.files()}
+    changed = {f: text for f, text in final.items() if text != tree.disk(f)}
     for f, text in changed.items():
         with open(os.path.join(tree.root, f), "w", encoding="utf-8") as h:
             h.write(text)
@@ -543,27 +718,35 @@ def apply(tree, moves):
         dst = f"packages/content/{pack}/content/{rel_of(new, pack, r['doc'], rw.roots)}"
         os.makedirs(os.path.dirname(os.path.join(tree.root, dst)), exist_ok=True)
         run("git", "mv", r["file"], dst)
+    gone = [tree.rows[a]["file"] for a in MERGED if a in tree.rows]
+    if gone:
+        run("git", "rm", "-q", "-f", "--", *gone)
+    for p, text in rung_rows(tree).items():
+        dst = os.path.join(tree.root, "packages/content/species-and-names/content" + p + ".yaml")
+        with open(dst, "w", encoding="utf-8") as h:
+            h.write(text)
     base = os.path.join(tree.root, "packages/content", NEW)
     dep = lambda names: {f"@saxonberg/content-{n}": "workspace:*" for n in sorted(names)}
     with open(base + "/pack.yaml", "w") as h:
         h.write(f"id: {NEW}\nversion: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)\nroot: {NEW_ROOT}\n"
-                "description: >-\n  Food and drink — what is grown to be eaten, cooked, baked, bottled, poured and\n  served, and the recipes for it. Content only: the substances and the ways of\n"
+                "description: >-\n  Cuisine: food and drink, what is grown to be eaten, cooked, baked, bottled, poured and\n  served, and the recipes for it. Content only: the substances and the ways of\n"
                 "  making them belong to the trades.\nrequires:\n  title:\n"
-                + "".join(f"    - {{ extent: {x}, holder: {{ organization: /compact/executive/organization/trade }} }}\n"
-                          for x in sorted({NEW_ROOT} | {"/".join(m[0].split("/")[:4]) for m in moves.values() if m[1] == NEW and m[0].startswith("/stuff/thing/")})))
+                f"    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.\n"
+                f"    - {{ extent: {NEW_ROOT}, holder: {{ organization: /compact/executive/organization/trade }} }}\n")
     with open(base + "/package.json", "w") as h:
         json.dump({"name": f"@saxonberg/content-{NEW}", "version": "0.1.0", "private": True,
                    "description": "Food and drink: the crops, the goods and the recipes.", "type": "module",
-                   "dependencies": {**dep({b for a, b in e if a == NEW and b != "kernel"} | {"platform"}), "@saxonberg/server": "workspace:*", "@saxonberg/types": "workspace:*"}}, h, indent=2)
+                   "dependencies": {**dep(deps[NEW]), "@saxonberg/server": "workspace:*", "@saxonberg/types": "workspace:*"}}, h, indent=2)
         h.write("\n")
     for pack in ["", *sorted(tree.deps)]:
-        need = {NEW} if not pack else {b for a, b in e if a == pack and b not in closure({**tree.deps, NEW: set()}, pack) and b != pack
-                                       and (b != NEW or is_venue(pack, tree)) and (b == NEW or (pack, b) in ext or pack == "cultures")}
-        if not need:
+        need, less = ({NEW}, set()) if not pack else (add[pack], drop[pack])
+        if not need and not less:
             continue
         f = os.path.join(tree.root, "packages/content" if pack else "", pack, "package.json")
         pj = json.load(open(f, encoding="utf-8"))
         have = pj.setdefault("dependencies", {})
+        for k in dep(less):
+            have.pop(k, None)
         for k, v in dep(need).items():  # each in its place, the rest of the file as it was
             items = [x for x in have.items() if x[0] != k]
             at = next((i for i, x in enumerate(items) if x[0] > k), len(items))
@@ -572,7 +755,7 @@ def apply(tree, moves):
         with open(f, "w", encoding="utf-8") as h:
             json.dump(pj, h, indent=2, ensure_ascii=False)
             h.write("\n")
-    run("git", "add", "--", *sorted({f"packages/content/{m[1]}" for m in moves.values()}))  # a moved file's edits too
+    run("git", "add", "--", *sorted({f"packages/content/{m[1]}" for m in moves.values()} | {f for f in changed if os.path.exists(os.path.join(tree.root, f))} | {"package.json"} | {f"packages/content/{p}/package.json" for p in [*add, *drop]}))  # a moved file's edits too
     print(f"applied: {len(moves)} files moved, {len(changed)} files rewritten. Next: pnpm install, then the list document's steps.")
 
 
@@ -607,7 +790,7 @@ def dangling(tree, moves_file):
                 [walk(x) for x in v.values()]
             elif isinstance(v, list):
                 [walk(x) for x in v]
-            elif isinstance(v, str) and re.match(r"/(food-and-drink|culture/ninefold-hold|stuff/(thing/(food|drink|produce|plant|seed|crop|crate)|idea/material))/[\w/-]+$", v) and v not in tree.rows:
+            elif isinstance(v, str) and re.match(r"/(goods/cuisine|culture/ninefold-hold|stuff/idea/material)/[\w/-]+$", v) and v not in tree.rows:
                 k += 1
                 print(f"  {p} cites {v}, which nobody ships")
         walk({x: y for x, y in r["raw"].items() if x != "extends"})
@@ -624,7 +807,7 @@ def census(tree):
     names = collections.defaultdict(list)
     for p, r in tree.rows.items():
         d = r["raw"].get("data") or {}
-        if "/idea/material/" in p and not r["doc"] and r["raw"].get("abstract") is not True and isinstance(d, dict) and d.get("name"):
+        if p not in MERGED and "/idea/material/" in p and not r["doc"] and r["raw"].get("abstract") is not True and isinstance(d, dict) and d.get("name"):
             names[str(d["name"]).replace("-", " ").lower()].append((r["pack"], p))
     two = {n: v for n, v in names.items() if len(v) > 1}
     cross = {n: v for n, v in two.items() if len({a for a, _ in v}) > 1}
@@ -649,12 +832,16 @@ def main():
     if o.census:
         return census(tree)
     if NEW in tree.roots:
-        sys.exit(f"{NEW} already exists in {o.root}: the move has been applied here")
+        print(f"{NEW} already exists in {o.root}: the move has been applied here, and nothing was changed")
+        return
     moves = decide(tree)
     with open(mapping, "w", encoding="utf-8") as h:
         h.write("# old path\tnew path\tfrom pack\tto pack\tgroup — written by food_pack_move.py; change the rules, not this\n")
         for p, (new, pack, g, _) in sorted(moves.items()):
             h.write(f"{p}\t{new}\t{tree.rows[p]['pack']}\t{pack}\t{g}\n")
+        for a, b in sorted(MERGED.items()):
+            if a in tree.rows:
+                h.write(f"{a}\t{b}\t{tree.rows[a]['pack']}\t{tree.rows[b]['pack']}\tmerged\n")
     if o.apply:
         return apply(tree, moves)
     report(tree, moves, o.verbose)
