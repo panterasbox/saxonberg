@@ -112,6 +112,18 @@ describe("a card made out to one person", () => {
     await expect(as(broke, async () => BankingApi.settleRefusal(zm(3)))).rejects.toThrow(/settleRefusal/);
   });
 
+  it("⭐ says the same of somebody who is in two bodies at once", async () => {
+    const { card, account } = await born("tolla");
+    await BankingApi.mint(account, zm(50));
+    const thief = person("thief");
+    ContainmentApi.move(card, thief);
+    // The one inside a circle and the one outside it.
+    person("tolla");
+    expect(StuffApi.findByIdentityPath("/world/_test/agent/tolla")).toHaveLength(2);
+    expect(await as(thief, async () => BankingApi.canSettle(zm(10)))).toBe(false);
+    await expect(as(thief, () => BankingApi.settle(charge(10), { kind: "any" }))).rejects.toThrow(/house-card-declined/);
+  });
+
   it("put in a bag, and lent and handed back, it is still hers and nobody else's", async () => {
     const { p, card, account } = await born("tolla");
     await BankingApi.mint(account, zm(50));
