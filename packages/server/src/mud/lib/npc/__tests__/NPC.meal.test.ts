@@ -189,12 +189,18 @@ describe('⭐⭐ what they would have', () => {
     expect(await patron().orderRound()).toBeNull();
     expect(lines).toEqual([]);
     expect(ofCards()).toHaveLength(1);
+    // Not every beat: the board is left alone for a while.
+    const hand = patron();
+    await hand.orderRound();
+    await hand.orderRound();
+    expect(ofCards()).toHaveLength(2);
+    lines = [];
     vi.mocked(BankingApi.activeCredential).mockReturnValue(null);
     expect(await patron().orderRound()).toBeNull();
     // It asks, as anybody would, and the bar says no.
     expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
-    expect(ofCards()).toHaveLength(2);
-    expect(ofCards()[1]).toMatchObject({ path: HAND, severity: 'warning' });
+    expect(ofCards()).toHaveLength(3);
+    expect(ofCards()[2]).toMatchObject({ path: HAND, severity: 'warning' });
   });
 
   it('⭐ with coin and no card it pays in coin, and there is nothing to tell', async () => {

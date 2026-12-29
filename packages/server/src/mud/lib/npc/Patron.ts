@@ -256,7 +256,11 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     private async obtain({ board, fare }: Choice): Promise<Stuff | null> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isCommandGiver(self)) return null;
-      if (!(await this.spendsTheirOwn(fare.price))) return null;
+      const leave = (): void => void this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
+      if (!(await this.spendsTheirOwn(fare.price))) {
+        leave();
+        return null;
+      }
       const had = new Set(this.nearToHand().map((x) => x.stuffId));
       if (fare.kind === 'good') {
         // By its line's own word: `loaf` would buy whichever loaf came first.
@@ -268,7 +272,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
         await self.executeCommand(`order ${CommandLineApi.word(fare.recipeId)} off #${board.stuffId}`);
       }
       const came = this.nearToHand().find((x) => !had.has(x.stuffId) && this.isServing(x, fare));
-      if (!came) this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
+      if (!came) leave();
       return came ?? null;
     }
 
