@@ -81,7 +81,7 @@ export default class DocumentKindCatalogue extends DocumentCatalogue<DocumentKin
    */
   public madeAt(path: string): DocumentKind | null {
     const made = this.declared().filter((k) => k.madeAt(path));
-    const inmost = (k: DocumentKind): number => path.split('/').slice(0, -1).lastIndexOf(k.shipped()!.dir!);
+    const inmost = (k: DocumentKind): number => path.split('/').slice(0, -1).lastIndexOf((k.shipped()!.dir ?? k.shipped()!.inTree)!);
     return made.sort((a, b) => inmost(b) - inmost(a))[0] ?? null;
   }
 

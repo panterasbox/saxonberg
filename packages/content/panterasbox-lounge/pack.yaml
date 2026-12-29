@@ -16,6 +16,11 @@ requires:
       purpose: the lounge team
   title:
     - { extent: /stuff/idea/lounge, holder: { group: /world/lounge/groups/lounge } }
+    # ⭐ Jeruelism, whose book is on the lounge's shelf: carried here until there is
+    # a realm for it (the owner, 2026-12-29: "like putting a gideons bible in a motel").
+    # It is the faith's own, in its own keeping: an organization that answers to the
+    # Prime Minister, whose one seat hands the book on. Every path stays the faith's.
+    - { extent: /religion/jeruelism, holder: { organization: /compact/executive/organization/jeruelism } }
     # ⭐ Its water is the cistern in Dave's office; its toilets drain to the
     # reclaimer, which gives the water back to it (sanitation D23, D24).
     # ⭐ Where you go here (sanitation D23, D14; review R1d): every lounge

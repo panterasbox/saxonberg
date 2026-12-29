@@ -1,9 +1,6 @@
-# The Book of Jeruel on the lounge's shelf. It names the shelf, and not the other
-# way about: the lounge has never heard of the faith, and stands without it.
+# A copy of the Book of Jeruel. The lounge's bookshelf lists it.
 extends: /platform/thing/book
-class: /platform/thing/SingletonBook
 data:
-  seatIn: /world/lounge/thing/bookshelf/main-room
   shortDescription: copy of the Book of Jeruel
   primaryKeyword: jeruel
   keywords: [jeruel, scripture, "book of jeruel"]

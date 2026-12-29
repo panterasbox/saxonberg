@@ -378,7 +378,7 @@ export default class LocationGraphRegistry extends Idea {
   /**
    * ⭐⭐ **What is attached to a place** (the scan sweep, 2026-10-14) — the
    * houses that operate it, the structures and craft it is part of, the
-   * institutions over its extent, the fixtures that seat themselves in it.
+   * institutions over its extent, the travel stops that stand in it.
    * Every one is DERIVED from a reference the content already authors,
    * pointing at the place (`operatingLocations`, a structure's `extent`, a
    * ship's `expanse` and `berth`, `parentExtent`, `seatIn`, an agent's `institution`),
@@ -519,6 +519,11 @@ export default class LocationGraphRegistry extends Idea {
       }
       if (typeof data.warren === 'string') placedIn.set(data.warren, row.path);
     }
+    // A warren of several kinds of room is where its main room is, the first of them.
+    for (const [path, data] of rows) {
+      const first: unknown = Array.isArray(data.roomKinds) ? data.roomKinds[0] : undefined;
+      if (typeof first === 'string') placedIn.set(path, first);
+    }
     // Where a referenced thing actually IS: follow its placement to a place.
     const placeOf = (start: string): string => {
       let p = start;
@@ -580,7 +585,7 @@ export default class LocationGraphRegistry extends Idea {
         }
       }
       if (typeof data.parentExtent === 'string') add(data.parentExtent, row.path, 'institution');
-      if (typeof data.seatIn === 'string') add(placeOf(data.seatIn), row.path, 'fixture');
+      if (typeof data.seatIn === 'string') add(placeOf(data.seatIn), row.path, 'stop');
       if (typeof data.institution === 'string' && placedIn.has(row.path)) {
         add(placeOf(row.path), data.institution, 'institution');
       }

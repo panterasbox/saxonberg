@@ -17,13 +17,13 @@ function file(rel: string, data: unknown): string {
   writeFileSync(f, YAML.stringify(data));
   return f;
 }
-const text = (name: string, data: unknown): string => file(`content/texts/${name}.yaml`, data);
+const text = (name: string, data: unknown): string => file(`content/books/texts/${name}.yaml`, data);
 
 /** Chapters 1 (its own document), 2–4 (a run) and 5 (missing); a law presented; a translation. */
 beforeEach(() => {
   content = mkdtempSync(join(tmpdir(), 'check-texts-'));
   file('pack.yaml', { id: 'books', root: '/books' });
-  file('content/kinds/text.yaml', { title: 'Text', traits: { shipped: { dir: 'texts' } } });
+  file('content/kinds/text.yaml', { title: 'Text', traits: { shipped: { 'in-tree': 'texts' } } });
   file('content/kinds/language.yaml', { title: 'Language', traits: { shipped: { dir: 'languages' } } });
   file('content/kinds/law.yaml', { title: 'Law', traits: { shipped: { dir: 'law' } } });
   file('content/languages/hold.yaml', { name: 'the hold tongue' });
@@ -78,8 +78,8 @@ describe('lint:texts', () => {
   });
 
   it('⭐ a number that moved since it was shipped', () => {
-    const novel = join(content, 'books/content/texts/novel.yaml');
-    const one = join(content, 'books/content/texts/novel/1.yaml');
+    const novel = join(content, 'books/content/books/texts/novel.yaml');
+    const one = join(content, 'books/content/books/texts/novel/1.yaml');
     const was = (then: Record<string, Record<string, unknown>>) => checkTexts(content, (f) => then[f] ?? null);
     // Writing a chapter out of a run moves nothing.
     expect(was({ [novel]: { ...NOVEL, parts: [{ id: 1 }, { id: 2, described: { pages: 1, through: 5, text: 'x' } }] } })).toEqual([]);

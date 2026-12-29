@@ -1133,3 +1133,25 @@ The owner: *"opts are supposed to be able to be composed in any order you want o
 greedy that's not true anymore."* The option key, its binder branch, its help form and its doc are gone; `greedy` on positionals is as it was. `--find`
 takes one word or a quoted phrase, and the page's search box quotes what it sends. Unquoted, the second word is a place, and the
 text answers in its shipped line (*There is no hide in the Book of Jeruel.*).
+
+### Review, 2026-12-29 — the self-seating mixin is gone, and the lounge's rooms are rows
+
+The owner: *"I want that mixin gone"*, *"what you're calling a fixture just should like a prop to me"*, and *"the lounge shouldn't be one row … the
+warren needs to manage all that."* This supersedes W9's decisions above on `SingletonBook`, `placeLine`, `putAwayFixtures` and the seat.
+
+- **`FixtureMixin` deleted**, with what W9 had added to it and `Warren`'s fixture registry. Its composers are plain things: a shelf, a rack, a
+  booth, a mana main or a herdbook is a prop of its place, and `fixedInPlace` is what keeps it there (the tool rack's own comments said it could not
+  be pocketed, and nothing stopped anybody; it says so now).
+- **The warren's row lists its kinds of room** (`roomKinds`) **and what stands in whichever is the main one** (`props`: terminal, rack, mana main).
+  `place/lounge` stays the path of the room everybody wakes in, now with the shelf as a prop and the sentence in its own description; side rooms
+  are the new `place/side-room`. Keeping the path for the main room and not the plain one is what disturbs least: the picture of the lounge, the
+  carter's way home, Stew's round and the map all name it and mean the main room.
+- **A TPA console says where it stands** (`TpaTerminal.seatIn`, its place) and, when it is in one, its `booth`. The booth is its street's prop. Before, the
+  console named the booth and the booth named the street; a booth that is a prop names nothing, so the console has to know both.
+- ⛔ **A hang found on the way, and fixed**: a kept prop's record remembers the place it stood in, and restoring it went to look for that place. For
+  the lounge's shelf that is the main room being made, so the first landing after a restart would have waited for ever. Whoever keys a kept thing places
+  it (`PersistableLogic.restoreOrSeed`), so the remembered place is not asked.
+- **What is promised of the shelf**: a restart gives back both books, open where they lay. Unmaking the room by hand loses what was read since its last
+  save, and a side room that has become the main one has no shelf. The soak drive's S3 says so.
+- **The faith ships in the lounge's pack** for now (the owner), at the addresses it had. `text` documents ship in-tree, as offices do, because a kind's folder
+  otherwise always lands under its own pack's root.

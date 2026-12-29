@@ -440,7 +440,7 @@ describe('ShipWarren — ships from a kind (harbors B1)', () => {
     expect(deck.isDestroyed()).toBe(true);
     // He comes back: his placement stands her up and lands him on her deck.
     const again = makeStuffAtPath(() => new Rover(), '/test/rover-p2') as unknown as Stuff & Containable;
-    await PersistableApi.restoreOrSeed(again as unknown as Stuff, 'rover-p2');
+    await PersistableApi.materialize(again as unknown as Stuff, 'rover-p2');
     const there = again.getContainer() as unknown as Stuff | null;
     expect(there?.getTemplatePath()).toBe(DECK);
     expect((there as unknown as { getWarren(): ShipWarren | null }).getWarren()?.mintedKeyOf(there!)).toBe('p2/deck');

@@ -9,7 +9,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import YAML from 'yaml';
-import { CONTENT, kindDocumentFiles } from '../../../../../scripts/pack-roots';
+import { CONTENT, shippedDocuments } from '../../../../../scripts/pack-roots';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { findDocuments } from '../../document/__tests__/document-query';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
@@ -38,7 +38,7 @@ type Data = Record<string, unknown>;
 type Doc = Data & { path: string; kind: string; data: Data };
 
 const PAGES = join(CONTENT, 'morality-commons/content/wiki/main');
-const FAITH = join(CONTENT, 'religion-jeruelism/content/wiki/main');
+const FAITH = join(CONTENT, 'panterasbox-lounge/content/wiki/main');
 const KINDS: Record<string, string> = { tropes: 'trope', situations: 'situation', beats: 'beat', law: 'law', texts: 'text' };
 const CATALOGUES = { TextCatalogue, SituationCatalogue, TropeCatalogue, LawCatalogue, BeatCatalogue } as const;
 
@@ -67,10 +67,10 @@ async function page(who: Stuff | null, body: string): Promise<string> {
 const flat = (mml: string): string => Mml.flatten(mml).replace(/\*\*|\*/g, '').replace(/\s+/g, ' ');
 
 beforeAll(() => {
-  shipped = ['morality-commons', 'compact-law', 'religion-jeruelism'].flatMap((pack) => {
+  shipped = ['morality-commons', 'compact-law', 'panterasbox-lounge'].flatMap((pack) => {
     const root = (YAML.parse(readFileSync(join(CONTENT, pack, 'pack.yaml'), 'utf8')) as { root: string }).root;
-    return kindDocumentFiles(join(CONTENT, pack, 'content')).filter((f) => f.file.endsWith('.yaml') && KINDS[f.dir] !== undefined)
-      .map((f) => ({ path: `${root}/${f.rel}`, kind: KINDS[f.dir]!, data: YAML.parse(readFileSync(f.file, 'utf8')) as Data }));
+    return shippedDocuments({ dir: join(CONTENT, pack), root }).filter((f) => f.file.endsWith('.yaml') && KINDS[f.dir] !== undefined)
+      .map((f) => ({ path: f.path, kind: KINDS[f.dir]!, data: YAML.parse(readFileSync(f.file, 'utf8')) as Data }));
   });
 });
 

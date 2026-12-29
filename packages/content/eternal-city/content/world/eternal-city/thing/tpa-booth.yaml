@@ -4,6 +4,5 @@
 # console on the dock is the one that stays.
 extends: /system/tpa/thing/kind/booth
 data:
-  seatIn: /world/eternal-city/place/corner
   props:
     - /world/eternal-city/thing/tpa-console

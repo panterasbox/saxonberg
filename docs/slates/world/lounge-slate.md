@@ -110,8 +110,9 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
   Nobody's surroundings change around them.
 - ⭐ **Built with the screens, not before** (the owner, 2026-12-28: *"yeah rotation can wait for screens, shelf in the main
   room"*): until then there is nothing worth rotating ([screens-and-channels-slate](../client/screens-and-channels-slate.md)).
-- **The bookshelf comes first, with the religion build**: one small shelf that stands in the main room and moves with it,
-  as the terminal and the weapons rack do. Side rooms have none. It holds two books: Scripture and the Constitution (the
+- **The warren lists its kinds** ([location.md](../../subsystems/location.md) § *What stands in the main room*). Two today: the room
+  with the bookshelf, which opens first and is the main one, and the plain one, for side rooms. Neither is dealt or swapped yet.
+- **The bookshelf comes first, with the religion build**: one small shelf, a prop of its kind of room. Side rooms have none. It holds two books: Scripture and the Constitution (the
   owner: *"just the two for now I think"*).
 - Both follow food-and-drink's merge, which adds the floor and the table and changes how a room closes.
 

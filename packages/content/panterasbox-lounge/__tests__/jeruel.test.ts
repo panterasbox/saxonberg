@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'crypto';
-import { existsSync, readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
 import { PartWords, Text, type TextLayout } from '@saxonberg/server/mud/lib/document/Text';
@@ -17,7 +17,7 @@ const PACK = join(__dirname, '..');
 const SLATE = join(PACK, '..', '..', '..', 'docs', 'slates', 'society', 'scripture-slate.md');
 const HEAD = '/religion/jeruelism/texts/jeruel';
 const read = (...at: string[]): Record<string, unknown> =>
-  YAML.parse(readFileSync(join(PACK, 'content', 'texts', ...at), 'utf8')) as Record<string, unknown>;
+  YAML.parse(readFileSync(join(PACK, 'content', 'religion', 'jeruelism', 'texts', ...at), 'utf8')) as Record<string, unknown>;
 
 const book = new Text(read('jeruel.yaml'), HEAD);
 /** Each written chapter's verses, by its place. */
@@ -173,8 +173,4 @@ describe('the whole book', () => {
       'the-kings/14', 'the-kings/14:3', 'the-crossing/2', 'the-psalms/14', 'the-psalms/14', 'the-names', 'the-wandering/6', 'the-kings/17',
     ]);
   });
-});
-
-it('content alone: the pack ships no code', () => {
-  expect(readdirSync(PACK)).not.toContain('src');
 });

@@ -8,6 +8,9 @@
 > **Left:** a read straight through · more chapters in each book · the launch set of tropes, sorted as the stories find them · the reading interface ·
 > the religion's name.
 
+> **Where it ships, for now:** in the lounge's pack, at `/religion/jeruelism` (the owner, 2026-12-29: *"sort of like putting a
+> gideons bible in a motel"*). It moves when there is a realm for it, and no address changes when it does.
+
 **How a story gets written.** Its need comes from the game's own argument; the lenses pick its ending; the tropes it plays
 are named (lens 4's check). Another faith may end the same trope differently.
 
@@ -1041,7 +1044,7 @@ From a survey of the code at `3eebf88845`. The plan accounts for every row.
 | paid tropes left undisturbed | the digest covers `cast`, `plot`, `repeat` and never the path; the law cites the key | refile freely, never rename a key |
 | a chronicle line that cites a chapter | lines are tagged `trope:<key>` | derive when read; store nothing |
 | a pen that can be handed out | parcel title, `title subdivide`, an organization with an appointing office | reuse; `/morality` has no title claim |
-| a shelf that follows the main room | `FixtureMixin` `seatIn` the lounge's warren (terminal, weapons rack) | reuse |
+| a shelf in the main room | a prop of that kind of lounge room | reuse |
 | findable only once public | `published` on a parcel | reuse |
 
 ⚠ `lint:tropes` refuses any pack that names `morality-commons`, so a chapter's citation is checked by a gate of its own ·

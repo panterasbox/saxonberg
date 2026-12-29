@@ -300,7 +300,6 @@ import type { Privacy } from '../lib/social/Privacy';
 import type { SubjectSubscriber } from '../lib/forum/SubjectSubscriber';
 import type { Soul } from '../lib/social/Soul';
 import type { Acquaintance } from '../lib/social/Acquaintance';
-import type { Fixture } from '../lib/stuff/Fixture';
 import type { WarrenMember } from '../lib/place/WarrenMember';
 import type { BeliefStore } from '../lib/belief/BeliefStore';
 import type { Cartographer } from '../lib/place/Cartographer';
@@ -2576,11 +2575,6 @@ export class MixinApi {
 
   public static isSkyExposed(obj: Stuff): obj is Stuff & SkyExposed {
     return this.hasMixin(obj, Mixins.SkyExposed);
-  }
-
-  @CallSecurity(SecurityPolicies.Public)
-  public static isFixture(obj: Stuff): obj is Stuff & Fixture {
-    return this.hasMixin(obj, Mixins.Fixture);
   }
 
   public static isWarrenMember(obj: Stuff): obj is Stuff & WarrenMember {

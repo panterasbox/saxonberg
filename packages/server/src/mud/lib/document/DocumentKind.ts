@@ -263,7 +263,7 @@ export class DocumentKind {
   madeAt(path: string): boolean {
     const shipped = this.traits.shipped;
     if (shipped?.authored !== true) return false;
-    return path.split('/').slice(1, -1).includes(shipped.dir!);
+    return path.split('/').slice(1, -1).includes((shipped.dir ?? shipped.inTree)!);
   }
 
   /** The singleton path of the service that reads it, or null. */
@@ -506,8 +506,8 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
       if (!['delete', 'archive', 'keep'].includes(vanish)) bad(`vanish '${String(v.vanish)}' (delete, archive, keep)`);
       if (at !== undefined && ext !== 'yaml') bad('at: path reads each file\'s path: key, so its files are yaml');
       const authored = optBool(v.authored, 'authored', bad) === true;
-      if (authored && (dir === undefined || at !== undefined || ext !== 'yaml')) {
-        bad('authored: a person makes one inside its dir, so it needs a dir of yaml files that name no path');
+      if (authored && (at !== undefined || ext !== 'yaml')) {
+        bad('authored: a person makes one inside its dir, so its files are yaml and name no path');
       }
       out.shipped = {
         ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish,

@@ -154,7 +154,7 @@ export interface Cultivable {
 /**
  * Requires a base that already composes `Container` + `Bulkable` +
  * `Slotted` + `Staged` + `Reserved` + **`Soil`** — composed at the CALL
- * SITE, the `FixtureMixin(… Containable)` precedent. Nesting them inside
+ * SITE, the `LoungeMixin(… Container & WarrenMember)` precedent. Nesting them inside
  * this factory would collapse TypeScript's inference through the returned
  * class and strip the `Stuff` baseline from every consumer, which is
  * exactly what happened when the soil lift first tried it.

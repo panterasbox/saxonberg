@@ -766,10 +766,8 @@ export default abstract class Avatar extends AvatarBase {
    * latch, money-sweep D8).
    */
   async applyStartLocation(ref: string): Promise<void> {
-    // The warren-vs-location landing decision is shared with self-seating
-    // fixtures; it lives in `ContainmentApi.resolveLanding`. An avatar is a
-    // transient occupant, so it ignores the returned Warren (no fixture
-    // registration — host migration drains occupants separately).
+    // The warren-vs-location landing decision lives in
+    // `ContainmentApi.resolveLanding`.
     const { container } = await ContainmentApi.resolveLanding(ref);
     // A body lands by its own mixin, silently — a spawn is not announced (#301).
     this.teleport(container, { silent: true });

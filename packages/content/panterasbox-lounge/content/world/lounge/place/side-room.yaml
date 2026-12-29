@@ -1,0 +1,7 @@
+# The plain lounge room: what a side room is, when the main one is full.
+extends: /world/lounge/place/kind/lounge-room
+data:
+  longDescription: |
+    A low-ceilinged room that has clearly been furnished by whoever passed through and left something behind. Mismatched armchairs and a sagging couch cluster around a rug worn pale down the middle. A coffee machine ticks to itself on a side table; someone has taped a hand-lettered sign above it that just reads BE NICE.
+
+    A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.

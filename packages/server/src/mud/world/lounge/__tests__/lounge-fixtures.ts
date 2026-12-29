@@ -19,17 +19,26 @@ export { installStore, type Doc };
 
 const PH = TemplateApplier.templatePath;
 
-/** The baseline lounge + campus templates every lounge suite needs. */
-export function loungeDocs(extra: Doc[] = []): Doc[] {
+/** The lounge's two kinds of room: the one that opens first, and a side room. */
+export const LOUNGE = '/world/lounge/place/lounge';
+export const SIDE_ROOM = '/world/lounge/place/side-room';
+
+/** The baseline lounge + campus templates every lounge suite needs; `warren` is more of the warren's row. */
+export function loungeDocs(extra: Doc[] = [], warren: Record<string, unknown> = {}): Doc[] {
   return [
     { path: PH, class: PH, data: {} },
     {
       path: LoungeWarren.WARREN_PATH,
       class: '/world/lounge/idea/LoungeWarren',
-      data: {},
+      data: { roomKinds: [LOUNGE, SIDE_ROOM], ...warren },
     },
     {
-      path: LoungeWarren.LOUNGE_TEMPLATE,
+      path: LOUNGE,
+      class: '/world/lounge/place/Lounge',
+      data: { warren: LoungeWarren.WARREN_PATH, shortDescription: 'the lounge' },
+    },
+    {
+      path: SIDE_ROOM,
       class: '/world/lounge/place/Lounge',
       data: { warren: LoungeWarren.WARREN_PATH, shortDescription: 'the lounge' },
     },

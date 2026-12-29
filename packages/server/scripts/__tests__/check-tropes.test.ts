@@ -34,9 +34,10 @@ const said = (): string => checkTropes(content).problems.join('\n');
 beforeEach(() => {
   content = mkdtempSync(join(tmpdir(), 'check-tropes-'));
   file('../pack.yaml', { id: 'roster', root: '/roster' });
-  for (const [kind, dir] of [['trope', 'tropes'], ['situation', 'situations'], ['beat', 'beats'], ['law', 'law'], ['text', 'texts']]) {
+  for (const [kind, dir] of [['trope', 'tropes'], ['situation', 'situations'], ['beat', 'beats'], ['law', 'law']]) {
     file(`kinds/${kind}.yaml`, { title: kind, traits: { shipped: { dir } } });
   }
+  file('kinds/text.yaml', { title: 'text', traits: { shipped: { 'in-tree': 'texts' } } });
   trope('keep-or-break/tropes/the-promise/kept');
   trope('tropes/nod', { manners: true });
   situation('keep-or-break/situations/the-promise', PROMISE);

@@ -34,9 +34,6 @@ import type { VetoResult } from '../errors';
 import type { Container } from '../spatial/Container';
 import type { Warren } from './Warren';
 import type { FieldMeta } from '../mixin';
-import type { MarkupAugmenter } from '../../api/mml';
-import { MixinApi } from '../../api/mixin';
-import { PerceptionApi } from '../../api/perception';
 
 /**
  * Public shape provided by WarrenMemberMixin.
@@ -65,22 +62,6 @@ export interface WarrenMember {
   onWarrenWake(): Promise<void>;
 }
 
-/**
- * ⭐ What stands here and nowhere else in the warren says so itself
- * (`Fixture.placeLine`): the row every copy of this room is minted from cannot.
- */
-const fixtureLinesAugmenter: MarkupAugmenter = (text, host, viewer, opts) => {
-  if (opts?.filter && !opts.filter.includes('vision')) return text;
-  if (!MixinApi.isContainer(host)) return text;
-  const lines = host.getContents().flatMap((thing) => {
-    const line = MixinApi.isFixture(thing) ? thing.getPlaceLine() : null;
-    return line !== null && PerceptionApi.perceives(viewer, thing) ? [line] : [];
-  });
-  if (lines.length === 0) return text;
-  // A row's block of prose ends in a line break of its own.
-  return `${text}${text === '' ? '' : text.endsWith('\n') ? '\n' : '\n\n'}${lines.join(' ')}`;
-};
-
 // mixin-order: outside ContainerMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one's
 export function WarrenMemberMixin<TBase extends MixinConstructor<Stuff & Container>>(
   Base: TBase,
@@ -93,8 +74,6 @@ export function WarrenMemberMixin<TBase extends MixinConstructor<Stuff & Contain
       // destruct-side unhook is R2.4 (`cleanupOnDestruct` below).
       _warren: { ref: 'instance', lifetime: 'weak' },
     };
-
-    static markupAugmenters: MarkupAugmenter[] = [fixtureLinesAugmenter];
 
     /**
      * Residency veto: a live Warren member stays resident — culling a

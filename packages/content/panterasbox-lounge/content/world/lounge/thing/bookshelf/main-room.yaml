@@ -1,21 +1,14 @@
-# The lounge's bookshelf (lounge-slate § Kinds of room): one, small, in the main
-# room, which it follows as the weapons rack does: a seat named by the lounge's own
-# row is whichever room is the main one now. Its books are read here and leave with
-# nobody, and each lies open where its last reader left it.
-#
-# ⭐ It is stocked with the Constitution. Another pack's book seats itself on it (its
-# `seatIn:` is this row), so the lounge needs no pack for a book on its shelf.
-#
-# ⚠ `placeLine` says *two* whatever is there: without the Book of Jeruel it is wrong.
+# The lounge's bookshelf (lounge-slate § Kinds of room): one, small, a prop of the
+# room it stands in, whose description says it is there. Its books are read here and
+# leave with nobody, and each lies open where its last reader left it.
 class: /platform/thing/Bookshelf
 data:
-  seatIn: /world/lounge/place/lounge
   shortDescription: small bookshelf
   keywords: [bookshelf, shelf]
-  placeLine: A small bookshelf leans against the wall with two books on it.
   longDescription: >-
     A narrow bookshelf, too small for most of what people carry. It leans, because
     one of its feet is gone. The books on it are for reading here.
   mass: 12
   props:
     - /world/lounge/thing/book/constitution
+    - /religion/jeruelism/thing/jeruel

@@ -28,7 +28,7 @@ import {
 
 declareFile({
   file: 'religion.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'morality-commons', 'religion-jeruelism', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
+  packs: ['platform', 'test-fixtures', 'morality-commons', 'compact-law', 'cultures', 'panterasbox-lounge', 'trade-hospitality', 'trade-printing'],
   dirtyReason:
     'saves texts in homes (the purge takes a home with its person), writes over the testbed\'s daybook and stages thirty ' +
     'published tide tables; writes a chapter of Jeruel and takes it back, turns the pages of the lounge\'s books and holds that room bright; carries off and tears the testbed ' +

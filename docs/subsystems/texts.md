@@ -13,8 +13,9 @@ What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./pape
   scripture. It is a document (kind `text`), so anybody who may write somewhere may publish one there, with no code.
 - **A copy** is that text in some form. **Paper** is an edition: frozen the day it was printed. **A phone's** is the text as
   it stands now. Both answer the same places, in the same grammar, on the same page.
-- **A faith** is a pack of rows: `religion-jeruelism` ships a book, the wiki pages about it and the paper copy in the
-  lounge, and no code. *The Book of the Bridge*, in the testbed, is the second.
+- **A faith** is rows, at `/religion/<name>` (a root for who owns a thing, beside `/corpo` and `/guild`), and no code: a book, the wiki pages about it, a paper copy. Jeruelism's ship in
+  the lounge's pack until there is a realm for them, and are the faith's own all the same (a title claim of its own; the paths
+  say nothing of who carries them). *The Book of the Bridge*, in the testbed, is the second.
 
 ## Where the code lives
 
@@ -24,7 +25,7 @@ What paper adds to words (a thing, frozen, marked, carried) is [paper.md](./pape
 | the kind | `packages/content/platform/content/kinds/paper/text.yaml` |
 | every read of one | `platform/idea/catalogue/TextCatalogue.ts` |
 | the protocol a copy answers | `lib/description/Readable.ts` — `readFor(viewer, ask?)`, `ReadAsk`, `Reading` |
-| paper | `platform/thing/Book.ts` · `Sheet.ts` · `Bookshelf.ts` · `SingletonBook.ts` |
+| paper | `platform/thing/Book.ts` · `Sheet.ts` · `Bookshelf.ts` |
 | the phone | `platform/idea/BooksApp.ts`, row `/platform/idea/app/books` |
 | the verbs | `cmd/perception/read.yaml` · `cmd/device/books.yaml`; `ReadController`, one `books` controller to a subcommand |
 | what is said | `reasons/books/**` |
@@ -126,9 +127,8 @@ answers every place as the text did that day. [paper.md](./paper.md) has the edi
 - A notebook is the same class with no edition: pages, and hands.
 
 **`Bookshelf`** is a holder that keeps its stock: the house's books leave with nobody (`belongs-on-shelf`), and a thing with a
-person's own name on it does. Its books are its `props:`, and are kept as their readers left them. Seated in a warren it
-follows the main room ([location.md](./location.md) § *What follows the main room*). **`SingletonBook`** is a house's one copy
-that names its shelf (`seatIn:`), for a book from a pack the shelf has never heard of: the lounge does not know the faith.
+person's own name on it does. Its books are its `props:`, and are kept as their readers left them. The shelf is a prop of its
+room; the lounge's belongs to one kind of lounge room ([location.md](./location.md) § *What stands in the main room*).
 
 ⚠ Print wants a bright light (60 lux). The testbed's library has one.
 
@@ -177,11 +177,14 @@ a place in a book.
 
 ## Publishing one
 
+A pack ships a text in a folder called `texts`, wherever in its tree it belongs (`shipped: { in-tree: texts }`):
+`content/religion/jeruelism/texts/jeruel.yaml` is `/religion/jeruelism/texts/jeruel`.
+
 Save a document in a folder called `texts` that you may write, from the CMS (*New text*) or by an agent's tools: `text` is the
 one kind whose declaration says `authored: true`. It is a draft of your own until its folder's readers are everyone
 (`title readers <folder> public`), then anybody's to find. A head that does not read is refused by name.
 
-The testbed ships one of every shape under `/world/testbed/texts/`: a pamphlet, a novel, a directory, a manuscript with
+The testbed ships one of every shape under `/world/terminus/texts/`: a pamphlet, a novel, a directory, a manuscript with
 missing parts, *The Count of the Fourth Hall* and its translation, and a faith.
 
 ## Pitfalls

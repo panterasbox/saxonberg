@@ -909,6 +909,30 @@ export function kindDocumentFiles(contentRoot: string, contentDir: string = CONT
   return out;
 }
 
+/** One shipped document: its file, the dir of its kind, and the path it is stored at. */
+export interface ShippedDocument extends KindDocumentFile {
+  path: string;
+}
+
+/**
+ * ⭐ Every document a pack ships, at the path the installer stores it: a kind's
+ * dir under the pack's root ({@link kindDocumentFiles}), and an in-tree kind's
+ * wherever it lies, at its content-relative path (`texts`, `offices`, `cmd`).
+ */
+export function shippedDocuments(m: { dir: string; root: string }, contentDir: string = CONTENT): ShippedDocument[] {
+  const content = join(m.dir, "content");
+  const out: ShippedDocument[] = kindDocumentFiles(content, contentDir).map((f) => ({ ...f, path: `${m.root}/${f.rel}` }));
+  if (!existsSync(content)) return out;
+  const inTree = inTreeDirNames(contentDir);
+  for (const file of walkYamlFiles(content)) {
+    const rel = relative(content, file).split("\\").join("/").replace(/\.yaml$/, "");
+    const dirs = rel.split("/").slice(0, -1);
+    const dir = dirs.find((d, i) => inTree.has(d) && dirs[i - 1] !== "idea");
+    if (dir !== undefined) out.push({ file, dir, rel, path: `/${rel}` });
+  }
+  return out;
+}
+
 /**
  * An entry's identity: `as`, else the entry's `keyProp` (the field's
  * declared `entryKey`, default `template`), else the bare string.

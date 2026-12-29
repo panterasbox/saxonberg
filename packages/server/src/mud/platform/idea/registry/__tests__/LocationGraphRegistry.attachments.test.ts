@@ -48,10 +48,12 @@ beforeEach(() => {
     { path: `${T}/ship`, class: '/platform/idea/Ship', data: { extent: `${T}/ship`, expanse: '/test/sea', berth: `${T}/quay` } },
     // An institution over an extent.
     { path: `${T}/idea/warren`, class: '/platform/idea/Business', data: { parentExtent: `${T}/lots` } },
-    // A fixture that seats itself in a warren a ROOM names.
+    // A travel stop that stands in a warren's main room: the first of its kinds.
     { path: `${T}/lounge`, class: '/platform/place/Locale', data: { warren: `${T}/idea/lounge-warren` } },
-    { path: `${T}/idea/lounge-warren`, class: '/platform/idea/Business', data: {} },
-    { path: `${T}/rack`, class: '/platform/thing/Thing', data: { seatIn: `${T}/idea/lounge-warren` } },
+    { path: `${T}/side-room`, class: '/platform/place/Locale', data: { warren: `${T}/idea/lounge-warren` } },
+    { path: `${T}/idea/lounge-warren`, class: '/platform/idea/Business', data: { roomKinds: [`${T}/lounge`, `${T}/side-room`], props: [`${T}/rack`] } },
+    { path: `${T}/rack`, class: '/platform/thing/Thing', data: {} },
+    { path: `${T}/console`, class: '/platform/thing/Thing', data: { seatIn: `${T}/idea/lounge-warren` } },
     // A guard cast in the yard, standing for an institution.
     { path: `${T}/guard`, class: '/platform/agent/Extra', data: { institution: `${T}/idea/watch` } },
     { path: `${T}/gate`, class: '/platform/place/Locale', data: { cast: [`${T}/guard`] } },
@@ -125,8 +127,9 @@ describe('the location graph attaches what belongs with a place', () => {
     expect(await NavigationApi.attachedTo(`${T}/lots/lot-1/yard`, 'institution')).toEqual([`${T}/idea/warren`]);
   });
 
-  it('⭐ a fixture that seats in a warren is attached to the room that names the warren', async () => {
-    expect(await NavigationApi.attachedTo(`${T}/lounge`, 'fixture')).toEqual([`${T}/rack`]);
+  it('⭐ a stop that stands in a warren is attached to its main room, and to no other', async () => {
+    expect(await NavigationApi.attachedTo(`${T}/lounge`, 'stop')).toEqual([`${T}/console`]);
+    expect(await NavigationApi.attachedTo(`${T}/side-room`, 'stop')).toEqual([]);
   });
 
   it('an agent\'s institution is attached to the room the agent is cast in', async () => {

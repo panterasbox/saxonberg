@@ -90,19 +90,6 @@ export abstract class Warren extends RelatingMixin(Idea) {
   /** The current host member, or null when the graph is empty / lost. */
   private _hostMember: MemberStuff | null = null;
 
-  /**
-   * Self-seating fixtures (by template path) that follow this warren's
-   * host. Populated by `registerFixture` when a `FixtureMixin` seats into
-   * the host (`seatIn` → this Warren); re-resolved on host (re)designation
-   * so a fixture that cascade-died with the old host is revived into the
-   * new one. Paths, not live refs — a host-seated fixture is destructed
-   * with its host, so a live ref would dangle; the path revives it.
-   */
-  private _fixturePaths: Set<string> = new Set();
-
-  /** The records of what this warren has taken out of the world: written before a fixture is asked back. */
-  private _leaving: Promise<unknown> = Promise.resolve();
-
   /** Coalescing flag for `notifyPopulationChange` → `reconcile`. */
   private _reconcilePending = false;
 
@@ -203,23 +190,11 @@ export abstract class Warren extends RelatingMixin(Idea) {
       (m as unknown as WarrenMember).setWarren(null);
     }
     if (had && this._hostMember === m) {
-      this.putAwayFixtures(m);
       // Host lost. Re-designation + exit re-wiring happens in getHost()
       // (the kernel), which migrates to a survivor on next access.
       this._hostMember = null;
     }
     return had;
-  }
-
-  /**
-   * ⭐ What follows the host goes with the host's room, and what of it is KEPT
-   * goes on its record: a shelf comes back in the next one with its books open
-   * where they lay. Run while the room still holds them.
-   */
-  private putAwayFixtures(room: MemberStuff): void {
-    for (const f of room.getContents()) {
-      if (this._fixturePaths.has(f.getTemplatePath() ?? '') && MixinApi.isPersistable(f)) this.takeDown(f);
-    }
   }
 
   /** Membership predicate. */
@@ -336,60 +311,11 @@ export abstract class Warren extends RelatingMixin(Idea) {
 
   /**
    * Make `m` the host and wire its host-only fixtures. No exit changes
-   * to other members (a fresh host has no satellites yet). Re-seats any
-   * registered self-seating fixtures last — a no-op on the first-ever
-   * designation (none registered yet), but it revives fixtures that died
-   * with a previously lost host when the graph stands up fresh.
+   * to other members (a fresh host has no satellites yet).
    */
   protected async designateHost(m: MemberStuff): Promise<void> {
     this._hostMember = m;
     await this.wireHostFixtures(m);
-    await this.reseatFixtures();
-  }
-
-  /**
-   * Register a self-seating fixture so it re-seats when the host migrates
-   * or the graph stands back up. Called by `FixtureMixin.seatSelf` when
-   * its `seatIn` target is this Warren. Stores the fixture's template path
-   * — the durable handle that survives the fixture's death-with-host; a
-   * path-less fixture can't be revived and is logged.
-   */
-  public registerFixture(fixture: Stuff & Containable): void {
-    const path = fixture.getTemplatePath();
-    if (!path) {
-      console.warn(
-        `Warren.registerFixture: ${fixture.stuffId} has no template path; ` +
-          `it won't re-seat on host migration.`,
-      );
-      return;
-    }
-    this._fixturePaths.add(path);
-  }
-
-  /**
-   * Re-seat each registered fixture into the current host. A fixture seated
-   * in a host usually cascade-dies when that host is force-destroyed:
-   * re-resolving its singleton clones a fresh one whose `onCreate`
-   * self-seats into the now-current host (and re-registers here,
-   * idempotently). When a fixture instead survived (evacuated elsewhere
-   * rather than cascade-destructed), the explicit move relocates it. Either
-   * way it lands in the current host. Safe to call with an empty registry.
-   */
-  private async reseatFixtures(): Promise<void> {
-    const host = this._hostMember;
-    if (!host) return;
-    await this._leaving;
-    for (const path of [...this._fixturePaths]) {
-      try {
-        const fixture = await StuffApi.singleton<Stuff & Containable>(path);
-        ContainmentApi.move(fixture, host);
-      } catch (err) {
-        console.warn(
-          `Warren.reseatFixtures: ${path} failed to re-seat:`,
-          err instanceof Error ? err.message : String(err),
-        );
-      }
-    }
   }
 
   /**
@@ -426,10 +352,6 @@ export abstract class Warren extends RelatingMixin(Idea) {
     // 3. Swap host-only fixtures (Dave's, campus, …) onto the new host.
     await this.unwireHostFixtures();
     await this.wireHostFixtures(newHost);
-    // 4. Re-seat self-seating fixtures: each was seated in the dead host
-    // and cascade-died with it; reviving its singleton self-seats it into
-    // `newHost` (now the current host).
-    await this.reseatFixtures();
   }
 
   // ──────────────────────── spawn / reap ──────────────────────────
@@ -594,31 +516,26 @@ export abstract class Warren extends RelatingMixin(Idea) {
     this._members.clear();
     this._attachments.clear();
     this._hostMember = null;
-    // Fixture paths are durable identity, not graph state, but a torn-down
-    // graph reconstitutes from its boot root (which re-registers), so drop
-    // them too rather than re-seat into a stale host on the next stand-up.
-    this._fixturePaths.clear();
   }
 
   /**
-   * ⭐ One member, or one kept fixture, out of the world (money-sweep W7): a
-   * KEPT one — it persists, under a key — leaves on its record (`PersistableApi.retire`,
+   * ⭐ One member out of the world (money-sweep W7): a KEPT member — it
+   * persists, under a key — leaves on its record (`PersistableApi.retire`,
    * snapshot and destruct before it returns: a teardown is synchronous);
    * any other is destructed. A kept room destructed bare left whatever
    * changed since its last capture behind, and said so.
    */
-  private takeDown(m: Stuff): void {
+  private takeDown(m: MemberStuff): void {
     if (MixinApi.isPersistable(m) && m.shouldPersist() && m.getPersistenceKey() !== null) {
-      const written = PersistableApi.retire(m, { now: true }).catch((err: unknown) => {
-        console.error(`Warren.takeDown: the record of ${m.stuffId} was not written`, err);
+      void PersistableApi.retire(m as unknown as Stuff, { now: true }).catch((err: unknown) => {
+        console.error(`Warren.teardown: the record of ${m.stuffId} was not written`, err);
         // A record refused before the destruct leaves the member standing in a
         // graph that is gone: it goes too, on its last good record.
-        if (!m.isDestroyed()) StuffApi.destruct(m);
+        if (!m.isDestroyed()) StuffApi.destruct(m as unknown as Stuff);
       });
-      this._leaving = Promise.all([this._leaving, written]);
       return;
     }
-    StuffApi.destruct(m);
+    StuffApi.destruct(m as unknown as Stuff);
   }
 
   /**
@@ -649,7 +566,7 @@ export abstract class Warren extends RelatingMixin(Idea) {
   /** Population-reactive reconcile (bud-high / merge-low). */
   protected abstract reconcile(): Promise<void>;
 
-  /** Wire the host-only fixtures (external neighbors). */
+  /** Wire the host-only fixtures: its external neighbors, and what stands in the host alone. */
   protected abstract wireHostFixtures(host: MemberStuff): Promise<void>;
 
   /** Remove the host-only fixtures from whatever previously held them. */

@@ -56,11 +56,13 @@ describe('DocumentKind — parsing', () => {
   });
 
   it('⭐ a new document is made only in the folder of a kind that says a person may make one', () => {
-    const text = kind('text', { traits: { shipped: { dir: 'texts', authored: true } } });
-    for (const at of ['/home/a/texts/b', '/home/a/texts/b/1/2', '/guild/x/north/texts/b']) expect(text.madeAt(at), at).toBe(true);
-    for (const at of ['/home/a/texts', '/texts', '/home/a/mytexts/b', '/home/a/b']) expect(text.madeAt(at), at).toBe(false);
+    for (const folder of ['dir', 'in-tree']) {
+      const text = kind('text', { traits: { shipped: { [folder]: 'texts', authored: true } } });
+      for (const at of ['/home/a/texts/b', '/home/a/texts/b/1/2', '/guild/x/north/texts/b']) expect(text.madeAt(at), at).toBe(true);
+      for (const at of ['/home/a/texts', '/texts', '/home/a/mytexts/b', '/home/a/b']) expect(text.madeAt(at), at).toBe(false);
+    }
     expect(kind('law', { traits: { shipped: { dir: 'law' } } }).madeAt('/home/a/law/b')).toBe(false);
-    for (const shipped of [{ 'in-tree': 'cmd' }, { dir: 'x', at: 'path' }, { dir: 'x', ext: 'msh' }]) {
+    for (const shipped of [{ dir: 'x', at: 'path' }, { dir: 'x', ext: 'msh' }]) {
       expect(() => kind('x', { traits: { shipped: { ...shipped, authored: true } } })).toThrow(/authored/);
     }
   });

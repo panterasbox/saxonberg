@@ -1094,6 +1094,10 @@ containment cycle.
 `PersistableApi.restoreOrSeed(host, key)` is the decision every
 **multi-instance holder** makes when it stands one of its instances up:
 
+⛔ **Whoever keys a host places it**, so `restoreOrSeed` never asks the place its record remembers (`materialize` does: somebody
+coming back by themselves is landed by it). A kept prop is laid down inside the room being stood up, and going to look for that
+room waits on itself: the lounge's bookshelf hung every landing after a restart until 2026-12-29.
+
 ```ts
 host.setPersistenceKey(key);
 return (await hasRecord(scope, key))

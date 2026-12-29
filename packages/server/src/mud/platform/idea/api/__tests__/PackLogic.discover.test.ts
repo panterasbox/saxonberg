@@ -140,14 +140,11 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⭐ 70 → 71: alpha-places adds `saxonberg` (the capital).
     // ⭐ 71 → 72: culture-language adds `cultures` (the canonical cultures —
     // rows only; test-fixtures' Terminus localities nest under its realm row).
-    // ⭐ 72 → 73: religion adds `religion-jeruelism` (the first faith — content only).
-    expect(ids).toHaveLength(73);
+    expect(ids).toHaveLength(72);
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('cultures'));
     // ⭐ The lounge buys at Market Street and rides there, and the street
     // stands on the trades it imports from.
     expect(ids.indexOf('panterasbox-lounge')).toBeGreaterThan(ids.indexOf('eternal-city'));
-    // The faith seats its book on the lounge's shelf (religion W9).
-    expect(ids.indexOf('religion-jeruelism')).toBeGreaterThan(ids.indexOf('panterasbox-lounge'));
     expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('trade-shopkeeping'));
     expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('tpa'));
     // A house's plumbing names the trade's runs and lengths.

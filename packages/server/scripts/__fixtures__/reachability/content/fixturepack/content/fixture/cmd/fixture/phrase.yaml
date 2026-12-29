@@ -11,4 +11,4 @@ args:
     type: object
     required: false
     prepositions: [from]
-    default: "reachable:[mixin.FixtureMixin]"
+    default: "reachable:[mixin.ContainerMixin]"

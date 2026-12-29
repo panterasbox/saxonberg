@@ -39,7 +39,7 @@ import type { Vantage } from '../lib/perception/Vantage';
  * Why something is attached to a place in the location graph's record —
  * see {@link NavigationApi.attachedTo}.
  */
-export type AttachmentKind = 'house' | 'structure' | 'craft' | 'institution' | 'fixture';
+export type AttachmentKind = 'house' | 'structure' | 'craft' | 'institution' | 'stop';
 
 /**
  * ⭐ One entry of a skyline (geography D2): a structure worth seeing, where

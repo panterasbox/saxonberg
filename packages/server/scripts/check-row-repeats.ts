@@ -146,7 +146,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 842 (master merge, sanitation !918, 2026-12-24): base 847, culture-language
   // W5 −4, sanitation W5 +1, sanitation W8 −2 → 842, measured.
   // front-page W5 −1 (the produce bag's `open: true` — a staged Vessel now) → 841.
-  thing: 841,
+  // religion (2026-12-29) −3: the `seatIn:` lines of the things that are props → 838.
+  thing: 838,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -600,7 +601,7 @@ export const RAW_READERS: readonly RawReader[] = [
       "_address", "berth", "boardLabel", "buildings", "coords", "defaultCapacity", "destination",
       "directionality", "elevation", "entrance", "exits", "expanse", "extent", "focus", "heightM", "institution",
       "landmark", "line", "operatingLocations", "parentExtent", "plan", "position", "rosterSlots", "routes",
-      "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional",
+      "roomKinds", "seatIn", "showsLight", "warren", "props", "cast", "media", "wheelPassable", "conditional",
     ],
     applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional"],
   },

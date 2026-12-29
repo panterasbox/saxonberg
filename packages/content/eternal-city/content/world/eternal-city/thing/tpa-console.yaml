@@ -3,7 +3,8 @@
 # ride back to the lounge pays the posted fare (requirements, Costs).
 extends: /world/eternal-city/thing/kind/street-console
 data:
-  seatIn: /world/eternal-city/thing/tpa-booth
+  seatIn: /world/eternal-city/place/corner
+  booth: /world/eternal-city/thing/tpa-booth
   keywords: [console, terminal, tpa, lever, plate, market, street, "market street"]
   boardLabel: Market Street
   plateMaxKg: 400

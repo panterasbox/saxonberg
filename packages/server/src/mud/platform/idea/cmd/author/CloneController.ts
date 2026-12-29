@@ -11,7 +11,7 @@
  *   1. `--into <dest>`             — explicit Container.
  *   2. `--here`                    — sugar for the avatar's environment.
  *   3. Self-placement              — the instance placed itself while
- *                                    being created (a fixture's `seatIn`).
+ *                                    being created (a TPA console's `seatIn`).
  *   4. Fallback                    — the giver's inventory.
  *
  * Step 3 is implicit: the clone runs first and observes where the
@@ -171,7 +171,7 @@ export default class CloneController extends CommandController<CloneModel> {
     }
 
     // 2. Clone (× count). The instance may place itself while it is
-    // created (a fixture's `seatIn`).
+    // created (a TPA console's `seatIn`).
     // ⚠ C28: a copy whose placement fails still EXISTS — it is reported
     // with its id, as the first copy's is, never left unplaced in silence.
     const unplaced: string[] = [];

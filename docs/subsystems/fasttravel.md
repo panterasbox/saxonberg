@@ -117,8 +117,8 @@ band mean something (below).
 
 ⭐⭐ **`LoungeTerminal` is gone.** It was a subclass carrying exactly two
 overrides: a board label, and a `getArrivalRoom()` that was already
-redundant (the row's `seatIn` makes `FixtureMixin.seatSelf` move the
-terminal INTO the live Warren host, so the generic `getContainer()`
+redundant (the row's `seatIn` stands the
+terminal IN the live Warren host, so the generic `getContainer()`
 already answered). `FastTravelMixin` gained an authored `boardLabel`
 instead — a bespoke string is content, not a class — and the equivalence
 test was written *before* the delete, not after.
@@ -522,11 +522,24 @@ is an optional enclosure around one: `TpaBooth`
 enclosure, `/platform/thing/Booth`, since sanitation W4; a stall is the same
 enclosure with a latch)
 is street furniture you `go booth` into and `out` of, with an ordinary
-`TpaTerminal` seated INSIDE it by the console row's own `seatIn`. So a rider
+`TpaTerminal` INSIDE it because the console's own row says so. So a rider
 arrives inside the booth with no code (`getArrivalRoom()` is the console's
 container), and a new booth anywhere is two rows — a booth and a console —
 over the pack's two kinds (`/system/tpa/thing/kind/booth`, `…/kind/console`).
-The console seats its booth in its own `onCreate`; the booth has none.
+
+⭐ **A console knows where it stands; the street does not have to say.** A route names a console by its path, and loading it is what
+brings its street up, with nobody there (`TpaTerminal.takeItsPlace`, from `onCreate`; eternal-city D4). So the row says:
+
+- **`seatIn`** — the place, or a warren, whose main room it keeps to (the lounge's terminal). It is brought up by
+  `ContainmentApi.resolveLanding`.
+- **`booth`** — the booth it is in there, when there is one. The booth is an ordinary prop of its street.
+
+A place may list its console too (`props:`), so that it is there at the first look; it is the same console, put out by
+whichever gets to it. And a place somebody walks into brings the consoles that name it (the graph's `stop`
+attachment, [location-graph.md](./location-graph.md)). This is the one class that places itself: the owner's direction is one
+orchestration that puts things in place, for foraging, hunting and whatever else is generated, and consoles go through it when it
+exists ([spawn-distribution-slate](../slates/engine/spawn-distribution-slate.md)).
+
 
 - **The booth's house rule.** One at a time (the kernel `Booth.canEnter`,
   worded by the row the TPA booth names — `/system/tpa/reasons/booth-occupied`:
@@ -566,9 +579,8 @@ The console seats its booth in its own `onCreate`; the booth has none.
   A cart that would not fit the arrival room (`fitRefusal` — a booth, a
   small room) blocks the quote with the tape measure's reason and *The
   cart won't fit.*, before any draw or charge.
-- **The location graph** follows a console's `seatIn` row to row (bounded)
-  until a row seats in nothing: the booth answers the place it stands in,
-  so Market Street's and Saxonberg's stops stay on the map.
+- **The location graph** reads a console's `seatIn`, which is its street and never its
+  booth, so Market Street's and Saxonberg's stops stay on the map.
 
 ### Ticket agencies (fast-travel-slate § Ticket agencies)
 
@@ -877,8 +889,8 @@ corner and Saxonberg's Square each have one.
 
 | row | extends | states |
 |---|---|---|
-| `<place>/thing/booth` | `/system/tpa/thing/kind/booth` (`TpaBooth`, abstract) | `seatIn` its place; its paint, as a detail |
-| `<place>/thing/console` | `/system/tpa/thing/kind/console` (`TpaTerminal`, abstract) | `seatIn` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; its supply (`mainsRef` or `bornWithCell`) |
+| `<place>/thing/booth` | `/system/tpa/thing/kind/booth` (`TpaBooth`, abstract) | its paint, as a detail. Its street lists it (`props:`) |
+| `<place>/thing/console` | `/system/tpa/thing/kind/console` (`TpaTerminal`, abstract) | `seatIn` the street and `booth` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; its supply (`mainsRef` or `bornWithCell`) |
 
 The booth kind carries the interior's words, `interiorVolume`, `open:
 false` (the ribbed glass: a shut vessel keeps its light, sound and smell

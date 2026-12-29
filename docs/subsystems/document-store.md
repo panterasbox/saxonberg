@@ -55,8 +55,8 @@ An unknown trait or parameter is an error, never ignored:
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
 | `secret` | never listed, never paper, never in the CMS tree; read by exact path only — and `findByKey` / `listOfKind` return nothing for a secret kind (the MCP build, W0.3), so no command can enumerate one; its own logic reads it through the private implementation |
 
-⭐ **Making one by saving it: `shipped: { dir, authored: true }`** (religion W3). A new document saved in the CMS is a script,
-whatever folder it is in — unless the folder's name is the `dir` of a kind that says `authored: true`, and then it is one of
+⭐ **Making one by saving it: `authored: true`** (religion W3). A new document saved in the CMS is a script,
+whatever folder it is in — unless the folder's name is the one a kind ships in (`dir` or `in-tree`) and it says `authored: true`, and then it is one of
 that kind (`DocumentKindCatalogue.madeAt`). ⛔ It is an opt-in and only `text` says it (a test names the list): the bare rule
 would let anybody make a `kind`, a `law` or a `trope` in their own home, most of them served to the whole game from wherever
 they lie.

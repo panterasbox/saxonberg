@@ -28,7 +28,7 @@ import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT, kindDocumentFiles, packManifests, shippedDirOf } from './pack-roots';
+import { CONTENT, packManifests, shippedDirOf, shippedDocuments } from './pack-roots';
 import { PartWords, Text, type TextLine, type TextPart } from '../src/mud/lib/document/Text';
 
 type Data = Record<string, unknown>;
@@ -63,9 +63,9 @@ export function checkTexts(content: string = CONTENT, before: Before = () => nul
   const shipped = new Map<string, { kind: string; file: string; data: Data }>();
   const dirs = new Map([[shippedDirOf('text', content), 'text'], [shippedDirOf('language', content), 'language']]);
   for (const m of packManifests(content)) {
-    for (const f of kindDocumentFiles(join(m.dir, 'content'), content)) {
+    for (const f of shippedDocuments(m, content)) {
       if (!f.file.endsWith('.yaml')) continue;
-      shipped.set(`${m.root}/${f.rel}`, { kind: dirs.get(f.dir) ?? f.dir, file: f.file, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data });
+      shipped.set(f.path, { kind: dirs.get(f.dir) ?? f.dir, file: f.file, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data });
     }
   }
   const say = (path: string, why: string): void => {

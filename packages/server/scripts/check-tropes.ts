@@ -34,7 +34,7 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
-import { CONTENT, kindDocumentFiles, packManifests, walkYamlFiles } from './pack-roots';
+import { CONTENT, packManifests, shippedDocuments, walkYamlFiles } from './pack-roots';
 import TropeCatalogue from '../src/mud/platform/idea/catalogue/TropeCatalogue';
 import BeatCatalogue from '../src/mud/platform/idea/catalogue/BeatCatalogue';
 import { DETECTED_BEATS } from '../src/mud/lib/narrative/Beat';
@@ -84,9 +84,9 @@ export function checkTropes(content: string = CONTENT): TropeCheck {
   /** Every document the packs ship, by the kind dir it is in — read as the installer finds them. */
   const byDir = new Map<string, Shipped[]>();
   for (const m of manifests) {
-    for (const f of kindDocumentFiles(join(m.dir, 'content'), content)) {
+    for (const f of shippedDocuments(m, content)) {
       if (!f.file.endsWith('.yaml')) continue;
-      const doc = { file: f.file, pack: m.id, path: `${m.root}/${f.rel}`, rel: f.rel, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data };
+      const doc = { file: f.file, pack: m.id, path: f.path, rel: f.rel, data: (YAML.parse(readFileSync(f.file, 'utf8')) ?? {}) as Data };
       byDir.set(f.dir, [...(byDir.get(f.dir) ?? []), doc]);
     }
   }

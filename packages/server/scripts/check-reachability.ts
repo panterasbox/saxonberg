@@ -163,7 +163,7 @@
  *    faucet is to name it. That rule is `check-template-census`'s own
  *    hard lesson — `populates: → props:/cast:` cost it 322 of 462 refs
  *    while still reporting green.
- * 2. **self-placed** — the row declares `seatIn:` (`container:` is
+ * 2. **self-placed** — the row declares `seatIn:`, a TPA console's place (`container:` is
  *    runtime-only since 2026-10-15; `lint:instanceable` refuses it).
  * 3. **census-drawn** — the row's EFFECTIVE data (its `extends:` chain
  *    folded in, as `Template.findWhereDataHas` reads it at runtime)
@@ -638,6 +638,7 @@ const CITATIONS: Record<string, string> = {
   _vaultPaths: "a donation bank's vaults, filtered live to live Containers",
   value: "a setting's value",
   seatIn: "self-seating — mechanism 2, likewise",
+  booth: "the booth a TPA console stands in — its place's `props:` put the booth out",
   anchor: "the surveys brain's lost anchor to post a recovery of — propped by the bed it lies on (underwater C4)",
   herdbook: "the book a byre floor's stalls read for the head kept (cleanliness D20) — load on use",
   powerFrom: "the millrace a mill's stones draw their power from — load on use",
