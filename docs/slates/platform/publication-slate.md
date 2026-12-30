@@ -188,6 +188,27 @@ pack, all absolute; **two** relative. So nothing can be installed anywhere but w
   [pack-reorg-slate](./pack-reorg-slate.md) is already taking the shared ones apart.
 - The conversion of a pack's own references is mechanical, and a lint can hold it. It belongs with the reorganization.
 
+### Names **[PROPOSED 2026-12-30, in conversation]**
+
+| I mean | I write |
+|---|---|
+| a row of my own pack | `./thing/oven` (from the pack's root, not the file) |
+| a row of another pack | `/pack/cuisine/thing/almond` |
+| a real place in the world | `/world/market-street`, as today |
+
+`cuisine:thing/almond` was rejected: a typed `:` already narrows in MQL (`bookcase:rose`).
+
+- **The short name is the pack's own**, mapped in its manifest: `uses: { cuisine: panterasbox/cuisine 2.x }`. The long name
+  says who made it. So nobody hands out names, a fork is swapped in by one line, and it holds across servers.
+- **What only the installer can know is asked for:** `asks: { front-door: where my front door opens }`. No install until
+  each is filled.
+- **Names are worked out at install** and the full path stored, as now. The running game never sees a short one, so the work
+  is in the installer and the files.
+- ⭐ **Nothing is private [the owner: "it's all open source didn't we decide that"].** Anybody may use, read, copy or change
+  anything in any pack. A pack may list what it **promises to keep**: renaming one of those leaves a forwarding address,
+  and removing one makes a new major version. Using something off the list works too. It may change in a later version,
+  which reaches you only when you take that version.
+
 ### Who says yes **[PROPOSED; the owner has not ruled]**
 The owner: *"the game's operators can decide from there whether they go to your git repo and publish the pack into the live
 game … somewhere in all this code review needs to happen."* Proposed: **whoever holds the land decides.**
