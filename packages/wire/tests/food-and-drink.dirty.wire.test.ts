@@ -380,8 +380,7 @@ async function raised(name: string): Promise<Session> {
   const called = name + String(Date.now()).slice(-3).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!);
   const s = await Session.embody(uniqueHandle('food-raised'), { name: called });
   // Signed out and in again, so that it answers to its handle like anybody else's.
-  s.close();
-  await new Promise((r) => setTimeout(r, 8_000));
+  await s.signOut();
   const back = await Session.open(s.handle, { startLocation: BAR });
   opened.push(back);
   groundOf.set(back, LOUNGE);
@@ -1786,9 +1785,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     for (const [s, down] of [[dozer, 'sit'], [abed, 'lie on bed']] as const) {
       await nourish(s);
       expectOk((await say(s, down)).r);
-      s.close();
+      await s.signOut();
     }
-    await new Promise((r) => setTimeout(r, 8_000));
     for (let i = 0; i < 2; i++) await jump('270 minutes');
     const morning = async (s: Session): Promise<string> => {
       const back = await Session.open(s.handle, {});

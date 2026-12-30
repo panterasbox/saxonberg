@@ -471,7 +471,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
       await say(s, `drink #${glass}`, 100);
       await say(s, `put #${glass} on bar`, 100);
     }
-    s.close();
+    await s.signOut();
     return paid;
   }
 
@@ -494,7 +494,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
         } catch (err) {
           // The board is slow on a busy box, and a line that never answered leaves the session behind it. ⚠ The order may be paid all the same.
           log(`S1 job complete ${n} (${category})`, errorOf(err));
-          s.close();
+          await s.signOut();
           s = await visitor(carrier, BAR);
           done = !plain(await (await s.cmd('job')).said()).includes(`[${n}]`);
         }
@@ -503,7 +503,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
       else if (KITCHEN_LINES.has(category!)) out.kitchenPaid += Number(pay);
       else out.barPaid += Number(pay);
     }
-    s.close();
+    await s.signOut();
     for (const keeper of KEEPERS) await think(keeper, 'restocks');
     return out;
   }
@@ -591,7 +591,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     await fundedAccount(patron, 1_500, 'food soak: a month at the bar');
     await fundedAccount(carrier, 1, 'food soak: the carrier');
     // ⚠ Only somebody who came in by the door was raised anywhere (`embody`).
-    (await Session.embody(eater, { name: eaterName })).close();
+    await (await Session.embody(eater, { name: eaterName })).signOut();
     // ⚠ Staged: no house of this world but the bar opens on any money, so no hand of the city is paid.
     const reserve = await Session.open(uniqueHandle('food-soak-gov'), { startLocation: BANK, offices: [GOVERNOR] });
     for (const who of HANDS) log(`wages for ${who}`, squash(await (await reserve.cmd(`reserve override 40 to ${who} "food soak: a week's wages"`)).said()));
