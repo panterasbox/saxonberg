@@ -1300,7 +1300,8 @@ export class Mml {
       // override is a richer fragment (a terminal wraps its name in
       // `<color>` to tint by state). Either way it composes verbatim and
       // is never re-escaped — no plain-vs-markup decision at this seam.
-      const inner = (stuff.getPresentationMml(label) ?? Mml.text(label))
+      // Part of the naming, so read across a circle's edge as the name is.
+      const inner = (SecurityApi.projectAcross(stuff, undefined, () => stuff.getPresentationMml(label)) ?? Mml.text(label))
         .toString();
       const id =
         form === 'handle' ? '' : ` stuff-id="${escapeText(stuff.stuffId)}"`;

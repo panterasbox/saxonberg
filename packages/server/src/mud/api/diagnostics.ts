@@ -49,6 +49,8 @@ import {
 } from '../lib/diagnostics/DiagnosticChannel';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = '/platform/idea/api/diagnostics';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -79,6 +81,20 @@ export class DiagnosticApi {
    */
   public static async record(d: RuntimeDiagnostic): Promise<void> {
     return logic().record(d);
+  }
+
+  /**
+   * `err` as the diagnostic to {@link record} about `where`: `what` is what did
+   * not happen for it, and heads the message. For a catch that goes on with the
+   * rest of its work. It builds and keeps nothing, so it is anyone's.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static failure(what: string, where: string | null, err: unknown): RuntimeDiagnostic {
+    return {
+      path: where,
+      message: `${what}: ${err instanceof Error ? err.message : String(err)}`,
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    };
   }
 
   /**

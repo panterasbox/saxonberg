@@ -28,6 +28,7 @@ import { EventApi } from '../../api/event';
 import { MessageApi } from '../../api/message';
 import { CommReceivedEvent } from '../events/CommReceivedEvent';
 import { MixinApi } from '../../api/mixin';
+import { SecurityApi } from '../../api/security';
 import type { SleepStimulus } from '../sleep/SleepHabit';
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from './Aether';
 
@@ -48,11 +49,19 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Template method — DO NOT override in subclasses. Override
      * `handleMessage` instead, or shadow `filterMessage` for content-
      * driven interception.
+     *
+     * ⭐ A line crosses a circle's edge, either way (sandbox.md): the outer hop is
+     * the boundary's own, and what the receiver does with it, a question to
+     * itself at every step, is read across like any projection of a person. Only
+     * that: what is heard of it below stays in the speaker's own scope.
      */
     onMessage(frame: MessageFrame): void {
-      const transformed = this.filterMessage(frame);
+      const transformed = SecurityApi.projectAcross(this as unknown as Stuff, undefined, () => {
+        const taken = this.filterMessage(frame);
+        if (taken !== null) this.handleMessage(taken);
+        return taken;
+      }, this);
       if (transformed === null) return;
-      this.handleMessage(transformed);
       // Renown reception (receive-side): a genuinely-perceived
       // COMMUNICATION frame (say/whisper/shout/emote/chat — the topic's
       // `communicative` flag; NOT dm/narration/system) credits the
@@ -157,9 +166,10 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * content-driven interception. Parallels {@link onMessage}.
      */
     onEnvelope(envelope: EnvelopeTemplate): void {
-      const transformed = this.filterEnvelope(envelope);
-      if (transformed === null) return;
-      this.handleEnvelope(transformed);
+      SecurityApi.projectAcross(this as unknown as Stuff, undefined, () => {
+        const transformed = this.filterEnvelope(envelope);
+        if (transformed !== null) this.handleEnvelope(transformed);
+      }, this);
     }
 
     /**

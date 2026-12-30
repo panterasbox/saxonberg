@@ -23,6 +23,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { MixinApi } from '../../../api/mixin';
 import { ScheduleApi } from '../../../api/schedule';
 import { DiagnosticApi } from '../../../api/diagnostics';
+import { SecurityApi } from '../../../api/security';
+import type { SubjectSubscriber } from '../../../lib/forum/SubjectSubscriber';
 import {
   SubscriptionSourceMixin,
   type Subscription,
@@ -77,7 +79,7 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
     }
     // Before the read: what moves while it reads is read again after it.
     set.add(sub);
-    const answer = await holder.notificationsCard(shows);
+    const answer = await this.read(holder, shows);
     state.json = JSON.stringify(answer);
     if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
     return answer;
@@ -107,6 +109,11 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
     this.arm();
   }
 
+  /** Both lists of `holder`, read across a circle's edge: what is filed outside pokes the card of somebody inside. */
+  private read(holder: Stuff & SubjectSubscriber, shows: SentState['shows']): Promise<NotificationsAnswer> {
+    return SecurityApi.projectAcross(holder, undefined, () => holder.notificationsCard(shows), this);
+  }
+
   private arm(): void {
     if (this.flushing || this.dirty.size === 0) return;
     this.flushing = true;
@@ -122,7 +129,7 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
       try {
         for (const sub of [...(this.byHolder.get(holder) ?? [])]) {
           const state = sub.state as SentState;
-          const answer = await holder.notificationsCard(state.shows);
+          const answer = await this.read(holder, state.shows);
           const json = JSON.stringify(answer);
           if (!sub.isOpen() || json === state.json) continue;
           state.json = json;

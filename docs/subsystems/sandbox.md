@@ -900,6 +900,22 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   body's room as `here` and the parked body's as `away`; the ticks are given
   field places only, residency the circles' too. Room-scoped `Vocal`/Audible speech
   needs no change (geography, not policy).
+- ⭐ **What a line asks of the person it goes to is read across** (the inbox build's
+  second audit). A person inside a circle is asked by the body they left: whether they
+  are attended, their apps and levels, whom they block, whether their line can show it.
+  It answers for them and passes on what it is sent; the worn body is asked for its
+  connections and its own subscriptions, nothing else. Asked of the worn one from
+  outside, each of those threw, and one person in a circle silenced an alert for
+  everybody. So `SocialLogic` files and tells from inside a circle through
+  `projectAcross` (words, paths and numbers go in, never a thing; `documents` is
+  `pass`), and `CommsMixin`, `ChannelCatalogue.sendLine`, `MudlogLogic` and
+  `NotificationsSource` ask each person through it, each by themself.
+- ⭐ **The receiver's half of a delivery runs across too** (`SensorMixin.onMessage`,
+  `onEnvelope`): the outer hop is allowlisted, and what it does inside, a question to
+  itself at every step, was denied at the first private one, so no line left a circle
+  and none told straight to a vessel came in. What follows from hearing it (renown's
+  reception) stays in the speaker's scope. Naming is whole as well: `kindOf` and
+  `getPresentationMml` are read as `describe` is.
 - **`EventApi.emit`**: listeners run one microtask later but INHERIT
   the emitter's full frame stack (`run`, not `runRoot`) — so a
   circle-context emit's listeners run under circle scope and Layers
