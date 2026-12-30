@@ -1579,7 +1579,7 @@ async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
     await orElse("an inbox's counts were not sent", body.getIdentityPath() ?? body.stuffId, async () => {
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
       // As the logic it is: the lists are read through doors open to it alone.
-      const state = await SecurityApi.atReceiver(holder, () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
+      const state = await SecurityApi.atReceiver(holder.getCircleScope(), () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, state);
     }, undefined);
   }

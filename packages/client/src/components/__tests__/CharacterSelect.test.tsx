@@ -124,12 +124,7 @@ describe('CharacterSelect', () => {
     const retire =
       screen.getByTestId('roster-unbuilt-retire').textContent ?? '';
 
-    // ⚠ The reason CHANGED when the record layer shipped: the server
-    // now keeps what you were told, so the old sentence ("nothing
-    // records what happened…") became false. What is still missing is
-    // the DIGEST that reads it back, and that is what the hatch says.
-    expect(since).toMatch(/nothing reads it back/i);
-    expect(since).not.toMatch(/not kept for you between sessions/i);
+    expect(since).toBe('What you missed is waiting when you enter.');
     // Fund is live now (capital-faucet W3): unresolved, it says so.
     expect(meters).toMatch(/could not be resolved/i);
     expect(retire).toMatch(/no retire command exists/i);

@@ -1606,8 +1606,8 @@ export class SecurityApi {
    * it gets a fresh root in the receiver's OWN scope: the field's for a body
    * outside, its circle's for one inside. So it writes as that body's own act,
    * reaches nothing that body could not, and carries nothing of the sender's
-   * scope. Same-side calls take the identity branch. `receiver` null is the
-   * body of record's side, the field. Who is ACTING carries on, as there.
+   * scope. Same-side calls take the identity branch. `scope` is the receiver's
+   * own (`getCircleScope()`), null for the body of record's side, the field. Who is ACTING carries on, as there.
    *
    * A `Sensor`'s own handling needs no call: the gate does this itself
    * ({@link #RECEIVERS_HALF}).
@@ -1618,11 +1618,10 @@ export class SecurityApi {
    * @internal
    */
   public static atReceiver<T>(
-    receiver: Stuff | null,
+    scope: string | null,
     fn: () => T,
     principal: unknown
   ): T {
-    const scope = receiver === null ? null : receiver.getCircleScope();
     if (scope === ExecutionContextApi.getCircleScope()) return fn();
     const url = ModuleApi.getImmediateCallerUrl(/\/mud\/api\/security\.(ts|js)$/);
     if (url === null || !SecurityApi.#TELLERS.some((re) => re.test(url))) {

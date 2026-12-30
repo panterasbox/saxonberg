@@ -532,9 +532,9 @@ describe('⭐ the session\'s log (the inbox build)', () => {
     const a = makeAvatar('p1');
     signIn(a);
     deliver(a, { ...frame('It broke. Reference 7QF2.', 'shell.error'), tags: MessageApi.Tags.Log.broke('7QF2') });
-    const listed = vi.spyOn(DiagnosticApi, 'list').mockResolvedValue([]);
+    const listed = vi.spyOn(DiagnosticApi, 'withReference').mockResolvedValue([]);
     expect(await log(a)).toEqual(['error command: It broke. Reference 7QF2.']);
-    expect(listed).toHaveBeenCalledWith({ ref: ['7QF2'], limit: 1 });
+    expect(listed).toHaveBeenCalledWith(['7QF2']);
     listed.mockResolvedValue([{ ref: '7QF2', message: "'<b>' is not a band" } as never]);
     expect(await log(a)).toEqual(["error command: It broke. Reference 7QF2.\n'&lt;b&gt;' is not a band"]);
   });

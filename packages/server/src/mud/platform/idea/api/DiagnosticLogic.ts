@@ -42,6 +42,9 @@ const DiagnosticApiCallers = SecurityPolicies.FromModule(
   '/api/diagnostics#DiagnosticApi'
 );
 
+/** The listing, which this singleton also asks itself ({@link DiagnosticLogic.withReference}). */
+const ListCallers = SecurityPolicies.AnyOf(DiagnosticApiCallers, SecurityPolicies.SelfOnly);
+
 /** Row lifetime in the store (TTL anchor); uniform across severities in v1. */
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const DEFAULT_LIMIT = 50;
@@ -399,7 +402,7 @@ export class DiagnosticLogic extends ApiLogic {
   }
 
   /** See {@link DiagnosticApi.list}. */
-  @CallSecurity(DiagnosticApiCallers)
+  @CallSecurity(ListCallers)
   public async list(filter: DiagnosticListFilter): Promise<DiagnosticDoc[]> {
     if (!connected()) return [];
     const subject = actor();
@@ -468,6 +471,12 @@ export class DiagnosticLogic extends ApiLogic {
       if (filter.mine || (await readable(row))) out.push(row);
     }
     return out;
+  }
+
+  /** See {@link DiagnosticApi.withReference}. */
+  @CallSecurity(DiagnosticApiCallers)
+  public async withReference(refs: readonly string[]): Promise<DiagnosticDoc[]> {
+    return refs.length === 0 ? [] : this.list({ ref: refs, limit: refs.length });
   }
 
   /**

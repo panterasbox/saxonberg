@@ -708,11 +708,10 @@ export class RecordLogic extends ApiLogic {
 
   /**
    * What went wrong under each reference, of those `errors` would show the
-   * person asking: the listing itself is asked, so no frame ever carries it.
+   * person asking: its own rule is asked, so no frame ever carries it.
    */
   private async detailsOf(refs: readonly string[]): Promise<Map<string, string>> {
-    if (refs.length === 0) return new Map();
-    const rows = await DiagnosticApi.list({ ref: refs, limit: refs.length });
+    const rows = await DiagnosticApi.withReference(refs);
     return new Map(rows.map((d) => [d.ref ?? '', d.message]));
   }
 

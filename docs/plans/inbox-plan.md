@@ -64,6 +64,19 @@ the phone's list, feeds and the session log — set with one verb and told on on
 22. **In `log`, a broken command reads as the sentence printed**, not *wear broke*. **A guest typing `log` reads "A guest
     has no log."**, and their reference carries no "(`log`)".
 
+**Ruled after the merge (2026-12-30 — "yes to all, land the inbox first"):**
+
+23. **`lint:set-scans`:** a sparse index on `diagnostics.ref`, read through `DiagnosticApi.withReference`; the other three reads are
+    listed, in a commit of their own.
+24. **`lint:ceiling-rises`** stays red for this MR by c097e57383 and 36a1cc8a8b. Both rises were the owner's; both commits are older than
+    the gate, which replays history. **Accepted.**
+25. **News lost in a crash** between an act and its filing: **accepted** (the first audit's 12).
+26. The character screen's *Since you left* reads "What you missed is waiting when you enter."
+27. Help: "Your inbox keeps 500 entries; when it's full, ones you've read go first.", and `notifications` alike.
+28. **A channel line typed inside a circle does not leave it.** Left as it is.
+
+The inbox lands before food and drink (!936).
+
 Placements: **H1** the session log on every played body, never an NPC (replaced by ruling 20) · **H2** per-kind loudness on `NotifyPolicyMixin` ·
 **H3** notification settings on every `App`.
 

@@ -36,6 +36,12 @@ indexes:
     why: |
       The 'my content's errors' read behind `errors --mine` — one author,
       newest first.
+  - keys: { ref: 1 }
+    sparse: true
+    why: |
+      One broken command by the reference its person was given: `errors --ref`,
+      and `log` reading what went wrong under a line of it. Sparse: only a
+      command that broke for somebody has one.
   - keys: { path: 1, versionId: 1 }
     why: |
       The compile supersede: a new compile of one path at one version

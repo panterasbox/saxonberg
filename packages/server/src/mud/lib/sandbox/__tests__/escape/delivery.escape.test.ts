@@ -181,8 +181,8 @@ describe('sandbox-escape: delivery', () => {
   });
 
   it('the seam is the delivery path’s alone: nobody else changes scope by it', () => {
-    expect(() => SecurityApi.atReceiver(worn, () => 1, null)).toThrow(SecurityError);
+    expect(() => SecurityApi.atReceiver(worn.getCircleScope(), () => 1, null)).toThrow(SecurityError);
     // On one side there is nothing to change.
-    expect(SecurityApi.atReceiver(ina, () => 1, null)).toBe(1);
+    expect(SecurityApi.atReceiver(ina.getCircleScope(), () => 1, null)).toBe(1);
   });
 });

@@ -19,8 +19,9 @@ help: |
 
   `notifications read 2` prints the second and marks it read;
   `notifications read all` marks every one. `notify level <app>` sets how an
-  app reaches you, and uninstalling an app clears what it told you. The list
-  keeps its last 500, and one you have read drops after 30 days.
+  app reaches you, and uninstalling an app clears what it told you. Your
+  notifications keep 500 entries; when it's full, ones you've read go first.
+  One you have read drops after 30 days.
 examples:
   - cmd: notifications
     note: Read what your apps told you

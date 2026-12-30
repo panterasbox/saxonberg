@@ -26,8 +26,8 @@ help: |
   came from.
 
   `inbox read 2` marks the second entry read; `inbox read all` marks
-  every one. Your inbox keeps its last 500 entries, and an entry you
-  have read drops after 30 days.
+  every one. Your inbox keeps 500 entries; when it's full, ones you've
+  read go first. An entry you have read drops after 30 days.
 
   A security alert heads the list until you read it by its number, which
   prints it in full; `inbox read all` leaves it.

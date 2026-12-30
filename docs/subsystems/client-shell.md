@@ -1515,15 +1515,13 @@ earlier build shipped anyway:
 
 | Surface | State | Reason |
 |---|---|---|
-| **Since you left** | whole-card `UnbuiltGround` | the notices and the frames are kept, and nothing sums them up here; the sign-in screen tells them as the character enters |
 | **Fund** standing | `unwired` | the capital stock has no faucet |
 | **Make** standing, unresolvable account | `unwired` | the account could not be resolved |
 | **Retire** | disabled, reason in `title` | no retire command exists |
 | Play standing / practice / location, never-played | `empty` | *never taken out* |
 
-⚠ *Since you left* is a whole-card hatch rather than a hatched value
-because hatching one row inside an otherwise confident panel would
-understate how absent it is.
+*Since you left* is no hatch: it says what they missed is waiting, and the sign-in
+screen tells it as the character enters.
 
 ⚠ A never-played character shows a reasoned `empty`, **never a zero**. A
 zero says *we measured, and it is nothing*; the truth is that nothing

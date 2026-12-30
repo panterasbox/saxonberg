@@ -576,7 +576,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
           // Stamp the recipient's inbound cohort on the recipient's own
           // comms — a person composes it; anything else has nowhere to
           // record a cohort (and could not reply anyway).
-          if (MixinApi.isComms(t)) SecurityApi.atReceiver(t, () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]), operator);
+          if (MixinApi.isComms(t)) SecurityApi.atReceiver(t.getCircleScope(), () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]), operator);
         } catch (err) {
           // ⭐ One who cannot be asked, or sent it, never keeps it from the rest: it waits for them, unread.
           void DiagnosticApi.record(DiagnosticApi.failure("a message was not shown to them", t.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));

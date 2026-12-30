@@ -146,6 +146,18 @@ export class DiagnosticApi {
   }
 
   /**
+   * The diagnostics that carry one of `refs`, the references people whose
+   * commands broke were given, of those {@link list} would show the actor: the
+   * same rule, asked of these rows alone (an indexed read). For a player's log.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'))
+  public static async withReference(
+    refs: readonly string[]
+  ): Promise<DiagnosticDoc[]> {
+    return logic().withReference(refs);
+  }
+
+  /**
    * Drop all diagnostics for `path`. Returns the delete count, or `-1`
    * when the actor is neither a wizard nor the author of `path`.
    */

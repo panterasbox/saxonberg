@@ -21,6 +21,7 @@ import { PackApi } from '../../../../api/pack';
 import { GroupApi } from '../../../../api/group';
 import { ProvenanceApi } from '../../../../api/provenance';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
+import { asModule } from '../../../../lib/security/__tests__/test-setup';
 import { writeFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -249,6 +250,27 @@ describe('DiagnosticApi.list', () => {
     const rows = await DiagnosticApi.list({ channels: ['zone.lounge'] });
     expect(rows).toHaveLength(1);
     expect(rows[0]?.channel).toBe('zone.lounge');
+  });
+});
+
+describe('DiagnosticApi.withReference', () => {
+  /** As the log asks it: nobody else may. */
+  const asLog = (refs: string[]) => asModule('/platform/idea/api/RecordLogic#RecordLogic', () => DiagnosticApi.withReference(refs));
+
+  it('is the log’s alone', () => {
+    expect(() => asModule('/test/x#X', () => DiagnosticApi.withReference(['7QF2']))).toThrow(/denied/i);
+  });
+
+  it('⭐ finds the row a person was given the reference of, by the listing’s own rule, whatever the case typed', async () => {
+    await DiagnosticApi.record({ path: '/mud/lib/lounge/Bar.ts', message: 'theirs', ref: '7QF2' });
+    await DiagnosticApi.record({ path: '/mud/lib/lounge/Bar.ts', message: 'another', ref: 'K3M9' });
+    const held = vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/mud/lib/lounge']);
+    const mine = (await DiagnosticApi.list({})).filter((r) => r.source === 'runtime');
+    expect(mine.length).toBeGreaterThan(0);
+    expect((await asLog(['7qf2'])).map((r) => r.message)).toEqual(['theirs']);
+    expect(await asLog([])).toEqual([]);
+    held.mockResolvedValue([]);
+    expect(await asLog(['7QF2'])).toEqual([]);
   });
 });
 
