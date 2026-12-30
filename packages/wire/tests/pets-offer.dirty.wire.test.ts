@@ -125,7 +125,7 @@ afterAll(async () => {
 suite('1 · ⭐ the step-back rule is a mechanism', () => {
   it('a thin stray is born HUNGRY, and a stranger’s hand puts the food down', async () => {
     const born = await cat('return this.getReserve("satiation").current.rawValue()');
-    expect(Number(born)).toBeLessThan(40);
+    expect(Number(born), `the cat's satiation, as read: ${born}`).toBeLessThan(40);
     const r = await keeper.cmd('offer rations to cat');
     expectRefused(r);
     expectNote(r, 'controller-rejected', { reason: 'too-wild-for-a-hand' });

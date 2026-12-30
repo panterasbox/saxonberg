@@ -842,7 +842,12 @@ suite('hiring — an ad, an application (W2)', () => {
         paid.push(`${way} ${((after - before) / 100).toFixed(2)}z`);
         before = after;
         await at(MARKET); // where the founder stands
-        expectOk((await say(founder, `house appoint ${handle} to crier at ${NEWSROOM}`)).r);
+        const appointed = await say(founder, `house appoint ${handle} to crier at ${NEWSROOM}`);
+        if (appointed.r.status !== 'ok') {
+          // Who could see whom: "No such person" of somebody just signed in beside them.
+          const seen = `founder: ${(await say(founder, 'look')).text}\n${handle}: ${(await say(iffy!, 'look')).text}`;
+          expect(appointed.r.status, `after the ${way}: ${appointed.text}\n${seen}`).toBe('ok');
+        }
       }
       note(`sweep-2 step 14: two hours stood, then ${paid.join(', ')}`);
     }, 300_000);
