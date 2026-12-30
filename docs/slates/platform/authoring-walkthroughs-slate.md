@@ -72,6 +72,33 @@ of 2,000.
 Hartwell's author stops coming. Players live there. Today title does not lapse and maintainers are whoever the pack names.
 **Gap:** who may adopt it, after how long, by whose word; and that its license lets anybody carry it on.
 
+### ⭐⭐ Receivership **[the need is the owner's, 2026-12-30; the means PROPOSED]**
+
+*"we're gonna want some kind of accountability mechanism where unattended content can go into some kind of receivership …
+hopefully we have the instrumentation in our Labor standing that we can already measure that sort of thing."*
+
+**The Estate Act already handles an absent person**: active, dormant, escheated, and then title passes to a named
+beneficiary, else to the holder of the parent parcel, else to the treasury. So the bar would pass to the lounge committee.
+**It says nothing of somebody who is here and has stopped looking after a place**, nor of a committee.
+
+- **Nothing goes in without the holder while they keep it.** Receivership is the only way past them.
+- **It takes all three:** people are using the place · something is broken or waiting · nobody has answered. A quiet place
+  nobody visits hurts nobody and is left alone.
+- **Notice first**, then the receiver. (The Estate Act gives none.)
+- **The receiver** is the holder of the parent parcel, else an office. They may fix, answer suggestions and keep the doors
+  open. They may not change what the place is, sell it or keep it.
+- **The holder comes back and has it back**, with everything done since on the record. They go on earning as its author; the
+  maintainer's cut goes to the receiver meanwhile.
+- **It ends** when the holder returns, or when the Estate Act passes title. A jury hears the appeal.
+
+| what must be measured | |
+|---|---|
+| who is using it | ships: `labor_events` |
+| who last worked on it | ships: `authoring_events` |
+| when the holder was last here | ships: the Estate Act's absence |
+| what is broken | ⚠ needs the standing list of faults |
+| what is waiting, and since when | ⚠ needs suggestions |
+
 ## Through the lenses
 
 1. **Pedagogy.** The path teaches the engine in order: use a thing, fix a thing, build a thing, change what can be built. C is

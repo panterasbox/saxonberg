@@ -262,11 +262,16 @@ packages/                          on the live box
 - **Moving from a home to a studio** changes the path, and must not change who anybody is
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
 
-### Dave's Bar
-**Title and repo are two questions.** Title: the lounge committee holds the lounge, and the bar is subdivided out of it to
-the owner **[the owner]** (the Title Act already notes the split as owed). Repo: *proposed*, the owner's own home, published to the
-live game like anybody's, still reached through the lounge's north door. ⚠ *"I don't think that means I want the bar in its
-own repo. I dunno maybe that's exactly what it means"*: not ruled.
+### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
+*"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
+but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
+
+- ⭐ **One pack may hold ground with different holders.** The pack is what ships; title is who says yes. *(Corrects an earlier
+  claim that a pack has one owner. A manifest already claims several extents, each with its own holder.)*
+- **So the files stay where the lounge's are**, and the owner works on them from a home like any contributor.
+- **A change is asked of whoever holds each path it touches.** One that touches both needs both.
+- ⚠ The bar's rows are mixed in with the lounge's (`/world/lounge/agent/tolla`, `/world/lounge/thing/bar-counter`). To be
+  subdivided they need ground of their own, `/world/lounge/bar/…`.
 
 ### Who a commit is by
 | | author | committer | pushed by |
