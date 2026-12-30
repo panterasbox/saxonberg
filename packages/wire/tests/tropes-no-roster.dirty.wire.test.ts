@@ -54,7 +54,7 @@ suite('tropes — no roster installed', () => {
     expect(told).not.toMatch(/asked nothing back/);
   });
 
-  it('⭐ a faith\'s book names tropes nobody ships, and reads as it does anywhere (religion W8)', async () => {
+  it('⭐ a faith\'s book names tropes nobody ships, and reads as it does anywhere', async () => {
     const say = async (line: string): Promise<string> => plain(await (await giver.cmd(line)).said()).replace(/\s+/g, ' ').trim();
     expect(await say('books find bees')).toMatch(/^The Book of Jeruel \(scripture, [\d,]+ pages\)\.$/);
     expect(await say('books keep jeruel')).toBe('The Book of Jeruel is on your phone.');

@@ -132,7 +132,7 @@ export class Agent {
       if (listing.entries.length === 0) return answer(['(empty)']);
       return answer(
         listing.entries.map((e) =>
-          e.kind === 'folder' ? `${e.name}/` : e.version === undefined ? e.name : `${e.name}  (version ${e.version})`
+          `${e.name}${e.kind === 'folder' ? '/' : ''}${e.version === undefined ? '' : `  (version ${e.version})`}`
         )
       );
     });

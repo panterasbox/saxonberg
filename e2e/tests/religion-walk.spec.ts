@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { openWorldAs, runCommand, tipText } from './helpers';
 
 /**
- * ⭐⭐ **The reading page, walked in a browser** (religion W4). Somebody who has
+ * ⭐⭐ **The reading page, walked in a browser**. Somebody who has
  * never seen the game goes from a shelf to a named chapter by clicks alone,
  * reads on, comes back by the contents, and then does the same with the copy on
  * their phone, where they can also search. The rules of a text are proved by

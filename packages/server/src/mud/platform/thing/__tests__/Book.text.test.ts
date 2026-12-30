@@ -1,5 +1,5 @@
 /**
- * ⭐ A book that is a copy of a text (religion W2): it opens where a place is
+ * ⭐ A book that is a copy of a text: it opens where a place is
  * named, several people read one copy without moving each other's page, it
  * keeps a record only of the leaves that differ, and the words of a text in a
  * language the reader does not know reach them through no copy of it — the

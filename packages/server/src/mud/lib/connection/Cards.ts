@@ -546,7 +546,7 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
   },
 
   /**
-   * ⭐ **The page a reader has open** (religion W4) — paper or phone, one
+   * ⭐ **The page a reader has open** — paper or phone, one
    * card. A singleton keyed `book`: turning a page replaces the one that is
    * up. Apart from the `wiki` card on purpose: a wiki page is one scrolled
    * body, a book has a place in it and pages either side, and looking

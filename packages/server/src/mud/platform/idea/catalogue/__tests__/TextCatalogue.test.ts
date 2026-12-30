@@ -1,7 +1,7 @@
 /**
  * TextCatalogue — a text and its parts read together, and answered per
  * reader: what one person was served is never another's to find, from the
- * store or from memory (religion D4). An in-memory store answers the real
+ * store or from memory. An in-memory store answers the real
  * queries, and the real access registry answers who reads what.
  */
 

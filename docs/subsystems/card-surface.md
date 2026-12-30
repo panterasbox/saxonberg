@@ -412,7 +412,7 @@ it takes while it flows; the CMS spans 2. `card-opened` carries it, and the
 client's packing places a spanning card across the adjacent columns whose
 tallest is shortest, never more than the area has.
 
-### ⭐ The reading page — the `book` card (religion W4)
+### ⭐ The reading page — the `book` card
 
 `read` of anything with pages opens one card, paper and phone alike, beside the
 lines it prints. It is not the `wiki` card: a wiki page is one scrolled body, a

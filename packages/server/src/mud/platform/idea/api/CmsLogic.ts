@@ -878,7 +878,8 @@ export class CmsLogic extends ApiLogic {
           path: childPath,
           name: lastSegment(childPath),
           kind: isFolder ? 'folder' : 'leaf',
-          ...(!isFolder && doc ? { version: doc.getVersion().toString() } : {}),
+          // ⭐ On a folder too: a text's head stands over its parts, and opens.
+          ...(doc ? { version: doc.getVersion().toString() } : {}),
         });
       }
       entries.sort((a, b) =>

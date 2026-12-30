@@ -573,7 +573,7 @@ describe("<when> — a real instant re-worded in the reader's zone (front-page D
   });
 });
 
-describe("a spoiler its author named (religion W7)", () => {
+describe("a spoiler its author named", () => {
   const PAGE =
     '<spoiler level="1" label="how it can end">You keep it.</spoiler><spoiler level="1" label="where it is told">Judges 7</spoiler><spoiler level="1">a bar</spoiler>';
 

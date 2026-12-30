@@ -192,7 +192,7 @@ is felt in the dark, so a non-reader gets the same line in light and dark,
 and a staged knower reads *The tally board reads: The count is true.* See
 [perception.md](./perception.md).
 
-### ⭐ What a thing is written IN — `markLanguage` (religion W2)
+### ⭐ What a thing is written IN — `markLanguage`
 
 Beside its script, a marked thing may say what language its words are in: `markLanguage`, a language row's path, `''` for the
 common tongue. `scriptRefusalFor` asks both, so a sheet, its halves, a hand's copy and a scroll read aloud all answer alike:

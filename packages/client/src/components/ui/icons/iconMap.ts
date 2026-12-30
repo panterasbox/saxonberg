@@ -214,7 +214,7 @@ export const ICONS = {
   "ui.closed": ChevronRight,
   // ── verbs (the which card) ─────────────────────────────────────
   "verb.help": BookOpen,
-  // ── the reading page (religion W4) ─────────────────────────────
+  // ── the reading page ─────────────────────────────
   "book.contents": List,
   "book.find": Search,
   "verb.mixin": Puzzle,

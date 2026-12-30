@@ -129,18 +129,16 @@ export const CmsTreeNode: React.FC<CmsTreeNodeProps> = ({ entry, depth }) => {
 
   const isFolder = entry.kind === "folder";
   const isActiveLeaf =
-    (!isFolder &&
-      openLeaf?.backend === entry.backend &&
+    (openLeaf?.backend === entry.backend &&
       openLeaf?.path === entry.path) ||
     // ⭐ A folder `cms <path>` opened on is selected too.
     (selected?.backend === entry.backend && selected?.path === entry.path);
 
+  // ⭐ A folder with a version is a document as well (a text's head, over its
+  // parts): it unfolds and opens.
   const onClick = () => {
-    if (isFolder) {
-      void cmsExpand(entry.backend, entry.path);
-    } else {
-      void cmsOpen(entry.backend, entry.path);
-    }
+    if (isFolder) void cmsExpand(entry.backend, entry.path);
+    if (!isFolder || (entry.version !== undefined && !expanded)) void cmsOpen(entry.backend, entry.path);
   };
 
   return (

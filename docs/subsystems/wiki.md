@@ -299,7 +299,7 @@ misidentification: knowledge as something **earned per viewer** rather
 than revealed by preference. The two are complements and should both
 exist; what must not happen is one being mistaken for the other.
 
-### ⭐ A fold may say what is in it — `label` (religion W7)
+### ⭐ A fold may say what is in it — `label`
 
 `<spoiler level="1" label="how it can end">` is drawn shut as *▸ Spoiler: how it can end*, and open as a block; without a label it is
 the covered bar it always was. The label is for the reader who has NOT opened it, so it must give nothing away, and the fold's own
@@ -610,7 +610,7 @@ renders the reference block; any other id the topic's body; no id renders
 *"[wiki: <help> needs a topic]"*; the old `verb=` prop is gone), and
 `composition` (the live architecture panel), and `trope` (below).
 
-⭐ **`<trope>` — a trope's facts, live** (religion W7). The kit of tropes is documented here and nowhere in play. One component,
+⭐ **`<trope>` — a trope's facts, live**. The kit of tropes is documented here and nowhere in play. One component,
 four uses:
 
 | tag | puts on the page |
@@ -1094,7 +1094,7 @@ shared viewer substrate in the client-shell slate. The client here is
 scoped to "read a page, follow a link, submit an edit" — rudimentary by
 decision, not omission.
 
-⭐ **The card sets an article as one** (religion W7, forums W12's `article` rendering): paragraphs are paragraphs, a list is a list, a
+⭐ **The card sets an article as one** (the forums' `article` rendering): paragraphs are paragraphs, a list is a list, a
 fold of paragraphs is a block. A line break inside a paragraph of the source is a space there. ⚠ The transcript keeps it, so a page
 somebody writes today is best written with a paragraph to a line.
 

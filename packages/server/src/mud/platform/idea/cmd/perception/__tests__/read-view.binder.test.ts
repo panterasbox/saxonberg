@@ -1,5 +1,5 @@
 /**
- * `read`'s argument shape, through the REAL binder (religion W0): one object
+ * `read`'s argument shape, through the REAL binder: one object
  * slot (the written thing), then ONE greedy `place` the text itself reads, and
  * six options. Every written thing in the world shares this verb, so the
  * matrix is every form on the religion requirements' command sheet plus the

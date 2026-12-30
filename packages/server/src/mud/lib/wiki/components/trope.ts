@@ -1,6 +1,6 @@
 /**
  * `<trope of="…">` — a trope on its own page: the facts of it read from the
- * kit as the page is read, so no page restates one and none goes stale (religion D15, W7).
+ * kit as the page is read, so no page restates one and none goes stale.
  *
  * ```
  * <trope of="the-promise">the rest of the author's paragraph</trope>

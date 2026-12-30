@@ -1,6 +1,6 @@
 /**
- * A book standing on an open holder in the room is in reach of `read`'s scope
- * (religion W0): the shelf needs no scope of its own. The holder is a plain
+ * A book standing on an open holder in the room is in reach of `read`'s
+ * scope: the shelf needs no scope of its own. The holder is a plain
  * kept-in-place `Holder`; a book in the next room is the negative control.
  */
 import '../../../../../../test-bootstrap';

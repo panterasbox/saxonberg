@@ -50,6 +50,8 @@
  * is escaped (`Mml.escape`) before composition.
  */
 
+import { CallSecurity } from '../../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../../lib/security/SecurityPolicies';
 import { RecordControllerBase } from './RecordControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
@@ -106,6 +108,7 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
     this.fail(context, message, reason, TOPIC);
   }
 
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async renderChronicle(
     subject: Stuff,
     actor: Stuff,
@@ -171,7 +174,8 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
     MessageApi.scene(actor).topic(TOPIC).toSelf(rendered).send();
   }
 
-  /** Each deed, and after it where the reader's own books tell it. */
+  /** Each deed, and after it where the reader's own books tell it. ⛔ For this verb alone: it says what they keep. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async deedLines(deeds: readonly ChronicleEntry[], reader: Stuff): Promise<Mml[]> {
     const endingsOf = (deed: ChronicleEntry): string[] => deed.tags.filter((t) => t.startsWith(TROPE_TAG)).map((t) => t.slice(TROPE_TAG.length));
     const books = MixinApi.isHasLine(reader)

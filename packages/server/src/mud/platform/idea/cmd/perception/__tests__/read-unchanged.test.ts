@@ -1,7 +1,7 @@
 /**
  * What `read` says of everything that is not a book, pinned line for line
- * before the protocol widened from a page number to an ask (religion W2,
- * census 1): a sign, a sheet, a handwritten and a printed one, the tally
+ * before the protocol widened from a page number to an
+ * ask: a sign, a sheet, a handwritten and a printed one, the tally
  * board, a screen, a ledger. Books changed; these did not.
  */
 import '../../../../../../test-bootstrap';

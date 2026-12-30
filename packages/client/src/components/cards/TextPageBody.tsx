@@ -1,5 +1,5 @@
 /**
- * The reading page (religion W4) — the body of the `book` card: one page of a
+ * The reading page — the body of the `book` card: one page of a
  * text, whatever it is a copy of. Paper and phone are the same page; nothing
  * here knows which it is, and a copy that can be searched is one whose frame
  * brings a search.

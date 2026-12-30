@@ -1,5 +1,5 @@
 /**
- * `wiki`'s argument shape, through the REAL binder (religion W7). Bare
+ * `wiki`'s argument shape, through the REAL binder. Bare
  * `wiki <page>` takes a title as many words long as it is, and every
  * subcommand still answers to its own word first: a greedy page must not
  * swallow one, or an option.

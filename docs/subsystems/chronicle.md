@@ -227,7 +227,7 @@ the `'their-own'` arm are gone, and `chronicleEntries` throws
 `reportFailure` words by its row. The card's prologue and deeds follow the
 same setting.
 
-### ⭐ A line may point to a chapter (religion W6)
+### ⭐ A line may point to a chapter
 
 A chapter tells a trope; a deed closed an ending of one. Where a book the READER keeps tells that trope, the line carries the place, as a link
 that opens it on their phone: *Mara Voss gave their word to Dave, and broke it. · Judges 7*, or *· Jeruel, Judges 7 · the

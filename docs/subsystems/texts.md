@@ -159,8 +159,8 @@ path, what it was called, the place in it and whether it is quiet: never a word 
 changes it, and a text taken back is a name and nothing more.
 
 - ⛔⛔ **Nobody can learn what a person keeps.** Every door answers the person whose line it is on while they are the one
-  acting, through `books`, `read` or `chronicle`, and nobody else: not an `eval`, and not a thing whose code runs while they act. No
-  door can be shadowed or overridden. ⚠ That is against code that plays by the surface; `eval`'s own sandbox is not a wall
+  acting, through `books`, `read` or `chronicle`, and nobody else: not an `eval`, and not a thing whose code runs while they act. The
+  helpers of those verbs that lead to the app answer the verb alone. No door can be shadowed or overridden. ⚠ That is against code that plays by the surface; `eval`'s own sandbox is not a wall
   ([shell-author.md](./shell-author.md)). The list is in a hard-private map behind a gated getter that only the person's
   record passes, because a field of a Stuff is read by whoever holds it. Nothing counts, marks or tells it.
 - **The place** is a bookmark: a part, and how many pages into it. When earlier chapters grow or shrink the page number

@@ -1,5 +1,5 @@
 /**
- * A trope (tropes D13, religion D15): it reads, with every ending the game can
+ * A trope (tropes D13): it reads, with every ending the game can
  * see and every one it cannot; it refuses what an author got wrong by name; and
  * the ones a pack ships are found by their word — while one in somebody's home
  * answers for nobody and is matched by nothing.

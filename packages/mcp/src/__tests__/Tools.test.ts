@@ -2,7 +2,7 @@
  * The tools over a fake game: the tree mapping and the CMS's statuses
  * (a fake `fetch`), and D15 over a fake socket — a question returns its
  * words and the next `run` is sent as its answer; a silent act returns
- * *Still running.* at the cap (injected: 50 ms here, 60 s in the program)
+ * *Still running.* at the cap (injected: 50 ms for that one act, 60 s in the program)
  * and its late lines lead the next answer.
  */
 
@@ -52,7 +52,8 @@ function fakeFetch(reply: (call: Call) => { status: number; body: unknown }, cal
   }) as unknown as typeof fetch;
 }
 
-function agentOver(sock: FakeSocket, fetcher: typeof fetch = fakeFetch(() => ({ status: 200, body: {} }))): {
+/** `capMs`: short only where an act is meant to outlast it; a loaded machine outlasts 50 ms by itself. */
+function agentOver(sock: FakeSocket, fetcher: typeof fetch = fakeFetch(() => ({ status: 200, body: {} })), capMs = 5_000): {
   agent: Agent;
   opened: () => number;
 } {
@@ -64,7 +65,7 @@ function agentOver(sock: FakeSocket, fetcher: typeof fetch = fakeFetch(() => ({ 
       sock.readyState = 1;
       return GameConnection.attach(sock as unknown as WebSocket);
     },
-    capMs: 50,
+    capMs,
     quietMs: 10,
     quietCapMs: 100,
   });
@@ -204,7 +205,7 @@ describe('D15 — run, a question and a long act', () => {
 
   it('a silent act returns Still running. at the cap; its late lines lead the next answer', async () => {
     const sock = new FakeSocket();
-    const { agent } = agentOver(sock);
+    const { agent } = agentOver(sock, undefined, 50);
     await agent.start();
     sock.onSend = (m) => {
       if (m.payload.text === 'fire kiln') sock.line('You stoke the kiln.');

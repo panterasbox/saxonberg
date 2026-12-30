@@ -1,5 +1,5 @@
 /**
- * Books on a line (religion W3): a kept text is the text as it stands now, the
+ * Books on a line: a kept text is the text as it stands now, the
  * reader's place stays with the chapter through its author's edits, a text taken
  * back is only a name, and ⛔ nobody but the person it is on learns what is on
  * it — by a method, by a field, or by what a method they may call answers.
@@ -9,6 +9,8 @@ import '../../../../test-bootstrap';
 import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BooksApp from '../BooksApp';
+import ChronicleController from '../cmd/charactergen/ChronicleController';
+import ReadController from '../cmd/perception/ReadController';
 import TextCatalogue from '../catalogue/TextCatalogue';
 import TropeCatalogue from '../catalogue/TropeCatalogue';
 import TemplateApplier from '../TemplateApplier';
@@ -179,6 +181,24 @@ describe('⛔ nobody but the person it is on learns what is kept', () => {
 
   it('⛔ nor does code that runs while SHE is the one acting: only the verbs that show it to her ask', async () => {
     for (const [, door] of doors) await expect(evalAs(ana, async () => door(books))).rejects.toThrow(/denied/i);
+  });
+
+  it('⛔ nor through a helper of those verbs: what leads to her list answers the verb alone', async () => {
+    const context = { commandGiver: ana, note: () => undefined, refuse: () => undefined };
+    const copy = { readFor: () => Promise.reject(new Error('read')) };
+    const helpers: Array<[new () => Idea, string, unknown[]]> = [
+      [ReadController, 'phoneCopy', ['jeruel', {}, context]],
+      [ReadController, 'answersTo', [null, 'the book of jeruel', ana]],
+      [ReadController, 'readCopy', [copy, null, { target: {} }, context]],
+      [ReadController, 'inLanguage', [{ ok: true, facts: { kind: 'page', page: { title: 'T' }, stands: null } }, { language: 'trade' }, context]],
+      [ReadController, 'turnedIn', [copy, 'trade', 'next', context]],
+      [ChronicleController, 'deedLines', [[{ text: '', tags: ['trope:the-broken-promise'] }], ana]],
+      [ChronicleController, 'renderChronicle', [ana, ana, context]],
+    ];
+    for (const [Verb, name, args] of helpers) {
+      const verb = makeStuff(() => new Verb()) as unknown as Record<string, (...a: unknown[]) => unknown>;
+      await expect(evalAs(ana, async () => verb[name]!(...args)), name).rejects.toThrow(/denied/i);
+    }
   });
 
   it('⛔ no shadow stands in front of a door, and no subclass opens one', () => {

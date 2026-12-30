@@ -1,5 +1,5 @@
 /**
- * How `read` words a book (religion W2): the approved lines, word for word —
+ * How `read` words a book: the approved lines, word for word —
  * a written page, a described one, a missing one, a torn one, a language the
  * reader does not know — the contents list, and the hint an unquoted name of
  * two words still gets.

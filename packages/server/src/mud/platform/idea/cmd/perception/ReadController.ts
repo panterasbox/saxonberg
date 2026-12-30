@@ -42,6 +42,8 @@
  * verbs key on the visible **kind**; effects on the hidden **class**).
  */
 
+import { CallSecurity } from '../../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../../lib/security/SecurityPolicies';
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
 import { MqlApi, type MqlOneResult } from '../../../../api/mql';
@@ -132,8 +134,10 @@ export default class ReadController extends CommandController<ReadModel> {
   /**
    * ⭐ The copy on the reader's phone that `raw` names, null when no text answers
    * to it, or `answered` when one does and they have been told why it will not
-   * open.
+   * open. ⛔ What leads to the app answers this verb alone, here and below: the
+   * app trusts the verb, so a helper anybody could call would be its open door.
    */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async phoneCopy(raw: string, model: ReadModel, context: CommandContext): Promise<Readable | 'answered' | null> {
     const giver = context.commandGiver;
     if (!MixinApi.isHasLine(giver)) return null;
@@ -160,6 +164,7 @@ export default class ReadController extends CommandController<ReadModel> {
   }
 
   /** Read `copy` — the thing it is, when it is one — and say what it says. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async readCopy(copy: Readable, target: Stuff | null, model: ReadModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const ask = this.askOf(model);
@@ -249,6 +254,7 @@ export default class ReadController extends CommandController<ReadModel> {
    * on the reader's phone: no copy holds a tongue it was not printed in. Null
    * when they have been answered.
    */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async inLanguage(
     read: ReadDone | ReadRefusal,
     model: ReadModel,
@@ -260,6 +266,7 @@ export default class ReadController extends CommandController<ReadModel> {
   }
 
   /** `--next --in <language>`: the pages turned are the translation's. Null when they have been answered. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async turnedIn(copy: Readable, word: string, turn: 'next' | 'back', context: CommandContext): Promise<ReadDone | ReadRefusal | null> {
     const into = await this.translator(word, context);
     return into === null ? null : into.app.translatedOn(copy, into.language, turn);
@@ -293,6 +300,7 @@ export default class ReadController extends CommandController<ReadModel> {
   }
 
   /** Whether `words`, whole, are one of the names the thing — or the copy on their phone — goes by. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async answersTo(target: Stuff | null, words: string, giver: Stuff): Promise<boolean> {
     if (target === null) return (await this.booksOf(giver)?.copyNamed(`"${words.trim()}"`))?.ok === true;
     const keywords = MixinApi.isPerceptible(target) ? target.getKeywords() : [];

@@ -358,7 +358,7 @@ export const createCmsSlice = (
     );
     if (entry?.kind === "folder") {
       await expandFolder(set, get, backend, path);
-      return;
+      if (entry.version === undefined) return;
     }
     await get().cmsOpen(backend, path);
   },

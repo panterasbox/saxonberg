@@ -55,7 +55,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("⭐ a new text (religion W4)", () => {
+describe("⭐ a new text", () => {
   const HOME = "/home/p-ana";
   /** The document tree as a person with an empty home finds it; what is saved joins it. */
   function tree(saved: string[]): void {
@@ -119,6 +119,39 @@ describe("⭐ a new text (religion W4)", () => {
     expect(screen.getByLabelText("What is it called?")).toBeTruthy();
     fireEvent.keyDown(screen.getByLabelText("What is it called?"), { key: "Escape" });
     expect(screen.getByText("New text")).toBeTruthy();
+  });
+});
+
+describe("⭐ a text with parts", () => {
+  const JERUEL = "/religion/jeruelism/texts/jeruel";
+  beforeEach(() => {
+    listTreeMock.mockImplementation(async (backend, path) => ({
+      backend: backend as "document", path,
+      entries: path === JERUEL
+        ? [{ backend: "document" as const, path: `${JERUEL}/kings`, name: "kings", kind: "folder" as const }]
+        : [{ backend: "document" as const, path: `${path === "/" ? "" : path}/${JERUEL.split("/")[path === "/" ? 1 : path.split("/").length]}`, name: "next", kind: "folder" as const, ...(path === "/religion/jeruelism/texts" ? { version: "v7" } : {}) }],
+    }));
+    readMock.mockImplementation(async (_b, path) => readOf({ backend: "document", path, language: "json", body: "{}", version: "v7" }));
+  });
+
+  it("unfolds and opens its head; folding it again, or a folder that is only one, opens nothing", async () => {
+    render(<CmsExplorer />);
+    const row = (path: string) => screen.findByTestId(`cms-node-document:${path}`);
+    for (const path of ["/", "/religion", "/religion/jeruelism", "/religion/jeruelism/texts"]) fireEvent.click(await row(path));
+    await row(JERUEL);
+    expect(readMock).not.toHaveBeenCalled();
+    fireEvent.click(await row(JERUEL));
+    expect(await row(`${JERUEL}/kings`)).toBeTruthy();
+    expect(readMock.mock.calls).toEqual([["document", JERUEL]]);
+    expect(useStore.getState().cms.open?.path).toBe(JERUEL);
+    fireEvent.click(await row(JERUEL));
+    expect(readMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("`cms <path>` on it shows its parts and opens it", async () => {
+    await act(() => useStore.getState().cmsReveal("document", JERUEL));
+    expect(useStore.getState().cms.expanded[`document:${JERUEL}`]).toBe(true);
+    expect(useStore.getState().cms.open?.path).toBe(JERUEL);
   });
 });
 

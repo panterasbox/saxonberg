@@ -188,7 +188,7 @@ describe('a card is born on the server, or not at all', () => {
         'mud/platform/idea/cmd/perception/LookController.ts:open',
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'mud/platform/idea/cmd/perception/MapController.ts:open',
-        // ⭐ religion W4: `read` opens a book, or a text on a phone, as a page.
+        // ⭐ `read` opens a book, or a text on a phone, as a page.
         'mud/platform/idea/cmd/perception/ReadController.ts:open',
         'mud/platform/idea/cmd/perception/SenseController.ts:open',
         'mud/platform/idea/cmd/shell/cockpit/CockpitModeController.ts:applyCardArrangement',
@@ -256,7 +256,7 @@ describe('a card is born on the server, or not at all', () => {
      */
     expect([...declared].sort()).toEqual(
       [
-        // ⭐ The page a reader has open (religion W4).
+        // ⭐ The page a reader has open.
         'book',
         'cms',
         'git',

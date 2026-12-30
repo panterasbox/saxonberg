@@ -152,7 +152,12 @@ describe("⭐ a new document is of the kind its folder makes", () => {
     await write(TEXT, body({ title: "A Quiet Word", divisions: ["chapter"], parts: [{ id: 1 }] }));
     await write(`${TEXT}/1`, body({ lines: ["the heron knows"] }));
     expect(scripts.map((d) => [d.path, d.kind])).toEqual([[TEXT, "text"], [`${TEXT}/1`, "text"]]);
-    expect((await runAs(() => CmsApi.read("document", TEXT))).body).toContain("A Quiet Word");
+    const head = await runAs(() => CmsApi.read("document", TEXT));
+    expect(head.body).toContain("A Quiet Word");
+    // ⭐ Its head is a folder of its parts, and says it is a document too; the folder above is only a folder.
+    const at = async (path: string) => (await runAs(() => CmsApi.listTree("document", path))).entries;
+    expect(await at("/home/test/texts")).toEqual([expect.objectContaining({ path: TEXT, kind: "folder", version: head.version })]);
+    expect((await at("/home/test"))[0]).not.toHaveProperty("version");
   });
 
   it("one that does not read is refused, saying why, and nothing is saved", async () => {

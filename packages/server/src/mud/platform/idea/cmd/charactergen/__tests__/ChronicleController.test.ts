@@ -123,7 +123,7 @@ describe('ChronicleController render', () => {
   });
 });
 
-describe('⭐ where the reader\'s own books tell it (religion D17)', () => {
+describe('⭐ where the reader\'s own books tell it', () => {
   class Reader extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(PersonaMixin(Good)))) {
     override appRefusal(): null {
       return null;

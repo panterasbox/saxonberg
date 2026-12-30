@@ -1,5 +1,5 @@
 /**
- * The pages about the kit (religion W7), as they ship: every page's own source
+ * The pages about the kit, as they ship: every page's own source
  * through the real renderer and the real `<trope>` component, over the
  * shipped kit, law and scripture. What somebody sees with spoilers off, with
  * them on, and with no account at all — where a spoiler is not hidden but absent.

@@ -1,5 +1,5 @@
 /**
- * The reading page, one state at a time (religion W4): how each kind of page is
+ * The reading page, one state at a time: how each kind of page is
  * set, that every button sends the command the frame brought and nothing of the
  * client's own, and that it can be read and turned with no mouse.
  */

@@ -1,5 +1,5 @@
 /**
- * The testbed's texts, one of every shape (religion W1): what each is laid out
+ * The testbed's texts, one of every shape: what each is laid out
  * as, and that a place in it can be named. `lint:texts` holds what every
  * shipped text owes; this holds what these are FOR.
  */

@@ -64,7 +64,7 @@ describe('the card catalogue', () => {
     expect(pinnedAndLive).toEqual(['stock']);
     // + `illustration-set` (a reading, like `who`).
     // + the `receipt` (standing plan W9): a reading — unpinned, static.
-    // − the rulebook: one reading card (cms D16). + the `book` (religion W4).
+    // − the rulebook: one reading card (cms D16). + the `book`.
     expect(unpinnedAndStatic.length).toBe(6);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
@@ -118,7 +118,7 @@ describe('the card catalogue', () => {
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
     // − the rulebook (cms D16): its producer is the reading card's second payload.
-    // + the reading page (religion W4).
+    // + the reading page.
     expect(producers.length).toBe(10);
     expect(new Set(producers).size).toBe(10);
   });
@@ -203,7 +203,7 @@ describe('the card catalogue', () => {
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
-          // ⭐ The page a reader has open (religion W4).
+          // ⭐ The page a reader has open.
           'book',
           'cms',
           'git',

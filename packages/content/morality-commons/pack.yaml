@@ -9,6 +9,6 @@ description: >-
   characterizes nobody.
 requires:
   title:
-    # ⭐ The pen over the readings (religion D19): an organization of its own,
+    # ⭐ The pen over the readings: an organization of its own,
     # answering to the Prime Minister, whose one seat hands the whole kit on.
     - { extent: /morality, holder: { organization: /compact/executive/organization/tropes } }

@@ -118,7 +118,7 @@ describe('read and pagesOf', () => {
   });
 });
 
-describe('⭐ a catalogued kind whose declaration says `readers: path` (religion D4)', () => {
+describe('⭐ a catalogued kind whose declaration says `readers: path`', () => {
   const DRAFT = '/home/ana/texts/draft';
 
   /** The four gated reads of one document, as `who` — what each answers. */
