@@ -28,6 +28,7 @@ import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ModuleApi } from '../../../api/module';
+import { TrackedApi } from '../../../api/tracked';
 import { Idea } from '../../stuff/Idea';
 import {
   installStore,
@@ -60,7 +61,16 @@ export function makeStuff<T extends Stuff>(factory: () => T): T {
     MixinApi.getWeakRefFields(raw.constructor as AnyConstructor)
   );
   StuffApi.register(proxy);
+  reportCreated(proxy);
   return proxy;
+}
+
+/**
+ * The create funnel's report (every `StuffApi` create path ends in it): a
+ * tracked collection hears of a fixture as it hears of anything stood up.
+ */
+function reportCreated(stuff: Stuff): void {
+  ExecutionContextApi.run(stuff, stuff, 'trackedReport', undefined, () => TrackedApi.touch(stuff));
 }
 
 /**
@@ -193,6 +203,7 @@ export function makeStuffAtPath<T extends Stuff>(
   StuffClass._stampTemplatePath(proxy, path);
   if (identityPath) StuffClass._stampIdentityPath(proxy, identityPath);
   StuffApi.register(proxy);
+  reportCreated(proxy);
   return proxy;
 }
 

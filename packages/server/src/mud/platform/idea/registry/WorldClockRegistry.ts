@@ -14,7 +14,9 @@
  *     scale is never stored: a boot resumes at
  *     `WorldClockApi.DEFAULT_SCALE` (one-clock D5); only a test moves it.
  *   - Injectable real clock (`nowMs`) and test-mode flag.
- *   - `schedules` registry, the deadline-armed `heartbeat` handle, and
+ *   - `schedules` registry, kept by what is asked of it (`deadlines`: what
+ *     is due and what is next; `keyed`: a host's, a tag's, a circle's), the
+ *     deadline-armed `heartbeat` handle, and
  *     the periodic `snapshotBackstop` handle.
  *
  * HMR-aware: reload of `api/worldclock.ts` only drops the cached
@@ -41,6 +43,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { Quantity } from '../../../lib/quantity';
 import type { Calendar, CalendarDate } from '../../../lib/time/Calendar';
+import { DeadlineQueue } from '../../../lib/collections/DeadlineQueue';
+import { TrackedIndex } from '../../../lib/collections/TrackedIndex';
 import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
 import { WorldClockState } from '../../../lib/time/WorldClockState';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
@@ -96,7 +100,10 @@ const SECONDS_PER_GAME_DAY_LOG = 86_400;
 
 interface Schedule {
   id: string;
-  nextFireAtS: number | null; // null = cancelled / expired
+  /** Its place in the order of registration: two due at one second fire in it. */
+  seq: number;
+  /** null = cancelled / expired. ⚠ Written by `retime` alone, which keeps `deadlines`. */
+  nextFireAtS: number | null;
   intervalS: number | null; // null = one-shot
   remainingRuns: number | null; // null = unbounded
   fireCount: number;
@@ -132,6 +139,11 @@ interface Schedule {
   /** Told when the work's token stops it at a step (`ScheduleOpts.onStop`, cms D9). */
   onStop: (() => void) | null;
 }
+
+/** The three things a schedule is asked for by. */
+const hostKey = (host: Stuff): string => `host:${host.stuffId}`;
+const tagKey = (tag: string): string => `tag:${tag}`;
+const scopeKey = (scope: string): string => `scope:${scope}`;
 
 const WorldClockRegistryBase = Idea;
 
@@ -173,7 +185,14 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private scale = WorldClockApi.DEFAULT_SCALE;
   private paused = false;
   /** Injectable real clock — every real-clock read goes through this. */
-  private nowMs: () => number = Date.now;
+  private nowMs: () => number = () => Date.now();
+  /**
+   * Where the clock was re-anchored, oldest first — a game second, the real
+   * instant it fell at, and the rate from there: the start and end of each
+   * run, a pause, a jump of either clock. What {@link realAt} reads.
+   */
+  private anchors: Array<{ gameS: number; realMs: number; scale: number }> = [];
+
   /**
    * ⭐ A test world's jump of the WALL clock (front-page D1/D7): added to
    * {@link wallNowMs} only, never to the game clock's anchor, and held in
@@ -185,6 +204,14 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
 
   /* ─── scheduler state ─── */
   private schedules: Map<string, Schedule> = new Map();
+  /**
+   * ⭐ Every schedule that can come due, by when (sweep-2 K12): one that is
+   * held ({@link Schedule.suspended}) is not in it. Kept by {@link retime}.
+   */
+  private deadlines = new DeadlineQueue<Schedule>();
+  /** Every schedule under its host, its tag and the circle it was armed in. */
+  private keyed = new TrackedIndex<Schedule>();
+  private nextSeq = 0;
   private heartbeat: ScheduleHandle | null = null;
   private snapshotBackstop: ScheduleHandle | null = null;
 
@@ -210,6 +237,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
     this.reanchor();
     this.scale = scale;
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.rearmHeartbeat();
   }
 
@@ -229,6 +257,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     // Resume from the frozen value exactly — re-anchor real time
     // without advancing game time (AC2).
     this.anchorRealMs = this.nowMs();
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.paused = false;
     this.rearmHeartbeat();
   }
@@ -257,6 +286,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       throw new Error(`WorldClockApi.advanceWall: real time only runs forward (got ${ms} ms)`);
     }
     this.wallOffsetMs += ms;
+    this.noteAnchor(this.currentGameSeconds(), this.nowMs());
     console.info(`WorldClockApi: the wall clock jumped ${Math.round(ms / 1000)} s (offset ${Math.round(this.wallOffsetMs / 1000)} s)`);
   }
 
@@ -279,6 +309,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     // resumes the elapsed time at the code constant.
     this.scale = WorldClockApi.DEFAULT_SCALE;
     this.paused = false;
+    // Where the run before ended, and where this one starts.
+    this.anchors = [];
+    if (snap.lastShutdownRealMs > 0) this.noteAnchor(snap.elapsedGameTimeS, snap.lastShutdownRealMs);
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     // Schedules are never persisted; they start empty on a fresh boot.
   }
 
@@ -371,25 +405,19 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
 
   @CallSecurity(WorldClockApiCallers)
   public cancelByTag(tag: string, host?: Stuff): number {
-    let count = 0;
-    for (const s of [...this.schedules.values()]) {
-      if (s.tag !== tag) continue;
-      if (host && !this.sameHost(s.host, host)) continue;
-      this.cancelInternal(s);
-      count++;
-    }
-    return count;
+    // One host holds a few; one tag may be on every body in the world.
+    const held = this.keyed.members(host ? hostKey(host) : tagKey(tag));
+    return this.cancelEach([...held].filter((s) => s.tag === tag));
   }
 
   @CallSecurity(WorldClockApiCallers)
   public cancelByHost(host: Stuff): number {
-    let count = 0;
-    for (const s of [...this.schedules.values()]) {
-      if (!this.sameHost(s.host, host)) continue;
-      this.cancelInternal(s);
-      count++;
-    }
-    return count;
+    return this.cancelEach([...this.keyed.members(hostKey(host))]);
+  }
+
+  private cancelEach(doomed: readonly Schedule[]): number {
+    for (const s of doomed) this.cancelInternal(s);
+    return doomed.length;
   }
 
   /**
@@ -400,10 +428,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   @CallSecurity(WorldClockApiCallers)
   public rebaseHost(host: Stuff, deltaS: number): number {
     let count = 0;
-    for (const s of this.schedules.values()) {
-      if (!this.sameHost(s.host, host) || s.nextFireAtS === null) continue;
-      if (deltaS > 0) s.nextFireAtS += deltaS;
+    for (const s of this.keyed.members(hostKey(host))) {
+      if (s.nextFireAtS === null) continue;
       s.suspended = false;
+      this.retime(s, deltaS > 0 ? s.nextFireAtS + deltaS : s.nextFireAtS);
       count++;
     }
     if (count > 0) this.rearmHeartbeat();
@@ -492,6 +520,8 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       }
     }
     this.schedules.clear();
+    this.deadlines.clear();
+    this.keyed.clear();
     this.disarmHeartbeat();
     if (this.snapshotBackstop) {
       ScheduleApi.cancel(this.snapshotBackstop);
@@ -499,6 +529,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
     this.testMode = true;
     this.nowMs = () => 0;
+    this.anchors = [];
     this.wallOffsetMs = 0;
     this.anchorGameTimeS = 0;
     this.anchorRealMs = 0;
@@ -577,6 +608,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     );
     this.reanchor();
     this.anchorGameTimeS += gameS;
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.drainDue('advance');
     this.rearmHeartbeat();
   }
@@ -593,12 +625,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       if (this.paused) break;
       const deadline = this.currentGameSeconds() + FIRE_EPSILON_S;
       // ⚠ A schedule HELD because its host is out of the story (cast-in-winter
-      // D7) is not due: counting it spun this loop until the guard tripped
-      // (the drive's "heartbeat did not settle").
-      const anyDue = [...this.schedules.values()].some(
-        (s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended,
-      );
-      if (!anyDue) break;
+      // D7) is not in `deadlines`: counting it as due spun this loop until the
+      // guard tripped (the drive's "heartbeat did not settle").
+      const next = this.earliestDeadline();
+      if (next === null || next > deadline) break;
       // ⚠⚠ **Re-rooted under OMNI scope, and a live drive is what proved
       // it necessary.** A drained schedule belongs to the WORLD, not to
       // whoever happened to move the clock — but a bare
@@ -684,6 +714,31 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private reanchor(): void {
     this.anchorGameTimeS = this.currentGameSeconds();
     this.anchorRealMs = this.nowMs();
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
+  }
+
+  /**
+   * Remember an anchor for {@link realAt} (the oldest forgotten past 256: a
+   * test world's jumps) — its instant on the wall clock ({@link wallNowMs}),
+   * so a seat dated in game time is asked against a vote closed on it.
+   */
+  private noteAnchor(gameS: number, realMs: number): void {
+    this.anchors.push({ gameS, realMs: realMs + this.wallOffsetMs, scale: this.scale });
+    if (this.anchors.length > 256) this.anchors.shift();
+  }
+
+  /** See {@link WorldClockApi.realAt}. */
+  @CallSecurity(WorldClockApiCallers)
+  public realAt(gameS: number): number {
+    // The last anchor at or before the instant; time ran on from it at its
+    // rate, and never past the next one (a jump passes many game seconds at
+    // one real instant; a stopped world passes none).
+    let i = this.anchors.length - 1;
+    while (i > 0 && this.anchors[i]!.gameS > gameS) i--;
+    const from = this.anchors[i] ?? { gameS: this.anchorGameTimeS, realMs: this.anchorRealMs, scale: this.scale };
+    const at = from.realMs + ((gameS - from.gameS) / from.scale) * MS_PER_SECOND;
+    const next = this.anchors[i + 1];
+    return next === undefined ? at : Math.min(at, next.realMs);
   }
 
   private async persist(): Promise<void> {
@@ -856,9 +911,15 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     return seconds;
   }
 
-  private sameHost(a: Stuff | null, b: Stuff | null): boolean {
-    if (!a || !b) return false;
-    return a.stuffId === b.stuffId;
+  /**
+   * ⭐ The one writer of a schedule's deadline: {@link deadlines} is right
+   * because nothing else moves one. A held schedule keeps its deadline and
+   * is not due by it.
+   */
+  private retime(s: Schedule, atS: number | null): void {
+    s.nextFireAtS = atS;
+    if (atS === null || Number.isNaN(atS) || s.suspended) this.deadlines.drop(s);
+    else this.deadlines.set(s, atS);
   }
 
   private makeSchedule(spec: {
@@ -872,7 +933,8 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     const registrantScope = ExecutionContextApi.getCircleScope();
     const s: Schedule = {
       id,
-      nextFireAtS: spec.nextFireAtS,
+      seq: this.nextSeq++,
+      nextFireAtS: null,
       intervalS: spec.intervalS,
       remainingRuns: spec.remainingRuns,
       fireCount: 0,
@@ -919,13 +981,19 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
 
     this.schedules.set(id, s);
+    this.keyed.set(s, [
+      ...(s.host !== null ? [hostKey(s.host)] : []),
+      ...(s.tag !== null ? [tagKey(s.tag)] : []),
+      ...(s.birthScope !== null ? [scopeKey(s.birthScope)] : []),
+    ]);
+    this.retime(s, spec.nextFireAtS);
     this.rearmHeartbeat();
     return s.handle;
   }
 
   private cancelInternal(s: Schedule): void {
     if (!this.schedules.has(s.id)) return;
-    s.nextFireAtS = null;
+    this.retime(s, null);
     if (s.hostSub) {
       try {
         s.hostSub.unsubscribe();
@@ -938,18 +1006,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       s.hostSub = null;
     }
     this.schedules.delete(s.id);
+    this.keyed.drop(s);
     this.rearmHeartbeat();
   }
 
   private earliestDeadline(): number | null {
-    let earliest: number | null = null;
-    for (const s of this.schedules.values()) {
-      if (s.nextFireAtS === null || s.suspended) continue;
-      if (earliest === null || s.nextFireAtS < earliest) {
-        earliest = s.nextFireAtS;
-      }
-    }
-    return earliest;
+    return this.deadlines.earliest()?.atS ?? null;
   }
 
   private disarmHeartbeat(): void {
@@ -1014,9 +1076,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     if (this.paused) return;
     const now = this.currentGameSeconds();
     const deadline = now + FIRE_EPSILON_S;
-    const due = [...this.schedules.values()]
-      .filter((s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended)
-      .sort((a, b) => (a.nextFireAtS as number) - (b.nextFireAtS as number));
+    // ⭐ Earliest first, and at one second in the order they were registered.
+    const due = this.deadlines
+      .due(deadline)
+      .sort((a, b) => (a.nextFireAtS as number) - (b.nextFireAtS as number) || a.seq - b.seq);
 
     for (const s of due) {
       if (this.schedules.get(s.id) !== s || s.nextFireAtS === null) {
@@ -1026,6 +1089,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       // nowhere is held until it comes back, then shifted by the absence.
       if (s.host && MixinApi.isContainable(s.host) && s.host.awayFromStorySinceS() > 0) {
         s.suspended = true;
+        this.retime(s, s.nextFireAtS);
         continue;
       }
       if (s.intervalS === null) {
@@ -1042,7 +1106,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
             (deadline - (s.nextFireAtS as number)) / s.intervalS,
           );
           if (behind > 0) {
-            s.nextFireAtS = (s.nextFireAtS as number) + behind * s.intervalS;
+            this.retime(s, (s.nextFireAtS as number) + behind * s.intervalS);
           }
         }
         do {
@@ -1056,7 +1120,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
               break;
             }
           }
-          s.nextFireAtS = (s.nextFireAtS as number) + s.intervalS;
+          this.retime(s, (s.nextFireAtS as number) + s.intervalS);
         } while (
           s.nextFireAtS !== null &&
           s.nextFireAtS <= deadline &&
@@ -1124,11 +1188,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
    * the reap seam for circle sessions. Returns the cancel count.
    */
   public cancelAllForScope(scope: string): number {
-    const doomed = [...this.schedules.values()].filter(
-      (s) => s.birthScope === scope,
-    );
-    for (const s of doomed) this.cancelInternal(s);
-    return doomed.length;
+    return this.cancelEach([...this.keyed.members(scopeKey(scope))]);
   }
 
   private nextCronMatch(
@@ -1170,6 +1230,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       return t;
     }
     return null;
+  }
+
+  /** How many schedules stand — the soak's growth read (sweep-2 PG4). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public scheduleCount(): number {
+    return this.schedules.size;
   }
 
   private resolveName(

@@ -579,6 +579,23 @@ inherits its folder's readers, which may be public, and if the second step throw
 private, so each one was readable by anyone for a moment, accused or applicant name included. The kept transport now
 takes the readers and sets them inside the folder's write turn.
 
+⭐ **The interface-shape test** (the owner, sweep-2, 2026-12-24): *"the interface has 11 methods that go together and 1
+that obviously does not … or 6 methods for one thing and 6 for another."* Say the class's header sentence, then list
+what the new member reads and changes **on this object**. Nothing? Then it is not this object's, however convenient it
+was to reach. `lint:mixin-clusters` asks it of every class now, one line each in `cohesion-baseline.txt`.
+
+⛔ **Four ways a concept lands on the wrong class** (the platform-shape audits; each shipped many times):
+
+1. **Code goes where the clock is.** A beat, a sweep or a reconcile already runs on some class, so the next thing that
+   needs time is added there. The clock is a service (`ScheduleApi`, `reconcile<X>`); the thing that changes is the owner.
+2. **Trade physics on a kernel mixin.** One trade's rule is written into the general matter or vessel mixin, naming its
+   tag or its path, and a second pack wanting it needs a kernel edit. A capability of the material, or a mixin of the
+   pack's, says it (`lint:kernel-content`).
+3. **A branch on the host's kind instead of a hook.** `if (isMould(this))` inside the general mixin. The host answers
+   by overriding, or its own mixin answers a hook with an honest default (`lint:host-branches`).
+4. **A subsystem with no Logic of its own lands in its neighbor.** Combat's or crafting's logic grows a second subject
+   because that one had a file. A second subject is a second home: say so in the plan's host table, and carve it.
+
 ### P34. Whose state changes when this answer changes, and does the method live there?
 
 The owner of a read is the object whose state changes when the answer changes — not whoever holds the table, and
@@ -587,18 +604,25 @@ the 25 worst candidates on master met a gate's letter and defeated its reason; `
 (*"if the owner has no such read, ADD ONE"*) sent agents to the table's holder, so a forum's followers became
 `PlayerApi.followersOf`, a walk over every live avatar. See [antipatterns/api.md § An Api May Not Hand Back Its
 Table](./antipatterns/api.md#an-api-may-not-hand-back-its-table).
+⭐ The same question places **state and turns**, not only reads: logic after logic grew its own queue to put writes to one
+record in order, and a logic is rebuilt on reload, so two queues could stand at once. The record's turn is the
+record's (`Document.amend`), and the turn of a path that several records lie under is the store's (`DocumentApi.keptTurns`).
 
 ### P35. What event keeps this read current?
 
 Name it: a connection or presence event, a subscribe/unsubscribe, the write that changes the relation. A narrow read
 with no such event is a scan behind a new name. *Evidence:* the same audit — the right fix for the followers was a
 follower record written at `follow` and removed at `unfollow`.
+⭐ Name every writer, not only the obvious one: a tracker is only as current as the writer nobody listed. `lint:set-scans` checks that each writer of a field a derived tracker reads reports itself (`TrackedApi.touch`).
 
 ### P36. Does each call cost in proportion to the answer, or to the world?
 
 A read whose cost grows with every live object, row or avatar while its answer is a handful is still the scan the
 gate forbids, whatever it is called and wherever it sits. *Evidence:* the same audit — scans the regexes cannot see
 (`for…of` over `all*`, `connectedAvatars`, `findAll()`, `find({})`) and loops moved behind a new Api name.
+⭐ When the word typed already names the record, read that record: `group soul` listed every committee to find the one at
+`/compact/committees/soul` (sweep-2 W11). And ask it of the reader's own copy too: a walk of one person's forty things
+on every line they type is still forty.
 
 ### P37. For anything a premises or its holder says, did you check house rules and the title claim first?
 
@@ -625,6 +649,11 @@ nobody asked again when players could write them too; the first fix closed the w
 If so, it is not a stop: fold it into what already does the job, or
 re-plan the wave in place with a P1 line saying why it is genuinely new.
 And re-check the host table whenever a wave adds a mixin.
+⭐ **Before adding a queue, a cache, an index or a lock, ask whether one owner for that need already exists**: the tracked
+layer (`TrackedApi`), the record's own turn (`Document.amend`), a kept path's turns (`DocumentApi.keptTurns`), an index the
+schema doc declares. *Evidence:* sweep-2 W11 found three new write queues on logic singletons, merged from master. Two
+were a need an owner already had or should have had (a record's turn, a home's), and the third took the place of a board's
+queue the store could keep.
 
 ### B2. Can every drive checkpoint fail?
 Before trusting a green drive, make each checkpoint fail once on purpose. A
@@ -680,7 +709,9 @@ wiki. Only the `/finalize` audit found it.
 
 Ask **P34–P36** of every read the wave added or moved to satisfy a gate, and read the gate's header for WHY before
 meeting it. A loop behind a new name, an exemption-shaped reshape (`@quiet`, `@nothing`, a boolean return,
-`@internal`) or a ceiling rise without the owner is the defect, however the count moved. `/finalize`'s audit asks
+`@internal`) or a ceiling rise without the owner is the defect, however the count moved. A local name for `this`, a
+cast, an `Impl` one call away and a list inside the gate's own script are the same dodge, and the gates read through
+them since sweep-2; [lint-family § The sweep-2 gates](./lint-family.md) says what each one still cannot see. `/finalize`'s audit asks
 the same.
 
 ### B8. Did a person look at every screen, with realistic content, before the MR opened?

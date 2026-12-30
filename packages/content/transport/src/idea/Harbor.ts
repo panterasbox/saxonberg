@@ -61,6 +61,7 @@ import type { Bill } from '@saxonberg/server/mud/lib/banking/Payable';
 import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import HarborBook, { type BerthRecord, type BerthBookRecord, type HarborCriterion } from '../thing/HarborBook';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 export type { BerthRecord, HailRecord, HarborCriterion } from '../thing/HarborBook';
 
@@ -114,6 +115,9 @@ const FromItsOwnBook = SecurityPolicies.FromClass(() => HarborBook, {
 const RECORD_LEAF = 'record';
 
 export default class Harbor extends SingletonMixin(RegistrarMixin(Idea)) {
+  /** A real harbor's berths and dues. */
+  static boundaryRole: BoundaryRole = 'place';
+
   static fieldMeta: FieldMeta = {
     quays: { persistent: true, authorable: true },
     office: { persistent: true, authorable: true, ref: 'identity:relation' },

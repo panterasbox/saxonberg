@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openWorldAs, sendUntil } from './helpers';
+import { openWorldAs, sendAndSee } from './helpers';
 
 /**
  * The in-game `help` rulebook (the help subsystem's command surface). A
@@ -11,7 +11,7 @@ import { openWorldAs, sendUntil } from './helpers';
 test('bare `help` prints the rulebook masthead', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'help-index');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'help',
       page.getByText(/Help — the rulebook for how the world works/i).first()
@@ -33,7 +33,7 @@ test('`help <verb>` shows that command\'s topic', async ({ browser }) => {
     // `at|in|inside` prepositions (the concealment build added `in`/
     // `inside` for container peeking), so the usage renders
     // `look [at|in|inside] [target]`.
-    await sendUntil(
+    await sendAndSee(
       page,
       'help look',
       page.getByText(/LOOK: Examine your surroundings or an object/i).first()

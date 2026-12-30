@@ -21,10 +21,6 @@ import { GrammarApi } from "../../../api/grammar";
 import { Mml } from "../../../api/mml";
 import { ProseApi } from "../../../api/prose";
 import { MessageApi } from "../../../api/message";
-import { EventApi } from "../../../api/event";
-import type { Subscription } from "../../../api/event";
-import { ConnectionApi } from "../../../api/connection";
-import { Events } from "../../../lib/events";
 import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
@@ -44,9 +40,9 @@ import { AccessApi } from "../../../api/access";
 import { PersistableApi } from "../../../api/persistable";
 import { StuffApi } from "../../../api/stuff";
 import { SubscriptionApi } from "../../../api/subscription";
-import { SerialQueue } from "../../../lib/SerialQueue";
 import { Mixins } from "../../../lib/mixin";
 import { BLOCKED_LIST, IGNORED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
+import InboxRegistry from "../registry/InboxRegistry";
 import { Notice, type NoticeFact, type NoticeList, type NoticeRecord } from "../../../lib/social/Notice";
 import { NewsKind, type NewsLevel } from "../../../lib/social/NewsKind";
 import { AppNotifications } from "../../../lib/social/AppNotifications";
@@ -86,15 +82,6 @@ const SocialViewerCallers = SecurityPolicies.AnyOf(
     SecurityPolicies.FromMixin("NotifyPolicyMixin"),
     SecurityPolicies.SelfSubject(0),
   ),
-);
-
-/**
- * The tap install is also callable by the self-warming `PresenceRelay`
- * singleton (the boot()-retirement shape).
- */
-const SocialBootCallers = SecurityPolicies.AnyOf(
-  SocialApiCallers,
-  SecurityPolicies.FromTemplate("/platform/idea/PresenceRelay"),
 );
 
 /**
@@ -271,6 +258,11 @@ function headInsertIndex(
   return idx;
 }
 
+/** The longest group a notify rule names. */
+const RULE_REF_MAX = 500;
+/** The most notify rules one person keeps. */
+const RULES_MAX = 200;
+
 /**
  * Persist a (newly-built) rule into the store. A head-baseline reserved id
  * (`foes` / `friends`) being **materialized for the first time** is inserted
@@ -285,6 +277,11 @@ function storeMaterialized(
   viewer: Stuff,
   rule: NotifyRule,
 ): void {
+  // ⭐ Asked where a rule is STORED: ordering a rule nobody has set stores it
+  // too, and went round a limit asked only of `notify set`.
+  const rules = host.notifyRules();
+  if (rule.groupRef.length > RULE_REF_MAX) throw new Refusal('kept-too-long', { limit: RULE_REF_MAX });
+  if (rules.length >= RULES_MAX && !rules.some((r) => r.groupRef === rule.groupRef)) throw new Refusal('kept-full', { limit: RULES_MAX });
   const id = reservedIdOf(viewer, rule.groupRef);
   if (isHeadReserved(id)) {
     host.upsertNotifyRuleAt(rule, headInsertIndex(host, viewer, id));
@@ -377,7 +374,11 @@ function isMqlRef(ref: GroupRef): boolean {
   }
 }
 
-/** See {@link SocialApi.ruleFor}. */
+/**
+ * See {@link SocialApi.ruleFor}. ⭐ Somebody under a disguise that hides who
+ * they are gets the rule a stranger gets (sweep-2 D232): a group they are in, or
+ * having met them, would tell the reader who is under the hood.
+ */
 async function ruleForImpl(
   viewer: Stuff,
   person: Stuff,
@@ -385,10 +386,15 @@ async function ruleForImpl(
 ): Promise<ResolvedRule> {
   const list = effectiveRuleList(viewer);
   const personId = durablePersonId(person);
+  const veiled = viewer.stuffId !== person.stuffId && MixinApi.isDisguisable(person) && person.getDisguise()?.masksIdentity === true;
   let everyoneElse: ListEntry | null = null;
   for (const entry of list) {
     if (entry.rule.groupRef === RESERVED.everyoneElse) everyoneElse = entry;
     if (opts.excludeMql && isMqlRef(entry.rule.groupRef)) {
+      continue;
+    }
+    if (veiled) {
+      if (entry.rule.groupRef === RESERVED.strangers || entry.rule.groupRef === RESERVED.everyoneElse) return asResolved(entry);
       continue;
     }
     if (await matchesRule(viewer, person, personId, entry.rule)) {
@@ -408,11 +414,6 @@ function listRulesImpl(viewer: Stuff): NotifyRule[] {
   return effectiveRuleList(viewer).map((e) => e.rule);
 }
 
-/** The longest group a notify rule names. */
-const RULE_REF_MAX = 500;
-/** The most notify rules one person keeps. */
-const RULES_MAX = 200;
-
 /** See {@link SocialApi.setRule}. */
 function setRuleImpl(
   viewer: Stuff,
@@ -424,20 +425,11 @@ function setRuleImpl(
     return { rule, created: false };
   }
   const host: NotifyPolicy = viewer;
-  const rules = host.notifyRules();
-  const existing = rules.find((r) => r.groupRef === ref);
-  if (ref.length > RULE_REF_MAX) throw new Refusal('kept-too-long', { limit: RULE_REF_MAX });
-  if (existing === undefined && rules.length >= RULES_MAX) throw new Refusal('kept-full', { limit: RULES_MAX });
+  const existing = host.notifyRules().find((r) => r.groupRef === ref);
   const base = existing ?? defaultRuleFor(viewer, ref);
   const merged: NotifyRule = { ...base, ...patch, groupRef: ref };
   storeMaterialized(host, viewer, merged);
   return { rule: merged, created: existing === undefined };
-}
-
-/** See {@link SocialApi.removeRule}. */
-function removeRuleImpl(viewer: Stuff, ref: GroupRef): boolean {
-  if (!MixinApi.isNotifyPolicy(viewer)) return false;
-  return viewer.removeNotifyRule(ref);
 }
 
 /** See {@link SocialApi.reorderRule}. */
@@ -690,7 +682,7 @@ const PRESENCE_RATE_WINDOW_MS = 60_000;
  * `onConnect` surface; departures (`loggedOut` / `disconnected`) ride
  * `onDisconnect`.
  */
-type PresenceEvent = "loggedIn" | "loggedOut" | "reconnected" | "disconnected";
+export type PresenceEvent = "loggedIn" | "loggedOut" | "reconnected" | "disconnected";
 
 /** Arrivals ride `onConnect`; everything else is a departure (`onDisconnect`). */
 const PRESENCE_ARRIVALS: ReadonlySet<PresenceEvent> = new Set([
@@ -705,21 +697,6 @@ const PRESENCE_VERB: Record<PresenceEvent, string> = {
   loggedOut: "left the game",
   disconnected: "disconnected",
 };
-
-/**
- * The connecting player's country of origin (display name), or `undefined`
- * when unresolved — localhost / private IPs, an unknown geo, or simply no
- * captured origin for this session. Reads the transient per-connection
- * origin captured at the WS handshake via `ConnectionApi.originOf`; the
- * raw IP never leaves that layer (country is the only datum surfaced).
- */
-function presenceCountryFor(actorPlayerId: string): string | undefined {
-  try {
-    return ConnectionApi.originOf(actorPlayerId).country;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Fan a presence transition out to every online viewer whose first-
@@ -746,21 +723,41 @@ async function relayPresenceImpl(
   const isArrival = PRESENCE_ARRIVALS.has(event);
   // Country of origin rides arrivals only (a connection has an origin; a
   // departure doesn't). Resolved once per relay, shared across viewers.
-  const country = isArrival ? presenceCountryFor(actorPlayerId) : undefined;
+  const country = isArrival ? actor.getConnectionCountry() : undefined;
   const verb = PRESENCE_VERB[event];
 
-  for (const viewer of PlayerApi.getAllAvatars()) {
+  // Online viewers only: a linkdead one hears nothing.
+  const viewers = PlayerApi.connectedAvatars();
+  // ⭐ Named by the one rule `who` has (`composeRosterRow`): this line is no
+  // look at them, so whoever the reader recognizes is named wherever they
+  // stand; a stranger, and anybody veiled, reads as a look reads them.
+  // ⭐ The frame says no more than its line (sweep-2 D211): the same name, and
+  // for somebody veiled no id, in the tag or the payload — an id seen on them
+  // bare-faced is their name.
+  // Nor where they came from (D233): in a small realm a country is a name.
+  const named = (viewer: (typeof viewers)[number]): { line: Mml; actor: SocialNotificationPayload["actor"]; country?: string } => {
+    const row = viewer.composeRosterRow(actor as Stuff);
+    if (row.veiled) return { line: Mml.text(row.header), actor: { displayName: row.header } };
+    return {
+      line: Mml.fromMarkup(Mml.actor(actor as Stuff, { label: row.header }).toString(viewer as Stuff & Sensor)),
+      actor: { stuffId: (actor as Stuff).stuffId, displayName: row.header },
+      ...(country ? { country } : {}),
+    };
+  };
+  // ⚠ Somebody signing out is leaving the world while this is told, and each
+  // rule below is awaited: who left, as each viewer knows them, is read now —
+  // read later, the line said *something has left the game*.
+  const known = new Map<Stuff, ReturnType<typeof named>>();
+  if (!isArrival) for (const viewer of viewers) known.set(viewer, named(viewer));
+  for (const viewer of viewers) {
     if ((viewer as Stuff) === (actor as Stuff)) continue; // never self-notify
-    // Skip stale handles: a destroyed avatar (e.g. a just-logged-out
-    // instance still lingering in the registry) can still report
-    // `isConnected()` true, but sending to it throws DestroyedObjectError
-    // on `onEnvelope` and would abort the whole relay loop.
-    if ((viewer as Stuff).isDestroyed()) continue;
+    // ⚠ The rule below is awaited: a viewer who left meanwhile is skipped.
+    if (viewer.isDestroyed()) continue;
     // Sandbox (Decision N): rules stay on the registry avatar; delivery
     // follows the ACTIVE body. A parked viewer's wire body is the live
     // delivery target; an unparked viewer delivers to themselves.
     const deliveryBody = SandboxApi.activeBodyFor(viewer.getPlayerId()) ?? viewer;
-    if (!deliveryBody.isConnected()) continue; // online viewers only — skip linkdead
+    if (!deliveryBody.isConnected()) continue;
     const rule = await ruleForImpl(viewer, actor as Stuff, {
       excludeMql: true,
     });
@@ -773,26 +770,26 @@ async function relayPresenceImpl(
     if (last !== undefined && now - last < PRESENCE_RATE_WINDOW_MS) continue;
     limiter.set(key, now);
 
+    const who = known.get(viewer) ?? named(viewer);
     const payload: SocialNotificationPayload = {
       kind: "presence",
       event,
-      actor: MessageApi.refOf(actor as Stuff),
+      actor: who.actor,
       color: rule.color,
-      ...(country ? { country } : {}),
+      ...(who.country ? { country: who.country } : {}),
     };
     // Render the viewer's customizable Liquid presence template
     // (`social.presenceFormat`, persisted per-character) over the variable
-    // context — `who` is a viewer-aware late-bound `Mml.name` (recognition-
-    // gated), `country` is null on departures / unresolved origins so the
+    // context — `who` is the person as this viewer knows them, `country` is null on departures / unresolved origins so the
     // default "from …" tail elides. A syntactically broken custom template
     // never silences the notice — it falls back to the shipped default.
     const vars = {
-      who: Mml.actor(actor as Stuff),
+      who: who.line,
       action: verb,
       event,
       category: isArrival ? "arrival" : "departure",
       is_arrival: isArrival,
-      country: country ?? null,
+      country: who.country ?? null,
     };
     const template =
       ShellApi.resolveSetting<string>(viewer, "social.presenceFormat") ||
@@ -999,14 +996,18 @@ const READ_DROPS_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 /** The longest excerpt an entry keeps, in characters before the ellipsis. */
 const EXCERPT_CHARS = 40;
 
-/** One home's writes at a time: a coalesce and a prune read what the last wrote. */
-const inboxWrites = new SerialQueue();
-/** By list folder: at least how many more entries it takes before it could be over {@link LIST_KEEPS}. Only for a list read once. */
-const roomIn = new Map<string, number>();
+/** Run `step` in a home's turn: a coalesce and a prune read what the last wrote. */
+function inHome<T>(home: string, step: () => Promise<T>): Promise<T> {
+  return DocumentApi.keptTurns(NOTICE_KIND).run(home, step);
+}
+
 /** A spoiler as a kept text holds it: the tag its writer typed. */
 const FOLDED = /<spoiler(?: level="(\d)")?>([\s\S]*?)<\/spoiler>/g;
-/** Who is coming in now (identity paths): what is filed for them waits, and is told with the rest. */
-const arriving = new Set<string>();
+
+/** Where the room each list has left is remembered. */
+function memory(): InboxRegistry {
+  return StuffApi.singletonSync("/platform/idea/registry/InboxRegistry", () => new InboxRegistry());
+}
 
 /** The player id an avatar identity path names, or null. */
 function playerIdOfIdentity(identityPath: string): string | null {
@@ -1098,13 +1099,13 @@ async function admittedKind(recipient: string, spec: NoticeSpec, caller: unknown
   const deny = (why: string): never => {
     throw new SecurityError(`SocialApi.notice: ${why}`, { methodName: "notice", policyName: "NewsProducer" });
   };
-  const [row] = await DocumentApi.shippedOfKind(NEWS_KIND, spec.kind);
+  const [row] = await newsRows(spec.kind);
   if (row === undefined) return deny(`no pack ships a kind of news at '${spec.kind}'`);
   const kind = new NewsKind(row.getPath(), row.getData());
   if (!kind.getProducers().some((p) => isProducer(p, caller, spec))) {
     return deny(`'${spec.kind}' does not name its caller as a producer under its own root`);
   }
-  if (!kind.isWordedBy(spec.reason)) return deny(`'${spec.reason}' is not one of the words of '${spec.kind}'`);
+  if (!kind.getWords().includes(spec.reason)) return deny(`'${spec.reason}' is not one of the words of '${spec.kind}'`);
   const isPath = recipient.startsWith("/");
   if (recipient === "" || isPath !== (kind.getScope() === "character")) {
     return deny(`'${spec.kind}' is the ${kind.getScope()}'s, and '${recipient}' names ${isPath ? "a character" : "no character"}`);
@@ -1192,6 +1193,11 @@ function excerptOf(text: string): string {
   return `${(space > EXCERPT_CHARS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
+/** The records of `kind` whose card says `is` under `key`, found by it (one indexed read). */
+function keyed(kind: string, key: "account" | "line", is: string): Promise<StoredDocument[]> {
+  return DocumentApi.findKept(kind, key, { eq: is });
+}
+
 /** Newest first: by `at`, then by number. */
 function newestFirst(a: Filed, b: Filed): number {
   return b.notice.getAt() - a.notice.getAt() || b.notice.getN() - a.notice.getN();
@@ -1262,13 +1268,13 @@ async function keptToBounds(home: string, list: NoticeList): Promise<Filed[]> {
     kept = kept.filter((f) => f !== out);
   }
   for (const f of gone) await DocumentApi.deleteKept(NOTICE_KIND, f.path);
-  roomIn.set(folderOf(home, list), LIST_KEEPS - kept.length);
+  memory().setRoom(folderOf(home, list), LIST_KEEPS - kept.length);
   return kept;
 }
 
 /** {@link keptToBounds}, in the home's turn. */
 function listIn(home: string, list: NoticeList): Promise<Filed[]> {
-  return inboxWrites.run(home, () => keptToBounds(home, list));
+  return inHome(home, () => keptToBounds(home, list));
 }
 
 /**
@@ -1279,8 +1285,8 @@ function listIn(home: string, list: NoticeList): Promise<Filed[]> {
  */
 async function madeRoom(home: string, list: NoticeList, n: number | null): Promise<void> {
   const folder = folderOf(home, list);
-  const room = roomIn.get(folder);
-  if (room !== undefined && room > 0) roomIn.set(folder, room - 1);
+  const room = memory().getRoom(folder);
+  if (room !== undefined && room > 0) memory().setRoom(folder, room - 1);
   else if (room !== undefined || (n !== null && n > LIST_KEEPS)) await keptToBounds(home, list);
 }
 
@@ -1292,9 +1298,9 @@ async function madeRoom(home: string, list: NoticeList, n: number | null): Promi
 async function accountEntries(account: string): Promise<Filed[]> {
   const now = Date.now();
   const kept: Filed[] = [];
-  for (const f of filedOf(await DocumentApi.findKept(NOTICE_KIND, "account", { eq: account }))) {
+  for (const f of filedOf(await keyed(NOTICE_KIND, "account", account))) {
     if (!isStale(f.notice, now)) kept.push(f);
-    else await inboxWrites.run(homeOfEntry(f.path), () => DocumentApi.deleteKept(NOTICE_KIND, f.path));
+    else await inHome(homeOfEntry(f.path), () => DocumentApi.deleteKept(NOTICE_KIND, f.path));
   }
   return kept;
 }
@@ -1395,7 +1401,7 @@ interface NewsMark {
 
 /** Where `account`'s mark is, and what it says; one that is not there yet has seen nothing. */
 async function markOf(account: string): Promise<{ path: string | null; mark: NewsMark }> {
-  const doc = (await DocumentApi.findKept(MARK_KIND, "account", { eq: account, limit: 1 }))[0];
+  const [doc] = await keyed(MARK_KIND, "account", account);
   const data = doc?.getData() ?? {};
   return {
     path: doc?.getPath() ?? null,
@@ -1408,7 +1414,7 @@ async function markOf(account: string): Promise<{ path: string | null; mark: New
 
 /** Move `account`'s mark on: one record, read and written in its own turn. */
 function moveMark(account: string, to: { headlinesSeenAt?: number; alertRead?: string }): Promise<void> {
-  return inboxWrites.run(`mark:${account}`, async () => {
+  return DocumentApi.keptTurns(MARK_KIND).run(account, async () => {
     const { path, mark } = await markOf(account);
     const at = path ?? (await accountHome(account))?.home;
     if (at === undefined) return sayDefect(SECURITY, `account '${account}' has no character to keep what it has read`);
@@ -1457,17 +1463,28 @@ function alertEntry(release: Release): Filed {
   };
 }
 
-/**
- * ⭐ The alerts last printed to a person by number, by path: the first is 1.
- * An alert leaves the list as it is read, and the numbers in front of them must
- * not move for it, so a read one keeps its number until they list their inbox
- * again. In memory only: forgotten, the numbers are the list's as it stands.
- */
-const alertsPrinted = new WeakMap<Stuff, readonly string[]>();
+/** The alerts last printed to `holder`, by number ({@link SubjectSubscriber.getAlertsPrinted}). */
+function printedTo(holder: Stuff): readonly string[] {
+  return MixinApi.isSubjectSubscriber(holder) ? holder.getAlertsPrinted() : [];
+}
 
-/** The number each of the `unread` alerts has for `holder`, by path: those printed to them first, then what came since. */
+/** They were printed to `holder` again. */
+function notePrinted(holder: Stuff, alerts: readonly string[]): void {
+  if (MixinApi.isSubjectSubscriber(holder)) holder.setAlertsPrinted(alerts);
+}
+
+/** Is `person` coming in now? What is filed for them then waits, and is told with the rest. */
+function isArriving(person: Stuff): boolean {
+  return MixinApi.isHasInteractive(person) && [...person.getInteractives()].some((i) => i.getArrival() === "gathering");
+}
+
+/**
+ * ⭐ The number each of the `unread` alerts has for `holder`, by path: those last
+ * printed to them first, a read one included until they list their inbox again,
+ * then what came since.
+ */
 function alertOrder(holder: Stuff, unread: readonly Release[]): string[] {
-  return [...new Set([...(alertsPrinted.get(holder) ?? []), ...unread.map((r) => r.getPath())])];
+  return [...new Set([...printedTo(holder), ...unread.map((r) => r.getPath())])];
 }
 
 /**
@@ -1478,8 +1495,8 @@ function alertOrder(holder: Stuff, unread: readonly Release[]): string[] {
 async function listedInbox(holder: Stuff, freshly = false): Promise<{ n: number; at: Filed }[]> {
   const [{ alerts }, entries] = await Promise.all([owedReleases(holder), inboxEntries(holder)]);
   if (freshly) {
-    const before = alertsPrinted.get(holder)?.length ?? 0;
-    alertsPrinted.set(holder, alerts.map((r) => r.getPath()));
+    const before = printedTo(holder).length;
+    notePrinted(holder, alerts.map((r) => r.getPath()));
     // The card, if it is open, shows the same numbers.
     if (before > alerts.length) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
   }
@@ -1582,7 +1599,7 @@ async function accountHome(account: string): Promise<{ identity: string; home: s
 /** File one entry in a list, in its home's turn. */
 async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">): Promise<Notice> {
   const { home } = to;
-  return inboxWrites.run(home, async () => {
+  return inHome(home, async () => {
     if (record.thread !== undefined) {
       // ⭐ One unread entry per followed thread (forums D8 (3)), at its own
       // key and read by it, never by listing: stamped while unread, opened
@@ -1683,7 +1700,7 @@ function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sens
       MixinApi.isSensor(b) &&
       MixinApi.isHasInteractive(b) &&
       b.isAttended() &&
-      !arriving.has(b.getIdentityPath() ?? "") &&
+      !isArriving(b) &&
       levelFor(b, kind) !== "quiet",
   );
 }
@@ -1743,8 +1760,8 @@ async function retractLineImpl(line: string, body: string): Promise<void> {
   const words = Mml.stripTags(body);
   await orElse("the copies of a line taken out were not replaced", line, async () => {
     const homes = new Set<string>();
-    for (const { path } of filedOf(await DocumentApi.findKept(NOTICE_KIND, "line", { eq: line }))) {
-      await inboxWrites.run(homeOfEntry(path), async () => {
+    for (const { path } of filedOf(await keyed(NOTICE_KIND, "line", line))) {
+      await inHome(homeOfEntry(path), async () => {
         // Read again inside the turn: it may have been read or dropped since.
         const doc = await DocumentApi.readKept(NOTICE_KIND, path);
         const notice = doc === null ? null : noticeOf(doc.getData());
@@ -1857,7 +1874,7 @@ async function markRead(targets: readonly Filed[]): Promise<void> {
   for (const at of targets) {
     if (!at.notice.isUnread()) continue;
     // Read again inside the turn: a thread's entry may have been stamped since.
-    await inboxWrites.run(homeOfEntry(at.path), async () => {
+    await inHome(homeOfEntry(at.path), async () => {
       const doc = await DocumentApi.readKept(NOTICE_KIND, at.path);
       const now = doc === null ? null : noticeOf(doc.getData());
       if (now !== null && now.isUnread()) await refile({ path: at.path, notice: now }, { readAt });
@@ -1960,7 +1977,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   const app = body === null ? null : (hostedApps(body).get(spec.app) ?? null);
   if (body !== null && app === null) return;
   const line = body !== null && MixinApi.isHasLine(body) ? body : null;
-  const canShow = line !== null && !arriving.has(identity) && line.canBeShown();
+  const canShow = line !== null && !isArriving(line) && line.canBeShown();
   const level = app?.getNotifyLevel() ?? "quiet";
   const at = Date.now();
   const shown = spec.shown ?? (canShow && level !== "quiet");
@@ -1982,7 +1999,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   if (line === null || app === null || loaded === null) return;
   if (shown && spec.shown !== true) await showNow(line, app, filed, level);
   // Somebody away is told the count as they sign in, not by the phone.
-  if (!canShow && !arriving.has(identity) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
+  if (!canShow && !isArriving(line) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
   await pokeInboxes([loaded]);
 }
 
@@ -2049,8 +2066,8 @@ async function readPhoneImpl(identity: string, which: string, app: string | null
 async function clearAppImpl(identity: string, app: string): Promise<void> {
   const home = ParcelApi.homePathFor(identity);
   if (home === null) return;
-  await inboxWrites.run(home, async () => {
-    for (const f of filedOf(await DocumentApi.listKept(NOTICE_KIND, folderOf(home, "phone")))) {
+  await inHome(home, async () => {
+    for (const f of await keptToBounds(home, "phone")) {
       if (f.notice.getApp() === app) await DocumentApi.deleteKept(NOTICE_KIND, f.path);
     }
   });
@@ -2070,10 +2087,15 @@ type Reached =
 
 const LEVEL_WORDS: readonly NewsLevel[] = ["toast", "line", "quiet"];
 
+/** The kinds of news packs ship, as stored: the one at `at` (one read), or all of them. */
+function newsRows(at?: string): Promise<StoredDocument[]> {
+  return DocumentApi.shippedOfKind(NEWS_KIND, at);
+}
+
 /** Every kind of news the packs ship, in its order; a row that does not read is left out, and said. */
 async function newsKinds(): Promise<NewsKind[]> {
   const out: NewsKind[] = [];
-  for (const row of await DocumentApi.shippedOfKind(NEWS_KIND)) {
+  for (const row of await newsRows()) {
     try {
       out.push(new NewsKind(row.getPath(), row.getData()));
     } catch (err) {
@@ -2234,8 +2256,6 @@ const NEWS_IN_FULL = 8;
 const HEADLINES_TOLD = 3;
 /** The phone's line names at most this many apps. */
 const APPS_NAMED = 3;
-/** The connections that have been told: one that crosses into a circle, or out of a death, has arrived already. */
-const toldConnections = new WeakSet<Interactive>();
 
 /** A row's line, or `null` with a diagnostic when no row words it. */
 async function wordedLine(reason: string, facts: Readonly<Record<string, unknown>>): Promise<{ line: Mml; topic: string } | null> {
@@ -2365,7 +2385,7 @@ async function headlineLines(headlines: readonly Release[]): Promise<Mml[]> {
 async function waitingOn(person: Stuff | null, account: string | null): Promise<Waiting[]> {
   const who = person?.getIdentityPath() ?? `account ${account ?? "?"}`;
   const asked = [
-    ...(person === null ? [] : await orElse("what waits to be decided was not read", who, () => EmploymentApi.waitingOn(person), [])),
+    ...(person === null ? [] : await orElse("what waits to be decided was not read", who, () => EmploymentApi.waitingOn(who), [])),
     ...(await orElse("what the court waits for was not read", who, () => CourtApi.waitingOn(account === null ? null : `account:${account}`, person), [])),
   ];
   const out: Waiting[] = [];
@@ -2396,13 +2416,13 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
     throw new TypeError("SocialLogic.arrival: a person arrives by a connection of their own");
   }
   const identity = keptIdentity(person);
-  const arrives = !toldConnections.has(interactive);
+  const arrives = interactive.getArrival() !== "told";
   // ⭐ An access token's connection is an agent's: nothing is told to it, so nothing it passed over counts as read.
   const agent = interactive.getGrant() !== null;
   const who = identity ?? person.stuffId;
 
   let waiting: Waiting[] = [];
-  if (identity !== null) arriving.add(identity);
+  if (arrives) interactive.setArrival("gathering");
   try {
     if (arrives) await orElse("what is in force was not said", who, () => tellInForce(person, interactive), undefined);
     // An estate that passed is given back when the person comes themself, and ⭐ said
@@ -2423,11 +2443,11 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
     }
   } finally {
     // From here on what is filed is told as it is filed: the lists are read after it.
-    if (identity !== null) arriving.delete(identity);
+    if (arrives) interactive.setArrival("ahead");
   }
   if (hasLeft(interactive, person)) return since;
   if (!arrives) return since;
-  toldConnections.add(interactive);
+  interactive.setArrival("told");
   if (identity === null || agent) return since;
 
   const at = Date.now();
@@ -2446,7 +2466,7 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
     });
     if (screen === null) return since;
     tellConnection(interactive, person, screen.topic, screen.line);
-    alertsPrinted.set(person, numbers);
+    notePrinted(person, numbers);
   }
   // Shown once to the account, whichever character came: one write, and only when there was one.
   const account = accountOf(person);
@@ -2494,65 +2514,17 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
 @Unshadowable
 export class SocialLogic extends ApiLogic {
   /**
-   * The login subscription — retained so a re-install is a no-op.
-   * Transient instance state on the singleton (not persisted); a fresh
-   * singleton (post-HMR / post-`clearAll`) re-installs cleanly.
-   */
-  private loginSub: Subscription<unknown> | null = null;
-
-  /** The logout subscription — retained so re-install is a no-op. */
-  private logoutSub: Subscription<unknown> | null = null;
-
-  /** The reconnect subscription — retained so re-install is a no-op. */
-  private reconnectSub: Subscription<unknown> | null = null;
-
-  /** The linkdead-drop subscription — retained so re-install is a no-op. */
-  private disconnectSub: Subscription<unknown> | null = null;
-
-  /**
-   * Ephemeral per-`(actor, viewer, event)` rate-limiter (`key → last-emit
-   * ms`). Transient instance state; a fresh singleton starts empty
-   * (the `RenownLogic.receptionSeen` precedent). Nothing persisted.
-   */
-  private presenceSeen = new Map<string, number>();
-
-  /**
-   * Install the presence relay (idempotent). Subscribes to
-   * `PlayerLoggedIn` / `PlayerLoggedOut` and fans each out to the online
-   * viewers whose first-matching rule for the acting player is non-silent.
-   * Armed by `PresenceRelay.warm` (the manifest onCreate).
+   * A presence transition, told to the online viewers whose first-matching
+   * rule for the acting player is non-silent. `PresenceRelay`'s alone — it
+   * holds the subscriptions and `limiter`.
    *
-   * Unlike the renown reaction/reception taps, this does NOT
-   * `restrictSubscribe`: login/logout is *public presence* (already an
-   * open `emittableBy()` engine event), not a per-actor command/utterance
-   * cadence side-channel — locking subscribe would wrongly bar other
-   * legitimate future presence consumers.
+   * Unlike the renown reaction/reception taps, the subscriptions behind it are
+   * NOT `restrictSubscribe`d: login/logout is *public presence*, not a
+   * per-actor command/utterance cadence side-channel.
    */
-  @CallSecurity(SocialBootCallers)
-  public installPresenceTap(): void {
-    if (this.loginSub) return;
-    const limiter = this.presenceSeen;
-    const relay = (event: PresenceEvent) => (p: { playerId: string }) => {
-      void relayPresenceImpl(p.playerId, event, limiter).catch((err) =>
-        console.error(`SocialLogic: presence ${event} relay failed`, err),
-      );
-    };
-    this.loginSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerLoggedIn,
-      relay("loggedIn"),
-    );
-    this.reconnectSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerReconnected,
-      relay("reconnected"),
-    );
-    this.logoutSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerLoggedOut,
-      relay("loggedOut"),
-    );
-    this.disconnectSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerDisconnected,
-      relay("disconnected"),
-    );
+  @CallSecurity(SecurityPolicies.FromTemplate("/platform/idea/PresenceRelay"))
+  public relayPresence(playerId: string, event: PresenceEvent, limiter: Map<string, number>): Promise<void> {
+    return relayPresenceImpl(playerId, event, limiter);
   }
 
   /** See {@link SocialApi.styleMessageFor}. */
@@ -2589,12 +2561,6 @@ export class SocialLogic extends ApiLogic {
     patch: Partial<NotifyRule>,
   ): SetResult {
     return setRuleImpl(viewer, ref, patch);
-  }
-
-  /** See {@link SocialApi.removeRule}. */
-  @CallSecurity(SocialViewerCallers)
-  public removeRule(viewer: Stuff, ref: GroupRef): boolean {
-    return removeRuleImpl(viewer, ref);
   }
 
   /** See {@link SocialApi.composeOccupants}. */

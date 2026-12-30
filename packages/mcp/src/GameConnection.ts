@@ -189,10 +189,10 @@ export class GameConnection {
    * ⭐ Open a socket at `url` with `headers` (an access token's
    * `Authorization: Bearer …`) and wait for its body's welcome.
    *
-   * ⚠ A command sent before the body's `session.link` frame finds no
-   * connection to run on and is dropped (the MCP build) — so this
-   * resolves only once that frame has come, then lets the arrival's own
-   * lines (the welcome, the room) settle and drops them. A refusal at the
+   * A command sent before the body's `session.link` frame waits for the
+   * body and then runs. This still resolves only once that frame has come,
+   * so that the arrival's own lines (the welcome, the room) can settle and
+   * be dropped before the first command's answer. A refusal at the
    * door rejects with {@link ConnectRefused}. If the socket closes, every
    * command in flight is rejected rather than left waiting.
    */
@@ -397,7 +397,9 @@ export class GameConnection {
           `target unambiguous — an MQL seed like 'me:i:<keyword>' ` +
           `binds to what you are carrying and nothing else.`
       : `wire: no dispatch-response for '${text}' within ` +
-          `${timeoutMs}ms (session '${this.handle}')`;
+          `${timeoutMs}ms (session '${this.handle}')` +
+          // A line that is shut answers nothing, whatever the world does.
+          (this.isOpen() ? '' : ' — its connection is CLOSED');
   }
 
   /**

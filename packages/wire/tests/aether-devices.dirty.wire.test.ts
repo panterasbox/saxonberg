@@ -189,8 +189,8 @@ suite('aether devices', () => {
    * frame, so wait for the logout to land before jumping.
    */
   async function awayFor(jump: () => Promise<unknown>): Promise<void> {
-    A.close();
-    B.close();
+    await A.signOut();
+    await B.signOut();
     await new Promise((done) => setTimeout(done, 2_500));
     await jump();
     B = await Session.open(handleB);
@@ -201,7 +201,7 @@ suite('aether devices', () => {
   }
 
   async function reopenA(opts: { where?: string } = {}): Promise<void> {
-    A.close();
+    await A.signOut();
     A = await Session.open(handleA, opts.where ? { startLocation: opts.where } : {});
     await A.drainProse();
     // ⭐ Since the sleep build an offline body sleeps through its absence,
@@ -422,7 +422,7 @@ suite('aether devices', () => {
   it('13 · charging while logged out', async () => {
     await stage(`#${await phoneId(A)}`, 'setChargeFraction', 0.1);
     expect(await say(A, 'put phone on charger')).toMatch(/charger/i);
-    A.close();
+    await A.signOut();
     // While A is away the dorm room resets and re-seats its charger: the
     // charge across the gap must survive that (found by this step).
     await advanceWorldClock('2 hours');
@@ -452,7 +452,7 @@ suite('aether devices', () => {
   it('15 · theft is a brick: B cannot use it, cannot pass it on, cannot sell it', async () => {
     // In the hall lobby — one shared room (each lounge is a copy of its own).
     await reopenA({ where: HALL_LOBBY });
-    B.close();
+    await B.signOut();
     B = await Session.open(handleB, { startLocation: HALL_LOBBY });
     // B carries a phone of their own: A's is named by its id throughout.
     const id = await phoneId(A);
@@ -467,7 +467,7 @@ suite('aether devices', () => {
 
   it('15a · buy one: an Aevex and a charger; the new phone is A\'s and tunes A', async () => {
     await reopenA({ where: STORE });
-    B.close();
+    await B.signOut();
     B = await Session.open(handleB, { startLocation: STORE });
     const bought = await say(A, 'buy "aevex meridian phone"');
     console.log('BUY:', bought, '| WALLET:', await say(A, 'wallet'));
@@ -500,7 +500,7 @@ suite('aether devices', () => {
     expect(await say(A, 'apps install goodkin')).toMatch(/You install Goodkin — free\./);
     expect(await say(A, 'bank statement')).not.toMatch(/There's no bank here/);
     // B needs an account to be paid into (the drive never opened one).
-    B.close();
+    await B.signOut();
     await funded(handleB, nameB, 10);
     B = await Session.open(handleB, {});
     await B.drainProse();
@@ -526,7 +526,7 @@ suite('aether devices', () => {
     // puts her on the Wharfside embankment, not at her window, so the card
     // is handed (`hand`) rather than procured.
     await hand({ handle: nameB } as unknown as Session, TRAVEL_CARD);
-    B.close();
+    await B.signOut();
     B = await Session.open(handleB, { startLocation: GATE_A });
     expect(await say(B, 'teleport hinkley', 3_000)).toMatch(/regist|clear/i);
   }, 600_000);

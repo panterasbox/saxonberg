@@ -158,7 +158,7 @@ means go; otherwise the **typed line** is kept in `heldOutbound` (capped at
 on*, *charge it*, *that phone runs only for its owner*, *`apps install
 messages`*.
 
-Arriving: `Avatar.filterMessage` asks `missesFrame` **before** the sense
+Arriving: `CommsMixin.filterMessage` asks `missesFrame` **before** the sense
 gate, and a frame over the aether (`verbal-esp`, `emotive-esp`) that cannot
 be taken now is dropped. A message is not lost by it: `tell` keeps each one on
 the recipient's phone list as it is sent (§ The phone's list), and `broadcast`

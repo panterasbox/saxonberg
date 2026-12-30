@@ -37,6 +37,7 @@ import type { PresenceStatus, ReachSetting, ReachSettings, RosterRow } from "@sa
 import {
   SocialLogic,
   type NoticeSpec,
+  type PresenceEvent,
   type ForwardedLine,
   type SignInSpec,
   type MessageSpec,
@@ -52,7 +53,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer };
 export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
@@ -267,9 +268,9 @@ export class SocialApi {
   // --- Inspection reads (the `who` / `score` surface) ---
 
   /**
-   * Every currently-connected player avatar — the cheap filter over the
-   * online set (linkdead / destroyed excluded). The roster source for
-   * `who` and the live card.
+   * Every currently-connected player avatar (linkdead / destroyed excluded).
+   * The roster source for `who` and the live card — a tracked answer
+   * ({@link PlayerApi.connectedAvatars}).
    */
   public static online(): Avatar[] {
     return presenceLogic().online();

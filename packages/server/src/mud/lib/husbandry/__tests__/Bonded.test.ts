@@ -208,11 +208,13 @@ describe('home moves by being fed there, over DAYS', () => {
 describe('⭐ eviction follows keeping, never a name (persistence-model D8)', () => {
   it('a stray is evictable; once it has followed somebody it is kept, and is not', () => {
     const a = animal();
+    const idle = { idleMs: 3_600_000, reason: 'idle' as const };
     expect(a.isKept()).toBe(false);
-    expect(a.canEvict()).toBe(true);
+    // ⭐ (#156) The residency contract's shape — the sweep reads `.ok`.
+    expect(a.canEvict(idle)).toEqual({ ok: true });
     a.rememberFollowed(person('/platform/agent/Avatar/me'));
     expect(a.isKept()).toBe(true);
-    expect(a.canEvict()).toBe(false);
+    expect(a.canEvict(idle)).toEqual({ ok: false, reason: 'a kept animal keeps itself' });
   });
 
   it('⭐ kept, it mints its key under the cast line it was staged for — the line its pin stands in for (organism-sleep finalize)', () => {

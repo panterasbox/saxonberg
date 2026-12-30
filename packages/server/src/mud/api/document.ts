@@ -48,6 +48,7 @@ import type { ApiNeed } from './security';
 import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
 import type { Display } from '../lib/display/Display';
+import type { SerialQueue } from '../lib/SerialQueue';
 import { ExecutionContextApi } from './execution-context';
 import { PlayerApi } from './player';
 import { MixinApi } from './mixin';
@@ -59,6 +60,9 @@ const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLo
  * The path match's one caller: the CMS search (cms D2, W2b). The gate is
  * on the static — every logic method's caller is its own Api face.
  */
+/** The shell's `cd`, which asks whether one path is a folder. */
+const CD_CALLERS = SecurityPolicies.FromModule('/platform/idea/cmd/shell/CdController');
+
 const CMS_SEARCH_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/CmsLogic#CmsLogic');
 
 /** Where the kind catalogue stands. */
@@ -341,13 +345,33 @@ export class DocumentApi {
   }
 
   /**
+   * The documents directly in `folder` that whoever is acting may read —
+   * {@link list} of one level, with nothing beneath it loaded. Refused when
+   * `folder` itself is.
+   */
+  @CallSecurity(CMS_SEARCH_CALLERS)
+  static documentsIn(folder: string): Promise<StoredDocument[]> {
+    return logic().documentsIn(folder);
+  }
+
+  /**
    * ⭐ The immediate child folders under `prefix` that hold a document, as
    * full paths (privacy-holes N5) — folder names are never private, so a
    * listing names every folder while its contents follow its readers.
-   * Refused only when `prefix` itself is. A skip-scan over the path index.
+   * Refused only when `prefix` itself is. A skip-scan over the path index;
+   * `limit` stops it at the first few (`1` asks whether there is any).
    */
-  static foldersUnder(prefix: string): Promise<string[]> {
-    return logic().foldersUnder(prefix);
+  static foldersUnder(prefix: string, opts?: { limit?: number }): Promise<string[]> {
+    return logic().foldersUnder(prefix, opts);
+  }
+
+  /**
+   * ⭐ Is `path` a folder — would {@link foldersUnder} of the folder above
+   * name it? One indexed read. Refused only when the folder above is.
+   */
+  @CallSecurity(CD_CALLERS)
+  static isFolder(path: string): Promise<boolean> {
+    return logic().isFolder(path);
   }
 
   /**
@@ -539,6 +563,21 @@ export class DocumentApi {
   @CallSecurity(KEPT_CALLERS)
   static deleteKept(kind: string, path: string): Promise<boolean> {
     return logic().deleteKept(kind, path);
+  }
+
+  /**
+   * ⭐ **The turns `kind`'s keeper takes at a path it keeps several records
+   * under** — `keptTurns('draft').run('/home/ada', …)`: one change at a time under that
+   * path, where one change is more than one record (a draft filed and the
+   * folder pruned; a gig's row re-read and its paper re-filed). The store
+   * holds the line, so a reloaded keeper never starts a second one. It is
+   * outside the line a filing takes, so a keeper may file at the very path
+   * whose turn it holds. ⚠ The kind is not in the key: two keepers who meet at
+   * one path wait on each other. A turn never takes itself again.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static keptTurns(kind: string): SerialQueue {
+    return logic().keptTurns(kind);
   }
 
   /** ⚠ **Every kept record of `kind` under `parentPath`**, as its keeper reads them (see {@link readKept}). */

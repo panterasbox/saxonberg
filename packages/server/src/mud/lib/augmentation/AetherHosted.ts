@@ -32,6 +32,7 @@ import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import type { AetherHost } from "./AetherHost";
 import { MixinApi } from "../../api/mixin";
+import type { NewsLevel } from "../social/NewsKind";
 
 /** Public shape provided by AetherHostedMixin. */
 export interface AetherHosted {
@@ -50,6 +51,10 @@ export interface AetherHosted {
   isAetherHosted(): boolean;
   /** The name a player reads (`Messages`); the row's key when none is authored. */
   getAppName(): string;
+  /** The one command that opens it, or `null`: whoever taps it is offered what it gives to type. */
+  getOpens(): string | null;
+  /** How what it says reaches its person (`notify level`). */
+  getNotifyLevel(): NewsLevel;
   /**
    * ⭐ Where this app is, in `viewer`'s words (the `which` build, the
    * Exchange build): *on your line, through your Hollis Pal*, *on your line,
@@ -129,6 +134,16 @@ export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
       if (this.appName) return this.appName;
       const path = (this as unknown as Stuff).getTemplatePath() ?? "";
       return path.slice(path.lastIndexOf("/") + 1);
+    }
+
+    /** Default: nothing opens it. */
+    getOpens(): string | null {
+      return null;
+    }
+
+    /** Default: a line. */
+    getNotifyLevel(): NewsLevel {
+      return "line";
     }
 
     whereFor(viewer: Stuff): string {

@@ -235,7 +235,7 @@ describe('⭐ a wage the house cannot pay — whoever runs it is told (Commerce 
 
   it('one who is there hears the line it ships with, and no message', async () => {
     const bea = makeStuffAtPath(() => new Person(), BEA);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
+    vi.spyOn(PlayerApi, 'connectedAvatarAt').mockReturnValue(bea as never);
     await unpaid({ kind: 'entity', path: BEA });
     expect(said).toEqual([expect.stringContaining('Payroll refused')]);
     expect(sent).toEqual([]);

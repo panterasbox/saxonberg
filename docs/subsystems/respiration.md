@@ -262,7 +262,7 @@ crediting the swimming Discipline. The recovery tick treads too.
 
 `holdUp()` / `releaseHold()` / `isHeldUp()` — a **breathing state**, set
 by `WaterPlace.holdAtSurface` when a player drops connection in the water
-or the flood reaches a linkdead body, cleared by `Avatar.enter()`. Held,
+or the flood reaches a linkdead body, cleared by `PlayerMixin.enter()`. Held,
 the body is face-up and exchanging at no cost. It is respiration's
 because respiration is what reads it (an Avatar field would be a
 shape-read across mixins). Leaving the surface clears it, along with

@@ -337,6 +337,8 @@ type MmlPayload =
       stuff: Stuff;
       /** Which form of the identity the sentence needs. Default `concise`. */
       form?: PresentationForm;
+      /** The name to show, when the sentence has already asked whose it is ({@link RefOpts.label}). */
+      label?: string;
       /** Extra wire attributes (today: `color`, from the attention rule). */
       attrs?: Readonly<Record<string, string>>;
     };
@@ -364,6 +366,12 @@ const ACTOR_TAG = 'actor';
 export interface RefOpts {
   /** Which form of the identity this sentence needs. Default `concise`. */
   form?: PresentationForm;
+  /**
+   * The name to show in place of the look's, for a line written to ONE reader
+   * that is no look at anybody — the presence notice, whose reader may know
+   * somebody they cannot see. The tag and its id stay the reference's own.
+   */
+  label?: string;
   /** A palette key the client tints the identity tag with. */
   color?: string;
 }
@@ -437,6 +445,7 @@ export class Mml {
       tag,
       stuff,
       ...(opts?.form ? { form: opts.form } : {}),
+      ...(opts?.label !== undefined ? { label: opts.label } : {}),
       ...(opts?.color ? { attrs: { color: opts.color } } : {}),
     });
   }
@@ -1283,7 +1292,7 @@ export class Mml {
       // ⚠ A thing destroyed between the emit and the render (a lost-wax
       // mould the pour consumed) names nothing: it reads as "something",
       // never a crash (the ceramics drive: `pour crucible into wax`).
-      const named = stuff.isDestroyed() ? undefined : stuff.describeFor(viewer, form);
+      const named = this.payload.label ?? (stuff.isDestroyed() ? undefined : stuff.describeFor(viewer, form));
       const label = typeof named === 'string' && named.length > 0 ? named : 'something';
       // The object turns its label into a composable `Mml` *fragment*
       // (`getPresentationMml`, Stuff): `null` = the plain default, which

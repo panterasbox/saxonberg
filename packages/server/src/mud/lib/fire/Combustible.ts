@@ -224,13 +224,12 @@ export function CombustibleMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * The extra temperature (K) the held water raises the ignition
-     * threshold by. ⭐ **Forwards to the one implementation**, in
-     * `FireLogic`, because `stoke` asks the same question of an object
-     * that may not be a Combustible at all — a turf, a basket of coal —
-     * and two copies of a formula is a seam that is wrong.
+     * threshold by. ⭐ The matter's own answer (`Tangible`), the one `stoke`
+     * asks of a turf or a basket of coal that is no Combustible at all.
      */
     private wetPenaltyK(): number {
-      return fireLogic().wetPenaltyK(this as unknown as Stuff);
+      const self = this as unknown as Stuff;
+      return MixinApi.isTangible(self) ? self.getWetIgnitionPenaltyK() : 0;
     }
 
     public getFlameTemperatureK(): number {

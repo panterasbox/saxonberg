@@ -132,8 +132,9 @@ suite('the shipped world answers', () => {
     expectOk(await founder.cmd(`cat ${landing}`));
     const chat = await founder.prose('chat list');
     // Help is the one standing channel (Global and Chat retired, moderation
-    // go-live), listed by its subject's path (floor W2, D19).
-    expect(chat).toMatch(/\/platform\/help\b/);
+    // go-live), listed by its subject's path (floor W2, D19): the Post's, since
+    // standing W4 moved it there.
+    expect(chat).toMatch(/\/world\/saxonberg\/post\/channels\/help\b/);
     expect(chat).not.toMatch(/\bglobal\b/i);
   });
 

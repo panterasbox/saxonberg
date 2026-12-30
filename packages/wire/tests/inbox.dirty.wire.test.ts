@@ -172,10 +172,9 @@ async function signIn(handle: string, at = PLAZA, who: { characters?: number; ch
   return { s: door.session, screens: frames.filter((f) => f.includes(SCREEN)), told: frames.join('\n') };
 }
 
-/** Out of the world: a deliberate leave, never a dropped line. */
+/** Out of the world: a deliberate leave, never a dropped line, waited for (#190). */
 async function signOut(s: Session): Promise<void> {
-  s.close();
-  await new Promise((r) => setTimeout(r, 2_500));
+  await s.signOut();
 }
 
 /** The founder, signed in once. */
@@ -442,7 +441,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     await shortFloor();
     // Both are paid through an account; opening one takes them to the bank and back.
     for (const s of [a, b]) {
-      s.close();
+      await signOut(s);
       await fundedAccount(s.handle, 100, 'inbox drive: the run');
     }
     a = await Session.open(a.handle, { startLocation: PLAZA, accountAgeS: DAY_S });
@@ -475,8 +474,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
 
     await signOut(a);
     a = (await signIn(a.handle, MARKET)).s;
-    b.close();
-    await new Promise((r) => setTimeout(r, 2_500));
+    await signOut(b);
     b = await Session.open(b.handle, { startLocation: MARKET, ...B_SEAT });
     const app = await applyToChandlery(a, 'Shop hands', ['hand, porter', 'I know my way round rope.', '', 'yes']);
     await clearLists(a);
@@ -711,7 +709,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     // The newsroom is the Prime Minister's to staff, and has never had a cent.
     const NEWSROOM = '/world/testbed/idea/newsroom';
     // Step 3 funds an account, which stands the founder in the bank.
-    founder?.close();
+    if (founder) await signOut(founder);
     founder = undefined;
     const pm = await theFounder();
     const hand = await Session.open(uniqueHandle('inbox-crier'), { startLocation: PLAZA, accountAgeS: DAY_S });
@@ -733,7 +731,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
 
   it('6c · [staged] a long absence loses a seat, and the message is waiting', async () => {
     // Step 3 funds an account, which stands the founder in the bank.
-    founder?.close();
+    if (founder) await signOut(founder);
     founder = undefined;
     const f = await theFounder();
     const gone = await Session.open(uniqueHandle('inbox-gone'), { startLocation: PLAZA, accountAgeS: DAY_S });
@@ -805,8 +803,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
   it('11 · A holds applications for a house: told at two sign-ins, decides them, not told at the next', async () => {
     // Somebody else applies; B, who holds the chandlery, is the one it waits on.
     const c = await Session.open(uniqueHandle('inbox-c'), { startLocation: MARKET, accountAgeS: DAY_S });
-    b.close();
-    await new Promise((r) => setTimeout(r, 2_500));
+    await signOut(b);
     // The hand's job is A's since step 3: this one is for the runner's.
     const app = await applyToChandlery(c, 'Market Street hands', ['runner', 'Tuesdays']);
     const waits = '1 application is waiting for you. (`house applications`)';
@@ -851,8 +848,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
 
     const waits = `Case ${n!} is contested and awaits the court: \`court case ${n!}\`.`;
     const enter = async (): Promise<string> => {
-      founder!.close();
-      await new Promise((r) => setTimeout(r, 2_500));
+      await signOut(founder!);
       founder = undefined;
       const s = await theFounder();
       await s.listen(1_500, { sinceDrain: true }).catch(() => '');
@@ -1006,7 +1002,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     const pm = await theSpokesman();
     const two = uniqueHandle('inbox-two');
     const first = { characters: 2, character: 0 };
-    (await signIn(two, PLAZA, first)).s.close();
+    await signOut((await signIn(two, PLAZA, first)).s);
     const up = await release(pm, '"Week 1: the inbox" --body "What is **new**." --kind changelog --at-sign-in');
     expect(up.text, up.text).toMatch(/Published release '[^']+'\.\s+Everyone sees the headline once when they next sign in\./);
     // Whoever is playing hears it as it goes out.
@@ -1035,7 +1031,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     const pm = await theSpokesman();
     const two = uniqueHandle('inbox-alert');
     const play = (character: number): ReturnType<typeof signIn> => signIn(two, PLAZA, { characters: 2, character });
-    (await play(0)).s.close();
+    await signOut((await play(0)).s);
     b.clearCaptures();
     const up = await release(pm, '"Change your Twitch password if you reused it here." --body "It was used **elsewhere**." --kind security');
     expect(up.text, up.text).toContain("A security alert: it stays on each player's sign-in screen until they read it.");
@@ -1362,8 +1358,7 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     const heard: string[] = [];
     overlay!.on('message', (data) => heard.push(String(data)));
     // The two stand together to keep each other, wherever the steps before left B.
-    b.close();
-    await new Promise((r) => setTimeout(r, 2_500));
+    await signOut(b);
     b = await Session.open(b.handle, { startLocation: PLAZA, ...B_SEAT });
     for (const s of [host!, b]) expectOk(await s.cmd('introduce'));
     expectOk(await host!.cmd(`contacts add ${b.handle} friends`));

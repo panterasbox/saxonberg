@@ -31,7 +31,7 @@ function makeAvatar(playerId: string): Avatar {
 function fakeInteractive(): unknown {
   return {
     stuffId: 'ix-stuffId',
-    getUser: vi.fn(),
+    getUser: vi.fn(() => ({})),
     getUserId: () => 'user-1',
     getSocketId: () => 'sock-1',
     getSessionId: () => 'sess-1',
@@ -104,7 +104,9 @@ describe('Avatar.enter — releaseWindow', () => {
     // The sign-in screen has a test of its own (`SocialLogic.arrival`).
     vi.spyOn(avatar, 'tellArrival').mockResolvedValue(null);
 
-    await avatar.enter(fakeInteractive() as unknown as Interactive);
+    const ix = fakeInteractive() as unknown as Interactive;
+    avatar.addInteractive(ix);
+    await avatar.enter(ix);
 
     expect(captured).not.toBeNull();
     expect(Array.isArray(captured!.releaseWindow)).toBe(true);
@@ -133,7 +135,9 @@ describe('Avatar.enter — releaseWindow', () => {
     // The sign-in screen has a test of its own (`SocialLogic.arrival`).
     vi.spyOn(avatar, 'tellArrival').mockResolvedValue(null);
 
-    await avatar.enter(fakeInteractive() as unknown as Interactive);
+    const ix = fakeInteractive() as unknown as Interactive;
+    avatar.addInteractive(ix);
+    await avatar.enter(ix);
 
     expect(captured).not.toBeNull();
     expect(captured!.releaseWindow).toEqual([]);

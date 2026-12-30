@@ -18,6 +18,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import InboxRegistry from '../../registry/InboxRegistry';
 import { SocialLogic } from '../SocialLogic';
 import App from '../../App';
 import NotifyListController from '../../cmd/social/people/notify/NotifyListController';
@@ -313,6 +314,11 @@ describe('⭐ delivery obeys the level (D13)', () => {
 
   it('a kind they made quiet prints nothing and is in the inbox; a line does not pop up', async () => {
     const logic = ProxyApi.unwrap(makeStuff(() => new SocialLogic()) as unknown as Stuff) as unknown as SocialLogic;
+    // Its memory, unwrapped with it: these ask what it does, not who may call it.
+    const memory = ProxyApi.unwrap(makeStuff(() => new InboxRegistry()) as unknown as Stuff);
+    const single = StuffApi.singletonSync.bind(StuffApi);
+    vi.spyOn(StuffApi, 'singletonSync').mockImplementation(((path: string, mint: () => Stuff) =>
+      path === '/platform/idea/registry/InboxRegistry' ? memory : single(path, mint)) as never);
     const told = (): Promise<void> =>
       logic.notice(AVA, { kind: '/platform/news/replies', reason: 'notify-replied', facts: { who: 'Bo', where: '#floor' } }, ForumsLogic);
     await level('replies', 'quiet');

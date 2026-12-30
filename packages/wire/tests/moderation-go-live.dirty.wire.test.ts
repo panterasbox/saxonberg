@@ -609,7 +609,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(act.text, act.text).toMatch(/the High Constable held someone to emotes in the realm uncited for 1 hour/);
     live.push(entryOf(act.text));
 
-    const wave = await say(iffy, ';wave');
+    const wave = await say(iffy, ';wave'); // a catalog emote wears its sigil (species)
     expectOk(wave.r);
     expect(wave.text, wave.text).toMatch(/You wave/);
     const happily = await say(iffy, ';dance happily');
@@ -634,7 +634,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expect(heard, heard).not.toContain(leak);
     }
 
-    const beaDance = await say(bea, 'dance like nobody is watching');
+    const beaDance = await say(bea, ';dance like nobody is watching');
     expectOk(beaDance.r);
     expect(beaDance.text, beaDance.text).toMatch(/You dance like nobody is watching/);
     note('12 green: wave + dance happily passed; outside manner, say, dm, emote, forum post refused; Bea free');
@@ -677,7 +677,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     }
 
     // After a reconnect: the record's backfill already carries the replacement.
-    cal.close();
+    await cal.signOut();
     cal = await Session.open(calName, { startLocation: PLAZA });
     const back = cal.connectionBackfill().filter((f) => f.commandId === commandId);
     expect(back.length, JSON.stringify(cal.connectionBackfill().slice(-5))).toBeGreaterThan(0);
@@ -795,7 +795,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     ).rejects.toThrow(/test-login refused: moderation-signup-refused/);
 
     // Cal — an account that already exists — signs in from the same address.
-    cal.close();
+    await cal.signOut();
     cal = await Session.open(calName, { startLocation: PLAZA, forwardedFor: IFFY_ADDR });
     expect(cal.isOpen()).toBe(true);
 
@@ -1006,7 +1006,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 21 [instant · staged] — the founder, a staged Twitch mod of the channel, mutes the linked chatter: *also on Twitch* is asked and the timeout recorded; Dee, not a Twitch mod, is not asked', async () => {
     expect(host, 'step 20 staged the host').toBeDefined();
     // The founder signs in again with a linked Twitch account, staged as one of the host's mods.
-    founder.close();
+    await founder.signOut();
     founder = await Session.open('founder', { accountAgeS: JUROR_AGE_S, startLocation: PLAZA, linked: { twitch: 'founder_mod' } });
     await twitch('mods', { twitchUserId: 'e2e:founder', channels: [hostLogin] });
     // ⚠ The seat's mod status is remembered `moderation.twitch.modCacheS`

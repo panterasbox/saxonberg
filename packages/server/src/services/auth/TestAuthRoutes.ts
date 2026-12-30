@@ -431,6 +431,25 @@ export class TestAuthRoutes {
       );
     });
 
+    // ⭐ The trackers, recounted (sweep-2 PG4) — a read; nothing is mended.
+    app.post('/auth/test-recount', async (req: Request, res: Response) => {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const names = (req.body as { trackers?: unknown } | undefined)?.trackers;
+      if (!Array.isArray(names) || !names.every((n): n is string => typeof n === 'string')) {
+        res.status(400).json({ error: 'trackers must be a list of names' });
+        return;
+      }
+      try {
+        res.json(await TestHooks.recount(names));
+      } catch (err) {
+        console.error('TestAuthRoutes: test-recount failed:', err);
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
     // ⭐ The clock. Same mount gate, same token check, and
     // `TestHooks.advanceClock` refuses independently on `AUTH_MODE`
     // while `WorldClockApi.advance` refuses independently on
@@ -890,6 +909,26 @@ export class TestAuthRoutes {
         .then((result) => res.json(result))
         .catch((err: unknown) => {
           console.error('TestAuthRoutes: test-arrive failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
+    // ⭐ Whether a body has left the world — what a drive's sign-out waits on
+    // (#190), instead of a guess at how long a save takes.
+    app.post('/auth/test-left', (req: Request, res: Response) => {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const identity = (req.body as { identity?: unknown } | undefined)?.identity;
+      if (typeof identity !== 'string' || !identity.startsWith('/')) {
+        res.status(400).json({ error: 'identity must be a body\'s identity path' });
+        return;
+      }
+      TestHooks.hasLeftWorld(identity)
+        .then((left) => res.json({ left }))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-left failed:', err);
           res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
         });
     });

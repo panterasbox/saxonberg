@@ -18,13 +18,17 @@ import { RESET_DISPOSITIONS } from '../../../lib/persistence/ResetPolicy';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
+import { TrackedApi } from '../../../api/tracked';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
+import { SubjectApi } from '../../../api/subject';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import { Mml } from '../../../api/mml';
 import { MessageApi } from '../../../api/message';
 import { MixinApi } from '../../../api/mixin';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { DocumentApi } from '../../../api/document';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { StuffApi } from '../../../api/stuff';
+import RecordRegistry from '../registry/RecordRegistry';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { WikiPage } from '../../../lib/wiki/WikiPage';
 
@@ -54,6 +58,15 @@ const LOG_LINES = 500;
 
 /** The tag that names a broken command's reference on its sentence's frame. */
 const REF_TAG = 'ref:';
+
+/**
+ * The most a search by FRAGMENT answers of the wiki or the forums, whatever
+ * `record.recall.limit` says (owner, 2026-12-24) — and the rows one page of
+ * it reads.
+ */
+const FRAGMENT_CAP = 50;
+/** The pages such a search reads before it answers with what it has. */
+const FRAGMENT_PAGES = 10;
 
 /**
  * How many inserts one owner may accumulate before the window is
@@ -86,7 +99,7 @@ function connected(): boolean {
  * The stored row. `StoredFrameRecord` is the wire projection; this adds
  * the owner key that the whole confidentiality story rests on.
  */
-interface StoredFrameRow extends StoredFrameRecord {
+export interface StoredFrameRow extends StoredFrameRecord {
   owner: string;
 }
 
@@ -105,6 +118,11 @@ export interface WipeReport {
   /** How many collections were left alone. */
   readonly kept: number;
   readonly ms: number;
+}
+
+/** Where sessions, and the frames on their way to the store, are remembered. */
+function registry(): RecordRegistry {
+  return StuffApi.singletonSync('/platform/idea/registry/RecordRegistry', () => new RecordRegistry());
 }
 
 /** What `log` answers: the session's lines, or that this person has no log. */
@@ -235,6 +253,38 @@ function looseMatch(
   return want.every((t) => hay.includes(t.toLowerCase()));
 }
 
+/** {@link looseMatch}, asked of the store: one condition per word. */
+function fragmentsIn(fields: readonly string[], want: readonly string[]): Record<string, unknown>[] {
+  return want.map((t) => {
+    const word = { $regex: t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    return { $or: fields.map((f) => ({ [f]: word })) };
+  });
+}
+
+/**
+ * ⭐ The first `limit` rows `keep` admits, a page at a time, newest first as
+ * `read` sorts them (sweep-2, the capped fallback): a row the asker may not
+ * have is dropped BEFORE the cap is counted, so it never costs them one they
+ * may. Never past {@link FRAGMENT_CAP}, nor past {@link FRAGMENT_PAGES} pages.
+ */
+async function admitted(
+  limit: number,
+  read: (page: { sort: { _id: -1 }; limit: number; skip: number }) => Promise<Record<string, unknown>[]>,
+  keep: (row: Record<string, unknown>) => boolean | Promise<boolean>,
+): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
+  const most = Math.min(limit, FRAGMENT_CAP);
+  for (let page = 0; page < FRAGMENT_PAGES; page++) {
+    const rows = await read({ sort: { _id: -1 }, limit: FRAGMENT_CAP, skip: page * FRAGMENT_CAP });
+    for (const row of rows) {
+      if (out.length >= most) return out;
+      if (await keep(row)) out.push(row);
+    }
+    if (rows.length < FRAGMENT_CAP) break;
+  }
+  return out;
+}
+
 /**
  * RecordLogic — the hot-reloadable logic singleton behind
  * {@link RecordApi}.
@@ -273,15 +323,6 @@ function looseMatch(
 export class RecordLogic extends ApiLogic {
   /** Pending rows, oldest first. Drained by {@link flush}. */
   private buffer: StoredFrameRow[] = [];
-
-  /** Batches a drain has taken and the store may not hold yet. */
-  private writing: Set<StoredFrameRow[]> = new Set();
-
-  /**
-   * Where each signed-in player's session began, as a sequence number. In
-   * memory, as the session is: a restart, or signing out, ends it.
-   */
-  private sessions: Map<string, number> = new Map();
 
   /** Last sequence number handed out, per owner. */
   private lastSeq: Map<string, number> = new Map();
@@ -363,7 +404,7 @@ export class RecordLogic extends ApiLogic {
     const batch = this.buffer;
     this.buffer = [];
     if (!connected()) return;
-    this.writing.add(batch);
+    registry().writes(batch);
 
     // Frames per owner in this drain: the trim counts FRAMES (D10), so the
     // store runs to `window + slack` frames as the schema doc says, not to
@@ -380,7 +421,7 @@ export class RecordLogic extends ApiLogic {
     } catch (err) {
       console.warn(`[record] frame write failed (${batch.length} row(s))`, err);
     } finally {
-      this.writing.delete(batch);
+      registry().wrote(batch);
     }
 
     const window = readInt(AppSettingKeys.recordFrameWindow, DEFAULT_WINDOW);
@@ -536,6 +577,11 @@ export class RecordLogic extends ApiLogic {
 
   /* ─── read ─── */
 
+  /** `owner`'s frames no drain has taken yet, oldest first. */
+  private pendingOf(owner: string): StoredFrameRow[] {
+    return this.buffer.filter((r) => r.owner === owner);
+  }
+
   /**
    * See {@link RecordApi.recent}. Oldest→newest, so the client can
    * append the result to an empty buffer in arrival order.
@@ -551,9 +597,7 @@ export class RecordLogic extends ApiLogic {
     limit: number,
   ): Promise<StoredFrameRecord[]> {
     if (!owner) return [];
-    const pending = this.buffer
-      .filter((r) => r.owner === owner)
-      .map((r) => toRecord(r as unknown as Record<string, unknown>));
+    const pending = this.pendingOf(owner).map((r) => toRecord(r as unknown as Record<string, unknown>));
     if (!connected()) return pending.slice(-limit);
 
     let stored: StoredFrameRecord[] = [];
@@ -580,17 +624,15 @@ export class RecordLogic extends ApiLogic {
     if (owner) this.sessionOf(owner);
   }
 
-  /** Where `owner`'s session began: here, when none is under way (or a reload of this module forgot it). */
+  /** Where `owner`'s session began: here, when none is under way. */
   private sessionOf(owner: string): number {
-    const since = this.sessions.get(owner) ?? Math.max(Date.now(), (this.lastSeq.get(owner) ?? 0) + 1);
-    this.sessions.set(owner, since);
-    return since;
+    return registry().sessionOf(owner, Math.max(Date.now(), (this.lastSeq.get(owner) ?? 0) + 1));
   }
 
   /** See {@link RecordApi.sessionEnds}. */
   @CallSecurity(RecordApiCallers)
   public sessionEnds(owner: string): void {
-    this.sessions.delete(owner);
+    registry().endSession(owner);
   }
 
   /** See {@link RecordApi.sessionLog}. */
@@ -641,8 +683,8 @@ export class RecordLogic extends ApiLogic {
     if (noRead !== null) throw noRead;
     if (!owner || !connected() || ExecutionContextApi.getActingAgent()?.bounded() === true) return [];
     const since = this.sessionOf(owner);
-    const unstored = [...[...this.writing].flat(), ...this.buffer].filter(
-      (r) => r.owner === owner && r.seq >= since && r.tags?.includes(MessageApi.Tags.Log.Line),
+    const unstored = [...registry().beingWritten(owner), ...this.pendingOf(owner)].filter(
+      (r) => r.seq >= since && r.tags?.includes(MessageApi.Tags.Log.Line),
     );
     const stored = await PersistApi.find(
       Collections.PlayerFrames,
@@ -764,18 +806,23 @@ export class RecordLogic extends ApiLogic {
     } catch {
       rows = [];
     }
-    if (rows.length === 0) {
-      const all = await PersistApi.find(Collections.Wiki, {});
-      rows = all
-        .filter((r) => looseMatch(r, ['title', 'body'], want))
-        .slice(0, limit);
-    }
     // ⚠ Soft-deleted pages stop resolving for readers, so they must stop
     // resolving here too — a search that surfaces a deleted page is a
     // back door around the delete.
+    const shown = (r: Record<string, unknown>): boolean =>
+      r.deletedAt == null && within(`${WikiPage.zonePathFor(String(r.namespace ?? ''))}/${String(r.slug ?? '')}`);
+    if (rows.length === 0) {
+      // The live pages, newest first, holding every word somewhere — along
+      // `{deletedAt, _id}`, so it stops at the page it needs.
+      const words = fragmentsIn(['title', 'body'], want);
+      rows = await admitted(
+        limit,
+        (page) => PersistApi.find(Collections.Wiki, { deletedAt: null, $and: words }, page),
+        shown,
+      );
+    }
     return rows
-      .filter((r) => r.deletedAt == null)
-      .filter((r) => within(`${WikiPage.zonePathFor(String(r.namespace ?? ''))}/${String(r.slug ?? '')}`))
+      .filter(shown)
       .map((r) => {
         const handle = `${String(r.namespace ?? '')}:${String(r.slug ?? '')}`;
         return {
@@ -802,18 +849,28 @@ export class RecordLogic extends ApiLogic {
     } catch {
       rows = [];
     }
-    if (rows.length === 0) {
-      const all = await PersistApi.find(Collections.ForumEntries, {});
-      rows = all
-        .filter((r) => looseMatch(r, ['title', 'body'], want))
-        .slice(0, limit);
-    }
     // ⭐ A post is its subject's record, read by the subject's readers (the
     // floor build, D22): a hit on a subject the asker may not read is no hit.
-    const readable: Record<string, unknown>[] = [];
-    for (const r of rows) {
+    const readableTo = async (r: Record<string, unknown>): Promise<boolean> => {
       const subject = String(r.subject ?? '');
-      if (subject.startsWith('/') && within(subject) && (await AccessApi.mayRead(subject))) readable.push(r);
+      return subject.startsWith('/') && within(subject) && (await AccessApi.mayRead(subject));
+    };
+    const readable: Record<string, unknown>[] = [];
+    if (rows.length > 0) {
+      for (const r of rows) if (await readableTo(r)) readable.push(r);
+    } else {
+      // The posts of the subjects the asker may read, newest first, holding
+      // every word somewhere: the privacy rule narrows the read itself, and
+      // is asked of each hit again.
+      const actor: unknown = ExecutionContextApi.getActor();
+      const subjects = actor instanceof Stuff ? await SubjectApi.readableBy(actor) : [];
+      const paths = subjects.map((s) => s.getPath()).filter(within);
+      const words = fragmentsIn(['title', 'body'], want);
+      readable.push(...(await admitted(
+        limit,
+        (page) => PersistApi.find(Collections.ForumEntries, { subject: { $in: paths }, $and: words }, page),
+        readableTo,
+      )));
     }
     return readable.map((r) => {
       // A post has no title of its own; the thread it hangs under is the
@@ -848,14 +905,18 @@ export class RecordLogic extends ApiLogic {
       }
       const filter = d.verb === 'wipe-except' ? { $nor: [d.keep] } : {};
       try {
+        // ⚠ A dry run must READ the same predicate the enforce path
+        // deletes on. Counting a different query is how a dry run
+        // reassures you about a wipe that then takes something else.
+        const doomed = opts.dryRun || name === Collections.Documents ? await PersistApi.find(name, filter) : [];
         if (opts.dryRun) {
-          // ⚠ A dry run must READ the same predicate the enforce path
-          // deletes on. Counting a different query is how a dry run
-          // reassures you about a wipe that then takes something else.
-          const doomed = await PersistApi.find(name, filter);
           lines.push({ collection: name, verb: d.verb, count: doomed.length });
         } else {
           const n = await PersistApi.deleteMany(name, filter);
+          // ⭐ Whatever is tracked from the documents (who holds a seat) is told
+          // each one went: the wipe takes them past their store.
+          for (const kind of new Set(doomed.map((row) => row.kind))) if (typeof kind === 'string') TrackedApi.kindWritten(kind);
+          if (name === Collections.HolderSnapshots) TrackedApi.recordsTaken();
           lines.push({ collection: name, verb: d.verb, count: n });
         }
       } catch (err) {
@@ -914,7 +975,7 @@ export class RecordLogic extends ApiLogic {
     this.buffer = [];
     this.lastSeq.clear();
     this.sinceEvict.clear();
-    this.sessions.clear();
+    registry().clear();
     if (this.writer) {
       ScheduleApi.cancel(this.writer);
       this.writer = null;

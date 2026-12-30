@@ -69,6 +69,8 @@ import { SecurityApi } from '../../../api/security';
 import { StuffApi } from '../../../api/stuff';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { ShellApi } from '../../../api/shell';
+import { WorldClockApi } from '../../../api/worldclock';
+import { DeadlineQueue } from '../../../lib/collections/DeadlineQueue';
 import { Mml } from '../../../api/mml';
 import { MqlApi } from '../../../api/mql';
 import { ChatApi } from '../../../api/chat';
@@ -78,6 +80,7 @@ import {
   SubscriptionApi,
   resolveFieldSet,
 } from '../../../api/subscription';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /**
  * Admits the Api facade, the `CardLogic` singleton — by template path
@@ -300,6 +303,9 @@ function steadyProse(prose: Mml, holder: Parameters<Mml['toString']>[0]): string
 }
 
 export default class CardRegistry extends CardRegistryBase {
+  /** A connection's own cards, kept in memory by its socket: plumbing, never saved, never another person's. */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
   /** The ONE recurring sweep handle — retained so re-install is a no-op. */
   private sweepHandle: ScheduleHandle | null = null;
 
@@ -361,6 +367,18 @@ export default class CardRegistry extends CardRegistryBase {
   }
 
   private cards: Map<Interactive, Map<string, CardState>> = new Map();
+  /**
+   * ⭐ When each feed next needs the sweep to look at it (sweep-2 K13), in
+   * real milliseconds: the first instant one of its cards could age out, or
+   * at once when something changed that could end one sooner. A feed of
+   * pinned and role cards inside its keep-count is in it nowhere.
+   *
+   * ⭐ Touching a card needs no write here: it only ever puts the end off, and
+   * the look that comes too early works the next one out. What brings an end
+   * nearer says so by {@link lookAgain}: a card opened, unpinned, or out of
+   * its role; the holder's `cards.*` settings; another holder.
+   */
+  private looks = new DeadlineQueue<Interactive>();
 
   /* ─── public surface ─── */
 
@@ -455,6 +473,7 @@ export default class CardRegistry extends CardRegistryBase {
         if (!current && this.unaskedInPageMode(holder)) return null;
         if (current) {
           delete current.role;
+          this.lookAgain(interactive);
           this.syncLive(current);
           this.pushArranged(current);
         }
@@ -473,7 +492,7 @@ export default class CardRegistry extends CardRegistryBase {
       }
     }
 
-    const now = Date.now();
+    const now = WorldClockApi.wallNowMs();
     const state: CardState = {
       interactive,
       instanceId: `card-${SecurityApi.uuid()}`,
@@ -513,6 +532,7 @@ export default class CardRegistry extends CardRegistryBase {
       this.cards.set(interactive, bucket);
     }
     bucket.set(state.instanceId, state);
+    this.lookAgain(interactive);
 
     const template: Omit<CardOpenedEnvelope, 'frameId'> = {
       type: 'card-opened',
@@ -592,10 +612,11 @@ export default class CardRegistry extends CardRegistryBase {
     // `null` = hand the decision back to the catalogue's own default.
     const next = pinned ?? CARDS[state.cardId].pinnedByDefault;
     state.pinned = next;
+    this.lookAgain(interactive);
     // Unpinning restarts the window rather than backdating it: a card
     // the player just touched a control on is a card they are looking
     // at, and ageing it out on the next sweep would be a surprise.
-    state.lastTouchedAt = Date.now();
+    state.lastTouchedAt = WorldClockApi.wallNowMs();
 
     const holder = this.viewerOf(interactive);
     if (holder) {
@@ -623,7 +644,10 @@ export default class CardRegistry extends CardRegistryBase {
     if (!bucket || !state) return false;
     this.teardown(state);
     bucket.delete(instanceId);
-    if (bucket.size === 0) this.cards.delete(interactive);
+    if (bucket.size === 0) {
+      this.cards.delete(interactive);
+      this.looks.drop(interactive);
+    }
 
     const holder = this.viewerOf(interactive);
     if (holder) {
@@ -808,6 +832,7 @@ export default class CardRegistry extends CardRegistryBase {
     if (current === next) return null;
     if (current) {
       delete current.role;
+      this.lookAgain(interactive);
       this.setPrimaryFlag(current, false);
     }
     next.role = 'primary';
@@ -830,7 +855,7 @@ export default class CardRegistry extends CardRegistryBase {
     state.payload = { ...state.payload, filter };
     state.key = this.terminalKey(filter);
     state.title = this.terminalTitle(filter);
-    state.lastTouchedAt = Date.now();
+    state.lastTouchedAt = WorldClockApi.wallNowMs();
     this.pushTerminal(state);
     this.markTerminalPrivacyAsync(state);
   }
@@ -927,6 +952,7 @@ export default class CardRegistry extends CardRegistryBase {
     if (spec.size) state.size = spec.size;
     if (spec.minimized !== undefined) state.minimized = spec.minimized;
     if (spec.pinned !== undefined) state.pinned = spec.pinned;
+    this.lookAgain(state.interactive);
     if (spec.placed) state.placed = { ...spec.placed };
     else delete state.placed;
     this.syncLive(state);
@@ -960,10 +986,21 @@ export default class CardRegistry extends CardRegistryBase {
     if (!bucket) return;
     for (const state of bucket.values()) this.teardown(state);
     this.cards.delete(interactive);
+    this.looks.drop(interactive);
   }
 
   /**
-   * ⭐ **The sweep.** One pass over the whole set, evicting the cold
+   * ⭐ Something that decides how long this feed's cards last has changed:
+   * the next sweep looks at it. Answers nothing for a feed with no cards.
+   */
+  @CallSecurity(CardApiCallers)
+  public lookAgain(interactive: Interactive): void {
+    if (this.cards.has(interactive)) this.looks.set(interactive, 0);
+  }
+
+  /**
+   * ⭐ **The sweep.** One pass over the feeds that are due a look
+   * ({@link looks}), evicting the cold
    * tail — not a timer per card (AC 8).
    *
    * Pinned cards are skipped entirely: pinned-ness IS the lifetime axis,
@@ -971,9 +1008,16 @@ export default class CardRegistry extends CardRegistryBase {
    * suggestion. Returns how many closed, for the test and the log.
    */
   @CallSecurity(CardApiCallers)
-  public sweep(fallbackMs: number, now: number = Date.now()): number {
+  public sweep(fallbackMs: number, now: number = WorldClockApi.wallNowMs()): number {
     let closed = 0;
-    for (const [interactive, bucket] of [...this.cards.entries()]) {
+    for (const interactive of this.looks.due(now)) {
+      const bucket = this.cards.get(interactive);
+      if (bucket === undefined) {
+        this.looks.drop(interactive);
+        continue;
+      }
+      /** The first instant one of the cards left could age out. */
+      let next = Infinity;
       /*
        * ⭐⭐ **The `cards.window` SETTING is the window — there is no
        * second source.**
@@ -1021,7 +1065,10 @@ export default class CardRegistry extends CardRegistryBase {
           typeof perKind === 'number' && perKind > 0
             ? perKind * 1000
             : effective;
-        if (now - state.lastTouchedAt < window) continue;
+        if (now - state.lastTouchedAt < window) {
+          next = Math.min(next, state.lastTouchedAt + window);
+          continue;
+        }
         this.close(interactive, instanceId, 'aged-out');
         closed++;
       }
@@ -1051,6 +1098,9 @@ export default class CardRegistry extends CardRegistryBase {
           closed++;
         }
       }
+      if (!this.cards.has(interactive)) continue;
+      if (next === Infinity) this.looks.drop(interactive);
+      else this.looks.set(interactive, next);
     }
     return closed;
   }
@@ -1163,7 +1213,7 @@ export default class CardRegistry extends CardRegistryBase {
         delete state.placed;
         break;
     }
-    state.lastTouchedAt = Date.now();
+    state.lastTouchedAt = WorldClockApi.wallNowMs();
     this.syncLive(state);
     this.pushArranged(state);
     return { refused: null, instanceId: state.instanceId };
@@ -1257,7 +1307,7 @@ export default class CardRegistry extends CardRegistryBase {
       if (!holder || !state.live) return;
       if (answer === null) {
         state.live = false;
-        state.takenAt = Date.now();
+        state.takenAt = WorldClockApi.wallNowMs();
         holder.onEnvelope({ type: 'card-touched', instanceId: state.instanceId, key: state.key, live: false, takenAt: state.takenAt });
         return;
       }
@@ -1267,7 +1317,7 @@ export default class CardRegistry extends CardRegistryBase {
     }, (err: unknown) => {
       // The source failed to open: the card stays the snapshot it was born.
       state.live = false;
-      state.takenAt = Date.now();
+      state.takenAt = WorldClockApi.wallNowMs();
       console.warn(`CardRegistry: card '${state.cardId}' could not subscribe: ${(err as Error).message}`);
     });
     return true;
@@ -1345,7 +1395,7 @@ export default class CardRegistry extends CardRegistryBase {
     }
     state.interactive.cancelSubscription(state.instanceId);
     state.live = false;
-    state.takenAt = Date.now();
+    state.takenAt = WorldClockApi.wallNowMs();
     if (!holder) return;
     const template: Omit<CardTouchedEnvelope, 'frameId'> = {
       type: 'card-touched',
@@ -1375,7 +1425,7 @@ export default class CardRegistry extends CardRegistryBase {
     if (opts.subjectId) state.subjectId = opts.subjectId;
     if (opts.prose && holder) state.prose = opts.prose.toString(holder);
     state.segments = opts.segments;
-    state.lastTouchedAt = Date.now();
+    state.lastTouchedAt = WorldClockApi.wallNowMs();
     if (!state.titleExplicit) delete state.title;
     if (!this.subscribe(state) && holder) {
       // The new place cannot be subscribed (not perceived): a snapshot.
@@ -1459,6 +1509,7 @@ export default class CardRegistry extends CardRegistryBase {
       for (const state of bucket.values()) this.teardown(state);
     }
     this.cards.clear();
+    this.looks.clear();
   }
 
   /* ─── internal helpers ─── */
@@ -1491,7 +1542,7 @@ export default class CardRegistry extends CardRegistryBase {
   private touchState(state: CardState, opts: CardOpenOptions): void {
     const def = CARDS[state.cardId];
     const holder = this.viewerOf(state.interactive);
-    state.lastTouchedAt = Date.now();
+    state.lastTouchedAt = WorldClockApi.wallNowMs();
     /*
      * ⚠ `openedAt` is ARRIVAL and never moves. The feed reads
      * oldest → newest like the transcript, so re-dating a touched card
@@ -1662,6 +1713,12 @@ export default class CardRegistry extends CardRegistryBase {
     if (!holder || !MixinApi.isSensor(holder)) return null;
     if (!MixinApi.isCommandGiver(holder)) return null;
     return holder as Stuff & Sensor;
+  }
+
+  /** See {@link CardApi.feedCount}. */
+  @CallSecurity(CardApiCallers)
+  public feedCount(): number {
+    return this.cards.size;
   }
 
   /**

@@ -74,6 +74,7 @@ import {
 import type WatercourseCatalogue from './WatercourseCatalogue';
 import WaterExpanse from './WaterExpanse';
 import { GeoPosition } from '@saxonberg/server/mud/lib/expanse/GeoPosition';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** Where the register lives in the document tree — titled to the water group. */
 export const FISHERY_PREFIX = '/system/water/fisheries';
@@ -143,6 +144,9 @@ type Catalogue = Pick<
 >;
 
 export default class FisheryRegistry extends RegistrarMixin(Idea) {
+  /** What has been taken from real waters, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   constructor() {
     super();
     this.registerPrefix = FISHERY_PREFIX;

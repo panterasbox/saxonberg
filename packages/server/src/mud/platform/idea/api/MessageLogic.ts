@@ -20,6 +20,8 @@ import type {
 } from "@saxonberg/types";
 import { CATCH_ALL_RULE } from "@saxonberg/types";
 import { MixinApi } from "../../../api/mixin";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import type { PresentationForm } from "../../../lib/description/NounPhrase";
 import { StuffApi } from "../../../api/stuff";
 import { Scene } from "../../../lib/message/Scene";
 import type { MessageBroadcastOptions } from "../../../api/message";
@@ -63,8 +65,11 @@ const MessageApiCallers = SecurityPolicies.AnyOf(
 export class MessageLogic extends ApiLogic {
   /** See {@link MessageApi.refOf}. */
   @CallSecurity(MessageApiCallers)
-  public refOf(stuff: Stuff): StuffRef {
-    const display = stuff.getPresentation();
+  public refOf(stuff: Stuff, viewer?: Stuff, form?: PresentationForm): StuffRef {
+    const reader = viewer ?? (ExecutionContextApi.getCurrentCommandGiver() as Stuff | null);
+    // You know your own name; a ref nobody's command asked for has no reader.
+    const display =
+      reader === null || reader.stuffId === stuff.stuffId ? stuff.getPresentation() : stuff.describeFor(reader, form);
     const ref: StuffRef = { stuffId: stuff.stuffId };
     if (display) ref.displayName = display;
     return ref;

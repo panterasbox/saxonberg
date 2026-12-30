@@ -47,6 +47,17 @@ const APP_DIR = '/idea/app/';
 /** The platform's root, whose reasons go by their bare word. */
 const PLATFORM = '/platform';
 
+/** `when` as authored, or `null` when it is none of the four. */
+function momentOf(when: unknown): AppMoment | null {
+  if (when === 'restored' || when === 'reached') return { at: when };
+  if (typeof when !== 'object' || when === null) return null;
+  const entries = Object.entries(when);
+  const [name, value] = entries[0] ?? [];
+  if (entries.length !== 1 || typeof value !== 'string' || value === '') return null;
+  if (name === 'acted') return { at: 'acted', verb: value };
+  return name === 'client' ? { at: 'client', key: value } : null;
+}
+
 export class AppNotifications {
   private readonly byKey: ReadonlyMap<string, AppNotification>;
 
@@ -96,17 +107,6 @@ export class AppNotifications {
       return wrong(`the reason '${reason}' is not under the app's own root`);
     }
     if (runs !== undefined && (typeof runs !== 'string' || runs.trim() === '' || /[\r\n]/.test(runs))) return wrong('runs must be a command line');
-    return { key, reason, runs: runs ?? null, when: when === undefined ? null : (this.moment(when) ?? wrong('when is not a moment an app hears')) };
-  }
-
-  /** `when` as authored, or `null` when it is none of the four. */
-  private moment(when: unknown): AppMoment | null {
-    if (when === 'restored' || when === 'reached') return { at: when };
-    if (typeof when !== 'object' || when === null) return null;
-    const entries = Object.entries(when);
-    const [name, value] = entries[0] ?? [];
-    if (entries.length !== 1 || typeof value !== 'string' || value === '') return null;
-    if (name === 'acted') return { at: 'acted', verb: value };
-    return name === 'client' ? { at: 'client', key: value } : null;
+    return { key, reason, runs: runs ?? null, when: when === undefined ? null : (momentOf(when) ?? wrong('when is not a moment an app hears')) };
   }
 }

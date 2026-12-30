@@ -1,7 +1,7 @@
 import { test, expect, request } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
-import { openWorldAs, openWorldAsFounder, sendUntil } from './helpers';
+import { openWorldAs, openWorldAsFounder, sendAndSee } from './helpers';
 
 /**
  * ⭐⭐ **The zone-instancing build's live walk** — the stations the build
@@ -83,7 +83,7 @@ async function daylight(): Promise<void> {
 
 /** A lot nobody has bought yet, read off the plat window. */
 async function availableLot(page: Page): Promise<string> {
-  await sendUntil(page, 'title list', page.getByText(/lot-\d/i).first());
+  await sendAndSee(page, 'title list', page.getByText(/lot-\d/i).first());
   for (const line of (await page.locator('body').innerText()).split('\n')) {
     const m = /^\s*(lot-\d+)\s+—\s+(.*)$/.exec(line);
     if (m && !/sold/i.test(m[2]!)) return m[1]!;
@@ -102,8 +102,8 @@ test.describe.serial('zone instancing, in a browser', () => {
     // A fresh world: the founder opens an account before the reserve can fund it.
     const bank = await openWorldAsFounder(browser, { startLocation: BANK_HALL });
     try {
-      await sendUntil(bank.page, 'bank open', bank.page.getByText(/You open an account|already have an account/i).first());
-      await sendUntil(bank.page, 'reserve override 6000 to founder "zone walk"', bank.page.getByText(/on your override/i).first());
+      await sendAndSee(bank.page, 'bank open', bank.page.getByText(/You open an account|already have an account/i).first());
+      await sendAndSee(bank.page, 'reserve override 6000 to founder "zone walk"', bank.page.getByText(/on your override/i).first());
     } finally {
       await bank.close();
     }
@@ -111,7 +111,7 @@ test.describe.serial('zone instancing, in a browser', () => {
     let side = '';
     try {
       const lot = await availableLot(buy.page);
-      await sendUntil(buy.page, `title buy ${lot}`, buy.page.getByText(/is yours|registrar writes the row/i).first());
+      await sendAndSee(buy.page, `title buy ${lot}`, buy.page.getByText(/is yours|registrar writes the row/i).first());
       // The sale says which side of the lane its gate hangs on.
       side = /gate is on the (\w+) side/i.exec(await buy.page.locator('body').innerText())?.[1] ?? '';
       expect(side, 'the sale names the gate side').not.toBe('');

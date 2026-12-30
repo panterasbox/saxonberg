@@ -228,19 +228,27 @@ describe('EvalScript', () => {
         }
       }
       for (const name of BOOTSTRAP_SPECIAL) exported.delete(name);
+      // The kernel's own bookkeeping, withheld in `buildSandbox` (sweep-2 D207).
+      const withheld = ['TrackedApi'];
+      for (const name of withheld) exported.delete(name);
       script.setCode(
         `return ${JSON.stringify([...exported])}.filter((n) => typeof globalThis[n] !== 'object');`,
       );
       expect(await script.run(receiver), 'exported Apis eval does not bind').toEqual([]);
       const bound = SecurityApi.decoratedApiClasses()
         .map((c) => ((c as { name?: string }).name ?? '').replace(/^_+/, ''))
-        .filter((n) => /Api$/.test(n));
+        .filter((n) => /Api$/.test(n) && !withheld.includes(n));
       expect(new Set(bound)).toEqual(exported);
     });
 
     it('a facade is frozen and carries @internal statics behind their own gates', async () => {
       script.setCode('return [Object.isFrozen(StuffApi), typeof StuffApi.singletonSync, typeof WeatherApi.resolveWeatherFor];');
       expect(await script.run(receiver)).toEqual([true, 'function', 'function']);
+    });
+
+    it('⛔ a singleton made by a factory of its own is refused it (sweep-2 D208)', async () => {
+      script.setCode("return StuffApi.singletonSync('/test/mine', () => self);");
+      await expect(script.run(receiver)).rejects.toThrow(/denied _?StuffApi\.singletonSync/);
     });
 
     it('`this` survives the binding — an Api with #-statics still works', async () => {

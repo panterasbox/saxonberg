@@ -61,7 +61,6 @@ import { StreamApi } from '../mud/api/stream';
 import { CourtApi } from '../mud/api/court';
 import { VoteApi } from '../mud/api/vote';
 import { PlayerApi } from '../mud/api/player';
-import { SocialApi } from '../mud/api/social';
 import { AppApi } from '../mud/api/app';
 import { MixinApi } from '../mud/api/mixin';
 import {
@@ -435,7 +434,7 @@ export class BroadcastFeed {
   private pushShowTo(socketId: string, core: StreamShowCore): void {
     const state: StreamShow = {
       ...core,
-      playersOnline: SocialApi.online().length,
+      playersOnline: PlayerApi.connectedCount(),
       build: this.buildStamp(),
       panels: this.panelsBySocket.get(socketId) ?? [],
       court: this.court.get(this.connections.get(socketId) ?? '') ?? null,

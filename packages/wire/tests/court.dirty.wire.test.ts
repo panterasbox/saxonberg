@@ -570,7 +570,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     // Ended: off the founder's overlay (step 11 asks its own).
     const endMark = overlay.heard.length;
     expectOk(await founder.cmd(`poll end ${ownPoll}`));
-    // The jury's is numbered in its own case: it may share the number, and stays.
+    // ⚠ A poll's number is its parent's: the jury's poll is number 1 too, and it is still open.
     await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => !p.jury && p.poll === ownPoll), endMark);
     beforeVerdict = overlay.heard.length;
     note(`13 green: Court Day carries case ${caseN} by handle; poll ${ownPoll} (live) and jury poll ${juryPoll} (hidden) on the founder's overlay; neither on a second host's`);
@@ -753,9 +753,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
   }, 180_000);
 
   it('step 7 [instant · player] — Cal, signed out, is banned with a proposal; reads the case at each sign-in until he pleads: the sentence entered, no poll; Bea never reads Cal\'s name; Iffy told', async () => {
-    cal.close();
-    // The session ends a moment after the socket closes.
-    await new Promise((res) => setTimeout(res, 2_000));
+    await cal.signOut();
     // The building, not the plaza: the steps after this one need Cal at the plaza, and a pleaded
     // sentence is the court's — nobody lifts it (the audit fix, asserted below).
     const act = await say(iffy, `mod ban ${calName} --at /world/testbed/building --for 1d --rule 2 --propose 14d`, 1_000);
@@ -776,8 +774,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
       expect(atSignIn, atSignIn).toContain('Waiting on you');
       expect(atSignIn, `${visit}: ${atSignIn}`).toContain(filed);
       if (visit === 'the second') break;
-      cal.close();
-      await new Promise((res) => setTimeout(res, 2_000));
+      await cal.signOut();
     }
 
     iffy.clearCaptures();
@@ -799,8 +796,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     );
 
     // He has acted: the next sign-in asks nothing.
-    cal.close();
-    await new Promise((res) => setTimeout(res, 2_000));
+    await cal.signOut();
     cal = await Session.open(calName, { accountAgeS: 86_400 });
     await cal.listen(1_500).catch(() => '');
     expect(`${squash(cal.arrival())} ${heard(cal)}`, 'done').not.toContain(filed);
@@ -1078,8 +1074,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
     let eve = await Session.open(eveName, { startLocation: PLAZA, accountAgeS: 86_400 });
     expectOk(await eve.cmd('introduce'));
     await eve.cmd('chat join help');
-    eve.close();
-    await new Promise((res) => setTimeout(res, 2_000));
+    await eve.signOut();
     const owedAct = await say(iffy, `mod mute ${eveName} --in help --for 3d --rule 1 --propose 7d`, 1_000);
     expectOk(owedAct.r);
     const owedCase = caseOf(owedAct.text);
@@ -1157,8 +1152,7 @@ suite('the court — the blocking drive, steps 1–17', () => {
       const atSignIn = `${squash(eve.arrival())} ${heard(eve)}`;
       expect(atSignIn, atSignIn).toContain(owed);
       expect(atSignIn.split(owed).length - 1, `once at sign-in ${visit}`).toBe(1);
-      eve.close();
-      await new Promise((res) => setTimeout(res, 2_000));
+      await eve.signOut();
     }
 
     // ⭐ The secret votes survived: the verdict's advice counts them (uphold 1 · lift 1).

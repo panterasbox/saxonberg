@@ -40,7 +40,7 @@ under "Event System (Framework 9)."
 | Achievement: "Phil visited 100 rooms" | Shadow on Phil's `onMoverDeparted`, installed at login |
 | Tracking aggregate movement | Don't. Use shadows on each player; install via the `PlayerLoggedIn` event |
 | **Login / logout** | **EventApi** (no Connection object exists before login) |
-| **`StuffCreated`** (any new Stuff of any kind) | **EventApi** (no target exists yet) |
+| **`StuffCreated`** (any new Stuff of any kind) | **EventApi** (no target exists yet). ⚠ Nobody listens today, and a collection of live things is not built on it: that is a tracker ([tracked-collections.md](./tracked-collections.md)) |
 | **`Module*` lifecycle (reloaded / rolledBack / unloaded / reloadFailed)** | **EventApi** (no target object) |
 | **Audit / mudlog / server-wide metrics** | **EventApi** (cross-cutting, no target) |
 | **Mod plugin hooks** for engine-wide phenomena | **EventApi** |
@@ -143,10 +143,10 @@ Container (any container — chest, location, backpack):
   onContainableRemoved?(thing: Containable): void
 
 Exitable (locations with exits):
-  canEnter?(mover: Mobile, via: Exit): VetoResult
-  canExit?(mover: Mobile, via: Exit): VetoResult
-  onEntered?(mover: Mobile, via: Exit): void
-  onExited?(mover: Mobile, via: Exit): void
+  canEnter(mover: Mobile, via: Exit): VetoResult   // defaults: yes, yes,
+  canExit(mover: Mobile, via: Exit): VetoResult    // nothing, nothing —
+  onEntered(mover: Mobile, via: Exit): void        // an override of a
+  onExited(mover: Mobile, via: Exit): void         // witness chains super
 
 HasInteractive (any Stuff that can hold a connection):
   onConnectionAttached?(conn: Interactive): void
@@ -218,10 +218,13 @@ type Listener<T> = (payload: T, ctx: ListenerContext) => void | Promise<void>;
 interface SubOpts {
   filter?: (payload: T) => boolean;   // pre-dispatch predicate; false = skip
   until?: (payload: T) => boolean;    // post-dispatch predicate; true = unsub
+  about?: Iterable<string>;           // the objects cared about (see below)
 }
 
 interface Subscription {
   unsubscribe(): void;
+  watch(stuffId: string): void;       // one more object (opened with `about`)
+  unwatch(stuffId: string): void;
   readonly eventName: string;
   readonly lastPayload: T | null;     // replay-on-subscribe (see below)
 }
@@ -277,6 +280,65 @@ wildcards aren't on initial ship but the naming makes them
 straightforward to add. Each event has an associated payload type
 declared via a parallel type-map (`EventPayloads`) for type-safe
 subscribers.
+
+### Events that name one object
+
+Three kinds carry the stuffId of the object they are about in
+`payload.target`: a field, a property and a shadow of it changed
+(`TargetedEvents` in `lib/events.ts`). They are fired by setters all over the
+game, and by content nobody has written yet, so **how often is not knowable**
+and the common case, nobody watching that object, has to cost next to nothing.
+
+- A listener may say which objects it cares about: `on(kind, fn, { about: ids })`,
+  then `watch` / `unwatch` on its handle. It hears about those and no others.
+- ⭐ **A listener opened without `about` hears every fire, always.** While a
+  kind has one, no fire of it is passed over, and every setter in the game pays
+  for a full emit. Name your objects.
+- A fire about an object nobody named stops at one lookup, before the emit gate,
+  the call-stack snapshot, the history record and the dispatch. So these kinds
+  have **no complete `history`, and `lastPayload` is the last one that was
+  sent**. Only a kind anybody may emit belongs in `TargetedEvents`: a fire that
+  is passed over is never put to the emit policy.
+- **The same turn counts.** Delivery is on a microtask. An object named after a
+  fire and before that turn ends is still told of it, as it always was; one let
+  go of in that window still hears the fire already on its way. An object named
+  a turn later has missed it, so a reader that awaits must `watch` first and
+  read second.
+- `EventApi.firesOf(kind)` is a stamp that moves on every fire, heard or not,
+  for a value shared "until anything changes".
+- A write inside a walk that must write nothing is refused before any of this
+  (`ExecutionContextApi.wouldWrite`).
+
+The table is a value object, `EventAudiences` (`lib/events/EventAudience.ts`).
+`EventSubscriptions` owns it; `EventApi` keeps a pointer beside its pointer to
+that singleton, because a gated call to ask it would cost much of what it saves.
+It holds ids, never objects. A destructed store marks its table retired, and
+`EventApi` then looks the new one up.
+
+**Measured** (sweep-2 review; medians of 11 × 4,000, four runs, box load 7–23,
+so read the ratios and not the digits). Microseconds, before → after:
+
+| who listens | one shadow event | one field change | a shadow on and off (57–82 with no event at all) |
+|---|---|---|---|
+| nobody | 20–23 → 0.3–2 | 19–24 → 2 | 112–143 → 64–72 |
+| 5,000 other objects watched | 45–62 → 0.4–1 | 49–60 → 1–4 | 199–224 → 68–92 |
+| this object watched | 49–68 → 46–71 | 50–57 → 58–75 | 173–221 → 201–253 |
+
+A call stack 25 frames deep changes none of it beyond the noise. ⚠ **A fire
+about a watched object is not cheaper**, and the re-resolve it causes costs far
+more than the event: 8–10 ms of processor for one card on a room of 40. Keeping
+the bus told what each card reads did not measurably change that (three runs
+before and two after, alternating). The watched row's upper ends are the box: in
+one process, old path beside new, neither was the slower.
+
+⚠ **And counted in a live world, 27 December: little of this is runtime cost
+today.** With the test world and the lounge running and six people signed in,
+four live subscriptions each, ten and a half minutes fired 1,794 field changes
+(1,484 passed over, 310 heard; `engagements`, `contents` and `container` most)
+and no property or shadow event at all. A ten-hour jump of the clock fired
+943 more. The boot fired some 94,000, none heard: about two seconds of
+processor. What this buys is that a common event nobody foresaw, a shadow that
+goes on and off with every step, say, costs a lookup and not an emit.
 
 ### Custom events
 
@@ -353,10 +415,11 @@ recent-payload history ring buffer.
 class EventSubscriptions extends Idea {
   private subs: Map<string, Set<SubscriptionRecord>>;
   private history: Map<string, HistoryRecord[]>;  // HISTORY_LIMIT = 100
+  private audiences: EventAudiences<SubscriptionRecord>;  // who hears which object
 }
 ```
 
-Both state slots are `private`, not `#`-private: the singleton is a
+The state slots are `private`, not `#`-private: the singleton is a
 Stuff host whose instance methods dispatch through the call-security
 proxy, where `#`-private slots are unreachable. Every public method
 carries `@CallSecurity(FromModule('/api/event#EventApi'))`, so
@@ -465,7 +528,8 @@ to be, that's a future concern.
 A bounded ring buffer per event symbol (`HISTORY_LIMIT = 100`
 entries), resident on the `EventSubscriptions` singleton and accessed
 via `EventApi.history(eventName, limit?)`, which delegates. Stores
-`{ payload, timestamp, triggeringContext }`. For admin debugging.
+`{ payload, timestamp }`. For admin debugging. ⚠ An event that names one
+object is recorded only when it was sent to somebody.
 
 Note: this is *event* history (recent fired payloads), distinct from
 the `lastPayload` cache (which is exactly the most recent payload).

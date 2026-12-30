@@ -650,11 +650,16 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — the bench, read by field', () => 
 suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () => {
   it('7. through a dry week the watered labeled plant reads better than its field and a fresh sample', async () => {
     await daylight();
+    // ⚠ Stressed, not killed (#376), as step 10 learned for the far side: a
+    // tenth full is a hair over wheat's wilting point, and six days there
+    // kill any stand by the sixth. The ground is fed, so that water is what
+    // is short.
+    await setReserve('nitrogen', 'nutrientFraction', { 'gate-end': 1 });
     // Six staged days. The founder dries the gate end every six hours
     // (rain would otherwise make it no dry week at all); the hand fills
     // the can at the yard trough and waters the labeled plant once a day.
     for (let d = 0; d < 6; d++) {
-      await dryTo({ 'gate-end': 0.1 });
+      await dryTo({ 'gate-end': 0.15 });
       await goTo(YARD);
       await doing(p, 'fill can from trough');
       await goTo(HOME_FIELD);
@@ -663,11 +668,11 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
       await drink();
       for (let q = 0; q < 4; q++) {
         await advance(6 * 3_600);
-        await dryTo({ 'gate-end': 0.1 });
+        await dryTo({ 'gate-end': 0.15 });
       }
     }
     await daylight();
-    await dryTo({ 'gate-end': 0.1 });
+    await dryTo({ 'gate-end': 0.15 });
     const trial = await freshRead(expert, HOME_FIELD, 'look trial');
     const field = await freshRead(expert, HOME_FIELD, 'look at the "gate end"');
     const x = await Session.open(expert, { startLocation: HOME_FIELD });

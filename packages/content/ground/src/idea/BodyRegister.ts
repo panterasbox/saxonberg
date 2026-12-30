@@ -57,6 +57,7 @@ import {
 } from '@saxonberg/server/mud/lib/document/Registrar';
 import type { Stuff, EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** Where the register lives in the document tree — titled to the ground group. */
 export const BODY_PREFIX = '/system/ground/bodies';
@@ -97,6 +98,9 @@ export interface BodyRecord {
 }
 
 export default class BodyRegister extends RegistrarMixin(Idea) {
+  /** What has been drawn from the real ground, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   constructor() {
     super();
     this.registerPrefix = BODY_PREFIX;

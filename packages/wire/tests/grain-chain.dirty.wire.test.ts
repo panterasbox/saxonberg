@@ -21,6 +21,7 @@
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
+  advanceToHour,
   Session,
   declareFile,
   uniqueHandle,
@@ -89,8 +90,11 @@ async function here(): Promise<string> {
 }
 
 beforeAll(async () => {
+  // By daylight: a fresh world begins at midnight, and in the dark the
+  // farmstead's farmer and the barn's sacks have no names to read.
+  await advanceToHour(11);
   p = await Session.open(uniqueHandle('grain'), { startLocation: CROSSROADS });
-}, 180_000);
+}, 600_000);
 
 afterAll(() => p?.close());
 
@@ -183,13 +187,13 @@ suite('the mill', () => {
   it('the verb is AFFORDED where the stones are', async () => {
     // A verb nothing confers is dead silently. The instrument is what
     // makes `mill` sayable, and the affordance is a static on the class.
-    // Bare `mill` with nothing to mill declines in the CONTROLLER's
-    // words — which is the proof the verb is afforded here. A verb
-    // nothing affords is refused by the parser as unknown.
+    // Milling a thing that is not here is refused for the THING — which is
+    // the proof the verb is afforded. A verb nothing affords is refused by
+    // the parser as unknown. (Bare `mill` asks "Mill what?" and waits.)
     // ⭐ The stones are INDOORS now (cleanliness D22): the mill house,
     // west of the race — where the dust hangs.
     expectOk(await p.cmd('go west'));
-    reachedItsGate(await p.cmd('mill'));
+    reachedItsGate(await p.cmd('mill moonbeam'));
   }, 120_000);
 
   it('⭐⭐⭐ milling produces FLOUR and BRAN, and the input is gone', async () => {

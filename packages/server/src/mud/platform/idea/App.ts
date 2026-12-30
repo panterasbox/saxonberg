@@ -130,7 +130,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
    *
    * @nothing its author named none, or no single command.
    */
-  getOpens(): string | null {
+  override getOpens(): string | null {
     const line = this.opens.trim();
     return line === '' || /[\r\n]/.test(line) ? null : line;
   }
@@ -160,7 +160,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
 
   /** How it reaches its person: their choice, else its own default, never louder than a line from a pack. */
   @Final
-  getNotifyLevel(): NewsLevel {
+  override getNotifyLevel(): NewsLevel {
     if (this._notifyLevel !== undefined) return this._notifyLevel;
     const platform = (this.getTemplatePath() ?? '').startsWith(PLATFORM_APPS);
     return this.notifyDefault === 'toast' && !platform ? 'line' : this.notifyDefault;
@@ -217,6 +217,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   }
 
   override onRestored(): void {
+    super.onRestored();
     this.sendAt({ at: 'restored' });
   }
 
@@ -258,7 +259,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
    */
   ridesField = false;
 
-  ridesTheField(): boolean {
+  getRidesField(): boolean {
     return this.ridesField === true;
   }
 
@@ -269,7 +270,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
    */
   floor = false;
 
-  isFloorApp(): boolean {
+  isFloor(): boolean {
     return this.floor === true;
   }
 

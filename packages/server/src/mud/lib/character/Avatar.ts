@@ -10,48 +10,38 @@
  * connection drops.
  */
 
-import { AppApi } from '../../api/app';
-import { AppSettingKeys } from '../config/AppSettings';
-import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
 import { SandboxApi } from "../../api/sandbox";
-import { ConnectionApi } from "../../api/connection";
-import { EventApi } from "../../api/event";
+import { AppApi } from "../../api/app";
+import { CallSecurity } from "../security/decorators";
+import { SecurityPolicies } from "../security/SecurityPolicies";
+import { TrackedApi } from "../../api/tracked";
+import { Template } from "../stuff/Template";
+import { AppSettingKeys } from "../config/AppSettings";
 import { StuffApi } from "../../api/stuff";
 import { ContainmentApi } from "../../api/containment";
 import { MixinApi } from "../../api/mixin";
-import { BiomeApi } from "../../api/biome";
-import { CombatApi } from "../../api/combat";
 import type { Containable } from "../spatial/Containable";
-import type { Slottable } from "../slot/Slottable";
-import type { Container } from "../spatial/Container";
 import type { Stuff, EvictionContext } from "../stuff/Stuff";
 import type { VetoResult } from "../errors";
+import type { Slottable } from "../slot/Slottable";
+import type { Container } from "../spatial/Container";
 import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
-import { ModerationApi } from "../../api/moderation";
-import { MagicApi } from "../../api/magic";
-import { Mml } from "../../api/mml";
-import { WorldClockApi } from "../../api/worldclock";
-import { ScheduleApi, type ScheduleHandle } from "../../api/schedule";
-import { ExecutionContextApi } from "../../api/execution-context";
 import {
   SettingTypes,
   type SettingsSchemaEntry,
 } from "../shell/Environment";
-import { ShellApi } from "../../api/shell";
-import { CardApi } from "../../api/card";
-import { PressApi } from "../../api/press";
-import { ReactionApi } from "../../api/reaction";
 import { RecordApi } from "../../api/record";
 import { PersistableMixin } from "../persistence/Persistable";
 import { ForkableMixin } from "../persistence/Forkable";
 import { PersistableApi } from "../../api/persistable";
 import { CartographerMixin } from "../place/Cartographer";
 import { HasInteractiveMixin } from "../connection/HasInteractive";
+import { PlayerMixin } from "../connection/Player";
 import { ClientStateMixin } from "../connection/ClientState";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
@@ -60,25 +50,21 @@ import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
 import { CitizenMixin } from "../governance/Citizen";
-import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
+import { ContactsMixin } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
 import { PrivacyMixin } from "../social/Privacy";
 import { SubjectSubscriberMixin } from "../forum/SubjectSubscriber";
 import { PartyMemberMixin } from "../party/PartyMember";
-import { Events } from "../events";
 import type { User } from "../identity/User";
 import type { AccountSubjects } from "../standing/AccountScoped";
 import type { MortalArc } from "../mortality/MortalArc";
 import type {
-  ConnectionEstablishedPayload,
   EnvelopeTemplate,
   MessageFrame,
-  ResultDisplay,
   RoutingRule,
 } from "@saxonberg/types";
-import { DEFAULT_ROUTING, SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from "@saxonberg/types";
-import type { BuildState, InboxState, ReleaseRow, WatchTarget, ProgramCarrier } from "@saxonberg/types";
+import { DEFAULT_ROUTING } from "@saxonberg/types";
 import type { CommandContributions } from "../../api/command";
 import type Interactive from "../../platform/idea/Interactive";
 import { TemplatePathPrefixes } from "../paths";
@@ -179,12 +165,17 @@ export interface AvatarInitContext {
 // `shouldPersist()` (below) gates guests out.
 type AvatarCommandGiver = import("../command/CommandGiver").CommandGiver;
 
-const AvatarBase = 
+const AvatarBase =
   // ⭐ The wardrobe rides the `holder_snapshots` capture
   // this composition already performs — named outfits are
   // a `Record<string, string[]>` field, so they need no
   // collection and no marshaller of their own.
   WardrobeMixin(
+  // ⭐ The session's life (sweep-2 D8): arrival, presence, the drop and
+  // its grace, the sign-out — over the socket and everything a person is.
+  // Inside the wardrobe only by the canonical order (`lint:mixin-order`):
+  // the two share no member.
+  PlayerMixin(
     SubjectSubscriberMixin(
       SaxonbergClientMixin(
         // ⭐ What others may see about this person — the four
@@ -258,24 +249,17 @@ const AvatarBase =
         ),
       ),
     ),
+  ),
   );
-
-/**
- * What an entry was asked to watch (stream arrival D4): a program's short
- * name and the carrier — never a channel. The server resolves the rest.
- */
-export interface ArrivalWatching {
-  program: string;
-  carrier: ProgramCarrier;
-}
 
 /**
  * ⭐⭐ **A human's handle in the world, in some phase of play.**
  *
  * The abstract root of the Avatar family. Everything that is true of
- * *every* body a player wears lives here — the thirteen-mixin
- * composition, the identity thread, the session ceremony, the loadout
- * floor, parking, the fork slices, the verb set. Nothing instances it:
+ * *every* body a player wears lives here — the composition (the
+ * session's life is `PlayerMixin`, outermost), the identity thread, the
+ * loadout floor, parking, the fork slices, the verb set. The periodic
+ * save is the body of record's alone (sweep-2 H1). Nothing instances it:
  * a row's `class:` names a concrete body, and `lint:instanceable`
  * holds that.
  *
@@ -308,7 +292,13 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Command provider for Avatar-specific commands (diagnostic/system)
+   * Command provider for Avatar-specific commands (diagnostic/system).
+   *
+   * ⚠ Which class contributes a verb is also WHERE it stands in
+   * `affordances` and `which me`, so moving one of these to a shell mixin
+   * re-orders a list a player reads (sweep-2 D61). The body verbs
+   * (`analyze` … `fit`) stay for another reason: a contribution on
+   * `Character` is every NPC's too (D62).
    */
   static commandContributions: CommandContributions = {
     self: [
@@ -458,11 +448,7 @@ export default abstract class Avatar extends AvatarBase {
     // ⭐ ONE playerId for the whole family — see the note above.
     playerId: { persistent: true, runtimeState: true },
     mortalArc: { persistent: true },
-    lastSeen: { persistent: true },
-    // ⭐ The game second a live session last had this body (sleep D11).
-    // `clock: false`: it is the ANCHOR the night is billed from — the
-    // night's own shifts move the body's clocks against it, never it.
-    leftAtS: { persistent: true, clock: false },
+    // `lastSeen` and `leftAtS` are the session's (`PlayerMixin`).
     startLocation: { instruction: true },
   };
 
@@ -473,140 +459,10 @@ export default abstract class Avatar extends AvatarBase {
    */
   public override async onRestored(): Promise<void> {
     await super.onRestored();
-    // The air the night is slept in, quilt and all: the seat's warmth is a
-    // runtime offset nothing has re-derived yet on a body just restored.
-    if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
     this.wakeFromAbsence();
     // The whole record is back: the apps on the line re-arm what they kept
     // (the line's notice; the person names no app).
     this.notifyAppsRestored();
-  }
-
-  /** Runtime: how the night went, told when the session starts (R17). */
-  private _nightLine: string | null = null;
-
-  /** ⚠ A just-materialized body has no socket yet (W0 probe 10): inside the
-   * night it is not linkdead, or the freeze would hold its own night. */
-  public override isLinkdead(): boolean {
-    return this._inNight ? false : super.isLinkdead();
-  }
-
-  /**
-   * ⭐ The linkdead freeze for the sleep stock (organism-sleep D2), on the
-   * class that owns linkdead: the body lingers but its clock is paused —
-   * re-stamp so the away-gap never accumulates (the metabolism's rule).
-   */
-  public override reconcileSleep(): void {
-    if (this.isLinkdead()) {
-      const now = this.metabolicNowSeconds();
-      if (now !== null) this.sleepStampS = now;
-      return;
-    }
-    super.reconcileSleep();
-  }
-
-  /**
-   * ⭐⭐ **Logout is a night** (sleep D11, S8–S9) — the player's trigger. The
-   * gap since a live session last had this body (`leftAtS`) is slept through
-   * by the general night every character has
-   * ({@link Character.sleepThroughAbsence}): its clocks were wound to the
-   * leaving, so the night counts from it. Under the blip (a restart, a quick
-   * relog) the body resumes as saved. How the night went is told when the
-   * session starts.
-   */
-  private wakeFromAbsence(): void {
-    let now: number;
-    try {
-      now = WorldClockApi.getNow().rawValue();
-    } catch {
-      // @quiet no world clock (a bare test): nothing to bill.
-      return;
-    }
-    // ⚠ A record saved before this build has no `leftAtS` (found by the
-    // finalize audit): its own last metabolism stamp is when it left. With
-    // the far-past guards gone, treating it as "no gap" would bill the whole
-    // absence awake, with no floor.
-    const left = this._leftAtS > 0 ? this._leftAtS : this.metabolicClockStamp;
-    const gap = left > 0 ? now - left : 0;
-    const night = this.sleepThroughAbsence(gap);
-    if (night === null && gap <= this.sleepBlipSec()) return;
-    this._leftAtS = now;
-    if (night !== null) this._nightLine = night.line;
-  }
-
-  /**
-   * Epoch ms of this character's last logout, or 0 for never-played.
-   *
-   * ⭐ The cheap field the character-select screen was starved for, and
-   * the prerequisite for the "since you left" digest — which is derived
-   * across the ledgers *since this instant*, so without it there is no
-   * window to derive over.
-   *
-   * Stamped on logout rather than continuously: "when did I last put
-   * this character down" is the question the roster asks, and a
-   * heartbeat-updated field would answer a different one while costing
-   * a write per tick.
-   *
-   * Public because the `TemplateApplier` reflects into persistent fields by
-   * name; other Stuff use `getLastSeen` / `markSeen`.
-   */
-  public lastSeen: number = 0;
-
-  /**
-   * ⭐ **The game second a live session last had this body** (sleep D11) —
-   * the one stored fact the night is billed from. An ACCESSOR: read while
-   * connected it answers *now*, so every capture path (the autosave, the
-   * linkdead save, the shutdown sweep — which does not go through
-   * {@link save}) records it with no hook; read while linkdead it answers
-   * the moment of the drop, which {@link onLinkdead} stamps once and nothing
-   * moves after. `0` on a record older than this build: no gap.
-   *
-   * Game time, not wall clock: the game clock stands still while the server
-   * is down, so a restart is no night (`lastSeen` is the wall-clock one).
-   */
-  public get leftAtS(): number {
-    if (this.isConnected()) {
-      try {
-        return WorldClockApi.getNow().rawValue();
-      } catch {
-        // @quiet no world clock (a bare test): the stored stamp stands.
-      }
-    }
-    return this._leftAtS;
-  }
-  public set leftAtS(value: number) {
-    this._leftAtS = value;
-  }
-  private _leftAtS = 0;
-
-  /** The game second this body was last had by a live session (sleep D11). */
-  public getLeftAtS(): number {
-    return this.leftAtS;
-  }
-
-  /**
-   * ⭐ The dropped connection's window (sleep D13): booked at a drop,
-   * cancelled by a return. When it ends with the body still linkdead, the
-   * drop becomes a sign-out.
-   */
-  private dropGrace: ScheduleHandle | null = null;
-
-  private clearDropGrace(): void {
-    if (this.dropGrace) ScheduleApi.cancel(this.dropGrace);
-    this.dropGrace = null;
-  }
-
-  /** Epoch ms of the last logout, or `undefined` if never played. */
-  public getLastSeen(): number | undefined {
-    return this.lastSeen > 0 ? this.lastSeen : undefined;
-  }
-
-  /**
-   * Stamp the logout instant. Called by the connection teardown, which
-   * is the one moment that means "this character was put down".
-   */
-  public markSeen(at: number): void {
-    this.lastSeen = at;
   }
 
   /**
@@ -765,7 +621,19 @@ export default abstract class Avatar extends AvatarBase {
     // fixtures; it lives in `ContainmentApi.resolveLanding`. An avatar is a
     // transient occupant, so it ignores the returned Warren (no fixture
     // registration — host migration drains occupants separately).
-    const { container } = await ContainmentApi.resolveLanding(ref);
+    let landing: Awaited<ReturnType<typeof ContainmentApi.resolveLanding>>;
+    try {
+      landing = await ContainmentApi.resolveLanding(ref);
+    } catch (err) {
+      // ⭐ The row stands and the place does not: the body stands at the
+      // realm's default start and is told (#373). A ref no row holds is the
+      // caller's mistake and still throws.
+      const start = AppApi.setting(AppSettingKeys.defaultStartLocation);
+      if (!start || start === ref || (await Template.findByPath(ref)) === null) throw err;
+      landing = await ContainmentApi.resolveLanding(start);
+      await this.noteArrivalFault(ref, err);
+    }
+    const { container } = landing;
     // A body lands by its own mixin, silently — a spawn is not announced (#301).
     this.teleport(container, { silent: true });
   }
@@ -777,14 +645,14 @@ export default abstract class Avatar extends AvatarBase {
    * `static settings` are unioned alongside mixin-level entries.
    *
    * `world.autosave.interval` controls the cadence of the periodic-
-   * save backstop installed in `Avatar.enter`. Resolved once at
-   * `startAutoSave()` time; mid-session changes don't restart the
-   * timer (documented limitation).
-   *
-   * Schema-on-owner principle: the setting lives wherever the
-   * concept lives. Autosave is purely Avatar-lifecycle policy, so
-   * Avatar is the right home. A future persistence/autosave mixin would
-   * pull this entry up to that mixin and Avatar would compose it.
+   * save backstop the body of record arms at `enter` (`PrimaryAvatar`,
+   * sweep-2 H1). Resolved once at `startAutoSave()` time; mid-session
+   * changes don't restart the timer (documented limitation). ⚠ The KEY
+   * stays declared here (the owner, 2026-12-25): `settings list` groups by
+   * the declaring class, so moving it would re-head its line and drop it
+   * from a shade's and a circle body's list — a change a player sees. The
+   * `hints.*` keys stay for the same reason; what writes them is
+   * `EnvironmentMixin.teachOnce`.
    *
    * ⚠ `spoiler.appetite` sits here for a MECHANICAL reason, not a
    * conceptual one: the schema walk is over the host's prototype chain,
@@ -902,6 +770,7 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setUser(value: User | undefined): void {
     this.user = value;
+    TrackedApi.touch(this);
   }
 
   /**
@@ -924,7 +793,7 @@ export default abstract class Avatar extends AvatarBase {
    */
   public getAccountSubjects(): AccountSubjects | undefined {
     // The account's own read — the roster asks it with no body (#303).
-    return this.user?.accountSubjects();
+    return this.getUser()?.accountSubjects();
   }
 
 
@@ -942,6 +811,39 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setPlayerId(value: string): void {
     this.playerId = value;
+    TrackedApi.touch(this);
+  }
+
+  /**
+   * ⭐ Does this body hold its player's registry slot — is it the one
+   * `PlayerApi` answers for them? The parked body of record holds it for a
+   * whole crossing, a shade takes it at a death, a circle body never has it.
+   * Runtime only, and the source of truth: `PlayerLogic.BODIES` is tracked
+   * from it, so the slot survives a reload of either.
+   */
+  private slotHeld = false;
+
+  /**
+   * When it took the slot (`performance.now()`; 0 before it ever did) — its
+   * place in `who`: somebody who drops and comes back is the same body
+   * holding the same slot, so they keep their place.
+   */
+  private slotSince = 0;
+
+  public holdsSlot(): boolean {
+    return this.slotHeld;
+  }
+
+  public getSlotSince(): number {
+    return this.slotSince;
+  }
+
+  /** The slot given or taken — `PlayerApi.registerAvatar` / `unregisterAvatar` alone. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public setSlotHeld(held: boolean): void {
+    if (held && !this.slotHeld) this.slotSince = performance.now();
+    this.slotHeld = held;
+    TrackedApi.touch(this);
   }
 
   /**
@@ -984,7 +886,7 @@ export default abstract class Avatar extends AvatarBase {
    * keys off this, never the session.
    */
   protected isGuest: boolean = false;
-  public getIsGuest(): boolean {
+  public override getIsGuest(): boolean {
     return this.isGuest;
   }
 
@@ -1007,6 +909,7 @@ export default abstract class Avatar extends AvatarBase {
     if (context?.user) this.user = context.user;
     if (context?.playerId) this.playerId = context.playerId;
     if (context?.isGuest) this.isGuest = true;
+    TrackedApi.touch(this);
   }
 
   /**
@@ -1078,7 +981,7 @@ export default abstract class Avatar extends AvatarBase {
    *   **Witness** (async) — the only v1 persist-back consumer; not a general
    *   mixin surface.
    */
-  public async save(): Promise<void> {
+  public override async save(): Promise<void> {
     // Guests persist nothing — no record to write. This guard mirrors
     // `shouldPersist()` (which also fails closed inside the spine) so the
     // "zero guest persistence" invariant holds across every save path
@@ -1089,106 +992,18 @@ export default abstract class Avatar extends AvatarBase {
     // Explicit self-key (D1); a keyless capture would also reuse the stashed
     // key set at login, but pass it for clarity and independence from order.
     await PersistableApi.capture(this, this.getIdentityPath() ?? undefined);
+    if (this.shouldPersist()) this.noteRecorded();
   }
 
   /**
-   * Begin this Avatar's playable session. Called by `Login.enter`
-   * after the Interactive has been transferred from Login to this
-   * Avatar. Pure session-start ceremony:
-   *
-   *   1. Install the periodic-save backstop via `startAutoSave()`.
-   *   2. Send the welcome scene with the connection-established
-   *      payload the client needs for bootstrap.
-   *   3. Force a `sense` so the player perceives their starting
-   *      location across every channel they possess — delegated
-   *      to `MobileMixin.autoLookOnArrival` (the same hook that
-   *      fires after a traversal), so we share the focus-reset and
-   *      forceCommand plumbing instead of reimplementing `sense`.
-   *   4. Emit `Events.PlayerLoggedIn` for engine-level observers.
-   *
-   * Starting location and default loadout are NOT this method's
-   * concern. The Avatar's container is set by whoever minted it
-   * (enroll's spawn) or by the login's materialize re-hydrating saved
-   * state; default loadout (currently the AetherImplant) is
-   * installed in `onCreate`. Both run before `enter` fires.
-   *
-   * **One call for every connection that takes this body**, a second window
-   * or a reconnect included. `markSessionStarted` tells a session's start from
-   * the rest, and what a second connection is told is what is new since the
-   * last (`arrivalToldAtMs`).
+   * Has this body written its record since it came into the world? Until it
+   * has — the first minutes of a session, a guest always — the record says
+   * nothing of the person being here (`PlayerApi.activeMemberCount`).
    */
-  /**
-   * ⭐ Session-start ceremony, as the sequence it is.
-   *
-   * Eight named steps in the order they have always run. The body of
-   * this method is now the ORDER — which is the part that is load-
-   * bearing and was previously buried in 190 lines — and each step
-   * says in its own name what it is for.
-   *
-   * ⚠ The order is not arbitrary. The arrangement opens AFTER the
-   * auto-sense, so the room card lands beside a transcript that
-   * already says where you are; the welcome goes out before either,
-   * because the client cannot render anything until it has the
-   * bootstrap payload.
-   */
-  public async enter(
-    interactive: Interactive,
-    opts: { firstArrival?: boolean; watching?: ArrivalWatching | null } = {},
-  ): Promise<void> {
-    const startingLocation = this.assertStartingLocation();
-    this.armSession();
-    RecordApi.sessionStarts(this);
-    // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
-    // the first snapshot already says watch and no other mode is painted.
-    // `watching` absent = a reconnect: leave this visit's mode alone.
-    const arrival = 'watching' in opts ? await this.resolveArrival(opts.watching ?? null) : null;
-    // ⭐⭐ **No belief read here, and its absence is proved rather than
-    // assumed.** This used to call `hydrateBeliefs()`, from before the
-    // belief store had a declared source. Since 2026-10-01
-    // `BeliefStoreMixin` declares a `hydrationSource` that the CLONE
-    // PIPELINE drives at mint, so a body arrives already remembering —
-    // and the map is cleared ONLY on destruct, so a body `enter` gets
-    // without a fresh mint (multiplexing, a reconnect) still holds it.
-    // Pinned as three separate facts in
-    // `lib/belief/__tests__/entryPoints.test.ts`, because ⚠ the failure
-    // mode if that is wrong is silent: `adjustRegard` is a
-    // read-modify-write with a write-through, so an unfilled map
-    // overwrites a stored regard with a value derived from zero.
-    await this.recordFirstArrival(startingLocation);
-    // ⭐ Load on use (moderation-go-live D3): the account's acts come into
-    // the live cache as one of its bodies enters, so the first line this
-    // body speaks is asked against them.
-    await ModerationApi.warm(this.moderationSubject().key);
-    // ⭐ A body restored into a place a ban now holds (W4 census: the login
-    // restore is one of the ways in that is not a walk) goes out by the
-    // eject walk before the player sees where they are.
-    await ModerationApi.enforcePlaceBan(this.stuffId);
-    // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
-    // `~<group>` answers synchronously; a group that cannot be read is
-    // logged and the session goes on without it.
-    await this.refreshGroups().catch((err: unknown) =>
-      console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
-    );
-    // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
-    // welcome snapshot, so the first long press already knows.
-    await this.refreshModerates().catch((err: unknown) =>
-      console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
-    );
-    const payload = await this.buildWelcomePayload(interactive);
-    this.sendWelcome(payload, opts.firstArrival === true);
-    // From here its client shows what it is sent, so what is told now is read.
-    interactive.markWelcomed();
-    // Force a sense so the player perceives where they are across every
-    // channel they possess — MobileMixin's auto-sense-on-arrival path,
-    // reused rather than re-rendering the description here.
-    await this.autoLookOnArrival(interactive);
-    this.openArrangementGuarded(interactive);
-    if (arrival) await this.sayArrival(arrival);
-    this.markSessionStarted(interactive);
-    if (opts.firstArrival === true) this.announceFirstArrival(interactive);
-    // ⭐ What this person is told as they come in, on THIS connection (the
-    // inbox build, D10): what is in force, what waits on them, the news.
-    this.arrivalToldAtMs = await this.tellArrival(interactive, this.arrivalToldAtMs);
+  private recorded = false;
+
+  public isRecorded(): boolean {
+    return this.recorded;
   }
 
   /** What tunes this person may have changed: their messages move, and an app that owes them something tries again. */
@@ -1199,120 +1014,10 @@ export default abstract class Avatar extends AvatarBase {
     );
   }
 
-  /**
-   * Resolve what an entry was asked to watch (stream arrival D4): the
-   * SERVER reads the program, requires a proven feed on that carrier and
-   * that it is on the air, and builds the target from the feed — nothing raw
-   * crosses from the client. On air → this visit is watch mode with the
-   * program's video; otherwise the usual mode and a line saying why.
-   *
-   * @nothing no watch was asked (or the body has no client to watch on):
-   * there is no arrival to resolve, and the entry proceeds as usual.
-   */
-  private async resolveArrival(
-    watching: ArrivalWatching | null,
-  ): Promise<{ target: WatchTarget | null; line: string } | null> {
-    if (!MixinApi.isSaxonbergClient(this)) return null;
-    if (watching === null) {
-      this.arriveWatching(null);
-      return null;
-    }
-    const { StreamApi } = await import('../../api/stream');
-    const carrierLabel =
-      watching.carrier === 'youtube' ? 'YouTube' : watching.carrier === 'kick' ? 'Kick' : 'Twitch';
-    const listing = await StreamApi.programListing(watching.program, watching.carrier);
-    const channel = listing?.feeds[watching.carrier];
-    if (!listing || !channel) {
-      this.arriveWatching(null);
-      return { target: null, line: `That program is not carried on ${carrierLabel} — you arrive as usual.` };
-    }
-    if (!listing.live) {
-      this.arriveWatching(null);
-      return { target: null, line: `${listing.title} is off the air right now — you arrive as usual.` };
-    }
-    const target: WatchTarget =
-      watching.carrier === 'youtube'
-        ? { platform: 'youtube', channelId: channel }
-        : { platform: watching.carrier, channel };
-    this.arriveWatching(target);
-    return { target, line: `Watching ${listing.title} on ${carrierLabel} — for this visit.` };
-  }
-
-  /** After the arrangement: the arrival's line, and the chat follow `watch` makes (best effort). */
-  private async sayArrival(arrival: { target: WatchTarget | null; line: string }): Promise<void> {
-    MessageApi.scene(this).topic('shell.result').toSelf(Mml.fromMarkup(`\n${Mml.escape(arrival.line)}\n`)).send();
-    const t = arrival.target;
-    if (!t) return;
-    try {
-      const { StreamApi } = await import('../../api/stream');
-      const identifier = t.platform === 'youtube' ? ('channelId' in t ? t.channelId : t.videoId) : t.channel;
-      const resolved = await StreamApi.resolveTarget({ form: 'handle', platform: t.platform, identifier } as never);
-      if (resolved.ok) await StreamApi.tune(this, resolved.target);
-    } catch (err) {
-      // @quiet the video plays regardless; following its chat is best effort,
-      // as it is for `watch` (a relay not configured is ordinary in dev).
-      console.warn('Avatar.enter: could not follow the arrival stream\'s chat:', err);
-    }
-  }
-
-  /**
-   * ⭐ A character arrived for the first time (broadcast-ready D7,
-   * broadcast D7): the stream decides whether it is the ACCOUNT's
-   * first-ever arrival — filed by provider identity, so a second
-   * character, a return after a wipe or a restore, and a guest are nobody's
-   * news — and only then welcomes them on every on-air host's crawl. The
-   * character's name only (*"it's not their real name"*).
-   */
-  private announceFirstArrival(interactive: Interactive): void {
-    const note = {
-      playerId: this.getPlayerId() ?? '',
-      userId: this.isGuest ? null : (interactive.getUserId() ?? null),
-      name: this.getName(),
-      door: interactive.getArrivedFrom(),
-    };
-    void import('../../api/stream')
-      .then(({ StreamApi }) => StreamApi.noteArrival(note))
-      .catch((err: unknown) => console.warn('Avatar.enter: the first arrival was not filed:', err));
-  }
-
-  /**
-   * The spawn a session needs, or an error that says how to fix the
-   * content. A body with no container cannot be entered into anything.
-   */
-  private assertStartingLocation(): NonNullable<
-    ReturnType<Avatar['getContainer']>
-  > {
-    const startingLocation = this.getContainer();
-    if (!startingLocation) {
-      throw new Error(
-        `Avatar.enter: ${this.getFullName()} has no container. ` +
-          `The avatar seed must declare a spawn via 'data.startLocation' ` +
-          `(a room or a Warren); the seed at ` +
-          `the '/platform/agent/PrimaryAvatar' row sets the default the ` +
-          `embody/guest ` +
-          `overlay clones from (no per-player template row exists).`,
-      );
-    }
-    console.info(
-      `Avatar.enter: ${this.getFullName()} in ${startingLocation.getPresentation()}`,
-    );
-
-    return startingLocation;
-  }
-
-  /**
-   * Arm the session's own machinery: the periodic save, and the
-   * casting affordance, which is species-fixed in-session so once at
-   * enter suffices.
-   */
-  private armSession(): void {
-    this.startAutoSave();
-
-    // Reconcile the casting affordance (the dynamic `cast`/`spells`
-    // self-push — a gated mixin can't afford selectively through static
-    // contributions; the refreshConferrals mirror). Species-fixed
-    // in-session, so once at enter suffices.
-    this.refreshCastingAffordance();
+  private noteRecorded(): void {
+    if (this.recorded) return;
+    this.recorded = true;
+    TrackedApi.touch(this);
   }
 
   /**
@@ -1320,7 +1025,7 @@ export default abstract class Avatar extends AvatarBase {
    * (Standing Act B.4), on its Compact character, the first time any of its
    * characters arrives, wherever that is.
    */
-  private async recordFirstArrival(
+  protected override async recordFirstArrival(
     startingLocation: NonNullable<ReturnType<Avatar['getContainer']>>,
   ): Promise<void> {
     // First-arrival deed — minted once, ever. Called unconditionally
@@ -1343,332 +1048,6 @@ export default abstract class Avatar extends AvatarBase {
     if (account?.compact) {
       await StandingApi.fact({ kind: 'first-arrival', subject: account.compact.subject, account: account.subject });
     }
-  }
-
-  /**
-   * Everything the client needs to draw a session it has just joined.
-   * Pure assembly — no sends, no mutation.
-   */
-  private async buildWelcomePayload(
-    interactive: Interactive,
-  ): Promise<ConnectionEstablishedPayload> {
-    // Welcome scene: actor frame at session.link
-    // carries the bootstrap payload the client needs.
-    // Welcome is the introductory moment — explicitly the formal
-    // register, so reach for fullName.
-    // The client's topic snapshot: the vocabulary loads with the pipeline
-    // (documents D13), so session entry waits out the same first warm.
-    await MessageApi.topicsWarming();
-    const portraitUrl = await this.getPortraitUrl();
-    /*
-     * ⭐ The record layer's backfill — what this player was told, from
-     * the server rather than from whatever this device happens to have
-     * in memory. Rides the welcome payload for the same reason
-     * `releaseWindow` does: it is a snapshot the client seeds a surface
-     * from, not a live channel, and a separate envelope would cost a
-     * round trip to say the same thing.
-     *
-     * ⚠ The read is owner-derived, never owner-parameterised, so the
-     * call has to say WHO is acting — and `enter` runs outside any
-     * command frame. `RecordApi.backfill` opens that frame inside the
-     * Api tier, because only framework files may push or tag one; a
-     * `runRoot` here is refused, correctly, by the guard that stops
-     * mudlib code from claiming to be somebody.
-     */
-    const frameBackfill = await RecordApi.backfill(this);
-    /*
-     * ⭐ Your settings and the press ticker are SUBSCRIPTIONS
-     * (navigation-server D1), opened here by the server, silently, as a
-     * live card's is: their snapshots ride this payload so the first render
-     * has them, and their changes ride `subscription-delta` under the
-     * session ids. A reconnect is a new session entry, so a new snapshot.
-     */
-    const clientState =
-      ((await this.openSessionSubscription(
-        interactive,
-        SESSION_SUBSCRIPTIONS.clientState,
-        SUBSCRIPTION_SOURCES.clientState,
-      )) as Record<string, unknown> | null) ?? this.snapshotClientState();
-    const releaseWindow =
-      ((await this.openSessionSubscription(
-        interactive,
-        SESSION_SUBSCRIPTIONS.pressFeed,
-        SUBSCRIPTION_SOURCES.pressFeed,
-      )) as ReleaseRow[] | null) ?? PressApi.recent().map((b) => PressApi.toRow(b));
-    // ⭐ The running build and any scheduled reboot: the status
-    // bar's version and countdown, the same for everyone.
-    const build = (await this.openSessionSubscription(
-      interactive,
-      SESSION_SUBSCRIPTIONS.build,
-      SUBSCRIPTION_SOURCES.build,
-    )) as BuildState | null;
-    // ⭐ Your inbox's counts (forums W3): the mention badge, live.
-    const inbox = this.getIsGuest()
-      ? null
-      : ((await this.openSessionSubscription(
-          interactive,
-          SESSION_SUBSCRIPTIONS.inbox,
-          SUBSCRIPTION_SOURCES.inbox,
-        )) as InboxState | null);
-    const identityPath = this.getIdentityPath();
-    const payload: ConnectionEstablishedPayload = {
-      userId: interactive.getUserId() ?? "",
-      socketId: interactive.getSocketId(),
-      sessionId: interactive.getSessionId(),
-      interactiveStuffId: interactive.stuffId,
-      avatarStuffId: this.stuffId,
-      ...(identityPath !== null ? { avatarIdentityPath: identityPath } : {}),
-      ...(inbox !== null ? { inbox } : {}),
-      player: {
-        _id: this.getPlayerId(),
-        honorific: this.getHonorific(),
-        name: this.getName(),
-        surname: this.getSurname(),
-        nameSuffix: this.getNameSuffix(),
-        alternateNames: this.getAlternateNames(),
-        pronouns: this.getPronouns(),
-        portraitUrl,
-        isGuest: this.getIsGuest(),
-      },
-      topicCatalogue: MessageApi.topics().snapshot(),
-
-      // Which topics are reactable, so the client stops keeping its own
-      // copy of the answer. Its copy had already drifted — `act.combat`
-      // is reactable and was never offered.
-      reactableTopics: [...ReactionApi.REACTABLE_TOPICS],
-      // The live news-ticker window (pins-first, recency-ordered, already
-      // retract/expiry-filtered + length-capped by the PressBoard) — the
-      // press-feed subscription's snapshot; its changes ride
-      // `subscription-delta`.
-      releaseWindow,
-      ...(build !== null ? { build } : {}),
-      ...(frameBackfill.length > 0 ? { frameBackfill } : {}),
-      clientState,
-      reactionPrefs: {
-        intensity:
-          ShellApi.resolveSetting<"off" | "subtle" | "normal" | "vivid">(
-            this,
-            "social.react.intensity",
-          ) ?? "normal",
-        alwaysAggregate:
-          ShellApi.resolveSetting<boolean>(
-            this,
-            "social.react.alwaysAggregate",
-          ) ?? false,
-        muteChannels:
-          ShellApi.resolveSetting<boolean>(this, "social.react.muteChannels") ??
-          false,
-      },
-    };
-    return payload;
-  }
-
-  /** The greeting frame, in the register the arrival deserves. */
-  private sendWelcome(
-    payload: ConnectionEstablishedPayload,
-    firstArrival: boolean,
-  ): void {
-    // First arrival (just created in char-gen) gets a fresh greeting;
-    // a returning player gets the welcome-back register.
-    const greeting = firstArrival
-      ? Mml.compose`Welcome, ${this.getFullName()}.`
-      : Mml.compose`Welcome back, ${this.getFullName()}!`;
-    MessageApi.scene(this)
-      .topic("session.link")
-      .toSelf(greeting)
-      .payload(payload)
-      .send();
-  }
-
-  /**
-   * Open the active mode's arrangement for a freshly-attached session.
-   */
-  /**
-   * Open (afresh) one of the subscriptions every played session holds,
-   * silently; its snapshot, or `null` when the source could not answer
-   * (a world with no row for it — the caller reads directly).
-   */
-  private async openSessionSubscription(
-    interactive: Interactive,
-    id: string,
-    source: string,
-  ): Promise<unknown> {
-    interactive.cancelSubscription(id);
-    try {
-      return await interactive.subscribe(id, source, undefined, { silent: true });
-    } catch {
-      return null;
-    }
-  }
-
-  private openArrangementGuarded(interactive: Interactive): void {
-    /*
-     * ⭐⭐ **Apply the mode's arrangement on LOGIN, not only on a
-     * mode or layout switch.**
-     *
-     * `applyArrangement` was called from those two controllers alone,
-     * which meant a player who logged straight into `build` — or into
-     * any mode they had already saved — saw an empty feed until they
-     * switched modes and switched back. An arrangement that only
-     * applies when you change your mind is a workspace you cannot
-     * simply return to.
-     *
-     * ⚠ After `autoLookOnArrival`, so the room card the arrangement
-     * pushes lands beside a transcript that already says where you are.
-     */
-    /*
-     * ⚠ Guarded, and the guard is the point: **a session must never
-     * fail because a workspace convenience could not open.** The cost
-     * of being wrong here is a missing card the player can re-open with
-     * one command; the cost of letting it throw is a player who cannot
-     * log in at all.
-     */
-    try {
-      this.openArrangement(interactive);
-    } catch (err) {
-      console.warn(
-        `Avatar.enter: could not apply the ${this.getPlayerId()} ` +
-          `arrangement: ${(err as Error).message}`,
-      );
-    }
-  }
-
-  /**
-   * Mark the session live and tell the world — the last step, because
-   * everything above it can still fail.
-   */
-  private markSessionStarted(interactive: Interactive): void {
-    // Avatar is in-world; the user is playable. Engine-level presence
-    // event for any observer (audit, achievements, the social presence
-    // relay). A first-ever `enter()` for this instance is a fresh login;
-    // a second `enter()` (a connection returning to a body that lingered
-    // linkdead) is a reconnect — `sessionActive` is the discriminator
-    // (set below, surviving the linkdead window).
-    const reconnect = this.sessionActive;
-    this.sessionActive = true;
-    // A returning connection cancels any pending deliberate-leave intent.
-    this.leaveIntent = false;
-    this.clearSignOutRecheck();
-    // ⭐ Back inside the window: the drop never became a sign-out (sleep D13).
-    this.clearDropGrace();
-    // ⭐ Back in control: the water lets go of a body it was holding up
-    // (underwater D11). You are treading water again.
-    if (MixinApi.isRespiration(this)) this.releaseHold();
-    this.announceSessionPresence(reconnect, interactive);
-    // ⭐ How the night went (sleep D11), after the arrival's own text — and
-    // the urge as it stands, told to the one now listening (sanitation W10:
-    // the night's own cue was said before anybody was).
-    if (!reconnect) {
-      const line = this._nightLine;
-      this._nightLine = null;
-      ScheduleApi.schedule(0, () => {
-        if (this.isDestroyed()) return;
-        if (line !== null) MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
-        if (MixinApi.isExerting(this)) this.retellUrge();
-      });
-    }
-  }
-
-  /**
-   * Emit the session-start presence event. Split out of `enter()` as an
-   * override seam: a body that is a PROJECTION of a player (the sandbox
-   * wire body) runs the whole rest of the session ceremony — the
-   * connection-established payload, the welcome, the auto-sense — but
-   * must not tell the world its player just logged in. They didn't;
-   * they stepped sideways.
-   *
-   * @hook Invoked at the end of `Avatar.enter`. **Override** to
-   *   suppress or re-shape session presence for a non-login body;
-   *   chain `super.announceSessionPresence(...)` to keep it.
-   */
-  protected announceSessionPresence(
-    reconnect: boolean,
-    interactive: Interactive,
-  ): void {
-    // Still parked ⇒ this ceremony is the RETURN half of a crossing
-    // (the socket coming home from a circle). Nobody heard them leave,
-    // so nobody hears them come back — symmetric with `onLinkdead`.
-    if (this.parked) return;
-    EventApi.emit(
-      reconnect ? Events.PlayerReconnected : Events.PlayerLoggedIn,
-      {
-        playerId: this.getPlayerId(),
-        userId: interactive.getUserId() ?? "",
-      },
-    );
-    // ⭐ Coming online is JOINING every channel you are tuned into (the
-    // owner's 2026-12-16 ruling): the both-way channel introductions, once
-    // per login — a reconnect was already here. Fire-and-forget: a login
-    // never waits on who knows whom.
-    if (!reconnect) {
-      void this.introduceOnChannels().catch((err) =>
-        console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
-      );
-    }
-  }
-
-  /**
-   * Periodic auto-save handle. Started by `enter()` post-connection;
-   * cleared by `onDestruct`. Mechanism is `ScheduleApi.recurring` —
-   * the purpose-built substrate wrapper with
-   * `propagateAttribution: false` (the save isn't causally a
-   * follow-on of login) and `mode: 'fixed-delay'` (drift-tolerant).
-   *
-   * TypeScript `private` (not `#`) per the domain-code default —
-   * the mixin proxy receiver can't reach `#`-private slots.
-   */
-  private periodicSaveHandle: ScheduleHandle | null = null;
-
-  /**
-   * Transient per-instance session flag: has this avatar instance entered
-   * the world at least once in its current life? Set in `enter()`, never
-   * cleared while the instance lingers linkdead — so a second `enter()`
-   * (a connection returning to a still-in-world body) is recognizable as a
-   * **reconnect** rather than a fresh login. A real logout destructs the
-   * instance, so the next session starts a fresh instance with this unset.
-   *
-   * NOT persisted (deliberately absent from `persistentFields`): it
-   * describes the live session, not durable avatar state. TypeScript
-   * `private` per the domain-code default (the mixin proxy can't reach
-   * `#`-private slots).
-   */
-  private sessionActive: boolean = false;
-
-  /**
-   * When this person was last told what waited for them (real ms), or `null`
-   * before the first time: another window, or a connection coming back, is
-   * told what is new since. Runtime, as `sessionActive` is: after a sign-out
-   * everything unread is told.
-   */
-  private arrivalToldAtMs: number | null = null;
-
-  /** How long a signed-out body something is holding waits before it asks again. */
-  static SIGN_OUT_RECHECK_MS = 5_000;
-
-  /** @see HasInteractive.hasLiveSession — a linkdead body's session stays open. */
-  public override hasLiveSession(): boolean {
-    return this.isConnected() || this.sessionActive;
-  }
-
-  /**
-   * Transient flag: did the player signal a *deliberate* leave (sign out /
-   * switch character) rather than a network drop? Set by the connection
-   * layer (`Application.handleUserDisconnect`) when the socket closed with
-   * the intentional-leave close code, read once by `onLinkdead()` to fire
-   * `PlayerLoggedOut` (a deliberate departure) instead of
-   * `PlayerDisconnected` (an involuntary linkdead drop). Not persisted.
-   */
-  protected leaveIntent: boolean = false;
-
-  /**
-   * Mark this avatar's next presence drop as a deliberate leave (sign out
-   * / switch character) rather than an involuntary linkdead. The
-   * connection layer calls this at the network boundary when the client
-   * closed with the intentional-leave close code; `onLinkdead()` consumes
-   * it. Idempotent.
-   */
-  public setLeaveIntent(intentional: boolean): void {
-    this.leaveIntent = intentional;
   }
 
   /**
@@ -1756,99 +1135,11 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Install the periodic-save timer. Idempotent — calling twice is
-   * a no-op. The interval is resolved once at install time from
-   * the `world.autosave.interval` setting; mid-session changes do
-   * not restart the timer in v1.
-   */
-  public startAutoSave(): void {
-    if (this.isGuest) return; // Guests never persist — no autosave timer.
-    if (this.periodicSaveHandle !== null) return;
-    const intervalMs =
-      ShellApi.resolveSetting<number>(this, "world.autosave.interval") ??
-      5 * 60 * 1000;
-    // ⭐ The body's own upkeep: it saves itself (tropes D3), with no act.
-    this.periodicSaveHandle = ExecutionContextApi.runAsSelf(() => ScheduleApi.recurring(
-      intervalMs,
-      () => {
-        // Fire-and-forget; errors logged but don't crash the session.
-        void this.save().catch((err) => {
-          console.error(
-            `Avatar.autoSave: save failed for playerId=${this.playerId}:`,
-            err,
-          );
-        });
-      },
-      { propagateAttribution: false, mode: "fixed-delay" },
-    ));
-  }
-
-  /**
-   * Cancel the periodic-save timer. Idempotent.
-   */
-  public stopAutoSave(): void {
-    if (this.periodicSaveHandle !== null) {
-      ScheduleApi.cancel(this.periodicSaveHandle);
-      this.periodicSaveHandle = null;
-    }
-  }
-
-  /**
-   * Send a message to all connected Interactives (broadcast).
-   */
-  public sendMessage(message: unknown): void {
-    for (const interactive of this.interactives) {
-      interactive.send(message);
-    }
-  }
-
-  /**
-   * ⭐ A frame that came over the aether and cannot be taken now — no tuner,
-   * Messages missing, a screen you cannot see — is dropped here (aether-devices
-   * D8; the inbox build, D8): a message already waits on your phone's list, a
-   * channel's line in the channel's history. Everything else falls through to
-   * the sense gate unchanged.
-   *
-   * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
-   * your `ignored` list is dropped before anything else asks about it — so
-   * it is never recorded, never delivered — and nobody is told.
-   */
-  protected override filterMessage(frame: MessageFrame): MessageFrame | null {
-    if (this.ignoresSpeakerOf(frame)) return null;
-    if (this.missesFrame(frame)) return null;
-    return super.filterMessage(frame);
-  }
-
-  /**
-   * Is this a communicative frame (speech, a channel line, a DM, an emote)
-   * from somebody this person ignores? The speaker is the act's (the
-   * reaction layer's line → speaker), else the frame's own `speaker` ref;
-   * a line that names nobody — an anonymous channel post — names nobody
-   * here either, so ignoring can never unmask one.
-   */
-  private ignoresSpeakerOf(frame: MessageFrame): boolean {
-    if (this.contactsByLabel(IGNORED_LIST).length === 0) return false;
-    if (frame.tags?.includes("audience:actor")) return false;
-    if (!MessageApi.isCommunicative(frame.topic)) return false;
-    const commandId = frame.meta?.commandId;
-    // ⛔ A channel line names its speaker on its payload or not at all: the
-    // act ring knows who posted an ANONYMOUS line, and reading it here would
-    // drop that line for whoever ignores its author — unmasking by omission.
-    const act =
-      commandId !== undefined && frame.meta?.channelId === undefined
-        ? ReactionApi.actInfo(commandId)
-        : null;
-    const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
-    const speakerId = act?.subjectId ?? (typeof ref?.stuffId === "string" ? ref.stuffId : null);
-    if (speakerId === null) return false;
-    const speaker = StuffApi.findById(speakerId);
-    return speaker !== undefined && this.ignores(speaker);
-  }
-
-  /**
-   * SensorMixin.handleMessage override — deliver to every connected
-   * Interactive (multiplexing). Reached after `filterMessage` (the
-   * shadowable extension point on SensorMixin) has had its say.
+   * The played body's delivery — `HasInteractiveMixin`'s sends a frame to
+   * the holder's own connections as it is; a person's also records it,
+   * stamps its feeds, and reaches the live body while this one is parked.
+   * Reached after `filterMessage` (the shadowable extension point on
+   * SensorMixin) has had its say.
    */
   protected override handleMessage(frame: MessageFrame): void {
     /*
@@ -1921,8 +1212,9 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * SensorMixin.handleEnvelope override — multiplex the envelope to
-   * every connected Interactive. Reached after `filterEnvelope` (the
+   * The played body's envelope delivery — `HasInteractiveMixin`'s, but
+   * reaching the live body while this one is parked. Reached after
+   * `filterEnvelope` (the
    * shadowable extension point on SensorMixin). When `interactives`
    * is empty (netdead Avatar) the for-each is a no-op but the
    * `handleEnvelope` body itself runs, so server-side reactions
@@ -1935,8 +1227,10 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Cleanup hook. Cancels the periodic-save timer, unregisters from
-   * PlayerApi, and detaches every live Interactive.
+   * @hook The person's own reaping: the beliefs flushed, a guest's map
+   * forgotten, the `PlayerApi` slot given up. Chains `super`: the session's
+   * half (`PlayerMixin` — its timers, its connections), then every layer
+   * beneath (the groups stop listening, an open shift is settled — #265).
    *
    * ⚠ It saves NOTHING (money-sweep D8). A save from here could not write:
    * a capture awaits before its snapshot, and by then the body is
@@ -1944,7 +1238,7 @@ export default abstract class Avatar extends AvatarBase {
    * `PersistableApi.retire` (sign-out), which snapshots and destructs in
    * one tick; a death saves the drained body before it reverts.
    */
-  public onDestruct(): void {
+  public override onDestruct(): void {
     // Final-flush + evict the identity-memory working set (fire-and-
     // forget — `onDestruct` is synchronous).
     void this.evictAndFlushBeliefs().catch((err) => {
@@ -1954,8 +1248,6 @@ export default abstract class Avatar extends AvatarBase {
       );
     });
 
-    this.stopAutoSave();
-    this.clearSignOutRecheck();
     // A guest's map lives only in memory for the visit — the visit is over.
     if (this.getIsGuest()) {
       const ownerKey = this.mapOwnerKey();
@@ -1966,351 +1258,7 @@ export default abstract class Avatar extends AvatarBase {
         });
     }
     PlayerApi.unregisterAvatar(this);
-    // Snapshot — detach() mutates the underlying set via removeInteractive.
-    for (const interactive of [...this.interactives]) {
-      interactive.detach();
-    }
-  }
-
-  /**
-   * HasInteractive Witness hook — fires when the last live
-   * connection drops (count crosses 1 → 0). Engine-level event
-   * for observers that care about player presence.
-   *
-   * @hook Invoked by the backend connection layer when an avatar's
-   *   last live Interactive disconnects (the 1 → 0 presence edge).
-   *   **Witness** — react to the player going linkdead (reap a guest
-   *   body, freeze in-session clocks, persist, etc.). Override and
-   *   chain `super.onLinkdead()` to keep base presence handling.
-   */
-  public onLinkdead(): void {
-    // A guest body has nothing to resume — reap it the moment its last
-    // connection drops (no reconnect window, unlike a real avatar which
-    // persists linkdead for reconnection). The client routes a dropped
-    // guest to the start screen.
-    if (this.isGuest) {
-      // ⭐ D37: what it borrowed goes back first — never destroyed with it.
-      this.returnBorrowed();
-      StuffApi.destruct(this);
-      return;
-    }
-    // ⭐ The session ended, so the shift did (the payroll gap): paid to now,
-    // on either path — a dropped line is still the last moment this body
-    // was at work, as `markSeen` below reasons. A parked body is elsewhere,
-    // so its shift here ends too.
-    if (MixinApi.isEmployed(this) && this.shiftState() === 'on-shift') {
-      void this.leaveShifts().catch((err) =>
-        console.error(`Avatar.onLinkdead: the leaving settle failed for playerId=${this.playerId}:`, err),
-      );
-    }
-    // A PARKED avatar (its player crossed into a circle) suppresses the
-    // presence emit: the player didn't leave — they're elsewhere and
-    // unreachable, which is what the implant-blind wire means. Presence
-    // reads present parked as present-but-unreachable, never offline.
-    // (Sandbox Decision P — a suppression, no new event.)
-    if (this.parked) return;
-    // Nobody is in the body, so its nose neither tires nor recovers.
-    this.freezeNose();
-    // ⭐ In the water when the line went (underwater D11): the water holds
-    // a disconnected body face-up at the surface, breathing, until its
-    // player comes back. The water-only answer; the general rule for a
-    // disconnected body is the physiology slate's.
-    void this.holdIfInWater();
-    // Split deliberate departures from involuntary drops. A sign-out /
-    // switch-character closes the socket with the intentional-leave code,
-    // which the connection layer recorded via `setLeaveIntent` — that's a
-    // `PlayerLoggedOut` (the character left the game; a return is a fresh
-    // login). A bare drop is a `PlayerDisconnected` (linkdead): the body
-    // lingers and the next `enter()` will be a reconnect.
-    // ⭐ Stamp `lastSeen` on EITHER path. A network drop is still the
-    // last moment this character was in the world, and the roster's
-    // question ("when did I last play them") does not care whether the
-    // player meant to leave. Stamping only the deliberate path would
-    // leave every crashed session reading as never-played.
-    // Wall clock, not game time: "when did I last play them" is a
-    // real-world question the character-select screen asks before the
-    // world clock is even relevant to the reader.
-    this.markSeen(Date.now());
-    // ⭐ The moment the session left (sleep D11) — once, on either path.
-    // Nothing moves it while the body stands linkdead, so after a drop it
-    // is the moment of the drop however long the window runs.
-    try {
-      this._leftAtS = WorldClockApi.getNow().rawValue();
-    } catch {
-      // @quiet no world clock (a bare test): the last stamp stands.
-    }
-
-    if (this.leaveIntent) {
-      this.leaveIntent = false;
-      this.sessionActive = false;
-      RecordApi.sessionEnds(this);
-      EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
-      // ⭐⭐ Signed out, the body leaves the world (owner, D30). Only a linkdead
-      // body stays, where it stands.
-      void this.retireSignedOutBody();
-      return;
-    }
-    EventApi.emit(Events.PlayerDisconnected, { playerId: this.playerId });
-    // Persist the stamp; a save failure must not break teardown.
-    this.save().catch(() => undefined);
-    this.bookDropGrace();
-  }
-
-  /**
-   * ⭐ **A dropped connection is held, then signs out** (sleep D13, owner
-   * 2026-11-29). The body stands held, exactly as linkdead always has (the
-   * freeze is bounded, not retired), for `connection.dropGraceMs` — two
-   * real hours by default, the length of a livestream. A return inside it
-   * finds this very body. When it ends with the body still linkdead, the
-   * drop becomes a sign-out: the sign-out path whole, its holds rechecked
-   * (fighting, dying, in water, carried, parked: the body stays, as today),
-   * and the night billed from {@link leftAtS} — the drop.
-   */
-  private bookDropGrace(): void {
-    this.clearDropGrace();
-    const graceMs = Avatar.dropGraceMs();
-    this.dropGrace = ExecutionContextApi.runAsSelf(() => ScheduleApi.schedule(
-      graceMs,
-      () => this.dropGraceEnded(),
-      { propagateAttribution: false },
-    ));
-  }
-
-  /** The window's end: a method of the body's own, since only the body ends its session's log and a timer's callback is nobody. */
-  private dropGraceEnded(): void {
-    this.dropGrace = null;
-    if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
-    this.sessionActive = false;
-    RecordApi.sessionEnds(this);
-    EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
-    this.retireSignedOutBody().catch((err: unknown) =>
-      console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),
-    );
-  }
-
-  /** The drop window, ms — a missing or unreadable seed is the default, never 0. */
-  private static dropGraceMs(): number {
-    try {
-      const raw = AppApi.setting(AppSettingKeys.connectionDropGraceMs);
-      const n = raw === '' || raw == null ? NaN : Number.parseFloat(raw);
-      return Number.isFinite(n) && n >= 0 ? n : Avatar.DROP_GRACE_MS;
-    } catch {
-      // @quiet no AppSettings singleton (a bare test): the default.
-      return Avatar.DROP_GRACE_MS;
-    }
-  }
-
-  private settleToLeaving(): void {
-    let now: number;
-    try {
-      now = WorldClockApi.getNow().rawValue();
-    } catch {
-      // @quiet no world clock (a bare test): nothing to settle.
-      return;
-    }
-    // Every clock the BODY froze while linkdead, brought to now (the freeze
-    // integrates nothing), then wound back to the drop. ⚠ The body's own
-    // clocks only (found by the finalize audit): what it carries was never
-    // frozen (food spoiled through the window, honestly), and winding it
-    // back would bill the window twice.
-    this.reconcileMetabolism();
-    this.getConsciousness();
-    if (MixinApi.isThermalRegulation(this)) this.reconcileThermalRegulation();
-    if (MixinApi.isThermal(this)) this.reconcileThermal();
-    if (MixinApi.isCaster(this)) this.reconcileFaculty();
-    if (this._leftAtS > 0 && this._leftAtS < now) this.shiftOwnClocks(this._leftAtS - now);
-  }
-
-  /** Two real hours — the length of the livestream (sleep D13). */
-  static DROP_GRACE_MS = 7_200_000;
-
-  /**
-   * ⭐⭐ **Teach a rule once, then never nag** (persistence-model N11/D12):
-   * say `line` to this person if the hint `key` has been shown on no game
-   * day yet, or on exactly one EARLIER day — so at most twice, never twice
-   * in a day, then never again. The days live in the setting `hints.<key>`.
-   * Returns whether it spoke. `opts.times` lowers the ceiling: a line
-   * that is a moment rather than a rule (the TPA's first jump) is said
-   * once, ever (`times: 1`).
-   */
-  public teachOnce(key: string, line: Mml, opts?: { times?: number }): boolean {
-    const setting = `hints.${key}`;
-    const shown = (this.getSetting<unknown[]>(setting) ?? []).filter((d): d is number => typeof d === "number");
-    const today = Math.floor(WorldClockApi.getNow().rawValue() / 86_400);
-    const times = Math.min(2, Math.max(1, opts?.times ?? 2));
-    if (shown.length >= times || shown.includes(today)) return false;
-    this.setSetting(setting, [...shown, today], this);
-    MessageApi.scene(this).topic("sense.survey").toSelf(line).send();
-    return true;
-  }
-
-  /** Commands this body has running; a retirement waits them out. */
-  private commandsInFlight = 0;
-
-  public override async executeCommand(
-    ...args: Parameters<AvatarCommandGiver['executeCommand']>
-  ): Promise<void> {
-    this.commandsInFlight += 1;
-    try {
-      await super.executeCommand(...args);
-    } finally {
-      this.commandsInFlight -= 1;
-      // ⭐ The act says something (aether-devices D8): an act can change
-      // what tunes this person without moving the device — taking a pack
-      // off puts the phone in it within reach — so after every act the
-      // person checks whether what they hold can now go. Nothing held,
-      // nothing scheduled (`scheduleFlushIfMovable` returns at once).
-      this.noticeTuning();
-    }
-  }
-
-  /** Which retirement is current; a login's claim makes any in flight stale. */
-  private signOutRetirement = 0;
-
-  /** The pending re-check of a signed-out body something is still holding here. */
-  private signOutRecheck: ScheduleHandle | null = null;
-
-  private clearSignOutRecheck(): void {
-    if (this.signOutRecheck) ScheduleApi.cancel(this.signOutRecheck);
-    this.signOutRecheck = null;
-  }
-
-  /**
-   * Why a signed-out body cannot leave yet, or `null` when it can. Each of
-   * these keeps the body exactly as a linkdead one until the reason resolves:
-   * signing out is not an escape.
-   *
-   *   - `acting` — a command still running finishes on the body that gave it: a
-   *     `buy` caught between the ledger and the hand must not land on nobody.
-   *   - `fighting` — you can't rage-quit a fight; `combat.maxBeats` bounds it.
-   *   - `dying` — the clock runs on, and that it does is the point of it.
-   *   - `in-water` — the water holds a body at the surface until its player
-   *     comes back (underwater D11), and a moving reach is no place to restore to.
-   *   - `carried` — a person in somebody's arms has no place of their own to
-   *     come back to (`capturePlacement` records none).
-   */
-  private signOutHold(): string | null {
-    if (this.parked) return 'parked';
-    if (this.commandsInFlight > 0) return 'acting';
-    if (this.isDying()) return 'dying';
-    if (CombatApi.sessionFor(this)) return 'fighting';
-    let at: Stuff | null = this.getContainer();
-    if (at === null) return null;
-    const medium = BiomeApi.mediumFor(this);
-    if (medium.immersed && medium.tag === 'water') return 'in-water';
-    for (let hops = 0; at !== null && hops < 32; hops++) {
-      if (MixinApi.isHasInteractive(at)) return 'carried';
-      at = MixinApi.isContainable(at) ? at.getContainer() : null;
-    }
-    return null;
-  }
-
-  /**
-   * Save and destruct in one tick (money-sweep D8). A return is a fresh login
-   * that materializes the body from what was saved, so the order is the whole
-   * safety:
-   *
-   *   - `PersistableApi.retire` warms the capture (its only await), then
-   *     snapshots and destructs in one synchronous block — nothing the body
-   *     does after the snapshot is lost, and nothing it gave away comes back.
-   *   - a login that lands before that block reuses this very body and claims
-   *     it ({@link claimForLogin}); the block asks, and the login wins.
-   *   - ⚠ a refused write is reported where it is written: the body has left,
-   *     and its last good record stands (persistence-model D10).
-   *
-   * A body with no session at all (stood up by the character-select roster and
-   * not chosen) takes the same path through {@link retireIfSessionless}.
-   */
-  private async retireSignedOutBody(): Promise<void> {
-    this.clearSignOutRecheck();
-    const retirement = ++this.signOutRetirement;
-    try {
-      if (this.signOutHold() !== null) {
-        this.recheckSignOutLater();
-        return;
-      }
-      // ⭐ Settle the record to the moment the session left (sleep D11): the
-      // body is linkdead here, so one reconcile restamps every cursor to now
-      // (the freeze integrates nothing), and the held window of a drop is
-      // wound back out of its clocks — the saved body is the body that left.
-      this.settleToLeaving();
-      // A shift ends with the sign-out, before the save: the record must say so,
-      // or the return reads on-shift and `clock off` pays the whole absence.
-      if (MixinApi.isEmployed(this)) await this.leaveShifts();
-      let held = false;
-      try {
-        await PersistableApi.retire(this, {
-          ...(this.isGuest ? {} : { key: this.getIdentityPath() ?? undefined }),
-          unless: () => {
-            if (retirement !== this.signOutRetirement || this.hasLiveSession()) return true;
-            held = this.signOutHold() !== null;
-            return held;
-          },
-        });
-      } catch (err) {
-        if (!this.isDestroyed()) throw err;
-        // @quiet reported by the spine (a diagnostic); the body left on its last good record.
-        console.warn(`Avatar: signing out playerId=${this.playerId}: the save was refused; the body left on its last good record`, err);
-      }
-      if (held) this.recheckSignOutLater();
-    } catch (err) {
-      console.error(
-        `Avatar: signing out playerId=${this.playerId} failed; the body stays:`,
-        err,
-      );
-      if (!this.isDestroyed()) this.recheckSignOutLater();
-    }
-  }
-
-  /**
-   * A login has this body in hand: whatever retirement is under way stands down.
-   * ⚠ A session flag cannot say this: between loading a body and entering it a
-   * login awaits, and a save landing in that gap would destruct the body it is
-   * about to hand the socket to. If that login never enters, its screen's end
-   * retires the body ({@link retireIfSessionless}).
-   */
-  public claimForLogin(): void {
-    this.signOutRetirement += 1;
-    this.clearSignOutRecheck();
-    this.clearDropGrace();
-  }
-
-  private recheckSignOutLater(): void {
-    // ⭐ The body's own upkeep: it rechecks itself (tropes D3), with no act.
-    this.signOutRecheck = ExecutionContextApi.runAsSelf(() => ScheduleApi.schedule(
-      Avatar.SIGN_OUT_RECHECK_MS,
-      () => {
-        this.signOutRecheck = null;
-        if (this.isDestroyed() || this.hasLiveSession()) return;
-        void this.retireSignedOutBody();
-      },
-      { propagateAttribution: false },
-    ));
-  }
-
-  /**
-   * Take a body nobody is playing out of the world. The character-select
-   * roster stands up every character a user has in order to describe them; the
-   * ones not chosen go back when that screen ends. A body with a session, or one
-   * already on its way out, is left alone.
-   */
-  public retireIfSessionless(): void {
-    if (this.isDestroyed() || this.hasLiveSession()) return;
-    if (this.signOutRecheck) return;
-    void this.retireSignedOutBody();
-  }
-
-  /** Bring this body up and hold it at the surface of the water it is in. */
-  private async holdIfInWater(): Promise<void> {
-    try {
-      const medium = BiomeApi.mediumFor(this);
-      if (!medium.immersed || medium.tag !== 'water') return;
-      const place = this.getContainer();
-      if (place !== null && MixinApi.isWaterPlace(place)) await place.holdAtSurface(this);
-    } catch {
-      // A hold that fails leaves the body where it was — the drain is
-      // frozen while linkdead in any case.
-    }
+    super.onDestruct();
   }
 
   /* ── sandbox parking (Decision P) ──
@@ -2323,12 +1271,23 @@ export default abstract class Avatar extends AvatarBase {
    */
   private parked = false;
 
-  public isParked(): boolean {
+  public override isParked(): boolean {
     return this.parked;
   }
 
   public setParked(value: boolean): void {
     this.parked = value;
+    TrackedApi.touch(this);
+  }
+
+  /**
+   * ⭐ This body's player went on or off the line somewhere else: while it is
+   * parked, whether it is online is the circle body's answer
+   * ({@link isConnected}), so whoever changes that one (`SandboxLogic`, which
+   * alone knows which body is worn) tells this one, and it reports itself.
+   */
+  public noticePlayerElsewhere(): void {
+    TrackedApi.touch(this);
   }
 
   /**
@@ -2360,6 +1319,17 @@ export default abstract class Avatar extends AvatarBase {
       !live.isDestroyed() &&
       live.isConnected()
     );
+  }
+
+  /** While parked, they read what is said through the body they wear. */
+  public override isAttended(): boolean {
+    return [...forwardingTargets(this)].some((i) => i.isAttended());
+  }
+
+  /** While parked, the person is on the line through the body they wear. */
+  public override getConnectionCountry(): string | undefined {
+    const [first] = forwardingTargets(this);
+    return first?.getOrigin()?.country;
   }
 
   /**

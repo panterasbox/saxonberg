@@ -183,6 +183,8 @@ describe('ForumsApi threads + replies', () => {
     const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
     const b = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'B', 'b'));
     const old = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'before'));
+    // The mark is a millisecond: a reply inside the same one is not after it.
+    while (Date.now() <= old.createdAt.getTime()) await new Promise((tick) => setTimeout(tick, 1));
     await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'after'));
     await TestHarnessApi.actAs(creator, () => creator.replyToEntry(b, 'on b'));
     const fresh = await asModule('/platform/idea/registry/ForumSubscriptionRegistry', () =>

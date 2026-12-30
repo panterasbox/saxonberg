@@ -31,11 +31,11 @@ const NEWS_DIR = '/news/';
 export class NewsKind {
   private readonly name: string;
   private readonly scope: NewsScope;
-  private readonly level: NewsLevel;
+  private readonly default: NewsLevel;
   private readonly atArrival: NewsAtArrival;
   /** One of it and several, for a kind the screen counts (`mention`, `mentions`). */
   private readonly counts: readonly string[];
-  private readonly atDoor: boolean;
+  private readonly toldAtDoor: boolean;
   private readonly order: number;
   private readonly words: readonly string[];
   private readonly producers: readonly string[];
@@ -60,7 +60,7 @@ export class NewsKind {
     if (typeof data.name !== 'string' || data.name === '') throw new Error(`news '${path}': no name`);
     this.name = data.name;
     this.scope = oneOf('scope', SCOPES);
-    this.level = oneOf('default', LEVELS);
+    this.default = oneOf('default', LEVELS);
     this.atArrival = oneOf('atArrival', AT_ARRIVAL);
     this.counts = strings('counted');
     if (this.atArrival === 'count' ? this.counts.length !== 2 : this.counts.length !== 0) {
@@ -70,7 +70,7 @@ export class NewsKind {
     if (typeof order !== 'number') throw new Error(`news '${path}': order is a number`);
     this.order = order;
     if (data.atDoor !== undefined && typeof data.atDoor !== 'boolean') throw new Error(`news '${path}': atDoor is true or false`);
-    this.atDoor = data.atDoor === true;
+    this.toldAtDoor = data.atDoor === true;
     this.words = strings('words');
     this.producers = strings('producers');
     const glob = this.producers.find((p) => !MODULE_ID.test(p));
@@ -98,7 +98,7 @@ export class NewsKind {
 
   /** How it reaches somebody playing until they choose. */
   getDefault(): NewsLevel {
-    return this.level;
+    return this.default;
   }
 
   getAtArrival(): NewsAtArrival {
@@ -107,17 +107,12 @@ export class NewsKind {
 
   /** Is somebody whose account is held at the door still told of it? */
   isToldAtDoor(): boolean {
-    return this.atDoor;
+    return this.toldAtDoor;
   }
 
   /** `n` of them in the sign-in screen's words (`2 mentions`), or nothing for none. */
   counted(n: number): string {
     return n === 0 ? '' : `${n} ${this.counts[n === 1 ? 0 : 1] ?? this.name}`;
-  }
-
-  /** May an entry of this kind be worded by the reason row `code`? */
-  isWordedBy(code: string): boolean {
-    return this.words.includes(code);
   }
 
   /** Every reason row it may be worded by. */

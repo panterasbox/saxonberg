@@ -25,6 +25,8 @@ import { Idea } from '../../lib/stuff/Idea';
 import type { VetoResult } from '../../lib/errors';
 import type { EvictionContext } from '../../lib/stuff/Stuff';
 import { StuffApi } from '../../api/stuff';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import type { HasInteractive } from '../../lib/connection/HasInteractive';
@@ -102,6 +104,9 @@ function reactionRegistry(): ReactionRegistry {
   );
 }
 
+/** See {@link Interactive.getArrival}. */
+export type ArrivalStage = 'ahead' | 'gathering' | 'told';
+
 export default class Interactive extends Idea {
   /**
    * the connection transport — sockets attach to holders on either side of the boundary and no domain state rides the surface.
@@ -152,15 +157,31 @@ export default class Interactive extends Idea {
   protected grant: AccessToken | null;
   public getGrant(): AccessToken | null { return this.grant; }
 
-  /** Has this connection's client been given a world to draw (`session.link`)? What it is sent before that, it throws away. */
-  private welcomed = false;
-  public markWelcomed(): void { this.welcomed = true; }
+  /**
+   * The body whose world its client was last given to draw (`session.link`).
+   * What it is sent before that, it throws away: at sign-in, and again when it
+   * crosses to another body.
+   */
+  private welcomedBy: string | null = null;
+  public markWelcomed(): void { this.welcomedBy = this.holder?.stuffId ?? null; }
 
   /**
    * ⭐ Is a person at this connection, able to read what it is sent? No token
-   * opened it (that is an agent's), and its client is in the world.
+   * opened it (that is an agent's), and its client is in its holder's world.
    */
-  public isAttended(): boolean { return this.grant === null && this.welcomed; }
+  public isAttended(): boolean {
+    return this.grant === null && this.holder !== null && this.welcomedBy === this.holder.stuffId;
+  }
+
+  /**
+   * Where its person's sign-in screen stands: not told yet, being gathered
+   * (what is filed for them meanwhile waits, and is told with it), or told. One
+   * that crosses into a circle, or out of a death, was told already.
+   */
+  private arrival: ArrivalStage = 'ahead';
+  public getArrival(): ArrivalStage { return this.arrival; }
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+  public setArrival(stage: ArrivalStage): void { this.arrival = stage; }
 
   public getConnectedAt(): Date { return this.connectedAt; }
   public getLastInputAt(): Date { return this.lastInputAt; }
@@ -432,6 +453,14 @@ export default class Interactive extends Idea {
    */
   public notifyPromptSettled(promptId: string): void {
     cardLogic().notifyPromptSettled(this, promptId);
+  }
+
+  /**
+   * ⭐ How long this connection's cards last has changed — its holder's
+   * `cards.*` settings, or who holds it. The next sweep looks at them.
+   */
+  public cardRulesChanged(): void {
+    cardLogic().rulesChanged(this);
   }
 
   /** Drop every card (disconnect). No envelopes. */

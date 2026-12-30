@@ -128,6 +128,7 @@ import {
   TestHarnessApi,
   type ClockJump,
   type WallJump,
+  type RecountReport,
   type StageReport,
   type WeatherPinReport,
   type TireReport,
@@ -700,6 +701,14 @@ export class TestHooks {
     );
   }
 
+  /** TEST-ONLY: the trackers named recounted, and what stands (sweep-2 PG4). Same three gates as {@link advanceClock}. */
+  public static recount(names: readonly string[]): Promise<RecountReport> {
+    TestHooks.#assertTestMode('recount');
+    return ExecutionContextApi.runRoot(TestHooks, 'recount', () => TestHarnessApi.recount(names), {
+      acting: { system: 'test-harness' },
+    });
+  }
+
   /** TEST-ONLY: the real instant now, epoch ms — the read half of {@link advanceWallClock}. */
   public static wallNow(): number {
     TestHooks.#assertTestMode('wallNow');
@@ -1224,6 +1233,19 @@ export class TestHooks {
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       return ContractApi.issueNote(avatar.getIdentityPath() ?? '');
     }, { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: has the body worn under `identityPath` left the world? What
+   * the harness's `Session.signOut` waits on (#190): a closed socket is only
+   * the asking, and a drive that jumps the clock or signs in again before the
+   * body has gone races its save.
+   */
+  public static async hasLeftWorld(identityPath: string): Promise<boolean> {
+    TestHooks.#assertTestMode('hasLeftWorld');
+    return ExecutionContextApi.runRoot(TestHooks, 'hasLeftWorld', async () =>
+      StuffApi.findByIdentityPath(identityPath).every((body) => body.isDestroyed()),
+    { acting: { system: 'test-harness' } });
   }
 
   /**

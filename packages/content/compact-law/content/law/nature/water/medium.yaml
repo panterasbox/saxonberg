@@ -1,6 +1,6 @@
 # The media — a law of nature, received from the code that implements it
 # (platform lib/biome/Medium.ts: MEDIA; BiomeApi.mediumProps; WeaponProfile's
-# drag; Vocal.canVocalize; FireLogic; BodyPlan.portMedia). Census:
+# drag; Vocal.canVocalize; FireLogic; Body.organMedia). Census:
 # docs/slates/society/principle-census.md § Water, air and earth
 # (Medium drag and properties).
 title: The Media
@@ -48,7 +48,7 @@ articles:
           A sense organ works only in its own media. Smell and taste work in
           air unless a body plan says otherwise.
         enforcement: wall
-        deliberation: ["BodyPlan.portMedia / getModalitiesIn"]
+        deliberation: [Body.organMedia]
       - id: "1.5"
         text: >-
           Drag slows a weapon's tempo by 1/(1 + k·drag), where drag is 0 in

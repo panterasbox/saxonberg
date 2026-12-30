@@ -7,7 +7,6 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import { Stuff } from '../../../lib/stuff/Stuff';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import type {
   GroupRef,
   GroupRole,
@@ -102,8 +101,15 @@ async function requireRegistry(): Promise<GroupRegistry> {
   return registryRef;
 }
 
-/** Every group's writes, one turn per path: a read-change-write never interleaves. */
-const groupTurns = new SerialQueue();
+/**
+ * Run `step` in the group's turn at `path` ({@link DocumentApi.keptTurns}): a
+ * read-change-write never interleaves. The turn is the group's OWN path, never
+ * its folder's: a roll lies under an organization or a body whose path is
+ * another keeper's turn, and an appointment writes the roll.
+ */
+function inGroup<T>(path: string, step: () => Promise<T>): Promise<T> {
+  return DocumentApi.keptTurns(GROUP_KIND).run(path, step);
+}
 
 /** The stored group at `path`, as data — null when none (or another kind). */
 async function readGroup(path: string): Promise<GroupData | null> {
@@ -333,7 +339,7 @@ export class GroupLogic extends ApiLogic {
     if (!path.startsWith('/') || !NAME.test(leafOf(path))) {
       throw new Error(`GroupApi.ensureGroup: '${path}' is not a group's path`);
     }
-    return groupTurns.run(path, async () => {
+    return inGroup(path, async () => {
       if ((await readGroup(path)) !== null) return { ref: path, created: false };
       await writeGroup(path, { members: [], ...init });
       return { ref: path, created: true };
@@ -343,7 +349,7 @@ export class GroupLogic extends ApiLogic {
   /** See {@link GroupApi.ensureMember}. */
   @CallSecurity(GroupApiCallers)
   public async ensureMember(path: string, memberKey: string, role: 'admin' | 'member'): Promise<boolean> {
-    const changed = await groupTurns.run(path, async () => {
+    const changed = await inGroup(path, async () => {
       const data = await readGroup(path);
       if (data === null) return false;
       let changedHere = false;
@@ -365,7 +371,7 @@ export class GroupLogic extends ApiLogic {
   /** See {@link GroupApi.dropMember}. */
   @CallSecurity(GroupApiCallers)
   public async dropMember(path: string, memberKey: string): Promise<boolean> {
-    const changed = await groupTurns.run(path, async () => {
+    const changed = await inGroup(path, async () => {
       const data = await readGroup(path);
       if (data === null || !data.members.includes(memberKey)) return false;
       data.members = data.members.filter((k) => k !== memberKey);
@@ -400,13 +406,16 @@ export class GroupLogic extends ApiLogic {
     // the soul committee is the Minister of Culture's, the Prime Minister's
     // while the seat is vacant: `group add soul <player>` (culture-language
     // ruling 34; drive step 15 found it refused as *no group of yours*).
-    // ⚠ The pen is asked only of a committee the word NAMES (P36): a walk
-    // of every committee's pen per `group` line cost in proportion to the
-    // Compact, for an answer about one leaf.
-    for (const doc of await DocumentApi.listKept(GROUP_KIND, COMMITTEES)) {
-      const path = doc.getPath();
-      if (paths.includes(path) || GrammarApi.pathAmong(expanded, [path]).kind === 'none') continue;
-      if (await holdsPen(path)) paths.push(path);
+    // ⭐ A committee is kept at `/compact/committees/<name>`, so the word's
+    // last segment IS the record to read, and one pen is asked (P36).
+    const committee = `${COMMITTEES}/${leafOf(expanded).toLowerCase()}`;
+    if (
+      !paths.includes(committee) &&
+      GrammarApi.pathAmong(expanded, [committee]).kind !== 'none' &&
+      (await readGroup(committee)) !== null &&
+      (await holdsPen(committee))
+    ) {
+      paths.push(committee);
     }
     const answer = GrammarApi.pathAmong(expanded, paths);
     if (answer.kind === 'one') return { ok: true, facts: { path: answer.one } };
@@ -436,7 +445,7 @@ export class GroupLogic extends ApiLogic {
     const filtered = ModerationApi.hostFilterRefusal(leaf);
     if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts };
     if (keptByCode(path) || !(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
-    const made = await groupTurns.run(path, async () => {
+    const made = await inGroup(path, async () => {
       if ((await DocumentApi.read(path)) !== null) return false;
       // ⭐ Its maker is its first member (what a circle is for — the
       // `~stargazers` relation, renown within it): holding the pen is a
@@ -459,13 +468,15 @@ export class GroupLogic extends ApiLogic {
     if (!PlayerApi.isAvatarStuff(person) || !PlayerApi.isAvatarIdentityPath(key)) {
       return refused('group-players-only', { person: person.getPresentation() });
     }
-    const data = await groupTurns.run(path, async () => {
+    const data = await inGroup(path, async () => {
       const now = await readGroup(path);
-      if (now === null || now.members.includes(key)) return null;
+      if (now === null) return 'gone' as const; // renamed or disbanded this moment
+      if (now.members.includes(key)) return null;
       now.members.push(key);
       await writeGroup(path, now);
       return now;
     });
+    if (data === 'gone') return refused('group-not-found', { word: shownFor(path) });
     const words = await personWords(key);
     if (data === null) return refused('group-already-member', { person: words, group: shownFor(path) });
     await this.announce(path, [key]);
@@ -477,7 +488,7 @@ export class GroupLogic extends ApiLogic {
   public async remove(path: string, typedMember: string): Promise<GroupAct<{ person: string; group: string }>> {
     const gate = await this.mayChangeMembers(path);
     if (gate !== null) return gate;
-    const done = await groupTurns.run(path, async () => {
+    const done = await inGroup(path, async () => {
       const data = await readGroup(path);
       if (data === null) return null;
       const key = await memberByName(data.members, typedMember);
@@ -506,7 +517,7 @@ export class GroupLogic extends ApiLogic {
     if (keptByCode(path)) return refused('group-kept-by-code', { path });
     // Trust is granted only by the pen (D5): an admin adds and removes, nothing else.
     if (!(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
-    const done = await groupTurns.run(path, async () => {
+    const done = await inGroup(path, async () => {
       const data = await readGroup(path);
       if (data === null) return null;
       const key = await memberByName(data.members, typedMember);
@@ -547,7 +558,7 @@ export class GroupLogic extends ApiLogic {
     if (!(await holdsPen(path))) return refused('group-no-pen', { path: shownFor(path) });
     const before = await readGroup(path);
     if (before === null) return refused('group-not-found', { word: shownFor(path) });
-    await groupTurns.run(path, () => DocumentApi.deleteKept(GROUP_KIND, path));
+    await inGroup(path, () => DocumentApi.deleteKept(GROUP_KIND, path));
     await this.announce(path, before.members);
     return { ok: true, facts: { shown: shownFor(path) } };
   }
@@ -566,12 +577,22 @@ export class GroupLogic extends ApiLogic {
     // …and neither end is a roll code keeps (finalize #14).
     if (keptByCode(to)) return refused('group-kept-by-code', { path: to });
     if (!(await holdsPen(path)) || !(await holdsPen(to))) return refused('group-no-pen', { path: shownFor(path) });
-    const data = await readGroup(path);
-    if (data === null) return refused('group-not-found', { word: shownFor(path) });
-    if ((await DocumentApi.read(to)) !== null) return refused('group-exists', { path: shownFor(to) });
-    await groupTurns.run(to, () => writeGroup(to, data));
-    await groupTurns.run(path, () => DocumentApi.deleteKept(GROUP_KIND, path));
-    await this.announce(path, data.members);
+    // ⭐ Both ends' turns together, in path order so two renames never wait on
+    // each other: whoever joins or leaves meanwhile is on the roll that moves,
+    // and two groups never take one name.
+    const [first, second] = path < to ? [path, to] : [to, path];
+    const move = async (): Promise<GroupAct<GroupData>> => {
+      const data = await readGroup(path);
+      if (data === null) return refused('group-not-found', { word: shownFor(path) });
+      if ((await DocumentApi.read(to)) !== null) return refused('group-exists', { path: shownFor(to) });
+      await writeGroup(to, data);
+      await DocumentApi.deleteKept(GROUP_KIND, path);
+      return { ok: true, facts: data };
+    };
+    // The same name: one path, one turn, and `group-exists` as ever.
+    const moved = await inGroup(first, () => (first === second ? move() : inGroup(second, move)));
+    if (!moved.ok) return moved;
+    await this.announce(path, moved.facts.members);
     return { ok: true, facts: { from: shownFor(path), to: shownFor(to) } };
   }
 

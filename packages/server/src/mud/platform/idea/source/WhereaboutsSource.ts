@@ -111,7 +111,12 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
   private watch: Map<string, Map<Stuff, Set<WakeWho>>> = new Map();
   /** Runtime: each holder's watched stuffIds (to unwatch on a re-read). */
   private watched: Map<Stuff, Set<string>> = new Map();
-  /** Runtime: the one field-change listener, while anybody is subscribed. */
+  /**
+   * Runtime: subscriptions whose first read is still running, with the
+   * sections a change woke in the meantime — read again once they are open.
+   */
+  private opening: Map<Stuff, Map<Subscription, Set<NavSectionName>>> = new Map();
+  /** Runtime: the one field-change listener, about the things in `watch`, while anybody is subscribed. */
   private listener: BusSubscription<unknown> | null = null;
 
   @CallSecurity(SubscriptionSourceCallers)
@@ -125,15 +130,35 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
     }
     const state: SentState = { json: new Map(), v: new Map() };
     sub.state = state;
-    const sections = await holder.navigation();
-    if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
+    // ⭐ Watch first, then read: the read takes a while, and a change that
+    // falls inside it must be heard.
+    let opens = this.opening.get(holder);
+    if (!opens) {
+      opens = new Map();
+      this.opening.set(holder, opens);
+    }
+    const missed = new Set<NavSectionName>();
+    opens.set(sub, missed);
+    this.rewatch(holder);
+    let sections: NavSections;
+    let answered = false;
+    try {
+      sections = await holder.navigation();
+      answered = sub.isOpen();
+    } finally {
+      opens.delete(sub);
+      if (opens.size === 0) this.opening.delete(holder);
+      if (!answered) this.unwatchIfUnread(holder);
+    }
+    if (!answered) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
     let set = this.byHolder.get(holder);
     if (!set) {
       set = new Set();
       this.byHolder.set(holder, set);
     }
     set.add(sub);
-    this.rewatch(holder);
+    if (this.rewatch(holder)) for (const n of NAV_SECTION_NAMES) missed.add(n);
+    if (missed.size > 0) this.mark(holder, [...missed]);
     const stamped: NavSections = {};
     for (const name of NAV_SECTION_NAMES) {
       if (!(name in sections)) continue;
@@ -150,7 +175,7 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
       if (set.size === 0) {
         this.byHolder.delete(holder);
         this.dirty.delete(holder);
-        this.unwatch(holder);
+        this.unwatchIfUnread(holder);
       }
       return;
     }
@@ -189,6 +214,7 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
 
   /** Mark sections dirty for a holder, note the cause, arm one flush. */
   private mark(holder: Stuff, names: readonly NavSectionName[]): void {
+    for (const missed of this.opening.get(holder)?.values() ?? []) for (const n of names) missed.add(n);
     const subs = this.byHolder.get(holder);
     if (!subs || subs.size === 0) return;
     // ⭐ The command whose work fired this is in the context HERE; the
@@ -203,28 +229,19 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
     this.arm();
   }
 
-  /** Watch what the holder's sections showed: its body, its place, its ways, what it carries. */
-  private rewatch(holder: Stuff): void {
-    this.unwatch(holder);
+  /**
+   * Watch what the holder's sections show: its body, its place, its ways,
+   * what it carries. Returns whether that takes in anything it did not
+   * watch before: a change to it since the read began went unheard.
+   */
+  private rewatch(holder: Stuff): boolean {
+    const before = this.watched.get(holder);
+    const now = new Map<string, Set<WakeWho>>();
     const add = (thing: Stuff | null | undefined, who: WakeWho): void => {
       if (!thing) return;
-      let byHolder = this.watch.get(thing.stuffId);
-      if (!byHolder) {
-        byHolder = new Map();
-        this.watch.set(thing.stuffId, byHolder);
-      }
-      let whos = byHolder.get(holder);
-      if (!whos) {
-        whos = new Set();
-        byHolder.set(holder, whos);
-      }
-      whos.add(who);
-      let mine = this.watched.get(holder);
-      if (!mine) {
-        mine = new Set();
-        this.watched.set(holder, mine);
-      }
-      mine.add(thing.stuffId);
+      const whos = now.get(thing.stuffId);
+      if (whos) whos.add(who);
+      else now.set(thing.stuffId, new Set([who]));
     };
     add(holder, 'body');
     if (MixinApi.isContainer(holder)) for (const t of holder.getContents()) add(t, 'carried');
@@ -238,22 +255,41 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
         }
       }
     }
-    if (this.listener === null) {
-      this.listener = EventApi.on<FieldChangedPayload>(FieldChangedEvent.KIND, (p) => this.onFieldChanged(p));
+    // ⭐ Reconciled, not torn down: only what changed is told to the bus.
+    let grew = false;
+    this.watched.set(holder, new Set(now.keys()));
+    for (const [id, whos] of now) {
+      if (!before?.has(id)) grew = true;
+      let byHolder = this.watch.get(id);
+      if (!byHolder) {
+        byHolder = new Map();
+        this.watch.set(id, byHolder);
+        this.listener?.watch(id);
+      }
+      byHolder.set(holder, whos);
     }
+    for (const id of before ?? []) if (!now.has(id)) this.unwatchOne(holder, id);
+    this.listener ??= EventApi.on<FieldChangedPayload>(
+      FieldChangedEvent.KIND,
+      (p) => this.onFieldChanged(p),
+      { about: this.watch.keys() },
+    );
+    return grew;
   }
 
-  private unwatch(holder: Stuff): void {
-    const mine = this.watched.get(holder);
-    if (mine) {
-      for (const id of mine) {
-        const byHolder = this.watch.get(id);
-        byHolder?.delete(holder);
-        if (byHolder && byHolder.size === 0) this.watch.delete(id);
-      }
-      this.watched.delete(holder);
-    }
-    if (this.byHolder.size === 0 && this.listener !== null) {
+  private unwatchOne(holder: Stuff, id: string): void {
+    const byHolder = this.watch.get(id);
+    if (!byHolder?.delete(holder) || byHolder.size > 0) return;
+    this.watch.delete(id);
+    this.listener?.unwatch(id);
+  }
+
+  /** Let go of everything the holder watched, once nothing of its is open or opening. */
+  private unwatchIfUnread(holder: Stuff): void {
+    if (this.byHolder.has(holder) || this.opening.has(holder)) return;
+    for (const id of this.watched.get(holder) ?? []) this.unwatchOne(holder, id);
+    this.watched.delete(holder);
+    if (this.watched.size === 0 && this.listener !== null) {
       this.listener.unsubscribe();
       this.listener = null;
     }
@@ -276,9 +312,13 @@ export default class WhereaboutsSource extends SubscriptionSourceMixin(Idea) {
       for (const [holder, names] of batch) {
         const subs = this.byHolder.get(holder);
         if (!subs || subs.size === 0 || !MixinApi.isPerceiver(holder) || holder.isDestroyed()) continue;
-        const sections = await holder.navigation([...names]);
-        // What it shows now is what it watches now (a move, a door, a lamp).
+        // What it shows now is what it watches now (a move, a door, a lamp):
+        // before the read, so that a change inside it is heard, and after,
+        // for what the read itself brought in.
         this.rewatch(holder);
+        const sections = await holder.navigation([...names]);
+        if (!this.byHolder.has(holder)) continue;
+        if (this.rewatch(holder)) this.mark(holder, NAV_SECTION_NAMES);
         for (const sub of subs) {
           if (!sub.isOpen()) continue;
           const state = sub.state as SentState;

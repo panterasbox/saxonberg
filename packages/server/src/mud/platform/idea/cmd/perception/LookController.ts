@@ -36,6 +36,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MixinApi } from '../../../../api/mixin';
 import { Postures } from '../../../../lib/slot/Postured';
 import { StuffApi } from '../../../../api/stuff';
+import { SecurityApi } from '../../../../api/security';
 import { ChattelApi } from '../../../../api/chattel';
 import { MessageApi } from '../../../../api/message';
 import { CardApi } from '../../../../api/card';
@@ -43,7 +44,7 @@ import { BulkableApi } from '../../../../api/bulk';
 import { EmploymentApi } from '../../../../api/employment';
 import { PerceptionApi } from '../../../../api/perception';
 import { FireApi } from '../../../../api/fire';
-import { SocialApi } from '../../../../api/social';
+import { StreamApi } from '../../../../api/stream';
 import { Mml } from '../../../../api/mml';
 import type { LookSegment, SegmentItem, SegmentSource } from '@saxonberg/types';
 import type Exit from '../../../../lib/boundary/Exit';
@@ -890,7 +891,8 @@ export default class LookController extends CommandController<LookModel> {
   /** One chip for a list segment — the thing as this viewer names it. */
   /** A thing's chip — the thing's own rule ({@link Stuff.chipFor}). */
   private itemOf(x: Stuff, actor: Stuff): SegmentItem {
-    return x.chipFor(actor);
+    // The owner of a thing in a circle may stand outside it; a name crosses.
+    return SecurityApi.projectAcross(x, undefined, () => x.chipFor(actor));
   }
 
   /**
@@ -952,14 +954,11 @@ export default class LookController extends CommandController<LookModel> {
   }
 
   /**
-   * Is anyone in `location` on air right now? (D9) Read off the online
-   * roster — a stream needs a played body, and every played body online
-   * is on it — rather than walking the room's contents.
+   * Is anyone in `location` on air right now? (D9) Asked of the streams on the
+   * air, never of the room or of everybody online.
    */
   private anyoneOnAir(location: Stuff): boolean {
-    return SocialApi.online().some(
-      (a) => a.getContainer() === location && this.isOnAir(a),
-    );
+    return StreamApi.isAnyoneOnAirAt(location.stuffId);
   }
 
   /** Is this person on air? Their Rodney's phase (broadcast W7) — the stream is the app's. */

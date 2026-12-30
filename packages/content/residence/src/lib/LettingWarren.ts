@@ -28,7 +28,6 @@
  */
 
 import { CirculationWarren } from "@saxonberg/server/mud/lib/place/CirculationWarren";
-import { Warren } from "@saxonberg/server/mud/lib/place/Warren";
 import { FloorplanWarren } from "@saxonberg/server/mud/lib/place/FloorplanWarren";
 import { Floorplan } from "@saxonberg/server/mud/lib/place/Floorplan";
 import { Template } from "@saxonberg/server/mud/lib/stuff/Template";
@@ -99,6 +98,9 @@ export abstract class LettingWarren extends CirculationWarren {
    * standing in it is its store. Required — an end-let refuses without it.
    */
   public storeroom: string = "";
+
+  /** The end-lets under way, by unit and tenant ({@link endLet}). Runtime only. */
+  private ending = new Map<string, Promise<EndLetAnswer>>();
 
   public getStoreroom(): string {
     return this.storeroom;
@@ -237,12 +239,11 @@ export abstract class LettingWarren extends CirculationWarren {
   }
 
   /**
-   * ⭐ **End `tenant`'s let here, as `by`** (D9/D16) — revoke the grants;
-   * the tenant's owned goods are boxed into the house's storeroom locker,
+   * ⭐ **End `tenant`'s let here, as `by`** (D9/D16) — the tenant's owned goods are boxed into the house's storeroom locker,
    * intact and titled (never destructed — C4; a good too big is lost, and
    * said — persistence-model D11); any live occupant steps out to the
    * landing; the shell reverts whole; every record under the unit clears;
-   * the slot frees and the keyway dies with the row.
+   * the slot frees, and the lease and the keyway die with the row.
    */
   public async endLet(by: Stuff, tenant: Stuff | null): Promise<EndLetAnswer> {
     // who is acting must be who is named (call-security pass D5)
@@ -265,22 +266,53 @@ export abstract class LettingWarren extends CirculationWarren {
     if (!held) return { ok: false, reason: "not-housed", detail: `${tenantPath} holds no unit here` };
     const unit = held.getExtent();
 
-    for (const grant of held.getGrants()) {
-      await ParcelApi.revokeUse(unit, grant.holder);
-    }
+    // ⭐ One end-let of a unit at a time (sweep-2 D237): a second person who asks
+    // meanwhile is asking for the same thing, and has the one answer.
+    const key = `${unit} ${tenantPath}`;
+    const underWay = this.ending.get(key);
+    if (underWay !== undefined) return underWay;
+    const answer = this.endLetOf(unit, tenant as Stuff & Container, tenantPath, store).finally(() => this.ending.delete(key));
+    this.ending.set(key, answer);
+    return answer;
+  }
 
+  /** {@link endLet}, the only one of it under way: still their unit (one asked for as another ended finds it gone), then every step. */
+  private async endLetOf(
+    unit: string,
+    tenant: Stuff & Container,
+    tenantPath: string,
+    store: Stuff & Container & HeldGoodsShelf,
+  ): Promise<EndLetAnswer> {
+    if (!(await ParcelApi.hasUseGrant(unit, tenantPath))) {
+      return { ok: false, reason: "not-housed", detail: `${tenantPath} holds no unit here` };
+    }
+    // ⭐⭐ The lease ends LAST (sweep-2 D212), with the row its grants are on: until
+    // then the unit is theirs, so an end-let that fails at any step is asked for
+    // again and finishes. The grants went first, and a landing that would not
+    // stand left a tenant with no lease and their goods in a unit nobody could end.
+    await this.evacuate(unit);
     // ⭐ The tenant's goods go into the house's store before the shell
     // reverts (persistence-model D11).
-    this.evacuate(unit);
-    const { boxed, lost } = await this.boxGoods(unit, tenant as Stuff & Container, store);
-    const rooms = await this.roomsOf(unit);
+    const { boxed, lost } = await this.boxGoods(unit, tenant, store);
+    // ⚠ The records go before the shell and again after it: a unit woken by a
+    // second try must not restore the goods the first one boxed, and the shell
+    // may be captured once more while it still stands.
+    const keys = [...(await this.roomsOf(unit)).map((room) => room.key), unit];
+    const forget = async (): Promise<void> => {
+      for (const key of keys) await PersistableApi.deleteAllFor(key);
+    };
+    await forget();
+    // ⭐ The let is alive until now, so its door still opened: whoever came back
+    // in goes out again, with no await between finding it empty and the shell
+    // coming down (`dropHolding` takes it down before its first).
+    while (this.peopleIn(unit).length > 0) await this.evacuate(unit);
     await this.dropHolding(unit, { revert: true });
-
-    for (const room of rooms) await PersistableApi.deleteAllFor(room.key);
-    await PersistableApi.deleteAllFor(unit);
-
+    await forget();
     await ParcelApi.retire(unit);
-    await this.refreshProvisioned();
+    // Over: what is left is this house's own count of its units.
+    await this.refreshProvisioned().catch((err: unknown) =>
+      console.error(`LettingWarren.endLet: ${unit} is let go; its house could not count its units again`, err),
+    );
     return { ok: true, unitExtent: unit, boxed, lost };
   }
 
@@ -314,23 +346,33 @@ export abstract class LettingWarren extends CirculationWarren {
     const rooms = await this.unitRooms(unit);
     const goods: Stuff[] = [];
     for (const room of rooms) LettingWarren.collectGoods(room, rows, goods);
-    const held: Array<Stuff & Containable> = [];
+    const held: Array<{ good: Stuff & Containable; from: (Stuff & Container) | null }> = [];
     for (const good of goods) {
       const name = good.getPresentation() ?? good.getTemplatePath() ?? good.stuffId;
       if (!MixinApi.isChattel(good) || !MixinApi.isContainable(good) || store.fitRefusal(good) !== null) {
         lost.push(name);
         continue;
       }
+      const from = good.getContainer();
       ContainmentApi.move(good, store);
-      held.push(good);
+      held.push({ good, from });
     }
-    // 3. Record each as held for the tenant (custody, no ticket).
-    for (const good of held) {
+    // 3. Record each as held for the tenant (custody, no ticket). One that
+    // cannot be recorded goes back where it stood: in the store it would be
+    // nobody's, and a second try looks for it in the unit.
+    let failed: { err: unknown } | null = null;
+    for (const { good, from } of held) {
       if (!MixinApi.isChattel(good)) continue;
-      const answer = await store.checkIn(good, tenant, { ticket: false });
-      if (answer.ok) boxed.push(good);
-      else lost.push(good.getPresentation() ?? good.stuffId);
+      try {
+        const answer = await store.checkIn(good, tenant, { ticket: false });
+        if (answer.ok) boxed.push(good);
+        else lost.push(good.getPresentation() ?? good.stuffId);
+      } catch (err) {
+        failed ??= { err };
+        if (from !== null && !from.isDestroyed()) ContainmentApi.move(good, from);
+      }
     }
+    if (failed !== null) throw failed.err;
     if (lost.length > 0) {
       await DiagnosticApi.record({
         path: unit,
@@ -424,25 +466,23 @@ export abstract class LettingWarren extends CirculationWarren {
     return plan.rooms.map((r) => ({ row: r.row, key: r.leaf ? `${unit}/${r.leaf}` : unit }));
   }
 
-  /** Move any live occupant of the unit out to its landing (best-effort). */
-  private evacuate(unit: string): void {
-    const holding = this.holdingFor(unit);
-    if (!holding) return;
+  /**
+   * Move any live occupant of the unit out to its landing. Nobody in it asks for
+   * no landing; somebody in it and none to stand on throws, while the let still
+   * stands and before they are touched.
+   */
+  private async evacuate(unit: string): Promise<void> {
+    if (this.peopleIn(unit).length === 0) return;
     const node = this.getPlatPlan().nodeOfSlot(LettingWarren.leafOf(unit));
-    const landing = node ? this.circulationForNode(node) : null;
-    if (!landing) return;
-    const rooms: MemberStuff[] =
-      holding instanceof Warren ? (holding.getMembers() as MemberStuff[]) : [holding];
-    for (const room of rooms.length > 0 ? rooms : [holding]) {
-      for (const occ of room.getContents()) {
-        if (!MixinApi.isHasInteractive(occ)) continue;
-        try {
-          ContainmentApi.move(occ as Stuff & Containable, landing);
-        } catch {
-          /* best-effort */
-        }
-      }
-    }
+    const landing = node ? await this.ensureNode(node) : null;
+    if (!landing) throw new Error(`LettingWarren: somebody is in ${unit}, and it has no landing to put them out on`);
+    for (const occ of this.peopleIn(unit)) ContainmentApi.move(occ as Stuff & Containable, landing);
+  }
+
+  /** The people in the unit's standing rooms now. */
+  private peopleIn(unit: string): Stuff[] {
+    const holding = this.holdingFor(unit);
+    return holding === null ? [] : this.occupantsOf(holding);
   }
 
   /** The last segment of an extent. */

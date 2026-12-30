@@ -333,6 +333,9 @@ describe('failure model W3 — late failures are owned', () => {
 describe('⭐ a command that broke gives the person it broke for a reference (the inbox build, D18)', () => {
   class PlayedGiver extends HasInteractiveMixin(TestGiver) {
     static override commandContributions = TestGiver.commandContributions;
+    protected override handleMessage(frame: MessageFrame): void {
+      this.received.push(frame);
+    }
   }
   let giver: PlayedGiver;
 

@@ -16,7 +16,7 @@ import { it, expect, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import { MobileMixin } from '../Mobile';
 import Good from '../../stuff/Good';
-import Place from '../../stuff/Place';
+import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -52,7 +52,7 @@ it('one step into a crowded room', async () => {
     return c;
   };
   const rooms = [0, 1].map(() => {
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     for (let i = 0; i < 40; i++) ContainmentApi.move(makeStuff(() => new Good()), room);
     for (let i = 0; i < 20; i++) ContainmentApi.move(body(), room);
     return room;

@@ -54,11 +54,6 @@ class Person extends CommsMixin(CommandGiverMixin(SlottedMixin(
   ];
   public received: MessageFrame[] = [];
   public ran: string[] = [];
-  /** The person's hook, as `Avatar` has it. */
-  protected override filterMessage(frame: MessageFrame): MessageFrame | null {
-    if (this.missesFrame(frame)) return null;
-    return super.filterMessage(frame);
-  }
   protected override handleMessage(frame: unknown): void {
     this.received.push(frame as MessageFrame);
   }

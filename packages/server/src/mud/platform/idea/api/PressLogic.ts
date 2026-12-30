@@ -191,18 +191,19 @@ async function writeReleaseImpl(
  * refusal into a downgrade. The per-publisher check in `publishImpl`
  * stays authoritative.
  *
- * Publishers are enumerated viewer-blind over the `PublisherMixin`
- * marker (the `allBusinesses` precedent) — whether you hold a job is not
+ * The houses asked are the ones the person's own records name and the ones
+ * whose roster names them, read as the world: whether you hold a job is not
  * a question about what you can see.
  */
 function holdsAnyPublishingPositionImpl(principal: Stuff | null): boolean {
   if (principal === null) return false;
-  const publishers = StuffApi.findByMixin('PublisherMixin');
-  for (const organization of publishers) {
-    if (!MixinApi.isOrganization(organization)) continue;
-    if (organization.allowsPublishingBy(principal)) return true;
-  }
-  return false;
+  // Asked of the person: where their records say they work, and the houses
+  // whose roster names them — and each such house says whether they may.
+  const who = principal.getIdentityPath() ?? '';
+  if (who === '') return false;
+  const held = MixinApi.isEmployed(principal) ? principal.getEmployments().map((r) => r.organizationPath) : [];
+  const houses = [...held.flatMap((path) => StuffApi.findByIdentityPath<Stuff>(path)), ...EmploymentApi.rosteredBy(who)];
+  return houses.some((house) => MixinApi.isOrganization(house) && house.allowsPublishingBy(principal));
 }
 
 /**

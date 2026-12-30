@@ -12,8 +12,10 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ShadowApi } from '../shadow';
+import { EventApi } from '../event';
+import { ShadowChangedEvent } from '../../lib/events/ShadowChangedEvent';
 import { Shadow } from '../../lib/stuff/Shadow';
 import { StuffApi } from '../stuff';
 import { NamedMixin } from '../../lib/description/Named';
@@ -92,6 +94,26 @@ describe('ShadowApi.attach / detach', () => {
   beforeEach(() => {
     ShadowApi._clearAllForTesting();
     StuffApi.clearAll();
+  });
+
+  it('⭐ attach and detach announce the change, keyed to the host (sweep-2)', () => {
+    const fired = vi.spyOn(EventApi, 'fire');
+    const host = makeStuff(() => new DescribeHost());
+    const sh = makeStuff(() => new PassthroughShadow());
+    const announced = () =>
+      fired.mock.calls
+        .map(([e]) => e)
+        .filter((e): e is ShadowChangedEvent => e instanceof ShadowChangedEvent)
+        .map((e) => [e.payload.target, e.payload.cause]);
+    ShadowApi.attach(host, sh);
+    expect(announced()).toEqual([[host.stuffId, 'attach']]);
+    ShadowApi.detach(sh);
+    expect(announced()).toEqual([[host.stuffId, 'attach'], [host.stuffId, 'detach']]);
+    // The host's teardown detaches what it still bears, and says so.
+    ShadowApi.attach(host, sh);
+    ShadowApi._detachAllForHost(host);
+    expect(announced().at(-1)).toEqual([host.stuffId, 'detach']);
+    fired.mockRestore();
   });
 
   it('rejects a shadow with no surface', () => {

@@ -36,7 +36,7 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type LineAlert } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type CarrierRefusal, type LineAlert } from '../../lib/augmentation/LineCarrier';
 import { ShellApi } from '../../api/shell';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { BrandedMixin } from '../../lib/corpo/Branded';
@@ -109,6 +109,16 @@ export default class Phone extends PhoneBase {
     const refusal = this.decideRefusal(bearer, at);
     this._refusalMemo = { at, where, refusal };
     return refusal;
+  }
+
+  /** It shows the line exactly when it tunes it. */
+  override lineRefusalFor(bearer: Stuff, reader: Stuff | null): CarrierRefusal | null {
+    return super.lineRefusalFor(bearer, reader) ?? this.conferralRefusal();
+  }
+
+  /** Switched off, it draws nothing. */
+  protected override isRunning(): boolean {
+    return this.isOn();
   }
 
   /** As whoever bears it has set it: `phone.alerts`. */

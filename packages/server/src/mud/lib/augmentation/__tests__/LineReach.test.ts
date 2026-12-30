@@ -206,8 +206,8 @@ describe('the line is the person\'s own', () => {
     expect(me.hasApp('calendar')).toBe(true);
     expect(me.getHostedApps()).toHaveLength(2);
     const app = (key: string) => me.getHostedApps().find((a) => a.getTemplatePath()?.endsWith(key)) as App;
-    expect(app('messages').isFloorApp()).toBe(true);
-    expect(app('calendar').isFloorApp()).toBe(false);
+    expect(app('messages').isFloor()).toBe(true);
+    expect(app('calendar').isFloor()).toBe(false);
     expect(me.collectForkSlices().Line).toMatchObject({ installedApps: [App.MESSAGES_PATH, '/platform/idea/app/calendar'] });
   });
 

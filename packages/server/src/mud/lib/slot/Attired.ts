@@ -66,7 +66,7 @@ import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
 import type { Containable } from '../spatial/Containable';
 import { FIT_SAYS_NOTHING_BELOW } from './SizeChart';
-import type { Wearable } from './Wearable';
+import type { BodySide, Wearable } from './Wearable';
 import type { Graded } from '../craft/Graded';
 import { GRADE_BANDS } from '../craft/Grade';
 import type { Durable } from '../material/Durable';
@@ -205,6 +205,8 @@ export interface Attired {
    * is placed on a worn host. The model read behind MQL's `:worn`.
    */
   wears(item: Stuff): boolean;
+  /** The one side of this body it wears `item` on, and of what (`left`, `wrist`), or `null`. */
+  sideWearing(item: Stuff): { side: BodySide; part: string } | null;
   /**
    * ⭐ What this body wears that makes it bigger (size and carrying D19,
    * W7; moved here from `Creature` at finalize, R5 — it is about what is
@@ -862,6 +864,10 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
       }
       return out;
+    }
+
+    public sideWearing(item: Stuff): { side: BodySide; part: string } | null {
+      return MixinApi.isWearable(item) && this.wears(item) ? item.sideWorn() : null;
     }
 
     public wears(item: Stuff): boolean {

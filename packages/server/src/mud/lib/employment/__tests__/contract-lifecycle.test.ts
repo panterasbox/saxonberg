@@ -12,6 +12,7 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import { ContractApi } from "../../../api/contract";
+import { DocumentApi } from "../../../api/document";
 import { ModuleApi } from "../../../api/module";
 import { SocialApi } from "../../../api/social";
 import type { GigSpec } from "../../../api/contract";
@@ -37,6 +38,7 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  onceAfterRead,
   asModule,
   DOOR_CALLERS,
 } from "../../banking/__tests__/banking-test-harness";
@@ -371,6 +373,40 @@ describe("contract lifecycle", () => {
     );
     expect(ended).toHaveLength(1);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐⭐ a watch sample never writes back over a gig handed in as the watch was read (turns 1)", async () => {
+    const posted = await as(issuer, () =>
+      ContractApi.post(spec({ condition: { template: "watch", item: { kind: "template", path: BAR }, destinationPath: BAR, gameHours: 4 } as never })),
+    );
+    const id = posted.ok ? posted.contractId : "";
+    expect(await as(courier, () => ContractApi.claim(id))).toEqual({ ok: true });
+    const between = onceAfterRead("contracts", (q) => q["clause.condition.template"] === "watch", () =>
+      as(courier, () => ContractApi.abandon(id)),
+    );
+    await ContractApi.reconcileWatches();
+    expect(between()).toBe(true);
+    expect(await asSystem(() => ContractApi.contractById(id))).toMatchObject({ state: "open", claimant: "" });
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐⭐ a gig claimed as its paper is first filed stays claimed, and the paper says so (turns 1)", async () => {
+    const file = DocumentApi.fileKept.bind(DocumentApi);
+    let claimed: unknown = null;
+    const papers: unknown[] = [];
+    vi.spyOn(DocumentApi, "fileKept").mockImplementation((async (...args: Parameters<typeof file>) => {
+      const data = args[2] as { contract: string; state: string };
+      papers.push(data.state);
+      if (claimed === null) claimed = await as(courier, () => ContractApi.claim(data.contract));
+      return { n: 1, path: `${BOARD}/gigs/1` };
+    }) as never);
+    const posted = await as(issuer, () => ContractApi.post(spec()));
+    expect(claimed).toEqual({ ok: true });
+    expect(posted).toMatchObject({ ok: true, n: 1 });
+    const id = posted.ok ? posted.contractId : "";
+    expect(await asSystem(() => ContractApi.contractById(id))).toMatchObject({ state: "claimed", claimant: COURIER, n: 1 });
+    expect(papers).toEqual(["open", "claimed"]);
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);
   });
 
   it("⭐ claim expiry LAPSES (standing D23): reopens, reverts escrow, no `breached` row — and the claimant is sent word of it", async () => {

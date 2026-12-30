@@ -272,7 +272,8 @@ export default class QueryController extends CommandController<QueryModel> {
    * static for exactly those two callers, neither of them author surface
    * (`lint:lib-statics`' caller audit; it moved here with W10h).
    *
-   * @internal
+   * @internal — the listing `query --ledger` and `look in` share. ⚠ One controller calling
+   * another's static: owed to sweep-5, which finds the listing an owner.
    */
   public static ledger(viewer: Stuff, target: Stuff, only?: ReadonlySet<string>, weight = false): Mml | null {
     const all = PerceptionApi.visibleContentsOf(viewer, target);

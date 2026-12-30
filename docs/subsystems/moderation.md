@@ -87,7 +87,7 @@ A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
 `--rule`, `--lift`) and the court's entries, evaluated against the **moderation clock** at every read —
 **nothing is scheduled to lift anything**; a lapsed act simply stops
 answering. `ModerationRegistry` (a lazily created singleton) caches active
-sanctions per subject, warmed on first use and at `Avatar.enter`; node modes
+sanctions per subject, warmed on first use and at `PlayerMixin.enter`; node modes
 and tunes are loaded on the first warm. Its working maps (sanctions, automod's
 buckets and rings, slow-mode lines) stay bounded **on touch, with no timer**:
 a touch moves its key to the back and lets the oldest-touched idle keys go — a
@@ -220,7 +220,7 @@ Everything else is `mod mute`'s path (`ModerationApi.act` → `actImpl`):
   `moderation.default.inspect` (`1d`); a non-judge's act is a hold, clamped
   to the backstop (the span shows it — *"for 2 weeks"*). Not proposable;
   not a once-act; needs a person.
-- **Entered as its seat's organization** (`EmploymentApi.organizationLabel`):
+- **Entered as its seat's organization** (`organization.label()`):
   the opened line, the notice and the log read *the Constabulary*.
   ⚠ So the court's reversal rate counts an inspection under *the
   Constabulary*, not *a constable*.
@@ -343,7 +343,11 @@ private line** (the owner: a DM is reported by its line, `conduct report
 --msg <#>`). A line's speaker is read off the act ring; an unknown speaker
 counts as a third party. ⛔ No read ever returns the reporter. The
 **queue** is `report`/`flag` rows in reach with no later act or resolve that
-refers to them; an act taken `--report <#>` answers it. Appeals left the
+refers to them; an act taken `--report <#>` answers it. ⭐ What is open is
+TRACKED (`moderation.open`, sweep-2): the record's one writer opens an entry
+under every node that covers it and closes it when it is answered, so the
+queue reads a page of open rows and never the reports of years. The log
+inside a seat's reach is one page of the store's, by node. Appeals left the
 queue with the court build: a challenge to an act is a case on the court's
 docket (`court`), never a queue row. `ModerationApi.file` became `report` —
 its `kind` had one value left.
@@ -420,7 +424,7 @@ a tune) is in the public log.
 Two reserved contact lists on the person, `ignored` and `blocked` (see
 [contacts.md](./contacts.md)); either follows the person across their
 characters. **Ignore** drops every communicative frame from that speaker in
-`Avatar.filterMessage` — never held, recorded or backfilled; an anonymous
+`ContactsMixin.filterMessage` — never held, recorded or backfilled; an anonymous
 channel line names nobody and is never dropped (ignoring cannot unmask).
 A **player's** list names only a person the player could name (D25): by line,
 an anonymous line or a speaker they do not recognize (a stranger, a disguise

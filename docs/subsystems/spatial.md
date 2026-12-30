@@ -1073,7 +1073,9 @@ passes through `exit`, under a locomotion mode (short name: `'walk'`,
 `'climb'`, …; default the mover's own). It says nothing about who is
 acting. It RETURNS a `TraversalGuard`; a refusal is never thrown. It asks
 the way (`exit.canTraverse`), lets an exit apply the crossing itself, asks
-the far side (`canEnter`), and moves. `opts` are the crossing's WORDS —
+the far side (`canEnter`), and moves. ⭐ Every far side speaks that protocol
+(`ExitableMixin`): one that does not is a row that is wrong, thrown as a
+`ContentError` on the place the way leaves (sweep-2 D12). `opts` are the crossing's WORDS —
 `silent` (named in somebody else's line), `cause`/`by` (a body somebody
 else moves: the bum-rush, the water) — the same shape as `teleport`'s.
 A body going under its OWN power is the act, `LocomotionApi.go(body, exit,

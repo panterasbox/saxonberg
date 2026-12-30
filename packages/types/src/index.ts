@@ -212,7 +212,8 @@ export const INTENTIONAL_LEAVE_CLOSE_CODE = 4000;
 export interface SocialNotificationPayload {
   kind: 'presence';
   event: 'loggedIn' | 'loggedOut' | 'reconnected' | 'disconnected';
-  actor: StuffRef;
+  /** Who, as the reader knows them; no id for somebody under a disguise. */
+  actor: { stuffId?: string; displayName: string };
   color: string;
   country?: string;
 }
@@ -244,6 +245,7 @@ export type PresenceStatus = 'active' | 'idle' | 'engaged' | 'reconnecting';
  *   strangers muted.
  */
 export interface RosterRow {
+  /** The row's key: who they are — or, `veiled`, this row's alone, which names nobody. */
   handle: string;
   header: string;
   /** `@<id>` — what to type to address this player (absent when masked). */
@@ -251,6 +253,8 @@ export interface RosterRow {
   country?: string;
   status?: PresenceStatus;
   recognized: boolean;
+  /** Under a disguise that hides who they are: the row says only how they look. */
+  veiled?: true;
 }
 
 /**
@@ -4313,7 +4317,8 @@ export interface ReactionActState {
   /** The act key — `meta.commandId` of the act being reacted to. */
   commandId: string;
   /** `payload.speaker.stuffId` of the act's author. */
-  subjectId: string;
+  /** The act's author, sent to the author alone (it marks their own act); absent for everybody else. */
+  subjectId?: string;
   /** Audience-scope key: `'channel:<groupRef>' | 'location:<stuffId>'`. */
   scope: string;
   buckets: ReactionBucket[];
@@ -7869,7 +7874,8 @@ export const KICK_SCOPE_CHANNEL_READ = 'channel:read';
 /**
  * The speaker on a relay frame. Honest-to-origin: an external line carries an
  * `external` (or `external-linked`) speaker; an outbound mirror of a local
- * player's post carries `in-game`. `external-linked` carries BOTH the
+ * player's post carries `in-game`: the name the line prints, and no body id.
+ * `external-linked` carries BOTH the
  * external handle and a {@link StuffRef} to the linked Avatar, so the client
  * can show the handle by default and reveal the MUD persona on hover. The
  * `service` axis spans the relay transports
@@ -7877,7 +7883,7 @@ export const KICK_SCOPE_CHANNEL_READ = 'channel:read';
  * (no YouTube reverse link).
  */
 export type RelaySpeaker =
-  | { kind: 'in-game'; ref: StuffRef }
+  | { kind: 'in-game'; ref: Pick<StuffRef, 'displayName'> }
   | {
       kind: 'external';
       service: 'twitch' | 'youtube' | 'kick';

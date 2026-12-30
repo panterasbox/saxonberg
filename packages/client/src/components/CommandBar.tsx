@@ -547,15 +547,17 @@ export function CommandBar({
   const [baseDraft, setBaseDraft] = useState('');
   const baseDraftRef = useRef(baseDraft);
   baseDraftRef.current = baseDraft;
-  // ⚠ Taken in a layout effect, never while rendering: the stage swaps the two
-  // bars in one commit, and the old bar leaves its draft only as it goes, which
-  // is after the new one has rendered and before its layout effects run.
+  // ⭐ Handed over in the LAYOUT phase, and read there too (#131's browser
+  // half): when one bar replaces the other in a single commit, the new one has
+  // already asked for its first state before the old one leaves its draft, so
+  // the line typed in the first second was left for nobody. React runs every
+  // leaving bar's cleanup before any arriving bar's effect.
   useLayoutEffect(() => {
     if (!primary) return undefined;
-    const carried = useStore.getState().primaryDraftCarry;
-    if (carried) {
+    const left = useStore.getState().primaryDraftCarry;
+    if (left) {
       useStore.getState().setPrimaryDraftCarry("");
-      setBaseDraft(carried);
+      setBaseDraft((mine) => mine || left);
     }
     return () => {
       useStore.getState().setPrimaryDraftCarry(baseDraftRef.current);

@@ -45,7 +45,6 @@ import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type { MentionPick, StampDone } from '../../../lib/wiki/render';
 import { ModerationApi } from '../../../api/moderation';
 import { SoulApi } from '../../../api/soul';
-import { SerialQueue } from '../../../lib/SerialQueue';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -256,7 +255,7 @@ export class ForumsLogic extends ApiLogic {
     entry.short = await shortFor(entry._id!);
     await entry.save();
     await seedAuthorVote(entry._id!, author);
-    await countReply(entry.thread);
+    await countReply(await rootOf(parent));
     await recordEvent({
       kind: 'reply-created',
       subject: entry.subject,
@@ -307,7 +306,7 @@ export class ForumsLogic extends ApiLogic {
     await entry.save();
     entry.short = await shortFor(entry._id!);
     await entry.save();
-    await countReply(entry.thread, { objections: organizer === 'ordered' });
+    await countReply(await rootOf(parent), { objections: organizer === 'ordered' });
     await recordEvent({
       kind: 'argument-attached',
       subject: entry.subject,
@@ -341,7 +340,7 @@ export class ForumsLogic extends ApiLogic {
     let priorSource = '';
     // ⭐ Written in the entry's turn on the entry as it stands NOW: a removal,
     // a retraction or a reply count that landed since is kept, never undone.
-    const saved = await writeEntry(entry, (fresh) => {
+    const saved = await entry.amend((fresh) => {
       if (fresh.isRetracted()) throw new Refusal('entry-already-retracted');
       if (fresh.getRemoval() !== null) throw new Refusal('entry-removed');
       priorBody = fresh.getBody();
@@ -467,7 +466,7 @@ export class ForumsLogic extends ApiLogic {
   public async pinThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
     const root = await rootOf(entry);
     await refuseUnlessHolds(actor, root.getSubject());
-    await writeEntry(root, (fresh) => {
+    await root.amend((fresh) => {
       fresh.pinnedAt = on ? (fresh.pinnedAt ?? new Date()) : null;
     });
     await recordEvent({
@@ -487,7 +486,7 @@ export class ForumsLogic extends ApiLogic {
   public async lockThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
     const root = await rootOf(entry);
     await refuseUnlessHolds(actor, root.getSubject());
-    await writeEntry(root, (fresh) => {
+    await root.amend((fresh) => {
       fresh.state = on ? 'locked' : 'active';
     });
     await recordEvent({
@@ -519,7 +518,7 @@ export class ForumsLogic extends ApiLogic {
     const fromWords = await SubjectApi.nameFor(actor, from);
     if (to !== from) {
       for (const e of await Entry.find({ thread: root._id! })) {
-        await writeEntry(e, (fresh) => {
+        await e.amend((fresh) => {
           fresh.subject = to;
         });
       }
@@ -596,7 +595,7 @@ export class ForumsLogic extends ApiLogic {
     const who = actor.getIdentityPath();
     if (who === null) throw new Refusal('board-unowned');
     const glyph = spec.emote === FREE_FORM ? FREE_FORM_GLYPH : ((await SoulApi.resolve(spec.emote))?.emoji ?? spec.emote);
-    return entryWrites.run(entry._id!, async () => {
+    return entry.inTurn(async () => {
       const fresh = (await Entry.findById(entry._id!)) ?? entry;
       const others = fresh.reactions.filter((r) => !(r.who === who && r.emote === spec.emote));
       const had = others.length !== fresh.reactions.length;
@@ -693,7 +692,7 @@ export class ForumsLogic extends ApiLogic {
     }
 
     // Recompute the denormalized aggregate from the vote store, in the entry's turn.
-    const counted = await writeEntry(entry, async (fresh) => {
+    const counted = await entry.amend(async (fresh) => {
       const all = await Vote.find({ entry: fresh._id });
       fresh.up = all.filter((v) => v.value === 'up').length;
       fresh.down = all.filter((v) => v.value === 'down').length;
@@ -826,7 +825,8 @@ export class ForumsLogic extends ApiLogic {
   /** See {@link ForumsApi.readArgumentLens}. The whole board's claim-graph. */
   @CallSecurity(ForumsApiCallers)
   public async readArgumentLens(board: BoardView): Promise<ArgumentLensNode[]> {
-    const all = await Entry.find(boardKey(board));
+    // The opened board, whole: every claim of it is a row the reader is shown.
+    const all = await Entry.find({ subject: board.subject.getPath(), organizer: board.organizer });
     return buildArgumentLens(all, null);
   }
 
@@ -834,7 +834,8 @@ export class ForumsLogic extends ApiLogic {
    * See {@link ForumsApi.openObjectionsOf}: each ordered board's open
    * objections, summed over its thread ROOTS — the count each root keeps
    * (`Entry.openObjections`, written where a claim is attached), never a
-   * read of every argument (P36). One query over the boards' roots.
+   * read of every argument (P36). One query, for the roots that have any:
+   * the `{subject, openObjections}` index holds nothing else.
    */
   @CallSecurity(ForumsApiCallers)
   public async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
@@ -842,7 +843,7 @@ export class ForumsLogic extends ApiLogic {
     const out = new Map<string, number>();
     if (paths.length === 0) return out;
     for (const path of paths) out.set(path, 0);
-    for (const root of await Entry.find({ subject: { $in: paths }, organizer: 'ordered', parent: null })) {
+    for (const root of await Entry.find({ subject: { $in: paths }, openObjections: { $gt: 0 }, organizer: 'ordered' })) {
       out.set(root.getSubject(), (out.get(root.getSubject()) ?? 0) + root.getOpenObjections());
     }
     return out;
@@ -870,7 +871,7 @@ export class ForumsLogic extends ApiLogic {
     }
     const answer = await SubjectApi.fork(actor, thread.getSubject(), threadName);
     if (!answer.ok) return answer;
-    await writeEntry(thread, (fresh) => {
+    await thread.amend((fresh) => {
       fresh.promotedTo = answer.path;
     });
     thread.promotedTo = answer.path;
@@ -937,29 +938,6 @@ const FREE_FORM = 'free-form';
 /** What a free-form reaction's chip shows — it has no emote of its own. */
 const FREE_FORM_GLYPH = '💬';
 
-/**
- * ⭐ One entry's read-modify-writes at a time (D15; the /finalize audit) —
- * its reactions, a root's reply count, an edit, a seal, a pin, a lock, a
- * move, a vote tally. EVERY write of an existing entry goes through
- * {@link writeEntry}: a save of a copy read earlier would write back
- * whatever another turn changed since.
- */
-const entryWrites = new SerialQueue();
-
-/**
- * Change `entry` in its own turn: read fresh, `change` it, save it. A
- * refusal thrown by `change` writes nothing. ⚠ `change` must not queue on
- * the same entry (it would wait on itself).
- */
-async function writeEntry(entry: Entry, change: (fresh: Entry) => void | Promise<void>): Promise<Entry> {
-  return entryWrites.run(entry._id!, async () => {
-    const fresh = (await Entry.findById<Entry>(entry._id!)) ?? entry;
-    await change(fresh);
-    await fresh.save();
-    return fresh;
-  });
-}
-
 /** A board's flairs as a line reads them: `proposal · question · news`. */
 function flairWords(flairs: readonly string[]): string {
   return flairs.length === 0 ? 'none' : flairs.join(' · ');
@@ -1002,7 +980,7 @@ async function seal(
   let priorSource = '';
   // ⭐ In the entry's turn, on the entry as it stands now (the /finalize
   // audit): an edit or a reply count racing the seal is never lost.
-  await writeEntry(entry, (fresh) => {
+  await entry.amend((fresh) => {
     if (kind === 'entry-retracted' && fresh.isRetracted()) throw new Refusal('entry-already-retracted');
     priorBody = fresh.getBody();
     priorSource = fresh.getSource();
@@ -1174,23 +1152,24 @@ async function noticeWrite(
 
 
 /**
- * ⭐ A reply was written under the thread `rootId`: its root's reply count
+ * ⭐ A reply was written under the thread of `root`: its reply count
  * moves (the audit fix wave) — the root read fresh and written in the
  * root's turn, so two replies at once both count. On an argument board
  * (`objections`) the root's open objections are counted again in the same
  * turn, from the thread, by the rule the lens rows flag — so two claims at
  * once on one objection never both decide it was open.
  */
-async function countReply(rootId: string, opts: { objections?: boolean } = {}): Promise<void> {
-  await entryWrites.run(rootId, async () => {
-    const root = await Entry.findById<Entry>(rootId);
-    if (root === null) return;
-    root.replies += 1;
+async function countReply(root: Entry, opts: { objections?: boolean } = {}): Promise<void> {
+  await root.inTurn(async () => {
+    const rootId = root._id!;
+    const fresh = await Entry.findById<Entry>(rootId);
+    if (fresh === null) return;
+    fresh.replies += 1;
     if (opts.objections) {
       const thread = await Entry.find<Entry>({ thread: rootId });
-      root.openObjections = buildArgumentLens(thread, rootId).filter((n) => n.openObjection).length;
+      fresh.openObjections = buildArgumentLens(thread, rootId).filter((n) => n.openObjection).length;
     }
-    await root.save();
+    await fresh.save();
   });
 }
 

@@ -1,6 +1,6 @@
 # The aether postulate — the second, bounded break in locality, received from
 # the code that implements it (AetherMixin, the tuner conferral leg and
-# conferralRefusal, CommsMixin.sendOrHold, Avatar.filterMessage →
+# conferralRefusal, CommsMixin.sendOrHold, CommsMixin.filterMessage →
 # SocialApi.notification). Census: docs/slates/society/principle-census.md § Magic —
 # Aether postulate.
 title: The Aether Postulate

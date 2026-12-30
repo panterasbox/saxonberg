@@ -15,12 +15,12 @@
  * test fails loudly at authoring time), so an unbacked effect never
  * reaches the executor.
  *
- * Keyed on the durable `spellId`; `byCell` is a secondary index for the
- * `spells` self-view. Not a persisted record. The seed YAML is
- * `{ class: /platform/idea/catalogue/SpellCatalogue, data: {} }`.
+ * Keyed on the row's path, and by the words a working answers to. Not a
+ * persisted record. The seed YAML is `{ class: /platform/idea/catalogue/SpellCatalogue, data: {} }`.
  */
 
-import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import type { NameAnswer } from '../../../api/grammar';
+import { NameIndex } from '../../../lib/collections/NameIndex';
 import { Idea } from '../../../lib/stuff/Idea';
 import { Template } from '../../../lib/stuff/Template';
 import Spell, {
@@ -73,6 +73,9 @@ export default class SpellCatalogue extends SpellCatalogueBase {
    */
   private cache: Map<string, SpellDescriptor> | null = null;
 
+  /** The same workings, by the words they answer to; loaded with {@link cache}. */
+  private named = new NameIndex<SpellDescriptor>((a, b) => (a.path ?? '').localeCompare(b.path ?? ''));
+
   /** The authored descriptor at `path`, or `null`. The durable read. */
   public getSpellAt(path: string): SpellDescriptor | null {
     this.ensureCache();
@@ -87,17 +90,7 @@ export default class SpellCatalogue extends SpellCatalogueBase {
    */
   public spellNamed(text: string): NameAnswer<SpellDescriptor> {
     this.ensureCache();
-    const pool = [...this.cache!.values()].sort((a, b) => (a.path ?? '').localeCompare(b.path ?? ''));
-    return GrammarApi.nameAmong(
-      text,
-      pool.map((d) => ({
-        value: d,
-        keywords: [d.spellId, d.spellId.replace(/-/g, ' '), d.name, ...(d.keywords ?? [])]
-          .filter((k) => k !== '')
-          .map((k) => k.toLowerCase()),
-        title: d.name || d.spellId,
-      })),
-    );
+    return this.named.named(text);
   }
 
   /**
@@ -124,13 +117,6 @@ export default class SpellCatalogue extends SpellCatalogueBase {
     return [...this.cache!.values()].map(cloneDescriptor);
   }
 
-  /** The spells at one grid cell (`verb`, `noun`). */
-  public spellsAtCell(verb: string, noun: string): SpellDescriptor[] {
-    return this.allSpells().filter(
-      (s) => s.verb === verb && s.noun === noun,
-    );
-  }
-
   /** Warm the cache from the `content` collection (one query at boot). */
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.loadCacheFromTemplates();
@@ -139,6 +125,7 @@ export default class SpellCatalogue extends SpellCatalogueBase {
   /** Drop the cache; next access rebuilds. Fired by HMR on template churn. */
   public invalidateCache(): void {
     this.cache = null;
+    this.named.replaceWith([]);
   }
 
   /** Singleton refusal — mirrors `DisciplineCatalogue.canDestruct`. */
@@ -173,6 +160,15 @@ export default class SpellCatalogue extends SpellCatalogueBase {
       map.set(tpl.path, descriptor);
     }
     this.cache = map;
+    this.named.replaceWith(
+      [...map.values()].map((d) => ({
+        value: d,
+        keywords: [d.spellId, d.spellId.replace(/-/g, ' '), d.name, ...(d.keywords ?? [])]
+          .filter((k) => k !== '')
+          .map((k) => k.toLowerCase()),
+        title: d.name || d.spellId,
+      })),
+    );
   }
 }
 

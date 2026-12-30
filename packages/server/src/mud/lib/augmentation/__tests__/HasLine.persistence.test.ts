@@ -178,6 +178,20 @@ describe('the works', () => {
     expect(p.appRefusal(app('calendar'))).toBeNull();
   });
 
+  it('⭐ a reloaded works is the one asked — nothing kept from the login (#191)', async () => {
+    const p = await person();
+    await p.setInstalledApps([MESSAGES, WALLET, CALENDAR]);
+    const app = (key: string) => p.getHostedApps().find((a) => a.getTemplatePath()?.endsWith(key))!;
+    const before = works!;
+    // The Exchange is reloaded after this body opened its line: the old
+    // works go, a new one stands at the same path, and it is down.
+    StuffApi.unregister(before);
+    works = makeStuffAtPath(() => new Works(), WORKS);
+    works.up = false;
+    expect(p.getWorks()).toBe(works);
+    expect(p.appRefusal(app('calendar'))?.reason).toBe('works-down');
+  });
+
   it('none (no exchange pack): free apps still uninstall, and nothing breaks', async () => {
     works = null;
     const p = await person();

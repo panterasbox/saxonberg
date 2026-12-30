@@ -12,9 +12,9 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   BeliefStoreMixin,
+  DISCOVERY,
   RECOGNITION,
   REGARD,
-  type BeliefRecord,
 } from '../BeliefStore';
 import BeliefDocument from '../BeliefDocument';
 import { Idea } from '../../stuff/Idea';
@@ -37,7 +37,7 @@ class SingletonViewer extends SingletonMixin(BeliefStoreMixin(Idea)) {}
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
 // Minimal structural type — we only clear them and pass them to expect().
-let saveSpy: { mockClear: () => void };
+let saveSpy: { mockClear: () => void; mock: { calls: unknown[][] } };
 let findSpy: { mockClear: () => void };
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -98,15 +98,7 @@ describe('belief persistence (the mixin viewer face)', () => {
   it('the flush persists a learned record as a single upsert', async () => {
     const viewer = makeViewerAt();
     registerReferent('/obj/npc/tolla');
-    const record: BeliefRecord = {
-      realm: RECOGNITION,
-      referent: '/obj/npc/tolla',
-      knownAs: 'Tolla',
-      firstSeen: 1,
-      lastSeen: 2,
-      payload: {},
-    };
-    viewer.loadBelief(record);
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     await withRootContext(viewer, 'flush', () =>
       viewer.evictAndFlushBeliefs(),
     );
@@ -119,14 +111,7 @@ describe('belief persistence (the mixin viewer face)', () => {
   it('does NOT write through a null-knownAs stranger record', async () => {
     const viewer = makeViewerAt();
     registerReferent('/obj/npc/stranger');
-    viewer.loadBelief({
-      realm: RECOGNITION,
-      referent: '/obj/npc/stranger',
-      knownAs: null,
-      firstSeen: 1,
-      lastSeen: 1,
-      payload: {},
-    });
+    viewer.know(RECOGNITION, '/obj/npc/stranger', { knownAs: null });
     await withRootContext(viewer, 'flush', () =>
       viewer.evictAndFlushBeliefs(),
     );
@@ -179,6 +164,49 @@ describe('belief persistence (the mixin viewer face)', () => {
     expect(saveSpy).not.toHaveBeenCalled();
   });
 
+  it('⭐ what has landed is not written again at the flush', async () => {
+    const viewer = makeViewerAt();
+    registerReferent('/obj/npc/tolla');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
+    await flush();
+    const wrote = saveSpy.mock.calls.length;
+    expect(wrote).toBe(1);
+    await withRootContext(viewer, 'flush', () => viewer.evictAndFlushBeliefs());
+    expect(saveSpy.mock.calls.length).toBe(wrote);
+  });
+
+  it('⭐ two learnings of one new record in one turn file one row, and the next body of the person reads both', async () => {
+    const viewer = makeViewerAt();
+    registerReferent('/obj/npc/tolla');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { believedKind: 'human' } as never);
+    // No wait: the read is what waits for the writes under way.
+    const next = makeStuffAtPath(() => new Viewer(), '/platform/agent/ShadeAvatar', viewer.getIdentityPath()!);
+    await Viewer.hydrateFromSource(next as never);
+    expect(next.knownNameOf('/obj/npc/tolla')).toBe('Tolla');
+    expect(store.size).toBe(1);
+  });
+
+  it('⭐ a body that waited while another lived reads what it learned and what it forgot, and keeps its own', async () => {
+    const own = makeViewerAt();
+    registerReferent('/obj/npc/tolla');
+    registerReferent('/obj/npc/remy');
+    registerReferent('/obj/npc/wren');
+    own.know(RECOGNITION, '/obj/npc/remy', { knownAs: 'Remy' });
+    own.know(DISCOVERY, '/obj/npc/wren', { found: true });
+    await flush();
+    // The body worn in the circle: the same person, at another body.
+    const worn = makeStuffAtPath(() => new Viewer(), '/platform/agent/sandbox/SandboxAvatar', own.getIdentityPath()!);
+    await Viewer.hydrateFromSource(worn);
+    worn.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
+    worn.forget(RECOGNITION, '/obj/npc/remy');
+    expect(own.recall(RECOGNITION, '/obj/npc/tolla')).toBeNull();
+    await own.rereadBeliefs();
+    expect(own.recall(RECOGNITION, '/obj/npc/tolla')?.knownAs).toBe('Tolla');
+    expect(own.recall(RECOGNITION, '/obj/npc/remy')).toBeNull();
+    expect(own.recall(DISCOVERY, '/obj/npc/wren')?.payload.found, 'never on record, so never lost').toBe(true);
+  });
+
   it('forget deletes the persisted record', async () => {
     registerReferent('/obj/npc/tolla');
     const viewer = makeViewerAt();
@@ -196,14 +224,7 @@ describe('belief persistence — regard realm', () => {
   it('writes through a BARE regard record (null knownAs survives isLearned)', async () => {
     const viewer = makeViewerAt();
     registerReferent('/obj/npc/bob');
-    viewer.loadBelief({
-      realm: REGARD,
-      referent: '/obj/npc/bob',
-      knownAs: null,
-      firstSeen: 1,
-      lastSeen: 2,
-      payload: { regard: 5 },
-    });
+    viewer.know(REGARD, '/obj/npc/bob', { regard: 5 });
     await withRootContext(viewer, 'flush', () =>
       viewer.evictAndFlushBeliefs(),
     );
@@ -216,14 +237,7 @@ describe('belief persistence — regard realm', () => {
   it('does NOT write through a neutral (regard: 0) record', async () => {
     const viewer = makeViewerAt();
     registerReferent('/obj/npc/bob');
-    viewer.loadBelief({
-      realm: REGARD,
-      referent: '/obj/npc/bob',
-      knownAs: null,
-      firstSeen: 1,
-      lastSeen: 1,
-      payload: { regard: 0 },
-    });
+    viewer.know(REGARD, '/obj/npc/bob', { regard: 0 });
     await withRootContext(viewer, 'flush', () =>
       viewer.evictAndFlushBeliefs(),
     );

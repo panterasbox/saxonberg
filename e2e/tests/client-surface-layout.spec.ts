@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openWorldAs, runCommand, sendUntil } from './helpers';
+import { openWorldAs, runCommand, sendAndSee } from './helpers';
 
 /**
  * ⭐ The client-surface layout, at the widths players actually have
@@ -68,8 +68,7 @@ test.describe('client-surface layout (rem tiers, rail, feed/workspace)', () => {
       // Collapse the panel so the shut-panel row of the table applies.
       await collapsePanel(page);
       // At least one flowing card, so the card area renders columns.
-      // The first command after world entry can be dropped (see `sendUntil`).
-      await sendUntil(page, 'who', page.locator('[data-card-kind="who"]'));
+      await sendAndSee(page, 'who', page.locator('[data-card-kind="who"]'));
       let previous = 1;
       for (const { w, h } of WIDTHS) {
         await page.setViewportSize({ width: w, height: h });
@@ -94,14 +93,12 @@ test.describe('client-surface layout (rem tiers, rail, feed/workspace)', () => {
     });
     try {
       await collapsePanel(page);
-      // The first command after world entry can be dropped (see `sendUntil`).
-      await sendUntil(page, 'who', page.locator('[data-card-kind="who"]'));
+      await sendAndSee(page, 'who', page.locator('[data-card-kind="who"]'));
       // The move is still a typed command the server accepts; the gallery
       // packs by the client's order (e30fc2aea), so what holds across a
       // resize is that the card is still there, in the gallery.
       await runCommand(page, 'client-card move who 2 0');
       const grid = page.getByTestId('card-grid');
-      // (`.first()`: a re-sent `who` under load leaves a second snapshot.)
       const who = grid.locator('[data-card-kind="who"]').first();
       await expect(who).toBeVisible({ timeout: 15_000 });
       const wide = await columns(page);
@@ -120,8 +117,7 @@ test.describe('client-surface layout (rem tiers, rail, feed/workspace)', () => {
       contextOptions: { viewport: { width: 1440, height: 790 } },
     });
     try {
-      // The first command after world entry can be dropped (see `sendUntil`).
-      await sendUntil(page, 'who', page.locator('[data-card-kind="who"]'));
+      await sendAndSee(page, 'who', page.locator('[data-card-kind="who"]'));
       await runCommand(page, 'client-card grow who');
       await expect(page.getByTestId('medium-slot').locator('[data-card-kind="who"]')).toBeVisible({
         timeout: 15_000,
@@ -142,8 +138,7 @@ test.describe('client-surface layout (rem tiers, rail, feed/workspace)', () => {
       contextOptions: { viewport: { width: 1440, height: 790 } },
     });
     try {
-      // The first command after world entry can be dropped (see `sendUntil`).
-      await sendUntil(page, 'who', page.locator('[data-card-kind="who"]'));
+      await sendAndSee(page, 'who', page.locator('[data-card-kind="who"]'));
       await runCommand(page, 'client-card minimize who');
       const icon = page.getByTestId('tray-card');
       await expect(icon).toBeVisible();

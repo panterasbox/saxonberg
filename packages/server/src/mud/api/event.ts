@@ -34,7 +34,10 @@ import { ModuleApi } from './module';
 import { MixinApi } from './mixin';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { SecurityError } from '../lib/security/errors';
-import { Events, type EventName } from '../lib/events';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Events, TargetedEvents, type EventName } from '../lib/events';
+import type { EventAudiences } from '../lib/events/EventAudience';
 import {
   Property,
   PropOperations,
@@ -80,10 +83,27 @@ export interface SubscribeOptions<T> {
   filter?: (payload: T) => boolean;
   /** Post-dispatch predicate; true unsubscribes the listener. */
   until?: (payload: T) => boolean;
+  /**
+   * The objects (stuffIds) this listener cares about, for a kind whose
+   * payload names one (`TargetedEvents`); empty = none yet, `watch` adds
+   * them. ⭐ Absent, the listener hears every fire of the kind, and so
+   * every setter in the game pays for a full emit while it listens.
+   */
+  about?: Iterable<string>;
 }
 
 export interface Subscription<T = unknown> {
   unsubscribe(): void;
+  /**
+   * Care about one more object (a listener opened with `about`). A fire
+   * about it from earlier in this same turn is still delivered.
+   */
+  watch(stuffId: string): void;
+  /**
+   * Stop caring about an object. A fire already on its way when this is
+   * called still arrives, as it does after `unsubscribe`.
+   */
+  unwatch(stuffId: string): void;
   readonly eventName: string;
   /** The most recent payload seen by `emit`, or `null` if none yet. */
   readonly lastPayload: T | null;
@@ -150,7 +170,14 @@ type PayloadOf<E> = E extends BusEvent<infer P> ? P : never;
 
 export class EventApi {
   static #registryRef: EventRegistry | null = null;
-  static #subsRef: EventSubscriptions | null = null;
+  /**
+   * The subscriber store and, taken from it once, its table of who hears
+   * which object: a fire asks that table before any gate (`EventAudience`).
+   */
+  static #standing: {
+    subs: EventSubscriptions;
+    audiences: EventAudiences<SubscriptionRecord>;
+  } | null = null;
   static #subsClass: (new () => EventSubscriptions) | null = null;
 
   /**
@@ -191,21 +218,34 @@ export class EventApi {
    * this).
    */
   static #subs(): EventSubscriptions | null {
-    if (this.#subsRef) return this.#subsRef;
+    if (this.#standing && !this.#standing.audiences.retired) return this.#standing.subs;
     const existing = StuffApi.findByTemplatePath<EventSubscriptions>(
       '/platform/idea/EventSubscriptions'
     );
-    if (existing) {
-      this.#subsRef = existing;
-      return existing;
-    }
+    if (existing) return this.#stand(existing);
+    this.#standing = null;
     if (!EventApi.#subsClass) return null;
     const sub = StuffApi.createSync<EventSubscriptions>(
       () => new EventApi.#subsClass!(),
     );
     sub.setTemplatePath('/platform/idea/EventSubscriptions');
-    this.#subsRef = sub;
-    return sub;
+    return this.#stand(sub);
+  }
+
+  static #stand(subs: EventSubscriptions): EventSubscriptions {
+    this.#standing = { subs, audiences: subs.getAudiences() };
+    return subs;
+  }
+
+  /**
+   * ⭐ May this fire stop here? Only for a kind that names one object, and
+   * only when every listener names its objects and none named this one.
+   * With no store standing yet the answer is no: the emit goes the full way.
+   */
+  static #nobodyHears(name: string, payload: unknown): boolean {
+    const audiences = this.#standing?.audiences;
+    if (audiences === undefined || audiences.retired) return false;
+    return audiences.of(name)?.passesOver(payload) ?? false;
   }
 
   /**
@@ -466,8 +506,13 @@ export class EventApi {
    * (a denied caller throws `SecurityError` immediately). Listeners
    * fire on the next microtask in a fresh `EventDispatch` frame
    * each. Pre-bootstrap emits are silently dropped.
+   *
+   * ⭐ A kind that names one object (`TargetedEvents`) stops here when
+   * nobody named that object and nobody listens to everything: nothing is
+   * delivered, recorded or kept as the last payload.
    */
   public static emit<T = unknown>(name: string, payload: T): void {
+    if (this.#nobodyHears(name, payload)) return;
     const reg = this.#registry();
     if (!reg) return;
     this.#ensureRegistered(reg, name);
@@ -482,11 +527,21 @@ export class EventApi {
     const triggeringContext = this.#snapshotTriggeringContext();
     subs.recordHistory(name, { payload, timestamp: Date.now() });
 
-    const snapshot = subs.snapshotSubscribers(name);
+    const snapshot = subs.snapshotSubscribers(name, payload);
     if (snapshot === null) return;
 
+    this.#deliver(name, payload, snapshot as InternalSubscription<unknown>[], triggeringContext);
+  }
+
+  /** On the next microtask, run each listener in a frame of its own. */
+  static #deliver(
+    name: string,
+    payload: unknown,
+    listeners: readonly InternalSubscription<unknown>[],
+    triggeringContext: ListenerContext['triggeringContext'],
+  ): void {
     queueMicrotask(() => {
-      for (const sub of snapshot as InternalSubscription<T>[]) {
+      for (const sub of listeners) {
         sub.__lastPayload = payload;
         if (sub.__filter && !sub.__filter(payload)) continue;
         const ctx: ListenerContext = { triggeringContext };
@@ -520,7 +575,20 @@ export class EventApi {
     if (event.kind === FieldChangedEvent.KIND) {
       ExecutionContextApi.wouldWrite(`a field change fired (${event.kind})`);
     }
+    // Asked here too: `emit` is a gated call, and most fires end at this line.
+    if (this.#nobodyHears(event.kind, event.payload)) return;
     this.emit(event.kind, event.payload);
+  }
+
+  /**
+   * A stamp that moves on every fire of a kind that names one object,
+   * whether or not anybody heard it. A read shared "until something fires"
+   * keeps the stamp it was made at. Null when it cannot be told: share
+   * nothing.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/MqlSubscriptionRegistry'))
+  public static firesOf(kind: string): number | null {
+    return (this.#subs() ? this.#standing?.audiences.of(kind)?.stamp : null) ?? null;
   }
 
   /**
@@ -567,6 +635,7 @@ export class EventApi {
       return this.#onByName(kind, adaptedListener, {
         filter: adaptedFilter,
         until: adaptedUntil,
+        about: opts?.about,
       });
     }
     return this.#onByName(nameOrClass, listener, opts);
@@ -589,6 +658,9 @@ export class EventApi {
         'EventApi.on: EventSubscriptions not bootstrapped. Did BootstrapManager.run() complete?'
       );
     }
+    if (opts?.about !== undefined && !TargetedEvents.has(name)) {
+      throw new Error(`EventApi.on('${name}'): its payload names no one object to listen about`);
+    }
     this.#ensureRegistered(reg, name);
     const propOpts = reg.checkProp(Property.of<PropValue>(name));
     if (!propOpts) {
@@ -599,8 +671,20 @@ export class EventApi {
       | T
       | null;
 
+    const naming = opts?.about === undefined ? undefined : this.#standing?.audiences.of(name);
+    const audience = (): NonNullable<typeof naming> => {
+      if (naming === undefined) throw new Error(`EventApi.on('${name}'): this listener hears everything; open it with \`about\``);
+      return naming;
+    };
     const sub: InternalSubscription<T> = {
       eventName: name,
+      watch: (stuffId) => {
+        const owed = audience().watch(sub as unknown as SubscriptionRecord, stuffId);
+        for (const payload of owed ?? []) {
+          EventApi.#deliver(name, payload, [sub as InternalSubscription<unknown>], null);
+        }
+      },
+      unwatch: (stuffId) => audience().unwatch(sub as unknown as SubscriptionRecord, stuffId),
       get lastPayload(): T | null {
         return sub.__lastPayload;
       },
@@ -616,7 +700,7 @@ export class EventApi {
       },
     };
 
-    subs.addSubscription(name, sub as unknown as SubscriptionRecord);
+    subs.addSubscription(name, sub as unknown as SubscriptionRecord, opts?.about);
     return sub;
   }
 
@@ -673,7 +757,7 @@ export class EventApi {
     const subs = this.#subs();
     if (subs) subs._clearAll();
     this.#registryRef = null;
-    this.#subsRef = null;
+    this.#standing = null;
     this.#subscribeOwners = new Map();
   }
 
@@ -693,7 +777,8 @@ export class EventApi {
     subs: EventSubscriptions | null,
   ): void {
     SecurityApi.assertTestOnly('_setSubsRegistryForTesting');
-    this.#subsRef = subs;
+    this.#standing = null;
+    if (subs) this.#stand(subs);
   }
 
   /**
@@ -704,7 +789,7 @@ export class EventApi {
    */
   public static _resetRegistryRefForReload(): void {
     this.#registryRef = null;
-    this.#subsRef = null;
+    this.#standing = null;
   }
 
   /* ─── internals ─── */

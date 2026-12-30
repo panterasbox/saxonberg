@@ -24,6 +24,9 @@ export interface IBackend {
    */
   sendMessageToSocket(socketId: string, message: unknown): void;
 
+  /** Is `socketId`'s connection still open? False from its close on. */
+  holdsSocket(socketId: string): boolean;
+
   /**
    * Send a fully-stamped envelope to a specific WebSocket
    * connection. Parallel to {@link sendMessageToSocket}; carries

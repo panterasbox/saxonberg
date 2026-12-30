@@ -194,6 +194,59 @@ describe('the shift move', () => {
     expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'the lamp would not go out' }));
   });
 
+  it('⭐⭐ #392: dismissed on shift she leaves the room, her last act done, and the next hours bring her back to no shift', async () => {
+    const { business, rooms } = seed({ out: true });
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
+    atClock(2, 10); // on
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(tolla.isOnShift()).toBe(true);
+    const lastAct = vi.spyOn(Worker.prototype, 'endsShift');
+
+    await withRootContext(null, 'test', () => business.dismiss(tolla));
+    expect(tolla.getContainer()).toBeNull();
+    expect(lastAct).toHaveBeenCalledTimes(1);
+
+    atClock(2, 11); // her old slot is still on the clock
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(tolla.isOnShift()).toBe(false);
+    expect(tolla.getContainer()).toBeNull();
+    // A restart stands her up where the room's `cast:` puts her: out again.
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(tolla.getContainer()).toBeNull();
+  });
+
+  it('⭐ #392: whoever stays when a shift ends stays when they are let go (a player, a hand kept on the premises)', async () => {
+    const { business, rooms } = seed({});
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
+    atClock(2, 10);
+    EmploymentApi.tickRoster();
+    await settle();
+    await withRootContext(null, 'test', () => business.dismiss(tolla));
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+  });
+
+  it('⭐ #392: a hand on shift at another house stays at it when the first lets them go', async () => {
+    const { business, rooms } = seed({ out: true });
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    const other = makeStuffAtPath(() => new BusinessEntity(), '/test/idea/other-house');
+    other.positions = [{ key: 'sweep', label: 'sweeping', wageRate: 1 }];
+    other.rosterSlots = [{ positionKey: 'sweep', assignee: TOLLA, schedule: [{ days: [2], hours: [6, 14] }] }];
+    other.operatingLocations = [CELLAR];
+    atClock(2, 10);
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(tolla.isOnShiftFor('/test/idea/other-house')).toBe(true);
+    ContainmentApi.move(tolla as never, rooms.get(CELLAR) as never);
+    await withRootContext(null, 'test', () => business.dismiss(tolla));
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(CELLAR)!.stuffId);
+  });
+
   it('⚠ a house that says no `offShift` moves nobody off — as every house without the old brain did', async () => {
     const { rooms } = seed({});
     const tolla = makeStuffAtPath(() => new Worker(), TOLLA);

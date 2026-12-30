@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, Page, Locator } from '@playwright/test';
-import { answerAge, commandInput, enterWorld, mintSession, runCommand, sendUntil, uniqueHandle } from './helpers';
+import { answerAge, commandInput, enterWorld, mintSession, runCommand, sendAndSee, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The CMS walk — what a person SEES of the CMS build, in a real
@@ -102,7 +102,7 @@ test.describe('the CMS — the walk', () => {
       await page.getByRole('button', { name: 'Look around as a guest' }).click();
       await answerAge(page);
       await expect(commandInput(page)).toBeVisible({ timeout: 25_000 });
-      await sendUntil(page, 'look', page.getByText(/Obvious exits/i).first());
+      await sendAndSee(page, 'look', page.getByText(/Obvious exits/i).first());
       await page.locator('[aria-haspopup="menu"]').first().click();
       await expect(page.getByRole('menuitem', { name: 'CMS' })).toBeVisible();
       await page.keyboard.press('Escape');

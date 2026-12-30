@@ -504,7 +504,7 @@ catalogue". There is no `requiresCoreAccess` validator any more (the
 ### ⭐⭐ It is fetched, not pushed — `GET /api/emotes`
 
 It rode `ConnectionEstablishedPayload` first, beside `topicCatalogue`.
-**That is the wrong home for something expected to grow**: `Avatar.enter()`
+**That is the wrong home for something expected to grow**: `PlayerMixin.enter()`
 runs on **reconnect** as well as fresh login, so a flaky connection
 re-shipped the whole catalogue every drop — onto a packet already
 carrying the topic catalogue, the news window and the frame backfill.

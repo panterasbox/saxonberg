@@ -28,6 +28,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import InboxRegistry from '../../registry/InboxRegistry';
 import { SocialLogic, type NoticeSpec } from '../SocialLogic';
 import { CourtLogic } from '../CourtLogic';
 import { FloorLogic } from '../FloorLogic';
@@ -184,6 +185,11 @@ beforeEach(() => {
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
   vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as Awaited<ReturnType<typeof AccessApi.readersOf>>);
   logic = ProxyApi.unwrap(makeStuff(() => new SocialLogic()) as unknown as Stuff) as unknown as SocialLogic;
+  // Its memory, unwrapped with it: these ask what it does, not who may call it.
+  const memory = ProxyApi.unwrap(makeStuff(() => new InboxRegistry()) as unknown as Stuff);
+  const single = StuffApi.singletonSync.bind(StuffApi);
+  vi.spyOn(StuffApi, 'singletonSync').mockImplementation(((path: string, mint: () => Stuff) =>
+    path === '/platform/idea/registry/InboxRegistry' ? memory : single(path, mint)) as never);
 });
 
 describe('⭐ who is told (D8)', () => {
@@ -253,6 +259,15 @@ describe('⭐ who is told (D8)', () => {
     expect(again).toMatchObject({ thread: 't1', at: 2_000 });
     expect(again.readAt).toBeUndefined();
     expect(filed()).toHaveLength(1);
+  });
+
+  it('⭐ two posts to one followed thread at once are one notice, and a read of everything as another lands leaves that one unread', async () => {
+    const post = followed('t1', 'Weekly sittings?');
+    await Promise.all([file(AVA, post), file(AVA, post)]);
+    expect(filed()).toHaveLength(1);
+    await Promise.all([logic.markInboxRead(holder(AVA), 'all'), file(AVA, mention())]);
+    expect(filed().find((n) => n.thread === 't1')!.readAt).toEqual(expect.any(Number));
+    expect(filed().find((n) => n.kind === '/platform/news/mentions')!.readAt).toBeUndefined();
   });
 
   it('@here (keep: false) files nothing', async () => {
@@ -387,22 +402,27 @@ describe('⭐ who is there to hear it', () => {
   const window = (token: boolean): Interactive =>
     makeStuff(() => new Interactive('s', 's', { _id: ACCOUNT } as never, token ? ({ getId: () => 't' } as never) : null));
 
-  it('⭐ a person whose client is in the world; never an agent on a token, nor a client still at the door', async () => {
+  it('⭐ a person whose client is in the world; never an agent on a token, nor a client still at the door, or on its way to another body', async () => {
     ModuleApi._stampForTest(FloorLogic, '/platform/idea/api/FloorLogic#FloorLogic');
     const ava = makeStuff(() => new Body()) as unknown as Body;
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(ava as never);
     vi.spyOn(SandboxApi, 'activeBodyFor').mockReturnValue(null as never);
     const heard = vi.spyOn(ava, 'onMessage').mockImplementation(() => undefined);
     const agent = window(true);
+    agent.setHolder(ava);
     agent.markWelcomed();
     ava.addInteractive(agent);
     await bill(1);
     const hers = window(false);
+    hers.setHolder(ava);
     ava.addInteractive(hers);
     await bill(2);
     hers.markWelcomed();
     await bill(3);
-    expect(filed().map((n) => [(n.facts as { n: number }).n, n.readAt === undefined])).toEqual([[1, true], [2, true], [3, false]]);
+    // Crossed to another body, and not yet given its world.
+    hers.setHolder(makeStuff(() => new Body()) as unknown as Body);
+    await bill(4);
+    expect(filed().map((n) => [(n.facts as { n: number }).n, n.readAt === undefined])).toEqual([[1, true], [2, true], [3, false], [4, true]]);
     expect(heard).toHaveBeenCalledTimes(1);
   });
 });

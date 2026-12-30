@@ -30,6 +30,7 @@ import { CredentialWalletMixin } from '../../../../lib/credential/CredentialWall
 import { ForkableMixin } from '../../../../lib/persistence/Forkable';
 import { SubjectSubscriberMixin } from '../../../../lib/forum/SubjectSubscriber';
 import { ContactsMixin } from '../../../../lib/social/Contacts';
+import { SensorMixin } from '../../../../lib/message/Sensor';
 import { Template } from '../../../../lib/stuff/Template';
 import Good from '../../../../lib/stuff/Good';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -74,7 +75,7 @@ const REASONS: Record<string, Record<string, unknown>> = {
 };
 
 /** A person with a line, tuned while `reached`. */
-class Person extends SubjectSubscriberMixin(ContactsMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(ForkableMixin(Good)))))) {
+class Person extends SubjectSubscriberMixin(ContactsMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(ForkableMixin(SensorMixin(Good))))))) {
   reached = true;
   identity = '';
   override tunedByNature(): boolean {

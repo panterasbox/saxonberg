@@ -73,12 +73,12 @@ export class ChatApi {
 
   /**
    * Set who may post on a subject's chat: every reader, or only whoever holds
-   * it. ⭐ The holder's call, as {@link setAnonymity}. Whoever hears the
+   * it. ⭐ The holder's call, asked of whoever is acting. Whoever hears the
    * channel goes on hearing it.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/social/gathering/chat/ChatPostingController'))
-  static async setPosting(actor: Stuff, word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
-    return logic().setPosting(actor, word, posting);
+  static async setPosting(word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
+    return logic().setPosting(word, posting);
   }
 
   /**

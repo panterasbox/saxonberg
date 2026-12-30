@@ -151,6 +151,12 @@ export class WorldClockLogic extends ApiLogic {
     return realS * resolveRegistry().getScale();
   }
 
+  /** See {@link WorldClockApi.realAt}. */
+  @CallSecurity(WorldClockApiCallers)
+  public realAt(gameS: number): number {
+    return resolveRegistry().realAt(gameS);
+  }
+
   /** See {@link WorldClockApi.pause}. */
   @CallSecurity(WorldClockApiCallers)
   public pause(): void {

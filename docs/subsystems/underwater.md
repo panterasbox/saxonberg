@@ -286,7 +286,7 @@ it; `BiomeApi.mediumProps(tag)` is the record.
 | **posture** | mid-water has no ground (above). Floating is `lie` on a water surface that does not bear you — `Respiration.float()` decides, refusing a non-swimmer in words. |
 | **sight in a fight** | `MediumRead.visibilityM` is how the combat engine reads the range cap. |
 | **weapons** | `CombatLogic` passes the medium's `drag`: swung forms are slowed hard, thrusts much less. A `Launcher` refuses unless its row says `worksUnderwater`. |
-| **senses** | `BodyPlan.portMedia(port)` / `getModalitiesIn(medium)` — a sense organ works only in its media (smell and taste are air-only by default; a shark's row says water). |
+| **senses** | `BodyPlan.modalitiesIn(medium, present)`, over each part's `media` — a sense organ works only in its media (smell and taste are air-only by default; a shark's row says water). |
 
 Each refusal is in the words of the thing that failed.
 
@@ -369,7 +369,7 @@ reconciles; a body nobody touches floats as its last reconcile left it.
 ## ⭐ The disconnected body is held at the surface
 
 A player who drops connection in the water is floated up and **held
-face-up at the surface** until they come back: `Avatar.onLinkdead()` →
+face-up at the surface** until they come back: `PlayerMixin.onLinkdead()` →
 `WaterPlace.holdAtSurface(body)` (carried up the column's `up` ways — the bare crossing — a
 band at a time to the surface place, *"bobs up to the surface"*;
 `Respiration.holdUp()` — breathing, no tread). The way up refuses — and
@@ -379,7 +379,7 @@ body too heavy to rise stays down; its drain is frozen while linkdead.
 Carried up by the bare crossing, the body fires the full crossing's
 arrival effects in each band it enters (`onTraversed`: a `walked` map
 edge, the band's hazards), as `takeUnder`'s sink does going down. The hold is a breathing
-state on respiration, not an Avatar field. `Avatar.enter()` releases it.
+state on respiration, not an Avatar field. `PlayerMixin.enter()` releases it.
 The dying clock, if it was running, runs on. ⭐ A flood does the same:
 `WaterPlace.reconcileOccupants()` (on entry, and on every fresh read of
 the water via the `Shore.onWaterRead` hook) holds every linkdead body in

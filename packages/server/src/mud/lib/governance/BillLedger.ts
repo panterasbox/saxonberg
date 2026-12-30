@@ -185,6 +185,12 @@ export interface EnactedEvent {
   by?: string;
 }
 
+/** The enacted bill's law is done with: written at its target, or a later law stands there. Never written again. */
+export interface WrittenEvent {
+  kind: 'written';
+  atS: number;
+}
+
 /** How a bill lapsed. */
 export type LapsedHow = 'unseconded' | 'floor';
 
@@ -205,6 +211,7 @@ export type BillEvent =
   | ReleasedEvent
   | VetoedEvent
   | EnactedEvent
+  | WrittenEvent
   | LapsedEvent
   | RecusedEvent;
 
@@ -585,6 +592,7 @@ export class BillLedger {
       e.kind === 'released' ||
       e.kind === 'vetoed' ||
       e.kind === 'enacted' ||
+      e.kind === 'written' ||
       e.kind === 'lapsed' ||
       e.kind === 'recused'
     );

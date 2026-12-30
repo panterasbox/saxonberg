@@ -178,7 +178,9 @@ export default class RopeJack extends TurnableMixin(Tool) {
     return here !== null && there === here ? hand : null;
   }
 
-  /** @internal The wheel engagement's own link (onStart / onAbort). */
+  /**
+   * @internal — the wheel engagement's own link, set at its start and cleared at its abort.
+   */
   public _setWheelHand(hand: Stuff | null): void {
     this._wheelHand = hand;
   }

@@ -105,10 +105,8 @@ describe("ReactionRegistry", () => {
     expect(d2.reactable).toBe(true);
     const state = ReactionApi._actStateForTesting("cmd-1") as {
       total: number;
-      subjectId: string;
     } | null;
     expect(state?.total).toBe(2);
-    expect(state?.subjectId).toBe("speaker-1");
     expect(ReactionApi._actCountForTesting()).toBe(1);
   });
 
@@ -279,6 +277,28 @@ describe("ReactionRegistry", () => {
     const mine = captured![0]!.mine ?? [];
     expect(mine).toContain("applaud"); // the viewer's own
     expect(mine).not.toContain("nod"); // the stranger's
+  });
+
+  it("⭐ an act's author is told it is theirs, and nobody else is told whose it is (sweep-2 D211)", () => {
+    const SCOPE = "channel:lounge";
+    const said = new Map<string, unknown>();
+    const watch = (id: string): Stuff & Sensor => {
+      const viewer = fakeReactor(id) as unknown as Stuff & Sensor;
+      ReactionApi.subscribeScope(
+        { id, viewer, seesScope: (s) => s === SCOPE, emitDelta: (env) => void said.set(id, env.acts[0]) },
+        SCOPE,
+      );
+      return viewer;
+    };
+    const author = watch("author");
+    watch("reader");
+    // An anonymous line: its frame names no speaker, and the tally did.
+    ReactionApi.noteReactableAct({ commandId: "cmd-anon", subject: author, scope: SCOPE, form: "handle" });
+    ReactionApi.onScopedEmote({ reactor: fakeReactor("r"), inReactionTo: "cmd-anon", verb: "nod", emoji: "🙂", tags: [] });
+    ReactionApi._flushNowForTesting();
+    expect(said.get("author")).toMatchObject({ commandId: "cmd-anon", subjectId: "author" });
+    expect(said.get("reader")).toMatchObject({ commandId: "cmd-anon" });
+    expect(JSON.stringify(said.get("reader"))).not.toContain("author");
   });
 
   it("a glyph-less reaction is NOT tallied (prose only)", () => {

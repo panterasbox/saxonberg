@@ -1,7 +1,7 @@
 /**
- * ShadowChangedEvent unit tests — declared but unfired in Wave 1.
- * Sanity-checks the KIND + payload shape so descriptors that name
- * the class can compile and the wire-level identity is stable.
+ * ShadowChangedEvent: its KIND and payload shape. Who fires it is
+ * `api/__tests__/shadow.test.ts` and `lib/disguise`'s suite; who hears it,
+ * `api/__tests__/event.about.test.ts`.
  */
 
 import { describe, it, expect } from 'vitest';

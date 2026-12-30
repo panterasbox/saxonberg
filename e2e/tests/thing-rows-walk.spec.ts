@@ -127,8 +127,6 @@ async function night(): Promise<void> {
 async function walkInLit(page: Page, handle: string, exit: string, place: RegExp): Promise<string> {
   // In the dark a room's `look` names nothing but its ways out.
   const seen = new RegExp(`${place.source}|pitch dark`, 'i');
-  // The first command after entering can be dropped while the session
-  // settles: a `look` answered first means the next one lands.
   await sayAwaiting(page, 'look', /Obvious exits/);
   const went = await sayAwaiting(page, `go ${exit}`, seen);
   expect(went, went).not.toMatch(NOT_UNDERSTOOD);

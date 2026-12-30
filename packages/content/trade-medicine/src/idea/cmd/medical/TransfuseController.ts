@@ -14,6 +14,7 @@
  * the effect lands at completion. The not-engaged path runs it at once.
  */
 
+import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
 import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
@@ -96,7 +97,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
     }
 
     // Spoiled blood is refused (contamination is the blood-slate's).
-    const band = Freshness.bandFor(new Freshness(slot).load());
+    const band = MaterialApi.freshnessBandFor(new Freshness(slot).load());
     if (band === 'spoiled' || band === 'rotten') {
       return this.fail(context, 'That unit has spoiled — you cannot give it.', 'spoiled');
     }

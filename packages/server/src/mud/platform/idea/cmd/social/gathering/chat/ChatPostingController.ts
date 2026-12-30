@@ -16,6 +16,6 @@ interface ChatPostingModel extends ChatModel {
 
 export default class ChatPostingController extends ChatControllerBase {
   async execute(model: ChatPostingModel, context: CommandContext): Promise<void> {
-    return this.answerLine(context, await ChatApi.setPosting(context.commandGiver, (model.name ?? '').trim(), model.setting));
+    return this.answerLine(context, await ChatApi.setPosting((model.name ?? '').trim(), model.setting));
   }
 }

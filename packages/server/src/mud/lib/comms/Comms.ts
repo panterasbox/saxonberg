@@ -28,6 +28,7 @@
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
+import type { Sensing } from "../message/Sensor";
 import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
@@ -49,7 +50,6 @@ import type { ContactPerson } from "../social/Contacts";
 import type { LineReach } from "../augmentation/LineReach";
 import { TemplatePaths } from "../paths";
 import type { NewsLevel } from "../social/NewsKind";
-import App from "../../platform/idea/App";
 import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
@@ -163,7 +163,7 @@ export interface Comms {
    * Did `frame` come over the aether with nothing to show it? It is dropped
    * then: a message waits on the phone's list, a channel's line in the
    * channel's history, and a wave from far away is missed. Also notices when
-   * what is held can now go, and schedules the flush. Asked by the person's
+   * what is held can now go, and schedules the flush. Asked by this layer's
    * `filterMessage` (D8).
    */
   missesFrame(frame: MessageFrame): boolean;
@@ -272,8 +272,7 @@ const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
 /** How a direct message reaches `t`: as they set Messages, and as it ships for somebody with no line. */
 function levelOfMessages(t: Stuff): NewsLevel {
   if (!MixinApi.isHasLine(t)) return "line";
-  const app = t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp);
-  return app instanceof App ? app.getNotifyLevel() : "line";
+  return t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp)?.getNotifyLevel() ?? "line";
 }
 
 /** Whom a message is kept for: a body in the world, or who somebody away is. */
@@ -290,7 +289,8 @@ interface SendBlock {
   carrier?: string;
 }
 
-export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
+// mixin-order: outside SensorMixin -- filterMessage: a line that cannot be taken now is held before the sense gate would drop it
+export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base: TBase) {
   class CommsMixin extends Base implements Comms {
     static _mixinName = "CommsMixin";
 
@@ -741,6 +741,17 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // borne implant, or a body tuned by nature, knows it straight.
       if (this.reach()?.needsEyes() === true && !this.canReadAScreen()) return "cannot-see";
       return null;
+    }
+
+    /**
+     * ⭐ A frame that came over the aether and cannot be taken now — no tuner,
+     * Messages missing, a screen you cannot see — is dropped before the sense
+     * gate asks (aether-devices D8; the inbox build, D8): a message already
+     * waits on your phone's list, a channel's line in the channel's history.
+     * Everything else falls through to the sense gate unchanged.
+     */
+    protected filterMessage(frame: MessageFrame): MessageFrame | null {
+      return this.missesFrame(frame) ? null : super.filterMessage(frame);
     }
 
     missesFrame(frame: MessageFrame): boolean {

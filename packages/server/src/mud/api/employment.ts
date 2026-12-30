@@ -387,11 +387,12 @@ export class EmploymentApi {
    * with live holders who have no record, as identity paths. A holder who
    * is signed out is still one (`holdersOf` reads live bodies only). The
    * same set the roster's members and the front page's count read. Gated
-   * to the vote substrate, which reads a body's roll through it.
+   * to the vote substrate, which reads a body's roll through it. ⭐ Given
+   * `atMs`, who held it at that real instant, off the same record (#319).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'))
-  public static rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
-    return logic().rollOf(organizationPath, positionKey);
+  public static rollOf(organizationPath: string, positionKey: string, atMs?: number): Promise<string[]> {
+    return logic().rollOf(organizationPath, positionKey, atMs);
   }
 
   /**
@@ -444,12 +445,13 @@ export class EmploymentApi {
   }
 
   /**
-   * ⭐ What waits on `person` to decide: one count of the applications on jobs
-   * they appoint for, until the last is decided.
+   * ⭐ What waits on the person at `identity` to decide: one count of the
+   * applications on jobs they appoint for, until the last is decided. Nothing
+   * is asked of somebody who is not signed in.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
-  public static waitingOn(person: Stuff): Promise<WaitingOn[]> {
-    return logic().waitingOn(person);
+  public static waitingOn(identity: string): Promise<WaitingOn[]> {
+    return logic().waitingOn(identity);
   }
 
   /**
@@ -460,26 +462,36 @@ export class EmploymentApi {
    *
    * This is the *keyed* form of a question that used to be asked of the
    * whole world once per wage settlement and once per holder read. The
-   * roster behind it is a memo, filled lazily and maintained by every
-   * employment write; it is never warmed at boot and costs one
-   * re-derivation after a reload.
+   * roster behind it is kept current by the workers: every write of their records
+   * reports them.
    *
    * ⚠ Identity paths, not live objects — resolve with
-   * `StuffApi.findByTemplatePath` and skip what no longer resolves. An
-   * entry may be stale; none is ever missing.
+   * `StuffApi.findByTemplatePath` and skip what is not loaded: somebody
+   * away keeps their job, so they keep their entry.
    */
   public static employeesOf(organizationPath: string): readonly string[] {
     return logic().employeesOf(organizationPath);
   }
 
   /**
-   * Witness: `actor`'s employment records were rewritten. Fired by the
-   * `employments` setter on `EmployedMixin` — the participant contract is
-   * the actor writing its own relationship — so the roster memo stays true
-   * without anything having to re-enumerate.
+   * The standing organizations whose roster names the person at
+   * `identityPath` — a seat somebody may hold with no record of their own.
+   * What their records say is theirs to answer (`Employed.getEmployments`).
    */
-  public static noteEmployments(actor: Stuff): void {
-    return logic().noteEmployments(actor);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'))
+  public static rosteredBy(identityPath: string): readonly Stuff[] {
+    return logic().rosteredBy(identityPath);
+  }
+
+  /**
+   * WHO could hold the authority `ref`, by identity path — found from its own
+   * side (its office, its seat, its table, its committee), never by asking
+   * everybody. ⚠ Candidates, not holders: it may name one too many, and
+   * `holdsAuthority` still decides each.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'))
+  public static couldHold(ref: PrincipalRef | null): Promise<readonly string[]> {
+    return logic().couldHold(ref);
   }
 
   /**
@@ -528,11 +540,6 @@ export class EmploymentApi {
   @CallSecurity(SecurityPolicies.AnyOf(TariffsOwnHand, OrganizationDecidingOn))
   public static async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
     return logic().workingBand(person, discipline);
-  }
-
-  /** What a body of people calls itself (a publisher's label, else its name). */
-  public static organizationLabel(body: Stuff): string {
-    return logic().organizationLabel(body);
   }
 
   /**
@@ -633,10 +640,19 @@ export class EmploymentApi {
   }
 
   /**
+   * ⭐ What a wage DID, said to the worker (money-sweep Q2): paid in coin into
+   * their hands, landed in their account, or nothing settled (empty) — never
+   * "settles" when it didn't.
+   */
+  public static wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+    return logic().wageLine(wage);
+  }
+
+  /**
    * ⭐ `house payroll` (money-sweep Q3): pay `worker` from the house's
-   * account — only someone on its roster, and only up to what the house
-   * owes them (its wages in arrears), and only by whoever keeps it (its
-   * staff or its proprietor). Throws `Refusal` (`not-keeper`,
+   * account — someone on its roster, or anybody it still owes wages (arrears
+   * outlive the job), only up to what it owes them, and only by whoever keeps
+   * it (its staff or its proprietor). Throws `Refusal` (`not-keeper`,
    * `payroll-not-on-roster`, `payroll-over-owed`); a worker with no account
    * is paid in coin into their hands.
    */

@@ -1024,7 +1024,7 @@ export default class ReachWarren extends ZoneMintingMixin(
         LocomotionApi.announceDeparture(move);
         ContainmentApi.move(c, dest);
         LocomotionApi.announceArrival(move);
-        if (MixinApi.isMobile(c)) await c.autoLookOnArrival();
+        if (MixinApi.isFocused(c)) await c.autoLookOnArrival();
       } catch (err) {
         console.warn(`ReachWarren: could not hand ${c.stuffId} into ${place.path}`, err);
       }

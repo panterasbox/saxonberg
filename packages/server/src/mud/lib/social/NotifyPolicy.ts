@@ -156,8 +156,12 @@ export interface NotifyPolicy {
    * nobody this viewer may be told of. Asked only as the viewer acting.
    */
   composePersonTip(who: string): Promise<PersonTip | null>;
-  /** The one viewer-lensed roster row for `target` (`who` / live card). */
-  composeRosterRow(target: Stuff): RosterRow;
+  /**
+   * The one viewer-lensed roster row for `target` (`who` / live card):
+   * whoever this viewer recognizes is named, wherever they stand. `asSeen`
+   * reads them as a look at the room does (`who --here`).
+   */
+  composeRosterRow(target: Stuff, asSeen?: boolean): RosterRow;
   /** Push a full viewer-lensed roster snapshot to this viewer's session. */
   snapshotRoster(): void;
 }
@@ -361,7 +365,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public clearNotifyRule(ref: GroupRef): boolean {
-      return socialLogic().removeRule(this as unknown as Stuff, ref);
+      return this.removeNotifyRule(ref);
     }
 
     public moveNotifyRule(
@@ -395,8 +399,8 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
       return profileLogic().personTip(this as unknown as Stuff, who);
     }
 
-    public composeRosterRow(target: Stuff): RosterRow {
-      return profileLogic().composeRow(this as unknown as Stuff, target);
+    public composeRosterRow(target: Stuff, asSeen = false): RosterRow {
+      return profileLogic().composeRow(this as unknown as Stuff, target, asSeen);
     }
 
     public snapshotRoster(): void {

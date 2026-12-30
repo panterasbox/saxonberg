@@ -200,7 +200,7 @@ business — the `ChattelOwner` shape widened). **Money legs live only in
 none — it is the engine-sealed proof-of-delivery). Unlike
 chattel/parcel there is **no registry Stuff**: those registries exist
 because title is consulted synchronously by `AccessApi`; contract state
-has one writer and all reads are async record finders — with turn-in
+has one writer and all reads are async, by what is asked — with turn-in
 verification there is no watch index and no warm cache at all, and
 `ContractApi` has **no `boot()`** (nothing warms, nothing subscribes).
 
@@ -346,6 +346,9 @@ claim the caller saw, and only it, is released and the gig reopened in one
 `claimRecord` turn, then the escrow reverts — so an abandon racing its own
 lapse, or two touches of one lapsed claim, move money once; the loser reads
 *you don't hold that claim*. A revert that throws puts the claim back.
+⭐ Every write of a row that already stands goes through that turn, which is
+the row's own (`Document.inTurn`): the watch sweep's sample, the number a
+gig's paper is given, a loan's interest. A copy read earlier is never saved.
 
 ## A lapse is not a breach (the standing build, 2026-12)
 

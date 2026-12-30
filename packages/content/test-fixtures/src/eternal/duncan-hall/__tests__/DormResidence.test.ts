@@ -98,6 +98,7 @@ function seedDomain(): void {
   // The parent of every holding's building row (paint D6).
   domain.push({ _id: `d-${++idCounter}`, path: '/system/residence/idea/holding-building', class: '/system/residence/idea/HoldingBuilding', data: { shortDescription: 'house' } });
   add('/world/terminus/eternal/duncan-hall/idea/exits/floor-stair', '/world/terminus/eternal/duncan-hall/idea/FloorStairExit');
+  add('/system/residence/idea/exits/way-out', '/system/residence/idea/CirculationExit');
   add('/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor');
   // The door the warren hangs in each room's way (boundary build, D6).
   add('/world/terminus/eternal/duncan-hall/thing/dorm-door', '/platform/thing/Door', { shortDescription: 'dorm-room door', keywords: ['door'], locked: true, closesBehind: true });
@@ -570,6 +571,97 @@ describe('unprovision — revert + free slot; re-provision = default look', () =
     expect(shortDesc(reborn)).toBe('dorm room');
   });
 
+  it.each([
+    ['the landing will not stand', () => vi.spyOn(DormWarren.prototype as never as { ensureNode(n: string): Promise<unknown> }, 'ensureNode').mockRejectedValueOnce(new Error('no landing'))],
+    ['the unit\'s records will not go', () => vi.spyOn(PersistableApi, 'deleteAllFor').mockRejectedValueOnce(new Error('no delete'))],
+    ['the lease\'s row will not go', () => vi.spyOn(ParcelApi, 'retire').mockRejectedValueOnce(new Error('no retire'))],
+  ] as const)('⭐⭐ an end-let that fails because %s leaves the let whole, and asked again it finishes, each good boxed once', async (_why, fail) => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    await ParcelApi.grantUse(k1, '/platform/agent/Avatar/iris', null);
+    const iris = makeAvatar('iris');
+    const room = await w.admit(k1);
+    ContainmentApi.move(iris, room);
+    ContainmentApi.move(await StuffApi.clone<Stuff & Containable>(CUP), room);
+    const op = makeAvatar('op');
+    const end = (): ReturnType<DormWarren['endLet']> =>
+      ExecutionContextApi.runRoot(op, 'test', () => w.endLet(op, iris), { acting: { actor: op } });
+
+    fail();
+    await expect(end()).rejects.toThrow();
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/iris'), 'still their let').toBe(true);
+
+    expect(await end()).toMatchObject({ ok: true, unitExtent: k1, lost: [] });
+    expect(await ParcelRecordFor(k1)).toBeNull();
+    expect(await ParcelApi.heldUnitOf('/platform/agent/Avatar/iris')).toBeNull();
+    const lobby = await StuffApi.singleton<Stuff & Container>(DormWarren.LOBBY_PATH);
+    const store = lobby.getContents().find((c) => c.getTemplatePath() === STOREROOM) as (Stuff & Container) | undefined;
+    expect(store?.getContents().map((c) => c.getTemplatePath())).toEqual([CUP]);
+    expect(snapshots().filter((s) => String(s.owner).startsWith(k1))).toEqual([]);
+  });
+
+  /** Iris in her let unit with a cup, and staff who may end it. */
+  async function letToIris(): Promise<{ k1: string; w: DormWarren; iris: Avatar; room: Stuff & Container; end: () => ReturnType<DormWarren['endLet']> }> {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    await ParcelApi.grantUse(k1, '/platform/agent/Avatar/iris', null);
+    const iris = makeAvatar('iris');
+    const room = (await w.admit(k1)) as Stuff & Container;
+    ContainmentApi.move(iris, room);
+    ContainmentApi.move(await StuffApi.clone<Stuff & Containable>(CUP), room);
+    const op = makeAvatar('op');
+    const end = (): ReturnType<DormWarren['endLet']> =>
+      ExecutionContextApi.runRoot(op, 'test', () => w.endLet(op, iris), { acting: { actor: op } });
+    return { k1, w, iris, room, end };
+  }
+
+  it('⭐⭐ the tenant who walks back in while the let is ended is put out again before the unit comes down (sweep-2 D237)', async () => {
+    const { k1, w, iris, end } = await letToIris();
+    const landing = await w.ensureFloor(1);
+    const forget = PersistableApi.deleteAllFor.bind(PersistableApi);
+    let back: Stuff | null = null;
+    vi.spyOn(PersistableApi, 'deleteAllFor').mockImplementation(async (key) => {
+      if (back === null) {
+        back = await w.admit(k1);
+        ContainmentApi.move(iris, back as Stuff & Container);
+      }
+      return forget(key);
+    });
+    expect(await end()).toMatchObject({ ok: true, unitExtent: k1 });
+    expect((back as Stuff | null)?.isDestroyed(), 'the unit came down').toBe(true);
+    expect(iris.isDestroyed()).toBe(false);
+    expect(iris.getContainer()?.stuffId).toBe(landing?.stuffId);
+  });
+
+  it('⭐ somebody inside and no landing to put them on: it throws, and nothing has changed (D237)', async () => {
+    const { k1, iris, room, end } = await letToIris();
+    vi.spyOn(DormWarren.prototype as never as { ensureNode(n: string): Promise<unknown> }, 'ensureNode').mockResolvedValue(null);
+    await expect(end()).rejects.toThrow(/no landing/);
+    expect(iris.getContainer()?.stuffId).toBe(room.stuffId);
+    expect(room.getContents().some((c) => c.getTemplatePath() === CUP)).toBe(true);
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/iris')).toBe(true);
+  });
+
+  it('⭐⭐ two staff end one let at once: it is done once, both are told so, and whoever is let the unit next is not touched (D237)', async () => {
+    const { k1, w, end } = await letToIris();
+    const retire = ParcelApi.retire.bind(ParcelApi);
+    const retired = vi.spyOn(ParcelApi, 'retire').mockImplementation(async (extent) => {
+      await retire(extent);
+      // Let again the moment it is free.
+      seedUnit(1, 1);
+      await ParcelApi.grantUse(k1, '/platform/agent/Avatar/moss', null);
+    });
+    const answers = await Promise.all([end(), end()]);
+    expect(answers.map((a) => (a.ok ? 'ended' : a.reason))).toEqual(['ended', 'ended']);
+    expect(retired).toHaveBeenCalledTimes(1);
+    expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/moss')).toBe(true);
+    await w.refreshProvisioned();
+  });
+
   it('provision stamps the domicile; unprovision leaves it standing', async () => {
     await bootRegistries();
     await warren();
@@ -649,8 +741,9 @@ describe('corridor reap — top-down contiguity', () => {
     const room = await w.admit(k1);
     const occ = makeStuffAtPath(() => new Occupant(), '/obj/occ-out');
     ContainmentApi.move(occ, room);
-    const corridor = w.corridorForUnit(k1)!;
-    expect(corridor).not.toBeNull();
+    // The corridor stands just after the room does.
+    const corridor = (await w.ensureFloor(1))!;
+    expect(w.corridorForUnit(k1) === corridor).toBe(true);
     ContainmentApi.move(occ, corridor as unknown as Stuff & Container);
     await (w as unknown as { reconcile(): Promise<void> }).reconcile();
     expect(room.isDestroyed()).toBe(true); // the unit sleeps…

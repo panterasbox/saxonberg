@@ -224,6 +224,15 @@ export interface SubjectSubscriber {
    * `since` the next time.
    */
   tellArrival(interactive: Interactive, since: number | null): Promise<number | null>;
+  /**
+   * ⭐ The security alerts last printed to this person by number, by path: the
+   * first is 1. An alert leaves the list as it is read, and the numbers in front
+   * of them must not move for it, so a read one keeps its number until they list
+   * their inbox again. In memory only: forgotten, the numbers are the list's.
+   */
+  getAlertsPrinted(): readonly string[];
+  /** The alerts were printed to them again, in this order. */
+  setAlertsPrinted(alerts: readonly string[]): void;
   /** Both lists, the inbox and the phone's, as the card shows them: `shows` is the one asked for. */
   notificationsCard(shows: 'inbox' | 'phone'): Promise<NotificationsAnswer>;
   /** Your inbox's counts — what the inbox subscription shows. */
@@ -522,6 +531,18 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     @CallSecurity(SecurityPolicies.TheirOwnAct)
     public readInbox(which: string): Promise<InboxReadAnswer> {
       return socialLogic().markInboxRead(this as unknown as Stuff, which);
+    }
+
+    /** See {@link SubjectSubscriber.getAlertsPrinted}. Runtime. */
+    private _alertsPrinted: readonly string[] = [];
+
+    public getAlertsPrinted(): readonly string[] {
+      return this._alertsPrinted;
+    }
+
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+    public setAlertsPrinted(alerts: readonly string[]): void {
+      this._alertsPrinted = alerts;
     }
 
     @CallSecurity(SecurityPolicies.SelfOnly)

@@ -41,6 +41,7 @@ import {
 } from "./CompetenceBand";
 import { WorldClockApi } from "../../api/worldclock";
 import { ExecutionContextApi } from "../../api/execution-context";
+import { SecurityApi } from "../../api/security";
 import { PersistApi } from "../../api/persist";
 import { MixinApi } from "../../api/mixin";
 import { AccessApi } from "../../api/access";
@@ -180,7 +181,7 @@ type RowFields = Pick<
 function catalogue(): {
   getConferrals(discipline: string): { band: CompetenceBandName; verbs: string[] }[];
   getStock(discipline: string): string;
-  allDisciplines(): { key: string; stock: string }[];
+  readOffTheBody(): ReadonlyArray<{ key: string; stock: string }>;
 } {
   const cat = StuffApi.findByTemplatePath(
     TemplatePaths.disciplineCatalogue
@@ -189,7 +190,7 @@ function catalogue(): {
       discipline: string
     ): { band: CompetenceBandName; verbs: string[] }[];
     getStock(discipline: string): string;
-    allDisciplines(): { key: string; stock: string }[];
+    readOffTheBody(): ReadonlyArray<{ key: string; stock: string }>;
   } | null;
   if (!cat) {
     throw new DocumentNotResidentError(
@@ -211,13 +212,18 @@ function catalogue(): {
  * is stored and nothing is appended.
  */
 function withConditioning(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
+  // A person's stocks are their own body's, which stands outside a circle.
+  return SecurityApi.projectAcross(owner, undefined, () => conditioned(owner, rows));
+}
+
+function conditioned(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
   if (!MixinApi.isExerting(owner) || !MixinApi.isReserved(owner)) {
     return rows;
   }
   const cat = catalogue();
   const out = new Map<string, DisciplineBand>(rows.map((r) => [r.discipline, r]));
-  for (const { key, stock } of cat.allDisciplines()) {
-    if (!stock || !owner.hasReserve(stock)) continue;
+  for (const { key, stock } of cat.readOffTheBody()) {
+    if (!owner.hasReserve(stock)) continue;
     const band = owner.conditioningBand(stock);
     // ⭐ The floor is implicit, as it is for the transcript fold: a stock
     // at `untrained` is not listed. The browser drive's `competence` on a
@@ -893,6 +899,14 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       const key = ownerKeyOf(this as unknown as Stuff);
       if (key === null || digestCache.has(key)) return;
       await digestCache.refresh(key);
+    }
+
+    /** What was learned in a circle was learned there: its figures go with the body that wore it. */
+    public onDestruct(): void {
+      const circle = (this as unknown as Stuff).getCircleScope();
+      const key = ownerKeyOf(this as unknown as Stuff);
+      if (circle !== null && key !== null) for (const cache of [practisingCache, digestCache]) cache.forget(key, circle);
+      super.onDestruct();
     }
   }
   return AdvancementMixin;

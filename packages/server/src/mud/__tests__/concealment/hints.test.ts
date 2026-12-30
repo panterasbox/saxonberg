@@ -45,8 +45,8 @@ import { TestHarnessApi } from '../../api/test-harness';
 
 class Viewer extends BeliefStoreMixin(
   PerceptionMixin(
-    CommandGiverMixin(
-      FocusedMixin(
+    FocusedMixin(
+      CommandGiverMixin(
         SensorMixin(
           ContainerMixin(
             ContainableMixin(VisibleMixin(NamedMixin(PerceptibleMixin(Idea)))),

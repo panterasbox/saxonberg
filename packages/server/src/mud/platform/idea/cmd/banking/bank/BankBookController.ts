@@ -27,14 +27,14 @@ export default class BankBookController extends BankControllerBase {
       await ContractApi.reconcileLoans(house.getAccountPath());
       const mine = (await ContractApi.instrumentsOf(house.getAccountPath())).filter((l) => l.role === "owes");
       if (mine.length) {
-        lines.push(`${EmploymentApi.organizationLabel(house)} owes:`);
+        lines.push(`${house.label()} owes:`);
         for (const l of mine) lines.push(`  ${l.words}`);
       }
     }
     if (lender && (await lender.opensBooksTo(giver))) {
       await ContractApi.reconcileLoans(null);
       const held = (await ContractApi.instrumentsOf(lender.getTemplatePath() ?? "")).filter((l) => l.role === "holds");
-      lines.push(`${EmploymentApi.organizationLabel(lender)} holds:`);
+      lines.push(`${lender.label()} holds:`);
       if (held.length === 0) lines.push("  no paper");
       for (const l of held) lines.push(`  ${l.words}`);
     }

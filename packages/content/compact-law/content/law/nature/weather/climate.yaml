@@ -51,7 +51,7 @@ articles:
           A coast is both milder and later than an inland place at the same
           latitude: its coldest month comes further after the solstice.
         enforcement: wall
-        deliberation: ["lag and damping kept separate", "WeatherLogic.climate.test.ts calibration pins"]
+        deliberation: ["lag and damping kept separate", "the climate test of WeatherLogic: calibration pins"]
       - id: "1.4"
         text: >-
           A place that states no latitude takes the chart's, from its nearest

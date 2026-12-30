@@ -19,11 +19,10 @@ import { PlayerApi } from "../../../api/player";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { Account } from "../Account";
-import AccountBalance from "../AccountBalance";
 import SupplyAggregate from "../SupplyAggregate";
 import { Collections } from "../../../../backend/PersistenceManager";
 import { asSystem } from "../../security/__tests__/test-setup";
-import { col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
+import { col, installBankingHarness, rewarmAccounts, teardownBankingHarness } from "./banking-test-harness";
 
 const currency = (): string => BankingApi.compactCurrency();
 
@@ -35,9 +34,8 @@ function withRows(rows: Record<string, string>): void {
 
 /** A restart, as far as money goes: the warmed mirrors dropped, re-read from what was stored. */
 async function restart(): Promise<void> {
-  AccountBalance._resetForTesting();
   SupplyAggregate._resetForTesting();
-  await AccountBalance.warm();
+  await rewarmAccounts();
   await SupplyAggregate.warm();
 }
 
@@ -52,8 +50,9 @@ const floatMints = (): Record<string, unknown>[] =>
   );
 
 describe("⭐ the staged float (front-page D31)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     installBankingHarness();
+    await rewarmAccounts();
     withRows({
       [AppSettingKeys.reserveMoneyPerActiveMember]: "10000",
       [AppSettingKeys.reserveStagedFloat]: "170",

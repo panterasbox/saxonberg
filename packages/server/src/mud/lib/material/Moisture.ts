@@ -306,7 +306,7 @@ export class Moisture {
 
   /**
    * Blend two water states by mass — the pour rule, matching
-   * {@link Freshness.blendLoads}. Tipping half a jar of brine into fresh
+   * `MaterialApi.blendSpoilageLoads`. Tipping half a jar of brine into fresh
    * stock partly cures the stock; it does not launder the brine.
    */
   public static blend(

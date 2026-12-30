@@ -18,7 +18,6 @@ import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancemen
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import type { OpeningVia } from '../../../lib/employment/Opening';
 import type { Question } from '../../../lib/employment/Question';
 import type { HiringMode, SeatRef } from '../../../lib/employment/Position';
@@ -44,6 +43,7 @@ import { MqlApi } from '../../../api/mql';
 // re-enters through the face to acquire one — which is what lets the
 // gated methods below name a caller at all.
 import { EmploymentApi } from '../../../api/employment';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { CompactApi } from '../../../api/compact';
 import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
@@ -155,6 +155,12 @@ const EmploymentBootCallers = SecurityPolicies.AnyOf(
   EmploymentApiCallers,
   SecurityPolicies.FromTemplate('/platform/idea/EmploymentEngine'),
 );
+
+/** The tracked businesses, organizations and rosters — this logic's own reads. */
+const EmploymentLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic');
+
+/** What a player's identity path starts with. */
+const PLAYER_IDENTITY = '/platform/agent/Avatar/';
 
 /** A Business as a live Stuff — the enumerable seeded entity. */
 type BusinessStuff = Stuff & Business;
@@ -273,6 +279,54 @@ async function whoAnswersFor(ref: PrincipalRef | null, depth = 0): Promise<strin
 }
 
 /**
+ * ⭐ WHO could hold `ref` — the identities to ask, for whoever must be told:
+ * found from the authority's own side (its office, its seat, its table, its
+ * committee), never by asking everybody. A name here is a candidate, and
+ * {@link holdsAuthorityImpl} still decides each: this may name one too many
+ * (a holder on the roster who has left), never one too few.
+ */
+async function authorityCandidates(ref: PrincipalRef | null, depth = 0): Promise<readonly string[]> {
+  if (ref === null || depth > 4) return [];
+  switch (ref.kind) {
+    case 'entity':
+      return [ref.path];
+    case 'office':
+      return CompactApi.officeExercisers(ref.office);
+    case 'seat': {
+      const seat = GovernmentApi.getGovernment(ref.government)?.seats.find((x) => x.key === ref.seat);
+      if (!seat) return [];
+      const authored = (await organizationAt(seat.department)) ?? null;
+      const rostered = authored !== null && MixinApi.isOrganization(authored) ? authored.getRosterAssignments() : [];
+      return [
+        ...workersUnder(seatKey(seat.department, seat.positionKey)),
+        ...rostered.filter((a) => a.positionKey === seat.positionKey).map((a) => a.assignee),
+      ];
+    }
+    case 'committee':
+      return (await CompactApi.committeeMembersOf(ref.parcel)).map((m) => m.getIdentityPath() ?? '');
+    case 'owners': {
+      const org = await organizationAt(ref.organization ?? '');
+      const owner = org !== null && MixinApi.isCapTable(org) ? org.majorityHolder() : null;
+      if (owner === null) return [];
+      if (owner.kind === 'player') return [owner.path];
+      const holder = await organizationAt(owner.path);
+      return holder !== null && MixinApi.isOrganization(holder)
+        ? authorityCandidates(holder.getAppointingAuthority(), depth + 1)
+        : [];
+    }
+    case 'account': {
+      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
+      const id = account?.compactCharacterId() ?? null;
+      return id === null ? [] : [`${PLAYER_IDENTITY}${id}`];
+    }
+    case 'body-seat': {
+      const holder = await FloorApi.seatHolder(ref.body, ref.house);
+      return holder === null ? authorityCandidates(ref.caretaker, depth + 1) : [holder];
+    }
+  }
+}
+
+/**
  * ⭐ The `owners` authority (the institutions slate's cap
  * table): whoever holds a MAJORITY of the organization's table. A player
  * holder is an identity match; an organization holder's OWN authority is
@@ -341,6 +395,11 @@ function seatOpen(organization: OrganizationStuff, position: Position): boolean 
   return organization.openingsFor(position.key) > 0;
 }
 
+/** The identities under one of `EmploymentLogic.ROSTER`'s keys. */
+function workersUnder(key: string): string[] {
+  return [...TrackedApi.members(EmploymentLogic.ROSTER, key)] as string[];
+}
+
 /** What a person is called in a line someone else reads. */
 function personName(body: Stuff): string {
   if (MixinApi.isNamed(body) && body.getName() !== '') return body.getName();
@@ -378,11 +437,7 @@ function negotiatedFact(seat: Position | undefined): { negotiated?: string } {
  * @nothing nobody with that identity is signed in.
  */
 function liveBodyOf(identityPath: string): Stuff | null {
-  for (const body of PlayerApi.connectedAvatars()) {
-    const stuff = body as unknown as Stuff;
-    if (stuff.getIdentityPath() === identityPath) return stuff;
-  }
-  return null;
+  return PlayerApi.connectedAvatarAt(identityPath);
 }
 
 /** *just now*, *4 minutes ago*, *2 hours ago*, *3 days ago* — on the game clock. */
@@ -474,6 +529,8 @@ interface HireData {
   seats: HireSeat[];
   /** The card's source: the authority key of every seat still waiting. */
   awaiting: string[];
+  /** The card's other source: every seat this hire filled, as `<organization>#<position>`. */
+  appointed: string[];
 }
 
 /** A hire as read: its path, the organization that keeps it, its data. */
@@ -490,19 +547,19 @@ interface HireRow {
 }
 
 /**
- * The writes to each organization's hires, in turn (paths D7, #195): a
- * filing's check and its write, a decision's read and its write, share the
- * organization's turn — so two applications to one ad at one moment cannot
- * both pass the one-waiting check. ⚠ Never entered from inside itself for
- * the same organization (SerialQueue's rule): only the public acts take it.
+ * Run `step` holding every organization's turn in `organizations` (sorted, so
+ * two acts never wait on each other). The writes to each organization's
+ * hires, in turn (paths D7, #195): a filing's check and its write, a
+ * decision's read and its write, share the organization's turn
+ * ({@link DocumentApi.keptTurns}) — so two applications to one ad at one
+ * moment cannot both pass the one-waiting check. ⚠ Never entered from inside
+ * itself for the same organization (SerialQueue's rule): only the public acts
+ * take it.
  */
-const hireTurns = new SerialQueue();
-
-/** Run `step` holding every organization's turn in `organizations` (sorted, so two acts never wait on each other). */
 function inHireTurns<T>(organizations: readonly string[], step: () => Promise<T>): Promise<T> {
   const [first, ...rest] = [...new Set(organizations)].sort();
   if (first === undefined) return step();
-  return hireTurns.run(first, () => inHireTurns(rest, step));
+  return DocumentApi.keptTurns(HIRE_KIND).run(first, () => inHireTurns(rest, step));
 }
 
 /** The organization a hire is kept under — its path less `/hires/<n>`. */
@@ -520,20 +577,15 @@ function rowsOf(hires: readonly KeptHire[]): HireRow[] {
   return hires.flatMap((hire) => hire.data.seats.map((seat) => ({ hire, seat })));
 }
 
-/** A person's hires (every organization), oldest first. */
-async function hiresOfApplicant(identityPath: string): Promise<KeptHire[]> {
-  if (identityPath === '') return [];
-  return (await DocumentApi.findKept(HIRE_KIND, 'applicant', { eq: identityPath }))
+/**
+ * The hires filed under one of the card's keys — a person's (`applicant`),
+ * or those that filled a seat (`appointed`, by {@link seatKey}) — oldest first.
+ */
+async function hiresFiledUnder(key: 'applicant' | 'appointed', value: string): Promise<KeptHire[]> {
+  if (value === '') return [];
+  return (await DocumentApi.findKept(HIRE_KIND, key, { eq: value }))
     .map(keptHireOf)
     .sort((a, b) => a.data.filedAt - b.data.filedAt || a.path.localeCompare(b.path));
-}
-
-/** An organization's hires, lowest number first. */
-async function hiresOfOrganization(organizationPath: string): Promise<KeptHire[]> {
-  return (await DocumentApi.listKept(HIRE_KIND, `${organizationPath}/hires`))
-    .map(keptHireOf)
-    .filter((h) => h.organization === organizationPath)
-    .sort((a, b) => a.data.n - b.data.n);
 }
 
 /** One hire by its path, read as its keeper — null when there is none. */
@@ -542,14 +594,26 @@ async function hireAt(path: string): Promise<KeptHire | null> {
   return doc === null ? null : keptHireOf(doc);
 }
 
-/** The card's source, from the seats: the authority key of each seat still waiting. */
-function awaitingOf(seats: readonly HireSeat[]): string[] {
-  return [...new Set(seats.filter((s) => s.state === 'waiting' && s.authorityKey !== '').map((s) => s.authorityKey))];
+/** One seat of one organization, as the roster keeps it and the hire's card names it. */
+function seatKey(organizationPath: string, positionKey: string): string {
+  return `${organizationPath}#${positionKey}`;
+}
+
+/**
+ * The card's sources, from the seats of a hire at `organizationPath`: the
+ * authority key of each seat still waiting (`''` for one nobody appoints to,
+ * so its organization's reader still finds it), and each seat that was filled.
+ */
+function cardOf(organizationPath: string, seats: readonly HireSeat[]): Pick<HireData, 'awaiting' | 'appointed'> {
+  return {
+    awaiting: [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => s.authorityKey))],
+    appointed: [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => seatKey(organizationPath, s.position)))],
+  };
 }
 
 /** File `hire` again at its number (inside its organization's turn). */
 async function saveHire(hire: KeptHire): Promise<void> {
-  hire.data.awaiting = awaitingOf(hire.data.seats);
+  Object.assign(hire.data, cardOf(hire.organization, hire.data.seats));
   await DocumentApi.fileKept(HIRE_KIND, hire.organization, hire.data as unknown as Record<string, unknown>, {
     n: hire.data.n,
   });
@@ -568,11 +632,11 @@ function waitingMoved(): void {
  * applicant and the organization's appointing authority (D7: a kept
  * record's readers are its keeper's). Answers the number.
  */
-async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'awaiting'>): Promise<number> {
+async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'awaiting' | 'appointed'>): Promise<number> {
   const filed = await DocumentApi.fileKept(
     HIRE_KIND,
     organizationPath,
-    { ...data, awaiting: awaitingOf(data.seats) } as unknown as Record<string, unknown>,
+    { ...data, ...cardOf(organizationPath, data.seats) } as unknown as Record<string, unknown>,
     { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
   waitingMoved();
@@ -616,7 +680,7 @@ async function viaOf(
     const guild = await organizationAt(position.requires.member);
     const name =
       guild !== null && MixinApi.isOrganization(guild)
-        ? EmploymentApi.organizationLabel(guild)
+        ? guild.label()
         : position.requires.member;
     return { kind: 'guild', guild: name };
   }
@@ -676,7 +740,7 @@ function requirementRefusalOf(
 function listingJob(job: AdJob): AdListingJob {
   return {
     organizationPath: job.organizationPath,
-    organizationLabel: EmploymentApi.organizationLabel(job.organization),
+    organizationLabel: job.organization.label(),
     position: job.position,
     reviewer: job.organization.reviewerWords(),
   };
@@ -740,6 +804,16 @@ async function isProprietorOfImpl(
   // an elected office heads is its house's — while vacant its caretaker
   // acts (the charter), never the executive's override.
   if (authority?.kind === 'body-seat') return false;
+  return standsInForAny(subject);
+}
+
+/**
+ * The executive's override, asked in one place: may this person stand in for
+ * an organization's own authority? Which organizations it reaches is
+ * {@link isProprietorOfImpl}'s to say; {@link businessesConcerning} only asks
+ * whether every house is worth asking about.
+ */
+async function standsInForAny(subject: Stuff): Promise<boolean> {
   return CompactApi.holdsOffice(subject, 'prime-minister');
 }
 
@@ -928,53 +1002,6 @@ async function organizationChainOfImpl(
   }
 }
 
-/** Add `who` to `organizationPath`'s roster set, creating it if absent. */
-function rememberEmployment(
-  rosters: Map<string, Set<string>>,
-  organizationPath: string,
-  who: string,
-): void {
-  if (!organizationPath || !who) return;
-  const bucket = rosters.get(organizationPath);
-  if (bucket) bucket.add(who);
-  else rosters.set(organizationPath, new Set([who]));
-}
-
-/**
- * Fill EVERY organization's roster set from one enumeration of the
- * `Employed` population, so a second organization's first read costs
- * nothing. An organization absent from the map afterwards genuinely has
- * nobody — which is why the caller flips `rostersFilled` rather than
- * treating an empty set as a miss.
- */
-function fillRosters(rosters: Map<string, Set<string>>): void {
-  const actors = StuffApi.findByMixin('EmployedMixin').filter(
-    (x): x is EmployedActor => MixinApi.isEmployed(x),
-  );
-  for (const actor of actors) {
-    const who = actor.getIdentityPath();
-    if (!who) continue;
-    for (const record of actor.getEmployments()) {
-      rememberEmployment(rosters, record.organizationPath, who);
-    }
-  }
-}
-
-
-/** What a body of people calls itself. */
-function organizationLabelImpl(body: Stuff): string {
-  // ⭐ An organization that has a NAME reads by it. A business is a
-  // publisher too, and a publisher's label falls back to its template
-  // PATH: every business without a press label told a new hand "taken on
-  // as labourer at /world/terminus/eternal/campus-farm/idea/farm-unit"
-  // (field population's browser walk) — the university farm, Quist's farm
-  // and the sawmill all have names.
-  if (MixinApi.isOrganization(body) && body.getName().length > 0) {
-    return body.getPresentation();
-  }
-  return MixinApi.isPublisher(body) ? body.getLabel() : body.getPresentation();
-}
-
 /**
  * ⭐ An organization's ADDRESS — its path, or its folder's when its row is
  * the folder's `organization` row (a firm's `/corpo/<firm>/organization`
@@ -1016,6 +1043,43 @@ function organizationPathAmong(typed: string, paths: readonly string[]): NameAns
   return { kind: 'tie', tie, titles: tie };
 }
 
+/** The words an organization answers to: what it calls itself, and its row key. */
+function namesOf(org: OrganizationStuff): string[] {
+  const key = organizationAddress(org.getIdentityPath() ?? '').split('/').pop() ?? '';
+  return [org.label(), key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase());
+}
+
+/** The key a typed word finds a name under: its first letters, three at most. */
+function wordKey(word: string): string {
+  return `w:${word.toLowerCase().slice(0, 3)}`;
+}
+
+/** The key a trailing part of a path finds it under: its last segment. */
+function partKey(path: string): string {
+  return `p:${path.toLowerCase().split('/').filter((s) => s.trim() !== '').pop()?.trim() ?? ''}`;
+}
+
+/**
+ * Every key a player's words could name `org` by: the first one, two and
+ * three letters of each word it answers to and of their plurals (the
+ * naming rule takes a plural, and a word half typed), and the last segment
+ * of its path and of its address.
+ */
+function nameKeysOf(org: OrganizationStuff): string[] {
+  const keys = new Set<string>();
+  for (const word of namesOf(org).flatMap((n) => n.split(/\s+/))) {
+    for (const form of [word, GrammarApi.pluralWord(word), word.replace(/fe?$/, 'ves')]) {
+      for (let n = 1; n <= 3; n++) keys.add(wordKey(form.slice(0, n)));
+    }
+  }
+  const path = org.getIdentityPath() ?? '';
+  if (path !== '') {
+    keys.add(partKey(path));
+    keys.add(partKey(organizationAddress(path)));
+  }
+  return [...keys];
+}
+
 /**
  * A live organization by label or path — the *whose record?* read behind
  * `chronicle` and `competence`, and the one place that enumerates the
@@ -1025,21 +1089,23 @@ function organizationPathAmong(typed: string, paths: readonly string[]): NameAns
  * standing in a room, so an anchored seed would find none of them — and a
  * body of people is not something a viewer's fog hides.
  *
- * A whole-word match on the label wins outright; otherwise the first loose
- * match (label substring, or a path whose last atom is the needle) answers,
- * which is what keeps a half-typed keyword working.
+ * ⭐ Only the organizations a word could name are read ({@link nameKeysOf}):
+ * the last word typed is always a word of the name (an article or an ordinal
+ * leads), so its first letters are the key.
  */
 function findOrganizationImpl(asked: string): Stuff | null {
   // ⭐ By the one rule (naming overhaul D-C5 rule 6): a body of people is
   // named by what it calls itself and its row key; a tie keeps the first
   // by identity path (the stable order), never a substring.
   if (asked.trim() === '') return null;
-  const candidates = [...StuffApi.findByMixin('OrganizationMixin')].sort((a, b) =>
-    (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''),
-  );
+  const byPart = asked.includes('/') && !asked.trim().startsWith('/');
+  const key = byPart ? partKey(asked) : wordKey(asked.trim().replace(/["']/g, '').split(/\s+/).pop() ?? '');
+  const candidates = [...TrackedApi.members(EmploymentLogic.ORGANIZATIONS, key)]
+    .filter((s): s is OrganizationStuff => MixinApi.isOrganization(s))
+    .sort((a, b) => (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''));
   // ⭐ A trailing part of a path (`goodkin/organization`, `executive/organization/press`)
   // names by the path rule, both ways (D24); a single word is a key or a name.
-  if (asked.includes('/') && !asked.trim().startsWith('/')) {
+  if (byPart) {
     const paths = candidates.map((org) => org.getIdentityPath() ?? '').filter((p) => p !== '');
     const named = organizationPathAmong(asked.trim(), paths);
     const path = named.kind === 'one' ? named.one : named.kind === 'tie' ? named.tie[0]! : null;
@@ -1048,19 +1114,16 @@ function findOrganizationImpl(asked: string): Stuff | null {
   const answer = GrammarApi.nameAmong(
     asked,
     candidates.map((org) => {
-      const key = organizationAddress(org.getIdentityPath() ?? '').split('/').pop() ?? '';
-      const label = organizationLabelImpl(org);
-      return { value: org, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
+      return { value: org, keywords: namesOf(org), title: org.label() };
     }),
   );
   return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
 }
 
 /**
- * ⭐ **Who works at `organizationPath`** — the memo read, resolved to live
+ * ⭐ **Who works at `organizationPath`** — the roster's read, resolved to live
  * actors. The set holds durable identity paths, so resolution is one
- * O(1) trie hit each and an actor that has since been destroyed simply
- * drops out. Population is **exactly** what the former registry walk
+ * O(1) trie hit each and an actor who is not loaded simply drops out. Population is **exactly** what the former registry walk
  * produced: live, registered, `Employed`.
  *
  * Deliberately not exported and deliberately not on the mixin: the
@@ -1070,24 +1133,45 @@ function findOrganizationImpl(asked: string): Stuff | null {
 function employeesOfImpl(organizationPath: string): EmployedActor[] {
   if (!organizationPath) return [];
   const out: EmployedActor[] = [];
-  for (const key of EmploymentApi.employeesOf(organizationPath)) {
+  for (const key of workersUnder(organizationPath)) {
     const actor = StuffApi.findByTemplatePath(key);
     if (actor && MixinApi.isEmployed(actor)) out.push(actor as EmployedActor);
   }
   return out;
 }
 
+/** The standing organizations whose roster names the person at `identityPath`, oldest first. */
+function rosteringOf(identityPath: string): Stuff[] {
+  return identityPath === '' ? [] : [...TrackedApi.members(EmploymentLogic.ORGANIZATIONS, `hand:${identityPath}`)];
+}
+
+/** The businesses under one of `EmploymentLogic.BUSINESSES`' keys, oldest first. */
+function businessesUnder(key: string): BusinessStuff[] {
+  return [...TrackedApi.members(EmploymentLogic.BUSINESSES, key)].filter((s): s is BusinessStuff => MixinApi.isBusiness(s));
+}
+
+/** The first business under a key. ⭐ A miss is an answer, never a rescan. */
+function businessUnder(what: 'loc' | 'prop', path: string): BusinessStuff | null {
+  return path ? (businessesUnder(`${what}:${path}`)[0] ?? null) : null;
+}
+
 /**
- * Every live Business — an MQL system enumeration (null giver: the roster
- * tick and the purchasing read must see every business regardless of any
- * viewer's fog). The singleton caches this; the free functions read it
- * fresh.
+ * ⭐ The businesses `actor` could buy for: where they hold a record, where
+ * the roster names them, whose own they are, and those an office, a seat or
+ * a committee heads (asked one by one: an authority is not a key a person
+ * carries). The Prime Minister may stand in for any of them, so all are theirs
+ * to be asked about.
  */
-function allBusinessesImpl(): BusinessStuff[] {
-  const matches = StuffApi.findByMixin('BusinessMixin');
-  return matches.filter((s): s is BusinessStuff =>
-    MixinApi.hasMixin(s, Mixins.Business),
-  );
+async function businessesConcerning(actor: Stuff, who: string): Promise<BusinessStuff[]> {
+  if (await standsInForAny(actor)) return businessesUnder('');
+  const own: BusinessStuff[] = [];
+  if (MixinApi.isEmployed(actor)) {
+    for (const record of actor.getEmployments()) {
+      const house = holderBody(record.organizationPath);
+      if (house && MixinApi.isBusiness(house)) own.push(house as BusinessStuff);
+    }
+  }
+  return [...new Set([...own, ...rosteringOf(who).filter((o): o is BusinessStuff => MixinApi.isBusiness(o)), ...businessesUnder(`prop:${who}`), ...businessesUnder('headed')])];
 }
 
 /**
@@ -1337,8 +1421,11 @@ async function issueHouseCardImpl(
     return;
   }
   // ⚠ The account was found across an await: a hand who died in it is a
-  // corpse now, and a destroyed body answers every question with nothing.
+  // corpse now, and a destroyed body answers every question with nothing;
+  // one who left the seat in it is dealt nothing (#392).
   if (actor.isDestroyed()) return;
+  const now = MixinApi.isEmployed(actor) ? actor.getEmployment(organization.getOrganizationPath()) : undefined;
+  if (now && TERMINAL.includes(now.status)) return;
   // Anywhere on the body — a card in a worn bag is still the card it was
   // dealt (a direct-contents read reissued one every roster tick).
   for (const held of actor.getCarriedContents()) {
@@ -1354,7 +1441,8 @@ async function issueHouseCardImpl(
 /** The house card's spend cap: the position's authority is the seat's, not a number. */
 const UNCAPPED_HOUSE_CARD = UNCAPPED;
 
-/** Fire / quit — flip the record's status (history is preserved). The
+/** Fire / quit / vacate — settle the shift they are on, then flip the
+ * record's status (history is preserved). The
  * mutation is the business's own transition when its Idea is standing;
  * lazy standup means a record can outlive the live instance, so the
  * engine's janitorial arm covers the direct write. */
@@ -1378,10 +1466,41 @@ async function endEmploymentImpl(
       if (await GroupApi.dropMember(position.roll, who)) leftRoll = true;
     }
   }
-  if ((actor as EmployedActor).getEmployment(organizationPath) === undefined) {
+  // …nor has a job that has already ended (a second ending of the same one).
+  const record = (actor as EmployedActor).getEmployment(organizationPath);
+  if (record === undefined || TERMINAL.includes(record.status)) {
     if (leftRoll) await stampEndedImpl(actor, organizationPath);
     return;
   }
+  // ⭐⭐ The hours stood are paid before the record ends (sweep-2 D206; owner:
+  // "yes pay them for the hours"): this house's shift alone, by the settle a
+  // sign-out uses, which a second ending or a death at the same moment joins.
+  // A house that cannot pay owes it on its book. A settle that FAILS leaves
+  // them on shift and employed, as a failed `clock off` does.
+  const midShift = record.isOnShift();
+  const leftAt = WorldClockApi.getNow().rawValue();
+  let wage: WagePayment | null = null;
+  if (midShift) {
+    try {
+      [wage] = await Promise.all([(actor as EmployedActor).leaveShift(organizationPath, true), lastActOf(actor)]);
+    } catch (err) {
+      const now = actor.isDestroyed() ? undefined : (actor as EmployedActor).getEmployment(organizationPath);
+      if (now && !TERMINAL.includes(now.status) && organization && MixinApi.isOrganization(organization)) {
+        organization.beginShift(actor as EmployedActor, record.onShiftSince ?? leftAt);
+      }
+      throw err;
+    }
+  }
+  const house = organization && MixinApi.isBusiness(organization) ? organization : null;
+  const refused = house !== null && wage !== null && !wage.ok && wage.reason === 'insufficient-funds';
+  const player = PlayerApi.isAvatarStuff(actor);
+  // An unpaid hand has their say while they still work here (and may walk
+  // off with it, which is their own quit: the check below finds it).
+  if (refused && !player) await reportRefusedWage(house, who, leftAt);
+  // Someone else's ending of the same job got here first, or the body went.
+  if (actor.isDestroyed()) return;
+  const standing = (actor as EmployedActor).getEmployment(organizationPath);
+  if (!standing || TERMINAL.includes(standing.status)) return;
   if (organization && MixinApi.hasMixin(organization, Mixins.Organization)) {
     (organization as OrganizationStuff).endEmployment(
       actor as EmployedActor,
@@ -1389,6 +1508,15 @@ async function endEmploymentImpl(
     );
   } else {
     (actor as EmployedActor)._setEmploymentStatus(organizationPath, status);
+  }
+  if (player && house !== null) {
+    if (refused) await reportRefusedWage(house, who, leftAt);
+    else if (wage?.ok && wage.paidMinor > 0) {
+      MessageApi.scene(actor)
+        .topic('act.deed')
+        .toSelf(Mml.compose`You clock off at ${house.label()}. ${wageLineImpl(settledAs(wage))}`)
+        .send();
+    }
   }
   // Leaving the position takes the house account out of the wallet: the
   // link was the position's, never the holder's. Best-effort — a business
@@ -1409,6 +1537,49 @@ async function endEmploymentImpl(
     MixinApi.isOrganization(organization) &&
     organization.hiringModeOf(positionKey) === 'on-the-spot';
   if (!onTheSpot) await stampEndedImpl(actor, organizationPath);
+  // ⭐ And they go, as at the end of any shift (#392): a hand who quit, was
+  // dismissed or was vacated is off shift for good, so the roster will not
+  // move them again but to wherever their own hours call them. A player's
+  // body stays where they stand, as ever.
+  await goOffShift(actor);
+}
+
+/** What a settled wage did, as `clock on`, `clock off` and an ending say it. */
+function settledAs(wage: WagePayment | null): { paidInCoinMinor?: number; settledMinor?: number } {
+  if (!wage?.ok || wage.paidMinor <= 0) return {};
+  return wage.inCoin ? { paidInCoinMinor: wage.paidMinor } : { settledMinor: wage.paidMinor };
+}
+
+/** What a settled wage did, in words; empty when nothing settled. */
+function wageLineImpl(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+  if (wage.paidInCoinMinor !== undefined) {
+    return `Your wage, ${Money.of(wage.paidInCoinMinor, BankingApi.compactCurrency()).renderSign()}, is paid to you in coin.`;
+  }
+  return wage.settledMinor !== undefined ? 'The wage settles to your account — `bank` reads it.' : '';
+}
+
+/**
+ * ⭐ A hand's last act of a shift, where they stand (`endsShift` — Tolla
+ * takes the First Cut lamp down before she leaves the bar). ⚠ One that
+ * throws is reported and stops nothing: the pay and the move off still run,
+ * or the hand would stand at the station until a restart.
+ */
+async function lastActOf(actor: Stuff): Promise<void> {
+  try {
+    if (MixinApi.isEmployed(actor)) await actor.endsShift();
+  } catch (err) {
+    CommandApi.reportFailure(err);
+  }
+}
+
+/** A hand's shift is over and they go. One on shift somewhere else stays at it. */
+async function goOffShift(actor: Stuff): Promise<void> {
+  if (MixinApi.isEmployed(actor) && actor.isOnShift()) return;
+  try {
+    await placeOffShift(actor);
+  } catch (err) {
+    CommandApi.reportFailure(err);
+  }
 }
 
 /**
@@ -1420,8 +1591,8 @@ async function stampEndedImpl(actor: Stuff, organizationPath: string): Promise<v
   const who = actor.getIdentityPath() ?? '';
   if (!PlayerApi.isAvatarIdentityPath(who)) return;
   const at = WorldClockApi.getNow().rawValue();
-  await hireTurns.run(organizationPath, async () => {
-    for (const hire of await hiresOfApplicant(who)) {
+  await inHireTurns([organizationPath], async () => {
+    for (const hire of await hiresFiledUnder('applicant', who)) {
       if (hire.organization !== organizationPath) continue;
       let ended = false;
       for (const seat of hire.data.seats) {
@@ -1550,7 +1721,7 @@ async function vacateImpl(actor: Stuff, awayDays: number | null): Promise<string
     await endEmploymentImpl(actor, record.organizationPath, 'vacated');
     out.push(record.organizationPath);
     if (awayDays === null) continue;
-    const house = organization !== null ? EmploymentApi.organizationLabel(organization) : record.organizationPath;
+    const house = organization !== null && MixinApi.isOrganization(organization) ? organization.label() : record.organizationPath;
     await SocialApi.message(actor.getIdentityPath() ?? '', {
       who: house,
       reason: 'estate-seat-vacated',
@@ -1570,16 +1741,13 @@ async function vacateImpl(actor: Stuff, awayDays: number | null): Promise<string
  * ⚠ Authority is the **position's**: a holder of the house tablet who
  * holds no position here is not in this list, whatever they carry.
  */
-async function buysForImpl(
-  actor: Stuff,
-  businesses: readonly BusinessStuff[],
-): Promise<BusinessStuff[]> {
+async function buysForImpl(actor: Stuff): Promise<BusinessStuff[]> {
   const who = actor.getIdentityPath() ?? actor.getTemplatePath();
   if (!who) return [];
-  // The actor's own records + each business's roster — never the
-  // world-wide holder scan (`holdersByPositionImpl`): `buysFor` runs on
-  // every `consign`/`buy`-as-the-house and every keeper beat, and the
-  // first live drive found it at 70% of a saturated CPU.
+  // ⭐ Only the businesses that could be theirs, each asked by its own roster
+  // and the actor's own record: `buysFor` runs on every `consign` /
+  // `buy`-as-the-house and every keeper beat.
+  const businesses = await businessesConcerning(actor, who);
   const out: BusinessStuff[] = [];
   const employed = MixinApi.isEmployed(actor) ? (actor as EmployedActor) : null;
   for (const business of businesses) {
@@ -1955,7 +2123,7 @@ async function moveForShift(
   onShift: boolean,
 ): Promise<string | null> {
   if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return null;
-  if (!onShift) return placeOffShift(business, actor);
+  if (!onShift) return placeOffShift(actor);
 
   /**
    * On shift: the seat's own station if it names one, else the first
@@ -2021,7 +2189,7 @@ async function moveForShift(
  * it put the hand ('' for out of the narrative), or `null` when it moved
  * nobody.
  */
-async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<string | null> {
+async function placeOffShift(actor: Stuff): Promise<string | null> {
   // ⭐ The HAND says where it goes off shift (cast-in-winter D17): an NPC by
   // its presence, everyone else stays where the shift left them.
   if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return null;
@@ -2053,6 +2221,8 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
   if (here === null) return '';
   // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
   if (MixinApi.isEmployed(actor)) await actor.leavingShift();
+  // Somebody else saw them out meanwhile: they leave once, and it is said once.
+  if (actor.getContainer() !== here) return null;
   // ⭐ Out of the narrative: the errand's departure line (*Tolla leaves.*),
   // then null — there is no arrival to say.
   LocomotionApi.announceDeparture(new Move({ mover: actor, from: here, to: null, errand: true }));
@@ -2135,12 +2305,6 @@ async function reconcileCover(
     const slot = restored ? ownSlots.find((a) => a.positionKey === restored.positionKey) : undefined;
     if (restored && slot) await moveForShift(business, slot, proprietor, restored.status === 'on-shift');
   }
-}
-
-/** End a proprietor's cover: drop the transient cover Employment. */
-function endCoverImpl(self: Stuff, business: OrganizationStuff): void {
-  if (!MixinApi.isEmployed(self)) return;
-  business.endCover(self as EmployedActor);
 }
 
 /**
@@ -2329,8 +2493,8 @@ interface WageOptions {
 
 /**
  * ⭐⭐ `house payroll` (money-sweep Q3): the house pays only someone on its
- * roster, and only up to what it owes them — the wages on its book in
- * arrears. Paying more than is owed is a bonus, and a bonus is for whoever
+ * roster or somebody it still owes, and only up to what it owes them — the
+ * wages on its book in arrears. Paying more than is owed is a bonus, and a bonus is for whoever
  * appointed the payer, not the payer's own say-so. Only whoever keeps the
  * house pays from it. Refusals THROW, worded by their rows: `not-keeper`,
  * `payroll-not-on-roster`, `payroll-over-owed`.
@@ -2479,7 +2643,7 @@ async function refuseWage(
   // owners tied for the most of it when nobody controls it. Of a NEW wage
   // only: asked again about what is owed already, nothing has happened.
   if (amountMinor <= 0) return;
-  const house = EmploymentApi.organizationLabel(business);
+  const house = business.label();
   for (const keeper of await whoAnswersFor(business.getAppointingAuthority())) {
     await SocialApi.message(keeper, { who: house, reason: 'payroll-unpaid-notice', facts: { house, who, owed } });
   }
@@ -2569,26 +2733,7 @@ async function settleShiftWageImpl(
   // gone, and loading them back to hear it would undo the leaving. The
   // arrear stands on the book either way.
   if (!paid.ok && paid.reason === 'insufficient-funds' && opts.tell !== false) {
-    const owed = business.arrearsOwedTo(employeeKey);
-    // ⭐ LOADED on use, not looked up: a hand on a holding nobody is
-    // standing in is not resident, and a resident-only read skipped their
-    // decision forever — the island estate ran 2170 zorkmids into arrears
-    // with every hand still on shift (sugar drive 7). A player is only
-    // told while they are here; an offline body is never loaded for it.
-    let worker: Stuff | null | undefined;
-    if (PlayerApi.isAvatarIdentityPath(employeeKey)) {
-      worker = StuffApi.findByTemplatePath(employeeKey);
-    } else {
-      worker = await StuffApi.singleton(employeeKey).catch(() => null);
-    }
-    if (owed && worker && MixinApi.isEmployed(worker)) {
-      await worker.onWageRefused(
-        business,
-        owed.amountMinor,
-        owed.oldestAtS,
-        offTimeRaw,
-      );
-    }
+    await reportRefusedWage(business, employeeKey, offTimeRaw);
   }
   if (!paid.ok && paid.reason === 'no-account') {
     console.info(
@@ -2597,6 +2742,29 @@ async function settleShiftWageImpl(
     );
   }
   return paid;
+}
+
+/**
+ * A wage the house could not pay, put to the worker whose wage it is: a
+ * person is told what stands owed, a hand past what they will stand walks
+ * off ({@link Employed.onWageRefused}).
+ */
+async function reportRefusedWage(business: BusinessStuff, employeeKey: string, atRaw: number): Promise<void> {
+  const owed = business.arrearsOwedTo(employeeKey);
+  // ⭐ LOADED on use, not looked up: a hand on a holding nobody is
+  // standing in is not resident, and a resident-only read skipped their
+  // decision forever — the island estate ran 2170 zorkmids into arrears
+  // with every hand still on shift (sugar drive 7). A player is only
+  // told while they are here; an offline body is never loaded for it.
+  let worker: Stuff | null | undefined;
+  if (PlayerApi.isAvatarIdentityPath(employeeKey)) {
+    worker = StuffApi.findByTemplatePath(employeeKey);
+  } else {
+    worker = await StuffApi.singleton(employeeKey).catch(() => null);
+  }
+  if (owed && worker && MixinApi.isEmployed(worker)) {
+    await worker.onWageRefused(business, owed.amountMinor, owed.oldestAtS, atRaw);
+  }
 }
 
 /**
@@ -2721,127 +2889,118 @@ export class EmploymentLogic extends ApiLogic {
    */
   @CallSecurity(OrganizationAskingOfItself)
   public async awaitsApplicationAt(organizationPath: string, who: string): Promise<boolean> {
-    return (await hiresOfApplicant(who)).some(
-      (h) => h.organization === organizationPath && (h.data.awaiting ?? []).length > 0,
+    return (await hiresFiledUnder('applicant', who)).some(
+      (h) => h.organization === organizationPath && (h.data.awaiting ?? []).some((key) => key !== ''),
     );
   }
 
   /**
-   * The Business index (the scan sweep, 2026-10-14). Membership is
-   * StuffApi's own `BusinessMixin` bucket — maintained on register and
-   * destruct, the one audit point — and the two keyed maps below are
-   * derived from it. ⭐ They are rebuilt only when the population CHANGES
-   * (the bucket's membership moves, or a house re-points its premises —
-   * `getOperatingRevision`), never on a
-   * miss: most rooms have no house, so a miss is the ordinary answer and
-   * re-enumerating on one made every `look` a scan.
+   * ⭐ **The businesses standing** (sweep-2 K8), kept current by the houses
+   * themselves: `''` all of them, `loc:<path>` by what they operate,
+   * `prop:<path>` by the person or house that owns them, and `headed` those an
+   * office, a seat, a committee or their owners' table heads. A house reports itself
+   * when it stands up, goes, or is pointed somewhere else.
    */
-  private businessCache: BusinessStuff[] | null = null;
-  private businessCacheSize = -1;
-  private businessCacheRevision = -1;
+  static readonly BUSINESSES: TrackedDeclaration<Stuff> = {
+    name: 'employment.businesses',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Business,
+      reads: [
+        'BusinessMixin.operatingLocations',
+        'OrganizationMixin.appointingAuthority',
+        'OrganizationMixin.proprietorPath',
+      ],
+      keysOf: (house) => {
+        if (!MixinApi.isBusiness(house)) return [];
+        const keys = ['', ...house.getOperatingLocations().map((l) => `loc:${l}`)];
+        const proprietor = house.getProprietor();
+        if (proprietor) keys.push(`prop:${proprietor}`);
+        else if (house.getAppointingAuthority() !== null) keys.push('headed');
+        return keys;
+      },
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Business).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /**
-   * `operatingLocation → Business` and `proprietorPath → Business`, built
-   * from the same enumeration that fills `businessCache`. Keyed lookups
-   * replace the `.find(predicate)` over the whole list that `findBusiness`
-   * used to do — the shape `lint:whole-table` forbids at the call site.
+   * ⭐ **The organizations standing, by what they are called** — each under
+   * the first letters of every word it answers to and the last segment of
+   * its path, so a name somebody typed reads the few it could mean
+   * ({@link nameKeysOf}) — and under each person its roster names
+   * (`hand:<path>`), who may hold a seat with no record of their own. Kept current by
+   * the organization: its name, its roster, its arrival, its going.
    */
-  private businessByLocation: Map<string, BusinessStuff> | null = null;
-  private businessByProprietor: Map<string, BusinessStuff> | null = null;
-
-  private allBusinesses(): BusinessStuff[] {
-    const live = allBusinessesImpl();
-    const cached = this.businessCache;
-    const revision = live.reduce((n, b) => n + b.getOperatingRevision(), 0);
-    if (
-      cached &&
-      live.length === this.businessCacheSize &&
-      revision === this.businessCacheRevision &&
-      live.every((b, i) => b === cached[i])
-    ) {
-      return cached;
-    }
-    this.businessCache = live;
-    this.businessCacheSize = live.length;
-    this.businessCacheRevision = revision;
-    const byLocation = new Map<string, BusinessStuff>();
-    const byProprietor = new Map<string, BusinessStuff>();
-    for (const b of live) {
-      for (const loc of b.getOperatingLocations()) {
-        if (!byLocation.has(loc)) byLocation.set(loc, b);
-      }
-      const proprietor = b.getProprietor();
-      if (proprietor && !byProprietor.has(proprietor)) {
-        byProprietor.set(proprietor, b);
-      }
-    }
-    this.businessByLocation = byLocation;
-    this.businessByProprietor = byProprietor;
-    return live;
-  }
-
-  /** A keyed business lookup. ⭐ A miss is an answer, never a rescan. */
-  private businessByKey(
-    which: 'location' | 'proprietor',
-    key: string,
-  ): BusinessStuff | null {
-    if (!key) return null;
-    this.allBusinesses();
-    const map =
-      which === 'location' ? this.businessByLocation : this.businessByProprietor;
-    return map?.get(key) ?? null;
-  }
-
-
+  static readonly ORGANIZATIONS: TrackedDeclaration<Stuff> = {
+    name: 'employment.organizations',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Organization,
+      reads: ['OrganizationMixin.name', 'OrganizationMixin.rosterSlots'],
+      keysOf: (org) =>
+        MixinApi.isOrganization(org) ? [...nameKeysOf(org), ...org.getRosterAssignments().map((a) => `hand:${a.assignee}`)] : [],
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Organization).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /**
-   * ⭐⭐ **The employee roster memo** — `organizationPath → the durable
-   * identities of everyone holding a record there`, terminal records
-   * included (an exit has to be *visible* to suppress the authored roster
-   * entry; see `holdersByPositionImpl`).
+   * ⭐⭐ **Who works where** (sweep-2 K9) — identities by the organization
+   * they hold a record at (`<organization>`), terminal records included (an
+   * exit has to be *visible* to suppress the authored roster entry; see
+   * `holdersByPositionImpl`), and by the seat they hold now
+   * (`<organization>#<position>`).
    *
-   * **A memo, never a warm.** It is filled once, lazily, from a single
-   * index-answerable enumeration of `EmployedMixin`, and maintained
-   * thereafter by `noteEmployments` — which the `employments` setter on
-   * `EmployedMixin` fires on every write. A logic reload starts empty and
-   * re-derives; nothing at boot has to remember to fill it.
-   *
-   * **Additive, and safe when stale.** Nothing is ever removed: an entry
-   * whose actor has quit, been destroyed or was never registered resolves
-   * to no record and every reader skips it. That is what makes the
-   * maintenance a one-way witness instead of a second lifecycle.
+   * Kept current by the worker: every write of their records reports them. ⚠ A
+   * RELATION: somebody who is not loaded has not left. Their entry stands
+   * when they unload (D6), if they have a record to come back from; one with
+   * none leaves, and is back when their place stands them up again. ⚠ Until the
+   * next restart: the rebuild walks who is loaded, so somebody unloaded when it
+   * ran is listed once they load. The nightly wipe takes the records, and every
+   * unloaded entry with them (D213).
    */
-  private employeeRosters = new Map<string, Set<string>>();
-  private rostersFilled = false;
+  static readonly ROSTER: TrackedDeclaration<Stuff | string> = {
+    name: 'employment.roster',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Employed,
+      reads: ['EmployedMixin._employments'],
+      keysOf: (worker) => {
+        if (!MixinApi.isEmployed(worker)) return [];
+        return worker
+          .getEmployments()
+          .flatMap((r) =>
+            TERMINAL.includes(r.status) ? [r.organizationPath] : [r.organizationPath, seatKey(r.organizationPath, r.positionKey)],
+          );
+      },
+    },
+    lifetime: 'relation',
+    rebuild: () => StuffApi.findByMixin(Mixins.Employed).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /** See {@link EmploymentApi.employeesOf}. */
   @CallSecurity(EmploymentApiCallers)
   public employeesOf(organizationPath: string): readonly string[] {
-    if (!organizationPath) return [];
-    if (!this.rostersFilled) {
-      // ⚠ The fill is a module-private FREE function called from here, not
-      // a private method: a private method still dispatches through the
-      // instance proxy and would push a frame of its OWN name, while the
-      // registry-wide read is gated on the pair (this template,
-      // `employeesOf`). See call-security.md § the calling function.
-      fillRosters(this.employeeRosters);
-      this.rostersFilled = true;
-    }
-    const bucket = this.employeeRosters.get(organizationPath);
-    return bucket ? [...bucket] : [];
+    return organizationPath ? workersUnder(organizationPath) : [];
   }
 
-  /** See {@link EmploymentApi.noteEmployments}. */
-  @CallSecurity(EmployedCallers)
-  public noteEmployments(actor: Stuff): void {
-    // Before the fill there is nothing to maintain — the fill will see it.
-    if (!this.rostersFilled) return;
-    if (!MixinApi.isEmployed(actor)) return;
-    const who = actor.getIdentityPath();
-    if (!who) return;
-    for (const record of (actor as EmployedActor).getEmployments()) {
-      rememberEmployment(this.employeeRosters, record.organizationPath, who);
-    }
+  /** See {@link EmploymentApi.rosteredBy}. */
+  @CallSecurity(EmploymentApiCallers)
+  public rosteredBy(identityPath: string): readonly Stuff[] {
+    return rosteringOf(identityPath);
+  }
+
+  /** See {@link EmploymentApi.couldHold}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async couldHold(ref: PrincipalRef | null): Promise<readonly string[]> {
+    return authorityCandidates(ref);
   }
 
   /** See {@link EmploymentApi.findOrganization}. */
@@ -2870,7 +3029,7 @@ export class EmploymentLogic extends ApiLogic {
       text,
       [...new Set(paths)].map((path) => {
         const body = StuffApi.findByTemplatePath(path);
-        const label = body ? organizationLabelImpl(body) : (path.split('/').pop() ?? path);
+        const label = body ? (MixinApi.isOrganization(body) ? body.label() : body.getPresentation()) : (path.split('/').pop() ?? path);
         const key = organizationAddress(path).split('/').pop() ?? '';
         return { value: path, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
       }),
@@ -2884,12 +3043,6 @@ export class EmploymentLogic extends ApiLogic {
     // ⭐ A band that decides work, read as the world: what leaves is the band
     // the order or the hiring decision runs on, never the transcript.
     return AccessApi.asWorld('work', () => person.competenceBandFor(discipline));
-  }
-
-  /** See {@link EmploymentApi.organizationLabel}. */
-  @CallSecurity(EmploymentApiCallers)
-  public organizationLabel(body: Stuff): string {
-    return organizationLabelImpl(body);
   }
 
   /** The recurring game-time tick handle (runtime-only; re-armed on reload). */
@@ -2915,7 +3068,7 @@ export class EmploymentLogic extends ApiLogic {
     const now = WorldClockApi.getNow();
     const date = DefaultCalendar.singleton().decompose(now);
     const nowRaw = now.rawValue();
-    for (const business of this.allBusinesses()) {
+    for (const business of businessesUnder('')) {
       this.tickBusiness(business, date, nowRaw);
       this.standUpHouse(business);
       // The closed sign — an async read of the snapshot clocks, written
@@ -2954,21 +3107,18 @@ export class EmploymentLogic extends ApiLogic {
   /** Off-shift rounds parked since this process started (the restart re-park). */
   private parkedOff = new Set<string>();
 
-  /** The houses whose stand-up asked for their opening advance this process. */
-  private stoodUp = new Set<string>();
-
   /**
    * ⭐ A house that is lent an opening advance opens its account at its first
    * roster pass (front-page D31): the read that asks for the advance, and so
    * posts the house's opening orders — at boot, with nobody inside, rather
-   * than at whatever first touches the account. Once per process; the
+   * than at whatever first touches the account. Once a stand-up, by the
+   * house's own word ({@link BusinessTrade.takeOpeningAsk}); the
    * advance's own once-test makes every later stand-up (a restart) a no-op,
    * and a treasury that cannot lend it yet is asked again at the next touch.
    */
   private standUpHouse(business: BusinessStuff): void {
     const path = business.getOrganizationPath();
-    if (!path || this.stoodUp.has(path) || business.getOpeningAdvance() <= 0) return;
-    this.stoodUp.add(path);
+    if (!path || !business.takeOpeningAsk()) return;
     void operatingAccountOfImpl(business).catch((err) =>
       console.error(`EmploymentLogic: ${path} could not open its account at its stand-up`, err),
     );
@@ -3057,21 +3207,31 @@ export class EmploymentLogic extends ApiLogic {
         assignment.positionKey,
         nowRaw,
       );
-      {
-        // A roster-materialized purchasing NPC is dealt its house card
-        // (3d). Idempotent on the inventory — a restored hand carries the
-        // card it was dealt (an unstamped good rides its holder's record)
-        // — so this is a no-op on every tick but the first. Fire-and-
-        // forget like the wage settle below.
-        void issueHouseCardImpl(
-          business,
-          actor,
-          assignment.positionKey,
-        ).catch((err) =>
-          console.error('EmploymentLogic: house card issue failed', err),
-        );
+      // ⭐ An exit is an exit (#392): a hand who quit or was dismissed is
+      // dealt nothing and put on no shift. They are off shift for good, so
+      // where they are is their own hours' to say, like any hand's off shift
+      // — a visit still brings them in, and a restart that stood them up in
+      // the room takes them out of it again.
+      if (TERMINAL.includes(emp.status)) {
+        if (!employed.isOnShift() && employed.offShiftPlacement().kind !== 'stays') {
+          void placeOffShift(actor).catch((err) =>
+            console.error('EmploymentLogic: placing a hand who has gone failed', err),
+          );
+        }
+        continue;
       }
-      if (TERMINAL.includes(emp.status)) continue;
+      // A roster-materialized purchasing NPC is dealt its house card
+      // (3d). Idempotent on the inventory — a restored hand carries the
+      // card it was dealt (an unstamped good rides its holder's record)
+      // — so this is a no-op on every tick but the first. Fire-and-
+      // forget like the wage settle below.
+      void issueHouseCardImpl(
+        business,
+        actor,
+        assignment.positionKey,
+      ).catch((err) =>
+        console.error('EmploymentLogic: house card issue failed', err),
+      );
       if (!rosteredSeats.get(assignment.assignee)?.has(emp.positionKey)) continue;
 
       // The slot the clock is in now — the first in file order (the
@@ -3120,7 +3280,7 @@ export class EmploymentLogic extends ApiLogic {
         // ⭐ Every tick (persistence-model D15): a visit window that opened
         // this hour brings the regular in; one that closed takes them out.
         this.parkedOff.add(roundKey);
-        void placeOffShift(business, actor).catch((err) =>
+        void placeOffShift(actor).catch((err) =>
           console.error('EmploymentLogic: placing an off-shift hand failed', err),
         );
       } else if (desired === 'off-shift' && !currentlyOn && !this.parkedOff.has(roundKey)) {
@@ -3155,13 +3315,9 @@ export class EmploymentLogic extends ApiLogic {
               .judgeShift(business.getOrganizationPath(), emp.positionKey)
               .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
           : Promise.resolve();
-        // ⚠ The move runs whatever the last act did: `parkedOff` is set
-        // already, so a hand whose `endsShift` threw would otherwise stand
-        // at the station until a restart.
         void judged
-          .then(() => (MixinApi.isEmployed(actor) ? actor.endsShift() : undefined))
-          .catch((err: unknown) => CommandApi.reportFailure(err))
-          .then(() => moveForShift(business, assignment, actor, false))
+          .then(() => lastActOf(actor))
+          .then(() => goOffShift(actor))
           .catch((err: unknown) => CommandApi.reportFailure(err));
       }
     }
@@ -3310,7 +3466,7 @@ export class EmploymentLogic extends ApiLogic {
   ): Promise<AppointVerdict> {
     const position = organization.getPosition(positionKey);
     const noun = position ? nounOf(position) : positionKey;
-    const organizationLabel = EmploymentApi.organizationLabel(organization);
+    const organizationLabel = organization.label();
     const name = personName(actor);
     if (position?.requires) {
       const lacks = await organization.requirementRefusal(actor, positionKey);
@@ -3368,7 +3524,7 @@ export class EmploymentLogic extends ApiLogic {
     const at = WorldClockApi.getNow().rawValue();
     return inHireTurns([organizationPath], async () => {
       const closed: number[] = [];
-      for (const hire of await hiresOfApplicant(who)) {
+      for (const hire of await hiresFiledUnder('applicant', who)) {
         if (hire.organization !== organizationPath) continue;
         const waiting = hire.data.seats.filter((s) => s.position === positionKey && s.state === 'waiting');
         if (waiting.length === 0) continue;
@@ -3444,6 +3600,7 @@ export class EmploymentLogic extends ApiLogic {
         const organization = await organizationAt(at);
         if (organization !== null && MixinApi.isOrganization(organization)) {
           const seat = organization.getPositions().find((p) => p.roll === group.path);
+          // (Always a roll of the organization's own: it is found by climbing FROM the group.)
           if (seat !== undefined) out.push({ organization: organization.getOrganizationPath(), position: seat.key });
         }
         break;
@@ -3589,11 +3746,7 @@ export class EmploymentLogic extends ApiLogic {
       ok: true,
       organizationPath: employment.organizationPath,
       positionKey: employment.positionKey,
-      ...(wage?.ok && wage.paidMinor > 0
-        ? wage.inCoin
-          ? { paidInCoinMinor: wage.paidMinor }
-          : { settledMinor: wage.paidMinor }
-        : {}),
+      ...settledAs(wage),
     };
   }
 
@@ -3611,42 +3764,48 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * See {@link Employed.leaveShifts}. Every shift the actor is on ends NOW
-   * and settles to now — the instant is read before anything awaits, so a
-   * body being unloaded is paid to the moment it left. The record on a body
-   * that is gone is not touched (an unsaved hand's record goes with it).
+   * See {@link Employed.leaveShift}. The shift ends NOW and settles to now —
+   * the instant is read before anything awaits, so a body being unloaded is
+   * paid to the moment it left. The record on a body that is gone is not
+   * touched (an unsaved hand's record goes with it). `there`: the worker can
+   * take a wage in coin. Nobody is told here: a body leaving the world is not
+   * loaded back to hear it, and an ending has its own words. Throws when the
+   * wage could not settle; the shift has ended all the same.
    */
   @CallSecurity(EmployedCallers)
-  public async leaveShifts(actor: Stuff): Promise<void> {
-    if (!MixinApi.isEmployed(actor)) return;
+  public async leaveShift(actor: Stuff, organizationPath: string, there: boolean): Promise<WagePayment | null> {
+    if (!MixinApi.isEmployed(actor)) return null;
     const key = actor.getIdentityPath() ?? '';
     const nowRaw = WorldClockApi.getNow().rawValue();
-    const open = actor.getEmployments().filter((e) => e.status === 'on-shift');
-    for (const employment of open) {
-      const business = await StuffApi.singleton(employment.organizationPath).catch(() => null);
-      if (!business || !MixinApi.isBusiness(business)) continue;
-      // ⭐ Claimed, then paid (money-sweep D3): a shift the roster tick or a
-      // `clock off` ended while this awaited is theirs, already paid. The
-      // shift ends whether or not the wage could settle: a shift left open
-      // is exactly what a later `clock off` paid the whole absence for.
-      if (!actor.isDestroyed()) {
-        // The shift's own state, re-read after the await (a state check, not
-        // a permission: `isOnShiftFor` is the staff-claim predicate).
-        if (!actor.getEmployment(employment.organizationPath)?.isOnShift()) continue;
-        business.endShift(actor as EmployedActor);
-      }
-      try {
-        await settleShiftWageImpl(business, key, employment, nowRaw, { tell: false });
-      } catch (err) {
-        console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
-      }
+    const employment = actor.getEmployment(organizationPath);
+    if (!employment?.isOnShift()) return null;
+    const business = await StuffApi.singleton(organizationPath).catch(() => null);
+    if (!business || !MixinApi.isBusiness(business)) return null;
+    // ⭐ Claimed, then paid (money-sweep D3): a shift the roster tick or a
+    // `clock off` ended while this awaited is theirs, already paid. The
+    // shift ends whether or not the wage could settle: a shift left open
+    // is exactly what a later `clock off` paid the whole absence for.
+    if (!actor.isDestroyed()) {
+      // The shift's own state, re-read after the await (a state check, not
+      // a permission: `isOnShiftFor` is the staff-claim predicate).
+      if (!actor.getEmployment(organizationPath)?.isOnShift()) return null;
+      business.endShift(actor as EmployedActor);
+    }
+    try {
+      return await settleShiftWageImpl(business, key, employment, nowRaw, {
+        tell: false,
+        coinTo: there && !actor.isDestroyed() && MixinApi.isContainer(actor) ? actor : null,
+      });
+    } catch (err) {
+      console.warn(`EmploymentLogic: the leaving wage for ${key} did not settle: ${String(err instanceof Error ? err.message : err)}`);
+      throw err;
     }
   }
 
   /** See {@link EmploymentApi.buysFor}. */
   @CallSecurity(EmployedCallers)
   public buysFor(actor: Stuff): Promise<BusinessStuff[]> {
-    return buysForImpl(actor, this.allBusinesses());
+    return buysForImpl(actor);
   }
 
   /** See {@link EmploymentApi.stockSheetFor}. */
@@ -3673,12 +3832,6 @@ export class EmploymentLogic extends ApiLogic {
     return beginCoverImpl(self, business);
   }
 
-  /** See {@link EmploymentApi.endCover}. */
-  @CallSecurity(EmployedCallers)
-  public endCover(self: Stuff, business: OrganizationStuff): void {
-    endCoverImpl(self, business);
-  }
-
   /** See {@link EmploymentApi.tipRecipientFor}. */
   @CallSecurity(EmploymentApiCallers)
   public tipRecipientFor(patron: Stuff): Stuff | null {
@@ -3688,7 +3841,7 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.businessAt}. */
   @CallSecurity(EmploymentApiCallers)
   public businessAt(locationPath: string): BusinessStuff | null {
-    return this.businessByKey('location', locationPath);
+    return businessUnder('loc', locationPath);
   }
 
   /** See {@link EmploymentApi.operatorsAt}. */
@@ -3748,7 +3901,7 @@ export class EmploymentLogic extends ApiLogic {
     if (read === null) return null;
     const poster = await organizationAt(read.ad.postedBy);
     const posterLabel =
-      poster !== null && MixinApi.isOrganization(poster) ? EmploymentApi.organizationLabel(poster) : read.ad.postedBy;
+      poster !== null && MixinApi.isOrganization(poster) ? poster.label() : read.ad.postedBy;
     return { path: adPath, ad: read.ad, posterLabel, jobs: read.jobs.map(listingJob) };
   }
 
@@ -3764,7 +3917,7 @@ export class EmploymentLogic extends ApiLogic {
     mode: Exclude<HiringMode, 'on-the-spot'>,
   ): Promise<ThroughVerdict> {
     const position = organization.getPosition(positionKey)!;
-    const facts = { position: nounOf(position), organization: EmploymentApi.organizationLabel(organization) };
+    const facts = { position: nounOf(position), organization: organization.label() };
     const via = await viaOf(organization, position, mode);
     if (via?.kind === 'guild' && position.requires?.member) {
       const guild = await organizationAt(position.requires.member);
@@ -3840,7 +3993,7 @@ export class EmploymentLogic extends ApiLogic {
     const seen = new Set(openings.map((o) => `${o.organizationPath}#${o.position.key}`));
     for (const guild of guilds.values()) {
       const guildPath = guild.getOrganizationPath();
-      const guildName = EmploymentApi.organizationLabel(guild);
+      const guildName = guild.label();
       for (const ref of guild.hiringEmployers()) {
         const key = `${ref.organization}#${ref.position}`;
         if (seen.has(key)) continue;
@@ -3852,7 +4005,7 @@ export class EmploymentLogic extends ApiLogic {
         if (open <= 0) continue;
         seen.add(key);
         openings.push(
-          new Opening(ref.organization, seat, open, EmploymentApi.organizationLabel(employer), { kind: 'guild', guild: guildName }),
+          new Opening(ref.organization, seat, open, employer.label(), { kind: 'guild', guild: guildName }),
         );
       }
     }
@@ -3919,7 +4072,7 @@ export class EmploymentLogic extends ApiLogic {
       return { ok: false, reason: 'hiring-not-employable', facts: {} };
     }
     // ⭐ One application per ad at a time.
-    const waiting = (await hiresOfApplicant(who)).some(
+    const waiting = (await hiresFiledUnder('applicant', who)).some(
       (h) => h.data.ad === adPath && h.data.seats.some((seat) => seat.state === 'waiting'),
     );
     if (waiting) return { ok: false, reason: 'hiring-already-applied', facts: { ad: title } };
@@ -4079,7 +4232,7 @@ export class EmploymentLogic extends ApiLogic {
       const organization = await organizationAt(organizationPath);
       const authority =
         organization !== null && MixinApi.isOrganization(organization) ? organization.getAppointingAuthority() : null;
-      const data: Omit<HireData, 'n' | 'awaiting'> = {
+      const data: Omit<HireData, 'n' | 'awaiting' | 'appointed'> = {
         ad: filing.ad,
         adTitle: considered.title,
         applicant: who,
@@ -4102,7 +4255,7 @@ export class EmploymentLogic extends ApiLogic {
         }),
       };
       const n = await fileHire(organizationPath, data);
-      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, awaiting: awaitingOf(data.seats) } });
+      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, ...cardOf(organizationPath, data.seats) } });
       applications.push({ n, organizationLabel: jobs[0]!.organizationLabel, reviewer: jobs[0]!.reviewer });
     }
     return { ok: true, hires, adTitle: considered.title, applications };
@@ -4116,12 +4269,15 @@ export class EmploymentLogic extends ApiLogic {
    */
   private async tellAuthorities(applicant: Stuff, hires: readonly KeptHire[], adTitle: string): Promise<void> {
     for (const hire of hires) {
-      for (const body of PlayerApi.connectedAvatars()) {
-        const stuff = body as unknown as Stuff;
-        if (stuff === applicant) continue;
+      const waiting = rowsOf([hire]).filter((row) => row.seat.authority !== null);
+      const candidates = new Set<string>();
+      for (const row of waiting) for (const who of await authorityCandidates(row.seat.authority)) candidates.add(who);
+      for (const who of candidates) {
+        const stuff = liveBodyOf(who);
+        if (stuff === null || stuff === applicant) continue;
         const mine: HireRow[] = [];
-        for (const row of rowsOf([hire])) {
-          if (row.seat.authority !== null && (await holdsAuthorityImpl(stuff, row.seat.authority))) mine.push(row);
+        for (const row of waiting) {
+          if (await holdsAuthorityImpl(stuff, row.seat.authority)) mine.push(row);
         }
         if (mine.length === 0) continue;
         const jobs: { noun: string; organizationLabel: string }[] = [];
@@ -4149,7 +4305,7 @@ export class EmploymentLogic extends ApiLogic {
     const position = organization.getPosition(row.seat.position);
     return {
       noun: position ? nounOf(position) : row.seat.position,
-      organizationLabel: EmploymentApi.organizationLabel(organization),
+      organizationLabel: organization.label(),
     };
   }
 
@@ -4159,7 +4315,7 @@ export class EmploymentLogic extends ApiLogic {
     const who = requireApplicant('applicationsMine').getIdentityPath() ?? '';
     // ⭐ Only the reader's own hires — the query is the privacy.
     const out: ApplicationLine[] = [];
-    for (const hire of await hiresOfApplicant(who)) {
+    for (const hire of await hiresFiledUnder('applicant', who)) {
       if (hire.data.ad === undefined) continue; // a direct appointment is no application
       const jobs: { noun: string; organizationLabel: string; state: string }[] = [];
       for (const row of rowsOf([hire])) jobs.push({ ...(await this.jobWords(row)), state: stateWords(row.seat) });
@@ -4173,13 +4329,24 @@ export class EmploymentLogic extends ApiLogic {
   public async withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
     const applicant = requireApplicant('withdraw');
     const who = applicant.getIdentityPath() ?? '';
-    const organizations = (await hiresOfApplicant(who)).map((h) => h.organization);
-    return inHireTurns(organizations, () => this.withdrawWithin(who, which));
+    const organizations = (await hiresFiledUnder('applicant', who)).map((h) => h.organization);
+    return inHireTurns(organizations, () => this.withdrawWithin(who, organizations, which));
   }
 
-  /** The withdrawal itself, inside the applicant's organizations' turns (re-read there). */
-  private async withdrawWithin(who: string, which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
-    let rows = rowsOf(await hiresOfApplicant(who)).filter((r) => r.hire.data.ad !== undefined && r.seat.state === 'waiting');
+  /**
+   * The withdrawal itself, inside the turns of `held`, the applicant's
+   * organizations (re-read there). ⚠ Only what is tracked under those: an
+   * application filed elsewhere since the turns were taken is another
+   * organization's to write, and a decline there may be landing now.
+   */
+  private async withdrawWithin(
+    who: string,
+    held: readonly string[],
+    which: { application?: string; position?: string },
+  ): Promise<Withdrawn | AnyActRefusal> {
+    let rows = rowsOf(await hiresFiledUnder('applicant', who)).filter(
+      (r) => held.includes(r.hire.organization) && r.hire.data.ad !== undefined && r.seat.state === 'waiting',
+    );
     const asked = (which.application ?? '').trim();
     if (asked !== '') {
       if (/^\d+$/.test(asked)) {
@@ -4297,15 +4464,18 @@ export class EmploymentLogic extends ApiLogic {
    * indexed read of the `awaiting` card, each distinct authority asked once).
    */
   private async waitingFor(reader: Stuff, organizationPath?: string): Promise<HireRow[]> {
-    let candidates: HireRow[];
-    if (organizationPath !== undefined && organizationPath !== '') {
-      // ⭐ By organization: a seat whose authority was re-authored since
-      // filing is still reachable here.
-      candidates = rowsOf(await hiresOfOrganization(organizationPath)).filter((r) => r.seat.state === 'waiting');
+    const at = organizationPath === undefined || organizationPath === '' ? null : organizationPath;
+    // ⭐ One indexed read of the hires still waiting: everywhere, or at one organization.
+    const waiting = (await DocumentApi.findKept(HIRE_KIND, 'awaiting', { min: '', ...(at === null ? {} : { prefix: `${at}/hires` }) }))
+      .map(keptHireOf)
+      .filter((h) => at === null || h.organization === at);
+    let candidates = rowsOf(waiting).filter((r) => r.seat.state === 'waiting');
+    // ⭐ By organization: a seat whose authority was re-authored since
+    // filing is still reachable here. Everywhere: only what they hold.
+    if (at !== null) {
+      candidates.sort((a, b) => a.hire.data.n - b.hire.data.n);
     } else {
-      const awaiting = rowsOf((await DocumentApi.findKept(HIRE_KIND, 'awaiting', { min: '' })).map(keptHireOf)).filter(
-        (r) => r.seat.state === 'waiting',
-      );
+      const awaiting = candidates;
       const held = new Map<string, boolean>();
       candidates = [];
       for (const row of awaiting) {
@@ -4506,7 +4676,9 @@ export class EmploymentLogic extends ApiLogic {
    * jobs this person appoints for, read off the hires at every asking.
    */
   @CallSecurity(EmploymentApiCallers)
-  public async waitingOn(person: Stuff): Promise<WaitingOn[]> {
+  public async waitingOn(identity: string): Promise<WaitingOn[]> {
+    const person = liveBodyOf(identity);
+    if (person === null) return [];
     const count = new Set((await this.waitingFor(person)).map((r) => r.hire.path)).size;
     return count === 0 ? [] : [{ reason: 'hiring-waiting-notice', facts: { count }, runs: 'house applications' }];
   }
@@ -4546,7 +4718,7 @@ export class EmploymentLogic extends ApiLogic {
       return { ok: false, reason: 'no-such-name', facts: { what: named, noun: 'house', offered: '' } };
     }
     const org = organization as unknown as OrganizationStuff;
-    const label = EmploymentApi.organizationLabel(organization);
+    const label = organization.label();
     if (!(await this.mayReadRoster(reader, org))) {
       return { ok: false, reason: 'hiring-roster-closed', facts: { organization: label } };
     }
@@ -4583,12 +4755,27 @@ export class EmploymentLogic extends ApiLogic {
    * does not have, holds nobody.
    */
   @CallSecurity(EmploymentApiCallers)
-  public async rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
+  public async rollOf(organizationPath: string, positionKey: string, atMs?: number): Promise<string[]> {
     const organization = await organizationAt(organizationPath);
     if (organization === null || !MixinApi.isOrganization(organization)) return [];
     if (organization.getPosition(positionKey) === undefined) return [];
     const held = await this.seatHolders(organization as unknown as OrganizationStuff, positionKey);
-    return [...held.rows.map((r) => r.hire.data.applicant), ...held.live];
+    const now = [...held.rows.map((r) => r.hire.data.applicant), ...held.live];
+    if (atMs === undefined) return now;
+    // ⭐ As of a real instant (#319; a seat is dated in game time, so each date
+    // is asked for the real instant it fell at): whoever's record says they were in the seat
+    // then, and today's holders but those whose record starts after it. A
+    // holder with no record has no date, and is read as they are now.
+    const then = new Set<string>();
+    const later = new Set<string>();
+    for (const row of rowsOf(await hiresFiledUnder('appointed', seatKey(organization.getOrganizationPath(), positionKey)))) {
+      if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
+      const who = row.hire.data.applicant;
+      if (WorldClockApi.realAt(row.seat.decidedAt ?? 0) > atMs) later.add(who);
+      else if (row.seat.endedAt !== null && row.seat.endedAt !== undefined && WorldClockApi.realAt(row.seat.endedAt) > atMs) then.add(who);
+    }
+    for (const who of now) if (!later.has(who)) then.add(who);
+    return [...then];
   }
 
   /**
@@ -4609,7 +4796,7 @@ export class EmploymentLogic extends ApiLogic {
     if (roll !== undefined) {
       const members = keepsRoll(organization, roll) ? await GroupApi.rollOf(roll) : [];
       const latest = new Map<string, HireRow>();
-      for (const row of rowsOf(await hiresOfOrganization(path))) {
+      for (const row of rowsOf(await hiresFiledUnder('appointed', seatKey(path, positionKey)))) {
         if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
         const was = latest.get(row.hire.data.applicant);
         if (was === undefined || (row.seat.decidedAt ?? 0) >= (was.seat.decidedAt ?? 0)) latest.set(row.hire.data.applicant, row);
@@ -4623,7 +4810,7 @@ export class EmploymentLogic extends ApiLogic {
       }
       return { rows, live };
     }
-    const found = rowsOf(await hiresOfOrganization(path))
+    const found = rowsOf(await hiresFiledUnder('appointed', seatKey(path, positionKey)))
       .filter((r) => r.seat.position === positionKey && r.seat.state === 'appointed' && (r.seat.endedAt ?? null) === null)
       .sort((a, b) => (a.seat.decidedAt ?? 0) - (b.seat.decidedAt ?? 0));
     const seen = new Set<string>();
@@ -4720,10 +4907,10 @@ export class EmploymentLogic extends ApiLogic {
     // help-wanted sign derives (headcount − holders) — nothing stored,
     // nothing new. A seat hired from a guild is Make's (the Labor House
     // lists it), and a reviewed seat no ad names has no way in, so neither
-    // is Play's. P36: the live houses (the mixin index the roster tick
-    // reads) and their seats — never the world.
+    // is Play's. P36: the tracked houses (what the roster tick reads)
+    // and their seats — never the world.
     const found: { gig: FrontPlayGig; figure: number }[] = [];
-    for (const house of this.allBusinesses()) {
+    for (const house of businessesUnder('')) {
       if (house.isClosed()) continue;
       for (const opening of house.openings()) {
         const seat = opening.position;
@@ -4737,7 +4924,7 @@ export class EmploymentLogic extends ApiLogic {
         found.push({
           gig: {
             words: GrammarApi.cap(nounOf(seat).replace(/-/g, ' ')),
-            house: opening.houseLabel || EmploymentApi.organizationLabel(house),
+            house: opening.houseLabel || house.label(),
             pay: seat.payPhrase(),
           },
           figure,
@@ -4763,7 +4950,7 @@ export class EmploymentLogic extends ApiLogic {
       // D8: an entry whose seat does not require the guild back is dropped.
       if (!hires || hires.requires?.member !== guildPath) continue;
       employers.push({
-        name: EmploymentApi.organizationLabel(employer),
+        name: employer.label(),
         seat: nounOf(hires),
         filled: (await this.membersOf(employer, hires)).length,
         ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
@@ -4773,7 +4960,7 @@ export class EmploymentLogic extends ApiLogic {
     }
     const description = guild.getDescription();
     return {
-      name: EmploymentApi.organizationLabel(guild),
+      name: guild.label(),
       ...(description !== '' ? { description } : {}),
       members: (await this.membersOf(guild, seat)).length,
       paid: seat.isPaid(),
@@ -4807,7 +4994,7 @@ export class EmploymentLogic extends ApiLogic {
       }
     }
     for (const path of candidates) {
-      const business = this.businessByKey('location', path);
+      const business = businessUnder('loc', path);
       if (!business) continue;
       const key = business.getOrganizationPath();
       if (key && seen.has(key)) continue;
@@ -4842,7 +5029,7 @@ export class EmploymentLogic extends ApiLogic {
   private async ensureOperatorAtInternal(
     locationPath: string,
   ): Promise<BusinessStuff | null> {
-    let house = this.businessByKey('location', locationPath);
+    let house = businessUnder('loc', locationPath);
     if (!house) {
       // The houses attached to the place in the location graph's record —
       // the path itself, or, for a fixture, the room it stands in.
@@ -4854,7 +5041,7 @@ export class EmploymentLogic extends ApiLogic {
       const room = here && MixinApi.isContainable(here) ? here.getContainer() : null;
       const roomPath = room?.getIdentityPath() ?? room?.getTemplatePath() ?? '';
       if (roomPath) await housesAttachedTo(roomPath);
-      house = this.businessByKey('location', locationPath);
+      house = businessUnder('loc', locationPath);
     }
     if (!house) return null;
     await this.bringHouseCurrent(house, true);
@@ -4939,7 +5126,7 @@ export class EmploymentLogic extends ApiLogic {
     // player's own stall names them by identity (D15).
     const path = subject.getIdentityPath();
     if (!path) return null;
-    return this.businessByKey('proprietor', path);
+    return businessUnder('prop', path);
   }
 
   /** See {@link EmploymentApi.tickRoster}. */
@@ -4980,6 +5167,12 @@ export class EmploymentLogic extends ApiLogic {
     amountMinor: number,
   ): Promise<RemittanceSplit[]> {
     return flowSplitsForImpl(business, amountMinor);
+  }
+
+  /** See {@link EmploymentApi.wageLine}. */
+  @CallSecurity(EmploymentApiCallers)
+  public wageLine(wage: { paidInCoinMinor?: number; settledMinor?: number }): string {
+    return wageLineImpl(wage);
   }
 
   /** See {@link EmploymentApi.payHouseWage}. */

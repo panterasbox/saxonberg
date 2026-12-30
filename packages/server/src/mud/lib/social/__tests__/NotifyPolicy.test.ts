@@ -113,5 +113,8 @@ describe('notify rules are bounded', () => {
     expect(() => o.setNotifyRule(`mql:${'x'.repeat(600)}`, {})).toThrow('kept-too-long');
     for (let i = o.notifyRules().length; i < 200; i++) o.setNotifyRule(`contacts:l${i}`, {});
     expect(() => o.setNotifyRule('contacts:one-more', {})).toThrow('kept-full');
+    // Ordering one nobody has set stores it too.
+    expect(() => o.moveNotifyRule('contacts:one-more', 'contacts:l1', 'above')).toThrow('kept-full');
+    expect(o.notifyRules()).toHaveLength(200);
   });
 });

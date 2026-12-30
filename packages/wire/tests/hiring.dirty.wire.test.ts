@@ -20,7 +20,9 @@
  * - step 17 — *staged*: a restart; every hiring fact reads back (a cold boot
  *   here takes up to ~15 min — the step's 25-minute budget);
  * - steps 18–19 — the front page's hiring block, signed out, and the link's
- *   session half (`job ad <path>`).
+ *   session half (`job ad <path>`);
+ * - sweep-2 W9 — a dismissed hand is dealt no house card (#392), and a bank
+ *   whose branch stands up after boot prices a transfer by its own terms.
  *
  * People: the founder (by default the Minister of Trade — the staged
  * tannery's appointing authority — and the Guild Master), the shopkeeper (a
@@ -41,8 +43,13 @@
  * tests/hiring.dirty.wire.test.ts`.
  */
 
+import { readFileSync } from 'fs';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL, HALL } from '../src/harness';
+import {
+  Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, advanceToHour, restartWorld,
+  BANK, HALL, SERVER_URL,
+} from '../src/harness';
+import { WIRE_LOG } from '../src/runner/boot';
 import type { CommandResult } from '../src/harness';
 import type { FrontHiring as FrontHiringBody } from '@saxonberg/types';
 
@@ -132,14 +139,21 @@ async function atTheDoor(s: Session): Promise<string> {
   return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
 }
 
-/**
- * Sign out and wait for the leaving to land — a sign-out saves the body and
- * takes it out of the world, and until it has, the world still counts the
- * person signed in (and tells them at once rather than at the door).
- */
-async function signOut(s: Session): Promise<void> {
-  s.close();
-  await new Promise((res) => setTimeout(res, 3_000));
+/** The house cards the server has dealt to `who` since `from` (its own log names each). */
+function cardsDealt(from: number, who: string): number {
+  return readFileSync(WIRE_LOG, 'utf8')
+    .slice(from)
+    .split('\n')
+    .filter((l) => l.includes(`house card dealt to ${who} `)).length;
+}
+
+/** Whether `who` has been dealt one at all, within ten seconds. */
+async function dealt(who: string): Promise<boolean> {
+  for (let i = 0; i < 20; i++) {
+    if (cardsDealt(0, who) > 0) return true;
+    await new Promise((res) => setTimeout(res, 500));
+  }
+  return false;
 }
 
 /** The refusal reason a dispatch carried, if any. */
@@ -275,8 +289,10 @@ suite('hiring — an ad, an application (W2)', () => {
   afterAll(async () => {
     // Whatever is still waiting from this run is withdrawn, so a rerun's
     // one-application-per-ad check starts clean.
-    for (const s of [bea, cal, dee]) await s?.cmd('job withdraw').catch(() => undefined);
-    await host?.cmd('job quit').catch(() => undefined);
+    // ⚠ Only over a line that is open: a closed one answers nothing for thirty
+    // seconds each, the hook ran out, and the founder's window stayed open.
+    for (const s of [bea, cal, dee]) if (s?.isOpen()) await s.cmd('job withdraw').catch(() => undefined);
+    if (host?.isOpen()) await host.cmd('job quit').catch(() => undefined);
     for (const s of [founder, shopkeeper, bea, cal, host, iffy, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── hiring drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
@@ -665,7 +681,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the founder declines with the transcript's note.
       const handle = bea.handle;
-      await signOut(bea);
+      await bea.signOut();
       const declined = await say(
         founder,
         `house decline ${app!} at moderators --note "Come back when you've moderated somewhere for a few months."`,
@@ -685,7 +701,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(read, read).toContain(
         "Your application through Moderators' Guild was declined for member at the Moderators' Guild. The note: \"Come back when you've moderated somewhere for a few months.\"",
       );
-      await signOut(bea);
+      await bea.signOut();
       bea = await Session.open(handle, { startLocation: MARKET });
       const again = await atTheDoor(bea);
       expect(again, again).not.toContain('new notification');
@@ -747,7 +763,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const handle = iffy!.handle;
       let opened = false;
       const balance = async (): Promise<number> => {
-        if (iffy?.isOpen()) iffy.close();
+        if (iffy?.isOpen()) await iffy.signOut();
         iffy = await Session.open(handle, { startLocation: BANK_HALL });
         // ⚠ A player's wage is paid into their OWN account at the employer's
         // bank, which they open themselves (banking.md — never signed up for
@@ -767,7 +783,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // ⭐ No premises: Iffy clocks on from the market, naming the house
       // (she holds other seats — the guilds' and the Constabulary's).
-      iffy!.close();
+      await iffy!.signOut();
       iffy = await Session.open(handle, { startLocation: MARKET });
       const on = await say(iffy, `clock on at newsroom`);
       expectOk(on.r);
@@ -783,10 +799,66 @@ suite('hiring — an ad, an application (W2)', () => {
       // clock may run a little past two).
       expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeGreaterThanOrEqual(200);
       expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
-      iffy.close();
+      await iffy.signOut();
       iffy = await Session.open(handle, { startLocation: MARKET });
       note(`step 15: Iffy admitted to the Criers' Guild, appointed crier, clocked on from the market, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
     }, 240_000);
+
+    /**
+     * ⭐ The hours stood are paid when the job ends (sweep-2 D206; owner,
+     * 2026-12-28: *"yes pay them for the hours"*). At the newsroom, which step
+     * 14 funded; Iffy is appointed again after each, for the steps that follow.
+     */
+    it('sweep-2 step 14 [short · player] — quit mid-shift, then dismissed mid-shift: each pays the two hours stood, once, and says so', async () => {
+      const handle = iffy!.handle;
+      const at = async (startLocation: string): Promise<Session> => {
+        // Out of the world before the next sign-in: `close()` only sends the word, and a sign-in that
+        // reaches the server first is moved to the market and then saved out of the world at the bank.
+        if (iffy?.isOpen()) await iffy.signOut();
+        iffy = await Session.open(handle, { startLocation });
+        return iffy;
+      };
+      const balance = async (): Promise<number> => {
+        const said = (await say(await at(BANK_HALL), 'bank')).text;
+        const held = /Your balance is (\d+(?:\.\d+)?) zorkmids?/.exec(said)?.[1];
+        expect(held, said).toBeDefined();
+        return Math.round(Number(held) * 100);
+      };
+      const PAID = 'You clock off at the testbed newsroom. The wage settles to your account';
+      let before = await balance();
+      const paid: string[] = [];
+      for (const way of ['quit', 'dismissed'] as const) {
+        await at(MARKET);
+        expectOk((await say(iffy!, 'clock on at newsroom')).r);
+        await advanceWorldClock('2 hours');
+        if (way === 'quit') {
+          const quit = await say(iffy!, 'job quit newsroom');
+          expectOk(quit.r);
+          expect(quit.text, quit.text).toContain(PAID);
+          expect(quit.text, quit.text).toContain('You quit the testbed newsroom.');
+        } else {
+          const gone = await say(founder, `house dismiss ${handle} at ${NEWSROOM}`);
+          expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now\./);
+          const told = await iffy!.listen(800, { sinceDrain: true });
+          expect(told, told).toContain(PAID);
+        }
+        // Off the books, and nothing left on the clock to be paid again.
+        expect(reasonOf((await say(iffy!, 'clock off at newsroom')).r)).not.toBeNull();
+        const after = await balance();
+        expect(after - before, `${way}: before ${before}, after ${after} (hundredths)`).toBeGreaterThanOrEqual(200);
+        expect(after - before, `${way}: before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
+        paid.push(`${way} ${((after - before) / 100).toFixed(2)}z`);
+        before = after;
+        await at(MARKET); // where the founder stands
+        const appointed = await say(founder, `house appoint ${handle} to crier at ${NEWSROOM}`);
+        if (appointed.r.status !== 'ok') {
+          // Who could see whom: "No such person" of somebody just signed in beside them.
+          const seen = `founder: ${(await say(founder, 'look')).text}\n${handle}: ${(await say(iffy!, 'look')).text}`;
+          expect(appointed.r.status, `after the ${way}: ${appointed.text}\n${seen}`).toBe('ok');
+        }
+      }
+      note(`sweep-2 step 14: two hours stood, then ${paid.join(', ')}`);
+    }, 300_000);
   });
   /**
    * ⭐ **Step 17 — a restart** (*staged*). Set up first, so every kind of
@@ -805,7 +877,7 @@ suite('hiring — an ad, an application (W2)', () => {
       dee = await Session.open(deeHandle, { startLocation: MARKET });
 
       // The founder signs out; Dee applies to the guild — owed a sign-in count.
-      await signOut(founder);
+      await founder.signOut();
       const ads = await say(dee, 'job ads');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
       const applied = await applyWith(dee, `job apply ${n}`, [
@@ -825,7 +897,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the shopkeeper declines her runner with a note.
       const beaHandle = bea.handle;
-      await signOut(bea);
+      await bea.signOut();
       const declined = await say(shopkeeper, `house decline ${marketStreetApp} at chandlery --note "We filled the mornings."`);
       expectOk(declined.r);
 
@@ -971,4 +1043,88 @@ suite('hiring — an ad, an application (W2)', () => {
       note("step 19: `job ad <path>` read the guild's ad and the closed Lamplighters' ad by path; a path naming nothing refused, and no apply off the board; the full Lamplighters' Guild has no box");
     }, 120_000);
   });
+});
+
+/**
+ * ⭐ **Work and money, kept** (sweep-2 W9) — the two of that build's own steps
+ * that want a house and a bank of the reference world: its step 14 (#392) and
+ * its step 23. The rest are `sweep-2.dirty`'s.
+ */
+suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () => {
+  let giver: Session;
+  let payee: Session;
+  const giverName = uniqueHandle('s2-giver');
+  const payeeName = uniqueHandle('s2-payee');
+  const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse';
+
+  afterAll(() => {
+    for (const s of [giver, payee]) s?.close();
+  });
+
+  /** What an account holds, as its owner reads it at the counter. */
+  async function balance(s: Session): Promise<number> {
+    const text = (await say(s, 'bank balance')).text;
+    const m = /balance is (-?\d+(?:\.\d+)?)/i.exec(text);
+    if (!m) throw new Error(`bank balance said ${JSON.stringify(text)}`);
+    return Number(m[1]);
+  }
+
+  it('step 14 [short] — a dismissed hand leaves the room, and is dealt no house card at the next hour pass (#392)', async () => {
+    const dyer = `${DYEHOUSE}/agent/dyer`;
+    await advanceToHour(9);
+    const pm = await Session.open('founder', { startLocation: `${DYEHOUSE}/place/floor`, wizard: true });
+    try {
+      await say(pm, `goto ${DYEHOUSE}/place/floor`, 1_500);
+      await advanceWorldClock('1 hour');
+      // The positive half: she buys for the dyehouse, so she carries its card.
+      expect(await dealt(dyer), 'the dyer was dealt her card').toBe(true);
+      const HER = /hands are blue to the wrist/;
+      const before = await say(pm, 'look dyer');
+      expect(before.text, 'she is at the vats').toMatch(HER);
+      // The house can pay her, so the line about her pay is true (D206).
+      expectOk((await say(pm, `treasury appropriate 500 to ${DYEHOUSE}/idea/outfit`)).r);
+      // She sees to her own body between beats and may be out of the room when she is named: wait for her.
+      let gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      for (let i = 0; i < 24 && /No such person\./.test(gone.text); i++) {
+        const seen = (await say(pm, 'look dyer')).text;
+        note(`sweep-2 W9 step 14: the dyer was not found — look dyer: ${seen.slice(0, 200)}`);
+        // Standing here and not found would be the game's fault, not her errand.
+        expect(seen, 'she is in the room, and her name found nobody').not.toMatch(HER);
+        await new Promise((res) => setTimeout(res, 10_000));
+        gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      }
+      expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now/);
+      expect((await say(pm, 'look dyer')).text, 'dismissed, she is gone from the room').not.toMatch(HER);
+      const after = readFileSync(WIRE_LOG, 'utf8').length;
+      for (let i = 0; i < 3; i++) await advanceWorldClock('1 hour');
+      await new Promise((res) => setTimeout(res, 3_000));
+      expect(cardsDealt(after, dyer), 'no card for a hand who has gone').toBe(0);
+      expect((await say(pm, 'look dyer')).text, 'and the hours of her old shift do not bring her back').not.toMatch(HER);
+    } finally {
+      pm.close();
+    }
+  }, 900_000);
+
+  it('step 23 [instant] — a bank whose branch stands up after boot prices a transfer by its own terms', async () => {
+    // One banks at the testbed; the other opens where nobody has stood since boot.
+    giver = await Session.open(giverName, { startLocation: BANK });
+    expect((await say(giver, 'bank open')).text).toMatch(/account/i);
+    giver.close();
+    payee = await Session.open(payeeName, { startLocation: BANK_HALL });
+    giver = await Session.open(giverName, { startLocation: BANK_HALL });
+    for (const x of [giver, payee]) await say(x, 'introduce');
+    expect((await say(payee, 'bank open')).text).toMatch(/account/i);
+    expect(await balance(payee)).toBe(0);
+    const pm = await Session.open('founder', { startLocation: BANK_HALL });
+    try {
+      expectOk((await say(pm, `reserve override 15 to ${payeeName} "wire: sweep-2 money"`)).r);
+    } finally {
+      pm.close();
+    }
+    expect(await balance(payee)).toBe(15);
+    // To an account at another firm: Goodkin's posted cross-corpo fee is 2.
+    const moved = await say(payee, `bank transfer 3 to ${giverName}`);
+    expect(moved.text, moved.text).toMatch(/You transfer 3 zorkmids to /);
+    expect(await balance(payee), 'three, and Goodkin\'s two').toBe(10);
+  }, 300_000);
 });

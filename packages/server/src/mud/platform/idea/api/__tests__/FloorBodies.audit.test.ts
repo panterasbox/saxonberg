@@ -98,6 +98,7 @@ function rigMember(body: Body): void {
   vi.spyOn(proto() as never, 'body' as never).mockImplementation((async () => body) as never);
   vi.spyOn(proto() as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
   vi.spyOn(proto() as never, 'allBills' as never).mockImplementation((async () => []) as never);
+  vi.spyOn(proto() as never, 'openBills' as never).mockImplementation((async () => []) as never);
   vi.spyOn(proto() as never, 'rollFor' as never).mockImplementation((async () => [{ accountKey: 'account:wren', subject: WREN, scalar: 1 }]) as never);
   vi.spyOn(proto() as never, 'numberSetting' as never).mockImplementation((() => 1) as never);
   vi.spyOn(proto() as never, 'arm' as never).mockImplementation((() => {}) as never);

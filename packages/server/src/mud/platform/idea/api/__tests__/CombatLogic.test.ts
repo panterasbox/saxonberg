@@ -2766,14 +2766,14 @@ describe("CombatLogic — morale & surrender", () => {
     const a = makeFighter(room, { weaponForm: "bladed" });
     const b = makeFighter(room);
     const session = open(a, b, nonLethal);
-    expect(CombatApi.moraleBand(b)).toBe("resolute");
+    expect((b as unknown as Stuff & Combatant).moraleBand()).toBe("resolute");
     const st = session.getState(b)!;
     st.poise.erode(0.85, 0);
     st.woundsTaken.push("bites-deep", "bites-deep");
-    expect(CombatApi.moraleBand(b)).toBe("breaking");
+    expect((b as unknown as Stuff & Combatant).moraleBand()).toBe("breaking");
     // …and null out of combat.
     const bystander = makeFighter(room);
-    expect(CombatApi.moraleBand(bystander)).toBeNull();
+    expect((bystander as unknown as Stuff & Combatant).moraleBand()).toBeNull();
   });
 
   it("⭐⭐ the read counts the ROOM — a watched fight is closer to over", () => {
@@ -2800,8 +2800,8 @@ describe("CombatLogic — morale & surrender", () => {
     // …and a taproom full of people who are not in it.
     for (let i = 0; i < 6; i++) makeFighter(taproom);
 
-    expect(CombatApi.moraleBand(aloneB)).toBe("shaken");
-    expect(CombatApi.moraleBand(seenB)).toBe("breaking");
+    expect((aloneB as unknown as Stuff & Combatant).moraleBand()).toBe("shaken");
+    expect((seenB as unknown as Stuff & Combatant).moraleBand()).toBe("breaking");
   });
 
   it("⚠ the other FIGHTERS are not onlookers — they are the fight", () => {
@@ -2811,7 +2811,7 @@ describe("CombatLogic — morale & surrender", () => {
     const a = makeFighter(room, { weaponForm: "bladed" });
     const b = makeFighter(room);
     open(a, b, nonLethal);
-    expect(CombatApi.moraleBand(b)).toBe("resolute");
+    expect((b as unknown as Stuff & Combatant).moraleBand()).toBe("resolute");
   });
 
   it("⚠ a beast in a crowded room does not care who is looking", () => {
@@ -2824,7 +2824,7 @@ describe("CombatLogic — morale & surrender", () => {
     st.poise.erode(0.62, 0);
     st.woundsTaken.push("bites-deep", "bites");
     // A person taking exactly this beating in exactly this room breaks.
-    expect(CombatApi.moraleBand(wolf)).toBe("shaken");
+    expect((wolf as unknown as Stuff & Combatant).moraleBand()).toBe("shaken");
   });
 });
 

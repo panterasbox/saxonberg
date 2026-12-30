@@ -23,6 +23,7 @@ import { ContainerMixin } from '../../spatial/Container';
 import { SensorMixin } from '../../message/Sensor';
 import { ContainmentApi } from '../../../api/containment';
 import { CommandApi } from '../../../api/command';
+import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import PingController from '../../../platform/idea/cmd/system/PingController';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -468,5 +469,20 @@ describe('the script verb inherits the async override', () => {
 
     expect(giver.envelopes).toHaveLength(1);
     expect(asEnv(giver.envelopes[0]!).dispatchId).toBe(dispatchId);
+  });
+
+  it('⭐ a giver its own command took out of the world is sent nothing (#64)', async () => {
+    // `play` hands the connection over and ends the login screen that ran it.
+    mockPmForPing();
+    const giver = makeStuff(() => new TestGiver());
+    ContainmentApi.move(giver, makeStuff(() => new Place()) as never);
+    vi.spyOn(PingController.prototype, 'execute').mockImplementation(async () => {
+      StuffApi.destruct(giver);
+    });
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+    await TestHarnessApi.actAs(giver, () => giver.executeCommand('ping'));
+    await settle();
+    expect(giver.isDestroyed()).toBe(true);
+    expect(debug.mock.calls.map((c) => String(c[0])).filter((l) => l.includes(giver.stuffId))).toEqual([]);
   });
 });

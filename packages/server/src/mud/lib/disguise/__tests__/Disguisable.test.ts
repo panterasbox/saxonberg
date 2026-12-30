@@ -13,7 +13,9 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { EventApi } from '../../../api/event';
+import { ShadowChangedEvent } from '../../events/ShadowChangedEvent';
 import { DisguisableMixin } from '../Disguisable';
 import { DisguiseBearingMixin, type Disguise } from '../DisguiseBearing';
 import { RECOGNITION } from '../../belief/BeliefStore';
@@ -94,6 +96,26 @@ describe('Disguisable resolver', () => {
     expect(w.getDisguise()?.appearsAs).toBe('shimmering illusion');
     w.clearDisguise();
     expect(w.getDisguise()).toBeNull();
+  });
+
+  it('⭐ a change of the imposed disguise is announced to watchers of this body, once (sweep-2)', () => {
+    const fired = vi.spyOn(EventApi, 'fire');
+    const w = makeWearer('Bob', 'a tall man');
+    const announced = () =>
+      fired.mock.calls
+        .map(([e]) => e)
+        .filter((e): e is ShadowChangedEvent => e instanceof ShadowChangedEvent)
+        .map((e) => e.payload);
+    w.setDisguise(IMPOSED);
+    // A held veil re-imposes the same disguise at every reconcile: silence.
+    w.setDisguise({ ...IMPOSED, covers: [...IMPOSED.covers] });
+    w.clearDisguise();
+    w.clearDisguise();
+    expect(announced()).toEqual([
+      { target: w.stuffId, shadow: 'disguise', cause: 'mutate' },
+      { target: w.stuffId, shadow: 'disguise', cause: 'mutate' },
+    ]);
+    fired.mockRestore();
   });
 
   it('getPresentation defers to the disguise (not via a shadow)', () => {

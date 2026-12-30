@@ -79,7 +79,7 @@ const APPS: Record<string, Record<string, unknown>> = {
 /** The account each person plays from, once a test gives them one. */
 const accounts = new Map<object, { _id: string; createdAt: Date }>();
 
-class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(ForkableMixin(Good))))) {
+class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInteractiveMixin(ForkableMixin(Good)))))) {
   identity = '';
   override tunedByNature(): boolean {
     return true;
@@ -117,7 +117,11 @@ async function person(id: string, apps: string[] = [MESSAGES]): Promise<Person> 
 /** A connection `p` plays by; `token` for one an access token opened. */
 function connection(p: Person, token = false): Window {
   const heard: string[] = [];
+  let arrival = 'ahead';
   const it = {
+    getArrival: () => arrival,
+    setArrival: (stage: string) => void (arrival = stage),
+    isAttended: () => !token,
     isDestroyed: () => false,
     getHolder: () => p,
     getGrant: () => (token ? {} : null),
@@ -126,6 +130,7 @@ function connection(p: Person, token = false): Window {
       heard.push(Mml.stripTags(f.body));
     },
   };
+  p.addInteractive(it as unknown as Interactive);
   return { it: it as unknown as Interactive, heard };
 }
 
@@ -138,7 +143,7 @@ const arrive = (p: Person, w: Window, since: number | null = null): Promise<numb
 function online(p: Person): Person {
   const body = makeStuff(() => new Online()) as unknown as Person & Online;
   body.identity = p.identity;
-  body.addInteractive({ isAttended: () => true } as unknown as Interactive);
+  body.addInteractive({ isAttended: () => true, getArrival: () => 'told' } as unknown as Interactive);
   return body;
 }
 
@@ -313,7 +318,8 @@ describe('⭐ headlines and alerts (D4)', () => {
     up = [release('s2', 'Second', { kind: 'security' }), ...up];
     const third = connection(ava);
     await arrive(ava, third, since);
-    expect(third.heard[0]).toContain('! Security: Second (`inbox read 1`)');
+    // The first window still shows First as 1.
+    expect(third.heard[0]).toContain('! Security: Second (`inbox read 2`)');
     expect(third.heard[0]).not.toContain('First');
   });
 

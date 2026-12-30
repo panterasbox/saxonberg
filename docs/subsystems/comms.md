@@ -269,7 +269,7 @@ sender reads **exactly as somebody signed out**. To a sender who keeps them,
 that is a message sent and kept for nobody; to anybody else it is a person
 not found. The envelopes and lines are equal either way (`dm`, `reply`); a
 group-DM invitation and a remote emote leave them out.
-**Ignore** is the recipient's: the frame is dropped in `Avatar.filterMessage`
+**Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
 and never held, recorded or backfilled. See [contacts.md](./contacts.md).
 
 ## Relation to messaging and chat
@@ -287,8 +287,9 @@ delivery chokepoint:
   and the topic/modality/meta stamps; the composer does the rest.
 - **Reception gating** — the `'hearing'` vs `'verbal-esp'` modality
   stamp routes through `SensorMixin.filterMessage`. For a person the
-  aether frames meet the line first (`Avatar.filterMessage` →
-  `CommsMixin.missesFrame`): what nothing can show them now is dropped, and a
+  aether frames meet the line first (`CommsMixin.filterMessage` →
+  `missesFrame`; the person's ignore list, one layer out, is asked before
+  it): what nothing can show them now is dropped, and a
   message is already on their phone's list. Acoustic frames
   additionally feed the senses substrate's reach walk via `acousticDb`.
 

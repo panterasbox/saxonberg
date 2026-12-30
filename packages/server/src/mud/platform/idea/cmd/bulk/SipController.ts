@@ -67,7 +67,7 @@ export default class SipController extends CommandController<SipModel> {
 
     const material = fromSlot.getMaterial();
     // ⭐ The INGEST payload, not the stored one: whatever the matter
-    // has spoiled into rides along with it (see `Freshness.withDose`).
+    // has spoiled into rides along with it (see `MaterialApi.withSpoilageDose`).
     const payload = new Freshness(fromSlot).ingestPayload();
     // The whole host BEFORE the sip — what a blend's makeup is read against.
     const hostKg = fromSlot.getMassKg();

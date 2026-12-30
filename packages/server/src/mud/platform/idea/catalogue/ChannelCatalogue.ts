@@ -181,11 +181,12 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   private history: Map<string, MessageFrame[]> = new Map();
   /**
    * ⭐ Who wrote each line still in a ring (forums D17): `commandId` →
-   * identity path, trimmed with the ring. An anonymous line's payload names
-   * nobody, and its author must still be able to edit it — so the author is
-   * kept HERE, where no client ever reads it.
+   * identity path, and whether they signed it anonymously; trimmed with the
+   * ring. The ring's own frame says neither of a line signed by a handle
+   * (sweep-2 D231), and its author must still be able to edit it — so both
+   * are kept HERE, where no client ever reads them.
    */
-  private lineAuthors: Map<string, string> = new Map();
+  private lineAuthors: Map<string, LineAuthor> = new Map();
   /**
    * The rings each line still in one sits in: `commandId` → channel ids,
    * kept beside {@link lineAuthors} as a line is appended and trimmed — so
@@ -219,7 +220,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * same however many channels there are; each record takes account of the
    * entries it has not seen when it is next read.
    */
-  private arrivals: { seq: number; playerId: string }[] = [];
+  private arrivals: string[] = [];
   /** The last sign-in's number. */
   private arrived = 0;
   /** The channels each person in the world is listed on — what signing out strikes. */
@@ -269,7 +270,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const body = PlayerApi.findAvatarByPlayerId(playerId);
     if (body === undefined) return;
     this.present.set(playerId, body);
-    this.arrivals.push({ seq: ++this.arrived, playerId });
+    this.arrived += 1;
+    this.arrivals.push(playerId);
     if (this.arrivals.length > ARRIVALS_KEPT) this.arrivals.shift();
   }
 
@@ -287,7 +289,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       return undefined;
     }
     const upTo = this.arrived;
-    const since = new Set(this.arrivals.filter((a) => a.seq > entry.seen).map((a) => a.playerId));
+    const since = new Set(this.arrivals.slice(entry.seen - this.arrived));
     await this.listNew(path, entry, since);
     entry.seen = Math.max(entry.seen, upTo);
     return entry;
@@ -578,7 +580,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     if (commandId) {
       ReactionApi.noteReactableAct({ commandId, subject: speaker, scope: `channel:${ad.handle}` });
       const author = speaker.getIdentityPath();
-      if (author) this.lineAuthors.set(commandId, author);
+      if (author) this.lineAuthors.set(commandId, { who: author, anonymous: false });
     }
     const span = Mml.msg(body);
     for (const m of ad.members) {
@@ -728,7 +730,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // ignore check reads a channel line's speaker off its payload only.
     // ⭐ Who wrote the line, kept where no client reads it (D17).
     const author = speaker.getIdentityPath();
-    if (commandId && author) this.lineAuthors.set(commandId, author);
+    if (commandId && author) this.lineAuthors.set(commandId, { who: author, anonymous });
     if (commandId) {
       ReactionApi.noteReactableAct({
         commandId,
@@ -764,12 +766,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const basePayload = {
       channelId,
       channelName,
-      // ⚠ The speaker REF is omitted entirely for an anonymous post, not
-      // blanked: a `StuffRef` carries a `stuffId`, and a client that has
+      // ⚠ No speaker REF here, and none added for an anonymous post — omitted,
+      // not blanked: a `StuffRef` carries a `stuffId`, and a client that has
       // one can ask the world about it. The rendered line is not the only
       // place a name can leak. `chatTemplate` already tolerates an absent
       // speaker (`App.tsx:67`).
-      ...(anonymous ? {} : { speaker: MessageApi.refOf(speaker) }),
       text: body,
     };
 
@@ -786,7 +787,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const shown = await this.sendLine(channel, readers, peerBody, {
       tags: ['audience:witness', channelTag, ...privacyTags],
       meta: baseMeta,
-      payload: basePayload,
+      // ⭐ Named to each reader as their line signs it (sweep-2 D211).
+      payload: (reader) => (anonymous ? basePayload : { ...basePayload, speaker: MessageApi.refOf(speaker, reader, form) }),
     });
 
     // ⭐ The ring is READ BY OTHERS (Chat mode opens a channel on it — forums
@@ -797,14 +799,20 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // reader, and a ring has no reader). It held the speaker's own "You:"
     // copy, so `chat history` called every line "You".
     const ringForm: PresentationForm = form === 'bare' ? 'bare' : 'handle';
-    const ringBody = Mml.compose`[${channelName}] ${Mml.actor(speaker, { form: ringForm }).capitalized()}: ${safeBody}`;
+    const ringName = Mml.actor(speaker, { form: ringForm }).capitalized();
+    const ringBody = Mml.compose`[${channelName}] ${ringName}: ${safeBody}`;
     this.appendToHistory(channelId, {
       id: SecurityApi.uuid(),
       topic: 'speech.channel',
       tags: ['audience:witness', channelTag, ...privacyTags],
       body: ringBody.toString(),
       meta: { ...baseMeta },
-      payload: basePayload,
+      // ⭐ A handle's line has no speaker beside it (sweep-2 D231): `Mml` puts no
+      // id in a handle's tag, and the id here said whose handle it was.
+      payload:
+        ringForm === 'handle'
+          ? basePayload
+          : { ...basePayload, speaker: { stuffId: speaker.stuffId, displayName: Mml.flatten(ringName.toString()) } },
     });
 
     await this.forwardLine(channel, Mml.flatten(stamped.body, 'folded'), shown, { from: anonymous ? null : speakerIdentity, line: commandId });
@@ -824,7 +832,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     channel: Subject,
     readers: readonly Stuff[],
     body: Mml,
-    frame: { tags: readonly string[]; meta: MessageFrame['meta']; payload: Record<string, unknown> },
+    frame: { tags: readonly string[]; meta: MessageFrame['meta']; payload: (reader: Stuff) => Record<string, unknown> },
   ): Promise<Set<string>> {
     const shown = new Set<string>();
     for (const a of readers) {
@@ -837,7 +845,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         tags: [...frame.tags, ...own],
         body: body.toString(a),
         meta: { ...frame.meta } as MessageFrame['meta'],
-        payload: frame.payload,
+        payload: frame.payload(a),
       });
       const who = a.getIdentityPath();
       if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
@@ -905,7 +913,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       ];
       const meta: MessageFrame['meta'] = { timestamp: Date.now(), modality: 'verbal-esp', channelId: at };
       const payload = { channelId: at, channelName: title, text };
-      const shown = await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload });
+      const shown = await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload: () => payload });
       this.appendToHistory(at, { id: SecurityApi.uuid(), topic: 'speech.channel', tags, body: body.toString(), meta, payload });
       await this.forwardLine(channel, text, shown, { from: null });
     } catch (err) {
@@ -1079,7 +1087,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     }
     if (channel !== null && stamped !== null) {
       const before = mentionsIn(oldSpan);
-      const anonymous = !hasSpeaker(found.frame);
+      const anonymous = this.lineAuthors.get(found.commandId)?.anonymous === true;
       const form: PresentationForm = anonymous ? 'handle' : channel.permitsAnonymity() ? 'acquainted' : 'bare';
       await this.noticeNamed(
         editor,
@@ -1139,13 +1147,14 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const oldSpan = msgSpanOf(found.frame.body) ?? '';
     const pins = channel.chatPins().filter((p) => p.commandId !== found.commandId);
     if (on) {
-      const by = hasSpeaker(found.frame) ? this.lineAuthors.get(found.commandId) : undefined;
+      const author = this.lineAuthors.get(found.commandId);
+      const by = author !== undefined && !author.anonymous ? author.who : undefined;
       const pinner = actor.getIdentityPath() ?? '';
       pins.push({
         commandId: found.commandId,
         text: innerOf(oldSpan).replace(/ \(edited\)$/, ''),
         ...(by !== undefined ? { by } : {}),
-        handle: awaySignature(found.frame, this.lineAuthors.get(found.commandId), channel),
+        handle: awaySignature(author, channel),
         at: Date.now(),
         pinnedBy: pinner,
         pinnedByName: nameOf(actor),
@@ -1231,7 +1240,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   /** Did `who` write the line `commandId` (D17's side map, by identity)? */
   private wrote(who: Stuff, commandId: string): boolean {
     const author = this.lineAuthors.get(commandId);
-    return author !== undefined && author === who.getIdentityPath();
+    return author !== undefined && author.who === who.getIdentityPath();
   }
 
   /** The admission question a line is asked (moderation-go-live D2), for an edit's new text. */
@@ -1414,7 +1423,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   /** Does `who` ignore or block `other`? */
   private shuns(who: Stuff, other: Stuff): boolean {
-    return MixinApi.isContacts(who) && (who.ignores(other) || who.blocks(other));
+    if (!MixinApi.isContacts(who)) return false;
+    // Whom they have shut out is theirs to answer, whichever side of a circle each stands.
+    return SecurityApi.projectAcross(who, undefined, () => who.ignores(other) || who.blocks(other));
   }
 
   // --- Lifecycle: light / promote / anonymity -----------------------
@@ -1552,6 +1563,12 @@ function signatureFor(speaker: Stuff, form: PresentationForm, who: string): stri
   return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());
 }
 
+/** Who wrote a line: their identity path, and whether they asked to sign it anonymously. */
+interface LineAuthor {
+  readonly who: string;
+  readonly anonymous: boolean;
+}
+
 /** A refusal handed on as a line answer. */
 function refusedBy(r: Refusal): { ok: false; reason: string; facts: Record<string, unknown> } {
   return { ok: false, reason: r.reason, facts: (r.facts ?? {}) as Record<string, unknown> };
@@ -1580,11 +1597,6 @@ function spanOf(inner: string, pinned: boolean): string {
 /** The people a span mentions (`<mention who>`), by identity path. */
 function mentionsIn(span: string): Set<string> {
   return new Set([...span.matchAll(/<mention\s[^>]*\bwho="([^"]*)"/g)].map((m) => m[1]!));
-}
-
-/** Did the line name its speaker (an anonymous line's payload has no speaker ref)? */
-function hasSpeaker(frame: MessageFrame): boolean {
-  return (frame.payload as { speaker?: unknown } | undefined)?.speaker !== undefined;
 }
 
 /** The line's text as its writer typed it, from the ring frame's payload. */
@@ -1649,10 +1661,10 @@ function amendInRings(
  * for: the name on a channel that names everyone, else the handle — never
  * a name the line would not have shown (D19).
  */
-function awaySignature(frame: MessageFrame, author: string | undefined, channel: Subject): string {
-  const speaker = author !== undefined ? (StuffApi.findByIdentityPath(author)[0] ?? null) : null;
+function awaySignature(author: LineAuthor | undefined, channel: Subject): string {
+  const speaker = author !== undefined ? (StuffApi.findByIdentityPath(author.who)[0] ?? null) : null;
   if (speaker === null) return 'Someone';
-  if (hasSpeaker(frame) && !channel.permitsAnonymity() && MixinApi.isNamed(speaker) && speaker.getName()) {
+  if (author?.anonymous === false && !channel.permitsAnonymity() && MixinApi.isNamed(speaker) && speaker.getName()) {
     return speaker.getName();
   }
   return Mml.flatten(Mml.actor(speaker, { form: 'handle' }).capitalized().toString());

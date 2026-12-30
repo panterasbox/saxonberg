@@ -20,7 +20,12 @@ import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
-class Cell extends BatteryMixin(ReservedMixin(SwitchableMixin(Good))) {}
+class Cell extends BatteryMixin(ReservedMixin(SwitchableMixin(Good))) {
+  /** A host that switches off says so (the phone's own answer). */
+  protected override isRunning(): boolean {
+    return this.isOn();
+  }
+}
 
 class Pad extends PoweredMixin(ContainerMixin(Good)) {
   watts = 10;

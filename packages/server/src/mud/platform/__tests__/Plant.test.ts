@@ -667,4 +667,39 @@ describe('Plant — the root zone', () => {
     expect(fell).toBeLessThan(0.15);
     expect(g.soilMoistureFraction()).toBeCloseTo(0.1, 6);
   });
+
+  it('⭐ a labeled SEEDLING watered once a day outlives the dry field it stands in, however often it is looked at (#376)', () => {
+    const wheat: GrowthProfileData = {
+      moistureHappyAt: 0.35,
+      moistureWiltAt: 0.08,
+      litresPerGameDay: 0.16,
+      luxHappyAt: 200,
+      luxDarkAt: 20,
+      rootDemand: { seedling: 0.2, young: 1, established: 2, mature: 3 },
+      daysToStage: { young: 18, established: 55, mature: 110 },
+    };
+    for (const looksPerDay of [1, 4]) {
+      setNow(0);
+      const g = field(0.1);
+      const seedling = (labeled: boolean): Plant => {
+        const p = makePlant(wheat);
+        ContainmentApi.move(p, g);
+        p.getVigor(); // first touch seeds the clocks
+        if (labeled) p.installRootZone();
+        return p;
+      };
+      const trial = seedling(true);
+      const neighbor = seedling(false);
+      for (let day = 0; day < 7; day++) {
+        trial.waterPlant(0.1);
+        for (let look = 1; look <= looksPerDay; look++) {
+          setNow((day + look / looksPerDay) * DAY);
+          trial.getVigor();
+          neighbor.getVigor();
+        }
+      }
+      expect(neighbor.getConditionBand(), 'a week at the wilting point kills').toBe('dead');
+      expect(trial.getVigor(), `looked at ${looksPerDay} a day`).toBeGreaterThan(0.6);
+    }
+  });
 });

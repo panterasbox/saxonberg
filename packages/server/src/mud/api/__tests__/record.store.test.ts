@@ -469,8 +469,8 @@ describe('⭐ the session\'s log (the inbox build)', () => {
     tags: ['level:warn', 'category:shell', 'log:line', ...more],
   });
   const asAvatar = <T>(fn: () => T): T => asModule('/lib/character/Avatar', fn);
-  const signIn = (a: Avatar): void => asAvatar(() => RecordApi.sessionStarts(a));
-  const signOut = (a: Avatar): void => asAvatar(() => RecordApi.sessionEnds(a));
+  const signIn = (a: Avatar): void => asAvatar(() => RecordApi.sessionStarts(a.getPlayerId() ?? ''));
+  const signOut = (a: Avatar): void => asAvatar(() => RecordApi.sessionEnds(a.getPlayerId() ?? ''));
   const as = <T>(a: Avatar, fn: () => Promise<T>): Promise<T> => TestHarnessApi.actAs(a, fn);
   const log = async (a: Avatar): Promise<string[]> => {
     const read = await as(a, () => RecordApi.sessionLog());
@@ -544,7 +544,7 @@ describe('⭐ the session\'s log (the inbox build)', () => {
     signIn(guest);
     expect(await as(guest, () => RecordApi.sessionLog())).toEqual({ ok: false, reason: 'log-guest', facts: {} });
     const a = makeAvatar('p1');
-    expect(() => asModule('/test/x#X', () => RecordApi.sessionEnds(a))).toThrow(/denied/i);
+    expect(() => asModule('/test/x#X', () => RecordApi.sessionEnds(a.getPlayerId() ?? ''))).toThrow(/denied/i);
   });
 
   it('`log save` keeps the lines as words under ~/logs, never over an earlier one', async () => {

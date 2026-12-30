@@ -26,6 +26,7 @@ import { StuffApi } from "../../../../../../../api/stuff";
 import { DocumentApi } from "../../../../../../../api/document";
 import { NotifyPolicyMixin } from "../../../../../../../lib/social/NotifyPolicy";
 import { ContactsMixin } from "../../../../../../../lib/social/Contacts";
+import { SensorMixin } from "../../../../../../../lib/message/Sensor";
 import { HasInteractiveMixin } from "../../../../../../../lib/connection/HasInteractive";
 import { ClientStateMixin } from "../../../../../../../lib/connection/ClientState";
 import { makeStuff } from "../../../../../../../lib/security/__tests__/test-setup";
@@ -33,7 +34,7 @@ import type { CommandContext, CommandModel } from "../../../../../../../api/comm
 import type { SocialRulesState } from "@saxonberg/types";
 import { TestHarnessApi } from "../../../../../../../api/test-harness";
 
-class NotifyHost extends ContactsMixin(NotifyPolicyMixin(Idea)) {
+class NotifyHost extends ContactsMixin(NotifyPolicyMixin(SensorMixin(Idea))) {
   getPlayerId(): string {
     return "me";
   }
@@ -46,7 +47,7 @@ class NotifyHost extends ContactsMixin(NotifyPolicyMixin(Idea)) {
  * is needed (the `StyleController` precedent).
  */
 class ConnectedNotifyHost extends ClientStateMixin(
-  HasInteractiveMixin(ContactsMixin(NotifyPolicyMixin(Idea))),
+  HasInteractiveMixin(ContactsMixin(NotifyPolicyMixin(SensorMixin(Idea)))),
 ) {
   getPlayerId(): string {
     return "me";

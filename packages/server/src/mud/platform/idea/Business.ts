@@ -35,6 +35,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { VetoResult } from '../../lib/errors';
+import { TrackedApi } from '../../api/tracked';
 import {
   OrganizationMixin,
   type Organization,
@@ -90,12 +91,6 @@ export interface BusinessTrade {
   /** The account key for this Business — its own durable path. */
   setOperatingLocations(paths: readonly string[]): void;
   /**
-   * How many times this house has re-pointed what it operates — the
-   * employment index's change signal (the scan sweep: the index is kept
-   * on write, and a miss is an answer, never a rescan).
-   */
-  getOperatingRevision(): number;
-  /**
    * ⭐ Is the house CLOSED (economic bootstrap D16)? Every principal who
    * could run it — the entity authority if a member, every member holder
    * — absent past the short clock, and no NPC on a position. Set by the
@@ -130,6 +125,11 @@ export interface BusinessTrade {
    * row names none, and then it opens on nothing.
    */
   getOpeningAdvance(): number;
+  /**
+   * ⭐ Whether to ask for the opening advance now: true once, for a house its
+   * row lends one, at its first roster pass since it stood up.
+   */
+  takeOpeningAsk(): boolean;
   /**
    * ⭐ The supply orders this house opens with (front-page D31), as its own
    * row states them — posted once, as the house, right after the Treasury
@@ -393,6 +393,15 @@ export function BusinessMixin<
       this.openingAdvance = n;
     }
 
+    /** The opening advance has been asked for since this house stood up — never saved. */
+    private openingAsked = false;
+
+    public takeOpeningAsk(): boolean {
+      if (this.openingAsked || this.openingAdvance <= 0) return false;
+      this.openingAsked = true;
+      return true;
+    }
+
     /**
      * ⭐ The orders this house opens with (front-page D31; owner, 2026-12-23
      * G1: *"its all just staged content"*): beside `openingAdvance`, and
@@ -568,13 +577,7 @@ export function BusinessMixin<
     /** Point the house at what it operates — a minted stall's counter at rent, nothing at give-up. */
     public setOperatingLocations(paths: readonly string[]): void {
       this.operatingLocations = [...paths];
-      this.operatingRevision += 1;
-    }
-
-    private operatingRevision = 0;
-
-    public getOperatingRevision(): number {
-      return this.operatingRevision;
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     public getAccountPath(): string {

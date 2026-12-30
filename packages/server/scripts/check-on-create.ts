@@ -79,7 +79,7 @@ export const ON_CREATE_CEILING = 71; // the !861 merge (2026-12-13): −1, this 
  * limb 3. This is the number the hydration build drives down, and the one
  * worth reading: a fall here is state that moved onto a declared source.
  */
-export const ON_CREATE_LOADING_CEILING = 25; // load-on-use W10: −7, the same seven.
+export const ON_CREATE_LOADING_CEILING = 24; // load-on-use W10: −7, the same seven.
 
 /**
  * ⚠ A fact about the past: the census the day the gate landed. Never edit

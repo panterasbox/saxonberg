@@ -7,6 +7,7 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Refusal } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
@@ -81,6 +82,7 @@ import type {
   FloorDocket,
   FloorMine,
   FloorBody,
+  FloorCaughtUp,
   FloorPoke,
   HouseCertificationView,
   HouseFigures,
@@ -144,17 +146,18 @@ const NEWS_KIND = '/platform/news/bills';
 /** The system a body's wake runs as (front-page D3; one wake per body, replaced on every arm). */
 const WAKE_SYSTEM = 'floor';
 
+/** How soon an enactment whose law could not be written is tried again, seconds. */
+const ENACTMENT_RETRY_S = 300;
+
 /**
  * ⭐ One body's floor (D2, D11, D74, D101, D102; bodies D134, D135): its
- * write turn, its last reading, the reconcile queued and not yet started,
+ * last reading, the reconcile queued and not yet started,
  * its writes counted, its settled walk, each house's roll and each open
  * vote's positions as the last walk read them, and each house's roll as
  * the vote substrate reads it (bound from the path's title when the body
  * is read).
  */
 interface FloorState {
-  /** The one write turn (D11's chain, per body — its writes are few). */
-  turn: Promise<unknown>;
   /**
    * ⭐ D74: the real second (front-page D1) of this process's last reconcile — no crossing
    * is stamped before it (`HouseCount.walk`). Kept in the process only:
@@ -193,7 +196,7 @@ interface FloorState {
   /**
    * ⭐ The body's one wake (front-page D3) — a Node timer at the next real
    * deadline, replaced on every arm. A hint only: the read is the truth, and
-   * a restart loses it (the first read re-arms).
+   * a restart loses it (the boot arms it again, {@link FloorLogic.catchUp}).
    */
   wake: ScheduleHandle | null;
 }
@@ -208,6 +211,23 @@ interface BillCounting {
   methods: Record<string, StampedMethod> | null;
   recused: ReadonlyMap<string, readonly string[]>;
   delegations: Delegations;
+}
+
+/** What a house's elections say together ({@link FloorLogic.SEATS}). */
+interface SeatRecord {
+  /** The subject of the latest seating — null while the seat is vacant, or has fallen vacant since. */
+  holder: string | null;
+  /** The real second of that seating. */
+  seatedAtS: number | null;
+  /** The highest-numbered election that seated somebody. */
+  decided: number | null;
+  /** The highest-numbered election filed. */
+  latest: number;
+}
+
+/** The floor's one read as the world ({@link FloorLogic} § the books). */
+function asFloorWorld<T>(read: () => Promise<T>): Promise<T> {
+  return AccessApi.asWorld('floor', read);
 }
 
 /** One house's count with what delegation did to it. */
@@ -252,16 +272,53 @@ interface Member {
  * has made due — crossings, certifications, enactment by silence, the
  * override, lapses — each stamped with its true time ({@link BillLedger}),
  * then arms one wake at the next deadline, which reconciles again. Nothing
- * is persisted but the events; after a restart the first read re-arms.
+ * is persisted but the events; a restart reconciles every body before the
+ * doors open ({@link FloorLogic.catchUp}), which arms them again.
  *
  * @internal
  */
 export class FloorLogic extends ApiLogic {
   /**
-   * ⭐ Each body's floor, by its path (bodies plan D134) — its write turn,
-   * its readings, its settled walk, its rolls and positions — made on first
+   * ⭐⭐ **Who holds each body's own seat** (sweep-2 K16): a house's elections
+   * folder → what its elections say, taken together ({@link SeatRecord}). A
+   * house that never filed one is not in it, and its seat is vacant. An
+   * authority check asks this, so it is kept current by the ELECTIONS themselves and
+   * not by the acts that file them: any election filed, filed again, struck or
+   * taken by the nightly wipe makes it cold, and a cold read reads the
+   * elections again before it answers.
+   */
+  static readonly SEATS: TrackedDeclaration<unknown, SeatRecord> = {
+    name: 'floor.seatHolder',
+    storage: 'values',
+    feed: { kind: 'rows', under: [], kinds: [ELECTION_KIND] },
+    lifetime: 'relation',
+    async rebuild() {
+      const elections = (await asFloorWorld(() => DocumentApi.listOfKind(ELECTION_KIND)))
+        .map((d) => ({ folder: d.getPath().replace(/\/[^/]+$/, ''), record: d.getData() as unknown as ElectionRecord }))
+        .sort((a, b) => a.record.n - b.record.n);
+      const seats = new Map<string, SeatRecord>();
+      for (const { folder, record } of elections) {
+        const seat: SeatRecord = { ...(seats.get(folder) ?? { holder: null, seatedAtS: null, decided: null }), latest: record.n };
+        for (const e of record.events) {
+          // ⭐ A seat its holder left is vacant by the record, so any replay says so too.
+          if (e.kind === 'vacated' && seat.holder === e.subject) seat.holder = null;
+          if (e.kind !== 'seated') continue;
+          seat.decided = record.n;
+          if (seat.seatedAtS === null || e.atS >= seat.seatedAtS) Object.assign(seat, { holder: e.subject, seatedAtS: e.atS });
+        }
+        seats.set(folder, seat);
+      }
+      return [...seats].map(([key, value]) => ({ key, value }));
+    },
+    readers: SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+  };
+
+  /**
+   * ⭐ Each body's floor, by its path (bodies plan D134) — its readings,
+   * its settled walk, its rolls and positions — made on first
    * use. One logic for every body; a body's state is its own, so one body's
-   * write never unsettles another's walk.
+   * write never unsettles another's walk. (Its write turn is the document
+   * store's, by the path written: `DocumentApi.keptTurns`.)
    */
   private floors = new Map<string, FloorState>();
 
@@ -420,7 +477,7 @@ export class FloorLogic extends ApiLogic {
     if ((await this.readRefusal(body)) !== null) {
       return { counts: await Promise.all(body.getHouses().map((h) => this.chamberCountOf(body, h))) };
     }
-    const bills = await this.allBills(body);
+    const bills = await this.openBills(body);
     return Promise.all(body.getHouses().map((h) => this.chamberOf(body, h, bills)));
   }
 
@@ -433,7 +490,7 @@ export class FloorLogic extends ApiLogic {
     const house = body.houseNamed(word);
     if (house === null) return new Refusal('floor-no-such-house', this.noSuchHouse(body, word));
     await this.reconcile(body);
-    return this.chamberOf(body, house, await this.allBills(body));
+    return this.chamberOf(body, house, await this.openBills(body));
   }
 
   /**
@@ -460,7 +517,7 @@ export class FloorLogic extends ApiLogic {
     if ((await this.admission(body, member, null)) !== null) return out;
     const now = this.nowS();
     const windows = this.windows(body);
-    for (const bill of await this.allBills(body)) {
+    for (const bill of await this.openBills(body)) {
       const state = this.ledgerOf(body, bill).stateAt(now, windows);
       if (state.onFloor === null) continue;
       const held = (await this.positionsFor(body, state.onFloor.second.vote)).find((p) => p.subject === member.subject);
@@ -544,6 +601,111 @@ export class FloorLogic extends ApiLogic {
   public async seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
     const body = await (await StuffApi.singleton<BodyCatalogue>(BODY_CATALOGUE)).ensure(bodyPath);
     return this.holderOfSeat(body, body.houseOf(houseKey));
+  }
+
+  /**
+   * ⭐⭐ See {@link FloorApi.catchUp}: every body with a bill or an election
+   * under way reconciled once, in turn, before anybody can act — which files
+   * what fell due while the server was down and arms the body's wake
+   * ({@link arm}). A body with nothing under way has nothing to end. One that fails is said in
+   * the log and to whoever keeps it, and the rest go on.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async catchUp(): Promise<FloorCaughtUp[]> {
+    const out: FloorCaughtUp[] = [];
+    const open = await this.asWorld(async () => [
+      ...(await DocumentApi.findByKey(BILL_KIND, 'open', { eq: true })),
+      ...(await DocumentApi.findByKey(ELECTION_KIND, 'open', { eq: true })),
+    ]);
+    for (const path of this.bodiesOf(open)) {
+      const startedAt = performance.now();
+      let failed: string | null = null;
+      try {
+        await this.reconcile(await this.body(path));
+      } catch (err) {
+        failed = err instanceof Error ? err.message : String(err);
+        console.error(`FloorLogic: ${path} could not be caught up at boot — the first read of it will try again`, err);
+        void DiagnosticApi.record({
+          path,
+          channel: 'content-error',
+          severity: 'error',
+          message: `the body could not count what ended while the server was down: ${failed}`,
+        }).catch(() => undefined);
+      }
+      out.push({ body: path, tookMs: performance.now() - startedAt, failed });
+    }
+    return out;
+  }
+
+  /**
+   * ⭐⭐ See {@link FloorApi.vacateSeatsOf}: the elections naming one of them
+   * are found by their card (who stands, who holds). The body is reconciled first, so
+   * a vote that ended unread seats its winner before the seat is asked about;
+   * then, in the body's turn, each seat one of them holds is `vacated` on the
+   * record of the election that filled it, and each still standing in an
+   * election under way withdraws. A body that fails is logged, and stops
+   * neither the others nor the closing.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async vacateSeatsOf(subjects: readonly string[]): Promise<number> {
+    const leaving = new Set(subjects);
+    let vacated = 0;
+    const named: Array<{ getPath(): string }> = [];
+    for (const subject of leaving) named.push(...(await this.asWorld(() => DocumentApi.findByKey(ELECTION_KIND, 'people', { eq: subject }))));
+    for (const path of this.bodiesOf(named)) {
+      try {
+        const body = await this.body(path);
+        await this.reconcile(body);
+        await this.inTurn(body, async () => {
+          for (const house of body.getHouses()) vacated += await this.leaveHouse(body, house, leaving);
+          this.arm(body, await this.nextDeadline(body));
+        });
+      } catch (err) {
+        console.error(`FloorLogic: ${path} could not vacate the seats of a closed account`, err);
+        void DiagnosticApi.record({
+          path,
+          channel: 'content-error',
+          severity: 'error',
+          message: `the body could not empty the seat of a closed account: ${err instanceof Error ? err.message : String(err)}`,
+        }).catch(() => undefined);
+      }
+    }
+    return vacated;
+  }
+
+  /** {@link vacateSeatsOf} in one house: the seat, then who stands for it. How many seats went vacant. */
+  private async leaveHouse(body: Body, house: House, leaving: ReadonlySet<string>): Promise<number> {
+    const atS = this.nowS();
+    const holder = await this.holderOfSeat(body, house);
+    if (holder !== null) {
+      const decided = leaving.has(holder) ? await this.decidedElection(body, house) : null;
+      if (decided === null) return 0;
+      await this.appendElection(body, decided, [{ kind: 'vacated', subject: holder, atS, why: 'account-closed' }]);
+      await this.endHolds(body, house, holder, atS);
+      return 1;
+    }
+    const open = await this.openElection(body, house);
+    const standing = open !== null ? new ElectionLedger(open).candidates().filter((c) => leaving.has(c.subject)) : [];
+    if (open !== null && standing.length > 0) {
+      await this.appendElection(body, open, standing.map((c) => ({ kind: 'withdrew', subject: c.subject, atS })));
+    }
+    return 0;
+  }
+
+  /**
+   * ⭐ With nobody in the seat a house's counts certify themselves — what
+   * `chamber` says of a vacant one — so a count its holder held is released as
+   * they go: nobody else could release it until the house had elected again.
+   */
+  private async endHolds(body: Body, house: House, by: string, atS: number): Promise<void> {
+    const windows = this.windows(body);
+    for (const bill of await this.openBills(body)) {
+      const ledger = this.ledgerOf(body, bill);
+      const onFloor = ledger.stateAt(atS, windows).onFloor;
+      if (onFloor === null || ledger.houseAt(house.key, windows.certifyWindowS).kind !== 'held') continue;
+      await this.append(body, bill, [{ kind: 'released', version: onFloor.version.version, house: house.key, atS, by }]);
+      await this.reconcileBill(body, await this.billOrThrow(body, bill.n), atS, windows);
+    }
   }
 
   /* ─────────────────────────── acts ─────────────────────────── */
@@ -652,7 +814,7 @@ export class FloorLogic extends ApiLogic {
         events: [],
         wipedWithAccounts: true,
       };
-      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), draft as unknown as Record<string, unknown>, { n: 'next' });
+      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(draft), { n: 'next' });
       this.written(body);
       const n = filed.n ?? 0;
       const record: BillRecord = { ...draft, n };
@@ -1541,8 +1703,13 @@ export class FloorLogic extends ApiLogic {
       if (subject === undefined) throw new Error(`FloorLogic: vote ${vote} has no answer ${answer}`);
       return subject;
     };
-    const winner = result.winner !== null ? subjectOf(result.winner) : null;
-    const tied = result.tied.map(subjectOf);
+    // ⭐ Who left while the vote was open is out of a tie too (sweep-2 D214): their
+    // account closed, and a runoff with them in it could only elect nobody. One
+    // left standing has won it.
+    const tiedAll = result.tied.map(subjectOf);
+    const stayed = tiedAll.filter((s) => !new ElectionLedger(record).hasLeft(s));
+    const winner = result.winner !== null ? subjectOf(result.winner) : stayed.length === 1 ? stayed[0]! : null;
+    const tied = winner === null ? stayed : [];
     const counted: ElectionEvent = { kind: 'counted', vote, atS, winner, tied };
     if (winner !== null) {
       const playerId = winner.split('/').filter(Boolean).pop() ?? '';
@@ -1551,13 +1718,17 @@ export class FloorLogic extends ApiLogic {
       // they their account's Compact character? — and announces the seating
       // on the world-wide office bus, its one emitter (D156, P17). A winner
       // it refuses cannot be seated: nominations open again.
+      // ⭐ Nor can one who has left the election: their account closed while the
+      // vote was open ({@link vacateSeatsOf}), and the seat would be nobody's.
       const seatName = await this.seatNameOf(house);
-      const seated = await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, seatName);
-      const next: ElectionEvent = seated.ok
+      const seated =
+        !new ElectionLedger(record).hasLeft(winner) &&
+        (await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, seatName)).ok;
+      const next: ElectionEvent = seated
         ? { kind: 'seated', subject: winner, atS, vote }
         : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
       await this.appendElection(body, record, [counted, next]);
-      if (seated.ok) {
+      if (seated) {
         // The sentence every office change is announced by, on the body's own feed.
         await this.postResult(body, 'office-ticker-elected', {
           body: house.name,
@@ -1571,6 +1742,10 @@ export class FloorLogic extends ApiLogic {
     if (tied.length > 0) {
       await this.appendElection(body, record, [counted]);
       await this.openVote(body, house, await this.electionNumbered(body, house, record.n), 'runoff-opened', tied, atS);
+      return;
+    }
+    if (tiedAll.length > 0) {
+      await this.appendElection(body, record, [counted, { kind: 'reopened', atS, why: 'winner-ineligible', subject: tiedAll[0]! }]);
       return;
     }
     await this.appendElection(body, record, [
@@ -1683,7 +1858,7 @@ export class FloorLogic extends ApiLogic {
    * ⭐ Who holds the house's seat now, by identity path — null while it is
    * vacant (D129). Every seat is the body's own (paths D9): the subject of
    * the latest seating among the house's elections, vacant when there is
-   * none — a Speaker's office answers its holder from here.
+   * none or its holder's account has closed since — a Speaker's office answers its holder from here.
    */
   private async holderOfSeat(body: Body, house: House): Promise<string | null> {
     return this.keptSeatHolder(body, house);
@@ -1691,18 +1866,12 @@ export class FloorLogic extends ApiLogic {
 
   /**
    * ⭐⭐ A seat the body keeps: the subject of the latest `seated` event
-   * among the house's elections (D129, D151) — read as the world, with no
-   * turn taken and no walk: asked from inside access gates (a body-seat
+   * among the house's elections (D129, D151), off {@link SEATS} — read as the
+   * world, with no turn taken and no walk: asked from inside access gates (a body-seat
    * authority), it must never wait on the floor or ask who may read.
    */
   private async keptSeatHolder(body: Body, house: House): Promise<string | null> {
-    let latest: { subject: string; atS: number } | null = null;
-    for (const record of await this.electionsFiled(body, house)) {
-      for (const e of record.events) {
-        if (e.kind === 'seated' && (latest === null || e.atS >= latest.atS)) latest = { subject: e.subject, atS: e.atS };
-      }
-    }
-    return latest?.subject ?? null;
+    return (await this.seatRecord(body, house))?.holder ?? null;
   }
 
   /** Does `who` hold the house's seat — by identity (an elected seat carries no vacancy duties)? */
@@ -1711,24 +1880,21 @@ export class FloorLogic extends ApiLogic {
     return id !== null && id === (await this.keptSeatHolder(body, house));
   }
 
-  /** Every election of the house on the record, lowest number first. */
-  private async electionsFiled(body: Body, house: House): Promise<ElectionRecord[]> {
-    const folder = body.electionsPath(house.key);
-    return (await this.asWorld(() => DocumentApi.list(folder)))
-      .filter((d) => d.getKind() === ELECTION_KIND && d.getPath().startsWith(`${folder}/`))
-      .map((d) => d.getData() as unknown as ElectionRecord)
-      .sort((a, b) => a.n - b.n);
+  /** What the house's elections say together — undefined where none was ever filed. */
+  private seatRecord(body: Body, house: House): Promise<SeatRecord | undefined> {
+    return TrackedApi.settled(FloorLogic.SEATS, body.electionsPath(house.key));
   }
 
   /** The house's election under way (D30): the latest with no seating — null for none. */
   private async openElection(body: Body, house: House): Promise<ElectionRecord | null> {
-    const latest = (await this.electionsFiled(body, house)).at(-1);
-    return latest !== undefined && !latest.events.some((e) => e.kind === 'seated') ? latest : null;
+    const seat = await this.seatRecord(body, house);
+    return seat !== undefined && seat.latest !== seat.decided ? this.electionNumbered(body, house, seat.latest) : null;
   }
 
   /** The house's latest election that filled its seat — null for none. */
   private async decidedElection(body: Body, house: House): Promise<ElectionRecord | null> {
-    return (await this.electionsFiled(body, house)).filter((r) => r.events.some((e) => e.kind === 'seated')).at(-1) ?? null;
+    const decided = (await this.seatRecord(body, house))?.decided ?? null;
+    return decided !== null ? this.electionNumbered(body, house, decided) : null;
   }
 
   /** The election under way, or a new one filed for the vacancy (made on the first act that needs one: D30). */
@@ -1737,7 +1903,7 @@ export class FloorLogic extends ApiLogic {
     if (open !== null) return open;
     // ⭐ paths W2 (D3): numbered per house by the kept transport's sequencer.
     const draft: Omit<ElectionRecord, 'n'> = { house: house.key, events: [], wipedWithAccounts: true };
-    const filed = await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), draft as unknown as Record<string, unknown>, {
+    const filed = await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), this.filedElection(draft), {
       n: 'next',
       house: body.houseOf(house.key).key,
     });
@@ -1760,11 +1926,25 @@ export class FloorLogic extends ApiLogic {
   /** File an election in the body's books (`<body>/elections/<house>/<n>`, D132). */
   private async fileElection(body: Body, record: ElectionRecord): Promise<void> {
     // paths W2: filed again at its number through the kept transport (D3).
-    await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), record as unknown as Record<string, unknown>, {
+    await DocumentApi.fileKept(ELECTION_KIND, body.getPath(), this.filedElection(record), {
       n: record.n,
       house: body.houseOf(record.house).key,
     });
     this.written(body);
+  }
+
+  /** An election as filed: its record, and on its card what finds it ({@link ElectionLedger.card}). */
+  private filedElection(election: Omit<ElectionRecord, 'n'>): Record<string, unknown> {
+    return { ...election, ...new ElectionLedger({ n: 0, ...election }).card() };
+  }
+
+  /**
+   * The bodies these records are filed in, by path, each once: a bill lies at
+   * `<body>/bills/<n>`, an election at `<body>/elections/<house>/<n>`.
+   */
+  private bodiesOf(records: ReadonlyArray<{ getPath(): string }>): string[] {
+    const at = records.map((d) => /^(\/.+)\/(?:bills|elections\/[^/]+)\/\d+$/.exec(d.getPath())?.[1]);
+    return [...new Set(at.filter((path): path is string => path !== undefined))].sort();
   }
 
   /** A refusal the election's record gave, as the act's answer. */
@@ -1832,7 +2012,7 @@ export class FloorLogic extends ApiLogic {
       const soonest = (t: number | null): void => {
         if (t !== null && (next === null || t < next)) next = t;
       };
-      for (const bill of await this.allBills(body)) soonest(await this.reconcileBill(body, bill, now, windows));
+      for (const bill of await this.openBills(body)) soonest(await this.reconcileBill(body, bill, now, windows));
       for (const house of body.getHouses()) soonest(await this.reconcileElection(body, house, now));
       // D74: the floor's last reading — no crossing is stamped before it.
       floor.lastReadingS = now;
@@ -1852,12 +2032,41 @@ export class FloorLogic extends ApiLogic {
   private async reconcileBill(body: Body, bill: BillRecord, now: number, windows: FloorWindows): Promise<number | null> {
     const ledger = this.ledgerOf(body, bill);
     const state = ledger.stateAt(now, windows);
-    if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) return null;
+    // ⭐ Enacted, and still on the open list: its law was never seen to land.
+    if (state.enacted !== null) return this.finishEnactment(body, bill, now);
+    if (bill.events.some((e) => e.kind === 'lapsed')) return null;
     const counts =
       state.onFloor !== null ? await this.countsOf(body, state.onFloor.second.vote, await this.countingOf(body, ledger, state.onFloor.second)) : null;
     const due = ledger.due(now, windows, counts, this.notBefore(body, bill.events));
     if (due.events.length > 0) await this.append(body, bill, due.events);
     return due.nextS;
+  }
+
+  /**
+   * ⭐⭐ The rest of an enactment the server stopped in the middle of (sweep-2
+   * D214): the bill says enacted, and the law, the vote's close, the crawl and
+   * the author's notice may not have followed. Each is done again as if for the
+   * first time — but the law, which is written once ({@link writeLaw}) — and
+   * the bill then leaves the open list, so it is done once. One that fails is
+   * said aloud and tried again; it holds up nothing else before the body.
+   */
+  private async finishEnactment(body: Body, bill: BillRecord, now: number): Promise<number | null> {
+    const enacted = bill.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1);
+    if (enacted === undefined) throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} reads enacted with no enactment`);
+    try {
+      await this.assertEnactable(body, bill);
+      await this.entail(body, bill, [enacted]);
+      return null;
+    } catch (err) {
+      console.error(`FloorLogic: bill ${bill.n} of ${body.getPath()} is enacted and its law could not be written; it is tried again`, err);
+      void DiagnosticApi.record({
+        path: body.billPath(bill.n),
+        channel: 'content-error',
+        severity: 'error',
+        message: `the bill is enacted and its law could not be written: ${err instanceof Error ? err.message : String(err)}`,
+      }).catch(() => undefined);
+      return now + ENACTMENT_RETRY_S;
+    }
   }
 
   /** The next deadline across the floor, without appending — for the wake after an act. */
@@ -1868,7 +2077,7 @@ export class FloorLogic extends ApiLogic {
     const soonest = (t: number | null): void => {
       if (t !== null && (next === null || t < next)) next = t;
     };
-    for (const bill of await this.allBills(body)) {
+    for (const bill of await this.openBills(body)) {
       const ledger = this.ledgerOf(body, bill);
       const state = ledger.stateAt(now, windows);
       if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) continue;
@@ -2075,11 +2284,22 @@ export class FloorLogic extends ApiLogic {
     // ⭐ D215 (floor audit #2): an enactment is never recorded that cannot land.
     if (events.some((e) => e.kind === 'enacted')) await this.assertEnactable(body, bill);
     const record: BillRecord = { ...bill, events: [...bill.events, ...events] };
-    await this.refile(body, record);
+    // ⭐ An enactment stays on the open list until all it entails is done
+    // (sweep-2 D214): filed off it here, a server that stopped before the law was
+    // written left a bill that said enacted, and nothing ever asked again.
+    await this.refile(body, record, events.some((e) => e.kind === 'enacted'));
+    return this.entail(body, record, events);
+  }
+
+  /** Do what each of `events`, already on the record, entails, and tell the author. */
+  private async entail(body: Body, bill: BillRecord, events: readonly BillEvent[]): Promise<BillRecord> {
+    let record = bill;
     for (const e of events) {
+      if (e.kind === 'enacted') record = await this.writeLaw(body, record, e);
       const notice = await this.consequenceOf(body, record, e);
       if (notice !== null) await this.tellAuthor(body, record, notice);
     }
+    if (events.some((e) => e.kind === 'enacted')) await this.refile(body, record);
     return record;
   }
 
@@ -2100,6 +2320,36 @@ export class FloorLogic extends ApiLogic {
     if (there !== null && there.getKind() !== LAW_KIND) {
       throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} would enact ${bill.target}, which holds a ${there.getKind()}`);
     }
+  }
+
+  /**
+   * ⭐⭐ An enacted bill's law, written ONCE and the bill told so (sweep-2 D229).
+   * A step after it that fails keeps the bill on the open list, and asking only
+   * whose law stands there now let its next try put the old text back over what
+   * a later bill had enacted.
+   */
+  private async writeLaw(body: Body, bill: BillRecord, enacted: EnactedEvent): Promise<BillRecord> {
+    if (bill.events.some((e) => e.kind === 'written')) return bill;
+    if (!(await this.isLawOrOvertaken(body, bill, enacted))) await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
+    const record: BillRecord = { ...bill, events: [...bill.events, { kind: 'written', atS: this.nowS() }] };
+    await this.refile(body, record, true);
+    return record;
+  }
+
+  /** Does the law at the bill's target come from this bill, or from one enacted after it (of one moment, the higher number)? */
+  private async isLawOrOvertaken(body: Body, bill: BillRecord, enacted: EnactedEvent): Promise<boolean> {
+    const there = await this.asWorld(() => DocumentApi.read(bill.target));
+    const by = (there?.getData().enactment as { deliberation?: unknown } | undefined)?.deliberation;
+    if (!Array.isArray(by)) return false;
+    if (by.includes(body.billPath(bill.n))) return true;
+    for (const path of by) {
+      const doc = typeof path === 'string' ? await this.asWorld(() => DocumentApi.read(path)) : null;
+      if (doc === null || doc.getKind() !== BILL_KIND) continue;
+      const other = doc.getData() as unknown as BillRecord;
+      const at = other.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1)?.atS ?? Number.NEGATIVE_INFINITY;
+      if (at > enacted.atS || (at === enacted.atS && other.n > bill.n)) return true;
+    }
+    return false;
   }
 
   /** What an event does beyond the record — and the notice it owes the author, if any. */
@@ -2136,7 +2386,6 @@ export class FloorLogic extends ApiLogic {
       case 'enacted': {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
         if (second !== undefined) await VoteApi.closeOwned(second.vote);
-        await DocumentApi.enactLaw(body.billPath(bill.n), LAW_KIND);
         // ⭐ The law's numbers go live with the law (standing plan D2); a
         // body's own laws project nothing (P29 — the catalogue reads only
         // the Compact's root).
@@ -2351,7 +2600,22 @@ export class FloorLogic extends ApiLogic {
     return bill;
   }
 
-  /** Every bill filed in the body, lowest number first. */
+  /** The body's bills still before it — neither lapsed nor enacted into law — lowest number first. */
+  private async openBills(body: Body): Promise<BillRecord[]> {
+    return (await this.asWorld(() => DocumentApi.findByKey(BILL_KIND, 'open', { eq: true, prefix: body.billsPath() })))
+      .map((d) => d.getData() as unknown as BillRecord)
+      .sort((a, b) => a.n - b.n);
+  }
+
+  /**
+   * A bill as filed: its record, and on its card whether it is still before the
+   * body — `unfinished`, for one enacted whose law is still to be written.
+   */
+  private filedBill<T extends Omit<BillRecord, 'n'>>(bill: T, unfinished = false): Record<string, unknown> {
+    return { ...bill, open: unfinished || !bill.events.some((e) => e.kind === 'enacted' || e.kind === 'lapsed') };
+  }
+
+  /** Every bill filed in the body, lowest number first — the docket lists them all. */
   private async allBills(body: Body): Promise<BillRecord[]> {
     const bills = body.billsPath();
     return (await this.asWorld(() => DocumentApi.list(bills)))
@@ -2365,9 +2629,9 @@ export class FloorLogic extends ApiLogic {
    * again when only its growing lists changed (the kind's ledger refuses
    * anything else).
    */
-  private async refile(body: Body, bill: BillRecord): Promise<void> {
+  private async refile(body: Body, bill: BillRecord, unfinished = false): Promise<void> {
     // paths W2: filed again at its number through the kept transport (D3).
-    await DocumentApi.fileKept(BILL_KIND, body.getPath(), bill as unknown as Record<string, unknown>, { n: bill.n });
+    await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(bill, unfinished), { n: bill.n });
     this.written(body);
   }
 
@@ -2401,12 +2665,13 @@ export class FloorLogic extends ApiLogic {
     return leaf !== undefined ? `${floor}/${leaf}/bill-${bill.n}` : `${floor}/bill-${bill.n}`;
   }
 
-  /** The body's one write turn: `step` runs after every earlier one, re-reading what it writes. */
+  /**
+   * The body's one write turn: `step` runs after every earlier one, re-reading
+   * what it writes. One turn for the bills, the elections and the delegations
+   * together, whichever kind names it: a crossing moves all three.
+   */
   private inTurn<T>(body: Body, step: () => Promise<T>): Promise<T> {
-    const floor = this.floorOf(body);
-    const run = floor.turn.then(step, step);
-    floor.turn = run.catch(() => undefined);
-    return run;
+    return DocumentApi.keptTurns(BILL_KIND).run(body.getPath(), step);
   }
 
   /** The body's floor, made on first use (D134). */
@@ -2415,7 +2680,6 @@ export class FloorLogic extends ApiLogic {
     let floor = this.floors.get(path);
     if (floor === undefined) {
       floor = {
-        turn: Promise.resolve(),
         lastReadingS: null,
         queuedReconcile: null,
         writes: 0,
@@ -2443,7 +2707,7 @@ export class FloorLogic extends ApiLogic {
    * a vote is no path, and its positions are read as the floor itself.
    */
   private asWorld<T>(read: () => Promise<T>): Promise<T> {
-    return AccessApi.asWorld('floor', read);
+    return asFloorWorld(read);
   }
 
   /* ─────────────────────────── the houses ─────────────────────────── */

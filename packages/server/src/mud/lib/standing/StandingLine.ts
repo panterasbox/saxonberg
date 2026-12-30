@@ -266,6 +266,11 @@ export default class StandingLine extends Document {
     return StandingLine.find<StandingLine>({ holder: { $in: [...holders] } }, { sort: { at: -1, n: -1 } });
   }
 
+  /** One chamber's lines written up to `atMs`, oldest first — a roll as it stood then. */
+  static async ofStockUntil(stock: Stock, atMs: number): Promise<StandingLine[]> {
+    return StandingLine.find<StandingLine>({ stock, at: { $lte: atMs } }, { sort: { n: 1 } });
+  }
+
   /** The line numbered `n`, or null. */
   static async numbered(n: number): Promise<StandingLine | null> {
     const rows = await StandingLine.find<StandingLine>({ n }, { limit: 1 });

@@ -58,6 +58,7 @@
 
 import { PersistApi, type BatchWrite, type FindOptions } from '../../api/persist';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
+import { SerialQueue } from '../SerialQueue';
 
 type Indexable = Record<string, unknown>;
 
@@ -261,6 +262,39 @@ export class Document {
     const savedId = await PersistApi.save(collection, doc);
     if (!this._id) this._id = savedId;
     this.afterSave();
+  }
+
+  /** Each row's changes, one at a time — with the record, so a reloaded logic never starts a second line beside this one. */
+  private static readonly turns = new SerialQueue();
+
+  /** Do `work` in this row's turn, after every earlier one. ⚠ `work` must not take the same row's turn again: it would wait on itself. */
+  public inTurn<T>(work: () => Promise<T> | T): Promise<T> {
+    return Document.turns.run(`${this.getCollectionName()}/${this._id}`, work);
+  }
+
+  /**
+   * ⭐ Change this row in its own turn (forums D15): read it fresh, `change`
+   * it, save it — so two changes at once both land. A record several hands
+   * change at once is written only this way: a save of a copy read earlier
+   * writes back whatever another turn changed since. A refusal thrown by
+   * `change` writes nothing. Answers the row as saved.
+   *
+   * ⚠ A row that went since the caller read it (the nightly wipe) is GONE
+   * (sweep-2 D215): saving the caller's copy would file it again.
+   */
+  public amend(change: (fresh: this) => void | Promise<void>): Promise<this> {
+    return this.inTurn(async () => {
+      const fresh = (await (this.constructor as typeof Document).findById(this._id!)) as this | null;
+      if (fresh === null) throw this.goneRefusal();
+      await change(fresh);
+      await fresh.save();
+      return fresh;
+    });
+  }
+
+  /** @hook What a change to a row that is no longer there answers. **Override** with a refusal a player reads. */
+  protected goneRefusal(): Error {
+    return new Error(`${this.getCollectionName()}/${this._id ?? '?'} is no longer there to change`);
   }
 
   /**

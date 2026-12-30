@@ -26,11 +26,29 @@ import { CommandApi } from '../../../api/command';
 import type { CarvePlan, CarveRefusal, CarveRequest } from '../../../lib/craft/Carvable';
 import { CraftingApi } from '../../../api/crafting';
 import { MixinApi } from '../../../api/mixin';
-import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import type { NameAnswer } from '../../../api/grammar';
+import { NameIndex } from '../../../lib/collections/NameIndex';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
+import { StuffApi } from '../../../api/stuff';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 const RecipeCatalogueBase = Idea;
+
+const CATALOGUE_PATH = '/platform/idea/catalogue/RecipeCatalogue';
+/** The tracked recipe indexes — this catalogue's own reads and writes. */
+const CatalogueOnly = SecurityPolicies.FromModule(CATALOGUE_PATH);
+
+/** What a recipe asks for, by the capability of the tools it is worked with (and `''`: every one). */
+function toolKeys(recipe: Recipe): readonly string[] {
+  return ['', ...recipe.getToolCapabilities()];
+}
+
+/** What a recipe asks for, by the category of each thing it takes. */
+function inputKeys(recipe: Recipe): readonly string[] {
+  return recipe.getInputSlots().map((slot) => slot.category);
+}
 
 /** The capability a carving asks for — an edge. */
 const CARVING_EDGE = 'cutting';
@@ -51,6 +69,41 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
 
   /**
+   * ⭐ **The recipes by the tool they are worked with** (sweep-2 K11) —
+   * recipe ids by capability (`millstone`, `riving`, `cutting`). Kept current by
+   * this catalogue's load, which every recipe written, installed or deleted
+   * runs again ({@link forget}).
+   */
+  static readonly BY_CAPABILITY: TrackedDeclaration<string> = {
+    name: 'recipes.byCapability',
+    storage: 'index',
+    feed: { kind: 'written' },
+    lifetime: 'live',
+    rebuild: () =>
+      (StuffApi.findByTemplatePath<RecipeCatalogue>(CATALOGUE_PATH)?.allRecipes() ?? []).map((r) => ({
+        member: r.getRecipeId(),
+        keys: toolKeys(r),
+      })),
+    readers: CatalogueOnly,
+    writers: CatalogueOnly,
+  };
+
+  /** ⭐ **…and by what they take** — recipe ids by the category of each input. */
+  static readonly BY_INPUT: TrackedDeclaration<string> = {
+    name: 'recipes.byInput',
+    storage: 'index',
+    feed: { kind: 'written' },
+    lifetime: 'live',
+    rebuild: () =>
+      (StuffApi.findByTemplatePath<RecipeCatalogue>(CATALOGUE_PATH)?.allRecipes() ?? []).map((r) => ({
+        member: r.getRecipeId(),
+        keys: inputKeys(r),
+      })),
+    readers: CatalogueOnly,
+    writers: CatalogueOnly,
+  };
+
+  /**
    * Residency veto - a load-bearing process-lifetime singleton is
    * never culled by the self-eviction sweep.
    */
@@ -60,11 +113,20 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   /** recipeId → Recipe. `null` = not yet warmed. */
   private cache: Map<string, Recipe> | null = null;
 
+  /** The same recipes, by the words they answer to; loaded with {@link cache}. */
+  private named = new NameIndex<Recipe>((a, b) => a.getRecipeId().localeCompare(b.getRecipeId()));
+
   /**
    * outputTemplate → recipeId, the first by id when several recipes make
    * one row (repair D1). Built in `warm`, never a scan at the read.
    */
   private byOutput: Map<string, string> = new Map();
+
+  /** recipeId → where it stands among them all (the tiebreak everything shares). */
+  private rank: Map<string, number> = new Map();
+
+  /** Discipline → the recipes of that trade, in the catalogue's order. */
+  private byDiscipline: Map<string, Recipe[]> = new Map();
 
   /** Document path → word. */
   private byPath: Map<string, string> = new Map();
@@ -107,19 +169,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   public recipeNamed(text: string, among?: (recipe: Recipe) => boolean): NameAnswer<Recipe> {
     this.ensureCache();
     this.refuseBroken(text.trim());
-    const pool = [...this.cache!.values()]
-      .filter((r) => among === undefined || among(r))
-      .sort((a, b) => a.getRecipeId().localeCompare(b.getRecipeId()));
-    return GrammarApi.nameAmong(
-      text,
-      pool.map((r) => ({
-        value: r,
-        keywords: [r.getRecipeId(), r.getName(), ...r.getKeywords()]
-          .filter((k) => k !== '')
-          .map((k) => k.toLowerCase()),
-        title: r.getName() || r.getRecipeId(),
-      })),
-    );
+    return this.named.named(text, among);
   }
 
   /**
@@ -149,6 +199,31 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     return id ? (this.cache!.get(id) ?? null) : null;
   }
 
+  /** The recipes worked with a tool of `capability`, in the catalogue's order. */
+  public recipesWorkedWith(capability: string): Recipe[] {
+    this.ensureCache();
+    return this.inOrder(TrackedApi.members(RecipeCatalogue.BY_CAPABILITY, capability));
+  }
+
+  /** The recipes that take a thing of any of `categories`, in the catalogue's order. */
+  public recipesTaking(categories: readonly string[]): Recipe[] {
+    this.ensureCache();
+    return this.inOrder(new Set(categories.flatMap((c) => [...TrackedApi.members(RecipeCatalogue.BY_INPUT, c)])));
+  }
+
+  /** The recipes of one trade, in the catalogue's order: what a room of that trade is asked to answer. */
+  public recipesOf(discipline: string): readonly Recipe[] {
+    this.ensureCache();
+    return this.byDiscipline.get(discipline) ?? [];
+  }
+
+  /** Recipes by id, as the catalogue lists them. */
+  private inOrder(ids: ReadonlySet<string>): Recipe[] {
+    return [...ids]
+      .sort((a, b) => (this.rank.get(a) ?? 0) - (this.rank.get(b) ?? 0))
+      .flatMap((id) => this.cache!.get(id) ?? []);
+  }
+
   /** Every known recipe. */
   public allRecipes(): readonly Recipe[] {
     this.ensureCache();
@@ -173,7 +248,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
         .some((slot) => (slot.kind ?? 'bulk') === 'item' && tags.includes(slot.category));
     };
     if (satisfies(this.getRecipe(preferred))) return preferred;
-    return this.allRecipes().find((r) => satisfies(r))?.getRecipeId() ?? preferred;
+    return this.recipesTaking(tags).find((r) => satisfies(r))?.getRecipeId() ?? preferred;
   }
 
   /**
@@ -225,7 +300,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
 
   /** Every installed carving, by name — what the refusal says can be carved. */
   private carvingNames(): string[] {
-    return this.allRecipes()
+    return this.recipesWorkedWith(CARVING_EDGE)
       .filter((r) => RecipeCatalogue.isCarving(r))
       .map((r) => r.getName().toLowerCase())
       .sort();
@@ -259,7 +334,9 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
    */
   public invalidateCache(): void {
     this.cache = null;
+    this.named.replaceWith([]);
     this.byOutput = new Map();
+    this.byDiscipline = new Map();
     this.byPath = new Map();
     this.broken = new Map();
   }
@@ -303,6 +380,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     const cache = new Map<string, Recipe>();
     const byOutput = new Map<string, string>();
     const byPath = new Map<string, string>();
+    const byDiscipline = new Map<string, Recipe[]>();
     for (const recipe of recipes) {
       const id = recipe.getRecipeId();
       if (!id) continue;
@@ -315,10 +393,42 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
       const prior = out ? byOutput.get(out) : undefined;
       if (out && (prior === undefined || id < prior)) byOutput.set(out, id);
     }
+    for (const recipe of cache.values()) {
+      const trade = byDiscipline.get(recipe.getDiscipline()) ?? [];
+      trade.push(recipe);
+      byDiscipline.set(recipe.getDiscipline(), trade);
+    }
     this.cache = cache;
+    this.named.replaceWith(
+      [...cache.values()].map((r) => ({
+        value: r,
+        keywords: [r.getRecipeId(), r.getName(), ...r.getKeywords()]
+          .filter((k) => k !== '')
+          .map((k) => k.toLowerCase()),
+        title: r.getName() || r.getRecipeId(),
+      })),
+    );
     this.broken = broken;
     this.byOutput = byOutput;
+    this.byDiscipline = byDiscipline;
     this.byPath = byPath;
+    this.rank = new Map([...cache.keys()].map((id, n) => [id, n]));
+    this.keepIndexes(recipes);
+  }
+
+  /** Both indexes follow the load: every recipe it holds, and none it dropped. */
+  private keepIndexes(recipes: readonly Recipe[]): void {
+    for (const id of [...TrackedApi.members(RecipeCatalogue.BY_CAPABILITY)]) {
+      if (this.cache!.has(id)) continue;
+      TrackedApi.drop(RecipeCatalogue.BY_CAPABILITY, id);
+      TrackedApi.drop(RecipeCatalogue.BY_INPUT, id);
+    }
+    for (const recipe of recipes) {
+      const id = recipe.getRecipeId();
+      if (!id) continue;
+      TrackedApi.set(RecipeCatalogue.BY_CAPABILITY, id, toolKeys(recipe));
+      TrackedApi.set(RecipeCatalogue.BY_INPUT, id, inputKeys(recipe));
+    }
   }
 
   private ensureCache(): void {

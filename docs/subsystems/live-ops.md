@@ -96,7 +96,7 @@ instead of the broadcast. `reboot cancel` (*The reboot is called off.*) is told 
 was coming. The lines go through `MudlogApi.fatal`, a log line at the level nobody can turn down, to whoever each
 connection stands for (a body, a guest, a sign-in screen), once: they pass it to every window of theirs, so two tabs
 get one line each, a token's MCP connection included, and a sleeper hears it. So they are also in `log`, and in the
-scrollback of whoever comes back. They are said to everybody, so they show on the air. Someone who logs in during a countdown is told at once, at the end of `Avatar.enter`.
+scrollback of whoever comes back. They are said to everybody, so they show on the air. Someone who logs in during a countdown is told at once, at the end of `PlayerMixin.enter`.
 
 **The last minute.** `SchedulerRegistry.start` asks `AppApi.scheduledReboot()`: with a reboot under a minute
 away, an act that cannot finish before zero — a sustained one, or a durative one with more real time to run
@@ -143,6 +143,18 @@ restored instant until the world opens ([time.md](./time.md)) — the clock stan
 reboot. Every player is where they stood with what they carried: the capture is the persistence spine's
 ([persistence.md](./persistence.md)). **Sessions persist** in the `sessions` collection, so each client's
 existing cookie reconnects to the new process ([connection.md](./connection.md)).
+
+⭐ **Nobody is let in until the places have stood.** The boot's roster pass brings the houses up, and each is
+restored one good at a time (424 at the bar, 720 at the greengrocer's); a person let in meanwhile waited for the
+place they woke in, 21 seconds of it. So before the clock resumes and the world opens, `AppBootstrap` waits for
+every singleton still being stood up, and for what those go on to bring up (`StuffApi.settled`): what is under way
+is what is waited for, and no place is named. It ends when nothing has been under way for half a second. At most two
+minutes (`PLACES_LIMIT_MS`): then the doors open anyway, the log names what was late, and `errors` tells whoever
+keeps it; that place goes on standing up, and who goes there waits for it. To everybody outside it is a longer boot:
+the maintenance page, `booting` on `/healthz`, and, after a planned stop, the client's three-second retry, which
+never gives up (after a crash its backoff still ends at *Reconnect* in a minute and a half). The boot row's `tookMs` includes it, so the next *Back in about…* does too. Nothing reads a long boot as a failed one:
+`update.sh` allows ten minutes and only reports, the unit restarts only a process that ended, and the follower's
+rollback is about a live reload, never a boot.
 
 **The maintenance page.** `MaintenanceListener` holds the port from process start until `Server` listens,
 answering every request `503` with the page and `/healthz` with `{ world: 'booting' }`, and refusing socket

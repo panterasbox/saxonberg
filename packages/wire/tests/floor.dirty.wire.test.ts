@@ -452,14 +452,15 @@ suite('the floor — the blocking drive', () => {
     // ⭐ A wall jump fires no wake (front-page D3): the world's own wakes
     // reconcile at each deadline in turn — the third house crossing (~20 min),
     // bill ${carried}'s silence (~70 min), the third house's certification
-    // (~80 min). The drive reads every ten minutes where a wake would have, so
-    // the deadlines meet the floor in the order they fall. ⚠ And the silence
+    // (~80 min). The drive reads every five minutes where a wake would have, so
+    // the deadlines meet the floor in the order they fall (every ten was too
+    // coarse: the silence and the certification can fall inside one read). ⚠ And the silence
     // ENACTS a law, which projects the Standing Act's 7-day build period back
     // (`AppApi.projectLaw`): the drive restages its short one after every read,
     // or the third house's count would be measured on a week at its
     // certification and voided.
-    for (let minutes = 0; minutes < 120; minutes += 10) {
-      await advanceWallClock('10 minutes');
+    for (let minutes = 0; minutes < 120; minutes += 5) {
+      await advanceWallClock('5 minutes');
       await say(bystanders[7]!, `bill ${vetoed}`);
       for (const [key, value] of SHORT) expectOk(await p.cmd(`testharness setting ${key} ${value}`));
     }
@@ -489,9 +490,7 @@ suite('the floor — the blocking drive', () => {
     const n = /Filed bill (\d+)/.exec((await say(w, `bill file ${m![2]}`)).text)?.[1];
     expect(n).toBeTruthy();
     filedBills.push(n!);
-    w.close();
-    // Let the socket's close land, so W's body is signed out when the lapse is read.
-    await new Promise((r) => setTimeout(r, 3000));
+    await w.signOut();
     await advanceWallClock('3 hours');
     const docket = await say(bystanders[8]!, 'bill');
     // The lapse shortened to two hours: the docket's days are whole, rounded.

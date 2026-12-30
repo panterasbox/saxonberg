@@ -23,6 +23,7 @@
 import type { FrontFundCosts } from '@saxonberg/types';
 import { Idea } from '../../../lib/stuff/Idea';
 import { SourceTreeApi } from '../../../api/source-tree';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** One month as `gen-books` writes it. */
 interface BooksMonth {
@@ -51,6 +52,9 @@ function monthOf(raw: unknown): BooksMonth | null {
 }
 
 export default class BooksProjection extends Idea {
+  /** The Compact's books, read once from a generated file; nothing in the game writes them. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** `YYYY-MM` → the month; null until first read. */
   private months: Map<string, BooksMonth> | null = null;
 
