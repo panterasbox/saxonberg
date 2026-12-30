@@ -596,6 +596,11 @@ still works. Letters stay with paper.
 28. `instant · player` A default follower of an ordinary channel still gets its lines and `@here` after signing in (#399).
 29. `instant · player` The phone's home screen, in a browser: every installed app has a tile; one opens by its command, one
     unfolds to its commands; an installed test app appears and goes when uninstalled; the phone switched off shows the fix.
+30. `instant · player` With a player inside a circle: a security alert reaches somebody else online and the player inside; a
+    `dm`, a mention and a house's message sent to the player inside are said to them and kept, and read after they come out;
+    what they say in there comes out.
+31. `instant · player` Somebody hooded writes: what the reader sees live, in `messages`, on the card and in `cat ~/phone/<#>`
+    names nobody, before and after the hood comes off, and `reply` names nobody.
 
 Walk in a browser: steps 2, 5, 6, 10, 13, 14, 17, 19, 22, 24 and 29 through the bell, the card's two tabs, the settings
 panel, the channel list and the log card; and the bell on a mobile width. No new place is made, so there is no light

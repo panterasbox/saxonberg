@@ -30,6 +30,7 @@ import {
   stageStanding,
   uniqueHandle,
   wallClockNow,
+  arrive,
   APPROACH,
   NOTEBOOK,
   PLAZA,
@@ -40,7 +41,7 @@ import type { AppScreen, NotificationsAnswer } from '@saxonberg/types';
 
 declareFile({
   file: 'inbox.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'compact-law', 'saxonberg'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law', 'saxonberg'],
   dirtyReason:
     'files bills, cases and hires, credits and reverses a gift, publishes releases to every ' +
     "account's sign-in screen, and moves the wall and game clocks",
@@ -49,6 +50,10 @@ declareFile({
 /** The testbed's street, where its chandlery stands, and that house. */
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
+/** A bedroom, stood up alone; its wardrobe is the way into a circle (`circle.dirty`'s staging). */
+const BEDROOM = '/stuff/place/room/bedroom';
+/** Where the phone rows are kept. */
+const GEAR = '/stuff/thing/gear';
 /** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
 const OUTSIDE = '/world/testbed/idea/gazette-office';
@@ -353,7 +358,7 @@ async function applyToChandlery(s: Session, ad: string, answers: readonly string
 /** What steps 3 and 5 share: A's bill, and how A is told of B's reply. */
 const out = { bill: '', reminder: '', headline: '', room: '' };
 
-suite('the inbox — the blocking drive (29 steps)', () => {
+suite('the inbox — the blocking drive (31 steps)', () => {
   it('1 · A, new, signs in: no arrival block, no number on the bell', async () => {
     const handle = uniqueHandle('inbox-new');
     // The first entry makes the character; its first sign-in after is as new.
@@ -1427,6 +1432,9 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     overlay?.close();
     await new Promise((r) => setTimeout(r, 2_500));
     await restartWorld();
+    // Nobody signed in before it is any longer: whoever needs them opens them again.
+    founder = undefined;
+    host = undefined;
     a = (await signIn(a.handle)).s;
     b = await Session.open(b.handle, { startLocation: PLAZA, ...B_SEAT });
     await run(a, 'wake'); // slept through the restart
@@ -1520,4 +1528,153 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await a.cmd('switch phone on'));
     expect((await pushed((s) => s.refusal === undefined, 'the screen again')).apps.map((t) => t.name)).toEqual(listed);
   }, 120_000);
+
+  it('30 · with somebody inside a circle: an alert reaches everybody, what is sent them is kept, and what they send comes out', async () => {
+    const pm = await theSpokesman();
+    // They and B meet, and keep each other. Then they ask for a job: its answer is a house's message, and comes while they are inside.
+    const handle = uniqueHandle('inbox-in');
+    let c = await Session.open(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    for (const s of [b, c]) expectOk(await s.cmd('introduce'));
+    expectOk(await c.cmd(`contacts add ${b.handle} friends`));
+    expectOk(await b.cmd(`contacts add ${handle} friends`));
+    await signOut(c);
+    c = await Session.open(handle, { startLocation: MARKET, accountAgeS: DAY_S });
+    const app = await applyToChandlery(c, 'Market Street hands', ['runner', 'Tuesdays']);
+    await signOut(c);
+    // Holding the phone rows, they may stand one up in there: their own phone stays with the body they leave.
+    c = await Session.open(handle, { startLocation: BEDROOM, accountAgeS: DAY_S, parcels: [GEAR] });
+    await arrive(c);
+    expectOk(await c.cmd('chat join help'));
+    expectOk(await c.cmd('chat help hello from the wardrobe'));
+    for (const s of [b, c]) await clearLists(s);
+    const crossed = await run(c, 'go wardrobe');
+    expect(crossed.r.status, crossed.text).toBe('ok');
+    expect((await run(c, 'look')).text).toMatch(/bare circle floor/i);
+
+    // ⭐ One person in a circle, and everybody is still told: them too.
+    for (const s of [b, c]) s.clearCaptures();
+    await release(pm, '"Check who can read your mail." --body "Look at your own settings." --kind security');
+    for (const s of [b, c]) await frameSaying(s, 'Security: Check who can read your mail.');
+
+    // To them, from outside: each is said in there as it comes.
+    const dm = await run(b, `dm ${handle} the kettle is on w30dm`);
+    expect(dm.r.status, dm.text).toBe('ok');
+    await frameSaying(c, 'the kettle is on w30dm');
+    expectOk(await b.cmd(`chat help @${handle} look here w30mention`));
+    await frameSaying(c, 'mentioned you in #help');
+    expect((await run(b, `house decline ${app} at chandlery`)).text).toMatch(/Declined .+ for runner at the testbed chandlery\./i);
+    await frameSaying(c, "Message from");
+
+    // From them, out: an answer, and a message that names its reader. With no phone in there, the line does not reach them.
+    expect((await run(c, `dm ${b.handle} anybody w30none`)).text).toMatch(/reaches your line/);
+    expectOk(await c.cmd(`clone ${GEAR}/hollis-pal`));
+    await c.cmd('get phone');
+    b.clearCaptures();
+    const answered = await run(c, 'reply on my way w30reply');
+    expect(answered.r.status, answered.text).toBe('ok');
+    await frameSaying(b, 'on my way w30reply');
+    const said = await run(c, `dm ${b.handle} @${b.handle} from in here w30out`);
+    expect(said.r.status, said.text).toBe('ok');
+    await frameSaying(b, 'from in here w30out');
+    await frameSaying(b, 'mentioned you in a direct message');
+    const kept = (await run(b, 'messages')).text;
+    expect(kept, kept).toContain('on my way w30reply');
+    expect(kept, kept).toContain('from in here w30out');
+    expect((await run(b, 'inbox')).text).toContain('mentioned you in a direct message');
+
+    // Out again, all of it is on their lists, read as it was shown.
+    const left = await run(c, 'go out');
+    expect(left.r.status, left.text).toBe('ok');
+    const messages = (await run(c, 'messages')).text;
+    expect(messages, messages).toContain('the kettle is on w30dm');
+    expect(messages, messages).toMatch(/testbed chandlery/i);
+    expect((await run(c, 'inbox')).text).toContain('mentioned you in #help');
+    // ⭐ And a word of theirs still answers whoever wrote.
+    b.clearCaptures();
+    expectOk(await c.cmd('reply out now w30again'));
+    await frameSaying(b, 'out now w30again');
+    c.close();
+  }, 300_000);
+
+  it('31 · somebody hooded writes: the line, the list, the card, the document and `reply` name nobody, hood on or off', async () => {
+    const hooded = await Session.open(uniqueHandle('inbox-hood'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    const reader = await Session.open(uniqueHandle('inbox-read'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    // They know each other, and keep each other: a name is there to be let slip.
+    for (const s of [hooded, reader]) expectOk(await s.cmd('introduce'));
+    expectOk(await reader.cmd(`contacts add ${hooded.handle} friends`));
+    expectOk(await hooded.cmd(`contacts add ${reader.handle} friends`));
+    const names = [hooded.handle, String(hooded.playerId)];
+    expect(names[1], 'who they are is known to the drive').toMatch(/\w{6}/);
+    /** Nothing in `what` says who it was. */
+    const namesNobody = (where: string, what: unknown): void => {
+      const text = (typeof what === 'string' ? what : JSON.stringify(what)).toLowerCase();
+      for (const name of names) expect(text.includes(name.toLowerCase()), `${where} names ${name}: ${text}`).toBe(false);
+    };
+    await hand(hooded, '/stuff/thing/clothes/hood');
+    expectOk(await hooded.cmd('wear hood'));
+    await expect.poll(async () => (await run(hooded, 'inventory')).text, { timeout: 60_000, interval: 1_000 }).toMatch(/Worn:[^.]*hood/i);
+
+    reader.clearCaptures();
+    const sent = await run(hooded, `dm ${reader.handle} @${reader.handle} you were seen w31`);
+    expect(sent.r.status, sent.text).toBe('ok');
+    const live = await frameSaying(reader, 'you were seen w31');
+    expect(decoded(String(live.body))).toMatch(/hooded figure .*→ you:/i);
+    await frameSaying(reader, 'mentioned you in a direct message');
+    namesNobody('what they were sent', reader.allFrames());
+
+    /** Every way in to what was kept. */
+    const looksThroughIt = async (when: string): Promise<void> => {
+      const seen: unknown[] = [];
+      type Carries = { payload?: { kind: string } };
+      let cards = 0;
+      const asks = async (line: string): Promise<string> => {
+        const { text } = await run(reader, line);
+        const opened = [...reader.envelopesOf<Carries>('card-opened'), ...reader.envelopesOf<Carries>('card-touched')];
+        cards += opened.filter((e) => e.payload?.kind === 'notifications').length;
+        seen.push(text, reader.allFrames(), opened, reader.envelopesOf('subscription-delta'));
+        return text;
+      };
+      const listed = await asks('messages');
+      expect(listed, listed).toMatch(/A hooded figure · .*you were seen w31/);
+      expect(await asks('messages read 1')).toContain('A hooded figure');
+      const inbox = await asks('inbox');
+      expect(inbox, inbox).toContain('A hooded figure mentioned you in a direct message');
+      expect(await asks('notifications')).toContain('A hooded figure');
+      expect(cards, 'the card came with what it shows').toBeGreaterThan(0);
+      namesNobody(`${when}: a list or its card`, seen);
+      // The documents themselves, which are the reader's own to read.
+      for (const list of ['phone', 'inbox']) {
+        const kept = (await run(reader, `cat ~/${list}/1`)).text;
+        expect(kept, kept).toMatch(/kind:\s+notice/);
+        expect(kept, kept).toContain('A hooded figure');
+        namesNobody(`${when}: cat ~/${list}/1`, kept);
+      }
+    };
+    await looksThroughIt('hood on');
+    // Answered while they are what they look like.
+    hooded.clearCaptures();
+    const back = await run(reader, 'reply who are you w31who');
+    expect(back.r.status, back.text).toBe('ok');
+    expect(back.text, back.text).toMatch(/→ .*hooded figure.*who are you w31who/i);
+    namesNobody('the reply', back.text);
+    await frameSaying(hooded, 'who are you w31who');
+
+    // Off comes the hood, in front of them: nothing kept says whose it was, and nobody is answered.
+    expectOk(await hooded.cmd('remove hood'));
+    // ⚠ Put down as well: one held in the hand still reads as worn.
+    expectOk(await hooded.cmd('drop hood'));
+    expect((await run(reader, `look ${hooded.handle}`)).r.status, 'they stand there as themselves').toBe('ok');
+    await looksThroughIt('hood off');
+    hooded.clearCaptures();
+    const none = await run(reader, 'reply it was you w31late');
+    expect(none.text, none.text).toContain("You haven't received any DMs to reply to.");
+    namesNobody('the refusal', none.text);
+    // Nor after a sign-in, from what is kept.
+    await signOut(reader);
+    const again = (await signIn(reader.handle)).s;
+    const later = await run(again, 'reply it was you w31later');
+    expect(later.text, later.text).toContain("You haven't received any DMs to reply to.");
+    await neverSays(hooded, 'it was you', 1_000);
+    for (const s of [hooded, again]) s.close();
+  }, 240_000);
 });
