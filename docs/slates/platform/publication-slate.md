@@ -120,3 +120,70 @@ Beta (an outside author can build, through the game's permissions, with credit) 
 its marker (§ 5.1–2), the export (§ 5.4), packs with versions (§ 5.5), credit at the act through the MCP (§ 4.2,
 § 5.8), the use counter (§ 4.3), and § 4.4–12 ruled. Admission (§ 5.6) and the code review record (§ 5.7) are needed the first time an outside pack
 claims land or ships code. The alpha needs the MCP's reporting half — the owner's work, recorded as it happens.
+
+## 7. ⭐⭐ Every homedir as if it were git (2026-12-30) **[IN PROGRESS — the owner: "write it up but I'm not totally satisfied with it yet"]**
+
+Where it came from: the owner wants to give people the pen, and boxed scripts ([resilience-slate](../tech-debt/resilience-slate.md)
+§ *Strangers are a different question*) would let anybody write TypeScript in their sandbox. That leaves how work gets out.
+The owner's frame: *"proceed as if every homedir was a git repo or submodule or something. I'm not saying that's what we'll do
+but I think it helps figure some of this out."*
+
+### The engine: tests gate the live game, not the merge
+The owner: *"the thing that's blocking live changes is not merging it's running tests. we can't run tests on the alpha
+production box … so we should probably be running a branch on production."*
+- Work merges to master. The tests run elsewhere, never on the box. **When a commit of master passes everything, a `live`
+  branch moves up to it, and the box follows `live`** (the follower already follows whatever ref it is given).
+- *Proposed:* `live` moves whenever the tests pass, not weekly or monthly, which keeps releases-slate § 0 (no release cycle).
+- Whoever can move `live` holds a wizard's trust, whatever the office is called.
+
+### Everything written is in a pack
+The owner's question: *"should everything be a pack unless it's in the sandbox/studio?"* **Proposed: yes.** ⚠ This replaces
+§ 1's rung 2 (frontier content belonging to no pack). A pack already answers who maintains it, its license, what it needs,
+who is credited, what to undo and what survives a reset; loose content answers none of them.
+- **Written things are in packs; played things are in the world.** The chair's design is in the pack. The one you bought,
+  scratched and left by the window is just your chair.
+- **Your land comes with a pack**, so the first chair needs no paperwork.
+- **A pack has one home**: git (the files are the truth, the game holds a copy) or the game (which keeps every version). It
+  may move to git. Never both.
+- ⚠ A new pack needs a reboot today (live-ops § *What a merge needs*). A pack that lives in the game must not.
+
+### The frame, term by term **[PROPOSED]**
+
+| git | here |
+|---|---|
+| a repository | a pack |
+| your clone | the pack in your sandbox. *"in your sandbox, you're always working on a pack"*, perhaps several at once |
+| a branch | a **draft**: a named set of changes to a pack |
+| a commit | a saved version |
+| a merge request | asking the holder of the land to take it |
+| the deployed version | what is published |
+
+⭐ **A draft and "going back to your sandbox" are one thing: a branch.** The owner separates maintenance (*"in place with
+maybe this system of 'drafts'"*) from an expansion (*"work on the content back in your sandbox again. so you'd have two
+copies running"*). Both are a branch of one pack. A fix lives an hour, an expansion for months. While the expansion is out,
+fixes to the published version are brought into it, as a long branch takes in master.
+
+- **Two versions, one address.** In your sandbox the draft lies over the live game **at the pack's real paths**, so your
+  cake is in the real bakery and publishing renames nothing. ⚠ This is sandbox-slate's draft overlay, designed and unbuilt.
+- **Publishing takes the whole draft at once**, and undo is the version before. If the published thing changed underneath,
+  it says so first.
+- **Republishing is ordinary**, not a special case: it is the next version.
+
+### Who says yes **[PROPOSED; the owner has not ruled]**
+The owner: *"the game's operators can decide from there whether they go to your git repo and publish the pack into the live
+game … somewhere in all this code review needs to happen."* Proposed: **whoever holds the land decides.**
+
+| what is in the draft | who looks |
+|---|---|
+| content and boxed scripts, on your own land | you |
+| anything on land you do not hold, or needing land or powers you lack | the holder; for the realm's, the Compact |
+| engine code (a pack's `src/`) | a wizard, always, and the tests |
+
+### Open
+1. **What a new version does to what already exists.** Chairs people own of a design that changed or was removed. Today new
+   clones take a change at once and standing objects do not (pack-boundary § 3, the vanish problem).
+2. **Engine code in a sandbox.** Two versions of a boxed script can run side by side. Two versions of a pack's `src/` cannot
+   share one server, so that work stays on the author's own machine.
+3. Several packs in one sandbox: which are open for changes, and how one draft spans two packs.
+4. Whether your own land really needs nobody's yes.
+

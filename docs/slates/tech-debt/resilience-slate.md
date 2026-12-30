@@ -57,6 +57,21 @@ with a time limit · a box cannot compose our mixins · ComponentizeJS calls its
 imports are synchronous only · `isolated-vm` is in maintenance mode · Node's own docs say `vm` and `wasi` are not for
 untrusted code. A first trial: one brain.
 
+**Four doors, not one per mixin.** **Do** (a command, with the checks it already makes) · **look** (what this NPC can
+perceive, filtered as a client's view is) · **remember** · **wake me**. A boxed NPC can do whatever a player in its place
+could, and nothing else. The author never writes our side. The work is in *look*: each fact (*this cake has almonds*) must be
+offered by the system that knows it, added once by a reviewed merge request. It is the same list dialogue occasions and
+brains' senses need ([npc-behavior-slate](../engine/npc-behavior-slate.md)).
+
+**The worked example, a nut allergy:** the reaction is a condition row, as poisons are · *this one body reacts* cannot be
+said today and is one engine change · how he acts about it is the boxed script.
+
+**The sandbox and the box are different walls.** The sandbox protects the world from what you do; the box protects the
+machine from what your code is. A box is never shared across the two, or what it learned inside would leak out.
+
+**What a wizard is then:** players decide what happens, wizards what can happen (new commands, new kinds of parts, the
+doors themselves) and repair of the running game. Fewer of them, and a maintenance job rather than a prize.
+
 ### ⭐ One capability, many doors
 
 **`eval` is not a special door. It is the *weakest* one.** Every path
