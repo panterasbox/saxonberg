@@ -201,7 +201,7 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
 // mixin-order: outside PartyMemberMixin -- relationsFor, relatedBy, groupRefOf: this layer wraps the inner one's
 // mixin-order: outside AetherHostMixin -- relationsFor, relatedBy: this layer wraps the inner one's
 // mixin-order: outside SensorMixin -- filterMessage: a line from somebody you ignore is dropped before the sense gate is asked
-// mixin-order: outside CommsMixin -- filterMessage: ignoring goes first, so an ignored line is never held
+// mixin-order: outside CommsMixin -- filterMessage: ignoring goes first, whatever the line could show
 export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
@@ -334,7 +334,7 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
     /**
      * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
      * your `ignored` list is dropped before anything else asks about it — so
-     * it is never held, never recorded, never delivered — and nobody is told.
+     * it is never recorded, never delivered — and nobody is told.
      * Everything else falls through unchanged.
      */
     protected filterMessage(frame: MessageFrame): MessageFrame | null {

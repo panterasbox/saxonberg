@@ -276,7 +276,7 @@ the message reaches them through their phone's list. One whose sender was hooded
 when it was sent stays signed as it was seen, and once they have gone nobody can
 answer it by name.
 **Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
-and never held, recorded or backfilled. See [contacts.md](./contacts.md).
+and never recorded or backfilled. See [contacts.md](./contacts.md).
 
 ## Relation to messaging and chat
 

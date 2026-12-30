@@ -300,7 +300,7 @@ interface SendBlock {
   carrier?: string;
 }
 
-// mixin-order: outside SensorMixin -- filterMessage: a line that cannot be taken now is held before the sense gate would drop it
+// mixin-order: outside SensorMixin -- filterMessage: a line nothing can show now is dropped before the sense gate is asked
 export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base: TBase) {
   class CommsMixin extends Base implements Comms {
     static _mixinName = "CommsMixin";
