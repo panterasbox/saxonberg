@@ -12,7 +12,7 @@
  *
  * ⚠⚠ **It was written four times.** `mix2` and `roll01` were
  * character-for-character identical in `WeatherLogic`, `GroundCharacter`,
- * `Deposit` and trade-ranching's `HeadSeed` — each module-private, so none
+ * `Deposit` and trade-ranching (its herds' heads, `HerdRegistry` now) — each module-private, so none
  * could see the others. (The first two are now `/system/ground`'s, having
  * moved out of trade-farming and trade-mining; the copies were already
  * gone by then.) Four

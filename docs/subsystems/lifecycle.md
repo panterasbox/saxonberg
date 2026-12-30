@@ -259,9 +259,10 @@ Every `Stuff` carries:
   currently sits in.
 - **`isDestroyed(): boolean`** — `@Final @Unshadowable`. Reads a
   private `_isDestroyed` flag.
-- **`canDestruct?(): VetoResult`** — optional Witness hook. Subclasses
-  declare it to refuse destruction (`{ ok: false, reason }`); the
-  default absence is treated as `{ ok: true }`. Bypassable via
+- **`canDestruct(): VetoResult`** — the veto. `Stuff` ships a terminal
+  that answers `{ ok: true }`; a subclass overrides it to refuse
+  destruction (`{ ok: false, reason }`). Called directly, never by a
+  `typeof` probe (sweep-2). Bypassable via
   `StuffApi.forceDestruct` (admin-gated).
 - **`onDestruct(): void`** — Witness hook. Cleanup runs while the
   target is still live (mirror of how the retired `prepareDestroy()`
@@ -384,9 +385,9 @@ can't even call it directly — they have to go through
 (canDestruct → onDestruct → shadow-detach → destroy).
 
 `canDestruct()` and `onDestruct()` are the safe extension points.
-`canDestruct` is an optional Witness hook (declare only when the
-class needs to refuse). `onDestruct` is a guaranteed-present method
-on `Stuff` (no-op terminal); subclasses override and call
+`canDestruct` is a veto (override only when the
+class needs to refuse). Both are guaranteed-present methods
+on `Stuff` (terminals: *yes*, and nothing); subclasses override `onDestruct` and call
 `super.onDestruct()` to chain through layered cleanup. Both run
 before any of the housekeeping in step 4, so they can touch `this`
 through the proxy.
@@ -463,10 +464,14 @@ it to the top-host while that's mid-destruct, then R2.3 self-heal
 nulls its container). If that nested-HI case becomes real, lift
 the rule into `ContainmentApi.move` as a chokepoint.
 
-Mixin-side overrides chain via `super.onDestruct?.call(this)` — the
-hook is optional, so the chain bottoms out cleanly at any class
-that doesn't declare one. Don't call `super` unless an ancestor
-mixin actually defines `onDestruct`.
+⭐ **Every override of `onDestruct` chains `super.onDestruct()`** — a class
+and a mixin alike, always. `Stuff` ships the no-op terminal, so the chain
+bottoms out cleanly and no layer has to know whether one beneath it
+defines the hook. `lint:hook-chains` holds un-chained `onDestruct`
+overrides at **zero** (sweep-2; an `Avatar` that did not chain left every
+player's group listeners and open shifts behind, #265). ⚠ A chain that now
+runs may repeat an act an outer layer already did: ask whether each link is
+safe to reach twice before adding one.
 
 ## ⭐ A signed-out body is destructed; a linkdead body stays (D30)
 
@@ -476,11 +481,11 @@ bodies stay and they stay where they are."* A deliberate sign-out (close code
 through `StuffApi.destruct`; a return is a fresh login that materializes it
 from its snapshot. A dropped connection leaves the body linkdead where it
 stands, still receiving frames. The edge rules, all in
-`Avatar.retireSignedOutBody` (full table: [connection.md § What survives the
+`PlayerMixin.retireSignedOutBody` (full table: [connection.md § What survives the
 disconnect](./connection.md#what-survives-the-disconnect)):
 
 - **Save before destruct.** A failed save keeps the body; it retries every
-  `Avatar.SIGN_OUT_RECHECK_MS`.
+  `PlayerMixin.SIGN_OUT_RECHECK_MS`.
 - **A login racing the destruct wins** (`claimForLogin`); the retirement stands
   down when its save lands.
 - **Not an escape.** While `signOutHold` names a reason — `acting`,
@@ -489,7 +494,9 @@ disconnect](./connection.md#what-survives-the-disconnect)):
 - **Contents go with it** (the dormant row above); what it rode stays; a shade
   persists nothing and re-mints from its arc.
 - The character-select roster's unchosen bodies take the same path
-  (`Login.onDestruct` → `retireIfSessionless`).
+  (`Login.onDestruct` → `retireIfSessionless`); one whose connection had
+  dropped, claimed out of its held window by that login, has the window booked
+  again.
 - **A retired body must become garbage**, not merely unregistered: the event
   history ring now keeps payloads only, and the containment delta above clears
   bystanders' stacks.

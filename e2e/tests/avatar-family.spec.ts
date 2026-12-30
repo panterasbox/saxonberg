@@ -27,7 +27,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { openWorldAs, runCommand, sendUntil, commandInput } from './helpers';
+import { openWorldAs, runCommand, sendAndSee, commandInput } from './helpers';
 
 const START = '/world/lounge/place/bar';
 const PARCEL = '/world/lounge';
@@ -53,7 +53,7 @@ test.describe('the Avatar family, in a browser', () => {
       if (m.type() === 'error') consoleErrors.push(m.text());
     });
     try {
-      await sendUntil(page, 'look', page.getByText(/bar/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bar/i).first());
 
       /*
        * ⛔ "Money follows them through death and back" is NOT closed
@@ -142,12 +142,12 @@ test.describe('the Avatar family, in a browser', () => {
       startLocation: START,
     });
     try {
-      await sendUntil(page, 'look', page.getByText(/bar/i).first());
-      // ⚠ `sendUntil`, not `runCommand` + read: `runCommand` fires and
+      await sendAndSee(page, 'look', page.getByText(/bar/i).first());
+      // ⚠ `sendAndSee`, not `runCommand` + read: `runCommand` fires and
       // returns, so reading `innerText` straight after races the
       // response. (My first pass did exactly that and reported a
       // missing loadout that was simply not back yet.)
-      await sendUntil(page, 'inventory', page.getByText(/implant/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/implant/i).first());
     } finally {
       await close();
     }
@@ -162,9 +162,9 @@ test.describe('the Avatar family, in a browser', () => {
       startLocation: START,
     });
     try {
-      await sendUntil(page, 'look', page.getByText(/bar/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bar/i).first());
       await runCommand(page, 'cockpit mode build');
-      await sendUntil(page, 'cockpit', page.getByText(/build/i).first());
+      await sendAndSee(page, 'cockpit', page.getByText(/build/i).first());
 
       /*
        * ⚠ A reload lands on the ROSTER, not back in the world — the
@@ -184,7 +184,7 @@ test.describe('the Avatar family, in a browser', () => {
         await expect(input).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 25_000 });
 
-      await sendUntil(page, 'cockpit', page.getByText(/build/i).first());
+      await sendAndSee(page, 'cockpit', page.getByText(/build/i).first());
     } finally {
       await close();
     }

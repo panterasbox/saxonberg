@@ -11,7 +11,7 @@ export default class PartyShowController extends PartyControllerBase {
   async execute(_model: PartyModel, context: CommandContext): Promise<void> {
     const giver = this.memberOf(context);
     if (!giver) return;
-    const party = PartyApi.activePartyOf(giver);
+    const party = PartyApi.partyAt(giver.getActivePartyPath());
     if (!party) {
       return this.send(context, Mml.fromMarkup("You are not in a party."));
     }

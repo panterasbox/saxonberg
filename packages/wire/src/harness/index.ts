@@ -41,6 +41,7 @@ export {
   isOwnedTestWorld,
   advanceWorldClock,
   advanceWallClock,
+  recount,
   wallClockNow,
   advanceLiving,
   toWarmSeason,
@@ -96,7 +97,7 @@ export {
   stageIndex,
   indexNames,
 } from './world';
-export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
+export type { TrackerRecount, ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
 export * from './scaffold';
 export {
   startFollowing,

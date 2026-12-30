@@ -75,7 +75,9 @@ function rig(body: Body, opts: { member: boolean; reader: boolean }) {
   vi.spyOn(proto as never, 'body' as never).mockImplementation((async () => body) as never);
   vi.spyOn(proto as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
   vi.spyOn(proto as never, 'allBills' as never).mockImplementation((async () => []) as never);
-  vi.spyOn(proto as never, 'electionsFiled' as never).mockImplementation((async () => []) as never);
+  vi.spyOn(proto as never, 'openBills' as never).mockImplementation((async () => []) as never);
+  vi.spyOn(proto as never, 'seatRecord' as never).mockImplementation((async () => undefined) as never);
+  vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue([]);
   vi.spyOn(proto as never, 'billNumbered' as never).mockImplementation((async () => null) as never);
   vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
   const roll = opts.member ? [{ accountKey: 'account:wren', subject: WREN, scalar: 1 }] : [];
@@ -344,17 +346,19 @@ describe('⭐ risk C — the private body: readers read, members act, strangers 
 
   it('the books are read as the world — a wake with no actor reads them', async () => {
     const systems: Array<string | null> = [];
-    vi.spyOn(DocumentApi, 'list').mockImplementation(async () => {
+    const read = async (): Promise<StoredDocument[]> => {
       systems.push(ExecutionContextApi.actingSystem());
-      return [] as StoredDocument[];
-    });
+      return [];
+    };
+    vi.spyOn(DocumentApi, 'list').mockImplementation(read);
+    vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(read);
     const raw = logic() as unknown as {
       allBills(body: Body): Promise<unknown[]>;
-      electionsFiled(body: Body, house: unknown): Promise<unknown[]>;
+      openElection(body: Body, house: unknown): Promise<unknown>;
     };
     const body = fixture();
     await raw.allBills(body);
-    await raw.electionsFiled(body, body.getHouses()[0]);
+    await raw.openElection(body, body.getHouses()[0]);
     expect(systems).toEqual(['floor', 'floor']);
   });
 });
@@ -369,7 +373,7 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
       wipedWithAccounts: true,
     };
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ ensure: async () => body } as never);
-    vi.spyOn(DocumentApi, 'list').mockResolvedValue([{ getKind: () => 'election', getPath: () => '/world/testbed/assembly/elections/members/1', getData: () => seated }] as never);
+    vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue([{ getKind: () => 'election', getPath: () => '/world/testbed/assembly/elections/members/1', getData: () => seated }] as never);
     const read = vi.spyOn(AccessApi, 'mayRead');
     const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
     const walk = vi.spyOn(proto as never, 'reconcile' as never);
@@ -389,7 +393,7 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
   it('a vacant kept seat answers null (its caretaker then acts)', async () => {
     const body = fixture();
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ ensure: async () => body } as never);
-    vi.spyOn(DocumentApi, 'list').mockResolvedValue([]);
+    vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue([]);
     const raw = logic();
     expect(await raw.seatHolder(body.getPath(), 'members')).toBeNull();
   });

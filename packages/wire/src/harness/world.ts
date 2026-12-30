@@ -51,7 +51,7 @@ import {
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { allFiles, currentFile } from './registry';
-import { SERVER_URL, type Session } from './session';
+import { SERVER_URL, noteClockJump, type Session } from './session';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..', '..', '..', '..');
@@ -398,6 +398,7 @@ async function advanceWorldClockOnce(
         `${body.error ?? JSON.stringify(body)}`
     );
   }
+  noteClockJump();
   return { before: body.before as number, after: body.after };
 }
 
@@ -426,6 +427,36 @@ export async function advanceWallClock(
     );
   }
   return { before: body.before, after: body.after };
+}
+
+/** One tracker of the tracked layer, recounted against its source (`TrackedApi.audit`). */
+export interface TrackerRecount {
+  name: string;
+  tracked: number;
+  recounted: number;
+  missing: string[];
+  extra: number;
+  reads: { calls: number; maxReturned: number };
+}
+
+/**
+ * ⭐ Recount the trackers of the tracked layer called `names`, and count what a
+ * leak would show in (`POST /auth/test-recount`, sweep-2 PG4). A read:
+ * nothing is mended. ⚠ `extra` is not a fault by itself in a tracker of a
+ * RELATION: it holds what a dormant body's record still says (sweep-2 D97).
+ */
+export async function recount(names: readonly string[]): Promise<{
+  trackers: TrackerRecount[];
+  /** Asked for, and read by nobody since the boot: they keep nothing yet. */
+  unread: string[];
+  standing: { schedules: number; feeds: number; subscriptions: number; objects: number };
+}> {
+  const res = await postTestRoute('/auth/test-recount', { trackers: names });
+  const body = (await res.json()) as { trackers?: TrackerRecount[]; standing?: Record<string, number>; error?: string };
+  if (!res.ok || !Array.isArray(body.trackers) || body.standing === undefined) {
+    throw new Error(`recount() failed (${res.status}): ${body.error ?? JSON.stringify(body).slice(0, 400)}`);
+  }
+  return body as Awaited<ReturnType<typeof recount>>;
 }
 
 /** The world's real instant now, epoch ms — `Date.now()` plus its wall jumps. */
@@ -569,6 +600,29 @@ export async function arrive(s: Session): Promise<void> {
   const body = (await res.json()) as { ok?: boolean; reason?: string; error?: string };
   if (!res.ok || body.ok !== true) {
     throw new Error(`arrive(${s.handle}) failed (${res.status}): ${body.error ?? body.reason ?? JSON.stringify(body)}`);
+  }
+}
+
+/** How long a signed-out body may take to leave before the drive is told it has not. */
+const LEAVE_TIMEOUT_MS = 60_000;
+
+/**
+ * Wait until the body worn under `identity` is out of the world
+ * (`POST /auth/test-left`) — the half of {@link Session.signOut} after the
+ * close. A body something is holding (a fight, the water, another window) does
+ * not leave, and that is thrown, by name, rather than waited out in silence.
+ */
+export async function awaitLeft(identity: string, who: string): Promise<void> {
+  const deadline = Date.now() + LEAVE_TIMEOUT_MS;
+  for (;;) {
+    const res = await postTestRoute('/auth/test-left', { identity });
+    const body = (await res.json().catch(() => ({}))) as { left?: boolean; error?: string };
+    if (!res.ok) throw new Error(`signOut(${who}) failed (${res.status}): ${body.error ?? JSON.stringify(body)}`);
+    if (body.left === true) return;
+    if (Date.now() > deadline) {
+      throw new Error(`signOut(${who}): the body is still in the world ${LEAVE_TIMEOUT_MS / 1000} s after its close — something is holding it`);
+    }
+    await new Promise((r) => setTimeout(r, 100));
   }
 }
 

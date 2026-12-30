@@ -459,9 +459,9 @@ holds; sequential single-viewer commands keep the race benign).
   was removed.
 - **⭐ `viewerKey` — the four-viewer table (pets build, 2026-09-15).** A
   belief record is keyed under a **durable unique** key, or not at all:
-  a keyed `Persistable` viewer → its own `(scope, key)` record, carried
-  as a `BeliefSlice` in `holder_snapshots` (a named animal); a minted
-  identity (`getIdentityPath()` ≠ template — an Avatar, a `Cast`) → the
+  a `Persistable` viewer kept under a key of its own → its own `(scope, key)`
+  record, carried as a `BeliefSlice` in `holder_snapshots` (a named animal); a
+  minted identity (`getIdentityPath()` ≠ template — an Avatar, a `Cast`) → the
   `beliefs` collection under that identity; a singleton → `beliefs` under
   its template path; anything else → session-local. ⚠ Before this,
   `viewerKey` was `getIdentityPath()` unconditionally, which was correct
@@ -487,6 +487,18 @@ holds; sequential single-viewer commands keep the race benign).
   no durable identity (a stray's regard is session-local by design).
   ⭐ At mint a to-be-named animal is the second; naming it promotes it to
   the first, and `materialize` then fills it from its own record.
+- ⭐⭐ **One store per person, whatever body they are in** (sweep-2 review). A
+  player's body, a shade and a circle's body all answer the same identity, so
+  all three read and write the same rows: a shade knows whom the person knew,
+  and what it learns while dead is the person's when the body comes back. No
+  copy is carried and nothing is merged. ⚠ From the pets build until then it was
+  not so. A player's body files its record under its own identity, and that key
+  is explicit, so the rule *keyed → its own record* took every player's memory
+  into the body's snapshot, where no other body could read it. The rule now asks
+  whether the key is the host's OWN, and not merely whether it is explicit.
+- **Writes are in order, per person, and a read waits for them.** A death, a
+  return and a sign-out each stand up a body moments after the last one wrote.
+  The final flush writes only what has not landed.
 - **A role holds no opinion.** `keepsPersonalRegard()` is a `@hook`,
   false on `platform/agent/Extra` (a role-filler) and true on `Cast`
   (a person): the shopkeeper-as-role remembers nobody, the named

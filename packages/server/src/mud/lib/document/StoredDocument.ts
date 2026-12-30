@@ -30,6 +30,7 @@
 
 import { Document } from "../persistence/Document";
 import type { FieldMeta } from "../mixin";
+import { SerialQueue } from '../SerialQueue';
 import { Collections } from '../persistence/Collections';
 import { ContentVersion } from '../persistence/ContentVersion';
 import type { DocumentKeyValue } from './DocumentKind';
@@ -82,6 +83,28 @@ export class StoredDocument extends Document {
    * (`{kind, 'keys.$**'}`); read with `DocumentApi.findByKey`.
    */
   keys: Record<string, DocumentKeyValue> = {};
+
+  /**
+   * ⭐⭐ **The turns a keeper takes** (`DocumentApi.keptTurns`): one change at a
+   * time under the path its records lie under — a home, a board, a court, a
+   * body — where one change is a read and a write, or more than one record.
+   * Always OUTSIDE {@link writes}: a keeper's turn files, a filing never waits
+   * on a keeper. Both lines stand on the record's class, as `Document.turns`
+   * does, so no reload of a logic starts a second one beside them.
+   */
+  static readonly keeperTurns = new SerialQueue();
+
+  /**
+   * ⭐⭐ **The writes at a path**, one at a time, whichever transport writes:
+   * the plain save's compare and write (cms D6), a kept record's filing or
+   * deletion, a roll, a stamp, an enactment. A numbered kept record takes its
+   * FOLDER's turn (paths D3, S4): the next number is read from the store
+   * inside it and the record written before it ends, so two filings never
+   * share one, and a folder the nightly reset emptied numbers from 1 again.
+   * ⚠ Always the inner line, and never entered from inside a section of the
+   * same path.
+   */
+  static readonly writes = new SerialQueue();
 
   getPath(): string {
     return this.path;

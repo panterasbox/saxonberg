@@ -4,7 +4,7 @@
  * co-located combustibles + through OPEN boundaries (a closed door is a
  * firebreak). A wet neighbour resists; an unwatched scope's fire does not
  * advance (presence-freeze) — the storm-fanout discipline, proven end-to-end
- * through the real ConnectionManager occupancy harness.
+ * in places somebody is in.
  */
 
 import "../../../../../test-bootstrap";
@@ -20,28 +20,25 @@ import { ThermalMixin } from '../../../../lib/thermal/Thermal';
 import { WetMixin } from '../../../../lib/wetness/Wet';
 import { ReservedMixin, Reserve } from '../../../../lib/reserve/Reserved';
 import { CombustibleMixin } from '../../../../lib/fire/Combustible';
-import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
-import type { HasInteractive } from '../../../../lib/connection/HasInteractive';
 import { FireApi } from '../../../../api/fire';
 import { ContainmentApi } from '../../../../api/containment';
-import { ConnectionManager } from '../../../../../backend/ConnectionManager';
 import { StuffApi } from '../../../../api/stuff';
 import { BoundaryApi } from '../../../../api/boundary';
 import { Quantity } from '../../../../lib/quantity';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { User } from '../../../../lib/identity/User';
 import {
   makeStuff,  makeStuffAtPath,
   seedKernelContentStore,
 } from '../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { watchPlace, unwatchPlaces } from '../../../../lib/connection/__tests__/watched-places';
 
 class Firewood extends CombustibleMixin(
   WetMixin(ThermalMixin(ReservedMixin(Good))),
 ) {
   static _mixinName = 'FirewoodSpread';
 }
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantFire';
 }
 
@@ -93,14 +90,7 @@ async function room(zone: CartesianZone, x: number): Promise<Location> {
 async function occupy(room: Location): Promise<void> {
   const occ = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occ, room);
-  const n = seq++;
-  const user = { _id: `fire-occ-${n}` } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    `wsock-${n}`,
-    `wsess-${n}`,
-    user,
-  );
-  interactive.setHolder(occ as unknown as HasInteractive & Stuff);
+  watchPlace(room);
 }
 
 describe('the fire tick — spread', () => {
@@ -110,9 +100,9 @@ describe('the fire tick — spread', () => {
 
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => {
-    // The occupants' interactives outlive the world clear; a later test's
+    // The watched places outlive the world clear; a later test's
     // reads walk them (load-on-use W8: a cleared material reads loudly).
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     StuffApi.clearAll();
   });
 

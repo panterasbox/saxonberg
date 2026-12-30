@@ -19,6 +19,7 @@ import {
   type LinkProviderEmails,
   type LinkProviderOAuth,
 } from '../../../lib/identity/LinkProvider';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** Where the provider rows live; the leaf is the provider's key. */
 const PROVIDERS = '/platform/providers';
@@ -40,6 +41,9 @@ function optText(block: Record<string, unknown>, field: string, where: string): 
 }
 
 export default class ProviderCatalogue extends DocumentCatalogue<LinkProvider> {
+  /** The outside services an account can link, as their documents say; nothing a player types changes them. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   protected readonly kind = 'provider';
 
   /** The provider keyed `key`, or null for a key no row names. */

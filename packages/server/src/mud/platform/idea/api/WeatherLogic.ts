@@ -8,12 +8,12 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import { Quantity } from '../../../lib/quantity';
+import { ConnectionApi } from '../../../api/connection';
 import { MixinApi } from '../../../api/mixin';
 import { AddressApi } from '../../../api/address';
 import { ZoneApi } from '../../../api/zone';
 import { WorldClockApi } from '../../../api/worldclock';
 import { CelestialApi } from '../../../api/celestial';
-import { ConnectionApi } from '../../../api/connection';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { AppApi } from '../../../api/app';
@@ -907,9 +907,8 @@ function computeSkyRead(
 }
 
 /**
- * The presence-gated segment-boundary restamp fan-out (D4 / D-G). Walks
- * each live Interactive to its avatar's room, dedupes, sky-gates, and
- * fires the Thermal restamp wrapper so `lastAmbientK` re-resolves the
+ * The presence-gated segment-boundary restamp fan-out (D4 / D-G). Takes
+ * each place a player is in, sky-gates, and fires the Thermal restamp wrapper so `lastAmbientK` re-resolves the
  * now-weathered ambient. With no one connected the loop never runs —
  * zero connection work (the thermal/metabolism presence-freeze
  * discipline).
@@ -927,14 +926,7 @@ async function runBoundaryFanout(): Promise<void> {
   SubscriptionApi.poke(SUBSCRIPTION_SOURCES.whereabouts, null, { names: ['place'] });
   const { BiomeApi } = await import('../../../api/biome');
   const nowS = nowSecondsOrNull();
-  const visited = new Set<string>();
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    const holder = interactive.getHolder();
-    if (holder === null || !MixinApi.isContainable(holder)) continue;
-    const room = (holder as Stuff & Containable).getContainer();
-    if (room === null || !MixinApi.isContainer(room)) continue;
-    if (visited.has(room.stuffId)) continue;
-    visited.add(room.stuffId);
+  for (const room of ConnectionApi.occupiedPlaces()) {
 
     const reach = skyReachOf(BiomeApi.exposureOf(room));
     const sky = reach.air;
@@ -1459,14 +1451,7 @@ async function runStormFanout(): Promise<void> {
   if (nowS === null) return;
   const { BiomeApi } = await import('../../../api/biome');
   const rate = dial(AppSettingKeys.stormStrikeRate, 0.0025);
-  const visited = new Set<string>();
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    const holder = interactive.getHolder();
-    if (holder === null || !MixinApi.isContainable(holder)) continue;
-    const room = (holder as Stuff & Containable).getContainer();
-    if (room === null || !MixinApi.isContainer(room)) continue;
-    if (visited.has(room.stuffId)) continue;
-    visited.add(room.stuffId);
+  for (const room of ConnectionApi.occupiedPlaces()) {
     // A strike needs open sky over the place: under any roof, no.
     const exposure = BiomeApi.exposureOf(room);
     if (exposure === null || exposure.top !== 'open') continue;

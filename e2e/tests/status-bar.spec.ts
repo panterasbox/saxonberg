@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openWorldAs, sendUntil } from './helpers';
+import { openWorldAs, sendAndSee } from './helpers';
 
 /**
  * > AC: *hovering an affordance previews its verbatim command in the
@@ -32,7 +32,7 @@ test('preview equals send, verbatim, through the server', async ({
     // `look` reliably produces a room description carrying clickable
     // identity tags — the affordance kind the AC names.
     const affordance = page.locator('[data-tip-link][data-stuff-id]').first();
-    await sendUntil(page, 'look', affordance);
+    await sendAndSee(page, 'look', affordance);
 
     // ⭐ Ground truth for what a click WILL send, read off the affordance's
     // own tooltip (its boxed command — tooltips W8), not reconstructed.

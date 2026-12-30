@@ -425,7 +425,7 @@ Don't add a second mechanism to declare verb affordances (row verbs lists) — o
 
 ### A registry caching a fact its members already hold
 
-Don't stand up a registry for membership the members can answer — derive it (predicate on the object + MQL world query). — caught at **review** · judgment · [the entry](./antipatterns/lib.md#a-registry-caching-a-fact-its-members-already-hold)
+Don't stand up a registry for membership the members can answer — derive it by a predicate, or declare a tracker if it is asked often. — caught at **review** · judgment · [the entry](./antipatterns/lib.md#a-registry-caching-a-fact-its-members-already-hold)
 
 ### A closure declared inside a function that runs millions of times
 
@@ -685,7 +685,7 @@ When a build removes an index from a schema doc (or from a derived loop), say so
 
 ### Read, modify and save one row from concurrent player acts with no lock
 
-When two player acts can read and rewrite the same Document row, serialize them (one in-process lock per row or per institution) or write atomically; never a bare read → await → save. — caught at **review** · judgment · `persistence` · [the entry](./subsystems/persistence.md#read-modify-and-save-one-row-from-concurrent-player-acts-with-no-lock)
+When two player acts can read and rewrite the same Document row, change it in the row's own turn (`row.amend` / `inTurn`), never a bare read → await → save and never a queue of your own. — caught at **review** · judgment · `persistence` · [the entry](./subsystems/persistence.md#read-modify-and-save-one-row-from-concurrent-player-acts-with-no-lock)
 
 ### Prompts — `PromptApi`, not bespoke prompt-shaped flows
 

@@ -710,6 +710,19 @@ export class AccessLogic extends ApiLogic {
   }
 
   /**
+   * See {@link AccessApi.homesOpenTo}. With no registry standing nothing is
+   * shared, and a member's own home is theirs.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async homesOpenTo(person: Stuff | null): Promise<string[] | null> {
+    if (person !== null && (await ModerationApi.moderates(person.stuffId))) return null;
+    const own = person === null ? null : ParcelApi.homePathFor(person.getIdentityPath());
+    await applyClaimReaders();
+    const shared = (await lookupRegistry()?.homesWithReaders()) ?? [];
+    return [...new Set([...(own !== null ? [own] : []), ...shared])];
+  }
+
+  /**
    * See {@link AccessApi.readersOf}. With no registry standing (early boot,
    * a unit test) no setting is known and every path answers its default.
    */

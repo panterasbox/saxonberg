@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openWorldAs, runCommand, sendUntil, enterWorld } from './helpers';
+import { openWorldAs, runCommand, sendAndSee, enterWorld } from './helpers';
 
 /**
  * Sandbox (the holodeck) — the player-visible crossing, end to end
@@ -67,7 +67,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
     });
     try {
       // We start in the alcove, beside the door.
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
 
       // Step through. Nothing material crosses — this is a projection.
       await runCommand(page, 'go wardrobe');
@@ -77,7 +77,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
 
       // Inside, we are ourselves: the identity thread holds, so the
       // self-view still names our own character.
-      await sendUntil(page, 'look', whereHeading(page, CIRCLE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, CIRCLE_HEADING));
 
       // Walk out the way we came.
       await runCommand(page, 'go out');
@@ -100,7 +100,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
@@ -108,7 +108,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
 
       // Conjure something inside the circle. It is circle-born: minted
       // under circle scope, so it dies with the session.
-      await sendUntil(
+      await sendAndSee(
         page,
         'clone /platform/thing/sandbox/wardrobe --here',
         page.getByText(/cloned/i).first()
@@ -140,7 +140,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
     });
     let reconnected: { close: () => Promise<void> } | null = null;
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
@@ -155,7 +155,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       // roster, not back in the field.
       const { context, page: page2 } = await enterWorld(browser, state);
       reconnected = { close: () => context.close() };
-      await sendUntil(page2, 'look', whereHeading(page2, CIRCLE_HEADING));
+      await sendAndSee(page2, 'look', whereHeading(page2, CIRCLE_HEADING));
 
       // And we can still walk out normally.
       await runCommand(page2, 'go out');
@@ -183,12 +183,12 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'look',
         whereHeading(inside.page, ALCOVE_HEADING)
       );
-      await sendUntil(
+      await sendAndSee(
         outside.page,
         'look',
         whereHeading(outside.page, ALCOVE_HEADING)
@@ -236,17 +236,17 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
       });
 
       // The implant travelled (baseline mint, not a copy of your gear).
-      await sendUntil(page, 'inventory', page.getByText(/aether implant/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/aether implant/i).first());
 
       // And it WORKS: tuning in is the verb-level ESP gate.
-      await sendUntil(
+      await sendAndSee(
         page,
         'chat join help',
         page.getByText(/tuned in to \/platform\/help/i).first()
@@ -276,12 +276,12 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         outside.page,
         'look',
         whereHeading(outside.page, ALCOVE_HEADING)
       );
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'look',
         whereHeading(inside.page, ALCOVE_HEADING)
@@ -291,7 +291,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
         timeout: 20_000,
       });
 
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'who',
         inside.page.getByText(/^Online — \d+/m).first()
@@ -327,22 +327,22 @@ test.describe('sandbox: the wardrobe crossing', () => {
     });
     const PHRASE = 'circleside broadcast marker';
     try {
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'look',
         whereHeading(inside.page, ALCOVE_HEADING)
       );
-      await sendUntil(
+      await sendAndSee(
         outside.page,
         'look',
         whereHeading(outside.page, ALCOVE_HEADING)
       );
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'chat join help',
         inside.page.getByText(/tuned in to \/platform\/help/i).first()
       );
-      await sendUntil(
+      await sendAndSee(
         outside.page,
         'chat join help',
         outside.page.getByText(/tuned in to \/platform\/help/i).first()
@@ -353,8 +353,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
         timeout: 20_000,
       });
 
-      // Sent ONCE — deliberately not `sendUntil`, because a re-send
-      // would manufacture the very duplicate this test rules out.
+      // Sent ONCE: a re-send would manufacture the duplicate this test rules out.
       await runCommand(inside.page, `chat help ${PHRASE}`);
 
       // Match the DELIVERED line (`[Help] …`), not the bare phrase:
@@ -393,14 +392,14 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         inside.page,
         'look',
         whereHeading(inside.page, ALCOVE_HEADING)
       );
       // The watcher can see one other person in the room to start with.
       const contents = watcher.page.getByRole('list', { name: 'contents' });
-      await sendUntil(watcher.page, 'look', contents.getByRole('button').first());
+      await sendAndSee(watcher.page, 'look', contents.getByRole('button').first());
       const before = await contents.getByRole('button').count();
 
       await runCommand(inside.page, 'go wardrobe');
@@ -434,18 +433,18 @@ test.describe('sandbox: the wardrobe crossing', () => {
       wizard: true,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
       });
 
-      await sendUntil(page, 'eval return 6*7', page.getByText(/: 42\b/).first());
+      await sendAndSee(page, 'eval return 6*7', page.getByText(/: 42\b/).first());
 
       // Twice in a row: the second `eval` destructs the first scratch,
       // which is now circle-scoped — the case that used to die on the
       // boundary because the mint had happened outside the root.
-      await sendUntil(page, 'eval return 8*8', page.getByText(/: 64\b/).first());
+      await sendAndSee(page, 'eval return 8*8', page.getByText(/: 64\b/).first());
       await expect(page.getByText(/Something went wrong/i)).toHaveCount(0);
     } finally {
       await close();
@@ -469,7 +468,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
@@ -491,7 +490,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       }
       // Give the last one a beat to land, then assert on the whole
       // session's scrollback.
-      await sendUntil(page, 'look', whereHeading(page, CIRCLE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, CIRCLE_HEADING));
       await expect(page.getByText(/Something went wrong/i)).toHaveCount(0);
       await expect(page.getByText(/sandbox boundary denied/i)).toHaveCount(0);
     } finally {
@@ -509,13 +508,13 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       await runCommand(page, 'go wardrobe');
       await expect(whereHeading(page, CIRCLE_HEADING)).toBeVisible({
         timeout: 20_000,
       });
 
-      await sendUntil(
+      await sendAndSee(
         page,
         'clone /platform/thing/sandbox/wardrobe --here',
         page.getByText(/cloned/i).first()
@@ -548,12 +547,12 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         traveller.page,
         'look',
         whereHeading(traveller.page, ALCOVE_HEADING)
       );
-      await sendUntil(
+      await sendAndSee(
         watcher.page,
         'look',
         whereHeading(watcher.page, ALCOVE_HEADING)
@@ -614,10 +613,10 @@ test.describe('sandbox: the wardrobe crossing', () => {
       startLocation: ALCOVE,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
 
       // A custom alias is the cheapest durable marker of "my shell".
-      await sendUntil(
+      await sendAndSee(
         page,
         'alias set zz look',
         page.getByText(/zz/).first()
@@ -630,7 +629,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
 
       // It came with us: the alias resolves INSIDE the circle, which
       // it cannot do if the vessel got default aliases.
-      await sendUntil(page, 'zz', whereHeading(page, CIRCLE_HEADING));
+      await sendAndSee(page, 'zz', whereHeading(page, CIRCLE_HEADING));
       await expect(page.getByText(/I don't understand 'zz'/i)).toHaveCount(0);
     } finally {
       await close();
@@ -645,7 +644,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       wizard: true,
     });
     try {
-      await sendUntil(page, 'look', whereHeading(page, ALCOVE_HEADING));
+      await sendAndSee(page, 'look', whereHeading(page, ALCOVE_HEADING));
       // Even with code trust, direct placement into a circle is refused:
       // the wire-body model IS the containment, and the boundary denies
       // the move. The prose points at the door.

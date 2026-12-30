@@ -22,7 +22,7 @@ import Extra from '../../../platform/agent/Extra';
 import Stone from '../../../platform/idea/material/Stone';
 import Hide from '../../../platform/idea/material/Hide';
 import type Material from '../../material/Material';
-import Place from '../../stuff/Place';
+import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { Quantity } from '../../quantity';
 import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
@@ -466,7 +466,7 @@ describe('the crossing itself', () => {
 
   it('⭐ a body going by its own power treads the place it comes into, by that place\'s size; a swimmer does not; a bare foot is a band quieter', async () => {
     const c = walker();
-    const [a, b] = [makeStuff(() => new Place()), makeStuff(() => new Place())];
+    const [a, b] = [makeStuff(() => new Location()), makeStuff(() => new Location())];
     vi.spyOn(b, 'getLinearExtent').mockReturnValue(12);
     const floor = gravel();
     vi.spyOn(b, 'getFloor').mockReturnValue(floor);

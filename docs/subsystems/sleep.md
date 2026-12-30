@@ -385,7 +385,7 @@ linkdead, the drop becomes a sign-out: `PlayerLoggedOut`, then the sign-out
 path whole, its holds rechecked (fighting, dying, in water, carried,
 parked: the body stays).
 
-`Avatar.leftAtS` is the game second a live session last had the body. It
+`PlayerMixin.leftAtS` is the game second a live session last had the body. It
 is an **accessor**: *now* while connected, so every capture path records it
 (the shutdown sweep does not go through `save()`); the drop's moment after
 `onLinkdead` stamps it.
@@ -394,7 +394,7 @@ is an **accessor**: *now* while connected, so every capture path records it
 
 **A person away is a person asleep**, by one of two paths:
 
-- **a player's return** (`Avatar.wakeFromAbsence`, in `onRestored`) calls
+- **a player's return** (`PlayerMixin.wakeFromAbsence`, in `onRestored`) calls
   the night, `Character.sleepThroughAbsence(gapS)`: `G` is the game time
   since `leftAtS` (a record older than this build falls back to its own
   last metabolism stamp); the clocks stand at the leaving; the body sleeps

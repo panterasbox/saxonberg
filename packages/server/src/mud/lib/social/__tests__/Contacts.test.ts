@@ -7,9 +7,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { GroupApi } from '../../../api/group';
 import { ContactsMixin, type ContactEntry } from '../Contacts';
 import { Idea } from '../../stuff/Idea';
+import { SensorMixin } from '../../message/Sensor';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
-class ContactsOwner extends ContactsMixin(Idea) {}
+class ContactsOwner extends ContactsMixin(SensorMixin(Idea)) {}
 
 function avatarEntry(playerId: string, label: string): ContactEntry {
   return {
@@ -172,5 +173,13 @@ describe('contacts are bounded', () => {
     expect(() => o.addContact(entry(0, 'x'.repeat(201)))).toThrow('kept-too-long');
     o._contacts = Array.from({ length: 2_000 }, (_, i) => entry(i));
     expect(() => o.addContact(entry(9_999))).toThrow('kept-full');
+  });
+
+  it('⭐ a full list never keeps its owner in a circle: what does not fit is left behind on the way out', () => {
+    const o = makeStuff(() => new ContactsOwner());
+    const entry = (i: number) => ({ kind: 'avatar' as const, playerId: `p${i}`, label: 'friend', source: 'self' as const, addedAt: 0 });
+    o._contacts = Array.from({ length: 1_999 }, (_, i) => entry(i));
+    expect(() => o.mergeSlice_Contacts([entry(5_000), entry(5_001)])).not.toThrow();
+    expect(o._contacts).toHaveLength(2_000);
   });
 });

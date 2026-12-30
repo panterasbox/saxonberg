@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Saxonberg commit-msg guard (sweep-2 G10): a commit that raises a lint
+# gate's ceiling carries the owner's words approving it, as a line
+#
+#   Owner: "<the owner's words>"
+#
+# The pre-commit hook already refused a rise staged beside other files; this
+# is the half that needs the message. `pnpm -C packages/server
+# lint:ceiling-rises` replays both over every commit since the merge base,
+# so an uninstalled hook does not dodge it.
+set -uo pipefail
+command -v node >/dev/null 2>&1 || exit 0
+if ! node packages/server/scripts/ceiling-rises.mjs --staged --message "$1"; then
+  echo "  ✖ commit-msg: a ceiling rise quotes the owner — add a line  Owner: \"<quote>\"" >&2
+  exit 1
+fi
+exit 0

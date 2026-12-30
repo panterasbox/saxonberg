@@ -72,7 +72,7 @@ articles:
           patched) flaw counts half. Faults of the making (misrun, shrinkage,
           blowhole) cost no integrity.
         enforcement: wall
-        deliberation: [IntegrityMixin.getIntegrity; flaws]
+        deliberation: [Flawed.getIntegrity; flaws]
       - id: "2.2"
         text: >-
           A fault in the making caps a thing's grade and never lowers it

@@ -17,9 +17,10 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Sensor } from './Sensor';
 import type { Containable } from '../spatial/Containable';
 import type { Container } from '../spatial/Container';
-import type { MessageFrame } from '@saxonberg/types';
+import type { MessageFrame, StuffRef } from '@saxonberg/types';
 import { SecurityApi } from '../../api/security';
 import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { Mml } from '../../api/mml';
 import { MessageApi } from '../../api/message';
@@ -396,7 +397,10 @@ export class Scene {
           body,
           meta,
         };
-        if (payload !== undefined) frame.payload = unheard === null ? payload : withoutWords(payload);
+        if (payload !== undefined) {
+          const known = namedFor(recipient, payload);
+          frame.payload = unheard === null ? known : withoutWords(known);
+        }
         if (this.#language !== null && carriesWords(frame.payload)) meta.language = this.#language.path;
         return frame;
       };
@@ -544,6 +548,37 @@ function withoutWords(payload: unknown): unknown {
 /** Does a payload carry words (speech's `text`, culture-language D4)? */
 function carriesWords(payload: unknown): boolean {
   return payload !== null && typeof payload === 'object' && (payload as { text?: unknown }).text !== undefined;
+}
+
+/**
+ * ⭐⭐ A payload as `recipient` knows who is in it (sweep-2 D211): every
+ * reference it carries (`speaker`, `target`, `recipients`, whatever the key) is
+ * named as the line names them. One payload went to everybody, and a stranger
+ * read *a human says* with the speaker's name beside it in the frame.
+ */
+function namedFor(recipient: Stuff, payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const out: Record<string, unknown> = {};
+  let renamed = false;
+  const rename = (ref: StuffRef): StuffRef => {
+    const who = StuffApi.findById(ref.stuffId);
+    if (who === undefined) return ref;
+    renamed = true;
+    return MessageApi.refOf(who, recipient);
+  };
+  for (const [key, value] of Object.entries(payload)) {
+    if (isStuffRef(value)) out[key] = rename(value);
+    else if (Array.isArray(value) && value.length > 0 && value.every(isStuffRef)) out[key] = value.map(rename);
+    else out[key] = value;
+  }
+  return renamed ? out : payload;
+}
+
+/** Is `value` a {@link StuffRef} and nothing more? */
+function isStuffRef(value: unknown): value is StuffRef {
+  if (value === null || typeof value !== 'object') return false;
+  if (typeof (value as { stuffId?: unknown }).stuffId !== 'string') return false;
+  return Object.keys(value).every((k) => k === 'stuffId' || k === 'displayName');
 }
 
 /**

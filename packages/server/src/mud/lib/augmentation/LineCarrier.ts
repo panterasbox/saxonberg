@@ -123,13 +123,13 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
       const asleep = MixinApi.isVitals(bearer) && bearer.getConsciousness() === 'asleep';
       if (how === 'known' && this._manifestsAs === 'read' && asleep) return false;
       const noun = self.handlePhrase().bare();
-      const side = MixinApi.isWearable(self) ? self.sideWorn() : null;
+      const at = MixinApi.isAttired(bearer) ? bearer.sideWearing(self)?.part ?? null : null;
       const line =
         how === 'sound'
           ? Mml.compose`Your ${noun} ${notice.kind === 'alarm' ? 'rings' : 'chimes'}: ${notice.about}.`
           : how === 'felt'
-            ? side !== null
-              ? Mml.compose`Your ${noun} taps at your ${side.part}: ${notice.about}.`
+            ? at !== null
+              ? Mml.compose`Your ${noun} taps at your ${at}: ${notice.about}.`
               : Mml.compose`Your ${noun} buzzes against you: ${notice.about}.`
             : Mml.compose`Your clock: ${notice.about}.`;
       MessageApi.scene(bearer).topic('session.notice').toSelf(line).send();
@@ -167,11 +167,14 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
       this._manifestsAs = value;
     }
 
-    /** @nothing a carrier with no conditions of its own shows the line. */
+    /**
+     * @hook A carrier with conditions of its own adds them: an augment shows
+     *   the line exactly when it tunes it (`Augment.conferralRefusal`).
+     *
+     * @nothing a carrier with no conditions of its own shows the line.
+     */
     lineRefusalFor(_bearer: Stuff, reader: Stuff | null): CarrierRefusal | null {
-      if (this._manifestsAs === 'none' && reader === null) return 'card-only';
-      const self = this as unknown as Stuff;
-      return MixinApi.isAugment(self) ? self.conferralRefusal() : null;
+      return this._manifestsAs === 'none' && reader === null ? 'card-only' : null;
     }
   }
   return LineCarrierMixin;

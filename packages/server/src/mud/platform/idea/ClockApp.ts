@@ -54,6 +54,7 @@ export default class ClockApp extends ClockAppBase {
   }
 
   override onRestored(): void {
+    super.onRestored();
     this.settleReminders();
   }
 

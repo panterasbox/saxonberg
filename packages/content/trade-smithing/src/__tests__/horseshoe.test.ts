@@ -20,7 +20,7 @@ import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import { Postures } from '@saxonberg/server/mud/lib/slot/Postured';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import Tariff from '@saxonberg/server/mud/platform/thing/Tariff';
-import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import Location from '@saxonberg/server/mud/lib/place/Location';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
 import Metal from '@saxonberg/server/mud/platform/idea/material/ElementalMetal';
@@ -130,7 +130,7 @@ function mare(): DraftAnimal {
   h.setShortDescription('mare');
   h.setRegister('definite');
   stampTemplatePathForTest(h, `/test/hoof/mare-${k++}`);
-  const place = makeStuff(() => new Place());
+  const place = makeStuff(() => new Location());
   ContainmentApi.move(h, place);
   return h;
 }
@@ -141,7 +141,7 @@ function satyr(): Extra {
   e.setShortDescription('satyr');
   vi.spyOn(e, 'isPerson').mockReturnValue(true);
   stampTemplatePathForTest(e, `/test/hoof/satyr-${k++}`);
-  ContainmentApi.move(e, makeStuff(() => new Place()));
+  ContainmentApi.move(e, makeStuff(() => new Location()));
   return e;
 }
 /** Nailed on where it is wanted, by hand; what came off, or `undefined` when no hoof here wants it. */
@@ -372,12 +372,12 @@ describe('the ground works a shoe loose', () => {
 
 describe('the paths a horse goes by', () => {
   /** Two places and the way between them, the far one floored in setts. */
-  function yard(h: Creature): { far: Place; way: Exit } {
-    const far = makeStuff(() => new Place());
+  function yard(h: Creature): { far: Location; way: Exit } {
+    const far = makeStuff(() => new Location());
     const floor = setts();
     vi.spyOn(far, 'getFloor').mockReturnValue(floor);
     vi.spyOn(far, 'getLinearExtent').mockReturnValue(4);
-    const way = makeStuff(() => new Exit({ direction: 'west', source: h.getContainer() as Place, destination: far }));
+    const way = makeStuff(() => new Exit({ direction: 'west', source: h.getContainer() as Location, destination: far }));
     return { far, way };
   }
 
@@ -481,7 +481,7 @@ describe('`order shoeing`', () => {
   let iron: number;
   let craft: MockInstance<typeof CraftingApi.craft>;
 
-  function shop(place: Place): void {
+  function shop(place: Location): void {
     slate = makeStuff(() => new Tariff());
     slate.prices = { shoeing: 4 };
     slate.services = { shoeing: 'shoeing' };
@@ -508,7 +508,7 @@ describe('`order shoeing`', () => {
 
   it('⭐ makes none unless there is iron for every bare hoof, in the shop\'s own words, and leaves nothing about', async () => {
     const me = satyr();
-    const place = me.getContainer() as Place;
+    const place = me.getContainer() as Location;
     const h = mare();
     ContainmentApi.move(h, place);
     shop(place);
@@ -525,7 +525,7 @@ describe('`order shoeing`', () => {
 
   it('⭐⭐ on your own hooves or a beast you may have shod; never on somebody else, however well you pay', async () => {
     const [me, them] = [satyr(), satyr()];
-    const place = me.getContainer() as Place;
+    const place = me.getContainer() as Location;
     ContainmentApi.move(them, place);
     shop(place);
     slateKind = 'cloven-hoof';

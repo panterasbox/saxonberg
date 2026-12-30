@@ -212,13 +212,24 @@ async function stewBeats(n: number): Promise<void> {
   }
 }
 
-/** The restroom's upkeep, read as a commons (sanitation D145): its worst surface's band, and how many are past the norm. */
+/** Soil bands, best first (`SOIL_BANDS`), and what the restroom expects: *marked* (sanitation D16). */
+const BANDS = ['clean', 'marked', 'soiled', 'filthy'];
+const NORM = BANDS.indexOf('marked');
+
+/**
+ * The restroom's upkeep, read as a commons (sanitation D145): its worst surface's band, and how many are
+ * past the norm. ⚠ (soak lane, 12-28) `Commons.past()` asks the law catalogue for the house rule, which an
+ * `eval` in the lounge's parcel may not; the drive reads the surfaces and holds them to the norm itself.
+ */
 async function upkeep(): Promise<{ band: string; past: number }> {
-  return ev(
+  const bands = await ev<string[]>(
     `(async () => { const r = StuffApi.findByTemplatePath('${RESTROOM}'); ` +
-      `const Commons = await StuffApi.resolveExport('/lib/cleanliness/Commons', 'Commons'); const c = new Commons(r); ` +
-      `return { band: await c.band(), past: (await c.past()).length }; })()`,
+      `const Commons = await StuffApi.resolveExport('/lib/cleanliness/Commons', 'Commons'); ` +
+      `return (await new Commons(r).surfaces()).map((t) => t.soilBand()); })()`,
   );
+  const ranks = bands.map((b) => BANDS.indexOf(b));
+  expect(ranks, `a band this drive does not know: ${bands.join(', ')}`).not.toContain(-1);
+  return { band: BANDS[Math.max(0, ...ranks)]!, past: ranks.filter((r) => r > NORM).length };
 }
 
 /** The restroom's toilets: id, the valve's condition, broken. */

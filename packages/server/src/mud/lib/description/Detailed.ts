@@ -340,7 +340,7 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `dependsOnFields` defaults to `['details']` (descriptor name =
      * source field name), so `FieldChangedEvent { field: 'details' }`
      * from `setDetail` / `removeDetail` triggers re-projection
-     * automatically. The `ShadowChangedEvent` entry covers future
+     * automatically. The `ShadowChangedEvent` entry covers
      * visible-detail shadows that override projected entries
      * without firing a field change.
      *

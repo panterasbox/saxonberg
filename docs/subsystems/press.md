@@ -327,15 +327,14 @@ the `press.frontPage` publishers (plus the featured program's).
 
 ## Reading it — four surfaces
 
-1. **The live window — the `publication.press` frame.** On
-   publish/edit/retract, `fanFeedImpl` fans a `ReleaseFeedFrame`
-   (`upsert` / `remove`) to every online interactive over
-   `PlayerApi.getAllAvatars()` (skip destroyed/linkdead, per-viewer
-   `try/catch`). The fan is **inline** inside the mutators, and the
+1. **The live window — a subscription** (`PressFeedSource`, opened by the
+   server at session entry). On publish/edit/retract, `fanFeedImpl` pokes the
+   source with a `ReleaseFeedFrame` (`upsert` / `remove`), which reaches every
+   open window. The poke is **inline** inside the mutators, and the
    payload is composed **once** — OOC-public, identical for every viewer,
    no per-viewer lensing — except a body carrying an embed, rendered per
    subscriber (§ A release writes rich). The current window is also delivered at
-   session-establish: `Avatar.enter()` folds
+   session-establish: `PlayerMixin.enter()` folds
    `PressApi.recent().map(PressApi.toRow)` into
    `ConnectionEstablishedPayload.releaseWindow`.
 2. **The archive — `GET /api/press/archive`** (`requireAuth`).

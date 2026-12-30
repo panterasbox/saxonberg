@@ -11,14 +11,14 @@
  *
  * ⭐⭐ **Servings derive here, from mass (ceramics re-plan R1-D1).** A
  * part's mass is `fraction × hostKg` and its servings are
- * `MaterialApi.servingsOf(part, mass)` — so every reader that scales by
+ * `part.servingsOf(mass)` on the Material — so every reader that scales by
  * servings takes the HOST's mass: the whole glass, the whole loaf. A full
  * martini is gin 19 + vermouth 7; a half-drunk one is half that, and a
  * half poured off is half that in each glass, where an absolute servings
  * record copied the whole dose into both.
  *
  * ⭐ **The precedent is spoilage, which already worked this way.**
- * `Freshness.withDose` folds the ptomaine dose *at the read and never
+ * `MaterialApi.withSpoilageDose` folds the ptomaine dose *at the read and never
  * stores it*, with the reason written down: a stored dose would let "a
  * refrigerated pot keep a dose it no longer deserves". Exactly the same
  * argument applies to the other four, and they were stored anyway.
@@ -125,7 +125,7 @@ export class BlendLabel {
     for (const part of makeup) {
       const m = MaterialApi.materials().peek(part.materialPath);
       if (!m) continue;
-      const servings = MaterialApi.servingsOf(m, part.fraction * hostKg);
+      const servings = m.servingsOf(part.fraction * hostKg);
       if (!MixinApi.hasEdibility(m)) continue;
       for (const [tag, mg] of Object.entries(m.getNutrientAmounts())) {
         out[tag] = (out[tag] ?? 0) + mg * servings;
@@ -210,7 +210,7 @@ export class BlendLabel {
       for (const part of makeup) {
         const m = MaterialApi.materials().peek(part.materialPath);
         if (!m) continue;
-        const servings = MaterialApi.servingsOf(m, part.fraction * hostKg);
+        const servings = m.servingsOf(part.fraction * hostKg);
         if (!MixinApi.hasToxicity(m)) continue;
         for (const tox of m.getToxicity()) {
           if (tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;

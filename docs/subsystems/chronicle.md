@@ -303,7 +303,7 @@ minters ride moments that already fire:
   deed. Called by `embody`'s commit for every player and by a `Cast`
   row's `upbringing:` at every mint (the key makes the re-mint a no-op).
   See [culture.md § The upbringing](./culture.md).
-- **first-arrival deed** (`Avatar.enter`) — `recordOnce` keyed
+- **first-arrival deed** (`PlayerMixin.enter`) — `recordOnce` keyed
   `'first-arrival'`, called **unconditionally** (not gated on the
   `firstArrival` greeting flag): the `recordOnce` key is the dedup
   authority, so the first ever arrival mints once and every re-login

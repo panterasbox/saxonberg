@@ -42,8 +42,11 @@ import type { EvictionContext, Stuff } from '../stuff/Stuff';
 import type { FieldMeta } from '../mixin';
 import { StuffApi } from '../../api/stuff';
 import { MaterialApi } from '../../api/material';
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../config/AppSettings';
 import type { CleanserDescriptor } from '../cleanliness/Cleanser';
 import type { BoundaryRole } from '../security/BoundaryRole';
+import type { WaterState } from './Moisture';
 
 export type { ChillArrow } from './Fusion';
 export type { TasteTag } from './Edibility';
@@ -336,6 +339,88 @@ export default class Material extends SingletonMixin(
    */
   public setDensity(value: Quantity<'kg/m³'>): void {
     this.density = value;
+  }
+
+  /**
+   * The AUTHORED serving, kg — `0` here, where nothing is food;
+   * `EdibilityMixin` answers its row's `servingKg`. Read
+   * {@link servingKgOf} for the serving itself.
+   */
+  public getServingKg(): number {
+    return 0;
+  }
+
+  /**
+   * The TABULATED water activity (`a_w`, `0–1`) — `0` here, where nothing
+   * is authored; `PerishabilityMixin` answers its row's field.
+   */
+  public getWaterActivity(): number {
+    return 0;
+  }
+
+  /**
+   * ⭐ **The water activity of a particular piece of this matter**: the
+   * tabulated base (or the perishable default), scaled by the piece's own
+   * water state.
+   *
+   *   `a_w = a_w(material) · moisture · (1 − solute)`
+   *
+   * Multiplicative, which is what makes hurdles stack: drying and salting
+   * are the same lever seen twice, so doing both beats either. No `water`
+   * (`moisture: 1, solute: 0`) is the identity.
+   */
+  public waterActivityOf(water: WaterState | null = null): number {
+    const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
+    const tabulated = this.getWaterActivity();
+    let base = 0.97;
+    if (tabulated > 0) base = clamp01(tabulated);
+    else {
+      try {
+        const raw = AppApi.setting(AppSettingKeys.freshnessAwDefault);
+        const n = raw === '' || raw == null ? NaN : Number.parseFloat(raw);
+        if (Number.isFinite(n)) base = n;
+      } catch {
+        // @quiet a world with no settings loaded (a unit test) reads the seeded default.
+      }
+    }
+    if (!water) return base;
+    return clamp01(base * clamp01(water.moisture) * (1 - clamp01(water.solute)));
+  }
+
+  /**
+   * ⭐ **One serving of this material, kg** — the unit every per-serving
+   * label amount and toxin dose on its row is per. The row's authored
+   * `servingKg` (a spirit's bar measure, flour's 100 g), else the
+   * `nutrition.servingLitres` dial (a quarter litre) at its density.
+   *
+   * ⚠ A material with no density (an Idea-only row, a test stub) still
+   * has a serving: a quarter litre of water's worth. Zero would make
+   * every part of it infinitely many servings.
+   */
+  public servingKgOf(): number {
+    const authored = this.getServingKg();
+    if (authored > 0) return authored;
+    let litres = 0.25;
+    try {
+      const raw = AppApi.setting(AppSettingKeys.nutritionServingLitres);
+      const n = raw === '' || raw == null ? NaN : Number.parseFloat(raw);
+      if (Number.isFinite(n)) litres = n;
+    } catch {
+      // @quiet a world with no settings loaded (a unit test) reads the seeded quarter litre.
+    }
+    const kg = (litres * this.getDensity().rawValue()) / 1000;
+    return kg > 0 ? kg : litres;
+  }
+
+  /**
+   * ⭐ **How many servings `kg` of this material is** — the ONE place a
+   * serving count exists (ceramics re-plan R1-D1). Nothing stores
+   * servings: a blend stores what went in as mass fractions, and a
+   * part's servings are `part.servingsOf(fraction × hostKg)` at the read.
+   */
+  public servingsOf(kg: number): number {
+    if (!Number.isFinite(kg) || kg <= 0) return 0;
+    return kg / this.servingKgOf();
   }
 
   public getThermalConductivity(): Quantity<'W/(m·K)'> {

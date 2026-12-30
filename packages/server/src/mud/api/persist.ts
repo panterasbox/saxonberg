@@ -350,6 +350,12 @@ export class PersistApi {
     return reach(() => PersistenceManager.get().find(collection, query, options));
   }
 
+  /** How many documents in `collection` match `query` — counted there, none fetched. */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
+  static async count(collection: string, query: Record<string, unknown>): Promise<number> {
+    return reach(() => PersistenceManager.get().count(collection, query));
+  }
+
   /** The distinct values of `field` across `collection`. */
   static async distinct(collection: string, field: string): Promise<unknown[]> {
     return reach(() => PersistenceManager.get().distinct(collection, field));

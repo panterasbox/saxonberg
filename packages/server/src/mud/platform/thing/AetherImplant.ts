@@ -28,7 +28,8 @@ import Good from '../../lib/stuff/Good';
 import { SlottableMixin } from '../../lib/slot/Slottable';
 import { TangibleMixin } from '../../lib/material/Tangible';
 import { AugmentMixin } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
+import type { Stuff } from '../../lib/stuff/Stuff';
 import { TemplatePaths } from '../../lib/paths';
 
 // ⭐ A line carrier (the Exchange build): seated, it shows its person's line
@@ -46,4 +47,9 @@ export default class AetherImplant extends AetherImplantBase {
   static readonly TEMPLATE_PATH = TemplatePaths.aetherImplant;
 
   protected override readonly grants: readonly string[] = ['AetherMixin'];
+
+  /** It shows the line exactly when it tunes it. */
+  override lineRefusalFor(bearer: Stuff, reader: Stuff | null): CarrierRefusal | null {
+    return super.lineRefusalFor(bearer, reader) ?? this.conferralRefusal();
+  }
 }

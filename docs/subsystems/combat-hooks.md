@@ -145,7 +145,7 @@ the same module-private `influenceImpl` as `CombatApi.influence`; shock
 → `shockContact(source, target)` (the `effectiveVoltage
 ≤ 0` guard inside the conduction walk still applies — a switched-off
 source truthfully delivers nothing); flavor → buffered and emitted
-through `CombatNarration.narrateFlavor` (the existing witness loop)
+through `narrateFlavor` (the existing witness loop)
 **after** the exchange's own narration beat, in queue order.
 
 **The sealed-context rule**: `_drain()` runs exactly once, from the

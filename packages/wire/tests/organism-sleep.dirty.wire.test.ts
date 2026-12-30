@@ -144,7 +144,11 @@ function frames(s: Session): string {
  */
 async function feed(): Promise<void> {
   for (const s of opened) await nourish(s).catch(() => undefined);
-  for (const p of [SLEEP.keeper, SLEEP.porter, SLEEP.watchman]) await nourishCast(p).catch(() => undefined);
+  // ⭐ The animals too (#371): the yard's horse died of thirst in a nine-hour
+  // hop before step 17 asked how weary it was. (One not standing yet is skipped.)
+  for (const p of [SLEEP.keeper, SLEEP.porter, SLEEP.watchman, CAT, SLEEP.horse, SLEEP.ox, SLEEP.wolf, SLEEP.frog]) {
+    await nourishCast(p).catch(() => undefined);
+  }
 }
 
 /** Stage the hour, then feed (a clock hop integrates the whole gap). */
@@ -388,9 +392,11 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     expect(block).toBeLessThanOrEqual(9);
   }, 1_800_000);
 
-  it('8 · the clock and the pressure — drowsy at 14:00 stays; at 22:00 goes; exhausted at noon sleeps', async () => {
+  it('8 · the clock and the pressure — drowsy at 17:00 stays; at 22:00 goes; exhausted in his own active hours sleeps', async () => {
+    // ⭐ The porter is a TROLL (species W2), a crepuscular kind: up 4–8 and
+    // 16–20. The step asked him to be awake at 14:00, which is his rest (#371).
     const who = SLEEP.porter;
-    await toHour(14);
+    await toHour(17);
     await rouse(who);
     await tire(who, 60);
     await pause(45_000); // two watched beats
@@ -400,7 +406,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await tire(who, 60);
     expect(await until(() => asleep(who))).toBe(true);
     await rouse(who);
-    await toHour(12);
+    await toHour(5); // his other active window
     await rouse(who);
     await tire(who, 5);
     expect(await until(() => asleep(who))).toBe(true);

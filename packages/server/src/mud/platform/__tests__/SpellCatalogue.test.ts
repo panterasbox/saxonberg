@@ -94,9 +94,8 @@ describe("SpellCatalogue — warm + lookup", () => {
     const light = cat.getSpellAt("/stuff/idea/magic/Spell/test-light")!;
     expect(light.family).toBe("modifier");
     expect(light.name).toBe("test-light"); // name defaults to id
-    expect(cat.spellsAtCell("create", "fire").map((s) => s.spellId)).toEqual([
-      "test-bolt",
-    ]);
+    expect(cat.spellNamed("test bolt")).toEqual({ kind: "one", one: bolt });
+    expect(cat.spellNamed("test").kind).toBe("tie");
   });
 
   it("drops a spell whose effect fails the closed union — the invariant", async () => {

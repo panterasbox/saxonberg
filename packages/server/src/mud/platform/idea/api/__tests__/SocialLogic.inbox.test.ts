@@ -138,6 +138,15 @@ describe('⭐ who is told (D8)', () => {
     expect(filed()).toHaveLength(1);
   });
 
+  it('⭐ two posts to one followed thread at once are one notice, and a read of everything as another lands leaves that one unread', async () => {
+    const followed = mention({ kind: 'followed', thread: 't1', threadTitle: 'Weekly sittings?' });
+    await Promise.all([logic.notice(AVA, followed), logic.notice(AVA, followed)]);
+    expect(filed()).toHaveLength(1);
+    await Promise.all([logic.markInboxRead(holder(AVA), 'all'), logic.notice(AVA, mention())]);
+    expect(filed().find((n) => n.kind === 'followed')!.readAt).toEqual(expect.any(Number));
+    expect(filed().find((n) => n.kind === 'mention')!.readAt).toBeUndefined();
+  });
+
   it('@here (keep: false) files nothing', async () => {
     await logic.notice(AVA, mention({ kind: 'mass', keep: false }));
     expect(filed()).toHaveLength(0);

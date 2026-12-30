@@ -29,6 +29,7 @@ import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import { ParcelRecord } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import type { LockType } from '@saxonberg/server/mud/lib/lock/Lock';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
+import CirculationExit from '@saxonberg/content-residence/src/idea/CirculationExit';
 import FloorStairExit from './FloorStairExit';
 import DormDoor from './DormDoor';
 import DormRoom from '../place/DormRoom';
@@ -39,7 +40,7 @@ import type { Exitable } from '@saxonberg/server/mud/lib/boundary/Exitable';
 import type { Persistable } from '@saxonberg/server/mud/lib/persistence/Persistable';
 
 /** The exit-kind ROWS Duncan Hall's edges are cloned from. */
-const PASSAGE_KIND = '/platform/idea/exits/passage';
+const WAY_OUT_KIND = '/system/residence/idea/exits/way-out';
 /** The door the warren hangs in each dorm room's way (boundary build, D6). */
 const DORM_DOOR_ROW = '/world/terminus/eternal/duncan-hall/thing/dorm-door';
 const STAIR_KIND = '/stuff/idea/exits/stair';
@@ -134,14 +135,14 @@ export default class DormWarren extends DormWarrenBase {
 
   /**
    * On warm: rebuild the sync reachability cache from the durable slot
-   * set and install the lobby's `up` `FloorStairExit` (→
+   * set and, just after, install the lobby's `up` `FloorStairExit` (→
    * `ensureFloor(1)`), so the building reconstitutes from just the
    * parcel rows.
    */
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate?.(context);
     await this.refreshProvisioned();
-    await this.installLobbyUpExit();
+    this.standFrontage(() => this.installLobbyUpExit());
   }
 
   // ─────────────── the dorm's floor-shaped surface ────────────────
@@ -430,9 +431,8 @@ export default class DormWarren extends DormWarrenBase {
 
   /**
    * Wire a room's one-way return leg to ITS floor corridor (not a
-   * host). Reads the room's floor from its stashed key; ensures the
-   * corridor; installs `out` (room → corridor) as a live-ref one-way
-   * exit. The corridor → room direction is the unit's `DormDoor`
+   * host). Reads the room's floor from its stashed key; installs `out`
+   * (room → corridor) as a one-way exit, and the corridor stands just after. The corridor → room direction is the unit's `DormDoor`
    * (`ensureUnitDoor`), so the two never duplicate.
    */
   protected override async wireHubExit(holding: MemberStuff): Promise<void> {
@@ -442,20 +442,19 @@ export default class DormWarren extends DormWarrenBase {
     const key = (holding as unknown as Persistable).getPersistenceKey();
     const slot = key ? ParcelRecord.slotOfExtent(key) : null;
     if (!slot) return;
-    const corridor = await this.ensureFloor(slot.floor);
-    if (!corridor) return;
+    const node = `main:${slot.floor}`;
+    if (!this.nodeReachable(node) && this.circulationForNode(node) === null) return;
     const roomEx = this.requireExitable(room);
     const out =
       (roomEx.getExit('out') as unknown as Exit | undefined) ??
-      (await roomEx.installExit(PASSAGE_KIND, {
-        direction: 'out',
-        source: room,
-        destination: corridor as ExitableContainer,
-        keepLiveDestination: true,
-        oneWay: true,
-      }));
+      (await roomEx.installExit<CirculationExit>(
+        WAY_OUT_KIND,
+        { direction: 'out', source: room, destinationPath: DormWarren.CORRIDOR_TEMPLATE, oneWay: true },
+        (e) => e.configureNode(this, node),
+      ));
     // The room's side of its door: free from inside.
     if (key) await this.hangEntryDoor(key, DORM_DOOR_ROW, out, room as unknown as Stuff);
+    await this.standBeyond(out, node);
   }
 
   // ───────────────────── private helpers ──────────────────────────

@@ -481,10 +481,14 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.bornLine && !this.hasOwnIdentity() ? `${who}|${this.bornLine}` : who;
     }
 
-    /** Is this body somebody by its path alone — a minted identity, or a row there is one of? */
-    private hasOwnIdentity(): boolean {
+    /**
+     * Is this body somebody by its path alone — a minted identity?
+     *
+     * @hook A person there is one of (`Cast`) is, by the row's own path.
+     */
+    protected hasOwnIdentity(): boolean {
       const self = this as unknown as Stuff;
-      return self.getIdentityPath() !== self.getTemplatePath() || MixinApi.isSingleton(self);
+      return self.getIdentityPath() !== self.getTemplatePath();
     }
 
     public bodyHeritage(): Heritage | null {

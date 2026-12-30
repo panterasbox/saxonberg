@@ -375,7 +375,7 @@ reads that must reflect the current bleed — `getVitalSign('bloodVolume')`,
   persisted game-time `tickedAt` anchor (rides the `VitalsMixin.conditions`
   collection). `inflict` stamps it at onset; every read advances it. A body
   coming live simply resumes from its last stamp on the next read — nothing
-  to re-arm, no `Avatar.enter` / `NPC.onCreate` touch. (The old
+  to re-arm, no `PlayerMixin.enter` / `NPC.onCreate` touch. (The old
   `HarmApi.rearmWoundTicks` seam is **gone**; `NPC` reverts to the bare
   `BehavedMixin` `onCreate`.)
 - **Per-trauma integration.** For each active trauma,

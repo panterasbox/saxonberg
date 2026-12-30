@@ -59,7 +59,7 @@
  *
  * The same arithmetic serves a discrete item (this mixin's own fields)
  * and a bulk blend (`BulkPayload.freshness`, reconciled through its
- * holder) — {@link Freshness} holds it once so the two can never drift.
+ * holder) — the model on `MaterialApi` holds it once so the two can never drift.
  *
  * See [docs/subsystems/spoilage.md].
  */
@@ -69,11 +69,11 @@ import type { SmellNote } from '../perception/Smell';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from './Material';
-import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import { Moisture, type WaterState } from './Moisture';
 import { Contamination } from './Contaminable';
 import { MixinApi } from '../../api/mixin';
+import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
 import { ScheduleApi } from '../../api/schedule';
 import { PersistableApi } from '../../api/persistable';
@@ -91,49 +91,11 @@ export type FreshnessBand = 'fresh' | 'tainted' | 'spoiled' | 'rotten';
 
 /** Seeded-literal fallbacks — pre-warm / test safe. */
 const FRESHNESS_DEFAULTS = {
-  SECONDS_PER_HOUR: 3600,
   /** Midpoint samples per trajectory stretch when integrating over a gap. */
   SUB_STEPS: 8,
-  /** The universal gas constant (J/(mol·K)) — a physical constant, not a dial. */
-  GAS_CONSTANT: 8.314,
-  /** Ambient a materialless / non-Thermal host reads (K). */
-  AMBIENT_K: 293,
-  /** μ_max (per game-hour) at the reference temperature. */
-  MU_MAX_PER_HOUR: 0.35,
-  /** The Arrhenius reference temperature (K) — 30 °C, where `f_T = 1`. */
-  REFERENCE_K: 303,
-  /** Below this (K) the water is ice and growth stops. */
-  FREEZING_K: 273,
-  /** At/above this (K) the flora dies instead of growing. */
-  KILL_K: 333,
-  /** Exponential death rate (per game-hour) AT the kill temperature. */
-  KILL_RATE_PER_HOUR: 6,
-  /**
-   * Activation energy (J/mol) of the DEATH curve — what makes the kill a
-   * rate rather than a threshold. Steep, and real thermal-death curves
-   * are: 60 °C held for minutes and 100 °C held for a moment do the same
-   * work, and a lazy warm-through does neither.
-   */
-  KILL_ACTIVATION_ENERGY: 200000,
-  /** Water activity below which nothing grows (the shelf-stable floor). */
-  AW_FLOOR: 0.6,
-  /** The a_w a perishable Material that tabulates none is assumed to have. */
-  AW_DEFAULT: 0.97,
-  /** The seed population a perishable host starts from (fraction of K). */
-  INOCULUM: 0.002,
-  /** Band thresholds on the load. */
-  BAND_TAINTED_AT: 0.25,
-  BAND_SPOILED_AT: 0.6,
-  BAND_ROTTEN_AT: 0.85,
-  /** Load at/below which an ingest carries no ptomaine at all. */
-  DOSE_ONSET_LOAD: 0.3,
-  /** Ptomaine dose (mg) a fully rotten serving carries. */
-  DOSE_SCALE_MG: 900,
 } as const;
 
 /** The toxin a spoiled ingest carries — the shipped `ptomaine` Condition. */
-const SPOILAGE_TOXIN = 'ptomaine';
-
 /** Numeric AppSetting read, falling back to the seeded literal. */
 function dial(key: string, fallback: number): number {
   try {
@@ -213,26 +175,21 @@ function freshnessAugmenter(
 }
 
 /**
- * The spoilage arithmetic, in ONE place.
+ * A bulk slot's spoilage gauge.
  *
  * A discrete item carries the gauge on its own fields ({@link
  * FreshnessMixin}); a blend carries it on `BulkPayload.freshness` and
- * reconciles through the vessel that holds it. Both call these statics,
- * so a bowl of stew and the roast it was made from can never age by
- * different rules.
+ * reconciles through the vessel that holds it. Both run the ONE model on
+ * `MaterialApi` (`advanceSpoilage`, `freshnessBandFor`, `withSpoilageDose`
+ * …; sweep-2 D14 moved it there from this class's statics), so a bowl of
+ * stew and the roast it was made from can never age by different rules.
  *
- * ⚠ **Purity, and its one documented exception.** Everything here is pure
- * over its arguments EXCEPT the three slot methods at the end
- * ({@link Freshness.loadOf}, {@link Freshness.stampLoad},
- * {@link Freshness.ingestPayloadOf}), which read and write a `BulkSlot`'s
- * payload. They live here rather than on `BulkSlot` on purpose: they are
- * spoilage POLICY — when to seed a gauge, how to reconcile it, what dose
- * an ingest carries — and `lib/bulk` should carry the `freshness` field
- * the way it carries `nutrients` and `toxicity`: as data, without
- * importing the subsystem that means something by it. The alternative put
- * the whole policy on a slot handle and made the bulk substrate depend on
- * spoilage; this is the trade that was chosen, and it is the ONLY impure
- * seam in the file.
+ * ⚠ **Impure on purpose.** The methods read and write a `BulkSlot`'s
+ * payload. They live here rather than on `BulkSlot`: they are spoilage
+ * POLICY — when to seed a gauge, how to reconcile it, what dose an ingest
+ * carries — and `lib/bulk` should carry the `freshness` field the way it
+ * carries `nutrients` and `toxicity`: as data, without importing the
+ * subsystem that means something by it.
  */
 /**
  * ⭐ **Spoilage's own field on the blend payload, declared here.** The
@@ -247,23 +204,11 @@ declare module '../bulk/Bulkable' {
   }
 }
 
-/** The kill model's three dials — see {@link Freshness.killTuning}. */
-interface KillTuning {
-  /** The temperature at which the population starts dying, in K. */
-  killK: number;
-  /** The kill rate at exactly `killK`, per hour. */
-  ratePerHour: number;
-  /** The Arrhenius activation energy steepening the kill above `killK`. */
-  activationEnergy: number;
-}
-
 export class Freshness {
   /**
-   * A gauge bound to the slot it measures. ⭐ The model lives in this
-   * class's statics (pure, shared); the READS and WRITES of one slot's
-   * payload live on an instance of it — the `Lock` shape, where
-   * `opensFor`/`issueKeyTo` are instance methods beside the type-level
-   * `mintKeyway`.
+   * A gauge bound to the slot it measures. ⭐ The model lives on
+   * `MaterialApi` (pure, shared); the READS and WRITES of one slot's
+   * payload live on an instance of this.
    *
    * ⚠ Deliberately NOT methods on `BulkSlot`: `bulk.md` has the bulk
    * substrate carry only what subsystems declare onto `BulkPayload`, so
@@ -273,414 +218,6 @@ export class Freshness {
    */
   constructor(private readonly slot: BulkSlot) {}
 
-  /**
-   * The specific growth rate (per game-hour) at a temperature, for a
-   * material. Returns `0` for an inert material (no tabulated activation
-   * energy), for a frozen one, and for one below the water-activity
-   * floor. Returns a NEGATIVE rate above the kill temperature — the
-   * population is dying, and the caller integrates that as decay.
-   * @internal the microbial growth rate — read by this module and its tests.
-   *
-   */
-  static growthRate(
-    material: Material | null,
-    tempK: number,
-    water: WaterState | null = null,
-  ): number {
-    if (!material) return 0;
-    if (!MixinApi.hasPerishability(material)) return 0;
-    const ea = material.getSpoilActivationEnergy().rawValue();
-    if (!(ea > 0)) return 0; // inert: nothing tabulated, nothing rots
-
-    // ⭐ One read of the kill model, used for both the threshold and the
-    // rate — `killOver` takes the same bundle, for the same reason.
-    const kill = Freshness.killTuning();
-    if (tempK >= kill.killK) {
-      return -Freshness.killRatePerHourAt(tempK, kill);
-    }
-    if (
-      tempK <= dial(AppSettingKeys.freshnessFreezingK, FRESHNESS_DEFAULTS.FREEZING_K)
-    ) {
-      return 0; // the water is ice — a pause, not a reset
-    }
-
-    const aw = Freshness.waterActivityOf(material, water);
-    const floor = dial(AppSettingKeys.freshnessAwFloor, FRESHNESS_DEFAULTS.AW_FLOOR);
-    if (aw <= floor) return 0; // salt, sugar, honey, spirits
-    // A linear ramp above the floor: full rate at a_w = 1, nothing at the
-    // floor. (Real predictive models use a Gibson-type square-root term;
-    // the ramp keeps the same monotone shape without pretending to a
-    // precision the tabulated a_w values do not have.)
-    const fAw = clamp01((aw - floor) / (1 - floor));
-
-    const refK = dial(AppSettingKeys.freshnessReferenceK, FRESHNESS_DEFAULTS.REFERENCE_K);
-    const fT = Math.exp(
-      (-ea / FRESHNESS_DEFAULTS.GAS_CONSTANT) * (1 / tempK - 1 / refK),
-    );
-    const muMax = dial(
-      AppSettingKeys.freshnessMuMaxPerHour,
-      FRESHNESS_DEFAULTS.MU_MAX_PER_HOUR,
-    );
-    return muMax * fT * fAw;
-  }
-
-  /**
-   * The water activity of a *particular piece* of this matter: the
-   * Material's tabulated base (or the perishable default), scaled by the
-   * per-instance water state.
-   *
-   *   `a_w = a_w(material) · moisture · (1 − solute)`
-   *
-   * ⭐ **Multiplicative, which is what makes hurdles stack.** Drying and
-   * salting are the same lever seen twice — take away the water, or bind
-   * what is left — so doing both beats doing either, and partial treatment
-   * earns partial benefit, with nobody enumerating "salt cod" anywhere.
-   *
-   * ⭐ `moisture: 1, solute: 0` is the **identity**. That is why every row
-   * already in the world reads exactly as it did before the water axis
-   * existed, and it is pinned by a test rather than assumed.
-   * @internal one production caller plus the tests that white-box it — not author surface.
-   *
-   */
-  public static waterActivityOf(
-    material: Material,
-    water: WaterState | null = null,
-  ): number {
-    const tabulated = MixinApi.hasPerishability(material) ? material.getWaterActivity() : 0;
-    const base =
-      tabulated > 0
-        ? clamp01(tabulated)
-        : dial(AppSettingKeys.freshnessAwDefault, FRESHNESS_DEFAULTS.AW_DEFAULT);
-    if (!water) return base;
-    const moisture = clamp01(water.moisture);
-    const solute = clamp01(water.solute);
-    return clamp01(base * moisture * (1 - solute));
-  }
-
-  /**
-   * The temperature (K) at/above which the flora dies rather than grows —
-   * the pasteurization floor, and the number a working has to reach for a
-   * cook to have *killed* anything. Read by the crafting output step as
-   * well as by the gauge, so "hot enough to cook" is one fact.
-   *
-   * ⚠ **Not parameterised, and that is the finding.** This does not READ a
-   * dial on its way to an answer — it IS the dial read. Giving it a
-   * `value = dial(…)` parameter would produce `(x) => x`. A settings
-   * accessor is a different thing from a formula that answers to a
-   * setting, and only the second one was the problem.
-   */
-  public static killTemperatureK(): number {
-    return dial(AppSettingKeys.freshnessKillK, FRESHNESS_DEFAULTS.KILL_K);
-  }
-
-  /**
-   * ⭐⭐ **The death rate (per game-hour) at a temperature — because "hot
-   * enough" is a RATE, not a line you cross.**
-   *
-   * Arrhenius over the kill temperature: at exactly `killK` it is the
-   * tabulated base rate, and it climbs steeply from there. A long hold at
-   * a lower heat and a brief moment at a higher one achieve the same kill;
-   * a warm-through barely over the line achieves neither, however long you
-   * leave it, which is what makes a simmer, a sear and a lazy reheat three
-   * genuinely different acts.
-   *
-   * ⚠ It used to be a flat dial, so every temperature above 60 °C killed
-   * at exactly the same speed and boiling was no better than warming.
-   */
-  /**
-   * ⭐⭐ **The kill model's three dials, read once.**
-   *
-   * ⚠ They travel together because **purity is transitive**:
-   * {@link killOver} reads `killK` directly and then calls
-   * {@link killRatePerHourAt}, which reads all three. Parameterising only
-   * the direct read would have produced a signature that LOOKS complete
-   * and is not — worse than saying nothing, because a reader would trust
-   * it.
-   *
-   * @internal the tuning bundle, not author surface; the formulas take it.
-   */
-  private static killTuning(): KillTuning {
-    return {
-      killK: dial(AppSettingKeys.freshnessKillK, FRESHNESS_DEFAULTS.KILL_K),
-      ratePerHour: dial(
-        AppSettingKeys.freshnessKillRatePerHour,
-        FRESHNESS_DEFAULTS.KILL_RATE_PER_HOUR,
-      ),
-      activationEnergy: dial(
-        AppSettingKeys.freshnessKillActivationEnergy,
-        FRESHNESS_DEFAULTS.KILL_ACTIVATION_ENERGY,
-      ),
-    };
-  }
-
-  /**
-   * `k(T) = k₀ · e^(Eₐ/R · (1/T_kill − 1/T))` above the kill temperature,
-   * and `k₀` at or below it — the Arrhenius kill rate.
-   */
-  private static killRatePerHourAt(tempK: number, t: KillTuning): number {
-    if (tempK <= t.killK) return t.ratePerHour;
-    return (
-      t.ratePerHour *
-      Math.exp(
-        (t.activationEnergy / FRESHNESS_DEFAULTS.GAS_CONSTANT) *
-          (1 / t.killK - 1 / tempK),
-      )
-    );
-  }
-
-  /**
-   * What survives a working that held the food at `tempK` for `holdS`
-   * game-seconds. The **craft's** half of the kill — the same arithmetic
-   * `advance` runs on the passive reconcile, called with a recipe's hold
-   * instead of elapsed game-time.
-   *
-   * ⭐ One function, two callers, deliberately: two kill curves that drift
-   * apart is the bug this avoids.
-   */
-  public static killOver(
-    load: number,
-    holdS: number,
-    tempK: number,
-    /**
-     * ⭐ The kill model, **as a parameter defaulting to the dials.** All
-     * three travel together — see {@link killTuning} for why splitting
-     * them would be dishonest.
-     */
-    t: KillTuning = Freshness.killTuning(),
-  ): number {
-    const l0 = clamp01(load);
-    if (l0 <= 0 || !(holdS > 0)) return l0;
-    if (tempK < t.killK) return l0;
-    const hours = holdS / FRESHNESS_DEFAULTS.SECONDS_PER_HOUR;
-    const survived =
-      l0 * Math.exp(-Freshness.killRatePerHourAt(tempK, t) * hours);
-    return survived < 1e-6 ? 0 : survived;
-  }
-
-  /**
-   * The seed population a perishable starts from (fraction of capacity).
-   *
-   * ⚠ **Not parameterised, and that is the finding.** This does not READ a
-   * dial on its way to an answer — it IS the dial read. Giving it a
-   * `value = dial(…)` parameter would produce `(x) => x`. A settings
-   * accessor is a different thing from a formula that answers to a
-   * setting, and only the second one was the problem.
-   */
-  public static inoculum(): number {
-    return dial(AppSettingKeys.freshnessInoculum, FRESHNESS_DEFAULTS.INOCULUM);
-  }
-
-  /**
-   * Integrate a load forward over `elapsedS` game-seconds at the material's
-   * rate for `tempK`. Closed-form, so a week-long gap costs the same as a
-   * minute — logistic growth while the rate is positive, exponential death
-   * while it is negative.
-   * @internal one production caller plus the tests that white-box it — not author surface.
-   *
-   */
-  public static advance(
-    load: number,
-    elapsedS: number,
-    material: Material | null,
-    tempK: number,
-    water: WaterState | null = null,
-    /**
-     * ⭐ A photochemical term added to a NON-NEGATIVE microbial rate —
-     * light-strike (D8). It drives spoilage even when the microbial rate
-     * is zero (a material with no `spoilActivationEnergy`, like beer), so
-     * it is not multiplicative; it is a second rate on the same gauge.
-     * The thermal-death curve (μ < 0) is photochemically untouched.
-     */
-    extraRatePerHour: number = 0,
-  ): number {
-    if (!(elapsedS > 0)) return clamp01(load);
-    const mu0 = Freshness.growthRate(material, tempK, water);
-    const mu = mu0 >= 0 ? mu0 + Math.max(0, extraRatePerHour) : mu0;
-    if (mu === 0) return clamp01(load);
-    const hours = elapsedS / FRESHNESS_DEFAULTS.SECONDS_PER_HOUR;
-
-    if (mu < 0) {
-      // Thermal death: N(t) = N₀·e^(−k·t), floored to nothing.
-      const killed = clamp01(load) * Math.exp(mu * hours);
-      return killed < 1e-6 ? 0 : killed;
-    }
-
-    // Logistic from the seed: L(t) = L₀e^(μt) / (1 − L₀ + L₀e^(μt)).
-    const l0 = Math.max(clamp01(load), Freshness.inoculum());
-    if (l0 >= 1) return 1;
-    const g = Math.exp(mu * hours);
-    if (!Number.isFinite(g)) return 1;
-    return clamp01((l0 * g) / (1 - l0 + l0 * g));
-  }
-
-  /** Band a load for presentation. */
-  public static bandFor(
-    load: number,
-    /** ⭐ The three band edges, as one parameter defaulting to the dials. */
-    bands: { rottenAt: number; spoiledAt: number; taintedAt: number } = {
-      rottenAt: dial(
-        AppSettingKeys.freshnessBandRottenAt,
-        FRESHNESS_DEFAULTS.BAND_ROTTEN_AT,
-      ),
-      spoiledAt: dial(
-        AppSettingKeys.freshnessBandSpoiledAt,
-        FRESHNESS_DEFAULTS.BAND_SPOILED_AT,
-      ),
-      taintedAt: dial(
-        AppSettingKeys.freshnessBandTaintedAt,
-        FRESHNESS_DEFAULTS.BAND_TAINTED_AT,
-      ),
-    },
-  ): FreshnessBand {
-    const l = clamp01(load);
-    if (l >= bands.rottenAt) return 'rotten';
-    if (l >= bands.spoiledAt) return 'spoiled';
-    if (l >= bands.taintedAt) return 'tainted';
-    return 'fresh';
-  }
-
-  /**
-   * The ptomaine dose one serving at this load carries — a **curve, not a
-   * step**: nothing at all below the onset, then rising superlinearly, so
-   * a slightly-off ration is a bad afternoon and a rotten one is a real
-   * poisoning. `null` when the load carries no dose at all.
-   *
-   * The toxin `type` is the shipped `ptomaine` `Condition`; the per-body
-   * absorption / clearance / severity bands live on that seed, never here
-   * (the same amount-vs-rate split as every other {@link ToxinTag}).
-   */
-  public static doseFor(
-    load: number,
-    /** ⭐ The load the dose starts at — the dial, as a parameter. */
-    onset = dial(
-      AppSettingKeys.freshnessDoseOnsetLoad,
-      FRESHNESS_DEFAULTS.DOSE_ONSET_LOAD,
-    ),
-    /** ⭐ Its milligram scale — likewise. */
-    scale = dial(
-      AppSettingKeys.freshnessDoseScaleMg,
-      FRESHNESS_DEFAULTS.DOSE_SCALE_MG,
-    ),
-  ): ToxinTag | null {
-    const l = clamp01(load);
-    if (l <= onset || onset >= 1) return null;
-    const t = (l - onset) / (1 - onset);
-    const amount = scale * t * t;
-    if (amount <= 0) return null;
-    return { type: SPOILAGE_TOXIN, amount };
-  }
-
-  /**
-   * A `BulkPayload` that stands for a `Material` — and it is now nearly
-   * empty, which is the decomposition paying off. It used to copy every
-   * field a reader consults (nutrients, amounts, toxicity, edibility)
-   * because a payload carrying only the ptomaine *"would silently drop
-   * the food's real nutrition"*. It cannot any more: `BlendLabel` falls
-   * back to the Material for a payload with no composition, so a minimal
-   * shadow reads identically to no shadow at all. It exists because the gauge has to hang on something: a slot
-   * holding perishable matter needs a place to keep its load, and the
-   * payload is the per-instance face of "what this particular matter is".
-   * Writing a faithful shadow is therefore a no-op in meaning and the one
-   * honest way to say "*this* batch has been out since Tuesday".
-   */
-  private static materialShadow(_material: Material | null): BulkPayload {
-    // ⭐⭐ **Empty, now — and that is the whole decomposition in one
-    // function.** This used to copy the Material's name, appearance,
-    // keywords, tags, nutrition, amounts, toxins and edibility, because a
-    // payload carrying only the ptomaine "would silently drop the food's
-    // real nutrition". Every one of those is derived today, with a
-    // fallback to the Material, so a shadow that says nothing reads
-    // identically to no shadow at all. It survives only as somewhere for
-    // `withDose` to hang a formed toxin.
-    return {};
-  }
-
-  /** Whether a material's own constants let it spoil at all. */
-  /**
-   * @internal whether a material spoils at all — read by this module.
-   */
-  static isPerishable(material: Material | null): boolean {
-    return !!material && MixinApi.hasPerishability(material) && material.getSpoilActivationEnergy().rawValue() > 0;
-  }
-
-  /**
-   * The payload an ingest of this matter should actually carry: the one
-   * it already had, plus the spoilage dose its microbial load has earned.
-   *
-   * ⭐ The dose is folded HERE, at the read, and never stored — the food
-   * does not "contain" ptomaine the way a nightshade contains its alkaloid,
-   * it contains a population, and the dose is what that population has
-   * produced by the moment you swallow it. Storing it would let a
-   * refrigerated pot keep a dose it no longer deserves.
-   *
-   * When the matter has no payload of its own (a discrete ration, an
-   * unblended material) a shadow is synthesized from the Material, because
-   * metabolism reads `payload?.toxicity ?? material.getToxicity()` — a
-   * payload carrying only the ptomaine would silently drop the food's real
-   * nutrition. Returns the payload unchanged (possibly `null`) when the
-   * load has earned no dose at all.
-   * @internal one production caller plus the tests that white-box it — not author surface.
-   *
-   */
-  public static withDose(
-    payload: BulkPayload | null,
-    material: Material | null,
-    load: number,
-  ): BulkPayload | null {
-    const dose = Freshness.doseFor(load);
-    if (!dose) return payload;
-    const base: BulkPayload = payload ?? Freshness.materialShadow(material);
-    // ⭐ A FORMED toxin: the population produced it, no ingredient brought
-    // it, and nothing in the composition implies it — so it is carried,
-    // not derived. And it rides past the heat filter by construction,
-    // because heat stops the growth without un-poisoning what the growth
-    // already made.
-    const formedToxins = (base.formedToxins ?? []).map((t) => ({ ...t }));
-    const existing = formedToxins.find((t) => t.type === dose.type);
-    if (existing) existing.amount += dose.amount;
-    else formedToxins.push({ ...dose });
-    return { ...base, formedToxins };
-  }
-
-  /**
-   * Blend two loads by mass — the pour rule. Half a spoiled pot into a
-   * full fresh one raises the fresh one; it does not launder the spoiled
-   * one. (Volume stands in for mass: both sides of a legal transfer are
-   * the same material by the time this runs.)
-   */
-  public static blendLoads(
-    loadA: number,
-    amountA: number,
-    loadB: number,
-    amountB: number,
-  ): number {
-    const total = amountA + amountB;
-    if (!(total > 0)) return clamp01(loadA);
-    return clamp01((clamp01(loadA) * amountA + clamp01(loadB) * amountB) / total);
-  }
-
-  /**
-   * The temperature a gauge on this host reads: its own Thermal
-   * temperature when it has one, else the neutral ambient. A food class
-   * composes `ThermalMixin` precisely so the fridge, the fire and the
-   * cellar are all one answer.
-   * @internal the host thermal read behind the spoilage clock.
-   *
-   */
-  static hostTemperatureK(host: Stuff): number {
-    if (MixinApi.isThermal(host)) {
-      try {
-        return host.getTemperature().rawValue();
-      } catch {
-        /* fall through to ambient */
-      }
-    }
-    return dial(AppSettingKeys.freshnessAmbientK, FRESHNESS_DEFAULTS.AMBIENT_K);
-  }
-
-  // ───────────────────── the slot seam (impure) ─────────────────────
-  // ⚠ The three below read and write a `BulkSlot`'s payload — the file's
-  // one documented exception to "pure over its arguments" (see header).
 
   /**
    * A blend's microbial load, **reconciled on read** against the holder's
@@ -705,11 +242,11 @@ export class Freshness {
     if (!gauge) {
       if (this.slot.isEmpty()) return 0;
       const mat = this.slot.getMaterial();
-      if (!Freshness.isPerishable(mat)) return 0;
+      if (!MaterialApi.isPerishable(mat)) return 0;
       const seedAt = Freshness.nowSeconds();
       if (seedAt === null) return 0;
       this.slot.setPayload({
-        ...(payload ?? Freshness.materialShadow(mat)),
+        ...(payload ?? {}),
         freshness: { load: 0, stamp: seedAt },
       });
       return 0;
@@ -753,14 +290,14 @@ export class Freshness {
   senseLine(filter?: readonly string[]): string | null {
     if (filter && !filter.some((c) => FRESHNESS_CHANNELS.includes(c))) return null;
     if (this.slot.isEmpty()) return null;
-    const band = Freshness.bandFor(this.load());
+    const band = MaterialApi.freshnessBandFor(this.load());
     return band === 'fresh' ? null : FRESHNESS_PHRASE[band];
   }
 
   /** What this slot's rot gives a nose, per kilogram; `null` when fresh. */
   rotNote(): SmellNote | null {
     if (this.slot.isEmpty()) return null;
-    return rotNoteFor(Freshness.bandFor(this.load()));
+    return rotNoteFor(MaterialApi.freshnessBandFor(this.load()));
   }
 
   /**
@@ -772,7 +309,7 @@ export class Freshness {
   stampLoad(load: number): void {
     const material = this.slot.getMaterial();
     if (material === null) return;
-    const payload = this.slot.getPayload() ?? Freshness.materialShadow(material);
+    const payload = this.slot.getPayload() ?? {};
     const nowS = Freshness.nowSeconds() ?? 0;
     const clamped = load < 0 ? 0 : load > 1 ? 1 : load;
     this.slot.setPayload({ ...payload, freshness: { load: clamped, stamp: nowS } });
@@ -793,7 +330,7 @@ export class Freshness {
     // intoxicating population has made, which is the arm that needs no
     // in-host machinery at all.
     const pathogens = new Contamination(this.slot).loads();
-    const withDose = Freshness.withDose(
+    const withDose = MaterialApi.withSpoilageDose(
       this.slot.getPayload(),
       this.slot.getMaterial(),
       load,
@@ -801,9 +338,12 @@ export class Freshness {
     return Contamination.withLoads(withDose, pathogens);
   }
 
-  /** Game-seconds now, or `null` when no world clock (pre-boot / tests). */
   /**
-   * @internal one caller outside this file, plus this module — not author surface.
+   * Game-seconds now, or `null` when no world clock (pre-boot / tests).
+   *
+   * @internal the clock read `Contaminable` reaches through this module: it
+   * cannot import `api/worldclock` itself without breaking the module load
+   * order (sweep-2 D44); the read belongs on `WorldClockApi`.
    */
   static nowSeconds(): number | null {
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
@@ -843,7 +383,7 @@ function heldBy(host: Stuff | null): boolean {
  * ⭐ Advance a microbial load across `[stampS, nowS]`, integrating over the
  * host's TEMPERATURE TRAJECTORY instead of sampling its endpoint. The
  * logistic (and the thermal-death exponential) are multiplicative in the
- * odds, so folding `Freshness.advance` across the trajectory's midpoint
+ * odds, so folding `MaterialApi.advanceSpoilage` across the trajectory's midpoint
  * samples is EXACT for a piecewise-constant rate and convergent for the
  * true μ(T(t)) curve — the fridge that warmed during an outage and
  * re-cooled is spoiled on its real curve, not its endpoint.
@@ -872,15 +412,12 @@ function advanceFreshnessOverHost(
     const pw = host.temperatureTrajectory(stampS, nowS);
     let l = load;
     for (const s of pw.samples(FRESHNESS_DEFAULTS.SUB_STEPS)) {
-      l = Freshness.advance(l, s.durationS, material, s.value, water, extra);
+      l = MaterialApi.advanceSpoilage(l, s.durationS, material, s.value, water, extra);
     }
     return l;
   }
-  const tempK =
-    host !== null
-      ? Freshness.hostTemperatureK(host)
-      : dial(AppSettingKeys.freshnessAmbientK, FRESHNESS_DEFAULTS.AMBIENT_K);
-  return Freshness.advance(load, nowS - stampS, material, tempK, water, extra);
+  const tempK = MaterialApi.hostTemperatureK(host);
+  return MaterialApi.advanceSpoilage(load, nowS - stampS, material, tempK, water, extra);
 }
 
 /**
@@ -1051,7 +588,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       const self = this as unknown as Stuff;
       const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
       if (!material) return null;
-      let payload = Freshness.withDose(null, material, this.getMicrobialLoad());
+      let payload = MaterialApi.withSpoilageDose(null, material, this.getMicrobialLoad());
       const maker = MixinApi.isCrafted(self) ? self.getMaker() : '';
       if (maker) payload = { ...(payload ?? {}), maker };
       const makeup = MixinApi.isComposition(self) ? self.getMakeup() : [];
@@ -1069,7 +606,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getFreshnessBand(): FreshnessBand {
-      return Freshness.bandFor(this.getMicrobialLoad());
+      return MaterialApi.freshnessBandFor(this.getMicrobialLoad());
     }
 
     public isPerishable(): boolean {
@@ -1117,7 +654,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       // only until somebody looked at the thing. Inert matter now reads
       // and writes NOTHING.
       const material = this.freshnessMaterial();
-      if (!Freshness.isPerishable(material)) return;
+      if (!MaterialApi.isPerishable(material)) return;
 
       const nowS = Freshness.nowSeconds();
       if (nowS === null) return;

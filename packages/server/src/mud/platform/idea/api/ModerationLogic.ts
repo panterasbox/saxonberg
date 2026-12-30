@@ -11,6 +11,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import { PersistApi } from '../../../api/persist';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { AppApi } from '../../../api/app';
 import { CompactApi } from '../../../api/compact';
 import { EmploymentApi } from '../../../api/employment';
@@ -294,7 +295,13 @@ async function organizationAt(path: string): Promise<Stuff | null> {
  * ⚠ It is the one read where holding an appointing authority does a
  * position's work — and only because the row says so (`exOfficio`).
  */
-async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
+function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
+  // The organizations stand in the field; what a seat there grants is a read,
+  // asked from inside a circle like anywhere else.
+  return SecurityApi.projectAcross(null, undefined, () => grantsRead(actor));
+}
+
+async function grantsRead(actor: Stuff): Promise<ModerationGrant[]> {
   const out: ModerationGrant[] = [];
   const seen = new Set<string>();
   const push = (path: string, position: Position, label = seatLabelOf(position)): void => {
@@ -366,9 +373,7 @@ async function moderatesImpl(bodyId: string): Promise<boolean> {
 async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const realm = settingOr(AppSettingKeys.moderationRealmOrganization, FALLBACK.realmOrganization);
   if (grant.organization === realm) return [new ModerationNode('realm')];
-  const extents = await ParcelApi.extentsHeldBy(async (owner) =>
-    owner.kind === 'organization' && owner.templatePath === grant.organization,
-  );
+  const extents = await ParcelApi.extentsOwnedBy({ kind: 'organization', templatePath: grant.organization });
   return extents.flatMap((e) => [new ModerationNode(`place:${e}`), new ModerationNode(`channels:${e}`)]);
 }
 
@@ -448,7 +453,19 @@ async function append(fields: Omit<ModerationEventFields, 'n' | 'at'> & { at?: n
   row.causeId = act?.causeId ?? null;
   row.gameAt = WorldClockApi.getNow().rawValue();
   await row.save();
+  noteQueued(row);
   return row;
+}
+
+/** Keep the queue of open entries (`ModerationLogic.OPEN`) by the row just written. */
+function noteQueued(row: ModerationEvent): void {
+  if (QUEUED.has(row.kind)) TrackedApi.set(ModerationLogic.OPEN, row.n, nodeOf(row).coveredBy());
+  else if (answers(row) && typeof row.refers === 'number') TrackedApi.drop(ModerationLogic.OPEN, row.refers);
+}
+
+/** Where an entry landed; a row with no node landed on the realm. */
+function nodeOf(row: ModerationEvent): ModerationNode {
+  return new ModerationNode(row.node ?? 'realm');
 }
 
 async function entryRow(n: number): Promise<ModerationEvent | null> {
@@ -1654,7 +1671,7 @@ async function seatLabelFor(act: ModerationAct, grant: ModerationGrant): Promise
   if (organization === null || !MixinApi.isOrganization(organization)) {
     throw new Error(`ModerationApi.act: the seat's organization ${grant.organization} does not stand`);
   }
-  return EmploymentApi.organizationLabel(organization);
+  return organization.label();
 }
 
 /**
@@ -2501,12 +2518,16 @@ async function historyRowsOf(view: HistoryView, page: number, before?: number): 
   const reaches: ModerationNode[] = [];
   for (const g of await grantsOf(actor)) reaches.push(...(await reachOf(g)));
   if (reaches.length === 0) return [];
-  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...LOGGED] }, ...older }, { sort: { at: -1 } });
-  const inReach = acts.filter((a) => {
-    const node = new ModerationNode(a.node ?? 'realm');
-    return reaches.some((r) => r.covers(node));
-  });
-  return logOf(inReach.slice(skip, skip + PAGE_SIZE));
+  // One page, of the entries that landed on a node the seat reaches.
+  const nodes: Array<string | { $gte: string; $lt: string }> = [];
+  let everywhere = false;
+  for (const r of reaches) {
+    const stored = r.storedWithin();
+    if (stored === null) everywhere = true;
+    else nodes.push(...stored);
+  }
+  const within = everywhere ? {} : { $or: nodes.map((node) => ({ node })) };
+  return logOf(await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...LOGGED] }, ...older, ...within }, opts));
 }
 
 /* ─────────────────────────── targeting ────────────────────────────── */
@@ -2769,10 +2790,16 @@ async function reachesOf(actor: Stuff): Promise<ModerationNode[]> {
 }
 
 /**
- * The entries an act or a resolution has answered, of these. ⚠ A RELEASE
- * answers nothing: it is about the held line, not the flag — the flag
- * stays open until a seat dismisses it or marks it a false positive.
+ * Does this row answer the entry it refers to? An act does, and a
+ * resolution. ⚠ A RELEASE answers nothing: it is about the held line, not the
+ * flag — the flag stays open until a seat dismisses it or marks it a false
+ * positive.
  */
+function answers(row: ModerationEvent): boolean {
+  return row.kind === 'act' || (row.kind === 'resolve' && row.resolution !== 'release');
+}
+
+/** The entries an act or a resolution has answered ({@link answers}), of these. */
 async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
   if (ns.length === 0) return new Set();
   const rows = await ModerationEvent.find<ModerationEvent>({
@@ -2781,7 +2808,7 @@ async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
   });
   return new Set(
     rows
-      .filter((r) => !(r.kind === 'resolve' && r.resolution === 'release'))
+      .filter(answers)
       .map((r) => r.refers)
       .filter((n): n is number => typeof n === 'number'),
   );
@@ -2828,8 +2855,7 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
   requireRecord('queue');
   const reaches = await reachesOf(actor);
   if (reaches.length === 0) return new Refusal('moderation-not-seated', { act: 'answer reports about' });
-  const inReach = (row: ModerationEvent): boolean =>
-    reaches.some((r) => r.covers(new ModerationNode(row.node ?? 'realm')));
+  const inReach = (row: ModerationEvent): boolean => reaches.some((r) => r.covers(nodeOf(row)));
   if (opts.entry !== undefined) {
     const row = await entryRow(opts.entry);
     if (row === null || !QUEUED.has(row.kind) || !inReach(row)) {
@@ -2838,12 +2864,12 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
     const answered = await answeredOf([row.n]);
     return [await queueRowOf(row, !answered.has(row.n))];
   }
-  const rows = (
-    await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...QUEUED] } }, { sort: { at: -1 } })
-  ).filter(inReach);
-  const answered = await answeredOf(rows.map((r) => r.n));
-  const open = rows.filter((r) => !answered.has(r.n));
-  return Promise.all(open.slice(0, PAGE_SIZE).map((r) => queueRowOf(r, true)));
+  await TrackedApi.ready(ModerationLogic.OPEN);
+  const open = new Set<number>();
+  for (const r of reaches) for (const n of TrackedApi.members(ModerationLogic.OPEN, r.key())) open.add(n);
+  if (open.size === 0) return [];
+  const rows = await ModerationEvent.find<ModerationEvent>({ n: { $in: [...open] } }, { sort: { at: -1 }, limit: PAGE_SIZE });
+  return Promise.all(rows.map((r) => queueRowOf(r, true)));
 }
 
 /**
@@ -3120,6 +3146,27 @@ async function twitchOfferImpl(asked: ActRequest): Promise<TwitchOffer | null> {
  * @internal
  */
 export class ModerationLogic extends ApiLogic {
+  /**
+   * ⭐ **The open queue** (sweep-2): the number of every report and flag
+   * nothing has answered, under each node that covers where it landed. Kept current
+   * by the record's one writer: a report or a flag opens one, and the act or
+   * the resolution that refers to it closes it, once and for good. The record
+   * outlives the nightly wipe, so nothing else moves it.
+   */
+  static readonly OPEN: TrackedDeclaration<number> = {
+    name: 'moderation.open',
+    storage: 'index',
+    feed: { kind: 'written' },
+    lifetime: 'relation',
+    rebuild: async () => {
+      const rows = await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...QUEUED] } });
+      const answered = await answeredOf(rows.map((r) => r.n));
+      return rows.filter((r) => !answered.has(r.n)).map((r) => ({ member: r.n, keys: nodeOf(r).coveredBy() }));
+    },
+    readers: SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+    writers: SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+  };
+
   /** See {@link ModerationApi.act}. */
   @CallSecurity(ModerationApiCallers)
   public act(request: ActRequest): Promise<ActAnswer> {

@@ -258,7 +258,7 @@ a **`Document`** managed by a catalogue singleton — the
   `pack sync`. ⭐ **Stood at boot as `CraftingApi`'s declared `needs`**
   (with the discipline dictionary; load-on-use W10 — no pack `boot:`
   line): the sync readers (`BlendIdentity`, `ThermalDose`,
-  `Archetype.effectiveRows`) go through `CraftingApi.recipes()`, which
+  `Archetype.effectiveRows`, which asks `recipesOf(<its trade>)`) go through `CraftingApi.recipes()`, which
   throws `DocumentNotResidentError` if it is ever cold; `Crafted.setRecipe`
   and the bulk payload's recipe are plain setters, and no act readies it. ⚠ A runtime
   record (`BulkPayload.recipeId`, `Crafted.recipe`, a thermal dose) keeps
@@ -1030,7 +1030,7 @@ barge-in `cancel` mid-step leaves partial matter standing.
 
 - **`pour <spirit> into <vessel>`** — debit **one
   serving** of what is poured off the chosen reachable graded bottle (the
-  material's `servingKg` at its density, `MaterialApi.servingKgOf` — gin
+  material's `servingKg` at its density, `Material.servingKgOf()` — gin
   60 ml, dry vermouth 10 ml, bitters 2 ml; `--amount 30ml` measures
   instead) to the discard sink — conservation — and bank a graded
   `BuildContribution` into the vessel's buffer. One row field is both the

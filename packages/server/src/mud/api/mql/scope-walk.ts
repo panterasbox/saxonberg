@@ -16,6 +16,7 @@
  */
 
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { ExecutionContextApi, OMNI_SCOPE } from '../execution-context';
 import { GrammarApi } from '../grammar';
 import { MixinApi } from '../mixin';
 import { PerceptionApi, type ReachPool } from '../perception';
@@ -196,7 +197,13 @@ export function candidatesHeldBy(anchor: Stuff, withSelf: boolean, viewer: Stuff
  * own merits (no sub-features expanded).
  */
 export function candidatesForFlat(items: ReadonlyArray<Stuff>, viewer: Stuff | null): ScopeCandidate[] {
-  return items.map((item) => candidateFor(item, viewer));
+  // ⭐ Never across a circle's edge: such a match is dropped once resolved
+  // (`filterScopeCompatible`), and to score it at all is to ask it something —
+  // one player in a circle ended every `goto` outside in the boundary's error.
+  const scope = ExecutionContextApi.getCircleScope();
+  return items
+    .filter((item) => scope === OMNI_SCOPE || item.getCircleScope() === scope)
+    .map((item) => candidateFor(item, viewer));
 }
 
 /**

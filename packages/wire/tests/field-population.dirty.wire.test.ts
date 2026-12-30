@@ -54,6 +54,8 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  nourish,
+  nourishCast,
 } from '../src/harness';
 
 /**
@@ -96,6 +98,8 @@ const CANS = [
 ];
 const YARD = '/world/terminus/eternal/campus-farm/place/yard';
 const HOME_FIELD = '/world/terminus/eternal/campus-field/place/home-field';
+/** The hand whose beat step 11 watches. */
+const FARM_HAND = '/world/terminus/eternal/campus-farm/agent/farm-hand';
 const CANE_PIECE = '/world/terminus/country/waponi-woo/place/cane-piece';
 // ⭐ A minted bedroom interior. It was the dorm row stood up alone — an
 // orphan room with no unit, no door and no copy — which can no longer exist:
@@ -381,6 +385,17 @@ beforeAll(async () => {
   } finally {
     gov.close();
   }
+  // ⭐ Staged (sweep-2): mild air where the work is. The world boots in
+  // midwinter, and the cold bound before the water a step is about; it also
+  // sent the campus hand indoors and killed the drive's own hand at the cut.
+  for (const at of [HOME_FIELD, YARD]) {
+    const there = await Session.open('founder', { startLocation: at });
+    try {
+      expectOkish(await there.cmd('testharness air-pin 291'));
+    } finally {
+      there.close();
+    }
+  }
   k.close();
   // ⭐ The expert reader is trained by the SHIPPED harness (`practice`,
   // open to any session in a test world), and the drive's own hand is left
@@ -481,7 +496,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     const tied = await doing(p, 'label wheat trial at the "gate end"');
     expect(tied).toMatch(/tie your label to a stem of wheat at the gate end\s*: trial/i);
     await goTo(HOME_FIELD);
-    expect(await read(p, 'look')).toMatch(/You also see:[^]*\btrial\b/i);
+    // ⚠ Listed at all, not where: a labeled plant is an organism, so `look`
+    // puts it on the *Here* line, beside the people (sweep-2's record).
+    expect(await read(p, 'look')).toMatch(/(You also see|Here):[^]*\btrial\b/i);
     const trial = await freshRead(handle, HOME_FIELD, 'look trial');
     // Stage and condition like a pot plant (the unbanded read).
     expect(trial).toMatch(/It is thriving\.|It looks healthy\.|It looks stressed\.|It is failing\./);
@@ -580,6 +597,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — the bench, read by field', () => 
   it('5. water wheat with no field named is refused, naming all three', async () => {
     // `water` is afforded by the vessel (husbandry § water is
     // tool-afforded): a can in hand — the one step 7 waters with.
+    // ⚠ Two hands (size and carrying): the sack of compost has one.
+    await doing(p, 'put sickle in "left pocket"');
     let can = false;
     for (const where of CANS) {
       if (can) break;
@@ -630,6 +649,10 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
   }, 1_200_000);
 
   it('8. a pail at the middle says how much, and the field barely moves', async () => {
+    // ⚠ Two hands, and the can affords `water` while the pail is what is tipped:
+    // the sack waits in the field.
+    await goTo(HOME_FIELD);
+    await doing(p, 'drop sack');
     await goTo(BYRE);
     await doing(p, 'get 1 pail');
     await goTo(YARD);
@@ -657,6 +680,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
 
   it('9. compost at the far side: the reply states the kilograms, the far side alone is fed', async () => {
     await goTo(HOME_FIELD);
+    await act(p, 'drop pail');
+    await act(p, 'drop can');
+    await act(p, 'get sack');
     // ⭐ Staging: a hungry far side. The campus hand feeds the hungriest
     // field every beat (W5), so by now she may have filled it — and a
     // full field has nothing to take.
@@ -694,6 +720,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     // founder staging the drain saw her water the gate end the moment the
     // soil dropped (staged W6), before the drive's own `listen` began.
     const STAGE = { 'gate-end': 0.44, middle: 0.4, 'far-side': 0.42 };
+    await nourishCast(FARM_HAND);
     let heard = await dryTo(STAGE);
     const expertRead = await freshRead(expert, HOME_FIELD, 'look');
     heard += ` ${expertRead}`;
@@ -701,7 +728,10 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     let watered: string | null = WATERS.exec(heard)?.[1] ?? null;
     for (let round = 0; round < 8 && watered === null; round++) {
       heard += ` ${await p.listen(45_000)}`;
-      if (round % 2 === 1) heard += ` ${await dryTo(STAGE)}`;
+      if (round % 2 === 1) {
+        await nourishCast(FARM_HAND);
+        heard += ` ${await dryTo(STAGE)}`;
+      }
       watered = WATERS.exec(heard)?.[1] ?? null;
     }
     note(`the hand: ${heard.replace(/\s+/g, ' ').slice(0, 600)}`);
@@ -736,15 +766,22 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
       await goTo(HOME_FIELD);
       expect(await read(p, 'look'), `${part} reads ripe`).toMatch(new RegExp(`At ${part} it is ripe`, 'i'));
       await onShift();
-      for (let i = 0; i < 40 && (await p.query('me:i:wheat')).length === 0; i++) {
+      // The sickle in one hand and nothing in the other: a sack made up with
+      // both full is set down, which is where the grade is read anyway.
+      await act(p, 'drop pail');
+      await act(p, 'drop sack');
+      await act(p, 'ready sickle');
+      const before = grades(await founderEval(HOME_FIELD, CAMPUS, GRADES_EVAL));
+      let made = false;
+      for (let i = 0; i < 40 && !made; i++) {
         await daylight();
-        await drink();
+        await nourish(p);
         const { r, said } = await work(p, `harvest wheat --at "${part}"`);
         expect(refusedFor(r), said).toBeNull();
+        made = /make up a sack of wheat/i.test(said);
       }
-      expect((await p.query('me:i:wheat')).length, `a sack from ${part}`).toBeGreaterThan(0);
-      const before = grades(await founderEval(HOME_FIELD, CAMPUS, GRADES_EVAL));
-      await doing(p, 'drop all wheat');
+      expect(made, `a sack from ${part}`).toBe(true);
+      await act(p, 'drop all wheat');
       const after = grades(await founderEval(HOME_FIELD, CAMPUS, GRADES_EVAL));
       const fresh = [...after].filter(([id]) => !before.has(id)).map(([, g]) => g);
       expect(fresh.length, `the sack from ${part} lies in the field`).toBeGreaterThan(0);

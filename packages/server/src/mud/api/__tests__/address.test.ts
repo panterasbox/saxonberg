@@ -22,6 +22,7 @@ import { AddressApi } from '../address';
 import { ContainmentApi } from '../containment';
 import { StuffApi } from '../stuff';
 import { Stuff } from '../../lib/stuff/Stuff';
+import TemplateApplier from '../../platform/idea/TemplateApplier';
 import AddressRegistry from '../../platform/idea/registry/AddressRegistry';
 import {
   makeStuff,
@@ -195,5 +196,17 @@ describe('AddressApi — coverage index + resolve chain', () => {
     expect(
       AddressApi.coveringLocalityOf('narnia/castle/closet')?.getName(),
     ).toBe('Narnia');
+  });
+
+  it('⭐ a standing Locality renamed answers to its new name and not to the old (sweep-2 D230)', async () => {
+    const loc = AddressApi.findByAddress('narnia/castle')!;
+    await loc.onCreate();
+    // As a CMS save and a pack update put an edited row on what stands.
+    await makeStuff(() => new TemplateApplier()).apply(loc, { name: 'The Stone Table' }, { mode: 'go-live' });
+    expect(AddressApi.findLocalityByName('Stone Table')).toBe(loc);
+    expect(AddressApi.findLocalityByName('Cair Paravel')).toBeNull();
+    loc.setName('');
+    expect(AddressApi.findLocalityByName('Stone Table')).toBeNull();
+    expect(AddressApi.findByAddress('narnia/castle')).toBe(loc);
   });
 });

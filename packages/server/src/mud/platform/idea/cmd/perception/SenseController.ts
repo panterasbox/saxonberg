@@ -231,7 +231,7 @@ export default class SenseController extends CommandController<SenseModel> {
     /*
      * ⭐ A `sense` of the room you stand in is a look at THE room card
      * (the `here` role, client-surface D10): it rebinds rather than
-     * stacking. Arrival forces `look` now (`Mobile.autoLookOnArrival`),
+     * stacking. Arrival forces `look` now (`Focused.autoLookOnArrival`),
      * not `sense`.
      */
     const opened = CardApi.open(context, 'subject', {

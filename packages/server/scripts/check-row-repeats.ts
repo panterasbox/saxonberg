@@ -604,6 +604,15 @@ export const RAW_READERS: readonly RawReader[] = [
     ],
     applies: ["operatingLocations", "rosterSlots", "buildings", "routes", "props", "cast", "media", "conditional"],
   },
+  {
+    // The decoy names a cursed identify borrows: any row that states an
+    // `identifiedName`. The keeper takes only a non-empty one, so an absent
+    // name and the class's `''` answer alike.
+    reader: "packages/server/src/mud/platform/idea/api/MagicLogic.ts",
+    classes: ["*"],
+    reads: ["identifiedName"],
+    applies: ["identifiedName"],
+  },
 ];
 
 /**

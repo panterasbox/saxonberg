@@ -106,11 +106,14 @@ export default class HoldingWarren extends ZoneMintingMixin(FloorplanWarren) {
   private _houses: Map<string, HoldingBuilding> = new Map();
 
   /** The address stem rooms stamp (`<addressBase>/<leaf>`); empty
-   *  derives from the holding key's tail. */
+   *  takes it from where the holding stands ({@link addressHere}). */
   public addressBase: string = '';
 
   /** The holding's keyway (sync lock identity), refreshed at wake. */
   private _keyway: string = '';
+
+  /** The address of the place this holding stands in, as its copy's zone states it — read at each wake (runtime). */
+  private _standsAt: string = '';
 
   // ── authored-field surface ──────────────────────────────────────
 
@@ -194,6 +197,7 @@ export default class HoldingWarren extends ZoneMintingMixin(FloorplanWarren) {
     const plan = await this.loadPlan();
     const key = this.holdingKey();
     const zone = plan !== null && key !== null ? await this.wakeCopyZone(plan.extent, key) : null;
+    this._standsAt = (await zone?.lookupField<string>('_address')) ?? '';
     await super.wake();
     if (zone !== null) {
       this.checkCopyRooms(zone, this.getMembers() as unknown as Stuff[]);
@@ -204,26 +208,28 @@ export default class HoldingWarren extends ZoneMintingMixin(FloorplanWarren) {
   }
 
   /**
-   * The room's address: `<addressBase or derived>/<leaf>` — the
-   * Locality address is the human per-place identity (D16).
+   * The room's address: `<the holding's>/<leaf>` — the Locality address is
+   * the human per-place identity (D16). ⭐ The holding's own is the address
+   * of the place it stands in, as its zone states it, and its own leaf:
+   * `terminus/hinkley-hills` and `lot-7`. ⛔ Never the content path, whose
+   * folders are the pack's filing (sweep-2 review: a district folder put
+   * every Hinkley house on the realm's page of the map, and moved its soil).
+   * A zone that states none leaves the rooms to the ordinary resolve.
    *
    * @hook
    */
   protected override addressFor(spec: FloorplanRoom): string | null {
-    const base = this.addressBase || this.derivedAddressBase();
+    const base = this.addressBase || this.addressHere();
     if (!base) return null;
     // A one-room plan's room IS the holding: its address is the base (the
     // dorm's `terminus/city/campus/duncan-hall`), never `<base>/room`.
     return this.planRooms().length === 1 ? base : `${base}/${spec.leaf}`;
   }
 
-  private derivedAddressBase(): string {
-    const extent = this.holdingKey();
-    if (!extent) return '';
-    // `/world/terminus/hills/hinkley-hills/lots/lot-7` → `terminus/hinkley-hills/lot-7`
-    const parts = extent.split('/').filter(Boolean);
-    if (parts[0] === 'world') parts.shift();
-    return parts.filter((p) => p !== 'lots' && p !== 'units').join('/');
+  /** `<where it stands>/<its own leaf>`, or `''` where no zone states an address. */
+  private addressHere(): string {
+    const leaf = this.holdingKey()?.split('/').filter(Boolean).pop() ?? '';
+    return this._standsAt !== '' && leaf !== '' ? `${this._standsAt}/${leaf}` : '';
   }
 
   /**

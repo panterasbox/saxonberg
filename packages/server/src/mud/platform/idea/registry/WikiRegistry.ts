@@ -96,6 +96,7 @@ import { ForumsApi } from '../../../api/forums';
 import type Subject from '../../../lib/forum/Subject';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /**
  * One revision as a reader may see it ({@link WikiRegistry.historyFor}):
@@ -409,6 +410,9 @@ export class WikiConflict extends Error {
 }
 
 export default class WikiRegistry extends WikiRegistryBase {
+  /** The wiki's service. An edit made in a circle is a real edit by policy (`wiki` is `pass`: sandbox.md); the memory here is an index of the saved pages. */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
   /** Cached namespace-zone singletons, keyed by namespace. */
   private zoneCache = new Map<string, WikiNamespaceZone | null>();
 

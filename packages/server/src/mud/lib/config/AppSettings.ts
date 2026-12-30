@@ -2529,7 +2529,7 @@ export const AppSettingKeys = {
   /** Nutrition — litres of a material that make one serving when its row
    * authors no `servingKg` (at the material's density). The unit every
    * per-serving label amount and toxin dose is per (ceramics re-plan
-   * R1-D1); read through `MaterialApi.servingKgOf`. */
+   * R1-D1); read through `Material.servingKgOf`. */
   nutritionServingLitres: "nutrition.servingLitres",
 
   /*
@@ -4063,7 +4063,11 @@ export class AppSettings extends Document {
     return { ...this.values };
   }
 
-  /** Test seam — drop the cache so each test warms a fresh instance. */
+  /**
+   * Test seam — drop the cache so each test warms a fresh instance.
+   *
+   * @internal — a test seam: a suite warms a fresh instance.
+   */
   static _resetForTesting(): void {
     SecurityApi.assertTestOnly("AppSettings._resetForTesting");
     AppSettings._cached = null;

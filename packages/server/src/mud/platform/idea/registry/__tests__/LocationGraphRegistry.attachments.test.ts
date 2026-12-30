@@ -10,6 +10,8 @@ import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../../api/stuff';
 import { NavigationApi } from '../../../../api/navigation';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { SecurityError } from '../../../../lib/security/errors';
 import { ParcelApi } from '../../../../api/parcel';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import LocationGraphRegistry from '../LocationGraphRegistry';
@@ -142,5 +144,16 @@ describe('the location graph attaches what belongs with a place', () => {
   it('a place nothing points at has nothing attached — and the sync read agrees once derived', async () => {
     expect(await NavigationApi.attachedTo('/test/elsewhere')).toEqual([]);
     expect(NavigationApi.attachedNow(`${T}/yard`, 'house')).toEqual([`${T}/idea/farm`]);
+  });
+
+  it('⭐ a look inside a circle reads the record; nothing in there writes it (#378)', async () => {
+    const reg = StuffApi.findByTemplatePath<LocationGraphRegistry>('/platform/idea/registry/LocationGraphRegistry')!;
+    const inCircle = <R>(fn: () => R): R =>
+      ExecutionContextApi.runRoot(null, 'look', fn, { acting: { boundary: 'test' }, circleScope: '/home/looker' });
+    expect(await inCircle(() => NavigationApi.attachedTo(`${T}/yard`, 'house'))).toEqual([`${T}/idea/farm`]);
+    expect(inCircle(() => NavigationApi.attachedNow(`${T}/yard`, 'house'))).toEqual([`${T}/idea/farm`]);
+    await inCircle(() => NavigationApi.skylineReady());
+    expect(() => inCircle(() => NavigationApi.attachStructure(T, reg as never))).toThrow(SecurityError);
+    await expect(inCircle(() => NavigationApi.recordCopy(T, []))).rejects.toThrow(SecurityError);
   });
 });

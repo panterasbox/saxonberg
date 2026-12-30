@@ -58,7 +58,9 @@ import { type MixinName } from '../../../lib/mixin';
 import { PerceptionApi } from '../../../api/perception';
 import { AccessApi } from '../../../api/access';
 import { GroupApi } from '../../../api/group';
-import { ExecutionContextApi } from '../../../api/execution-context';
+import { ExecutionContextApi, OMNI_SCOPE } from '../../../api/execution-context';
+import { SecurityError } from '../../../lib/security/errors';
+import { SandboxWriteRefusedError } from '../../../../backend/PersistenceManager';
 import {
   CommandLineApi,
   type ParsedCommand,
@@ -437,6 +439,28 @@ function plainOf(line: Mml): string {
 
 /** What is said when even the row that words a failure cannot be read. */
 const LAST_RESORT = 'Something went wrong.';
+
+/**
+ * Was this thrown because the act was typed inside a circle and reached for
+ * the world outside it — the boundary's denial, or a write its collection's
+ * policy refuses? (docs/subsystems/sandbox.md)
+ */
+function heldByCircle(error: unknown): boolean {
+  const scope = ExecutionContextApi.getCircleScope();
+  if (scope === null || scope === OMNI_SCOPE) return false;
+  if (error instanceof SecurityError) return error.policyName === 'SandboxBoundary';
+  return error instanceof SandboxWriteRefusedError;
+}
+
+/**
+ * A name typed for `field` could not be looked up: what stopped it, on the
+ * envelope. ⭐ A thing standing outside the circle it was named in is refused
+ * in words; the boundary's own text is the developer's (its receipt has it).
+ */
+function noteUnresolved(context: CommandContext, field: string, err: unknown): void {
+  if (heldByCircle(err)) context.refuse({ ok: false, reason: 'inside-circle' });
+  else context.note({ kind: 'mql-error', field, stage: 'resolve', detail: err instanceof Error ? err.message : String(err) });
+}
 
 /**
  * CommandLogic — the hot-reloadable logic singleton behind
@@ -1099,6 +1123,15 @@ export class CommandLogic extends ApiLogic {
         worded = stopped ?? worded;
       }
       this.sayLate(worded?.line ?? Mml.compose`${LAST_RESORT}`, worded?.topic ?? 'shell.error');
+      return;
+    }
+    // ⭐ The circle's edge is a rule of the place, not a defect: a verb that
+    // would change the world outside is refused in words, like any other. The
+    // receipt keeps the stack (the boundary's own, or this one for a write).
+    if (heldByCircle(error)) {
+      if (!(error instanceof SecurityError)) record(where ?? null, `${where ?? '?'}: ${(error as Error).message}`, 'sandbox.boundary');
+      if (context) context.refuse({ ok: false, reason: 'inside-circle' });
+      else this.sayLate((await this.wordReason('inside-circle', {}).catch(() => null))?.line ?? Mml.compose`${LAST_RESORT}`, 'shell.error');
       return;
     }
     let line: string;
@@ -1856,12 +1889,7 @@ export class CommandLogic extends ApiLogic {
             return { result: 'failed' };
           }
         } catch (err) {
-          context.note({
-            kind: 'mql-error',
-            field: fname,
-            stage: 'resolve',
-            detail: err instanceof Error ? err.message : String(err),
-          });
+          noteUnresolved(context, fname, err);
           return { result: 'failed' };
         }
         const narrowed = toHand(r.stuff);
@@ -1959,12 +1987,7 @@ export class CommandLogic extends ApiLogic {
             }
           }
         } catch (err) {
-          context.note({
-            kind: 'mql-error',
-            field: fname,
-            stage: 'resolve',
-            detail: err instanceof Error ? err.message : String(err),
-          });
+          noteUnresolved(context, fname, err);
           return { result: 'failed' };
         }
         // ⭐ `--strict`: read the name literally. A second thing it could mean
@@ -2088,12 +2111,7 @@ export class CommandLogic extends ApiLogic {
             return { result: 'failed' };
           }
         } catch (err) {
-          context.note({
-            kind: 'mql-error',
-            field: fname,
-            stage: 'resolve',
-            detail: err instanceof Error ? err.message : String(err),
-          });
+          noteUnresolved(context, fname, err);
           return { result: 'failed' };
         }
         const filtered = await this.applyCardinalityPolicy(def, r.stuff, fname, context, {
@@ -2168,12 +2186,7 @@ export class CommandLogic extends ApiLogic {
             }
           }
         } catch (err) {
-          context.note({
-            kind: 'mql-error',
-            field: fname,
-            stage: 'resolve',
-            detail: err instanceof Error ? err.message : String(err),
-          });
+          noteUnresolved(context, fname, err);
           return { result: 'failed' };
         }
         const filtered = await this.applyCardinalityPolicy(def, stuff, fname, context, {

@@ -173,9 +173,9 @@ for (const a of audience) {
 }
 
 // Release the slot only if THIS object is the one holding it.
-const held = this.avatarsByPlayerId.get(playerId);
-if (held && held.stuffId !== avatar.stuffId) return;
-this.avatarsByPlayerId.delete(playerId);
+// (The body itself knows — `Avatar.holdsSlot()`; `PlayerLogic.BODIES` is
+// kept from it, so a vessel giving up a slot it never held evicts nobody.)
+avatar.setSlotHeld(false);
 ```
 
 The rule: `===` answers "the same object". `getIdentityPath()` answers

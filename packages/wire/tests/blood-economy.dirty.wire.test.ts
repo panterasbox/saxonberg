@@ -81,6 +81,10 @@ suite('blood economy — the window, read and stocked', () => {
     const look = await lc(wiz, 'look');
     expect(look).toContain('window');
     expect(look).toMatch(/goodkin|dead|unlit/);
+    // The window itself, looked at (sweep-2 step 33).
+    const sill = await lc(wiz, 'look window');
+    expect(sill).toContain('low barred counter');
+    expect(sill).toContain('never asks a donor for a thing');
   });
 
   it('analyze bank reads the typed lots, and the runner stocks the fridge', async () => {
@@ -100,15 +104,20 @@ suite('blood economy — the window, read and stocked', () => {
     // card, not main prose, so the live assertion is that the conversation
     // ENGAGES; the Decree text is authored content read by a human.
     let r = await wiz.cmd('talk night');
-    if (r.status !== 'ok') r = await wiz.cmd('talk miren');
-    expect(r.status).toBe('ok');
-  });
+    if (r.status !== 'ok') r = await wiz.cmd('talk registrar');
+    // ⚠ Either may be out of the room a while: a meal, the restroom, the change of shift.
+    for (let i = 0; i < 12 && r.status !== 'ok'; i++) {
+      await new Promise((res) => setTimeout(res, 10_000));
+      r = await wiz.cmd('talk registrar');
+    }
+    expect(r.status, JSON.stringify(r.notes)).toBe('ok');
+  }, 180_000);
 });
 
 suite('blood economy — NPC-run in v1', () => {
   it('a player cannot issue — they do not keep the window', async () => {
     const issue = await lc(patient, 'issue O');
-    expect(issue).toMatch(/do not keep|not keep this window|no blood window/);
+    expect(issue).toMatch(/(do not|don't) keep|no blood window/);
   });
 });
 

@@ -1,0 +1,322 @@
+# lint:object-verbs — each Api static whose first parameter is a world object and whose mandate keeps it on the Api:
+# `mandate | Api.method | reason`. The mandates (docs/antipatterns.md § Thin Api Wrappers): a subjectless service ·
+# b framework lifecycle around a least-trusted host · c the import or authority boundary · d cross-cutting dispatch.
+# Until sweep-2 W11 whole Apis were exempt, so any new object verb on one of 51 of them passed unread; the lines then
+# carried their Api's reason, and many were not true of the method. Each was read against its method's signature and doc on
+# 2026-12-29 and says why THAT method is not its first parameter's. A line may go, never come: a new one quotes the owner (G10).
+c | AccessApi.agentRefusal | what the acting access token may do; its first parameter is a scope, and no body is asked
+c | AccessApi.can | an authority check on a principal that may be null, closed on null
+c | AccessApi.canAtPath | an authority check on a principal that may be null, closed on null
+c | AccessApi.canMutateZone | an authority check on a principal that may be null, closed on null
+c | AccessApi.heldExtents | an authority check on a principal that may be null, closed on null
+c | AccessApi.homesOpenTo | the read or the write rule asked about somebody who is not acting: the title and the readers answer, not the person
+c | AccessApi.isArchwizard | an authority check on a principal that may be null, closed on null
+c | AccessApi.isWizard | an authority check on a principal that may be null, closed on null
+c | AccessApi.mayReadAs | the read or the write rule asked about somebody who is not acting: the title and the readers answer, not the person
+c | AccessApi.mayWriteAllAs | the read or the write rule asked about somebody who is not acting: the title and the readers answer, not the person
+c | AccessApi.requireActor | who is acting, held against who a caller claims it is; the claim may be null
+c | AccessApi.sourceWriteRefusal | an authority check on a principal that may be null, closed on null
+b | AddressApi.deregisterLocality | a Locality entering or leaving the index of the address tree, by its own create and destruct
+a | AddressApi.localityOwnTreasuryAccountId | the locality over a place, then its government's treasury: two trees neither of which the place holds
+b | AddressApi.registerLocality | a Locality entering or leaving the index of the address tree, by its own create and destruct
+a | AddressApi.resolveFor | a walk outward from a place through its container and its zone to the address tree; any Stuff may be asked
+a | AddressApi.resolveLocalityFor | a walk outward from a place through its container and its zone to the address tree; any Stuff may be asked
+a | AddressApi.traceResolveFor | a walk outward from a place through its container and its zone to the address tree; any Stuff may be asked
+c | BankingApi.cashOnHand | the coin somebody carries, told only to them and to the system
+c | BankingApi.issueCash | coin made: the central bank's act, on the one ledger; the container only receives it
+c | BankingApi.linkAccount | reads and writes the payment credential on a person's line, which the issuer writes and the holder may not
+c | BankingApi.quoteSettle | which of a payer's legs would clear: the credential, the ledger behind it and the coin in hand, told only to the payer and the system
+c | BankingApi.unlinkAccount | reads and writes the payment credential on a person's line, which the issuer writes and the holder may not
+a | BiomeApi.airFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.airSegmentsFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.airShareOf | arithmetic on a list of what a medium carries; no object is asked
+a | BiomeApi.exposureOf | what any Stuff is in, or what stands over and around its place: the nearest place outward answers, which may be nobody
+a | BiomeApi.hasBreathableShare | arithmetic on a list of what a medium carries; no object is asked
+a | BiomeApi.isSkyExposed | what any Stuff is in, or what stands over and around its place: the nearest place outward answers, which may be nobody
+a | BiomeApi.localHumidityFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.mediumFor | what any Stuff is in, or what stands over and around its place: the nearest place outward answers, which may be nobody
+a | BiomeApi.outsideTemperatureFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveAtmosphereContentsFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveAtmosphereFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveGravityFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveHumidityFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolvePressureFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveTemperatureFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.resolveWindFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+d | BiomeApi.restampThermalContentsOf | one change of a room's air told to each warm or cold thing standing in it
+a | BiomeApi.suctionHeadFor | a field of the air resolved outward from any Stuff through its place, zone and biome
+a | BiomeApi.traceResolveAll | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolveAtmosphereFor | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolveGravityFor | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolveHumidityFor | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolvePressureFor | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolveTemperatureFor | the same walk, answering which step gave the field: what `trace` prints
+a | BiomeApi.traceResolveWindFor | the same walk, answering which step gave the field: what `trace` prints
+b | BoundaryApi.detach | exits let go of the boundary they are sides of, before it is destroyed; the subject is a list
+a | BulkableApi.compareClosure | physics of a closure or of a material that may be null; neither is a thing in the world
+a | BulkableApi.floorPuddleSummary | the floor of whatever place a thing is in, found from the thing; there may be no floor
+a | BulkableApi.floorSurfaceNear | the floor of whatever place a thing is in, found from the thing; there may be no floor
+d | BulkableApi.ingest | matter handed to whatever is eating: a body takes it in, and anything else lets it go by
+d | BulkableApi.ingestSolid | matter handed to whatever is eating: a body takes it in, and anything else lets it go by
+a | BulkableApi.requiredClosureFor | physics of a closure or of a material that may be null; neither is a thing in the world
+a | BulkableApi.slotFor | the slot a verb means: how the argument was named picks among a holder's own slot, a detail's and the floor's
+b | BulkableApi.transfer | matter moved between two slots, or to none: neither end owns the move
+b | CelestialApi.atNextSunrise | a schedule against the sky over a place, kept by the world clock
+b | CelestialApi.atNextSunset | a schedule against the sky over a place, kept by the world clock
+a | CelestialApi.currentSeason | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.daylightAt | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.daylightFractionAt | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.daylightHere | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.isDayAt | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.moonAltitude | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.moonAzimuth | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.nextSunChange | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.nextSunrise | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.nextSunset | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.profileFor | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.sunAltitude | the sky over a place: its zone's profile and the clock answer, never the place
+a | CelestialApi.sunAzimuth | the sky over a place: its zone's profile and the clock answer, never the place
+c | ChatApi.attachChat | a surface of a subject lit, by whoever holds the pen at its path
+c | ChatApi.historyFor | a channel's ring, refused to a reader who may not read it; the channel's, not the reader's
+c | ChatApi.resolveFor | a channel found by the word a person says, among the subjects they may read
+c | ChatApi.setAnonymity | a setting of a subject's channel, by whoever holds the pen at its path; the person only asks
+a | CombatApi.arenaMaxBandFor | geometry between two things in a room, either of which may be an item
+a | CombatApi.bandBetween | geometry between two things in a room, either of which may be an item
+b | CombatApi.join | the fight is a session of its own over two bodies or more, and no one of them holds it
+b | CombatApi.openSession | the fight is a session of its own over two bodies or more, and no one of them holds it
+a | CombatApi.sessionFor | the session a body is in, or none: the registry of fights answers
+a | CombatApi.splashSetFor | who stands near enough to be splashed: a relation in the fight, and the target may be a barrel
+a | CombatApi.standingTermsOf | the terms somebody fights on, folded from a player's settings or a row's posture; a body with neither has the defaults
+d | CommandApi.applyContainmentDelta | the running session's stack of verbs, told that a thing moved, a shadow was put on, or an app was hosted
+d | CommandApi.applyHostedAppDelta | the running session's stack of verbs, told that a thing moved, a shadow was put on, or an app was hosted
+d | CommandApi.applyShadowDelta | the running session's stack of verbs, told that a thing moved, a shadow was put on, or an app was hosted
+d | CommandApi.collectHostedAppDefs | the dispatcher's own list for a viewer: every source of verbs asked, and none of them is the subject
+d | CommandApi.resolveAffordances | the dispatcher's own list for a viewer: every source of verbs asked, and none of them is the subject
+d | CommandApi.which | the dispatcher's own list for a viewer: every source of verbs asked, and none of them is the subject
+d | CommandApi.whichRelations | the dispatcher's own list for a viewer: every source of verbs asked, and none of them is the subject
+c | CompactApi.compactCharacterOf | a principal's standing with the Compact, kept in its rows and never on the body; nobody has none
+c | CompactApi.designateCompactCharacter | the acting account names its Compact character: a row of the Compact, written behind its own refusals
+c | CompactApi.holdsOffice | an authority check on a principal that may be null, closed on null
+c | CompactApi.inJuryPool | an authority check on a principal that may be null, closed on null
+c | CompactApi.isCommitteeMember | whether somebody is in the group or on the chart that holds a path: the title answers
+c | CompactApi.officesOf | a principal's standing with the Compact, kept in its rows and never on the body; nobody has none
+c | CompactApi.readWorldAs | the one door by which a person's question reads the whole world; it opens by office, and nobody has none
+b | ConditionApi.die | one body is retired and another stands up in its place, sockets and all; neither can do it to itself
+b | ConditionApi.embodyForSession | one body is retired and another stands up in its place, sockets and all; neither can do it to itself
+b | ConditionApi.inflict | the one door by which a body is hurt; armor, tissue and the record of blame are each asked
+b | ConditionApi.reembody | one body is retired and another stands up in its place, sockets and all; neither can do it to itself
+b | ConditionApi.sever | a part taken off a body becomes a thing of its own in the world: two objects, and a clone
+d | ConditionApi.treatWorstResolvable | one treatment spent on whichever of a body's conditions it reaches, by what each condition declares
+a | ContainmentApi.arrivalRefusal | the destination's answer asked before anything moves; two objects, and nothing is written
+b | ContainmentApi.forceMove | one movement over three objects: what is left, what is entered and what moves
+b | ContainmentApi.move | one movement over three objects: what is left, what is entered and what moves
+b | ContainmentApi.placeDirect | one movement over three objects: what is left, what is entered and what moves
+a | ContainmentApi.putPlanFor | the destination's answer asked before anything moves; two objects, and nothing is written
+a | ContainmentApi.reachableFrom | everything at hand: what is worn, what is carried and what the room holds
+a | CorpoApi.brandOf | a mark resolved through the brand catalogue, for any Stuff; an unmarked thing has none
+a | CorpoApi.corpoOf | a mark resolved through the brand catalogue, for any Stuff; an unmarked thing has none
+a | CraftingApi.fulfillingHand | who in the room does a paid service: the shifts are asked, not the giver
+a | CraftingApi.offeredRecipes | a menu's recipes read through the recipe catalogue; a thing that is no menu offers none
+a | CraftingApi.scorchCeilingFor | a recipe that may be null, with the temperature at which sugars char as its answer
+c | DocumentApi.callUp | a document found by a word among those a reader may call up
+d | DocumentApi.checkMeaning | a document's meaning asked of the service its kind names
+c | DocumentApi.mayWrite | the ordinary save's gate, asked without writing; the person may be nobody
+c | DocumentApi.saveAsBusiness | a write at a path the acting person holds no pen at: the publisher, the business, the ship or the register owns it
+c | DocumentApi.saveBerth | a write at a path the acting person holds no pen at: the publisher, the business, the ship or the register owns it
+c | DocumentApi.saveCalendar | a write at a path the acting person holds no pen at: the publisher, the business, the ship or the register owns it
+c | DocumentApi.saveRelease | a write at a path the acting person holds no pen at: the publisher, the business, the ship or the register owns it
+c | DocumentApi.saveToRegister | a write at a path the acting person holds no pen at: the publisher, the business, the ship or the register owns it
+c | DocumentApi.shownOn | a document read by the leave of whoever put it on the screen; the display holds only its path
+d | ElectricityApi.groundNodeFor | a walk through what touches what, from any thing to the floor
+d | ElectricityApi.pathToGround | a walk through what touches what, from any thing to the floor
+a | EmploymentApi.adNamed | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+a | EmploymentApi.boardAt | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+d | EmploymentApi.bringCurrent | a house caught up with its people's absences: their records, its seats and its sign
+a | EmploymentApi.businessOfProprietor | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+a | EmploymentApi.couldHold | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+d | EmploymentApi.flowSplitsFor | what a sale owes the hands on a share of it, worked out from the roster's records for the bank to split
+a | EmploymentApi.goodsFor | what a viewer perceives that counts against a par: perception and the sheet's matcher, neither the viewer's
+a | EmploymentApi.holdsAuthority | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+a | EmploymentApi.noticesAt | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+d | EmploymentApi.operatingAccountOf | the house's own row, the bank it names and the ledger there; the house holds only the name
+a | EmploymentApi.operatorsAt | an index of houses by who holds them, where they stand or what they advertise; the place or the person asked about may be null and keeps none of it
+d | EmploymentApi.payHouseWage | pay: the house's book, the hand's record and the bank's ledger written as one
+d | EmploymentApi.payroll | pay: the house's book, the hand's record and the bank's ledger written as one
+d | EmploymentApi.settlePiecework | pay: the house's book, the hand's record and the bank's ledger written as one
+d | EmploymentApi.settleShiftWage | pay: the house's book, the hand's record and the bank's ledger written as one
+a | EmploymentApi.tipRecipientFor | who on shift in the patron's room a tip should reach; the patron does not know
+d | EmploymentApi.vacate | every seat somebody holds ended at once, house by house, with what each owes them
+a | EmploymentApi.workingBand | a person's own band read as the world, for a hirer who may not read it
+c | ForumsApi.lightBoard | a board lit on a subject, by whoever holds the pen at its path
+c | ForumsApi.resolveBoard | a board found by the word a person says, among the subjects they may read
+a | GovernmentApi.domicileAddressOf | a walk of the address tree from a place, or from a home that may not exist, to the governments over it
+a | GovernmentApi.holdsSeat | whether somebody sits in a named seat: the department's roster answers
+a | GovernmentApi.residentOf | a walk of the address tree from a place, or from a home that may not exist, to the governments over it
+a | GovernmentApi.subjectTo | a walk of the address tree from a place, or from a home that may not exist, to the governments over it
+d | GrammarApi.article | prose over any Stuff at all, with a word for what declares none
+d | GrammarApi.pluralize | prose over any Stuff at all, with a word for what declares none
+d | GrammarApi.possessive | prose over any Stuff at all, with a word for what declares none
+d | GrammarApi.pronoun | prose over any Stuff at all, with a word for what declares none
+d | LocomotionApi.announceArrival | the line a room is told of a move, built from the move; its first parameter is the move, not a body
+d | LocomotionApi.announceDeparture | the line a room is told of a move, built from the move; its first parameter is the move, not a body
+a | LocomotionApi.bodyPlanAllows | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.bodyRefusals | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.canEngage | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.canTraverseExit | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.checkEnablement | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.defaultModeFor | the mode something moves by: a setting, then its body plan, then walking; or the mount's own
+a | LocomotionApi.eligibleModes | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+a | LocomotionApi.emissionAt | a walk along who carries whom, to the one whose movement is seen and heard
+b | LocomotionApi.engageAround | the act of going: the exit, the body, its mount and both rooms each take part
+a | LocomotionApi.findConveyanceHost | a walk along who carries whom, to the one whose movement is seen and heard
+b | LocomotionApi.go | the act of going: the exit, the body, its mount and both rooms each take part
+a | LocomotionApi.isTransientEngagement | a rule about a mode and an exit; no body is asked
+a | LocomotionApi.postureAllows | whether a body could go, folded over its plan, posture, gear and mount, for bodies that lack any of them
+b | LocomotionApi.preloadActorAnatomy | species and body plan loaded before a check that cannot wait
+a | LocomotionApi.resolveHostMode | the mode something moves by: a setting, then its body plan, then walking; or the mount's own
+a | LocomotionApi.waterBand | a body's own band in the water read as the world, for a check run by somebody else
+a | MagicApi.suppressionAt | a suppression walk outward from a place that may be null
+a | MagicApi.suppressionAtDeep | a suppression walk outward from a place that may be null
+a | MaterialApi.bodyResistance | physics of a material that may be null, with an answer for none
+a | MaterialApi.contactResistance | physics of a material that may be null, with an answer for none
+a | MaterialApi.dryingCrackRiskOf | physics summed over a list of materials or of parts; no object is asked
+a | MaterialApi.hostTemperatureK | the temperature a gauge reads, with the ordinary room's for a host that has none or is null
+a | MaterialApi.isPerishable | physics of a material that may be null, with an answer for none
+a | MaterialApi.makeupOf | physics of a material that may be null, with an answer for none
+a | MaterialApi.materialScale | physics of a material that may be null, with an answer for none
+a | MaterialApi.seriesResistanceOfCoveringStack | physics summed over a list of materials or of parts; no object is asked
+a | MaterialApi.spoilageGrowthRate | physics of a material that may be null, with an answer for none
+d | MessageApi.getSensors | the one way a line reaches people: a scene composed, or a frame handed to everybody in a place
+d | MessageApi.messageContainer | the one way a line reaches people: a scene composed, or a frame handed to everybody in a place
+d | MessageApi.messageContents | the one way a line reaches people: a scene composed, or a frame handed to everybody in a place
+d | MessageApi.refOf | the name a viewer knows a thing by, and an id they may use
+d | MessageApi.scene | the one way a line reaches people: a scene composed, or a frame handed to everybody in a place
+a | ParcelApi.extentsOwnedBy | an index of titles by who holds them; an owner is a reference, not a body
+a | ParcelApi.institutionExtentsHeldBy | every institution holding land, put to the caller's own question; the first parameter is that question
+a | PartyApi.areAllied | a read with an answer for people in no party
+a | PartyApi.formationPathOf | a read with an answer for people in no party
+a | PartyApi.isCaptain | a read with an answer for people in no party
+a | PartyApi.roleOf | a read with an answer for people in no party
+a | PartyApi.sideOf | a read with an answer for people in no party
+d | PerceptionApi.canMakeOutMarks | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.canPerceive | the senses somebody has: body plan, augments and shadows folded
+d | PerceptionApi.canReach | the one rule of reach, over body, carried things and room
+d | PerceptionApi.effectivePerception | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.hasDiscovered | what somebody has found, kept in their beliefs and read or written beside the thing found
+a | PerceptionApi.hideLevelFor | how well somebody hides, from a band handed in and the light where they stand
+d | PerceptionApi.hintsFor | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.horizonFor | what one viewer makes of one place in one sense
+d | PerceptionApi.isAnotherPerson | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.lightBandFor | what one viewer makes of one place in one sense
+d | PerceptionApi.observe | a look or a search that writes to both sides: beliefs, awareness, exercise
+d | PerceptionApi.perceiveAt | what one viewer makes of one place in one sense
+d | PerceptionApi.perceived | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceivedHow | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceives | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.preloadForSenseGate | the senses somebody has: body plan, augments and shadows folded
+d | PerceptionApi.reach | the one rule of reach, over body, carried things and room
+d | PerceptionApi.reachableAmong | the one rule of reach, over body, carried things and room
+d | PerceptionApi.recordDiscovery | what somebody has found, kept in their beliefs and read or written beside the thing found
+d | PerceptionApi.resolveAmbush | an attack from hiding judged between attacker and defender, and the hiding spent
+d | PerceptionApi.resolveSearch | a look or a search that writes to both sides: beliefs, awareness, exercise
+d | PerceptionApi.sensorium | the senses somebody has: body plan, augments and shadows folded
+d | PerceptionApi.visibleContentsOf | a viewer and a target across the shadow seam, where neither side owns the answer
+a | PerceptionApi.witnessesOf | everybody in a place who saw it
+b | PersistableApi.adoptRider | a thing with no record of its own put on its host's
+b | PersistableApi.capture | the persistence spine, around a least-trusted host: capture, restore and leave the world on record
+b | PersistableApi.captureBatch | the persistence spine, around a least-trusted host: capture, restore and leave the world on record
+b | PersistableApi.captureHostOf | the host that keeps a thing, found outward from it, and its record queued
+b | PersistableApi.captureValueMove | the host that keeps a thing, found outward from it, and its record queued
+b | PersistableApi.forkRuntimeState | state carried between a body and its fork, slice by slice, by what each layer offers
+b | PersistableApi.materialize | the persistence spine, around a least-trusted host: capture, restore and leave the world on record
+b | PersistableApi.mergeRuntimeState | state carried between a body and its fork, slice by slice, by what each layer offers
+a | PersistableApi.placeIdOf | the key a host's record goes by, for whatever is written about its place
+b | PersistableApi.restoreOrSeed | the persistence spine, around a least-trusted host: capture, restore and leave the world on record
+b | PersistableApi.retire | the persistence spine, around a least-trusted host: capture, restore and leave the world on record
+a | PlayerApi.isAvatarStuff | a type guard: is this somebody's body
+b | PlayerApi.registerAvatar | a body entering or leaving the roll of players, by its own create and destruct
+b | PlayerApi.unregisterAvatar | a body entering or leaving the roll of players, by its own create and destruct
+c | PressApi.holdsAnyPublishingPosition | an entitlement on a principal that may be null
+a | PressApi.rowFor | a release row turned into what the wire carries, for its reader; a release is a saved row, not a thing
+a | PressApi.toRow | a release row turned into what the wire carries, for its reader; a release is a saved row, not a thing
+d | PromptApi.renderPromptRefresh | the prompt line written from the acting person's template and what every mixin of theirs offers it
+d | ReactionApi.locationScopeFor | the key of who shares a moment: the room somebody speaks in
+c | RecordApi.backfill | the store of what a person was told: written by the message fan-out, and read by the session as that person alone
+c | RecordApi.record | the store of what a person was told: written by the message fan-out, and read by the session as that person alone
+c | RecordApi.retract | a line taken back from every copy of it; its first parameter is the line's key
+b | SandboxApi.enter | the circle's boundary: a body parked, another minted, and the sockets moved between them
+b | SandboxApi.exit | the circle's boundary: a body parked, another minted, and the sockets moved between them
+b | SandboxApi.handleWireLinkdead | the circle's boundary: a body parked, another minted, and the sockets moved between them
+b | SandboxApi.handleWireQuit | the circle's boundary: a body parked, another minted, and the sockets moved between them
+b | SandboxApi.reconnect | the circle's boundary: a body parked, another minted, and the sockets moved between them
+b | SandboxApi.seedCopy | a copy of a thing made inside a circle, when its owner asks from in there
+b | SchedulerApi.cancelAll | engagements ended by the registry that times them; the body holds only their slots
+b | SchedulerApi.cancelByPredicate | engagements ended by the registry that times them; the body holds only their slots
+b | SchedulerApi.cancelByType | engagements ended by the registry that times them; the body holds only their slots
+b | ScriptApi.cancelAll | the scripts of whoever is acting, ended; its first parameter is the reason
+b | ScriptApi.runSandboxed | a compiled script run in a context of its own
+b | ShadowApi.attach | a shadow put on a host or taken off, around a least-trusted host
+b | ShadowApi.detach | a shadow put on a host or taken off, around a least-trusted host
+b | ShadowApi.getAllShadows | what shadows a host, from the framework's own table; the host cannot see them
+b | ShadowApi.getShadows | what shadows a host, from the framework's own table; the host cannot see them
+a | ShellApi.lookupSyntheticVar | a setting looked up along its chain, for a host that may declare none of it
+a | ShellApi.resolveSetting | a setting looked up along its chain, for a host that may declare none of it
+a | SpeciesApi.buildDossier | what is known of a species written out, through its body plan and its clades
+a | SpeciesApi.getKingdom | the family tree climbed from a body's species: the clades answer
+a | SpeciesApi.isAnimate | anatomy with an answer for what is no organism
+b | SpeciesApi.preloadAnatomy | species, clades and body plan loaded before a check that cannot wait
+a | SpeciesApi.tryGetBodyPlanPath | anatomy with an answer for what is no organism
+d | StackableApi.applyQuantity | a quantity shared out over a list of things, stacks and singles together
+a | StandingApi.rollOf | everybody with standing in a stock; its first parameter is the stock
+a | StandingApi.standingForHost | a host's standing summed from the ledger, by its account when it has one
+c | StreamApi.issueToken | a secret made for a stream, told once and kept only as its hash
+d | StreamApi.post | a line sent out to a service in somebody's name, over the relay's connection
+c | StreamApi.programGate | whether somebody still holds the pen of the program their app runs: the title at its path answers
+d | StreamApi.resolveTarget | a channel found on a service over the network; its first parameter is what was typed
+d | StreamApi.tune | the relay's own list of who is tuned to what; the body keeps none of it
+d | StreamApi.tunedTargetsFor | the relay's own list of who is tuned to what; the body keeps none of it
+d | StreamApi.untune | the relay's own list of who is tuned to what; the body keeps none of it
+b | StuffApi.copyField | one field carried between two objects through their own methods
+b | StuffApi.destruct | the lifecycle of every object: the registry, the vetoes and the witnesses
+b | StuffApi.forceDestruct | the lifecycle of every object: the registry, the vetoes and the witnesses
+b | StuffApi.getDestroyedMetadata | what the registry remembers of an object that is gone; it cannot be asked itself
+b | StuffApi.isTrackedAsDestroyed | what the registry remembers of an object that is gone; it cannot be asked itself
+b | StuffApi.register | the lifecycle of every object: the registry, the vetoes and the witnesses
+b | StuffApi.unregister | the lifecycle of every object: the registry, the vetoes and the witnesses
+c | SubjectApi.allowReader | a setting or a closing of a subject, by its holder; the person only asks
+c | SubjectApi.close | a setting or a closing of a subject, by its holder; the person only asks
+c | SubjectApi.fork | a child of a subject made, under the rule its holder set
+c | SubjectApi.light | a subject made or lit, by whoever holds the pen at its path
+c | SubjectApi.make | a subject made or lit, by whoever holds the pen at its path
+c | SubjectApi.mayPost | whether somebody may post on a subject; its readers and whether it is closed answer
+a | SubjectApi.nameFor | the shortest name of a path among the subjects its reader may read
+c | SubjectApi.readableBy | the subjects somebody may read: the readers rule at each path answers
+c | SubjectApi.readableFor | the subjects somebody may read: the readers rule at each path answers
+c | SubjectApi.resolve | a subject found by the word a person says, among those they may read
+c | SubjectApi.setChildren | a setting or a closing of a subject, by its holder; the person only asks
+d | SubscriptionApi.noteRead | what a live subscription read, noted for its next look; its first parameter is a list
+d | SubscriptionApi.perceivedAmong | what a live subscription read, noted for its next look; its first parameter is a list
+d | SubscriptionApi.projectAspect | the fields any Stuff declares, read for one viewer
+d | SubscriptionApi.projectFields | the fields any Stuff declares, read for one viewer
+b | TemplateApi.restoreFromTemplate | a live clone hydrated again from its row
+b | TrackedApi.forget | the unregister funnel telling the tracked-collection layer a member left
+b | TrackedApi.touch | a member reporting itself to the tracked-collection layer
+a | WeatherApi.climateAt | the weather or the climate at a site on the map, which is numbers and not a place
+a | WeatherApi.dailyRangeAt | the weather or the climate at a site on the map, which is numbers and not a place
+a | WeatherApi.deviatedFieldFor | the weather's own share of a field, over a locality that may be null
+a | WeatherApi.deviationFor | the weather's own share of a field, over a locality that may be null
+a | WeatherApi.forecastFor | the weather over any place, by the locality that covers it
+a | WeatherApi.freezeThawDaysAt | the weather or the climate at a site on the map, which is numbers and not a place
+a | WeatherApi.peekSkyType | the weather over any place, by the locality that covers it
+a | WeatherApi.resolveWeatherFor | the weather over any place, by the locality that covers it
+a | WeatherApi.sampleFor | the weather over any place, by the locality that covers it
+a | WeatherApi.seasonAt | the weather or the climate at a site on the map, which is numbers and not a place
+a | WeatherApi.skyReadFor | the weather over any place, by the locality that covers it
+a | WeatherApi.snowCoverAt | the weather or the climate at a site on the map, which is numbers and not a place
+a | WeatherApi.temperatureAt | the weather or the climate at a site on the map, which is numbers and not a place
+b | WorldClockApi.cancelByHost | the schedules a host holds, ended or shifted by the clock that keeps them
+b | WorldClockApi.onDate | a schedule at a date; its first parameter is the date
+b | WorldClockApi.rebaseHost | the schedules a host holds, ended or shifted by the clock that keeps them
+a | ZoneApi.climateSiteFor | a field of the land under any Stuff, read up its zones
+a | ZoneApi.elevationFor | a field of the land under any Stuff, read up its zones
+a | ZoneApi.getEnclosingZone | the zone a zone is filed under, found by path among copies and rows

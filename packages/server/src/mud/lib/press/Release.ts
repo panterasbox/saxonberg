@@ -53,6 +53,7 @@
  */
 
 import type { StoredDocument } from '../document/StoredDocument';
+import { SecurityApi } from '../../api/security';
 import { StuffApi } from '../../api/stuff';
 import { DefaultCalendar } from '../time/DefaultCalendar';
 import { Quantity } from '../quantity';
@@ -210,7 +211,9 @@ export class Release {
    * caller can claim to speak in-fiction on an operator's feed.
    */
   getRealm(): ReleaseRealm {
-    return this.publisher()?.getRealm() ?? 'ooc';
+    // Its publisher stands in the field; the press is read from anywhere.
+    const publisher = this.publisher();
+    return publisher === null ? 'ooc' : SecurityApi.projectAcross(null, undefined, () => publisher.getRealm());
   }
   /**
    * ⭐ The effective reach: **a release may be more private than its
@@ -298,7 +301,7 @@ export class Release {
   public static publishedByOwner(release: Release): boolean {
     const organization = release.publisher();
     if (!organization) return false;
-    const feed = organization.getFeedPath();
+    const feed = SecurityApi.projectAcross(null, undefined, () => organization.getFeedPath());
     return feed.length > 0 && release.getPath().startsWith(`${feed}/`);
   }
 

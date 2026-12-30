@@ -300,8 +300,5 @@ describe("GovernmentApi / GovernmentLogic", () => {
       "the Realm of Narnia"
     );
     expect(GovernmentApi.getGovernment("nope")).toBeNull();
-    expect(
-      GovernmentApi.listGovernments().map((g) => g.key).sort()
-    ).toEqual(["castle-gov", "narnia-gov", "terminus-city"]);
   });
 });

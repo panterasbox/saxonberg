@@ -244,7 +244,7 @@ export class ChattelLogic extends ApiLogic {
   /**
    * ⭐ The teaching line (persistence-model D12): the person who owns this
    * good, setting it down themselves somewhere that does not keep it, is
-   * told what "kept" means — at most twice, then never (`Avatar.teachOnce`).
+   * told what "kept" means — at most twice, then never (`Environment.teachOnce`).
    * Nothing is said for a good carried, or left where it keeps.
    */
   private async teachKept(good: Stuff & Chattel): Promise<void> {
@@ -318,10 +318,10 @@ export class ChattelLogic extends ApiLogic {
       // ⭐ Who is ACTING — a forced NPC's make is the NPC's (tropes D4).
       const acting = ExecutionContextApi.getActor();
       const actor = acting instanceof Stuff ? acting : null;
-      if (actor && to !== null && isWhere(actor, to)) return ownerKeyOf(actor);
+      if (actor && to != null && isWhere(actor, to)) return ownerKeyOf(actor);
     } else {
       const author = ExecutionContextApi.getCausingAuthor() as Stuff | null;
-      if (author && to !== null) return ownerKeyOf(author);
+      if (author && to != null) return ownerKeyOf(author);
     }
     if (MixinApi.isCrafted(item)) {
       const maker = item.getMaker();
@@ -332,7 +332,8 @@ export class ChattelLogic extends ApiLogic {
 
   /** Rung 2 of {@link derivedTitle}: a person's hands (an estate, an organization) title what lands in them. */
   private handsTitle(to: Stuff | null): ChattelOwner | null {
-    return to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
+    // (`!= null`: a destroyed good's container answers `undefined` — #264's sibling.)
+    return to != null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
   }
 
   /**
@@ -438,6 +439,13 @@ export class ChattelLogic extends ApiLogic {
     if (!MixinApi.isChattel(item)) return false;
     const id = item.getChattelId();
     return id ? (lookupRegistry()?.isBound(id) ?? false) : false;
+  }
+
+  /** See {@link ChattelApi.rebuildIndex}. */
+  @CallSecurity(ChattelApiCallers)
+  public async rebuildIndex(): Promise<void> {
+    const reg = lookupRegistry();
+    if (reg) await reg.rebuildIndexNow();
   }
 
   /** Reset the memoized registry ref (hot-reload seam). */

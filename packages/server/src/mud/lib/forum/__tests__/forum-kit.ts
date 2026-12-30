@@ -19,9 +19,10 @@
 import { vi } from 'vitest';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asModule, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import SubjectCatalogue from '../../../platform/idea/catalogue/SubjectCatalogue';
 import { DocumentApi } from '../../../api/document';
+import { TrackedApi } from '../../../api/tracked';
 import { AccessApi, type ReadersAnswer } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
@@ -116,6 +117,10 @@ export function installForumKit(): ForumKit {
   const catalogue = makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
   // The catalogue's memory is per kind and outlives an instance: start clean.
   catalogue.forget();
+  // Said by every real document write, and by this kit's.
+  const subjectWritten = (): void =>
+    void asModule('/platform/idea/api/DocumentLogic#DocumentLogic', () => TrackedApi.kindWritten('subject'));
+  subjectWritten();
 
   const docs = new Map<string, Record<string, unknown>>();
   const privateReaders = new Map<string, Set<string>>();
@@ -129,6 +134,7 @@ export function installForumKit(): ForumKit {
   const write = (path: string, data: Record<string, unknown>): void => {
     docs.set(path, data);
     catalogue.forget([path]);
+    subjectWritten();
   };
 
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {

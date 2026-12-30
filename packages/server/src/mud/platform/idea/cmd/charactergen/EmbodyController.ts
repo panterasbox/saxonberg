@@ -38,7 +38,8 @@ import { MixinApi } from "../../../../api/mixin";
 import { ContractApi } from "../../../../api/contract";
 import { AppSettingKeys } from "../../../../lib/config/AppSettings";
 import { Template } from "../../../../lib/stuff/Template";
-import Avatar, { type ArrivalWatching } from "../../../../lib/character/Avatar";
+import Avatar from "../../../../lib/character/Avatar";
+import type { ArrivalWatching } from "../../../../lib/connection/Player";
 import type PrimaryAvatar from "../../../agent/PrimaryAvatar";
 import type { StartingKitEntry } from "../../../agent/PrimaryAvatar";
 import Login from "../../Login";
@@ -804,7 +805,8 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
   }
 
   /**
-   * @internal one caller outside this file, plus this module — not author surface.
+   * @internal — the enroll config, read by the login, the soak's hooks and the illustrations. ⚠
+   * A controller is not a library: owed to sweep-5, which gives the config an owner.
    */
   static loadConfig(): CharGenConfig {
     if (EmbodyController.#config) return EmbodyController.#config;
@@ -853,7 +855,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     return EmbodyController.#speciesCards?.get(path);
   }
 
-  /** @internal a test seam: drops the cached embody config so the next read re-loads it */
+  /**
+   * @internal — a test seam: the next read loads the config again.
+   */
   static resetConfigCache(): void {
     EmbodyController.#config = null;
     EmbodyController.#speciesCards = null;

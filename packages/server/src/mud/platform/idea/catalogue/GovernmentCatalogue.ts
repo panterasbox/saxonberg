@@ -78,12 +78,6 @@ export default class GovernmentCatalogue extends GovernmentCatalogueBase {
     return this.governmentCache!.has(key);
   }
 
-  /** Every authored government descriptor (defensive copies). */
-  public allGovernments(): GovernmentDescriptor[] {
-    this.ensureCache();
-    return [...this.governmentCache!.values()].map(cloneGovernment);
-  }
-
   /**
    * Warm the cache from the `content` collection. One mongo query at
    * boot, then the public surface is sync.

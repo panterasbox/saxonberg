@@ -17,6 +17,7 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { FabricSpec } from '../material/Construction';
 import type { Containable } from '../spatial/Containable';
 import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
@@ -897,15 +898,18 @@ export function WearableMixin<
       if (!MixinApi.hasSolidity(material)) return 0;
       const elasticity = material.getElasticity().rawValue() / 100;
       if (!(elasticity > 0)) return 0;
-      const form = MixinApi.isConstructed(self)
-        ? self.getConstruction()
-        : null;
-      const formStretch = form?.getFabric()?.stretch ?? 1;
+      const formStretch = this.fabric()?.stretch ?? 1;
       return (
         elasticity *
         dial(AppSettingKeys.textilesFitStretchWornFraction, 0.04) *
         formStretch
       );
+    }
+
+    /** The cloth it is made up in, or null: a ring is made up in none. */
+    private fabric(): FabricSpec | null {
+      const self = this as unknown as Stuff;
+      return MixinApi.isConstructed(self) ? (self.getConstruction()?.getFabric() ?? null) : null;
     }
 
     /**
@@ -935,10 +939,7 @@ export function WearableMixin<
 
       const thickness = massKg / (density * area);
 
-      const form = MixinApi.isConstructed(self)
-        ? self.getConstruction()
-        : null;
-      const loft = form?.getFabric()?.loft ?? 0;
+      const loft = this.fabric()?.loft ?? 0;
       const kFibre = material.getThermalConductivity().rawValue();
 
       // How much of the loft is water rather than air — the ONE wet law

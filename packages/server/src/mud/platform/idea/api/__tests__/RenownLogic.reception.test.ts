@@ -12,6 +12,7 @@ import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenownApi } from '../../../../api/renown';
+import { ExecutionContextApi } from '../../../../api/execution-context';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
@@ -21,8 +22,8 @@ import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/te
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { ReactionApi } from '../../../../api/reaction';
 import { MixinApi } from '../../../../api/mixin';
-import { PartyApi } from '../../../../api/party';
 import { PlayerApi } from '../../../../api/player';
+import { PartyApi } from '../../../../api/party';
 import { ReactionFiredEvent } from '../../../../lib/events/ReactionFiredEvent';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { ScheduleApi } from '../../../../api/schedule';
@@ -167,6 +168,15 @@ describe('reception — once per utterance, once per listener per game day (audi
     expect(await receptions()).toHaveLength(4);
   });
 
+  it('⭐ being heard in a circle does not hold the pair out of the field\'s count: those rows go with the circle', async () => {
+    await bootRenown();
+    ExecutionContextApi.runRoot(null, 'in a circle', () => utterance('c1', L1), { acting: { system: 'test' }, circleScope: '/home/somebody' });
+    await flush();
+    utterance('c2', L1);
+    await flush();
+    expect(await receptions()).toHaveLength(2);
+  });
+
   it('a batch whose write throws un-admits every listener in it', async () => {
     await bootRenown();
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -258,6 +268,7 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
     getPlayerId: () => b.playerId,
     residentGroups: () => b.groups ?? [],
     partyMemberId: () => b.playerId ?? b.identity,
+    getActivePartyPath: () => b.party ?? '',
     __body: b,
   });
   const of = (o: unknown): Body => (o as { __body: Body }).__body;
@@ -275,11 +286,8 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
     }) as never);
     vi.spyOn(MixinApi, 'isPartyMember').mockImplementation(((o: unknown) => of(o).party !== undefined) as never);
     vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((o: unknown) => of(o).playerId !== undefined) as never);
-    vi.spyOn(PartyApi, 'activePartyOf').mockImplementation(((o: unknown) => {
-      const path = of(o).party;
-      if (!path) return null;
-      return { isMember: (id: string) => parties.get(path)?.has(id) ?? false, partyRef: () => `party:${path}` };
-    }) as never);
+    vi.spyOn(PartyApi, 'partyAt').mockImplementation(((path: string) =>
+      path ? { isMember: (id: string) => parties.get(path)?.has(id) ?? false, partyRef: () => `party:${path}` } : null) as never);
     vi.mocked(ReactionApi.actInfo).mockImplementation((commandId) =>
       commandId.startsWith('c') ? { subjectId: 's-speaker', scope: 'location:nowhere' } : null,
     );

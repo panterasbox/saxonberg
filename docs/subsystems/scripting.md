@@ -234,7 +234,7 @@ ceiling.
 `RUNNING` (the per-actor coroutine registry) is keyed on `stuffId` and
 `cancelAll` resolves `currentActor()`, so the only thing that stops a
 detached background script is **the player typing `stop`**. Nothing cancels
-or suspends on linkdead — `Avatar.onLinkdead` does not reach the registry —
+or suspends on linkdead — `PlayerMixin.onLinkdead` does not reach the registry —
 and a coroutine rides `WorldClockApi.after`, which is server-side game time.
 
 > **So a player can `clock on`, start an `every 5m` script, disconnect, and

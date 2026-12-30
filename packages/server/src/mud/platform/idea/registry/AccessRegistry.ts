@@ -47,6 +47,7 @@ import FolderZone from '../zone/FolderZone';
 import Avatar from '../../../lib/character/Avatar';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
+import { TrackedIndex } from '../../../lib/collections/TrackedIndex';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { EventApi } from '../../../api/event';
@@ -143,6 +144,10 @@ export default class AccessRegistry extends AccessRegistryBase {
    * the `readers` kind has.
    */
   private readonly readers = new PathTrie<ReadersSetting>();
+  /** The settings that lie in somebody's home, under that home. */
+  private readonly inHomes = new TrackedIndex<string>();
+  /** The homes {@link inHomes} holds something of. */
+  private readonly sharedHomes = new Set<string>();
   /** The one load of {@link readers}, in flight or done; null until asked. */
   private readersLoad: Promise<void> | null = null;
 
@@ -227,7 +232,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * ⭐ {@link canAtPath} for MANY paths at once (forums W12c): the same
    * legs per path — the agent's extent, the self-home root, the covering
    * owner, the venue-records carve-out — but each DISTINCT owner is asked
-   * once, as `ParcelRegistry.extentsHeldBy` asks it. Chat's and Post's
+   * once, as `ParcelRegistry.institutionExtentsHeldBy` asks it. Chat's and Post's
    * subject list asked the owner question per subject; most subjects share
    * a handful of owners, and an organization's or an office's answer is a
    * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). The distinct
@@ -305,9 +310,8 @@ export default class AccessRegistry extends AccessRegistryBase {
       });
     }
     for (const old of this.readers.exact(path)) this.readers.remove(path, old);
-    if (setting !== null) {
-      this.readers.insert(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
-    }
+    this.dropFromHome(path);
+    if (setting !== null) this.keepReaders(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
     // ⭐ Live records of who reads under `path` are stale now (P35).
     EventApi.emit(Events.ReadersChanged, { path });
   }
@@ -346,8 +350,36 @@ export default class AccessRegistry extends AccessRegistryBase {
         });
         continue;
       }
-      this.readers.insert(path, setting);
+      this.keepReaders(path, setting);
     }
+  }
+
+  /** Hold one setting: by its path, and under the home it lies in. */
+  private keepReaders(path: string, setting: ReadersSetting): void {
+    this.readers.insert(path, setting);
+    const home = ParcelApi.selfHomeOwnerOf(`${path}/`);
+    if (home?.kind !== 'player') return;
+    this.inHomes.set(path, [home.templatePath]);
+    this.sharedHomes.add(home.templatePath);
+  }
+
+  /** The setting at `path` is cleared or replaced: its home has one fewer. */
+  private dropFromHome(path: string): void {
+    const [home] = this.inHomes.keysOf(path);
+    if (home === undefined) return;
+    this.inHomes.drop(path);
+    if (this.inHomes.countOf(home) === 0) this.sharedHomes.delete(home);
+  }
+
+  /**
+   * ⭐ Every home with a readers setting filed in it (sweep-2 K18) — the only
+   * homes anyone but their member may read anything of. Loads the settings on
+   * first use, as {@link readersSettingFor} does.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async homesWithReaders(): Promise<string[]> {
+    await this.ensureReaders();
+    return [...this.sharedHomes];
   }
 
   /**
@@ -409,15 +441,24 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (subject === null) return [];
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return [];
-    // ⭐ Asked of the OWNERS. `subjectIsOwnerMember` is the expensive
-    // half (it resolves groups, positions and offices), and it used to
-    // run once per parcel ROW on every access check; the registry now
-    // asks each distinct holder once and unions its extents.
-    const out = new Set<string>(
-      await ParcelApi.extentsHeldBy((owner) =>
-        this.subjectIsOwnerMember(subject, memberKey, owner),
-      ),
-    );
+    // ⭐ A person's own titles are a KEY — the identity, or its self-home
+    // form (`subjectOwnsAsPlayer`'s two stored forms) — one bucket each
+    // (sweep-2 K14). An institution's membership (staff, an appointing
+    // authority, a seat with its vacancy rule) is not a key the subject
+    // carries, so each institution holding title is asked once.
+    const out = new Set<string>();
+    const identity = subject.getIdentityPath();
+    if (identity) {
+      for (const templatePath of [identity, ParcelApi.homePathFor(identity)]) {
+        if (!templatePath) continue;
+        for (const extent of await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath })) out.add(extent);
+      }
+    }
+    for (const extent of await ParcelApi.institutionExtentsHeldBy((owner) =>
+      this.subjectIsOwnerMember(subject, memberKey, owner),
+    )) {
+      out.add(extent);
+    }
     const home = ParcelApi.homePathFor(memberKey);
     if (home !== null && PlayerApi.isAvatarStuff(subject)) out.add(home);
     return this.withinAgentExtent([...out]).sort();

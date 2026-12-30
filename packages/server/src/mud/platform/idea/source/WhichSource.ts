@@ -62,6 +62,9 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
   private watch: Map<string, Set<Stuff>> = new Map();
   /** holder → the stuffIds it watches (to unwatch). */
   private watched: Map<Stuff, Set<string>> = new Map();
+  /** Subscriptions whose first read is still running, and whether a change woke them meanwhile. */
+  private opening: Map<Stuff, Map<Subscription, { missed: boolean }>> = new Map();
+  /** The one field-change listener, about the things in `watch`. */
   private listener: BusSubscription<unknown> | null = null;
 
   @CallSecurity(SubscriptionSourceCallers)
@@ -76,8 +79,26 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
     const p = (params as WhichSubscriptionParams | undefined) ?? {};
     const state: SentState = { json: '', params: p };
     sub.state = state;
-    const answer = await this.read(holder, p);
-    if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
+    // ⭐ Watch first, then read: a change that falls inside the read must be heard.
+    let opens = this.opening.get(holder);
+    if (!opens) {
+      opens = new Map();
+      this.opening.set(holder, opens);
+    }
+    const during = { missed: false };
+    opens.set(sub, during);
+    this.rewatch(holder);
+    let answer: WhichAnswer;
+    let answered = false;
+    try {
+      answer = await this.read(holder, p);
+      answered = sub.isOpen();
+    } finally {
+      opens.delete(sub);
+      if (opens.size === 0) this.opening.delete(holder);
+      if (!answered) this.unwatchIfUnread(holder);
+    }
+    if (!answered) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
     state.json = JSON.stringify(answer);
     let set = this.byHolder.get(holder);
     if (!set) {
@@ -85,7 +106,7 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
       this.byHolder.set(holder, set);
     }
     set.add(sub);
-    this.rewatch(holder);
+    if (this.rewatch(holder) || during.missed) this.mark(holder);
     return answer;
   }
 
@@ -96,7 +117,7 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
       if (set.size === 0) {
         this.byHolder.delete(holder);
         this.dirty.delete(holder);
-        this.unwatch(holder);
+        this.unwatchIfUnread(holder);
       }
       return;
     }
@@ -136,6 +157,7 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
   }
 
   private mark(holder: Stuff): void {
+    for (const during of this.opening.get(holder)?.values() ?? []) during.missed = true;
     const subs = this.byHolder.get(holder);
     if (!subs || subs.size === 0) return;
     for (const sub of subs) sub.noteCause();
@@ -143,40 +165,51 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
     this.arm();
   }
 
-  /** Watch the body, its place, and every source on its stack. */
-  private rewatch(holder: Stuff): void {
-    this.unwatch(holder);
-    const mine = new Set<string>();
-    const add = (thing: Stuff | null | undefined): void => {
-      if (!thing || mine.has(thing.stuffId)) return;
-      mine.add(thing.stuffId);
-      let holders = this.watch.get(thing.stuffId);
+  /**
+   * Watch the body, its place, and every source on its stack. Returns
+   * whether that takes in anything it did not watch before.
+   */
+  private rewatch(holder: Stuff): boolean {
+    const before = this.watched.get(holder);
+    const mine = new Set<string>([holder.stuffId]);
+    const place = MixinApi.isContainable(holder) ? holder.getContainer() : null;
+    if (place) mine.add(place.stuffId);
+    if (MixinApi.isCommandGiver(holder)) for (const a of holder.getAffordances()) mine.add(a.source.stuffId);
+    this.watched.set(holder, mine);
+    let grew = false;
+    for (const id of mine) {
+      if (before?.has(id)) continue;
+      grew = true;
+      let holders = this.watch.get(id);
       if (!holders) {
         holders = new Set();
-        this.watch.set(thing.stuffId, holders);
+        this.watch.set(id, holders);
+        this.listener?.watch(id);
       }
       holders.add(holder);
-    };
-    add(holder);
-    add(MixinApi.isContainable(holder) ? holder.getContainer() : null);
-    if (MixinApi.isCommandGiver(holder)) for (const a of holder.getAffordances()) add(a.source);
-    this.watched.set(holder, mine);
-    if (this.listener === null) {
-      this.listener = EventApi.on<FieldChangedPayload>(FieldChangedEvent.KIND, (p) => this.onFieldChanged(p));
     }
+    for (const id of before ?? []) if (!mine.has(id)) this.unwatchOne(holder, id);
+    this.listener ??= EventApi.on<FieldChangedPayload>(
+      FieldChangedEvent.KIND,
+      (p) => this.onFieldChanged(p),
+      { about: this.watch.keys() },
+    );
+    return grew;
   }
 
-  private unwatch(holder: Stuff): void {
-    const mine = this.watched.get(holder);
-    if (mine) {
-      for (const id of mine) {
-        const holders = this.watch.get(id);
-        holders?.delete(holder);
-        if (holders && holders.size === 0) this.watch.delete(id);
-      }
-      this.watched.delete(holder);
-    }
-    if (this.byHolder.size === 0 && this.listener !== null) {
+  private unwatchOne(holder: Stuff, id: string): void {
+    const holders = this.watch.get(id);
+    if (!holders?.delete(holder) || holders.size > 0) return;
+    this.watch.delete(id);
+    this.listener?.unwatch(id);
+  }
+
+  /** Let go of everything the holder watched, once nothing of its is open or opening. */
+  private unwatchIfUnread(holder: Stuff): void {
+    if (this.byHolder.has(holder) || this.opening.has(holder)) return;
+    for (const id of this.watched.get(holder) ?? []) this.unwatchOne(holder, id);
+    this.watched.delete(holder);
+    if (this.watched.size === 0 && this.listener !== null) {
       this.listener.unsubscribe();
       this.listener = null;
     }
@@ -196,6 +229,9 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
       for (const holder of batch) {
         const subs = this.byHolder.get(holder);
         if (!subs || subs.size === 0 || holder.isDestroyed() || !MixinApi.isCommandGiver(holder)) continue;
+        // Before the read, so that a change inside it is heard; after, for
+        // what the read itself brought in.
+        this.rewatch(holder);
         for (const sub of subs) {
           if (!sub.isOpen()) continue;
           const state = sub.state as SentState;
@@ -205,7 +241,7 @@ export default class WhichSource extends SubscriptionSourceMixin(Idea) {
           state.json = json;
           sub.push([{ op: 'replace', key: 'answer', fields: answer }]);
         }
-        this.rewatch(holder);
+        if (this.byHolder.has(holder) && this.rewatch(holder)) this.mark(holder);
       }
     } catch (err) {
       // @quiet a background push has no caller to refuse to: the warning is

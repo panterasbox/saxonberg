@@ -73,10 +73,10 @@ describe('cd — one home', () => {
   it('`cd ~/scripts` enters a folder of documents — no template row needed', async () => {
     const lines = told();
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
-    const folders = vi.spyOn(DocumentApi, 'foldersUnder').mockResolvedValue(['/home/oTz4c1/scripts']);
+    const folder = vi.spyOn(DocumentApi, 'isFolder').mockResolvedValue(true);
     const alice = player('oTz4c1');
     await cd(alice, '~/scripts');
-    expect(folders).toHaveBeenCalledWith('/home/oTz4c1');
+    expect(folder).toHaveBeenCalledWith('/home/oTz4c1/scripts');
     expect(alice.getCwd('content')).toBe('/home/oTz4c1/scripts');
     expect(lines).toEqual(['You are in /home/oTz4c1/scripts/.']);
   });
@@ -84,7 +84,7 @@ describe('cd — one home', () => {
   it('a path neither store has is refused, and the cwd stays', async () => {
     const lines = told();
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
-    vi.spyOn(DocumentApi, 'foldersUnder').mockResolvedValue([]);
+    vi.spyOn(DocumentApi, 'isFolder').mockResolvedValue(false);
     const alice = player('oTz4c1');
     const c = await cd(alice, '/nowhere');
     expect(alice.getCwd('content')).toBe('/');

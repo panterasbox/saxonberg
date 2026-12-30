@@ -152,7 +152,6 @@ describe('title transfer … shares — money and shares together, or neither (h
       key: 'test-city', name: 'the City of Test', description: '', charter: '', treasury: '',
       departments: [], seats: [], standards: [], shipRegister: REG,
     };
-    vi.spyOn(GovernmentApi, 'listGovernments').mockReturnValue([gov]);
     vi.spyOn(GovernmentApi, 'getGovernment').mockReturnValue(gov);
     // The register kept where the act is done: the government over the room.
     vi.spyOn(GovernmentApi, 'subjectTo').mockResolvedValue([gov]);

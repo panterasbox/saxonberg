@@ -102,6 +102,7 @@ import type { MeasureChannel } from '../perception/MeasureChannel';
 import type { FieldMeta } from '../mixin';
 import type { VetoResult } from '../errors';
 import type { EvictionContext } from '../stuff/Stuff';
+import type { BoundaryRole } from '../security/BoundaryRole';
 
 /** The topic every reading narrates on. */
 export const READING_TOPIC = 'sense.reading';
@@ -211,6 +212,12 @@ const ReadingVerbCallers = SecurityPolicies.AnyOf(
 const ReadingBase = SingletonMixin(Idea);
 
 export default abstract class Reading extends ReadingBase {
+  /**
+   * A channel is a row that says how a thing is read — vocabulary, like a
+   * material: it keeps nothing, and what it reads is the subject's to answer.
+   */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** The class every platform Reading row names a subclass of. */
   static readonly PATH_INFIX = '/idea/reading/';
 
