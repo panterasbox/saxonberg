@@ -3242,6 +3242,8 @@ minutes and every line typed was answered.
 | rubber, whole | `4ff7d07e2d` | 18:43, 36 min | 9 green, 6 red, 6 skipped | 4 and 11: the tapper fell asleep and dropped the thermometer · 12's milling, 15, 16, 17: red on master too |
 | rubber, whole | `b3ef28b44f` + the script's fix (`2295ae90c1`) | 22:28, 27 min | 15 green, 6 red | **4, 12's purchase, 21 and 23 green.** 12's milling, 15, 16, 17: master's. 11 and 5: the weather's (below) |
 | `vocabularies-to-rows`, the nose and the tongue, on that world | `b3ef28b44f` | 22:55, 14 min | 20 green, 8 red | 1, 4, 33: `smell` broke; fixed in `eda7e87e79`. The rest below |
+| the browser walk, all seven stations | `2295ae90c1` | 23:19, 10 min with the boot | **green**, 6 of 6 tests (b and c are one) | |
+| `vocabularies-to-rows`, the world and the tongue, on the walk's world | `2295ae90c1` | 23:29, 1 min | 16 green, 1 red | 1, 4 and 33 are green, and 20-21; 23 is the lye flask's stopper |
 
 **`smell` answered *Something went wrong there*.** Wherever a rope lay within two rooms: the reading holds the world still and weighs everything in it, and a rope works out its weight as it is weighed and
 announced the change, which a test world refuses. Both halves are on master unchanged, so master's `smell` breaks there too; on the live world it is a warning in the log and the player gets their answer.
