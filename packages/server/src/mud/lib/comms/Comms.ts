@@ -575,11 +575,15 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
           if (MixinApi.isSensor(t) && this.sendTo(t, { targets, away, parsed, isMulti, recipientRefs, text, channelMeta })) shown.add(t);
           // Stamp the recipient's inbound cohort on the recipient's own
           // comms — a person composes it; anything else has nowhere to
-          // record a cohort (and could not reply anyway).
-          if (MixinApi.isComms(t)) SecurityApi.atReceiver(t.getCircleScope(), () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]), operator);
+          // record a cohort (and could not reply anyway). ⭐ Nor does somebody who
+          // ignores the sender: they saw no line, and `reply` would answer one.
+          const ignored = MixinApi.isContacts(t) && ask(t, () => t.ignores(operator));
+          if (!ignored && MixinApi.isComms(t)) SecurityApi.atReceiver(t, () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]), operator);
         } catch (err) {
           // ⭐ One who cannot be asked, or sent it, never keeps it from the rest: it waits for them, unread.
-          void DiagnosticApi.record(DiagnosticApi.failure("a message was not shown to them", t.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));
+          void DiagnosticApi.record(DiagnosticApi.failure("a message was not shown to them", t.getIdentityPath(), err)).catch((lost: unknown) =>
+            console.warn(`CommsMixin: a message was not shown to ${t.getIdentityPath()}, and that was not kept`, lost),
+          );
         }
       }
 
@@ -645,7 +649,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
             .payload(about)
             .send();
         } catch (err) {
-          void DiagnosticApi.record(DiagnosticApi.failure("a broadcast was not shown to them", a.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));
+          // It waits for them, as for anybody it could not be shown to.
+          if (!missed.includes(a)) missed.push(a);
+          void DiagnosticApi.record(DiagnosticApi.failure("a broadcast was not shown to them", a.getIdentityPath(), err)).catch((lost: unknown) =>
+            console.warn(`CommsMixin: a broadcast was not shown to ${a.getIdentityPath()}, and that was not kept`, lost),
+          );
         }
       }
       await this.fileMessage(missed, Mml.flatten(said.toString(), "folded"), new Set());

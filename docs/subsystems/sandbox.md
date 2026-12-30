@@ -882,9 +882,9 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   the ONLY in-world caller pair of the Sensor pipeline. The frame body
   is **rendered MML string, materialized per-recipient at compose
   time**; `payload` carries `StuffRef` snapshots (`{stuffId,
-  displayName}`), never live refs. So the message-delivery allowlist
-  (`onMessage`/`filterMessage`/`handleMessage` + envelope trio) cannot
-  smuggle a dispatchable reference by construction.
+  displayName}`), never live refs. That is what producers write; what
+  holds the message-delivery allowlist (`onMessage`/`filterMessage`/
+  `handleMessage` + envelope trio) to it is the plain copy below.
 - **Recipient resolution to repoint at the active body** (Decision N,
   comms are seamless): a `dm` to somebody by name, the
   channel fan-out (`ChannelCatalogue.audienceFor`, the channel's own members
@@ -905,20 +905,36 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   shadow. So `filterMessage` / `handleMessage` (and the envelope pair), dispatched
   from across the boundary, run under a fresh root in the **receiver's own scope**
   (the field's, or its circle's), never the sender's and never omni; who is acting
-  carries on. The gate does it itself (`SecurityApi`, *the receiver's half*), so a
-  body handles a line as its own act, on its own things, and reaches nothing more.
-  Before this (master too) a line from the field ran a circle body's authored filter
-  in FIELD scope, with the world open to it. `onMessage` / `onEnvelope` are the
-  sender's hop and take no shadow; renown's reception, counted by the utterance, is
-  told from there.
+  carries on. The gate does it itself (`SecurityApi`, *the receiver's half*), and:
+  - **what crosses is plain data, both ways**: the frame goes in, and what a filter
+    hands back comes out, as the JSON a client would be sent, made on the side it is
+    leaving, so nothing on it runs on the far side. A same-side line is handed over
+    as it is and costs nothing;
+  - **where a body stands is no class's and no shadow's to say** (`getCircleScope` is
+    `@Final @Unshadowable`). ⚠ Code in a circle that holds one of its own objects can
+    still assign over the method on it, and have that object's handling run in the
+    field; closing that needs the gate to read the hard-private slot itself;
+  - `onMessage` / `onEnvelope` are the sender's hop and take no shadow; renown's
+    reception, counted by the utterance, is told from there.
 - ⭐ **`SecurityApi.atReceiver` is the same seam for what is done to a person beside
   the line**: an entry filed for them (`SocialLogic`, in the field, where the body of
-  record is), the card and the counts of somebody inside, whom `reply` answers. It is
-  refused from any file but the few that tell. `projectAcross` stays for a genuine
-  read: a block, a level, whether the line can be shown, a name (`kindOf` and
-  `getPresentationMml` with `describe`). A person inside a circle is asked by the body
-  they left, which answers for them and passes on what it is sent; the worn body is
-  asked for its connections and its own subscriptions.
+  record is), the card and the counts of somebody inside, whom `reply` answers, and an
+  author's say in how a body is named (`getPresentationMml`, of which only the text
+  comes back). It reads the scope off the receiver and is refused from any file but
+  the few that tell. ⛔ **Never put it, or `projectAcross`, behind a method that takes
+  the function to run**: a method can be called by whoever finds the object, and lends
+  them the file's name and reach. A module function is not reachable.
+- `projectAcross` stays for a genuine read: a block, a level, whether the line can be
+  shown, a name. ⚠ **It is still omni, and what it reads can be authored**: a shadow on
+  `getPresentation`, or an override of any other read asked through it, runs with the
+  boundary open (older than this seam). Rooting every projection in its subject's own
+  scope is the general cure, and a build of its own. ⚠ Older doors of the forbidden
+  shape remain too: `RecognitionLogic.inFrame` lends the logic's name (a render opens no
+  frame a gate could ask for), `NavigationLogic.onRecord` runs with the boundary open,
+  `FloorLogic.asWorld` as the floor.
+- A person inside a circle is asked by the body they left, which answers for them and
+  passes on what it is sent; the worn body is asked for its connections and its own
+  subscriptions.
 - ⚠ **A plain line on a channel, typed inside, still does not leave**: a post
   introduces its speaker to each reader (`AcquaintanceMixin.introduceOnChannel`), which
   teaches a body outside, and the belief write is denied on purpose. It needs a ruling.

@@ -45,6 +45,15 @@ interface SentState {
   json: string;
 }
 
+/**
+ * Both lists of `holder`, read where they stand, as when they opened it: what is
+ * filed outside pokes the card of somebody inside a circle. ⛔ A function, never a
+ * method of the source, which anybody could hand a holder of their own making.
+ */
+function cardOf(source: Stuff, holder: Stuff & SubjectSubscriber, shows: SentState['shows']): Promise<NotificationsAnswer> {
+  return SecurityApi.atReceiver(holder, () => holder.notificationsCard(shows), source);
+}
+
 export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
   /** Engine bookkeeping: the framework's own index, not world state. */
   static boundaryRole: BoundaryRole = 'infrastructure';
@@ -79,7 +88,7 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
     }
     // Before the read: what moves while it reads is read again after it.
     set.add(sub);
-    const answer = await this.read(holder, shows);
+    const answer = await cardOf(this, holder, shows);
     state.json = JSON.stringify(answer);
     if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
     return answer;
@@ -109,11 +118,6 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
     this.arm();
   }
 
-  /** Both lists of `holder`, read where they stand, as when they opened it: what is filed outside pokes the card of somebody inside. */
-  private read(holder: Stuff & SubjectSubscriber, shows: SentState['shows']): Promise<NotificationsAnswer> {
-    return SecurityApi.atReceiver(holder.getCircleScope(), () => holder.notificationsCard(shows), this);
-  }
-
   private arm(): void {
     if (this.flushing || this.dirty.size === 0) return;
     this.flushing = true;
@@ -129,7 +133,7 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
       try {
         for (const sub of [...(this.byHolder.get(holder) ?? [])]) {
           const state = sub.state as SentState;
-          const answer = await this.read(holder, state.shows);
+          const answer = await cardOf(this, holder, state.shows);
           const json = JSON.stringify(answer);
           if (!sub.isOpen() || json === state.json) continue;
           state.json = json;
@@ -141,7 +145,7 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
           path: this.getTemplatePath(),
           message: `the open notifications card was not kept current: ${(err as Error).message}`,
           stack: (err as Error).stack ?? null,
-        }).catch((lost: unknown) => console.warn('NotificationsSource: a failure was not kept', err, lost));
+        }).catch((lost: unknown) => console.warn(`NotificationsSource: an open card was not kept current (${holder.getIdentityPath()}), and that was not kept`, lost));
       }
     }
     this.flushing = false;

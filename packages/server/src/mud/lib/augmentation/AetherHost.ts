@@ -149,6 +149,32 @@ function appKeyOf(path: string): string {
 }
 
 /**
+ * Every app of `apps` hears one notice now; whoever raised it does not wait for
+ * them. ⛔ Functions, these two, never methods of the host: they run what they are
+ * given, and as a person's own method that would be done in the person's name.
+ */
+function tellApps(apps: readonly (Stuff & AetherHosted)[], hook: string, tell: (app: Stuff & AetherHosted) => void): void {
+  for (const app of [...apps]) {
+    toldTo(app, hook, () => tell(app)).catch((err: unknown) =>
+      console.warn(`AetherHost: ${hook} failed for ${app.getTemplatePath() ?? app.stuffId}, and that was not kept`, err),
+    );
+  }
+}
+
+/**
+ * One app hears one notice. ⭐ What goes wrong in it is the app's own: kept
+ * as a diagnostic about its row, and neither the other apps nor whoever
+ * raised the notice (a command, a sign-in) hears of it.
+ */
+async function toldTo(app: Stuff & AetherHosted, hook: string, tell: () => void | Promise<void>): Promise<void> {
+  try {
+    await tell();
+  } catch (err) {
+    await DiagnosticApi.record(DiagnosticApi.failure(`${hook} failed`, app.getTemplatePath() ?? '', err));
+  }
+}
+
+/**
  * ⭐ Who may change the apps a host runs (#191) — a participant contract,
  * never "anyone holding a reference": the host itself (its own install,
  * uninstall, fork merge and reconcile), the clone pipeline and the restore
@@ -320,45 +346,19 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     notifyAppsRestored(): void {
-      this.tellApps('onRestored', (app) => app.onRestored());
+      tellApps(this._hostedApps, 'onRestored', (app) => app.onRestored());
     }
 
     notifyAppsActed(verb: string): void {
-      this.tellApps('onPersonActed', (app) => app.onPersonActed(verb));
+      tellApps(this._hostedApps, 'onPersonActed', (app) => app.onPersonActed(verb));
     }
 
     notifyAppsClientFact(key: string): void {
-      this.tellApps('onClientFact', (app) => app.onClientFact(key));
+      tellApps(this._hostedApps, 'onClientFact', (app) => app.onClientFact(key));
     }
 
     async notifyAppsReached(): Promise<void> {
-      await Promise.all([...this._hostedApps].map((app) => this.toldTo(app, 'onReached', () => app.onReached())));
-    }
-
-    /** Every app hears one notice now; whoever raised it does not wait for them. */
-    private tellApps(hook: string, tell: (app: Stuff & AetherHosted) => void): void {
-      for (const app of [...this._hostedApps]) {
-        this.toldTo(app, hook, () => tell(app)).catch((err: unknown) =>
-          console.warn(`AetherHost: ${hook} failed for ${app.getTemplatePath() ?? app.stuffId}, and that was not kept`, err),
-        );
-      }
-    }
-
-    /**
-     * One app hears one notice. ⭐ What goes wrong in it is the app's own: kept
-     * as a diagnostic about its row, and neither the other apps nor whoever
-     * raised the notice (a command, a sign-in) hears of it.
-     */
-    private async toldTo(app: Stuff & AetherHosted, hook: string, tell: () => void | Promise<void>): Promise<void> {
-      try {
-        await tell();
-      } catch (err) {
-        await DiagnosticApi.record({
-          path: app.getTemplatePath() ?? '',
-          message: `${hook} failed: ${err instanceof Error ? err.message : String(err)}`,
-          stack: err instanceof Error ? (err.stack ?? null) : null,
-        });
-      }
+      await Promise.all([...this._hostedApps].map((app) => toldTo(app, 'onReached', () => app.onReached())));
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

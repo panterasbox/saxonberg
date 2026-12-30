@@ -1264,11 +1264,10 @@ export class SecurityApi {
 
   /**
    * The Sensor delivery pipeline — the ONE allowlisted cross-boundary
-   * dispatch channel (comms are seamless; Decision N). Narrow by
-   * construction: the frame body is rendered MML materialized
-   * per-recipient at compose time and the payload carries `StuffRef`
-   * snapshots, so no live reference can ride the exception. A fixed
-   * method set, not a predicate authors can widen.
+   * dispatch channel (comms are seamless; Decision N). A frame is meant to
+   * be words and `StuffRef` snapshots; what makes it so is {@link #plain}, which
+   * hands the far side a copy in the form a client is sent, so no live reference
+   * can ride the exception. A fixed method set, not a predicate authors can widen.
    */
   static readonly #MESSAGE_DELIVERY_METHODS: ReadonlySet<string> = new Set([
     'onMessage',
@@ -1283,7 +1282,8 @@ export class SecurityApi {
    * ⭐ The receiver's half of a delivery: what it makes of a line, an author's
    * shadow included, and an NPC's brains. From across the boundary it runs in
    * the receiver's OWN scope ({@link atReceiver}), never the sender's and never
-   * omni. `onMessage` / `onEnvelope` stay the sender's hop: what follows from a
+   * omni, on a plain copy of the frame, and what it hands back is a plain copy
+   * too ({@link #received}). `onMessage` / `onEnvelope` stay the sender's hop: what follows from a
    * line being heard (renown) is an utterance's, and is counted where it was said.
    */
   static readonly #RECEIVERS_HALF: ReadonlySet<string> = new Set([
@@ -1590,12 +1590,17 @@ export class SecurityApi {
     });
   }
 
-  /** The files that may ask {@link atReceiver}: whoever files, tells, or keeps current what a person is sent. */
+  /**
+   * The files that may ask {@link atReceiver}: whoever files, tells, or keeps
+   * current what a person is sent, and the render, for an author's say in how a
+   * body is named.
+   */
   static readonly #TELLERS: ReadonlyArray<RegExp> = [
     /\/mud\/platform\/idea\/api\/SocialLogic\.(ts|js)$/,
     /\/mud\/platform\/idea\/source\/NotificationsSource\.(ts|js)$/,
     /\/mud\/lib\/comms\/Comms\.(ts|js)$/,
     /\/mud\/lib\/character\/Avatar\.(ts|js)$/,
+    /\/mud\/api\/mml\.(ts|js)$/,
   ];
 
   /**
@@ -1606,22 +1611,26 @@ export class SecurityApi {
    * it gets a fresh root in the receiver's OWN scope: the field's for a body
    * outside, its circle's for one inside. So it writes as that body's own act,
    * reaches nothing that body could not, and carries nothing of the sender's
-   * scope. Same-side calls take the identity branch. `scope` is the receiver's
-   * own (`getCircleScope()`), null for the body of record's side, the field. Who is ACTING carries on, as there.
+   * scope. Same-side calls take the identity branch. ⭐ The scope is read off
+   * `receiver`, never handed over beside it; null is the body of record's side,
+   * the field. Who is ACTING carries on, as there.
    *
    * A `Sensor`'s own handling needs no call: the gate does this itself
    * ({@link #RECEIVERS_HALF}).
    *
    * ⛔ Not a way to change scope: refused from any file but the few that tell
-   * ({@link #TELLERS}), whose bodies are engine code.
+   * ({@link #TELLERS}), whose bodies are engine code. ⛔ And never behind a
+   * method that takes the function to run: a method can be called by whoever
+   * holds the object, and would lend them the file's name.
    *
    * @internal
    */
   public static atReceiver<T>(
-    scope: string | null,
+    receiver: Stuff | null,
     fn: () => T,
     principal: unknown
   ): T {
+    const scope = receiver === null ? null : receiver.getCircleScope();
     if (scope === ExecutionContextApi.getCircleScope()) return fn();
     const url = ModuleApi.getImmediateCallerUrl(/\/mud\/api\/security\.(ts|js)$/);
     if (url === null || !SecurityApi.#TELLERS.some((re) => re.test(url))) {
@@ -1974,7 +1983,7 @@ export class SecurityApi {
     return SecurityApi.#proceed(ctx, caller, shadowGate, next, node);
   };
 
-  /** {@link #proceed} for a line from across the boundary: rooted in the receiver's scope, `null` parent and all. */
+  /** {@link #proceed} for a line from across the boundary: plain data in and out, rooted in the receiver's scope. */
   static #received(
     ctx: InterceptionContext,
     caller: unknown,
@@ -1982,9 +1991,22 @@ export class SecurityApi {
     next: () => unknown,
     rcvScope: string | null
   ): unknown {
+    // The one array the call is made with: read here, on its maker's side, and
+    // one argument, since that is all a line is.
+    const args = ctx.args as unknown[];
+    args.splice(0, args.length, SecurityApi.#plain(args[0]));
     return SecurityApi.#rootedAt(rcvScope, ctx.proxy, () =>
-      SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined)
+      SecurityApi.#plain(SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined))
     );
+  }
+
+  /**
+   * `value` as it would reach a client: JSON, there and back. Getters and
+   * `toJSON` run here, on the side that made it; a function is gone, an `Mml` is
+   * its text, and nothing that comes out runs anything.
+   */
+  static #plain(value: unknown): unknown {
+    return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value));
   }
 
   /** The denial throw, hoisted so the gate allocates nothing to refuse. */

@@ -495,7 +495,7 @@ somebody who blocks the sender, and somebody who may not read the entry's
 `place` (a private place asks the person's body, so an absent person fails
 closed). A followed thread keeps one unread entry, restamped. Whoever is
 playing hears it at once as they set the kind; a line said in full is filed
-**read**, a counted kind stays unread. ⭐ Playing is `HasInteractive.isAttended`:
+**read** (unread again if it could not be said after all), a counted kind stays unread. ⭐ Playing is `HasInteractive.isAttended`:
 a connection a person is at. An agent's (an access token opened it) is not one,
 nor one whose client has not been given its body's world yet, at sign-in or as it
 crosses to another body, since it throws away what it is sent before that. `HasLine.canBeShown` asks the same question, so nothing

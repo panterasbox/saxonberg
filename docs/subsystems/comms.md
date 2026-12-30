@@ -288,7 +288,7 @@ whom `reply` answers is remembered by the body they wear as well
 ([sandbox.md](./sandbox.md) § Comm-seam inventory). One recipient who cannot be asked
 or sent it is a diagnostic, and the rest are sent it.
 **Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
-and never recorded or backfilled. See [contacts.md](./contacts.md).
+and never recorded or backfilled, and `reply` never answers a line dropped so. See [contacts.md](./contacts.md).
 
 ## Relation to messaging and chat
 

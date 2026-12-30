@@ -1236,6 +1236,7 @@ function folderOf(home: string, list: NoticeList): string {
 /** Re-file one entry with a changed record — at the key it already has. Inside its home's turn. */
 async function refile(at: Filed, change: Partial<NoticeRecord>): Promise<void> {
   const record = { ...at.notice.toRecord(), ...change };
+  if (record.readAt === undefined) delete record.readAt;
   const home = homeOfEntry(at.path);
   const leaf = at.path.slice(at.path.lastIndexOf("/") + 1);
   await DocumentApi.fileKept(
@@ -1579,7 +1580,7 @@ async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
     await orElse("an inbox's counts were not sent", body.getIdentityPath() ?? body.stuffId, async () => {
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
       // As the logic it is: the lists are read through doors open to it alone.
-      const state = await SecurityApi.atReceiver(holder.getCircleScope(), () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
+      const state = await SecurityApi.atReceiver(holder, () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, state);
     }, undefined);
   }
@@ -1628,17 +1629,18 @@ async function accountHome(account: string): Promise<{ identity: string; home: s
  * File one entry in a list, in its home's turn. ⭐ One that is told `once` is
  * filed at its own key, and null is the answer when it is there already.
  */
-async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">, once?: string): Promise<Notice | null> {
+async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">, once?: string): Promise<Filed | null> {
   const { home } = to;
   return inHome(home, async () => {
     if (once !== undefined) {
       const folder = folderOf(home, record.list);
       // A digest: the key is in the entry's path, which must say no more than its line.
       const leaf = `once-${createHash("sha256").update(once).digest("hex").slice(0, 24)}`;
-      if ((await DocumentApi.readKept(NOTICE_KIND, `${folder}/${leaf}`)) !== null) return null;
+      const path = `${folder}/${leaf}`;
+      if ((await DocumentApi.readKept(NOTICE_KIND, path)) !== null) return null;
       await DocumentApi.fileKept(NOTICE_KIND, folder, { ...record, n: 0, wipedWithAccounts: true }, { leaf });
       await madeRoom(home, record.list, null);
-      return new Notice({ ...record, n: 0 });
+      return { path, notice: new Notice({ ...record, n: 0 }) };
     }
     if (record.thread !== undefined) {
       // ⭐ One unread entry per followed thread (forums D8 (3)), at its own
@@ -1650,7 +1652,7 @@ async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">, once?: 
       const open = prior === null ? null : noticeOf(prior.getData());
       if (open !== null && open.isUnread()) {
         await refile({ path, notice: open }, { at: record.at });
-        return new Notice({ ...open.toRecord(), at: record.at });
+        return { path, notice: new Notice({ ...open.toRecord(), at: record.at }) };
       }
       await DocumentApi.fileKept(
         NOTICE_KIND,
@@ -1659,14 +1661,23 @@ async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">, once?: 
         { leaf },
       );
       if (prior === null) await madeRoom(home, record.list, null);
-      return new Notice({ ...record, n: 0 });
+      return { path, notice: new Notice({ ...record, n: 0 }) };
     }
-    const { n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
+    const { path, n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
       folder: record.list,
       n: "next",
     });
     await madeRoom(home, record.list, n);
-    return new Notice({ ...record, n: n ?? 0 });
+    return { path, notice: new Notice({ ...record, n: n ?? 0 }) };
+  });
+}
+
+/** Filed as read, since it was about to be shown, and it was not: it waits after all. */
+async function waitsAfterAll({ path }: Filed): Promise<void> {
+  await inHome(homeOfEntry(path), async () => {
+    const doc = await DocumentApi.readKept(NOTICE_KIND, path);
+    const now = doc === null ? null : noticeOf(doc.getData());
+    if (now !== null) await refile({ path, notice: now }, { readAt: undefined });
   });
 }
 
@@ -1679,9 +1690,23 @@ async function orElse<T>(what: string, where: string, work: () => Promise<T>, ot
   try {
     return await work();
   } catch (err) {
-    void DiagnosticApi.record(DiagnosticApi.failure(what, where, err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
+    void DiagnosticApi.record(DiagnosticApi.failure(what, where, err)).catch((lost: unknown) =>
+      console.warn(`SocialLogic: ${what} (${where}), and that was not kept`, lost),
+    );
     return otherwise;
   }
+}
+
+/**
+ * ⭐ Word on its way to somebody, whichever side of a circle it comes from: a
+ * person is told, and has it kept, by the body of record, so the work is done
+ * in the field, where that body is, and with no more reach than that. What is
+ * handed over is words, paths and numbers, from the modules the Api's doors name.
+ * ⛔ A function, never a method: it runs what it is given, on that side and as
+ * the logic, and a method can be called by whoever finds the logic.
+ */
+function across(logic: SocialLogic, tell: () => Promise<void>): Promise<void> {
+  return SecurityApi.atReceiver(null, tell, logic);
 }
 
 /** See {@link SocialLogic.notice}. */
@@ -1722,9 +1747,10 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
   // ⭐ A line shown in full as it comes has been read; a kind that is counted
   // names something to go and look at, so it waits all the same.
   if (listening.length > 0 && kind.getAtArrival() === "line") record.readAt = record.at;
-  const filed = spec.keep === false ? new Notice({ ...record, n: 0 }) : await fileEntry(to, record, spec.once);
+  const filed = spec.keep === false ? { path: "", notice: new Notice({ ...record, n: 0 }) } : await fileEntry(to, record, spec.once);
   if (filed === null) return;
-  await tellNow(listening, kind, filed);
+  const told = await tellNow(listening, kind, filed.notice);
+  if (!told && record.readAt !== undefined && spec.keep !== false) await waitsAfterAll(filed);
   if (spec.keep !== false) await pokeInboxes(to.bodies);
 }
 
@@ -1740,32 +1766,41 @@ function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sens
     try {
       return MixinApi.isSensor(b) && MixinApi.isHasInteractive(b) && b.isAttended() && !isArriving(b) && levelFor(b, kind) !== "quiet";
     } catch (err) {
-      void DiagnosticApi.record(DiagnosticApi.failure("whether they are told as it comes was not read", b.getIdentityPath(), err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
+      void DiagnosticApi.record(DiagnosticApi.failure("whether they are told as it comes was not read", b.getIdentityPath(), err)).catch((lost: unknown) =>
+        console.warn(`SocialLogic: whether ${b.getIdentityPath()} is told as it comes was not read, and that was not kept`, lost),
+      );
       return false;
     }
   });
 }
 
-/** Say `line` to `body` as its person set `kind`, clicking which runs `opens`. One it cannot be said to stops nobody else's. */
-function say(body: Stuff & Sensor, kind: NewsKind, line: Mml, opens: NoticeOpens): void {
+/** Say `line` to `body` as its person set `kind`, clicking which runs `opens`. One it cannot be said to stops nobody else's. Was it said? */
+function say(body: Stuff & Sensor, kind: NewsKind, line: Mml, opens: NoticeOpens): boolean {
   try {
     MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(line).payload({ opens }).send();
+    return true;
   } catch (err) {
-    void DiagnosticApi.record(DiagnosticApi.failure("news was not told as it came", body.getIdentityPath(), err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
+    void DiagnosticApi.record(DiagnosticApi.failure("news was not told as it came", body.getIdentityPath(), err)).catch((lost: unknown) =>
+      console.warn(`SocialLogic: news was not told to ${body.getIdentityPath()} as it came, and that was not kept`, lost),
+    );
+    return false;
   }
 }
 
 /**
  * Tell each of them at once, as its person set the kind. In the producer's own words for this
- * reader — a fact filed a moment ago is as the line signed it.
+ * reader — a fact filed a moment ago is as the line signed it. Did any of them hear it?
  */
-async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, notice: Notice): Promise<void> {
-  if (listening.length === 0) return;
+async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, notice: Notice): Promise<boolean> {
+  if (listening.length === 0) return false;
   const record = notice.toRecord();
   const words = await wordsOf(record);
-  if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
+  if (words === null) {
+    sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
+    return false;
+  }
   const line = notice.wordedAs(words.line).sentence();
-  for (const body of listening) say(body, kind, line, record.opens ?? { runs: "inbox" });
+  return listening.map((body) => say(body, kind, line, record.opens ?? { runs: "inbox" })).includes(true);
 }
 
 /**
@@ -2043,16 +2078,20 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
     },
   );
   if (filed === null || line === null || app === null) return;
-  if (shown && spec.shown !== true) await showNow(line, app, filed, level);
+  let missed = !canShow;
+  if (shown && spec.shown !== true && !(await orElse("a notification was not shown as it came", identity, () => showNow(line, app, filed.notice, level), false))) {
+    await waitsAfterAll(filed);
+    missed = true;
+  }
   // Somebody away is told the count as they sign in, not by the phone.
-  if (!canShow && !isArriving(line) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
+  if (missed && !isArriving(line) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
   await pokeInboxes([line]);
 }
 
-/** `Calendar: <its words>`, or `Message from Dave's Bar: <the message>`: one use of the line, like a message read. */
-async function showNow(line: Stuff & HasLine, app: Stuff & AetherHosted, filed: Notice, level: NewsLevel): Promise<void> {
+/** `Calendar: <its words>`, or `Message from Dave's Bar: <the message>`: one use of the line, like a message read. Was it said? */
+async function showNow(line: Stuff & HasLine, app: Stuff & AetherHosted, filed: Notice, level: NewsLevel): Promise<boolean> {
   const [entry] = await worded(line, [{ path: app.getTemplatePath() ?? "", notice: filed }]);
-  if (entry === undefined) return;
+  if (entry === undefined) return false;
   const { notice } = entry;
   const who = notice.getSender();
   const said =
@@ -2064,6 +2103,7 @@ async function showNow(line: Stuff & HasLine, app: Stuff & AetherHosted, filed: 
     .toSelf(said)
     .payload({ opens: { runs: runsOf(app, notice) ?? "notifications" } })
     .send();
+  return true;
 }
 
 /** The command clicking what `app` said runs, as its row has it, or null. */
@@ -2651,16 +2691,6 @@ export class SocialLogic extends ApiLogic {
   // ── The inbox (forums W3) ──
 
   /**
-   * ⭐ Word on its way to somebody, whichever side of a circle it comes from: a
-   * person is told, and has it kept, by the body of record, so the work is done
-   * in the field, where that body is, and with no more reach than that. What is
-   * handed over is words, paths and numbers, never a thing (sandbox.md).
-   */
-  private across(tell: () => Promise<void>): Promise<void> {
-    return SecurityApi.atReceiver(null, tell, this);
-  }
-
-  /**
    * See {@link SocialApi.notice}. `caller` is whoever called the Api face,
    * taken there and never from the producer: the row's `producers` are asked
    * of it (D6). Then the person's own rules (forums D8): an NPC, the sender
@@ -2671,19 +2701,19 @@ export class SocialLogic extends ApiLogic {
    */
   @CallSecurity(SocialApiCallers)
   public notice(recipient: string, spec: NoticeSpec, caller: unknown): Promise<void> {
-    return this.across(() => noticeImpl(recipient, spec, caller));
+    return across(this, () => noticeImpl(recipient, spec, caller));
   }
 
   /** See {@link SocialApi.notification}. */
   @CallSecurity(SocialApiCallers)
   public notification(identity: string, spec: NotificationSpec): Promise<void> {
-    return this.across(() => notificationImpl(identity, spec));
+    return across(this, () => notificationImpl(identity, spec));
   }
 
   /** See {@link SocialApi.message}. */
   @CallSecurity(SocialApiCallers)
   public message(identity: string, spec: MessageSpec): Promise<void> {
-    return this.across(() => messageImpl(identity, spec));
+    return across(this, () => messageImpl(identity, spec));
   }
 
   /** See {@link SocialApi.phoneList}. */
@@ -2735,19 +2765,19 @@ export class SocialLogic extends ApiLogic {
   /** See {@link SocialApi.forwarded}. */
   @CallSecurity(SocialApiCallers)
   public forwarded(identity: string, line: ForwardedLine): Promise<void> {
-    return this.across(() => forwardedImpl(identity, line));
+    return across(this, () => forwardedImpl(identity, line));
   }
 
   /** See {@link SocialApi.retractLine}. */
   @CallSecurity(SocialApiCallers)
   public retractLine(line: string, body: string): Promise<void> {
-    return this.across(() => retractLineImpl(line, body));
+    return across(this, () => retractLineImpl(line, body));
   }
 
   /** See {@link SocialApi.onSignInChanged}. */
   @CallSecurity(SocialApiCallers)
   public onSignInChanged(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
-    return this.across(() => onSignInChangedImpl(added, alertsMoved));
+    return across(this, () => onSignInChangedImpl(added, alertsMoved));
   }
 
   /** See {@link SocialApi.doorNotices}. */

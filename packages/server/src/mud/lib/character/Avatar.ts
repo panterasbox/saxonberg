@@ -1332,7 +1332,7 @@ export default abstract class Avatar extends AvatarBase {
     super.recordInboundCohort(cohort);
     const worn = this.parked ? SandboxApi.activeBodyFor(this.getPlayerId()) : null;
     if (worn === null || worn === (this as Avatar) || worn.isDestroyed()) return;
-    SecurityApi.atReceiver(worn.getCircleScope(), () => worn.recordInboundCohort(cohort), this);
+    SecurityApi.atReceiver(worn, () => worn.recordInboundCohort(cohort), this);
   }
 
   /** While parked, the person is on the line through the body they wear. */

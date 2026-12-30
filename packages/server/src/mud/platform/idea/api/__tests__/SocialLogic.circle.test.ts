@@ -26,6 +26,7 @@ import EventRegistry from '../../registry/EventRegistry';
 import ChannelCatalogue from '../../catalogue/ChannelCatalogue';
 import NotificationsSource from '../../source/NotificationsSource';
 import { ForumsLogic } from '../ForumsLogic';
+import { FloorLogic } from '../FloorLogic';
 import { AccessApi } from '../../../../api/access';
 import { CommandApi } from '../../../../api/command';
 import { CourtApi } from '../../../../api/court';
@@ -62,6 +63,7 @@ const WORDS: Record<string, string> = {
   'security-alert': 'reasons/notify/security-alert.yaml',
   'message-said': 'reasons/notify/message-said.yaml',
   'notify-mentioned': 'reasons/notify/notify-mentioned.yaml',
+  'floor-notice-law': 'reasons/floor/told/floor-notice-law.yaml',
 };
 
 const INA = PrimaryAvatar.getTemplatePath('ina');
@@ -151,7 +153,7 @@ beforeEach(async () => {
     const reason = rowed.parse(yaml(at), `/platform/${at.slice(0, -5)}`);
     return { line: reason.say(facts), topic: reason.getTopic() };
   });
-  const news = ['security', 'mentions'].map((k) => ({ getPath: () => `/platform/news/${k}`, getData: () => yaml(`news/${k}.yaml`) }));
+  const news = ['security', 'mentions', 'bills'].map((k) => ({ getPath: () => `/platform/news/${k}`, getData: () => yaml(`news/${k}.yaml`) }));
   vi.spyOn(DocumentApi, 'shippedOfKind').mockImplementation((async (_kind: string, at?: string) => news.filter((n) => at === undefined || n.getPath() === at)) as never);
   vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as never);
   vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) => (p == null ? null : `/home/${p.slice(p.lastIndexOf('/') + 1)}`));
@@ -236,6 +238,48 @@ describe('⭐ told from outside, with somebody inside a circle', () => {
     await vi.waitFor(() => expect(pushed).toHaveLength(1));
     expect(JSON.stringify(pushed)).toContain('You start Monday.');
     expect(broke).toEqual([]);
+  });
+});
+
+describe('⭐ somebody whose own handling fails', () => {
+  /** Bea's handling of any line throws. */
+  const deafen = (): void => {
+    const handle = (PrimaryAvatar.prototype as unknown as { handleMessage(f: MessageFrame): void }).handleMessage;
+    vi.spyOn(PrimaryAvatar.prototype as unknown as { handleMessage(f: MessageFrame): void }, 'handleMessage').mockImplementation(function (this: Avatar, f) {
+      if (this.getPlayerId() === 'bea') throw new Error('out of order');
+      handle.call(this, f);
+    });
+  };
+  const unread = (folder: string): void => {
+    expect(entries(folder)).toHaveLength(1);
+    expect(entries(folder)[0]!.readAt ?? null).toBeNull();
+  };
+
+  it('⭐ a broadcast waits among their messages, and the failure is kept with whose it was', async () => {
+    deafen();
+    const kept = vi.mocked(DiagnosticApi.record);
+    kept.mockClear();
+    await acts(ina, () => ina.announce([bea], 'the well is dry', '/test'));
+    unread('/home/bea/phone');
+    expect(kept.mock.calls.map(([d]) => [d.path, d.message])).toContainEqual([BEA, 'a broadcast was not shown to them: out of order']);
+  });
+
+  it('⭐ news told as it comes, and a house’s message, are not filed as read', async () => {
+    deafen();
+    await by(FloorLogic as never, () => SocialApi.notice(BEA, { kind: '/platform/news/bills', reason: 'floor-notice-law', facts: { n: 7 } }));
+    unread('/home/bea/inbox');
+    await hired(BEA);
+    unread('/home/bea/phone');
+    expect(broke).toEqual([expect.stringMatching(/news was not told as it came: out of order/), expect.stringMatching(/not shown as it came: out of order/)]);
+  });
+
+  it('⭐ `reply` never answers somebody they ignore, whose line they never saw', async () => {
+    await acts(ina, () => ina.tell(bea, 'first'));
+    expect((await acts(bea, () => bea.whoToAnswer(false))).here).toEqual([ina]);
+    const moss = await person('moss', 'Moss', []);
+    bea.addContact({ kind: 'avatar', playerId: 'moss', label: 'ignored', source: 'self', addedAt: 0 });
+    await acts(moss, () => moss.tell(bea, 'me again'));
+    expect((await acts(bea, () => bea.whoToAnswer(false))).here).toEqual([ina]);
   });
 });
 

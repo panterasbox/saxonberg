@@ -104,6 +104,17 @@ type ProjectedSet =
   | { of: 'member'; records: ForumChannelMemberRecord[] }
   | { of: 'entry'; records: ForumEntryRecord[] };
 
+/**
+ * ⭐ A board and its people stand in the field; its reader may be inside a
+ * circle, and the push runs in whichever side's write woke it. So what is read
+ * for one reader is read across (`projectAcross`), as is the mark of how far they
+ * have read. ⛔ A function here, never a method: it runs what it is given with the
+ * boundary open, and a method can be called by whoever finds the registry.
+ */
+function acrossTo<T>(registry: Stuff, viewer: Stuff & Sensor, read: () => T): T {
+  return SecurityApi.projectAcross(viewer, null, read, registry);
+}
+
 /** The four presence transitions a channel's member list moves on (forums W8, P17). */
 const PRESENCE_EVENTS = [
   Events.PlayerLoggedIn,
@@ -174,7 +185,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
 
     // Normalize a board scope to its subject's path and lit organizer, so
     // the dependency index keys match the event payloads.
-    const canonical = await this.acrossTo(viewer, () => this.normalizeScope(scope, viewer));
+    const canonical = await acrossTo(this, viewer, () => this.normalizeScope(scope, viewer));
     if (!canonical) return refuse('resolve', 'no such board/thread');
 
     let projected: ProjectedSet | null;
@@ -311,17 +322,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * error / skip the flush.
    */
   private projectScope(scope: ForumSubscriptionScope, viewer: Stuff & Sensor): Promise<ProjectedSet | null> {
-    return this.acrossTo(viewer, () => this.projectScopeAs(scope, viewer));
-  }
-
-  /**
-   * ⭐ A board and its people stand in the field; its reader may be inside a
-   * circle, and the push runs in whichever side's write woke it. So what is
-   * read here is read across (`projectAcross`) — records of text for one
-   * reader, and nothing is written.
-   */
-  private acrossTo<T>(viewer: Stuff & Sensor, read: () => T): T {
-    return SecurityApi.projectAcross(viewer, null, read, this);
+    return acrossTo(this, viewer, () => this.projectScopeAs(scope, viewer));
   }
 
   private async projectScopeAs(
@@ -700,14 +701,14 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   private markSeen(state: ForumSubState, viewer: Stuff & Sensor): void {
     if (!MixinApi.isSubjectSubscriber(viewer)) return;
     if (state.scope.kind === 'thread') {
-      this.acrossTo(viewer, () => viewer.markRead(threadPlace(state.scope.id), Date.now()));
+      acrossTo(this, viewer, () => viewer.markRead(threadPlace(state.scope.id), Date.now()));
       for (const other of this.registry.get(state.interactive)?.values() ?? []) {
         if (other.scope.kind === 'board' && other.scope.id === state.threadSubject) this.markDirty(other);
       }
       return;
     }
     if (state.scope.kind !== 'channel') return;
-    this.acrossTo(viewer, () => viewer.markRead(chatPlace(state.scope.id), Date.now()));
+    acrossTo(this, viewer, () => viewer.markRead(chatPlace(state.scope.id), Date.now()));
     for (const other of this.registry.get(state.interactive)?.values() ?? []) {
       if (other.scope.kind === 'subjects') this.markDirty(other);
     }
