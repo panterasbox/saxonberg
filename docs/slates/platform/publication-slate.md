@@ -163,11 +163,30 @@ maybe this system of 'drafts'"*) from an expansion (*"work on the content back i
 copies running"*). Both are a branch of one pack. A fix lives an hour, an expansion for months. While the expansion is out,
 fixes to the published version are brought into it, as a long branch takes in master.
 
-- **Two versions, one address.** In your sandbox the draft lies over the live game **at the pack's real paths**, so your
-  cake is in the real bakery and publishing renames nothing. ⚠ This is sandbox-slate's draft overlay, designed and unbuilt.
+- ⭐⭐ **A pack is relative to its root, so copies run side by side at different roots [the owner, 2026-12-30].** *"if you
+  path address things relative to a root then you can have as many copies running as you want at different roots."* This
+  replaces a proposal to lay a draft over the live game at its real paths, which the owner rejected (*"if the sandbox has
+  the real bakery doesn't that defeat the point of the sandbox?"*). See *Relative paths* below.
 - **Publishing takes the whole draft at once**, and undo is the version before. If the published thing changed underneath,
   it says so first.
 - **Republishing is ordinary**, not a special case: it is the next version.
+
+### Relative paths **[the principle is the owner's; the three kinds are PROPOSED]**
+Counted 2026-12-30 over 6,911 pack rows: about 6,000 references to a row of the same pack and about 4,900 to a row of another
+pack, all absolute; **two** relative. So nothing can be installed anywhere but where it was written.
+
+| a reference to | is written as | so |
+|---|---|---|
+| my own pack | relative to the pack's root | the whole pack moves together |
+| another pack | that pack's name, then the path inside it | it finds whichever copy is installed here: yours in the sandbox, else the live one |
+| the world outside | **a socket the installer fills** (*my front door opens onto: ___*) | in a sandbox it opens on your foyer, live on the street, on another server wherever they like |
+
+- **What stays absolute:** land and title, which are one real place, and the engine.
+- ⚠ **A pack's `src/` cannot move this way.** Class paths and the call-security gates name absolute modules. Boxed scripts
+  name none, so they move with their pack.
+- ⚠ A pack needs **one** root. Some have several today (the lounge ships under `/world/lounge` and `/stuff/idea/lounge`);
+  [pack-reorg-slate](./pack-reorg-slate.md) is already taking the shared ones apart.
+- The conversion of a pack's own references is mechanical, and a lint can hold it. It belongs with the reorganization.
 
 ### Who says yes **[PROPOSED; the owner has not ruled]**
 The owner: *"the game's operators can decide from there whether they go to your git repo and publish the pack into the live
