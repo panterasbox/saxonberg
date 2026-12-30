@@ -1194,3 +1194,10 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 14. **News told before the welcome.** Real, and narrow: a client that enters replaces its lines with the welcome's record, so what came between that
     record's reading and the welcome was filed read and never drawn. Fixed in 5's predicate: a connection is attended once it has been welcomed.
     Nothing has to be cleared, so a failed `enter` leaves nobody deaf.
+
+**Found beside them:** since ruling 20 (56c9934b6d) a body whose connection dropped never signed out. The window's timer ended the session's log
+itself, a timer's callback is nobody, and the refusal was swallowed before the body left. `Avatar.dropGraceEnded` does it now. Two unit files had
+been red for it and for the sign-in screen's call (`Avatar.sign-out`, `Avatar.test`), and no review round had run them.
+
+**Verified 2026-12-29**, port 2033, a fresh world each: the whole `inbox.dirty` 37 of 37 (27 min; step 17 now reads two and three alerts by their
+numbers and one by its own line) · the walk 3 of 3 · `aether-devices.dirty` 27, one skipped (22 min). The drop window's end has its unit test only.
