@@ -656,7 +656,7 @@ the window** · **connected only by an agent's token** · **on a second window**
 what is kept, and what it gives away. The **drive** covers each case that applies, with a real circle and a real hood: a
 unit test that mocks `activeBodyFor` to null, or never veils anybody, proves nothing about them. *Evidence:* inbox !946. While
 one person was in a circle, a live security alert reached nobody online; stored messages and replies named hooded senders.
-Three rounds of tests and a 37-step drive were green; two audits found them.
+The unit tests and the whole drive were green; two audits found them.
 
 ## B — build
 
