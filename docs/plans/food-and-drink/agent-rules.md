@@ -1,5 +1,10 @@
 # Food and drink build: the rules every wave agent works under
 
+⛔⛔⛔ **STOPPING A RUN.** On 2026-12-29 an agent on this build typed `kill -TERM -- -$(ps -o pgid= $P)` with `P` empty, and closed **every session on the machine**, its own among them. So:
+- To stop a test world: `docs/plans/food-and-drink/stop-world.sh [port]`. It reads one pid off this tree's own port and refuses everything else.
+- Any other stop: only a pid your own script wrote to a file when it started the run (`echo $! > run.pid`), checked by itself first: `P=$(cat run.pid); [[ "$P" =~ ^[0-9]+$ ]] || exit 1; kill -TERM "$P"`.
+- Never `kill` on the output of `pgrep`, `ps` or any pattern. Never a process group you did not get from that script. Never `pkill`, `killall`, `tmux kill-server`.
+
 Read this whole file, then your wave's section of `docs/plans/food-and-drink-plan.md` and every decision (D-number) it cites,
 then the parts of `docs/requirements/food-and-drink-requirements.md` § *The surface* your wave touches. Worktree:
 `/home/bobalu/play/saxonberg/build-2`, branch `build/food-and-drink`. CLAUDE.md applies in full.

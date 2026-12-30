@@ -11,6 +11,11 @@ changed since I last looked, and any questions with your recommendation."*
 2. **When !937 merges**: merge `origin/master` in (17 files were in conflict on 2026-12-29; `build/sweep-2-food` holds build-4's own resolution up to `9371dab711`), fix what breaks, re-run what it touches. Their rename list comes from build-4.
 3. **A fresh agent audits the branch**, read-only, given the code and not our conclusions; fix what it finds.
 4. ⛔ **Stop there.** No `/finalize`, no full suite, no `lint:family`, no merge.
+⚠ **19:37: this build's agent closed every tmux session on the machine** (a kill with an empty pid; see agent-rules.md). Nothing was lost here. **It goes in the owner's note, first.**
+
+**Live so far, from the logs** (`494a690958` to `4ff7d07e2d`): the world boots on the moved packs. The food drive is green in two runs, 21 tests in the first and the 16 that had failed or been blocked in the second (18:07), D67's skipped. Fixed on the way:
+`0ef0eee57e` (paths composed from pieces in the drives) and `4ff7d07e2d` (a keeper spoken to while she posted ordered twice). **Not done:** rubber's 4, 9 and 11; `vocabularies-to-rows` ("Something went wrong" on `smell`: ours until shown otherwise);
+the reds in `rows4.log`, each to be judged against master; the browser walk; the week in the lounge.
 5. **The note for the owner**: what changed since they last looked (they last saw: `diet` agreed out, the species rename agreed), questions with a recommendation each.
 
 ## The owner's review
