@@ -1307,3 +1307,12 @@ drive is whole. Left for its owner, because it widens a gate in master's file. (
 
 (`sweep-2.dirty`'s restart step was red twice first, for want of steps 18 and 21, which open its accounts: a fault of the selection, not of the game. No game code changed after
 the religion run, so it was not run again.)
+
+### The owner's eight answers, 2026-12-30 — *"yes to all, go ahead"*
+
+- `lint:folders` 289 · `set-scans` lists `grep`'s read · `TpaTerminal` and `LoungeWarren` at 3 groups: raised in a commit of their own.
+- A book's page turns at once on a phone; its contents and its search still name their command first (`CommandSheet`, client-shell.md).
+- Handing on one act of the kit alone waits. The source of a published text stays readable by `grep` and the CMS in any language. A private
+  text is printed only for a row its own holder keeps.
+- `forceDocument` tells `TrackedApi` of the document it files, and `DocumentWriters` admits the test harness (#465): `paths.dirty` needs it here.
+- Still red until this lands: `lint:ceiling-rises`, on `99ecf24a80`, a rise made before the rule.
