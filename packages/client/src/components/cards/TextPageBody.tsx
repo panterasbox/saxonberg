@@ -394,10 +394,12 @@ const Cite = styled.span`
 export interface TextPageBodyProps {
   page: TextPageFrame;
   onSendCommand: (text: string) => void;
+  /** How a page is turned, where that is not how everything else is sent: a phone asks before a tap sends, and not for this. */
+  onTurnPage?: (text: string) => void;
   onCommandPreview?: (command: string | null) => void;
 }
 
-export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPageBodyProps): React.ReactElement {
+export function TextPageBody({ page, onSendCommand, onTurnPage = onSendCommand, onCommandPreview }: TextPageBodyProps): React.ReactElement {
   const { body, commands } = page;
   const root = React.useRef<HTMLDivElement>(null);
   const words = React.useRef<HTMLDivElement>(null);
@@ -465,6 +467,11 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
     if (command !== null) onSendCommand(command);
   };
 
+  /** To the page after, or before: nothing is changed by it but where the book lies open. */
+  const turnTo = (command: string | null): void => {
+    if (command !== null) onTurnPage(command);
+  };
+
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === "Escape" && (showSearch || commands.page !== null)) {
@@ -478,7 +485,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
     const turn = e.key === "ArrowRight" ? commands.next : e.key === "ArrowLeft" ? commands.back : null;
     if (turn === null) return;
     e.preventDefault();
-    go(turn);
+    turnTo(turn);
   };
 
   const toggleSearch = (): void => {
@@ -570,7 +577,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
           if (from === null || t === undefined) return;
           const [dx, dy] = [t.clientX - from.x, t.clientY - from.y];
           if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < 2 * Math.abs(dy)) return;
-          go(dx < 0 ? commands.next : commands.back);
+          turnTo(dx < 0 ? commands.next : commands.back);
         }}
       >
         {body.kind === "torn" ? null : head}
@@ -585,7 +592,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
           ) : (
             <Turns>
               <Tip tip={commands.back === null ? controlDoc("That is the first page.") : controlDoc("Turn back a page", commands.back)}>
-                <Turn type="button" data-testid="book-back" aria-disabled={commands.back === null} onClick={() => go(commands.back)} {...previewed(commands.back)}>
+                <Turn type="button" data-testid="book-back" aria-disabled={commands.back === null} onClick={() => turnTo(commands.back)} {...previewed(commands.back)}>
                   ‹ back
                 </Turn>
               </Tip>
@@ -593,7 +600,7 @@ export function TextPageBody({ page, onSendCommand, onCommandPreview }: TextPage
                 {where}
               </Folio>
               <Tip tip={commands.next === null ? controlDoc("That is the last page.") : controlDoc("Turn the page", commands.next)}>
-                <Turn type="button" data-testid="book-next" aria-disabled={commands.next === null} onClick={() => go(commands.next)} {...previewed(commands.next)}>
+                <Turn type="button" data-testid="book-next" aria-disabled={commands.next === null} onClick={() => turnTo(commands.next)} {...previewed(commands.next)}>
                   next ›
                 </Turn>
               </Tip>

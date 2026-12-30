@@ -60,7 +60,8 @@ async function readOnTo(page: Page, heading: string): Promise<void> {
   for (let turned = 0; turned < 12; turned++) {
     if ((await headed(page)) === heading) return;
     const from = await pageNow(page);
-    await press(page, part(page, 'next'));
+    // ⭐ A page turns at once, on a phone too: nothing asks first.
+    await part(page, 'next').click();
     await expect.poll(() => pageNow(page), { timeout: 30_000 }).toBe(from + 1);
   }
   expect(await headed(page)).toBe(heading);

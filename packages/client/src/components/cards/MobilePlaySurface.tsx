@@ -137,6 +137,8 @@ export function PinnedChipRow({
 export interface InlineCardProps {
   card: CardState;
   onSendCommand: (text: string) => void;
+  /** How a book's page is turned, when that is not `onSendCommand`. */
+  onTurnPage?: (command: string) => void;
   onCommandPreview?: (command: string | null) => void;
 }
 
@@ -144,6 +146,7 @@ export interface InlineCardProps {
 export function InlineCard({
   card,
   onSendCommand,
+  onTurnPage,
   onCommandPreview,
 }: InlineCardProps): React.ReactElement {
   return (
@@ -156,6 +159,7 @@ export function InlineCard({
         <CardBody
           card={card}
           onSendCommand={onSendCommand}
+          {...(onTurnPage ? { onTurnPage } : {})}
           onCommandPreview={onCommandPreview}
         />
       </Card>

@@ -231,9 +231,11 @@ const TouchCallers = SecurityPolicies.AnyOf(
 
 /**
  * Whoever changes stored documents: their store, and the nightly wipe and an
- * install, which change them past it.
+ * install, which change them past it. The test harness files a document the
+ * same way (`forceDocument`), so what is tracked hears of that one too (#465).
  */
 const DocumentWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),

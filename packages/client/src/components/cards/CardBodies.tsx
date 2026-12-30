@@ -1026,6 +1026,8 @@ function WornList({
 export interface CardBodyProps {
   card: CardState;
   onSendCommand: (text: string) => void;
+  /** How a book's page is turned, when that is not {@link onSendCommand} (a phone's). */
+  onTurnPage?: (text: string) => void;
   onCommandPreview?: (command: string | null) => void;
   /** The card is cut to fit — the inspection card collapses its image first. */
   cut?: boolean;
@@ -1340,7 +1342,7 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
     case 'receipt':
       return <ReceiptBody receipt={payload.receipt} />;
     case 'textPage':
-      return <TextPageBody page={payload.page} onSendCommand={onSendCommand} {...(onCommandPreview ? { onCommandPreview } : {})} />;
+      return <TextPageBody page={payload.page} onSendCommand={onSendCommand} {...(props.onTurnPage ? { onTurnPage: props.onTurnPage } : {})} {...(onCommandPreview ? { onCommandPreview } : {})} />;
     case 'cmsTarget':
       // Only the `cms` card carries a target, and its client body reads it.
       return <ClientBody card={card} />;

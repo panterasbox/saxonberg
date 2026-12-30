@@ -265,11 +265,14 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
     [roster, channels, emotes],
   );
 
+  // ⭐ The one tap that is not asked about first: a book's page turns at once (see `CommandSheet`).
+  const turning = onCommandSend ? { onTurnPage: onCommandSend } : {};
+
   // A book on the sheet is its title and its page: *done* puts it away, and its
   // card's own controls are on the one under the terminal.
   const renderCard = (card: CardState): React.ReactElement => (
     <Card card={card} docked={card.cardId === "book"} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview}>
-      <CardBody card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
+      <CardBody card={card} onSendCommand={onCommandClick} {...turning} onCommandPreview={onCommandPreview} />
     </Card>
   );
 
@@ -375,7 +378,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
                   setSheet(card.instanceId);
                 }}
               >
-                <InlineCard card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
+                <InlineCard card={card} onSendCommand={onCommandClick} {...turning} onCommandPreview={onCommandPreview} />
               </div>
             ))}
           </InlineStack>
