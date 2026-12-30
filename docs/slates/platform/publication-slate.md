@@ -220,8 +220,9 @@ game … somewhere in all this code review needs to happen."* Proposed: **whoeve
 | engine code (a pack's `src/`) | a wizard, always, and the tests |
 
 ### Open
-1. **What a new version does to what already exists.** Chairs people own of a design that changed or was removed. Today new
-   clones take a change at once and standing objects do not (pack-boundary § 3, the vanish problem).
+1. **What a new version does to what already exists.** ✅ Mostly answered by what ships (§ 9): a changed row reaches every
+   standing copy, owned ones included; a dropped row leaves the ones somebody keeps. *(An earlier draft said standing
+   objects do not change. That is true of code, not of rows.)*
 2. **Engine code in a sandbox.** Two versions of a boxed script can run side by side. Two versions of a pack's `src/` cannot
    share one server, so that work stays on the author's own machine.
 3. Several packs in one sandbox: which are open for changes, and how one draft spans two packs.
@@ -282,3 +283,28 @@ but I want it to ship in the same pack as the lounge, which is run by the lounge
 Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
 change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
 checked against who really pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
+
+## 9. The crossing: from a home to the live game (2026-12-30) **[PROPOSED, in conversation]**
+
+**What ships.** `pack sync` is the back half already. It compares file, live row and baseline three ways; a row edited live
+is never overwritten but opens a conflict; every live copy of a changed row is re-applied (`restoreFromTemplate`); a dropped
+row somebody keeps stays (`deleted-vs-kept`). Only the executive may run it, a new pack needs a reboot, and its own doc says
+people standing in a re-applied room is lightly trodden.
+
+| # | | ships | needed |
+|---|---|---|---|
+| 1 | you type `publish hartwell` in your home | — | the verb |
+| 2 | it is checked: names resolve, scripts build, it runs with only the engine beside it | `typecheck`, the lints | in the game, in seconds |
+| 3 | you see what will happen, people included: *3 rooms change, 1 goes, 14 swords in people's hands get sharper, 2 people are inside* | `pack install --dry-run` lists rows | who is there and what they hold |
+| 4 | whoever holds each path says yes; on your own land that is you | title | asking by path |
+| 5 | the live clone moves to that commit and the pack is installed | `pack sync` | for a holder, not only the executive; a new pack with no reboot |
+| 6 | the people inside | — | below |
+| 7 | undo | — | the version before; what people did meanwhile stays |
+
+**Nobody is yanked:**
+- **A room that changed** changes around them, with a line.
+- **A room that is going** takes nobody new, waits for whoever is inside, and closes behind them. The lounge does this
+  (*"A doorway eases quietly shut."*).
+- **A talk or a fight** finishes as it began. The next one is the new version.
+- **The baker** is the same baker, with new lines and everything he remembers.
+- **Publish now or when it is quiet**, the author's choice, as `reboot at quiet` is.
