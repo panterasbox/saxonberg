@@ -36,7 +36,10 @@ unset — free apps install and uninstall as ever, a priced one is refused
 ## How an app's verb reaches a person
 
 1. The person hosts their own apps. Hosting an app pushes its `self` verbs
-   onto that person's command line, once — no device lends anything.
+   onto that person's command line, once — no device lends anything. ⛔ An app
+   has one host for life, and only that host may say so (`AetherHosted.setHost`):
+   whose app it is decides who may read what it keeps and set what it does, so an
+   app asks `isHostedBy(person)`, never an id or the host's own list.
 2. Whether the verb **runs** is asked at the match (`CommandGiver`'s pass-over):
    `HasLineMixin.appRefusal(app)` — does a carrier show the line (the most
    fixable blocked carrier is named: *Calendar can't reach your line: your

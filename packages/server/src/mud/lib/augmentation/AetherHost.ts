@@ -53,6 +53,7 @@ import type {
 } from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
+import { MixinApi } from '../../api/mixin';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { AetherHosted } from './AetherHosted';
@@ -65,7 +66,8 @@ export interface AetherHost {
   /**
    * Plug an app instance into this host. The single consistency
    * chokepoint: pushes onto the collection, sets the app's back-ref, and
-   * notifies command routing. Idempotent. Sealed.
+   * notifies command routing. Idempotent. Sealed. ⛔ An app has one host for
+   * life: one that is, or was, on another throws.
    */
   hostApp(app: Stuff & AetherHosted): void;
   /**
@@ -85,7 +87,8 @@ export interface AetherHost {
   /**
    * Raw removal used only by an app's `cleanupOnDestruct` when it is
    * destructed directly while still hosted: splice it out and retire its
-   * contributions, with NO destruct (the app is already dying).
+   * contributions, with NO destruct (the app is already dying). An app still
+   * hosted is left as it is, whoever asks.
    * @internal
    */
   _dropHostedApp(app: Stuff): void;
@@ -153,6 +156,9 @@ const AppListWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/PersistableLogic#PersistableLogic'),
 );
 
+/** Who plugs an app in or takes it out: the host itself, or the engine at work for nobody. */
+const AppHosters = SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, SecurityPolicies.NobodyActing);
+
 export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
   class AetherHostMixin extends RelatingMixin(Base) implements AetherHost {
     static _mixinName = 'AetherHostMixin';
@@ -219,25 +225,29 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** Persisted: the app row paths installed on this host. */
     installedApps: string[] = [];
 
+    /** ⭐ Of its list, those that are its own to run: what each keeps is saved with whoever is answered here. */
     getHostedApps(): readonly (Stuff & AetherHosted)[] {
-      return this._hostedApps;
+      return this._hostedApps.filter((app) => app.isHostedBy(this as unknown as Stuff));
     }
 
     getHostedApp<T>(is: (app: Stuff & AetherHosted) => app is Stuff & AetherHosted & T): (Stuff & AetherHosted & T) | null {
-      for (const app of this._hostedApps) if (is(app)) return app;
+      for (const app of this.getHostedApps()) if (is(app)) return app;
       return null;
     }
 
     hostsApp(app: Stuff): boolean {
-      return this._hostedApps.some((u) => u === app);
+      return this.getHostedApps().some((u) => u === app);
     }
 
     @Final
     @Unshadowable
+    @CallSecurity(AppHosters)
     hostApp(app: Stuff & AetherHosted): void {
-      if (this._hostedApps.includes(app)) return;
-      this._hostedApps.push(app);
+      if (app.isHostedBy(this as unknown as Stuff)) return;
+      // First: it refuses an app that is somebody else's, and one destroyed takes nothing.
       app.setHost(this as unknown as Stuff & AetherHost);
+      if (!app.isHostedBy(this as unknown as Stuff)) throw new Error('AetherHost: an app has one host for life, and this one is gone');
+      this._hostedApps.push(app);
       // Surface the app's command contributions on the host's recency
       // stack (gain-post-spawn).
       CommandApi.applyHostedAppDelta(this as unknown as Stuff, app, 'host');
@@ -245,6 +255,7 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     @Final
     @Unshadowable
+    @CallSecurity(AppHosters)
     unhostApp(app: Stuff & AetherHosted): boolean {
       const i = this._hostedApps.indexOf(app);
       if (i < 0) return false;
@@ -260,6 +271,7 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** @internal — see {@link AetherHost._dropHostedApp}. */
     _dropHostedApp(app: Stuff): void {
+      if (MixinApi.isAetherHosted(app) && app.isAetherHosted()) return;
       const i = this._hostedApps.findIndex((u) => u === app);
       if (i < 0) return;
       this._hostedApps.splice(i, 1);
@@ -308,19 +320,19 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     notifyAppsRestored(): void {
-      for (const app of [...this._hostedApps]) app.onRestored();
+      for (const app of this.getHostedApps()) app.onRestored();
     }
 
     notifyAppsActed(verb: string): void {
-      for (const app of [...this._hostedApps]) app.onPersonActed(verb);
+      for (const app of this.getHostedApps()) app.onPersonActed(verb);
     }
 
     notifyAppsClientFact(key: string): void {
-      for (const app of [...this._hostedApps]) app.onClientFact(key);
+      for (const app of this.getHostedApps()) app.onClientFact(key);
     }
 
     notifyAppsReached(): void {
-      for (const app of [...this._hostedApps]) app.onReached();
+      for (const app of this.getHostedApps()) app.onReached();
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */
@@ -331,7 +343,7 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     public relatedBy(name: string, asker: Stuff | null): RelatedSet[] {
       const below = super.relatedBy(name, asker);
       if (name !== 'apps') return below;
-      return [{ name, meaning: 'the apps installed and running', members: [...this._hostedApps] }, ...below];
+      return [{ name, meaning: 'the apps installed and running', members: [...this.getHostedApps()] }, ...below];
     }
 
   }
