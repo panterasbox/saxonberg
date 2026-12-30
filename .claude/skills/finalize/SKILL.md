@@ -181,6 +181,20 @@ Fix issues in place. Don't open a separate branch.
 finds, triage blocking vs deferred (a `deferred` issue for what does not block), fix the batch, and re-run each
 expensive check **once** after it — never fix-test-fix-test.
 
+⭐ **List the older drives the requirements name as green, and run them first.** A build's requirements often say which
+existing drives must pass, outside the numbered steps, so the step count never shows a missing one. Read that line at
+the start of the sweep, run each on the branch, and run a red one on master at the same time to learn whose it is. Red
+on master too is still not green: repair the drive, or ask the owner. *Evidence:* sweep-2 !937. The plan had noted
+`grain-chain` as named and not run; it was found red, on master as well, at 11 pm, with the suite already on its last
+run. The repair took ten minutes and the suite had to start again.
+
+⛔ **A failure that comes and goes is traced to its cause, never re-run until it is green.** A green re-run says it is
+rare, not that it is explained. Keep the failing run's whole log (a restart step overwrites the server's), make the step
+say what it saw, then **cause the failure on purpose** from the suspected cause: that is the proof. A guess is written
+as a guess until then, and a check that finds nothing needs a positive control. *Evidence:* sweep-2 !937. `hiring` said
+*No such person.* in about one run in eight. Three guesses were wrong; a sign-in racing a sign-out then reproduced it 14
+times in 96 (#462).
+
 ⭐⭐ **Tests build state; they never use it.** Every build that was
 driven found defects the suite could not: cooking 6, textiles 3, and
 metal-chain's drive surfaced `five pre-existing boot-breaking defects`
