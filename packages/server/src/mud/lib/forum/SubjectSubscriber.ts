@@ -65,6 +65,12 @@ const ListReaders = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/source/NotificationsSource'),
 );
 
+/** Who numbers the alerts in front of them: what prints the list, and the person, whose session ending forgets it. */
+const AlertsPrinters = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
+);
+
 /** Resolve the HMR-able comms logic singletons (sync). */
 function subjectLogic(): SubjectLogic {
   return StuffApi.singletonSync(
@@ -540,7 +546,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       return this._alertsPrinted;
     }
 
-    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+    @CallSecurity(AlertsPrinters)
     public setAlertsPrinted(alerts: readonly string[]): void {
       this._alertsPrinted = alerts;
     }

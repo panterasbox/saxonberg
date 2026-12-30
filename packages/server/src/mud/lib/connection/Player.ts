@@ -37,6 +37,7 @@
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { EventApi } from '../../api/event';
+import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { BiomeApi } from '../../api/biome';
@@ -386,7 +387,9 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (opts.firstArrival === true) this.announceFirstArrival(interactive);
       // ⭐ What this person is told as they come in, on THIS connection (the
       // inbox build, D10): what is in force, what waits on them, the news.
-      this.arrivalToldAtMs = await this.tellArrival(interactive, this.arrivalToldAtMs);
+      const toldAt = await this.tellArrival(interactive, this.arrivalToldAtMs);
+      // Signed out while it was told: the next session starts from nothing.
+      if (this.sessionActive) this.arrivalToldAtMs = toldAt;
     }
 
     /**
@@ -678,7 +681,8 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     /**
      * When this person was last told what waited for them (real ms), or `null`
      * before the first time: another window, or a connection coming back, is
-     * told what is new since. Runtime, as `sessionActive` is: after a sign-out
+     * told what is new since. Runtime, and forgotten as the session ends
+     * ({@link endSession}): a sign-out may leave the body standing, and after one
      * everything unread is told.
      */
     private arrivalToldAtMs: number | null = null;
@@ -805,8 +809,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
 
       if (this.leaveIntent) {
         this.leaveIntent = false;
-        this.sessionActive = false;
-        RecordApi.sessionEnds(this.getPlayerId() ?? '');
+        this.endSession();
         EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
         // ⭐⭐ Signed out, the body leaves the world (owner, D30). Only a linkdead
         // body stays, where it stands.
@@ -865,6 +868,19 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       ));
     }
 
+    /**
+     * ⭐ The session is over, by a sign-out or the end of the drop window. The
+     * body may stay all the same (dying, fighting, in the water) and be come back
+     * to, so what belonged to the session goes here and not with the body: where
+     * its log begins, what they were told as they came in, the alerts' numbers.
+     */
+    private endSession(): void {
+      this.sessionActive = false;
+      this.arrivalToldAtMs = null;
+      this.setAlertsPrinted([]);
+      RecordApi.sessionEnds(this.getPlayerId() ?? '');
+    }
+
     /** The window's end: a method of the body's own, since only the body ends its session's log and a timer's callback is nobody. */
     private dropGraceEnded(): void {
       this.dropGrace = null;
@@ -872,8 +888,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // holds as well for a line that dropped while the body was still
       // arriving, whose session never started.
       if (this.isDestroyed() || !this.isLinkdead()) return;
-      this.sessionActive = false;
-      RecordApi.sessionEnds(this.getPlayerId() ?? '');
+      this.endSession();
       EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
       this.retireSignedOutBody().catch((err: unknown) =>
         console.error(`Avatar: the drop window ended for playerId=${this.getPlayerId()}; the sign-out failed:`, err),
@@ -1074,6 +1089,11 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       }
       this.clearSignOutRecheck();
       this.clearDropGrace();
+      // ⭐ The last body of theirs, gone without a sign-out (dead in the drop
+      // window, or its account closed): nothing else ends the session's log. A
+      // crossing or a death leaves another in its place, and the session goes on.
+      const playerId = this.getPlayerId() ?? '';
+      if (playerId !== '' && PlayerApi.findAvatarByPlayerId(playerId) === undefined) RecordApi.sessionEnds(playerId);
       super.onDestruct();
     }
   }
