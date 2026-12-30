@@ -387,7 +387,7 @@ export class AppBootstrap {
 
   /**
    * The longest the doors wait for a place, ms. The launch world's take about
-   * 20 s on a quiet development box (sweep-2 plan, § Drive record); a slower
+   * 20 s on a quiet development box; a slower
    * machine has several times that, and one place that never finishes keeps
    * everybody out for no longer. Far inside the ten minutes the box's
    * `update.sh` gives a restart.

@@ -1,7 +1,7 @@
 /**
  * ⛔ **A SOAK file** (span steps — `pnpm wire:soak sweep-2`, run by the soak
  * lane after merge, never in a blocking run). The span twin of
- * `sweep-2.dirty.wire.test.ts` (docs/plans/sweep-2-plan.md, PG4).
+ * `sweep-2.dirty.wire.test.ts`.
  *
  * ⭐ **Every tracked answer against a recount.** Sweep 2 replaced walks of the
  * world by collections kept current as things change. A blocking step proves a
