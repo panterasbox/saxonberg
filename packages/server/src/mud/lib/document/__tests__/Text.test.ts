@@ -111,6 +111,28 @@ describe('a head', () => {
     ['a language that is not a path', { title: 'T', lines: ['a'], language: 'hold' }, /language must be a path/],
     ['words of its own for a presented part', { title: 'T', parts: [{ id: 1, presented: [] }] }, /unknown key 'presented'/],
   ];
+  const many = <T>(n: number, one: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => one(i));
+  const deep = (n: number): Record<string, unknown> => (n === 0 ? { id: 1 } : { id: 1, parts: [deep(n - 1)] });
+  refused.push(
+    ['a line too long', { title: 'T', lines: ['x'.repeat(20_001)] }, /line 1 is too long \(20,000 characters at most\)/],
+    ['too many lines', { title: 'T', lines: many(50_001, () => 'x') }, /50,000 lines at most/],
+    ['too many lines among its parts', { title: 'T', parts: many(3, (i) => ({ id: i + 1, lines: many(20_000, () => 'x') })) }, /50,000 lines at most/],
+    ['too many words', { title: 'T', lines: many(401, () => 'x'.repeat(20_000)) }, /8,000,000 characters at most/],
+    ['too many parts', { title: 'T', parts: many(5_001, (i) => ({ id: i + 1 })) }, /5,000 parts at most/],
+    ['runs that come to too many', { title: 'T', parts: many(11, (i) => ({ id: i * 500 + 1, described: { pages: 1, through: i * 500 + 500, text: 'x' } })) }, /5,000 parts at most/],
+    ['a number nothing can count past', { title: 'T', parts: [{ id: '9007199254740992', described: { pages: 1, through: 9007199254740994, text: 'x' } }] }, /six figures at most/],
+    ['pages without end', { title: 'T', parts: many(11, (i) => ({ id: i + 1, described: { pages: 5000, text: 'x' } })) }, /50,000 pages at most/],
+    ['divisions within divisions', { title: 'T', parts: [deep(8)] }, /8 divisions deep at most/],
+    ['a level for every word', { title: 'T', lines: ['a'], divisions: many(10, () => 'x') }, /divisions lists 9 at most/],
+    ['a title that is a page', { title: 'T'.repeat(201), lines: ['a'] }, /title is 200 characters at most/],
+    ['a part\'s title that is a page', { title: 'T', parts: [{ id: 1, title: 'T'.repeat(201) }] }, /title is 200 characters at most/],
+    ['an id that is a page', { title: 'T', parts: [{ id: 'a'.repeat(61) }] }, /id is 60 characters at most/],
+    ['keywords without end', { title: 'T', lines: ['a'], keywords: many(51, (i) => `k${i}`) }, /keywords lists 50 at most/],
+    ['a part\'s keywords without end', { title: 'T', parts: [{ id: 1, keywords: many(51, (i) => `k${i}`) }] }, /keywords lists 50 at most/],
+    ['a part told of too often', { title: 'T', tells: ['x'], parts: many(1_001, (i) => ({ id: i + 1, tells: 'x' })) }, /1,000 tellings at most/],
+    ['a described part as long as a chapter', { title: 'T', parts: [{ id: 1, described: { pages: 1, text: 'x'.repeat(5_001) } }] }, /text is 5,000 characters at most/],
+    ['a note as long as a chapter', { title: 'T', parts: [{ id: 1, missing: { note: 'x'.repeat(5_001) } }] }, /note is 5,000 characters at most/],
+  );
   for (const [what, data, why] of refused) it(`refuses ${what}`, () => expect(() => text(data)).toThrow(why));
 
   it('a part document holds its lines and nothing else', () => {
@@ -118,6 +140,71 @@ describe('a head', () => {
       { id: '1', text: 'a' }, { id: '2', text: null }, { id: '3', text: 'c' },
     ]);
     expect(() => new PartWords({ lines: ['a'], author: 'x' }, PATH)).toThrow(/'author' belongs on the head/);
+  });
+});
+
+describe('⭐ how much a text may claim', () => {
+  /** Sixty-six books, twelve hundred chapters, thirty-one thousand verses, and a hundred and fifty psalms. */
+  const BIBLE = {
+    title: 'The Whole of It', divisions: ['book', 'chapter', 'verse'],
+    parts: [
+      ...Array.from({ length: 65 }, (_, b) => ({
+        id: `book-${b + 1}`, title: `The Book of ${b + 1}`,
+        parts: Array.from({ length: 17 }, (_, c) => ({ id: c + 1, lines: Array.from({ length: 26 }, (_, v) => `Verse ${v + 1} ${'and it came to pass '.repeat(7)}`) })),
+      })),
+      { id: 'psalms', title: 'The Psalms', divisions: ['psalm', 'verse'], parts: Array.from({ length: 150 }, (_, c) => ({ id: c + 1, lines: Array.from({ length: 17 }, () => 'Selah.') })) },
+    ],
+  };
+
+  it('a Bible in one document is well within it, and reads at once', () => {
+    const from = performance.now();
+    const l = text(BIBLE).layoutOver(new Map());
+    expect(l.contents()).toHaveLength(66 + 65 * 17 + 150);
+    expect(at(l, 'psalms 150:17')).toBe('psalms/150');
+    expect(l.placesOf('came to pass').count).toBe(65 * 17 * 26);
+    expect(performance.now() - from).toBeLessThan(10_000);
+  });
+
+  it('a line by its own id, among as many as there may be', () => {
+    const l = text({ title: 'T', divisions: ['line'], lines: Array.from({ length: 50_000 }, () => 'x') }).layoutOver(new Map());
+    const from = performance.now();
+    expect(l.placeNamed('49999')).toMatchObject({ ok: true, line: '49999' });
+    expect(l.placeNamed('II.4')).toMatchObject({ ok: false });
+    expect(performance.now() - from).toBeLessThan(5_000);
+  });
+
+  it('⭐ a search excerpts the places it lists, and one word as long as a line stalls nobody', () => {
+    const line = `${'x'.repeat(19_950)} in the old coat`;
+    const l = text({ title: 'T', lines: Array.from({ length: 60 }, () => line) }).layoutOver(new Map());
+    const from = performance.now();
+    const found = l.placesOf('coat');
+    expect([found.count, found.places.length, found.more]).toEqual([60, 20, 40]);
+    expect(found.places[0]!.excerpt).toBe('…the old coat');
+    expect(performance.now() - from).toBeLessThan(5_000);
+  });
+
+  it('a part is named by all the words typed for it, its article and which of several among them', () => {
+    const l = text({ title: 'T', divisions: ['book', 'chapter', 'verse'], parts: [
+      { id: 'laws', title: 'The Law of Knives', parts: [{ id: 1, lines: ['a', 'b'] }] },
+      { id: 'laws-2', title: 'The Law of Loaves', parts: [{ id: 1, lines: ['a', 'b'] }] },
+    ] }).layoutOver(new Map());
+    for (const typed of ['the law of knives 1:2', 'law knives 1:2', 'laws of knives chapter 1:2', 'second law 1', 'laws 2 1', 'the law of loaves', 'the second law of l 1']) {
+      expect([typed, at(l, typed)]).toEqual([typed, /knives/.test(typed) ? 'laws/1' : 'laws-2/1']);
+    }
+  });
+
+  it('no words anybody types for a place take long to answer', () => {
+    const l = text({
+      title: 'T', divisions: ['entry', 'line'],
+      parts: Array.from({ length: 5_000 }, (_, i) => ({ id: `e-${i}`, title: `a b c d e f g ${i}`, lines: ['x'] })),
+    }).layoutOver(new Map());
+    const from = performance.now();
+    for (const typed of ['a '.repeat(20_000), `a${' '.repeat(40_000)}b`, 'a:'.repeat(20_000) + ' b', ':'.repeat(40_000), 'q '.repeat(149), 'z'.repeat(40_000)]) {
+      expect(l.placeNamed(typed), typed.slice(0, 5) + typed.length).toMatchObject({ ok: false, reason: 'not-in-text' });
+    }
+    l.placeNamed(`q ${'a '.repeat(148)}`);
+    l.placeNamed(`${'a b '.repeat(70)}q`);
+    expect(performance.now() - from).toBeLessThan(10_000);
   });
 });
 

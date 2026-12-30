@@ -24,6 +24,7 @@
 import { ProseApi } from '../../../api/prose';
 import { StuffApi } from '../../../api/stuff';
 import { Mml, type MmlNode } from '../../../api/mml';
+import { CommandApi } from '../../../api/command';
 import { GrammarApi } from '../../../api/grammar';
 import { DETECTED_BEATS, type BeatShape } from '../../narrative/Beat';
 import { DetectedEnding, WITNESSES_ROLE, type TropeStep, type TropeWrite } from '../../narrative/Ending';
@@ -54,7 +55,7 @@ export const component = class WikiTrope {
     const trope = (await tropes().byWord(word)).find(({ path }) => path.endsWith(`/${word}`))?.value;
     // One that is manners has no story to tell on a page of its own.
     if (trope === undefined || trope.manners) return [note(`no trope '${word}'`)];
-    if (props.file !== undefined) return [text('Its file is '), link(`mudcmd:cat ${trope.path}`, trope.path), text('.')];
+    if (props.file !== undefined) return [text('Its file is '), typing(`cat ${trope.path}`, trope.path), text('.')];
     return [
       strong(`${trope.name}.`), text(` ${trope.happens} `), ...opening(children), text('\n\n'),
       facts(trope), text('\n'),
@@ -70,11 +71,14 @@ export const component = class WikiTrope {
 /** The author's own words, run on from what happens. */
 function opening(children: readonly MmlNode[]): MmlNode[] {
   // One paragraph, however its author's editor wrapped it.
-  const out = children.map((c) => (c.kind === 'text' ? text(c.text.replace(/\s*\n\s*/g, ' ')) : c));
+  const oneLine = (words: string): string =>
+    words.split('\n').map((l, i, all) => { const from = i === 0 ? l : l.trimStart(); return i === all.length - 1 ? from : from.trimEnd(); })
+      .filter((l, i, all) => l !== '' || i === 0 || i === all.length - 1).join(' ');
+  const out = children.map((c) => (c.kind === 'text' ? text(oneLine(c.text)) : c));
   const first = out[0];
-  if (first?.kind === 'text') out[0] = text(first.text.replace(/^\s+/, ''));
+  if (first?.kind === 'text') out[0] = text(first.text.trimStart());
   const last = out.at(-1);
-  if (last?.kind === 'text') out[out.length - 1] = text(last.text.replace(/\s+$/, ''));
+  if (last?.kind === 'text') out[out.length - 1] = text(last.text.trimEnd());
   return out;
 }
 
@@ -137,9 +141,9 @@ async function does(ending: DetectedEnding): Promise<MmlNode> {
     rows.push(row('Again', [text(`within ${Math.round(window / DAY_S)} game days${per === undefined ? '' : ` with the same ${per}`}, it counts ${Math.round(falloff * 100)}% as much`)]));
   }
   for (const entry of (await laws().schedule(ending.key)).filter((e) => e.adopts(ending.digest()))) {
-    rows.push(row('The law', [link('mudcmd:standing terms play', entry.inWords())]));
+    rows.push(row('The law', [typing('standing terms play', entry.inWords())]));
   }
-  rows.push(row('Its file', [link(`mudcmd:cat ${ending.trope.path}`, ending.trope.path)]));
+  rows.push(row('Its file', [typing(`cat ${ending.trope.path}`, ending.trope.path)]));
   return tag('table', rows);
 }
 
@@ -170,12 +174,17 @@ function changes(write: TropeWrite): string {
   return `the ${write.from}'s ${write.renown} counts in ${who}'s renown`;
 }
 
-/** The published books that tell it, each a link that opens the place. */
+/** The published books that tell it, each a link that opens the place, and how many more places there are. */
 async function told(word: string): Promise<MmlNode[]> {
-  const places = await texts().telling(word);
+  const { places, more } = await texts().telling(word);
   if (places.length === 0) return [text('No published book tells it yet.')];
-  return [list(places.map(({ title, place, open }) =>
-    place === '' ? [link(`mudcmd:${open}`, GrammarApi.cap(title))] : [link(`mudcmd:${open}`, place), text(`, in ${title}`)]))];
+  const items = places.map(({ title, place, open }) =>
+    place === '' ? [typing(open, GrammarApi.cap(title))] : [typing(open, place), text(`, in ${title}`)]);
+  if (more !== null) {
+    const line = await CommandApi.wordReason('and-more', { count: more });
+    if (line !== null) items.push([...Mml.parseTree(line.line.toString())]);
+  }
+  return [list(items)];
 }
 
 // ---------- the kit ----------
@@ -201,6 +210,11 @@ function strong(words: string): MmlNode {
 
 function link(href: string, label: string): MmlNode {
   return tag('link', [text(label)], { href });
+}
+
+/** A link that types `line`: encoded, since a book may be called anything (`100% Wool`). */
+function typing(line: string, label: string): MmlNode {
+  return link(`mudcmd:${encodeURIComponent(line)}`, label);
 }
 
 function list(items: MmlNode[][]): MmlNode {

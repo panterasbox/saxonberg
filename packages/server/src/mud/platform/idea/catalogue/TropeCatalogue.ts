@@ -11,18 +11,16 @@
  * {@link byWord} finds it. A word nothing answers to is nobody's trope, and the
  * text reads as it would without it.
  *
- * ⛔⛔ One saved in somebody's home, or in a studio, is served to nobody: not by
- * its word, not on a page, and never to the matcher. Anybody may write there,
- * and the readings are the community's.
+ * ⛔⛔ One in somebody's home, or in a studio, is served to nobody: not by its
+ * word, not on a page, and never to the matcher. What is there speaks for whoever
+ * holds the place, and the readings are the community's. (The CMS files no trope
+ * there: only code can.)
  */
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { PersistApi } from '../../../api/persist';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { DetectedEnding } from '../../../lib/narrative/Ending';
 import { Trope } from '../../../lib/narrative/Trope';
-
-/** Where anybody may write their own. */
-const PRIVATE_ROOTS: readonly string[] = ['/home/', '/studio/'];
 
 export default class TropeCatalogue extends DocumentCatalogue<Trope> {
   /** Read from inside a circle, as every document family's catalogue is. */
@@ -60,25 +58,21 @@ export default class TropeCatalogue extends DocumentCatalogue<Trope> {
   }
 
   public override async all(): Promise<Trope[]> {
-    return (await super.all()).filter((t) => !this.isPrivate(t.path));
+    return (await super.all()).filter((t) => !this.isPersonal(t.path));
   }
 
   public override async byWord(word: string): Promise<Array<{ path: string; value: Trope }>> {
-    return (await super.byWord(word)).filter(({ path }) => !this.isPrivate(path));
+    return (await super.byWord(word)).filter(({ path }) => !this.isPersonal(path));
   }
 
   /** ⛔ One in a home is not kept: what is resident answers before the store is asked. */
   public override remember(path: string, value: Trope): Trope {
     this._byClosingBeat = null;
-    return this.isPrivate(path) ? value : super.remember(path, value);
+    return this.isPersonal(path) ? value : super.remember(path, value);
   }
 
   public override forget(paths?: readonly string[]): void {
     super.forget(paths);
     this._byClosingBeat = null;
-  }
-
-  private isPrivate(path: string): boolean {
-    return PRIVATE_ROOTS.some((root) => path.startsWith(root));
   }
 }

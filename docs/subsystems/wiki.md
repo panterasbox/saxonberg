@@ -623,7 +623,7 @@ four uses:
 Nothing is restated. The second fold reads each ending the game can see and what stands beside it: the beats its plot looks for in the beat
 vocabulary's own words, the line it writes in a chronicle, the traits and regard it moves, how it counts for less when it is repeated,
 and the law's own provision, shown only while the law has adopted that version of the ending. The third is `TextCatalogue.telling`:
-published texts only, each place a link that opens the chapter on the reader's phone, or says how to keep the book (*Judges 7, in the Book of
+published texts only, the first twenty places and how many more, each a link that opens the chapter on the reader's phone, or says how to keep the book (*Judges 7, in the Book of
 Jeruel*), and nothing about who keeps one. A
 text that is not in the common tongue is cited by its page, since the component does not know its reader.
 

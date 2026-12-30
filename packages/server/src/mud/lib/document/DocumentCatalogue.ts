@@ -38,7 +38,30 @@ import { GrammarApi, type NameAnswer } from '../../api/grammar';
 export interface ServesDocuments {
   forget(paths?: readonly string[]): void | Promise<void>;
   parse?(data: Record<string, unknown>, path: string): unknown;
+  /**
+   * ⭐ Check what a document points AT, where the kind cannot be read without
+   * it: asked after `parse`, at install and at every save. `find` answers the
+   * document at a path as whoever saves may read it, or null — at install, of
+   * those being installed with it first. Throws naming what is not there. As
+   * with `parse`, it may be asked of the class with nothing standing.
+   */
+  checkPointers?(data: Record<string, unknown>, path: string, find: FindsDocuments): Promise<void>;
 }
+
+/** A document as another points at it. */
+export interface PointedAt {
+  kind: string;
+  data: Record<string, unknown>;
+}
+
+/** The document at a path, or null when there is none to be read. */
+export type FindsDocuments = (path: string) => Promise<PointedAt | null>;
+
+/** The document at a path among those being installed together, or null. */
+export type ShippedBeside = (path: string) => PointedAt | null;
+
+/** Where anybody may write their own. */
+const PERSONAL_ROOTS: readonly string[] = ['/home/', '/studio/'];
 
 /** One kind's memory: what has been read, and what is being read. */
 interface KindMemory {
@@ -231,6 +254,14 @@ export abstract class DocumentCatalogue<T> extends Idea implements ServesDocumen
         };
       }),
     );
+  }
+
+  /**
+   * Whether `path` is in a home or a studio, where anybody may write their
+   * own: a document there speaks for its writer, never for the community.
+   */
+  protected isPersonal(path: string): boolean {
+    return PERSONAL_ROOTS.some((root) => path.startsWith(root));
   }
 
   /** Forget `paths` (every path when omitted) — the go-live of an edit. */

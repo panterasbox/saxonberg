@@ -123,20 +123,15 @@ const lookOf = (b: Book, by: Stuff): string =>
 
 describe('⭐ a copy of a text', () => {
   it('a row that names a text is printed from it as it stands, in the language it is in', async () => {
-    const text = new Text({ title: 'The Count', language: HOLD, divisions: ['line'], lines: ['Tho brik.', 'Ul kald.'] }, '/x/texts/count');
-    const layoutOf = vi.spyOn(TextCatalogue.prototype, 'layoutOf').mockResolvedValue(text.layoutOver(new Map()));
-    const frozen: Array<Record<string, unknown>> = [];
-    vi.spyOn(DocumentApi, 'freezeEdition').mockImplementation(async (req) => {
-      frozen.push(req as unknown as Record<string, unknown>);
-      editions['/x/texts/count/editions/2'] = req as unknown as Record<string, unknown>;
-      return '/x/texts/count/editions/2';
-    });
+    const COPY = '/x/texts/count/editions/2';
+    freeze(COPY, { title: 'The Count', language: HOLD, divisions: ['line'], lines: ['Tho brik.', 'Ul kald.'] });
+    const print = vi.spyOn(DocumentApi, 'printText').mockResolvedValue(COPY);
     const b = makeStuff(() => new Book());
     await b.seedText('/x/texts/count');
-    expect(frozen).toEqual([{ source: '/x/texts/count', title: 'The Count', language: HOLD, ...text.layoutOver(new Map()).frozen() }]);
-    expect([b.getBoundEdition(), b.getPageCount(), b.leaves]).toEqual(['/x/texts/count/editions/2', 1, {}]);
+    expect(print).toHaveBeenCalledWith('/x/texts/count', b);
+    expect([b.getBoundEdition(), b.getPageCount(), b.leaves]).toEqual([COPY, 1, {}]);
     expect(await read(b, await knower(), { place: '2' })).toBe(' p1 lines');
-    layoutOf.mockResolvedValue(null);
+    print.mockResolvedValue(null);
     await expect(makeStuff(() => new Book()).seedText('/x/texts/none')).rejects.toThrow(/no text/);
   });
 
@@ -184,6 +179,13 @@ describe('⭐ a copy of a text', () => {
     expect(lookOf(b, ann)).toBe('It lies open at The Kings 3.');
     // Somebody new finds it where it lies.
     expect(await read(b, person())).toBe('The Kings, chapter 3 p6 lines');
+  });
+
+  it('⛔ what a part is called is words, never markup, wherever the look says it', async () => {
+    freeze('/x/texts/odd/editions/1', { title: '<strong>Odd</strong>', divisions: ['book', 'line'], parts: [{ id: 'a', title: '<link href="mudcmd:quit">A</link> & B', lines: ['x'] }] });
+    const [b, ann] = [await copyOf('/x/texts/odd/editions/1'), person()];
+    await read(b, ann, { place: 'page 1' });
+    expect(lookOf(b, ann)).toBe('It lies open at &lt;link href=&quot;mudcmd:quit&quot;&gt;A&lt;/link&gt; &amp; B.'.replace(/&quot;/g, Mml.escape('"')));
   });
 
   it('⭐ in the dark nothing is read and nothing is turned', async () => {

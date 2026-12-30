@@ -33,6 +33,7 @@ import type { Registrar } from '../../../lib/document/Registrar';
 import type { Berthed } from '../BerthExit';
 import { DocumentKind, type FilingTransport } from '../../../lib/document/DocumentKind';
 import DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
+import { PartWords, Text, type TextLine } from '../../../lib/document/Text';
 import { createHash } from 'node:crypto';
 import { Release } from '../../../lib/press/Release';
 import {
@@ -44,7 +45,7 @@ import {
   type EditionRequest,
   type EditionTeaching,
 } from '../../../lib/document/Edition';
-import { DocumentCatalogue, type ServesDocuments } from '../../../lib/document/DocumentCatalogue';
+import { DocumentCatalogue, type ServesDocuments, type ShippedBeside } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 import { SerialQueue } from "../../../lib/SerialQueue";
@@ -401,10 +402,12 @@ function residentService(kind: DocumentKind): ServesDocuments | null {
  * up (a catalogue that warms in `onCreate` would read the store mid-install;
  * every `parse` reads only its arguments). A logic singleton's service path
  * names the feature (`/platform/idea/api/command`) and its class the logic
- * (`CommandLogic`). Throws the service's error; a kind with no service, or
- * a service with no `parse`, passes.
+ * (`CommandLogic`). Then what it points at (`checkPointers`): `beside` answers
+ * the documents being installed with it, which the store does not have yet.
+ * Throws the service's error; a kind with no service, or a service with no
+ * `parse`, passes.
  */
-async function checkMeaningImpl(kind: DocumentKind, data: Record<string, unknown>, path: string): Promise<void> {
+async function checkMeaningImpl(kind: DocumentKind, data: Record<string, unknown>, path: string, beside?: ShippedBeside): Promise<void> {
   const by = kind.servedBy();
   if (by === null) return;
   let service = residentService(kind);
@@ -421,6 +424,16 @@ async function checkMeaningImpl(kind: DocumentKind, data: Record<string, unknown
     service = Cls.prototype;
   }
   if (service.parse) service.parse(data, path);
+  if (service.checkPointers) {
+    await service.checkPointers(data, path, async (at) => {
+      const shipped = beside?.(at) ?? null;
+      if (shipped !== null) return shipped;
+      const doc = await readImpl(at);
+      if (doc === null || kindNamed(doc.getKind())?.filedBy() === 'access-token') return null;
+      // What the writer may not read is as good as not there, and is not told apart.
+      return readsRegardless(doc, true) || (await AccessApi.mayRead(at)) ? { kind: doc.getKind(), data: doc.getData() } : null;
+    });
+  }
 }
 
 /**
@@ -1951,6 +1964,50 @@ async function freezeEditionImpl(req: EditionRequest): Promise<string> {
   return path;
 }
 
+/** The kind a text, and each part of one, is filed as. */
+const TEXT_KIND = 'text';
+
+/** Who holds a path, as one word: a person is their home, however the record names them. */
+function holderWord(owner: ParcelOwner | null): string | null {
+  if (owner === null) return null;
+  if (owner.kind === 'player') return `player:${ParcelApi.homePathFor(owner.templatePath) ?? owner.templatePath}`;
+  if (owner.kind === 'office') return `office:${owner.office}`;
+  return `${owner.kind}:${owner.kind === 'group' ? owner.path : owner.templatePath}`;
+}
+
+/** See {@link DocumentApi.printText}. */
+async function printTextImpl(path: string, book: Stuff): Promise<string | null> {
+  const headDoc = await readImpl(path);
+  if (headDoc === null || headDoc.getKind() !== TEXT_KIND || headDoc.getData().title === undefined) return null;
+  const readers = await AccessApi.readersOf(path);
+  if (readers.mode === 'private') {
+    const keeper = holderWord(await ParcelApi.ownerOf(book.getTemplatePath() ?? ''));
+    if (keeper === null || keeper !== holderWord(await ParcelApi.ownerOf(path))) return null;
+  }
+  /** Whether everybody who may read the text may read what is at `at`. */
+  const open = async (at: string): Promise<boolean> => {
+    const theirs = await AccessApi.readersOf(at);
+    return theirs.mode === 'public' || (readers.mode === 'private'
+      && holderWord(theirs.holder) === holderWord(readers.holder) && readers.allow.every((who) => theirs.allow.includes(who)));
+  };
+  let text = new Text(headDoc.getData(), path);
+  if (text.presents !== null) {
+    const source = await readImpl(text.presents.path);
+    if (source !== null && (readsRegardless(source, true) || (await open(text.presents.path)))) text = text.presenting(source.getData());
+  }
+  const words = new Map<string, readonly TextLine[]>();
+  await Promise.all(text.ownDocuments().map(async (part) => {
+    const doc = (await open(part.path)) ? await readImpl(part.path) : null;
+    if (doc !== null && doc.getKind() === TEXT_KIND && doc.getData().title === undefined) words.set(part.at, new PartWords(doc.getData(), part.path).lines);
+  }));
+  return freezeEditionImpl({
+    source: path,
+    title: text.title,
+    ...text.layoutOver(words).frozen(),
+    ...(text.language !== null ? { language: text.language } : {}),
+  });
+}
+
 /**
  * ⭐ The document `reader` may CALL UP by a word: the newest
  * standing release whose headline or publisher answers to it (an in-game
@@ -2049,8 +2106,8 @@ export class DocumentLogic extends ApiLogic {
 
   /** See {@link DocumentApi.checkMeaning}. */
   @CallSecurity(DocumentApiCallers)
-  public checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string): Promise<void> {
-    return checkMeaningImpl(kind, data, path);
+  public checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string, beside?: ShippedBeside): Promise<void> {
+    return checkMeaningImpl(kind, data, path, beside);
   }
 
   /** See {@link DocumentApi.mayWrite}. The save's own gate, asked without a write. */
@@ -2385,6 +2442,12 @@ export class DocumentLogic extends ApiLogic {
     // who is acting must be who is named (call-security pass D5)
     AccessApi.requireActor(reader);
     return callUpImpl(reader, word);
+  }
+
+  /** See {@link DocumentApi.printText}. */
+  @CallSecurity(DocumentApiCallers)
+  public async printText(path: string, book: Stuff): Promise<string | null> {
+    return printTextImpl(path, book);
   }
 
   /** See {@link DocumentApi.freezeEdition}. Rails in `freezeEditionImpl`. */

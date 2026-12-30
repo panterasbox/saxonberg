@@ -37,6 +37,39 @@ const DESCRIBED_PAGES_MAX = 5000;
 /** The most parts one described run may cover. */
 const RUN_MAX = 500;
 
+/**
+ * ⭐ The most one text may claim. Whoever may write one decides everything else
+ * about it, and the game reads it for everybody who looks: so each is far past
+ * any book there is (a Bible is 66 books, 1,200 chapters and 31,000 verses, in
+ * four million characters) and short of what would stall the world to lay out,
+ * list or search.
+ */
+const MOST = {
+  /** Parts, each number of a described run counted. */
+  parts: 5_000,
+  /** Pages its described parts say they take, together. */
+  pages: 50_000,
+  /** Lines, and the characters in them, of one document. */
+  lines: 50_000,
+  words: 8_000_000,
+  /** One line; one entry of anything a person reads as a name; what a described or a missing part says. */
+  line: 20_000,
+  name: 200,
+  about: 5_000,
+  id: 60,
+  /** Divisions below divisions, and so the names for them and for the lines. */
+  depth: 8,
+  /** The words it, or a part, answers to; and its subjects. */
+  listed: 50,
+  /** Places that tell a trope. */
+  tells: 1_000,
+} as const;
+
+/** What is typed for a place is longer than this and names none. */
+const PLACE_MAX = 300;
+
+const said = (n: number): string => n.toLocaleString('en-US');
+
 /** A part's id: a number (`14`), a numeral (`II`) or a slug (`the-judges`). */
 const PART_ID = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
 
@@ -292,18 +325,26 @@ function linesOf(
   bad: (why: string) => never,
 ): { lines: TextLine[]; tells: Array<{ trope: string; line: string }> } {
   if (!Array.isArray(raw)) return bad('lines must be a list');
+  if (raw.length > MOST.lines) return bad(`${said(MOST.lines)} lines at most`);
+  let words = 0;
+  const held = (id: string, line: string): TextLine => {
+    if (line.length > MOST.line) bad(`line ${id} is too long (${said(MOST.line)} characters at most)`);
+    words += line.length;
+    if (words > MOST.words) bad(`${said(MOST.words)} characters at most`);
+    return lineOf(id, line);
+  };
   const tells: Array<{ trope: string; line: string }> = [];
   const lines = raw.map((line, i): TextLine => {
     const id = String(i + 1);
     if (line === null) return { id, text: null };
-    if (typeof line === 'string' && line.trim() !== '') return lineOf(id, line.trim());
+    if (typeof line === 'string' && line.trim() !== '') return held(id, line.trim());
     if (isMap(line) && typeof line.text === 'string' && line.text.trim() !== '') {
       for (const key of Object.keys(line)) if (key !== 'text' && key !== 'tells') bad(`line ${id}: unknown key '${key}' (text, tells)`);
       if (line.tells !== undefined) {
         if (typeof line.tells !== 'string' || line.tells === '') bad(`line ${id}: tells must name one trope`);
         tells.push({ trope: line.tells as string, line: id });
       }
-      return lineOf(id, line.text.trim());
+      return held(id, line.text.trim());
     }
     return bad(`line ${id} must be words, or ~ for one withdrawn`);
   });
@@ -361,6 +402,8 @@ export class Text {
   public readonly root: TextPart;
   private readonly data: Data;
   private readonly byAt = new Map<string, TextPart>();
+  /** What it has claimed so far, of {@link MOST}. */
+  private readonly claimed = { parts: 0, pages: 0, lines: 0, words: 0, tells: 0 };
   /** What a part answers to besides its title, by its place. */
   private readonly partKeywords = new Map<string, readonly string[]>();
 
@@ -375,14 +418,10 @@ export class Text {
     const words = (key: string): string | null => {
       const v = data[key];
       if (v === undefined || v === null) return null;
-      return typeof v === 'string' && v.trim() !== '' ? v.trim() : bad(`${key} must be words`);
+      if (typeof v !== 'string' || v.trim() === '') return bad(`${key} must be words`);
+      return v.length > MOST.name ? bad(`${key} is ${said(MOST.name)} characters at most`) : v.trim();
     };
-    const list = (key: string, from: Data = data): string[] => {
-      const v = from[key];
-      if (v === undefined || v === null) return [];
-      if (!Array.isArray(v) || !v.every((x) => typeof x === 'string' && x.trim() !== '')) return bad(`${key} must be a list of words`);
-      return v.map((x) => (x as string).trim());
-    };
+    const list = (key: string, most: number): string[] => (data[key] === undefined || data[key] === null ? [] : this.readList(key, data[key], most, bad));
     const at = (key: string): string | null => {
       const v = words(key);
       return v === null || v.startsWith('/') ? v : bad(`${key} must be a path`);
@@ -398,20 +437,40 @@ export class Text {
     this.language = at('language');
     if (data.complete !== undefined && typeof data.complete !== 'boolean') bad('complete must be true or false');
     this.complete = data.complete !== false;
-    this.divisions = list('divisions');
+    this.divisions = list('divisions', MOST.depth + 1);
     this.translates = at('translates');
     if (this.translates === path) bad('it cannot translate itself');
-    this.keywords = list('keywords');
-    list('subjects');
+    this.keywords = list('keywords', MOST.listed);
+    list('subjects', MOST.listed);
 
     const homes = ['parts', 'lines', 'presents'].filter((k) => data[k] !== undefined);
     if (homes.length > 1) bad(`its words have one home, not ${homes.join(' and ')}`);
     this.presents = data.presents === undefined ? null : this.readPresents(data.presents, bad);
     const partsData =
       this.presents === null ? data.parts : presented === undefined ? undefined : this.presentedParts(this.presents, presented, bad);
-    const tells = list('tells');
+    const tells = list('tells', MOST.tells);
     this.root = this.readRoot(partsData, data.lines, tells, bad);
     this.checkTells(tells, bad);
+  }
+
+  /** A list of words, each short enough to be one. */
+  private readList(key: string, raw: unknown, most: number, bad: (why: string) => never): string[] {
+    if (!Array.isArray(raw) || !raw.every((x) => typeof x === 'string' && x.trim() !== '')) return bad(`${key} must be a list of words`);
+    if (raw.length > most) return bad(`${key} lists ${said(most)} at most`);
+    if (raw.some((x: string) => x.length > MOST.name)) return bad(`${key}: ${said(MOST.name)} characters at most to each`);
+    return raw.map((x: string) => x.trim());
+  }
+
+  /** Count `more` of something the text claims, or refuse what is past the most it may. */
+  private claim(what: keyof Text['claimed'], more: number, called: string, bad: (why: string) => never): void {
+    this.claimed[what] += more;
+    if (this.claimed[what] > MOST[what]) bad(`${said(MOST[what])} ${called} at most`);
+  }
+
+  /** The lines the head holds itself count together, whichever parts they are in. */
+  private claimLines(lines: readonly TextLine[], bad: (why: string) => never): void {
+    this.claim('lines', lines.length, 'lines', bad);
+    this.claim('words', lines.reduce((n, l) => n + (l.text?.length ?? 0), 0), 'characters', bad);
   }
 
   /** The words every card and contents list needs: the title as it stands mid-sentence (*the Book of Jeruel*). */
@@ -602,6 +661,8 @@ export class Text {
         presented: (Array.isArray(lines) ? lines : []).map((line: unknown): TextLine => {
           if (!isMap(line) || line[map.lineId] === undefined) return bad(`presents: a line of ${map.path} has no '${map.lineId}'`);
           const text = line[map.lineText];
+          if (String(line[map.lineId]).length > MOST.id) return bad(`presents: a line's '${map.lineId}' is ${said(MOST.id)} characters at most`);
+          if (typeof text === 'string' && text.length > MOST.line) return bad(`presents: a line of ${map.path} is too long (${said(MOST.line)} characters at most)`);
           return { id: String(line[map.lineId]), text: typeof text === 'string' && text.trim() !== '' ? text.trim() : null };
         }),
       };
@@ -612,6 +673,7 @@ export class Text {
     const own = linesData === undefined ? null : linesOf(linesData, bad);
     const parts = partsData === undefined ? [] : this.readParts(partsData, '', 1, this.divisions, bad);
     const told = own?.tells ?? [];
+    if (own !== null) this.claimLines(own.lines, bad);
     // A text with no parts tells what its head says it does, by the line that does or as a whole.
     const whole = parts.length > 0 ? [] : tells.filter((w) => !told.some((t) => t.trope === w));
     const root: TextPart = {
@@ -629,6 +691,7 @@ export class Text {
   /** The parts of one list. `names` are the levels from this one down, the lines' last. */
   private readParts(raw: unknown, above: string, depth: number, names: readonly string[], fail: (why: string) => never): TextPart[] {
     if (!Array.isArray(raw) || raw.length === 0) return fail(`${above === '' ? 'parts' : `${above}: parts`} must list at least one part`);
+    if (depth > MOST.depth) return fail(`${above}: ${MOST.depth} divisions deep at most`);
     const seen = new Set<string>();
     let last = 0;
     return raw.map((p: unknown, i): TextPart => {
@@ -636,6 +699,7 @@ export class Text {
       const id = String(p.id ?? '');
       const at = above === '' ? id : `${above}/${id}`;
       const bad = (why: string): never => fail(`part '${at}': ${why}`);
+      if (id.length > MOST.id) fail(`part ${i + 1}: an id is ${said(MOST.id)} characters at most`);
       if (!PART_ID.test(id)) bad(`an id is a number, a numeral or words joined by '-'`);
       if (RESERVED_IDS.has(id)) bad('the name is taken by its printed copies');
       if (seen.has(id.toLowerCase())) bad('two parts have this id');
@@ -645,19 +709,22 @@ export class Text {
       const homes = ['parts', 'lines', 'described', 'missing', 'presented'].filter((k) => p[k] !== undefined);
       if (homes.length > 1) bad(`it is one thing, not ${homes.join(' and ')}`);
       if (p.title !== undefined && (typeof p.title !== 'string' || p.title.trim() === '')) bad('title must be words');
-      const keywords = p.keywords ?? [];
-      if (!Array.isArray(keywords) || !keywords.every((k) => typeof k === 'string')) bad('keywords must be a list of words');
-      this.partKeywords.set(at, keywords as string[]);
+      if (typeof p.title === 'string' && p.title.length > MOST.name) bad(`title is ${said(MOST.name)} characters at most`);
+      this.partKeywords.set(at, this.readList('keywords', p.keywords ?? [], MOST.listed, bad));
 
       const described = p.described === undefined ? null : this.readDescribed(p.described, id, bad);
       const number = /^\d+$/.test(id) ? Number(id) : null;
       if (number !== null) {
+        if (id.length > 6) bad('a number is six figures at most');
         if (number <= last) bad(`it comes after ${last}: numbers run upward`);
         last = described?.through ?? number;
       }
-      const below = p.divisions === undefined ? names.slice(1) : (p.divisions as string[]);
-      if (!Array.isArray(below) || !below.every((n) => typeof n === 'string')) bad('divisions must be a list of words');
+      this.claim('parts', described === null || described.through === null ? 1 : described.through - Number(id) + 1, 'parts', fail);
+      this.claim('pages', described?.pages ?? 0, 'pages', fail);
+      const below = p.divisions === undefined ? names.slice(1) : this.readList('divisions', p.divisions, MOST.depth + 1, bad);
       const own = p.lines === undefined ? null : linesOf(p.lines, bad);
+      const held = (p.presented as TextLine[] | undefined) ?? own?.lines ?? null;
+      if (held !== null) this.claimLines(held, fail);
       const inside = p.parts === undefined ? [] : this.readParts(p.parts, at, depth + 1, below, fail);
       const part: TextPart = {
         id, at, depth,
@@ -666,7 +733,7 @@ export class Text {
         lineNoun: inside.length === 0 ? (below[0] ?? null) : null,
         state: described !== null ? 'described' : p.missing !== undefined ? 'missing' : 'written',
         parts: inside,
-        lines: (p.presented as TextLine[] | undefined) ?? own?.lines ?? null,
+        lines: held,
         described: described === null ? null : { pages: described.pages, text: described.text },
         through: described?.through ?? null,
         note: p.missing === undefined ? null : this.readNote(p.missing, bad),
@@ -685,6 +752,7 @@ export class Text {
       return bad(`described says how many pages it takes (1 to ${DESCRIBED_PAGES_MAX})`);
     }
     if (typeof raw.text !== 'string' || raw.text.trim() === '') return bad('described says what is on those pages');
+    if (raw.text.length > MOST.about) return bad(`described: text is ${said(MOST.about)} characters at most`);
     const through = raw.through ?? null;
     if (through !== null) {
       if (!/^\d+$/.test(id)) return bad('only a numbered part describes a run');
@@ -699,6 +767,7 @@ export class Text {
     if (!isMap(raw) || Object.keys(raw).some((k) => k !== 'note') || typeof raw.note !== 'string' || raw.note.trim() === '') {
       return bad('missing says so in a note');
     }
+    if (raw.note.length > MOST.about) return bad(`missing: a note is ${said(MOST.about)} characters at most`);
     return raw.note.trim();
   }
 
@@ -719,9 +788,12 @@ export class Text {
       if (listed.length > 0) bad('a text that presents another tells nothing of its own');
       return;
     }
-    const told = new Set(this.tellsAt().map((t) => t.trope));
+    const places = this.tellsAt();
+    this.claim('tells', places.length, 'tellings', bad);
+    const told = new Set(places.map((t) => t.trope));
+    const named = new Set(listed);
     for (const word of listed) if (!told.has(word)) bad(`tells '${word}', which no part of it does`);
-    for (const word of told) if (!listed.includes(word)) bad(`a part tells '${word}', which the head's tells: does not list`);
+    for (const word of told) if (!named.has(word)) bad(`a part tells '${word}', which the head's tells: does not list`);
   }
 }
 
@@ -729,12 +801,17 @@ export class Text {
 export class TextLayout {
   /** How many pages it has. */
   public readonly total: number;
+  /** The first turn of each part that holds pages, by its place. */
+  private readonly firsts = new Map<string, number>();
 
   constructor(
     public readonly text: Text,
     public readonly turns: readonly TextTurn[],
   ) {
     this.total = turns.reduce((most, t) => Math.max(most, t.page + t.span - 1), 0);
+    turns.forEach((t, i) => {
+      if (!this.firsts.has(t.at)) this.firsts.set(t.at, i);
+    });
   }
 
   /** The turn showing page `n`, or null when there is no such page. */
@@ -872,20 +949,32 @@ export class TextLayout {
     const typed = words.trim().split(/\s+/).filter((w) => w !== '').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]"));
     if (typed.length === 0) return { count: 0, places: [], more: null };
     const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${typed.join('\\s+')}`, 'iu');
-    const all = this.turns.flatMap((t) =>
-      (t.lines ?? []).flatMap((l): TextFindings['places'] => {
+    const places: TextFindings['places'] = [];
+    let count = 0;
+    for (const t of this.turns) {
+      for (const l of t.lines ?? []) {
         const hit = l.text === null ? null : pattern.exec(l.text);
-        if (hit === null) return [];
+        if (hit === null) continue;
+        count += 1;
+        if (places.length === LISTED_MAX) continue;
         const cite = t.numbered === true ? this.text.citeOf(t.at, l.id) : `page ${t.page.toLocaleString('en-US')}`;
-        return [{ cite, excerpt: this.around(l.text!, hit.index, hit[0].length).replace(/\s+/g, ' ') }];
-      }),
-    );
-    return { count: all.length, places: all.slice(0, LISTED_MAX), more: all.length > LISTED_MAX ? all.length - LISTED_MAX : null };
+        places.push({ cite, excerpt: this.around(l.text!, hit.index, hit[0].length).replace(/\s+/g, ' ') });
+      }
+    }
+    return { count, places, more: count > LISTED_MAX ? count - LISTED_MAX : null };
   }
 
   /** The words around a match: a couple before it, and on to the end of its sentence or a dozen more. */
   private around(text: string, at: number, length: number): string {
-    const before = /(?:\S+\s+){0,2}\S*$/.exec(text.slice(0, at))![0];
+    // Walked back a character at a time: a pattern with no start to hold it tries every one there is.
+    const space = (i: number): boolean => /\s/.test(text[i - 1]!);
+    let from = at;
+    while (from > 0 && !space(from)) from--;
+    for (let words = 0; words < 2 && from > 0; words++) {
+      while (from > 0 && space(from)) from--;
+      while (from > 0 && !space(from)) from--;
+    }
+    const before = text.slice(from, at);
     const rest = text.slice(at + length);
     const sentence = /^.*?[.!?]["'”’]?(?=\s|$)/s.exec(rest)?.[0] ?? rest;
     const after = /^\S*(?:\s+\S+){0,12}/.exec(sentence)![0];
@@ -925,7 +1014,7 @@ export class TextLayout {
   public placeNamed(words: string): TextPlace | TextPlaceRefusal {
     const typed = words.trim().replace(/^(["'])(.*)\1$/, '$2').trim();
     const none: TextPlaceRefusal = { ok: false, reason: 'not-in-text', facts: { typed, title: this.text.named() } };
-    if (typed === '') return none;
+    if (typed === '' || typed.length > PLACE_MAX) return none;
     const page = /^page\s+(-?\d+)$/i.exec(typed);
     if (page !== null) {
       const turn = this.turnAtPage(Number(page[1]));
@@ -958,7 +1047,7 @@ export class TextLayout {
   private firstTurnOf(part: TextPart): number {
     let leaf = part;
     while (leaf.parts.length > 0) leaf = leaf.parts[0]!;
-    return this.turns.findIndex((t) => t.at === leaf.at);
+    return this.firsts.get(leaf.at) ?? -1;
   }
 
   /** The part holding pages at `at`: itself, or the described run its number is in. */
@@ -972,7 +1061,7 @@ export class TextLayout {
 
   /** The part below `parent` with this id, or whose run covers it. */
   private childNumbered(parent: TextPart, id: string): TextPart | null {
-    const own = this.exactly(id, parent.parts.map((p) => ({ value: p, keywords: [p.id.toLowerCase()], title: p.id })));
+    const own = parent.parts.find((p) => p.id.toLowerCase() === id.toLowerCase()) ?? null;
     if (own !== null || !/^\d+$/.test(id)) return own;
     const n = Number(id);
     return parent.parts.find((p) => p.through !== null && n >= Number(p.id) && n <= p.through) ?? null;
@@ -989,9 +1078,14 @@ export class TextLayout {
       // Nothing is below it, so a word left over is a line of it.
       return tokens.length === 1 && line === null ? this.lineIn(parent, tokens[0]!) : null;
     }
-    for (let width = tokens.length; width > 0; width--) {
+    // ⭐ Which of them the words could be, asked once: naming each of thousands of entries at every width is a stall.
+    const might = parent.parts
+      .filter((p) => p.title !== null || !NUMERAL.test(p.id))
+      .map((part) => ({ part, width: this.mightAnswer(part, tokens) }));
+    for (let width = Math.max(1, ...might.map((m) => m.width)); width > 0; width--) {
       const words = tokens.slice(0, width);
-      const child = (width === 1 ? this.childNumbered(parent, words[0]!) : null) ?? this.childTitled(parent, words.join(' '));
+      const child = (width === 1 ? this.childNumbered(parent, words[0]!) : null)
+        ?? this.childTitled(might.filter((m) => m.width >= width).map((m) => m.part), words.join(' '));
       if (child !== null) return this.descend(child, tokens.slice(width), line);
     }
     const noun = parent.parts[0]!.noun;
@@ -1004,12 +1098,31 @@ export class TextLayout {
     return null;
   }
 
-  /** The part below `parent` a title's words name — the first of those they name equally. */
-  private childTitled(parent: TextPart, words: string): TextPart | null {
+  /**
+   * The most of `tokens`, from the first, that `part` could be called by: each
+   * begins a word it answers to, give or take a plural. No name is made of more, so
+   * the naming rule is asked about fewer, and never about one this leaves out.
+   */
+  private mightAnswer(part: TextPart, tokens: readonly string[]): number {
+    const stems = this.text.keywordsOf(part).flatMap((k) => k.split(/\s+/)).map((w) => w.slice(0, Math.max(1, w.length - 2)));
+    const begins = (typed: string): boolean => stems.some((w) => w.startsWith(typed) || typed.startsWith(w));
+    const run = (from: number, most = tokens.length): number => {
+      let width = from;
+      while (width < Math.min(most, tokens.length) && begins(tokens[width]!)) width++;
+      return width === from ? 0 : width;
+    };
+    // An article, or which of several (`the second law`), may stand before the name.
+    const name = tokens.length > 1 && GrammarApi.withoutArticle(`${tokens[0]} x`) === 'x' ? 1 : 0;
+    const nth = name < tokens.length && !begins(tokens[name]!) ? run(name + 1, name + 4) : 0;
+    return Math.max(run(0), name === 0 ? 0 : run(name), nth);
+  }
+
+  /** The one of `parts` a title's words name — the first of those they name equally. */
+  private childTitled(parts: readonly TextPart[], words: string): TextPart | null {
+    if (parts.length === 0) return null;
     const answer = GrammarApi.nameAmong(
       words,
-      parent.parts
-        .filter((p) => p.title !== null || !NUMERAL.test(p.id))
+      parts
         .map((p) => ({ value: p, keywords: this.text.keywordsOf(p), title: p.title ?? p.id })),
     );
     return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
@@ -1025,7 +1138,7 @@ export class TextLayout {
     const here = this.turns[first];
     if (here === undefined) return null;
     if (line === null || here.state !== 'written') return { ok: true, turn: first, at: here.at, line: null };
-    const lines: Array<{ value: TextPlace; keywords: string[]; title: string }> = [];
+    const lines: Array<{ value: TextPlace; keywords: string[] }> = [];
     for (let i = first; this.turns[i]?.at === here.at; i++) {
       for (const l of this.turns[i]!.lines ?? []) {
         const id = l.id.toLowerCase();
@@ -1033,7 +1146,6 @@ export class TextLayout {
           value: { ok: true, turn: i, at: here.at, line: l.id },
           // `II:4` is the line `II.4` of article II.
           keywords: [id, id.slice(id.lastIndexOf('.') + 1)],
-          title: l.id,
         });
       }
     }
@@ -1051,14 +1163,14 @@ export class TextLayout {
     return this.exactly(
       typed,
       this.turns.flatMap((t, turn) =>
-        (t.lines ?? []).map((l) => ({ value: { ok: true as const, turn, at: t.at, line: l.id }, keywords: [l.id.toLowerCase()], title: l.id })),
+        (t.lines ?? []).filter((l) => !/^\d+$/.test(l.id)).map((l) => ({ value: { ok: true as const, turn, at: t.at, line: l.id }, keywords: [l.id.toLowerCase()] })),
       ),
     );
   }
 
   /** The entry an id names whole — never by the start of it — or null. */
-  private exactly<T>(id: string, entries: ReadonlyArray<{ value: T; keywords: readonly string[]; title: string }>): T | null {
-    const answer = GrammarApi.nameAmong(`"${id}"`, entries);
+  private exactly<T>(id: string, entries: ReadonlyArray<{ value: T; keywords: readonly string[] }>): T | null {
+    const answer = GrammarApi.nameAmong(`"${id}"`, entries.map((e) => ({ ...e, title: '' })));
     return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
   }
 

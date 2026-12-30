@@ -65,6 +65,18 @@ the plain words, which a search, an excerpt, a sheet and an edition's plain page
 in runs, there only when some of them lean. `\*` is an asterisk. A line break in a line is the author's, and every page keeps
 it: that is how verse is set.
 
+### What one may claim
+
+Whoever may write a text decides everything about it, and the game reads it for everybody who looks, so a head that claims too
+much is refused at the save, by name (`MOST` in `Text.ts`; `lint:texts` reads through the same parse): 5,000 parts, each number of a
+described run counted · 50,000 pages described · 50,000 lines and 8,000,000 characters to a document · 20,000 characters to a
+line · 200 to a title or a keyword · 50 keywords · 8 divisions deep · 1,000 tellings · numbers of six figures. A Bible whole in one document
+is well inside it. ⚠ No pattern with an unanchored start may run over an author's line, and what is typed for a place is 300
+characters at most.
+
+A `language:` must be a language, and what a head `presents:` must be there and read through its mapping, or the save and the
+install refuse it (`checkPointers`).
+
 ### `presents:` — a book of somebody else's words
 
 A head may carry, in place of parts, `presents: { path, parts, id, title, lines, lineId, lineText }`: where another document's
@@ -93,9 +105,9 @@ at boot.
 |---|---|
 | `open(path)` · `layoutOf(path)` | the text, or its pages, for whoever is acting; refuses `document-read-denied` |
 | `publishedText(path)` · `publishedLayout(path)` | the same while ANYBODY may find it, else null |
-| `named(words)` | the published text some words name, one · tie · none |
+| `named(words)` · `among(words, texts)` | the published text some words name, one · tie · none |
 | `search(words)` | what `books find` lists |
-| `telling(trope)` | the published texts that tell a trope, by its word, each place cited, with the line that opens it |
+| `telling(trope)` | where the published texts tell a trope, by its word: the first twenty places, each cited, with the line that opens it, and how many more |
 | `cited(text, at, line, closed)` | how a place is cited and typed; by its page where the language is closed |
 | `inLanguage(path, language)` · `translationsOf(path)` | the same text in another language |
 
@@ -103,6 +115,12 @@ at boot.
   [document-store.md](./document-store.md)). What it remembers is remembered for the game and answered per reader: `open` and
   `layoutOf` ask the path's readers on every call, before the memory answers, and the memory the family shares
   (`peek`, `resident`) holds no text at all. A chapter with readers of its own is a blank page to whoever may not read it.
+- ⭐⭐ **One text that cannot be read breaks nothing for the rest.** Its language may go, or what it presents be closed, after it
+  was saved. Every read of more than one passes it over as it does one nobody published (`sound`), and its keeper is told once,
+  in `errors`; asked for by name, it *isn't published any more*.
+- ⭐⭐ **A text in a home or a studio takes no name from one that is not.** Anybody may publish a *Book of Jeruel*. Where words name
+  several equally, those outside homes and studios are meant (`among`); two of the same standing tie. The same order holds for
+  the places a trope is told in, and for translations. One that nothing typed would open is not listed.
 - **Published** means the land is published AND the readers are everyone. A writer finds their own draft by its path.
 - **Cost:** a head is one read; its pages are one read to each part document, once, then nothing until somebody writes one. A
   text that presents another is re-read at every open, because nothing tells this catalogue that a law was written.
@@ -111,7 +129,9 @@ at boot.
 ## Paper
 
 A row names its text: `text: /religion/jeruelism/texts/jeruel` on a `Book` is a copy of it **as it stands when the book is
-made** (`seedText` freezes an edition); `edition:` names one already frozen, for a thing with no text behind it (a forme's
+made** (`seedText`, `DocumentApi.printText`). ⛔ What is printed is what everybody who may read the text may read, whoever's coming
+in made the copy: a chapter kept back is a blank page, and a private text is printed only for a row its own holder keeps, since
+whoever holds a book reads it. `edition:` names one already frozen, for a thing with no text behind it (a forme's
 sheet). An edition of a text keeps the plain page to each turn, the turns, the head's map and the language, so a paper copy
 answers every place as the text did that day. [paper.md](./paper.md) has the edition's rules.
 
@@ -139,7 +159,9 @@ path, what it was called, the place in it and whether it is quiet: never a word 
 changes it, and a text taken back is a name and nothing more.
 
 - ⛔⛔ **Nobody can learn what a person keeps.** Every door answers the person whose line it is on while they are the one
-  acting, and nobody else, `eval` included. The list is in a hard-private map behind a gated getter that only the person's
+  acting, through `books`, `read` or `chronicle`, and nobody else: not an `eval`, and not a thing whose code runs while they act. No
+  door can be shadowed or overridden. ⚠ That is against code that plays by the surface; `eval`'s own sandbox is not a wall
+  ([shell-author.md](./shell-author.md)). The list is in a hard-private map behind a gated getter that only the person's
   record passes, because a field of a Stuff is read by whoever holds it. Nothing counts, marks or tells it.
 - **The place** is a bookmark: a part, and how many pages into it. When earlier chapters grow or shrink the page number
   moves and the reader does not; a chapter that shrank clamps.

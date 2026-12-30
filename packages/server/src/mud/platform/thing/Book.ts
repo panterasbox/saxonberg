@@ -54,20 +54,16 @@ import { CombustibleMixin } from '../../lib/fire/Combustible';
 import { TearableMixin, type TearOutcome } from '../../lib/material/Tearable';
 import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import type { MarkupAugmenter } from '../../api/mml';
+import { Mml, type MarkupAugmenter } from '../../api/mml';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 import { DocumentApi } from '../../api/document';
 import { CultureApi } from '../../api/culture';
-import TextCatalogue from '../idea/catalogue/TextCatalogue';
 import Sheet from './Sheet';
 
 /** Where a loose leaf comes from when a page is torn out. */
 const LEAF_TEMPLATE = '/platform/thing/sheet';
-
-/** What serves the texts a book is a copy of. */
-const TEXT_CATALOGUE = '/platform/idea/catalogue/TextCatalogue';
 
 /** What writing in a book did, in words. */
 export type PageOutcome = { ok: true; line: string } | { ok: false; reason: string; line: string };
@@ -99,7 +95,7 @@ const bookAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   if (opts?.filter || !(host instanceof Book)) return text;
   const lines: string[] = [];
   const open = host.getOpenPlace();
-  if (open !== '') lines.push(`It lies open at ${open}.`);
+  if (open !== '') lines.push(`It lies open at ${Mml.escape(open)}.`);
   const gone = host.getMissing();
   if (gone.length > 0) {
     const pages = gone.length === 1 ? `Page ${gone[0]} has` : `Pages ${listOf(gone)} have`;
@@ -203,24 +199,18 @@ export default class Book extends BookBase {
 
   /**
    * ⭐ Seed (mint only): a row that names a text is a copy of it, printed as
-   * the text stands now. A row naming one that is not there is an authoring
-   * error, said loudly.
+   * the text stands now, of what everybody who may read it may read
+   * ({@link DocumentApi.printText}): the copy is the same whoever's coming in made
+   * it. A row naming one that is not there is an authoring error, said loudly.
    */
   public async seedText(value: unknown): Promise<void> {
     if (typeof value !== 'string' || value === '') return;
-    const texts = StuffApi.singletonSync(TEXT_CATALOGUE, () => new TextCatalogue());
-    const layout = await texts.layoutOf(value);
-    if (layout === null) {
+    const edition = await DocumentApi.printText(value, this as unknown as Stuff);
+    if (edition === null) {
       throw new Error(`Book ${(this as unknown as Stuff).getTemplatePath()}: there is no text '${value}' to print`);
     }
     this.text = value;
-    const edition = await DocumentApi.freezeEdition({
-      source: value,
-      title: layout.text.title,
-      ...layout.frozen(),
-      ...(layout.text.language !== null ? { language: layout.text.language } : {}),
-    });
-    this.bindTo(edition, layout.total);
+    this.bindTo(edition, (await this.readEdition(edition)).layout.total);
   }
 
   /** ⭐ Seed (mint only): a row that names an edition is a copy of that. */

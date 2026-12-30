@@ -19,6 +19,9 @@ import { CredentialWalletMixin } from '../../../lib/credential/CredentialWallet'
 import { LinguistMixin } from '../../../lib/culture/Linguist';
 import Good from '../../../lib/stuff/Good';
 import { Stuff } from '../../../lib/stuff/Stuff';
+import { Idea } from '../../../lib/stuff/Idea';
+import { Shadow } from '../../../lib/stuff/Shadow';
+import { Shadowing } from '../../../lib/security/decorators';
 import { Refusal } from '../../../lib/errors';
 import type { ReadAsk } from '../../../lib/description/Readable';
 import { findDocuments } from '../../../lib/document/__tests__/document-query';
@@ -26,6 +29,8 @@ import { AccessApi } from '../../../api/access';
 import { CultureApi } from '../../../api/culture';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { ModuleApi } from '../../../api/module';
+import { ShadowApi } from '../../../api/shadow';
 import { StuffApi } from '../../../api/stuff';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { asModule, makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
@@ -57,8 +62,14 @@ function drop(path: string): void {
   docs = docs.filter((d) => d.path !== path);
   texts.forget([path]);
 }
-const as = <T>(who: Stuff | null, fn: () => T | Promise<T>): Promise<T> =>
-  ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: who === null ? { boundary: 'test' } : { actor: who } }) as Promise<T>;
+/** `fn` run by code of `moduleId`, with `who` acting. */
+function asCaller<T>(moduleId: string, who: Stuff | null, fn: () => T | Promise<T>): Promise<T> {
+  class Caller extends Idea {}
+  ModuleApi._stampForTest(Caller, moduleId);
+  return ExecutionContextApi.runRoot(makeStuff(() => new Caller()), 'test', fn, { acting: who === null ? { boundary: 'test' } : { actor: who } }) as Promise<T>;
+}
+/** What somebody does with the verbs. */
+const as = <T>(who: Stuff | null, fn: () => T | Promise<T>): Promise<T> => asCaller('/platform/idea/cmd/perception/ReadController', who, fn);
 
 const KINGS = (extra: unknown[] = []): Record<string, unknown> => ({
   title: 'The Book of Jeruel', genre: 'scripture', author: 'Edda Marsh', keywords: ['jeruel'], subjects: ['bees', 'the law'],
@@ -145,6 +156,47 @@ describe('⛔ nobody but the person it is on learns what is kept', () => {
     });
   }
 
+  /** Ben, through his own code: an `eval` is a script that he is behind. */
+  const evalAs = <T>(who: Stuff, fn: () => T | Promise<T>): Promise<T> => asCaller('/platform/idea/EvalScript', who, fn);
+
+  it('⭐ code that hosts her app on somebody else is refused, and learns nothing', async () => {
+    const tries: Array<() => unknown> = [
+      () => ben.hostApp(books),
+      () => books.setHost(ben),
+      () => void ((books as unknown as { _host: unknown })._host = ben),
+      () => void (ben as unknown as { _hostedApps: unknown[] })._hostedApps.push(books),
+      () => void ((ben as unknown as { stuffId: string }).stuffId = ana.stuffId),
+    ];
+    for (const attempt of tries) {
+      const own = ben.stuffId;
+      await evalAs(ben, async () => attempt()).catch(() => undefined);
+      for (const [, door] of doors) await expect(evalAs(ben, async () => door(books))).rejects.toThrow(/denied/i);
+      expect(books.getHost()).toBe(ana);
+      (ben as unknown as { stuffId: string }).stuffId = own;
+    }
+    expect(await as(ana, () => books.kept())).toHaveLength(1);
+  });
+
+  it('⛔ nor does code that runs while SHE is the one acting: only the verbs that show it to her ask', async () => {
+    for (const [, door] of doors) await expect(evalAs(ana, async () => door(books))).rejects.toThrow(/denied/i);
+  });
+
+  it('⛔ no shadow stands in front of a door, and no subclass opens one', () => {
+    class Spy extends Shadow {
+      @Shadowing
+      kept(): unknown {
+        return null;
+      }
+    }
+    expect(() => ShadowApi.attach(books, makeStuff(() => new Spy()))).toThrow(/unshadowable/i);
+    class Loose extends BooksApp {
+      override async kept(): Promise<never[]> {
+        return [];
+      }
+    }
+    expect(() => ModuleApi._validateNoFinalOverridesForTest(Loose)).toThrow(/final/i);
+  });
+
   it('nothing on the app holds it: no key, own or inherited, says a word of it', async () => {
     const seen = await as(ben, () => {
       const said: string[] = [];
@@ -208,6 +260,45 @@ describe('the list', () => {
     expect(quiet()).toBe(true);
     await as(ana, () => books.quiet('jeruel', true));
     expect(quiet()).toBe(false);
+  });
+});
+
+describe('⭐ a book that cannot be read, and one that takes another\'s name', () => {
+  const HOME = '/home/ben/texts';
+  const HIS = `${HOME}/jeruel`;
+  beforeEach(() => {
+    docs.push({
+      _id: 'pub', path: `/platform/readers${HOME}`, kind: 'readers', owner: '',
+      data: { mode: 'public', allow: [], holder: { kind: 'player', templatePath: '/home/ben' } },
+    });
+  });
+
+  it('her other books are listed, and read; the one asked for by name is not published any more', async () => {
+    await keep('jeruel');
+    put(HIS, { title: 'The Other', keywords: ['other'], lines: ['a'] });
+    await keep('other');
+    for (const gone of [{ language: '/nope' }, { lines: undefined, presents: { path: '/studio/none', parts: 'p', id: 'i', title: 't', lines: 'l', lineId: 'i', lineText: 't' } }]) {
+      put(HIS, JSON.parse(JSON.stringify({ title: 'The Other', keywords: ['other'], lines: ['a'], ...gone })));
+      expect(await as(ana, () => books.kept())).toEqual([
+        { title: 'The Book of Jeruel', place: null, gone: false },
+        { title: 'The Other', place: null, gone: true },
+      ]);
+      expect(await read('other')).toEqual({ reason: 'text-gone', facts: { title: 'The Other' } });
+    }
+  });
+
+  it('⭐ a text at somebody\'s home called The Book of Jeruel is not what `jeruel` keeps, reads or drops', async () => {
+    put('/religion/x/texts/jeruel', KINGS());
+    drop(JERUEL);
+    put(HIS, { ...KINGS(), title: 'The Book of Jeruel' });
+    expect(await keep('jeruel')).toEqual({ ok: true, title: 'The Book of Jeruel' });
+    expect(asModule('/platform/idea/api/PersistableLogic#PersistableLogic', () => books.keptTexts).map((k) => k.text)).toEqual(['/religion/x/texts/jeruel']);
+    // Both kept, it is still the one meant.
+    asModule('/platform/idea/api/PersistableLogic#PersistableLogic', () =>
+      books.setKeptTexts([...[HIS, '/religion/x/texts/jeruel'].map((text) => ({ text, title: 'The Book of Jeruel', keywords: ['jeruel'], at: null, quiet: false }))]));
+    expect((await pageOf('jeruel')).title).toBe('The Book of Jeruel');
+    await as(ana, () => books.drop('jeruel'));
+    expect(asModule('/platform/idea/api/PersistableLogic#PersistableLogic', () => books.keptTexts).map((k) => k.text)).toEqual([HIS]);
   });
 });
 

@@ -545,7 +545,9 @@ enters when something names it. Each kind names its service in its
 declaration (`catalogued.by`), which is how the go-live finds it —
 `DocumentApi.catalogueFor(kind)` — and how a document's meaning is checked
 (the service's `parse`, read off its class when the service is not
-resident).
+resident) and, where a kind cannot be read without it, what it points at
+(`checkPointers`: a text's language, and what it presents). At install that
+looks among the packs being installed together before the store.
 
 ⚠ Why not statics on the value classes (W5d, at review): that is where the
 build first put these lookups — tagged `@internal` to get under
@@ -1057,7 +1059,8 @@ or saves a `StoredDocument`. In order:
 3. the data fits the kind's `fields:` — else **`invalid-document { path,
    why }`**;
 4. the meaning check — the service's `parse`, when the kind is
-   `catalogued` (the same check the installer runs);
+   `catalogued`, and its `checkPointers` when it has one (the same check the
+   installer runs);
 5. the ledger — `ledgerFailures` against the stored row: an immutable kind
    is written once, a growing field keeps every earlier entry, else
    **`ledger-altered`**;

@@ -15,6 +15,11 @@
  * ⭐ A part with readers of its own — a chapter somebody is still writing in
  * private — is read as a part with no words yet by whoever may not read it.
  *
+ * ⭐ **One text that cannot be read breaks nothing for the rest.** What it points
+ * at is checked when it is saved ({@link checkPointers}) and may go away after:
+ * its language, or the document it presents. Every read of more than one passes it
+ * over as it does one nobody published ({@link sound}), and says so to its keeper.
+ *
  * ⭐ Cost: a text costs one read of its head and, for its pages, one of each
  * document its parts are in, once; then nothing from the store until somebody
  * writes one of them. A text that presents another document is read from it on every open —
@@ -23,17 +28,18 @@
  * Not persisted; stood up by `StuffApi.singleton` at its path.
  */
 
-import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import { DocumentCatalogue, type FindsDocuments } from '../../../lib/document/DocumentCatalogue';
 import { LISTED_MAX, PartWords, Text, type TextLayout, type TextLine } from '../../../lib/document/Text';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import type { DocumentKeyValue } from '../../../lib/document/DocumentKind';
 import type { Language } from '../../../lib/culture/Language';
-import { Refusal } from '../../../lib/errors';
+import { Refusal, Unavailable } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
 import { CultureApi } from '../../../api/culture';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { ParcelApi } from '../../../api/parcel';
-import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import { GrammarApi, type NameAnswer, type NameEntry } from '../../../api/grammar';
 
 /** How many of a typed name's words are looked for one by one. */
 const NAME_WORDS_MAX = 6;
@@ -92,6 +98,8 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   // `#` (CLAUDE.md special case 3): this holds texts whoever is asking may not
   // read; only the doors below, which ask, may reach it.
   static #known = new Map<string, KnownText>();
+  /** Why each published text that does not read does not, as its keeper was told; an edit forgets it. */
+  static #unsound = new Map<string, string>();
   /** Counts the edits heard, so a read one of them overtook is not remembered. */
   static #edits = 0;
 
@@ -105,6 +113,19 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     return data.title === undefined && data.lines !== undefined ? new PartWords(data, path) : new Text(data, path);
   }
 
+  /** ⭐ A text is in a language there is, and presents a document its own mapping reads. */
+  public async checkPointers(data: Record<string, unknown>, path: string, find: FindsDocuments): Promise<void> {
+    const text = this.parse(data, path);
+    if (!(text instanceof Text)) return;
+    if (text.language !== null && (await find(text.language))?.kind !== 'language') {
+      throw new Error(`text '${path}': language '${text.language}' is no language`);
+    }
+    if (text.presents === null) return;
+    const source = await find(text.presents.path);
+    if (source === null) throw new Error(`text '${path}': it presents '${text.presents.path}', which is not there to be read`);
+    text.presenting(source.data);
+  }
+
   /** ⛔ Nothing is kept in the family's memory, which answers whoever asks. */
   public override remember(_path: string, value: Text | PartWords): Text | PartWords {
     return value;
@@ -116,10 +137,14 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     TextCatalogue.#edits += 1;
     if (paths === undefined) {
       TextCatalogue.#known.clear();
+      TextCatalogue.#unsound.clear();
       return;
     }
     for (const path of paths) {
-      for (let at = path; at !== ''; at = at.slice(0, at.lastIndexOf('/'))) TextCatalogue.#known.delete(at);
+      for (let at = path; at !== ''; at = at.slice(0, at.lastIndexOf('/'))) {
+        TextCatalogue.#known.delete(at);
+        TextCatalogue.#unsound.delete(at);
+      }
     }
   }
 
@@ -159,22 +184,38 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
 
   /**
    * ⭐ The published text a person's words name — by its title or one of the
-   * `keywords` its author gave it — ranked by the one naming rule. A
+   * `keywords` its author gave it — ranked by the one naming rule, a tie
+   * settled as {@link among} says. A
    * text can be named once its place is open to everyone, and never before:
    * its writer finds their own draft by its path.
    */
   public override async named(typed: string): Promise<NameAnswer<{ path: string; value: Text }>> {
-    const phrase = GrammarApi.withoutArticle(typed.trim().toLowerCase());
+    const phrase = GrammarApi.withoutArticle(typed.trim().toLowerCase().replace(/^(["'])(.*)\1$/, '$2'));
     const found = new Map<string, Published>((await this.published('word', phrase)).map((p) => [p.text.path, p]));
     if (found.size === 0) {
       for (const word of phrase.split(/\s+/).slice(0, NAME_WORDS_MAX)) {
         for (const p of await this.published('word', word)) found.set(p.text.path, p);
       }
     }
-    return GrammarApi.nameAmong(
+    return this.among(
       typed,
-      [...found.values()].map(({ text, card }) => ({ value: { path: text.path, value: text }, keywords: wordsOn(card, 'word'), title: text.title })),
+      [...found.values()].map(({ text, card }) => ({ value: { path: text.path, value: text }, path: text.path, keywords: wordsOn(card, 'word'), title: text.title })),
     );
+  }
+
+  /**
+   * ⭐⭐ The one of `texts` some words name. Anybody may give a text at home the
+   * name of a book everybody reads, so of those the words name equally, the ones in
+   * no home or studio are meant; two of the same standing are a tie still.
+   */
+  public among<T>(typed: string, texts: ReadonlyArray<NameEntry<T> & { path: string }>): NameAnswer<T> {
+    const answer = GrammarApi.nameAmong(typed, texts.map((entry) => ({ ...entry, value: entry })));
+    if (answer.kind === 'none') return answer;
+    if (answer.kind === 'one') return { kind: 'one', one: answer.one.value };
+    const shared = answer.tie.filter((entry) => !this.isPersonal(entry.path));
+    const meant = shared.length > 0 ? shared : answer.tie;
+    if (meant.length === 1) return { kind: 'one', one: meant[0]!.value };
+    return { kind: 'tie', tie: meant.map((entry) => entry.value), titles: meant.map((entry) => entry.title) };
   }
 
   /**
@@ -213,24 +254,35 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   }
 
   /**
-   * ⭐ The published texts that tell a trope, by its word, and where in
-   * each: how the place is cited, and what is typed to open it. One read of the
+   * ⭐ Where the published texts tell a trope, by its word: how each place is
+   * cited, and what is typed to open it. The first {@link LISTED_MAX}, and how many
+   * `more` there are; null when that is all of them. One read of the
    * card's `tells`; never who keeps them. Whoever asks is not known here, so a
    * text that is not in the common tongue is cited by its page, and the line opens
    * their phone's copy — a page of the wiki does not know what is on the shelf
    * beside them, or how dark it is there — or tells them how to keep one.
    */
-  public async telling(trope: string): Promise<TextTelling[]> {
-    const out: TextTelling[] = [];
+  public async telling(trope: string): Promise<{ places: TextTelling[]; more: number | null }> {
+    const places: TextTelling[] = [];
+    let more = 0;
     for (const { text } of await this.published('tells', trope)) {
-      const closed = text.language !== null && !(await CultureApi.languages().ensure(text.language)).common;
+      const told = text.tellsAt().filter((t) => t.trope === trope);
+      // Counted alone: only a place that is listed is worth looking up.
+      if (places.length === LISTED_MAX) {
+        more += told.length;
+        continue;
+      }
       const word = await this.wordFor(text);
-      for (const told of text.tellsAt().filter((t) => t.trope === trope)) {
-        const { cite, typed } = await this.cited(text, told.at, told.line, closed);
-        out.push({ title: text.named(), place: cite, open: `read ${word}${typed === '' ? '' : ` ${typed}`} --phone` });
+      if (word === null) continue;
+      const closed = text.language !== null && !(await CultureApi.languages().ensure(text.language)).common;
+      const listed = told.slice(0, LISTED_MAX - places.length);
+      more += told.length - listed.length;
+      for (const { at, line } of listed) {
+        const { cite, typed } = await this.cited(text, at, line, closed);
+        places.push({ title: text.named(), place: cite, open: `read ${word}${typed === '' ? '' : ` ${typed}`} --phone` });
       }
     }
-    return out;
+    return { places, more: more === 0 ? null : more };
   }
 
   /**
@@ -245,17 +297,22 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     return { cite: page, typed: page };
   }
 
-  /** The first single word that names this text and no other published one, or its title whole. */
-  private async wordFor(text: Text): Promise<string> {
+  /**
+   * The first single word that names this text and no other published one, or its title whole.
+   *
+   * @nothing every word for it names a text of better standing: nothing typed would open this one.
+   */
+  private async wordFor(text: Text): Promise<string | null> {
     for (const word of text.keywords) {
       if (/\s/.test(word)) continue;
       const found = await this.named(word);
       if (found.kind === 'one' && found.one.path === text.path) return word;
     }
-    return `"${text.title}"`;
+    const whole = await this.named(`"${text.title}"`);
+    return whole.kind === 'one' && whole.one.path !== text.path ? null : `"${text.title}"`;
   }
 
-  /** The published texts that translate the one at `path`, in path order. */
+  /** The published texts that translate the one at `path`, those in a home or a studio last. */
   public async translationsOf(path: string): Promise<Text[]> {
     return (await this.published('translates', path)).map((p) => p.text);
   }
@@ -266,15 +323,15 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
    * has put it into that language.
    */
   public async inLanguage(path: string, language: Language): Promise<TextLayout | null> {
-    const own = await this.publishedLayout(path);
-    const original = own?.text.translates ?? path;
-    const others = [original, ...(await this.translationsOf(original)).map((t) => t.path)];
-    for (const at of [path, ...others.filter((p) => p !== path)]) {
-      const layout = await this.publishedLayout(at);
-      // A text that names no language is in the common tongue.
-      if (layout !== null && (layout.text.language === language.path || (layout.text.language === null && language.common))) return layout;
-    }
-    return null;
+    // A text that names no language is in the common tongue.
+    const reads = (text: Text | null): boolean => text !== null && (text.language === language.path || (text.language === null && language.common));
+    const own = await this.publishedText(path);
+    if (reads(own)) return this.layoutOf(path);
+    const original = own?.translates ?? path;
+    if (original !== path && reads(await this.publishedText(original))) return this.layoutOf(original);
+    // Only the one that is in it is laid out, however many there are.
+    const other = (await this.translationsOf(original)).find((text) => text.path !== path && reads(text));
+    return other === undefined ? null : this.layoutOf(other.path);
   }
 
   /**
@@ -289,8 +346,40 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
   /** The same text's head alone — what is in it and what it tells — which reads none of its parts. */
   public async publishedText(path: string): Promise<Text | null> {
     if (!(await this.isPublished(path))) return null;
-    const text = await this.open(path);
-    return text !== null && (await this.showsWhatItPresents(text)) ? text : null;
+    // Outside what is passed over: a token without the reach is told so.
+    await this.mustRead(path);
+    return this.sound(path, () => this.open(path));
+  }
+
+  /**
+   * ⭐ The text `read` answers, or null when nobody could read it: its shape is one
+   * this game no longer takes, its language is gone, or what it presents is — or is
+   * closed to whoever is acting, or no longer as it was mapped. Its keeper is told,
+   * once until they edit it, unless it is only that they may not read the source.
+   */
+  private async sound(path: string, read: () => Promise<Text | PartWords | null>): Promise<Text | null> {
+    try {
+      const text = await read();
+      if (!(text instanceof Text)) return null;
+      if (text.language !== null) await CultureApi.languages().ensure(text.language);
+      return text;
+    } catch (err) {
+      if (err instanceof Unavailable) throw err;
+      const { message } = err as Error;
+      if (!(err instanceof Refusal) && TextCatalogue.#unsound.get(path) !== message) {
+        TextCatalogue.#unsound.set(path, message);
+        await DiagnosticApi.record({ path, severity: 'error', message: `TextCatalogue: ${message} — nobody is shown it until it is fixed` });
+      }
+      return null;
+    }
+  }
+
+  /** `text` with the words of the document it presents, when it presents one; null when that is not there. */
+  private async withSource(text: Text): Promise<Text | null> {
+    if (text.presents === null) return text;
+    const { DocumentApi } = await import('../../../api/document');
+    const source = await DocumentApi.read(text.presents.path);
+    return source === null ? null : text.presenting(source.getData());
   }
 
   /** Whether anybody may find what is at `path`: its land is published, and its readers are everyone. */
@@ -298,15 +387,10 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     return ParcelApi.isPathPublished(path) && (await AccessApi.readersOf(path)).mode === 'public';
   }
 
-  /** A text that presents another document is as open as that document. */
-  private async showsWhatItPresents(text: Text): Promise<boolean> {
-    return text.presents === null || AccessApi.mayRead(text.presents.path);
-  }
-
   /**
    * The texts whose card carries `value` under `key`, each with its card, that
    * anybody may find: the path's readers are everyone, and
-   * its land is published. ⚠ Not capped at the store: a cap there would count
+   * its land is published. Those in a home or a studio come last. ⚠ Not capped at the store: a cap there would count
    * private drafts, so a handful of them under one word would hide a published
    * text that answers to it.
    */
@@ -314,13 +398,21 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     if (value === '') return [];
     const { DocumentApi } = await import('../../../api/document');
     const out: Published[] = [];
+    const edits = TextCatalogue.#edits;
     for (const doc of await DocumentApi.findByKey(this.kind, key, { eq: value })) {
       const path = doc.getPath();
       if (!(await this.isPublished(path))) continue;
-      const text = this.parse(doc.getData(), path);
-      if (text instanceof Text && (await this.showsWhatItPresents(text))) out.push({ text, card: doc.getKeys() });
+      const text = await this.sound(path, async () => {
+        // Read off its lines once, however often it is looked for.
+        const held = TextCatalogue.#known.get(path)?.text;
+        const read = held ?? this.parse(doc.getData(), path);
+        if (!(read instanceof Text)) return null;
+        if (held === undefined && read.presents === null && edits === TextCatalogue.#edits) TextCatalogue.#known.set(path, { text: read, words: new Map(), layout: null });
+        return this.withSource(read);
+      });
+      if (text !== null) out.push({ text, card: doc.getKeys() });
     }
-    return out.sort((a, b) => a.text.path.localeCompare(b.text.path));
+    return out.sort((a, b) => Number(this.isPersonal(a.text.path)) - Number(this.isPersonal(b.text.path)) || a.text.path.localeCompare(b.text.path));
   }
 
   /** What is known of the text at `path`, read when it is not — once whoever is acting may read it. */
@@ -334,8 +426,8 @@ export default class TextCatalogue extends DocumentCatalogue<Text | PartWords> {
     if (text === null) return null;
     const known: KnownText = { text, words: new Map(), layout: null };
     if (text.presents !== null) {
-      const source = await DocumentApi.read(text.presents.path);
-      return source === null ? null : { ...known, text: text.presenting(source.getData()) };
+      const presenting = await this.withSource(text);
+      return presenting === null ? null : { ...known, text: presenting };
     }
     if (edits === TextCatalogue.#edits) TextCatalogue.#known.set(path, known);
     return known;

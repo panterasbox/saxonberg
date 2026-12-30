@@ -19,6 +19,7 @@ import { Stuff } from '../../stuff/Stuff';
 import { Mml } from '../../../api/mml';
 import { AccessApi } from '../../../api/access';
 import { AppApi } from '../../../api/app';
+import { CommandApi } from '../../../api/command';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
@@ -132,11 +133,28 @@ describe('⭐ The Promise, as a player reads it', () => {
       'Two people and something to promise.',
       'Its file is /morality/keep-or-break/tropes/the-promise.',
     ]) expect(said).toContain(words);
-    expect(sent).toContain('<link href="mudcmd:read jeruel the judges 7 --phone">Judges 7</link>');
+    expect(sent).toContain('<link href="mudcmd:read%20jeruel%20the%20judges%207%20--phone">Judges 7</link>');
     // Read as they stand: an edit nobody carried to the page is on it.
     docs = docs.map((d) => (d.path === '/morality/keep-or-break/tropes/the-promise' ? { ...d, data: { ...d.data, choice: 'Think it over.' } } : d));
     StuffApi.findByTemplatePath<Stuff & { forget(p: string[]): void }>('/platform/idea/catalogue/TropeCatalogue')!.forget(['/morality/keep-or-break/tropes/the-promise']);
     expect(flat(await page(ana, source(PAGES, 'the-promise')))).toContain('Think it over.');
+  });
+
+  it('⭐ where it is told: a title with anything in it opens, and the list stops at twenty', async () => {
+    appetite = 1;
+    const tale = (i: number, title: string): Doc => doc({ path: `/studio/texts/t${i}`, kind: 'text', data: { title, tells: ['the-promise'], lines: [{ text: 'a', tells: 'the-promise' }] } });
+    docs.push(tale(0, '100% <strong>Wool</strong>'));
+    const sent = await page(ana, source(PAGES, 'the-promise'));
+    const href = /href="mudcmd:([^"]*Wool[^"]*)"/.exec(sent)![1]!;
+    expect(decodeURIComponent(href)).toBe('read "100% <strong>Wool</strong>" 1 --phone');
+    expect(sent).toContain(', in 100% &lt;strong&gt;Wool&lt;/strong&gt;');
+
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => ({ line: Mml.text(`<${code}> ${String(facts.count)}`), topic: 't' }));
+    for (let i = 1; i <= 25; i++) docs.push(tale(i, `Tale ${i}`));
+    const many = await page(ana, source(PAGES, 'the-promise'));
+    expect([...many.matchAll(/--phone"/g)]).toHaveLength(20);
+    // Judges 7, the wool, and twenty-five tales.
+    expect(flat(many)).toContain(`<and-more> 7`);
   });
 
   it('an ending edited since the law adopted it shows no pay', async () => {

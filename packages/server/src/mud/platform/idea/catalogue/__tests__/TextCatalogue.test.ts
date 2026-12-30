@@ -9,6 +9,7 @@ import '../../../../../test-bootstrap';
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccessApi } from '../../../../api/access';
+import { CultureApi } from '../../../../api/culture';
 import { DocumentApi } from '../../../../api/document';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { StuffApi } from '../../../../api/stuff';
@@ -291,5 +292,80 @@ describe('parse — the check at install and at every save', () => {
 
   it('reads only its arguments: the installer calls it off the class, with no catalogue standing', () => {
     expect(TextCatalogue.prototype.parse({ title: 'T' }, NOVEL)).toBeInstanceOf(Text);
+  });
+});
+
+describe('⭐ one text that cannot be read breaks nothing for the rest', () => {
+  const LAW = '/studio/laws/one';
+  const mapping = { parts: 'articles', id: 'id', title: 'title', lines: 'lines', lineId: 'id', lineText: 'text' };
+  const base = { subjects: ['bees'], keywords: ['broken'] };
+  const broken: Array<[string, () => void]> = [
+    ['a language nobody has', () => put('/studio/texts/broken', 'text', { title: 'Broken', ...base, tells: ['t'], lines: [{ text: 'a', tells: 't' }], language: '/nope' })],
+    ['a mapping that reads nothing', () => {
+      put(LAW, 'law', { title: 'One' });
+      put('/studio/texts/broken', 'text', { title: 'Broken', ...base, presents: { path: LAW, ...mapping } });
+    }],
+    ['a source taken away', () => put('/studio/texts/broken', 'text', { title: 'Broken', ...base, presents: { path: '/studio/laws/none', ...mapping } })],
+    ['a shape an older game took', () => put('/studio/texts/broken', 'text', { title: 'Broken', ...base, tells: ['t'], lines: ['x'.repeat(20_001)] })],
+  ];
+  for (const [what, make] of broken) {
+    it(what, async () => {
+      put('/studio/texts/good', 'text', { title: 'Good', subjects: ['bees'], keywords: ['broken'], tells: ['t'], lines: [{ text: 'a', tells: 't' }] });
+      make();
+      expect((await as(ben, () => texts.telling('t'))).places.map((t) => t.title)).toEqual(['Good']);
+      expect((await as(ben, () => texts.search('bees'))).found.map((t) => t.title)).toEqual(['Good']);
+      expect(await as(ben, () => texts.named('broken'))).toMatchObject({ kind: 'one', one: { path: '/studio/texts/good' } });
+      expect(await as(ben, () => texts.publishedText('/studio/texts/broken'))).toBeNull();
+      expect(await as(ben, () => texts.publishedLayout('/studio/texts/broken'))).toBeNull();
+    });
+  }
+});
+
+describe('⭐ a name anybody may take', () => {
+  const PUBLIC = '/home/ben/texts';
+  beforeEach(() => {
+    docs.push({
+      _id: 'pub', path: `/platform/readers${PUBLIC}`, kind: 'readers', owner: '',
+      data: { mode: 'public', allow: [], holder: { kind: 'player', templatePath: '/home/ben' } },
+    });
+    put('/religion/x/texts/jeruel', 'text', { title: 'The Book of Jeruel', keywords: ['jeruel'], tells: ['t'], lines: [{ text: 'a', tells: 't' }] });
+    put(`${PUBLIC}/jeruel`, 'text', { title: 'The Book of Jeruel', keywords: ['jeruel'], tells: ['t'], lines: [{ text: 'b', tells: 't' }] });
+  });
+
+  it('a text in a home does not take a name from one that is not; two of a standing still tie', async () => {
+    for (const typed of ['jeruel', 'the book of jeruel', '"The Book of Jeruel"']) {
+      expect(await as(ana, () => texts.named(typed))).toMatchObject({ kind: 'one', one: { path: '/religion/x/texts/jeruel' } });
+    }
+    put('/religion/y/texts/jeruel', 'text', { title: 'The Other Jeruel', keywords: ['jeruel'], lines: ['c'] });
+    expect((await as(ana, () => texts.named('jeruel'))).kind).toBe('tie');
+  });
+
+  it('…nor is it the first of the places a trope is told in, nor another\'s translation', async () => {
+    const { places } = await as(ana, () => texts.telling('t'));
+    // Nothing typed would open the one at home, so no line pretends to.
+    expect(places.map((p) => p.open)).toEqual(['read jeruel 1 --phone']);
+    put(`${PUBLIC}/own`, 'text', { title: 'My Own', keywords: ['own'], tells: ['t'], lines: [{ text: 'b', tells: 't' }] });
+    expect((await as(ana, () => texts.telling('t'))).places.map((p) => p.open)).toEqual(['read jeruel 1 --phone', 'read own 1 --phone']);
+    const languages = CultureApi.languages();
+    const hold = languages.remember('/culture/_t/languages/hold', languages.parse({ name: 'the hold tongue', handle: 'hold' }, '/culture/_t/languages/hold'));
+    const of = { translates: '/religion/x/texts/jeruel', language: hold.path };
+    put(`${PUBLIC}/a`, 'text', { title: 'Mine', ...of, lines: ['b'] });
+    put('/religion/x/texts/z', 'text', { title: 'Theirs', ...of, lines: ['b'] });
+    expect((await as(ana, () => texts.inLanguage('/religion/x/texts/jeruel', hold)))!.text.title).toBe('Theirs');
+  });
+});
+
+describe('⭐ where a trope is told', () => {
+  it('lists twenty and counts the rest, and reads no more than it lists', async () => {
+    for (let i = 0; i < 30; i++) {
+      put(`/studio/texts/t${String(i).padStart(2, '0')}`, 'text', { title: `Tale ${i}`, keywords: [`tale-${i}`], tells: ['t'], lines: [{ text: 'a', tells: 't' }] });
+    }
+    reads = [];
+    const { places, more } = await as(ana, () => texts.telling('t'));
+    expect([places.length, more]).toEqual([20, 10]);
+    expect(places[0]).toEqual({ title: 'Tale 0', place: 'line 1', open: 'read tale-0 1 --phone' });
+    // One read of who tells it, and one a listed text to know its word is its own.
+    expect(reads.filter((q) => q.kind === 'text').length).toBeLessThanOrEqual(21);
+    expect((await as(ana, () => texts.telling('nobody')))).toEqual({ places: [], more: null });
   });
 });

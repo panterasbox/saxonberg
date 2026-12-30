@@ -19,6 +19,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Collections } from '../../../lib/persistence/Collections';
 import { DocumentKind, type DocumentVanishPolicy } from '../../../lib/document/DocumentKind';
+import type { PointedAt } from '../../../lib/document/DocumentCatalogue';
 import type DocumentKindCatalogue from '../catalogue/DocumentKindCatalogue';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { TOPIC_ROOTS } from '@saxonberg/types';
@@ -1237,10 +1238,17 @@ function atPathOf(pack: ResolvedPack, kind: DocumentKind, file: string, data: Re
  * ⭐ The meaning check, before any write: every shipped document of a
  * catalogued kind goes through its service's `parse` (`DocumentApi.checkMeaning`
  * — the store's own check) — shape is the declaration's `fields:`, meaning
- * is the catalogue's. A failure fails the shipping pack.
+ * is the catalogue's. What it points at is looked for among `installed`, the
+ * packs this one is installed beside, and then in the store. A failure fails the
+ * shipping pack.
  */
-async function meaningFailures(packs: ReadPack[]): Promise<Map<string, PackFailure>> {
+async function meaningFailures(packs: ReadPack[], installed: ReadPack[] = packs): Promise<Map<string, PackFailure>> {
   const failures = new Map<string, PackFailure>();
+  const shipped = new Map<string, PointedAt>();
+  for (const rp of installed) {
+    for (const [kind, files] of rp.content.documents) for (const f of files) shipped.set(f.path, { kind, data: f.data });
+  }
+  const beside = (path: string): PointedAt | null => shipped.get(path) ?? null;
   for (const kind of activeDocumentKinds()) {
     if (kind.servedBy() === null) continue;
     for (const rp of packs) {
@@ -1248,7 +1256,7 @@ async function meaningFailures(packs: ReadPack[]): Promise<Map<string, PackFailu
       if (failures.has(id)) continue;
       for (const f of (rp.content.documents.get(kind.getName()) ?? []) as DocumentFile[]) {
         try {
-          await DocumentApi.checkMeaning(kind, f.data, f.path);
+          await DocumentApi.checkMeaning(kind, f.data, f.path, beside);
         } catch (err) {
           // @quiet not silent: the error becomes the pack's recorded `read` failure (named, with the file).
           failures.set(id, {
@@ -4278,7 +4286,7 @@ export class PackLogic extends ApiLogic {
     const flat = flatKeyFailures([...siblings, rp]);
     for (const [id, sf] of kindDeclarerFailures([rp])) if (!flat.has(id)) flat.set(id, sf);
     for (const [id, sf] of await storeWordFailures([...siblings, rp])) if (!flat.has(id)) flat.set(id, sf);
-    for (const [id, sf] of await meaningFailures([rp])) if (!flat.has(id)) flat.set(id, sf);
+    for (const [id, sf] of await meaningFailures([rp], [...siblings, rp])) if (!flat.has(id)) flat.set(id, sf);
     const f = flat.get(packId);
     if (f) throw new PackStepError(f.step, f.error, f.file);
     // An operator at the keyboard: sync throws rather than recording.

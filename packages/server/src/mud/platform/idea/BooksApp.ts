@@ -9,8 +9,10 @@
  * they can no longer open, and all the app can say of it is its name.
  *
  * ⛔⛔ **Nobody can learn what a person keeps.** Every door here answers the
- * person whose line the app is on, when they are the one acting, and nobody
- * else: not another player, not a wizard's `eval`. The list is held where no
+ * person whose line the app is on, when they are the one acting and one of
+ * the verbs that show it to them asks, and nobody else: not another player,
+ * not a wizard's `eval`, and not a thing they touch whose code runs while they
+ * act. The list is held where no
  * read of a field reaches it, and nothing here tells, counts or marks anything
  * for anybody ({@link BooksApp.kept}).
  *
@@ -24,7 +26,7 @@ import TropeCatalogue from './catalogue/TropeCatalogue';
 import type { CommandContributions } from '../../api/command';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
-import { GrammarApi } from '../../api/grammar';
+import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import { CultureApi } from '../../api/culture';
 import { ExecutionContextApi } from '../../api/execution-context';
 import type { FieldMeta } from '../../lib/mixin';
@@ -33,7 +35,7 @@ import type { ReadAsk, ReadDone, ReadRefusal, Readable } from '../../lib/descrip
 import type { Language } from '../../lib/culture/Language';
 import type { Text, TextBookmark, TextLayout, TextOpenAt, TextStanding } from '../../lib/document/Text';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import { CallSecurity } from '../../lib/security/decorators';
+import { CallSecurity, Final, Unshadowable } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 
 /** What serves the texts. */
@@ -82,14 +84,20 @@ export type BooksRefusal =
 /** What an act on the list comes to: the title it was done to, or why not. */
 export type BooksAnswer = { ok: true; title: string } | BooksRefusal;
 
-/** The person whose line it is on, when they are the one acting; and itself. */
+/** The verbs that show a person their own books: `books`, `read` and `chronicle`. */
+const ItsVerbs = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/device/books/**'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/perception/ReadController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/ChronicleController'),
+);
+
+/** The person whose line it is on, asking through a verb of theirs; and itself. */
 const ItsReader = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfOnly,
-  SecurityPolicies.Custom((_caller, target) => {
-    const actor = ExecutionContextApi.getActor() as Stuff | null;
-    const person = (target as BooksApp).getHost();
-    return actor !== null && person?.stuffId === actor.stuffId && person.hostsApp(target as Stuff);
-  }, 'ItsReader'),
+  SecurityPolicies.AllOf(
+    ItsVerbs,
+    SecurityPolicies.Custom((_caller, target) => (target as BooksApp).isHostedBy(ExecutionContextApi.getActor() as Stuff | null), 'ItsReader'),
+  ),
 );
 
 /** What writes the person's record, and gives it back. */
@@ -125,6 +133,8 @@ export default class BooksApp extends App {
   }
 
   /** The record's own way back in, and every change here. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsRecord)
   setKeptTexts(kept: readonly KeptText[]): void {
     BooksApp.#kept.set(this, Object.freeze(kept.map((k) => Object.freeze({ ...k, keywords: [...k.keywords] }))));
@@ -133,6 +143,8 @@ export default class BooksApp extends App {
   // ---------- the list ----------
 
   /** What is on it, in the order it was put there, and their place in each. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async kept(): Promise<KeptAs[]> {
     const out: KeptAs[] = [];
@@ -145,6 +157,8 @@ export default class BooksApp extends App {
   }
 
   /** Put a published text on it, by the words for it. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async keep(words: string): Promise<BooksAnswer> {
     const found = await this.texts().named(words);
@@ -157,6 +171,8 @@ export default class BooksApp extends App {
   }
 
   /** Take one off it, and forget the place. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async drop(words: string): Promise<BooksAnswer> {
     const mine = await this.keptNamed(words);
@@ -167,6 +183,8 @@ export default class BooksApp extends App {
   }
 
   /** Keep one that points to nothing in their chronicle — or, `on`, one that does again. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async quiet(words: string, on: boolean): Promise<BooksAnswer> {
     const mine = await this.keptNamed(words);
@@ -186,20 +204,31 @@ export default class BooksApp extends App {
    *
    * ⛔ Nothing in an answer names a trope: it is a place in a book.
    */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async referencesTo(endings: ReadonlySet<string>): Promise<ReadonlyMap<string, readonly TextReference[]>> {
     const told = new Map<string, Array<{ text: string; book: string; place: string; open: string }>>();
     if (endings.size === 0) return new Map();
     const tropes = StuffApi.singletonSync(TROPE_CATALOGUE, () => new TropeCatalogue());
+    // A book may tell one trope in a thousand places: it is looked up once.
+    const known = new Map<string, readonly string[]>();
+    const seenIn = async (trope: string): Promise<readonly string[]> => {
+      const keys = known.get(trope) ?? (await tropes.byWord(trope)).flatMap(({ value }) => value.detected()).map((e) => e.key).filter((key) => endings.has(key));
+      known.set(trope, keys);
+      return keys;
+    };
     for (const kept of this.keptTexts) {
       const text = kept.quiet ? null : await this.texts().publishedText(kept.text);
-      const closed = text !== null && (await CultureApi.languages().closedTo(this.getHost()!, text.language ?? '')) !== null;
-      for (const { trope, at, line } of text?.tellsAt() ?? []) {
-        const seen = (await tropes.byWord(trope)).flatMap(({ value }) => value.detected()).map((e) => e.key).filter((key) => endings.has(key));
+      const word = text === null ? null : this.wordFor(kept);
+      if (text === null || word === null) continue;
+      const closed = (await CultureApi.languages().closedTo(this.getHost()!, text.language ?? '')) !== null;
+      for (const { trope, at, line } of text.tellsAt()) {
+        const seen = await seenIn(trope);
         if (seen.length === 0) continue;
-        const { cite, typed } = await this.texts().cited(text!, at, line, closed);
-        const open = `read ${this.wordFor(kept)}${typed === '' ? '' : ` ${typed}`} --phone`;
-        for (const key of seen) told.set(key, [...(told.get(key) ?? []), { text: kept.text, book: GrammarApi.midSentence(text!.short), place: cite, open }]);
+        const { cite, typed } = await this.texts().cited(text, at, line, closed);
+        const open = `read ${word}${typed === '' ? '' : ` ${typed}`} --phone`;
+        for (const key of seen) told.set(key, [...(told.get(key) ?? []), { text: kept.text, book: GrammarApi.midSentence(text.short), place: cite, open }]);
       }
     }
     return new Map([...told].map(([key, places]) => {
@@ -209,15 +238,30 @@ export default class BooksApp extends App {
     }));
   }
 
-  /** The first word a kept text answers to and no other of them does, or its title whole. */
+  /**
+   * The first word a kept text answers to and no other of them does, or its title whole.
+   *
+   * @nothing every word for it names another they keep: nothing typed would open this one.
+   */
+  @Final
+  @Unshadowable
   @CallSecurity(SecurityPolicies.SelfOnly)
-  private wordFor(kept: KeptText): string {
-    const all = this.keptTexts.map((k) => ({ value: k, keywords: k.keywords, title: k.title }));
+  private wordFor(kept: KeptText): string | null {
     const own = kept.keywords.find((word) => {
-      const named = GrammarApi.nameAmong(word, all);
+      const named = this.amongKept(word);
       return !/\s/.test(word) && named.kind === 'one' && named.one.text === kept.text;
     });
-    return own ?? `"${kept.title}"`;
+    if (own !== undefined) return own;
+    const whole = this.amongKept(kept.title);
+    return whole.kind === 'one' && whole.one.text !== kept.text ? null : `"${kept.title}"`;
+  }
+
+  /** What some words name among the texts kept, a tie settled as it is among them all. */
+  @Final
+  @Unshadowable
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  private amongKept(words: string): NameAnswer<KeptText> {
+    return this.texts().among(words, this.keptTexts.map((k) => ({ value: k, path: k.text, keywords: k.keywords, title: k.title })));
   }
 
   // ---------- reading ----------
@@ -226,6 +270,8 @@ export default class BooksApp extends App {
    * ⭐ The copy a reader's words name, to be read as anything written is — or why
    * there is none, when the words do name a text; null when they name none.
    */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async copyNamed(words: string): Promise<{ ok: true; copy: Readable } | BooksRefusal | null> {
     const mine = await this.keptNamed(words);
@@ -234,6 +280,8 @@ export default class BooksApp extends App {
   }
 
   /** Read a kept text: the page asked for, what is in it, or where some words are. */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async readKept(kept: KeptText, ask: ReadAsk = {}): Promise<ReadDone | ReadRefusal> {
     this.mustShow();
@@ -260,6 +308,8 @@ export default class BooksApp extends App {
    * this screen: whatever copy they had it open in, another tongue is not
    * printed in it. It is opened, not kept. `title` is what they were reading.
    */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async translated(title: string, stands: TextStanding | null, language: Language): Promise<ReadDone | ReadRefusal> {
     this.mustShow();
@@ -276,6 +326,8 @@ export default class BooksApp extends App {
    * the same words rarely fill the same pages in two languages, so a copy's page
    * may stand beside two of its translation's, and neither is skipped.
    */
+  @Final
+  @Unshadowable
   @CallSecurity(ItsReader)
   async translatedOn(copy: Readable, language: Language, turn: 'next' | 'back'): Promise<ReadDone | ReadRefusal> {
     this.mustShow();
@@ -298,6 +350,8 @@ export default class BooksApp extends App {
   }
 
   /** Remember, until the world restarts, which page of a translation is open beside `of`. */
+  @Final
+  @Unshadowable
   @CallSecurity(SecurityPolicies.SelfOnly)
   private besides(of: TextStanding, layout: TextLayout, at: TextOpenAt): void {
     BooksApp.#translation.set(this, { of, text: layout.text.path, at: layout.bookmarkAt(at) });
@@ -337,9 +391,11 @@ export default class BooksApp extends App {
    *
    * @nothing no text answers to them: `read` looks elsewhere, and `books` says there is no such text.
    */
+  @Final
+  @Unshadowable
   @CallSecurity(SecurityPolicies.SelfOnly)
   private async keptNamed(words: string): Promise<{ ok: true; kept: KeptText } | BooksRefusal | null> {
-    const mine = GrammarApi.nameAmong(words, this.keptTexts.map((k) => ({ value: k, keywords: k.keywords, title: k.title })));
+    const mine = this.amongKept(words);
     if (mine.kind === 'one') return { ok: true, kept: mine.one };
     if (mine.kind === 'tie') return this.which(words, mine.titles);
     const found = await this.texts().named(words);
@@ -366,6 +422,8 @@ export default class BooksApp extends App {
     return { ok: false, reason: 'no-such-text', facts: { word: words.trim().replace(/^(["'])(.*)\1$/, '$2') } };
   }
 
+  @Final
+  @Unshadowable
   @CallSecurity(SecurityPolicies.SelfOnly)
   private change(path: string, to: Partial<KeptText>): void {
     this.setKeptTexts(this.keptTexts.map((k) => (k.text === path ? { ...k, ...to } : k)));

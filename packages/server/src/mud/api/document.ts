@@ -42,7 +42,7 @@ import type { Berthed } from '../platform/idea/BerthExit';
 import type { ReadersChange } from './access';
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { SecurityApi } from './security';
-import type { ServesDocuments } from '../lib/document/DocumentCatalogue';
+import type { ServesDocuments, ShippedBeside } from '../lib/document/DocumentCatalogue';
 import type { ProgramData } from '../lib/livestream/Program';
 import type { ApiNeed } from './security';
 import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
@@ -288,11 +288,12 @@ export class DocumentApi {
    * ⭐ Check a document's MEANING with the service its kind's declaration
    * names (`catalogued.by` → `parse`) — the installer's check before any
    * write, the same the store's write funnel makes at every save. Throws
-   * the service's error. ⚠ The installer's door only.
+   * the service's error. ⚠ The installer's door only: `beside` is what it is
+   * installing with it.
    */
   @CallSecurity(INSTALLER_CALLERS)
-  static checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string): Promise<void> {
-    return logic().checkMeaning(kind, data, path);
+  static checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string, beside?: ShippedBeside): Promise<void> {
+    return logic().checkMeaning(kind, data, path, beside);
   }
 
   /**
@@ -697,6 +698,20 @@ export class DocumentApi {
    */
   static freezeEdition(req: EditionRequest): Promise<string> {
     return logic().freezeEdition(req);
+  }
+
+  /**
+   * ⭐ Print a copy of the text at `path` for `book`, and return its edition;
+   * null when there is no text there for it to print. ⭐⭐ What is printed is what
+   * everybody who may read the text may read, whoever is acting: a copy is minted
+   * by whoever first walks in, and is read by whoever holds it. A part fewer may
+   * read is printed as one with no words yet. A text kept private is printed only
+   * for a row its own holder keeps: a row naming somebody else's diary is a row
+   * naming nothing.
+   */
+  @CallSecurity(SecurityPolicies.AllOf(SecurityPolicies.FromModule('/platform/thing/Book', { includeSubclasses: true }), SecurityPolicies.SelfSubject(1)))
+  static printText(path: string, book: Stuff): Promise<string | null> {
+    return logic().printText(path, book);
   }
 
   /**
