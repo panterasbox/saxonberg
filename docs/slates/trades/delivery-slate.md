@@ -268,12 +268,9 @@ delivery system usually goes wrong.
   two stanzas over one controller is the shipped shape.
 - **`AddressApi`** gains the anchor leg of the upward walk, beside
   `coverageChainOf`.
-- ⚠ **One bug to fix first, independent of this increment.**
-  `HoldingWarren.derivedAddressBase()` builds a room's address by stripping
-  `lots`/`units` off the **parcel extent** — deriving the delivery overlay
-  from **title**, which is precisely what the three-namespace table
-  (§ *Three independent namespaces*) exists to prevent. Fix it before
-  anything leans harder on addresses.
+- ✅ **The bug to fix first is fixed** (sweep-2 D170): a holding's address is the
+  one its copy's zone states and the holding's own leaf, never made out of the
+  parcel extent ([holding.md](../../subsystems/holding.md)).
 - ⚠⚠ **There is no `lint:address` at all** — no gate that an `_address`
   resolves to a claimed node, in a repo where `lint:census` resolves every
   path-valued field because a rowless path is a silent failure. Today a
@@ -355,8 +352,7 @@ of ~180, and there is no inheritance to lean on.
 `room.setAddress(base + '/' + leaf)` — the **programme** holds the base, the
 **room spec** holds the leaf. Generalize *that* (a Location declares a leaf;
 something above supplies a base) rather than inventing an inheritance the
-containment graph cannot support. ⚠ And fix `derivedAddressBase()` while
-there, per § *What it changes in shipped surface*.
+containment graph cannot support.
 
 #### ⭐⭐ Address ↔ Structure — they are independent axes, and off-grid is fine
 

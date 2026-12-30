@@ -41,3 +41,12 @@ indexes:
     why: |
       A producer's whole chain of rows for one session, which is how a
       sequence of blows reads as one incident.
+  - keys: { victimFor: 1 }
+    why: |
+      An institution's losses — the rows whose victim served it
+      (`chronicle` of an institution). One branch of that read's `$or`;
+      an `$or` uses an index only when every branch has one.
+  - keys: { killerFor: 1 }
+    why: |
+      An institution's blame — the rows whose killer served it. The other
+      branch of the same `$or`.

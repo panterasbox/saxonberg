@@ -12,6 +12,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { PlayerApi } from '../../../../api/player';
 import { PersistApi } from '../../../../api/persist';
 import { CompactApi } from '../../../../api/compact';
+import { FloorApi } from '../../../../api/floor';
 import { ConnectionApi } from '../../../../api/connection';
 import { GroupApi } from '../../../../api/group';
 import { ZoneApi } from '../../../../api/zone';
@@ -22,14 +23,13 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { Money } from '../../../../lib/banking/Money';
 import { Collections } from '../../../../lib/persistence/Collections';
 import { User } from '../../../../lib/identity/User';
-import { Application } from '../../../../../backend/Application';
 
 const user = (id: string, playerIds: string[]) => Object.assign(new User(), { _id: id, playerIds });
 
 let deleted: Array<{ collection: string; filter: Record<string, unknown> }>;
 let removed: Array<{ collection: string; id: string }>;
 let retired: Array<{ account: string; minor: number; reason: string }>;
-let closedSockets: string[];
+let ended: { userId: string; notice: unknown }[];
 
 /** The network boundary: a root planted by a class the mud loader never stamped. */
 function atTheDoor<T>(fn: () => Promise<T>): Promise<T> {
@@ -41,24 +41,22 @@ beforeEach(() => {
   deleted = [];
   removed = [];
   retired = [];
-  closedSockets = [];
+  ended = [];
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => (id === 'u1' ? user('u1', ['p1', 'p2']) : null)) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
   vi.spyOn(CompactApi, 'vacateSeatsOf').mockResolvedValue(1);
-  vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([
-    { getUser: () => ({ _id: 'u1' }), getSocketId: () => 's-1' },
-    { getUser: () => ({ _id: 'u9' }), getSocketId: () => 's-9' },
-  ] as never);
-  vi.spyOn(Application, 'get').mockReturnValue({
-    closeInteractive: (i: { getSocketId(): string }) => closedSockets.push(i.getSocketId()),
-  } as never);
+  vi.spyOn(FloorApi, 'vacateSeatsOf').mockResolvedValue(1);
+  vi.spyOn(ConnectionApi, 'endSessions').mockImplementation(async (userId, notice) => {
+    ended.push({ userId, notice });
+    return 1;
+  });
   vi.spyOn(GroupApi, 'groupsOf').mockResolvedValue([
     { path: '/guild/x', name: 'x', members: ['/platform/agent/Avatar/p1', '/platform/agent/Avatar/other'] },
   ] as never);
   vi.spyOn(GroupApi, 'dropMember').mockResolvedValue(true);
-  vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation(async (admits) =>
-    (await admits({ kind: 'player', templatePath: '/platform/agent/Avatar/p2' })) ? ['/test/x/plot'] : []);
+  vi.spyOn(ParcelApi, 'extentsOwnedBy').mockImplementation(async (owner) =>
+    owner.kind === 'player' && owner.templatePath === '/platform/agent/Avatar/p2' ? ['/test/x/plot'] : []);
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
   vi.spyOn(ParcelApi, 'transfer').mockResolvedValue({} as never);
   vi.spyOn(BankingApi, 'accountIdsOf').mockImplementation(async (owner) =>
@@ -87,8 +85,10 @@ afterEach(() => vi.restoreAllMocks());
 describe('PlayerApi.closeAccounts (front-page D15)', () => {
   it('⭐ leaves no account, link or per-player row; seats, titles and money go first', async () => {
     const r = await atTheDoor(() => PlayerApi.closeAccounts(['u1'], 'account closed'));
-    expect(r).toMatchObject({ accounts: 1, characters: 2, offices: 1, seats: 1, titles: 1, balances: 1, sunkMinor: 400 });
+    expect(r).toMatchObject({ accounts: 1, characters: 2, offices: 2, seats: 1, titles: 1, balances: 1, sunkMinor: 400 });
     expect(CompactApi.vacateSeatsOf).toHaveBeenCalledWith(['p1', 'p2']);
+    // The seats a house elected them to are the floor's to empty, by identity.
+    expect(FloorApi.vacateSeatsOf).toHaveBeenCalledWith(['/platform/agent/Avatar/p1', '/platform/agent/Avatar/p2']);
     expect(GroupApi.dropMember).toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/p1');
     expect(GroupApi.dropMember).not.toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/other');
     // Up the tree: nothing above it, so the treasury.
@@ -123,7 +123,7 @@ describe('PlayerApi.closeAccounts (front-page D15)', () => {
 
   it('a connected session is closed first, never skipped — and only that account\'s', async () => {
     await atTheDoor(() => PlayerApi.closeAccounts(['u1'], 'account closed'));
-    expect(closedSockets).toEqual(['s-1']);
+    expect(ended).toEqual([{ userId: 'u1', notice: null }]);
   });
 
   it('a guest principal or nothing at all closes nothing', async () => {

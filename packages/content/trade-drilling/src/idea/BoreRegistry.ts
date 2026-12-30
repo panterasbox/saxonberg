@@ -43,6 +43,7 @@ import {
 } from '@saxonberg/server/mud/lib/document/Registrar';
 import type { Stuff, EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** Where the book lives — titled to the drilling trade. */
 export const BORE_PREFIX = '/trade/drilling/bores';
@@ -84,6 +85,9 @@ export interface BoreRecord {
 }
 
 export class BoreRegistry extends RegistrarMixin(Idea) {
+  /** The logs of real holes, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   constructor() {
     super();
     this.registerPrefix = BORE_PREFIX;

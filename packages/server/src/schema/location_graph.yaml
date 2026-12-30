@@ -101,6 +101,11 @@ indexes:
       The node read (`NavigationApi.node`) and the projection's upsert
       key. Unique because a node identity names exactly one place —
       which is the same claim `getDurableHandle()` makes.
+  - keys: { template: 1 }
+    why: |
+      A content row's nodes: saving or deleting a row that is not itself a
+      place re-projects (or drops) every node minted from it, found by the
+      row's template path.
   - keys: { zone: 1 }
     why: |
       The per-zone read the reachability walk and the interzone skeleton

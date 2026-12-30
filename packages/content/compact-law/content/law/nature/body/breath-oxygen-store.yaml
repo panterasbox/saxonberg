@@ -63,4 +63,4 @@ articles:
           recovers 4 points a second.
         enforcement: wall
         cites: [breath-urge/1.1]
-        deliberation: ["store at 0 drains spo2: DRAIN_PER_SEC_BY_CAUSE.medium, RECOVER_PER_SEC"]
+        deliberation: ["store at 0 drains spo2: RESPIRATION_DEFAULTS.DRAIN_PER_SEC_BY_CAUSE (medium), RECOVER_PER_SEC"]

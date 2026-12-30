@@ -386,7 +386,7 @@ export class Contamination {
 
   /**
    * ⭐⭐ **What a working's heat left alive** — the craft's half of the
-   * kill, and the twin of {@link Freshness.killOver}.
+   * kill, and the twin of `MaterialApi.killOver`.
    *
    * Per population, because they differ in exactly the ways that matter:
    * a working under an organism's own `killK` does nothing to it at all,
@@ -533,7 +533,7 @@ export class Contamination {
     const water: WaterState | null = MixinApi.isMoist(host)
       ? host.getWaterState()
       : null;
-    return Freshness.waterActivityOf(material, water);
+    return material.waterActivityOf(water);
   }
 
   // ───────────────────── the slot seam (impure) ─────────────────────
@@ -592,7 +592,7 @@ export class Contamination {
     if (!material) return 1;
     const payload = slot.getPayload();
     const water = payload?.water ?? null;
-    return Freshness.waterActivityOf(material, water);
+    return material.waterActivityOf(water);
   }
 }
 

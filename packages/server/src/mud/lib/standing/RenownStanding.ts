@@ -116,6 +116,9 @@ export default class RenownStanding extends Document {
    * four tests were writing standings straight through that read
    * accessor. A read surface a caller can mutate is not a read surface;
    * the write is honest here, named, and test-gated.
+   *
+   * @internal — a test seam: a suite seeds one standing, because `cached()` hands back a read-
+   * only map.
    */
   static _putForTesting(key: string, value: number): void {
     SecurityApi.assertTestOnly('RenownStanding._putForTesting');
@@ -151,7 +154,11 @@ export default class RenownStanding extends Document {
     RenownStanding.#index.put(RenownStanding.key(this.subject, this.scope), this.point());
   }
 
-  /** Test seam — drop the index so each test warms a fresh instance. */
+  /**
+   * Test seam — drop the index so each test warms a fresh instance.
+   *
+   * @internal — a test seam: a suite warms a fresh index.
+   */
   static _resetForTesting(): void {
     SecurityApi.assertTestOnly('RenownStanding._resetForTesting');
     RenownStanding.#index.clear();

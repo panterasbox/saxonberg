@@ -26,6 +26,8 @@
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
+import { EventApi } from '../../api/event';
+import { ShadowChangedEvent } from '../events/ShadowChangedEvent';
 import type { Disguise } from './DisguiseBearing';
 
 /** Wearer-side surface. */
@@ -36,6 +38,14 @@ export interface Disguisable {
   setDisguise(disguise: Disguise | null): void;
   /** Drop the imposed disguise. Worn coverings are unaffected. */
   clearDisguise(): void;
+  /**
+   * ⭐ This body stood on somebody's list under its disguise (`who`, the
+   * roster): kept for its life, because such a row is keyed to nobody and only a
+   * list sent afresh can take it off again (sweep-2 D211).
+   */
+  noteListedVeiled(): void;
+  /** Is this body, or was it once listed as, somebody a disguise hides? */
+  wasEverVeiled(): boolean;
 }
 
 export function DisguisableMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -65,14 +75,51 @@ export function DisguisableMixin<TBase extends MixinConstructor>(Base: TBase) {
       return mergeDisguises(sources);
     }
 
+    /**
+     * ⭐ A change of the imposed disguise is announced, keyed to this body
+     * (`ShadowChangedEvent`, cause `mutate`): whoever is watching it — a
+     * card, a live description — re-reads who it appears to be. A held
+     * veil re-imposes the same disguise at every reconcile, and that says
+     * nothing.
+     */
     setDisguise(disguise: Disguise | null): void {
+      if (sameDisguise(this._imposedDisguise, disguise)) return;
       this._imposedDisguise = disguise;
+      EventApi.fire(
+        new ShadowChangedEvent({
+          target: (this as unknown as Stuff).stuffId,
+          shadow: 'disguise',
+          cause: 'mutate',
+        }),
+      );
     }
 
     clearDisguise(): void {
-      this._imposedDisguise = null;
+      this.setDisguise(null);
+    }
+
+    /** Transient, as every list it answers for is. */
+    private _listedVeiled = false;
+
+    noteListedVeiled(): void {
+      this._listedVeiled = true;
+    }
+
+    wasEverVeiled(): boolean {
+      return this._listedVeiled || this.getDisguise()?.masksIdentity === true;
     }
   };
+}
+
+/** Do two imposed disguises present the same? (Module-private — `setDisguise` asks.) */
+function sameDisguise(a: Disguise | null, b: Disguise | null): boolean {
+  if (a === null || b === null) return a === b;
+  return (
+    a.appearsAs === b.appearsAs &&
+    a.masksIdentity === b.masksIdentity &&
+    a.covers.length === b.covers.length &&
+    a.covers.every((c, i) => b.covers[i] === c)
+  );
 }
 
 /**

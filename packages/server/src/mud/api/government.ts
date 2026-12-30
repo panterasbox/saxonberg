@@ -135,11 +135,6 @@ export class GovernmentApi {
     return logic().getGovernment(key);
   }
 
-  /** Every authored government descriptor. */
-  public static listGovernments(): GovernmentDescriptor[] {
-    return logic().listGovernments();
-  }
-
   /** A government's seats, each resolved to its current holder. */
   public static async seatsOf(governmentKey: string): Promise<SeatView[]> {
     return logic().seatsOf(governmentKey);

@@ -243,8 +243,8 @@ The replies and refusals are the requirements' G7 lines, word for word
 (reason rows under `content/reasons/`). ⭐ **Every write of an existing
 entry runs in the entry's turn** — reactions, saves, `editBody`, the seal
 (retract, remove), pin, lock, move, the vote tally and promotion all go
-through one per-entry serial queue in `ForumsLogic` (`writeEntry`: read
-fresh in the turn, change, save), so a reply count, a reaction or a removal
+through the entry's own turn (`Document.amend`: read fresh in the turn,
+change, save), so a reply count, a reaction or a removal
 that landed since is never written back over. An edit of a removed post is
 refused (reason row `forum/entry-removed`).
 
@@ -408,7 +408,15 @@ subscriptions, and **re-resolves the subject and `Entry` documents** for
 each subscription's scope → diff → delta. ⭐ Every read is the VIEWER's —
 a subject's readers are asked for the subscriber (`AccessApi.mayReadAs`,
 `SubjectApi.readableFor`, gated to this registry), never for whoever
-happens to be acting when the forum moves. It does NOT
+happens to be acting when the forum moves. ⭐ Which subjects a person may
+read is found by WHERE a subject can lie for them (`SubjectCatalogue.BY_HOME`,
+sweep-2 K18): on nobody's home ground, in their own home, and in the homes
+with a readers setting in them (`AccessApi.homesOpenTo`). Any other
+home is its member's alone, so its subjects are never asked about. The tracked
+part says only that; the read rule is asked of every candidate, live, so a
+group, an office or a setting that changes is right at the next read. The
+system, and a seat that may be inspecting a home, are asked about all of them.
+It does NOT
 read `forum_events` (the durable twin, read only for history/audit).
 
 **Independent of MQL-subscription.** It is *informed by*
@@ -955,9 +963,9 @@ nearest subject above it that the viewer may read), audience (`public` ·
 - ⭐ **`openObjections` is counted by the SAME rule** the per-row
   `openObjection` flag uses (an `objects-to` with no answering child). Each
   thread root KEEPS its own count (`Entry.openObjections`), recounted in the
-  root's turn when a claim is attached to its thread; the rail sums its
-  boards' roots, so a subjects snapshot never reads every argument entry
-  (the /finalize audit, P36). A seal leaves the count (a sealed entry still
+  root's turn when a claim is attached to its thread; the rail sums the
+  roots that have any, so a subjects snapshot never reads every argument
+  entry, nor every thread (the /finalize audit, P36; sweep-2 K17). A seal leaves the count (a sealed entry still
   stands in the tree); a move carries it with the root. The rail badge and
   the rows it summarises cannot disagree; a count by another rule is
   exactly how they would.

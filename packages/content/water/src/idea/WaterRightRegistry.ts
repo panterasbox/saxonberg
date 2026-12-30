@@ -50,6 +50,7 @@ import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import type { EvictionContext, Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** Where the register lives in the path-addressed document tree. */
 export const WATER_RIGHTS_PREFIX = '/system/water/rights';
@@ -156,6 +157,9 @@ export interface AllocationResult {
 }
 
 export default class WaterRightRegistry extends RegistrarMixin(Idea) {
+  /** Who may draw from a real river, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   constructor() {
     super();
     this.registerPrefix = WATER_RIGHTS_PREFIX;

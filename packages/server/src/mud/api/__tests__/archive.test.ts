@@ -27,6 +27,7 @@ import { Collections } from '../../lib/persistence/Collections';
 import ArchiveEvent, { type ArchiveEventFields } from '../../lib/archive/ArchiveEvent';
 import { ArchiveStore } from '../../../backend/ArchiveStore';
 import { KeyShares } from '../../../backend/KeyShares';
+import { asModule } from '../../lib/security/__tests__/test-setup';
 import { installRecordTestDb, type RecordTestDb } from '../../lib/persistence/__tests__/record-test-db';
 
 let db: RecordTestDb;
@@ -49,7 +50,7 @@ async function night(): Promise<unknown> {
 }
 
 async function key(fields: Partial<ArchiveEventFields> & { kind: 're-key' | 're-split'; archivist: string | null }): Promise<void> {
-  await ArchiveEvent.of({
+  await new ArchiveEvent({
     at: fields.at ?? Date.now() - 60_000,
     kind: fields.kind,
     outcome: 'ok',
@@ -166,9 +167,9 @@ describe('the key line (D16)', () => {
 describe('the key in force', () => {
   it('a re-split of an OLD key does not count: the key line reads the current key\'s re-key', async () => {
     // The old key was re-split to Wren; then the key was re-made while the seat was vacant.
-    await ArchiveEvent.of({ at: Date.now() - 5000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
+    await new ArchiveEvent({ at: Date.now() - 5000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
     await key({ kind: 're-key', archivist: null, at: Date.now() - 4000 });
-    await ArchiveEvent.of({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
+    await new ArchiveEvent({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: 'old-key', archivist: 'p-wren', archivistName: 'Wren' } }).save();
     seat = 'p-wren';
     expect((await ArchiveApi.dashboard()).key).toBe(
       "Key: split in two · the Archivist's share is Wren's by title, but the key has not been re-split since Wren was appointed — the Prime Minister still holds both",
@@ -177,7 +178,7 @@ describe('the key in force', () => {
 
   it('never prints a player id where a name is missing', async () => {
     await key({ kind: 're-key', archivist: null, at: Date.now() - 4000 });
-    await ArchiveEvent.of({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: KeyShares.keyOf(recipient), archivist: 'p-gone', archivistName: null } }).save();
+    await new ArchiveEvent({ at: Date.now() - 3000, kind: 're-split', outcome: 'ok', facts: { key: KeyShares.keyOf(recipient), archivist: 'p-gone', archivistName: null } }).save();
     seat = null;
     const d = await ArchiveApi.dashboard();
     expect(d.key).toBe(
@@ -235,7 +236,7 @@ describe('the copy', () => {
   it('a late copy says so', async () => {
     await key({ kind: 're-key', archivist: null });
     configure();
-    await ArchiveEvent.of({
+    await new ArchiveEvent({
       at: Date.now() - 1000, kind: 'copy', outcome: 'ok',
       facts: { collections: 58, bytes: 14_890_000, fingerprint: '9f3c0000000000a71e', key: 'k', box: true, offBox: true, late: true },
     }).save();
@@ -253,9 +254,14 @@ describe('the copy', () => {
   });
 
   it('the late copy reads the newest copy that LANDED, not a night that landed nowhere', async () => {
-    await ArchiveEvent.of({ at: 1000, kind: 'copy', outcome: 'ok', facts: { collections: 1, bytes: 1, fingerprint: 'f', key: 'k', box: true, offBox: true } }).save();
-    await ArchiveEvent.of({ at: 2000, kind: 'copy', outcome: 'failed', facts: { collections: 0, bytes: 0, fingerprint: '', key: 'k', box: false, offBox: false, failure: 'key-mismatch' } }).save();
-    expect((await ArchiveEvent.newestLandedCopy())?.at).toBe(1000);
+    // The last copy that landed is long gone; a failed one is from just now.
+    // Read as the newest copy, the failed one would say the night was kept.
+    await key({ kind: 're-key', archivist: null, at: 500 });
+    configure();
+    await new ArchiveEvent({ at: 1000, kind: 'copy', outcome: 'ok', facts: { collections: 1, bytes: 1, fingerprint: 'f', key: 'k', box: true, offBox: true } }).save();
+    await new ArchiveEvent({ at: Date.now() - 1000, kind: 'copy', outcome: 'failed', facts: { collections: 0, bytes: 0, fingerprint: '', key: 'k', box: false, offBox: false, failure: 'key-mismatch' } }).save();
+    await asModule('/platform/idea/registry/WorldClockRegistry', () => ArchiveApi.copyIfMissed());
+    expect((await ArchiveApi.log())[0]?.detail).toMatch(/ · late$/);
   });
 
   it('never calls the nightly wipe', async () => {
@@ -270,10 +276,10 @@ describe('the copy', () => {
 describe('the log', () => {
   it('words a drill, a restore, a re-key and a re-split', async () => {
     const copyAt = new Date(2026, 11, 2, 4, 0).getTime();
-    await ArchiveEvent.of({ at: copyAt + 1000, kind: 're-key', outcome: 'ok', facts: { key: 'k', recipient: 'age1x', archivist: null, archivistName: null }, reason: "Wren's share was lost" }).save();
-    await ArchiveEvent.of({ at: copyAt + 2000, kind: 'drill', outcome: 'ok', facts: { fingerprint: 'f', copyAt, passed: true, archivist: null, archivistName: null } }).save();
-    await ArchiveEvent.of({ at: copyAt + 3000, kind: 're-split', outcome: 'ok', facts: { key: 'k', archivist: 'p-wren', archivistName: 'Wren' } }).save();
-    await ArchiveEvent.of({ at: copyAt + 4000, kind: 'restore', outcome: 'ok', facts: { fingerprint: 'f', copyAt, added: 1204, perCollection: { users: 1204 }, skipped: 3, archivist: 'p-wren', archivistName: 'Wren' }, reason: 'the 6 Dec outage lost the ledger' }).save();
+    await new ArchiveEvent({ at: copyAt + 1000, kind: 're-key', outcome: 'ok', facts: { key: 'k', recipient: 'age1x', archivist: null, archivistName: null }, reason: "Wren's share was lost" }).save();
+    await new ArchiveEvent({ at: copyAt + 2000, kind: 'drill', outcome: 'ok', facts: { fingerprint: 'f', copyAt, passed: true, archivist: null, archivistName: null } }).save();
+    await new ArchiveEvent({ at: copyAt + 3000, kind: 're-split', outcome: 'ok', facts: { key: 'k', archivist: 'p-wren', archivistName: 'Wren' } }).save();
+    await new ArchiveEvent({ at: copyAt + 4000, kind: 'restore', outcome: 'ok', facts: { fingerprint: 'f', copyAt, added: 1204, perCollection: { users: 1204 }, skipped: 3, archivist: 'p-wren', archivistName: 'Wren' }, reason: 'the 6 Dec outage lost the ledger' }).save();
     const log = await ArchiveApi.log();
     expect(log.map((a) => a.kind)).toEqual(['restore', 're-split', 'drill', 're-key']);
     expect(log[0]!.detail).toBe('1,204 rows added, 0 overwritten · from 2 Dec 04:00\'s copy · "the 6 Dec outage lost the ledger"');

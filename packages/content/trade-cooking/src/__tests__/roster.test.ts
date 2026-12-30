@@ -15,6 +15,7 @@
  * carries and olive oil (463) does not.
  */
 
+import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { type AromaData } from '@saxonberg/server/mud/lib/perception/Aroma';
 import '@saxonberg/server/test-bootstrap';
 import { chargeHot } from '@saxonberg/server/mud/lib/fire/__tests__/burner-fuel';
@@ -60,7 +61,6 @@ import RecipeCatalogue from '@saxonberg/server/mud/platform/idea/catalogue/Recip
 import Oven from '@saxonberg/server/mud/platform/thing/Oven';
 import CookPot from '../thing/CookPot';
 import { BlendIdentity } from '@saxonberg/server/mud/lib/craft/BlendIdentity';
-import { Freshness } from '@saxonberg/server/mud/lib/material/Freshness';
 import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 
 const ROOT = '/trade/cooking';
@@ -483,8 +483,8 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
     // ⭐⭐ The point of the pair: the brief moment at high heat kills, and
     // the long hold barely over the line does not. Two rows, no engine
     // word for "sear" or "reheat" anywhere.
-    const seared = Freshness.killOver(1, sear.getHoldS(), sear.getRequiresHeatK());
-    const warmed = Freshness.killOver(1, warm.getHoldS(), warm.getRequiresHeatK());
+    const seared = MaterialApi.killOver(1, sear.getHoldS(), sear.getRequiresHeatK());
+    const warmed = MaterialApi.killOver(1, warm.getHoldS(), warm.getRequiresHeatK());
     expect(seared).toBe(0);
     expect(warmed).toBeGreaterThan(0.4);
   });
@@ -652,7 +652,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
       '/platform/idea/catalogue/RecipeCatalogue',
     )!;
     const smoke = cat.allRecipes().find((r) => r.getRecipeId() === 'smoke-cure')!;
-    expect(smoke.getRequiresHeatK()).toBeLessThan(Freshness.killTemperatureK());
+    expect(smoke.getRequiresHeatK()).toBeLessThan(MaterialApi.killTemperatureK());
     const out = await craftAs(cook, { recipeRef: 'smoke-cure', makerMode: 'self' });
     expect(out.ok, JSON.stringify(out)).toBe(true);
     if (!out.ok) return;

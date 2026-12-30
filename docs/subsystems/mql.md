@@ -640,6 +640,10 @@ its own fallback. It never prompts and never refuses; the I/O half is
 prompt among the titles on a tie (a script: refused), or the
 `no-such-name` row listing what could have been named. A hand-rolled
 matcher anywhere else is what `lint:hand-matchers` counts, at a hard zero.
+⭐ A holder of many keeps them in a `NameIndex` (`lib/collections/`), which
+hands the rule only the entries with a word beginning like the last word
+said — all it could pick — and answers exactly what the rule answers over
+them all. The localities, the spells, the recipes and the readings do.
 
 ⭐ **Every drive finding that once made a NAME tier keeps its outcome by
 keyword data**, each asserted in `scope-walk.score.test.ts` on the real
@@ -1151,8 +1155,7 @@ admits (see [stealth.md](./stealth.md)).
 mode** (the `attention` precedent: the command dispatcher always
 stamps a real giver, so player-typed MQL can never reach it). A null
 giver is the engine's own viewer-blind enumeration for registry
-sweeps and fixture indexes (`AttendantLogic.allPoints`,
-`EmploymentLogic.allBusinesses`, and the rest of the pair list):
+sweeps and fixture indexes (the `RegistryWideReaders` pair list):
 
 - the viewer-free seeds resolve (`/path` globs, `#id`, `@<id>`) with
   **no perception gate** and baseline (`getPresentation`) names —

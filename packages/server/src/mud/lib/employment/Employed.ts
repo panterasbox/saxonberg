@@ -74,12 +74,13 @@ import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { StuffApi } from '../../api/stuff';
+import { TrackedApi } from '../../api/tracked';
 import { DocumentNotResidentError } from '../errors';
 import { MixinApi } from '../../api/mixin';
 import { EXITED_STATUSES, Employment, type EmploymentData, type EmploymentStatus } from './Employment';
 import type { OrganizationStuff, BusinessStuff } from '../../api/employment';
 // eslint-disable-next-line no-restricted-imports -- the F4 actor face: an employee's quitJob()/buysFor()/cover verbs forward into the employment logic singleton exactly as the api/employment facade does (the Combustible/Energized precedent)
-import { EmploymentLogic } from '../../platform/idea/api/EmploymentLogic';
+import { EmploymentLogic, type WagePayment } from '../../platform/idea/api/EmploymentLogic';
 import { TemplatePaths } from '../paths';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -337,9 +338,16 @@ export interface Employed {
    * for the whole absence at `clock off`).
    */
   leaveShifts(): Promise<void>;
+  /**
+   * ⭐ The one shift, at the one house, ends now and is paid to now — what
+   * {@link leaveShifts} does for each, and what a dismissal, a quit or a
+   * vacated seat does before the job ends (sweep-2 D206). `there`: the
+   * worker is present to take a wage in coin. Answers the wage it settled;
+   * `null` when there was none, or when another ask is settling it.
+   */
+  leaveShift(organizationPath: string, there?: boolean): Promise<WagePayment | null>;
   buysFor(): Promise<BusinessStuff[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
-  endCovering(business: OrganizationStuff): void;
   shiftState(): 'on-shift' | 'off-shift';
   /** All employment records as value objects. */
   getEmployments(): readonly Employment[];
@@ -452,7 +460,8 @@ const EmploymentEngine = SecurityPolicies.FromTemplate('/platform/idea/api/emplo
 /** Where a hand goes off shift (cast-in-winter D17). */
 export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
 
-export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
+// mixin-order: outside AdvancementMixin -- onDestruct: this layer wraps the inner one's
+export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
     static _mixinName = 'EmployedMixin';
 
@@ -470,7 +479,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * setter — a hire (`_upsertEmployment`), an exit (`_removeEmployment`),
      * the applier's bracket-assign fallback, the persistence spine's
      * restore, and a test's direct assignment — and the setter is what
-     * keeps the employment logic's per-organization roster memo true. Its
+     * keeps the employment logic's per-organization roster true. Its
      * predecessor was the reason *who works here?* had to read every
      * object in the world twice on the wage path. CLAUDE.md §
      * per-field invariants belong on setters.
@@ -482,24 +491,29 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public set employments(value: StoredEmployment[] | null) {
+      this._keepEmployments(value);
+    }
+
+    /**
+     * The setter's body: the records, and the report that keeps the roster
+     * (`EmploymentLogic.ROSTER`) with them. ⚠ **A method, not lines in the
+     * setter**: only the worker reports itself, and an accessor is not a
+     * dispatched frame — its call is attributed to whoever did the assigning
+     * (a test, the applier) and refused.
+     */
+    @Final
+    @Unshadowable
+    public _keepEmployments(value: StoredEmployment[] | null): void {
       this._employments = value;
+      TrackedApi.touch(this as unknown as Stuff);
       this._noteEmploymentChange();
     }
 
     /**
-     * ⚠ **A method, not a call straight out of the setter.** The roster
-     * witness is gated on *the actor writing its own relationship*, and an
-     * accessor is not a dispatched frame — a bare
-     * `employedLogic().noteEmployments(this)` inside the setter is
-     * attributed to whoever did the assigning (a test, the applier) and
-     * denied. Going through a method gives the call the actor's own frame.
-     *
-     * The memo is additive and safe when stale: a leftover entry resolves
-     * to no record and every reader skips it, so nothing is removed here.
+     * @hook The worker's records changed — a hire, an exit, a restore.
+     * Override to answer it, chaining `super._noteEmploymentChange()`.
      */
-    public _noteEmploymentChange(): void {
-      employedLogic().noteEmployments(this as unknown as Stuff);
-    }
+    public _noteEmploymentChange(): void {}
 
     /**
      * The authored institution — an **identity path-string**, not a live
@@ -834,6 +848,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // say so, or a dismissed NPC keeps its seat's duties and kit
       // (agent-taxonomy D6). A shift flip needs nothing — a duty's gate
       // reads the record.
+      TrackedApi.touch(this as unknown as Stuff);
       if (INACTIVE.includes(status)) this._noteEmploymentChange();
     }
 
@@ -842,7 +857,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
     @Unshadowable
     public _upsertEmployment(record: EmploymentData): void {
       // Rebuild-and-assign rather than mutate in place: the assignment is
-      // what fires the setter, and the setter is the roster memo's witness.
+      // what fires the setter, and the setter is the roster's witness.
       const store = this._employments ? [...this._employments] : [];
       const idx = store.findIndex(
         (e) => recordKey(e) === record.organizationPath,
@@ -899,18 +914,20 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const organizationPath = business.getOrganizationPath();
       const record = this.getEmployment(organizationPath);
       if (!record || EXITED_STATUSES.includes(record.status)) return;
+      // Said where they stand, before the leaving takes them from it — an
+      // offstage hand (no room) just leaves.
+      if (MixinApi.isContainable(self)) {
+        const days = Math.floor(unpaidDays);
+        const said =
+          days >= 2 ? `${days} days unpaid` : days === 1 ? 'A day unpaid' : 'Unpaid';
+        MessageApi.scene(self)
+          .topic('act.deed')
+          .toPeers(
+            Mml.compose`${Mml.actor(self)} sets down the work. "${said}, and ${owed} owed. I'm done here." ${Mml.actor(self)} walks off the job at ${house}.`,
+          )
+          .send();
+      }
       await this.quitJob(organizationPath);
-      // Said where they stand — an offstage hand (no room) just leaves.
-      if (!MixinApi.isContainable(self)) return;
-      const days = Math.floor(unpaidDays);
-      const said =
-        days >= 2 ? `${days} days unpaid` : days === 1 ? 'A day unpaid' : 'Unpaid';
-      MessageApi.scene(self)
-        .topic('act.deed')
-        .toPeers(
-          Mml.compose`${Mml.actor(self)} sets down the work. "${said}, and ${owed} owed. I'm done here." ${Mml.actor(self)} walks off the job at ${house}.`,
-        )
-        .send();
     }
 
     public async takeSeatKeys(keys: readonly SeatKey[]): Promise<number> {
@@ -938,8 +955,34 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
-    public leaveShifts(): Promise<void> {
-      return employedLogic().leaveShifts(this as unknown as Stuff);
+    /** The settles under way, by house — see {@link leaveShift}. Runtime only. */
+    private leaving = new Map<string, Promise<WagePayment | null>>();
+
+    /**
+     * ⭐ One leaving is one settle: a second ask while the first is still
+     * finding the house JOINS it, and has no wage of its own to tell. A
+     * played body destroyed with its line still up asks twice in one tick —
+     * the drop, then the teardown — and both would pay, because a destroyed
+     * hand's shift cannot be claimed; so would a dismissal and the sign-out
+     * or death right after it.
+     */
+    public leaveShift(organizationPath: string, there = false): Promise<WagePayment | null> {
+      const under = this.leaving.get(organizationPath);
+      if (under) return under.then(() => null);
+      const settle = employedLogic()
+        .leaveShift(this as unknown as Stuff, organizationPath, there)
+        .finally(() => {
+          this.leaving.delete(organizationPath);
+        });
+      this.leaving.set(organizationPath, settle);
+      return settle;
+    }
+
+    public async leaveShifts(): Promise<void> {
+      const open = this.getEmployments().filter((e) => e.isOnShift());
+      const houses = new Set([...this.leaving.keys(), ...open.map((e) => e.organizationPath)]);
+      // A wage that did not settle was logged where it failed; the body goes.
+      await Promise.all([...houses].map((path) => this.leaveShift(path).catch(() => null)));
     }
 
     /**
@@ -958,8 +1001,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
           console.error('Employed: the leaving settle failed', err),
         );
       }
-      const sup = (Base.prototype as { onDestruct?: () => void }).onDestruct;
-      if (typeof sup === 'function') sup.call(this);
+      super.onDestruct();
     }
 
     /** Every Business this actor buys for (position `purchases: true`). */
@@ -970,11 +1012,6 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** Begin covering `business` (transient on-shift Employment). */
     public beginCovering(business: OrganizationStuff): Employment | null {
       return employedLogic().beginCover(this as unknown as Stuff, business);
-    }
-
-    /** End a cover — drop the transient cover Employment. */
-    public endCovering(business: OrganizationStuff): void {
-      employedLogic().endCover(this as unknown as Stuff, business);
     }
 
     /** On-shift/off-shift, roster-aware (the ticked read). */

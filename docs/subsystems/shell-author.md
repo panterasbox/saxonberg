@@ -149,6 +149,14 @@ nesting deeper. Each new `eval <code>` destructs the previous
 singleton and clones a fresh one, then `setCode` + `run`. The
 singleton is not persisted across server restarts.
 
+⭐ **One land, one eval at a time** (`EvalController`'s turns, sweep-2
+review). The scratch is the land's, so two people running `eval` against one
+land take turns: the second waits for the first to end, its run included,
+and then replaces its scratch. Whatever stands at the path is cleared first,
+however many. Two at once used to leave two there, and every later `eval`
+on that land failed until a reboot. ⚠ An eval whose own code evals on the
+same land waits for itself, and ends at its time limit.
+
 `eval` (no expr) reuses the existing singleton — re-runs its
 most-recent code against the supplied `--on` (or avatar by default).
 This is what makes the singleton actually useful as an object: it's

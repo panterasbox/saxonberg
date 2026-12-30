@@ -11,12 +11,23 @@
 # worktree is then instantly "stale tree, current HEAD", and `git add -A`
 # records everything it is missing as a deletion.
 #
-# Escape hatch (use deliberately, never reflexively):
+# Escape hatch for checks 1–3 (use deliberately, never reflexively):
 #   SAXONBERG_ALLOW=1 git commit ...
 set -uo pipefail
 
 die() { echo ""; echo "  ✖ pre-commit: $*" >&2; echo "" >&2; exit 1; }
 warn() { echo "  ⚠ pre-commit: $*" >&2; }
+
+# ── 0. A CEILING RISE IS ITS OWN COMMIT (sweep-2 G10) — not bypassed ──
+# A ratchet's ceiling, or a line added to a gate's allowlist/baseline, may
+# land only in a commit of gate files alone; `.githooks/commit-msg` asks the
+# same commit for the owner's words (`Owner: "<quote>"`). See
+# packages/server/scripts/ceiling-rises.mjs. SAXONBERG_ALLOW does not
+# reach it: the escape is for deliberate bulk deletion, never for a rise.
+if command -v node >/dev/null 2>&1; then
+  node packages/server/scripts/ceiling-rises.mjs --staged \
+    || die "a ceiling rise lands alone (gate files only) and quotes the owner"
+fi
 
 [ "${SAXONBERG_ALLOW:-0}" = "1" ] && { warn "SAXONBERG_ALLOW=1 — guards bypassed"; exit 0; }
 

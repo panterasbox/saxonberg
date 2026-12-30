@@ -141,7 +141,7 @@ describe('catchment accumulates downstream', () => {
   it('⚠ a locality off the watershed contributes nothing and throws nothing', async () => {
     installValley();
     const c = catalogue();
-    const total = (await c.allReaches()).reduce(
+    const total = (await c.reachesOf('kestrel')).reduce(
       (max, r) => Math.max(max, r.catchmentKm2),
       0,
     );

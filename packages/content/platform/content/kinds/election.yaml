@@ -7,7 +7,7 @@
 # `events` is everything that happened — who stood and with what
 # statement, who withdrew, the closing count's vote and its crossings,
 # nominations closed, the vote (or a runoff) opened, the count, the seating,
-# the Clerk's attestation — and only grows (`ledger`). Its phase is derived
+# the Clerk's attestation, the seat falling vacant — and only grows (`ledger`). Its phase is derived
 # from them and the game clock, never stored. No event names a ballot, a
 # weight or a voter (G5): the rounds are the vote's.
 #
@@ -21,4 +21,12 @@ fields:
   house: { type: string, required: true }
   n: { type: number, required: true }
   events: { type: list, required: true }
+  # Still under way: nobody seated by it yet. On its card, so a restart finds
+  # what may have ended while the server was down without reading every
+  # election ever held.
+  open: { type: boolean, index: open }
+  # Whose leaving would change it, by identity path: who stands while it is
+  # under way, then who holds the seat it filled. On its card, so a closed
+  # account's seats are found by who held them.
+  people: { type: list, index: people }
   wipedWithAccounts: { type: boolean }

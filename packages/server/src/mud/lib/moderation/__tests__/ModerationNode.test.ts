@@ -55,6 +55,24 @@ describe('ModerationNode.covers', () => {
     expect(n('realm').covers(post)).toBe(true);
   });
 
+  it('⭐ `coveredBy` and `storedWithin` are `covers`, asked from below and of the record', () => {
+    const keys = [
+      'realm', 'place:/', 'place:/test', 'place:/test/bar', 'place:/test/barn', 'place:/test/bar/back',
+      'channels:/', 'channels:/test', 'channels:/test/bar', 'channel:/test', 'channel:/test/bar',
+      'channel:/testly', 'channel:help', 'relay:twitch:wren', 'relay:twitch:wrenna',
+    ];
+    const holds = (stored: ReturnType<ModerationNode['storedWithin']>, key: string): boolean =>
+      stored === null || stored.some((c) => (typeof c === 'string' ? c === key : key >= c.$gte && key < c.$lt));
+    for (const a of keys) {
+      const above = new ModerationNode(a);
+      for (const b of keys) {
+        const below = new ModerationNode(b);
+        expect([a, b, below.coveredBy().includes(a)]).toEqual([a, b, above.covers(below)]);
+        expect([a, b, holds(above.storedWithin(), b)]).toEqual([a, b, above.covers(below)]);
+      }
+    }
+  });
+
   it('a malformed key is a defect and throws', () => {
     for (const bad of ['', 'place:', 'place:relative', 'channel:', 'channels:', 'channels:relative', 'relay:twitch', 'galaxy']) {
       expect(() => n(bad), bad).toThrow();

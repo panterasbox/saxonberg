@@ -51,6 +51,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Business } from '@saxonberg/server/mud/platform/idea/Business';
 import type { EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The platform's document kind for a filed bill. */
 export const BILL_OF_LADING_KIND = 'bill-of-lading';
@@ -143,6 +144,9 @@ export interface EdgeTraffic {
 }
 
 export default class WaybillRegistry extends Idea {
+  /** What real freight moved, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /**
    * ⭐⭐ **Every completed carriage files the paper, whatever path
    * produced it.**

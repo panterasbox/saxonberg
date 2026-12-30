@@ -326,8 +326,8 @@ carve-outs, and it is the worst thing in the tree to pattern-match on;
 worse, identity and durability must arrive together or neither — a unique
 identity path on a non-durable clone would have the belief write-through
 keying durable regard records to dogs that evaporate at reboot, with
-nothing to reap them. *Seed + sparse overlay* (the herdbook's `HeadSeed`
-model): right for a herd, wrong here — a pet's overlay is most of what the
+nothing to reap them. *Seed + sparse overlay* (the herdbook's seeded-head
+model, `HerdRegistry.headSample`): right for a herd, wrong here — a pet's overlay is most of what the
 animal is (name, bond, transcript, who it remembers), and a seed-only
 stray has no container coordinator, so it is not in the room at all and
 nobody can `look` at it. Hence **a stray is an ordinary unkeyed clone and

@@ -779,9 +779,9 @@ export class CmsLogic extends ApiLogic {
     }
     try {
       if ((await DocumentApi.read(path)) !== null) return true;
-      const under = path === '/' ? '/' : `${path}/`;
-      if ((await DocumentApi.list(path)).some((d) => d.getPath().startsWith(under))) return true;
-      return (await DocumentApi.foldersUnder(path)).length > 0;
+      // A document deeper down is in a folder here, so one level answers.
+      if ((await DocumentApi.foldersUnder(path, { limit: 1 })).length > 0) return true;
+      return (await DocumentApi.documentsIn(path)).length > 0;
     } catch (err) {
       // A path the reader may not read is a path that is not there (D3).
       if (err instanceof Refusal) return false;
@@ -852,25 +852,14 @@ export class CmsLogic extends ApiLogic {
     }
     if (backend === 'document') {
       // Immediate children of `path` over the path-addressed document
-      // store: a doc one segment deep is a leaf; a deeper one contributes
-      // a synthetic folder (mirrors the content tree's namespace folders).
-      const docs = await DocumentApi.list(path);
-      const prefix = path === '/' ? '/' : path + '/';
-      const leafAtChild = new Map<string, StoredDocument>();
+      // store: a doc one segment deep is a leaf; the folders are named by
+      // the path index, whatever lies in them (the content tree's namespace
+      // folders). Nothing deeper is loaded.
+      const leafAtChild = new Map((await DocumentApi.documentsIn(path)).map((doc) => [doc.getPath(), doc]));
       // ⭐ Every folder is named, whoever may read inside it (D3).
       const folders = new Set<string>(await DocumentApi.foldersUnder(path));
       // The wiki's pages are in its own store; its root is a folder here.
       if (path === '/') folders.add(WIKI_ROOT);
-      for (const doc of docs) {
-        if (!doc.getPath().startsWith(prefix)) continue;
-        const remainder = doc.getPath().slice(prefix.length);
-        if (remainder.length === 0) continue;
-        const slash = remainder.indexOf('/');
-        const seg = slash === -1 ? remainder : remainder.slice(0, slash);
-        const childPath = (path === '/' ? '' : path) + '/' + seg;
-        if (slash === -1) leafAtChild.set(childPath, doc);
-        else folders.add(childPath);
-      }
       const entries: CmsTreeEntry[] = [];
       for (const childPath of new Set([...leafAtChild.keys(), ...folders])) {
         const doc = leafAtChild.get(childPath);

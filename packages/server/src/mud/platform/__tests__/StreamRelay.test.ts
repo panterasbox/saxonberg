@@ -16,6 +16,7 @@ import { PlayerApi } from '../../api/player';
 import { MessageApi } from '../../api/message';
 import { EventApi } from '../../api/event';
 import { Events } from '../../lib/events';
+import { Idea } from '../../lib/stuff/Idea';
 import StreamRelay from '../idea/StreamRelay';
 import { StreamLogic } from '../idea/api/StreamLogic';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -190,6 +191,43 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
       channelHandle: 'twitchdev',
       text: 'hello world',
     });
+  });
+
+  it('⭐ a chatter linked to a character here is that character to who knows them, and a chatter to everyone else, the overlay and the ring (sweep-2 D211)', () => {
+    const played = makeStuff(() => new Idea());
+    const told = new Map<string, MessageFrame>();
+    const tuned = (id: string, recognized: boolean): Avatar => {
+      relay.addTuned(id, 'twitch', 'b1', 'twitchdev');
+      const a = avatar((frame) => void told.set(id, frame));
+      return Object.assign(a, { stuffId: `body-${id}`, composeRosterRow: () => ({ recognized }) });
+    };
+    const bodies = new Map([['friend', tuned('friend', true)], ['stranger', tuned('stranger', false)]]);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid) => bodies.get(pid));
+    vi.spyOn(MessageApi, 'refOf').mockReturnValue({ stuffId: played.stuffId, displayName: 'Alys' });
+    const emitted: unknown[] = [];
+    vi.spyOn(EventApi, 'emit').mockImplementation((_name: string, payload: unknown) => void emitted.push(payload) as never);
+
+    const chatter = { service: 'twitch', externalName: 'viewer42', externalId: '42' } as const;
+    relay.deliver('twitch', 'b1', 'twitchdev', { kind: 'external-linked', ...chatter, ref: { stuffId: played.stuffId, displayName: 'Alys' } }, 'hi', false);
+
+    const speakerOf = (f: MessageFrame | undefined): unknown => (f?.payload as { speaker: RelaySpeaker }).speaker;
+    expect(speakerOf(told.get('friend'))).toMatchObject({ kind: 'external-linked', ref: { displayName: 'Alys' } });
+    expect(speakerOf(told.get('stranger'))).toEqual({ kind: 'external', ...chatter });
+    expect(speakerOf(relay.historyFor('twitch', 'b1')[0])).toEqual({ kind: 'external', ...chatter });
+    expect(emitted).toEqual([expect.objectContaining({ speaker: { kind: 'external', ...chatter } })]);
+  });
+
+  it('⭐ a line posted from here prints its author\'s name and carries no body id, to a reader, the ring or the overlay (sweep-2 D234)', () => {
+    relay.addTuned('p1', 'twitch', 'b1', 'twitchdev');
+    const heard: MessageFrame[] = [];
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(avatar((f) => heard.push(f)));
+    const emitted = vi.spyOn(EventApi, 'emit').mockImplementation(() => undefined as never);
+    relay.deliver('twitch', 'b1', 'twitchdev', { kind: 'in-game', ref: { displayName: 'Alice' } }, 'hello', true);
+    for (const said of [heard[0]!.payload, relay.historyFor('twitch', 'b1')[0]!.payload, emitted.mock.calls[0]![1]]) {
+      expect(said).toMatchObject({ speaker: { kind: 'in-game', ref: { displayName: 'Alice' } } });
+      expect(JSON.stringify(said)).not.toContain('stuffId');
+    }
+    expect(heard[0]!.body).toContain('Alice: hello');
   });
 
   it('a youtube deliver rides the speech.relay topic', () => {

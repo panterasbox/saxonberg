@@ -101,6 +101,9 @@ export interface PublicLightingFunding {
 }
 
 export default class Locality extends Zone {
+  /** Has its own arrival been filed in the index? Before that there is nothing to file again. */
+  private filed = false;
+
   /**
    * ⭐ NEW: nobody holds title to *terminus/city* as a thing, and `AddressApi.resolveLocalityFor` is on the Cartographer's own write path — a governed eval was denied reading it.
    *
@@ -658,6 +661,17 @@ export default class Locality extends Zone {
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);
     if (this.getAddress().length > 0) AddressApi.registerLocality(this);
+    this.filed = true;
+  }
+
+  /**
+   * ⭐ Renamed while it stands, it is filed again under the new name (sweep-2
+   * D230): the index is re-read when the ROW is saved, and the name reaches the
+   * live locality after that.
+   */
+  public override setName(value: string): void {
+    super.setName(value);
+    if (this.filed && this.getAddress().length > 0) AddressApi.registerLocality(this);
   }
 
   /** Deregister from the coverage index on destruct / HMR re-clone. */

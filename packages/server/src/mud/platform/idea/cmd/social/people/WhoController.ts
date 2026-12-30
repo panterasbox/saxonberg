@@ -3,8 +3,8 @@
  *
  * Lists every connected player (presence is a public fact — there is no
  * "appear offline"), each row lensed per-viewer via
- * `SocialApi.composeRow`: known people by name, strangers by salient
- * features, country always appended, a notable presence status badged.
+ * `SocialApi.composeRow`: known people by name wherever they stand,
+ * strangers by salient features, country always appended, a notable presence status badged.
  * Filters narrow only on already-public facts (`--here` / `--friends` /
  * `--country`) — never a private attribute, so `--country` is legitimate
  * precisely because country is unconditionally public.
@@ -49,20 +49,13 @@ interface WhoModel extends CommandModel {
 export default class WhoController extends CommandController<WhoModel> {
   async execute(model: WhoModel, context: CommandContext): Promise<void> {
     const viewer = context.commandGiver;
-    let people: Stuff[] = SocialApi.online();
-
     // --here: same containment as the viewer (null env ⇒ nobody is "here").
+    let people: Stuff[];
     if (model.here) {
-      const env = MixinApi.isContainable(viewer)
-        ? viewer.getContainer()
-        : null;
-      people = env
-        ? people.filter(
-            (p) =>
-              MixinApi.isContainable(p) &&
-              p.getContainer()?.stuffId === env.stuffId
-          )
-        : [];
+      const env = MixinApi.isContainable(viewer) ? viewer.getContainer() : null;
+      people = env ? PlayerApi.onlineIn(env.stuffId) : [];
+    } else {
+      people = SocialApi.online();
     }
 
     // --friends: avatars the viewer keeps as a contact (any label).
@@ -84,7 +77,9 @@ export default class WhoController extends CommandController<WhoModel> {
     let rows: RosterRow[];
     const release = PerceptionApi.holdLightSteady();
     try {
-      rows = people.map((p) => viewer.composeRosterRow(p));
+      // `--here` is a look at the room; without it, the list names whoever
+      // the viewer recognizes, wherever they stand.
+      rows = people.map((p) => viewer.composeRosterRow(p, model.here === true));
     } finally {
       release();
     }

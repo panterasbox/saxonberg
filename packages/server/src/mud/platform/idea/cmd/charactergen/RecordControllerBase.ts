@@ -95,7 +95,7 @@ export abstract class RecordControllerBase<
 
   /** What a body of people calls itself. */
   protected labelOf(body: Stuff): string {
-    return EmploymentApi.organizationLabel(body);
+    return MixinApi.isOrganization(body) ? body.label() : body.getPresentation();
   }
 
   protected fail(

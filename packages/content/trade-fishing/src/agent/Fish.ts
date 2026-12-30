@@ -30,9 +30,9 @@
  * the trade's (the plan's D6, Risks 19).
  */
 
+import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { KeptAnimal } from '@saxonberg/server/mud/lib/creature/KeptAnimal';
 import { ContaminableMixin } from '@saxonberg/server/mud/lib/material/Contaminable';
-import { Freshness } from '@saxonberg/server/mud/lib/material/Freshness';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
@@ -157,7 +157,7 @@ function sizeLine(text: string, host: Stuff): string {
 function turnedLine(text: string, host: Stuff): string {
   if (!(host instanceof Fish) || host.isDestroyed()) return text;
   if (!MixinApi.isPostmortem(host) || host.sinceDeath() === null) return text;
-  const band = Freshness.bandFor(host.freshnessLoad());
+  const band = MaterialApi.freshnessBandFor(host.freshnessLoad());
   const line =
     band === 'fresh'
       ? 'It is dead, and fresh.'

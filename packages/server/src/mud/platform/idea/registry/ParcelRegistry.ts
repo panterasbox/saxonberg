@@ -32,6 +32,7 @@ import { SecurityApi } from '../../../api/security';
 import { CallSecurity } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { PathTrie } from "../../../lib/collections/PathTrie";
+import { TrackedApi, type TrackedDeclaration } from "../../../api/tracked";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import {
   ParcelRecord,
@@ -59,7 +60,117 @@ const ParcelApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate("/platform/idea/api/parcel"),
 );
 
+/** The registry alone reads and writes its trackers (sweep-2 K14). */
+const RegistryOnly = SecurityPolicies.FromModule("/platform/idea/registry/ParcelRegistry");
+
+/**
+ * The owner index's key — a STRING, because a `ParcelOwner` is a value,
+ * not an identity: two rows held by one group are two objects naming one
+ * holder.
+ */
+function ownerKeyOf(owner: ParcelOwner): string {
+  switch (owner.kind) {
+    case "player":
+    case "organization":
+      return `${owner.kind}:${owner.templatePath}`;
+    case "group":
+      return `group:${owner.path}`;
+    case "office":
+      return `office:${owner.office}`;
+  }
+}
+
+/** The owner an {@link ownerKeyOf} key names. */
+function ownerOfKey(key: string): ParcelOwner | null {
+  const at = key.indexOf(":");
+  const kind = key.slice(0, at);
+  const rest = key.slice(at + 1);
+  switch (kind) {
+    case "player":
+    case "organization":
+      return { kind, templatePath: rest };
+    case "group":
+      return { kind, path: rest };
+    case "office":
+      return { kind, office: rest };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Every key a parcel row's extent sits under in {@link ParcelRegistry.EXTENTS}:
+ * `''` (every titled extent), its owner, each lease holder, and the
+ * reach, feeder and water source it cites.
+ */
+function keysOfRecord(record: ParcelRecord): string[] {
+  const keys = [""];
+  const owner = record.getOwner();
+  if (owner) keys.push(`owner:${ownerKeyOf(owner)}`);
+  for (const grant of record.getGrants()) keys.push(`holder:${grant.holder}`);
+  const reach = record.getReach();
+  if (reach.length > 0) keys.push(`reach:${reach}`);
+  const feeder = record.getFeeder();
+  if (feeder.length > 0) keys.push(`feeder:${feeder}`);
+  const water = record.getWaterSource();
+  if (water.length > 0) keys.push(`water:${water}`);
+  return keys;
+}
+
+/** An owner that is an INSTITUTION (a group, an office, an organization) — never a person. */
+function isInstitution(owner: ParcelOwner | null): owner is ParcelOwner {
+  return owner !== null && owner.kind !== "player";
+}
+
 export default class ParcelRegistry extends ParcelRegistryBase {
+  /**
+   * ⭐ **The titled extents, tracked by key** (sweep-2 K14) — by owner, by
+   * lease holder, and by the reach, feeder and water source a row cites.
+   * Written by the title acts that change a row (`grant`, `transfer`,
+   * `subdivide`, `grantUse`, `revokeUse`, the citations, `retire`), each
+   * after its row is saved; the reverse map drops an extent from every key
+   * at once. Replaces the four hand maps and the `findAll` walks in
+   * `heldUnitOf` / `heldUnitsOf`.
+   */
+  static readonly EXTENTS: TrackedDeclaration<string> = {
+    name: "parcel.extents",
+    storage: "index",
+    feed: { kind: "written" },
+    lifetime: "live",
+    async rebuild() {
+      return (await ParcelRecord.findAll())
+        .filter((r) => r.getExtent().length > 0)
+        .map((r) => ({ member: r.getExtent(), keys: keysOfRecord(r) }));
+    },
+    readers: RegistryOnly,
+    writers: RegistryOnly,
+  };
+
+  /**
+   * The INSTITUTIONS that hold title (groups, offices, organizations), by
+   * owner key — the holders {@link institutionExtentsHeldBy} asks. A person's titles
+   * are answered by key ({@link extentsOwnedBy}); an institution's
+   * membership (staff, an appointing authority, a seat with its vacancy
+   * rule) is not a key the subject carries, so each institution is asked.
+   * An owner whose last extent went is dropped when next read.
+   */
+  static readonly INSTITUTIONS: TrackedDeclaration<string> = {
+    name: "parcel.institutions",
+    storage: "index",
+    feed: { kind: "written" },
+    lifetime: "live",
+    async rebuild() {
+      const keys = new Set<string>();
+      for (const r of await ParcelRecord.findAll()) {
+        const owner = r.getOwner();
+        if (r.getExtent().length > 0 && isInstitution(owner)) keys.add(ownerKeyOf(owner));
+      }
+      return [...keys].map((member) => ({ member }));
+    },
+    readers: RegistryOnly,
+    writers: RegistryOnly,
+  };
+
   /**
    * engine bookkeeping that happens to be Stuff-shaped: a registry holds the framework's own index, not world state anybody stands in.
    *
@@ -77,6 +188,11 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * nearest-parcel-bearing-ancestor query the hierarchy walk needs.
    */
   private coverage = new PathTrie<ParcelRecord>();
+
+  /** The extents written since the re-read under way began, or null: none is ({@link rebuildIndex}). */
+  private since: Set<string> | null = null;
+  /** How many re-reads are under way: they share {@link since}. */
+  private rereads = 0;
 
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.rebuildIndex();
@@ -295,7 +411,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnWaterSource(sourcePath: string): Promise<ParcelRecord[]> {
     if (!sourcePath) return [];
-    return [...(this.byWaterSource.get(sourcePath) ?? [])];
+    return this.recordsUnder(`water:${sourcePath}`);
   }
 
   /**
@@ -306,7 +422,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnFeeder(feederRef: string): Promise<ParcelRecord[]> {
     if (!feederRef) return [];
-    return [...(this.byFeeder.get(feederRef) ?? [])];
+    return this.recordsUnder(`feeder:${feederRef}`);
   }
 
   /**
@@ -325,24 +441,43 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     return ParcelRecord.selfHomeOwnerOf(path);
   }
 
+  /** ⭐ Every extent `owner` holds title to — one bucket (sweep-2 K14). */
+  @CallSecurity(ParcelApiCallers)
+  public async extentsOwnedBy(owner: ParcelOwner): Promise<string[]> {
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    return [...TrackedApi.members(ParcelRegistry.EXTENTS, `owner:${ownerKeyOf(owner)}`)];
+  }
+
   /**
-   * ⭐ Every extent `subject` holds — asked of the **owners**, not of
-   * the parcels.
-   *
-   * The caller supplies `admits`, the same holder test `can` dispatches
-   * on. Each DISTINCT owner is asked exactly once and its extents are
-   * unioned, so the cost is bounded by how many holders there are rather
-   * than by how much land exists. The walk it replaced ran that test per
-   * ROW, on every access check.
+   * Every extent an INSTITUTION holds (a group, an office, an
+   * organization) whose holder `admits` — the holder test `can`
+   * dispatches on. Each institution is asked once and its extents
+   * unioned. A person's own titles are not here: they are a key
+   * ({@link extentsOwnedBy}).
    */
   @CallSecurity(ParcelApiCallers)
-  public async extentsHeldBy(
+  public async institutionExtentsHeldBy(
     admits: (owner: ParcelOwner) => Promise<boolean>,
   ): Promise<string[]> {
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    await TrackedApi.ready(ParcelRegistry.INSTITUTIONS);
     const out = new Set<string>();
-    for (const [, entry] of this.byOwner) {
-      if (!(await admits(entry.owner))) continue;
-      for (const extent of entry.extents) out.add(extent);
+    const gone: string[] = [];
+    for (const key of TrackedApi.members(ParcelRegistry.INSTITUTIONS)) {
+      const extents = TrackedApi.members(ParcelRegistry.EXTENTS, `owner:${key}`);
+      const owner = ownerOfKey(key);
+      if (extents.size === 0 || owner === null) {
+        gone.push(key);
+        continue;
+      }
+      if (!(await admits(owner))) continue;
+      for (const extent of extents) out.add(extent);
+    }
+    // ⚠ Asked again: each `admits` above is awaited, and one granted land
+    // meanwhile was put back on the list by that act — dropped here, its people
+    // lost the land from their extents until its next title act or a restart.
+    for (const key of gone) {
+      if (TrackedApi.countOf(ParcelRegistry.EXTENTS, `owner:${key}`) === 0) TrackedApi.drop(ParcelRegistry.INSTITUTIONS, key);
     }
     return [...out];
   }
@@ -355,7 +490,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnReach(reachRef: string): Promise<ParcelRecord[]> {
     if (!reachRef) return [];
-    return [...(this.byReach.get(reachRef) ?? [])];
+    return this.recordsUnder(`reach:${reachRef}`);
   }
 
   // ── Title mutations (gated) ──
@@ -521,12 +656,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     const prior = record.getOwner();
     await this.appendEvent("transfer", extent, prior, newOwner);
     record.owner = newOwner;
-    // ⚠ The owner index moves with the owner (found by the scan sweep:
-    // a bought lot stayed indexed under the subdivision's holder, so
-    // `extentsHeldBy` — and `AccessApi.heldExtents` — never saw it).
-    this.deindexExtent(extent);
-    this.indexRecord(record);
     await record.save();
+    // ⚠ The tracked owner moves with the owner (found by the scan sweep: a
+    // bought lot stayed indexed under the subdivision's holder, so
+    // `AccessApi.heldExtents` never saw it) — after the save, so a tracker
+    // rebuilding meanwhile reads the row it is told about.
+    this.reindex(extent, record);
     return record;
   }
 
@@ -706,6 +841,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     }
     record.setReach(reach);
     await record.save();
+    // Keep AFTER the write, so a re-cite of an already-covered row moves
+    // its reach key too (it went stale here before sweep-2 K14).
+    this.reindex(extent, record);
     return record;
   }
 
@@ -723,10 +861,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     }
     record.setFeeder(feeder);
     await record.save();
-    // Reindex AFTER the write so `byFeeder` reflects the new citation — the
-    // read is a keyed index, not a scan (⚠ unlike `citeReach`, which only
-    // reindexes a freshly-loaded record; its `byReach` can go stale on a
-    // re-cite of an already-covered row — a latent gap, not this build's).
+    // Reindex AFTER the write so the tracked feeder key reflects the new
+    // citation — the read is a keyed index, not a scan.
     this.reindex(extent, record);
     return record;
   }
@@ -811,7 +947,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
 
   /** Same principal? Kind + key. */
   private async sameHolder(a: ParcelOwner, b: ParcelOwner): Promise<boolean> {
-    return this.ownerKeyOf(a) === this.ownerKeyOf(b);
+    return ownerKeyOf(a) === ownerKeyOf(b);
   }
 
   private static describeHolder(owner: ParcelOwner): string {
@@ -848,6 +984,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       expiresAt,
     });
     await record.save();
+    this.reindex(extent, record);
     return true;
   }
 
@@ -863,27 +1000,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.grants = record.grants.filter((g) => g.holder !== holder);
     if (record.grants.length === before) return false;
     await record.save();
-    // Sandbox witness (a direct call, no new global event): a guest
-    // revoked while INSIDE the extent's circle is reaped — their wire
-    // body exits, re-attaching at their parked avatar (the non-event
-    // eviction the wire-body model makes free). Dynamic import: the
-    // sandbox facade sits above this registry in the module graph.
-    try {
-      const { SandboxApi } = await import('../../../api/sandbox');
-      const session = SandboxApi.sessionForScope(extent);
-      if (session) {
-        const key = holder.split('/').filter(Boolean).pop() ?? holder;
-        const wireBody = SandboxApi.activeBodyFor(key);
-        if (
-          wireBody &&
-          SandboxApi.liveSessionForPlayer(key)?.scope === extent
-        ) {
-          await SandboxApi.exit(wireBody);
-        }
-      }
-    } catch (err) {
-      console.warn('[sandbox] revoke-while-inside reap failed:', err);
-    }
+    this.reindex(extent, record);
+    await this.leaveCircleAt(extent, holder);
     return true;
   }
 
@@ -899,6 +1017,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     if (!record) return false;
     record.keyway = keyway;
     await record.save();
+    this.reindex(extent, record);
     return true;
   }
 
@@ -912,8 +1031,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   }
 
   /**
-   * The unit parcel `holder` currently leases, or null — a linear scan over
-   * the parcel rows (the deferred `heldUnitOf` index is a later seam).
+   * The unit parcel `holder` currently leases, or null — read from the
+   * extents `holder` has a grant on (tracked by key, sweep-2 K14).
    * `underExtent` scopes the answer to one institution's wing (the
    * dorm's already-housed check scopes to its dorms extent — residences
    * D16: the multi-residence ladder means a holder may hold one of
@@ -925,7 +1044,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     underExtent?: string,
   ): Promise<ParcelRecord | null> {
     const now = Date.now();
-    for (const record of await ParcelRecord.findAll()) {
+    for (const record of await this.recordsUnder(`holder:${holder}`)) {
       if (!ParcelRecord.hasActiveGrant(record, holder, now)) continue;
       if (underExtent && !record.getExtent().startsWith(underExtent + '/')) {
         continue;
@@ -944,11 +1063,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   @CallSecurity(ParcelApiCallers)
   public async heldUnitsOf(holder: string): Promise<ParcelRecord[]> {
     const now = Date.now();
-    const out: ParcelRecord[] = [];
-    for (const record of await ParcelRecord.findAll()) {
-      if (ParcelRecord.hasActiveGrant(record, holder, now)) out.push(record);
-    }
-    return out;
+    return (await this.recordsUnder(`holder:${holder}`)).filter((record) =>
+      ParcelRecord.hasActiveGrant(record, holder, now),
+    );
   }
 
   /**
@@ -970,11 +1087,15 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
     // shared state; denied under circle scope with a receipt.
     SecurityApi.assertFieldMutation(this, 'retire');
+    const holders = (await this.recordFor(extent))?.getGrants().map((g) => g.holder) ?? [];
     await ParcelRecord.deleteByExtent(extent);
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);
     }
-    this.deindexExtent(extent);
+    TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
+    this.written(extent);
+    // Its leases ended with it.
+    for (const holder of holders) await this.leaveCircleAt(extent, holder);
   }
 
   /** Drop + rebuild the coverage index from the `parcels` collection. */
@@ -987,6 +1108,32 @@ export default class ParcelRegistry extends ParcelRegistryBase {
   // gated public methods, since an intra-singleton self-call resolves the
   // caller to this Registry, outside the ParcelApi allowlist) ──
 
+  /**
+   * Sandbox witness (a direct call, no new global event): somebody whose lease
+   * of `extent` ended while they were INSIDE its circle is reaped — their wire
+   * body exits, re-attaching at their parked avatar (the non-event eviction the
+   * wire-body model makes free). Dynamic import: the sandbox facade sits above
+   * this registry in the module graph.
+   */
+  private async leaveCircleAt(extent: string, holder: string): Promise<void> {
+    try {
+      const { SandboxApi } = await import('../../../api/sandbox');
+      const session = SandboxApi.sessionForScope(extent);
+      if (session) {
+        const key = holder.split('/').filter(Boolean).pop() ?? holder;
+        const wireBody = SandboxApi.activeBodyFor(key);
+        if (
+          wireBody &&
+          SandboxApi.liveSessionForPlayer(key)?.scope === extent
+        ) {
+          await SandboxApi.exit(wireBody);
+        }
+      }
+    } catch (err) {
+      console.warn('[sandbox] revoke-while-inside reap failed:', err);
+    }
+  }
+
   private coveringImpl(path: string): ParcelRecord | null {
     return this.coverage.longestPrefix(path)[0] ?? null;
   }
@@ -997,17 +1144,45 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     return this.coverage.exact(extent)[0] ?? ParcelRecord.findByExtent(extent);
   }
 
+  /** `extent` was just written: what a re-read under way brings back for it is older. */
+  private written(extent: string): void {
+    this.since?.add(extent);
+  }
+
   /** Ensure `extent` maps to exactly `record` in the trie (identity-keyed:
-   *  drop any stale handle at that extent first). */
+   *  drop any stale handle at that extent first) — after each write, since a
+   *  re-read may have put another handle there while it was saved. */
   private reindex(extent: string, record: ParcelRecord): void {
     for (const stale of this.coverage.exact(extent)) {
       this.coverage.remove(extent, stale);
     }
     this.coverage.insert(extent, record);
-    // The owner and reach indexes move with the trie, always: they are
-    // maintained by the same writes so there is no second lifecycle.
-    this.deindexExtent(extent);
-    this.indexRecord(record);
+    // The tracked extents move with the trie, always: they are written by the
+    // same acts, so there is no second lifecycle.
+    this.keep(extent, record);
+    this.written(extent);
+  }
+
+  /** Write `extent`'s keys from its row (the act already saved it). */
+  private keep(extent: string, record: ParcelRecord): void {
+    if (extent.length === 0) return;
+    TrackedApi.set(ParcelRegistry.EXTENTS, extent, keysOfRecord(record));
+    const owner = record.getOwner();
+    if (isInstitution(owner)) TrackedApi.set(ParcelRegistry.INSTITUTIONS, ownerKeyOf(owner), [""]);
+  }
+
+  /**
+   * The rows of the extents under `key` — the live trie handle first (so
+   * in-memory grant mutations read consistently), else a DB load.
+   */
+  private async recordsUnder(key: string): Promise<ParcelRecord[]> {
+    await TrackedApi.ready(ParcelRegistry.EXTENTS);
+    const out: ParcelRecord[] = [];
+    for (const extent of TrackedApi.members(ParcelRegistry.EXTENTS, key)) {
+      const record = await this.recordFor(extent);
+      if (record) out.push(record);
+    }
+    return out;
   }
 
   /**
@@ -1108,104 +1283,37 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     return actor?.getTemplatePath() ?? "";
   }
 
-  private async rebuildIndex(): Promise<void> {
-    this.coverage.clear();
-    this.byOwner.clear();
-    this.byReach.clear();
-    this.byFeeder.clear();
-    this.byWaterSource.clear();
-    for (const record of await ParcelRecord.findAll()) {
-      const extent = record.getExtent();
-      if (extent.length > 0) this.coverage.insert(extent, record);
-      this.indexRecord(record);
-    }
-  }
-
   /**
-   * ⭐ **`owner → the extents it holds`, and `reach → the parcels on
-   * it`** — the two questions anything outside this class actually asks,
-   * kept beside the coverage trie and maintained by the same writes.
-   *
-   * The owner index is keyed by a STRING because a `ParcelOwner` is a
-   * value, not an identity: two rows held by the same group are two
-   * distinct objects naming one holder, and the point of the index is to
-   * ask that holder once.
+   * Reload the coverage trie from the rows, and bring the tracked extents to
+   * the same rows: every row's keys written, every extent the rows no
+   * longer hold dropped (a reset store, a test's fresh rows).
    */
-  private byOwner = new Map<
-    string,
-    { owner: ParcelOwner; extents: Set<string> }
-  >();
-  private byReach = new Map<string, Set<ParcelRecord>>();
-  private byFeeder = new Map<string, Set<ParcelRecord>>();
-  private byWaterSource = new Map<string, Set<ParcelRecord>>();
-
-  /** The owner index's key. `''` for a row with no resolvable holder. */
-  private ownerKeyOf(owner: ParcelOwner): string {
-    switch (owner.kind) {
-      case "player":
-      case "organization":
-        return `${owner.kind}:${owner.templatePath}`;
-      case "group":
-        return `group:${owner.path}`;
-      case "office":
-        return `office:${owner.office}`;
-    }
-  }
-
-  /** Add `record` to the owner and reach indexes. */
-  private indexRecord(record: ParcelRecord): void {
-    const extent = record.getExtent();
-    const owner = record.getOwner();
-    if (extent.length > 0 && owner) {
-      const key = this.ownerKeyOf(owner);
-      const entry = this.byOwner.get(key);
-      if (entry) entry.extents.add(extent);
-      else this.byOwner.set(key, { owner, extents: new Set([extent]) });
-    }
-    const reach = record.getReach();
-    if (reach.length > 0) {
-      const bucket = this.byReach.get(reach);
-      if (bucket) bucket.add(record);
-      else this.byReach.set(reach, new Set([record]));
-    }
-    const feeder = record.getFeeder();
-    if (feeder.length > 0) {
-      const bucket = this.byFeeder.get(feeder);
-      if (bucket) bucket.add(record);
-      else this.byFeeder.set(feeder, new Set([record]));
-    }
-    const water = record.getWaterSource();
-    if (water.length > 0) {
-      const bucket = this.byWaterSource.get(water);
-      if (bucket) bucket.add(record);
-      else this.byWaterSource.set(water, new Set([record]));
-    }
-  }
-
-  /** Drop everything `extent` contributed to the owner/reach indexes. */
-  private deindexExtent(extent: string): void {
-    if (!extent) return;
-    for (const [key, entry] of this.byOwner) {
-      entry.extents.delete(extent);
-      if (entry.extents.size === 0) this.byOwner.delete(key);
-    }
-    for (const [reach, bucket] of this.byReach) {
-      for (const record of bucket) {
-        if (record.getExtent() === extent) bucket.delete(record);
+  private async rebuildIndex(): Promise<void> {
+    // Read first: with the trie emptied before it, every path was nobody's while
+    // the rows came back. ⭐ And what was written meanwhile stands (sweep-2 D235):
+    // the rows read may not have it, and its ground would be nobody's until a
+    // restart.
+    const since = (this.since ??= new Set<string>());
+    this.rereads += 1;
+    try {
+      const rows = await ParcelRecord.findAll();
+      const written = [...since].map((extent) => [extent, this.coverage.exact(extent)[0]] as const);
+      this.coverage.clear();
+      const seen = new Set<string>();
+      for (const record of rows) {
+        const extent = record.getExtent();
+        if (extent.length === 0 || since.has(extent)) continue;
+        this.coverage.insert(extent, record);
+        this.keep(extent, record);
+        seen.add(extent);
       }
-      if (bucket.size === 0) this.byReach.delete(reach);
-    }
-    for (const [feeder, bucket] of this.byFeeder) {
-      for (const record of bucket) {
-        if (record.getExtent() === extent) bucket.delete(record);
-      }
-      if (bucket.size === 0) this.byFeeder.delete(feeder);
-    }
-    for (const [water, bucket] of this.byWaterSource) {
-      for (const record of bucket) {
-        if (record.getExtent() === extent) bucket.delete(record);
-      }
-      if (bucket.size === 0) this.byWaterSource.delete(water);
+      for (const [extent, record] of written) if (record !== undefined) this.coverage.insert(extent, record);
+      await TrackedApi.ready(ParcelRegistry.EXTENTS);
+      const vanished = [...TrackedApi.members(ParcelRegistry.EXTENTS)].filter((e) => !seen.has(e) && !since.has(e));
+      for (const extent of vanished) TrackedApi.drop(ParcelRegistry.EXTENTS, extent);
+    } finally {
+      this.rereads -= 1;
+      if (this.rereads === 0) this.since = null;
     }
   }
 }

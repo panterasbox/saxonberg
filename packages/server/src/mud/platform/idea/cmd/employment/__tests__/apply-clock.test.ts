@@ -422,6 +422,21 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
     await vi.waitFor(() => expect(alice.isOnShift()).toBe(false));
   });
 
+  it('⭐⭐ a hand destroyed as it leaves is paid once, however often the leaving is asked (sweep-2 W6b)', async () => {
+    const t0 = WorldClockApi.getNow().rawValue();
+    await clock('on');
+    vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => t0 + 2 * 3600 } as never);
+    // This house authors no bank, so every settle that reaches the wage warns.
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    // The drop asks, the teardown asks, and the body is gone before the house
+    // is found — when a destroyed hand's shift can no longer be claimed.
+    const asked = [alice.leaveShifts(), alice.leaveShifts()];
+    StuffApi.destruct(alice);
+    await Promise.all(asked);
+    const settles = warned.mock.calls.filter(([m]) => String(m).includes('the leaving wage'));
+    expect(settles).toHaveLength(1);
+  });
+
   it('…and a body off shift leaves nothing to settle', () => {
     const leave = vi.spyOn(alice, 'leaveShifts');
     alice.onDestruct();

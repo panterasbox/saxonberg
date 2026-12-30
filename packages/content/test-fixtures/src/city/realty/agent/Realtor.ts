@@ -96,7 +96,9 @@ export default class Realtor extends StagedMixin(CastMixin(NPC)) {
 
   /**
    * Every unsold lot in the books `realtor` fronts, cheapest first.
-   * @internal the realtor’s offer list — read by this module and its tests.
+   *
+   * @internal — the listing this pack's own controller and test read. ⚠ It is a question to the
+   * realtor, so an instance method: owed to sweep-5.
    */
   static async offers(realtor: Stuff): Promise<Offer[]> {
     const named =

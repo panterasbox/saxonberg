@@ -789,6 +789,9 @@ export class Quantity<U extends Unit> {
    * omitted, removes every scale registered for the unit. Used by
    * `QuantityApi`'s reload path to handle entries that disappeared
    * from the YAML, and by tests to reset registry state.
+   *
+   * @internal — the quantity reload's own step (`QuantityLogic`) and the suites'; nobody else
+   * may drop a scale the world reads.
    */
   public static _clearTagTable(unit: Unit, scaleName?: ScaleName): void {
     ensureDefaultRegistrations();
@@ -819,6 +822,9 @@ export class Quantity<U extends Unit> {
    * Snapshot of the (unit, scaleName) pairs currently carrying a
    * registered table. Used by `QuantityApi.reloadTagTables` to
    * compute which scales to delete after a re-read.
+   *
+   * @internal — what `QuantityLogic`'s reload compares against; a reader of scales asks
+   * `QuantityApi`.
    */
   public static _registeredScales(): Array<{
     unit: Unit;
@@ -834,7 +840,11 @@ export class Quantity<U extends Unit> {
     return out;
   }
 
-  /** Inspect the registered default scale for a unit; null if unset. */
+  /**
+   * Inspect the registered default scale for a unit; null if unset.
+   *
+   * @internal — a test seam: a suite reads back which scale a unit registered as its default.
+   */
   public static _defaultScaleFor(unit: Unit): ScaleName | null {
     ensureDefaultRegistrations();
     return defaultScaleByUnit.get(unit) ?? null;

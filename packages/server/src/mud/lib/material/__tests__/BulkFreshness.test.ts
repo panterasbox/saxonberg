@@ -10,6 +10,7 @@
  * exploit: decanting a spoiled pot into a clean bowl must not launder it.
  */
 
+import { MaterialApi } from '../../../api/material';
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { StuffApi } from '../../../api/stuff';
@@ -215,7 +216,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     new Freshness(slot).load(); // seed at t=0
     setNow(DAY);
     const viaSlot = new Freshness(slot).load();
-    const viaStatic = Freshness.advance(0, DAY, mat, 300);
+    const viaStatic = MaterialApi.advanceSpoilage(0, DAY, mat, 300);
     expect(viaSlot).toBeCloseTo(viaStatic, 6);
   });
 });

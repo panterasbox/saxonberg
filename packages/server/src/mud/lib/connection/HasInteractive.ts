@@ -2,7 +2,8 @@
  * HasInteractiveMixin — **a human may be on the other side of this**.
  *
  * The connection set and nothing else: which `Interactive` objects are
- * driving this host, the witness hooks that fire as they come and go,
+ * driving this host, the feed-routing table its frames are stamped with,
+ * the witness hooks that fire as they come and go,
  * the residency veto that says a session holder is never culled, the
  * derived presence status, and the portrait of the account behind the
  * socket.
@@ -32,11 +33,12 @@
 import type { MixinConstructor } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import type { VetoResult } from '../errors';
-import type { EvictionContext } from '../stuff/Stuff';
+import type { EvictionContext, Stuff } from '../stuff/Stuff';
 import type Interactive from '../../platform/idea/Interactive';
 import { ShellApi } from '../../api/shell';
 import { StuffApi } from '../../api/stuff';
-import type { PresenceStatus } from '@saxonberg/types';
+import { TrackedApi } from '../../api/tracked';
+import type { EnvelopeTemplate, MessageFrame, PresenceStatus, RoutingRule } from '@saxonberg/types';
 // eslint-disable-next-line no-restricted-imports -- the F2 object face: a session holder's presenceStatus() forwards into the presence logic singleton exactly as the api/social facade does (the Combustible/Energized precedent)
 import { PresenceLogic } from '../../platform/idea/api/PresenceLogic';
 import { AccountLink } from '../identity/AccountLink';
@@ -85,8 +87,27 @@ export interface HasInteractive {
    */
   hasLiveSession(): boolean;
 
+  /**
+   * The country this holder's person is connecting from — a display name,
+   * broadly readable — or `undefined` when nobody is on the line or it did
+   * not resolve (localhost, a private address). Country only: the raw
+   * address never leaves the connection layer.
+   */
+  getConnectionCountry(): string | undefined;
+
   /** Fired when the connection count drops to zero. */
   onLinkdead?(): void;
+
+  /** Send a message to every connection this holder has (P30). */
+  sendMessage(message: unknown): void;
+
+  /**
+   * This holder's feed-routing table: where each frame it is told lands
+   * on the client. Empty unless the holder keeps one (H3: `Login` keeps
+   * none, a played body reads its own). The catch-all is never stored
+   * here — the evaluator appends it, so every frame lands somewhere.
+   */
+  getRoutingRules(): readonly RoutingRule[];
 
   /**
    * Resolve the display portrait URL for this connected identity.
@@ -106,6 +127,7 @@ export interface HasInteractive {
   presenceStatus(): PresenceStatus;
 }
 
+// mixin-order: outside SensorMixin -- handleMessage, handleEnvelope: the socket's delivery replaces the sensor's no-op hooks (sweep-2 D56)
 export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class HasInteractiveMixin extends Base {
     static _mixinName: string = 'HasInteractiveMixin';
@@ -154,6 +176,8 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
     /**
      * Connected Interactives. Host-internal storage; external consumers
      * use `addInteractive` / `removeInteractive` / `getInteractives()`.
+     * ⭐ Each write reports this holder (`TrackedApi.touch`): who is online and
+     * where they stand are tracked from it (`PlayerLogic.ONLINE`, `ConnectionLogic.OCCUPIED`).
      */
     protected interactives: Set<Interactive> = new Set();
     public getInteractives(): ReadonlySet<Interactive> {
@@ -162,10 +186,13 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
 
     public addInteractive(interactive: Interactive): void {
       this.interactives.add(interactive);
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     public removeInteractive(interactive: Interactive): boolean {
-      return this.interactives.delete(interactive);
+      const was = this.interactives.delete(interactive);
+      TrackedApi.touch(this as unknown as Stuff);
+      return was;
     }
 
     public hasInteractive(interactive: Interactive): boolean {
@@ -175,6 +202,7 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
     /** Drop every connection in one call. Used during destruct. */
     public clearInteractives(): void {
       this.interactives.clear();
+      TrackedApi.touch(this as unknown as Stuff);
     }
 
     public isConnected(): boolean {
@@ -188,6 +216,50 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
     public hasLiveSession(): boolean {
       return this.isConnected();
     }
+
+    /** See the interface docstring. */
+    public getConnectionCountry(): string | undefined {
+      const [first] = this.getInteractives();
+      return first?.getOrigin()?.country ?? undefined;
+    }
+
+    /**
+     * Send a message to every connected Interactive (broadcast) — every
+     * connection, as it always was (P30).
+     */
+    public sendMessage(message: unknown): void {
+      for (const interactive of this.interactives) {
+        interactive.send(message);
+      }
+    }
+
+    /**
+     * The sensor's delivery, for a holder with a human behind it: every
+     * frame it is told goes to each of its connections, as it is — no feed
+     * is stamped here (a played body stamps its own routing; a `Login`'s
+     * frames carry none, as they never did).
+     */
+    protected handleMessage(frame: MessageFrame): void {
+      for (const interactive of this.interactives) {
+        interactive.sendMessage(frame);
+      }
+    }
+
+    /** The sensor's envelope delivery: each connection gets the envelope. */
+    protected handleEnvelope(envelope: EnvelopeTemplate): void {
+      for (const interactive of this.interactives) {
+        interactive.sendEnvelope(envelope);
+      }
+    }
+
+    /**
+     * The routing table (H3): a holder that keeps none answers empty, and
+     * the evaluator's catch-all still lands every frame.
+     */
+    public getRoutingRules(): readonly RoutingRule[] {
+      return [];
+    }
+
     /**
      * Empty `portraitUrl` sentinel — "no image; client renders a
      * generated placeholder" (initials/icon from the name). We don't

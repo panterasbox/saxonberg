@@ -37,6 +37,8 @@ import {
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { ToxinTag } from '../../../lib/metabolism/Metabolic';
+import type { WaterState } from '../../../lib/material/Moisture';
+import type { FreshnessBand } from '../../../lib/material/Freshness';
 import { MaterialApi } from '../../../api/material';
 
 const MaterialApiCallers = SecurityPolicies.FromModule('/api/material#MaterialApi'
@@ -260,21 +262,6 @@ export class MaterialLogic extends ApiLogic {
     return BlendLabel.toxicityOf(payload, blend, hostKg);
   }
 
-  // ---------- the serving (ceramics re-plan R1-D1) ----------
-
-  /** See {@link MaterialApi.servingKgOf}. */
-  @CallSecurity(MaterialApiCallers)
-  public servingKgOf(material: Material): number {
-    return servingKg(material);
-  }
-
-  /** See {@link MaterialApi.servingsOf}. */
-  @CallSecurity(MaterialApiCallers)
-  public servingsOf(material: Material, kg: number): number {
-    if (!Number.isFinite(kg) || kg <= 0) return 0;
-    return kg / servingKg(material);
-  }
-
   // ---------- what a thing is made of (ceramics re-plan R1-D6) ----------
 
   /** See {@link MaterialApi.makeupOf}. */
@@ -316,6 +303,483 @@ export class MaterialLogic extends ApiLogic {
       .map(([materialPath, kg]) => ({ materialPath, fraction: kg / total }))
       .filter((e) => e.fraction > MAKEUP_EPSILON);
   }
+
+  // ---------- spoilage: the microbial load's model (sweep-2 D14) ----------
+  //
+  // ⭐ These were `Freshness`'s statics, an `@internal` class the author
+  // surface never showed. The load is a property of the MATERIAL (its
+  // activation energy, its water activity), so its model answers here, off
+  // class as the physics core below is; the gauge that holds a load (the
+  // mixin, a slot's payload) stays in `lib/material/Freshness.ts`.
+
+  /** See {@link MaterialApi.spoilageGrowthRate}. */
+  @CallSecurity(MaterialApiCallers)
+  public spoilageGrowthRate(material: Material | null, tempK: number, water: WaterState | null): number {
+    return spoilageGrowthRate(material, tempK, water);
+  }
+
+  /** See {@link MaterialApi.killTemperatureK}. */
+  @CallSecurity(MaterialApiCallers)
+  public killTemperatureK(): number {
+    return killTemperatureK();
+  }
+
+  /** See {@link MaterialApi.killOver}. */
+  @CallSecurity(MaterialApiCallers)
+  public killOver(load: number, holdS: number, tempK: number): number {
+    return killOver(load, holdS, tempK);
+  }
+
+  /** See {@link MaterialApi.spoilageInoculum}. */
+  @CallSecurity(MaterialApiCallers)
+  public spoilageInoculum(): number {
+    return spoilageInoculum();
+  }
+
+  /** See {@link MaterialApi.advanceSpoilage}. */
+  @CallSecurity(MaterialApiCallers)
+  public advanceSpoilage(
+    load: number,
+    elapsedS: number,
+    material: Material | null,
+    tempK: number,
+    water: WaterState | null,
+    extraRatePerHour: number,
+  ): number {
+    return advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour);
+  }
+
+  /** See {@link MaterialApi.freshnessBandFor}. */
+  @CallSecurity(MaterialApiCallers)
+  public freshnessBandFor(load: number): FreshnessBand {
+    return freshnessBandFor(load);
+  }
+
+  /** See {@link MaterialApi.spoilageDoseFor}. */
+  @CallSecurity(MaterialApiCallers)
+  public spoilageDoseFor(load: number): ToxinTag | null {
+    return spoilageDoseFor(load);
+  }
+
+  /** See {@link MaterialApi.isPerishable}. */
+  @CallSecurity(MaterialApiCallers)
+  public isPerishable(material: Material | null): boolean {
+    return isPerishable(material);
+  }
+
+  /** See {@link MaterialApi.withSpoilageDose}. */
+  @CallSecurity(MaterialApiCallers)
+  public withSpoilageDose(payload: BulkPayload | null, material: Material | null, load: number): BulkPayload | null {
+    return withSpoilageDose(payload, material, load);
+  }
+
+  /** See {@link MaterialApi.blendSpoilageLoads}. */
+  @CallSecurity(MaterialApiCallers)
+  public blendSpoilageLoads(loadA: number, amountA: number, loadB: number, amountB: number): number {
+    return blendSpoilageLoads(loadA, amountA, loadB, amountB);
+  }
+
+  /** See {@link MaterialApi.hostTemperatureK}. */
+  @CallSecurity(MaterialApiCallers)
+  public hostTemperatureK(host: Stuff | null): number {
+    return hostTemperatureK(host);
+  }
+}
+
+// ---------- spoilage: the microbial load's model (module-private) ----------
+//
+// ⭐ The rate law is real microbiology, not a decay timer (see
+// `lib/material/Freshness.ts`'s header and docs/subsystems/spoilage.md):
+// `μ = μ_max · f_T(T) · f_aw(a_w)`, logistic growth from an inoculum,
+// exponential death above the kill temperature.
+
+const SPOILAGE = {
+  SECONDS_PER_HOUR: 3600,
+  /** The universal gas constant (J/(mol·K)) — a physical constant, not a dial. */
+  GAS_CONSTANT: 8.314,
+  /** Ambient a materialless / non-Thermal host reads (K). */
+  AMBIENT_K: 293,
+  /** μ_max (per game-hour) at the reference temperature. */
+  MU_MAX_PER_HOUR: 0.35,
+  /** The Arrhenius reference temperature (K) — 30 °C, where `f_T = 1`. */
+  REFERENCE_K: 303,
+  /** Below this (K) the water is ice and growth stops. */
+  FREEZING_K: 273,
+  /** At/above this (K) the flora dies instead of growing. */
+  KILL_K: 333,
+  /** Exponential death rate (per game-hour) AT the kill temperature. */
+  KILL_RATE_PER_HOUR: 6,
+  /**
+   * Activation energy (J/mol) of the DEATH curve — what makes the kill a
+   * rate rather than a threshold. Steep, and real thermal-death curves
+   * are: 60 °C held for minutes and 100 °C held for a moment do the same
+   * work, and a lazy warm-through does neither.
+   */
+  KILL_ACTIVATION_ENERGY: 200000,
+  /** Water activity below which nothing grows (the shelf-stable floor). */
+  AW_FLOOR: 0.6,
+  /** The a_w a perishable Material that tabulates none is assumed to have. */
+  AW_DEFAULT: 0.97,
+  /** The seed population a perishable host starts from (fraction of K). */
+  INOCULUM: 0.002,
+  /** Band thresholds on the load. */
+  BAND_TAINTED_AT: 0.25,
+  BAND_SPOILED_AT: 0.6,
+  BAND_ROTTEN_AT: 0.85,
+  /** Load at/below which an ingest carries no ptomaine at all. */
+  DOSE_ONSET_LOAD: 0.3,
+  /** Ptomaine dose (mg) a fully rotten serving carries. */
+  DOSE_SCALE_MG: 900,
+} as const;
+
+const SPOILAGE_TOXIN = 'ptomaine';
+
+/** The kill model's three dials — see {@link killTuning}. */
+interface KillTuning {
+  /** The temperature at which the population starts dying, in K. */
+  killK: number;
+  /** The kill rate at exactly `killK`, per hour. */
+  ratePerHour: number;
+  /** The Arrhenius activation energy steepening the kill above `killK`. */
+  activationEnergy: number;
+}
+
+/**
+ * The specific growth rate (per game-hour) at a temperature, for a
+ * material. Returns `0` for an inert material (no tabulated activation
+ * energy), for a frozen one, and for one below the water-activity
+ * floor. Returns a NEGATIVE rate above the kill temperature — the
+ * population is dying, and the caller integrates that as decay.
+ */
+function spoilageGrowthRate(
+  material: Material | null,
+  tempK: number,
+  water: WaterState | null = null,
+): number {
+  if (!material) return 0;
+  if (!MixinApi.hasPerishability(material)) return 0;
+  const ea = material.getSpoilActivationEnergy().rawValue();
+  if (!(ea > 0)) return 0; // inert: nothing tabulated, nothing rots
+
+  // ⭐ One read of the kill model, used for both the threshold and the
+  // rate — `killOver` takes the same bundle, for the same reason.
+  const kill = killTuning();
+  if (tempK >= kill.killK) {
+    return -killRatePerHourAt(tempK, kill);
+  }
+  if (
+    tempK <= dial(AppSettingKeys.freshnessFreezingK, SPOILAGE.FREEZING_K)
+  ) {
+    return 0; // the water is ice — a pause, not a reset
+  }
+
+  const aw = material.waterActivityOf(water);
+  const floor = dial(AppSettingKeys.freshnessAwFloor, SPOILAGE.AW_FLOOR);
+  if (aw <= floor) return 0; // salt, sugar, honey, spirits
+  // A linear ramp above the floor: full rate at a_w = 1, nothing at the
+  // floor. (Real predictive models use a Gibson-type square-root term;
+  // the ramp keeps the same monotone shape without pretending to a
+  // precision the tabulated a_w values do not have.)
+  const fAw = clamp01((aw - floor) / (1 - floor));
+
+  const refK = dial(AppSettingKeys.freshnessReferenceK, SPOILAGE.REFERENCE_K);
+  const fT = Math.exp(
+    (-ea / SPOILAGE.GAS_CONSTANT) * (1 / tempK - 1 / refK),
+  );
+  const muMax = dial(
+    AppSettingKeys.freshnessMuMaxPerHour,
+    SPOILAGE.MU_MAX_PER_HOUR,
+  );
+  return muMax * fT * fAw;
+}
+
+
+/**
+ * The temperature (K) at/above which the flora dies rather than grows —
+ * the pasteurization floor, and the number a working has to reach for a
+ * cook to have *killed* anything. Read by the crafting output step as
+ * well as by the gauge, so "hot enough to cook" is one fact.
+ *
+ * ⚠ **Not parameterised, and that is the finding.** This does not READ a
+ * dial on its way to an answer — it IS the dial read. Giving it a
+ * `value = dial(…)` parameter would produce `(x) => x`. A settings
+ * accessor is a different thing from a formula that answers to a
+ * setting, and only the second one was the problem.
+ */
+function killTemperatureK(): number {
+  return dial(AppSettingKeys.freshnessKillK, SPOILAGE.KILL_K);
+}
+
+/**
+ * ⭐⭐ **The death rate (per game-hour) at a temperature — because "hot
+ * enough" is a RATE, not a line you cross.**
+ *
+ * Arrhenius over the kill temperature: at exactly `killK` it is the
+ * tabulated base rate, and it climbs steeply from there. A long hold at
+ * a lower heat and a brief moment at a higher one achieve the same kill;
+ * a warm-through barely over the line achieves neither, however long you
+ * leave it, which is what makes a simmer, a sear and a lazy reheat three
+ * genuinely different acts.
+ *
+ * ⚠ It used to be a flat dial, so every temperature above 60 °C killed
+ * at exactly the same speed and boiling was no better than warming.
+ */
+/**
+ * ⭐⭐ **The kill model's three dials, read once.**
+ *
+ * ⚠ They travel together because **purity is transitive**:
+ * {@link killOver} reads `killK` directly and then calls
+ * {@link killRatePerHourAt}, which reads all three. Parameterising only
+ * the direct read would have produced a signature that LOOKS complete
+ * and is not — worse than saying nothing, because a reader would trust
+ * it.
+ *
+ */
+function killTuning(): KillTuning {
+  return {
+    killK: dial(AppSettingKeys.freshnessKillK, SPOILAGE.KILL_K),
+    ratePerHour: dial(
+      AppSettingKeys.freshnessKillRatePerHour,
+      SPOILAGE.KILL_RATE_PER_HOUR,
+    ),
+    activationEnergy: dial(
+      AppSettingKeys.freshnessKillActivationEnergy,
+      SPOILAGE.KILL_ACTIVATION_ENERGY,
+    ),
+  };
+}
+
+/**
+ * `k(T) = k₀ · e^(Eₐ/R · (1/T_kill − 1/T))` above the kill temperature,
+ * and `k₀` at or below it — the Arrhenius kill rate.
+ */
+function killRatePerHourAt(tempK: number, t: KillTuning): number {
+  if (tempK <= t.killK) return t.ratePerHour;
+  return (
+    t.ratePerHour *
+    Math.exp(
+      (t.activationEnergy / SPOILAGE.GAS_CONSTANT) *
+        (1 / t.killK - 1 / tempK),
+    )
+  );
+}
+
+/**
+ * What survives a working that held the food at `tempK` for `holdS`
+ * game-seconds. The **craft's** half of the kill — the same arithmetic
+ * `advance` runs on the passive reconcile, called with a recipe's hold
+ * instead of elapsed game-time.
+ *
+ * ⭐ One function, two callers, deliberately: two kill curves that drift
+ * apart is the bug this avoids.
+ */
+function killOver(
+  load: number,
+  holdS: number,
+  tempK: number,
+  /**
+   * ⭐ The kill model, **as a parameter defaulting to the dials.** All
+   * three travel together — see {@link killTuning} for why splitting
+   * them would be dishonest.
+   */
+  t: KillTuning = killTuning(),
+): number {
+  const l0 = clamp01(load);
+  if (l0 <= 0 || !(holdS > 0)) return l0;
+  if (tempK < t.killK) return l0;
+  const hours = holdS / SPOILAGE.SECONDS_PER_HOUR;
+  const survived =
+    l0 * Math.exp(-killRatePerHourAt(tempK, t) * hours);
+  return survived < 1e-6 ? 0 : survived;
+}
+
+/**
+ * The seed population a perishable starts from (fraction of capacity).
+ *
+ * ⚠ **Not parameterised, and that is the finding.** This does not READ a
+ * dial on its way to an answer — it IS the dial read. Giving it a
+ * `value = dial(…)` parameter would produce `(x) => x`. A settings
+ * accessor is a different thing from a formula that answers to a
+ * setting, and only the second one was the problem.
+ */
+function spoilageInoculum(): number {
+  return dial(AppSettingKeys.freshnessInoculum, SPOILAGE.INOCULUM);
+}
+
+/**
+ * Integrate a load forward over `elapsedS` game-seconds at the material's
+ * rate for `tempK`. Closed-form, so a week-long gap costs the same as a
+ * minute — logistic growth while the rate is positive, exponential death
+ * while it is negative.
+ */
+function advanceSpoilage(
+  load: number,
+  elapsedS: number,
+  material: Material | null,
+  tempK: number,
+  water: WaterState | null = null,
+  /**
+   * ⭐ A photochemical term added to a NON-NEGATIVE microbial rate —
+   * light-strike (D8). It drives spoilage even when the microbial rate
+   * is zero (a material with no `spoilActivationEnergy`, like beer), so
+   * it is not multiplicative; it is a second rate on the same gauge.
+   * The thermal-death curve (μ < 0) is photochemically untouched.
+   */
+  extraRatePerHour: number = 0,
+): number {
+  if (!(elapsedS > 0)) return clamp01(load);
+  const mu0 = spoilageGrowthRate(material, tempK, water);
+  const mu = mu0 >= 0 ? mu0 + Math.max(0, extraRatePerHour) : mu0;
+  if (mu === 0) return clamp01(load);
+  const hours = elapsedS / SPOILAGE.SECONDS_PER_HOUR;
+
+  if (mu < 0) {
+    // Thermal death: N(t) = N₀·e^(−k·t), floored to nothing.
+    const killed = clamp01(load) * Math.exp(mu * hours);
+    return killed < 1e-6 ? 0 : killed;
+  }
+
+  // Logistic from the seed: L(t) = L₀e^(μt) / (1 − L₀ + L₀e^(μt)).
+  const l0 = Math.max(clamp01(load), spoilageInoculum());
+  if (l0 >= 1) return 1;
+  const g = Math.exp(mu * hours);
+  if (!Number.isFinite(g)) return 1;
+  return clamp01((l0 * g) / (1 - l0 + l0 * g));
+}
+
+/** Band a load for presentation. */
+function freshnessBandFor(
+  load: number,
+  /** ⭐ The three band edges, as one parameter defaulting to the dials. */
+  bands: { rottenAt: number; spoiledAt: number; taintedAt: number } = {
+    rottenAt: dial(
+      AppSettingKeys.freshnessBandRottenAt,
+      SPOILAGE.BAND_ROTTEN_AT,
+    ),
+    spoiledAt: dial(
+      AppSettingKeys.freshnessBandSpoiledAt,
+      SPOILAGE.BAND_SPOILED_AT,
+    ),
+    taintedAt: dial(
+      AppSettingKeys.freshnessBandTaintedAt,
+      SPOILAGE.BAND_TAINTED_AT,
+    ),
+  },
+): FreshnessBand {
+  const l = clamp01(load);
+  if (l >= bands.rottenAt) return 'rotten';
+  if (l >= bands.spoiledAt) return 'spoiled';
+  if (l >= bands.taintedAt) return 'tainted';
+  return 'fresh';
+}
+
+/**
+ * The ptomaine dose one serving at this load carries — a **curve, not a
+ * step**: nothing at all below the onset, then rising superlinearly, so
+ * a slightly-off ration is a bad afternoon and a rotten one is a real
+ * poisoning. `null` when the load carries no dose at all.
+ *
+ * The toxin `type` is the shipped `ptomaine` `Condition`; the per-body
+ * absorption / clearance / severity bands live on that seed, never here
+ * (the same amount-vs-rate split as every other {@link ToxinTag}).
+ */
+function spoilageDoseFor(
+  load: number,
+  /** ⭐ The load the dose starts at — the dial, as a parameter. */
+  onset = dial(
+    AppSettingKeys.freshnessDoseOnsetLoad,
+    SPOILAGE.DOSE_ONSET_LOAD,
+  ),
+  /** ⭐ Its milligram scale — likewise. */
+  scale = dial(
+    AppSettingKeys.freshnessDoseScaleMg,
+    SPOILAGE.DOSE_SCALE_MG,
+  ),
+): ToxinTag | null {
+  const l = clamp01(load);
+  if (l <= onset || onset >= 1) return null;
+  const t = (l - onset) / (1 - onset);
+  const amount = scale * t * t;
+  if (amount <= 0) return null;
+  return { type: SPOILAGE_TOXIN, amount };
+}
+
+/** Whether a material's own constants let it spoil at all. */
+function isPerishable(material: Material | null): boolean {
+  return !!material && MixinApi.hasPerishability(material) && material.getSpoilActivationEnergy().rawValue() > 0;
+}
+
+/**
+ * The payload an ingest of this matter should actually carry: the one
+ * it already had, plus the spoilage dose its microbial load has earned.
+ *
+ * ⭐ The dose is folded HERE, at the read, and never stored — the food
+ * does not "contain" ptomaine the way a nightshade contains its alkaloid,
+ * it contains a population, and the dose is what that population has
+ * produced by the moment you swallow it. Storing it would let a
+ * refrigerated pot keep a dose it no longer deserves.
+ *
+ * When the matter has no payload of its own (a discrete ration, an
+ * unblended material) a shadow is synthesized from the Material, because
+ * metabolism reads `payload?.toxicity ?? material.getToxicity()` — a
+ * payload carrying only the ptomaine would silently drop the food's real
+ * nutrition. Returns the payload unchanged (possibly `null`) when the
+ * load has earned no dose at all.
+ */
+function withSpoilageDose(
+  payload: BulkPayload | null,
+  material: Material | null,
+  load: number,
+): BulkPayload | null {
+  const dose = spoilageDoseFor(load);
+  if (!dose) return payload;
+  // ⭐ A payload with nothing of its own reads as the material (every
+  // reader falls back to it); the formed toxin is all it carries.
+  const base: BulkPayload = payload ?? {};
+  // ⭐ A FORMED toxin: the population produced it, no ingredient brought
+  // it, and nothing in the composition implies it — so it is carried,
+  // not derived. And it rides past the heat filter by construction,
+  // because heat stops the growth without un-poisoning what the growth
+  // already made.
+  const formedToxins = (base.formedToxins ?? []).map((t) => ({ ...t }));
+  const existing = formedToxins.find((t) => t.type === dose.type);
+  if (existing) existing.amount += dose.amount;
+  else formedToxins.push({ ...dose });
+  return { ...base, formedToxins };
+}
+
+/**
+ * Blend two loads by mass — the pour rule. Half a spoiled pot into a
+ * full fresh one raises the fresh one; it does not launder the spoiled
+ * one. (Volume stands in for mass: both sides of a legal transfer are
+ * the same material by the time this runs.)
+ */
+function blendSpoilageLoads(
+  loadA: number,
+  amountA: number,
+  loadB: number,
+  amountB: number,
+): number {
+  const total = amountA + amountB;
+  if (!(total > 0)) return clamp01(loadA);
+  return clamp01((clamp01(loadA) * amountA + clamp01(loadB) * amountB) / total);
+}
+
+/**
+ * The temperature a gauge on this host reads: its own Thermal
+ * temperature when it has one, else the neutral ambient. A food class
+ * composes `ThermalMixin` precisely so the fridge, the fire and the
+ * cellar are all one answer.
+ */
+function hostTemperatureK(host: Stuff | null): number {
+  if (host !== null && MixinApi.isThermal(host)) {
+    try {
+      return host.getTemperature().rawValue();
+    } catch {
+      /* fall through to ambient */
+    }
+  }
+  return dial(AppSettingKeys.freshnessAmbientK, SPOILAGE.AMBIENT_K);
 }
 
 // ---------- the makeup expansion (module-private) ----------
@@ -371,17 +835,6 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 /** One serving of `material`, kg — the authored row, else the dial at its density. */
-function servingKg(material: Material): number {
-  const authored = MixinApi.hasEdibility(material) ? material.getServingKg() : 0;
-  if (authored > 0) return authored;
-  const litres = dial(AppSettingKeys.nutritionServingLitres, 0.25);
-  const kg = (litres * material.getDensity().rawValue()) / 1000;
-  // ⚠ A material with no density (an Idea-only row, a test stub) still
-  // has a serving: a quarter litre of water's worth. Zero would make
-  // every part of it infinitely many servings.
-  return kg > 0 ? kg : litres;
-}
-
 /** Numeric AppSetting read, falling back to the seeded literal. */
 function dial(key: string, fallback: number): number {
   try {

@@ -130,6 +130,34 @@ export class ModerationNode {
   }
 
   /**
+   * ⭐ Every node that {@link covers} this one, by key, this one included —
+   * the same rule asked from below, so an entry filed under them is found by
+   * whichever of them a seat reaches (sweep-2, the queue).
+   */
+  coveredBy(): string[] {
+    const out = new Set(['realm', this._key]);
+    const above = (kind: 'place' | 'channels'): void => {
+      for (let at = this._rest; at !== ''; at = at.slice(0, at.lastIndexOf('/'))) out.add(`${kind}:${at}`);
+      out.add(`${kind}:/`);
+    };
+    if (this._kind === 'place') above('place');
+    else if (this._kind === 'channel' && this._rest.startsWith('/')) above('channels');
+    return [...out];
+  }
+
+  /**
+   * ⭐ The stored `node`s this one {@link covers}, as conditions a query over
+   * the record may use — an exact key, or a range of the paths beneath — or
+   * null when it covers every row there is (the realm).
+   */
+  storedWithin(): Array<string | { $gte: string; $lt: string }> | null {
+    if (this._kind === 'realm') return null;
+    if (this._kind !== 'place' && this._kind !== 'channels') return [this._key];
+    const at = `${this._kind === 'place' ? 'place' : 'channel'}:${this._rest === '/' ? '' : this._rest}`;
+    return [...new Set([this._key, ...(this._rest === '/' ? [] : [at])]), { $gte: `${at}/`, $lt: `${at}0` }];
+  }
+
+  /**
    * Words for the node when nothing better is known — the realm, a place's
    * leaf, a channel or a relay by its key. A caller that knows a channel's
    * name (the public log) words it itself.

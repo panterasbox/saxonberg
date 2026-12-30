@@ -21,7 +21,7 @@ import Hide from '../../../platform/idea/material/Hide';
 import type Material from '../../material/Material';
 import Good from '../../stuff/Good';
 import Holder from '../../stuff/Holder';
-import Place from '../../stuff/Place';
+import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { Quantity } from '../../quantity';
 import { LocomotionMode } from '../../../platform/idea/LocomotionMode';
@@ -134,9 +134,9 @@ function cobble(over: { difficulty?: number; underfoot?: 'catch' | 'slick' | '';
   return h;
 }
 /** Cross into a place that holds `things`, by `mode`. */
-async function cross(c: Walker, things: readonly (Hazard | Shards | Good)[], mode = 'walk'): Promise<Place> {
-  const street = makeStuff(() => new Place());
-  const room = makeStuff(() => new Place());
+async function cross(c: Walker, things: readonly (Hazard | Shards | Good)[], mode = 'walk'): Promise<Location> {
+  const street = makeStuff(() => new Location());
+  const room = makeStuff(() => new Location());
   stampTemplatePathForTest(room, `/test/footing-${++k}`);
   ContainmentApi.move(c, street);
   for (const t of things) ContainmentApi.move(t as Good, room);
@@ -151,7 +151,7 @@ describe('the step', () => {
   it('⭐ the same step comes out the same, a thousand times over', () => {
     const c = walker();
     shod(c);
-    ContainmentApi.move(c, makeStuff(() => new Place()));
+    ContainmentApi.move(c, makeStuff(() => new Location()));
     for (const [hazard, mode] of [[cobble(), 'walk'], [cobble({ difficulty: 0.95 }), 'run'], [cobble({ underfoot: 'slick', difficulty: 1.1 }), 'run']] as const) {
       const first = c.stepClears(hazard, mode);
       const answers = new Set(Array.from({ length: 1_000 }, () => c.stepClears(hazard, mode)));
@@ -160,7 +160,7 @@ describe('the step', () => {
   });
 
   it('each thing costs what it costs, the rest held: loose shoes, the pace, the dark, the drink, the load', () => {
-    const place = makeStuff(() => new Place());
+    const place = makeStuff(() => new Location());
     const at = (difficulty: number, mode = 'walk', c = walker()): boolean => {
       if (c.outermostAt('body.leg.left.foot') === null) shod(c);
       ContainmentApi.move(c, place);
@@ -197,7 +197,7 @@ describe('the step', () => {
   });
 
   it('a slick floor asks what the sole holds: hobnails and rubber where plain leather goes', () => {
-    const place = makeStuff(() => new Place());
+    const place = makeStuff(() => new Location());
     const c = walker();
     const pair = shod(c);
     ContainmentApi.move(c, place);
@@ -360,6 +360,8 @@ describe('broken glass, and who left it', () => {
     expect(bare.getPosture(), 'cut, not felled').toBe(Postures.Stand);
     expect(wounds(booted), 'the potter on her own floor').toEqual([]);
     expect(wounds(careful)).toEqual([]);
+    // Whose floor it is, is looked up before the row is written.
+    await vi.waitFor(() => expect(rows).toHaveLength(1));
     expect(rows).toEqual([
       expect.objectContaining({
         kind: 'harm', consented: false, leftOn: 'unkept',
@@ -407,7 +409,7 @@ describe('broken glass, and who left it', () => {
     const g = glass(null);
     expect(() => g.setPlacedBy(them.getIdentityPath()!)).toThrow();
     // The harness may say it, in a test world.
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     ContainmentApi.move(me, room);
     vi.spyOn(StuffApi, 'clone').mockResolvedValueOnce(glass(null) as never);
     expect(await TestHarnessApi.layHazard(`#${me.stuffId}`, '/stuff/thing/broken-glass', `#${them.stuffId}`)).toMatchObject({ leftBy: them.getIdentityPath() });
@@ -422,7 +424,7 @@ describe('broken glass, and who left it', () => {
 
   it('⭐⭐ whoever last let it go is who left it: lifted it is nobody\'s, and however it gets down again it is theirs', async () => {
     const [host, guest] = [walker(), walker()].map((c) => withHands(c));
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     for (const c of [host!, guest!]) {
       vi.spyOn(c, 'isPerson').mockReturnValue(true);
       ContainmentApi.move(c, room);
@@ -460,7 +462,7 @@ describe('broken glass, and who left it', () => {
 
   it('⛔ nobody else trips, lames, tends or unshoes a body, nor wears its shoes out under it', async () => {
     const [me, them] = [walker(), walker()];
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     for (const c of [me, them]) {
       vi.spyOn(c, 'isPerson').mockReturnValue(true);
       ContainmentApi.move(c, room);
@@ -486,7 +488,7 @@ describe('broken glass, and who left it', () => {
 
 describe('when it is there', () => {
   it('wet or frozen, by the floor it lies on, and by nothing where there is no floor', () => {
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     const floor = { hasStandingWater: vi.fn(() => false), isFrozenOver: vi.fn(() => false), getSnowDepthM: vi.fn(() => 0) };
     const [wet, frozen] = [cobble(), cobble()];
     wet.setWhenGround('wet');
@@ -505,7 +507,7 @@ describe('when it is there', () => {
     const h = cobble({ difficulty: 9 });
     h.setWhenGround('frozen');
     const c = walker();
-    const room = makeStuff(() => new Place());
+    const room = makeStuff(() => new Location());
     ContainmentApi.move(h, room);
     ContainmentApi.move(c, room);
     expect(h.isArmed()).toBe(false);

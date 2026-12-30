@@ -486,7 +486,8 @@ export default class Sawmill extends SawmillBase {
   /**
    * Test seam — stamp the cached figure directly. ⚠ Production never
    * calls this; the flow read is the only writer.
-   * @internal
+   *
+   * @internal — a test seam: the flow read is the only shipped writer of this figure.
    */
   public _setCachedPowerW(w: number): void {
     this._cachedW = w;

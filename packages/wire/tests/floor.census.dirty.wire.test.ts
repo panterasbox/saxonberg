@@ -303,7 +303,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     const title = `census thread ${name}`;
     const posted = await say(bea, `forum post ${name} --title "${title}" the census reads this ${name}`);
     expectOk(posted.r);
-    const thread = /#([0-9a-f]{24})/.exec(posted.text)?.[1] ?? '';
+    const thread = /#([0-9a-f]{4,24})/.exec(posted.text)?.[1] ?? '';
     expect(thread, posted.text).not.toBe('');
     expectOk((await say(cal, `forum reply ${thread} a reply from cal`)).r);
     const read = await say(cal, `forum read ${path}`);
@@ -324,7 +324,7 @@ suite('the floor census — the vote substrate (W1)', () => {
     expectOk(holderOnly.r);
     expect(holderOnly.text, holderOnly.text).toContain(`Only you may open subjects under ${path}.`);
     const second = await say(bea, `forum post ${name} --title "second ${name}" another thread`);
-    const thread2 = /#([0-9a-f]{24})/.exec(second.text)?.[1] ?? '';
+    const thread2 = /#([0-9a-f]{4,24})/.exec(second.text)?.[1] ?? '';
     const refusedFork = await say(cal, `forum promote ${path} ${thread2} sub2`);
     expect(refusedFork.text, refusedFork.text).toContain(`Only the holder of ${path} opens subjects under it.`);
 

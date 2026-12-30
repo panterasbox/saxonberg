@@ -699,9 +699,15 @@ export class ModerationApi {
    * Does this body (by its own `stuffId`) hold any seat that may moderate —
    * an appointed seat whose position carries `moderates`, or a chair held
    * ex officio? What the line menu's **Moderate** item reads; every act is
-   * gated on the seat again.
+   * gated on the seat again. The access logic asks it too: only somebody
+   * with a seat can be inspecting a home (`AccessApi.homesOpenTo`).
    */
-  @CallSecurity(FromTheBodyItself)
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      FromTheBodyItself,
+      SecurityPolicies.FromModule('/platform/idea/api/AccessLogic#AccessLogic'),
+    ),
+  )
   public static moderates(bodyId: string): Promise<boolean> {
     return logic().moderates(bodyId);
   }

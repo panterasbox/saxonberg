@@ -130,7 +130,8 @@ Two tiers:
 `_hostMember` stays **null forever** — the Warren never uses the placement
 kernel (`getHost`); entry is driven by `admit`, and vertical travel by
 `FloorStairExit`s. The overrides: `wireHubExit` (wire a room's one-way `out`
-return leg to *its floor corridor*, not a host), `wireHostFixtures` /
+return leg to *its floor corridor*, not a host — a deferred one, the corridor
+standing just after the room: [holding.md § Your room first](./holding.md)), `wireHostFixtures` /
 `unwireHostFixtures` / `admitArrival` → no-ops, and `teardown` (super, then
 destruct the out-of-`_members` corridors + doors).
 
@@ -364,13 +365,12 @@ opens with no key (`freeFrom`), and it latches behind you
 `unprovision <player>` (`duncan-hall` content namespace, same dorms-agent
 authorization as `provision`, so Katie fronts move-out via a `dispatch
 unprovision $player`): resolve the tenant's held unit (`heldUnitOf`, symmetric
-with `provision`) → `ParcelApi.revokeUse` → `DormWarren.dropUnit(unit,
-{revert:true})` (`markForRevert` → tear down the live room → no recapture
-races the delete) → `PersistableApi.deleteAllFor(unitExtent)` (clear the prose
-overlay record) → `ParcelApi.retire(unitExtent)` (free the slot for gap
-reuse) → `refreshProvisioned`. The shell re-leases clean; a re-provision to
-that slot materializes at the **default** look. A live occupant is ejected to
-the floor corridor first (best-effort).
+with `provision`) → `LettingWarren.endLet`: whoever is inside is put out to the
+floor corridor, what the tenant left is boxed (below), the unit's records are
+cleared, the live room comes down (`dropUnit(unit, { revert: true })`), and last
+of all `ParcelApi.retire(unitExtent)` takes the row the lease is on and frees the
+slot. The shell re-leases clean; a re-provision to that slot materializes at the
+**default** look.
 
 ⭐ **What the tenant left is boxed, not destroyed** (persistence-model D11,
 2026-11-24). Before the shell reverts, `LettingWarren.endLet` calls
@@ -383,7 +383,14 @@ former tenant takes each back with `rack reclaim` at the office
 ([retail.md](./retail.md)). A good that does not fit (or carries no title)
 stays and is lost with the unit; the answer names it and a diagnostic
 records it. An end-let with no store standing refuses (`no-storeroom`)
-before anything moves. Duncan Hall's `storeroom:` is the lobby, whose
+before anything moves. ⭐ The lease ends LAST, with the parcel row its grants are on
+(sweep-2 D212), so an end-let that fails at any step leaves the let whole and, asked
+for again, finishes with each good boxed once. The door still opens until then, so
+whoever came back in is put out again in the moment before the shell comes down (D237);
+somebody inside with no landing to stand on is a failure, not a way through. ⚠ What such a
+person SETS DOWN in that moment goes with the unit: closing that means shutting the door,
+which a player would see. One end-let
+of a unit at a time: a second waits, and finds nothing left to end. Duncan Hall's `storeroom:` is the lobby, whose
 storeroom cage is the locker; Seznick House's is its lobby boxroom.
 
 ## ⭐⭐ The PLACE names its institution (the scan sweep, 2026-10-14)
@@ -413,7 +420,7 @@ somebody authored.
   buy` read the desk in the giver's room; Ricky's `realty-list` reads his
   own row. Each book is stood up at the act.
 - **`title` (what you hold)** is asked of the title register
-  (`ParcelApi.extentsHeldBy`) and the book a lot belongs to of the zone
+  (`ParcelApi.extentsOwnedBy`) and the book a lot belongs to of the zone
   over it.
 
 ⭐ **The second-instance test still holds**: a new subdivision is a row

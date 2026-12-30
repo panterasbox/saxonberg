@@ -107,8 +107,8 @@ resident).
 
 **Presence is the strongest form of touch.** A connected player sitting
 silently in a room may dispatch nothing, so before each scan a *presence
-walk* (`ConnectionApi.getAllInteractives()` → holder → room →
-`getDeepContents()`, the `WeatherLogic.runBoundaryFanout` pattern)
+walk* (`ConnectionApi.occupiedPlaces({ circles: true })`, a tracked answer
+since sweep-2, → `getDeepContents()`)
 refreshes the recency of every occupied room and everything nested in it
 (co-occupants, floor items, and — since the player is himself
 deep-contents of his room — each player's inventory). This is a touch
@@ -359,14 +359,13 @@ that chooses raw carries the guards that the proxy would have applied
 
 ## The presence walk and the sandbox boundary
 
-`presenceWalkImpl` runs from a field root and reads each connected
-holder's room — but a holder may be a wire body standing in a circle,
-which is a cross-boundary dispatch. Residency spans the boundary **by
+`presenceWalkImpl` runs from a field root and reads what stands in each
+occupied place, and a place may be a circle's: a cross-boundary dispatch. Residency spans the boundary **by
 definition**: it keeps alive whatever is in use, and a room someone is
 standing in must not be culled out from under them, circle or field.
 
-The per-holder body therefore goes through
-`SecurityApi.projectAcross`. Skipping circle holders instead would not
+The per-place body therefore goes through
+`SecurityApi.projectAcross`. Skipping circle places instead would not
 do: an uncaught deny aborts the whole walk at the first circle
 occupant, so one player stepping into their own circle silently turned
 off residency keep-alive for the entire world. See

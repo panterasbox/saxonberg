@@ -397,8 +397,8 @@ export interface Thermal {
   /** A cast continues the kinetic record of the piece it was poured from. */
   adoptKineticRecord(record: Readonly<KineticRecordData>): void;
   /**
-   * Resolves when every cast a rung handed a mould has been minted — so a
-   * firing's end can say what came out of it.
+   * Resolves when every cast a rung handed THIS mould, or made of this
+   * charge, has been minted — so a firing's end can say what came out of it.
    */
   settleKinetics(): Promise<void>;
   /** Stamped temperature T0 (raw K) — the decomposed scalar. */
@@ -1641,8 +1641,9 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public async settleKinetics(): Promise<void> {
-      while (PENDING_CASTS.size > 0) {
-        await Promise.allSettled([...PENDING_CASTS]);
+      const id = (this as unknown as Stuff).stuffId;
+      for (let mine = CASTING.get(id); mine; mine = CASTING.get(id)) {
+        await Promise.allSettled([...mine]);
       }
     }
 
@@ -2133,8 +2134,9 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           .catch((err: unknown) => {
             console.error(`Thermal: '${c.getKey()}' could not cast in its mould`, err);
           })
-          .finally(() => PENDING_CASTS.delete(minting));
-        PENDING_CASTS.add(minting);
+          .finally(() => castMade(ids, minting));
+        const ids = [holder.stuffId, piece.stuffId];
+        for (const id of ids) CASTING.set(id, (CASTING.get(id) ?? new Set()).add(minting));
         return "cast";
       }
       const was = self.getMaterial();
@@ -2316,6 +2318,9 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
               stack: err instanceof Error ? (err.stack ?? null) : null,
             }).catch(() => undefined);
           }
+          // ⚠ It can leave the world while the air is asked (a body reaped as
+          // it arrives): a call on it would answer nothing, and warm nothing.
+          if ((this as unknown as Stuff).isDestroyed()) return;
           // ⭐ The push side reads evaporation too (the Coolbox lesson:
           // the day the two sides disagree, a wet jar is cool in one and
           // not the other).
@@ -2388,10 +2393,21 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
 /**
  * Casts a rung has handed a mould and not yet minted (`castInto` clones a
- * row, which is async; the reconcile that reached the rung is sync). A
+ * row, which is async; the reconcile that reached the rung is sync), by the
+ * mould's id and by the charge's: a firing's end waits for its own. A
  * firing's end awaits them so it can say what came out.
  */
-const PENDING_CASTS = new Set<Promise<unknown>>();
+const CASTING = new Map<string, Set<Promise<unknown>>>();
+
+/** `minting` is over for the mould and the charge `ids` name. */
+function castMade(ids: readonly string[], minting: Promise<unknown>): void {
+  for (const id of ids) {
+    const mine = CASTING.get(id);
+    mine?.delete(minting);
+    if (mine?.size === 0) CASTING.delete(id);
+  }
+}
+
 /** The crop each vessel is minting, by stuff id (see `setCrystals`). */
 const CROPS_MINTING = new Map<string, { kg: number }>();
 /** Game-seconds in a game-day — a spent liquor's `drainDays`. */

@@ -144,7 +144,13 @@ suite('6 — a fire is kept, from the house’s declaration', () => {
       await ev(`${byPath(SMITH)}.fireBeat('/lib/behavior/stokes') && 1`);
       await new Promise((r) => setTimeout(r, 1_500));
     }
-    expect(await ev<boolean>(`${forge}.isLit()`)).toBe(true);
+    // What a red needs to say: where she is, whether she is at work, what there is to burn, what she is busy with.
+    const how = await ev<string>(
+      `[s => JSON.stringify({ at: s.getContainer() ? s.getContainer().getTemplatePath() : null, onShift: s.isOnShift(), doing: s.getIntention(), ` +
+        `bed: ${forge}.fuelRemaining(), carried: s.getContents().map(g => g.getTemplatePath()), ` +
+        `here: ${byPath(WORKS)}.getContents().map(g => g.getTemplatePath()) })][0](${byPath(SMITH)})`,
+    );
+    expect(await ev<boolean>(`${forge}.isLit()`), how).toBe(true);
   });
 });
 

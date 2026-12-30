@@ -33,6 +33,7 @@
 
 import { Idea } from '../../lib/stuff/Idea';
 import { MessageApi } from '../../api/message';
+import { StuffApi } from '../../api/stuff';
 import { SecurityApi } from '../../api/security';
 import { PlayerApi } from '../../api/player';
 import { EventApi } from '../../api/event';
@@ -47,6 +48,7 @@ import type {
   RelayMessagePayload,
 } from '@saxonberg/types';
 
+type Avatar = NonNullable<ReturnType<typeof PlayerApi.findAvatarByPlayerId>>;
 type Service = 'twitch' | 'youtube' | 'kick';
 
 // Dials - the unified relay's shared constants (candidates for `stream.*`
@@ -73,6 +75,24 @@ export interface RelayChannelRef {
 }
 
 const StreamRelayBase = Idea;
+
+/**
+ * ⭐ A platform chatter as everybody may be told of them: by the name the
+ * platform shows, and nothing of the character they play here (sweep-2 D211).
+ */
+function unlinked(speaker: RelaySpeaker): RelaySpeaker {
+  if (speaker.kind !== 'external-linked') return speaker;
+  const { service, externalName, externalId } = speaker;
+  return { kind: 'external', service, externalName, ...(externalId !== undefined ? { externalId } : {}) };
+}
+
+/** …and as `reader` is told: with the character, when the reader knows them by it. */
+function speakerFor(reader: Avatar, speaker: RelaySpeaker): RelaySpeaker {
+  if (speaker.kind !== 'external-linked') return speaker;
+  const linked = StuffApi.findById(speaker.ref.stuffId);
+  if (linked === undefined || !reader.composeRosterRow(linked).recognized) return unlinked(speaker);
+  return { ...speaker, ref: MessageApi.refOf(linked, reader) };
+}
 
 /**
  * The relay's intake (`StreamLogic`) is the only caller of the retraction
@@ -369,7 +389,7 @@ export default class StreamRelay extends StreamRelayBase {
         tags: ['audience:witness'],
         body,
         meta: { ...meta },
-        payload,
+        payload: { ...payload, speaker: speakerFor(avatar, speaker) },
       });
     }
     this.appendToHistory(service, key, {
@@ -378,7 +398,7 @@ export default class StreamRelay extends StreamRelayBase {
       tags: ['audience:witness'],
       body,
       meta: { ...meta },
-      payload,
+      payload: { ...payload, speaker: unlinked(speaker) },
     });
 
     // Overlay-forwarding seam (D3): emit each delivered line. The backend
@@ -388,7 +408,7 @@ export default class StreamRelay extends StreamRelayBase {
       service,
       channelKey: key,
       channelHandle: handle,
-      speaker,
+      speaker: unlinked(speaker),
       text,
       ...(relayId ? { relayId } : {}),
     });

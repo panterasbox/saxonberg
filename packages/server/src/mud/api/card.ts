@@ -110,7 +110,7 @@ export class CardApi {
      * forced command.**
      *
      * `context.interactive` is *the connection that originated the
-     * command*, and it is genuinely optional: `Mobile.autoLookOnArrival`
+     * command*, and it is genuinely optional: `Focused.autoLookOnArrival`
      * forces a `look` from inside the traverse, so nothing originated it
      * from a socket. Read literally, that made every room card born of
      * WALKING return `null` — silently, because a null open is how a
@@ -248,6 +248,15 @@ export class CardApi {
   public static _sweepHandleCountForTesting(): number {
     SecurityApi.assertTestOnly('_sweepHandleCountForTesting');
     return registryOrNull()?._sweepHandleCountForTesting() ?? 0;
+  }
+
+  /**
+   * How many connections hold a feed of cards — the soak's growth read
+   * (sweep-2 PG4): one left behind by a socket that closed is a leak.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public static feedCount(): number {
+    return registryOrNull()?.feedCount() ?? 0;
   }
 
   /** Drop the sweep handle so a test can assert the install path again. */

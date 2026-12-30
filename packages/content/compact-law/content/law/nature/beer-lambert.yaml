@@ -28,7 +28,7 @@ articles:
           it crosses: T = e^(−α·t), where α is the matter's absorption per
           meter and t its thickness.
         enforcement: wall
-        deliberation: [Material.lightAbsorption; a layer passes e^(−α·t)]
+        deliberation: [Optics.lightAbsorption; a layer passes e^(−α·t)]
       - id: "1.2"
         text: >-
           A face passes the product of what each of its layers passes. Matter

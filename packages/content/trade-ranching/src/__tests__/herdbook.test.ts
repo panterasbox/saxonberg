@@ -25,7 +25,6 @@ import HerdRegistry, {
   HERD_KIND,
   type HerdRecord,
 } from '../idea/HerdRegistry';
-import { HeadSeed } from '../lib/HeadSeed';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { StoredDocument } from '@saxonberg/server/mud/lib/document/StoredDocument';
@@ -236,14 +235,14 @@ describe('the seeded head', () => {
   const shape = { herdId: 'kestrel-flock', meanAgeDays: 400, femaleFraction: 0.85 };
 
   it('⭐⭐ head n twice is the SAME animal — seeded, never drawn', () => {
-    expect(HeadSeed.sample(shape, 17)).toEqual(HeadSeed.sample(shape, 17));
+    expect(registry().headSample(shape, 17)).toEqual(registry().headSample(shape, 17));
   });
 
   it('⚠ and it is not a glob: the members DIVERGE', () => {
     // A glob's members are identical and share one state. A herd's are
     // unindividuated and their states diverge — the opposite thing, and
     // the reason the management game is about the tail.
-    const heads = Array.from({ length: 40 }, (_, i) => HeadSeed.sample(shape, i));
+    const heads = Array.from({ length: 40 }, (_, i) => registry().headSample(shape, i));
     expect(new Set(heads.map((h) => h.flesh)).size).toBeGreaterThan(20);
     expect(new Set(heads.map((h) => h.frame)).size).toBeGreaterThan(20);
     // …and both sexes are in there, at roughly the authored fraction.
@@ -254,12 +253,12 @@ describe('the seeded head', () => {
 
   it('a different herd is a different flock, not a shifted one', () => {
     const other = { ...shape, herdId: 'other-flock' };
-    expect(HeadSeed.sample(other, 17)).not.toEqual(HeadSeed.sample(shape, 17));
+    expect(registry().headSample(other, 17)).not.toEqual(registry().headSample(shape, 17));
   });
 
   it('⭐ the register’s overlay WINS over the seed, field by field', () => {
-    const seeded = HeadSeed.sample(shape, 17);
-    const folded = HeadSeed.sample(shape, 17, { flesh: 12 });
+    const seeded = registry().headSample(shape, 17);
+    const folded = registry().headSample(shape, 17, { flesh: 12 });
     expect(folded.flesh).toBe(12);
     // Everything it does not name is untouched.
     expect(folded.handling).toBe(seeded.handling);
@@ -615,8 +614,8 @@ describe('the herd’s sex mix and dry periods', () => {
   it('a register of bullocks seeds no cows, a dairy book nearly all', () => {
     const oxen = { herdId: 'oxen', meanAgeDays: 900, femaleFraction: 0 };
     const dairy = { herdId: 'dairy', meanAgeDays: 900, femaleFraction: 0.95 };
-    const ox = Array.from({ length: 20 }, (_, i) => HeadSeed.sample(oxen, i));
-    const cows = Array.from({ length: 40 }, (_, i) => HeadSeed.sample(dairy, i));
+    const ox = Array.from({ length: 20 }, (_, i) => registry().headSample(oxen, i));
+    const cows = Array.from({ length: 40 }, (_, i) => registry().headSample(dairy, i));
     expect(ox.every((h) => h.sex === 'male')).toBe(true);
     expect(cows.filter((h) => h.sex === 'female').length).toBeGreaterThan(34);
   });
@@ -650,15 +649,15 @@ describe('the register keeps the cut (D8)', () => {
 
   it('⭐ a book that cuts its males seeds its founding males neutered; a flock none', () => {
     const oxen = { herdId: 'oxen', meanAgeDays: 900, femaleFraction: 0, neuteredFraction: 1 };
-    expect(Array.from({ length: 10 }, (_, i) => HeadSeed.sample(oxen, i)).every((h) => h.neutered)).toBe(true);
+    expect(Array.from({ length: 10 }, (_, i) => registry().headSample(oxen, i)).every((h) => h.neutered)).toBe(true);
     const flock = { herdId: 'kestrel-flock', meanAgeDays: 400, femaleFraction: 0.85 };
-    expect(Array.from({ length: 40 }, (_, i) => HeadSeed.sample(flock, i)).some((h) => h.neutered)).toBe(false);
+    expect(Array.from({ length: 40 }, (_, i) => registry().headSample(flock, i)).some((h) => h.neutered)).toBe(false);
   });
 
   it('⭐ the overlay\'s sex wins over the index\'s seed — a refiled head is not redrawn', () => {
     const dairy = { herdId: 'dairy', meanAgeDays: 900, femaleFraction: 1 };
-    expect(HeadSeed.sample(dairy, 3).sex).toBe('female');
-    expect(HeadSeed.sample(dairy, 3, { sex: 'male' }).sex).toBe('male');
+    expect(registry().headSample(dairy, 3).sex).toBe('female');
+    expect(registry().headSample(dairy, 3, { sex: 'male' }).sex).toBe('male');
   });
 
   it('⭐ lostParts and sex fold into the overlay on return, and a neuteredFraction round-trips', async () => {

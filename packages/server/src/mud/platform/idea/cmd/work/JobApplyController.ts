@@ -235,7 +235,7 @@ export default class JobApplyController extends JobControllerBase<ApplyModel> {
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(
-        Mml.compose`You are taken on as ${noun} at ${EmploymentApi.organizationLabel(house)}. \`clock on\` when you're ready to start; \`clock off\` pays you.`,
+        Mml.compose`You are taken on as ${noun} at ${house.label()}. \`clock on\` when you're ready to start; \`clock off\` pays you.`,
       )
       .toPeers(Mml.compose`${Mml.actor(giver)} is taken on as ${noun}.`)
       .send();

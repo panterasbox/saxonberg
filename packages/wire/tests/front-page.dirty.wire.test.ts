@@ -509,6 +509,10 @@ suite('the front page — the drive', () => {
       voters.push(await Session.open(h, { startLocation: PLAZA }));
       await stageStanding(h, 'capital', weight);
     }
+    // ⚠ The hour and forty minutes the vote jumps are seven of the world's, and
+    // Stew's round in step E may ask for one more: a winter's plaza kills
+    // whoever stands on it that long, so this one is mild.
+    expectOk(await founder.cmd(`testharness air-pin 295 --at ${PLAZA}`));
     for (const [key, value] of SHORT) expectOk(await founder.cmd(`testharness setting ${key} ${value}`));
     const [w, a, b, c] = voters as [Session, Session, Session, Session];
     expect(await say(w, `election stand capital "Every count, the day it's certified."`)).toContain('You stand for Speaker');

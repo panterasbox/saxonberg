@@ -546,7 +546,7 @@ What ranching adds on top:
   slider. Frame and yield are moderately heritable; temperament less so;
   condition is almost entirely management. That spread *is* the lesson —
   a keeper who tries to breed their way out of bad feeding should fail.
-- **The seeded head is the floor, not the ceiling.** `HeadSeed` gives
+- **The seeded head is the floor, not the ceiling.** `HerdRegistry.headSample` gives
   every head a stable character from `(herdId, index)`. Heredity replaces
   the *seeding function* for born heads while founding stock keeps
   theirs — so a herd has a founding population with variance, which is

@@ -122,6 +122,25 @@ describe('Backend', () => {
     return captured;
   }
 
+  it('⭐ a line sent the moment the socket opens waits for the entry, then runs (#131)', async () => {
+    const order: string[] = [];
+    let entered!: () => void;
+    vi.spyOn(app, 'handleUserConnect').mockImplementation(async () => {
+      await new Promise<void>((r) => (entered = r));
+      order.push('entered');
+    });
+    vi.spyOn(app, 'processUserMessage').mockImplementation(async (_socket, message) => {
+      order.push(String((message.payload as { text?: string }).text));
+    });
+    const ws = makeFakeSocket();
+    backend.handleWebSocketConnect(ws as unknown as never, 'u-1', 'sess-1');
+    ws.fire('message', Buffer.from(JSON.stringify({ type: 'command', payload: { text: 'look' } })));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(order).toEqual([]);
+    entered();
+    await vi.waitFor(() => expect(order).toEqual(['entered', 'look']));
+  });
+
   describe('sendMessageToSocket', () => {
     it('serializes and sends to a registered open socket', () => {
       const ws = makeFakeSocket();

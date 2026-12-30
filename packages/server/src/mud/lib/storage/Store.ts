@@ -1108,7 +1108,9 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       const store = (this as unknown as Stuff).getTemplatePath() ?? '';
       let docs: { getData(): Record<string, unknown> }[] = [];
       try {
-        docs = await DocumentApi.list(`${this.businessPath}/${RECEIPTS_DIR}/`);
+        // ⭐ The open ones here, by the receipt's card — never the book of
+        // everything the house ever took in.
+        docs = await DocumentApi.findByKey(RECEIPT_KIND, 'openAt', { eq: store, prefix: `${this.businessPath}/${RECEIPTS_DIR}` });
       } catch (err) {
         // ⭐ A book its holder closed SAYS so (privacy-holes W1) — never an
         // empty answer that reads like nobody has a claim.
@@ -1228,7 +1230,8 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         business,
         path,
         RECEIPT_KIND,
-        receipt as unknown as Record<string, unknown>,
+        // Carded under its store while anything is still claimed on it.
+        { ...receipt, openAt: receipt.amountKg > LINE_EPSILON_KG ? receipt.store : '' },
       );
       return path;
     }

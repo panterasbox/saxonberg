@@ -431,7 +431,7 @@ export default class Plant extends PlantBase {
       // same window reads; the ground reconciles itself on its own stamp.
       const groundWater = bed?.meanSoilMoistureFraction() ?? null;
       const groundNitrogen = bed?.nutrientFraction() ?? null;
-      const demand = this.waterDemandPerGameDay();
+      const demand = this.rootZoneDrinkPerGameDay();
       const steps = Math.min(
         ROOT_ZONE_MAX_STEPS,
         Math.max(1, Math.ceil(elapsed / SECONDS_PER_GAME_DAY)),
@@ -472,6 +472,22 @@ export default class Plant extends PlantBase {
     } finally {
       this._reconcilingRootZone = false;
     }
+  }
+
+  /**
+   * What this plant drinks from its own pocket in a warm day, litres: the
+   * grown plant's `litresPerGameDay`, by the share of the grown roots it has
+   * yet. ⭐ The pocket is sized to the roots, so the drink is too (#376): a
+   * wheat seedling's 0.07 L answered to a grown stem's 0.16 L a day, so it was
+   * dry six hours after every can and a plant watered daily died in a dry
+   * week beside its field. The ground's own account is charged as before.
+   */
+  private rootZoneDrinkPerGameDay(): number {
+    const roots = this.getProfile()?.rootDemand;
+    const grown = roots?.mature ?? 0;
+    const now = roots?.[this.growthStage as GrowthStage] ?? grown;
+    const share = grown > 0 ? Math.min(1, now / grown) : 1;
+    return this.waterDemandPerGameDay() * share;
   }
 
   /** The zone's water capacity at this plant's CURRENT stage, litres. */
@@ -558,10 +574,9 @@ export default class Plant extends PlantBase {
   /**
    * ⭐ **Care can only help** (field population, the final drive): a
    * labeled plant's roots still draw on the patch around them, so its
-   * water and nitrogen are the BETTER of its root zone and its patch. The
-   * zone alone — a seedling's holds 0.07 L against a 0.16 L day — ran dry
-   * between cans and left the plant you were tending worse off than its
-   * untended neighbours.
+   * water and nitrogen are the BETTER of its root zone and its patch: a zone
+   * run dry between cans never leaves the plant you were tending worse off
+   * than its untended neighbours.
    */
   private static betterOf(zone: number | null, ground: number | null): number | null {
     if (zone === null) return ground;

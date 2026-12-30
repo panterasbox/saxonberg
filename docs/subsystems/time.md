@@ -246,10 +246,17 @@ WorldClockApi.getScale(): number;
 WorldClockApi.setScale(scale: number): void;   // re-anchors; tests only
 WorldClockApi.toRealSeconds(gameS: number): number;  // gameS / scale
 WorldClockApi.toGameSeconds(realS: number): number;  // realS * scale
+WorldClockApi.realAt(gameS: number): number;         // when it fell (epoch ms)
 WorldClockApi.pause(): void;
 WorldClockApi.resume(): void;
 WorldClockApi.isPaused(): boolean;
 ```
+
+⭐ **`realAt` converts an INSTANT, the other two a span.** The game clock
+stands still while the world is down and a jump passes many game seconds at
+once, so a past game instant cannot be reckoned from a span. It is for asking a
+record kept in game time against one kept in real time (a seat's dates against
+a vote's close), and answers on the clock `wallNowMs` reads.
 
 ⭐ **`toRealSeconds` / `toGameSeconds` are the ONE conversion off the
 world clock.** A duration that must run on real seconds (a held breath,
@@ -366,6 +373,15 @@ WorldClockApi.cron(pattern: CronPattern, cb, opts? & { calendar? }): ClockHandle
   Recurring schedules catch up by looping if the heartbeat was late, so
   cadence stays correct. A small `FIRE_EPSILON_S` absorbs float drift
   from accumulating fractional-second deadlines.
+- ⭐ **What is due is asked of a heap, never of every schedule** (sweep-2
+  K12). The registry holds each schedule by its deadline (`DeadlineQueue`)
+  and under its host, its tag and the circle it was armed in (`TrackedIndex`),
+  so a heartbeat, an arm and a cancel cost what they touch. `retime` is the
+  one writer of a deadline. ⭐ **The order is a contract**: earliest first,
+  and at one second in the order the schedules were registered (a repeating
+  one keeps its first place). `WorldClockApi.order.test.ts` holds it against
+  the walk it replaced. A schedule held because its host is out of the story
+  is in no deadline until `rebaseHost` lets it go.
 - **Host-scoped auto-cancel.** With `opts.host`, the schedule
   subscribes to `Events.StuffDestructed` (the same hook `SchedulerApi`
   uses) and cancels when the host destructs.

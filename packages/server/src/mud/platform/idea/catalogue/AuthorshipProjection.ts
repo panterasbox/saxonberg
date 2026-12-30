@@ -24,6 +24,7 @@
 
 import { Idea } from '../../../lib/stuff/Idea';
 import { SourceTreeApi } from '../../../api/source-tree';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** One identity's surviving lines in a row (the generator's shape). */
 export interface AuthorshipRowShare {
@@ -97,6 +98,9 @@ function bindingsFrom(raw: unknown): Map<string, AuthorshipBinding[]> {
 }
 
 export default class AuthorshipProjection extends Idea {
+  /** Who wrote what, read once from a generated file; nothing in the game writes it. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** Template path → its identities; null until first read. */
   private rows: Map<string, AuthorshipRowShare[]> | null = null;
 

@@ -18,6 +18,7 @@ import type Interactive from '../platform/idea/Interactive';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
 import type { Mml } from './mml';
+import type { Container } from '../lib/spatial/Container';
 import type { LinkProvider } from '../lib/identity/LinkProvider';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
@@ -157,25 +158,39 @@ export class ConnectionApi {
   }
 
   /**
-   * The connecting player's origin, by playerId. Returns **country only**
-   * (a display name, broadly readable) — the raw IP never leaves the
-   * connection layer (the developer-gated IP read is deferred). Empty
-   * object when the player isn't connected or geo didn't resolve
-   * (localhost / private IP / unknown). The social presence relay reads
-   * `originOf(player).country` for the "from <country>" arrival line.
+   * ⭐ The places a player is in now — for the ticks that touch only what
+   * somebody is there to see. Tracked as bodies move and connect
+   * (`ConnectionLogic.OCCUPIED`). `circles`: the places inside circles too;
+   * `away`: also a place holding only a body whose player is in a circle. A
+   * slice of the world, so for the ticks that need it alone.
    */
-  public static originOf(playerId: string): ConnectionOrigin {
-    return logic().originOf(playerId);
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/ResidencyLogic#ResidencyLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/FireLogic#FireLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/WeatherLogic#WeatherLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'),
+    ),
+  )
+  public static occupiedPlaces(opts: { circles?: boolean; away?: boolean } = {}): Array<Stuff & Container> {
+    return logic().occupiedPlaces(opts);
+  }
+
+  /** The played bodies on the line in the place `placeId` — who-is-online's own read of one room. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static bodiesIn(placeId: string): Stuff[] {
+    return logic().bodiesIn(placeId);
   }
 
   /**
    * ⭐ End every live session of one account (moderation-go-live D8, N14):
    * each of its connections is told `notice` and its socket is closed a
-   * moment later. The bodies then take the ordinary sign-out retirement —
+   * moment later — or, with no notice (an account closing: the asker was
+   * answered), closed now. The bodies then take the ordinary sign-out retirement —
    * a body that is fighting, dying or carried stays until that resolves,
    * as for any dropped socket. Returns how many sessions were ended.
    */
-  public static endSessions(userId: string, notice: Mml): Promise<number> {
+  public static endSessions(userId: string, notice: Mml | null): Promise<number> {
     return logic().endSessions(userId, notice);
   }
 
@@ -196,19 +211,6 @@ export class ConnectionApi {
   public static endTokenSessions(tokenId: string): number {
     return logic().endTokenSessions(tokenId);
   }
-
-
-}
-
-/**
- * A connection's geographic origin, privilege-split. v1 surfaces only
- * `country` (broadly readable); the raw IP stays in the connection layer
- * (the developer-gated read is a later build). See the connection-origin
- * slate.
- */
-export interface ConnectionOrigin {
-  /** Country display name (e.g. "Germany"), or absent when unresolved. */
-  country?: string;
 }
 
 SecurityApi.decorateApiClass(ConnectionApi);

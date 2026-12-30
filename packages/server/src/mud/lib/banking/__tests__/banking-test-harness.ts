@@ -13,13 +13,15 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
 import { PersistenceManager } from "../../../../backend/PersistenceManager";
-import AccountBalance from "../AccountBalance";
 import SupplyAggregate from "../SupplyAggregate";
 import { WorldClockApi } from "../../../api/worldclock";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { asModule } from "../../security/__tests__/test-setup";
+import { BankingApi } from "../../../api/banking";
+import { TrackedApi } from "../../../api/tracked";
+import { BankingLogic } from "../../../platform/idea/api/BankingLogic";
 
 let stores: Map<string, Map<string, Record<string, unknown>>>;
 let idCounter = 0;
@@ -65,12 +67,12 @@ function matches(
   q: Record<string, unknown>
 ): boolean {
   // Mongo's array membership: `{ field: x }` matches a row whose `field` is an array holding x.
-  // Mongo's dotted path: `{ "issuer.kind": x }` reads into the embedded object.
+  // …and its dotted path: `a.b` reads `b` of the row's `a`.
   const at = (k: string): unknown =>
-    k.split(".").reduce<unknown>((o, part) => (o !== null && typeof o === "object" ? (o as Record<string, unknown>)[part] : undefined), d);
+    k in d ? d[k] : k.split('.').reduce<unknown>((o, part) => (o as Record<string, unknown> | null | undefined)?.[part], d);
   return Object.entries(q).every(([k, v]) => {
-    const got = at(k);
-    return got === v || (Array.isArray(got) && !Array.isArray(v) && (got as unknown[]).includes(v));
+    const held = at(k);
+    return held === v || (Array.isArray(held) && !Array.isArray(v) && held.includes(v));
   });
 }
 
@@ -125,9 +127,34 @@ export function installBankingHarness(): void {
         : "";
     }
   });
-  AccountBalance._resetForTesting();
   SupplyAggregate._resetForTesting();
   StuffApi.clearAll();
+}
+
+/**
+ * Once, between the first read of `collection` that `when` accepts and its
+ * answer reaching the reader, do `act`: the reader then works from a list
+ * that is already out of date, which is what two hands at once look like.
+ * Answers whether it happened.
+ */
+export function onceAfterRead(
+  collection: string,
+  when: (query: Record<string, unknown>) => boolean,
+  act: () => Promise<unknown>,
+): () => boolean {
+  const pm = PersistenceManager.get();
+  const find = pm.find.bind(pm);
+  let done = false;
+  vi.spyOn(pm, "find").mockImplementation((async (c: string, q: Record<string, unknown>, ...rest: unknown[]) => {
+    // Copies, as a store answers: what the act changes is not in them.
+    const rows = structuredClone(await (find as (...a: unknown[]) => Promise<unknown>)(c, q, ...rest));
+    if (!done && c === collection && when(q)) {
+      done = true;
+      await act();
+    }
+    return rows;
+  }) as never);
+  return () => done;
 }
 
 /**
@@ -143,11 +170,29 @@ export function seedRow(row: Record<string, unknown>): void {
 export function teardownBankingHarness(): void {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
-  AccountBalance._resetForTesting();
   SupplyAggregate._resetForTesting();
   StuffApi.clearAll();
 }
 
+/** Read the account rows a suite wrote by hand into the tracked index, as the nightly wipe does. */
+export function rewarmAccounts(): Promise<void> {
+  return asModule("/api/record#RecordApi", () => BankingApi.rewarm());
+}
+
+/** The balance the tracked index holds for an account — 0 for one it has never seen. */
+export function heldBalance(accountId: string): number {
+  return asModule(
+    "/platform/idea/api/BankingLogic#BankingLogic",
+    () => TrackedApi.value(BankingLogic.ACCOUNTS, accountId)?.balance ?? 0,
+  );
+}
+
+/** Every account id the tracked index holds. */
+export function heldAccountIds(): string[] {
+  return asModule("/platform/idea/api/BankingLogic#BankingLogic", () => [
+    ...TrackedApi.members(BankingLogic.ACCOUNTS_BY_OWNER),
+  ]);
+}
 
 export { asModule };
 

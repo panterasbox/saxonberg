@@ -84,12 +84,17 @@ function house(): BusinessEntity {
   return bar;
 }
 
+/** What the contracts table answers a query with. */
+function kept(answer: (query: Record<string, unknown>) => ContractRecord[]): void {
+  vi.spyOn(ContractRecord, 'find').mockImplementation((async (query: Record<string, unknown>) => answer(query)) as never);
+}
+
 beforeEach(() => {
   StuffApi.clearAll();
   rows = { ...ROWS };
   live = [];
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  vi.spyOn(ContractRecord, 'findOpenHouseSupply').mockImplementation(async () => live);
+  kept((query) => (query['clause.condition.template'] === 'supply' ? live : []));
   vi.spyOn(Template, 'findByPath').mockImplementation(async (path: string) =>
     rows[path] ? ({ path, data: rows[path] } as never) : null,
   );
@@ -243,9 +248,11 @@ describe("ContractApi.frontCouriers — Play's courier runs, as posted (front-pa
     const bar = StuffApi.findByTemplatePath(HOUSE) as unknown as BusinessEntity;
     bar.parLines = bar.parLines.map((l) => ({ ...l, supplier: '/test/idea/supplier' })) as never;
     live = [gig('g0', 'ale', 'L', 18, 30)];
-    vi.spyOn(ContractRecord, 'findOpenCouriers').mockImplementation(async () => runs);
-    vi.spyOn(ContractRecord, 'findLiveCouriersOf').mockImplementation(async () => runs);
-    vi.spyOn(ContractRecord, 'findByContractId').mockImplementation(async (id: string) => runs.find((r) => r.contractId === id) ?? null);
+    kept((query) => {
+      if (query.contractId !== undefined) return runs.filter((r) => r.contractId === query.contractId);
+      if (query['clause.condition.template'] === 'supply') return live;
+      return query.state === 'open' ? runs : [];
+    });
   });
 
   it("⭐ each open run as posted — its title, the house's public name, its reward as a fixed sum — highest first", async () => {

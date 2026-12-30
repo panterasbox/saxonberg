@@ -1396,6 +1396,30 @@ constant and a law, never a test sweep. `lint:clock-scale` holds it
   `{ now, scale }` (`TestHooks.clockScale()`); a drive that must WAIT for
   game time in real time uses the harness's `realMsFor(gameSeconds)`,
   and a drive that may jump uses `advanceWorldClock`.
+- ⭐ **Just after a jump the world is slow to answer, and it is not hung**
+  (sweep-2 W12). `advanceWorldClock` returns when the store is quiet, and
+  every body in the world still has the skipped hours to live through: each
+  takes them whole, in one synchronous go, at its first read. After six game
+  hours the loop was busy 234 s of the next 240, in blocks of up to 73 s. So for
+  five minutes after a jump the harness waits three minutes for an answer
+  instead of thirty seconds. Never a player's experience: live hours pass one
+  at a time.
+- ⚠ **One wire file at a time on a kept world.** A run purges every test
+  character at its START, so a probe opened beside a running drive ends that
+  drive's people.
+- ⚠ **What one drive leaves, the next one meets.** `stream-arrival` seats another
+  Prime Minister, so nothing that needs the founder's offices runs after it on one
+  world; `front-page.dirty` opens a vote and `public-calendar.dirty` wants none.
+- **A `look` typed right behind `play`** waits its turn behind the pick, and the pick
+  waits for the place to stand. Of master's soak time-outs that name their line, most
+  were that `look`: the world was standing a room up, not losing a command.
+- ⚠ **Time a thing on the monotonic clock.** Under WSL the wall clock can step some
+  twelve seconds forward and back (two services set it), so a figure from
+  `Date.now()` shows stalls that never were.
+- **The tracked collections are recounted from a drive** with
+  `recount(names)` (`POST /auth/test-recount`): each tracker against its source,
+  and the schedules, feeds, subscriptions and objects that stand
+  ([tracked-collections.md § Audit](./subsystems/tracked-collections.md)).
 
 ### ⚠ The clock ceiling — what a wire file cannot drive
 
@@ -1535,8 +1559,9 @@ only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
 
 - **`Session.close()` only sends the frame.** A clock jump sent straight after
   it can reach the server first, so the body signs out after the jump with its
-  leaving stamped past the gap. Wait for the sign-out to land (the sleep drive's
-  `signOut` waits 8 s, the logout-save settle other drives use).
+  leaving stamped past the gap. **`await session.signOut()`** (#190) closes and
+  resolves when the server says the body is out (`POST /auth/test-left`); it
+  throws when something holds the body in the world. Never a fixed sleep.
 - **Dressing is an engagement.** `wear` answers `ok` at once and the garment
   goes on later; `lie` (or any act) straight after interrupts it. Await the
   *"You put on"* frame.

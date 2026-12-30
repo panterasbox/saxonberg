@@ -28,6 +28,7 @@ import { StuffApi } from '../stuff';
 import { ShadowApi } from '../shadow';
 import { ContainmentApi } from '../containment';
 import { Stuff } from '../../lib/stuff/Stuff';
+import { Shadow } from '../../lib/stuff/Shadow';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
 import Avatar from '../../platform/agent/PrimaryAvatar';
@@ -56,6 +57,12 @@ class Box extends ContainerMixin(NamedMixin(Good)) {
 }
 class Desk extends PlacingMixin(NamedMixin(Good)) {
   static _mixinName = 'WakeMatrixDesk';
+}
+
+class Mask extends Shadow {
+  getName(): string {
+    return 'a plain cup';
+  }
 }
 
 async function bootRegistry(): Promise<void> {
@@ -430,6 +437,98 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
   });
 });
 
+
+/**
+ * ⭐⭐ The event bus tells the registry only about the objects its cards read
+ * (sweep-2 review): a change to anything else stops at the bus. What a card
+ * shows may not depend on having been told.
+ */
+describe('⭐⭐ a card is told only about what it read (sweep-2 review)', () => {
+  beforeEach(async () => {
+    StuffApi.clearAll();
+    ShadowApi._clearAllForTesting();
+    EventApi._clearAllForTesting();
+    SubscriptionApi._clearAllForTesting();
+    await bootRegistry();
+  });
+
+  /** Open `subjectId`'s card; the snapshot, and what is sent after it. */
+  function card(interactive: Interactive, id: string, subjectId: string) {
+    const deltas: Array<{ subscriptionId: string; changes: Array<{ fields?: Record<string, unknown> }> }> = [];
+    vi.spyOn(interactive, 'sendEnvelope').mockImplementation((t: unknown) => {
+      const e = t as { type: string };
+      if (e.type === 'subscription-delta') deltas.push(e as never);
+    });
+    const rows = interactive.subscribe(id, SUBSCRIPTION_SOURCES.mql, {
+      query: '', cardinality: 'one', fields: [...DETAIL_FIELDS], subjectId,
+    }, { silent: true }) as unknown as Array<{ contents?: Array<{ displayName: string }> }>;
+    return { names: (rows[0]?.contents ?? []).map((r) => r.displayName), deltas };
+  }
+
+  it('⭐ a shared read is not reused over a change to something nobody was watching', async () => {
+    const place = await StuffApi.create(() => new Place());
+    const { interactive } = await viewerIn(place, 'Alice', 'shared');
+    const box = await good(() => new Box(), 'box', place);
+    const barrel = await good(() => new Thing(), 'barrel', place);
+    card(interactive, 'other', barrel.stuffId); // somebody is listening throughout
+    expect(card(interactive, 'one', box.stuffId).names).toEqual([]);
+    interactive.cancelSubscription('one'); // the box is nobody's now
+    const sent = EventApi.history('stuff.fieldChanged').length;
+    ContainmentApi.move(await good(() => new Thing(), 'pebble', await StuffApi.create(() => new Place())), box);
+    await SubscriptionApi._drainScheduledForTesting();
+    expect(EventApi.history('stuff.fieldChanged').length, 'nobody was told').toBe(sent);
+    expect(card(interactive, 'two', box.stuffId).names).toEqual(['pebble']);
+  });
+
+  it('⭐ nor over a change made while no card was open at all', async () => {
+    const place = await StuffApi.create(() => new Place());
+    const { interactive } = await viewerIn(place, 'Alice', 'none');
+    const box = await good(() => new Box(), 'box', place);
+    expect(card(interactive, 'one', box.stuffId).names).toEqual([]);
+    interactive.cancelSubscription('one');
+    ContainmentApi.move(await good(() => new Thing(), 'pebble', await StuffApi.create(() => new Place())), box);
+    await SubscriptionApi._drainScheduledForTesting();
+    expect(card(interactive, 'two', box.stuffId).names).toEqual(['pebble']);
+  });
+
+  it('⭐ a room changed by somebody else is shown by the card open on it', async () => {
+    const place = await StuffApi.create(() => new Place());
+    const { interactive } = await viewerIn(place, 'Alice', 'room');
+    const cup = await good(() => new Thing(), 'cup', await StuffApi.create(() => new Place()));
+    const { names, deltas } = card(interactive, 'room', place.stuffId);
+    expect(names).toEqual([]);
+    ContainmentApi.move(cup, place);
+    await vi.waitFor(() => expect(JSON.stringify(deltas)).toContain('cup'), { timeout: 30_000 });
+    // The newcomer's own row is watched from here on.
+    deltas.length = 0;
+    cup.setName('goblet');
+    await vi.waitFor(() => expect(JSON.stringify(deltas)).toContain('goblet'), { timeout: 30_000 });
+  });
+
+  it('⭐ a shadow put on what a card is open on by somebody else is shown by it', async () => {
+    const place = await StuffApi.create(() => new Place());
+    const { interactive } = await viewerIn(place, 'Alice', 'mask');
+    const cup = await good(() => new Thing(), 'cup', place);
+    const { deltas } = card(interactive, 'cup', cup.stuffId);
+    await StuffApi.create(() => new Mask()).then((m) => ShadowApi.attach(cup, m));
+    await vi.waitFor(() => expect(JSON.stringify(deltas)).toContain('a plain cup'), { timeout: 30_000 });
+  });
+
+  it('⭐ the registry replaced (a hot reload): the cards opened on the new one are told', async () => {
+    const place = await StuffApi.create(() => new Place());
+    const { interactive } = await viewerIn(place, 'Alice', 'reload');
+    const box = await good(() => new Box(), 'box', place);
+    card(interactive, 'before', box.stuffId);
+    interactive.cancelAllSubscriptions();
+    const old = StuffApi.findByTemplatePath<Stuff>(SUBSCRIPTION_SOURCES.mql)!;
+    StuffApi.destruct(old);
+    SubscriptionApi._clearAllForTesting();
+    const { deltas } = card(interactive, 'after', box.stuffId);
+    expect(StuffApi.findByTemplatePath<Stuff>(SUBSCRIPTION_SOURCES.mql)).not.toBe(old);
+    box.setName('crate');
+    await vi.waitFor(() => expect(JSON.stringify(deltas)).toContain('crate'), { timeout: 30_000 });
+  });
+});
 
 /**
  * ⭐⭐ A live place card's "Here" is LIVE (navigation-server review): the

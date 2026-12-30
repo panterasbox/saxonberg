@@ -619,7 +619,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       this.tellFeet(told);
       const which = body.whichFoot(foot, body.hoofKind() === null ? 'foot' : 'hoof');
       const they = pronounOf(self, 'subj');
-      const goes = MixinApi.isGendered(self) && they === 'they' ? 'go' : 'goes';
+      const goes = they === 'they' ? 'go' : 'goes';
       MessageApi.scene(self)
         .topic('act.deed')
         .toPeers(

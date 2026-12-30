@@ -69,6 +69,10 @@ describe('EmploymentApi / EmploymentLogic', () => {
     await biz.dismiss(tolla);
     expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
 
+    // A job already ended is not ended again (D206); a new one is.
+    await tolla.quitJob(BUSINESS);
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
+    await biz.appoint(tolla, 'bartender');
     await tolla.quitJob(BUSINESS);
     expect(tolla.getEmployment(BUSINESS)?.status).toBe('quit');
   });

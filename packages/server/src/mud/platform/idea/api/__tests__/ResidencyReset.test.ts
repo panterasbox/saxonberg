@@ -24,7 +24,6 @@ import { ShadowApi } from "../../../../api/shadow";
 import { ContainmentApi } from "../../../../api/containment";
 import { ProxyApi } from "../../../../api/proxy";
 import { ConnectionApi } from "../../../../api/connection";
-import type Interactive from "../../Interactive";
 import { AppSettings, AppSettingKeys } from "../../../../lib/config/AppSettings";
 import { makeStuff, makeStuffAtPath } from "../../../../lib/security/__tests__/test-setup";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
@@ -48,11 +47,7 @@ function setSetting(key: string, value: string): void {
 }
 
 function presentIn(room: Stuff): { mockRestore(): void } {
-  const holder = makeStuff(() => new Good());
-  ContainmentApi.move(holder, room as never);
-  return vi
-    .spyOn(ConnectionApi, "getAllInteractives")
-    .mockReturnValue([{ getHolder: () => holder } as unknown as Interactive]);
+  return vi.spyOn(ConnectionApi, "occupiedPlaces").mockReturnValue([room as never]);
 }
 
 describe("residency reset sweep", () => {

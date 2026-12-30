@@ -43,6 +43,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Business } from '@saxonberg/server/mud/platform/idea/Business';
 import type { EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The platform's document kind for a published card. */
 export const RATE_CARD_KIND = 'rate-card';
@@ -84,6 +85,9 @@ export interface RateCard {
 }
 
 export default class RateCardRegistry extends Idea {
+  /** What real carriers charge, saved as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }

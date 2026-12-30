@@ -100,16 +100,6 @@ const NUMBERED = /^([a-z0-9][a-z0-9-]*)\/(\d+)$/;
  */
 export class VoteLogic extends ApiLogic {
   /**
-   * ⭐ One write at a time per vote (the finalize audit): a ballot, an end
-   * and the clerk's end of one vote each take that vote's turn and re-read
-   * the vote inside it — so a ballot cast before the close is counted and
-   * reported as voted, one after it is refused with nothing written, and a
-   * second close returns the first's totals. Keyed by the vote's path; each
-   * entry is the tail of one vote's chain, deleted when the vote is idle.
-   */
-  private turns = new Map<string, Promise<unknown>>();
-
-  /**
    * ⭐ The open secret, changeable votes whose ballots have been checked for
    * the shape before the modes (`{ voter, answer }` together) since boot —
    * each re-keyed to its slip once, at the vote's first cast here
@@ -498,15 +488,22 @@ export class VoteLogic extends ApiLogic {
     return this.readRoll(roll);
   }
 
-  /** The roll itself ({@link rollOf}) — read by the counts inside this logic too. */
-  private async readRoll(roll: RollRef): Promise<RollMember[]> {
+  /**
+   * The roll itself ({@link rollOf}) — read by the counts inside this logic
+   * too, and as it stood at a real instant (epoch ms) for a vote that is
+   * closed late (#319). ⚠ A group keeps no dates, so its roll is always as
+   * it is now — which is the roll at the close, because the floor counts
+   * what ended while the server was down before anybody can join or leave
+   * (`FloorApi.catchUp`) and is woken for what ends while it is up.
+   */
+  private async readRoll(roll: RollRef, atMs?: number): Promise<RollMember[]> {
     const source = roll.source;
     if (source.kind === 'stock') {
-      const members = await StandingApi.rollOf(source.stock);
+      const members = await StandingApi.rollOf(source.stock, atMs);
       return roll.weighs === 'heads' ? members.map((m) => ({ ...m, scalar: 1 })) : members;
     }
     if (roll.weighs !== 'heads') throw new Error(`VoteApi.rollOf: a ${source.kind} roll weighs by heads (only a stock has standing)`);
-    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position) : await this.groupMembers(source.group);
+    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position, atMs) : await this.groupMembers(source.group);
     const playerIdOf = (path: string): string => path.split('/').filter(Boolean).pop() ?? '';
     const ids = [...new Set(paths.map(playerIdOf).filter((id) => id !== ''))];
     const accountOf = new Map<string, string>();
@@ -616,7 +613,7 @@ export class VoteLogic extends ApiLogic {
     this.requireRecord('everCast');
     if (ns.length === 0) return false;
     const wanted = new Set(ns);
-    return (await Ballot.find<Ballot>({ voter: accountKey })).some((b) => wanted.has(b.vote));
+    return (await Ballot.find<Ballot>({ voter: accountKey, vote: { $in: [...wanted] } })).length > 0;
   }
 
   /** The held positions of a public vote — every ballot with an answer, as the count reads it. */
@@ -789,6 +786,8 @@ export class VoteLogic extends ApiLogic {
     if (!vote.isOpen() && vote.totals !== null) return this.totalsFrom(vote, vote.totals);
     if (vote.isOpen()) {
       vote.closedAt = Date.now();
+      // ⭐ #319: the vote ended at its own time, not at the read that found it due.
+      if (vote.weighs !== null) vote.rollAt = Math.min(WorldClockApi.wallNowMs(), vote.closesAtS !== null ? vote.closesAtS * 1000 : Infinity);
       await this.saveVote(vote);
     }
     const counts = await this.countOf(vote);
@@ -807,16 +806,18 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * ⭐⭐ The weighted ranked count at the close (floor D30, G5): the roll of
-   * the roll the vote weighs ({@link rollOf}), read now; each member's slip recomputed
-   * (`slipOf`) and paired IN MEMORY with that member's scalar as it stands
-   * now; each open slip ballot's ranking given the weight of the slip it
+   * the roll the vote weighs ({@link rollOf}), as it stood when the vote
+   * ended (#319: a close taken late is weighed by the roll at its close, not
+   * at the read that found it due); each member's slip recomputed
+   * (`slipOf`) and paired IN MEMORY with that member's scalar as it stood
+   * then; each open slip ballot's ranking given the weight of the slip it
    * carries (none: not on the roll, weighs nothing). Nothing pairing an
    * account, a weight or a ranking leaves this method — only the rounds.
    */
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
     if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.path} weighs no roll`);
     const weightOfSlip = new Map<string, number>();
-    for (const m of await this.readRoll(vote.weighs)) {
+    for (const m of await this.readRoll(vote.weighs, vote.rollAt ?? WorldClockApi.wallNowMs())) {
       weightOfSlip.set(this.slipOf(vote.path, m.accountKey), m.scalar);
     }
     const ballots = (await Ballot.find<Ballot>({ vote: vote.path }))
@@ -1012,19 +1013,17 @@ export class VoteLogic extends ApiLogic {
   }
 
   /**
-   * Run `step` in vote `n`'s turn ({@link turns}): after every write to that
-   * vote already queued. A step that throws is the caller's to hear; the
-   * next step runs regardless.
+   * ⭐ Run `step` in the turn of the vote at `path`
+   * ({@link DocumentApi.keptTurns}): one write at a time per vote (the
+   * finalize audit). A ballot, an end and the clerk's end of one vote each
+   * take it and re-read the vote inside it — so a ballot cast before the close
+   * is counted and reported as voted, one after it is refused with nothing
+   * written, and a second close returns the first's totals. A step that throws
+   * is the caller's to hear; the next step runs regardless. ⚠ Always inside a
+   * court's or a floor's turn, never outside one.
    */
-  private async inVote<T>(n: string, step: () => Promise<T>): Promise<T> {
-    const before = this.turns.get(n);
-    const run = before === undefined ? step() : before.then(step, step);
-    this.turns.set(n, run);
-    try {
-      return await run;
-    } finally {
-      if (this.turns.get(n) === run) this.turns.delete(n);
-    }
+  private inVote<T>(path: string, step: () => Promise<T>): Promise<T> {
+    return DocumentApi.keptTurns(VOTE_KIND).run(path, step);
   }
 
   /** Is this a unique index's refusal — the driver's own error, or a bulk write carrying one? */

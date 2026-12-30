@@ -72,7 +72,7 @@ const ALIVE_MIXIN = 'GrowingMixin';
  * ⭐⭐ …or unless it is a BODY, which rots on its own clock.
  *
  * `PostmortemMixin.freshnessLoad()` is the second implementation of this
- * capability, not an exception to it: it calls `Freshness.advance()`
+ * capability, not an exception to it: it calls `MaterialApi.advanceSpoilage()`
  * directly with the host's own material and temperature, keyed to
  * `sinceDeath()` rather than to a generic start — because a corpse is the
  * one perishable whose clock begins at a known event. It also publishes

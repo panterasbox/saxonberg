@@ -309,6 +309,14 @@ export class Application {
         grant
       );
 
+      // ⭐ The socket may have closed while the account was read: its close found
+      // no Interactive to take down, so nobody ever would, and a token's body
+      // stood online on nobody's line until a restart (sweep-2 D210).
+      if (!this.backend.holdsSocket(socketId)) {
+        ConnectionManager.get().removeInteractive(socketId);
+        return;
+      }
+
       // Capture the connection's geographic origin (country only is
       // surfaced; the raw IP stays transient on the Interactive). The
       // country is derived HERE — the backend owns the raw request, and

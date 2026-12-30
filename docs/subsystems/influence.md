@@ -208,6 +208,10 @@ CommandGiver · ReadController · WikiReadController ──notePresence──►
   (`CommandGiver`, at `_executeOne`, by template path); a read thing
   (`ReadController`, as a text) and a wiki page (`WikiReadController`,
   `/wiki/<namespace>/<slug>`); a law-bound clause (the probe, W8).
+- **A circle's play is nobody's** — `labor_events` refuses a circle's writes,
+  and `LaborLogic.played` declines a circle's root before it looks for the
+  account (which stands across the boundary: asking is refused, and took every
+  command in a circle with it until #378).
 - **The open bucket** (`LaborLogic`, per account, in memory): on the bucket
   grid; two characters of one account are one bucket. Kept as one
   `LaborEvent` row — `{account, bucket (opening ms), seconds, actors, paths,

@@ -16,15 +16,12 @@ import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
-import { EventApi } from '../../../api/event';
-import { Events } from '../../../lib/events';
 import { SocialApi } from '../../../api/social';
 import type { PresenceStatus, RosterFrame } from '@saxonberg/types';
 import type Avatar from '../../../lib/character/Avatar';
-import type { Subscription } from '../../../api/event';
 import { SecurityApi } from '../../../api/security';
 import { PerceptionApi } from '../../../api/perception';
-import type { RosterRow } from '../../../api/social';
+import type { PresenceEvent, RosterRow } from '../../../api/social';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 
 // Gated to the SocialApi facade — presence/profile reads fold into
@@ -33,10 +30,6 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 const SocialApiCallers = SecurityPolicies.FromModule('/api/social#SocialApi'
 );
 
-/**
- * The tap install is also callable by the self-warming `PresenceRelay`
- * singleton (the boot()-retirement shape).
- */
 /** The F2 object faces forward here as the subject instance. */
 const PresenceSubjectCallers = SecurityPolicies.AnyOf(
   SocialApiCallers,
@@ -48,10 +41,6 @@ const PresenceSubjectCallers = SecurityPolicies.AnyOf(
     SecurityPolicies.FromMixin('NotifyPolicyMixin'),
     SecurityPolicies.SelfSubject(0),
   ),
-);
-const SocialBootCallers = SecurityPolicies.AnyOf(
-  SocialApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/PresenceRelay'),
 );
 
 /** The roster wire topic — a presence-PUBLIC channel, distinct from the
@@ -82,7 +71,7 @@ function latestInputAt(target: Avatar): Date | undefined {
   return latest;
 }
 
-/** The connected, non-destroyed player avatars — the roster source. */
+/** Who is online — the roster source. */
 function onlineImpl(): Avatar[] {
   return PlayerApi.connectedAvatars();
 }
@@ -123,7 +112,11 @@ async function snapshotForImpl(viewer: Avatar): Promise<void> {
   const rows = [];
   const release = PerceptionApi.holdLightSteady();
   try {
-    for (const person of onlineImpl()) rows.push(viewer.composeRosterRow(person));
+    for (const person of onlineImpl()) {
+      const row = viewer.composeRosterRow(person);
+      if (row.veiled) SecurityApi.projectAcross(person, undefined, () => person.noteListedVeiled());
+      rows.push(row);
+    }
   } finally {
     release();
   }
@@ -144,24 +137,32 @@ function rosterHandleFor(playerId: string): string {
  * only the stable handle. The acting player is skipped on `add` — they
  * receive a full snapshot instead (see {@link onPresentImpl}). Per-viewer
  * isolation: a bad recipient never aborts the scan.
+ *
+ * ⭐ Somebody veiled, or listed veiled since they came, has no delta (sweep-2
+ * D211): their row is keyed to nobody, and a `remove` naming who they are, at
+ * the moment the hooded figure goes, would say it. Everyone gets the list
+ * afresh.
  */
 async function fanImpl(
   actorPlayerId: string,
   action: 'add' | 'remove'
 ): Promise<void> {
-  const actor =
-    action === 'add'
-      ? PlayerApi.findAvatarByPlayerId(actorPlayerId)
-      : undefined;
+  const actor = PlayerApi.findAvatarByPlayerId(actorPlayerId);
   if (action === 'add' && !actor) return;
+  const viewers = PlayerApi.connectedAvatars();
+  if (actor && SecurityApi.projectAcross(actor, undefined, () => actor.wasEverVeiled())) {
+    for (const viewer of viewers) {
+      if (viewer.getPlayerId() !== actorPlayerId) await snapshotForImpl(viewer);
+    }
+    return;
+  }
   // ⭐ Compose every viewer's row first, in one frame with the light held
   // (crowded-rooms D17); then send — nothing is sent inside the hold.
   const composed = new Map<Stuff, RosterRow>();
   if (action === 'add' && actor) {
     const release = PerceptionApi.holdLightSteady();
     try {
-      for (const viewer of PlayerApi.getAllAvatars()) {
-        if (viewer.isDestroyed() || !viewer.isConnected()) continue;
+      for (const viewer of viewers) {
         try {
           composed.set(viewer, viewer.composeRosterRow(actor));
         } catch {
@@ -172,8 +173,7 @@ async function fanImpl(
       release();
     }
   }
-  for (const viewer of PlayerApi.getAllAvatars()) {
-    if (viewer.isDestroyed() || !viewer.isConnected()) continue;
+  for (const viewer of viewers) {
     if (
       action === 'add' &&
       PlayerApi.isAvatarStuff(viewer) &&
@@ -217,18 +217,13 @@ async function onPresentImpl(actorPlayerId: string): Promise<void> {
  *
  * Lives at `/platform/idea/api/presence` (a stateless `Stuff` singleton, no backing
  * `Template`); `SocialApi`'s public statics forward here via
- * `StuffApi.singletonSync`. Holds only the four-event roster-delta tap
- * subscriptions; everything else is derive-on-read.
+ * `StuffApi.singletonSync`. Holds nothing: the presence subscriptions are
+ * `PresenceRelay`'s, and everything else is derive-on-read.
  *
  * @internal
  */
 @Unshadowable
 export class PresenceLogic extends ApiLogic {
-  private loginSub: Subscription<unknown> | null = null;
-  private reconnectSub: Subscription<unknown> | null = null;
-  private logoutSub: Subscription<unknown> | null = null;
-  private disconnectSub: Subscription<unknown> | null = null;
-
   /** See {@link SocialApi.online}. */
   @CallSecurity(SocialApiCallers)
   public online(): Avatar[] {
@@ -255,33 +250,13 @@ export class PresenceLogic extends ApiLogic {
     return snapshotForImpl(viewer);
   }
 
-  /** Armed by `PresenceRelay.warm` (the manifest onCreate). Idempotent. */
-  @CallSecurity(SocialBootCallers)
-  public installRosterTap(): void {
-    if (this.loginSub) return;
-    const present = (p: { playerId: string }) =>
-      void onPresentImpl(p.playerId).catch((err) =>
-        console.error('PresenceLogic: roster present fan failed', err)
-      );
-    const drop = (p: { playerId: string }) =>
-      void fanImpl(p.playerId, 'remove').catch((err) =>
-        console.error('PresenceLogic: roster remove fan failed', err)
-      );
-    this.loginSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerLoggedIn,
-      present
-    );
-    this.reconnectSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerReconnected,
-      present
-    );
-    this.logoutSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerLoggedOut,
-      drop
-    );
-    this.disconnectSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerDisconnected,
-      drop
-    );
+  /**
+   * The roster delta of one presence transition: an arrival gets the whole
+   * roster and is added to everybody else's, a departure is taken off.
+   * `PresenceRelay`'s alone — it holds the subscriptions.
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/PresenceRelay'))
+  public relayRoster(playerId: string, event: PresenceEvent): Promise<void> {
+    return event === 'loggedIn' || event === 'reconnected' ? onPresentImpl(playerId) : fanImpl(playerId, 'remove');
   }
 }

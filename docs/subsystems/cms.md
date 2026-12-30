@@ -82,6 +82,10 @@ root (the `domain` collection has templates at `/platform/agent/Avatar/<id>`,
 real template at depth+1, or a synthetic folder implied by deeper
 descendants; entries sort folders-first, then alphabetically.
 
+A **document** folder is read one level at a time (sweep-2 Q5): its own
+documents (`DocumentApi.documentsIn`) and the names of its folders
+(`foldersUnder`, a skip-scan), never the tree beneath it.
+
 ## `CmsApi` / `CmsLogic`
 
 `CmsApi` (`mud/api/cms.ts`) is a thin, security-gated forwarding shell —
@@ -315,9 +319,10 @@ someone who cannot read), then hands the version to the tree's own write
 funnel. ⭐ **The compare lives in the store, not the CMS** (cms D6):
 `TemplateLogic`, `DocumentLogic` and `SourceTreeLogic` each take an optional
 `expected` version and run *read current → compare → write* inside one
-`SerialQueue` section keyed by the path — a module-scope queue, so a re-found
-logic singleton keeps it (#340) and the file reads as restart to a live
-apply. Two writers naming one version cannot both land, **whichever door
+`SerialQueue` section keyed by the path. The documents' line stands on
+`StoredDocument` with every other write at a path (document-store.md § Two
+lines); the other two are module-scope queues, so a re-found logic singleton
+keeps them (#340). Each of the three files reads as restart to a live apply. Two writers naming one version cannot both land, **whichever door
 each came through** (the CMS, the MCP, `edit` with its payload `version`, a
 script save). A write by a door that names none waits its turn and lands
 (cms D7: `cp`, `mv`, `mkdir`, a blind `edit`), and moves the fingerprint, so a
