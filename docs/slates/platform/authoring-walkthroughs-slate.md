@@ -21,7 +21,7 @@ The shops have been importing swords *from Hartwell*, a name with nothing behind
 | 7 | show two friends | a shared circle, `/studio/<group>` | group title | — |
 | 8 | ask for a valley with iron in it | `title buy` sells lots that exist; `bill draft` · `file` reaches the floor | Title Act: title enters only by a pack's claim, under an act of admission | **no way to ask an office**; no term for what is in the ground |
 | 9 | publish | `title publish` flips a parcel visible | the holder | **moving a pack out of a sandbox is undesigned**; sockets; a new pack needs a reboot |
-| 10 | the first visitor | the play is noted; Friday's draw pays Make (Standing Act A.2, 10 per account-bucket, split by what was touched; own play earns nothing) | `sharesOf(path)` | `affect()`; the four tellings of a fault |
+| 10 | the first visitor | the play is noted; the draw at the week's close (Saturday) pays Make (Standing Act A.2, 10 per account-bucket, split by what was touched; own play earns nothing) | `sharesOf(path)` | `affect()`; the four tellings of a fault |
 | 11 | the shops stop importing | — | — | **nothing makes a shop prefer a local maker** (markets-slate's bids) |
 
 ## B. A big update: *The Feud*, six months later, by the author and a co-writer
