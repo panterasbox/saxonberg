@@ -1,15 +1,12 @@
 # Notification slate (working doc)
 
 > **Maturity:** designed · 2026-12-28
-> **Status: PARTIAL** — the forums build shipped a first inbox (mentions, replies, followed threads;
-> [social-graph.md](../../subsystems/social-graph.md) § The inbox). The inbox build
-> ([requirements](../../requirements/inbox-requirements.md)) makes it the one place for news and adds the phone's.
-> **Left:** the subject-keyed event · the substrate-owned prose templates
-> (not a second bus) · the durable subscription (`PathTrie` routing) ·
-> derive-on-read delivery + the cursor/dismissal read state · coalescing +
-> digest · the both-ends spoiler gate · the `NotifyPolicy` boundary (shared
-> preference vocabulary, separate stores) · the first producers (wiki
-> watchlists, forums) · open questions 1–6
+> **Status: PARTIAL** — the inbox build shipped the lists: one kept store of notices, the inbox, the phone's list for
+> any app, read-only feeds, the sign-in screen, `notify level` and `notify forward`, the bell
+> ([social-graph.md](../../subsystems/social-graph.md), [chat.md](../../subsystems/chat.md)).
+> **Left:** watching a page, a place or a thing (the subject-keyed event, the durable subscription and its routing,
+> § *The event* to § *Coalescing and digest*) · digests · the spoiler gate at both ends of such an event · wiki
+> watchlists as its first producer · an NPC with an inbox · open questions 1, 3, 4 and 6, for those
 > **Size:** a build
 
 ---
@@ -260,27 +257,15 @@ delivery surface is queried. Where that lands is the reorg's business.
 
 ---
 
-## Reuse ledger for the plan (the inbox build, 2026-12-28)
+## Left by the inbox build (!946)
 
-| the build needs | what already does it | so |
-|---|---|---|
-| a filed, private, read/unread notice | the `notice` document under a home, `SocialApi.notice`, its cap, coalescing and block rules | generalize: it admits forum and chat kinds only |
-| notices worded by the game | the reason rows (`CommandApi.wordReason`), and every shipped notice's own row | reuse the rows |
-| told-once marks | hiring (`toldApplicant`, `toldAuthority`), court (`toldFiled` …), floor (`told` events), contracts (`lapsesOwed`) | replace: file when it happens, delete each mark. Two doors left standing is a finding |
-| "waiting on you" | `EmploymentLogic.waitingFor`, the court's waiting cases | reuse as reads, never stored |
-| "in force" | `Citizen.owedNotices` (sanctions), `AppApi.scheduledReboot` | reuse as reads |
-| the arrival lines | the seven checks in `Avatar.enter`, `inboxDigest` and the estate lines in `PlayerLogic` | replace with one |
-| the message list | `CommsMixin.heldInbound`, the Messages app; an app keeps its own state on the line | generalize: the held list becomes the kept one |
-| a carrier's refusals | `HasLineMixin.appRefusal`, the `aether-*` rows | reuse |
-| counts to the client | `InboxSource`, `session.inbox`, the `attention:toast` tag, `Toast` | reuse; nothing draws the count yet |
-| how a kind reaches you | `NotifyPolicyMixin` is keyed by who; the settings keyspace (`phone.alerts` is the precedent) | reuse settings; do not bend the who-rules |
-| headlines and alerts | `Release` documents, `PressApi.recent`, the publisher's appointing authority | reuse; read since last seen, never one write per player |
-| standing news | `StandingLogic.accountChanged`, `grantDeed` | a producer at the points that already re-answer a holder |
-| a barred account's notices | `Login.enter` reads the court's owed notices by account | must keep working with no body |
-| the phone's list for any app | `App` hooks (`onReached`), `HasLine.alert` (rings, remembers nothing), an app's own state | genuinely new: a kept list on the line; Messages and Calendar are its first two apps |
-| read-only channels | the chat slate's `postPermission` (designed, unbuilt); `chat anonymity` is the shape of a holder's channel setting | build the design |
-| the game posting to a channel | the floor's and the court's crawl lines and their events | reuse the lines and events; the poster is the holding office |
-| a personal log | `MudlogApi` (levels, categories, the recipient from the running command) | generalize: keep this session's lines. ⚠ The command input echo shares its topic and is not log |
-| a broken command's reference | `CommandApi.reportFailure`, the `diagnostics` record | reuse the record's id; the log line carries what this person may see |
-| a saved log | documents under a home | a kind of its own only if no shipped kind fits |
-| the bell and its card | `CardApi.open`, `opens_card:`, `SocialNotificationsPanel`, the client-shell's no-bell rule and the tests asserting it | reuse; retire the rule and its two assertions |
+- **Question 2 is answered for an account's news**: read once for all of a person's characters. Question 4: an unread
+  entry waits, up to 500 in a list, read ones going first. Question 5: nothing leaves the game (the owner).
+- **"Waiting on you" has two producers** (hiring, the court), each a read called `waitingOn`. A third is the moment to make
+  it a protocol; the two already answer in one shape.
+- **Waiting applications are found by walking every waiting hire** at each sign-in and each `inbox`. Fine at the alpha's
+  size; an index by authority is the fix.
+- **An app uninstalled inside a circle** comes back on the way out, and what it had said does not.
+- **A crash between an act and the filing of its news loses the news.** Accepted by the owner (2026-12-30).
+- **A channel line typed inside a circle does not leave it**, since posting introduces the speaker to readers outside.
+  Left by the owner (2026-12-30).

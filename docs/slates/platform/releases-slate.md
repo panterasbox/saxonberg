@@ -213,3 +213,8 @@ would attach:
     soak lane has no box access today: whether it reads the ledger through the box's own `.env` (as
     `tools/release-notes` does on the box), a read-only Atlas user, or the owner running it by hand is **a box-access
     decision for the owner**.
+
+## Left by the inbox build (!946)
+
+A player can save their session's log (`log save`), and a broken command gives them a reference `errors --ref` finds. Attaching a
+saved log to a bug report is not built.

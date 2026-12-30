@@ -385,3 +385,7 @@ troubleshoot."*
   snoops by rumor; here it's a record. The platform shows **facts** (each extent's option, each seat's
   log), never a ranking of its own. A newspaper's "most private towns" is fine.
 
+## Left by the inbox build (!946)
+
+A security denial still goes nowhere a member of staff looks. `MudlogApi` prints a line to a named person at a level, so a staff
+log of denials has its channel; who is told, and how often, is not decided.
