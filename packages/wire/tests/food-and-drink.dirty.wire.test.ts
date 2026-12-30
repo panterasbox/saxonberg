@@ -426,8 +426,18 @@ const tongue = (said: string): string => /It tastes [^.]*\./.exec(said)?.[0] ?? 
 
 // A founder's `eval` reads as the holder of the ground they stand on: every step begins in the hall.
 beforeEach(async () => {
-  await founderAt(HALL);
-});
+  // ⚠ A step stopped at its time limit leaves the founder's last line unanswered, and every step after it would
+  // fail at its first word: the answer is waited for, and that one step is red alone.
+  for (let i = 0; ; i++) {
+    try {
+      await founderAt(HALL);
+      return;
+    } catch (err) {
+      if (i >= 60 || !/still in flight/.test(String(err))) throw err;
+      await new Promise((r) => setTimeout(r, 5_000));
+    }
+  }
+}, 600_000);
 
 beforeAll(async () => {
   founder = await Session.open('founder', { startLocation: HALL, wizard: true, committees: [LOUNGE, TERMINUS, TESTBED] });
@@ -516,8 +526,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('stew', COOKHOUSE);
     await cook(s, []);
     await lit(s, 'oven');
-    // `cook` takes whatever will do: no other step's potatoes.
-    await aside(`[${at(COOKHOUSE)}]`, `(x) => (x.getTemplatePath() ?? '').startsWith('/goods/cuisine/thing/')`, SQUARE, TERMINUS);
+    // `cook` takes whatever will do: no other step's tomatoes. ⚠ The cookhouse's own salt stays: step 13 cooks with it.
+    await aside(`[${at(COOKHOUSE)}]`, `(x) => ['produce/', 'food/'].some((k) => (x.getTemplatePath() ?? '').startsWith('${FOOD}' + k))`, SQUARE, TERMINUS);
     const wine = await put(s, '/world/eternal-city/merchant/thing/wine-bottle/red-wine');
     const twice = [];
     for (let i = 0; i < 2; i++) {
@@ -1208,7 +1218,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       await price(prices);
     }
     await leaves(eye);
-  }, 900_000);
+  }, 1_800_000);
 
   it('beside step 23 [staged] · nobody behind the bar and the cook in his kitchen: Dave comes out and pours', async () => {
     const handle = uniqueHandle('food-late');

@@ -532,6 +532,23 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
   });
 
+  it('⭐ woken again while she is still posting, she orders nothing twice', async () => {
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    const onRail = ginBottle();
+    ContainmentApi.move(onRail as never, shelf as never);
+    await asPrincipal(tolla, () => onRail.stampChattel(barBiz as never));
+    ginOnCounter();
+    installDispatcher();
+    // Somebody speaks to her: `requestBeat` starts a beat beside the one that is running, on the same wiring.
+    const c = brainCtx();
+    await Promise.all([restocks.act(c), restocks.act(c)]);
+    expect(await gigs()).toHaveLength(1);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
+    // And the one errand over, the next beat works as ever.
+    await restocks.act(c);
+    expect(await gigs()).toHaveLength(1);
+  });
+
   it('⭐ a supplier nobody has loaded is FOLLOWED, not skipped (sugar W6 — load on use)', async () => {
     await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     const onRail = ginBottle();

@@ -187,7 +187,22 @@ export const brain = class {
   // the global ambient-cadence dial.
   static ambient = false;
 
+  /**
+   * ⚠ One errand at a time. A whole sheet takes longer to post than a voice in
+   * the room takes to wake her again, and the second beat read the board before
+   * the first had finished it: the same goods, ordered and escrowed twice.
+   */
   static async act(ctx: BrainContext): Promise<void> {
+    if (ctx.state[BUSY]) return;
+    ctx.state[BUSY] = true;
+    try {
+      await this.stock(ctx);
+    } finally {
+      ctx.state[BUSY] = false;
+    }
+  }
+
+  private static async stock(ctx: BrainContext): Promise<void> {
     const host = ctx.host;
     if (
       !MixinApi.isMobile(host) ||
@@ -438,6 +453,8 @@ function isSoiledEmpty(thing: Stuff): boolean {
 
 /** `ctx.state` key: the dry order's last answer and what it was read from. */
 const ORDERABLE = 'orderable';
+/** `ctx.state` key: a beat of hers is still at its work. */
+const BUSY = 'busy';
 /** `ctx.state` key: the house's operating account (it never changes). */
 const ACCOUNT = 'account';
 
