@@ -872,7 +872,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     channel: Subject,
     text: string,
     shown: ReadonlySet<string>,
-    { from, line }: { from: string | null; line?: string | undefined },
+    { from, line, once }: { from: string | null; line?: string | undefined; once?: string },
   ): Promise<void> {
     if (!channel.isReadOnly()) return;
     const path = channel.getPath();
@@ -885,6 +885,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         shown: shown.has(who),
         ...(from !== null ? { from } : {}),
         ...(line !== undefined ? { line } : {}),
+        ...(once !== undefined ? { once } : {}),
       });
     }
   }
@@ -900,9 +901,14 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * channel lies under the institution's own path and is one only its holder
    * posts on. One that is not is a defect of that row, kept as a diagnostic:
    * the act it tells of is done, and is not undone for it.
+   *
+   * ⭐ `key` names what is told, and is told once: a line the ring holds is not
+   * said again, and an inbox that has the entry is not sent another. The ring
+   * goes with the server, so after a crash the line is said again, to whoever is
+   * in the world as the floors catch up, which is nobody.
    */
   @CallSecurity(FromChatLogic)
-  public async announce(by: Announcer, at: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
+  public async announce(by: Announcer, at: string, key: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
     try {
       const channel = at.startsWith(`${by.path}/`) ? await SubjectApi.subjectAt(at) : null;
       if (channel === null || !channel.isReadOnly()) {
@@ -921,9 +927,13 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       ];
       const meta: MessageFrame['meta'] = { timestamp: Date.now(), modality: 'verbal-esp', channelId: at };
       const payload = { channelId: at, channelName: title, text };
-      const shown = await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload: () => payload });
-      this.appendToHistory(at, { id: SecurityApi.uuid(), topic: 'speech.channel', tags, body: body.toString(), meta, payload });
-      await this.forwardLine(channel, text, shown, { from: null });
+      const once = `${at}#${key}`;
+      const isFirst = !(this.history.get(at) ?? []).some((f) => f.id === once);
+      const shown = isFirst
+        ? await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload: () => payload })
+        : new Set<string>();
+      if (isFirst) this.appendToHistory(at, { id: once, topic: 'speech.channel', tags, body: body.toString(), meta, payload });
+      await this.forwardLine(channel, text, shown, { from: null, once });
     } catch (err) {
       void DiagnosticApi.record(DiagnosticApi.failure(`a line for ${at} was not posted`, by.path, err)).catch((lost: unknown) => console.warn('ChannelCatalogue: a failure was not kept', err, lost));
     }

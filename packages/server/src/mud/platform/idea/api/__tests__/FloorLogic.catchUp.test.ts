@@ -273,8 +273,21 @@ describe('FloorApi.catchUp — a vote that ended while the server was down', () 
     goDown();
     enact.mockClear();
     enact.mockResolvedValue(bill.target);
+    // A step after the law fails the first time: everything it entails is done again.
+    const told = vi.mocked(SocialApi.notice);
+    told.mockClear();
+    let closings = 0;
+    vi.spyOn(AppApi, 'projectLaw').mockImplementation((async () => {
+      if (closings++ === 0) throw new Error('stopped again');
+    }) as never);
     await boot();
-    expect(enact).toHaveBeenCalledTimes(1);
+    goDown();
+    await boot();
+    expect(enact, 'the law, once').toHaveBeenCalledTimes(1);
+    // ⭐ "Carried" was recorded and may not have been told: it is owed as well, and each telling has a key of its own.
+    const said = told.mock.calls.map(([who, spec]) => [who, spec.reason, spec.once]);
+    const carried = [ASH, 'floor-notice-carried', `${GUILD}/bills/1#2`];
+    expect(said).toEqual([carried, carried, [ASH, 'floor-notice-law', `${GUILD}/bills/1#3`]]);
     expect(filed().open).toBe(false);
     expect(filed().events.filter((e) => e.kind === 'enacted')).toHaveLength(1);
 

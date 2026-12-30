@@ -131,10 +131,10 @@ export class ChatLogic extends ApiLogic {
 
   /** See {@link ChatApi.announce}. */
   @CallSecurity(ChatApiCallers)
-  public async announce(by: Announcer, at: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
+  public async announce(by: Announcer, at: string, key: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
     // The act it tells of is done (and may be told at boot, before anybody is let in): nothing here is thrown back at it.
     try {
-      await (await requireCatalogue()).announce(by, at, reason, facts);
+      await (await requireCatalogue()).announce(by, at, key, reason, facts);
     } catch (err) {
       const message = `the feed ${at} could not be posted to: ${err instanceof Error ? err.message : String(err)}`;
       await DiagnosticApi.record({ path: by.path, message, stack: err instanceof Error ? (err.stack ?? null) : null }).catch(

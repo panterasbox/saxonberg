@@ -645,6 +645,12 @@ at its next walk (a write, a deadline or a restart).
   under its own path) posts the same lines there for anyone who joins it, and the
   office's own sentence when an election seats somebody (`ChatApi.announce`;
   [chat.md § Feeds](./chat.md)). Any body may; only the Compact's reach the crawl.
+- ⭐ **An enactment finished again tells nobody twice** (`finishEnactment`, after a
+  crash or a step that failed). The author's entry and each follower's forwarded one
+  are filed at keys of their own, and the feed's ring holds its line by its key. The
+  houses that carried it are told again with it, so "carried", recorded in the same
+  pass and not yet told, is not lost. The ring is memory: after a crash the feed's
+  line is said once more, as the floors catch up, before anybody is let in.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by
   `StreamApi.offerRealmLine({ key, source: 'floor', text })` — a call, not

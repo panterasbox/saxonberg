@@ -312,7 +312,7 @@ describe('#10 — a bill\'s author is told, and a private body says only the num
     vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode } as never);
     const asked = vi.spyOn(AccessApi, 'mayReadAs');
     const filed = vi.spyOn(SocialApi, 'notice').mockResolvedValue(undefined);
-    await (logic() as unknown as { tellAuthor(b: Body, r: BillRecord, n: unknown): Promise<void> }).tellAuthor(fixture(), bill, vetoed);
+    await (logic() as unknown as { tellAuthor(b: Body, r: BillRecord, n: unknown, at: number): Promise<void> }).tellAuthor(fixture(), bill, vetoed, 3);
     // Away or not, still a member or not: nobody has to be there to be asked.
     expect(asked).not.toHaveBeenCalled();
     expect(filed.mock.calls).toHaveLength(1);
@@ -321,11 +321,11 @@ describe('#10 — a bill\'s author is told, and a private body says only the num
   };
 
   it('a body anybody may read says who and why', async () => {
-    expect(await tell('public')).toEqual({ kind: '/platform/news/bills', ...vetoed, place: ASSEMBLY, opens: { runs: `bill 4 --in ${ASSEMBLY}` } });
+    expect(await tell('public')).toEqual({ kind: '/platform/news/bills', ...vetoed, place: ASSEMBLY, opens: { runs: `bill 4 --in ${ASSEMBLY}` }, once: `${ASSEMBLY}/bills/4#3` });
   });
 
   it('⭐ a private one hands over the number alone: what is filed names no body, member or reason (B9)', async () => {
-    expect(await tell('private')).toEqual({ kind: '/platform/news/bills', reason: 'floor-notice-vetoed', facts: { n: 4 } });
+    expect(await tell('private')).toEqual({ kind: '/platform/news/bills', reason: 'floor-notice-vetoed', facts: { n: 4 }, once: `${ASSEMBLY}/bills/4#3` });
   });
 
   it('⭐ as the author signs in, each body holding a bill of theirs is brought up to now', async () => {

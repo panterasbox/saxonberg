@@ -104,14 +104,16 @@ client's channel list mark one *read-only*, and only its holder has a composer.
   joined`, authored on a feed's row and written by nothing else. The two shipped
   feeds are heard by joining; ⭐ a channel its holder turns read-only keeps
   everybody who heard it.
-- **An institution posts on its own feed**: `ChatApi.announce(by, at, reason,
+- **An institution posts on its own feed**: `ChatApi.announce(by, at, key, reason,
   facts)`, the court's and the floor's alone. The court's document names its
   `verdictsFeed` (`/compact/court/verdicts`) and a body's its `resultsFeed`
   (`/compact/legislature/floor-results`): a second court or body runs a feed with
   rows. The feed must lie under the institution's own path and be read-only, asked
   at each post; one that is not is a diagnostic, never thrown at the act. ⭐ The
   line is signed with the institution's name; the frame has no speaker **and no
-  command id**, which would tell who gave the verdict.
+  command id**, which would tell who gave the verdict. `key` names what is told, and
+  is told once: a line the ring still holds is not said again, and an inbox that has
+  the entry is not sent another.
 - **How a line reaches a follower** is theirs to set (`notify level <feed>`):
   `quiet` stamps `attention:quiet`: the channel's own pane and count show the
   line and the terminal does not print it. `notify forward <feed> on` files the line

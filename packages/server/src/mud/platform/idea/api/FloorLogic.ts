@@ -1730,7 +1730,7 @@ export class FloorLogic extends ApiLogic {
       await this.appendElection(body, record, [counted, next]);
       if (seated) {
         // The sentence every office change is announced by, on the body's own feed.
-        await this.postResult(body, 'office-ticker-elected', {
+        await this.postResult(body, `floor:elected:${house.key}:${record.n}`, 'office-ticker-elected', {
           body: house.name,
           name: await this.nameOf(winner),
           office: seatName,
@@ -2046,16 +2046,19 @@ export class FloorLogic extends ApiLogic {
    * ⭐⭐ The rest of an enactment the server stopped in the middle of (sweep-2
    * D214): the bill says enacted, and the law, the vote's close, the crawl and
    * the author's notice may not have followed. Each is done again as if for the
-   * first time — but the law, which is written once ({@link writeLaw}) — and
-   * the bill then leaves the open list, so it is done once. One that fails is
-   * said aloud and tried again; it holds up nothing else before the body.
+   * first time — but the law, which is written once ({@link writeLaw}), and what
+   * is told, which is told once however often it is tried ({@link tellAuthor},
+   * {@link postResult}) — and the bill then leaves the open list. ⭐ The houses
+   * that carried it go before it: recorded in the enactment's own pass, they may
+   * not have been told either. One that fails is said aloud and tried again; it
+   * holds up nothing else before the body.
    */
   private async finishEnactment(body: Body, bill: BillRecord, now: number): Promise<number | null> {
     const enacted = bill.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1);
     if (enacted === undefined) throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} reads enacted with no enactment`);
     try {
       await this.assertEnactable(body, bill);
-      await this.entail(body, bill, [enacted]);
+      await this.entail(body, bill, bill.events.filter((e) => e === enacted || (e.kind === 'certified' && e.version === enacted.version)));
       return null;
     } catch (err) {
       console.error(`FloorLogic: bill ${bill.n} of ${body.getPath()} is enacted and its law could not be written; it is tried again`, err);
@@ -2297,7 +2300,7 @@ export class FloorLogic extends ApiLogic {
     for (const e of events) {
       if (e.kind === 'enacted') record = await this.writeLaw(body, record, e);
       const notice = await this.consequenceOf(body, record, e);
-      if (notice !== null) await this.tellAuthor(body, record, notice);
+      if (notice !== null) await this.tellAuthor(body, record, notice, record.events.indexOf(e));
     }
     if (events.some((e) => e.kind === 'enacted')) await this.refile(body, record);
     return record;
@@ -2412,15 +2415,17 @@ export class FloorLogic extends ApiLogic {
    * it. A body anybody may read says who and why; a private one says its
    * number and what happened to it, and nothing else (owner, 2026-12-28): so
    * it can be said to an author who is away or no longer a member, and the
-   * entry holds no more than the line.
+   * entry holds no more than the line. ⭐ Once for each event of the bill, which
+   * `at` numbers: what it entails may be done again ({@link finishEnactment}).
    */
-  private async tellAuthor(body: Body, bill: BillRecord, notice: Notice): Promise<void> {
+  private async tellAuthor(body: Body, bill: BillRecord, notice: Notice, at: number): Promise<void> {
     const open = (await AccessApi.readersOf(body.getPath())).mode === 'public';
     await SocialApi.notice(bill.author, {
       kind: NEWS_KIND,
       reason: notice.reason,
       facts: open ? notice.facts : { n: bill.n },
       ...(open ? { place: body.getPath(), opens: { runs: `bill ${bill.n} --in ${body.getPath()}` } } : {}),
+      once: `${body.billPath(bill.n)}#${at}`,
     });
   }
 
@@ -2430,17 +2435,17 @@ export class FloorLogic extends ApiLogic {
    * results feed, when it keeps one.
    */
   private async crawl(body: Body, key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
-    await this.postResult(body, reason, facts);
+    await this.postResult(body, key, reason, facts);
     if (!body.crawls()) return;
     const worded = await CommandApi.wordReason(reason, facts);
     if (worded === null) throw new Error(`FloorLogic: the crawl row '${reason}' did not word`);
     StreamApi.offerRealmLine({ key, source: 'floor', text: Mml.stripTags(worded.line.toString()) });
   }
 
-  /** Post a result on the body's own feed (the inbox build, D20), signed with the body's name. */
-  private async postResult(body: Body, reason: string, facts: Record<string, unknown>): Promise<void> {
+  /** Post a result on the body's own feed (the inbox build, D20), signed with the body's name, once under `key`. */
+  private async postResult(body: Body, key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
     const feed = body.getResultsFeed();
-    if (feed !== null) await ChatApi.announce({ path: body.getPath(), name: `the ${body.getName()}` }, feed, reason, facts);
+    if (feed !== null) await ChatApi.announce({ path: body.getPath(), name: `the ${body.getName()}` }, feed, key, reason, facts);
   }
 
   /* ─────────────────────────── the record ─────────────────────────── */

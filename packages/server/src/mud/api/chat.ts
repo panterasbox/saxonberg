@@ -86,7 +86,9 @@ export class ChatApi {
    * D20): the sentence the reason row `reason` words, on the read-only channel
    * at `at`, signed with the institution's name (`by`) and nobody's. The feed
    * lies under the institution's own path; one that does not is kept as a
-   * diagnostic and nothing is posted. Never thrown: the act is done.
+   * diagnostic and nothing is posted. Never thrown: the act is done. ⭐ `key`
+   * names what it tells of: posted under it again, by an act finished twice, it
+   * is neither said nor forwarded a second time.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
@@ -97,10 +99,11 @@ export class ChatApi {
   static async announce(
     by: { path: string; name: string },
     at: string,
+    key: string,
     reason: string,
     facts: Readonly<Record<string, unknown>>,
   ): Promise<void> {
-    return logic().announce(by, at, reason, facts);
+    return logic().announce(by, at, key, reason, facts);
   }
 
   /**

@@ -226,8 +226,8 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
   });
   const COURT = { path: '/compact/court', name: "the Compact's court" };
   const VERDICT = { case: 7, who: 'Bea', what: 'mute in help', verdict: 'lifted' };
-  const speak = (channels: { announce: ChannelCatalogue['announce'] }, at: string, by = COURT): Promise<void> =>
-    asModule('/platform/idea/api/ChatLogic#ChatLogic', () => channels.announce(by, at, 'court-verdict-ticker', VERDICT));
+  const speak = (channels: { announce: ChannelCatalogue['announce'] }, at: string, by = COURT, key = 'verdict:12'): Promise<void> =>
+    asModule('/platform/idea/api/ChatLogic#ChatLogic', () => channels.announce(by, at, key, 'court-verdict-ticker', VERDICT));
   let forwarded: MockInstance<typeof SocialApi.forwarded>;
 
   const heard = (who: Avatar): MessageFrame[] => (who as unknown as Member).frames;
@@ -273,7 +273,7 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
     for (const p of [ava, away]) await p.updateSubjectSubscription(FEED.getPath(), chosen);
     await world.signIn(ava);
     await speak(channels, FEED.getPath());
-    const line = { via: FEED.getPath(), channel: 'verdicts', text: 'COURT · case 7 · Bea · mute in help lifted' };
+    const line = { via: FEED.getPath(), channel: 'verdicts', text: 'COURT · case 7 · Bea · mute in help lifted', once: `${FEED.getPath()}#verdict:12` };
     expect(forwarded.mock.calls).toEqual(
       expect.arrayContaining([
         [ava.getIdentityPath(), { ...line, shown: true }],
@@ -284,14 +284,28 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
     // Kept to its channel, it was not shown them.
     forwarded.mockClear();
     await ava.updateSubjectSubscription(FEED.getPath(), { level: 'quiet' });
-    await speak(channels, FEED.getPath());
-    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, shown: false });
+    await speak(channels, FEED.getPath(), COURT, 'verdict:13');
+    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, once: `${FEED.getPath()}#verdict:13`, shown: false });
     // ⭐ Nor with a phone that is dead or left behind: the line never reached them.
     forwarded.mockClear();
     await ava.updateSubjectSubscription(FEED.getPath(), { level: 'line' });
     (ava as unknown as Member).reached = false;
+    await speak(channels, FEED.getPath(), COURT, 'verdict:14');
+    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, once: `${FEED.getPath()}#verdict:14`, shown: false });
+  });
+
+  it('⭐ what it tells of is told once: posted again under its key, it is not said again nor kept in the ring twice', async () => {
+    const channels = await world.catalogue();
+    const ava = member('ava');
+    await world.signIn(ava);
+    await ava.updateSubjectSubscription(FEED.getPath(), { followed: true, forward: true });
     await speak(channels, FEED.getPath());
-    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, shown: false });
+    await speak(channels, FEED.getPath());
+    expect(heard(ava)).toHaveLength(1);
+    // Forwarded again at the key it has, for an inbox the first try did not reach.
+    expect(forwarded.mock.calls.map(([, l]) => l.once)).toEqual(Array(2).fill(`${FEED.getPath()}#verdict:12`));
+    await speak(channels, FEED.getPath(), COURT, 'verdict:13');
+    expect(heard(ava)).toHaveLength(2);
   });
 
   it("⭐ an institution speaks only on a read-only channel under its own path; anything else is kept as a defect, never thrown", async () => {
@@ -305,7 +319,7 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
     expect(heard(ava)).toEqual([]);
     expect(forwarded).not.toHaveBeenCalled();
     expect(vi.mocked(DiagnosticApi.record).mock.calls.map(([d]) => d.path)).toEqual(['/home/bo/court', '/home/p1']);
-    await expect(async () => channels.announce(COURT, FEED.getPath(), 'court-verdict-ticker', VERDICT)).rejects.toThrow();
+    await expect(async () => channels.announce(COURT, FEED.getPath(), 'verdict:12', 'court-verdict-ticker', VERDICT)).rejects.toThrow();
   });
 });
 

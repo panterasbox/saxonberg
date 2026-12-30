@@ -1,6 +1,7 @@
 // SocialLogic — the hot-reloadable logic singleton behind SocialApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { createHash } from 'crypto';
 import { Refusal } from '../../../lib/errors';
 import type { ActRefusal } from "../../../lib/craft/ActPlan";
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
@@ -888,6 +889,12 @@ export interface NoticeSpec {
   opens?: NoticeOpens;
   /** `false`: told at once only, no entry (`@here`, G6). */
   keep?: boolean;
+  /**
+   * ⭐ What it tells of, by a name of its own, when the act may be finished more
+   * than once: the entry is filed at a key made of it, so a second telling finds
+   * it there and tells nobody.
+   */
+  once?: string;
 }
 
 /**
@@ -938,6 +945,8 @@ export interface ForwardedLine {
   from?: string;
   /** The act that said it, by which the copy is replaced when the line is taken out. */
   line?: string;
+  /** What it tells of, for a line that may be posted again ({@link NoticeSpec.once}). */
+  once?: string;
 }
 
 /** What was newly put on the sign-in screen (`SocialApi.onSignInChanged`): the release, and how it reads. */
@@ -1616,10 +1625,22 @@ async function accountHome(account: string): Promise<{ identity: string; home: s
   return identity === null || home === null ? null : { identity, home };
 }
 
-/** File one entry in a list, in its home's turn. */
-async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">): Promise<Notice> {
+/**
+ * File one entry in a list, in its home's turn. ⭐ One that is told `once` is
+ * filed at its own key, and null is the answer when it is there already.
+ */
+async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">, once?: string): Promise<Notice | null> {
   const { home } = to;
   return inHome(home, async () => {
+    if (once !== undefined) {
+      const folder = folderOf(home, record.list);
+      // A digest: the key is in the entry's path, which must say no more than its line.
+      const leaf = `once-${createHash("sha256").update(once).digest("hex").slice(0, 24)}`;
+      if ((await DocumentApi.readKept(NOTICE_KIND, `${folder}/${leaf}`)) !== null) return null;
+      await DocumentApi.fileKept(NOTICE_KIND, folder, { ...record, n: 0, wipedWithAccounts: true }, { leaf });
+      await madeRoom(home, record.list, null);
+      return new Notice({ ...record, n: 0 });
+    }
     if (record.thread !== undefined) {
       // ⭐ One unread entry per followed thread (forums D8 (3)), at its own
       // key and read by it, never by listing: stamped while unread, opened
@@ -1702,7 +1723,8 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
   // ⭐ A line shown in full as it comes has been read; a kind that is counted
   // names something to go and look at, so it waits all the same.
   if (listening.length > 0 && kind.getAtArrival() === "line") record.readAt = record.at;
-  const filed = spec.keep === false ? new Notice({ ...record, n: 0 }) : await fileEntry(to, record);
+  const filed = spec.keep === false ? new Notice({ ...record, n: 0 }) : await fileEntry(to, record, spec.once);
+  if (filed === null) return;
   await tellNow(listening, kind, filed);
   if (spec.keep !== false) await pokeInboxes(to.bodies);
 }
@@ -1772,6 +1794,7 @@ async function forwardedImpl(identity: string, line: ForwardedLine): Promise<voi
         at,
         ...(line.shown ? { readAt: at } : {}),
       },
+      line.once,
     );
     if (body !== null) await pokeInboxes([body]);
   }, undefined);
@@ -2020,7 +2043,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
       ...(shown ? { readAt: at } : {}),
     },
   );
-  if (line === null || app === null) return;
+  if (filed === null || line === null || app === null) return;
   if (shown && spec.shown !== true) await showNow(line, app, filed, level);
   // Somebody away is told the count as they sign in, not by the phone.
   if (!canShow && !isArriving(line) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);

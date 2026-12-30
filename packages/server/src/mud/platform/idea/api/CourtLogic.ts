@@ -394,7 +394,7 @@ export class CourtLogic extends ApiLogic {
     EventApi.emit(Events.CourtVerdict, verdictEvent);
     // …and the court's own feed, for whoever follows it: the same public line.
     const { feed, name } = await this.declared(c.court);
-    if (feed !== null) await ChatApi.announce({ path: c.court, name }, feed, 'court-verdict-ticker', spoken);
+    if (feed !== null) await ChatApi.announce({ path: c.court, name }, feed, `verdict:${c.n}`, 'court-verdict-ticker', spoken);
     if (wasContested) await this.courtDayMoved();
     return { case: c.n, verdict: words, advice };
   }

@@ -471,6 +471,22 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(JSON.stringify(entry)).not.toContain(BO);
   });
 
+  it('⭐ told `once`, it is filed and said once, however often the act is finished', async () => {
+    const twice = mention({ once: '/compact/legislature/bills/7#3' });
+    await file(AVA, twice);
+    await file(AVA, twice);
+    await file(AVA, mention({ once: '/compact/legislature/bills/7#4' }));
+    const at = [...kept.docs.keys()].filter((p) => p.startsWith('/home/ava/inbox/'));
+    expect(at).toHaveLength(2);
+    // Where it is filed says no more than it does.
+    expect(at.join()).not.toMatch(/bill|legislature/);
+    expect((await logic.inboxOf(holder(AVA))).entries).toHaveLength(2);
+    // Read, it is still there to be found: the same news is not news again.
+    await logic.markInboxRead(holder(AVA), 'all');
+    await file(AVA, twice);
+    expect((await logic.inboxOf(holder(AVA))).entries.filter((n) => n.isUnread())).toHaveLength(0);
+  });
+
   it('a typed tag in a name or a title is shown as text', async () => {
     await file(AVA, followed('t', '<bold>x</bold>'));
     expect((await logic.inboxOf(holder(AVA))).entries[0]!.line().toString()).toContain('&lt;bold&gt;x&lt;/bold&gt;');
