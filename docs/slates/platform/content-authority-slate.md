@@ -107,5 +107,24 @@ Three questions, three owners: **should it exist** (the parcel it came from: whe
   addressing."* The Minister already holds the trades and the materials.
 - **A prop is not a good until somebody owns it or makes something of it.** Places and people are free to make; goods come
   out of them (ore, beef, a guard's armor).
-- **Open:** what skips the ground: cloned treasure, what monsters carry, and our own shops' imports, which are made from
-  nothing at every restock.
+- **Zorkmids are conserved [the owner].** Each author has a balance at a bank and draws rewards and treasure from it: *"if you
+  wanna spawn zorkmids the area needs to find a way to pay for it."*
+- **Open:** cloned treasure, and what monsters carry. *Proposed:* the author says where it came from (stolen from a shop,
+  buried once), so the source is a story.
+
+## 7. Imports **[DECIDED 2026-12-30 — the owner: "yeah import money leaves"]**
+
+The hole: an import is cloned from nothing at restock and the shop keeps the whole price, so *"cloning swords and putting
+them as imports in a shop is a really easy way"* to make zorkmids. This settles what
+[markets-slate](../society/markets-slate.md) § *The engine's backstop is imports* left tunable.
+
+- ⭐⭐ **When an import sells, the import price leaves the shop**, which keeps only its margin. The money goes to the reserve,
+  never to nowhere. *Proposed:* what is spent on imports pays for the grants that replace them.
+- **So nobody bans imports; good content beats them.** A maker keeps the whole price, or undercuts. The import price is the
+  ceiling.
+- **An import is a want ad.** What was shipped in, and how many, is the list of what people buy that nobody here makes. It
+  belongs in front of authors.
+- **An import has a name and a price, and no simulation behind it.** *Imported from Hartwell.* When somebody builds Hartwell,
+  it stops being one. The owner had asked why not *"just simulate the entire crafting supply chain"*; this lets it fill in
+  where the demand is.
+- *Proposed:* the import price is the Minister of Trade's. An author who sets their own has the hole back.
