@@ -44,8 +44,9 @@
 
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
-import type { MqlOneResult } from '../../../../api/mql';
+import { MqlApi, type MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
+import { PerceptionApi } from '../../../../api/perception';
 import { MessageApi } from '../../../../api/message';
 import { CommandLineApi } from '../../../../api/command-line';
 import { GrammarApi } from '../../../../api/grammar';
@@ -377,13 +378,30 @@ export default class ReadController extends CommandController<ReadModel> {
    * What a reader types to have this copy open: the words they named it by,
    * which found it, and what goes at the end of the line to have the same copy
    * again. ⭐ One that was clicked is called as the reader would name it, so the
-   * buttons show a line somebody could type (`CommandGiver.wordsNaming`).
+   * buttons show a line somebody could type ({@link wordsNaming}).
    */
   private typedFor(giver: CommandContext['commandGiver'], model: ReadModel, target: Stuff | null, kind: 'page' | 'contents' | 'places'): { open: string; tail: string } {
     const typed = model.target?.raw ?? '';
-    const word = target === null ? typed.trim() : giver.wordsNaming(target, typed);
+    const word = target === null ? typed.trim() : this.wordsNaming(target, typed, giver);
     const translated = kind === 'page' && model.language !== undefined ? ` --in ${model.language}` : '';
     return { open: `read ${/\s/.test(word) ? `"${word}"` : word}`, tail: `${target === null ? ' --phone' : ''}${translated}` };
+  }
+
+  /**
+   * What `giver` would type to name `thing`: the words they typed, when they are
+   * words (they found it already); for one that was clicked, or a seed
+   * (`$focus`), its own word, when that finds it and nothing else they perceive
+   * in reach; else its id.
+   */
+  private wordsNaming(thing: Stuff, typed: string, giver: CommandContext['commandGiver']): string {
+    const words = typed.trim();
+    if (/^[\p{L}\p{N}]/u.test(words)) return words;
+    const own = MixinApi.isPerceptible(thing) ? thing.getPrimaryKeyword() : undefined;
+    if (own !== undefined) {
+      const found = PerceptionApi.perceived(giver, MqlApi.resolveMany(own, { commandGiver: giver, scope: '~reachable' }).stuff);
+      if (found.length === 1 && found[0]!.stuffId === thing.stuffId) return own;
+    }
+    return `#${thing.stuffId}`;
   }
 
   /**
