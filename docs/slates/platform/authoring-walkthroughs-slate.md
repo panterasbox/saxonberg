@@ -163,6 +163,13 @@ It hears moderation cases today. This conversation sends it four more:
 | a place was closed in an emergency | it stays closed, or opens |
 | a grant or a shared change was refused | asked again, or not |
 
+They have one shape: a complaint about **a place or a version** instead of a person, an answer, and a jury choosing from a
+short list of orders. So it is one new kind of case, not four.
+
+**While the community is small, the owner judges most of these [the owner: "yeah that's fine"].** The jury pool is only the
+founder in code today, so nothing changes until it grows. *Proposed:* nobody sits on a case about their own place, the owner
+included. ⚠ With a pool of one, a complaint about the bar then has no judge.
+
 ## The gaps, in the order they block somebody
 
 1. Suggest a change, take it, and credit the right person (C)
