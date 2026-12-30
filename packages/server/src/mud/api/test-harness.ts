@@ -21,6 +21,7 @@ import {
   TestHarnessLogic,
   type ClockJump,
   type WallJump,
+  type RecountReport,
   type StageReport,
   type WeatherPinReport,
   type ShipStageSpec,
@@ -55,6 +56,7 @@ import { fileURLToPath } from 'url';
 export type {
   ClockJump,
   WallJump,
+  RecountReport,
   StageReport,
   WeatherPinReport,
   ShipStageSpec,
@@ -154,6 +156,16 @@ export class TestHarnessApi {
   )
   public static advanceWallClock(seconds: number): WallJump {
     return logic().advanceWallClock(seconds);
+  }
+
+  /**
+   * Recount the trackers named against their sources, and count
+   * what a leak would show in (sweep-2 PG4): the soak's end-of-week read.
+   * ⭐ It audits, so it changes nothing: a tracker found wrong stays wrong.
+   */
+  @TestOnly('In a test world, recount the trackers with the wire harness’s recount.')
+  public static recount(names: readonly string[]): Promise<RecountReport> {
+    return logic().recount(names);
   }
 
   /** Game-seconds now — the read half of {@link advanceClock}. */

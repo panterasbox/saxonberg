@@ -86,12 +86,14 @@ interface AcceptingArg {
 export function members(contentDir: string = CONTENT): Member[] {
   const out: Member[] = [];
   if (!existsSync(contentDir)) return out;
+  // Read once: asked per file, it walked every pack's kinds seven thousand times.
+  const under = `/content/${shippedDirOf("placement")}/`;
   for (const pack of readdirSync(contentDir).sort()) {
     const root = join(contentDir, pack, "content");
     if (!existsSync(root)) continue;
     for (const file of walkYamlFiles(root)) {
       const rel = file.split("\\").join("/");
-      if (!rel.includes(`/content/${shippedDirOf("placement")}/`)) continue;
+      if (!rel.includes(under)) continue;
       let raw: unknown;
       try {
         raw = YAML.parse(readFileSync(file, "utf8"));

@@ -803,11 +803,12 @@ export class TextLayout {
   public readonly total: number;
   /** The first turn of each part that holds pages, by its place. */
   private readonly firsts = new Map<string, number>();
+  public readonly text: Text;
+  public readonly turns: readonly TextTurn[];
 
-  constructor(
-    public readonly text: Text,
-    public readonly turns: readonly TextTurn[],
-  ) {
+  constructor(text: Text, turns: readonly TextTurn[]) {
+    this.text = text;
+    this.turns = turns;
     this.total = turns.reduce((most, t) => Math.max(most, t.page + t.span - 1), 0);
     turns.forEach((t, i) => {
       if (!this.firsts.has(t.at)) this.firsts.set(t.at, i);
@@ -1211,36 +1212,33 @@ export class TextLayout {
  * layout, and says nothing written down.
  */
 export class TextStanding {
-  readonly #text: string;
-  readonly #at: string;
-  readonly #line: string | null;
+  /** Its numbers: the text it is in, the part, and the line of it. */
+  readonly #place: { readonly text: string; readonly at: string; readonly line: string | null };
   readonly #open: TextOpenAt;
 
   /** `open` is the turn and page it was taken from, of the copy it was taken from. */
   constructor(text: string, at: string, line: string | null, open: TextOpenAt) {
-    this.#text = text;
-    this.#at = at;
-    this.#line = line;
+    this.#place = { text, at, line };
     this.#open = open;
   }
 
   /** The text it is a place in, by its path. */
   public textPath(): string {
-    return this.#text;
+    return this.#place.text;
   }
 
   /** Whether `other` was taken from the same page of the same text. */
   public onPageOf(other: TextStanding): boolean {
-    return this.#text === other.#text && this.#open.turn === other.#open.turn && this.#open.page === other.#open.page;
+    return this.#place.text === other.#place.text && this.#open.turn === other.#open.turn && this.#open.page === other.#open.page;
   }
 
   /** The line of it, or null when it is a part of the text alone. */
   public line(): string | null {
-    return this.#line;
+    return this.#place.line;
   }
 
   /** Where it is in `layout`, a text with the same numbers. */
   public within(layout: TextLayout): TextOpenAt {
-    return layout.openAt(this.#at, this.#line);
+    return layout.openAt(this.#place.at, this.#place.line);
   }
 }

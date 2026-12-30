@@ -164,6 +164,23 @@ calling module is known:
   number files the record again at that number (the kind's `ledger` refuses
   anything but growth). A numbered record carries its number as `n`.
   Answers `{ path, n }`.
+- `keptTurns(kind).run(path, …)` (sweep-2 W11) — the turns a keeper takes at
+  a path it keeps several records under, where ONE change is more than one
+  record, or a read and a write: a home's drafts filed and pruned, a home's
+  follow record derived from the stored bit, a board's gig re-read and its
+  paper re-filed.
+- ⭐⭐ **Two lines, and no third** (sweep-2 review). Both are statics of
+  `StoredDocument`, as `Document.turns` is of `Document`, so they stand
+  through a reload of any logic, `DocumentLogic` included: `keeperTurns`,
+  which `keptTurns` answers, is the outer one; `writes`, one per path (a
+  numbered kept record takes its folder's), is the inner one, and every
+  transport that reads before it writes takes it: the plain save, `fileKept`,
+  `deleteKept`, a berth line, a token's stamp, an enactment. A keeper may file
+  at the very path whose turn it holds. ⚠ A turn never takes itself again;
+  two keepers who meet at one path (the kind is not in the key) wait on each
+  other. A planned stop (`settleWrites`) waits for the keepers', then the
+  writes. ⛔ A private queue for a saved row or document is refused
+  (`lint:turns`).
 - `readKept(kind, path)` · `listKept(kind, parentPath)` · `findKept(kind,
   key, q)` — the keeper reads its own records **whoever is reading**, then
   projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask
@@ -854,6 +871,9 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   input) — a range over the unique path index, never a collection scan.
   Refused when `prefix` itself refuses; otherwise only what the actor may
   read (a private folder inside a public tree contributes nothing).
+- `DocumentApi.documentsIn(folder)` — `list` of one level, with nothing
+  beneath it loaded. `DocumentApi.isFolder(path)` — would `foldersUnder` of
+  the folder above name it: one indexed read (`cd`).
 - `DocumentApi.foldersUnder(prefix)` — the immediate child folders that
   hold a non-secret document, as full paths. **Folder names are never
   private**: `ls /home` names every home while each one's inside follows
@@ -1248,7 +1268,7 @@ found by the key range (broadcast D26).
 `6a8386634f..HEAD` on `build/privacy-holes`: every document read gated by
 `AccessApi.mayRead` (the five reads, `foldersUnder`, `shownOn`); the
 `readers` kind and its transport; the home made its member's alone;
-screening in the write funnel. `Store.allClaims` and
+screening in the write funnel. `findByKey` under one branch refuses as `list` does. `Store.allClaims` and
 `Company.hydrateFromSource` rethrow a `Refusal` so a closed book says so.
 Decisions cited in code as `privacy-holes Dn`.
 

@@ -1,7 +1,7 @@
 /**
  * lint:laws — code bound to law stays honest (standing plan D24–D26).
  *
- * Five checks:
+ * Six checks:
  *
  *   1. **The binding is inert.** `lib/governance/LawBinding.ts` imports
  *      nothing but `SecurityApi` — a decorator that reached for anything
@@ -21,16 +21,24 @@
  *      must carry the binding's current digest and its test's; a binding
  *      with no record, a record with no binding, or either digest stale
  *      fails, until `pnpm gen:laws` runs the clause's test again.
+ *   6. ⭐ **A law cites code that is there.** A provision's `deliberation`
+ *      names the code it was received from (`MaterialApi.killOver`), and
+ *      nothing read those names: moving `Freshness`'s arithmetic left three
+ *      laws citing methods that were gone (sweep-2 audit 3 #14), and fifteen
+ *      citations in all named nothing. Every `Name.member` in a deliberation
+ *      is a class, an interface or a constant some module declares, with that
+ *      member in it. ⚠ It cannot tell that a member which is still there no
+ *      longer does what the law says.
  *
  * Usage: pnpm -C packages/server lint:laws
  */
 
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { join, relative } from "path";
 import { pathToFileURL } from "url";
 import YAML from "yaml";
 import ts from "typescript";
-import { CONTENT, MUD, mudSourceFiles, parseTs } from "./pack-roots";
+import { CONTENT, MUD, extendsExpressions, mudSourceFiles, parseTs } from "./pack-roots";
 import {
   LAW_BINDING_FILE,
   REPO,
@@ -59,8 +67,81 @@ export interface LawsInput {
   verification: LawVerificationFile;
   /** A clause test's text by repo-relative path, or null when it is gone. */
   testText: (file: string) => string | null;
-  /** Mudlib modules (repo-relative) and their source, for check 2. */
+  /** Mudlib modules (repo-relative) and their source, for checks 2 and 6. */
   modules: ReadonlyArray<{ file: string; text: string }>;
+  /** Every shipped law file and its text, for check 6. */
+  laws: ReadonlyArray<{ file: string; text: string }>;
+}
+
+/** Every `Name.member` the deliberations of one law name, with nothing said of a file or a doc (`spoilage.md`). */
+export function citationsIn(doc: unknown): string[] {
+  const out: string[] = [];
+  const walk = (o: unknown): void => {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o !== null && typeof o === "object") {
+      for (const [k, v] of Object.entries(o)) {
+        if (k !== "deliberation") walk(v);
+        else {
+          for (const m of JSON.stringify(v).matchAll(/(?<![\w./-])([A-Z][A-Za-z_0-9]+)\.([A-Za-z_]\w*)\b/g)) {
+            if (!/^(md|ts|yaml|test)$/.test(m[2]!)) out.push(`${m[1]}.${m[2]}`);
+          }
+        }
+      }
+    }
+  };
+  walk(doc);
+  return [...new Set(out)];
+}
+
+/** What the modules declare, for {@link resolves}. */
+export interface Declared {
+  /** `Name` (a `NameMixin` counts, and a file's own name) → the text of each module that has it, comments off. */
+  code: Map<string, string[]>;
+  /** `Name` → the names its `extends` is built from, both ways: what it stands on, and what stands on it. */
+  kin: Map<string, Set<string>>;
+}
+
+export function declarationsIn(modules: ReadonlyArray<{ file: string; text: string }>): Declared {
+  const code = new Map<string, string[]>();
+  const kin = new Map<string, Set<string>>();
+  const link = (from: string, to: string): void => void kin.set(from, (kin.get(from) ?? new Set()).add(to));
+  for (const { file, text } of modules) {
+    const bare = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
+    const own = (file.split("/").pop() ?? "").replace(/\.ts$/, "");
+    const names = new Set([own]);
+    for (const m of bare.matchAll(/\b(?:class|interface|const|enum|type|function)\s+([A-Za-z_]\w*)/g)) {
+      names.add(m[1]!).add(m[1]!.replace(/Mixin$/, ""));
+    }
+    for (const n of names) code.set(n, [...(code.get(n) ?? []), bare]);
+    for (const e of extendsExpressions(bare)) {
+      for (const id of e.match(/[A-Z]\w*/g) ?? []) {
+        const base = id.replace(/(Mixin|Base)$/, "");
+        if (base === own) continue;
+        link(own, base);
+        link(base, `<${own}`);
+      }
+    }
+  }
+  return { code, kin };
+}
+
+/**
+ * Does the code `cite` names exist: a member some module that declares the
+ * name has, or one of what it is built from, or of what is built on it
+ * (`Material.heatOfCombustion` is a capability of the materials that burn).
+ */
+export function resolves(cite: string, declared: Declared): boolean {
+  const [name = "", member = ""] = cite.split(".");
+  if (name === "Math") return member in Math;
+  const has = new RegExp(`(?:^|[^\\w.$])(?:get |set )?${member}\\s*(?:[(<:=?!,;}]|$)`, "m");
+  const seen = new Set<string>();
+  const look = (n: string, way: "up" | "down"): boolean => {
+    if (seen.has(way + n)) return false;
+    seen.add(way + n);
+    if ((declared.code.get(n) ?? []).some((c) => has.test(c))) return true;
+    return [...(declared.kin.get(n) ?? [])].some((k) => (k.startsWith("<") ? way === "down" && (look(k.slice(1), "down") || look(k.slice(1), "up")) : way === "up" && look(k, "up")));
+  };
+  return declared.code.has(name) && (look(name, "up") || look(name, "down"));
 }
 
 /** The modules a source imports (specifiers). */
@@ -116,7 +197,28 @@ export function checkLaws(input: LawsInput): string[] {
   for (const r of input.verification.bindings) {
     if (!live.has(r.binding)) fail.push(`law-verification.json records ${r.binding}, which no code binds — run \`pnpm gen:laws\``);
   }
+  // 6. a law cites code that is there
+  const declared = declarationsIn(input.modules);
+  for (const law of input.laws) {
+    for (const cite of citationsIn(YAML.parse(law.text))) {
+      if (!resolves(cite, declared)) fail.push(`${law.file} cites ${cite}, which no module has — name the code that does it now`);
+    }
+  }
+  if (input.laws.length === 0) fail.push("no law file was read — nothing was checked");
   return fail;
+}
+
+/** Every pack's `content/law/` file, repo-relative. */
+function shippedLaws(): Array<{ file: string; text: string }> {
+  const out: Array<{ file: string; text: string }> = [];
+  for (const pack of readdirSync(CONTENT)) {
+    const dir = join(CONTENT, pack, "content", "law");
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+      if (entry.endsWith(".yaml")) out.push({ file: relative(REPO, join(dir, entry)), text: readFileSync(join(dir, entry), "utf8") });
+    }
+  }
+  return out;
 }
 
 function main(): void {
@@ -132,6 +234,7 @@ function main(): void {
     verification: readVerification(),
     testText: (file) => (existsSync(join(REPO, file)) ? readFileSync(join(REPO, file), "utf8") : null),
     modules,
+    laws: shippedLaws(),
   });
   if (fail.length > 0) {
     console.error(`lint:laws: ✗ ${fail.length} failure(s):\n`);

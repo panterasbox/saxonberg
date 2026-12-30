@@ -269,7 +269,10 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       return true;
     }
 
-    /** @internal — see {@link AetherHost._dropHostedApp}. */
+    /**
+     * @internal — the app's own teardown (`AetherHosted`) tells its host; an author uninstalls
+     * through the Exchange.
+     */
     _dropHostedApp(app: Stuff): void {
       if (MixinApi.isAetherHosted(app) && app.isAetherHosted()) return;
       const i = this._hostedApps.findIndex((u) => u === app);

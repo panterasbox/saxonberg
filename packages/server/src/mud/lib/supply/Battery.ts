@@ -263,10 +263,13 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & C
       return Math.max(0, Math.min(this.capacityWh, charge));
     }
 
-    /** Is the host switched on (a switchless host always runs)? */
-    private isRunning(): boolean {
-      const host = this as unknown as Stuff;
-      return MixinApi.isSwitchable(host) ? host.isOn() : true;
+    /**
+     * Is it drawing its standing load? A host with no switch always is.
+     *
+     * @hook A host that switches off answers with its switch.
+     */
+    protected isRunning(): boolean {
+      return true;
     }
 
     /** The host's reserves — `ReservedMixin` is composed beneath (the type bound). */

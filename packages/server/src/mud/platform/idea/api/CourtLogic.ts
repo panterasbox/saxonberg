@@ -28,7 +28,6 @@ import {
   type ModerationAct,
 } from '../../../api/moderation';
 import Case, { OPEN_CASE_STATES, type CaseVerdict, type Proposal } from '../../../lib/court/Case';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import type {
   CaseEvidenceLine,
@@ -82,17 +81,6 @@ interface Reader {
  * @internal
  */
 export class CourtLogic extends ApiLogic {
-  /**
-   * ⭐ One write at a time per COURT (D6; paths W7 — a per-court turn): a
-   * filing, a plea, a contest, a verdict, a seat's amendment asked of the
-   * court and the lapse each take their court's turn, and each re-reads its
-   * case inside it — so two acts on one case in one moment can never both
-   * pass a check the other's write makes false, and two readers never both
-   * lapse one case. The number is the kept transport's sequencer's (D3).
-   */
-  private turns = new SerialQueue();
-
-
   /** See {@link CourtApi.file}. */
   @CallSecurity(CourtApiCallers)
   public async file(entry: number, proposal: Proposal | null, by: 'moderator' | 'accused'): Promise<FileCaseAnswer> {
@@ -150,7 +138,7 @@ export class CourtLogic extends ApiLogic {
     const court = await this.courtNamed(inCourt);
     if (court instanceof Refusal) return court;
     await this.reconcile();
-    const open = (await this.casesOf(court)).filter((c) => c.isOpen());
+    const open = await this.openCasesOf(court);
     const reader = await this.reader();
     const rows: Array<{ until: number | null; row: DocketRow }> = [];
     for (const c of open) {
@@ -482,11 +470,10 @@ export class CourtLogic extends ApiLogic {
    * their show, and the feed re-reads {@link courtDay} for that host alone.
    */
   private async courtDayMoved(): Promise<void> {
-    for (const body of PlayerApi.connectedAvatars()) {
-      // A host's stream is their Rodney's (broadcast W7).
-      if (!MixinApi.isAetherHost(body)) continue;
-      const app = body.getHostedApp((a) => MixinApi.isBroadcastHost(a));
-      if (app && (await CompactApi.inJuryPool(body))) app.republishShow();
+    // Loaded at use: the stream reaches the votes, and the votes this file.
+    const { StreamApi } = await import('../../../api/stream');
+    for (const app of StreamApi.hostsOnline()) {
+      if (await CompactApi.inJuryPool(app.getHost())) app.republishShow();
     }
   }
 
@@ -508,8 +495,9 @@ export class CourtLogic extends ApiLogic {
     if (accountKey !== null && accountKey !== '') {
       const mine = await this.casesKeyed('respondentKey', { eq: accountKey });
       for (const c of mine) {
-        let changed = false;
-        if (!c.toldFiled) {
+        const filing = !c.toldFiled;
+        const outcome = !c.toldOutcome && (c.state === 'decided' || c.state === 'lapsed');
+        if (filing) {
           // ⭐ Only news while it still waits on them: a case they have
           // since contested, or that has closed, is told by its outcome.
           if (c.state === 'filed' && c.filedBy === 'moderator') {
@@ -521,15 +509,14 @@ export class CourtLogic extends ApiLogic {
               proposed: this.proposalWords(c.proposal) ?? '',
             });
           }
-          c.toldFiled = true;
-          changed = true;
         }
-        if (!c.toldOutcome && (c.state === 'decided' || c.state === 'lapsed')) {
-          await say(...(await this.outcomeNotice(c, 'your')));
-          c.toldOutcome = true;
-          changed = true;
+        if (outcome) await say(...(await this.outcomeNotice(c, 'your')));
+        if (filing || outcome) {
+          await this.markTold(c, (now) => {
+            now.toldFiled ||= filing;
+            now.toldOutcome ||= outcome;
+          });
         }
-        if (changed) await this.saveCase(c);
       }
     }
 
@@ -554,8 +541,9 @@ export class CourtLogic extends ApiLogic {
             });
           } else await say(...(await this.outcomeNotice(c, 'the')));
         }
-        c.toldModerator = [...c.toldModerator, ...owed];
-        await this.saveCase(c);
+        await this.markTold(c, (now) => {
+          now.toldModerator = [...new Set([...now.toldModerator, ...owed])];
+        });
       }
 
       // The jury pool: each case contested and awaiting the court — once.
@@ -565,8 +553,9 @@ export class CourtLogic extends ApiLogic {
         const waiting = await this.casesKeyed('state', { eq: 'contested' });
         for (const c of waiting.filter((w) => !w.toldJury.includes(identity))) {
           await say('court-notice-jury', { case: c.n });
-          c.toldJury = [...c.toldJury, identity];
-          await this.saveCase(c);
+          await this.markTold(c, (now) => {
+            now.toldJury = [...new Set([...now.toldJury, identity])];
+          });
         }
       }
     }
@@ -592,7 +581,7 @@ export class CourtLogic extends ApiLogic {
 
   /** The lapse itself, of one court's cases — only ever inside that court's turn ({@link inCourt}). */
   private async lapseEnded(court: string): Promise<void> {
-    const open = (await this.casesOf(court)).filter((c) => c.isOpen());
+    const open = await this.openCasesOf(court);
     let contestedLapsed = false;
     for (const c of open) {
       const facts = await ModerationApi.holdFacts(c.entry);
@@ -645,14 +634,18 @@ export class CourtLogic extends ApiLogic {
   /* ─────────────────────────── the court's turn ─────────────────────── */
 
   /**
-   * Run `step` in `court`'s turn ({@link turns}): after every write to that
-   * court already queued, before any queued after it. A step that throws is
+   * ⭐ Run `step` in `court`'s turn ({@link DocumentApi.keptTurns}): one write
+   * at a time per COURT (D6; paths W7). A filing, a plea, a contest, a
+   * verdict, a seat's amendment asked of the court, a told mark and the lapse
+   * each take it, and each re-reads its case inside it — so two acts on one
+   * case in one moment can never both pass a check the other's write makes
+   * false, and two readers never both lapse one case. A step that throws is
    * the caller's to hear; the next step runs regardless. ⚠ Never re-entered
    * for the same court — a step calls {@link lapseEnded}, never
    * {@link reconcile}.
    */
   private inCourt<T>(court: string, step: () => Promise<T>): Promise<T> {
-    return this.turns.run(court, step);
+    return DocumentApi.keptTurns(CASE_KIND).run(court, step);
   }
 
   /* ─────────────────────────── the case's steps ─────────────────────── */
@@ -757,13 +750,15 @@ export class CourtLogic extends ApiLogic {
     return new Case(doc.getPath(), doc.getData());
   }
 
-  /** Every case one court keeps, lowest number first. */
-  private async casesOf(court: string): Promise<Case[]> {
-    return (await DocumentApi.listKept(CASE_KIND, `${court}/cases`))
-      .filter((d) => /\/cases\/\d+$/.test(d.getPath()))
-      .map((d) => this.keptCase(d))
-      .filter((c) => c.court === court)
-      .sort((a, b) => a.n - b.n);
+  /** The cases still before one court, lowest number first — found by their state, never by reading every case it kept. */
+  private async openCasesOf(court: string): Promise<Case[]> {
+    // In the order a case passes through them, so one that moves on while this
+    // reads is found where it went; the later reading of it stands.
+    const open = new Map<number, Case>();
+    for (const state of OPEN_CASE_STATES) {
+      for (const c of await this.casesKeyed('state', { eq: state })) if (c.court === court) open.set(c.n, c);
+    }
+    return [...open.values()].sort((a, b) => a.n - b.n);
   }
 
   /** Every case of every court found by one card key (`state`, `respondentKey`, `moderator`, `filedOn`), by court then number. */
@@ -778,7 +773,22 @@ export class CourtLogic extends ApiLogic {
     return (await this.casesKeyed('filedOn', { eq: `moderation:${entry}` }))[0] ?? null;
   }
 
-  /** File a case again at its number, in its court (inside the court's turn, or a told mark after the act). */
+  /**
+   * Mark what has been told on a case, on the case as it stands NOW: the
+   * words were found outside the court's turn, and a plea or a verdict that
+   * landed meanwhile is not written back over (sweep-2 review).
+   */
+  private async markTold(told: Case, mark: (c: Case) => void): Promise<void> {
+    await this.inCourt(told.court, async () => {
+      const doc = await DocumentApi.readKept(CASE_KIND, told.path);
+      if (doc === null) return;
+      const c = this.keptCase(doc);
+      mark(c);
+      await this.saveCase(c);
+    });
+  }
+
+  /** File a case again at its number, in its court — only ever inside the court's turn ({@link inCourt}). */
   private async saveCase(c: Case): Promise<void> {
     await DocumentApi.fileKept(CASE_KIND, c.court, c.toData(), { folder: 'cases', n: c.n });
   }
@@ -974,13 +984,12 @@ export class CourtLogic extends ApiLogic {
    */
   private accusedBodies(c: Case): Stuff[] {
     const key = c.respondentKey;
-    const connected = new Set<Stuff>(PlayerApi.connectedAvatars());
     if (key.startsWith('account:')) {
-      return PlayerApi.avatarsOfUser(key.slice('account:'.length)).filter((b) => connected.has(b));
+      return PlayerApi.avatarsOfUser(key.slice('account:'.length)).filter((b) => b.isConnected());
     }
     if (key.startsWith('guest:')) {
       const body = PlayerApi.findAvatarByPlayerId(key.slice('guest:'.length));
-      return body && connected.has(body) ? [body] : [];
+      return body?.isConnected() ? [body] : [];
     }
     return [];
   }
@@ -988,7 +997,7 @@ export class CourtLogic extends ApiLogic {
   /** The filing moderator's body (a character), when it is signed in now. */
   private moderatorBodies(c: Case): Stuff[] {
     const body = c.moderator === '' ? undefined : PlayerApi.findAvatarByPlayerId(c.moderator);
-    return body && PlayerApi.connectedAvatars().includes(body) ? [body] : [];
+    return body?.isConnected() ? [body] : [];
   }
 
   /**

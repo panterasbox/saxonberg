@@ -1,0 +1,5 @@
+# Typed inside a sandbox circle, and it would change or ask something of the
+# world outside: the boundary refused it, or the collection it writes does
+# (docs/subsystems/sandbox.md). Nothing was done outside.
+says: "That belongs to the world outside this circle. Step out to do it."
+topic: shell.error

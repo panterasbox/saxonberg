@@ -99,7 +99,7 @@ down.**
 
 Ordered by how often each runs; the first three are per command.
 
-1. ⭐⭐ **The help-wanted sign re-enumerates every business on every
+1. ✅ **Fixed (sweep-2 W9)** — `employment.businesses`, kept by the houses themselves. *Was:* **The help-wanted sign re-enumerates every business on every
    `look`.** `EmploymentLogic.businessByKey`
    (`platform/idea/api/EmploymentLogic.ts:1484`) treats a MISS as a stale
    memo: it drops the cache and re-reads every business
@@ -121,22 +121,22 @@ Ordered by how often each runs; the first three are per command.
    plus every `extends` row (item 10) — per unrecognised destination.
    The sea already answers by name (`Expanse.nodeByKeyword`); the
    traveller's place says which sea (`ExpanseApi`).
-3. **A mind-driven screen tries every display in the world.**
+3. *(Open; sweep-5 on `set-scans-allowlist.txt`.)* **A mind-driven screen tries every display in the world.**
    `CommandController.resolveScreen` (`lib/command/CommandController.ts:90`),
    for an actor with an implant, takes `findByMixin('DisplayMixin')` and
    awaits `mayDrive` on each (the house-shop verbs). The displays a mind
    can drive are the ones PAIRED to the actor — the actor's own records
    should answer, and `mayDrive` should run over that handful.
-4. **`branchOf` rescans on a miss.** `BankingLogic.findBranchOf`
+4. ✅ **Fixed (sweep-2 W9)** — `banking.branches`. *Was:* **`branchOf` rescans on a miss.** `BankingLogic.findBranchOf`
    (`BankingLogic.ts:315`) memoises a hit but not a miss, so validating a
    custodian that has no live branch rereads the `BankMixin` bucket every
    time, on a money path. A negative entry, dropped when a branch stands
    up, closes it.
-5. **`requiresPublisher` reads every publisher.**
+5. ✅ **Fixed (sweep-2 W10)** — asked of the person's own records and rosters. *Was:* **`requiresPublisher` reads every publisher.**
    `PressLogic.holdsAnyPublishingPositionImpl` (`PressLogic.ts:171`) walks
    the `PublisherMixin` bucket per validation. Whether the principal holds
    a publishing position is a question about THEIR employments.
-6. **A disconnect walks every attendant point.**
+6. ✅ **Fixed (sweep-2 W3)** — `attendant.leased`, by customer. *Was:* **A disconnect walks every attendant point.**
    `AttendantLogic.onPlayerDisconnected` (`AttendantLogic.ts:97`) calls
    `allPoints()` to drop one customer. The points that hold a lease or a
    queue place for that player are few; a customer → points index
@@ -176,11 +176,10 @@ fan-outs over ONLINE players, boot warms, and the wizard tools.
 `lint:world-scan` already refuses bespoke `getAllObjects()` loops and
 stray `world:` queries; the sanctioned registry-wide read is
 `StuffApi.findByMixin` from a `(template, method)` pair named in
-`RegistryWideReaders` (`api/stuff.ts:88`). **12 pairs today.** ⭐ The
-proposal is the census-then-ratchet pattern
-([lint-family.md](../../lint-family.md)): gate the pair count at 12, so
-it may fall and never rise, and let this sweep drive it down — items 3,
-4, 5 and 6 each remove a pair. ⚠ The Template finders (item 10) and
+`RegistryWideReaders` (`api/stuff.ts:88`). ⭐ **Done (sweep-2):**
+`lint:world-scan` holds the pair count (`REGISTRY_WIDE_READERS_CEILING`, 8), so
+it may fall and never rise; item 3 removes one more. `lint:set-scans` reads
+every other whole-set walk ([lint-family.md](../../lint-family.md) § The sweep-2 gates). ⚠ The Template finders (item 10) and
 `findTemplatesByPath` (item 8) sit outside that list entirely; whether
 they want a census of their own runtime callers is the plan's question.
 

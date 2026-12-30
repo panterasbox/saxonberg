@@ -575,6 +575,15 @@ enforces correctness rather than trusting authoring discipline.
 See [`docs/subsystems/mixins.md` § `cleanupOnDestruct`](./subsystems/mixins.md)
 for the static-shape convention.
 
+### A tracked collection is not a ref
+
+A collection of *things in the world that…* (who is online, who works here) is not a
+field of live refs with a cleanup rule: it is a tracker, declared once
+([tracked-collections.md](./subsystems/tracked-collections.md)). A `live` tracker holds
+loaded objects and a member that unregisters leaves it. A `relation` holds identity
+paths, so somebody who unloads while their record stands stays in it. A `written`
+tracker refuses a live object, because nothing would take it out.
+
 ### Existing exemplars
 
 | Site | Field | Cleanup rule | Notes |

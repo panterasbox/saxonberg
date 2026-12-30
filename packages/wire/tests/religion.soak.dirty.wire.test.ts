@@ -113,7 +113,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
     const pages = new Set<string>();
     const paid: number[] = [];
     for (let edit = 1; edit <= EDITS; edit++) {
-      reader.close();
+      await reader.signOut();
       await advanceWorldClock('3 days');
       await save(author, TEXT, road(edit));
       reader = kept(await Session.open(handle, { startLocation: PLAZA }));
@@ -135,7 +135,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
       for (const line of [`job claim ${job}`, `get #${book}`, EXITS.plaza.approach, `drop #${book}`, 'job fulfill', EXITS.approach.plaza, `job complete ${job}`]) {
         expectOk(await reader.cmd(line));
       }
-      poster.close();
+      await poster.signOut();
       await reader.listen(1_500).catch(() => '');
       const matches = /the Word Kept \+\d+ Schedule C\.3 · (\d+) match/.exec(await say(reader, 'standing --ledger --chamber play'));
       paid.push(Number(matches?.[1] ?? 0));
@@ -162,7 +162,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
       const maker = kept(await Session.open(uniqueHandle(`rels-wiz${i}`), { wizard: true, committees: [land] }));
       const reader = kept(await Session.open(handle));
       expect(await say(reader, `read jeruel ${i % 2 === 0 ? 'judges 7' : 'kings 14'}`)).toContain('The Book of Jeruel');
-      reader.close();
+      await reader.signOut();
       const [room] = await maker.query('me:e', { fields: ['displayName'] });
       expectOk(await maker.cmd('destruct here'));
       maker.close();
@@ -176,7 +176,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
       expect(await back.query('~reachable:bookshelf', { fields: ['displayName'] }), `change ${i}`).toHaveLength(1);
       const shelf = await say(back, 'look shelf');
       for (const one of ['a copy of the Constitution', 'a copy of the Book of Jeruel']) expect(shelf.split(one), `change ${i}: ${shelf}`).toHaveLength(2);
-      back.close();
+      await back.signOut();
       log(`S3: change ${i} of ${ROOMS} held`);
     }
   }, 7_200_000);

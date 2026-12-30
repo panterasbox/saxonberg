@@ -103,10 +103,16 @@ gate:
 lint:
   extends: [.node, .mr-only]
   stage: validate
+  # `lint:ceiling-rises` replays every commit since this branch left master,
+  # so the job needs the whole history and master's own ref. Without either
+  # the gate fails (a shallow clone used to pass it, unread).
+  variables:
+    GIT_DEPTH: '0'
   # Blocking gate: the lint backlog was cleared on the fix-lint-backlog
   # branch, so lint now fails the pipeline. The ruleset still emits
   # warnings (e.g. unused vars) that don't fail the build.
   script:
+    - git fetch --no-tags origin "+refs/heads/$CI_DEFAULT_BRANCH:refs/remotes/origin/$CI_DEFAULT_BRANCH"
     - pnpm lint
     # The lint family — every `lint:*` gate, as ONE job. The roster is
     # DERIVED from packages/server/package.json, so a new gate runs here

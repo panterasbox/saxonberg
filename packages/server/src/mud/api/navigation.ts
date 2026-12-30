@@ -368,11 +368,6 @@ export class NavigationApi {
     return logic().interzoneSkeleton();
   }
 
-  /** Every published node with an edge into unpublished content. */
-  public static edgesIntoUnpublished(): Promise<PlaceNode[]> {
-    return logic().edgesIntoUnpublished();
-  }
-
   /**
    * Run the graph invariants over the projected nodes — the same
    * instance value class `lint:location-graph` runs over the rows on

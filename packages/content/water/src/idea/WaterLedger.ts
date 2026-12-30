@@ -29,6 +29,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** What a subject of the ledger answers: its history, and taking it back. */
 export interface Ledgered {
@@ -41,6 +42,9 @@ export interface Ledgered {
 export default class WaterLedger extends SingletonMixin(
   RegistrarMixin(Idea),
 ) {
+  /** What the real rivers and stores have held, filed as documents a circle could otherwise write. */
+  static boundaryRole: BoundaryRole = 'place';
+
   static fieldMeta: FieldMeta = {};
 
   /** The ledger's row. */

@@ -228,8 +228,8 @@ does not order the decision to post, so every paid act is **claim → move
 money → commit, or release on a refusal**. A live object (a shelf, a
 listing, a shift, a boat, a license) is claimed synchronously — check and
 flip with no `await` between; a stored record (`ContractRecord`, a power
-ledger row) is re-read, checked, flipped and saved in a `SerialQueue`
-keyed by its id, and the section ends before money moves. The second
+ledger row) is re-read, checked, flipped and saved in the row's own turn
+(`Document.inTurn`), and the section ends before money moves. The second
 arrival meets the flipped state and gets that state's own refusal — or one
 of the three claim rows (`reasons/claims/`): `sold-just-now` (*"Someone
 else just bought the last one."*), `job-already-claimed`,
@@ -414,7 +414,7 @@ A price shown must be the amount that will be taken, so three reads answer
   The Phase-4 `TabMixin` / `tab` verb described here no longer exist
   (`world/lounge/place/Bar.ts` records the retirement; no `tab.yaml`,
   no controller). Soft credit at a venue is the credit ladder's rung 2 in
-  [economic-bootstrap-requirements](../requirements/economic-bootstrap-requirements.md);
+  [credit.md](./credit.md);
   the original tab design survives in the crafting slate. *(Corrected
   2026-09 by the slate-compaction pass — the code proved the bullet
   false.)*
@@ -760,10 +760,17 @@ Collections (`backend/PersistenceManager.ts`): `bank_ledger` (indexed
 indexed `owner`/`bank`), `bank_supply` (**one row per currency**, unique
 `currency`). All three carry a persisted `currency`.
 
-⚠ **Boot ordering is load-bearing**: `BankingApi.boot()` runs **before**
-`AccountBalance.warm()` / `SupplyAggregate.warm()` in `AppBootstrap`, because
-`boot()` carries the idempotent currency backfill and **both warms throw on a
-currency-less row**. Booting on an unmigrated database is therefore a fast,
+⭐ **Whose accounts, and what each holds, is tracked** (sweep-2 W9):
+`banking.accounts` (id → balance, currency, standing) and
+`banking.accountsByOwner` (`o:<owner>`, `ob:<owner>|<bank>`) on `BankingLogic`,
+and `banking.branches`, fed by the counters. The LEDGER is the truth: a posting
+writes its `bank_accounts` row and the index follows that row, through one
+function (`saveAccount`) — never write an account row any other way. The
+nightly wipe reads the rows again (`rewarm`).
+
+⚠ **Boot ordering is load-bearing**: `CentralBank` stands first and stands the
+account indexes and the supply up, and **both throw on a currency-less row**.
+Booting on an unmigrated database is therefore a fast,
 harmless failure rather than a world running on money whose denomination
 nobody knows — which is what makes the deploy order (**stop → migrate →
 deploy → start**) enforced by the code instead of remembered from a runbook.
@@ -1200,16 +1207,17 @@ shipped branch-book property, so Goodkin's cash physics are unchanged.
 
 ## Reads that do not reach the database (db-performance, 2026-11)
 
-**Which accounts a person holds is answered from the warmed index.** The
-balance index (`AccountBalance`, warmed at boot with every account) keeps
-each row's meta beside its balance — owner, bank, primary, active. Every
-account row is written through `AccountBalance.save`, which keeps that copy
+**Which accounts a person holds is answered from two trackers**
+([tracked-collections](./tracked-collections.md)): `BankingLogic.ACCOUNTS`, each
+account's balance with its row's meta beside it (owner, bank, primary,
+active), and `ACCOUNTS_BY_OWNER`, its ids by who holds them. Every account
+row is written through the logic's one `saveAccount`, which keeps both
 current and never pushes a row's balance over the posted one (a posting
 keeps the index fresher than any row an earlier read handed out). So
-`accountsOf` / `accountAt` / `accountById` cost no round trip once warm; a
-cold or incomplete index asks the database as before. ⚠ A path that wrote
-an account row without `AccountBalance.save` would leave the index stale —
-there is none today; keep it so.
+`accountsOf` and a read of one account cost no round trip once warm. ⚠
+A path that saved an account row any other way would leave them stale —
+there is none today; keep it so. The nightly wipe reads both again
+(`BankingApi.rewarm`).
 
 The employment layer's "has this venue had its opening advance?" check
 remembers a venue account it has seen with ledger rows (a ledger is

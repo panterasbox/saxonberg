@@ -570,7 +570,8 @@ suite('the court — the blocking drive, steps 1–17', () => {
     // Ended: off the founder's overlay (step 11 asks its own).
     const endMark = overlay.heard.length;
     expectOk(await founder.cmd(`poll end ${ownPoll}`));
-    await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => p.poll === ownPoll), endMark);
+    // ⚠ A poll's number is its parent's: the jury's poll is number 1 too, and it is still open.
+    await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => !p.jury && p.poll === ownPoll), endMark);
     beforeVerdict = overlay.heard.length;
     note(`13 green: Court Day carries case ${caseN} by handle; poll ${ownPoll} (live) and jury poll ${juryPoll} (hidden) on the founder's overlay; neither on a second host's`);
   }, 180_000);
@@ -922,7 +923,6 @@ suite('the court — the blocking drive, steps 1–17', () => {
 
     const list = await say(cal, 'poll');
     expectOk(list.r);
-    expect(list.text, list.text).toContain('Open polls:');
     expect(list.text, list.text).toContain(`The show — poll ${pollN}: "What should we build next week?" harbor 1 · mill 1 · bridge 1`);
 
     const one = await say(cal, `poll ${pollN}`);

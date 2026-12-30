@@ -12,11 +12,11 @@
  * lifecycle around a least-trusted host, (c) the import/exterior
  * boundary, (d) subjectless cross-cutting dispatch.
  *
- * Two enumerated lists live HERE so a widening is a visible diff (the
- * `lint:boundary` precedent):
- *   - `EXEMPT_APIS` — the doctrine-exempt orchestrators + framework
- *     Apis (copied from the requirements' census exclusions).
- *   - `NON_SUBJECT_TYPES` — context plumbing, not world objects
+ * Two enumerated lists make a widening a visible diff:
+ *   - `object-verbs-allowlist.txt` — each method the mandates keep, one
+ *     line with its mandate and reason (G10 holds it: a new line quotes
+ *     the owner).
+ *   - `NON_SUBJECT_TYPES`, here — context plumbing, not world objects
  *     (without this `CardApi.open(context, …)` false-positives).
  *
  * `Interactive` IS a subject type — Phase E is measured by the same
@@ -25,6 +25,11 @@
  * CI-GATING since Phase G (the sweep's exit): a non-zero census is a
  * failure. `--advisory` restores the count-only mode for local
  * burn-down work.
+ *
+ * ⚠ What it cannot see: a subject passed SECOND (`pour(litres, vessel)`),
+ * and a subject hidden in a type that names itself a `…Spec` or `…Request`
+ * (the plumbing suffixes). A local `type X = Stuff & …` is read through,
+ * and so is a function held in a static field.
  *
  * Standalone script (the `check-gate-strings` precedent — ESLint 8
  * legacy config can't load a local rule without `--rulesdir`).
@@ -40,130 +45,30 @@ const SERVER_SRC = join(here, "..", "src");
 const API_ROOT = join(SERVER_SRC, "mud", "api");
 
 /**
- * Doctrine-exempt Apis (requirements § Non-goals): the orchestrators
- * whose subject-first methods ARE the mandate (movement/lifecycle/
- * cross-object dispatch), the framework tier, MixinApi's narrowing
- * predicates, and crafting's request-object shape. Widening this list
- * is a deliberate, reviewable diff — F5/G adjudications land here
- * with the MR note.
+ * ⭐ The one whole-Api exemption: `MixinApi` is the sanctioned narrowing
+ * surface, and every one of its predicates asks a question of a `Stuff`.
+ * Every other subject-first static has a line of its own in
+ * `object-verbs-allowlist.txt` (sweep-2 W11). Fifty-six whole Apis were
+ * exempt here until then, so a new object verb on any of them passed with
+ * nobody reading it.
  */
-const EXEMPT_APIS = new Set<string>([
-  // the doctrine-exempt orchestrators
-  "ContainmentApi",
-  "LocomotionApi",
-  "ConditionApi",
-  "SchedulerApi",
-  "PersistableApi",
-  "ShadowApi",
-  "StuffApi",
-  "SandboxApi",
-  "PromptApi", // the resolver-map machinery (the Interactive-first tier moved in Phase E)
-  "BiomeApi", // the resolve family
-  // the framework tier (bootstrap-special + call-security machinery)
-  "SecurityApi",
-  "ProxyApi",
-  "ExecutionContextApi",
-  "ModuleApi",
-  // the sanctioned narrowing surface
-  "MixinApi",
-  // the request-object shape, left undisturbed by decision
-  "CraftingApi",
-  /* ── the F5 disposition — each surveyed against the four mandates;
-   *    the sweep converted every clean object home (waves B–F4) and
-   *    what remains on each of these is mandate-covered. Surfaced in
-   *    the MR by design — a widening here is a visible diff. ── */
-  // viewer-relative sensory queries across the Shadow/boundary seam —
-  // (viewer, target) pairs where neither side owns the answer
-  "PerceptionApi",
-  // place-keyed sky/field reads (the subject is WHERE the observer
-  // stands, resolved by containment walk — the field pattern)
-  "CelestialApi",
-  "WeatherApi",
-  // two-object transfer orchestration + vocabulary-keyed physics reads
-  "BulkableApi",
-  // nullable-principal authority checks, fail-closed on null
-  "AccessApi",
-  "CompactApi",
-  // dispatch/wire plumbing over the running session
-  "CommandApi",
-  "StreamApi",
-  "RecordApi",
-  // the combat seam — reads total over NON-members (solo refs); the
-  // member verbs moved onto PartyMemberMixin in F3
-  "PartyApi",
-  // anatomy resolution with non-Organism fallbacks (subject-polymorphic)
-  "SpeciesApi",
-  // containment-walk resolvers + Locality registration (lifecycle)
-  "AddressApi",
-  // the scene-composer factory + sensor-set routing (cross-object
-  // dispatch — the messaging substrate's one entry)
-  "MessageApi",
-  // nullable-principal registry inverses + the settlement statics; the
-  // org/actor faces moved onto Organization/Employed in F4
-  "EmploymentApi",
-  // derive-on-read jurisdiction/residency walks (nullable results)
-  "GovernmentApi",
-  // prose rendering over ANY Stuff (presentation vocabulary, not
-  // object behavior)
-  "GrammarApi",
-  // reachable-credential walks (the credential is an implant/carried
-  // item, not a mixin on the actor) + the cash mint faucet; the branch
-  // face moved onto BankMixin in F4
-  "BankingApi",
-  // nullable-material response-grid physics; the composition reads
-  // moved onto the Material base in F4
-  "MaterialApi",
-  // the session registry (register/unregister = lifecycle)
-  "PlayerApi",
-  // channel/subject/board minting (lifecycle); the actor faces moved
-  // onto SubjectSubscriberMixin in F2
-  "ChatApi",
-  "SubjectApi",
-  "ForumsApi",
-  // resolve-on-read mark resolution (nullable results over any Stuff)
-  "CorpoApi",
-  // the conduction-graph walk pair (kept thin by D3's decision)
-  "ElectricityApi",
-  // nullable-place suppression walks (the cast faces moved in F3)
-  "MagicApi",
-  // nullable-principal entitlement + Release row projection
-  "PressApi",
-  // interpreter lifecycle (the abort vocabulary)
-  "ScriptApi",
-  // the settings lookup chain over any host (shell-environment.md)
-  "ShellApi",
-  // schedule bookkeeping (host-keyed sweep) + the calendar
-  "WorldClockApi",
-  // zone-graph walks (the instance surface is zone.lookupField)
-  "ZoneApi",
-  // exit destruct = lifecycle (the StuffApi.destruct sibling)
-  "BoundaryApi",
-  // the publisher-gated path-addressed document write
-  "DocumentApi",
-  // applyQuantity is a LIST-first dispatch helper (split/absorb moved
-  // onto Stackable in F1)
-  "StackableApi",
-  // group-ref ownership resolution (refs are typed strings)
-  "GroupApi",
-  // the standing derive for host roll-ups (the account seam)
-  "StandingApi",
-  // ParcelOwner ref resolution (a value object)
-  "ParcelApi",
-  // audience-scope key derivation (the Interactive tier moved in E)
-  "ReactionApi",
-  // template re-hydration = lifecycle (the clone pipeline's sibling)
-  "TemplateApi",
-  // the field-projection seam + wire handlers (the Interactive tier
-  // moved in F5)
-  "SubscriptionApi",
-  // the surviving session tier (G1): openSession/join/advance/merge/
-  // sessionFor are the SESSION lifecycle (CombatSession is a lib value
-  // class, not Stuff — mandate (b)); standingTermsOf/arenaMaxBandFor
-  // fold settings × room extent for possibly-non-combatant subjects;
-  // bandBetween is subject-NEUTRAL geometry (a wand origin measures
-  // from itself). The combatant face moved onto CombatantMixin in G1.
-  "CombatApi",
-]);
+const EXEMPT_APIS = new Set<string>(["MixinApi"]);
+
+export const ALLOWLIST_FILE = join(here, "object-verbs-allowlist.txt");
+
+/** `Api.method` → its mandate and reason; a line missing either is an error. */
+export function parseAllowlist(text: string): { exempt: Map<string, string>; malformed: string[] } {
+  const exempt = new Map<string, string>();
+  const malformed: string[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const m = /^([abcd]) \| (\w+Api\.\w+) \| (\S.*\s\S.*)$/.exec(line);
+    if (!m) malformed.push(line);
+    else exempt.set(m[2]!, `(${m[1]}) ${m[3]}`);
+  }
+  return { exempt, malformed };
+}
 
 /**
  * First-parameter types that are context plumbing, not world objects.
@@ -235,13 +140,8 @@ interface Census {
 }
 
 function walk(dir: string, out: string[]): void {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return;
-  }
-  for (const name of entries) {
+  // A directory that cannot be read throws: a gate that reads nothing has checked nothing.
+  for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     const st = statSync(full);
     if (st.isDirectory()) {
@@ -267,7 +167,11 @@ function isSubjectModule(spec: string): boolean {
  * first parameter's type names `Stuff` or a `lib/**`/`platform/**`
  * import (minus `NON_SUBJECT_TYPES`). Pure — exported for the test.
  */
-export function scanSource(file: string, source: string): Census[] {
+export function scanSource(
+  file: string,
+  source: string,
+  exempt: ReadonlyMap<string, string> = new Map(),
+): Census[] {
   const sf = ts.createSourceFile(
     file,
     source,
@@ -293,6 +197,10 @@ export function scanSource(file: string, source: string): Census[] {
     }
   }
 
+  // `type Host = Stuff & Container` says Stuff under another name.
+  const aliases = new Map<string, ts.TypeNode>();
+  for (const stmt of sf.statements) if (ts.isTypeAliasDeclaration(stmt)) aliases.set(stmt.name.text, stmt.type);
+
   const out: Census[] = [];
   const visit = (node: ts.Node): void => {
     if (
@@ -303,7 +211,15 @@ export function scanSource(file: string, source: string): Census[] {
     ) {
       const api = node.name.text;
       for (const member of node.members) {
-        if (!ts.isMethodDeclaration(member)) continue;
+        // `static pour = (vessel: Stuff) => …` is the same static under another shape.
+        const fn = ts.isMethodDeclaration(member)
+          ? member
+          : ts.isPropertyDeclaration(member) &&
+              member.initializer &&
+              (ts.isArrowFunction(member.initializer) || ts.isFunctionExpression(member.initializer))
+            ? member.initializer
+            : null;
+        if (!fn) continue;
         const mods = member.modifiers ?? [];
         const isStatic = mods.some(
           (m) => m.kind === ts.SyntaxKind.StaticKeyword
@@ -319,10 +235,11 @@ export function scanSource(file: string, source: string): Census[] {
             ? member.name.text
             : null;
         if (!name || name.startsWith("_")) continue; // test seams
-        const first = member.parameters[0];
+        if (exempt.has(`${api}.${name}`)) continue;
+        const first = fn.parameters[0];
         if (!first || !first.type) continue;
         const typeText = first.type.getText(sf);
-        if (!mentionsSubject(first.type, importOrigin, sf)) continue;
+        if (!mentionsSubject(first.type, importOrigin, sf, aliases)) continue;
         const { line } = sf.getLineAndCharacterOfPosition(
           member.getStart(sf)
         );
@@ -352,11 +269,16 @@ export function scanSource(file: string, source: string): Census[] {
 function mentionsSubject(
   typeNode: ts.TypeNode,
   importOrigin: ReadonlyMap<string, string>,
-  sf: ts.SourceFile
+  sf: ts.SourceFile,
+  aliases: ReadonlyMap<string, ts.TypeNode> = new Map(),
+  depth = 0,
 ): boolean {
   let found = false;
   const look = (n: ts.Node): void => {
     if (found) return;
+    // A local record that HOLDS a Stuff is a request, not a subject under another name.
+    if (depth > 0 && ts.isTypeLiteralNode(n)) return;
+    if (depth > 0 && ts.isTypeReferenceNode(n) && /^(Record|Map|ReadonlyMap)$/.test(n.typeName.getText(sf))) return;
     if (ts.isIdentifier(n)) {
       const t = n.text;
       if (NON_SUBJECT_TYPES.has(t) || NON_SUBJECT_SUFFIX.test(t)) {
@@ -364,6 +286,11 @@ function mentionsSubject(
       } else if (t === "Stuff" || t === "Interactive") {
         found = true;
         return;
+      } else if (aliases.has(t) && depth < 8) {
+        if (mentionsSubject(aliases.get(t)!, importOrigin, sf, aliases, depth + 1)) {
+          found = true;
+          return;
+        }
       } else {
         const origin = importOrigin.get(t);
         if (origin && isSubjectModule(origin)) {
@@ -383,10 +310,19 @@ function main(): void {
   const files: string[] = [];
   walk(API_ROOT, files);
 
+  const { exempt, malformed } = parseAllowlist(readFileSync(ALLOWLIST_FILE, "utf8"));
   const census: Census[] = [];
+  const every = new Set<string>();
   for (const file of files) {
-    census.push(...scanSource(file, readFileSync(file, "utf8")));
+    const all = scanSource(file, readFileSync(file, "utf8"));
+    for (const c of all) every.add(`${c.api}.${c.method}`);
+    census.push(...all.filter((c) => !exempt.has(`${c.api}.${c.method}`)));
   }
+  if (every.size === 0) {
+    console.error(`check-object-verbs: no subject-first Api static found under ${API_ROOT}, not one of the listed — nothing was checked`);
+    process.exit(1);
+  }
+  const stale = [...exempt.keys()].filter((k) => !every.has(k));
 
   const byApi = new Map<string, Census[]>();
   for (const c of census) {
@@ -408,12 +344,18 @@ function main(): void {
   console.log(
     `check-object-verbs: ${census.length} subject-first Api static(s) ` +
       `outside the four mandates across ${byApi.size} Api(s) ` +
-      `(${files.length} api/ files scanned; exemptions: ${EXEMPT_APIS.size}).`
+      `(${files.length} api/ files scanned; ${exempt.size} listed methods; MixinApi whole).`
   );
+  if (malformed.length + stale.length > 0) {
+    for (const m of malformed) console.error(`  ✗ not \`mandate | Api.method | reason\`: ${m}`);
+    for (const k of stale) console.error(`  − ${k} is no subject-first static now — delete its line`);
+    if (gate) process.exit(1);
+  }
   if (gate && census.length > 0) {
     console.error(
       "check-object-verbs: the census is non-zero — a verb " +
-        "whose subject is a typed world object lives ON the object."
+        "whose subject is a typed world object lives ON the object. ⛔ Not a " +
+        "line in object-verbs-allowlist.txt: a new one quotes the owner."
     );
     process.exit(1);
   }

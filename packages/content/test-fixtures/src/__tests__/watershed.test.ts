@@ -201,10 +201,9 @@ afterEach(() => {
 
 describe('the shipped basins compile, and say what the design says', () => {
   it('all four watercourses parse — the elevations describe a world water runs downhill in', async () => {
-    const reaches = await catalogue().allReaches();
-    expect(reaches.length).toBeGreaterThan(10);
-    expect(reaches.map((r) => r.ref)).toContain('kestrel:confluence');
-    expect(reaches.map((r) => r.ref)).toContain('cold-fell:cascade');
+    // One index holds them all: a course that did not compile would refuse each of these.
+    expect((await catalogue().reachesOf('kestrel')).map((r) => r.ref)).toContain('kestrel:confluence');
+    expect((await catalogue().reachesOf('cold-fell')).map((r) => r.ref)).toContain('cold-fell:cascade');
   });
 
   it('an unauthored reach INTERPOLATES between the control points around it', async () => {

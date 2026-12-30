@@ -152,7 +152,7 @@ beforeEach(() => {
   vi.stubEnv('SESSION_SECRET', 'vote-owned-test-secret');
   PersistApi._resetEncryptionKeyForTest();
   // The floor's votes run on the WALL clock (front-page D1): `nowS` is a real second.
-    vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => nowS * 1000);
+  vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => nowS * 1000);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Body) as never);
   nowS = 1_000_000;
   dee = body('dee');
@@ -342,6 +342,42 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
     expect(votes()[0]!.closedAt).not.toBeNull();
   });
 
+  it('⭐⭐ #319: read late, it is weighed by the roll at its close — not by who stands when somebody asks', async () => {
+    stage('dee', 'capital', 40);
+    stage('cal', 'capital', 30);
+    const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + WEEK)));
+    await asFloor(dee, () => VoteApi.cast(n, [1]));
+    await asFloor(cal, () => VoteApi.cast(n, [2]));
+    await asFloor(bea, () => VoteApi.cast(n, [3]));
+    // A week of REAL time: the close passes on the wall clock, and nobody reads it.
+    nowS += WEEK;
+    const closedAt = nowS * 1000;
+    // A day on: Dee has lost what she held, and Bea has more than both.
+    nowS += DAY;
+    stage('dee', 'capital', null);
+    stage('bea', 'capital', 500);
+    const result = await asFloor(null, () => VoteApi.rankedResult(n));
+    expect(result!.rounds.map((r) => r.totals)).toEqual([[40, 30, 0]]);
+    expect(result!.winner).toBe(1);
+    // It keeps the instant the roll was read as of — its own close, never the read's — and never a weight.
+    expect(votes()[0]!.rollAt).toBe(closedAt);
+    expect(JSON.stringify(votes()[0])).not.toContain('account:');
+
+    // ⭐ A close cut off after it was stamped is finished against the same roll, whatever the clock says then.
+    const again = await asFloor(null, () => VoteApi.askOwned({ ...election(nowS + DAY), where: { under: '/test/body/elections/capital/3', as: { leaf: 'vote' } } }));
+    await asFloor(cal, () => VoteApi.cast(again, [2]));
+    await asFloor(bea, () => VoteApi.cast(again, [3]));
+    stage('bea', 'capital', null);
+    nowS += 5;
+    const doc = kept.docs.get(again)!;
+    Object.assign(doc.data, { closedAt: nowS * 1000, open: false, rollAt: nowS * 1000 });
+    nowS += 5;
+    stage('bea', 'capital', 900);
+    nowS += 9 * DAY;
+    await asFloor(null, () => VoteApi.closeOwned(again));
+    expect((votes().find((v) => v.path === again) as { rounds: Array<{ totals: number[] }> }).rounds[0]!.totals).toEqual([0, 30, 0]);
+  });
+
   it('⭐⭐ front-page D1: a 7-day vote survives a 30-game-day jump and closes on the first read after a 7-day WALL jump', async () => {
     stage('dee', 'capital', 10);
     stage('cal', 'capital', 5);
@@ -478,19 +514,16 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
 describe('the roll (D13)', () => {
   it("⭐ reads every member's standing as the world, inside another person's command; keeps only the non-zero", async () => {
     stage('dee', 'labor', 3);
-    const systems: Array<string | null> = [];
-    // Every chamber is the account's (standing W1): an unstaged member is read as its account's roll-up.
-    const real = StandingApi.standingForAccount.bind(StandingApi);
-    vi.spyOn(StandingApi, 'standingForAccount').mockImplementation((subject, members, stock) => {
-      systems.push(ExecutionContextApi.actingSystem());
-      return real(subject, members, stock);
-    });
+    stage('bea', 'labor', 0);
+    // Whose standing may be shown to whom is never asked of a count: a private one still weighs.
+    const shown = vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => { throw new Error('asked'); });
+    const reader = vi.spyOn(AccessApi, 'requireReader').mockImplementation(() => { throw new Error('asked'); });
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(cal, () => VoteApi.cast(n, 1));
     const count = await asFloor(cal, () => VoteApi.houseCount(n, stockRoll('labor'), RULE));
     expect(count.total).toBe(3);
-    expect(systems.length).toBe(2); // three members, one staged
-    expect(new Set(systems)).toEqual(new Set(['roll']));
+    expect(shown).not.toHaveBeenCalled();
+    expect(reader).not.toHaveBeenCalled();
   });
 
   it('is refused to anyone but the counts', async () => {

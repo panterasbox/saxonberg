@@ -94,7 +94,6 @@ function standUp(opts: { advance: number; orders: Array<{ category: string; piec
     s.stockLines = [];
     return s;
   }, HOUSE_COUNTER);
-  EmploymentApi.noteEmployments(house as never);
   return house;
 }
 

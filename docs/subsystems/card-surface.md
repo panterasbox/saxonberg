@@ -459,12 +459,17 @@ by what was typed, never an id.
 ## ⭐ One sweep, and exactly one clock
 
 Lifetime is a **relevance window since last touched**, evicted by ONE
-recurring pass over the whole set — the `ResidencyLogic` shape, through
+recurring pass — the `ResidencyLogic` shape, through
 `ScheduleApi.recurring`, never a bare `setInterval` and never a timer
-per card.
+per card. ⭐ The pass looks only at the feeds that are DUE a look
+(sweep-2 K13): the registry holds, for each connection, the first instant
+one of its cards could age out. Touching a card writes nothing there (it only
+puts the end off, and a look that comes early works out the next); whatever
+brings an end nearer says so (`lookAgain`): a card opened, unpinned or out of
+its role, the holder's `cards.*` settings, another holder.
 
 ```
-for interactive, card in cardSet:
+for interactive, card in feeds due a look:
   if card.pinned: continue                 # pinned is the whole axis
   if now - card.lastTouchedAt < windowMs: continue
   close(card, 'aged-out')                  # → card-closed, which the husk renders
@@ -799,7 +804,7 @@ already up it **rebinds** — a new `subjectId`, a fresh subscription, and
 one `card-touched` carrying `subjectId`, `subjectKind`, `title`, `prose`,
 `segments`, `result`, `role` and `live` — so walking twenty rooms at a run
 leaves one room card, not twenty (#53/#92). Arrival forces `look`
-(`Mobile.autoLookOnArrival`), which is what drives the rebind as you walk.
+(`Focused.autoLookOnArrival`), which is what drives the rebind as you walk.
 A new place you cannot subscribe to (not perceived) is resolved once as a
 snapshot.
 
@@ -1718,7 +1723,7 @@ subscription it owns — `chrome: 'self'`, the widget shelf — and nothing
 else. The CARD set is server state on the `CardRegistry`, keyed by
 `Interactive`; a reconnect that lands on the same Interactive still has
 its cards, and one that does not is a new session whose arrangement
-`Avatar.enter` applies.
+`PlayerMixin.enter` applies.
 
 ⚠ That is a real simplification over the predecessor, which replayed
 every subscription's stored spec and had to reconcile the results

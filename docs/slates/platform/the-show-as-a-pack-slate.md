@@ -45,7 +45,7 @@ backend code** (CLAUDE.md § Module categories). Today the show's logic lives in
    needs a **generic envelope seam**: a pack registers the overlay message kinds it answers and the state it adds to
    the show, and the feed carries them without knowing their meaning (the `TravelNode` precedent: the kernel owns the
    shape, the `tpa` pack the network).
-3. **Kernel callers into the show** — `Avatar.announceFirstArrival` → `StreamApi.noteArrival` (left in !791 by
+3. **Kernel callers into the show** — `PlayerMixin.announceFirstArrival` → `StreamApi.noteArrival` (left in !791 by
    choice; the owner was asked); `TipController` → `StreamApi.noteTip`; the court's verdict line → the crawl; the
    relays → `dispatchSupport`. Each becomes a kernel **event** the pack listens to (a first arrival, a tip, a verdict,
    a platform support event), so the kernel never names the show.

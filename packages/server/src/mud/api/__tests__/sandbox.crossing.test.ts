@@ -19,11 +19,17 @@ import { Stuff } from '../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../execution-context';
 import EventRegistry from '../../platform/idea/registry/EventRegistry';
 import Interactive from '../../platform/idea/Interactive';
+import { User } from '../../lib/identity/User';
 import Avatar from '../../platform/agent/PrimaryAvatar';
 import SandboxAvatar from '../../platform/agent/sandbox/SandboxAvatar';
 import { Events } from '../../lib/events';
 import { OMNI_SCOPE } from '../execution-context';
 import { ScheduleApi } from '../schedule';
+import { PersistableApi } from '../persistable';
+import { PersistApi } from '../persist';
+import { WorldClockApi } from '../worldclock';
+import { ContainmentApi } from '../containment';
+import Location from '../../platform/place/Location';
 import { AccountabilityApi } from '../accountability';
 import AccountabilityEvent, {
   type AccountabilityFields,
@@ -84,9 +90,7 @@ async function makeRig(): Promise<{ avatar: Avatar; interactive: Interactive }> 
   avatar.setName('Crosser');
   const interactive = await StuffApi.create(
     () =>
-      new Interactive(`sock-${++sockSeq}`, `sess-${sockSeq}`, {
-        _id: 'u1',
-      } as never)
+      new Interactive(`sock-${++sockSeq}`, `sess-${sockSeq}`, Object.assign(new User(), { _id: 'u1' }))
   );
   interactive.transferTo(avatar);
   return { avatar, interactive };
@@ -233,7 +237,7 @@ describe('sandbox crossing', () => {
   it('multiplexing: every Interactive crosses, and crosses back', async () => {
     const { avatar, interactive } = await makeRig();
     const second = await StuffApi.create(
-      () => new Interactive('sock-x2', 'sess-x2', { _id: 'u1' } as never)
+      () => new Interactive('sock-x2', 'sess-x2', Object.assign(new User(), { _id: 'u1' }))
     );
     second.transferTo(avatar);
 
@@ -490,7 +494,7 @@ describe('sandbox crossing', () => {
 
     // A fresh socket reconnects inside the window.
     const fresh = await StuffApi.create(
-      () => new Interactive('sock-re', 'sess-re', { _id: 'u1' } as never)
+      () => new Interactive('sock-re', 'sess-re', Object.assign(new User(), { _id: 'u1' }))
     );
     // enter() needs a container — the entry room has one; also stub the
     // ceremony bits that need a live Application.
@@ -526,5 +530,186 @@ describe('sandbox crossing', () => {
     await SandboxApi.exit(wireBody);
     await new Promise((r) => setTimeout(r, 20));
     expect(fired).toBe(false);
+  });
+
+  /**
+   * ⭐⭐ Whatever happens on the way in or out, the player is not left between
+   * the two (sweep-2 D209): not parked, not refused the next circle, and what
+   * they did — signed out, dropped — is answered.
+   */
+  describe('a crossing that goes wrong', () => {
+    let told: string[];
+    beforeEach(() => {
+      told = [];
+      EventApi.on(Events.PlayerDisconnected, () => void told.push('dropped'));
+      EventApi.on(Events.PlayerLoggedOut, () => void told.push('signed out'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+    const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 30));
+    /** The line goes as the connection layer lets it go. */
+    const hangUp = (line: Interactive, signedOut: boolean): void => {
+      ExecutionContextApi.runRoot(null, 'test.close', () => {
+        (line.getHolder() as Avatar | null)?.setLeaveIntent(signedOut);
+        line.detach();
+      }, { acting: { system: 'connection' } });
+    };
+    /** Nobody is between: no session, nobody parked, and the door open to them. */
+    const clear = (avatar: Avatar): void => {
+      expect(SandboxApi.liveSessionForPlayer(PLAYER), 'no crossing on file').toBeNull();
+      expect(SandboxApi.sessionForScope(SCOPE), 'the circle closed').toBeNull();
+      expect(SandboxApi.activeBodyFor(PLAYER), 'no vessel on file').toBeNull();
+      if (!avatar.isDestroyed()) expect(avatar.isParked()).toBe(false);
+    };
+
+    it('⭐ a belief read that fails on the way out keeps nobody in', async () => {
+      const { avatar, interactive } = await makeRig();
+      await SandboxApi.enter(avatar);
+      vi.spyOn(avatar, 'rereadBeliefs').mockRejectedValue(new Error('the find timed out'));
+      await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      clear(avatar);
+      expect(interactive.getHolder()).toBe(avatar);
+      await SandboxApi.enter(avatar);
+      expect(SandboxApi.activeBodyFor(PLAYER)).not.toBeNull();
+    });
+
+    it.each([
+      ['the merge', () => vi.spyOn(PersistableApi, 'mergeRuntimeState').mockImplementation(() => { throw new Error('merge'); })],
+      ['the circle\'s discard', () => vi.spyOn(WorldClockApi, 'cancelAllForScope').mockImplementation(() => { throw new Error('discard'); })],
+    ] as const)('%s failing on the way out keeps nobody in', async (_what, fail) => {
+      const { avatar } = await makeRig();
+      await SandboxApi.enter(avatar);
+      fail();
+      await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      clear(avatar);
+    });
+
+    it.each([
+      ['signs out', true, ['signed out']],
+      ['drops', false, ['dropped']],
+    ] as const)('⭐ somebody who %s while the circle greets them: the visit ends or waits, and no dead body is filed', async (_what, signedOut, events) => {
+      const { avatar, interactive } = await makeRig();
+      const { ModerationApi } = await import('../moderation');
+      let gone = false;
+      vi.spyOn(ModerationApi, 'warm').mockImplementation(async () => {
+        if (gone) return;
+        gone = true;
+        hangUp(interactive, signedOut);
+        await settle();
+      });
+      await SandboxApi.enter(avatar);
+      await settle();
+      expect(gone).toBe(true);
+      if (signedOut) {
+        clear(avatar);
+        expect(told).toEqual(events);
+      } else {
+        // A drop inside is held: the same vessel, waiting its grace out.
+        expect(SandboxApi.activeBodyFor(PLAYER)?.isDestroyed()).toBe(false);
+        expect(SandboxApi.liveSessionForPlayer(PLAYER)).not.toBeNull();
+        expect(told).toEqual([]);
+        // …and one that never comes back ends as any drop does.
+        await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+        clear(avatar);
+        expect(told).toEqual(events);
+      }
+    });
+
+    it.each([
+      ['signs out', true, ['signed out']],
+      ['drops', false, ['dropped']],
+    ] as const)('⭐ somebody who %s while their body is being parked never crosses, and it is told', async (_what, signedOut, events) => {
+      const { avatar, interactive } = await makeRig();
+      vi.spyOn(avatar, 'save').mockImplementationOnce(async () => hangUp(interactive, signedOut));
+      await SandboxApi.enter(avatar);
+      await settle();
+      clear(avatar);
+      expect(told).toEqual(events);
+    });
+
+    it('somebody who drops while the vessel is made never crosses: the drop answered for itself', async () => {
+      const { avatar, interactive } = await makeRig();
+      vi.spyOn(PersistableApi, 'forkRuntimeState').mockImplementationOnce(async () => hangUp(interactive, false));
+      await SandboxApi.enter(avatar);
+      clear(avatar);
+      expect(told).toEqual(['dropped']);
+    });
+
+    it('⭐ a vessel that cannot be made leaves nothing behind, and the next try is a first try', async () => {
+      const { avatar, interactive } = await makeRig();
+      vi.spyOn(PersistableApi, 'forkRuntimeState').mockRejectedValueOnce(new Error('no fork'));
+      await expect(SandboxApi.enter(avatar)).rejects.toThrow('no fork');
+      clear(avatar);
+      expect(interactive.getHolder()).toBe(avatar);
+      expect(StuffApi.findAllByTemplatePath('/platform/agent/sandbox/SandboxAvatar')).toEqual([]);
+      await SandboxApi.enter(avatar);
+      expect(SandboxApi.activeBodyFor(PLAYER)).not.toBeNull();
+    });
+
+    it('⭐⭐ somebody who enters while the circle is on its way out waits for it, and is in the next one (sweep-2 D236)', async () => {
+      const { avatar } = await makeRig();
+      await SandboxApi.enter(avatar);
+      const first = SandboxApi.sessionForScope(SCOPE);
+      let go = (): void => undefined;
+      const held = new Promise<void>((r) => { go = r; });
+      vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
+      vi.spyOn(PersistApi, 'deleteMany').mockImplementation(async () => { await held; return 0; });
+      const leaving = SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      await settle();
+      expect(SandboxApi.liveSessionForPlayer(PLAYER), 'out, with the discard held').toBeNull();
+      const entering = SandboxApi.enter(avatar);
+      await settle();
+      go();
+      await Promise.all([leaving, entering]);
+      vi.mocked(PersistApi.isConnected).mockRestore();
+      expect(SandboxApi.sessionForScope(SCOPE)).not.toBeNull();
+      expect(SandboxApi.sessionForScope(SCOPE)?.id).not.toBe(first?.id);
+      expect(SandboxApi.activeBodyFor(PLAYER)?.isDestroyed()).toBe(false);
+      await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      clear(avatar);
+      await SandboxApi.enter(avatar);
+      expect(SandboxApi.activeBodyFor(PLAYER), 'not already inside').not.toBeNull();
+    });
+
+    it("⭐⭐ an entry called off after its circle closed does not end the session after it (D236)", async () => {
+      const { avatar } = await makeRig();
+      let fork = (): void => undefined;
+      vi.spyOn(PersistableApi, 'forkRuntimeState').mockImplementationOnce(() => new Promise<void>((r) => { fork = r; }) as never);
+      const entering = SandboxApi.enter(avatar);
+      await vi.waitFor(() => expect(PersistableApi.forkRuntimeState).toHaveBeenCalled(), { timeout: 10_000 });
+      await SandboxApi.closeSession(SCOPE);
+      const next = SandboxApi.openSession(SCOPE, SCOPE, 'somebody-else');
+      fork();
+      await entering;
+      expect(SandboxApi.sessionForScope(SCOPE)).toBe(next);
+      expect(SandboxApi.liveSessionForPlayer(PLAYER)).toBeNull();
+      expect(avatar.isParked()).toBe(false);
+    });
+
+    it('⭐ two windows at the door make one visit', async () => {
+      const { avatar } = await makeRig();
+      const first = SandboxApi.enter(avatar);
+      await expect(SandboxApi.enter(avatar)).rejects.toThrow(/already inside/);
+      await first;
+      expect(SandboxApi.sessionForScope(SCOPE)?.occupants.size).toBe(1);
+    });
+
+    it.each([
+      ['signs out', true, ['signed out']],
+      ['drops', false, ['dropped']],
+    ] as const)('⭐ somebody who %s while the room they came back to greets them is gone, and it is told', async (_what, signedOut, events) => {
+      const { avatar, interactive } = await makeRig();
+      ContainmentApi.move(avatar, await StuffApi.create(() => new Location()));
+      await SandboxApi.enter(avatar);
+      const { ModerationApi } = await import('../moderation');
+      let gone = false;
+      vi.spyOn(ModerationApi, 'warm').mockImplementation(async () => {
+        if (!gone) hangUp(interactive, signedOut);
+        gone = true;
+      });
+      await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
+      await settle();
+      clear(avatar);
+      expect(told).toEqual(events);
+    });
   });
 });

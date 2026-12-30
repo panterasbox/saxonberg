@@ -252,7 +252,7 @@ suite('a fresh worker claims, delivers and is paid', () => {
 
   it('a closed gig cannot be completed twice, and the money landed', async () => {
     const again = await w.cmd(`job complete ${gigId}`);
-    expect((await again.said()).toLowerCase()).toMatch(/closed|no such|isn't done/);
+    expect((await again.said()).toLowerCase()).toMatch(/closed|no such|no open gig|isn't done/);
     await walk(w, [EXITS.plaza.bank]);
     expect(await balanceOf(w)).toBe(25);
   }, 300_000);

@@ -19,7 +19,7 @@ import { Mixins, type MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
 import type { Containable } from './Containable';
-import type { VetoResult } from '../errors';
+import { ContentError, type VetoResult } from '../errors';
 import type { EntryVeto } from '../boundary/Exitable';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
@@ -38,8 +38,6 @@ import { CommandApi, type CommandContributions } from '../../api/command';
 import type { DefaultAliasEntry } from '../shell/Alias';
 import { LocomotionApi } from '../../api/locomotion';
 import { Move, type MoveWords } from '../locomotion/Move';
-import type { CommandGiver } from '../command/CommandGiver';
-import type Interactive from '../../platform/idea/Interactive';
 import {
   SettingTypes,
   type SettingsSchemaEntry,
@@ -85,23 +83,6 @@ export interface Mobile {
    */
   traverse(exit: Exit, mode?: string, opts?: TraverseOptions): Promise<TraversalGuard>;
   teleport(destination: Stuff & Container, opts?: TeleportOptions): void;
-  /**
-   * Fire `look` on this mover as a forced command. Used by the
-   * traversal pipeline (after a successful move) and by the goto
-   * verb's raw-move fallback (`-l` flag re-fires this when
-   * Mobile.teleport's polished path was bypassed). No-op for a
-   * mover with no focus (an NPC): the look's target is `$focus`, so
-   * only a body that keeps one reads a look. Errors are swallowed: a
-   * flaky sense shouldn't fail the movement.
-   *
-   * Switched from `look` to `sense` by the senses build so the
-   * mover perceives the new room across every channel they possess
-   * (vision, hearing, smell, touch, taste) without typing five
-   * commands. Vision-only rooms render identically because the
-   * augmenter's filter ∩ sensorium = vision for any room with no
-   * `<sense>` regions authored.
-   */
-  autoLookOnArrival(interactive?: Interactive): Promise<void>;
   autoIntroduceOnArrival(): void;
 
   /**
@@ -112,8 +93,8 @@ export interface Mobile {
    * thrown body): nobody there is leaving of their own accord.
    */
   beforeTraverse(via: Exit): TraversalGuard;
-  /** Fired after the mover has crossed `via`. */
-  onTraversed?(via: Exit): void;
+  /** Fired after the mover has crossed `via`; see the default on the mixin. */
+  onTraversed(via: Exit): void;
 
   /**
    * Resolve the actor's currently-engaged `LocomotionMode` (the
@@ -339,6 +320,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * The mover's movement settings: the standing pace and what runs on
      * arrival. Player-overridable via `settings`; NPCs read the schema
      * default through `resolveSetting`'s non-Environment fallback.
+     * (`FocusedMixin` runs the arrival command; the key stays declared here
+     * because `settings list` groups by the declaring class — sweep-2 D61.)
      */
     static settings: SettingsSchemaEntry[] = [
       {
@@ -434,6 +417,17 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
     public beforeTraverse(via: Exit): TraversalGuard {
       void via;
       return { ok: true };
+    }
+
+    /**
+     * @hook Fired on the mover after it crossed `via` and the far side's
+     *   own witnesses ran (`onExited`, `onEntered`). **Witness** — the
+     *   breath re-checked, the edge recorded on a map. Override and chain
+     *   `super.onTraversed(via)` (or the inner layer's) first, so every
+     *   layer hears it. Default: nothing.
+     */
+    public onTraversed(via: Exit): void {
+      void via;
     }
 
     /**
@@ -538,63 +532,11 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         // Auto-sense on arrival, same as `traverse`. Fire-and-forget
         // because `teleport` keeps a synchronous signature; failures
         // in the sense (rare — same room rendering) are swallowed.
-        void this.autoLookOnArrival().catch(() => {});
+        // ⭐ Only a body that keeps a focus reads a look (`FocusedMixin`).
+        if (MixinApi.isFocused(self)) void self.autoLookOnArrival().catch(() => {});
         this.autoIntroduceOnArrival();
       }
       if (MixinApi.isSaxonbergClient(self)) self.refreshDisplays();
-    }
-
-    /**
-     * Fire `sense` on this mover as a forced command. Used after a
-     * successful traversal to render the new room, and by the goto
-     * verb's raw-move fallback (`-l` flag) when Mobile.teleport's
-     * polished path was bypassed.
-     *
-     * Switched from `look` to `sense` by the senses build so the
-     * mover perceives the new room across every channel they
-     * possess (vision, hearing, smell, touch, taste) without
-     * typing five commands. Existing vision-only rooms render
-     * identically because the augmenter's filter ∩ sensorium =
-     * vision for any room with no `<sense>` regions authored.
-     *
-     * ⭐ Only a mover who READS a look gets one: a Focused command
-     * giver — the player's shell body. The look's target is `$focus`,
-     * so a body that keeps no focus (every NPC, `Character`-based)
-     * could only decline it (`empty-result[target]` — 583 in one drive
-     * world after W9 sent every errand through here); it learns where
-     * it is from its brain, not a transcript. Errors are swallowed: a flaky
-     * sense shouldn't fail the movement. ⭐ This look IS how the mover
-     * learns where they are — no line tells them they moved (alpha-places
-     * W9) — so every path that changes a player's room ends in it.
-     *
-     * Resets focus to "here" first when the mover is Focused —
-     * bare `sense` is `default: "$focus"`, so without the reset the
-     * auto-sense would carry stale drilled focus from the prior
-     * room into the new one (typical case: focus was on `widget`,
-     * the player walks into a room with no widget, the auto-sense
-     * comes up empty).
-     */
-    async autoLookOnArrival(interactive?: Interactive): Promise<void> {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isCommandGiver(self) || !MixinApi.isFocused(self)) return;
-      self.clearFocus();
-      try {
-        // ⭐ `look`, not `sense` (client-surface D10, #52): arriving shows
-        // the room exactly as `look` does — band, notices, presence, the
-        // card — so the first view of a place and every later one agree.
-        // The connection that is entering, when there is one: the card
-        // belongs on THAT session, not the player's first.
-        // ⭐ The player's own choice (`movement.arrivalCommand`, default
-        // `look`); empty runs nothing. It is a command they chose, so it
-        // echoes like one (owner, 2026-11-08).
-        const command = (
-          ShellApi.resolveSetting<string>(self, 'movement.arrivalCommand') ?? 'look'
-        ).trim();
-        if (command.length === 0) return;
-        await self.forceCommand(command, interactive ? { interactive } : {});
-      } catch {
-        // Swallow — see jsdoc.
-      }
     }
 
     /**
@@ -669,7 +611,9 @@ async function crossExit(
     // downstream) said its own words; the look is still how the body
     // learns where it is (W9). A crossing that moved nobody (the wardrobe)
     // shows nothing new.
-    if (spoken && (mover.getContainer() as Stuff | null) !== (source as Stuff)) await mover.autoLookOnArrival();
+    if (spoken && (mover.getContainer() as Stuff | null) !== (source as Stuff) && MixinApi.isFocused(mover)) {
+      await mover.autoLookOnArrival();
+    }
     return { ok: true };
   }
 
@@ -678,6 +622,19 @@ async function crossExit(
   // it routes through `StuffApi.singleton(path)` which clones if
   // needed.
   const destination = await exit.resolveDestination();
+  // ⭐ The far side speaks the crossing's protocol (sweep-2 D12): it may
+  // refuse an entry and it witnesses one. Every place and every vessel you
+  // can stand in composes it, and an exitable vessel may only stand in
+  // another (`ContainmentLogic`), so a far side that does not is a row that
+  // is wrong, told to whoever holds the place the way leaves.
+  if (!MixinApi.isExitable(destination)) {
+    throw new ContentError(
+      (source as Stuff | null)?.getTemplatePath() ?? exit.stuffId,
+      'exits',
+      `'${exit.getDirection()}' leads to ${destination.getTemplatePath() ?? destination.stuffId}, ` +
+        'which is not a place or a vessel anything can enter',
+    );
+  }
 
   // Traversal-time fallback for the mutual-exit invariant. Fires
   // only when the source has at least one exit still awaiting
@@ -698,10 +655,8 @@ async function crossExit(
   // on a body LEAVING OF ITS OWN ACCORD (the water's *swim for it*), so the
   // act asks it (`LocomotionApi.go`). A body the water carries out of itself,
   // or a fight throws out, is not leaving — it is moved (#375).
-  if (MixinApi.isExitable(destination)) {
-    const into = await entryGuard(callTraverseHook<EntryVeto>(destination, 'canEnter', [mover, exit]), mode);
-    if (!into.ok) return into;
-  }
+  const into = await entryGuard(destination.canEnter(mover, exit), mode);
+  if (!into.ok) return into;
 
   // ⭐ One line for the whole party, built from the move (alpha-places W9):
   // the departure before anything moves, the arrival once the riders, the
@@ -804,14 +759,11 @@ async function crossExit(
 
   if (move !== null) LocomotionApi.announceArrival(move);
 
-  // Post-move traversal notifications.
-  if (MixinApi.isExitable(source)) {
-    callTraverseHook(source, 'onExited', [mover, exit]);
-  }
-  if (MixinApi.isExitable(destination)) {
-    callTraverseHook(destination, 'onEntered', [mover, exit]);
-  }
-  callTraverseHook(mover, 'onTraversed', [exit]);
+  // Post-move traversal notifications — each a witness with a default on
+  // its protocol (sweep-2 D12), asked directly.
+  if (MixinApi.isExitable(source)) source.onExited(mover, exit);
+  destination.onEntered(mover, exit);
+  mover.onTraversed(exit);
 
   // ⭐ (cleanliness D15) Feet carry the ground. Wet earth where you were
   // muddies them; the floor you arrive on takes a share of what is on
@@ -888,7 +840,9 @@ async function crossExit(
   // `autoLookOnArrival` resets the chain to "here" first, so
   // extend simply produces "here" again — focus is well-defined
   // on arrival).
-  await mover.autoLookOnArrival();
+  // ⭐ Only a body that keeps a focus reads a look (`FocusedMixin`): an NPC
+  // learns where it is from its brain, not a transcript.
+  if (MixinApi.isFocused(mover)) await mover.autoLookOnArrival();
   mover.autoIntroduceOnArrival();
   // The display you can see shows X — and the one you left, no
   // longer. One hook, both directions; the viewer owns its own
@@ -896,16 +850,6 @@ async function crossExit(
   const self: Stuff = mover;
   if (MixinApi.isSaxonbergClient(self)) self.refreshDisplays();
   return { ok: true };
-}
-
-function callTraverseHook<T>(
-  obj: object,
-  name: string,
-  args: unknown[]
-): T | undefined {
-  const fn = (obj as Record<string, unknown>)[name];
-  if (typeof fn !== 'function') return undefined;
-  return (fn as (...a: unknown[]) => T).apply(obj, args);
 }
 
 /**

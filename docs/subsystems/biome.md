@@ -877,7 +877,7 @@ airSegmentsFor(scope, fromS, toS): AirSegment[]   // { air, durationS, rainMmPer
 `lib/material/Evaporation.ts` is the value object and **the one place that says
 how fast water leaves matter** — a vapour deficit × a wind term × a doubling per
 10 K, capped at the boil (373 K), plus `rewets(moisture)`. It holds no statics,
-because `lint:lib-statics` is a ratchet at 337/337.
+because `lint:lib-statics` is a ratchet.
 
 ⭐ **A decision worth knowing:** `airSegmentsFor` derives each segment's rain by
 integrating that segment's own window through the **shipped**

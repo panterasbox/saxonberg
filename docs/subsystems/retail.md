@@ -293,7 +293,9 @@ FIFO and presence-held.
   line (the template leaf, or one word of it: `block` for `ice-block`);
   `buy`'s sold-out refusal and the bring-up both ask it.
 - **Self-stocks on standup**: `onCreate` calls `reset()`, so the same
-  one mechanism handles boot-stock and ongoing topup.
+  one mechanism handles boot-stock and ongoing topup. ⚠ Not a counter whose
+  own record stands: the record lays its goods down, and stocking as well gave
+  it a second shelf at every restart (sweep-2 D184).
 - **One counter is both** (libations): `Stock` composes
   `ConsignmentShelfMixin` (+ `PersistableMixin`), so a counter with
   **no `stockLines`** (an empty list makes `reset()` a no-op) is a pure

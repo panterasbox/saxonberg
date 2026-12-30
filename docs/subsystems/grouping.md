@@ -167,7 +167,9 @@ A `group` document (the platform kind `content/kinds/group.yaml`,
 keys `members` and `admins` find a person's groups in one indexed read.
 Filed through `DocumentApi.fileKept(kind, <parent>, data, { leaf })`;
 deleted through the plain `DocumentApi.delete`, whose gate is the pen.
-Every write runs in the group's own turn (a `SerialQueue` per path), and
+Every write runs in the group's own turn (`DocumentApi.keptTurns('group')` at
+its path, never its folder's: a roll lies under an organization or a body
+whose path is another keeper's turn), a rename in both ends' at once, and
 announces itself through `ManagedGroupProvider.fireChange(path)` and a
 refresh of each touched member's resident groups.
 

@@ -14,7 +14,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { openWorldAs, runCommand, sendUntil, commandInput } from './helpers';
+import { openWorldAs, runCommand, sendAndSee, commandInput } from './helpers';
 
 /** A room with a stable path, so the jurisdiction is deterministic. */
 const START = '/world/lounge/place/bar';
@@ -40,7 +40,7 @@ test.describe('mortality — the dying arc', () => {
     });
     try {
       // ---- alive ----------------------------------------------------
-      await sendUntil(page, 'look', page.getByText(/bar/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bar/i).first());
 
       // ---- the dying window opens ------------------------------------
       // A generous window (game-seconds; the clock runs 12x) so the
@@ -54,7 +54,7 @@ test.describe('mortality — the dying arc', () => {
       await expect(page.getByText(DENIED)).toHaveCount(0);
 
       // `assess` must now say so — the state actually changed.
-      await sendUntil(page, 'assess', page.getByText(/are dying/i).first());
+      await sendAndSee(page, 'assess', page.getByText(/are dying/i).first());
       await expect(page.getByText(/exsanguination/i).first()).toBeVisible();
 
       // ---- the clock runs out ----------------------------------------
@@ -77,7 +77,7 @@ test.describe('mortality — the dying arc', () => {
 
       // ---- being a shade ---------------------------------------------
       // The platform half still works: a dead player is still a person.
-      await sendUntil(page, 'say still here', page.getByText(/still here/i).first());
+      await sendAndSee(page, 'say still here', page.getByText(/still here/i).first());
 
       // A shade can still walk the commons — movement is not embodied.
       await runCommand(page, 'look');
@@ -115,7 +115,7 @@ test.describe('mortality — the dying arc', () => {
       // dying was invisible to the person who had just paid it. Asserting
       // the prose is the point: a resurrection service has nothing to
       // undercut if nobody can tell they were diminished.
-      await sendUntil(page, 'assess', page.getByText(/recovering/i).first());
+      await sendAndSee(page, 'assess', page.getByText(/recovering/i).first());
     } finally {
       await close();
     }

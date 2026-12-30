@@ -4,7 +4,7 @@ import {
   openWorldAs,
   openWorldAsFounder,
   runCommand,
-  sendUntil,
+  sendAndSee,
 } from './helpers';
 
 /**
@@ -29,7 +29,7 @@ const LOT_FILE = '.auth/residences-lot';
 
 /** A lot nobody has bought yet, read off the generative plat window. */
 async function availableLot(page: import('@playwright/test').Page) {
-  await sendUntil(page, 'title list', page.getByText(/lot-\d/i).first());
+  await sendAndSee(page, 'title list', page.getByText(/lot-\d/i).first());
   const text = await page.locator('body').innerText();
   for (const line of text.split('\n')) {
     const match = /^\s*(lot-\d+)\s+—\s+(.*)$/.exec(line);
@@ -52,7 +52,7 @@ test.describe.serial('the Hinkley loop', () => {
       startLocation: REGISTRY,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         page,
         // economic bootstrap: the reserve issues no coin by hand — the
         // founder funds their own ACCOUNT by recorded override (an open
@@ -63,13 +63,13 @@ test.describe.serial('the Hinkley loop', () => {
       );
       const lot = await availableLot(page);
       writeFileSync(LOT_FILE, lot);
-      await sendUntil(
+      await sendAndSee(
         page,
         `title buy ${lot}`,
         page.getByText(/is yours|registrar writes the row/i).first(),
       );
       // D7: the sale hands over the key — a physical brass key in hand.
-      await sendUntil(page, 'inventory', page.getByText(/brass key/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/brass key/i).first());
     } finally {
       await close();
     }
@@ -85,10 +85,10 @@ test.describe.serial('the Hinkley loop', () => {
     });
     try {
       // The gate hangs, named for the lot; the yard is behind it.
-      await sendUntil(page, 'look', page.getByText(new RegExp(lot, 'i')).first());
+      await sendAndSee(page, 'look', page.getByText(new RegExp(lot, 'i')).first());
       await runCommand(page, `go ${lot}`);
       await page.waitForTimeout(3000);
-      await sendUntil(
+      await sendAndSee(
         page,
         'look',
         page.getByText(/yard behind the house/i).first(),
@@ -97,21 +97,21 @@ test.describe.serial('the Hinkley loop', () => {
       // ⭐ Through the locked kitchen door — the buyer's key opens it.
       await runCommand(page, 'north');
       await page.waitForTimeout(2500);
-      await sendUntil(page, 'look', page.getByText(/short square hall/i).first());
+      await sendAndSee(page, 'look', page.getByText(/short square hall/i).first());
 
       // The rooms are REAL, furnished from the archetype rows.
       await runCommand(page, 'east');
       await page.waitForTimeout(2000);
-      await sendUntil(page, 'look', page.getByText(/farmhouse kitchen/i).first());
+      await sendAndSee(page, 'look', page.getByText(/farmhouse kitchen/i).first());
       await expect(page.getByText(/range/i).first()).toBeVisible();
       await runCommand(page, 'west');
       await page.waitForTimeout(2000);
       await runCommand(page, 'north');
       await page.waitForTimeout(2000);
-      await sendUntil(page, 'look', page.getByText(/bed against the far wall/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bed against the far wall/i).first());
       await runCommand(page, 'east');
       await page.waitForTimeout(2000);
-      await sendUntil(page, 'look', page.getByText(/bathroom/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bathroom/i).first());
 
       // …and back out to the yard, where we LOG OUT (part B re-enters
       // exactly here — the (scope, key) placement acceptance).
@@ -121,7 +121,7 @@ test.describe.serial('the Hinkley loop', () => {
       await page.waitForTimeout(1500);
       await runCommand(page, 'south'); // hall → yard (the free way out)
       await page.waitForTimeout(1500);
-      await sendUntil(page, 'look', page.getByText(/yard behind the house/i).first());
+      await sendAndSee(page, 'look', page.getByText(/yard behind the house/i).first());
     } finally {
       await close();
     }
@@ -138,13 +138,13 @@ test.describe.serial('the Hinkley loop', () => {
       // The fence is fiction — the gate admits anyone…
       await runCommand(page, `go ${lot}`);
       await page.waitForTimeout(3000);
-      await sendUntil(
+      await sendAndSee(
         page,
         'look',
         page.getByText(/yard behind the house/i).first(),
       );
       // …the HOUSE is locked, and their key does not exist.
-      await sendUntil(
+      await sendAndSee(
         page,
         'north',
         page.getByText(/key doesn't fit|door is locked/i).first(),
@@ -167,7 +167,7 @@ test.describe('after the restart', () => {
       // No startLocation: the login restores the captured placement —
       // the exact keyed yard we logged out in, stood back up through
       // the institution's admit.
-      await sendUntil(
+      await sendAndSee(
         page,
         'look',
         page.getByText(/yard behind the house/i).first(),
@@ -175,10 +175,10 @@ test.describe('after the restart', () => {
       // The house behind the door survived the restart, fixtures and all.
       await runCommand(page, 'north');
       await page.waitForTimeout(2500);
-      await sendUntil(page, 'look', page.getByText(/short square hall/i).first());
+      await sendAndSee(page, 'look', page.getByText(/short square hall/i).first());
       await runCommand(page, 'east');
       await page.waitForTimeout(2000);
-      await sendUntil(page, 'look', page.getByText(/farmhouse kitchen/i).first());
+      await sendAndSee(page, 'look', page.getByText(/farmhouse kitchen/i).first());
       await expect(page.getByText(/range/i).first()).toBeVisible();
     } finally {
       await close();
@@ -225,21 +225,21 @@ test.describe.serial('the apartment loop', () => {
     try {
       // The manager is at his board, and he opens (the player's path to
       // the lease; the raw verb below is the operator surface).
-      await sendUntil(page, 'talk walter', page.getByText(/Seznick House/i).first());
+      await sendAndSee(page, 'talk walter', page.getByText(/Seznick House/i).first());
 
-      await sendUntil(
+      await sendAndSee(
         page,
         'lease founder',
         page.getByText(/key|let|unit/i).first(),
       );
-      await sendUntil(page, 'inventory', page.getByText(/key/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/key/i).first());
 
       // Up the stair and through the door the key fits.
       await runCommand(page, 'up');
       await page.waitForTimeout(2500);
       await runCommand(page, 'unit-1');
       await page.waitForTimeout(2500);
-      await sendUntil(page, 'look', page.getByText(/hall|entry/i).first());
+      await sendAndSee(page, 'look', page.getByText(/hall|entry/i).first());
 
       // ⭐ EMPTY at move-in: built-ins only. The whole build is about
       // what you put in it, so an "unfurnished" that arrives furnished
@@ -256,7 +256,7 @@ test.describe.serial('the apartment loop', () => {
       startLocation: STORE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         page,
         // economic bootstrap: the reserve issues no coin by hand — the
         // founder funds their own ACCOUNT by recorded override (an open
@@ -265,15 +265,15 @@ test.describe.serial('the apartment loop', () => {
         'reserve override 400 to founder "e2e funding"',
         page.getByText(/on your override/i).first(),
       );
-      await sendUntil(page, 'buy sconce', page.getByText(/sconce/i).first());
-      await sendUntil(page, 'inventory', page.getByText(/sconce/i).first());
+      await sendAndSee(page, 'buy sconce', page.getByText(/sconce/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/sconce/i).first());
 
       // The verb is conferred by the thing in your hands (D11).
-      await sendUntil(page, 'hang sconce', page.getByText(/on the wall/i).first());
+      await sendAndSee(page, 'hang sconce', page.getByText(/on the wall/i).first());
       // It left the floor and joined the room.
-      await sendUntil(page, 'look', page.getByText(/sconce/i).first());
+      await sendAndSee(page, 'look', page.getByText(/sconce/i).first());
       // …and it comes back down into the same hands.
-      await sendUntil(page, 'get sconce', page.getByText(/pick up/i).first());
+      await sendAndSee(page, 'get sconce', page.getByText(/pick up/i).first());
     } finally {
       await close();
     }
@@ -292,20 +292,20 @@ test.describe('the realty office', () => {
     });
     try {
       // The street turns into the shopfront.
-      await sendUntil(page, 'look', page.getByText(/MAYFIELD & CO/i).first());
+      await sendAndSee(page, 'look', page.getByText(/MAYFIELD & CO/i).first());
       await runCommand(page, 'realty');
       await page.waitForTimeout(2500);
-      await sendUntil(page, 'look', page.getByText(/land agents/i).first());
+      await sendAndSee(page, 'look', page.getByText(/land agents/i).first());
 
       // Ricky opens.
-      await sendUntil(page, 'talk ricky', page.getByText(/Mayfield and Co/i).first());
+      await sendAndSee(page, 'talk ricky', page.getByText(/Mayfield and Co/i).first());
 
       // ⭐ The venue predicate: `title` answers wherever a DEED DESK
       // stands. This is a second records counter and no code knows it.
-      await sendUntil(page, 'title list', page.getByText(/lot-\d/i).first());
+      await sendAndSee(page, 'title list', page.getByText(/lot-\d/i).first());
 
       // …and the whole transaction lands here, not only at the Registry.
-      await sendUntil(
+      await sendAndSee(
         page,
         // economic bootstrap: the reserve issues no coin by hand — the
         // founder funds their own ACCOUNT by recorded override (an open
@@ -315,7 +315,7 @@ test.describe('the realty office', () => {
         page.getByText(/on your override/i).first(),
       );
       const lot = await availableLot(page);
-      await sendUntil(
+      await sendAndSee(
         page,
         `title buy ${lot}`,
         page.getByText(/is yours|registrar writes the row/i).first(),
@@ -345,7 +345,7 @@ test.describe('the reads a home answers', () => {
 
       // The whole holding, not the one room — and in BANDS, never a
       // number (the D4 no-gauge rule, driven).
-      await sendUntil(
+      await sendAndSee(
         page,
         'analyze rooms',
         page.getByText(/take stock of the place as a whole/i).first(),
@@ -369,7 +369,7 @@ test.describe('the reads a home answers', () => {
       startLocation: STORE,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         page,
         // economic bootstrap: the reserve issues no coin by hand — the
         // founder funds their own ACCOUNT by recorded override (an open
@@ -378,8 +378,8 @@ test.describe('the reads a home answers', () => {
         'reserve override 400 to founder "e2e funding"',
         page.getByText(/on your override/i).first(),
       );
-      await sendUntil(page, 'buy kit', page.getByText(/kit/i).first());
-      await sendUntil(page, 'inventory', page.getByText(/kit/i).first());
+      await sendAndSee(page, 'buy kit', page.getByText(/kit/i).first());
+      await sendAndSee(page, 'inventory', page.getByText(/kit/i).first());
     } finally {
       await close();
     }
@@ -393,7 +393,7 @@ test.describe('the reads a home answers', () => {
       await owner.page.waitForTimeout(3000);
       await runCommand(owner.page, 'north');
       await owner.page.waitForTimeout(2500);
-      await sendUntil(
+      await sendAndSee(
         owner.page,
         'maintain',
         owner.page.getByText(/nothing that needs doing/i).first(),
@@ -415,7 +415,7 @@ test.describe('the operator dial', () => {
       startLocation: REGISTRY,
     });
     try {
-      await sendUntil(
+      await sendAndSee(
         page,
         // economic bootstrap: the reserve issues no coin by hand — the
         // founder funds their own ACCOUNT by recorded override (an open
@@ -426,8 +426,8 @@ test.describe('the operator dial', () => {
       );
       // Squeeze the plat to nothing: the next lot is now beyond the cap
       // and the book stops offering it — the refusal names the reason.
-      await sendUntil(page, 'config set hinkley-hills.lotCap 1', page.getByText(/lotCap/i).first());
-      await sendUntil(
+      await sendAndSee(page, 'config set hinkley-hills.lotCap 1', page.getByText(/lotCap/i).first());
+      await sendAndSee(
         page,
         'title buy lot-40',
         page.getByText(/No such lot/i).first(),
@@ -435,8 +435,8 @@ test.describe('the operator dial', () => {
 
       // Raise it and the same line lands. Nothing was rebuilt; a
       // runtime dial is the whole mechanism (D10).
-      await sendUntil(page, 'config set hinkley-hills.lotCap 60', page.getByText(/lotCap/i).first());
-      await sendUntil(
+      await sendAndSee(page, 'config set hinkley-hills.lotCap 60', page.getByText(/lotCap/i).first());
+      await sendAndSee(
         page,
         'title buy lot-40',
         page.getByText(/is yours|registrar writes the row/i).first(),

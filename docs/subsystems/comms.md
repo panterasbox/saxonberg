@@ -255,7 +255,7 @@ names the recipients who block the sender, and `dm` (asked **before**
 `sendOrHold`, re-running the view's own target spec through the cardinality
 policy), `tell`, `reply` (blockers dropped) and a group-DM invitation each
 read **exactly as for someone not in the world** — the envelopes are equal.
-**Ignore** is the recipient's: the frame is dropped in `Avatar.filterMessage`
+**Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
 and never held, recorded or backfilled. See [contacts.md](./contacts.md).
 
 ## Relation to messaging and chat
@@ -273,8 +273,9 @@ delivery chokepoint:
   and the topic/modality/meta stamps; the composer does the rest.
 - **Reception gating** — the `'hearing'` vs `'verbal-esp'` modality
   stamp routes through `SensorMixin.filterMessage`. For a person the
-  aether frames meet the HOLD first (`Avatar.filterMessage` →
-  `CommsMixin.holdIfUnreachable`): what cannot be taken now waits under
+  aether frames meet the HOLD first (`CommsMixin.filterMessage` →
+  `holdIfUnreachable`; the person's ignore list, one layer out, is asked
+  before it): what cannot be taken now waits under
   *"While you were away…"* rather than dropping. Acoustic frames
   additionally feed the senses substrate's reach walk via `acousticDb`.
 

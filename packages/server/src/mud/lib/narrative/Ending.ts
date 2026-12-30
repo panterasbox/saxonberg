@@ -249,7 +249,7 @@ export class DetectedEnding extends Ending {
     this.telling = telling;
     this.repeat = repeat;
     // D17: only an ending that writes a trait can diminish (regard cannot cite).
-    if (repeat && !this.writesTrait()) fail('repeat needs a trait write — regard cannot count its own past');
+    if (repeat && !writes.some((w) => w.kind === 'trait')) fail('repeat needs a trait write — regard cannot count its own past');
     Object.freeze(this);
   }
 
@@ -280,11 +280,6 @@ export class DetectedEnding extends Ending {
     const a = Seeded.ofString(text);
     const b = Seeded.mix(a, text.length);
     return `${a.toString(16).padStart(8, '0')}${b.toString(16).padStart(8, '0')}`;
-  }
-
-  /** Does it write a trait? (Only a trait-writing ending can diminish — D17.) */
-  writesTrait(): boolean {
-    return this.writes.some((w) => w.kind === 'trait');
   }
 }
 

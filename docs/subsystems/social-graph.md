@@ -40,8 +40,8 @@ builds on [contacts.md](./contacts.md),
 | Gated dev-facing face | `api/social.ts` (`SocialApi`) |
 | Hot-reloadable logic singleton | `platform/idea/api/SocialLogic.ts` (`/platform/idea/api/social`) |
 | The `notify` verb | `cmd/social/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/people/notify/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`) |
-| Presence events | `Avatar.enter` / `Avatar.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
-| Country of origin | `api/connection.ts` (`ConnectionApi.originOf`, the read side); capture writes `Interactive.recordOrigin` directly from `backend/Application.ts` (the backend layer, not the mudlib, owns the `geoip-lite` import and the raw request) |
+| Presence events | `PlayerMixin.enter` / `PlayerMixin.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
+| Country of origin | `lib/connection/HasInteractive.ts` (`getConnectionCountry`, the read side); capture writes `Interactive.recordOrigin` directly from `backend/Application.ts` (the backend layer, not the mudlib, owns the `geoip-lite` import and the raw request) |
 | Client settings panel | `components/settings/SocialNotificationsPanel.tsx` (presence frames render inline — no bespoke client component) |
 
 No new module category: `SocialApi`/`SocialLogic` mirror the
@@ -157,6 +157,11 @@ holding a `met` record of you, or a contact — [belief.md](./belief.md));
 `friends`/`foes` contacts refs, managed groups, and MQL). The person's
 durable key is `playerId` for an Avatar, else `templatePath` (NPCs).
 
+⭐ **Somebody veiled gets the rule a stranger gets** (sweep-2 D232): under a
+disguise that hides who they are, only `strangers` and `everyone-else` are asked.
+A group they are in would say who is under the hood by its color, by their place
+in `look`, or by telling the reader at all.
+
 **Authority is positional** — list order *is* the precedence. A `foes`
 deny placed *above* a broad allow mutes that person regardless; a
 force-allow above a broad mute always fires. There is no priority
@@ -238,10 +243,10 @@ OAuth/user layer never surface):
 
 | Event | Fires from | Meaning |
 |---|---|---|
-| `PlayerLoggedIn` | `Avatar.enter` (fresh instance) | a character entered the game |
-| `PlayerReconnected` | `Avatar.enter` (instance survived linkdead) | a connection returned to a still-in-world body |
-| `PlayerDisconnected` | `Avatar.onLinkdead` (no leave intent) | the last socket dropped involuntarily (linkdead); the body lingers |
-| `PlayerLoggedOut` | `Avatar.onLinkdead` (leave intent set) | a deliberate sign-out / switch-character |
+| `PlayerLoggedIn` | `PlayerMixin.enter` (fresh instance) | a character entered the game |
+| `PlayerReconnected` | `PlayerMixin.enter` (instance survived linkdead) | a connection returned to a still-in-world body |
+| `PlayerDisconnected` | `PlayerMixin.onLinkdead` (no leave intent) | the last socket dropped involuntarily (linkdead); the body lingers |
+| `PlayerLoggedOut` | `PlayerMixin.onLinkdead` (leave intent set) | a deliberate sign-out / switch-character |
 
 The fresh-vs-reconnect split keys on a transient per-instance
 `sessionActive` flag (set in `enter`, surviving the linkdead window — a
@@ -250,24 +255,27 @@ The drop-vs-logout split keys on a transient `leaveIntent` flag: the
 client closes the socket with the **`INTENTIONAL_LEAVE_CLOSE_CODE`**
 (4000) on a deliberate teardown, threaded `Backend.handleWebSocketClose`
 → `Application.handleUserDisconnect(socketId, intentional)` →
-`Avatar.setLeaveIntent` before the linkdead edge fires. A raw drop leaves
+`PlayerMixin.setLeaveIntent` before the linkdead edge fires. A raw drop leaves
 the flag unset. The relay's only non-test consumer of these events is
 itself, so the taxonomy is free to be precise.
 
-`SocialApi.boot()` (wired from `AppBootstrap.run()` after
-`RenownApi.boot()`) installs an idempotent presence tap on `SocialLogic`
-(the `RenownLogic` tap shape) subscribing to all four. `relayPresence`:
+⭐ `PresenceRelay` (an eager Idea, the platform pack's `boot:`) **holds the
+four subscriptions** and the rate limiter below, and hands each transition to
+both consumers: `SocialLogic.relayPresence` (this relay) and
+`PresenceLogic.relayRoster` (the "Who's Online" card). Neither logic holds
+state, so a hot reload of either keeps being told and hears nothing twice
+(sweep-2 W7). `relayPresence`:
 
-1. Resolves the acting Avatar; scans every online viewer
-   (`PlayerApi.getAllAvatars()`, skipping the actor and any destroyed /
-   linkdead handle).
+1. Resolves the acting Avatar; tells every online viewer
+   (`PlayerApi.connectedAvatars()`, skipping the actor).
 2. `ruleFor(viewer, actor, { excludeMql: true })` — first match.
 3. Arrivals (`loggedIn` / `reconnected`) read `rule.onConnect`;
    departures (`loggedOut` / `disconnected`) read `rule.onDisconnect`.
    `silent` → skip. The two policy directions cover all four events; the
-   rendered line names the specific transition.
+   rendered line names the specific transition. A second window on somebody
+   already here is a `reconnected` nobody is told of (sweep-2 D186).
 4. **Rate-limit** per `(actor, viewer, event)` via an in-memory
-   `Map<string, number>` window (60 s; transient, nothing persisted —
+   `Map<string, number>` window on `PresenceRelay` (60 s; transient, nothing persisted —
    the `RenownLogic.receptionSeen` precedent; cadence is mechanism, so a
    code constant rather than an AppSettings dial). A flapping connection
    is dropped within the window.
@@ -298,7 +306,7 @@ pronouns, time-of-day) with no plumbing change:
 
 | Variable | Meaning |
 |---|---|
-| `who` | the actor, viewer-aware (recognition-gated, clickable) |
+| `who` | the actor by the rule `who` has (`composeRosterRow`): whoever the reader recognizes is named wherever they stand; a stranger, and anybody veiled, reads as a look reads them (clickable) |
 | `action` | the default phrase ("entered the game" / "reconnected" / …) |
 | `event` | the raw key (`loggedIn` / `reconnected` / `loggedOut` / `disconnected`) |
 | `category` | `arrival` or `departure` |
@@ -321,7 +329,7 @@ non-silent rules emit), and (b) **MQL refs are excluded as notification
 subjects** (`excludeMql` skips `parseRef.source === 'mql'`) — a live
 membership query per login is the expensive case; MQL refs stay valid
 *display* subjects. No persisted reverse index; a persisted reverse index
-is the deferred Layer-2 if `getAllAvatars()` grows large.
+is the deferred Layer-2 if the online set grows large.
 
 The fan-out runs as **substrate code** (no command context): the match
 comes from the *viewer's own* rule list under the viewer's identity, and
@@ -519,10 +527,11 @@ the [connection-origin slate](../slates/platform/connection-origin-slate.md):
   (`Intl.DisplayNames` for the ISO→name render) and stashes
   `{ ip, country }` **transiently on the `Interactive`** (in-memory only;
   never persisted — the PII posture).
-- **Expose**, privilege-split: `ConnectionApi.originOf(playerId)` returns
+- **Expose**, privilege-split: the body's own `getConnectionCountry()`
+  (`HasInteractiveMixin`; a parked body answers through the one worn) returns
   **country only** (broadly readable); the raw IP never leaves the
   connection layer (the developer-gated IP read stays deferred).
-- The relay reads `originOf(actor).country` for arrivals only (a
+- The relay reads `actor.getConnectionCountry()` for arrivals only (a
   departure has no origin). It resolves to nothing on **localhost /
   private IPs** — so the country line only appears against real remote
   connections. For local testing, set the **`DEV_GEO_COUNTRY`** env var

@@ -36,20 +36,15 @@ function shelfGroups(page: import('@playwright/test').Page) {
 }
 
 /**
- * Send a shelf command and wait for the bar to hold `count` rows,
- * RE-SENDING if it did not land — the first command after a world entry
- * can be dropped while the socket settles (see `sendUntil`). Pin and
- * unpin are idempotent, so a duplicate send changes nothing.
+ * Send a shelf command, once, and wait for the bar to hold `count` rows.
  */
 async function shelfCommand(
   page: import('@playwright/test').Page,
   cmd: string,
   count: number,
 ): Promise<void> {
-  await expect(async () => {
-    await runCommand(page, cmd);
-    await expect(shelfGroups(page)).toHaveCount(count, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await runCommand(page, cmd);
+  await expect(shelfGroups(page)).toHaveCount(count, { timeout: 20_000 });
 }
 
 /** The rows the default shelf leaves off: the five hatched, and MAKE. */
@@ -64,22 +59,22 @@ test('the shelf is honest, and its rows are hatched for real', async ({
       timeout: 20_000,
     });
     const groups = shelfGroups(page);
-    // ⭐ The DEFAULT is the four wired rows — never a bar of dead
+    // ⭐ The DEFAULT is the five wired rows — never a bar of dead
     // widgets on first login (`body` joined the default the day it
     // started answering: nutrition-fitness W8, de748bb51). The hatched
     // five live in the widget menu until a player pins one. (MAKE went
     // live with the account roll-up, 5b53647fd, so it is no longer one of
     // them — the six this spec once pinned are five and a live row.)
-    await expect(groups).toHaveCount(4, { timeout: 20_000 });
+    await expect(groups).toHaveCount(5, { timeout: 20_000 });
     await expect(
       page.locator('[data-testid="shelf"] [data-figure-state="unwired"]'),
     ).toHaveCount(0);
 
     // Pin the rest and the hatched five behave exactly as documented.
     for (const [i, row] of OFF_DEFAULT.entries()) {
-      await shelfCommand(page, `client-shelf pin ${row}`, 5 + i);
+      await shelfCommand(page, `client-shelf pin ${row}`, 6 + i);
     }
-    await expect(groups).toHaveCount(10, { timeout: 20_000 });
+    await expect(groups).toHaveCount(11, { timeout: 20_000 });
     await expect(
       page.locator('[data-testid="shelf"] [data-figure-state="unwired"]'),
     ).toHaveCount(5);
@@ -130,25 +125,25 @@ test('pinning is a real command, and the SERVER owns the answer', async ({
       timeout: 20_000,
     });
     const groups = shelfGroups(page);
-    await expect(groups).toHaveCount(4, { timeout: 20_000 });
+    await expect(groups).toHaveCount(5, { timeout: 20_000 });
 
     // ⚠ Through the real binder: `client-shelf unpin renown` has to
     // tokenize into two positional slots and reach the controller. A
     // controller test cannot catch a YAML/controller slot mismatch.
-    await shelfCommand(page, 'client-shelf unpin renown', 3);
+    await shelfCommand(page, 'client-shelf unpin renown', 4);
 
     // ⭐ THE assertion. A reload discards every scrap of client state —
     // a new socket, a fresh store, no memory of the command — and asks
     // the server what the shelf is. If pinning had been a local toggle
-    // this comes back four.
+    // this comes back five.
     await page.reload();
     await reenterWorld(page);
     await expect(page.getByTestId('terminal')).toBeVisible({
       timeout: 20_000,
     });
-    await expect(groups).toHaveCount(3, { timeout: 20_000 });
+    await expect(groups).toHaveCount(4, { timeout: 20_000 });
 
-    await shelfCommand(page, 'client-shelf pin renown', 4);
+    await shelfCommand(page, 'client-shelf pin renown', 5);
 
     // An unknown row refuses in the machine voice, NAMING the known set
     // — a refusal that says only "no" leaves a closed vocabulary a
@@ -161,7 +156,7 @@ test('pinning is a real command, and the SERVER owns the answer', async ({
     });
     await expect(transcript).toContainText('docket', { timeout: 10_000 });
     // …and nothing changed.
-    await expect(groups).toHaveCount(4);
+    await expect(groups).toHaveCount(5);
 
     // ⭐ Identity and connection cannot be unpinned, from the direction
     // a player would actually attack it: they are not rows at all.
@@ -190,11 +185,11 @@ test('the shelf WRAPS rather than scrolling at a narrow width', async ({
       timeout: 20_000,
     });
     // Pin everything — wrapping only matters with a full shelf, and the
-    // default four fit on one row at any width worth testing.
+    // default five fit on one row at any width worth testing.
     for (const [i, row] of OFF_DEFAULT.entries()) {
-      await shelfCommand(page, `client-shelf pin ${row}`, 5 + i);
+      await shelfCommand(page, `client-shelf pin ${row}`, 6 + i);
     }
-    await expect(shelfGroups(page)).toHaveCount(10, { timeout: 20_000 });
+    await expect(shelfGroups(page)).toHaveCount(11, { timeout: 20_000 });
 
     await page.setViewportSize({ width: 900, height: 800 });
 
@@ -223,7 +218,7 @@ test('the shelf WRAPS rather than scrolling at a narrow width', async ({
     );
 
     // Every pinned row is still on screen — the actual claim.
-    await expect(shelfGroups(page)).toHaveCount(10);
+    await expect(shelfGroups(page)).toHaveCount(11);
     for (let i = 0; i < 10; i++) {
       await expect(shelfGroups(page).nth(i)).toBeVisible();
     }
@@ -247,7 +242,7 @@ test('the ＋ widget menu stays inside the viewport at both widths', async ({
     await expect(page.getByTestId('terminal')).toBeVisible({
       timeout: 20_000,
     });
-    await expect(shelfGroups(page)).toHaveCount(4, { timeout: 20_000 });
+    await expect(shelfGroups(page)).toHaveCount(5, { timeout: 20_000 });
 
     for (const width of [1440, 900]) {
       await page.setViewportSize({ width, height: 800 });

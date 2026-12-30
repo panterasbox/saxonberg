@@ -1,5 +1,5 @@
 # Light-strike — a law of nature, received from the code that implements it
-# (platform lib/material/Freshness.ts: Freshness.advance extraRatePerHour,
+# (platform/idea/api/MaterialLogic.ts: MaterialApi.advanceSpoilage extraRatePerHour,
 # lightStrikeRatePerHour; the light-sensitive Material tag; the LightFilter
 # shape answered by Window and trade-glass Tinted). Census:
 # docs/slates/society/principle-census.md § Food, rot and decay.
@@ -48,4 +48,4 @@ articles:
           load, light adds nothing.
         enforcement: wall
         cites: [microbial-spoilage/1.2, microbial-spoilage/1.4, microbial-spoilage/2.1, microbial-spoilage/2.2]
-        deliberation: [Freshness.advance — added to a non-negative μ only]
+        deliberation: [MaterialApi.advanceSpoilage — added to a non-negative μ only]

@@ -12,6 +12,7 @@ import { Template, type TemplateSpec } from '../../../lib/stuff/Template';
 import { ZoneTemplate } from '../../../lib/stuff/ZoneTemplate';
 import { LeafTemplate } from '../../../lib/stuff/LeafTemplate';
 import { StuffApi } from '../../../api/stuff';
+import { TrackedApi } from '../../../api/tracked';
 import type {
   FillDescription,
   FillField,
@@ -651,5 +652,8 @@ export class TemplateLogic extends ApiLogic {
     // stack in the game to its authored `quantity: 1` — minting and
     // burning outside the conservation chokepoint, invisibly.
     await applier.apply(stuff, tpl.data ?? {}, { mode: 'go-live' });
+    // The go-live funnel (tracked-collection layer): the applier bypassed the
+    // setters, so the instance is told to the layer once it stands.
+    TrackedApi.touch(stuff);
   }
 }

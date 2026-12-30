@@ -28,7 +28,8 @@
  * without a restart.
  */
 
-import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import type { NameAnswer } from '../../../api/grammar';
+import { NameIndex } from '../../../lib/collections/NameIndex';
 import { Idea } from '../../../lib/stuff/Idea';
 import Reading from '../../../lib/instrument/Reading';
 import { StuffApi } from '../../../api/stuff';
@@ -38,6 +39,7 @@ import { METER_KEEPER_INFIX, type MeterKeeper } from '../../../lib/supply/MeterK
 import type { VetoResult } from '../../../lib/errors';
 import { TemplatePaths } from '../../../lib/paths';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** Where this singleton lives. */
 export const READING_CATALOGUE_PATH = TemplatePaths.readingCatalogue;
@@ -48,8 +50,14 @@ const DICTIONARY_INFIXES = [Reading.PATH_INFIX, METER_KEEPER_INFIX] as const;
 const ReadingCatalogueBase = Idea;
 
 export default class ReadingCatalogue extends ReadingCatalogueBase {
+  /** The roster of channels the installed packs ship; nothing a player types changes it. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** channel token → the live Reading. Rebuilt by {@link warm}. */
   private byChannel = new Map<string, Reading>();
+
+  /** The same readings, by the words they answer to; loaded with {@link byChannel}. */
+  private byWord = new NameIndex<Reading>((a, b) => a.getChannel().localeCompare(b.getChannel()));
 
   /** meter kind → its keeper's row path (stood up on use). Rebuilt by {@link warm}. */
   private keeperRows = new Map<string, string>();
@@ -98,15 +106,8 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
    * between. Warms the roster first.
    */
   public async readingNamed(text: string): Promise<NameAnswer<Reading>> {
-    const all = await this.allWarmed();
-    return GrammarApi.nameAmong(
-      text,
-      all.map((r) => ({
-        value: r,
-        keywords: [r.getChannel(), r.getChannel().replace(/-/g, ' ')],
-        title: r.getChannel(),
-      })),
-    );
+    if (!this.warmedOnce) await this.warm();
+    return this.byWord.named(text);
   }
 
   /** Every channel installed, warming first. Alphabetical by token. */
@@ -198,6 +199,13 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
       }
     }
     this.byChannel = index;
+    this.byWord.replaceWith(
+      [...index.values()].map((r) => ({
+        value: r,
+        keywords: [r.getChannel(), r.getChannel().replace(/-/g, ' ')],
+        title: r.getChannel(),
+      })),
+    );
     this.keeperRows = keepers;
     this.warmedOnce = true;
     console.info(`ReadingCatalogue: ${index.size} reading channel(s) live`);
@@ -207,6 +215,7 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
   /** Drop the index so the next read re-warms (a pack install / go-live). */
   public invalidateCache(): void {
     this.byChannel = new Map();
+    this.byWord.replaceWith([]);
     this.keeperRows = new Map();
     this.warmedOnce = false;
   }

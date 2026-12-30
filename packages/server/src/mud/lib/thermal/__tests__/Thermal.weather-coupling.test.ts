@@ -29,12 +29,8 @@ import { BiomeApi } from '../../../api/biome';
 import { WeatherApi } from '../../../api/weather';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
-import { ConnectionManager } from '../../../../backend/ConnectionManager';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import type { Stuff } from '../../stuff/Stuff';
-import { HasInteractiveMixin } from '../../connection/HasInteractive';
-import type { HasInteractive } from '../../connection/HasInteractive';
-import type { User } from '../../identity/User';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -44,13 +40,14 @@ import {
   WEATHER_PROFILES,
   WEATHER_DEFAULTS,
 } from '../../weather/WeatherType';
+import { watchPlace, unwatchPlaces } from '../../connection/__tests__/watched-places';
 
 class ThermalThing extends ThermalMixin(Good) {
   static _mixinName = 'ThermalThingWeather';
 }
 class TestRoom extends Place {}
 /** A Containable occupant carrying the connection surface (isLinkdead etc.). */
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantWeather';
 }
 
@@ -119,13 +116,7 @@ async function skyRoomWithBody(): Promise<{
 async function occupy(room: TestRoom): Promise<void> {
   const occupant = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occupant, room);
-  const user = { _id: 'weather-occupant' } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    'wsock',
-    'wsess',
-    user,
-  );
-  interactive.setHolder(occupant as unknown as HasInteractive & Stuff);
+  watchPlace(room);
 }
 
 describe('Thermal ← weather coupling (D4)', () => {
@@ -139,7 +130,7 @@ describe('Thermal ← weather coupling (D4)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     WeatherApi._resetForTesting();
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     WorldClockApi._resetForTesting();
     StuffApi.clearAll();
     BiomeApi.invalidateRootBiomeCache();

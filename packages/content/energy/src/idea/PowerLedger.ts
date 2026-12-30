@@ -133,6 +133,7 @@ import GridCatalogue, { GRID_CATALOGUE_PATH, type TrunkDispatch } from './GridCa
 // terminus destination-naming suite). So the ledger names the mixin by its
 // registered name, as any reader of a pack mixin does (`MixinApi.hasMixin`).
 import type { GridPowered } from '../lib/GridPowered';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The ledger's row — the power meter keeper's (the `/idea/meter/` roster). */
 export const POWER_LEDGER_PATH = '/system/energy/idea/meter/power';
@@ -259,6 +260,9 @@ export default class PowerLedger extends SingletonMixin(
     MeterKeeperMixin(Idea),
   ),
 ) {
+  /** Everybody's meters, kept in memory and filed at midnight: use noted from a circle would be billed. */
+  static boundaryRole: BoundaryRole = 'place';
+
   static fieldMeta: FieldMeta = {};
 
   /** Runtime: the live books, by premises extent. */

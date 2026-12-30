@@ -31,4 +31,7 @@ fields:
   filedAtS: { type: number, required: true }
   versions: { type: list, required: true }
   events: { type: list, required: true }
+  # Still before the body: no `enacted` and no `lapsed` event. On its card, so
+  # a reading finds the open bills without reading every bill ever filed.
+  open: { type: boolean, index: open }
   wipedWithAccounts: { type: boolean }

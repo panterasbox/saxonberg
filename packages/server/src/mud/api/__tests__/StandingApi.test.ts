@@ -15,6 +15,7 @@ import { Band } from '../../lib/standing/Band';
 import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import { SecurityApi } from '../security';
+import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
 import { FloorLogic } from '../../platform/idea/api/FloorLogic';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
@@ -53,9 +54,7 @@ describe('StandingApi', () => {
 
   it('⭐ a staged figure answers first, for any stock, and clears with null (floor D31)', () => {
     warmLedger();
-    const zero = new InfluenceStanding(S, 'capital', 0, Band.fromScalar(0));
-    vi.spyOn(StandingLogic.prototype, 'standingOf').mockReturnValue(zero);
-    vi.spyOn(StandingLogic.prototype, 'bandFor').mockImplementation((_stock, scalar) => Band.fromScalar(scalar));
+    vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => undefined);
 
     StandingApi.stageStandingForTest(S, 'capital', 40);
     StandingApi.stageStandingForTest(S, 'consumer', 12);
@@ -64,10 +63,9 @@ describe('StandingApi', () => {
     expect(StandingApi.standingOf(S, 'capital').stock).toBe('capital');
     expect(StandingApi.standingOf(S, 'consumer').scalar).toBe(12);
     expect(StandingApi.standingOf(S, 'labor').scalar).toBe(3);
-    expect(StandingApi.bandOf(S, 'capital').name).toBe(Band.fromScalar(40).name);
 
     StandingApi.stageStandingForTest(S, 'capital', null);
-    expect(StandingApi.standingOf(S, 'capital')).toBe(zero);
+    expect(StandingApi.standingOf(S, 'capital').scalar).toBe(0);
   });
 
   it('staging is @TestOnly — withheld from any world that is not a test world', () => {

@@ -43,7 +43,7 @@ bill's discussion and the house's room are subjects
 |---|---|---|
 | the body | `content/bodies/legislature.yaml` → the `body` document at `/compact/legislature` (kind `kinds/body.yaml`: shipped `{ dir: bodies, at: path }` — each file names its `path:`, the file named for its leaf) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each with its stock's roll, its cited counting method `counts: votes-act/<id>`, and its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
 | `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
-| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151), `vacateSeatsOf` (a closed account's seats), `catchUp` (once per boot). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `Delegations` | `lib/governance/Delegations.ts` | One body's delegation record read at a moment: `rows(house?)`, `of(member, house)`, and `resolve(…)` — the ballots that count, who carries whom, the cap's even scaling, and what counted for no position (§ Delegation). Pure. |
@@ -126,7 +126,7 @@ B Street and the members' room name it by title, and the path survived the move.
 | the body | the guild's |
 |---|---|
 | houses | one — `members`, `roll: { group: /guild/moderators/members }` (paths D7: the roll IS the group, kept by the guild's pen; admission through the ad adds to it), by heads; its name the body's (*The Moderators' Guild*). ⭐ A body counts only a group kept under its own path (P29) |
-| seat | `{ title: Guild Master, name: Guild Master of the Moderators' Guild }` — kept by the body: its holder is the latest `seated` event of its elections |
+| seat | `{ title: Guild Master, name: Guild Master of the Moderators' Guild }` — kept by the body: its holder is the latest `seated` event of its elections, vacant once that is `vacated` |
 | offices | `<body>/offices/<key>` — the Guild Clerk (`/guild/moderators/offices/clerk`, charter 1.8 DRAFT), appointed by the Guild Master's seat (`office assign <who> clerk --in moderators`), held by any of a player's characters (no polity over `/guild`); while the Guild Master's seat is vacant the Clerk waits — the Prime Minister's fallback is `/compact`'s alone (paths D10, D22) |
 | passes | 1 — no executive, no veto: the count's certification enacts (`1 passed — enacted.`, `Passed by the Moderators' Guild, ‹date›; enacted.`) |
 | attests | the Clerk of the Courts |
@@ -266,7 +266,7 @@ vetoed · enacted (signed · by silence · overridden) · lapsed**. The events
 a bill grows (`ledger: { grows: [versions, events] }`) are `seconded`,
 `crossed`, `voided`, `certified { by: itself | the Speaker, support%,
 oppose% }`, `held { reason }`, `released`, `vetoed { reason }`, `enacted {
-how }`, `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
+how }`, `written` (its law is done with), `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
 derived (a version's second certification), never appended. An event kind
 the ledger does not know throws.
 
@@ -370,9 +370,9 @@ Quorum prints in weight (*quorum met (2,500 of 2,500 has taken a position;
 833 needed)*).
 
 **The roll** (D13, D41) is `StandingApi.rollOf(stock)`: every account's
-Compact character with standing in the stock, read as the world — a scan
-of the `users` rows, since the accounts are the roll's domain. Gated to
-`VoteLogic` and `FloorLogic`.
+Compact character with standing in the stock, read as the world. Who has
+standing is tracked (`standing.roll`, sweep-2 K15), and their accounts are found
+by character. Gated to `VoteLogic`.
 
 ### Certification and the window (D15, N1, D72, D82, D83)
 
@@ -430,7 +430,7 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
 `<election>/vote` (then `vote-<k>` for a runoff). Its events: `stood { subject, statement }`, `withdrew`,
 `closing-opened { vote }`, `crossed`, `voided`, `closed`, `vote-opened` /
 `runoff-opened { vote, closesAtS, candidates }`, `counted { winner | tied
-}`, `reopened { why }`, `seated`, `attested { by }`.
+}`, `reopened { why }`, `seated`, `attested { by }`, `vacated { subject, why }`.
 
 1. **Nominations are open while the seat is vacant.** Any member of the
    house stands with a statement (`election stand <house> "<statement>"`)
@@ -461,7 +461,8 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    body**: the Speaker's holder is the latest seating in the house's
    election record, never an `office_holders` row (the Speaker office row
    stays, the law creates it, and the registry reads its holder from this
-   seat) — and announces it through the one emitter of `Events.OfficeChanged` — the
+   seat; it is tracked from the election records, `floor.seatHolder`, and any
+   record filed, struck or wiped has it read again) — and announces it through the one emitter of `Events.OfficeChanged` — the
    crawl's elected line, *The Capital House elected Wren as its Speaker.*
    A tie opens a **runoff** among the tied for another window.
    ⭐⭐ **An office seat only in the body its office names** (audit #1,
@@ -486,6 +487,18 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
 
    A ranked vote may have **one** answer (D88): a sole candidate still needs
    a ballot to win.
+   ⭐⭐ **The seat falls vacant when its holder closes their account**
+   (sweep-2 review). `FloorApi.vacateSeatsOf` (the account closing's alone,
+   beside `CompactApi.vacateSeatsOf` for the appointed offices) files
+   `vacated { subject, why: account-closed }` on the record of the election
+   that filled the seat, so a cold replay answers vacant and never the old
+   holder. What was decided stays on that record. Nominations are open, as for
+   any vacant seat: *each chamber alone chooses its Speaker* (constitution
+   III.5). Until it does, nobody has the Speaker's duties and the house's
+   counts certify themselves, so a count the departed Speaker held is
+   `released` as they go. One who
+   only stood for a seat withdraws; if the vote was already open they can still
+   be ranked first, and the count then answers `winner-ineligible`.
 7. **Attested** (E3): `election attest <house>` — refused unless the actor
    is the **seated** Clerk of the Courts (`officeHolderOf`, never
    `holdsOffice`, whose vacancy walk would pass the duty to the PM). With
@@ -548,7 +561,30 @@ inside it). Then it arms one `ScheduleApi` wake at the next deadline
 (replaced on each arm), which reconciles again. ⭐ **The wake is a hint; the
 read is the truth**: a wake that is late, lost or never armed changes
 nothing but how soon the notices go out. Nothing is persisted but the
-events; after a restart the first read re-arms. No boot entry.
+events.
+
+⭐ **An enactment is on the open list until its law is written** (sweep-2 D214). The
+bill's `enacted` is filed first, then the law, the vote's close and the notices; a
+server that stopped between the two left a bill that said enacted and no law, and
+nothing asked again. Now the next reconcile finds it (the boot's catch-up first of all)
+and finishes it once. A write that keeps failing is a diagnostic and is tried again
+every five minutes. ⭐ The law itself is written ONCE, and the bill says so (`written`,
+D229): a step after it that keeps failing keeps the bill on the list, and no later try
+puts its text back over a law a later bill enacted. One whose write never landed is not
+written over a later one either. ⚠ A law changed by hand between a bill's enactment and
+that first write IS written over: nothing dates such a change against an enactment. In an election, somebody whose account closed during the vote is out
+of a tie too: one left standing has won.
+
+⭐⭐ **The floor catches up before the doors open** (#319, sweep-2).
+`FloorApi.catchUp` reconciles every `body` document once per boot, on
+`AppBootstrap`'s line after the money's audit, while no person can act: what
+ended while the server was down is counted there, stamped with its true time,
+and each body's wake is armed again. It is exact for a guild's vote too. A
+group keeps no date for when a member came, but nobody can join or leave while
+the server is down, so the roll read there is the roll at the close. A body
+that fails is said in the log and to whoever keeps it, and the rest go on. It
+is a line of the boot's sequence and not a `boot:` entry: nothing stays
+resident for it. The log line says what each body cost.
 
 ⭐⭐ **The floor keeps REAL time** (front-page D1–D7, 2026-12-23). Every
 time — filed, crossed, a window's end, a vote's close, a ballot's `sinceS`
@@ -602,7 +638,7 @@ at its next walk (a write, a deadline or a restart).
   author who may no longer read the body is told nothing of it, and owed it
   until they may (D218).
   Untold ones are returned by `FloorApi.owedNotices` at the author's next
-  entry (`Avatar.enter`, beside the court's read), found by the `author`
+  entry (`PlayerMixin.enter`, beside the court's read), found by the `author`
   key on the bill kind's card.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by

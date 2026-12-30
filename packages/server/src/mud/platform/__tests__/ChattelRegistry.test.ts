@@ -47,7 +47,7 @@ import { Document } from "../../lib/persistence/Document";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { ChattelRecord } from "../../lib/chattel/ChattelRecord";
 import { PersistApi } from "../../api/persist";
-import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
+import { asModule, makeStuffAtPath, withRootContext } from "../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import type { Stuff } from "../../lib/stuff/Stuff";
 import type { Container } from "../../lib/spatial/Container";
@@ -476,6 +476,42 @@ describe("a bound title (aether-devices D10)", () => {
     const reg = StuffApi.findByTemplatePath<ChattelRegistry>("/platform/idea/registry/ChattelRegistry")!;
     await reg.onCreate(); // the boot path: rebuild the index from the rows
     expect(pal.isTitleBound()).toBe(true);
+  });
+
+  it("⭐ the rows wiped, nobody owns what they owned, with no restart (sweep-2 D211's leftover)", async () => {
+    const torch = makeTorch();
+    expect((await torch.stampChattel(makeOwner("alice"), { bound: true })).ok).toBe(true);
+    expect(torch.stampedOwner()).not.toBeNull();
+    for (const row of await ChattelRecord.findAll()) await row.delete();
+    // the index still answers for the rows that are gone…
+    expect(torch.stampedOwner()).not.toBeNull();
+    await asModule("/api/record#RecordApi", () => ChattelApi.rebuildIndex());
+    expect(torch.stampedOwner()).toBeNull();
+    expect(torch.isTitleBound()).toBe(false);
+  });
+
+  it("⭐⭐ a title written while the rows are read again survives the re-read, and one released then stays released (sweep-2 D235)", async () => {
+    const [kept, gone, fresh] = [makeTorch(), makeTorch(), makeTorch()];
+    await kept.stampChattel(makeOwner("alice"));
+    await gone.stampChattel(makeOwner("alice"));
+    const goneId = gone.getChattelId()!;
+    const rows = await ChattelRecord.findAll();
+    let read = (_rows: ChattelRecord[]): void => undefined;
+    vi.spyOn(ChattelRecord, "findAll").mockImplementationOnce(() => new Promise((r) => { read = r as never; }));
+    const reread = asModule("/api/record#RecordApi", () => ChattelApi.rebuildIndex());
+    await new Promise((r) => setImmediate(r));
+    await fresh.stampChattel(makeOwner("bob"), { bound: true });
+    await ChattelApi.release(goneId);
+    read(rows);
+    await reread;
+    expect(fresh.stampedOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/bob" });
+    expect(fresh.isTitleBound()).toBe(true);
+    expect(kept.stampedOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/alice" });
+    expect(gone.stampedOwner()).toBeNull();
+  });
+
+  it("⭐ the re-read is the wipe's alone (sweep-2 D240)", () => {
+    expect(() => withRootContext(makeTorch(), "test", () => ChattelApi.rebuildIndex())).toThrow(/denied/i);
   });
 
   it("an unbound title still transfers", async () => {

@@ -9,7 +9,7 @@
  * generality, where a `flavor.*` scalar on `Material` could only ever
  * speak for the struck material.
  *
- * A fragment is *optional texture*: `CombatNarration` builds a complete
+ * A fragment is *optional texture*: the telling (`CombatLogic`) builds a complete
  * algorithmic frame first, then weaves in whatever fragments this lookup
  * returns. A miss is the common case and costs nothing — the frame is
  * always legible on its own (graceful default).
@@ -17,7 +17,7 @@
  * Build 1 realizes the table as an authored code constant (the demo
  * corpus). The schema is deliberately the content-pack shape so the
  * table can migrate to a boot-warmed content catalogue (a new content
- * kind) without any consumer change — `CombatNarration` only ever calls
+ * kind) without any consumer change — the telling only ever calls
  * {@link CombatFlavor.lookup}.
  */
 

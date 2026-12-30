@@ -20,7 +20,7 @@
 #
 # `electorate` — who may cast: `account` (any account) or `compact` (an
 # account's Compact character). `counting`, `method`, `weighs`, `closesAtS`,
-# `rounds` and `wipedWithAccounts` are the legislature's and left off every
+# `rollAt` (the real instant its roll was read as of), `rounds` and `wipedWithAccounts` are the legislature's and left off every
 # poll and jury; `wipedWithAccounts: true` sends a vote with the accounts at
 # the nightly reset (floor G18, D32), every other vote is kept.
 title: Vote
@@ -45,5 +45,6 @@ fields:
   method: { type: string }
   weighs: { type: map }
   closesAtS: { type: number }
+  rollAt: { type: number }
   rounds: { type: list }
   wipedWithAccounts: { type: boolean }

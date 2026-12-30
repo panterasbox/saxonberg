@@ -258,6 +258,48 @@ describe('the `group` verb — the pen at the path is the owner', () => {
     expect(kept.docs.size).toBe(0);
   });
 
+  it('⭐ two joining at once are both on the roll; one joining as the group is renamed is on the roll that moved, or told', async () => {
+    as(person(ALICE));
+    await GroupApi.make('stargazers');
+    const [bob, carol] = [person(BOB), person(CAROL)];
+    const AT = '/home/alice/groups/stargazers';
+    const TO = '/home/alice/groups/skywatch';
+    await Promise.all([GroupApi.add(AT, bob), GroupApi.add(AT, carol)]);
+    expect(kept.docs.get(AT)!.data.members).toEqual([ALICE, BOB, CAROL]);
+    await GroupApi.remove(AT, 'bob');
+    // Bob is added between the reading of the roll that moves and the moving.
+    const read = DocumentApi.read.bind(DocumentApi);
+    let joining: ReturnType<typeof GroupApi.add> | null = null;
+    vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
+      if (path === TO && joining === null) {
+        joining = GroupApi.add(AT, bob);
+        await new Promise((r) => setTimeout(r, 5));
+        return null;
+      }
+      return read(path);
+    });
+    expect((await GroupApi.rename(AT, 'skywatch')).ok).toBe(true);
+    const joined = await joining!;
+    const onRoll = (kept.docs.get(TO)!.data.members as string[]).includes(BOB);
+    expect(joined.ok).toBe(onRoll);
+    if (!joined.ok) expect(joined.reason).toBe('group-not-found');
+    expect(kept.docs.has(AT)).toBe(false);
+  });
+
+  it('⭐ two groups renamed to one name at once: one takes it, the other is told it is taken, and neither roll is lost', async () => {
+    as(person(ALICE));
+    await GroupApi.make('one');
+    await GroupApi.make('two');
+    vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => (kept.docs.has(path) ? ({} as never) : null));
+    const moved = await Promise.all([
+      GroupApi.rename('/home/alice/groups/one', 'both'),
+      GroupApi.rename('/home/alice/groups/two', 'both'),
+    ]);
+    expect(moved.map((m) => m.ok).sort()).toEqual([false, true]);
+    expect(moved.find((m) => !m.ok)).toMatchObject({ reason: 'group-exists' });
+    expect(kept.docs.size).toBe(2);
+  });
+
   it('P29 — the axis groups refuse the verb whoever holds their pen', async () => {
     await rawLogic().ensureGroup('/platform/groups/wizards', {});
     const exec = person('/platform/agent/Avatar/exec');

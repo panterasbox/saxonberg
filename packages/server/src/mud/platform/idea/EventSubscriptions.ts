@@ -25,6 +25,8 @@ import type { EvictionContext } from '../../lib/stuff/Stuff';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { EventApi } from '../../api/event';
+import { TargetedEvents } from '../../lib/events';
+import { EventAudiences } from '../../lib/events/EventAudience';
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 /** See WorldClockRegistry — same gate shape, same rationale. */
@@ -82,17 +84,31 @@ export default class EventSubscriptions extends Idea {
   }
   private subs: Map<string, Set<SubscriptionRecord>> = new Map();
   private history: Map<string, HistoryRecord[]> = new Map();
+  /** Who hears which object, for the kinds that name one (`EventAudience`). */
+  private audiences = new EventAudiences<SubscriptionRecord>(TargetedEvents);
+
+  /** `EventApi` keeps this pointer; one that is gone must not answer for the next. */
+  public override onDestruct(): void {
+    this.audiences.retired = true;
+    super.onDestruct();
+  }
+
+  @CallSecurity(EventApiCallers)
+  public getAudiences(): EventAudiences<SubscriptionRecord> {
+    return this.audiences;
+  }
 
   /* ─── subscription registration ─── */
 
   @CallSecurity(EventApiCallers)
-  public addSubscription(name: string, sub: SubscriptionRecord): void {
+  public addSubscription(name: string, sub: SubscriptionRecord, about?: Iterable<string>): void {
     let set = this.subs.get(name);
     if (!set) {
       set = new Set();
       this.subs.set(name, set);
     }
     set.add(sub);
+    this.audiences.of(name)?.join(sub, about);
   }
 
   @CallSecurity(EventApiCallers)
@@ -100,6 +116,7 @@ export default class EventSubscriptions extends Idea {
     const set = this.subs.get(name);
     if (!set) return;
     set.delete(sub);
+    this.audiences.of(name)?.leave(sub);
     if (set.size === 0) this.subs.delete(name);
   }
 
@@ -108,10 +125,15 @@ export default class EventSubscriptions extends Idea {
    * mutate the set during dispatch (e.g. `until`-driven unsubscribe)
    * don't trip "modified during iteration" surprises. Returns `null`
    * when no subscribers are registered — the caller can short-circuit
-   * the fan-out.
+   * the fan-out. For a kind that names one object, only those who hear
+   * about the `target` of this payload.
    */
   @CallSecurity(EventApiCallers)
-  public snapshotSubscribers(name: string): SubscriptionRecord[] | null {
+  public snapshotSubscribers(name: string, payload: unknown): SubscriptionRecord[] | null {
+    const audience = this.audiences.of(name);
+    if (audience !== undefined) {
+      return audience.hearing((payload as { target?: unknown } | null | undefined)?.target);
+    }
     const set = this.subs.get(name);
     if (!set || set.size === 0) return null;
     return [...set];
@@ -141,11 +163,20 @@ export default class EventSubscriptions extends Idea {
     return [...hist];
   }
 
+  /** How many subscriptions stand, on every event — the soak's growth read (sweep-2 PG4). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public subscriptionCount(): number {
+    let n = 0;
+    for (const set of this.subs.values()) n += set.size;
+    return n;
+  }
+
   /* ─── test seam ─── */
 
   @CallSecurity(EventApiCallers)
   public _clearAll(): void {
     this.subs.clear();
+    this.audiences.clear();
     this.history.clear();
   }
 }

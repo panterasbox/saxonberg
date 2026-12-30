@@ -67,6 +67,7 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { Stuff, EvictionContext } from '../../lib/stuff/Stuff';
 import type { VetoResult } from '../../lib/errors';
 import type { FieldMeta } from '../../lib/mixin';
+import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 
 /** The document kind a ship register writes (declared at `/platform/kinds/harbor/ship`). */
 export const SHIP_ENTRY_KIND = 'ship';
@@ -107,6 +108,9 @@ const FromTheShipItself = SecurityPolicies.AllOf(
 );
 
 export default class ShipRegister extends RegistrarMixin(Idea) {
+  /** Whose ship is whose, saved as real documents: a circle may not enter one, nor ask past the boundary. */
+  static boundaryRole: BoundaryRole = 'place';
+
   static fieldMeta: FieldMeta = {
     government: { persistent: true, authorable: true },
   };
@@ -149,19 +153,6 @@ export default class ShipRegister extends RegistrarMixin(Idea) {
   }
 
   /* ───────────── reads ───────────── */
-
-  /** Every entry in this register. Rows outside its branch, or of another kind, are dropped. */
-  public async entries(): Promise<ShipEntry[]> {
-    const prefix = this.getRegisterPrefix();
-    if (prefix === '') return [];
-    const out: ShipEntry[] = [];
-    for (const doc of await DocumentApi.list(prefix)) {
-      if (!this.isOwnPath(doc.getPath()) || doc.getKind() !== SHIP_ENTRY_KIND) continue;
-      const entry = this.parseEntry(doc.getData());
-      if (entry !== null) out.push(entry);
-    }
-    return out;
-  }
 
   /** The entry filed under `name`, or `null`. */
   public async entryNamed(name: string): Promise<ShipEntry | null> {

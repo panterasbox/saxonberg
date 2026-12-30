@@ -19,6 +19,7 @@
  * this) adds its own shelf goods on top.
  */
 
+import { MaterialApi } from "../../api/material";
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import type { Container } from "../spatial/Container";
@@ -335,10 +336,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** See {@link ConsignmentShelf.pieceFor}. */
     public pieceFor(line: ParLine): CounterPiece | null {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isContainer(self)) return null;
       let best: (CounterPiece & { exemplar: boolean }) | null = null;
-      for (const item of self.getContents() as Stuff[]) {
+      for (const item of (this as unknown as Stuff & Container).getContents() as Stuff[]) {
         const holds = ConsignmentShelfMixin.holdsOf(item, line);
         if (holds <= 0) continue;
         const priceMinor = this.postedPriceOf(item);
@@ -366,11 +365,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       return Math.round(holds * 1000) / 1000;
     }
 
-    /** What this counter asks for a piece on it: its posted price for the kind, else a consignor's ask. */
-    private postedPriceOf(item: Stuff): number | null {
-      const self = this as unknown as Stuff;
-      const posted = MixinApi.isPricedOffer(self) ? self.priceFor(item.getTemplatePath() ?? "") : null;
-      if (posted !== null) return posted;
+    /** What this counter asks for a piece on it: a consignor's ask — a counter with posted prices asks its own first. */
+    protected postedPriceOf(item: Stuff): number | null {
       if (!MixinApi.isChattel(item)) return null;
       return this.listingFor(item.getChattelId())?.askMinor ?? null;
     }
@@ -499,7 +495,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     private static hasTurned(item: Stuff): boolean {
       if (MixinApi.isFresh(item)) return item.getFreshnessBand() !== "fresh";
       if (MixinApi.isPostmortem(item) && item.sinceDeath() !== null) {
-        return Freshness.bandFor(item.freshnessLoad()) !== "fresh";
+        return MaterialApi.freshnessBandFor(item.freshnessLoad()) !== "fresh";
       }
       return false;
     }

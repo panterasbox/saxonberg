@@ -64,7 +64,7 @@
 import { readdirSync, readFileSync, statSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative } from "path";
-import { packSources } from "./pack-roots";
+import { packSources, ratchet } from "./pack-roots";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = join(here, "..", "src");
@@ -125,87 +125,125 @@ function walk(dir: string, out: string[]): void {
   }
 }
 
-const files: string[] = [];
-walk(MUD_ROOT, files);
-// Every capability pack's own `src/` is code by the same rules — a
-// pack class searching the world is exactly the thing this gate is
-// about, and it was invisible here until it was not.
-for (const pack of packSources()) walk(pack.srcDir, files);
+/**
+ * ⭐ How many callers `RegistryWideReaders` (`api/stuff.ts`) admits to
+ * `StuffApi.findByMixin` — each one a sweep of a whole mixin's population.
+ * Pinned (sweep-2 W11): the build that ended the narrow sweeps took the list
+ * from fourteen to these, and a caller added here is a new world scan nobody
+ * else would see. A rise is its own commit quoting the owner (G10).
+ */
+export const REGISTRY_WIDE_READERS_CEILING = 8;
 
-interface Finding {
-  file: string;
-  line: number;
-  text: string;
+/** The policies `RegistryWideReaders` names, one per admitted caller. */
+export function registryWideReaders(stuffApi: string): string[] {
+  const at = stuffApi.indexOf("const RegistryWideReaders");
+  if (at < 0) return [];
+  const block = stuffApi.slice(at, stuffApi.indexOf("\n);", at)).replace(/\/\/[^\n]*/g, "");
+  return [...block.matchAll(/SecurityPolicies\.(From\w+)\(\s*([^)]*?),?\s*\)/g)].map((m) => m[2]!.replace(/\s+/g, " "));
 }
 
-const findings: Finding[] = [];
+function checkReaders(): boolean {
+  const readers = registryWideReaders(readFileSync(join(MUD_ROOT, "api", "stuff.ts"), "utf8"));
+  if (readers.length === 0) {
+    console.error("check-world-scan: RegistryWideReaders was not found in api/stuff.ts — the pin reads nothing.");
+    return false;
+  }
+  return ratchet(
+    "check-world-scan",
+    "callers RegistryWideReaders admits to a whole mixin's population",
+    readers.length,
+    REGISTRY_WIDE_READERS_CEILING,
+    readers,
+    "⭐ Declare a tracker (TrackedApi) fed by the event that changes the answer; its\n  `rebuild` is the one full walk, and it is on the list already.",
+  );
+}
 
-const worldQueryFindings: Finding[] = [];
+function main(): void {
+  const files: string[] = [];
+  walk(MUD_ROOT, files);
+  // Every capability pack's own `src/` is code by the same rules — a
+  // pack class searching the world is exactly the thing this gate is
+  // about, and it was invisible here until it was not.
+  for (const pack of packSources()) walk(pack.srcDir, files);
 
-for (const file of files) {
-  const source = readFileSync(file, "utf8");
-  const lines = source.split("\n");
-  const rawAllowed = ALLOWLIST.some((re) => re.test(file));
-  const queryAllowed = WORLD_QUERY_ALLOWLIST.some((re) => re.test(file));
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (line.trimStart().startsWith("*") || line.trimStart().startsWith("//")) {
-      continue; // prose about the pattern is not the pattern
-    }
-    if (!rawAllowed && CALL.test(line)) {
-      findings.push({ file, line: i + 1, text: line.trim().slice(0, 100) });
-    }
-    if (!queryAllowed && (WORLD_QUERY.test(line) || WORLD_SCOPE.test(line))) {
-      worldQueryFindings.push({
-        file,
-        line: i + 1,
-        text: line.trim().slice(0, 100),
-      });
+  interface Finding {
+    file: string;
+    line: number;
+    text: string;
+  }
+
+  const findings: Finding[] = [];
+
+  const worldQueryFindings: Finding[] = [];
+
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const lines = source.split("\n");
+    const rawAllowed = ALLOWLIST.some((re) => re.test(file));
+    const queryAllowed = WORLD_QUERY_ALLOWLIST.some((re) => re.test(file));
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      if (line.trimStart().startsWith("*") || line.trimStart().startsWith("//")) {
+        continue; // prose about the pattern is not the pattern
+      }
+      if (!rawAllowed && CALL.test(line)) {
+        findings.push({ file, line: i + 1, text: line.trim().slice(0, 100) });
+      }
+      if (!queryAllowed && (WORLD_QUERY.test(line) || WORLD_SCOPE.test(line))) {
+        worldQueryFindings.push({
+          file,
+          line: i + 1,
+          text: line.trim().slice(0, 100),
+        });
+      }
     }
   }
-}
 
-if (worldQueryFindings.length > 0) {
-  console.error(
-    `check-world-scan: ${worldQueryFindings.length} 'world:' quer${
-      worldQueryFindings.length === 1 ? "y" : "ies"
-    } outside the owners on the pair list:`
-  );
-  for (const f of worldQueryFindings) {
+  if (worldQueryFindings.length > 0) {
     console.error(
-      `  ${relative(join(SERVER_SRC, ".."), f.file)}:${f.line}  ${f.text}`
+      `check-world-scan: ${worldQueryFindings.length} 'world:' quer${
+        worldQueryFindings.length === 1 ? "y" : "ies"
+      } outside the owners on the pair list:`
     );
-  }
-  console.error(
-    `\nAsk the owner — the object whose state changes when the answer\n` +
-      `changes: 'which business operates here', 'who works at this\n` +
-      `organization', 'which host holds this item'. Name the event that\n` +
-      `keeps its read current, or it is still a scan behind a new name.\n` +
-      `RegistryWideReaders + StuffApi.findByMixin(name) is only for a\n` +
-      `population that is global AND is the whole answer — never a frame\n` +
-      `to narrow from.`
-  );
-  process.exit(1);
-}
-
-if (findings.length > 0) {
-  console.error(
-    `check-world-scan: ${findings.length} bespoke ` +
-      `StuffApi.getAllObjects() call${findings.length === 1 ? "" : "s"} ` +
-      `outside the sanctioned homes (ask the owner whose state changes ` +
-      `when the answer does — see ` +
-      `docs/antipatterns.md § Bespoke Object-Search Algorithms):`
-  );
-  for (const f of findings) {
+    for (const f of worldQueryFindings) {
+      console.error(
+        `  ${relative(join(SERVER_SRC, ".."), f.file)}:${f.line}  ${f.text}`
+      );
+    }
     console.error(
-      `  ${relative(join(SERVER_SRC, ".."), f.file)}:${f.line}  ${f.text}`
+      `\nAsk the owner — the object whose state changes when the answer\n` +
+        `changes: 'which business operates here', 'who works at this\n` +
+        `organization', 'which host holds this item'. Name the event that\n` +
+        `keeps its read current, or it is still a scan behind a new name.\n` +
+        `RegistryWideReaders + StuffApi.findByMixin(name) is only for a\n` +
+        `population that is global AND is the whole answer — never a frame\n` +
+        `to narrow from.`
     );
+    process.exit(1);
   }
-  process.exit(1);
+
+  if (findings.length > 0) {
+    console.error(
+      `check-world-scan: ${findings.length} bespoke ` +
+        `StuffApi.getAllObjects() call${findings.length === 1 ? "" : "s"} ` +
+        `outside the sanctioned homes (ask the owner whose state changes ` +
+        `when the answer does — see ` +
+        `docs/antipatterns.md § Bespoke Object-Search Algorithms):`
+    );
+    for (const f of findings) {
+      console.error(
+        `  ${relative(join(SERVER_SRC, ".."), f.file)}:${f.line}  ${f.text}`
+      );
+    }
+    process.exit(1);
+  }
+
+  console.log(
+    `check-world-scan: no bespoke getAllObjects() scans and no stray ` +
+      `'world:' queries (${files.length} files scanned; ${ALLOWLIST.length} ` +
+      `raw-enumeration homes, ${WORLD_QUERY_ALLOWLIST.length} query homes).`
+  );
+  if (!checkReaders()) process.exit(1);
 }
 
-console.log(
-  `check-world-scan: no bespoke getAllObjects() scans and no stray ` +
-    `'world:' queries (${files.length} files scanned; ${ALLOWLIST.length} ` +
-    `raw-enumeration homes, ${WORLD_QUERY_ALLOWLIST.length} query homes).`
-);
+if (process.argv[1]?.includes("check-world-scan")) main();

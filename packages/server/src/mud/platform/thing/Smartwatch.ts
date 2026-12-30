@@ -14,7 +14,7 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type LineAlert } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type CarrierRefusal, type LineAlert } from '../../lib/augmentation/LineCarrier';
 import { BatteryMixin } from '../../lib/supply/Battery';
 import { ReservedMixin } from '../../lib/reserve/Reserved';
 import { ToolMixin } from '../../lib/craft/Tool';
@@ -45,6 +45,11 @@ export default class Smartwatch extends SmartwatchBase {
   override conferralRefusal(): AugmentRefusal | null {
     if (this.drawnBy() === null) return 'not-borne';
     return this.hasCharge() ? null : 'dead';
+  }
+
+  /** It shows the line exactly when it tunes it. */
+  override lineRefusalFor(bearer: Stuff, reader: Stuff | null): CarrierRefusal | null {
+    return super.lineRefusalFor(bearer, reader) ?? this.conferralRefusal();
   }
 
   /** What it has to say to its wearer is a tap nobody else notices. */

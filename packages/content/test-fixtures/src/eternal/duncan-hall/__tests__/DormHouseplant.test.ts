@@ -175,6 +175,7 @@ function seedDomain(): void {
   col('content').push({ _id: `d-${++idCounter}`, path: '/system/residence/idea/holding-building', class: '/system/residence/idea/HoldingBuilding', data: { shortDescription: 'house' } });
   for (const [path, cls] of [
     ['/world/terminus/eternal/duncan-hall/idea/exits/floor-stair', '/world/terminus/eternal/duncan-hall/idea/FloorStairExit'],
+    ['/system/residence/idea/exits/way-out', '/system/residence/idea/CirculationExit'],
     ['/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor'],
     ['/stuff/idea/exits/stair', '/platform/idea/Exit'],
   ] as const) {

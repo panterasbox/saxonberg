@@ -52,11 +52,11 @@ export function TimekeepingMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     glancedAt(reader: Stuff): void {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isSlottable(self) || !MixinApi.isWearable(self) || self.sideWorn() === null) return;
-      if (self.getOccupiedHost()?.stuffId !== reader.stuffId) return;
+      const worn = MixinApi.isAttired(reader) ? reader.sideWearing(self) : null;
+      if (worn === null) return;
       MessageApi.scene(reader)
         .topic('act.deed')
-        .toPeers(Mml.compose`${Mml.actor(reader).capitalized()} glances at ${GrammarApi.possessive(reader)} ${self.sideWorn()!.part}.`)
+        .toPeers(Mml.compose`${Mml.actor(reader).capitalized()} glances at ${GrammarApi.possessive(reader)} ${worn.part}.`)
         .send();
     }
   };

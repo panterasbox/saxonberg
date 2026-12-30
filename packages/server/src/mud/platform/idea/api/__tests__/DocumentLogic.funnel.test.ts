@@ -10,6 +10,7 @@ import '../../../../../test-bootstrap';
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DocumentApi } from '../../../../api/document';
+import { TrackedApi } from '../../../../api/tracked';
 import { AccessApi } from '../../../../api/access';
 import { StuffApi } from '../../../../api/stuff';
 import { CultureApi } from '../../../../api/culture';
@@ -20,7 +21,9 @@ import { Idea } from '../../../../lib/stuff/Idea';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Refusal } from '../../../../lib/errors';
 import { StoredDocument } from '../../../../lib/document/StoredDocument';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { ModuleApi } from '../../../../api/module';
+import { ParcelApi } from '../../../../api/parcel';
 import { RegistrarMixin, type Registrar } from '../../../../lib/document/Registrar';
 
 let rows: Record<string, unknown>[];
@@ -74,6 +77,18 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('the write funnel', () => {
+  it('⭐ every write and every delete of a document says its kind, the two transports\' own deletes too (sweep-2 D215)', async () => {
+    const said = vi.spyOn(TrackedApi, 'kindWritten').mockImplementation(() => undefined);
+    const hash = 'a'.repeat(64);
+    rows = [
+      { _id: 's', kind: 'stream-token', path: `/platform/stream-tokens/${hash}`, owner: '/platform/stream-tokens', data: {}, keys: {} },
+      { _id: 'r', kind: 'readers', path: '/platform/readers/home/ann', owner: '/home/ann', data: { mode: 'private', allow: [] }, keys: {} },
+    ];
+    expect(await asModule('/platform/idea/api/StreamLogic#StreamLogic', () => DocumentApi.deleteStreamToken(hash))).toBe(true);
+    expect(await asModule('/platform/idea/registry/AccessRegistry', () => DocumentApi.deleteReaders('/home/ann'))).toBe(true);
+    expect(said.mock.calls.map(([kind]) => kind)).toEqual(['stream-token', 'readers']);
+  });
+
   it('refuses a kind nobody declares', async () => {
     const r = await refusalOf(runAs(() => DocumentApi.save('/home/ann/x', 'sonnet', { lines: [] })));
     expect(r.reason).toBe('document-kind-undeclared');
@@ -273,5 +288,112 @@ describe('every document prints (A3)', () => {
     );
     expect(r.reason).toBe('invalid-document');
     expect(String(r.facts.why)).toMatch(/already names \/a\/emotes\/wave/);
+  });
+});
+
+describe('one line per path, the keepers outside it (sweep-2 review, turns)', () => {
+  const asKeeper = <T>(fn: () => T): T => asModule('/platform/idea/api/GroupLogic#GroupLogic', fn);
+
+  it('⭐ a keeper files and strikes a record at the very path whose turn it holds', { timeout: 3000 }, async () => {
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
+    const club = '/home/ann/groups/club';
+    await asKeeper(() =>
+      DocumentApi.keptTurns('group').run(club, () =>
+        DocumentApi.fileKept('group', '/home/ann/groups', { members: ['x'] }, { leaf: 'club' }),
+      ),
+    );
+    expect(rows).toMatchObject([{ path: club, data: { members: ['x'] } }]);
+    expect(await asKeeper(() => DocumentApi.keptTurns('group').run(club, () => DocumentApi.deleteKept('group', club)))).toBe(true);
+  });
+
+  it("⭐ a planned stop waits for a keeper's turn and for what it files", async () => {
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
+    let go!: () => void;
+    const held = new Promise<void>((r) => (go = r));
+    const turn = asKeeper(() =>
+      DocumentApi.keptTurns('group').run('/home/ann/groups', async () => {
+        await held;
+        await DocumentApi.fileKept('group', '/home/ann/groups', { members: [] }, { leaf: 'late' });
+      }),
+    );
+    let settled = false;
+    const draining = ExecutionContextApi.runRoot(null, 'system:stop', () => DocumentApi.settleWrites(), {
+      acting: { system: 'stop' },
+    }).then(() => (settled = true));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(settled).toBe(false);
+    go();
+    await draining;
+    expect(rows.map((r) => r.path)).toEqual(['/home/ann/groups/late']);
+    await turn;
+  });
+
+  it("⭐ two ships making fast at one quay at once are both on its roll, and one leaving takes only herself off", async () => {
+    const QUAY = '/test/quay';
+    class FakeShip extends Idea {
+      berth: string | null = QUAY;
+      constructor(private readonly handle: string) {
+        super();
+      }
+      getBerth(): string | null {
+        return this.berth;
+      }
+      getDurableHandle(): string {
+        return this.handle;
+      }
+      write(): Promise<void> {
+        return DocumentApi.saveBerth(this as never, QUAY);
+      }
+    }
+    ModuleApi._stampForTest(FakeShip, '/platform/idea/Ship');
+    const [hesper, petrel, tern] = ['hesper', 'petrel', 'tern'].map((h) => makeStuffAtPath(() => new FakeShip(h), `/test/ships/${h}`));
+    await runAs(() => Promise.all([hesper!.write(), petrel!.write()]));
+    expect((rows[0]!.data as { lying: string[] }).lying.sort()).toEqual(['hesper', 'petrel']);
+    hesper!.berth = null;
+    await runAs(() => Promise.all([hesper!.write(), tern!.write()]));
+    expect((rows[0]!.data as { lying: string[] }).lying.sort()).toEqual(['petrel', 'tern']);
+  });
+
+  it('⭐⭐ a save of a law landing as a bill enacts it is refused as stale: the enactment stands', async () => {
+    const LAW = '/compact/law/tidy-act';
+    const law = (text: string, version: string): Record<string, unknown> => ({
+      title: 'Tidy Act',
+      instrument: 'act',
+      status: 'in-force',
+      version,
+      enactment: { process: 'enacted', body: 'the Floor' },
+      articles: [{ id: '1', provisions: [{ id: '1.1', text }] }],
+    });
+    const { status: _s, version: _v, enactment: _e, ...body } = law('Keep it tidier.', 'v0');
+    rows.push(
+      { _id: 'law', path: LAW, kind: 'law', owner: '', data: law('Keep it tidy.', 'v1') },
+      { _id: 'body', path: '/compact', kind: 'body', owner: '', data: { name: 'Floor', laws: '/compact/law' } },
+      {
+        _id: 'bill',
+        path: '/compact/bills/1',
+        kind: 'bill',
+        owner: '',
+        data: { target: LAW, versions: [{ version: 1, body }], events: [{ kind: 'enacted', version: 1, atS: 5 }] },
+      },
+    );
+    const read = (await StoredDocument.findByPath(LAW))!.getVersion().toString();
+    // The save arrives as the enactment is reading the law.
+    let saving: Promise<unknown> | null = null;
+    const find = StoredDocument.findByPath.bind(StoredDocument);
+    vi.spyOn(StoredDocument, 'findByPath').mockImplementation(async (path: string) => {
+      const found = await find(path);
+      if (path === LAW && saving === null) {
+        saving = runAs(() => DocumentApi.save(LAW, 'law', law('Do as you like.', 'v1'), read)).then(
+          () => 'saved',
+          () => 'refused',
+        );
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      return found;
+    });
+    const enacted = await asModule('/platform/idea/api/FloorLogic#FloorLogic', () => DocumentApi.enactLaw('/compact/bills/1', 'law'));
+    expect(enacted).toBe(LAW);
+    expect(await saving).toBe('refused');
+    expect(rows.find((r) => r._id === 'law')?.data).toMatchObject({ version: 'v2', articles: [{ provisions: [{ text: 'Keep it tidier.' }] }] });
   });
 });

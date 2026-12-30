@@ -91,6 +91,14 @@ indexes:
       default reveal, every open note for the wage discharge, the
       treasury's paper — sliced by what the row is and where it stands,
       never by board.
+  - keys: { lapsesOwed: 1 }
+    why: |
+      The lapse notices a person has not been told yet, asked by their
+      identity at every sign-in. An array, and empty on nearly every row.
+  - keys: { clause.condition.template: 1, state: 1 }
+    why: |
+      The watch reconcile, every thirty seconds: the claimed gigs that ask
+      somebody to stand a post, and no other gig.
   - keys: { origin: 1 }
     why: |
       ⭐ The BACKHAUL read (logistics D17): a hauler standing at the far end

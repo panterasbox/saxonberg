@@ -67,7 +67,9 @@ export default defineConfig({
         'pnpm --filter @saxonberg/server dev',
       url: `${SERVER_URL}/`,
       reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
+      // The port answers with the maintenance page until the world is open
+      // and its places have stood; a first boot of every pack takes minutes.
+      timeout: 300_000,
     },
     {
       command: 'pnpm --filter @saxonberg/client dev',

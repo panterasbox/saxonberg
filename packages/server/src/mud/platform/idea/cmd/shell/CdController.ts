@@ -128,8 +128,7 @@ export default class CdController extends CommandController<CdModel> {
             'not-a-folder',
           );
         }
-        const parent = target.slice(0, target.lastIndexOf('/')) || '/';
-        if (!tpl && !(await DocumentApi.foldersUnder(parent)).includes(target)) {
+        if (!tpl && !(await DocumentApi.isFolder(target))) {
           return this.fail(context, `no folder at ${target}`, 'no-template');
         }
       }

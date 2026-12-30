@@ -15,6 +15,7 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
+import { SecurityApi } from '../../../api/security';
 import { MixinApi, type AnyConstructor } from '../../../api/mixin';
 import { TemplateApi } from '../../../api/template';
 import { Mixins } from '../../../lib/mixin';
@@ -765,7 +766,7 @@ export class IllustrationLogic extends ApiLogic {
   private async properNameOf(path: string, live: Stuff | null = null): Promise<string | null> {
     if (this.disguised(live)) return null;
     if (live && MixinApi.isNamed(live)) {
-      const own = this.wordsOr(live.getName());
+      const own = this.wordsOr(SecurityApi.projectAcross(live, undefined, () => live.getName()));
       if (own !== null) return own;
     }
     return this.wordsOr(await this.rowField(path, 'name'));
@@ -796,7 +797,8 @@ export class IllustrationLogic extends ApiLogic {
 
   /** Whether a live subject wears a disguise — what it truly is, is not the label's to tell. */
   private disguised(live: Stuff | null): boolean {
-    return live !== null && MixinApi.isDisguisable(live) && !!live.getDisguise()?.appearsAs;
+    if (live === null || !MixinApi.isDisguisable(live)) return false;
+    return SecurityApi.projectAcross(live, undefined, () => !!live.getDisguise()?.appearsAs);
   }
 
   /**

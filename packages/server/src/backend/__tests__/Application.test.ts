@@ -32,6 +32,7 @@ import { LinkProvider } from '../../mud/lib/identity/LinkProvider';
 import { ConnectionApi } from '../../mud/api/connection';
 import { StuffApi } from '../../mud/api/stuff';
 import { AppApi } from '../../mud/api/app';
+import Login from '../../mud/platform/idea/Login';
 import type { IBackend } from '../IBackend';
 import type Interactive from '../../mud/platform/idea/Interactive';
 import type { Container } from '../../mud/lib/spatial/Container';
@@ -55,6 +56,7 @@ function makeFakeBackend(): FakeBackend {
     sendMessageToSocket(socketId, message) {
       sent.push({ socketId, message });
     },
+    holdsSocket: () => true,
     sendEnvelopeToSocket(socketId, envelope) {
       envelopes.push({ socketId, envelope });
     },
@@ -384,6 +386,18 @@ describe('Application', () => {
       expect(msg.type).toBe('error');
       expect(msg.payload.message).toBe('Failed to connect user');
       expect(msg.payload.error).toMatch(/u-missing/);
+    });
+
+    it('⭐ a socket that closed while its account was read leaves nobody: no line, no login, no body', async () => {
+      backend.holdsSocket = () => false;
+      vi.spyOn(User, 'findById').mockImplementation(async () => {
+        app.handleUserDisconnect('sock-1'); // finds no Interactive to take down
+        return Object.assign(new User(), { _id: 'u1' });
+      });
+      const enter = vi.spyOn(Login.prototype, 'enter').mockResolvedValue(undefined as never);
+      await app.handleUserConnect('u1', 'sess', 'sock-1');
+      expect(ConnectionManager.get().getInteractive('sock-1')).toBeFalsy();
+      expect(enter).not.toHaveBeenCalled();
     });
 
     it('sends an error to the socket when downstream throws', async () => {

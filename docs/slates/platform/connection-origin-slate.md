@@ -13,8 +13,8 @@
 > owns the raw request and the `geoip-lite` import), the offline
 > `geoip-lite` country lookup,
 > the transient in-memory `{ip, country}` on the `Interactive` (PII
-> posture: IP never persisted), and `ConnectionApi.originOf(playerId)`
-> returning **country only** all landed there — consumed by the presence
+> posture: IP never persisted), and the body's own `getConnectionCountry()`
+> (`HasInteractiveMixin`; it was `ConnectionApi.originOf(playerId)` until sweep-2) returning **country only** all landed there — consumed by the presence
 > relay's "from `<country>`" arrival line (see
 > [social-graph.md](../../subsystems/social-graph.md) § Country of
 > origin). Still deferred per this slate: the **developer-gated IP read**,
@@ -102,12 +102,13 @@ ceiling's escape hatch (the privileged IP read, below).
 
 ---
 
-## Expose — `ConnectionApi.originOf`, privilege-split
+## Expose — `getConnectionCountry()`, privilege-split
 
 Country exposure shipped as designed (see
 [social-graph.md](../../subsystems/social-graph.md) § Country of
-origin) — `ConnectionApi.originOf(playerId)` returns `{ country? }` to
-any caller. Still unbuilt, exactly as sketched:
+origin) — the body's `getConnectionCountry()` answers any caller (sweep-2;
+it was `ConnectionApi.originOf(playerId)`, which walked every socket for one
+holder). Still unbuilt, as sketched against the old static:
 
 ```ts
 interface ConnectionOrigin {

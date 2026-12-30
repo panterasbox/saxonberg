@@ -557,7 +557,7 @@ exists ([spawn-distribution-slate](../slates/engine/spawn-distribution-slate.md)
   the ride is the CAUSE and words its own move (`Mobile.teleport`'s
   `cause`): *Sasha pulls the lever at the TPA console and is gone.* · *The
   TPA console chimes, and Sasha is standing beside it.* A character's first
-  jump ever says the long line once (`Avatar.teachOnce('tpa.first-jump', …,
+  jump ever says the long line once (`Environment.teachOnce('tpa.first-jump', …,
   { times: 1 })`) — the one line the rider reads.
 - **Fares per place** (#283). `priceRide` returns `places`: the rider, then a
   hitched cart. Each place pays the route `fee`, its network share and the
@@ -930,7 +930,7 @@ booth's look says where they are. One line is the exception, a teaching
 line said once: the first ride a character ever takes says *You pull the
 lever. Something in the cabinet hisses, the glass tube flares white, a
 chime rings out, and for a heartbeat nothing moves.*
-(`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })` — the shipped
+(`Environment.teachOnce('tpa.first-jump', …, { times: 1 })` — the shipped
 teach-once store, a `hints.tpa.first-jump` setting). Every ride after says
 nothing to the rider; the rooms read the move's line, built from the move
 ([messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)).

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerAge, commandInput, sendUntil } from './helpers';
+import { answerAge, commandInput, sendAndSee } from './helpers';
 
 /**
  * The anonymous-guest path: a fresh visitor clicks "Look around as a guest", the
@@ -32,5 +32,5 @@ test('an anonymous visitor can play as guest and enter the world', async ({
   await expect(page.getByTestId('start-screen')).toHaveCount(0);
 
   // And the guest can actually act in the world.
-  await sendUntil(page, 'look', page.getByText(/Obvious exits/i).first());
+  await sendAndSee(page, 'look', page.getByText(/Obvious exits/i).first());
 });

@@ -385,7 +385,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     // The positive control: the recursive listing names B's OWN paper, so a
     // listing that showed nothing at all could not pass the check below.
     expect(deep.text, 'a recursive listing ran').toContain(`/home/${bKey}/papers/arrival-note`);
-    expect(deep.text.split(/\s+/).filter((l) => l.startsWith(`${aHome}/`)), '⛔ nothing under A\'s home').toEqual([]);
+    expect(deep.text.split(/\s+/).filter((l) => l.startsWith(`${aHome}/`) && l !== `${aHome}/`), '⛔ nothing under A\'s home').toEqual([]);
     const pub = await say(b, `cat ${PUBLIC_DOC}`);
     expectOk(pub.r);
     expect(pub.text, pub.text).toContain(`path: ${PUBLIC_DOC}`);
@@ -399,7 +399,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     const bands = await say(b, `competence ${aName}`);
     expectOk(bands.r);
     expect(bands.text, bands.text).toMatch(new RegExp(`${escape(aName)} — competence`, 'i'));
-    expect(bands.text, bands.text).toMatch(/horticulture — \w+/);
+    expect(bands.text, bands.text).toMatch(/horticulture — \w+/i);
     expect(bands.text).not.toMatch(/keeps their competence private/);
     // The testbed bank's teller is authored (no player): public, and unasked.
     const authored = await say(b, 'chronicle teller');
@@ -469,7 +469,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expect(chron.text, chron.text).toMatch(/Your chronicle is just beginning|Prologue|Deeds/);
     const comp = await say(a, 'competence');
     expectOk(comp.r);
-    expect(comp.text, comp.text).toMatch(/Competence .*horticulture — \w+/);
+    expect(comp.text, comp.text).toMatch(/Competence .*horticulture — \w+/i);
     const wallet = await say(a, 'wallet');
     expectOk(wallet.r);
     expect(wallet.text, wallet.text).toMatch(/You hold an Arrival Note for twenty zorkmids, at no interest, to the Treasury/);
@@ -660,7 +660,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
     const allowed = await say(p, `title readers ${HALL_PAPERS} --allow ${bName}`);
     expectOk(allowed.r);
-    expect(allowed.text, allowed.text).toMatch(new RegExp(`${escape(bName)} can now read ${escape(HALL_PAPERS)}\\.`, 'i'));
+    expect(allowed.text, allowed.text).toMatch(new RegExp(`${escape(HALL_PAPERS)} can now be read by: .*, ${escape(bName)}\\.`, 'i'));
     expect((await say(b, `cat ${RECEIPT}`)).text, 'B readmitted').toContain(RECEIPT_FACE);
     expect((await say(c, `cat ${RECEIPT}`)).text, 'C still out').toContain(`You hold no title over ${RECEIPT}, and it is not public.`);
     expect((await say(p, `title readers ${HALL_PAPERS}`)).text).toMatch(
@@ -702,7 +702,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
   it('step 11 [instant · player] — A: competence to `list:friends` with B on it: B reads, C is refused, and C\'s card of A shows no bands', async () => {
     // Before: C's card shows A's bands (the check below can see them).
-    expect((await say(c, `score ${aName}`)).text, 'the bands are on the card while public').toMatch(/skilled: horticulture \(\w+\)/);
+    expect((await say(c, `score ${aName}`)).text, 'the bands are on the card while public').toMatch(/skilled: horticulture \(\w+\)/i);
     const filed = await say(a, `contacts add --char ${bName} friends`);
     expectOk(filed.r);
     const set = await say(a, 'privacy competence list:friends');
@@ -710,14 +710,14 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expect(set.text, set.text).toContain('Your competence can now be seen only by the people on your list "friends".');
     const friend = await say(b, `competence ${aName}`);
     expectOk(friend.r);
-    expect(friend.text, friend.text).toMatch(/horticulture — \w+/);
+    expect(friend.text, friend.text).toMatch(/horticulture — \w+/i);
     const stranger = await say(c, `competence ${aName}`);
     expect(stranger.text, stranger.text).toMatch(new RegExp(`${escape(aName)} keeps their competence private\\.`, 'i'));
     const card = await say(c, `score ${aName}`);
     expectOk(card.r);
     expect(card.text, card.text).toMatch(/renown: \w+/); // the card itself still reads
     expect(card.text, '⛔ no bands on a stranger\'s card').not.toMatch(/skilled:/);
-    expect((await say(b, `score ${aName}`)).text, 'a friend\'s card keeps them').toMatch(/skilled: horticulture/);
+    expect((await say(b, `score ${aName}`)).text, 'a friend\'s card keeps them').toMatch(/skilled: horticulture/i);
     note('11 green: B on the list reads, C refused, C\'s card without bands, B\'s with');
   }, 120_000);
 
@@ -867,7 +867,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expect(list.text, list.text).toContain('history private your deeds (chronicle)');
     expect(list.text, list.text).toContain('competence list:friends');
     expect((await say(b, `chronicle ${aName}`)).text).toMatch(new RegExp(`${escape(aName)} keeps their history private\\.`, 'i'));
-    expect((await say(b, `competence ${aName}`)).text).toMatch(/horticulture — \w+/);
+    expect((await say(b, `competence ${aName}`)).text).toMatch(/horticulture — \w+/i);
     expect((await say(c, `competence ${aName}`)).text).toMatch(new RegExp(`${escape(aName)} keeps their competence private\\.`, 'i'));
 
     // 12 — the executive still refused; the open inspection still admits K;

@@ -58,6 +58,7 @@ import { ReactionApi } from '../reaction';
 import { CommandApi } from '../command';
 import { ConnectionApi } from '../connection';
 import { PlayerApi } from '../player';
+import { StreamApi } from '../stream';
 import { MixinApi } from '../mixin';
 import { Mml } from '../mml';
 import { Refusal } from '../../lib/errors';
@@ -113,6 +114,10 @@ class Body extends CitizenMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMix
   }
   public getPlayerId(): string {
     return `${this.account}-${this.character}`;
+  }
+  /** Signed in now: somebody is on this body's line. */
+  public isConnected(): boolean {
+    return online.includes(this);
   }
   protected override handleMessage(frame: unknown): void {
     this.received.push(frame as MessageFrame);
@@ -871,6 +876,30 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     await expect(as(cal, async () => CourtApi.owedNotices('account:bea', cal.getPlayerId()))).rejects.toThrow(/denied/);
   });
 
+  it('⭐⭐ a verdict landing as somebody signs in and is told stays the verdict (sweep-2 review, turns)', async () => {
+    online = [];
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === juror.getPlayerId() ? juror : undefined)) as never);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((st: Stuff) => st instanceof Body) as never);
+    await muteWithProposal();
+    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    // The verdict lands between the reading of the waiting cases and the telling.
+    const found = DocumentApi.findKept.bind(DocumentApi);
+    let decided = false;
+    let telling = false;
+    vi.spyOn(DocumentApi, 'findKept').mockImplementation((async (...args: Parameters<typeof found>) => {
+      const cases = await found(...args);
+      if (args[1] === 'moderator') telling = true; // the lapse's own readings are done
+      else if (telling && !decided && args[2].eq === 'contested') {
+        decided = true;
+        await as(juror, () => CourtApi.decide('1', 'lift'));
+      }
+      return cases;
+    }) as never);
+    const told = await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()));
+    expect(told.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-jury')]);
+    expect(caseRow()).toMatchObject({ state: 'decided', toldJury: [juror.getIdentityPath()] });
+  });
+
   it('⭐ at the door: an account the ban holds is told the outcome once', async () => {
     vi.mocked(PlayerApi.avatarsOfUser).mockImplementation((() => []) as never);
     await muteWithProposal();
@@ -892,13 +921,6 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     public republished = 0;
     public republishShow(): void {
       this.republished += 1;
-    }
-    /** The stream is the person's Rodney's (broadcast W7): this fake is both. */
-    public getHostedApps(): Stuff[] {
-      return [this];
-    }
-    public getHostedApp(is: (a: Stuff) => boolean): Stuff | null {
-      return is(this) ? this : null;
     }
   }
   /** A host in the jury pool (holds the court), and one who is not — made per test in {@link listening}. */
@@ -937,7 +959,9 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
       [bea, cal, HOST, OTHER].find((b) => b.getPlayerId() === id)) as never);
     vi.mocked(CompactApi.inJuryPool).mockImplementation(async (s) => s === founder || s === juror || s === HOST);
     vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => s === HOST || s === OTHER) as never);
-    vi.spyOn(MixinApi, 'isAetherHost').mockImplementation(((s: unknown) => s === HOST || s === OTHER) as never);
+    // The hosts online: each one's stream answers for its person.
+    vi.spyOn(StreamApi, 'hostsOnline').mockImplementation((() =>
+      [HOST, OTHER].map((h) => ({ getHost: () => h, republishShow: () => h.republishShow() }))) as never);
     return {
       verdicts: heard.verdicts,
       get pokes() {

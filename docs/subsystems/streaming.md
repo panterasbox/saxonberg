@@ -129,7 +129,8 @@ multiplexes N `channel.chat.message` subscriptions over it; `TwitchRelayReader`
 is the presence-gated subscribe/unsubscribe worker + Helix login→id resolve +
 Send Chat Message (outbound). One operator reader account
 (`TWITCH_READER_USER_ID`, `user:read:chat`) reads any public channel. The
-three-case `RelaySpeaker` identity bridge (in-game egress mirror /
+three-case `RelaySpeaker` identity bridge (in-game egress mirror, which
+carries the name it prints and no body id /
 external-unlinked / external-linked persona-on-hover), echo-suppress, and the
 token-bucket throttle all live here (the Twitch relay's grandfathered dials).
 

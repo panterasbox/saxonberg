@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
+import { SecurityApi } from "../../../api/security";
 import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
@@ -15,6 +16,8 @@ import { ExecutionContextApi } from "../../../api/execution-context";
 import { EmploymentApi } from "../../../api/employment";
 import { MixinApi } from "../../../api/mixin";
 import type { Organization } from "../../../lib/employment/Organization";
+import type { PrincipalRef } from "../../../lib/employment/Authority";
+import type Avatar from "../../../lib/character/Avatar";
 
 type OrganizationStuff = Stuff & Organization;
 import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
@@ -98,7 +101,7 @@ const ARCHIVIST = "/compact/offices/archivist";
  */
 async function accountOf(subject: Stuff): Promise<User | null> {
   if (PlayerApi.isAvatarStuff(subject)) {
-    const own = subject.getUser();
+    const own = SecurityApi.projectAcross(subject, undefined, () => subject.getUser());
     if (own) return own.anonymous ? null : own;
   }
   if (MixinApi.isHasInteractive(subject)) {
@@ -113,7 +116,9 @@ async function accountOf(subject: Stuff): Promise<User | null> {
 
 /** The account row that lists `playerId` (the live body's pointer first). */
 async function accountOfPlayer(playerId: string): Promise<User | null> {
-  const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  // Read across: asked from inside a circle, the body of record stands outside.
+  const body = PlayerApi.findAvatarByPlayerId(playerId);
+  const live = body && SecurityApi.projectAcross(body, undefined, () => body.getUser());
   if (live && !live.anonymous) return live;
   const [row] = await User.find<User>({ playerIds: playerId });
   return row ?? null;
@@ -311,6 +316,9 @@ async function designateImpl(
     const lock = await compactLockOf(current, `account:${String(user._id ?? "")}`);
     if (lock) return lock;
   }
+  // ⭐ Before the pointer moves, not at the save: the account object is the
+  // session's own and outlives a circle, where the save is refused.
+  SecurityApi.assertFieldMutation(subject, "designate");
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
@@ -668,6 +676,77 @@ function organizationOf(
   return org && MixinApi.isOrganization(org) ? org : null;
 }
 
+/** Is the organization headed by the committee over its own extent? The head question then has no answer: its staff are the committee. */
+async function headsItself(committee: CommitteeView & { kind: "organization" }, authority: PrincipalRef | null): Promise<boolean> {
+  if (authority?.kind !== "committee") return false;
+  if (authority.parcel === committee.subdivisionPath) return true;
+  const above = await ParcelApi.ownerOf(authority.parcel);
+  return above?.kind === "organization" && above.templatePath === committee.templatePath;
+}
+
+/** Does `player` sit on the committee over `path`? */
+async function sitsOnImpl(player: Stuff, path: string): Promise<boolean> {
+  const committee = await committeeOfImpl(path);
+  if (!committee) return false;
+  if (committee.kind === "organization") {
+    // Staff or head — the organization's own chart is the roster.
+    const org = organizationOf(committee);
+    if (!org) return false;
+    if (org.employs(player)) return true;
+    const authority = org.getAppointingAuthority();
+    // ⚠ An organization whose authority is the committee over its OWN
+    // extent would be asking this question again forever: the head
+    // question has no answer, so only the staff count. Compared by
+    // RESOLVING the authority's parcel, not by string: a fixture (or a
+    // sparse title tree) can name the extent one way and cover it
+    // another, and the loop it opened ran the heap out.
+    if (await headsItself(committee, authority)) return false;
+    return EmploymentApi.holdsAuthority(player, authority);
+  }
+  // ⛔ No backstop (wizard-axis D18, owner 2026-11-05): *"no one should
+  // 'sit on every committee'."* Holding an office — the Prime Minister's
+  // included — seats nobody on a committee.
+  // A committee's membership is its group, or an organization's chart.
+  // ⭐ Committees are PLAYERS ONLY (economic bootstrap, doctrine 2): an
+  // NPC is never a member, whatever a group document says.
+  if (!PlayerApi.isAvatarStuff(player)) return false;
+  // A group's uniform member key is the IDENTITY path
+  // (`/platform/agent/Avatar/<playerId>` — the provider's keyspace, the
+  // `group` verb's write, the installer's NPC enrolment, and every
+  // other reader). This read used to pass the bare playerId, which
+  // matched nothing a verb ever wrote: a seated committee was invisible
+  // to the committee predicate.
+  const memberKey = player.getIdentityPath();
+  if (!memberKey) return false;
+  return GroupApi.isMember(memberKey, committee.groupRef);
+}
+
+/** Who sits on the committee over `path`: an organization's people signed in, or a group's members. */
+async function membersOnImpl(path: string): Promise<Stuff[]> {
+  const committee = await committeeOfImpl(path);
+  if (!committee) return [];
+  if (committee.kind === "organization") {
+    const org = organizationOf(committee);
+    if (!org) return [];
+    // Its people who are signed in: those it has on record, those its roster
+    // names, and whoever could head it — found from its own side, then asked.
+    const authority = org.getAppointingAuthority();
+    const people = new Set([
+      ...EmploymentApi.employeesOf(org.getOrganizationPath()),
+      ...org.getRosterAssignments().map((a) => a.assignee),
+      ...((await headsItself(committee, authority)) ? [] : await EmploymentApi.couldHold(authority)),
+    ]);
+    const out: Avatar[] = [];
+    for (const identity of people) {
+      const who = PlayerApi.connectedAvatarAt(identity);
+      if (who !== null && (org.employs(who) || (await EmploymentApi.holdsAuthority(who, authority)))) out.push(who);
+    }
+    // In the order they came in, as `who` lists them.
+    return out.sort((a, b) => a.getSlotSince() - b.getSlotSince());
+  }
+  return GroupApi.membersOf(committee.groupRef);
+}
+
 /**
  * ⭐ The committee channel's path (the floor build, G2):
  * `/compact/committees/<name>`, the committee's name as one path word.
@@ -705,69 +784,14 @@ export class CompactLogic extends ApiLogic {
     player: Stuff,
     path: string
   ): Promise<boolean> {
-    const committee = await committeeOfImpl(path);
-    if (!committee) return false;
-    if (committee.kind === "organization") {
-      // Staff or head — the organization's own chart is the roster.
-      const org = organizationOf(committee);
-      if (!org) return false;
-      if (org.employs(player)) return true;
-      const authority = org.getAppointingAuthority();
-      // ⚠ An organization whose authority is the committee over its OWN
-      // extent would be asking this question again forever: the head
-      // question has no answer, so only the staff count. Compared by
-      // RESOLVING the authority's parcel, not by string: a fixture (or a
-      // sparse title tree) can name the extent one way and cover it
-      // another, and the loop it opened ran the heap out.
-      if (authority?.kind === "committee") {
-        if (authority.parcel === committee.subdivisionPath) return false;
-        const above = await ParcelApi.ownerOf(authority.parcel);
-        if (above?.kind === "organization" && above.templatePath === committee.templatePath) {
-          return false;
-        }
-      }
-      return EmploymentApi.holdsAuthority(player, authority);
-    }
-    // ⛔ No backstop (wizard-axis D18, owner 2026-11-05): *"no one should
-    // 'sit on every committee'."* Holding an office — the Prime Minister's
-    // included — seats nobody on a committee.
-    // A committee's membership is its group, or an organization's chart.
-    // ⭐ Committees are PLAYERS ONLY (economic bootstrap, doctrine 2): an
-    // NPC is never a member, whatever a group document says.
-    if (!PlayerApi.isAvatarStuff(player)) return false;
-    // A group's uniform member key is the IDENTITY path
-    // (`/platform/agent/Avatar/<playerId>` — the provider's keyspace, the
-    // `group` verb's write, the installer's NPC enrolment, and every
-    // other reader). This read used to pass the bare playerId, which
-    // matched nothing a verb ever wrote: a seated committee was invisible
-    // to the committee predicate.
-    const memberKey = player.getIdentityPath();
-    if (!memberKey) return false;
-    return GroupApi.isMember(memberKey, committee.groupRef);
+    // An organization's chart stands in the field; who sits on it is a read.
+    return SecurityApi.projectAcross(null, undefined, () => sitsOnImpl(player, path), this);
   }
 
   /** See {@link CompactApi.committeeMembersOf}. */
   @CallSecurity(CompactApiCallers)
   public async committeeMembersOf(path: string): Promise<Stuff[]> {
-    const committee = await committeeOfImpl(path);
-    if (!committee) return [];
-    if (committee.kind === "organization") {
-      const org = organizationOf(committee);
-      if (!org) return [];
-      // The connected players (naming overhaul D-B10: `online` left MQL).
-      const online: Stuff[] = PlayerApi.connectedAvatars();
-      const out: Stuff[] = [];
-      for (const who of online) {
-        if (
-          org.employs(who) ||
-          (await EmploymentApi.holdsAuthority(who, org.getAppointingAuthority()))
-        ) {
-          out.push(who);
-        }
-      }
-      return out;
-    }
-    return GroupApi.membersOf(committee.groupRef);
+    return SecurityApi.projectAcross(null, undefined, () => membersOnImpl(path), this);
   }
 
   /** See {@link CompactApi.committeeChannelOf}. */
@@ -789,6 +813,13 @@ export class CompactLogic extends ApiLogic {
     const reg = lookupOfficeRegistry();
     if (!reg) return { kind: "unknown", office: officeRef };
     return reg.holderOf(officeRef);
+  }
+
+  /** See {@link CompactApi.officeExercisers}. */
+  @CallSecurity(CompactApiCallers)
+  public async officeExercisers(officeRef: string): Promise<string[]> {
+    const reg = lookupOfficeRegistry();
+    return reg ? (await reg.officeExercisers(officeRef)).map((id) => `/platform/agent/Avatar/${id}`) : [];
   }
 
   /** See {@link CompactApi.holdsOffice}. */

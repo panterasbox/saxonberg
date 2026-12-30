@@ -38,8 +38,22 @@ import type { Stuff as StuffRef } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
 import { MqlApi } from '../../api/mql';
 import { SubscriptionApi } from '../../api/subscription';
-import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
-import type { NavSectionName, WatchTarget } from '@saxonberg/types';
+import { MessageApi } from '../../api/message';
+import { PressApi } from '../../api/press';
+import { ReactionApi } from '../../api/reaction';
+import { RecordApi } from '../../api/record';
+import { ShellApi } from '../../api/shell';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+import { SESSION_SUBSCRIPTIONS, SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import type {
+  BuildState,
+  ConnectionEstablishedPayload,
+  InboxState,
+  NavSectionName,
+  ReleaseRow,
+  WatchTarget,
+} from '@saxonberg/types';
 import type { HasInteractive } from './HasInteractive';
 import type { ClientState, ClientStateSchemaEntry } from './ClientState';
 import {
@@ -207,13 +221,18 @@ export interface SaxonbergClient extends ClientState {
    * never fail because a workspace convenience could not open.
    */
   openArrangement(interactive: Interactive): void;
+  /** Everything our client needs to draw a session `player` has just joined. Asked by the one it is about, of themself. */
+  buildWelcomePayload(
+    interactive: Interactive,
+    player: Omit<ConnectionEstablishedPayload['player'], 'portraitUrl'>,
+  ): Promise<ConnectionEstablishedPayload>;
 }
 
 // mixin-order: outside ClientStateMixin -- snapshotClientState: this layer wraps the inner one's; clientStateSchema: this layer's answer stands over the inner one's
 export function SaxonbergClientMixin<
   TBase extends MixinConstructor<HasInteractive & ClientState>,
 >(Base: TBase) {
-  return class SaxonbergClientMixin extends Base {
+  class SaxonbergClientMixin extends Base {
     static _mixinName: string = 'SaxonbergClientMixin';
 
 
@@ -1112,5 +1131,136 @@ export function SaxonbergClientMixin<
         MODE_PRIMARY_FILTER[mode],
       );
     }
-  };
+
+    /**
+     * Everything the client needs to draw a session it has just joined.
+     * Pure assembly — no sends, no mutation. ⚠ It carries what this person was
+     * told and their settings, so only they may ask for it.
+     */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    public async buildWelcomePayload(
+      interactive: Interactive,
+      player: Omit<ConnectionEstablishedPayload['player'], 'portraitUrl'>,
+    ): Promise<ConnectionEstablishedPayload> {
+      // Welcome scene: actor frame at session.link
+      // carries the bootstrap payload the client needs.
+      // Welcome is the introductory moment — explicitly the formal
+      // register, so reach for fullName.
+      // The client's topic snapshot: the vocabulary loads with the pipeline
+      // (documents D13), so session entry waits out the same first warm.
+      const self = this as unknown as StuffRef;
+      await MessageApi.topicsWarming();
+      const portraitUrl = await (this as unknown as ClientHost).getPortraitUrl();
+      /*
+       * ⭐ The record layer's backfill — what this player was told, from
+       * the server rather than from whatever this device happens to have
+       * in memory. Rides the welcome payload for the same reason
+       * `releaseWindow` does: it is a snapshot the client seeds a surface
+       * from, not a live channel, and a separate envelope would cost a
+       * round trip to say the same thing.
+       *
+       * ⚠ The read is owner-derived, never owner-parameterised, so the
+       * call has to say WHO is acting — and `enter` runs outside any
+       * command frame. `RecordApi.backfill` opens that frame inside the
+       * Api tier, because only framework files may push or tag one; a
+       * `runRoot` here is refused, correctly, by the guard that stops
+       * mudlib code from claiming to be somebody.
+       */
+      const frameBackfill = await RecordApi.backfill(self);
+      /*
+       * ⭐ Your settings and the press ticker are SUBSCRIPTIONS
+       * (navigation-server D1), opened here by the server, silently, as a
+       * live card's is: their snapshots ride this payload so the first render
+       * has them, and their changes ride `subscription-delta` under the
+       * session ids. A reconnect is a new session entry, so a new snapshot.
+       */
+      const clientState =
+        ((await this.openSessionSubscription(
+          interactive,
+          SESSION_SUBSCRIPTIONS.clientState,
+          SUBSCRIPTION_SOURCES.clientState,
+        )) as Record<string, unknown> | null) ?? this.snapshotClientState();
+      const releaseWindow =
+        ((await this.openSessionSubscription(
+          interactive,
+          SESSION_SUBSCRIPTIONS.pressFeed,
+          SUBSCRIPTION_SOURCES.pressFeed,
+        )) as ReleaseRow[] | null) ?? PressApi.recent().map((b) => PressApi.toRow(b));
+      // ⭐ The running build and any scheduled reboot: the status
+      // bar's version and countdown, the same for everyone.
+      const build = (await this.openSessionSubscription(
+        interactive,
+        SESSION_SUBSCRIPTIONS.build,
+        SUBSCRIPTION_SOURCES.build,
+      )) as BuildState | null;
+      // ⭐ Your inbox's counts (forums W3): the mention badge, live.
+      const inbox = player.isGuest
+        ? null
+        : ((await this.openSessionSubscription(
+            interactive,
+            SESSION_SUBSCRIPTIONS.inbox,
+            SUBSCRIPTION_SOURCES.inbox,
+          )) as InboxState | null);
+      const identityPath = self.getIdentityPath();
+      const payload: ConnectionEstablishedPayload = {
+        userId: interactive.getUserId() ?? "",
+        socketId: interactive.getSocketId(),
+        sessionId: interactive.getSessionId(),
+        interactiveStuffId: interactive.stuffId,
+        avatarStuffId: self.stuffId,
+        ...(identityPath !== null ? { avatarIdentityPath: identityPath } : {}),
+        ...(inbox !== null ? { inbox } : {}),
+        player: { ...player, portraitUrl },
+        topicCatalogue: MessageApi.topics().snapshot(),
+
+        // Which topics are reactable, so the client stops keeping its own
+        // copy of the answer. Its copy had already drifted — `act.combat`
+        // is reactable and was never offered.
+        reactableTopics: [...ReactionApi.REACTABLE_TOPICS],
+        // The live news-ticker window (pins-first, recency-ordered, already
+        // retract/expiry-filtered + length-capped by the PressBoard) — the
+        // press-feed subscription's snapshot; its changes ride
+        // `subscription-delta`.
+        releaseWindow,
+        ...(build !== null ? { build } : {}),
+        ...(frameBackfill.length > 0 ? { frameBackfill } : {}),
+        clientState,
+        reactionPrefs: {
+          intensity:
+            ShellApi.resolveSetting<"off" | "subtle" | "normal" | "vivid">(
+              self,
+              "social.react.intensity",
+            ) ?? "normal",
+          alwaysAggregate:
+            ShellApi.resolveSetting<boolean>(
+              self,
+              "social.react.alwaysAggregate",
+            ) ?? false,
+          muteChannels:
+            ShellApi.resolveSetting<boolean>(self, "social.react.muteChannels") ??
+            false,
+        },
+      };
+      return payload;
+    }
+
+    /**
+     * Open (afresh) one of the subscriptions every played session holds,
+     * silently; its snapshot, or `null` when the source could not answer
+     * (a world with no row for it — the caller reads directly).
+     */
+    private async openSessionSubscription(
+      interactive: Interactive,
+      id: string,
+      source: string,
+    ): Promise<unknown> {
+      interactive.cancelSubscription(id);
+      try {
+        return await interactive.subscribe(id, source, undefined, { silent: true });
+      } catch {
+        return null;
+      }
+    }
+  }
+  return SaxonbergClientMixin;
 }

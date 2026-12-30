@@ -84,6 +84,7 @@ import {
   type StampedRenderOptions,
 } from '../../lib/wiki/render';
 import { Reference } from '../../lib/wiki/Reference';
+import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 
 /**
  * The `app_settings` keys the budget reads. Operator-tunable without a
@@ -131,6 +132,9 @@ const RenderCallers = SecurityPolicies.AnyOf(
 );
 
 export default class WikiRenderer extends Idea {
+  /** Turns markdown into markup for whoever asks; keeps nothing. */
+  static boundaryRole: BoundaryRole = 'infrastructure';
+
   /**
    * Render an article body to display MML for the **current** reader.
    *

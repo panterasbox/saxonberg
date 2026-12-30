@@ -53,4 +53,39 @@ describe('WorldClockApi game/real conversion (one-clock N1)', () => {
     real += WorldClockApi.toRealSeconds(900) * 1000;
     expect(WorldClockApi.getNow().rawValue() - start).toBeCloseTo(900, 9);
   });
+
+  it('⭐ realAt: when a game second fell — over a jump, a pause and a stopped world', () => {
+    real = 1_000_000;
+    WorldClockApi.restore({ elapsedGameTimeS: 1000, lastShutdownRealMs: 400_000 });
+    // Before this run: reckoned back from where the last one ended, never into the time the world was down.
+    expect(WorldClockApi.realAt(1000 - WorldClockApi.toGameSeconds(60))).toBeCloseTo(400_000 - 60_000, 6);
+    // In this run, at its rate, and as the clock itself says.
+    real += 30_000;
+    const g = WorldClockApi.getNow().rawValue();
+    expect(WorldClockApi.realAt(g)).toBeCloseTo(real, 6);
+    // A jump passes every second it skips at one real instant.
+    WorldClockApi.advance('1d');
+    expect(WorldClockApi.realAt(g + 40_000)).toBeCloseTo(real, 6);
+    real += 5000;
+    expect(WorldClockApi.realAt(WorldClockApi.getNow().rawValue())).toBeCloseTo(real, 6);
+    // A pause passes none.
+    WorldClockApi.pause();
+    const held = WorldClockApi.getNow().rawValue();
+    real += 90_000;
+    WorldClockApi.resume();
+    real += 1000;
+    expect(WorldClockApi.realAt(WorldClockApi.getNow().rawValue())).toBeCloseTo(real, 6);
+    expect(WorldClockApi.realAt(held - WorldClockApi.toGameSeconds(2))).toBeCloseTo(real - 91_000 - 2000, 6);
+  });
+
+  it('⭐ realAt is on the clock wallNowMs reads: a wall jump moves what comes after it, never what came before', () => {
+    real = 1_000_000;
+    WorldClockApi.restore({ elapsedGameTimeS: 1000, lastShutdownRealMs: 400_000 });
+    real += 30_000;
+    const g = WorldClockApi.getNow().rawValue();
+    WorldClockApi.advanceWall(86_400_000);
+    real += 1000;
+    expect(WorldClockApi.realAt(g - WorldClockApi.toGameSeconds(10))).toBeCloseTo(1_020_000, 6);
+    expect(WorldClockApi.realAt(WorldClockApi.getNow().rawValue())).toBeCloseTo(WorldClockApi.wallNowMs(), 6);
+  });
 });

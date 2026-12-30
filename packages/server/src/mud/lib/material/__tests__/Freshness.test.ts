@@ -6,12 +6,12 @@
  * the whole absence. See docs/subsystems/spoilage.md.
  */
 
+import { MaterialApi } from '../../../api/material';
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Good from '../../stuff/Good';
 import Provision from '../../../platform/thing/Provision';
 import Food from '../../../platform/idea/material/Food';
-import { Freshness } from '../Freshness';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
@@ -320,11 +320,11 @@ describe('Freshness — the shared arithmetic', () => {
   });
 
   it('the ptomaine dose is a CURVE, not a step', () => {
-    expect(Freshness.doseFor(0.1)).toBeNull();
-    expect(Freshness.doseFor(0.3)).toBeNull(); // at the onset: still nothing
-    const mild = Freshness.doseFor(0.5);
-    const bad = Freshness.doseFor(0.8);
-    const rotten = Freshness.doseFor(1);
+    expect(MaterialApi.spoilageDoseFor(0.1)).toBeNull();
+    expect(MaterialApi.spoilageDoseFor(0.3)).toBeNull(); // at the onset: still nothing
+    const mild = MaterialApi.spoilageDoseFor(0.5);
+    const bad = MaterialApi.spoilageDoseFor(0.8);
+    const rotten = MaterialApi.spoilageDoseFor(1);
     expect(mild!.type).toBe('ptomaine');
     expect(mild!.amount).toBeGreaterThan(0);
     expect(bad!.amount).toBeGreaterThan(mild!.amount);
@@ -335,7 +335,7 @@ describe('Freshness — the shared arithmetic', () => {
 
   it('withDose leaves clean matter alone and never invents a payload', () => {
     const mat = material(MEAT_EA);
-    expect(Freshness.withDose(null, mat, 0.1)).toBeNull();
+    expect(MaterialApi.withSpoilageDose(null, mat, 0.1)).toBeNull();
   });
 
   it('⭐ the dose rides a nearly-EMPTY shadow, and nutrition survives anyway', () => {
@@ -348,7 +348,7 @@ describe('Freshness — the shared arithmetic', () => {
     const mat = material(MEAT_EA);
     mat.setNutrients(['protein']);
     mat.setNutrientAmounts({ protein: 26000 });
-    const payload = Freshness.withDose(null, mat, 0.9)!;
+    const payload = MaterialApi.withSpoilageDose(null, mat, 0.9)!;
 
     expect(BlendLabel.nutrientsOf(payload, mat)).toEqual(['protein']);
     // No makeup, so the host's mass is never read: the Material speaks.
@@ -365,9 +365,9 @@ describe('Freshness — the shared arithmetic', () => {
 
   it('blendLoads is mass-weighted — pouring does not launder spoilage', () => {
     // 1 L spoiled (0.9) into 1 L fresh (0) → 0.45, not 0.
-    expect(Freshness.blendLoads(0.9, 1, 0, 1)).toBeCloseTo(0.45, 6);
+    expect(MaterialApi.blendSpoilageLoads(0.9, 1, 0, 1)).toBeCloseTo(0.45, 6);
     // A drop of spoiled into a lot of fresh barely moves it.
-    expect(Freshness.blendLoads(0.9, 0.1, 0, 9.9)).toBeLessThan(0.01);
+    expect(MaterialApi.blendSpoilageLoads(0.9, 0.1, 0, 9.9)).toBeLessThan(0.01);
   });
 });
 
@@ -432,7 +432,7 @@ describe('the gauge across a restore (AC5)', () => {
   });
 });
 
-describe('Freshness.advance — light-strike as an additive rate (D8)', () => {
+describe('MaterialApi.advanceSpoilage — light-strike as an additive rate (D8)', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
@@ -443,8 +443,8 @@ describe('Freshness.advance — light-strike as an additive rate (D8)', () => {
 
   it('drives spoilage on an INERT material (no Ea) via the extra rate', () => {
     const inert = material(0); // μ_microbial = 0 — no clock of its own
-    const dark = Freshness.advance(0, QUARTER_HOUR, inert, 293, null, 0);
-    const clear = Freshness.advance(0, QUARTER_HOUR, inert, 293, null, 30);
+    const dark = MaterialApi.advanceSpoilage(0, QUARTER_HOUR, inert, 293, null, 0);
+    const clear = MaterialApi.advanceSpoilage(0, QUARTER_HOUR, inert, 293, null, 30);
     // Inert + dark: nothing happens. Inert + a clear bottle in the sun:
     // tainted inside the quarter hour — the "light-struck fast" fact.
     expect(dark).toBeLessThan(0.01);
@@ -453,8 +453,8 @@ describe('Freshness.advance — light-strike as an additive rate (D8)', () => {
 
   it('a brown bottle (low blue transmittance) spoils far slower than a clear one', () => {
     const inert = material(0);
-    const clear = Freshness.advance(0, QUARTER_HOUR, inert, 293, null, 30); // b ≈ 1
-    const amber = Freshness.advance(0, QUARTER_HOUR, inert, 293, null, 30 * 0.17); // b ≈ 0.17
+    const clear = MaterialApi.advanceSpoilage(0, QUARTER_HOUR, inert, 293, null, 30); // b ≈ 1
+    const amber = MaterialApi.advanceSpoilage(0, QUARTER_HOUR, inert, 293, null, 30 * 0.17); // b ≈ 0.17
     expect(amber).toBeLessThan(clear);
     expect(amber).toBeLessThan(0.25); // still fresh over the same stretch
   });
@@ -462,8 +462,8 @@ describe('Freshness.advance — light-strike as an additive rate (D8)', () => {
   it('the thermal-death curve is photochemically untouched (kill ignores the term)', () => {
     const mat = material(MEAT_EA);
     const hot = 400; // well past the kill temperature → μ < 0
-    const withLight = Freshness.advance(0.5, HOUR, mat, hot, null, 30);
-    const noLight = Freshness.advance(0.5, HOUR, mat, hot, null, 0);
+    const withLight = MaterialApi.advanceSpoilage(0.5, HOUR, mat, hot, null, 30);
+    const noLight = MaterialApi.advanceSpoilage(0.5, HOUR, mat, hot, null, 0);
     expect(withLight).toBe(noLight); // the extra never applies while dying
     expect(withLight).toBeLessThan(0.5); // it fell (died), it did not grow
   });

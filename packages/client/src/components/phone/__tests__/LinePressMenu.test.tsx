@@ -51,6 +51,14 @@ describe("the line menu's moderation items", () => {
     });
   });
 
+  it("offers Tell to somebody you can name, and only Reply and Look to one you cannot (sweep-2 D211)", () => {
+    const here = { ...said, channelId: undefined, channelName: undefined };
+    const stranger = { ...here, speaker: { stuffId: "ada-1", displayName: "a tall human" } } as Frame;
+    expect(lineActions(here as Frame).find((a) => a.label === "Tell")?.command).toBe("tell ada ");
+    expect(lineActions(stranger).map((a) => a.label)).toEqual(expect.arrayContaining(["Reply", "Look"]));
+    expect(lineActions(stranger).map((a) => a.label)).not.toContain("Tell");
+  });
+
   it("offers neither on a line nobody said, or one with no gutter number", () => {
     const narration = { id: "n", topic: "room.description", body: "A room.", timestamp: 1, frameId: 3 } as Frame;
     expect(lineActions(narration, { moderates: true }).map((a) => a.label)).not.toContain("Report");

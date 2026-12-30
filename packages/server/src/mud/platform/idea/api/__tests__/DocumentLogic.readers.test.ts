@@ -19,7 +19,8 @@ import { AccessApi } from '../../../../api/access';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { ModuleApi } from '../../../../api/module';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Refusal } from '../../../../lib/errors';
@@ -42,6 +43,20 @@ function as<T>(who: Stuff | null, fn: () => Promise<T>): Promise<T> {
     acting: who === null ? { boundary: 'test' } : { actor: who },
   }) as Promise<T>;
 }
+
+/** Asked by the code that may ask it, for whoever is acting. */
+function askedBy<T>(moduleId: string, fn: () => Promise<T>): Promise<T> {
+  class Asker extends Idea {}
+  ModuleApi._stampForTest(Asker, moduleId);
+  const actor = ExecutionContextApi.getActor();
+  return ExecutionContextApi.runRoot(makeStuff(() => new Asker()), 'test', fn, {
+    acting: actor instanceof Stuff ? { actor } : { boundary: 'test' },
+  }) as Promise<T>;
+}
+const listedIn = (folder: string): ReturnType<typeof DocumentApi.documentsIn> =>
+  askedBy('/platform/idea/api/CmsLogic#CmsLogic', () => DocumentApi.documentsIn(folder));
+const folderAt = (path: string): Promise<boolean> =>
+  askedBy('/platform/idea/cmd/shell/CdController', () => DocumentApi.isFolder(path));
 
 async function refusedWith(p: Promise<unknown>, path: string): Promise<void> {
   const err = await p.then(() => null, (e: unknown) => e);
@@ -161,6 +176,19 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
     expect(paths).toEqual(['/home/ben/papers/arrival-note']);
   });
 
+  it('findByKey asked of one branch refuses a private one, as `list` does — never an empty answer', async () => {
+    await refusedWith(
+      as(ben, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' })),
+      '/home/ana/papers',
+    );
+    // What the card finds elsewhere is not under the branch asked of.
+    for (const p of ['/home/ana/papers/arrival-note', '/home/ben/papers/arrival-note']) {
+      docs.find((d) => d.path === p)!.keys = { word: 'arrival-note' };
+    }
+    const found = await as(ana, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' }));
+    expect(found.map((d) => d.getPath())).toEqual(['/home/ana/papers/arrival-note']);
+  });
+
   it('foldersUnder names every folder holding a non-secret document, and refuses only a private prefix', async () => {
     expect(await as(ben, () => DocumentApi.foldersUnder('/home'))).toEqual(['/home/ana', '/home/ben']);
     await refusedWith(as(ben, () => DocumentApi.foldersUnder('/home/ana')), '/home/ana');
@@ -173,6 +201,40 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
     seed('/platform/programs/show', 'program', { title: 't' });
     seed('/platform/lonely', 'msh', { source: 'x' });
     expect(await as(ben, () => DocumentApi.foldersUnder('/platform'))).toEqual(['/platform/programs']);
+  });
+
+  it('⭐ documentsIn is `list` of one level: the same gate, the same omissions, nothing deeper', async () => {
+    seed('/home/ana/readme', 'msh', { source: 'r' });
+    seed('/platform/lonely', 'msh', { source: 'x' });
+    seed('/platform/stream-tokens/' + 'b'.repeat(64), 'stream-token', { playerId: 'x', scope: 's', issuedAt: 1 });
+    await refusedWith(as(ben, () => listedIn('/home/ana')), '/home/ana');
+    for (const folder of ['/', '/home', '/home/', '/platform', '/platform/stream-tokens']) {
+      const under = folder === '/' ? '/' : `${folder.replace(/\/$/, '')}/`;
+      const level = (await as(ben, () => DocumentApi.list(folder)))
+        .map((d) => d.getPath())
+        .filter((p) => p.startsWith(under) && !p.slice(under.length).includes('/'));
+      expect([folder, (await as(ben, () => listedIn(folder))).map((d) => d.getPath())]).toEqual([folder, level]);
+    }
+    expect((await as(ana, () => listedIn('/home/ana'))).map((d) => d.getPath())).toEqual(['/home/ana/readme']);
+  });
+
+  it('⭐ isFolder is `foldersUnder` of the folder above, asked of one path', async () => {
+    seed('/platform/lonely', 'msh', { source: 'x' });
+    seed('/platform/stream-tokens/' + 'c'.repeat(64), 'stream-token', { playerId: 'x', scope: 's', issuedAt: 1 });
+    seed('/ops/archive/bucket', 'pen', { what: 'b', unlocks: 'u', kept: 'k' });
+    for (const [above, paths] of [
+      ['/', ['/home', '/platform', '/ops', '/nowhere']],
+      ['/home', ['/home/ana', '/home/ben', '/home/be', '/home/nobody']],
+      ['/platform', ['/platform/lonely', '/platform/stream-tokens']],
+      ['/ops', ['/ops/archive', '/ops/arch']],
+      ['/ops/archive', ['/ops/archive/bucket', '/ops/archive/buck']],
+    ] as const) {
+      const named = await as(ben, () => DocumentApi.foldersUnder(above));
+      for (const path of paths) expect([path, await as(ben, () => folderAt(path))]).toEqual([path, named.includes(path)]);
+    }
+    await refusedWith(as(ben, () => folderAt('/home/ana/scripts')), '/home/ana');
+    expect(await as(ana, () => folderAt('/home/ana/scripts'))).toBe(true);
+    expect(await as(ben, () => DocumentApi.foldersUnder('/', { limit: 1 }))).toHaveLength(1);
   });
 
   it('under /ops a folder lists for anyone, naming its pens (their pages stay their seat\'s)', async () => {

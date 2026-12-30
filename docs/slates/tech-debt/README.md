@@ -23,7 +23,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wire-suite-growth](./wire-suite-growth-slate.md) | tail | UNBUILT | boot groups · the compressed-clock group (farming's arc as its first customer) · farming's yard legs (the one-actor problem) · metal-chain's provisioning leg … |
 | [world-slots](./world-slots-slate.md) | wave | UNBUILT | the admission rule · what a waiting boot does · the holder record and `tools/box` · which consumers join … |
 
-## Partial — substrate shipped, the remainder below (41)
+## Partial — substrate shipped, the remainder below (43)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -31,6 +31,7 @@ block, never this file. Back to [all slates](../README.md).
 | [biome-normalization](./biome-normalization-slate.md) | build | DESIGNED | the build — the biome and anthrome rows and their pack · the old air tree re-cut as `CelestialBody` (medium and free fall as place states, temperature derived underground) · the Landform sibling and `Structure` made abstract (with mountain-slate) · the slope sequence and band derivation … |
 | [call-security-pass](./call-security-pass-slate.md) | build | PARTIAL | the `@Audited` permit-and-watch rail (+ the one `audit_events` collection, raised deliberately) · re-gating the ungated-and-sealed mutators, ⭐ a body's speech methods first · callback laundering (a census of function-typed parameters on command-giver hosts) · objects' own timers and lifecycle hooks acting as the object by default … |
 | [call-security-performance](./call-security-performance-slate.md) | tail | PARTIAL | ⭐ the structural lever (reads inside an admitted method body — the owner's question) · eval passes `ApiOnly` · wire worlds inherit `NODE_ENV=test` · `PathTrie.#walk` + `MixinApi.hasMixin` for the registry's owner … |
+| [class-cleanup](./class-cleanup-slate.md) | tail | PARTIAL | the shell's verbs and settings, and three undecided members, on `Avatar` · the engaged mode, the boundary and authoring verbs on `Mobile` · which other classes the owner counts; the umbrella is platform-shape-slate § Sweep-5 |
 | [command-taxonomy](./command-taxonomy-slate.md) | wave | PARTIAL | the authoring verbs pivot onto their trees (§ 8 — `content ls` · `source rm` · `docs cat`; the shell suite as subcommands of the three trees). |
 | [crowded-rooms](./crowded-rooms-slate.md) | build | PARTIAL | **a login or an arrival into a full room** — login p95 2.28 s (target 2 s), logins into a full square p95 3.45 s, 19 freeze samples over 100 ms during the arrivals, a mould's looks 2.3× alone (all accepted as recorded misses, owner 2026-11-18) · the call-security tax under everything (halved in the crowd by MR !610; idle is now the cast, not the gate) · the re-used-world `getContainerChain` defect · a clock on `tools/soak` |
 | [db-performance](./db-performance-slate.md) | tail | PARTIAL | the 21 connection waits at pool 24 (§ 3 — `documents`/`beliefs` per-act reads, then a closer database) · the three scoring services as one shape · a bounded first pass after a start · renown's raw-id fallback … |
@@ -52,6 +53,7 @@ block, never this file. Back to [all slates](../README.md).
 | [organization-employment](./organization-employment-slate.md) | wave | OPEN | whether a plain Organization's roster materializes employment; whether an Employment carries every seat a person holds at a house |
 | [persistence-architecture](./persistence-architecture-slate.md) | build | PARTIAL | Wave 3 — un-Stuff `TemplateApplier`, the marshallers and `platform/idea/hooks/` (`DomainHook` + `hooks.yaml`) into path-resolved, lazy, re-resolved modules on the shipped brain pattern (verified unstarted 2026-08-08: `TemplateApplier` still `extends Idea`; ⭐ CHEAPER since 2026-10-01 — no row names it, so it need not be author-selectable by path) · Wave 4's tail — per-field prose on `fieldMeta`, Mongo-side JSON Schema validators (see Wave 4 below) |
 | [place-taxonomy](./place-taxonomy-slate.md) | tail | CLASSES | the material folder sweep, now carried by the IDEAS pass of the template taxonomy refactor (§ The material folders) · the `*Location*` identifiers that mean the root rather than the plan-laid kind, and the `location` StuffKind value (§ What the path rename left) · ✅ `VoidLocation` → `Void` (B53). |
+| [platform-shape](./platform-shape-slate.md) | build | PARTIAL | sweep-3, the subsystems with no home of their own · sweep-4, physics back where it belongs · sweep-5, the ratchets to zero and what sweep-2 left it |
 | [reconcile-chains](./reconcile-chains-slate.md) | tail | PARTIAL | trajectories for the non-temperature drivers (light-strike · pests · `a_w`) · **declared drivers** + the lint reading the declaration … |
 | [records-as-documents](./records-as-documents-slate.md) | tail | PARTIAL | `ReachWarren`'s persisted `stops` index — derive it or file it · the census question (a gate, or not) |
 | [reference-lifetime](./reference-lifetime-slate.md) | tail | PARTIAL | the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) … |
@@ -75,11 +77,10 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [hydration-framework](./hydration-framework-slate.md) | tail | SHIPPED | nothing of this slate's own; its one live tail — the never-fault predicate on `check-on-create.ts` — was rehomed to eager-residency-slate § 2. |
 
-## ⚠ No readable status block — fix the block (5)
+## ⚠ No readable status block — fix the block (4)
 
 | slate | size | status | left |
 |---|---|---|---|
-| [class-cleanup](./class-cleanup-slate.md) | build | ? | — |
 | [kernel-to-pack-sweep](./kernel-to-pack-sweep-slate.md) | build | ? | — |
 | [lint-ratchets](./lint-ratchets-slate.md) | ? | ? | — |
 | [runtime](./runtime-slate.md) | build | ? | — |

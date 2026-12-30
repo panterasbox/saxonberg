@@ -573,7 +573,7 @@ authoring guidance folded into the "Authoring guidelines" section below
 and into [templates.md](./templates.md)); the spawn-shape side
 (`StagedMixin` + the then-authored `container:` field, retired
 2026-10-15, with live-ref
-consultation in `Avatar.enter` for the across-restart spawn case)
+consultation in `PlayerMixin.enter` for the across-restart spawn case)
 shipped in a follow-up build — see
 [templates.md § Hydrator contract](./templates.md#the-hydrator-contract)
 for the appliers and [connection.md § Phase 4](./connection.md#phase-4-avatar-materialization-and-handoff)

@@ -80,7 +80,7 @@ export default class DocumentKindCatalogue extends DocumentCatalogue<DocumentKin
    * innermost folder that says so wins.
    */
   public madeAt(path: string): DocumentKind | null {
-    const made = this.declared().filter((k) => k.madeAt(path));
+    const made = this.resident().filter((k) => k.madeAt(path));
     const inmost = (k: DocumentKind): number => path.split('/').slice(0, -1).lastIndexOf((k.shipped()!.dir ?? k.shipped()!.inTree)!);
     return made.sort((a, b) => inmost(b) - inmost(a))[0] ?? null;
   }

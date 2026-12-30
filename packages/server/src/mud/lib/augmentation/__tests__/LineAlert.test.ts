@@ -98,7 +98,9 @@ describe('a watch, and which of them tells', () => {
   const watch = (): Smartwatch => {
     const w = makeStuff(() => new Smartwatch());
     w.setKeywords(['watch']);
+    // On her: it is the body that says where it wears a thing.
     vi.spyOn(w, 'sideWorn').mockReturnValue({ part: 'wrist', side: 'left' });
+    vi.spyOn(me, 'wears').mockImplementation((item) => item.stuffId === w.stuffId);
     return w;
   };
   const reach = (...through: (Phone | Smartwatch)[]): void => {

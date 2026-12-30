@@ -37,7 +37,7 @@ import { DIFFICULTIES } from '../advancement/ActSignature';
 import {
   DissolvedAromatics,
 } from '../metabolism/DissolvedAromatics';
-import { ThermalDose } from '../thermal/ThermalDose';
+import { CraftingApi } from '../../api/crafting';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
@@ -800,7 +800,7 @@ export class Recipe {
    * know whether a number was written down.
    */
   getHoldS(): number {
-    return this.holdS > 0 ? this.holdS : ThermalDose.defaultHoldS();
+    return this.holdS > 0 ? this.holdS : CraftingApi.defaultHoldS();
   }
 
   /** The hold exactly as authored; `0` ⇒ the author named none. */

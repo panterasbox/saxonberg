@@ -26,7 +26,7 @@ own?*, never *kernel or pack?* (Both were ripped out in review.)
 ## Candidates found by alpha-places (a start — the sweep's first job is a census)
 
 - `hints.tpa-jump` declared on `MobileMixin` — a TPA word in the kernel's movement mixin. *(Retired by the !861
-  reconcile in favor of `Avatar.teachOnce`; confirm nothing else TPA-named sits on a kernel mixin.)*
+  reconcile in favor of `EnvironmentMixin.teachOnce`; confirm nothing else TPA-named sits on a kernel mixin.)*
 - `OnAirSign` (and the broadcast desk) in `mud/platform/thing/` — the show's; already listed for
   [the-show-as-a-pack-slate](../platform/the-show-as-a-pack-slate.md).
 - The platform kind `/platform/idea/kind/office-appointed` stating `banksAt: goodkin` — the platform pack naming a

@@ -428,27 +428,18 @@ narrated to witnesses (`act.deed`), and NPC
 perception (the NPC's own controller fires perception frames to
 the NPC's own Sensor at the same perception topics).
 
-### Auto-on-entry switches to `sense`
+### What a body does on arriving
 
-`MobileMixin.autoLookOnArrival` was renamed to `autoSenseOnArrival`
-and its body now `forceCommand`s `sense` (not `look`). Same focus-reset
-behaviour, same forceCommand plumbing, same error-swallow. The
-four call sites that forced `look` on arrival all delegate through
-this single hook:
+`FocusedMixin.autoLookOnArrival` clears the focus and runs the mover's
+`movement.arrivalCommand`, which is `look` unless they set another (`sense`,
+say). It is the one hook every way of arriving calls: the welcome
+(`PlayerMixin`), a move under the body's own power and a teleport that is not
+silent (`MobileMixin`), a fall or a line's haul, and `goto -l`. An error in it
+is swallowed: a flaky look must not fail the movement.
 
-- `Avatar.enter` (post-welcome auto-render)
-- `Mobile.traverse` (after a movement)
-- `Mobile.teleport` (after an instant move, when not silent)
-- `Goto -l` flag fallback (raw-move path)
-
-Existing rooms render identically because the augmenter's
-filter ∩ sensorium = the viewer's full sensorium for a room with
-no `<sense>` regions authored — vision-bearing players see the same
-vision-only prose they did before. The door is open for multi-sense
-authoring without a breaking transition.
-
-Bare `look` becomes opt-in vision-only — players who want JUST the
-vision channel still have the verb; the gestalt is the default.
+`look` is vision; the gestalt is `sense`, whose augmenter answers the
+viewer's whole sensorium. In a room with no `<sense>` regions authored the
+two read alike to somebody who can see.
 
 ## Authoring discipline
 

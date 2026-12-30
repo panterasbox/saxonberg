@@ -170,7 +170,7 @@ export interface NameEntry<T> {
 export type NameAnswer<T> =
   | { kind: 'one'; one: T }
   | { kind: 'tie'; tie: T[]; titles: string[] }
-  | { kind: 'none'; offered: string[] };
+  | { kind: 'none'; offered: readonly string[] };
 
 /** A scored entry, best first (see {@link GrammarApi.rank}). */
 export interface RankedEntry<T> {

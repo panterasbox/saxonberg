@@ -39,6 +39,7 @@ import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
 import { EmploymentApi } from '../mud/api/employment';
 import { BankingApi } from '../mud/api/banking';
+import { FloorApi } from '../mud/api/floor';
 import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
@@ -276,6 +277,19 @@ export class AppBootstrap {
     // move coin while it reads.
     await ExecutionContextApi.runAsSystem('boot', () => BankingApi.bootAudit());
 
+    // ⭐⭐ The floor catches up (#319) — what ended while the server was down
+    // is counted HERE, while no person can act: a guild's vote is weighed by
+    // its members, and a group keeps no date for when one came. It also arms
+    // each body's wake, which no process carries over. A sequencer line, not
+    // a boot entry (P2): the bodies are other packs' documents, and nothing
+    // stays resident for it.
+    const floorsFrom = Date.now();
+    const floors = await ExecutionContextApi.runAsSystem('boot', () => FloorApi.catchUp());
+    console.info(
+      `FloorApi: ${floors.length} bodies with something under way caught up in ${Date.now() - floorsFrom} ms` +
+        `${floors.map((f) => ` · ${f.body} ${Math.round(f.tookMs)} ms${f.failed !== null ? ', FAILED' : ''}`).join('')}`,
+    );
+
     // The IMMEDIATE employment roster pass — on-shift state must be
     // correct at boot. A deliberate POST-MANIFEST sequencer line (not a
     // boot entry, P2): the Businesses it walks are other packs' manifest
@@ -301,6 +315,14 @@ export class AppBootstrap {
     // listener (a runtime diagnostic notifies the content's author). Safe
     // and cheap in every environment; nothing fires it if no producer runs.
     DiagnosticApi.startRouter();
+
+    // ⭐ Nobody is let in until the places the boot is standing up have stood
+    // (owner, 2026-12-28; #303, #68). The roster pass brings up the houses
+    // and what they reach, their kept goods one by one; a person who woke in
+    // one of them the moment the doors opened waited 21 s for it. The world
+    // is still closed and its clock still held, so nobody acts in a room
+    // half laid down, and the port still answers with the maintenance page.
+    await AppBootstrap.placesStood();
 
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.
@@ -361,6 +383,34 @@ export class AppBootstrap {
     // ⭐ Following master: inert unless `SAXONBERG_FOLLOW`
     // names a ref. After the boot row, so its first look reads this boot.
     MasterFollower.get().boot();
+  }
+
+  /**
+   * The longest the doors wait for a place, ms. The launch world's take about
+   * 20 s on a quiet development box; a slower
+   * machine has several times that, and one place that never finishes keeps
+   * everybody out for no longer. Far inside the ten minutes the box's
+   * `update.sh` gives a restart.
+   */
+  private static readonly PLACES_LIMIT_MS = 120_000;
+
+  /** Wait for the places being stood up; name what is late in the log and to whoever keeps it. */
+  private static async placesStood(): Promise<void> {
+    const from = Date.now();
+    const { stood, late } = await ExecutionContextApi.runAsSystem('boot', () =>
+      StuffApi.settled(AppBootstrap.PLACES_LIMIT_MS),
+    );
+    const took = `${((Date.now() - from) / 1000).toFixed(1)} s`;
+    console.info(`AppBootstrap: the places stood in ${took}${stood.length > 0 ? ` — ${stood.join(', ')}` : ''}`);
+    if (late.length === 0) return;
+    console.warn(`AppBootstrap: the doors open without ${late.join(', ')} — not stood after ${took}`);
+    for (const path of late) {
+      await DiagnosticApi.record({
+        path,
+        severity: 'error',
+        message: `the world opened without it: it was still being stood up ${took} into the wait. Whoever goes there waits for it.`,
+      }).catch((err: unknown) => console.error(`AppBootstrap: the keeper of ${path} was not told:`, err));
+    }
   }
 
   /**
