@@ -35,7 +35,8 @@
  * ⭐ **What says something when it comes**: a game entry, at its moment, and a
  * wall entry its keeper asked to be reminded of (`calendar add … --remind`),
  * that long before. Nothing else does, and nothing followed ever does. One
- * that comes while nobody is there waits for them.
+ * that comes while nobody can be shown it is the host's to keep
+ * ({@link CalendarKeeping.missedCalendarEntry}), and else waits for them.
  *
  * The ping is TIMELINESS, never VALIDITY: `calendar` lists overdue entries
  * regardless of whether the one-shot fired, so correctness never depends on
@@ -106,8 +107,26 @@ export interface CalendarKeeping {
    * @hook Default: the host itself.
    */
   calendarKeeper(): Stuff | null;
-  /** Tell the keeper whatever has come due, if they are there to be told. */
-  tellDueCalendarEntries(): void;
+  /**
+   * Can `keeper` be shown a line of this calendar now?
+   *
+   * @hook Default: they are there, and not at the other end of a dropped line.
+   */
+  canShowCalendar(keeper: Stuff): boolean;
+  /**
+   * ⭐ `entry` came and nobody could be shown it. Answers whether the host
+   * has kept it for them: it is then done with, and never told late.
+   *
+   * @hook Default `false`: it waits, and is told when they next can be.
+   */
+  missedCalendarEntry(entry: CalendarEntry): boolean;
+  /**
+   * Tell the keeper whatever has come due, if they are there to be told. What
+   * came more than a few minutes ago came while they were not, and was missed;
+   * except `asItComes`, on the calendar's own call at the moment, which has
+   * been waiting beside them all along.
+   */
+  tellDueCalendarEntries(asItComes?: boolean): void;
   /**
    * ⭐ Put off the last reminder: it comes again in `spanS` real seconds.
    * Throws `calendar-nothing-to-snooze` when nothing has reminded them.
@@ -136,6 +155,10 @@ interface CalendarFollowSlice {
 }
 
 const TOPIC = 'session.notice';
+
+/** Found within five minutes of when it came, an entry is still told: each on the clock it is kept by. */
+const ON_TIME_GAME_S = 5 * 60;
+const ON_TIME_REAL_MS = 5 * 60_000;
 
 export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
@@ -185,6 +208,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return out;
     }
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     public forkSlice_Calendar(): unknown {
       const slice: CalendarFollowSlice = {
         followed: [...this.calendarFollowed],
@@ -265,7 +289,8 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
         .sort((a, b) => a - b)[0];
       const real = this.nextReminders()[0]?.dueMs;
       // What has come and can be told to nobody waits for them, not for the clock.
-      const owed = this.keeperToTell() === null;
+      const keeper = this.calendarKeeper();
+      const owed = keeper === null || !this.canShowCalendar(keeper);
       this._calendarWaits.until(
         this as unknown as Stuff,
         {
@@ -273,7 +298,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
           realMs: real === undefined || (owed && real <= WorldClockApi.wallNowMs()) ? null : real,
         },
         () => {
-          this.tellDueCalendarEntries();
+          this.tellDueCalendarEntries(true);
           this.rescheduleCalendarPing();
         },
       );
@@ -287,10 +312,12 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return this as unknown as Stuff;
     }
 
-    /** The keeper, when they can be told: nobody at the other end of a dropped line is told anything. */
-    private keeperToTell(): Stuff | null {
-      const keeper = this.calendarKeeper();
-      return keeper !== null && MixinApi.isHasInteractive(keeper) && !keeper.isConnected() ? null : keeper;
+    public canShowCalendar(keeper: Stuff): boolean {
+      return !MixinApi.isHasInteractive(keeper) || keeper.isConnected();
+    }
+
+    public missedCalendarEntry(_entry: CalendarEntry): boolean {
+      return false;
     }
 
     /** The reminders to come or owed, soonest first. */
@@ -302,18 +329,28 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
         .sort((a, b) => a.dueMs - b.dueMs);
     }
 
-    public tellDueCalendarEntries(): void {
-      const keeper = this.calendarEntries.length === 0 ? null : this.keeperToTell();
+    public tellDueCalendarEntries(asItComes = false): void {
+      const keeper = this.calendarEntries.length === 0 ? null : this.calendarKeeper();
       if (keeper === null) return;
       const nowS = WorldClockApi.getNow().rawValue();
       const nowMs = WorldClockApi.wallNowMs();
-      const come = this.dueCalendarEntries(nowS).map((e) => new CalendarEntry(e).firedAt(nowS));
-      const reminders = this.nextReminders().filter((r) => r.dueMs <= nowMs).map((r) => r.entry);
+      const come = this.dueCalendarEntries(nowS)
+        .map((e) => new CalendarEntry(e))
+        .map((e) => ({ entry: e.firedAt(nowS), prompt: nowS - (e.getWhenGameS() ?? nowS) <= ON_TIME_GAME_S }));
+      const reminders = this.nextReminders()
+        .filter((r) => r.dueMs <= nowMs)
+        .map((r) => ({ entry: r.entry, prompt: nowMs - r.dueMs <= ON_TIME_REAL_MS }));
       if (come.length === 0 && reminders.length === 0) return;
-      for (const entry of [...come, ...reminders]) {
+      const here = this.canShowCalendar(keeper);
+      for (const { entry, prompt } of [...come, ...reminders]) {
+        const onTime = here && (asItComes || prompt);
+        const kept = !onTime && this.missedCalendarEntry(entry);
+        // Nobody to show it to, and nobody kept it: it is owed.
+        if (!here && !kept) continue;
         this.calendarEntries = this.calendarEntries.map((e) =>
           e.id === entry.getId() ? entry.remindedAt(nowMs).toData() : e,
         );
+        if (kept) continue;
         const lead = entry.leadS(nowMs);
         const about =
           lead === null ? entry.getLabel() : `${entry.getLabel()}, in ${GrammarApi.exactSpan(Math.max(60, Math.round(lead / 60) * 60))}`;

@@ -1,0 +1,3 @@
+# `log` by a guest, whose frames are not kept.
+says: "A guest has no log."
+topic: shell.error

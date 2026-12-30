@@ -1,7 +1,9 @@
 /**
  * SocialNotificationsPanel — the "Social / Notifications" settings card, a
- * thin front over the `notify` verb (social-graph Wave 3). Opened from the
- * account menu; renders the viewer's effective ordered rule list (top =
+ * thin front over the `notify` verb (social-graph Wave 3; the inbox build).
+ * Opened from the account menu and the notifications card's gear. It holds the
+ * five groups `notify` prints: people, the game, your apps, your feeds and your
+ * log. The people group renders the viewer's effective ordered rule list (top =
  * highest precedence) as rows, each with a color swatch row, a
  * name-rendering control, a boost toggle, and connect / disconnect /
  * message surface controls, plus an "add group" input and a global
@@ -26,7 +28,7 @@ import React, { useEffect } from "react";
 import styled from "styled-components";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
-import type { SocialRuleProjection, SocialRulesState } from "@saxonberg/types";
+import type { LogLevel, ReachSetting, SocialRuleProjection, SocialRulesState } from "@saxonberg/types";
 
 const NAME_RENDERINGS = [
   "name",
@@ -46,6 +48,8 @@ const PALETTE_TOKENS = [
   "sky",
   "neutral",
 ] as const;
+const REACH_LEVELS = ["toast", "line", "quiet"] as const;
+const LOG_LEVELS: readonly LogLevel[] = ["trace", "debug", "info", "warn", "error", "fatal"];
 const VERBOSITY = ["minimal", "standard", "verbose"] as const;
 
 export interface SocialNotificationsPanelProps {
@@ -113,14 +117,56 @@ const Body = styled.div`
   gap: ${tokens.space.md};
 `;
 
-const Row = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${tokens.space.sm};
+/** A rule about people, folded to its name until it is being changed. */
+const Rule = styled.details`
   padding: ${tokens.space.md};
   border: 1px solid ${tokens.color.borderMuted};
   border-radius: ${tokens.radius.md};
   background: ${tokens.color.surfaceAlt};
+  summary {
+    cursor: pointer;
+  }
+  summary > * + * {
+    margin-left: ${tokens.space.md};
+  }
+  & > * + * {
+    margin-top: ${tokens.space.sm};
+  }
+`;
+
+/** One of the five groups `notify` lists. */
+const Group = styled.h3`
+  margin: ${tokens.space.md} 0 ${tokens.space.xs};
+  font-size: ${tokens.font.title};
+  font-weight: 600;
+`;
+
+const Reach = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${tokens.space.xs} ${tokens.space.lg};
+  min-height: 2.25rem;
+  padding: ${tokens.space.xs} 0;
+  border-top: 1px solid ${tokens.color.borderMuted};
+`;
+
+const ReachName = styled.span`
+  flex: 0 0 9rem;
+`;
+
+const Choices = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: ${tokens.space.xs};
+`;
+
+const Forward = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${tokens.space.md};
+  margin-left: auto;
+  color: ${tokens.color.fgMuted};
 `;
 
 const RowHead = styled.div`
@@ -171,6 +217,10 @@ const Btn = styled.button<{ $active?: boolean }>`
   font-size: ${tokens.font.micro};
   padding: ${tokens.space.xs} ${tokens.space.sm};
   cursor: pointer;
+  @media (pointer: coarse) {
+    min-height: 44px;
+    min-width: 44px;
+  }
   &:hover {
     background: ${tokens.color.actionBgHover};
   }
@@ -242,12 +292,12 @@ export const SocialNotificationsPanel: React.FC<
   // tokenizer; `settings set` strips the wrapping quotes on store.
   const presenceFormatCommand = `settings set social.presenceFormat "${presenceFormat.replace(/"/g, '\\"')}"`;
 
-  // Request the current projection on first open: the server pushes
+  // Ask for the current projection at every open: the server pushes
   // `social.rules` on any `notify` invocation, and a bare `notify` is the
-  // read. Issued only when no projection is cached yet (re-opens reuse the
-  // cache; mutations refresh it on their own push).
+  // read. What reaches you moves with no `notify` typed (an app installed, a
+  // feed joined), so the last one held may be old.
   useEffect(() => {
-    if (!state) onSendCommand("notify");
+    onSendCommand("notify");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -291,6 +341,38 @@ export const SocialNotificationsPanel: React.FC<
     </Field>
   );
 
+  // A word two things share is refused, so either one's control says its path.
+  const all = [...(state?.reach?.game ?? []), ...(state?.reach?.apps ?? []), ...(state?.reach?.feeds ?? [])];
+  const wordFor = (t: ReachSetting): string => (all.filter((o) => o.name === t.name).length > 1 ? t.path : t.name);
+  /** One of the groups that are no people: a row for each thing, how it reaches you, and whether your inbox gets it too. */
+  const reachGroup = (name: string, things: readonly ReachSetting[] | undefined, forwards = false): React.ReactElement | null =>
+    things === undefined || things.length === 0 ? null : (
+      <section data-testid={`reach-${name}`}>
+        <Group>{name}</Group>
+        {things.map((t) => (
+          <Reach key={t.path} data-testid={`reach-row-${t.name}`}>
+            <ReachName>{t.name}</ReachName>
+            {t.always === true ? (
+              <RefSub>{t.level} (always)</RefSub>
+            ) : (
+              <Choices role="group" aria-label={t.name}>
+                {REACH_LEVELS.map((l) => cmdButton(`notify level ${wordFor(t)} ${l}`, l, t.level === l))}
+              </Choices>
+            )}
+            {forwards ? (
+              <Forward>
+                also to your inbox
+                <Choices role="group" aria-label={`${t.name}, also to your inbox`}>
+                  {cmdButton(`notify forward ${wordFor(t)} on`, "on", t.forwarded === true)}
+                  {cmdButton(`notify forward ${wordFor(t)} off`, "off", t.forwarded !== true)}
+                </Choices>
+              </Forward>
+            ) : null}
+          </Reach>
+        ))}
+      </section>
+    );
+
   const submitAdd = (): void => {
     const ref = addRef.trim();
     if (!ref) return;
@@ -315,9 +397,15 @@ export const SocialNotificationsPanel: React.FC<
           </Close>
         </Header>
         <Body>
+          <Group>People</Group>
           {rules.length === 0 && <RefSub>Loading rules…</RefSub>}
           {rules.map((rule, i) => (
-            <Row data-testid={`rule-${rule.groupRef}`} key={rule.groupRef}>
+            <Rule data-testid={`rule-${rule.groupRef}`} key={rule.groupRef}>
+              <summary>
+                <RuleLabel>{rule.label}</RuleLabel>
+                {rule.label !== rule.subject && <RefSub>{rule.subject}</RefSub>}
+                {rule.reserved && <ReservedTag>(default)</ReservedTag>}
+              </summary>
               <RowHead>
                 {cmdButton(
                   `notify move ${rule.subject} --above ${rules[i - 1]?.subject ?? ""}`,
@@ -331,11 +419,6 @@ export const SocialNotificationsPanel: React.FC<
                   false,
                   `down-${rule.groupRef}`,
                 )}
-                <RuleLabel>{rule.label}</RuleLabel>
-                {rule.label !== rule.subject && (
-                  <RefSub>{rule.subject}</RefSub>
-                )}
-                {rule.reserved && <ReservedTag>(default)</ReservedTag>}
                 <Spacer />
                 {cmdButton(
                   `notify remove ${rule.subject}`,
@@ -410,7 +493,7 @@ export const SocialNotificationsPanel: React.FC<
                 MESSAGE_SURFACES,
                 rule.onMessage,
               )}
-            </Row>
+            </Rule>
           ))}
 
           <AddBlock>
@@ -492,6 +575,21 @@ export const SocialNotificationsPanel: React.FC<
               ),
             )}
           </Global>
+
+          {reachGroup("Game", state?.reach?.game)}
+          {reachGroup("Apps", state?.reach?.apps, true)}
+          {reachGroup("Feeds", state?.reach?.feeds, true)}
+          {state?.reach?.log ? (
+            <section data-testid="reach-Log">
+              <Group>Log</Group>
+              <Reach>
+                <ReachName>{state.reach.log} and above</ReachName>
+                <Choices role="group" aria-label="log">
+                  {LOG_LEVELS.map((l) => cmdButton(`notify level log ${l}`, l, state.reach.log === l))}
+                </Choices>
+              </Reach>
+            </section>
+          ) : null}
         </Body>
       </Panel>
     </Backdrop>

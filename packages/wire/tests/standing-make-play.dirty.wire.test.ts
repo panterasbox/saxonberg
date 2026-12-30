@@ -613,7 +613,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     expect(debtAfter6, after).toBeLessThan(debtOf(standing));
   }, 300_000);
 
-  it('step 7 [short · staged] — A\'s next claim runs past its deadline: it lapses — no breach, no debt; told at the next sign-in', async () => {
+  it('step 7 [short · staged] — A\'s next claim runs past its deadline: it lapses — no breach, no debt; a message from who posted it, counted at the next sign-in', async () => {
     const run = await postRun(b);
     const f = open.get('founder')!;
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 1'));
@@ -634,16 +634,19 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
-    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
-    // ⚠ The notice is the last thing an entry says, behind several reads, and
+    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
+    const counted = /\d+ new notifications? on your (?:phone|line): .*Messages \d+/;
+    // ⚠ The screen is the last thing an entry says, behind several reads, and
     // the world is busy after the jump: `arrival()` keeps only what came
     // before the socket's first quiet, so this reads the whole entry, then listens.
     let arrival = squash(a.entered());
-    for (let i = 0; i < 30 && !lapsed.test(arrival); i++) {
+    for (let i = 0; i < 30 && !counted.test(arrival); i++) {
       arrival = squash(`${arrival} ${await a.listen(2_000, { sinceDrain: true })}`);
     }
     note(`7 sign-in: ${flat(arrival).slice(-240)}`);
-    expect(arrival, arrival).toMatch(lapsed);
+    expect(arrival, arrival).toMatch(counted);
+    const inbox = (await say(a, 'messages')).text;
+    expect(inbox, inbox).toMatch(lapsed);
     const standing = (await say(a, 'standing')).text;
     // No new debt: what step 6 left (fading), never more.
     expect(debtOf(standing), standing).toBeLessThanOrEqual(debtAfter6);
@@ -1064,7 +1067,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     await restartWorld();
     a = await at(aHandle, BAR);
     const arrival = squash(a.arrival());
-    expect(arrival, arrival).not.toMatch(/lapsed while you were away|You've found/);
+    expect(arrival, arrival).not.toMatch(/The run for \S+ lapsed|You've found/);
     const o2 = await founderAt(BAR);
     // A boot projects the law's value back: the drive's short conviction window again.
     expectOk(await o2.cmd('testharness setting conviction.buildPeriodSeconds 1'));

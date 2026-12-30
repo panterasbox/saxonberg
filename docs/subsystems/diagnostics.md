@@ -28,7 +28,7 @@ runRootGuarded ─┐                                  ┌─ errors verb (shell
 console tap ────┼──record──► diagnostics ◄─────────┤
 typecheck ──────┘            (Mongo, TTL)          └─ CMS panel (REST poll)
 
-DELIVERY (on each live structured write, via Events.Diagnostic)
+DELIVERY (on each live structured write, by the write itself)
   author ← ProvenanceApi.authorOf → online Avatar → MudlogApi.error
   (giver's surface on the command path is the existing controller-error note)
 ```
@@ -46,7 +46,7 @@ no marshalled value-objects, so there is no `Document` subclass — the
 `HotReloadApi` convention). Each row is a `DiagnosticDoc`
 (`@saxonberg/types`): `source` (`runtime` | `compile` | `console`),
 `severity`, `channel`, `path`, `author`, `versionId`, `code`, `line`,
-`col`, `message`, `stack`, `ts`, `expiresAt`.
+`col`, `message`, `stack`, `ref`, `ts`, `expiresAt`.
 
 Four indexes (in `PersistenceManager.createIndexes`): `{channel, ts}`
 (tail-by-channel), `{author, ts}` (the "my content" read), `{path,
@@ -57,10 +57,10 @@ versionId}` (the compile supersede), and the **first-of-kind TTL**
 Two write paths:
 
 - **`record(RuntimeDiagnostic)`** — one runtime row, always appended,
-  always live (fires `Events.Diagnostic`).
+  always live (its author, or keeper, is told).
 - **`recordDiagnostics(path, versionId, diags, {live})`** — a compile
   batch that **supersedes**: it fully replaces the file's prior compile
-  rows, so a fixed file (empty `diags`) clears. `live` gates the event
+  rows, so a fixed file (empty `diags`) clears. `live` gates the push
   (cold-start batches pass `false`).
 
 ### The channel taxonomy
@@ -178,9 +178,9 @@ world.
 
 ## Delivery — the author push
 
-`DiagnosticApi.startRouter()` (booted once in `AppBootstrap`, idempotent)
-registers the single `Events.Diagnostic` listener. For each live row it
-resolves the content's author via `ProvenanceApi.authorOf(path)` (which
+The write itself pushes, never an event (the inbox build: an open event with
+one listener was a way for anybody's code to write into somebody's log). For
+each live row it resolves the content's author via `ProvenanceApi.authorOf(path)` (which
 returns a `templatePath`), looks up the **online** Avatar
 (`StuffApi.findByTemplatePath`), and if present pushes a `MudlogApi.error`
 frame. Offline author → store-only (they see it via `errors list --mine`
@@ -200,8 +200,20 @@ an extent over its path, so the maintainer reads it in `errors` and an
 unrelated wizard does not: no new gate, no `isWizard`. The player who met
 it reads only the `content-error` row's sentence. Runtime rows from
 `CommandApi.reportFailure` (a bug at a guarded root) carry the exception's
-message and stack — the one place they live, since the player is never
-shown them.
+message and stack.
+
+### ⭐ The person it broke for has a reference (the inbox build, D18)
+
+`CommandApi.reportFailure` mints a four-character reference for a person whose
+command broke: it is on the diagnostic (`ref`), after the sentence they read
+(*Reference 7QF2.*). ⭐ That sentence is one frame, on `shell.error`, which no
+log level turns down, tagged as an `error` line of their log
+(`MessageApi.Tags.Log.broke`), so it is said once and `log` shows it
+([record-layer.md § The session's log](./record-layer.md)). What went wrong is on
+no frame: `log` asks `DiagnosticApi.list` for the reference as it reads, and shows
+what the listing gives that person. `errors` prints the
+reference on its row, and `errors --ref 7QF2` finds the row a player quotes, by the
+same rule. The search has no index: the rows are few and expire by themselves.
 
 ### ⭐ A refused claim goes to the lying code's keeper (call-security pass)
 
@@ -250,7 +262,7 @@ reach a guarded `runRoot` uncaught — command-controller throws (via the
 `content/platform/cmd/system/errors.yaml` + `Errors{List,Raw,Clear}Controller` (category `system`,
 AuthorMixin-afforded, no validator; the per-op gates above).
 Subcommands: `list` (default) —
-`--channel` / `--severity` / `--source` / `--mine` / `--limit` filters and
+`--channel` / `--severity` / `--source` / `--mine` / `--ref` / `--limit` filters and
 a greedy `path` prefix arg; `raw` — the Prime Minister's console ring
 (`--grep`); `clear <path>`. Live tailing is the mudlog author-push plus
 the per-author `compile.subscribe` List setting on `AuthorMixin` (default

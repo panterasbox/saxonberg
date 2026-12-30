@@ -31,6 +31,7 @@ interface ErrorsModel extends CommandModel {
   mine?: boolean;
   limit?: number;
   grep?: string;
+  ref?: string;
 }
 
 function row(over: Partial<DiagnosticDoc>): DiagnosticDoc {
@@ -121,6 +122,15 @@ describe('errors controllers', () => {
       })
     );
     expect(output.join('\n')).toContain('brain threw');
+  });
+
+  it('--ref asks for the one a player quoted, and a row prints the reference it has', async () => {
+    vi.mocked(DiagnosticApi.list).mockResolvedValue([row({ ref: '7QF2' }), row({ message: 'nobody was told' })]);
+    await run({ ref: '7qf2' });
+    expect(DiagnosticApi.list).toHaveBeenCalledWith(expect.objectContaining({ ref: '7qf2' }));
+    const said = output.join('\n');
+    expect(said).toContain('/lib/lounge/Bar:12 · reference 7QF2 — brain threw');
+    expect(said).toContain('/lib/lounge/Bar:12 — nobody was told');
   });
 
   it('--mine scopes to the actor identity path', async () => {

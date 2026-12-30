@@ -8,6 +8,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Good from '../../stuff/Good';
+import { ForkableMixin } from '../../persistence/Forkable';
 import { CalendarMixin } from '../Calendar';
 import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import { MessageApi } from '../../../api/message';
@@ -28,7 +29,7 @@ import { SecurityError } from '../../security/errors';
 import { PerceptionApi } from '../../../api/perception';
 import { TestHarnessApi } from '../../../api/test-harness';
 
-class CalendarThing extends CalendarMixin(Good) {}
+class CalendarThing extends CalendarMixin(ForkableMixin(Good)) {}
 
 /** Stand up the EventRegistry so the ping's host-destruct subscription
  * (WorldClockApi.at with a host) can register in a unit test. */
@@ -199,7 +200,7 @@ describe('CalendarMixin follows', () => {
     body.followCalendar(GUILD, DEFAULTS);
     body.unfollowCalendar(COMPACT, DEFAULTS);
     const shade = makeStuff(() => new CalendarThing());
-    shade.mergeSlice_Calendar(body.forkSlice_Calendar());
+    shade.mergeSlice_Calendar(body.collectForkSlices().Calendar);
     expect(shade.calendarFollows(DEFAULTS)).toEqual([OFFICE, SHOW, GUILD]);
     expect(() => shade.mergeSlice_Calendar(null)).toThrow(TypeError);
   });

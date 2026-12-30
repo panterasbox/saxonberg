@@ -3,3 +3,8 @@
 class: /platform/idea/CalendarApp
 data:
   appName: Calendar
+  opens: calendar
+  notifications:
+    missed:
+      reason: calendar-missed
+      runs: calendar

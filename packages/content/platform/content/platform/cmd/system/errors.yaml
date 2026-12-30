@@ -11,7 +11,10 @@ help: |
   trailing path narrows to that prefix: `errors /stuff/idea/lounge`. Filter with
   `--channel <zone.lounge|lib.*|command|api|global>`, `--severity
   <error|warning>`, `--source <runtime|compile>`, `--mine` (only
-  diagnostics in content you authored), and `--limit <n>`.
+  diagnostics in content you authored), `--ref <reference>`, and `--limit <n>`.
+
+  A player whose command broke was given a reference, such as 7QF2:
+  `errors --ref 7QF2` finds what broke, if it is yours to see.
 
   `errors raw` tails the raw console ring (`--grep <text>`, `--limit`) —
   the Prime Minister's, since it carries other players' command lines.
@@ -46,6 +49,10 @@ options:
     type: boolean
     field: mine
     description: "Only diagnostics in content you authored"
+  ref:
+    type: string
+    field: ref
+    description: "Only the one a player was given this reference for"
   limit:
     type: number
     field: limit

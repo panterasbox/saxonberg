@@ -31,9 +31,11 @@ const DEFINES = 'api/execution-context.ts';
  * in the same act, at once, so there is no later step for a token to have
  * stopped before: `SandboxLogic.runScoped` / `runGoverned` re-root `eval`
  * under a circle scope or a jurisdiction bound, inside the command that
- * asked. A new entry here needs that same reason.
+ * asked. `SecurityApi` re-roots a read or a delivery that crosses a circle's
+ * edge (`projectAcross`, `atReceiver`), inside the call that made it. A new
+ * entry here needs that same reason.
  */
-const IMMEDIATE = ['platform/idea/api/SandboxLogic.ts'];
+const IMMEDIATE = ['platform/idea/api/SandboxLogic.ts', 'api/security.ts'];
 
 function walk(dir: string, out: string[]): void {
   for (const name of readdirSync(dir)) {

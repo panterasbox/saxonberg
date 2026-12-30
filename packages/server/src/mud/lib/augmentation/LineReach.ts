@@ -65,6 +65,15 @@ export class LineReach {
     return this.through.length > 0 || this.byNature;
   }
 
+  /**
+   * Does reading it take eyes? True when every way the line reaches the
+   * person is a screen: a borne implant, or a body tuned by nature, knows it
+   * straight.
+   */
+  needsEyes(): boolean {
+    return !this.byNature && this.through.length > 0 && this.through.every((c) => c.getManifestsAs() !== 'known');
+  }
+
   /** The most fixable blocked carrier, or `null`. */
   mostFixable(): BlockedCarrier | null {
     let best: BlockedCarrier | null = null;

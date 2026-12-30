@@ -14,6 +14,7 @@ import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
 import { SandboxApi } from "../../api/sandbox";
+import { SecurityApi } from "../../api/security";
 import { AppApi } from "../../api/app";
 import { CallSecurity } from "../security/decorators";
 import { SecurityPolicies } from "../security/SecurityPolicies";
@@ -1009,7 +1010,9 @@ export default abstract class Avatar extends AvatarBase {
   /** What tunes this person may have changed: their messages move, and an app that owes them something tries again. */
   public override noticeTuning(): void {
     super.noticeTuning();
-    this.notifyAppsReached();
+    void this.notifyAppsReached().catch((err: unknown) =>
+      console.warn(`Avatar.noticeTuning: an app's failure was not kept (${this.getPlayerId()})`, err),
+    );
   }
 
   private noteRecorded(): void {
@@ -1317,6 +1320,19 @@ export default abstract class Avatar extends AvatarBase {
       !live.isDestroyed() &&
       live.isConnected()
     );
+  }
+
+  /** While parked, they read what is said through the body they wear. */
+  public override isAttended(): boolean {
+    return [...forwardingTargets(this)].some((i) => i.isAttended());
+  }
+
+  /** While parked, they answer from the body they wear, so it remembers whom `reply` goes to as well. */
+  public override recordInboundCohort(cohort: readonly Stuff[]): void {
+    super.recordInboundCohort(cohort);
+    const worn = this.parked ? SandboxApi.activeBodyFor(this.getPlayerId()) : null;
+    if (worn === null || worn === (this as Avatar) || worn.isDestroyed()) return;
+    SecurityApi.atReceiver(worn, () => worn.recordInboundCohort(cohort), this);
   }
 
   /** While parked, the person is on the line through the body they wear. */

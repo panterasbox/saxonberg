@@ -337,7 +337,9 @@ reactions slate, sharing the gutter message-id.)
 - **The implant transport + device** → comms + implant slates. Chat is
   the channel model on top.
 - **Acoustic speech** (say/whisper/shout) → comms (sound slate for reach).
-- **Game-event feeds** → `MudlogApi` + topics. Explicitly not chat.
+- ~~**Game-event feeds** → `MudlogApi` + topics. Explicitly not chat.~~ ⭐ **Superseded (owner, 2026-12-28):** a
+  feed of public events IS a read-only channel (`postPermission: announcement`); `MudlogApi` is a person's own log.
+  See [chat.md](../../subsystems/chat.md), read-only channels.
 - **Reactions / threads machinery** → reactions slate. Chat provides only
   the gutter message-id.
 - **The moderation control plane** — chat surfaces channel identity + the

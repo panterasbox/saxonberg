@@ -28,6 +28,7 @@ import { ChatApi } from '../../../api/chat';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
 import { RecordApi } from '../../../api/record';
+import { SocialApi } from '../../../api/social';
 import { ConnectionApi } from '../../../api/connection';
 import { Mml } from '../../../api/mml';
 import { SubjectApi } from '../../../api/subject';
@@ -1201,7 +1202,8 @@ async function noticeNow(sanction: Sanction, where: string): Promise<boolean> {
 
 /**
  * ⭐ Retract a line everywhere it was delivered (D13): every owner's stored
- * copy, every channel history ring, and the screens of exactly the people
+ * copy, every channel history ring, every inbox that quotes it (a feed's
+ * forwarded copy, a mention's excerpt), and the screens of exactly the people
  * who hold it (D24 — the owners whose copy the record rewrote). A game line
  * never reaches an overlay, so no overlay is told. The line is REPLACED
  * with *removed by a moderator*, never silently removed: a reader can
@@ -1212,6 +1214,7 @@ async function retractLine(commandId: string): Promise<void> {
   const body = Mml.em('removed by a moderator').toString();
   const { owners } = await RecordApi.retract({ commandId }, body);
   (await ChatApi.catalogue()).retractLine(commandId, body);
+  await SocialApi.retractLine(commandId, body);
   for (const playerId of owners) {
     const holder = PlayerApi.findAvatarByPlayerId(playerId);
     // getInteractives() is undefined on an avatar mid-teardown.

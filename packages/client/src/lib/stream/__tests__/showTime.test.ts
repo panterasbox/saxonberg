@@ -49,4 +49,9 @@ describe("formatWhen — a <when>'s instant in the reader's zone (front-page D4)
     expect(formatWhen(close, "entry", "America/Los_Angeles")).toBe("Tue 2027-01-12 18:00 America/Los_Angeles");
     expect(formatWhen(close, "entry", "UTC")).toBe("Wed 2027-01-13 02:00 UTC");
   });
+
+  it("clock: the log's form, the time alone", () => {
+    expect(formatWhen(close, "clock", "America/Los_Angeles")).toBe("18:00");
+    expect(formatWhen(close, "clock", "UTC")).toBe("02:00");
+  });
 });

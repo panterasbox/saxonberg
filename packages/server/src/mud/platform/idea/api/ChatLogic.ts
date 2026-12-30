@@ -6,13 +6,16 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { DiagnosticApi } from '../../../api/diagnostics';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import type Subject from '../../../lib/forum/Subject';
-import type { ChannelAnonymity } from '../../../lib/forum/Subject';
+import type { ChannelAnonymity, ChannelPosting } from '../../../lib/forum/Subject';
 import type { SubjectAnswer } from '../../../api/subject';
 import type { AdHocChannel } from '../../../lib/social/AdHocChannel';
 import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
+  Announcer,
   ChannelHistoryResult,
   ChannelNamed,
   ChannelSubscription,
@@ -116,6 +119,28 @@ export class ChatLogic extends ApiLogic {
     anonymity: ChannelAnonymity
   ): Promise<SubjectAnswer> {
     return (await requireCatalogue()).setAnonymity(actor, word, anonymity);
+  }
+
+  /** See {@link ChatApi.setPosting}. */
+  @CallSecurity(ChatApiCallers)
+  public async setPosting(word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
+    const actor: unknown = ExecutionContextApi.getActor();
+    if (!(actor instanceof Stuff)) throw new Error('ChatApi.setPosting: nobody is acting');
+    return (await requireCatalogue()).setPosting(actor, word, posting);
+  }
+
+  /** See {@link ChatApi.announce}. */
+  @CallSecurity(ChatApiCallers)
+  public async announce(by: Announcer, at: string, key: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
+    // The act it tells of is done (and may be told at boot, before anybody is let in): nothing here is thrown back at it.
+    try {
+      await (await requireCatalogue()).announce(by, at, key, reason, facts);
+    } catch (err) {
+      const message = `the feed ${at} could not be posted to: ${err instanceof Error ? err.message : String(err)}`;
+      await DiagnosticApi.record({ path: by.path, message, stack: err instanceof Error ? (err.stack ?? null) : null }).catch(
+        (lost: unknown) => console.warn(`ChatLogic.announce: ${message}; the diagnostic was not kept`, lost),
+      );
+    }
   }
 
   /** See {@link ChatApi.historyFor}. */

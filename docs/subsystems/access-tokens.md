@@ -108,7 +108,10 @@ On a token connection:
   expired, `run` scope), then held to the extent by where the body **stands**
   (`Stuff.standsWithin`), then dispatched under a marked root;
 - its close is always a leave: nothing waits for a program to come back. If a
-  browser still holds the body, the body stays.
+  browser still holds the body, the body stays;
+- nobody has heard or read anything because it is there
+  (`HasInteractive.isAttended`): what comes while only an agent is connected
+  waits for its person.
 
 A refusal on a token connection is said to that connection only.
 

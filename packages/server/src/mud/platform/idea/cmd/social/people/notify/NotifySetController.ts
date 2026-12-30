@@ -51,6 +51,6 @@ export default class NotifySetController extends NotifyControllerBase {
       context,
       Mml.fromMarkup(`\n${verb} rule for ${rawRef}.\n  ${NotifySetController.renderRuleLine(host, result.rule)}\n`),
     );
-    this.pushProjection(host);
+    await this.pushProjection(host);
   }
 }

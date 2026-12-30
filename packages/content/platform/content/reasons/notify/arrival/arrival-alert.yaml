@@ -1,0 +1,7 @@
+# A security alert on the sign-in screen: at each sign-in until it is read.
+# `number` is its place in the inbox.
+topic: session.inbox
+facts:
+  headline: text
+  number: number
+says: "! Security: {{ headline }} (`inbox read {{ number }}`)"

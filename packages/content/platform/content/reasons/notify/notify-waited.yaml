@@ -1,0 +1,5 @@
+# Your phone works again, and notifications came while it could not show them.
+topic: session.notice
+facts:
+  count: number
+says: "{{ count }} notification{% if count != 1 %}s{% endif %} waited for you. (`notifications`)"

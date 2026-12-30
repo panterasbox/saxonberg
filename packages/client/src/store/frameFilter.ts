@@ -14,6 +14,7 @@
 import type { ConsoleTab, FacetFilter, TerminalFilter } from "@saxonberg/types";
 import { ALL_VIEW } from "@saxonberg/types";
 import type { Frame } from "./index";
+import { prints } from "./prints";
 import type { CardState } from "./cardFeedSlice";
 import { facetFilterPasses } from "../components/FacetFilterPanel";
 import type { CardId, TopicActor, TopicAddress, TopicWeight } from "@saxonberg/types";
@@ -55,9 +56,13 @@ export function framesFor(
   const { facets, muted, channel } = resolveFilter(filter, ctx.tabs);
   const tag = channel ? `channel:${channel}` : null;
   return frames.filter((f) => {
+    const quiet = !prints(f);
     // ⭐ What the player typed answers in every view (owner, after the forums walk).
-    if (f.typed === true) return true;
-    if (tag && !(f.tags?.includes(tag) || f.channelId === channel)) return false;
+    if (f.typed === true && !quiet) return true;
+    const ofChannel = tag !== null && (f.tags?.includes(tag) || f.channelId === channel);
+    if (tag && !ofChannel) return false;
+    // ⭐ A feed kept quiet is only in its channel (the inbox build).
+    if (quiet && !ofChannel) return false;
     const d = ctx.describe(f.topic);
     if (
       !facetFilterPasses(facets, {

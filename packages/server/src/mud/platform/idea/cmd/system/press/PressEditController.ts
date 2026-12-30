@@ -70,6 +70,7 @@ export default class PressEditController extends PressControllerBase {
       patch.kind = kind;
     }
     if (model.pin === true) patch.pinned = true;
+    if (model.atSignIn === true) patch.atSignIn = true;
     if (model.expires !== undefined) {
       const expiresAt = PressEditController.resolveExpiry(model.expires);
       if (expiresAt === null) {
@@ -87,7 +88,7 @@ export default class PressEditController extends PressControllerBase {
       if (!updated) {
         return this.fail(context, `no release '${id}'`, 'no-such-release');
       }
-      this.tell(context, `\nEdited release '${id}'.\n`);
+      this.tell(context, `\nEdited release '${id}'.\n${PressEditController.signInSaid(patch)}`);
     } catch (err) {
       if (err instanceof Refusal) return this.refuse(context, err);
       return this.fail(context, (err as Error).message, 'edit-failed');

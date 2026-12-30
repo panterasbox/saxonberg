@@ -11,6 +11,7 @@ import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
+import { ChatApi } from '../../../api/chat';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
 import { StandingApi, type RollMember } from '../../../api/standing';
@@ -28,7 +29,8 @@ import { ParcelApi } from '../../../api/parcel';
 import { MixinApi } from '../../../api/mixin';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import { CommandApi } from '../../../api/command';
-import { MessageApi } from '../../../api/message';
+import { SocialApi } from '../../../api/social';
+import type { NoticeFact } from '../../../lib/social/Notice';
 import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
 import { WikiApi } from '../../../api/wiki';
@@ -137,6 +139,9 @@ const DRAFTS = 'bills';
 
 /** A house of the body: its key, its names, its roll, its seat (the body's declaration). */
 type House = BodyHouse;
+
+/** The kind of news a bill's progress is. */
+const NEWS_KIND = '/platform/news/bills';
 
 /** The system a body's wake runs as (front-page D3; one wake per body, replaced on every arm). */
 const WAKE_SYSTEM = 'floor';
@@ -1715,13 +1720,23 @@ export class FloorLogic extends ApiLogic {
       // it refuses cannot be seated: nominations open again.
       // ⭐ Nor can one who has left the election: their account closed while the
       // vote was open ({@link vacateSeatsOf}), and the seat would be nobody's.
+      const seatName = await this.seatNameOf(house);
       const seated =
         !new ElectionLedger(record).hasLeft(winner) &&
-        (await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, await this.seatNameOf(house))).ok;
+        (await CompactApi.seatElected(body.getPath(), house.key, playerId, house.name, house.seat.title, seatName)).ok;
       const next: ElectionEvent = seated
         ? { kind: 'seated', subject: winner, atS, vote }
         : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
       await this.appendElection(body, record, [counted, next]);
+      if (seated) {
+        // The sentence every office change is announced by, on the body's own feed.
+        await this.postResult(body, `floor:elected:${house.key}:${record.n}`, 'office-ticker-elected', {
+          body: house.name,
+          name: await this.nameOf(winner),
+          office: seatName,
+          seat: house.seat.title,
+        });
+      }
       return;
     }
     if (tied.length > 0) {
@@ -1937,50 +1952,18 @@ export class FloorLogic extends ApiLogic {
     return this.no(reason, {});
   }
 
-  /* ─────────────────────────── told once (D33) ─────────────────────────── */
-
   /**
-   * See {@link FloorApi.owedNotices}: every notice of a bill `author` filed
-   * that was not told when it happened — worded, and marked told.
+   * See {@link FloorApi.settleBillsOf}: one indexed read by author, then each
+   * of those bodies' own reconcile, which is nothing when nothing is due.
    */
   @CallSecurity(FloorApiCallers)
-  public async owedNotices(author: string): Promise<Mml[]> {
-    const out: Mml[] = [];
-    // ⭐ Every body's (D134): the author's bills by the card's `author`
-    // key, each read against the body two folders above it
-    // (`<body>/bills/<n>`), in that body's own turn.
-    const byBody = new Map<string, BillRecord[]>();
+  public async settleBillsOf(author: string): Promise<void> {
+    const bodies = new Set<string>();
     for (const doc of await this.asWorld(() => DocumentApi.findByKey(BILL_KIND, 'author', { eq: author }))) {
       const at = /^(\/.+)\/bills\/\d+$/.exec(doc.getPath());
-      if (at === null) continue;
-      byBody.set(at[1]!, [...(byBody.get(at[1]!) ?? []), doc.getData() as unknown as BillRecord]);
+      if (at !== null) bodies.add(at[1]!);
     }
-    const playerId = author.split('/').filter(Boolean).pop() ?? '';
-    const reader = PlayerApi.findAvatarByPlayerId(playerId);
-    for (const [path, bills] of byBody) {
-      // ⭐ D218 (floor audit #10): an author off a body's readers is owed nothing of it (kept untold).
-      if (reader === undefined || !(await AccessApi.mayReadAs(reader, path))) continue;
-      const body = await this.body(path);
-      await this.reconcile(body);
-      await this.inTurn(body, async () => {
-        for (const filed of bills) {
-          const bill = (await this.billNumbered(body, filed.n)) ?? filed;
-          const ledger = this.ledgerOf(body, bill);
-          const told: BillEvent[] = [];
-          for (const notice of await this.noticesOf(body, bill)) {
-            if (ledger.told(notice.what)) continue;
-            const worded = await CommandApi.wordReason(notice.reason, notice.facts);
-            if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);
-            out.push(worded.line);
-            told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
-          }
-          // An enactment still to be finished stays on the open list ({@link finishEnactment}).
-          const unfinished = (bill as { open?: boolean }).open === true && bill.events.some((e) => e.kind === 'enacted');
-          if (told.length > 0) await this.refile(body, { ...bill, events: [...bill.events, ...told] }, unfinished);
-        }
-      });
-    }
-    return out;
+    for (const path of bodies) await this.reconcile(await this.body(path));
   }
 
   /* ─────────────────────────── reconcile (D11) ─────────────────────────── */
@@ -2063,16 +2046,19 @@ export class FloorLogic extends ApiLogic {
    * ⭐⭐ The rest of an enactment the server stopped in the middle of (sweep-2
    * D214): the bill says enacted, and the law, the vote's close, the crawl and
    * the author's notice may not have followed. Each is done again as if for the
-   * first time — but the law, which is written once ({@link writeLaw}) — and
-   * the bill then leaves the open list, so it is done once. One that fails is
-   * said aloud and tried again; it holds up nothing else before the body.
+   * first time — but the law, which is written once ({@link writeLaw}), and what
+   * is told, which is told once however often it is tried ({@link tellAuthor},
+   * {@link postResult}) — and the bill then leaves the open list. ⭐ The houses
+   * that carried it go before it: recorded in the enactment's own pass, they may
+   * not have been told either. One that fails is said aloud and tried again; it
+   * holds up nothing else before the body.
    */
   private async finishEnactment(body: Body, bill: BillRecord, now: number): Promise<number | null> {
     const enacted = bill.events.filter((e): e is EnactedEvent => e.kind === 'enacted').at(-1);
     if (enacted === undefined) throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} reads enacted with no enactment`);
     try {
       await this.assertEnactable(body, bill);
-      await this.entail(body, bill, [enacted]);
+      await this.entail(body, bill, bill.events.filter((e) => e === enacted || (e.kind === 'certified' && e.version === enacted.version)));
       return null;
     } catch (err) {
       console.error(`FloorLogic: bill ${bill.n} of ${body.getPath()} is enacted and its law could not be written; it is tried again`, err);
@@ -2295,7 +2281,7 @@ export class FloorLogic extends ApiLogic {
   /**
    * File `events` on `bill` and do what each entails (D8, D26, D33): the
    * law written for an enactment, the vote closed when the bill leaves the
-   * floor, the crawl's line, and the author told — or owed.
+   * floor, the crawl's line, and the author told.
    */
   private async append(body: Body, bill: BillRecord, events: BillEvent[]): Promise<BillRecord> {
     // ⭐ D215 (floor audit #2): an enactment is never recorded that cannot land.
@@ -2308,20 +2294,15 @@ export class FloorLogic extends ApiLogic {
     return this.entail(body, record, events);
   }
 
-  /** Do what each of `events`, already on the record, entails; and say on it what the author was told. */
+  /** Do what each of `events`, already on the record, entails, and tell the author. */
   private async entail(body: Body, bill: BillRecord, events: readonly BillEvent[]): Promise<BillRecord> {
     let record = bill;
-    const told: BillEvent[] = [];
     for (const e of events) {
       if (e.kind === 'enacted') record = await this.writeLaw(body, record, e);
       const notice = await this.consequenceOf(body, record, e);
-      // One already told keeps to it: an enactment finished later says nothing twice.
-      if (notice !== null && !this.ledgerOf(body, record).told(notice.what) && (await this.tellAuthor(body, record, notice))) {
-        told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
-      }
+      if (notice !== null) await this.tellAuthor(body, record, notice, record.events.indexOf(e));
     }
-    if (told.length > 0) record = { ...record, events: [...record.events, ...told] };
-    if (told.length > 0 || events.some((e) => e.kind === 'enacted')) await this.refile(body, record);
+    if (events.some((e) => e.kind === 'enacted')) await this.refile(body, record);
     return record;
   }
 
@@ -2378,7 +2359,7 @@ export class FloorLogic extends ApiLogic {
   private async consequenceOf(body: Body, bill: BillRecord, e: BillEvent): Promise<Notice | null> {
     switch (e.kind) {
       case 'seconded':
-        return { what: `seconded:${e.version}`, reason: 'floor-notice-seconded', facts: { n: bill.n, name: await this.nameOf(e.by) } };
+        return { reason: 'floor-notice-seconded', facts: { n: bill.n, name: await this.nameOf(e.by) } };
       case 'certified': {
         const house = body.houseOf(e.house);
         if (e.by === 'itself') {
@@ -2395,12 +2376,15 @@ export class FloorLogic extends ApiLogic {
             n: bill.n,
           });
         }
-        return { what: `carried:${e.version}:${e.house}`, reason: 'floor-notice-carried', facts: { houseName: house.name, n: bill.n } };
+        return { reason: 'floor-notice-carried', facts: { houseName: house.name, n: bill.n } };
       }
       case 'vetoed': {
         const executive = await this.executiveName(body);
         await this.crawl(body, `floor:vetoed:${bill.n}:${e.version}`, 'floor-crawl-vetoed', { n: bill.n, executive });
-        return { what: `vetoed:${e.version}`, reason: 'floor-notice-vetoed', facts: { n: bill.n, reason: e.reason, executive } };
+        return {
+          reason: 'floor-notice-vetoed',
+          facts: { n: bill.n, ...(e.reason ? { reason: e.reason } : {}), ...(executive !== null ? { executive } : {}) },
+        };
       }
       case 'enacted': {
         const second = bill.events.find((x): x is SecondedEvent => x.kind === 'seconded' && x.version === e.version);
@@ -2414,66 +2398,54 @@ export class FloorLogic extends ApiLogic {
           how: e.how,
           executive: await this.executiveName(body),
         });
-        return { what: 'enacted', reason: 'floor-notice-law', facts: { n: bill.n } };
+        return { reason: 'floor-notice-law', facts: { n: bill.n } };
       }
       case 'lapsed': {
         const onFloor = this.ledgerOf(body, bill).stateAt(e.atS, this.windows(body)).onFloor;
         if (onFloor !== null) await VoteApi.closeOwned(onFloor.second.vote);
-        return { what: 'lapsed', reason: 'floor-notice-lapsed', facts: { n: bill.n } };
+        return { reason: 'floor-notice-lapsed', facts: { n: bill.n } };
       }
       default:
         return null;
     }
   }
 
-  /** Every notice the bill's record owes its author, told or not, by what it tells (G12). */
-  private async noticesOf(body: Body, bill: BillRecord): Promise<Notice[]> {
-    const out: Notice[] = [];
-    for (const e of bill.events) {
-      if (e.kind === 'seconded') {
-        out.push({ what: `seconded:${e.version}`, reason: 'floor-notice-seconded', facts: { n: bill.n, name: await this.nameOf(e.by) } });
-      } else if (e.kind === 'certified') {
-        out.push({
-          what: `carried:${e.version}:${e.house}`,
-          reason: 'floor-notice-carried',
-          facts: { houseName: body.houseOf(e.house).name, n: bill.n },
-        });
-      } else if (e.kind === 'vetoed') {
-        out.push({
-          what: `vetoed:${e.version}`,
-          reason: 'floor-notice-vetoed',
-          facts: { n: bill.n, reason: e.reason, executive: await this.executiveName(body) },
-        });
-      } else if (e.kind === 'enacted') {
-        out.push({ what: 'enacted', reason: 'floor-notice-law', facts: { n: bill.n } });
-      } else if (e.kind === 'lapsed') {
-        out.push({ what: 'lapsed', reason: 'floor-notice-lapsed', facts: { n: bill.n } });
-      }
-    }
-    return out;
+  /**
+   * ⭐ Tell the bill's author, away or not, as news they keep until they read
+   * it. A body anybody may read says who and why; a private one says its
+   * number and what happened to it, and nothing else (owner, 2026-12-28): so
+   * it can be said to an author who is away or no longer a member, and the
+   * entry holds no more than the line. ⭐ Once for each event of the bill, which
+   * `at` numbers: what it entails may be done again ({@link finishEnactment}).
+   */
+  private async tellAuthor(body: Body, bill: BillRecord, notice: Notice, at: number): Promise<void> {
+    const open = (await AccessApi.readersOf(body.getPath())).mode === 'public';
+    await SocialApi.notice(bill.author, {
+      kind: NEWS_KIND,
+      reason: notice.reason,
+      facts: open ? notice.facts : { n: bill.n },
+      ...(open ? { place: body.getPath(), opens: { runs: `bill ${bill.n} --in ${body.getPath()}` } } : {}),
+      once: `${body.billPath(bill.n)}#${at}`,
+    });
   }
 
   /**
-   * Tell the bill's author at once, when a body of theirs is in the world —
-   * and may still read the body (D218, floor audit #10: an author off a
-   * private body's readers hears nothing more of it). True when told.
+   * Say a public result of the body's, in its row's words (D26): to every
+   * on-air host's crawl, when the body's lines go there (D143); and on its
+   * results feed, when it keeps one.
    */
-  private async tellAuthor(body: Body, bill: BillRecord, notice: Notice): Promise<boolean> {
-    const author = PlayerApi.connectedAvatarAt(bill.author);
-    if (author === null) return false;
-    if (!(await AccessApi.mayReadAs(author, body.getPath()))) return false;
-    const worded = await CommandApi.wordReason(notice.reason, notice.facts);
-    if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);
-    MessageApi.scene(author).topic(worded.topic).toSelf(worded.line).send();
-    return true;
-  }
-
-  /** Offer a line to every on-air host's crawl, worded by its row (D26) — when the body's lines go to the crawl (D143). */
   private async crawl(body: Body, key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
+    await this.postResult(body, key, reason, facts);
     if (!body.crawls()) return;
     const worded = await CommandApi.wordReason(reason, facts);
     if (worded === null) throw new Error(`FloorLogic: the crawl row '${reason}' did not word`);
     StreamApi.offerRealmLine({ key, source: 'floor', text: Mml.stripTags(worded.line.toString()) });
+  }
+
+  /** Post a result on the body's own feed (the inbox build, D20), signed with the body's name, once under `key`. */
+  private async postResult(body: Body, key: string, reason: string, facts: Record<string, unknown>): Promise<void> {
+    const feed = body.getResultsFeed();
+    if (feed !== null) await ChatApi.announce({ path: body.getPath(), name: `the ${body.getName()}` }, feed, key, reason, facts);
   }
 
   /* ─────────────────────────── the record ─────────────────────────── */
@@ -3522,9 +3494,8 @@ export class FloorLogic extends ApiLogic {
   }
 }
 
-/** A notice owed to a bill's author: what it tells (its told-once key), and its row. */
+/** What a bill's author is told: its row, and what it needs. */
 interface Notice {
-  what: string;
   reason: string;
-  facts: Record<string, unknown>;
+  facts: Record<string, NoticeFact>;
 }

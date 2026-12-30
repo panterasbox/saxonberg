@@ -355,13 +355,13 @@ gig's paper is given, a loan's interest. A copy read earlier is never saved.
 A claim past `claimExpiresAt` **lapses** (`lapseClaim`): the escrow back to
 the issuer, `lapsed` + `released-back` (each stamped with the claim's own
 act, never the reader's whose touch noticed it), the gig reopened — **no
-`breached` row, so no `break` beat and no debt.** The claimant is always
-**owed word of it**, never told on the spot: `ContractRecord.lapsesOwed`
-holds one claimant key per lapse, and `PlayerMixin.enter` reads
-`ContractApi.owedNotices(identity)` (beside the court's and the floor's),
-words `contract-lapsed-notice` (*The run for Dave lapsed while you were
-away; the escrow went back to him. No harm done.*) and removes the mark. A
-record that will not save keeps its mark and is told again. ⭐ The deferred
+`breached` row, so no `break` beat and no debt.** The claimant is
+**sent a message** (`SocialApi.message`, `contract-lapsed-notice`: *The run
+for Dave lapsed; the escrow went back to him. No harm
+done.*) from whoever posted the run: a business by its label, a person by
+name. The record keeps no mark. ⭐ A claim nobody has looked at lapses as its
+claimant signs in (`ContractApi.settleClaimsOf`, #410), so the message is
+there to be counted. ⭐ The deferred
 seam: a term that makes a deadline **bind** (agreement-slate) is read in
 `lapseClaim`.
 
@@ -520,7 +520,9 @@ up on intent: the engine checks the thing is clean now. See [cleanliness.md](./c
 
 ## History
 
+- **The inbox build (2026-12)** — `ContractRecord.lapsesOwed` and
+  `ContractApi.owedNotices` deleted: a lapse is a message, filed when it
+  happens.
 - **The standing build (2026-12, `86db7d5e61..5aa4de33a3`, MR !890)** — a
-  claim's expiry lapses instead of breaching (`lapsed`, `lapsesOwed`, the
-  owed notice at sign-in); `contract.breachRegardPenalty` and the issuer's
+  claim's expiry lapses instead of breaching (`lapsed`); `contract.breachRegardPenalty` and the issuer's
   regard nudge were already gone (the breach is a trope's reading).

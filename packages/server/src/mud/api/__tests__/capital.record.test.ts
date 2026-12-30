@@ -15,6 +15,7 @@ import { PlayerApi } from '../player';
 import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
+import { SocialApi } from '../social';
 import { ExecutionContextApi } from '../execution-context';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import StandingLine from '../../lib/standing/StandingLine';
@@ -25,6 +26,7 @@ import LaborEvent from '../../lib/standing/LaborEvent';
 import { StandingWeek } from '../../lib/standing/StandingWeek';
 import { AppApi } from '../app';
 import { StreamLogic } from '../../platform/idea/api/StreamLogic';
+import { CompactLogic } from '../../platform/idea/api/CompactLogic';
 import { CapitalSplit } from '../../lib/livestream/CapitalSplit';
 import { ProseApi } from '../prose';
 import { Mml } from '../mml';
@@ -155,6 +157,9 @@ beforeEach(async () => {
   vi.spyOn(StandingLine, 'numbered').mockImplementation(async (n) => saved.find((l) => l.n === n) ?? null);
   vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (playerId) => ({ name: playerId === 'wren' ? 'Wren' : 'Bob' }));
   vi.spyOn(CompactApi, 'charterBeneficiary').mockResolvedValue({ userId: 'founder' });
+  vi.spyOn(User, 'find').mockImplementation((async (q: { playerIds?: string }) =>
+    Object.entries(users).filter(([, p]) => p === q.playerIds).map(([id]) => userRow(id))) as never);
+  vi.spyOn(SocialApi, 'notice').mockResolvedValue(undefined);
   vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => undefined);
   const standings = makeStuffAtPath(() => new LedgerStandings(), '/platform/idea/standings/LedgerStandings');
   await asSystem(() => standings.warm());
@@ -212,6 +217,54 @@ describe('a linked tier-1 sub, live, under posted terms', () => {
     await asSystem(() => (StuffApi.findByTemplatePath('/platform/idea/standings/LedgerStandings') as LedgerStandings).warm());
     await fromStream({});
     expect(gifts()[0]).toMatchObject({ units: 498, terms: { rate: 2 } });
+  });
+});
+
+describe('⭐ a holder is told when support becomes standing (the inbox build, D14)', () => {
+  const linked = (): Promise<void> =>
+    ExecutionContextApi.runRoot(CompactLogic, 'test', () => StandingApi.accountChanged('u1'), { acting: { system: 'test' } }) as Promise<void>;
+  const told = (): unknown[] => vi.mocked(SocialApi.notice).mock.calls.map(([who, { reason, facts, ...rest }]) => {
+    // ⭐ Whose it is, the words, their three facts and what opens it; nothing else goes with it.
+    expect(rest).toEqual({ kind: '/platform/news/standing', opens: { runs: 'standing' } });
+    return [who, reason, facts];
+  });
+
+  it('⭐ a gift on a linked account is told at once, with the ledger’s own figures', async () => {
+    await fromStream({ eventId: 'e1' });
+    expect(told()).toEqual([['u1', 'standing-attached', { units: '2.49', money: '$4.99', platforms: 'Twitch' }]]);
+    expect(units('wren')).toBe(2.49);
+  });
+
+  it('⭐ an unlinked giver is told when they link: every gift in one line, once', async () => {
+    links.delete('111');
+    await fromStream({ eventId: 'e1' });
+    await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 950 });
+    await fromStream({ eventId: 'e3', kind: 'bits', money: {}, count: 100, onAir: null });
+    expect(told()).toEqual([]);
+    links.set('111', 'u1');
+    await Promise.all([linked(), linked()]);
+    expect(told()).toEqual([['u1', 'standing-attached', { units: '11.99', money: '$14.49', platforms: 'Twitch' }]]);
+    expect(units('wren')).toBe(11.99);
+    await linked();
+    expect(told()).toHaveLength(1);
+  });
+
+  it('gifts from two platforms are one line that names both', async () => {
+    links.delete('111');
+    await fromStream({ eventId: 'e1' });
+    await fromStream({ eventId: 'e2', service: 'youtube', kind: 'superchat', money: { amountMicros: 25_000_000, currency: 'USD' } });
+    vi.mocked(AccountLink.find).mockImplementation((async (q: Record<string, unknown>) =>
+      ['twitch', 'youtube']
+        .map((provider) => Object.assign(new AccountLink(), { userId: 'u1', provider, externalId: '111', purposes: ['login', 'broadcast'] }))
+        .filter((l) => Object.entries(q).every(([k, v]) => (l as unknown as Record<string, unknown>)[k] === v))) as never);
+    await linked();
+    expect(told()).toEqual([['u1', 'standing-attached-many', { units: '19.99', money: '$29.99', platforms: 'Twitch and YouTube' }]]);
+  });
+
+  it('a gift that earns nothing, and one Twitch holds, tell nobody', async () => {
+    await fromStream({ onAir: null });
+    await fromStream({ eventId: 'p1', money: { tier: '1000', prime: true } });
+    expect(told()).toEqual([]);
   });
 });
 
@@ -365,6 +418,10 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     ]);
     expect(units('wren')).toBe(0);
     expect(units('bob')).toBe(1);
+    // ⭐ Whoever it counted for is told, once; the founder's match is no gift of theirs.
+    expect(vi.mocked(SocialApi.notice).mock.calls.slice(1)).toEqual([
+      ['u1', { kind: '/platform/news/standing', reason: 'standing-reversed', facts: { units: '2.49', money: '$4.99' }, opens: { runs: 'standing' } }],
+    ]);
     expect(await asSeat(() => StandingApi.reverse('2', 'x', 'again'))).toEqual({
       ok: false,
       reason: 'standing-already-reversed',

@@ -1,0 +1,6 @@
+# A gift that counted for a player was reversed (a refund, a chargeback).
+topic: session.inbox
+facts:
+  units: text
+  money: text
+says: "A {{ money }} gift was reversed: you have {{ units }} less capital standing. (`standing`)"

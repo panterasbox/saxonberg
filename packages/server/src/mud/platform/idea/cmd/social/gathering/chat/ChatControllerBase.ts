@@ -34,7 +34,7 @@ export interface ChatModel extends CommandModel {
   ordered?: boolean;
   /** `--anon` — post without being named, where the channel permits it. */
   anon?: boolean;
-  /** `chat anonymity <name> permit|forbid`. */
+  /** `chat anonymity <name> permit|forbid`, `chat posting <name> open|holder`. */
   setting?: string;
   /** `chat edit|delete|pin|unpin <#>` — a gutter number on the giver's screen. */
   line?: string;

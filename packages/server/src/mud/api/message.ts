@@ -118,6 +118,23 @@ const TAGS = {
    */
   Attention: {
     Toast: 'attention:toast',
+    /**
+     * What its reader asked not to have printed (`notify level <feed> quiet`,
+     * `notify level log error`): the terminal skips it, and where it is kept
+     * shows it — a feed's line in its channel, a log line in `log`.
+     */
+    Quiet: 'attention:quiet',
+  },
+  /**
+   * ⭐ **The server's word that a frame is a line of its reader's log**: what
+   * `MudlogApi` says, and the sentence of a command that broke. `log` reads by
+   * it. The echo of what they typed has a level and a category too, and is no
+   * line of it.
+   */
+  Log: {
+    Line: 'log:line',
+    /** The sentence of a command that broke: a line, with the reference it gives. */
+    broke: (ref: string): string[] => ['level:error', 'category:command', `ref:${ref}`, 'log:line'],
   },
 } as const;
 

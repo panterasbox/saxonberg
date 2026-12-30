@@ -359,7 +359,7 @@ describe("⭐⭐ a job that ends mid-shift pays the hours stood, once (sweep-2 D
   const ways: [string, string, (p: Person) => Promise<unknown>][] = [
     ["dismissed", "fired", (p) => house.dismiss(p as never)],
     ["quit", "quit", (p) => p.quitJob(HOUSE)],
-    ["vacated (away too long, a closed account)", "vacated", (p) => EmploymentApi.vacate(p as never)],
+    ["vacated (away too long, a closed account)", "vacated", (p) => asModule('/platform/idea/api/PlayerLogic#PlayerLogic', () => EmploymentApi.vacate(p as never))],
   ];
 
   it.each(ways)("%s: two hours are paid, once, and the ledger balances", async (_how, status, end) => {

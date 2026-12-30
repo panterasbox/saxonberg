@@ -8,6 +8,9 @@
 # a case may be about, are the court logic's today (the jury pool; a
 # moderation hold) — a second court declares its own here when it comes.
 #
+# `verdictsFeed` — the read-only channel, under the court's own path, its
+# verdicts are posted on for anyone to follow (absent: none).
+#
 # Packs ship theirs from `content/courts/<leaf>.yaml`, each naming its
 # `path:`.
 title: Court
@@ -17,3 +20,4 @@ traits:
   shipped: { dir: courts, at: path }
 fields:
   name: { type: string, required: true }
+  verdictsFeed: { type: string }

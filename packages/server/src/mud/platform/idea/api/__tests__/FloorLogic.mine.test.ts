@@ -51,6 +51,7 @@ const COMPACT = new Body('/compact/legislature', {
   attests: { office: 'clerk-of-the-courts' },
   laws: '/compact/law',
   crawl: true,
+  resultsFeed: null,
 });
 
 function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
@@ -146,7 +147,7 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
     seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild", office: null },
   };
   const guild = (path: string, name: string) =>
-    new Body(path, { name, calendarName: null, houses: [{ ...guildHouse, name, short: name }], passes: 1, rule: {}, executive: null, attests: null, laws: `${path}/rules`, crawl: false });
+    new Body(path, { name, calendarName: null, houses: [{ ...guildHouse, name, short: name }], passes: 1, rule: {}, executive: null, attests: null, laws: `${path}/rules`, crawl: false, resultsFeed: null });
   const BODIES = new Map<string, Body>([
     ['/guild/moderators', guild('/guild/moderators', "Moderators' Guild")],
     ['/compact/legislature', COMPACT],

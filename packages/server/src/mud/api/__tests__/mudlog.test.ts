@@ -6,13 +6,14 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { MudlogApi } from '../mudlog';
+import { MUDLOG_LEVELS, MudlogApi } from '../mudlog';
 import { Mml } from '../mml';
 import { ScheduleApi } from '../schedule';
 import { ExecutionContextApi, FrameKind } from '../execution-context';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { ContainableMixin } from '../../lib/spatial/Containable';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { NotifyPolicyMixin } from '../../lib/social/NotifyPolicy';
+import { asModule, makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { MessageFrame } from '@saxonberg/types';
 import { Idea } from "../../lib/stuff/Idea";
 
@@ -207,6 +208,50 @@ describe('MudlogApi attribution stamping', () => {
       expect(s.received[0]!.meta.commandId).toBeUndefined();
       expect(s.received[0]!.meta.causingCommandId).toBe('cmd-B');
     });
+  });
+});
+
+describe('⭐ the level its reader lets print (the inbox build)', () => {
+  class Reader extends NotifyPolicyMixin(CapSensor) {}
+  const LINE = ['log:line', 'privacy:private'];
+
+  it('a line under it is delivered and marked not to print; at it or over it prints; an NPC has no level', () => {
+    const reader = makeStuff(() => new Reader());
+    MudlogApi.info('eval', Mml.compose`3 lines run`, { to: reader });
+    MudlogApi.warn(Mml.compose`unknown variable: $foo`, { to: reader });
+    expect(reader.received.map((f) => f.tags)).toEqual([
+      ['level:info', 'category:eval', ...LINE, 'attention:quiet'],
+      ['level:warn', ...LINE],
+    ]);
+    const npc = makeStuff(() => new CapSensor());
+    MudlogApi.trace(Mml.compose`hm`, { to: npc });
+    expect(npc.received[0]!.tags).toEqual(['level:trace', ...LINE]);
+  });
+
+  it('a line to a list of people is nobody\'s secret: it shows on the air', () => {
+    const [a, b] = [makeStuff(() => new Reader()), makeStuff(() => new Reader())];
+    MudlogApi.fatal(Mml.compose`The world reboots now.`, { to: [a, b] });
+    for (const r of [a, b]) expect(r.received.map((f) => f.tags)).toEqual([['level:fatal', 'log:line']]);
+  });
+
+  it('⭐ `fatal` prints whatever the level: there is none above it to choose', () => {
+    const reader = makeStuff(() => new Reader());
+    expect(MUDLOG_LEVELS.at(-1)).toBe('fatal');
+    for (const level of MUDLOG_LEVELS) {
+      asModule('/platform/idea/api/SocialLogic#SocialLogic', () => reader.setLogLevel(level));
+      MudlogApi.fatal(Mml.compose`now`, { to: reader });
+    }
+    expect(reader.received).toHaveLength(MUDLOG_LEVELS.length);
+    for (const f of reader.received) expect(f.tags).not.toContain('attention:quiet');
+  });
+
+  it('a line landing after its command was answered goes to whoever ran it', async () => {
+    const reader = makeStuff(() => new Reader());
+    await ExecutionContextApi.runRoot(null, 'late', async () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: reader });
+      MudlogApi.warn(Mml.compose`late`);
+    }, { acting: { boundary: 'test' } });
+    expect(reader.received.map((f) => f.body)).toEqual(['late']);
   });
 });
 

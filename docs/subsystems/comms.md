@@ -82,16 +82,17 @@ Before anything goes, the person asks `sendOrHold(commandText)`: is there
 a host that tunes them right now (`aetherHostNow` — tuned by nature, or the
 first augment they bear that nothing stops), and does it run **Messages**
 (`/platform/idea/app/messages`)? If not, the typed line is held and the
-refusal names the fix; it re-runs when it can. A frame arriving over the
-aether that cannot be taken now is held the same way. See
-[aether-devices.md § Held, never silent](./aether-devices.md).
+refusal names the fix; it re-runs when it can. What **arrives** is never
+held: every message is on the recipient's phone list from the moment it is
+sent. See [aether-devices.md § Held, never silent](./aether-devices.md) and
+§ The phone's list there.
 
 ## The verb surface
 
-Six verbs ship across the two transports. Three acoustic (gated by
+Seven verbs ship across the two transports. Three acoustic (gated by
 `VocalMixin`), one aether directed-message (asked of the person's
 `sendOrHold`), plus the two aether pronoun/broadcast verbs that ride
-alongside.
+alongside, and `messages`, which reads back what arrived.
 
 | Verb | YAML | Controller | Transport | Mixin method |
 |---|---|---|---|---|
@@ -100,14 +101,14 @@ alongside.
 | `shout` | `cmd/shout.yaml` | `ShoutController` | acoustic | `VocalMixin.shout` |
 | `dm` | `cmd/dm.yaml` | `DmController` | aether | `CommsMixin.tell` (the person's) |
 | `reply` | `cmd/reply.yaml` | `ReplyController` | aether | cohort replay of `CommsMixin.tell` |
-| `broadcast` | `cmd/broadcast.yaml` | `BroadcastController` | aether | composes its own Scene |
+| `broadcast` | `cmd/broadcast.yaml` | `BroadcastController` | aether | `CommsMixin.announce` (kept for whoever could not be shown it) |
+| `messages` | `cmd/messages.yaml` | `MessagesList`/`ReadController` | — | `HasLineMixin.notifications(app)` ([aether-devices.md](./aether-devices.md)) |
 
 The acoustic verbs are contributed via
 `VocalMixin.commandContributions.self`
 (`['say.yaml', 'whisper.yaml', 'shout.yaml']`); the aether verbs via
-`CommsMixin.commandContributions.self`
-(`['dm.yaml', 'reply.yaml', 'broadcast.yaml', 'chat.yaml']`) — the
-person's own `self` bucket, since comms lives on the person. The
+the Messages app (`MessagesApp.commandContributions.self`), which is on every
+line. The
 `chat.yaml` contribution is the channel surface — its substrate lives in
 [chat](./chat.md), not here.
 
@@ -155,32 +156,30 @@ haunted room — addresses its own contents). See
 ### Implant — dm
 
 `dm` is the directed-message verb (its `tell` alias was deleted by controllers-are-io's one view, one word). `dm.yaml` takes a
-`type: objects` target with `cardinality: { min: 1, max: 10 }` at
-`scope: online`, plus a greedy `message`. `DmController` asks the
-person's `sendOrHold` (held + a refusal naming the fix, or go) and
-delegates to `CommsMixin.tell`, which stamps `meta.modality:
+`type: objects` target, at most ten, scoped to who is here and the giver's
+contacts, plus a greedy `message`. `DmController` asks the person who the words
+mean (`addressees`, § Moderation) and whether it can go now (`sendOrHold`: held
++ a refusal naming the fix, or go), and hands both to `CommsMixin.message`,
+whose `tell` stamps `meta.modality:
 'verbal-esp'` and fires `speech.comms` *from the person*.
 
 Three cardinality cases inside the controller (`comms` = the person):
 
-1. **Single target** → `comms.tell(target, message)` — the classic
+1. **One** → the classic
    1:1 rendering ("X → Y: msg" to self, "X → you: msg" to target).
-2. **2–10 targets** → opens an **ad-hoc Channel** via
-   `ChatApi.openAdHoc` so subsequent `chat <handle> ...` posts route
-   to the same cohort, then `comms.tell(targets, message, {
-   channelId })`. The ad-hoc channel half is documented in
-   [chat.md § Three channel kinds](./chat.md).
+2. **Up to ten** → everybody who is **here** also shares an **ad-hoc
+   channel**, so subsequent `chat <handle> ...` posts route to the same
+   cohort ([chat.md § Two channel kinds](./chat.md)). Somebody signed out is in
+   no thread: the message waits for them alone.
 3. **> 10 targets** → refused with a `controller-rejected`
    (`recipient-cap-exceeded`) note and a self-frame steering the
    player to `subject make <name>` then `chat on <name>`. Groups that size belong on a real
    channel with membership / subscription / moderation.
 
-DM **cohort state** (`getLastInboundCohort` / `getLastOutboundCohort`)
-lives on the **person** (`CommsMixin`), stamped automatically by `tell` —
-runtime-only, never persisted (so a `reply` held across a restart finds
-nobody and says so). On send, `tell` records the recipient's inbound
-cohort on the recipient (`MixinApi.isComms(t)` — a person composes it).
-`reply` / `dm .` read the cohort for reply-all. The `dm <ad-hoc-handle>
+The **cohort** a `reply` answers lives on the **person** (`CommsMixin`): `tell`
+records it on each recipient (`recordInboundCohort`), runtime-only, and
+`whoToAnswer` reads it; with none in memory, `reply` answers the newest
+direct message on the phone's list. The `dm <ad-hoc-handle>
 ...` post-to-known-channel shape is **not** in v1; posting to an ad-hoc
 cohort goes through `chat <handle> ...`.
 
@@ -250,13 +249,46 @@ Every send here asks the speaker's own admission question first
 at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
 thrown before anything is delivered or held.
 
-**Block** is answered by the model: `CommsMixin.unreachableAmong(targets)`
-names the recipients who block the sender, and `dm` (asked **before**
-`sendOrHold`, re-running the view's own target spec through the cardinality
-policy), `tell`, `reply` (blockers dropped) and a group-DM invitation each
-read **exactly as for someone not in the world** — the envelopes are equal.
+⭐ **Only a person sends in their own name.** `tell`, `message`, `announce`,
+`addressees` and `whoToAnswer` answer their own act alone
+(`SecurityPolicies.TheirOwnAct`): holding somebody's body reads neither their
+contacts nor who last wrote to them, and sends nothing as them.
+
+⭐ **Who a message is for** is the sender's own answer (`CommsMixin.addressees`,
+the inbox build): whom the binder found in the world, and any **contact** of
+theirs the words name, signed in or not. A signed-out contact is addressed by
+who they are for good (`ContactsMixin.contactPeople`), no body is loaded, and
+the message waits unread on their phone's list. A signed-out person who is no
+contact is not found. The view asks for no least number, so `dm` refuses
+nobody at all itself, through the binder's own policy. `reply`
+(`whoToAnswer`) answers the last message heard, else the newest direct message
+on the phone's list, whose `cohort` it stores.
+
+**Block** is answered by the model, and never told: somebody who blocks the
+sender reads **exactly as somebody signed out**. To a sender who keeps them,
+that is a message sent and kept for nobody; to anybody else it is a person
+not found. The envelopes and lines are equal either way (`dm`, `reply`); a
+group-DM invitation and a remote emote leave them out.
+⭐ **A hood is never seen through.** A contact named in a `dm` who stands here
+under a disguise that hides who they are is sent it by that name, as somebody
+signed out is: the sender's line names nobody in the room and carries no body. The
+message is said to them as any `dm` is, and kept. A figure spoken to by their looks
+and a contact named beside them are two people in the line, whether or not they are
+one, who is sent it once. **What a hooded sender leaves behind is only what was
+seen**: the entry kept for its reader is signed as they looked (never by their job)
+and holds no `from`, no `cohort` and no place that is them, so reading the document
+itself (`cat ~/phone/1`) says no more. `reply` answers them while they wear it, by
+the live record of the last message; with the hood off, or that record gone (a
+sign-in, a restart), it answers nobody, and never the message before. Somebody who
+put a hood on after writing is answered by the name they were called, or *someone*.
+⭐ **A circle's edge is no wall to it.** What a line asks of the person it goes to
+(their block, their level, whether it can be shown them) is read across, either way, and
+they take it in where they stand;
+whom `reply` answers is remembered by the body they wear as well
+([sandbox.md](./sandbox.md) § Comm-seam inventory). One recipient who cannot be asked
+or sent it is a diagnostic, and the rest are sent it.
 **Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
-and never held, recorded or backfilled. See [contacts.md](./contacts.md).
+and never recorded or backfilled, and `reply` never answers a line dropped so. See [contacts.md](./contacts.md).
 
 ## Relation to messaging and chat
 
@@ -273,10 +305,10 @@ delivery chokepoint:
   and the topic/modality/meta stamps; the composer does the rest.
 - **Reception gating** — the `'hearing'` vs `'verbal-esp'` modality
   stamp routes through `SensorMixin.filterMessage`. For a person the
-  aether frames meet the HOLD first (`CommsMixin.filterMessage` →
-  `holdIfUnreachable`; the person's ignore list, one layer out, is asked
-  before it): what cannot be taken now waits under
-  *"While you were away…"* rather than dropping. Acoustic frames
+  aether frames meet the line first (`CommsMixin.filterMessage` →
+  `missesFrame`; the person's ignore list, one layer out, is asked before
+  it): what nothing can show them now is dropped, and a
+  message is already on their phone's list. Acoustic frames
   additionally feed the senses substrate's reach walk via `acousticDb`.
 
 The **channel half** of the comms design — named, persistent,

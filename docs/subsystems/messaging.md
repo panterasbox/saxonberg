@@ -833,9 +833,8 @@ single `Stuff` or a `readonly Stuff[]` — multi-target stamps
 `payload.recipients: StuffRef[]` + (when chat-backed) the cohort's
 `meta.channelId`, and the per-target frame includes a
 `"(also to: …)"` cohort hint so each recipient sees who else was
-addressed. Cohort tracking lives on AetherMixin itself as runtime-
-only state: `getLastInboundCohort()` / `getLastOutboundCohort()`
-power the `reply` and `dm .` pronoun verbs.
+addressed. The last cohort heard from is the person's, runtime-only, and
+`CommsMixin.whoToAnswer` reads it for `reply` ([comms.md](./comms.md)).
 
 Avatar composes `AetherMixin` because players have implants per the
 char-gen / augmentation slates' diegetic story. NPCs opt in
@@ -1038,12 +1037,12 @@ skip `handleMessage` and break delivery. Game content uses
 ## MudlogApi
 
 `MudlogApi` (`mud/api/mudlog.ts`) is the in-game messaging facility for
-log-style content. Every call delivers to a Sensor. Topic is
-`shell.diagnostic.<level>` (no category) or `shell.diagnostic.<category>.<level>`.
+log-style content. Every call delivers to a Sensor. The topic is
+`shell.diagnostic`; the level and category ride the frame's tags.
 
 ```typescript
 class MudlogApi {
-  // Body-only — topic shell.diagnostic.<level>
+  // Body-only
   static trace(body: Mml, opts?: MudlogOptions): void;
   static debug(body: Mml, opts?: MudlogOptions): void;
   static info (body: Mml, opts?: MudlogOptions): void;
@@ -1051,7 +1050,7 @@ class MudlogApi {
   static error(body: Mml, opts?: MudlogOptions): void;
   static fatal(body: Mml, opts?: MudlogOptions): void;
 
-  // Categorized — topic shell.diagnostic.<category>.<level>
+  // Categorized — the category rides the frame's tags
   static trace(category: string, body: Mml, opts?: MudlogOptions): void;
   // …debug/info/warn/error/fatal same shape
 
@@ -1076,7 +1075,9 @@ Recipient resolution:
 2. Else look up the active command giver via
    `ExecutionContextApi.getCurrentCommandContext()?.commandGiver` and
    check via `MixinApi.isSensor`. If present → deliver to them.
-3. Else **throw**. There is no stdout fallback. MudlogApi is purely an
+3. Else whoever ran the command this work comes from, when it lands after the
+   command was answered.
+4. Else **throw**. There is no stdout fallback. MudlogApi is purely an
    in-game messaging facility; stdout / file logging is a separate
    concern that has nothing to do with MudlogApi.
 
@@ -1105,16 +1106,36 @@ MudlogApi.info('admin',
   { to: [admin1, admin2] });
 ```
 
-The standard level constants are exported as `MUDLOG_LEVELS` for
-diagnostic UIs that want to render every level.
+The levels, quietest first, are `MUDLOG_LEVELS`: the one list.
 
-### Input echo at `shell.diagnostic.*`
+⭐ **Three tags beside the level and category.** `privacy:private`: a line to
+one person is theirs, so it does not show on the air; one to a list of people
+(`to: [...]`) is said openly and carries no such tag. `log:line`: it is a line of their
+**log**. `attention:quiet`: it is under the level they let print
+(`notify level log <level>`, `warn` as it ships, kept by `NotifyPolicyMixin`), so
+the terminal skips it. A quiet feed's lines carry the same tag. Nothing prints
+less than `fatal`, so `fatal` always prints. An NPC has no level.
+
+⭐ **`log`** lists this session's lines, printed or not, and `log save <name>`
+keeps a copy at `~/logs/<name>`. MudlogApi keeps nothing itself: the lines are
+frames, and the server keeps a player's frames already
+([record-layer.md § The session's log](./record-layer.md)). The input echo has a
+level and a category and is no line of the log; `ping`, `errors` and `git` share
+the topic and are none either.
+
+A log line is told to the person, not the body, so a sleeper hears it.
+
+⭐ **The reboot's lines go this way** (`AppLogic.tellEveryone`, at `fatal`):
+whoever each connection stands for, once
+([live-ops.md § The reboot](./live-ops.md)).
+
+### Input echo at `shell.diagnostic`
 
 `CommandGiverMixin.executeCommand` fires an **input-echo** MessageFrame
 at the *start* of every dispatch — before parsing, matching, or
-controller execution. The frame carries topic
-`shell.diagnostic.info` when the parser succeeded or
-`shell.diagnostic.warn` when it failed; payload is:
+controller execution. The frame carries topic `shell.diagnostic`, tagged
+`level:info` when the parser succeeded or `level:warn` when it failed;
+payload is:
 
 ```typescript
 {

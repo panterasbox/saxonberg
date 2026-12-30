@@ -1,0 +1,7 @@
+# As `standing-attached`, when the gifts came from more than one platform.
+topic: session.inbox
+facts:
+  units: text
+  money: text
+  platforms: text
+says: "You have {{ units }} capital standing from the {{ money }} you gave on {{ platforms }}."

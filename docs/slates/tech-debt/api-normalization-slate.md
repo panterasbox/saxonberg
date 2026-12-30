@@ -1114,3 +1114,14 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    a kind; the wearables build added two arms (`commission`, `shoeing`). A second shoemaker or farrier is rows; a new KIND
    (engraving, a portrait sitting) is a kernel change. The shape wanted is the house-rule subject's
    (`lib/governance/NormSubject`): the thing that can do it declares it.
+
+## 8.17 The inbox (2026-12-30) — [social-graph.md](../../subsystems/social-graph.md), [record-layer.md](../../subsystems/record-layer.md)
+
+- **`SocialLogic` holds three things**: the who-rules, the store of notices and the sign-in screen. It splits when the reorg
+  names a home for notification.
+- **`SocialApi.notice` and `SocialApi.notification`** file to the inbox and to the phone's list. Two gates, so two statics;
+  one store beneath.
+- **Hiring asks for its authorities twice**: whom to ask about an application, and who runs a house when a wage can't be paid.
+  They look alike and may be one read.
+- **`Subject.surfaces['open-chat']`** is gathering a channel's settings (`anonymity`, `posting`, `follow`).
+- **`MudlogApi`** has twelve overloads for six levels.

@@ -1,7 +1,7 @@
 # The aether postulate — the second, bounded break in locality, received from
 # the code that implements it (AetherMixin, the tuner conferral leg and
-# conferralRefusal, CommsMixin.sendOrHold, Avatar.filterMessage →
-# holdIfUnreachable). Census: docs/slates/society/principle-census.md § Magic —
+# conferralRefusal, CommsMixin.sendOrHold, CommsMixin.filterMessage →
+# SocialApi.notification). Census: docs/slates/society/principle-census.md § Magic —
 # Aether postulate.
 title: The Aether Postulate
 instrument: natural
@@ -54,9 +54,8 @@ articles:
         text: >-
           A message that cannot go now is held: an untuned sender's line is
           kept and sent when they can, and a message to an untuned recipient
-          is kept and delivered when they can take it. A sender holds at most
-          50 lines; past that the send is refused. A recipient holds at most
-          200 messages; past that a message is dropped and counted.
+          waits unread on their line's list. A sender holds at most 50 lines;
+          past that the send is refused.
         enforcement: wall
         deliberation:
-          - "heldOutbound (cap 50); heldInbound (cap 200); the flush on enter or any frame"
+          - "heldOutbound (cap 50), re-run on enter or any frame; a message is filed on the recipient's phone list as it is sent"

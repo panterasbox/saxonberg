@@ -44,14 +44,32 @@ import { ChatLogic } from '../../platform/idea/api/ChatLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the forums half
 import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
 // eslint-disable-next-line no-restricted-imports -- same seam, the inbox half (forums P2-a)
-import { SocialLogic } from '../../platform/idea/api/SocialLogic';
-import type { Notice } from '../social/Notice';
-import type { Mml } from '../../api/mml';
+import { SocialLogic, type InboxRead, type InboxReadAnswer } from '../../platform/idea/api/SocialLogic';
+import type Interactive from '../../platform/idea/Interactive';
+import type { NewsLevel } from '../social/NewsKind';
 import type { CommandContributions } from '../../api/command';
-import type { DraftRecord, InboxState } from '@saxonberg/types';
+import type { DraftRecord, InboxState, NotificationsAnswer } from '@saxonberg/types';
 import type { MentionPick } from '../wiki/render';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/** Whose counts they are, and the subscription that shows them to that person's own client. */
+const InboxCountReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.TheirOwnAct,
+  SecurityPolicies.FromModule('/platform/idea/source/InboxSource'),
+);
+
+/** Whose lists they are, and the subscription that keeps that person's own card current. */
+const ListReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.TheirOwnAct,
+  SecurityPolicies.FromModule('/platform/idea/source/NotificationsSource'),
+);
+
+/** Who numbers the alerts in front of them: what prints the list, and the person, whose session ending forgets it. */
+const AlertsPrinters = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
+);
 
 /** Resolve the HMR-able comms logic singletons (sync). */
 function subjectLogic(): SubjectLogic {
@@ -77,6 +95,10 @@ function socialLogic(): SocialLogic {
 export interface SubjectSubscription {
   followed: boolean;
   mutedSurfaces: SubjectSurface[];
+  /** How a feed's line reaches them (`notify level <feed>`); absent, a line. */
+  level?: NewsLevel;
+  /** A feed whose lines also go to their inbox (`notify forward <feed> on`). */
+  forward?: boolean;
 }
 
 /** Method contract a Subject-subscribing owner (Avatar) exposes. */
@@ -189,15 +211,36 @@ export interface SubjectSubscriber {
   /** Mark an argument deliberation matured. */
   matureArgument(board: BoardView): Promise<void>;
 
-  // The inbox (forums W3, P2-a) — what this person is told: mentions,
-  // replies to them, followed-thread activity. Filed by the surfaces that
-  // own the writes (`SocialApi.notice`); read here, by its owner only.
-  /** Your notices, newest first (the `inbox` listing). */
-  inbox(): Promise<Notice[]>;
-  /** Mark read the `which`th notice of the listing (from 1), or every unread one. How many were named. */
-  readInbox(which: number | 'all'): Promise<number>;
-  /** The login digest line, or null when nothing is unread (D10). */
-  inboxDigest(): Promise<Mml | null>;
+  // The inbox (forums W3, P2-a; the inbox build, D1) — what this person is
+  // told: mentions, replies, followed threads, and their account's news.
+  // Filed by the code that owns the writes (`SocialApi.notice`); read here,
+  // by its owner only.
+  /** What waits on you until it is done, then your notices, newest first, each worded (the `inbox` listing). */
+  inbox(): Promise<InboxRead>;
+  /** Mark read the entry the listing numbers `which` (from 1), or `all` the unread ones; refused when it shows no such number. */
+  readInbox(which: string): Promise<InboxReadAnswer>;
+  /**
+   * ⭐ You have come in on `interactive`: be told what waited (the inbox build,
+   * D10), on that connection and no other. What is in force, then one screen
+   * of what waits on you and your news since `since` (`null`: all that is
+   * unread). First your apps and your estate settle, so what those file is
+   * counted. What is told in full is marked read; nothing to say prints
+   * nothing. A connection already told (you crossed into another body) and
+   * one an access token opened are told no screen. Answers what to pass as
+   * `since` the next time.
+   */
+  tellArrival(interactive: Interactive, since: number | null): Promise<number | null>;
+  /**
+   * ⭐ The security alerts last printed to this person by number, by path: the
+   * first is 1. An alert leaves the list as it is read, and the numbers in front
+   * of them must not move for it, so a read one keeps its number until they list
+   * their inbox again. In memory only: forgotten, the numbers are the list's.
+   */
+  getAlertsPrinted(): readonly string[];
+  /** The alerts were printed to them again, in this order. */
+  setAlertsPrinted(alerts: readonly string[]): void;
+  /** Both lists, the inbox and the phone's, as the card shows them: `shows` is the one asked for. */
+  notificationsCard(shows: 'inbox' | 'phone'): Promise<NotificationsAnswer>;
   /** Your inbox's counts — what the inbox subscription shows. */
   inboxState(): Promise<InboxState>;
   // Drafts (forums W6, D12, P2-a) — what this person is writing, per place,
@@ -244,6 +287,18 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
 
     /** Where this person has read to (forums D11): place → ms. Rides the avatar's ordinary save. */
     _readMarks: Record<string, number> = {};
+
+    /** The places they follow, and how, go with them to another body (a shade, a circle's): the same person reads there. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    forkSlice_SubjectSubscriber(): unknown {
+      return { subscriptions: structuredClone(this._subjectSubscriptions) };
+    }
+
+    /** Taken at the mint only: a choice made inside a circle goes with it. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    mergeSlice_SubjectSubscriber(slice: unknown): void {
+      this._subjectSubscriptions = { ...(slice as { subscriptions: Record<string, SubjectSubscription> }).subscriptions };
+    }
 
     /** `inbox` is innate for every person (forums ruling 5): an inbox is an account's. */
     static commandContributions: CommandContributions = {
@@ -469,18 +524,39 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       return forumsLogic().matureArgument(this as unknown as Stuff, board);
     }
 
-    public inbox(): Promise<Notice[]> {
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
+    public inbox(): Promise<InboxRead> {
       return socialLogic().inboxOf(this as unknown as Stuff);
     }
 
-    public readInbox(which: number | 'all'): Promise<number> {
+    @CallSecurity(ListReaders)
+    public notificationsCard(shows: 'inbox' | 'phone'): Promise<NotificationsAnswer> {
+      return socialLogic().notificationsCard(this as unknown as Stuff, shows);
+    }
+
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
+    public readInbox(which: string): Promise<InboxReadAnswer> {
       return socialLogic().markInboxRead(this as unknown as Stuff, which);
     }
 
-    public inboxDigest(): Promise<Mml | null> {
-      return socialLogic().inboxDigest(this as unknown as Stuff);
+    /** See {@link SubjectSubscriber.getAlertsPrinted}. Runtime. */
+    private _alertsPrinted: readonly string[] = [];
+
+    public getAlertsPrinted(): readonly string[] {
+      return this._alertsPrinted;
     }
 
+    @CallSecurity(AlertsPrinters)
+    public setAlertsPrinted(alerts: readonly string[]): void {
+      this._alertsPrinted = alerts;
+    }
+
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    public tellArrival(interactive: Interactive, since: number | null): Promise<number | null> {
+      return socialLogic().arrival(this as unknown as Stuff, interactive, since);
+    }
+
+    @CallSecurity(InboxCountReaders)
     public inboxState(): Promise<InboxState> {
       return socialLogic().inboxState(this as unknown as Stuff);
     }

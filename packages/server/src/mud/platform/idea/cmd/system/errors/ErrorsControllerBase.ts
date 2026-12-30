@@ -38,6 +38,7 @@ export interface ErrorsModel extends CommandModel {
   mine?: boolean;
   limit?: number;
   grep?: string;
+  ref?: string;
 }
 
 export abstract class ErrorsControllerBase extends CommandController<ErrorsModel> {

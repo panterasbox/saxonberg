@@ -14,6 +14,7 @@ import styled, { css } from 'styled-components';
 import type { Template } from './TemplateRegistry';
 import { renderTree } from './renderHelpers';
 import { applyTreatment } from '../style/applyTreatment';
+import { tokens } from '../../components/ui/tokens';
 
 const Wrapper = styled.span<{
   $fg?: string;
@@ -46,10 +47,14 @@ const Wrapper = styled.span<{
 export const defaultTemplate: Template = (ctx) => {
   const topicTreatment = ctx.stylesheet.topicTreatment(ctx.frame.topic);
   const { css: cssProps, prefix } = applyTreatment(topicTreatment);
+  // ⭐ Your log prints in a color of its own (the inbox build). It shares its
+  // topic and its level with the echo of what you typed; only the log is tagged so.
+  const isLog = ctx.frame.topic === 'shell.diagnostic' && ctx.frame.tags?.includes('log:line') === true;
+  const fg = cssProps.color ?? (isLog && !ctx.stylesheet.isPlain() ? tokens.palette.sky : undefined);
 
   return (
     <Wrapper
-      $fg={cssProps.color as string | undefined}
+      $fg={fg as string | undefined}
       $bg={cssProps.background as string | undefined}
       $italic={cssProps.fontStyle === 'italic'}
       $weight={cssProps.fontWeight as string | undefined}

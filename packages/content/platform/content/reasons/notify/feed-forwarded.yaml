@@ -1,0 +1,7 @@
+# In your inbox: a line of a feed you forward there, after the channel it is
+# from.
+topic: session.inbox
+facts:
+  channel: text
+  text: text
+says: "#{{ channel }}: {{ text }}"

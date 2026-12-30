@@ -1,0 +1,6 @@
+# On your phone's list: a message, in its sender's words. The list prints
+# who sent it before them.
+topic: session.notice
+facts:
+  text: text
+says: "{{ text }}"

@@ -15,6 +15,7 @@ calendarName: the Compact
 passes: 2
 laws: /compact/law
 crawl: true
+resultsFeed: /compact/legislature/floor-results
 executive: { office: prime-minister, veto: true }
 attests: { office: clerk-of-the-courts }
 houses:

@@ -134,24 +134,19 @@ describe('MobileFrame', () => {
       );
     });
 
-    /*
-     * ⚠⚠ **The mobile twin of the desktop guard.** The reference art
-     * puts a notification bell in row one and calls it never
-     * removable. It is not built, not hatched and not placeholdered,
-     * because what belongs in that tray wants NotifyPolicy read first —
-     * and nothing about a smaller screen changes what is behind it. A
-     * stub would be an interface promising a model that does not exist,
-     * in the scarcest row on the screen.
-     */
-    it('⚠⚠ renders NO notification bell, hatched or otherwise', () => {
-      render(<MobileFrame />);
-      const bar = screen.getByTestId('mobile-bar');
-      expect(bar.textContent ?? '').not.toMatch(
-        /notification|bell|unread|alerts?\b/i,
-      );
-      expect(screen.queryByLabelText(/notification/i)).toBeNull();
-      // Not by an icon either — the art's glyph.
-      expect(bar.textContent ?? '').not.toContain('◔');
+    it('⭐ the bell ends row one, with its number and nothing at zero, and asks for its card full screen', () => {
+      const sent = vi.fn();
+      useStore.setState({ inbox: { unread: 0, mentions: 0, phone: 0, total: 0, alerts: 0 } });
+      render(<MobileFrame onCommandSend={sent} />);
+      const row = within(screen.getByTestId('mobile-facts-row'));
+      expect(row.queryByTestId('bell-count')).toBeNull();
+      act(() => useStore.setState({ inbox: { unread: 120, mentions: 0, phone: 0, total: 120, alerts: 0 } }));
+      expect(row.getByTestId('bell-count').textContent).toBe('99+');
+      fireEvent.click(row.getByTestId('bell'));
+      // Sent at once: it decides nothing, so there is no sheet to confirm.
+      expect(sent).toHaveBeenCalledWith('inbox');
+      expect(useStore.getState().sheetAsked?.cardId).toBe('notifications');
+      useStore.setState({ inbox: null, sheetAsked: null });
     });
   });
 

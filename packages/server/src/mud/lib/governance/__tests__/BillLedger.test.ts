@@ -244,15 +244,6 @@ describe('the floor lapse (D15)', () => {
   });
 });
 
-describe('told once (G12)', () => {
-  it('a notice is told once, by what it tells', () => {
-    const told: BillEvent = { kind: 'told', what: 'seconded:1', atS: SECOND };
-    const ledger = new BillLedger(bill([seconded, told]), COMPACT);
-    expect(ledger.told('seconded:1')).toBe(true);
-    expect(ledger.told('lapsed')).toBe(false);
-  });
-});
-
 describe('the roll read now never reaches back before the last reading (D74)', () => {
   it('a crossing is stamped no earlier than the last reading', () => {
     // Supported since the second; a standing granted after a reading at

@@ -27,5 +27,7 @@ data:
   name: "the Compact"
   visibility: public
   feedPath: /compact/executive/organization/press/feed
+  # The sign-in screen is this office's and the Prime Minister's (the owner, 2026-12-29).
+  signInScreen: true
   publishingPositions:
     - communications-director

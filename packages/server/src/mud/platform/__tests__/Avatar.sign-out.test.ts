@@ -17,6 +17,10 @@ import { BiomeApi } from "../../api/biome";
 import { Idea } from "../../lib/stuff/Idea";
 import { ContainerMixin } from "../../lib/spatial/Container";
 import { PersistableApi } from "../../api/persistable";
+import { PlayerApi } from "../../api/player";
+import { RecordApi } from "../../api/record";
+import Interactive from "../idea/Interactive";
+import { User } from "../../lib/identity/User";
 import { Tool, withHands } from "../../lib/slot/__tests__/carrying-fixture";
 
 class Room extends ContainerMixin(Idea) {}
@@ -59,6 +63,68 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
+});
+
+/** What a session leaves behind it: when they were last told, and the alerts' numbers. */
+interface Told {
+  arrivalToldAtMs: number | null;
+  _alertsPrinted: readonly string[];
+}
+const told = (a: Avatar): Told => {
+  const { arrivalToldAtMs, _alertsPrinted } = a as unknown as Told;
+  return { arrivalToldAtMs, _alertsPrinted };
+};
+
+describe("⭐ what belonged to the session goes with it, wherever the body does", () => {
+  const FRESH = { arrivalToldAtMs: null, _alertsPrinted: [] };
+  const inFight = (id: string): Avatar => {
+    const a = body(id);
+    Object.assign(a, { sessionActive: true, arrivalToldAtMs: 5, _alertsPrinted: ["/compact/x"] });
+    vi.spyOn(CombatApi, "sessionFor").mockReturnValue({} as never);
+    return a;
+  };
+
+  it("a sign-out whose body has to stay: the next time in, everything unread is told", async () => {
+    const a = inFight("se-out");
+    await signOut(a);
+    expect(a.isDestroyed()).toBe(false);
+    expect(told(a)).toEqual(FRESH);
+  });
+
+  it("the drop window's end, the same; and a drop alone ends nothing", async () => {
+    const a = inFight("se-drop");
+    a.onLinkdead();
+    await settle();
+    expect(told(a).arrivalToldAtMs).toBe(5);
+    (a as unknown as { dropGraceEnded(): void }).dropGraceEnded();
+    expect(told(a)).toEqual(FRESH);
+  });
+
+  it("⭐ a body gives up its place before it asks whether anybody else has it", () => {
+    const ends = vi.spyOn(RecordApi, "sessionEnds").mockImplementation(() => undefined);
+    const a = body("se-real");
+    PlayerApi.registerAvatar(a);
+    expect(PlayerApi.findAvatarByPlayerId("se-real")).toBe(a);
+    StuffApi.destruct(a);
+    expect(ends.mock.calls).toEqual([["se-real"]]);
+  });
+
+  it("⭐ the log ends with the last body of theirs, and goes on when another has their place", () => {
+    const ends = vi.spyOn(RecordApi, "sessionEnds").mockImplementation(() => undefined);
+    const other = body("se-gone");
+    const place = vi.spyOn(PlayerApi, "findAvatarByPlayerId").mockReturnValue(other);
+    StuffApi.destruct(body("se-gone"));
+    expect(ends).not.toHaveBeenCalled();
+    place.mockReturnValue(undefined);
+    // Dying with somebody at the line: their next body is on its way, and takes the session with it.
+    const dying = body("se-gone");
+    const line = makeStuff(() => new Interactive("se-sock", "se-sess", Object.assign(new User(), { _id: "u-se" })));
+    line.transferTo(dying);
+    StuffApi.destruct(dying);
+    expect(ends).not.toHaveBeenCalled();
+    StuffApi.destruct(other);
+    expect(ends).toHaveBeenCalledWith("se-gone");
+  });
 });
 
 describe("signing out", () => {

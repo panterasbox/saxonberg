@@ -2,7 +2,7 @@
  * `MobileFrame` — the civic top bar on a phone. Two rows, and the
  * inversion of everything `Frame` does.
  *
- *     row 1   [seal] [connection] [identity ▾]        ← never removable
+ *     row 1   [seal] [connection] [identity ▾]  [bell] ← never removable
  *     row 2   [ GLANCE-LINE — head of the shelf ] [⌄] ← the grab
  *
  * ## ⭐ Why this is not `Frame` with a media query
@@ -38,14 +38,10 @@
  * two surfaces start disagreeing about one socket. `ViewsMenu` and
  * Settings move into the account dropdown (see `AccountMenu.extras`).
  *
- * ⚠⚠ **There is no notification bell**, and its absence is asserted by
- * name. The reference art puts `◔ 3` in row one and calls it never
- * removable. What belongs in that tray is whatever the receiver *said*
- * they wanted, which wants `NotifyPolicy` read first — and nothing
- * about a smaller screen changes what is behind it. A stub would be an
- * interface promising a model that does not exist, in the scarcest row
- * on the screen. `SocialNotificationsPanel` stays reachable from the
- * account menu, so the capability has a home.
+ * ⭐ **The bell is a fixed fact**, at the end of row one as the art has it:
+ * how much has reached you and is unread. It opens the same card as the
+ * desktop's, full screen, and sends at once: it decides nothing, so the
+ * command sheet has nothing to ask.
  */
 
 import React from "react";
@@ -56,6 +52,7 @@ import { Figure, tokens } from "../ui";
 import { Seal } from "./Seal";
 import { ConnectionChip } from "./ConnectionChip";
 import { AccountMenu } from "./AccountMenu";
+import { Bell } from "./Bell";
 import {
   SHELF_CATALOGUE,
   figureFor,
@@ -174,6 +171,8 @@ interface MobileFrameProps {
   /** Hover-preview a command (`null` = stop). Unused on touch; threaded
    *  because `ViewsMenu` takes it and a phone may have a pointer. */
   onCommandPreview?: (command: string | null) => void;
+  /** Send with no sheet between: what the bell uses. */
+  onCommandSend?: (command: string) => void;
   /** Whether the settings card is currently open. */
   settingsActive?: boolean;
   /** Toggle the settings card; absent → the affordance is hidden. */
@@ -185,6 +184,7 @@ export const MobileFrame: React.FC<MobileFrameProps> = ({
   arrangement,
   onCommandClick,
   onCommandPreview,
+  onCommandSend,
   settingsActive,
   onToggleSettings,
 }) => {
@@ -258,6 +258,7 @@ export const MobileFrame: React.FC<MobileFrameProps> = ({
           <Seal size={20} label="Saxonberg" />
           <ConnectionChip />
           <AccountMenu {...(extras ? { extras } : {})} />
+          {onCommandSend ? <Bell touch onSend={onCommandSend} /> : null}
         </FactsRow>
       ) : (
         <DroppedRow />

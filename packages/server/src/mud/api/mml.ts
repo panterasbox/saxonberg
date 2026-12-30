@@ -61,7 +61,7 @@ import type { SenseChannel } from '../lib/description/Perceiver';
 import { MixinApi } from './mixin';
 import { escapeText, decodeEntity } from './mml/entities';
 import { KNOWN_TAGS } from './mml/tags';
-import { flatten as flattenInternal } from './mml/flatten';
+import { flatten as flattenInternal, type FlattenSpoilers } from './mml/flatten';
 import { toHtml as toHtmlInternal } from './mml/html';
 import { isKnownLinkScheme } from './mml/schemes';
 import {
@@ -676,7 +676,8 @@ export class Mml {
   /**
    * ⭐ The server's words for a real instant — the one wall formatter a
    * `<when>` carries (front-page D4). `civic`: *Tue Jan 12, 6:00 PM*;
-   * `entry`: *Tue 2027-01-12 18:00 America/Los_Angeles*. The zone is the
+   * `entry`: *Tue 2027-01-12 18:00 America/Los_Angeles*; `clock`: *18:00*, for
+   * a line that happened just now. The zone is the
    * fallback (Pacific, the version's and the reboot's) — the server never
    * learns a reader's zone. The client's twin is `formatWhen`
    * (`client/src/lib/stream/showTime.ts`); the two must agree.
@@ -693,6 +694,7 @@ export class Mml {
       ...(form === 'civic' ? { hour12: true } : { hourCycle: 'h23' as const }),
     }).formatToParts(new Date(atMs));
     const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? '';
+    if (form === 'clock') return `${part('hour')}:${part('minute')}`;
     if (form === 'civic') {
       return `${part('weekday')} ${part('month')} ${part('day')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
     }
@@ -986,10 +988,12 @@ export class Mml {
    * round-trips through `markdownToMml`. Used for log capture,
    * archive exports, and the markdown round-trip tests — distinct
    * from `stripTags`, which drops emphasis entirely for the
-   * plain-mode collapse. Implementation in `api/mml/flatten.ts`.
+   * plain-mode collapse. A spoiler reads as what it covers, or with
+   * `spoilers: 'folded'` stays a literal `<spoiler>`, for words that are
+   * kept and shown later. Implementation in `api/mml/flatten.ts`.
    */
-  static flatten(body: string): string {
-    return flattenInternal(body);
+  static flatten(body: string, spoilers: FlattenSpoilers = 'open'): string {
+    return flattenInternal(body, spoilers);
   }
 
   /**
@@ -1296,8 +1300,13 @@ export class Mml {
       // override is a richer fragment (a terminal wraps its name in
       // `<color>` to tint by state). Either way it composes verbatim and
       // is never re-escaped — no plain-vs-markup decision at this seam.
-      const inner = (stuff.getPresentationMml(label) ?? Mml.text(label))
-        .toString();
+      // ⭐ It is an author's code, so from across a circle's edge it runs where
+      // the body stands, and only its text comes back.
+      const inner = SecurityApi.atReceiver(stuff, () => {
+        // A thing destroyed since answers nothing at all.
+        const authored = stuff.getPresentationMml(label) ?? null;
+        return authored === null ? null : `${authored.toString()}`;
+      }, stuff) ?? Mml.text(label).toString();
       const id =
         form === 'handle' ? '' : ` stuff-id="${escapeText(stuff.stuffId)}"`;
       const extra = Object.entries(this.payload.attrs ?? {})

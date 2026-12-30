@@ -1,0 +1,7 @@
+# A name two things go by. `these` lists them; a channel among them is named by its path.
+topic: shell.error
+facts:
+  name: text
+  these: text
+  channel: number
+says: "{{ name }} could be {{ these }}.{% if channel == 1 %} Name the channel by its path.{% endif %}"

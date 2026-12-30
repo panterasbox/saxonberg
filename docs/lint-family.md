@@ -2989,6 +2989,16 @@ capability the site counts again by itself.
 > ⭐ **When a rule and its innocent twin look alike at the call, the difference is usually a fact somewhere else in the
 > tree. Have the script read that fact before settling for a noisy count.**
 
+## The inbox build's gate (2026-12-28)
+
+- **`lint:told-marks`** (`scripts/check-told-marks.ts`) — ⭐ **a producer says
+  what happened; whether somebody has read it is the entry's to know.** Hiring,
+  the court, the floor and the work contract each kept a told-once mark on
+  their own record and a door the sign-in asked. All four are deleted; the
+  names may not come back, in source or in rows. Ceiling 0. What is IN FORCE
+  on an account (`Citizen.owedNotices`) marks nothing and stays, asked by the
+  sign-in alone. [social-graph.md § The inbox](subsystems/social-graph.md).
+
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Census clause (h)

@@ -79,6 +79,23 @@ const SelfOnlyPolicy: SecurityPolicy = {
 };
 
 /**
+ * ⭐ `TheirOwnAct` — whose thing it is asks for it: the target itself, the
+ * person whose act this is (a command of theirs, whoever's code runs it), or
+ * the engine for nobody. Never somebody else's act, though their code holds a
+ * reference to the body: a person's own list, read and marked.
+ */
+const TheirOwnActPolicy: SecurityPolicy = {
+  name: 'TheirOwnAct',
+  allows(caller, target, method, args) {
+    if (SelfOnlyPolicy.allows(caller, target, method, args)) return true;
+    if (NobodyActingPolicy.allows(caller, target, method, args)) return true;
+    const actor = ExecutionContextApi.getActor() as { stuffId?: string } | null;
+    const own = (target as { stuffId?: string } | null)?.stuffId;
+    return own !== undefined && actor?.stuffId === own;
+  },
+};
+
+/**
  * The two identity-keyed policies each resolve a **different** identity
  * of the caller, and match it against a `/`-absolute glob:
  *
@@ -763,6 +780,7 @@ export const SecurityPolicies = {
   SystemRoot: SystemRootPolicy,
   NobodyActing: NobodyActingPolicy,
   SelfOnly: SelfOnlyPolicy,
+  TheirOwnAct: TheirOwnActPolicy,
   ApiOnly: ApiOnlyPolicy,
   SystemNamer: SystemNamerPolicy,
   NetworkBoundary: NetworkBoundaryPolicy,

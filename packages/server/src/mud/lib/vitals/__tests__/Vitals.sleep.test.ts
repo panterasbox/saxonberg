@@ -247,6 +247,13 @@ describe("asleep — a sleeper's senses, and the body taken (sleep D4, D5)", () 
     expect(c.getConsciousness()).toBe('asleep');
   });
 
+  it('a line of their log passes, and wakes nobody', () => {
+    const { c, got } = sleeper();
+    c.onMessage({ id: 'l', topic: 'shell.diagnostic', body: 'now', tags: ['level:fatal', 'log:line'], meta: { timestamp: 0 } } as MessageFrame);
+    expect(got.map((f) => f.id)).toEqual(['l']);
+    expect(c.getConsciousness()).toBe('asleep');
+  });
+
   it('your name said aloud wakes you; whispered, or inside another word, it does not', () => {
     const { c, got } = sleeper();
     c.onMessage(said('psst, ada', 30));

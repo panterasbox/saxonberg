@@ -658,7 +658,7 @@ required: The Prime Minister vetoed bill 12.
 zero: The Prime Minister vetoed bill 0.
 ## floor-notice-carried [system]
 all: The Capital House carried your bill 12.
-required: The Capital House carried your bill 12.
+required: Your bill 12 was carried.
 zero: The Capital House carried your bill 0.
 ## floor-notice-lapsed [system]
 all: Your bill 12 lapsed.
@@ -670,9 +670,9 @@ required: Your bill 12 is law.
 zero: Your bill 0 is law.
 ## floor-notice-seconded [system]
 all: Your bill 12 was seconded by Wren.
-required: Your bill 12 was seconded by Wren.
+required: Your bill 12 was seconded.
 zero: Your bill 0 was seconded by Wren.
 ## floor-notice-vetoed [system]
 all: The Prime Minister vetoed your bill 12: "a recusal".
-required: The Prime Minister vetoed your bill 12: "a recusal".
+required: Your bill 12 was vetoed.
 zero: The Prime Minister vetoed your bill 0: "a recusal".

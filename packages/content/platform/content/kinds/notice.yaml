@@ -1,34 +1,71 @@
-# A notice — one line in a person's inbox (forums D8, D13, N6): somebody
-# mentioned you, replied to your post, or wrote in a thread you follow; or
-# a holder called the whole channel (`@channel`). Kept under the person's
-# home at /home/<key>/inbox/<n>, numbered by the one sequencer
-# (`DocumentApi.fileKept`), and written while its owner may be offline —
-# which is why it is a document and not a field on the body.
+# A notice — one entry in what reached a person (forums D8; the inbox
+# build, D1): a mention, a bill that carried, a message on their phone.
+# One store, two lists: `inbox/<n>` is what the game told the player,
+# `phone/<n>` what their apps told the character. Kept under the home,
+# numbered by the one sequencer (`DocumentApi.fileKept`), and written while
+# its owner may be away, which is why it is a document and not a field on
+# the body.
 #
 # Kept by the social logic alone (`filed: kept`); a home is its member's,
-# so nobody else reads it. `kind` is mention · reply · followed · mass.
-# `from` is the sender's identity path — ABSENT for an anonymous line, so
-# an `--anon` sender never reaches the record; `fromWords` is how the line
-# signed them to this reader. `place` is the subject path (or its thread
-# id), `placeWords` how a line names it (`#floor`, `tavern-talk`), `thread`
-# and `threadTitle` the followed thread (one unread notice per thread —
-# a second post stamps `at` instead of filing again). `at` and `readAt`
-# are real milliseconds. The inbox keeps its last 500; a read notice older
-# than 30 days drops (forums G10). Goes with the accounts at the nightly
-# reset.
+# so nobody else reads it. An inbox entry names its `kind` (a `news` row's
+# path); a phone entry the `app` that sent it (its row's path) and which of
+# that app's declared notifications it is (`key`). `reason` is the reason
+# row that words it and `facts` what that row needs: words and numbers only,
+# never a live thing. An entry is worded when it is shown.
+#
+# `who` is a message's sender as the list prints them, a person or a
+# business: a caption. `from` is the attribution.
+#
+# ⭐ `account` (a user id, on the card) marks an entry that is the
+# ACCOUNT's: it is filed under the home of the account's Compact character
+# and found by this key from any of its characters, so reading it once
+# clears it everywhere.
+#
+# `via` is the feed a line was forwarded from (the channel's path), for an
+# inbox entry of no kind: one its follower sends there with `notify forward`.
+#
+# ⭐ `line`, on the card, is the act that said the channel line an entry quotes
+# (its command's id): a line taken out of its channel is found by it here, one
+# read by key, and its words are replaced.
+#
+# `cohort` is everybody else a direct message was for, by identity path, so
+# that one which waited can be answered; it is absent on anything `reply`
+# cannot answer. Somebody the message called by the hood they wore is not in
+# it, and it is empty when its sender was hooded.
+#
+# `from` is the sender's identity path, ABSENT for an anonymous line and for
+# one written under a hood, since a home's owner reads their own documents (`cat
+# ~/phone/1`). ⚠ For anybody else it is there, and `cohort` with it, though the
+# line called them *someone* or by their job: `reply` answers by them, and the
+# list names a sender by what its reader knows them as now. `place` is
+# the path the entry is about, or `dm:<sender>`, absent like `from`. `thread` is a followed thread, one unread entry
+# per thread, at its own key: a second post stamps `at` instead of filing
+# again. `opens` is what clicking it runs, as its reader (`court case 12`), and
+# the channel or post that is, when it is one; a phone entry's is its app row's
+# `runs`. `at` and `readAt` are real milliseconds. Each list keeps its last
+# 500; a read entry older than 30 days drops (forums G10). Goes with the
+# accounts at the nightly reset.
 title: Notice
 traits:
   filed: kept
 fields:
   n: { type: number, required: true }
-  kind: { type: string, required: true }
+  list: { type: string, required: true }
+  kind: { type: string }
+  app: { type: string }
+  key: { type: string }
+  who: { type: string }
+  reason: { type: string, required: true }
+  facts: { type: map, required: true }
+  account: { type: string, index: account }
   from: { type: string }
-  fromWords: { type: string }
-  place: { type: string, required: true }
-  placeWords: { type: string, required: true }
+  cohort: { type: list }
+  place: { type: string }
+  via: { type: string }
+  line: { type: string, index: line }
   thread: { type: string }
-  threadTitle: { type: string }
   excerpt: { type: string }
+  opens: { type: map }
   at: { type: number, required: true }
   readAt: { type: number }
   wipedWithAccounts: { type: boolean }

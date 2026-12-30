@@ -185,7 +185,11 @@ calling module is known:
 ⭐ **A person's inbox and drafts are kept kinds under their home** (the
 forums build — the paths build's kept transport WAS the plan's
 "home-record" transport, N7, so no new door was added): `notice` →
-`SocialLogic`, filed at `/home/<key>/inbox/<n>` by the sequencer;
+`SocialLogic`, filed at `/home/<key>/inbox/<n>` (what the game told them) and
+`/home/<key>/phone/<n>` (what their apps did) by the sequencer, an account's
+found from any of its characters by the card key `account`; `news-mark` →
+`SocialLogic`, one per account at `/home/<key>/news-mark`, how far it has read
+of the sign-in screen;
 `draft` → `SubjectLogic`, at `/home/<key>/drafts/<sha256(place)[:24]>`
 by leaf (an empty body deletes it). Both are written while their owner
 may be offline, read by that one person (a home is its member's), and
@@ -225,8 +229,8 @@ it. A setting above it never reaches it (nearest setting wins).
 - **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
   fields `n`, `title`, `target`, `amends?`, `author` (an identity path,
-  `index: author` on its card — how a member's bills are found for the
-  owed notices), `filedAtS`, `versions`, `events`, `wipedWithAccounts`. A
+  `index: author` on its card — how a member's bills are found when they
+  sign in), `filedAtS`, `versions`, `events`, `wipedWithAccounts`. A
   version's `body` is a frozen `law` document's data; its only mutations
   are appended versions and events.
 - **`election`** at `<body>/elections/<house key>/<n>` (the book is kept
@@ -1231,6 +1235,12 @@ pack-installed kinds, and releases ride it today.
 `5d2cfc333f..a16104467e` on `build/forums`: the `notice` and `draft` kept
 kinds and their keepers in `KEPT_KEEPERS`; the subject kind gained
 `flairs`, `children: grant` and `surfaces['open-chat'].pins`.
+
+### What reached a person (inbox, 2026-12)
+
+`notice` widened to both lists; new kinds `news` (a kind of news: pack content,
+`shipped: { dir: news }`), `news-mark` (kept) and `log` (a saved log, a plain
+document under `~/logs/`). `shippedOfKind(kind, at)` reads the one row at a path.
 
 ### The history kinds (persistence-model, 2026-11-24)
 

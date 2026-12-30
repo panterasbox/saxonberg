@@ -1,0 +1,6 @@
+# A feed that shares its word with an app, so the inbox drive can read the
+# refusal that names them both. ⚠ TEST-ONLY.
+path: /world/testbed/feeds/calendar
+name: Testbed Calendar
+channel: true
+posting: holder

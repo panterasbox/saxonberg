@@ -65,6 +65,7 @@ import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/Standing
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { SocialApi } from '../../../api/social';
 import { WorldClockApi } from '../../../api/worldclock';
 import Place from '../../../lib/stuff/Place';
 import { PlayerApi } from '../../../api/player';
@@ -110,6 +111,9 @@ function foldOrNull(): LedgerFold | null {
 function active(): boolean {
   return PersistApi.isConnected();
 }
+
+/** The kind of news a holder is told their standing by. */
+const STANDING_NEWS = '/platform/news/standing';
 
 /** Where the one reader of law stands (standing plan N2). */
 const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
@@ -659,11 +663,92 @@ const HELD_WHY: Record<Exclude<CapitalOutcome, 'minted'>, string> = {
   anonymous: 'given anonymously',
 };
 
+// ─────────────────────────── a holder is told (the inbox build, D14) ───────────────────────────
+
+/** Cents as a line says them: `$25`, `$4.99`. */
+function moneyWords(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
+}
+
+/** Centi-units as a line says them: `12`, `2.49`. */
+function figureWords(centi: number): string {
+  return centi % 100 === 0 ? String(centi / 100) : (centi / 100).toFixed(2);
+}
+
+/** A list in words: `Twitch`, `Twitch and YouTube`, `Twitch, YouTube and Kick`. */
+function listWords(words: readonly string[]): string {
+  return words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]!}`;
+}
+
+/** What was given, in cents: what they paid, or what reached the project where the platform says no price. */
+function givenOf(line: StandingLine): number {
+  return line.money?.paid ?? line.money?.net ?? 0;
+}
+
+/** A gift that counts for somebody: minted, and not since reversed. */
+function countsNow(fold: LedgerFold, line: StandingLine): boolean {
+  return line.kind === 'gift' && line.outcome === 'minted' && (line.units ?? 0) > 0 && !fold.reversedBy.has(line.n);
+}
+
+/** What a line adds to the figure `standing` shows, in centi-units: its units at its era's weight. */
+function weightedUnits(fold: LedgerFold, line: StandingLine): number {
+  return Math.round((line.units ?? 0) * (fold.eraWeight.get(line.era ?? '') ?? 1));
+}
+
+/**
+ * ⭐ Tell an account its support is standing now: one line for them all,
+ * however many gifts. Its figures are the ledger's own; it says the sum given
+ * and the platforms, and the entry holds nothing more (B9).
+ */
+async function tellAttached(fold: LedgerFold, userId: string, lines: readonly StandingLine[]): Promise<void> {
+  const gifts = lines.filter((l) => countsNow(fold, l));
+  if (gifts.length === 0) return;
+  const platforms = [...new Set(gifts.map((l) => SERVICE_WORDS[l.source?.service ?? ''] ?? l.source?.service ?? 'the stream'))].sort();
+  await SocialApi.notice(userId, {
+    kind: STANDING_NEWS,
+    reason: platforms.length === 1 ? 'standing-attached' : 'standing-attached-many',
+    facts: {
+      units: figureWords(gifts.reduce((sum, l) => sum + weightedUnits(fold, l), 0)),
+      money: moneyWords(gifts.reduce((sum, l) => sum + givenOf(l), 0)),
+      platforms: listWords(platforms),
+    },
+    opens: { runs: 'standing' },
+  });
+}
+
+/** The account that answers for `line`'s holder, or null: a gift nobody has claimed is nobody's. */
+async function accountAnsweringFor(fold: LedgerFold, line: StandingLine): Promise<string | null> {
+  const subject = line.holder === undefined ? null : (fold.answers.get(line.holder) ?? null);
+  return subject === null ? null : ((await accountOfCharacter(subject))?._id ?? null);
+}
+
+/** Tell the account a gift counted for that it was reversed; a gift that counted for nobody tells nobody. */
+async function tellReversed(fold: LedgerFold, line: StandingLine): Promise<void> {
+  const userId = line.kind === 'gift' ? await accountAnsweringFor(fold, line) : null;
+  if (userId === null) return;
+  await SocialApi.notice(userId, {
+    kind: STANDING_NEWS,
+    reason: 'standing-reversed',
+    facts: { units: figureWords(weightedUnits(fold, line)), money: moneyWords(givenOf(line)) },
+    opens: { runs: 'standing' },
+  });
+}
+
 async function recordImpl(gift: FundGift): Promise<void> {
   const fold = foldOrNull();
   if (!fold || !active()) return;
+  const minted = await writeGift(fold, gift);
+  if (minted === undefined) return;
+  // Told once it is written, outside the writer's turn: a giver whose account
+  // already answers for it. An unlinked giver is told when they link.
+  const userId = await accountAnsweringFor(fold, minted);
+  if (userId !== null) await tellAttached(fold, userId, [minted]);
+}
+
+/** Write one gift, and the match it earns the founder; the line, when it is standing for whoever gave it. */
+async function writeGift(fold: LedgerFold, gift: FundGift): Promise<StandingLine | undefined> {
   const { source, value, holder } = gift;
-  await serially(async () => {
+  return serially(async () => {
     if (source.eventId && (await StandingLine.ofEvent(source.service, source.eventId))) return;
     const terms = fold.terms;
     let outcome: CapitalOutcome;
@@ -707,7 +792,7 @@ async function recordImpl(gift: FundGift): Promise<void> {
     // ⭐ The founder's match (ruling 11): every minted supporter unit, held
     // gifts included — but not the founder's own gift.
     const founder = await answerOf(CHARTER_MATCH_HOLDER);
-    if (founder !== null && answered === founder) return;
+    if (founder !== null && answered === founder) return line;
     await writeLine(fold, {
       stock: 'capital',
       at: gift.at,
@@ -730,6 +815,7 @@ async function recordImpl(gift: FundGift): Promise<void> {
         ...(gift.onAir ? { zone: gift.onAir.zone } : {}),
       });
     }
+    return line;
   });
 }
 
@@ -2060,7 +2146,8 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
   const fold = foldOrNull();
   const n = lineNumberOf(lineWord);
   if (!fold || !active() || n === null) return refused('standing-no-line', { line: n ?? 0 });
-  return serially(async () => {
+  const reversed: StandingLine[] = [];
+  const answer = await serially(async (): Promise<StandingAnswer> => {
     const line = await StandingLine.numbered(n);
     if (!line) return refused('standing-no-line', { line: n });
     // ⭐ Only the court reverses a Play line (P23).
@@ -2114,6 +2201,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
       reason,
       by: hands,
     });
+    reversed.push(line);
     // ⭐ A reversal reverses its match (ruling 11).
     const matchN = fold.matchOf.get(n);
     const match = matchN !== undefined ? await StandingLine.numbered(matchN) : null;
@@ -2144,6 +2232,8 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
       ],
     };
   });
+  for (const line of reversed) await tellReversed(fold, line);
+  return answer;
 }
 
 /** A units word (`5`, `2.5`) as centi-units, or null when it is not a positive amount. */
@@ -2931,11 +3021,15 @@ async function accountChangedImpl(userId: string): Promise<void> {
   for (const [holder, answer] of fold.answers) if (answer !== null && subjects.has(answer)) touched.add(holder);
   touched.add(CHARTER_MATCH_HOLDER);
   const pokes = new Set<string>();
+  /** The holders whose support counts for this account now and did not before. */
+  const attached: string[] = [];
   for (const holder of touched) {
     if (!fold.answers.has(holder)) continue;
-    const before = fold.answers.get(holder) ?? null;
     const after = await answerOf(holder);
+    // Read and written with no wait between: of two changes at once, one attaches it.
+    const before = fold.answers.get(holder) ?? null;
     fold.setAnswer(holder, after);
+    if (after !== null && after === subject && (before === null || !subjects.has(before))) attached.push(holder);
     keepOnRoll(fold, holder);
     if (before) pokes.add(before);
     if (after) pokes.add(after);
@@ -2944,6 +3038,7 @@ async function accountChangedImpl(userId: string): Promise<void> {
   // The deed (D12), for a supporter whose gift attached just now — a link,
   // a new Compact character, a fresh start after the reset.
   if (subject) await grantDeed(fold, subject);
+  if (attached.length > 0) await tellAttached(fold, userId, await StandingLine.ofHolders(attached));
 }
 
 /** A login: re-answer the account's holders (D4) — a first character is a Compact character no designation announced. */

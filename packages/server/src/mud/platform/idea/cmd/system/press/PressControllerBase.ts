@@ -49,6 +49,8 @@ export interface ReleaseModel extends CommandModel {
   source?: string;
   kind?: string;
   pin?: boolean;
+  /** Show its headline once to each player at sign-in (`--at-sign-in`). */
+  atSignIn?: boolean;
   /** `--expires` — the view's `type: duration`, bound in milliseconds. */
   expires?: number;
 }
@@ -123,6 +125,12 @@ export abstract class PressControllerBase extends CommandController<ReleaseModel
       ),
       body: read(AppSettingKeys.pressBodyMaxLength, BODY_CAP_FALLBACK),
     };
+  }
+
+  /** What the release now does on the sign-in screen, in the words the act is told by; empty when nothing. */
+  protected static signInSaid(asked: { kind?: ReleaseKind | undefined; atSignIn?: boolean | undefined }): string {
+    if (asked.kind === 'security') return "A security alert: it stays on each player's sign-in screen until they read it.\n";
+    return asked.atSignIn === true ? 'Everyone sees the headline once when they next sign in.\n' : '';
   }
 
   protected tell(context: CommandContext, text: string): void {

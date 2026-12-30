@@ -82,7 +82,10 @@ import { VocalMixin } from '../../lib/message/Vocal';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { ContainableMixin } from '../../lib/spatial/Containable';
 import { NamedMixin } from '../../lib/description/Named';
-import type { User } from '../../lib/identity/User';
+import { User } from '../../lib/identity/User';
+import { ModuleApi } from '../module';
+import { SocialApi } from '../social';
+import type { WaitingOn } from '../../lib/social/Notice';
 import type { MessageFrame } from '@saxonberg/types';
 import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
 import { readFileSync, readdirSync } from 'fs';
@@ -243,6 +246,18 @@ function door(userId: string, playerId: string | null): Promise<Refusal | null> 
   return ExecutionContextApi.runRoot(login, 'test', () => login.entryRefusal(playerId), { acting: { system: 'test' } });
 }
 
+/** The news filed, and whose account it is (Court Act 5.1): `<account> <reason> <facts>`. */
+let news: string[];
+const newsOf = (account: string): string => news.filter((n) => n.startsWith(`${account} `)).join('\n');
+/** Asked by the one that tells people what waits on them. */
+class Social {}
+const waiting = async (account: string | null, person: Stuff | null): Promise<string[]> =>
+  (
+    await (ExecutionContextApi.run(null, new Social(), 'ask', undefined, async () =>
+      CourtApi.waitingOn(account === null ? null : `account:${account}`, person),
+    ) as Promise<WaitingOn[]>)
+  ).map((w) => `${w.reason} ${JSON.stringify(w.facts)}`);
+
 /** What a body was told, as the (mocked) rows word it. */
 const heard = (b: Body): string => Mml.flatten(b.received.map((f) => String(f.body ?? '')).join(' ')).replace(/&quot;/g, '"');
 
@@ -283,6 +298,13 @@ beforeEach(async () => {
     line: Mml.text(`[${code} ${JSON.stringify(facts)}]`),
     topic: 'system',
   })) as never);
+  news = [];
+  ModuleApi._stampForTest(Social, '/platform/idea/api/SocialLogic#SocialLogic');
+  vi.spyOn(SocialApi, 'notice').mockImplementation(async (account, spec) => {
+    expect(spec.kind).toBe('/platform/news/court');
+    news.push(`${account} ${spec.reason} ${JSON.stringify(spec.facts)}`);
+  });
+  vi.spyOn(User, 'find').mockResolvedValue([]);
   ended = [];
   vi.spyOn(ConnectionApi, 'endSessions').mockImplementation(async (userId: string) => {
     ended.push(userId);
@@ -328,7 +350,6 @@ describe('--propose — the case filed in the act that holds (D4)', () => {
       proposal: { span: 30 * DAY, level: null },
       filedBy: 'moderator',
       state: 'filed',
-      toldFiled: true,
     });
     // ⭐ paths W7: a case's readers are its own — private, the accused allowed:
     // a stranger's `cat` of the path is refused (proved on the wire, drive 26).
@@ -400,7 +421,7 @@ describe('file — one case per entry; only a hold in force (G1)', () => {
     expect((notCals as Refusal).reason).toBe('court-not-your-hold');
     const beas = await asCourt(bea, () => CourtApi.file(report.entry, null, 'accused'));
     expect(beas).toEqual({ case: 1, proposed: null });
-    expect(col('court_cases')[0]).toMatchObject({ filedBy: 'accused', proposal: null, toldFiled: false });
+    expect(col('court_cases')[0]).toMatchObject({ filedBy: 'accused', proposal: null });
   });
 
   it('⛔ nobody but moderation and the court may file', async () => {
@@ -554,6 +575,7 @@ describe('the lapse — reconciled on read (D6)', () => {
   it('⭐ a case whose hold ends undecided lapses at the next read: off the docket, on the record, both told once', async () => {
     const done = await muteWithProposal();
     const moderatorBody = makeStuffAtPath(() => new Body(), '/test/agent/constable-body');
+    moderatorBody.account = 'iffy';
     online.push(moderatorBody);
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) =>
       id === col('moderation_events')[0]!.actorPlayerId ? moderatorBody : id === bea.getPlayerId() ? bea : undefined) as never);
@@ -561,12 +583,12 @@ describe('the lapse — reconciled on read (D6)', () => {
     await ModerationApi.setClockOffsetForTest(3 * DAY + MIN);
     expect(await as(cal, () => CourtApi.docket())).toEqual([]);
     const row = col('court_cases')[0]!;
-    expect(row).toMatchObject({ state: 'lapsed', closedAt: done.until, toldOutcome: true, toldModerator: ['lapse'] });
+    expect(row).toMatchObject({ state: 'lapsed', closedAt: done.until });
     const courtRows = col('moderation_events').filter((r) => r.kind === 'court');
     expect(courtRows).toHaveLength(1);
     expect(courtRows[0]).toMatchObject({ refers: done.entry, court: { case: 1, outcome: 'lapsed' }, change: null });
-    expect(heard(bea)).toContain('court-notice-lapsed');
-    expect(heard(moderatorBody)).toContain('court-notice-lapsed');
+    expect(newsOf('bea')).toBe('bea court-notice-lapsed {"case":1}');
+    expect(newsOf('iffy')).toBe('iffy court-notice-lapsed {"case":1}');
     // A second read lapses nothing twice.
     await as(cal, () => CourtApi.docket());
     expect(col('moderation_events').filter((r) => r.kind === 'court')).toHaveLength(1);
@@ -673,10 +695,8 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     const answer = await as(bea, () => CourtApi.contest({ words: '1 I was quoting the bill back at him.' }));
     expect(answer).toEqual({ case: 1, entry: null });
     // ⭐ paths D8: the jury is a vote kept UNDER the case — its path on the case, poll 1 there.
-    expect(caseRow()).toMatchObject({ state: 'contested', statement: 'I was quoting the bill back at him.', poll: `${String(caseRow().path)}/jury`, toldModerator: ['contest'] });
-    expect(caseRow().toldJury).toEqual(['/test/agent/juror-body']);
-    expect(heard(modBody)).toContain('court-notice-contested');
-    expect(heard(modBody)).toContain('"who":"Bea"');
+    expect(caseRow()).toMatchObject({ state: 'contested', statement: 'I was quoting the bill back at him.', poll: `${String(caseRow().path)}/jury` });
+    expect(newsOf('iffy')).toBe('iffy court-notice-contested {"case":1,"who":"Bea"}');
     expect(heard(juror)).toContain('court-notice-jury');
     const polls = (await as(cal, () => VoteApi.list())) as PollRow[];
     expect(polls).toEqual([expect.objectContaining({ poll: 1, owner: 'case 1 at the court', in: 'cases/1', question: 'Case 1 — uphold, lift, or vary?', jury: true, case: 1, tally: null })]);
@@ -702,11 +722,13 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect(((await as(cal, () => CourtApi.plead('1'))) as Refusal).reason).toBe('court-not-yours');
     const plea = await as(bea, () => CourtApi.plead('1'));
     expect(plea).toEqual({ case: 1, sentence: 'muted in the realm for 30 days' });
-    expect(caseRow()).toMatchObject({ state: 'pleaded', poll: null, toldModerator: ['plea'], toldOutcome: true });
+    expect(caseRow()).toMatchObject({ state: 'pleaded', poll: null });
     expect(col('votes')).toHaveLength(0);
     const at = actRow(done.entry).at as number;
     expect(courtRows()[0]).toMatchObject({ refers: done.entry, court: { case: 1, outcome: 'pleaded' }, change: { until: at + 30 * DAY, class: 'sentence' } });
-    expect(heard(modBody)).toContain('court-notice-pleaded');
+    expect(newsOf('iffy')).toContain('court-notice-pleaded');
+    // Nothing is news to the accused about their own act.
+    expect(newsOf('bea')).toBe('');
     const view = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
     expect(view).toMatchObject({ who: 'a player', state: 'pleaded', sentence: '30 days', statement: null });
     const again = (await as(bea, () => CourtApi.plead('1'))) as Refusal;
@@ -726,10 +748,9 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect(verdict).toEqual({ case: 1, verdict: 'varied to 7 days', advice: 'uphold 0 · lift 1 · vary 0' });
     const at = actRow(done.entry).at as number;
     expect(courtRows()[0]).toMatchObject({ court: { case: 1, outcome: 'varied' }, change: { until: at + 7 * DAY, class: 'sentence' } });
-    expect(caseRow()).toMatchObject({ state: 'decided', verdict: { outcome: 'varied', span: 7 * DAY, by: '/test/agent/juror-body', advice: 'uphold 0 · lift 1 · vary 0' }, toldOutcome: true });
-    expect(caseRow().toldModerator).toEqual(['contest', 'verdict']);
-    expect(heard(bea)).toContain('"whose":"your","what":"mute in the realm","verdict":"varied to 7 days"');
-    expect(heard(modBody)).toContain('"whose":"the"');
+    expect(caseRow()).toMatchObject({ state: 'decided', verdict: { outcome: 'varied', span: 7 * DAY, by: '/test/agent/juror-body', advice: 'uphold 0 · lift 1 · vary 0' } });
+    expect(newsOf('bea')).toContain('"whose":"your","what":"mute in the realm","verdict":"varied to 7 days"');
+    expect(newsOf('iffy')).toContain('"whose":"the"');
     expect((await as(cal, () => VoteApi.one('1', 'cases/1'))) as PollRow).toMatchObject({ state: 'closed', tally: 'uphold 0 · lift 1 · vary 0' });
     const view = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
     expect(view).toMatchObject({ state: 'decided', verdict: 'varied to 7 days', advice: 'uphold 0 · lift 1 · vary 0' });
@@ -856,61 +877,48 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect(wordRow('court-needs-statement', { entry: 41 })).toBe('Say why: `court contest --entry 41 <your statement>`.');
   });
 
-  it('⭐ told once: offline at the next entry, marked; never twice — and the jury pool at entry', async () => {
-    // ⚠ Bea's body is still in the world (held after its connection
-    // dropped) but nobody is signed in to read it: owed, not told.
+  it('⭐ a case waits on the accused until they act, and a contested one on the jury pool until it is decided — however often asked', async () => {
     online = [];
-    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === juror.getPlayerId() ? juror : undefined)) as never);
-    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((st: Stuff) => st instanceof Body) as never);
     await muteWithProposal();
-    expect(caseRow()).toMatchObject({ toldFiled: false });
-    const owed = await as(bea, () => CourtApi.owedNotices('account:bea', bea.getPlayerId()));
-    expect(owed.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-filed')]);
-    expect(caseRow().toldFiled).toBe(true);
-    expect(await as(bea, () => CourtApi.owedNotices('account:bea', bea.getPlayerId()))).toEqual([]);
+    for (let i = 0; i < 2; i++) {
+      expect(await waiting('bea', bea)).toEqual([
+        'court-notice-filed {"case":1,"what":"muted in the realm","rule":"rule 1","proposed":"30 days"}',
+      ]);
+    }
+    // At the door, with no body to ask as.
+    expect(await waiting('bea', null)).toHaveLength(1);
+    expect(await waiting('founder', juror)).toEqual([]);
     await as(bea, () => CourtApi.contest({ words: '1 because' }));
-    const jury = await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()));
-    expect(jury.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-jury')]);
-    expect(await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()))).toEqual([]);
-    // ⛔ A body asks only for itself.
-    await expect(as(cal, async () => CourtApi.owedNotices('account:bea', cal.getPlayerId()))).rejects.toThrow(/denied/);
-  });
-
-  it('⭐⭐ a verdict landing as somebody signs in and is told stays the verdict (sweep-2 review, turns)', async () => {
-    online = [];
-    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === juror.getPlayerId() ? juror : undefined)) as never);
-    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((st: Stuff) => st instanceof Body) as never);
-    await muteWithProposal();
-    await as(bea, () => CourtApi.contest({ words: '1 because' }));
-    // The verdict lands between the reading of the waiting cases and the telling.
-    const found = DocumentApi.findKept.bind(DocumentApi);
-    let decided = false;
-    let telling = false;
-    vi.spyOn(DocumentApi, 'findKept').mockImplementation((async (...args: Parameters<typeof found>) => {
-      const cases = await found(...args);
-      if (args[1] === 'moderator') telling = true; // the lapse's own readings are done
-      else if (telling && !decided && args[2].eq === 'contested') {
-        decided = true;
-        await as(juror, () => CourtApi.decide('1', 'lift'));
-      }
-      return cases;
-    }) as never);
-    const told = await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()));
-    expect(told.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-jury')]);
-    expect(caseRow()).toMatchObject({ state: 'decided', toldJury: [juror.getIdentityPath()] });
-  });
-
-  it('⭐ at the door: an account the ban holds is told the outcome once', async () => {
-    vi.mocked(PlayerApi.avatarsOfUser).mockImplementation((() => []) as never);
-    await muteWithProposal();
-    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    expect(await waiting('bea', bea)).toEqual([]);
+    for (let i = 0; i < 2; i++) expect(await waiting('founder', juror)).toEqual(['court-notice-jury {"case":1}']);
+    // Nobody judges their own, nor is told to.
+    expect(await waiting('bea', juror)).toEqual([]);
+    expect(await waiting('cal', cal)).toEqual([]);
     await as(juror, () => CourtApi.decide('1', 'lift'));
-    const interactive = { getUser: () => ({ _id: 'bea' }) } as unknown as Interactive;
-    const login = makeStuff(() => new Login(interactive));
-    const atDoor = (): Promise<Mml[]> =>
-      ExecutionContextApi.runRoot(login, 'test', () => CourtApi.owedNotices('account:bea', null), { acting: { system: 'test' } });
-    expect((await atDoor()).map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('"verdict":"lifted"')]);
-    expect(await atDoor()).toEqual([]);
+    expect(await waiting('founder', juror)).toEqual([]);
+    // A filing is no news: it waits, and is said there.
+    expect(newsOf('bea')).not.toContain('court-notice-filed');
+  });
+
+  it('⭐ a hold that ended closes its case as it is asked about: nothing waits, and the lapse is news to both', async () => {
+    await muteWithProposal();
+    await ModerationApi.setClockOffsetForTest(3 * DAY + MIN);
+    expect(await waiting('bea', bea)).toEqual([]);
+    expect(newsOf('bea')).toContain('court-notice-lapsed');
+    expect(newsOf('iffy')).toContain('court-notice-lapsed');
+  });
+
+  it('⛔ nobody else asks what the court waits on somebody for', async () => {
+    await expect(as(cal, async () => CourtApi.waitingOn('account:bea', null))).rejects.toThrow(/denied/);
+  });
+
+  it('a moderator who is away is found by their character', async () => {
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === bea.getPlayerId() ? bea : undefined)) as never);
+    vi.mocked(User.find).mockResolvedValue([{ _id: 'iffy' }] as never);
+    await muteWithProposal();
+    await as(bea, () => CourtApi.plead('1'));
+    expect(User.find).toHaveBeenCalledWith({ playerIds: '/test/agent/constable' });
+    expect(newsOf('iffy')).toContain('court-notice-pleaded');
   });
 
   /* ─── W4 — the overlay (D11, P17) ─── */

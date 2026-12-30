@@ -168,6 +168,13 @@ export interface CardState {
   returning?: string;
 }
 
+/** The card somebody asked to be shown: the one of that kind which has come, or come again, since. */
+export function arrivedFor(asked: { cardId: CardId; at: number }, cards: Record<string, CardState>): CardState | undefined {
+  return Object.values(cards).find(
+    (c) => c.closed === undefined && c.cardId === asked.cardId && (c.touchedAt ?? c.openedAt) >= asked.at,
+  );
+}
+
 /** One step of the reading card's back history (cms D16). */
 export interface ReadingEntry {
   /** What re-shows it — `wiki <handle>` or `help <id>`. */

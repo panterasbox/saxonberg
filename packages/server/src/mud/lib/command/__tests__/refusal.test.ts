@@ -17,6 +17,7 @@ import { DiagnosticApi } from '../../../api/diagnostics';
 import { CommandController } from '../CommandController';
 import { Mml } from '../../../api/mml';
 import type { CommandContext } from '../../../api/command';
+import { HasInteractiveMixin } from '../../connection/HasInteractive';
 import { ContentError, Refusal } from '../../errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { ScriptApi } from '../../../api/script';
@@ -326,6 +327,71 @@ describe('failure model W3 — late failures are owned', () => {
     expect(DiagnosticApi.record).toHaveBeenCalledWith(
       expect.objectContaining({ path: '/x/recipes/bad', channel: 'content-error' }),
     );
+  });
+});
+
+describe('⭐ a command that broke gives the person it broke for a reference (the inbox build, D18)', () => {
+  class PlayedGiver extends HasInteractiveMixin(TestGiver) {
+    static override commandContributions = TestGiver.commandContributions;
+    protected override handleMessage(frame: MessageFrame): void {
+      this.received.push(frame);
+    }
+  }
+  let giver: PlayedGiver;
+
+  beforeEach(() => {
+    CommandApi.clearCache();
+    mockPmForPing();
+    vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    giver = makeStuff(() => new PlayedGiver());
+    ContainmentApi.move(giver, makeStuff(() => new Place()));
+    standRow(WENT_WRONG, { says: 'Something went wrong there.', topic: 'shell.error', catchable: false });
+    standRow('/platform/reasons/command/broke-reference', { facts: { ref: 'text', log: 'text' }, says: "Reference {{ ref }}.{% if log != '' %} (`log`){% endif %}" });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const late = (fn: () => Promise<void>): Promise<void> =>
+    ExecutionContextApi.runRoot(null, 'late', () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: giver });
+      return fn();
+    }, { acting: { boundary: 'test' } }) as Promise<void>;
+
+  /** The one frame that says it broke, checked against the diagnostic's reference. */
+  const toldOnce = (): MessageFrame => {
+    const ref = vi.mocked(DiagnosticApi.record).mock.calls[0]![0].ref!;
+    expect(ref).toMatch(/^[2-9A-HJKMNP-Z]{4}$/);
+    const errors = giver.received.filter((f) => f.body.includes(`Reference ${ref}`));
+    expect(errors).toHaveLength(1);
+    // ⭐ Its line in their log is that very frame, on a topic no level of theirs turns down.
+    expect(errors[0]!.topic).toBe('shell.error');
+    expect(errors[0]!.body).toContain(`Something went wrong there. Reference ${ref}.`);
+    // This giver has no home, so no log to be sent to (a guest).
+    expect(errors[0]!.body).not.toContain('log');
+    expect(errors[0]!.tags).toEqual(expect.arrayContaining(['level:error', 'category:command', `ref:${ref}`, 'log:line']));
+    expect(errors[0]!.tags).not.toContain('attention:quiet');
+    // ⭐ B9: nothing they were sent says what it was or where.
+    expect(JSON.stringify([giver.received, giver.envelopes])).not.toMatch(/late-secret|somebody/);
+    return errors[0]!;
+  };
+
+  it('late, once the command was answered', async () => {
+    await late(() => CommandApi.reportFailure(new Error('late-secret'), null, '/test/somebody/Thing'));
+    toldOnce();
+    expect(giver.received).toHaveLength(1);
+  });
+
+  it('while it runs, said by the dispatcher', async () => {
+    vi.spyOn(PingController.prototype, 'execute').mockRejectedValue(new Error('late-secret'));
+    await TestHarnessApi.actAs(giver, () => giver.executeCommand('ping'));
+    await settleUntil(() => giver.envelopes.length > 0);
+    toldOnce();
+  });
+
+  it('a refusal is no break: no reference, no line', async () => {
+    standRow(LOCKED, { facts: { target: 'thing' }, says: 'The lock holds.' });
+    await late(() => CommandApi.reportFailure(new Refusal('locked', { target: giver })));
+    expect(giver.received[0]!.tags ?? []).not.toContain('log:line');
+    expect(said(giver)).not.toContain('Reference');
   });
 });
 

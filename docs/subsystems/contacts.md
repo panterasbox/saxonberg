@@ -88,6 +88,12 @@ character**: an avatar entry matches by the identity path's key or the
 contacts` / `list:<name>` read (`PrivacyMixin.showsTo`,
 [shell-environment.md § `privacy.*`](./shell-environment.md)).
 
+⭐ **`contactPeople()`** (the inbox build) — the players on your lists, each
+once, in the world or not: who they are for good, the name you know them by
+(else the one on their record), and their body while they are here. It is what
+a `dm` to somebody signed out is addressed from; an NPC, and a character no
+longer on record, are left out.
+
 `addContact` returns `false` on a duplicate (same `kind` + ref +
 `label`) so the controller can report "already in list" without a
 second probe; the underlying storage stays append-only on the success

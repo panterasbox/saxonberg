@@ -139,8 +139,7 @@ describe('CommsMixin (on the person)', () => {
     expect(selfFrame!.tags).toContain('privacy:private');
     expect(bobFrame!.tags).toContain('privacy:private');
 
-    expect(alice.getLastOutboundCohort()).toEqual([bob]);
-    expect(bob.getLastInboundCohort()).toEqual([alice]);
+    expect((await bob.whoToAnswer(false)).here).toEqual([alice]);
   });
 
   it('an untuned person cannot transmit (tell throws — controllers ask first)', async () => {

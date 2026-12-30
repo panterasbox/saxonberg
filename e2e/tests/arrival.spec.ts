@@ -217,10 +217,8 @@ test.describe('arrival on a phone', () => {
         await expect(page.getByTestId('roster-sends-as')).toContainText(
           'sends as play ',
         );
-        // ⚠ Each gap names its OWN reason.
-        await expect(page.getByTestId('since-you-left')).toContainText(
-          /nothing reads it back to you as a summary yet/i,
-        );
+        // Just made, and never played: there is nothing they missed.
+        await expect(page.getByTestId('since-you-left')).toHaveCount(0);
         await expect(page.getByTestId('roster-unbuilt-retire')).toBeDisabled();
         await expectNoSidewaysScroll(page, 'character select');
       }

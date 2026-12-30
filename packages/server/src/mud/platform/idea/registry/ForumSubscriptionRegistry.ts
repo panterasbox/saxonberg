@@ -104,6 +104,17 @@ type ProjectedSet =
   | { of: 'member'; records: ForumChannelMemberRecord[] }
   | { of: 'entry'; records: ForumEntryRecord[] };
 
+/**
+ * ⭐ A board and its people stand in the field; its reader may be inside a
+ * circle, and the push runs in whichever side's write woke it. So what is read
+ * for one reader is read across (`projectAcross`), as is the mark of how far they
+ * have read. ⛔ A function here, never a method: it runs what it is given with the
+ * boundary open, and a method can be called by whoever finds the registry.
+ */
+function acrossTo<T>(registry: Stuff, viewer: Stuff & Sensor, read: () => T): T {
+  return SecurityApi.projectAcross(viewer, null, read, registry);
+}
+
 /** The four presence transitions a channel's member list moves on (forums W8, P17). */
 const PRESENCE_EVENTS = [
   Events.PlayerLoggedIn,
@@ -174,7 +185,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
 
     // Normalize a board scope to its subject's path and lit organizer, so
     // the dependency index keys match the event payloads.
-    const canonical = await this.acrossTo(viewer, () => this.normalizeScope(scope, viewer));
+    const canonical = await acrossTo(this, viewer, () => this.normalizeScope(scope, viewer));
     if (!canonical) return refuse('resolve', 'no such board/thread');
 
     let projected: ProjectedSet | null;
@@ -311,17 +322,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * error / skip the flush.
    */
   private projectScope(scope: ForumSubscriptionScope, viewer: Stuff & Sensor): Promise<ProjectedSet | null> {
-    return this.acrossTo(viewer, () => this.projectScopeAs(scope, viewer));
-  }
-
-  /**
-   * ⭐ A board and its people stand in the field; its reader may be inside a
-   * circle, and the push runs in whichever side's write woke it. So what is
-   * read here is read across (`projectAcross`) — records of text for one
-   * reader, and nothing is written.
-   */
-  private acrossTo<T>(viewer: Stuff & Sensor, read: () => T): T {
-    return SecurityApi.projectAcross(viewer, null, read, this);
+    return acrossTo(this, viewer, () => this.projectScopeAs(scope, viewer));
   }
 
   private async projectScopeAs(
@@ -430,7 +431,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         // CHOSE to follow (owner, after W7) — the stored bit, absent where
         // they never chose (followed by default, which keeps a channel among
         // Chat's channels until it is left). Your boards: where they hold the pen.
-        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
+        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath()), s) : {}),
+        ...(s.isReadOnly() ? { readOnly: true as const } : {}),
         ...(held.has(s.getPath()) ? { held: true as const } : {}),
         ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
         ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
@@ -699,14 +701,14 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   private markSeen(state: ForumSubState, viewer: Stuff & Sensor): void {
     if (!MixinApi.isSubjectSubscriber(viewer)) return;
     if (state.scope.kind === 'thread') {
-      this.acrossTo(viewer, () => viewer.markRead(threadPlace(state.scope.id), Date.now()));
+      acrossTo(this, viewer, () => viewer.markRead(threadPlace(state.scope.id), Date.now()));
       for (const other of this.registry.get(state.interactive)?.values() ?? []) {
         if (other.scope.kind === 'board' && other.scope.id === state.threadSubject) this.markDirty(other);
       }
       return;
     }
     if (state.scope.kind !== 'channel') return;
-    this.acrossTo(viewer, () => viewer.markRead(chatPlace(state.scope.id), Date.now()));
+    acrossTo(this, viewer, () => viewer.markRead(chatPlace(state.scope.id), Date.now()));
     for (const other of this.registry.get(state.interactive)?.values() ?? []) {
       if (other.scope.kind === 'subjects') this.markDirty(other);
     }
@@ -975,6 +977,7 @@ function subjectRecordsEqual(
     a.openObjections === b.openObjections &&
     a.followed === b.followed &&
     a.held === b.held &&
+    a.readOnly === b.readOnly &&
     a.chatReadAt === b.chatReadAt &&
     (a.flairs ?? []).join('\u0000') === (b.flairs ?? []).join('\u0000') &&
     (a.closed?.continuesAt ?? null) === (b.closed?.continuesAt ?? null) &&
@@ -1017,9 +1020,10 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
   );
 }
 
-/** The reader's stored follow, as the record carries it: absent when they never chose. */
-function followedOf(stored: SubjectSubscription | undefined): { followed?: boolean } {
-  return stored === undefined ? {} : { followed: stored.followed };
+/** The reader's stored follow, as the record carries it: absent when they never chose, unless it is one heard only by joining. */
+function followedOf(stored: SubjectSubscription | undefined, subject: Subject): { followed?: boolean } {
+  if (stored !== undefined) return { followed: stored.followed };
+  return subject.isFollowedByDefault() ? {} : { followed: false };
 }
 
 /** The read-mark place of a thread (forums D11). */

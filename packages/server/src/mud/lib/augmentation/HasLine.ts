@@ -24,6 +24,12 @@
  * augment: what the body's slots hold, and the carried goods whose verbs sit
  * on its recency stack (every good lends `ring` outward). Nothing registers
  * itself.
+ *
+ * ⭐ **The line keeps a list** (the inbox build, D7, D8): what every app on it
+ * told this person, Messages first. The list is the line's, never a phone's: a
+ * lost phone loses nothing, and reading it takes any carrier that works. An
+ * app files on it through {@link HasLine.takeNotification}, as itself, and the
+ * entries are kept under the person's home by the social logic.
  */
 
 import type { Stuff } from '../stuff/Stuff';
@@ -52,6 +58,10 @@ import type { AetherHosted } from './AetherHosted';
 import type { LineAlert, LineCarrier, LineNotice } from './LineCarrier';
 import type { AppWorks } from './AppWorks';
 import { LineReach, type BlockedCarrier } from './LineReach';
+import { SocialApi } from '../../api/social';
+import { SubscriptionApi } from '../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import type { Notice, NoticeFact } from '../social/Notice';
 import type { StoreApp, LicenseKind } from '../../platform/idea/AppStore';
 import App from '../../platform/idea/App';
 
@@ -73,6 +83,18 @@ const AnAppOnIt = SecurityPolicies.AnyOf(
   SecurityPolicies.FromMixin('AetherHostedMixin', {
     where: (app, person) => (person as AetherHost).hostsApp(app as Stuff),
   }),
+);
+
+/** Who hands the line a notification: an app that is on it, for itself and no other app. */
+const ThatAppItself = SecurityPolicies.FromMixin('AetherHostedMixin', {
+  where: (app, person, _method, args) =>
+    (person as AetherHost).hostsApp(app as Stuff) && (args[0] as Stuff | undefined)?.stuffId === (app as Stuff).stuffId,
+});
+
+/** The line's own upkeep, asked by itself or by the logic that keeps its list. */
+const LineUpkeep = SecurityPolicies.AnyOf(
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
 );
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
@@ -170,6 +192,39 @@ export interface UninstallDone {
   readonly name: string;
 }
 
+/** What the list answers: its entries, newest first, or why it cannot be read now. */
+export type NotificationsRead = { readonly ok: true; readonly entries: readonly Notice[] } | LineRefusal;
+
+/** What reading it answers: how many were marked, and the one named. */
+export type NotificationsMarked =
+  | { readonly ok: true; readonly marked: number; readonly entry: Notice | null }
+  | LineRefusal;
+
+/** An app as a screen shows it: its name, and what opens it. */
+export interface HomeApp {
+  /** Its row's path. */
+  readonly path: string;
+  readonly name: string;
+  /** Its subscription is past its term. */
+  readonly lapsed?: true;
+  /** The command that opens it, when its row names one. */
+  readonly opens?: string;
+  /** Else what it gives to type, and what each does. */
+  readonly commands: { verb: string; description: string }[];
+}
+
+/**
+ * What a screen this person reads their line on shows: what their apps told
+ * them, then the apps; or, when none can show it now, why not and the fix.
+ */
+export interface HomeScreen {
+  /** What they read it on: the first carrier that works, by its own name. Absent when nothing is looked at. */
+  readonly heading?: string;
+  readonly refusal?: Mml;
+  readonly entries: readonly Notice[];
+  readonly apps: readonly HomeApp[];
+}
+
 /** The `Line` fork slice: what a person's other body is handed. */
 interface LineSlice {
   installedApps: string[];
@@ -196,6 +251,29 @@ export interface HasLine extends AetherHost, CredentialWallet {
    * still owes it.
    */
   alert(notice: LineNotice): boolean;
+  /** Can something that comes over the line, on `topic`, be shown to this person now? */
+  canBeShown(topic?: string): boolean;
+  /** One use of the line: every working carrier that runs on a battery spends it (a message sent or shown). */
+  spendLineUse(): void;
+  /**
+   * ⭐ An app on this line tells its person something: `key`, one of what its
+   * row declares, with the facts its words need. Kept on the line's list, and
+   * shown at once as they chose. Only the app itself may file, only on a line
+   * that hosts it.
+   */
+  takeNotification(app: Stuff & AetherHosted, key: string, facts: Readonly<Record<string, NoticeFact>>): Promise<void>;
+  /** What the apps told this person, newest first: all of them, or `app`'s alone. Refused while nothing shows the line. */
+  notifications(app?: (Stuff & AetherHosted) | null): Promise<NotificationsRead>;
+  /** Mark read the entry that listing numbers `which` (from 1), or `all` the unread ones. */
+  readNotifications(which: string, app?: (Stuff & AetherHosted) | null): Promise<NotificationsMarked>;
+  /** The home screen of whatever shows their line: what the apps said, and the apps. */
+  homeScreen(): Promise<HomeScreen>;
+  /** Something was filed at `atMs` that could not be shown: said when the line can show again. `null`: they have been told the count. */
+  noteWaiting(atMs: number | null): void;
+  /** Is something waiting that could be shown now? */
+  hasWaitingToSay(): boolean;
+  /** Say how many notifications waited, once, now that the line can show them. */
+  sayWhatWaited(): Promise<void>;
   /** The carriers borne, working or not. */
   getCarriers(): readonly (Stuff & LineCarrier)[];
   /** The Exchange's works, or `null` with no exchange pack. */
@@ -236,9 +314,9 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
   abstract class HasLineMixin extends Base implements HasLine {
     static _mixinName = 'HasLineMixin';
 
-    /** `apps` is the person's verb: their line, whatever carries it. */
+    /** `apps` and `notifications` are the person's verbs: their line, whatever carries it. */
     static commandContributions: CommandContributions = {
-      self: ['platform/cmd/device/apps.yaml'],
+      self: ['platform/cmd/device/apps.yaml', 'platform/cmd/device/notifications.yaml'],
       peers: [],
       environment: [],
     };
@@ -258,6 +336,9 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
           'shows on the screen only.',
       },
     ];
+
+    /** Since when something has waited unshown (wall-clock ms), or `null`. Runtime: signing in tells the count itself. */
+    private _waitingSinceMs: number | null = null;
 
     /** Subscriptions already tried at their current term's end — one attempt (and one word) each. Runtime. */
     private _renewalTried: Set<string> = new Set();
@@ -358,7 +439,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       // ⭐ An app that rides the field (Messages) is never gated here: its
       // verbs ask the person's comms, which HOLDS a line that cannot go yet
       // and sends it when it can (held, never silent — D8).
-      if (app instanceof App && app.ridesTheField()) return null;
+      if (app instanceof App && app.getRidesField()) return null;
       const why = this.lineReach(null).refusal(app);
       if (why !== null) return why;
       const works = this.getWorks()?.worksRefusal(app.getAppName()) ?? null;
@@ -397,6 +478,138 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       return true;
     }
 
+    canBeShown(topic = 'session.notice'): boolean {
+      const me = this as unknown as Stuff;
+      if (MixinApi.isHasInteractive(me) && !me.isAttended()) return false;
+      if (!this.lineReach(null).ok()) return false;
+      return !MixinApi.isComms(me) || me.receptionRefusal({ topic }) === null;
+    }
+
+    @CallSecurity(LineUpkeep)
+    spendLineUse(): void {
+      const at = this.nowS();
+      for (const c of this.lineReach(null).through) {
+        if (MixinApi.isBattery(c)) c.spendUse(at, (this as unknown as Stuff).stuffId);
+      }
+    }
+
+    /* ── the list ── */
+
+    @CallSecurity(ThatAppItself)
+    async takeNotification(
+      app: Stuff & AetherHosted,
+      key: string,
+      facts: Readonly<Record<string, NoticeFact>>,
+    ): Promise<void> {
+      const who = (this as unknown as Stuff).getIdentityPath();
+      const path = app.getTemplatePath();
+      // A body that is nobody's has no list; an app has a row or was never installed.
+      if (who === null || path === null) return;
+      await SocialApi.notification(who, { app: path, key, facts });
+    }
+
+    /**
+     * Why the list cannot be read now, in the words of whichever verb asked.
+     *
+     * @nothing the line shows it: there is nothing to refuse.
+     */
+    private listRefusal(app: (Stuff & AetherHosted) | null): LineRefusal | null {
+      const me = this as unknown as Stuff;
+      const reach = this.lineReach(null);
+      const what = app ?? 'Notifications';
+      const why = reach.refusal(what);
+      if (why !== null) return refused(why.reason, why.facts);
+      // A phone is read with your eyes: a sleeper reads only what they know straight.
+      if (!reach.needsEyes() || !MixinApi.isVitals(me) || me.getConsciousness() !== 'asleep') return null;
+      return refused('aether-asleep', {
+        app: typeof what === 'string' ? what : what.getAppName(),
+        carrier: reach.nameOf(reach.through[0]!),
+      });
+    }
+
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
+    async notifications(app: (Stuff & AetherHosted) | null = null): Promise<NotificationsRead> {
+      const refusal = this.listRefusal(app);
+      if (refusal !== null) return refusal;
+      const who = (this as unknown as Stuff).getIdentityPath();
+      return { ok: true, entries: who === null ? [] : await SocialApi.phoneList(who, app?.getTemplatePath() ?? null) };
+    }
+
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
+    async readNotifications(which: string, app: (Stuff & AetherHosted) | null = null): Promise<NotificationsMarked> {
+      const refusal = this.listRefusal(app);
+      if (refusal !== null) return refusal;
+      const who = (this as unknown as Stuff).getIdentityPath();
+      const answer = who === null ? null : await SocialApi.readPhone(who, which, app?.getTemplatePath() ?? null);
+      if (answer !== null) return answer;
+      return refused(app === null ? 'notification-no-entry' : 'message-no-entry', { which });
+    }
+
+    @CallSecurity(LineUpkeep)
+    async homeScreen(): Promise<HomeScreen> {
+      const refusal = this.listRefusal(null);
+      if (refusal !== null) {
+        const said = await CommandApi.wordReason(refusal.reason, refusal.facts);
+        if (said === null) throw new Error(`HasLine: no reason row '${refusal.reason}'`);
+        return { refusal: said.line, entries: [], apps: [] };
+      }
+      const who = (this as unknown as Stuff).getIdentityPath();
+      const reach = this.lineReach(null);
+      const on = reach.through[0];
+      return {
+        ...(on === undefined ? {} : { heading: GrammarApi.cap(reach.nameOf(on)) }),
+        entries: who === null ? [] : await SocialApi.phoneList(who, null),
+        apps: this.homeApps(),
+      };
+    }
+
+    /** Every app on the line, in the order `apps` prints. */
+    private homeApps(): HomeApp[] {
+      const running = new Map(this.getHostedApps().map((a) => [a.getTemplatePath(), a]));
+      const licenses = this.getCredential('license');
+      return this.getInstalledApps().map((path) => {
+        const app = running.get(path);
+        const license = licenses?.forApp(path);
+        const opens = app?.getOpens() ?? null;
+        return {
+          path,
+          name: this.nameOf(path),
+          ...(license && licenses!.stateOf(license.listing, this.nowS()) === 'lapsed' ? { lapsed: true as const } : {}),
+          ...(opens === null ? {} : { opens }),
+          commands:
+            app === undefined
+              ? []
+              : CommandApi.collectSelfDefs(app.constructor).map((d) => ({ verb: d.getPrimaryVerb(), description: d.description })),
+        };
+      });
+    }
+
+    @CallSecurity(LineUpkeep)
+    noteWaiting(atMs: number | null): void {
+      this._waitingSinceMs = atMs === null ? null : (this._waitingSinceMs ?? atMs);
+    }
+
+    hasWaitingToSay(): boolean {
+      return this._waitingSinceMs !== null && this.canBeShown();
+    }
+
+    @CallSecurity(LineUpkeep)
+    async sayWhatWaited(): Promise<void> {
+      const since = this._waitingSinceMs;
+      const who = (this as unknown as Stuff).getIdentityPath();
+      if (since === null || who === null || !this.canBeShown()) return;
+      this._waitingSinceMs = null;
+      const waited = (await SocialApi.phoneList(who, null)).filter((n) => n.isUnread() && n.getAt() >= since).length;
+      if (waited === 0) return;
+      const said = await CommandApi.wordReason('notify-waited', { count: waited });
+      if (said === null) throw new Error("HasLine: no reason row 'notify-waited'");
+      MessageApi.scene(this as unknown as Stuff)
+        .topic(said.topic)
+        .tags([MessageApi.Tags.Privacy.Private])
+        .toSelf(said.line)
+        .send();
+    }
+
     getCarriers(): readonly (Stuff & LineCarrier)[] {
       return this.borne().filter((o): o is Stuff & LineCarrier => MixinApi.isLineCarrier(o));
     }
@@ -424,6 +637,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /* ── the fork slice: a person's other bodies get the line ── */
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Line(): unknown {
       const slice: LineSlice = {
         installedApps: [...this.getInstalledApps()],
@@ -722,6 +936,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         await PersistableApi.captureHostOf(this as unknown as Stuff);
       }
       const app = await this.installApp(path);
+      SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, this as unknown as Stuff);
       if (quote.due !== null) await PersistableApi.captureHostOf(this as unknown as Stuff);
       return { ok: true, app, already: quote.already && !quote.renewal };
     }
@@ -736,7 +951,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       if (!this.getInstalledApps().includes(path)) return refused('not-installed', { app: keyOf(path) });
       const name = this.nameOf(path);
       const running = this.getHostedApps().find((a) => a.getTemplatePath() === path);
-      if (running instanceof App && running.isFloorApp()) return refused('app-floor', { app: name });
+      if (running instanceof App && running.isFloor()) return refused('app-floor', { app: name });
       // ⭐ The app is asked first (broadcast G2/G3): it may refuse — Rodney
       // on air — or let go of what it keeps outside its instance.
       if (running instanceof App) {
@@ -744,6 +959,9 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         if (refusal) return refused(refusal.reason, refusal.facts);
       }
       this.uninstallApp(path);
+      // ⭐ What it told them goes with it, and nothing of any other app's.
+      const who = (this as unknown as Stuff).getIdentityPath();
+      if (who !== null) await SocialApi.clearApp(who, path);
       // What the app kept rode this person's record: save now, so a restart
       // does not hand the uninstalled app back.
       await PersistableApi.captureHostOf(this as unknown as Stuff);

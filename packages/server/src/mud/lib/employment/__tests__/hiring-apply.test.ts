@@ -593,13 +593,12 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     expect((await as(iffy, () => EmploymentApi.considerAd(GUILD_AD, []))).ok).toBe(true);
   });
 
-  it('⭐ the authority signed in is told at once, and the row remembers it (D5)', async () => {
+  it('⭐ the authority signed in is told at once (D5)', async () => {
     signedIn(founder, bea);
     await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     const toFounder = told.filter((t) => t.to === founder).map((t) => t.line);
     expect(toFounder).toEqual(["Iffy applied through Moderators' Guild: member. (`house application 1 at test-guild`)"]);
     expect(told.filter((t) => t.to === bea)).toEqual([]);
-    expect(rows()[0]!.toldAuthority).toEqual(['/platform/agent/Avatar/founder']);
   });
 });
 

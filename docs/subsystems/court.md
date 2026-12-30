@@ -37,7 +37,7 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 |---|---|---|
 | `court` document | `/compact/court` (platform `content/courts/compact.yaml`, kind `court`) | ⭐ The court declared at its path (paths W7) — its `name` (*the Compact's court*). `--in <court>` names one by the bodies' rule; absent, the Compact's. |
 | `Case` | `lib/court/Case.ts` over the `case` document at `<court>/cases/<n>` | The record: one kept document per case (below), numbered per court by the one sequencer. A named value object read and filed only by `CourtLogic` (`DocumentApi.fileKept`/`readKept`/`listKept`/`findKept`). |
-| `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). The reads and the accused's and jury's acts take `inCourt` (`--in`). Writes take the court's own turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
+| `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `waitingOn`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). The reads and the accused's and jury's acts take `inCourt` (`--in`). Writes take the court's own turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
 | `ModerationApi.holdFacts` · `.enterCourt` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
 | `court` view | `content/platform/cmd/civics/court.yaml` | Bare (the docket) + `case`, `plead`, `contest`, `decide`; five controllers in `platform/idea/cmd/civics/`. Afforded on `CitizenMixin` (every played body — a citizen of the Compact; moved off `Persona` at review, 2026-12-04, with `office`, `committee`, `mod`, `conduct` and `government`) **and on `Login`'s allowlist** (an account ban pleads or contests from the sign-in screen — no subcommand carries `requiresAvatar`). |
 | `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold), nor on `inspect` (not proposable). |
@@ -71,10 +71,9 @@ case`). Every field is written on every case:
 | `statement` · `contestedAt` · `poll` | the accused's statement, when, the advisory jury's vote — its path, `<case>/jury` |
 | `verdict` · `closedAt` | `{ outcome: upheld \| lifted \| varied, span, by, at, advice }`; when the case closed |
 | `evidence` | the lines the act cited, **copied at filing** (the act row stores only a line's id) |
-| `toldFiled` · `toldOutcome` · `toldModerator[]` · `toldJury[]` | the once-each notices (§ Told once) |
 
 Card keys: `filedOn` (one case per entry), `state` (the docket and the
-lapse), `respondentKey` and `moderator` (the notices owed at sign-in).
+lapse), `respondentKey` (what waits on the accused).
 ⚠ **Times are moderation-clock ms** (`ModerationApi.now()`), because a hold's
 end is — `testharness sanction-clock` moves both.
 
@@ -179,11 +178,10 @@ Decided in `CourtLogic`, never by the row (G3, G4):
 ## The clerk — what happens on its own
 
 **Lapse is reconcile-on-read; nothing is scheduled** (D6, moderation's own
-rule). Every court read — `docket`, `caseOf`, `owedNotices`, `courtDay`,
+rule). Every court read — `docket`, `caseOf`, `waitingOn`, `courtDay`,
 `plead`/`contest`/`decide` — first closes any open case whose hold is no
 longer in force: state `lapsed`, `closedAt` the hold's true end, a `court`
-row (`outcome: 'lapsed'`, no change), the jury poll closed, the parties told
-or owed. With nobody reading, a lapse is *recorded* at the next read, stamped
+row (`outcome: 'lapsed'`, no change), the jury poll closed, the parties told. With nobody reading, a lapse is *recorded* at the next read, stamped
 with the true end. A timer would not survive a restart or see the test clock.
 
 ⭐ **One court write at a time** (the finalize audit): a filing, a plea, a
@@ -221,27 +219,33 @@ wrote stays in moderation's record, unread: the person filed it under the
 seats-only appeal, and a case would make them public without their consent
 (D9, D20, D21 withdrawn at finalize — see § History).
 
-## Told once
+## Who is told
 
-Hiring's shape (D7): marks on the `Case` row, delivered to signed-in bodies
-when the event happens and marked, else read by `CourtApi.owedNotices` at the
-door and marked. **At once means a body someone is signed in to read** (D16):
-the account's bodies that are connected (`isConnected()`) — a body
-held after its connection dropped is not told.
+Two different things (the inbox build). ⭐ **A step that happened is news**
+(`SocialApi.notice`, the kind `/platform/news/court`): filed when it happens,
+kept for the ACCOUNT until it is read on any of its characters, said at once to
+whoever is playing. ⭐ **A case that awaits somebody's act waits on them**
+(Court Act 5.1): read off the cases at every asking (`CourtApi.waitingOn`), shown
+at each sign-in and at the top of `inbox`, and gone the moment the case moves.
+The case itself remembers nobody.
 
-| who | told of | mark |
+| who | news | what waits on them |
 |---|---|---|
-| the accused (by `respondentKey`, any character) | a case filed against them; the verdict or the lapse | `toldFiled`, `toldOutcome` |
-| the moderator who filed (moderation's `actorPlayerId`) | a plea, a contest, a verdict, a lapse | `toldModerator` (`plea` · `contest` · `verdict` · `lapse`) |
-| the jury pool (identity path) | each case contested and awaiting the court | `toldJury` |
+| the accused (`respondentKey`, the account) | the verdict or the lapse | a case filed on their hold, until they plead or contest (`court-notice-filed`) |
+| the moderator who filed (their account, found by the character) | a plea, a contest, a verdict, a lapse | — |
+| the jury pool | — | each contested case but their own, until it is decided (`court-notice-jury`) |
 
-`owedNotices(accountKey, playerId)` (D17) is gated to a moderated avatar
-asking for its own account and character, or the `Login`. `PlayerMixin.enter`
-reads it beside moderation's standing notices and hiring's; `Login.enter`
-reads it only in the barred branch (an account ban) — any other sign-in
-reaches `PlayerMixin.enter`. A read that fails logs and leaves the marks unset
-(told at the next entry). ⚠ Moderation's own notices are different facts —
-repeated at every sign-in while a sanction stands.
+⭐ **Every verdict is also on the court's own feed** (`verdictsFeed` on its document,
+`/compact/court/verdicts`), in the words the overlay's ticker says: the accused by
+handle once contested, *a player* otherwise, and never who decided it
+([chat.md § Feeds](./chat.md)). What awaits decision goes to no feed (Court Act 5.2).
+
+Both waiting lines are also said once, live, to whoever is signed in when the
+case is filed or contested. A guest has no account to keep news, so an outcome is
+said to the body that is there. An account held at the door is told by
+`SocialApi.doorNotices`: what waits, then its unread news of the kinds whose row
+says `atDoor: true`. ⚠ Moderation's own notices are different facts, repeated
+at every sign-in while a sanction stands.
 
 ## The public log and the reversal rate
 
@@ -292,8 +296,8 @@ closed. The panel shows at most three rows (D25).
   moderation's record, one fold with amendments; **D3** a sentence counts from
   the act; **D4** a proposal carries the level, the hold stays character-level;
   **D5** one case per entry, `--entry` on a filed one contests it.
-- **D6** lapse on read, nothing scheduled; **D7/D16/D17** told once,
-  hiring's marks, signed-in bodies only, keyed `(accountKey, playerId)`.
+- **D6** lapse on read, nothing scheduled; **D7/D16/D17** told once, by
+  marks on the case: replaced by the inbox build (§ Who is told).
 - ~~**D9/D20/D21**~~ the old appeals adopted as cases — withdrawn at
   finalize (§ History).
 - **D18/D19** days at most; every court-entered length is a sentence.
@@ -310,7 +314,6 @@ closed. The panel shows at most three rows (D25).
 | a second matter, the fiction's courts, filing at a courthouse | `Case.matter`, `Case.court`; `CourtLogic`'s calls into `ModerationApi` are the `Matter` protocol's future cut | courts-slate |
 | appeal from a verdict | a `decided` case is terminal | courts-slate § appeal |
 | a binding jury | `verdict.advice` beside the verdict | moderation-slate § 14a |
-| one *owed to this person* read | three calls in `PlayerMixin.enter` | api-normalization-slate § 8.7 |
 | a timer for lapses | D6 | not slated |
 | a verdict on Twitch | a `--twitch` hold timed the chatter out for the hold's length; a verdict does not touch Twitch | named, not built |
 

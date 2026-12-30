@@ -1,0 +1,9 @@
+# Support a player gave counts as their capital standing: a gift credited to
+# an account already linked, or every gift at once when they link. `units` and
+# `money` are the ledger's figures, summed over the gifts told.
+topic: session.inbox
+facts:
+  units: text
+  money: text
+  platforms: text
+says: "You have {{ units }} capital standing from the {{ money }} you gave on {{ platforms }}. (`standing`)"

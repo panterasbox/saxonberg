@@ -72,6 +72,7 @@ export type AnyFrame = {
   type?: unknown;
   topic?: unknown;
   body?: unknown;
+  tags?: unknown;
   payload?: unknown;
   queryId?: unknown;
   subscriptionId?: unknown;
@@ -318,7 +319,8 @@ export class GameConnection {
       // A message frame. `shell.diagnostic` is the command ECHO — a
       // drive that greps the raw stream matches its own input and reads
       // as green. Drop only that; `shell.error` and `shell.result` are
-      // prose the player reads.
+      // prose the player reads. ⭐ A `fatal` log line (the world reboots)
+      // is on that topic too, and is for whoever is connected.
       const topic = typeof frame.topic === 'string' ? frame.topic : '';
       if (topic === 'session.link') {
         // ⭐ Kept whole: the connection payload carries the client-state
@@ -327,7 +329,7 @@ export class GameConnection {
         this.established = frame as Record<string, unknown>;
         this.drain(this.welcomeWaiters);
       }
-      if (topic === 'shell.diagnostic') continue;
+      if (topic === 'shell.diagnostic' && !(Array.isArray(frame.tags) && frame.tags.includes('level:fatal'))) continue;
       if (typeof frame.body === 'string') this.proseFrames.push(frame.body);
     }
     this.drain(this.frameWaiters);

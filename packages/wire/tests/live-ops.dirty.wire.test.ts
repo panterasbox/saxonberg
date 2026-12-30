@@ -314,7 +314,8 @@ suite('live ops — W2: the boot repairs', () => {
 /* ───────────────────────── W3 — the reboot ───────────────────────── */
 
 
-const notices = (s: Session): string[] => s.framesOf('session.notice').map((f) => plain(f.body));
+// The countdown's lines are log lines; an act's own warning is a notice.
+const notices = (s: Session): string[] => [...s.framesOf('session.notice').map((f) => plain(f.body)), ...s.logLines()];
 
 /** Wait until `s` has been told a line matching `re` (since its last command). */
 async function told(s: Session, re: RegExp, ms: number): Promise<string> {

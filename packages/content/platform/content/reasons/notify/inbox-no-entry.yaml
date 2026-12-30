@@ -1,0 +1,5 @@
+# `inbox read <#>` with a number the listing does not show.
+topic: shell.error
+facts:
+  which: text
+says: "There is no entry {{ which }} in your inbox."
