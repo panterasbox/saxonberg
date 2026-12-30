@@ -224,8 +224,11 @@ M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runEvictionSw
 M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runResetSweep | getAllObjects | LEGIT | reset sweep over every object
 D3 | packages/server/src/mud/platform/idea/api/SandboxLogic.ts | sweepOrphansImpl | PersistApi.find(?) | LEGIT | sandbox orphan sweep
 M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | relayPresenceImpl | connectedAvatars | LEGIT | presence relay to every viewer
+M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | onSignInChangedImpl | connectedAvatars | LEGIT | a security alert or a headline is told to everybody playing as it goes up
 M3 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | composeOccupantsImpl | Mml.list() | FP | Mml.list markup builder
 D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | keptToBounds | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a person's kept inbox notices, now either of their two lists (it was `noticesIn`)
+D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | keyed | DocumentApi.findKept | FP | card-key indexed read
+D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | newsRows | DocumentApi.shippedOfKind | LEGIT | the eight kinds of news packs ship, as notify prints them; one asked by path is a point read
 M3 | packages/server/src/mud/platform/idea/api/SoulLogic.ts | SoulLogic.all | (await requireCatalogue()).all() | FP | ACCESSOR: the emote catalogue's own list
 D1 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | recomputeImpl | StandingLine.all | LEGIT | recompute folds the whole ledger into the kept fold
 M1b | packages/server/src/mud/platform/idea/api/StandingLogic.ts | pathName | findAllByTemplatePath | FP | byTemplatePath index lookup
