@@ -1313,10 +1313,11 @@ Not run: the full suite and `lint:family` (`/finalize`'s).
 | `newsRows` · `DocumentApi.shippedOfKind` | Half: one kind is asked by its path. All of them are the eight rows `notify` prints; a catalogue would only move the call, as `PenCatalogue.all` did. | One line, `LEGIT`. |
 
 **Verified 2026-12-30**, port 2033, each drive on a fresh world. Steps 30 and 31 are new and drive what no drive touched: a circle, and a hood.
-The whole `inbox.dirty`: 37 of 39 (14 min); the two reds were 24a (the log ended at a death: ours, mended) and 30's own staging (the founder's
-session was from before 27's restart), and 24a, 27, 30 and 31 are green again together · `circle.dirty` 6 of 6 · `floor.dirty` 18 of 18 ·
-`aether-devices.dirty` 28, one skipped · the walk 3 of 3. The near tests: 875 files green of 877, one skipped, one red (`api-gates`, a gate left
-unstated) and mended. Not driven, each with its unit test only: a reboot's line to somebody inside, an enactment finished twice, the two of 9 and 10.
+The whole `inbox.dirty`: 39 of 39 in one run (13 min) · `circle.dirty` 6 of 6 · `forums` 56 of 56 · the walk 3 of 3, all on the final code.
+Before the line's handling was reworked: `floor.dirty` 18 of 18 and `aether-devices.dirty` 28, one skipped. The near tests: 876 files green of
+878, one skipped, one red and mended (the list of places a continuation is replanted, which `atReceiver` joins as run at once, not deferred).
+Not driven, each with its unit test only: a reboot's line to somebody inside, an enactment finished twice, the two of 9 and 10, an authored
+filter on a body in a circle.
 
 **Found beside them, left alone:** a hood only held in the hand hides whoever holds it (`DisguisableMixin.getDisguise` asks every slot, the hands
 too), older than this branch; an app uninstalled inside a circle comes back on the way out, and what it had said does not (`clearApp` clears the
