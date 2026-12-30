@@ -17,7 +17,7 @@
 
 import { Idea } from '../../lib/stuff/Idea';
 import { SocialLogic } from './api/SocialLogic';
-import type { PresenceEvent } from './api/SocialLogic';
+import type { PresenceEvent } from '../../api/social';
 import { PresenceLogic } from './api/PresenceLogic';
 import { StuffApi } from '../../api/stuff';
 import { EventApi, type Subscription } from '../../api/event';

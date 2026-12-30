@@ -31,7 +31,7 @@ import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
 import type { PresenceStatus, RosterRow } from "@saxonberg/types";
-import { SocialLogic, type NoticeSpec } from "../platform/idea/api/SocialLogic";
+import { SocialLogic, type NoticeSpec, type PresenceEvent } from "../platform/idea/api/SocialLogic";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
@@ -39,7 +39,7 @@ import { ProfileLogic } from "../platform/idea/api/ProfileLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent };
 
 /**
  * ⭐ Who files a notice (forums D8): the surfaces that own a write a person

@@ -19,10 +19,9 @@ import { Mml } from '../../../api/mml';
 import { SocialApi } from '../../../api/social';
 import type { PresenceStatus, RosterFrame } from '@saxonberg/types';
 import type Avatar from '../../../lib/character/Avatar';
-import type { PresenceEvent } from './SocialLogic';
 import { SecurityApi } from '../../../api/security';
 import { PerceptionApi } from '../../../api/perception';
-import type { RosterRow } from '../../../api/social';
+import type { PresenceEvent, RosterRow } from '../../../api/social';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 
 // Gated to the SocialApi facade — presence/profile reads fold into
