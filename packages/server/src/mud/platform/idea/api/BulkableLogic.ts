@@ -53,6 +53,8 @@ import type {} from '../../../lib/cleanliness/WaterHardness';
 import { ContentsTitle } from '../../../lib/chattel/ContentsTitle';
 
 const BULK_FIELD = 'bulk';
+/** Two amounts closer than this, L, are one amount told apart by arithmetic. */
+const SAME_L = 1e-9;
 
 /** The units a person types that weigh rather than measure (`5g`, `1 kg`). */
 function isWeight(unit: Unit): boolean {
@@ -1131,7 +1133,9 @@ function computeApplied(
   }
   const requested = amount.litres;
   const fittable = Math.min(sourceAvail, destRoom);
-  if (requested <= fittable) return requested;
+  // ⭐ The last glass in the bottle is a glass: four pours of 0.15 L leave a 0.75 L
+  // bottle holding 0.14999…, and a strict fifth was refused for ever.
+  if (requested - fittable <= SAME_L) return Math.min(requested, fittable);
   // Shortfall.
   if (amount.mode === 'strict') {
     notes.push({
