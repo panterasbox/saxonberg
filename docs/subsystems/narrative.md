@@ -145,8 +145,8 @@ then stops showing the law's line.
   (`tells: the-promise`).
 - **Served** by `TropeCatalogue`: `closingOn(beat)` gives the matcher a flat list of endings, each knowing its `trope`; `byWord` and `roster`
   give the tropes. ⛔⛔ One in a home or a studio is served to nobody, by any of them: a document there speaks for whoever
-  holds the place, and the readings are the community's. (No verb files one there: the CMS makes a new document in a home a
-  script, or a text. Code can.)
+  holds the place, and the readings are the community's. (Nothing in the game files one there: the CMS makes a new document
+  in a home a script, or a text, and an `eval` over a home is refused the save.)
 - **Read** by a kept book's chronicle references ([chronicle.md](./chronicle.md)) and by the wiki's `<trope>` component,
   which puts every fact of the kit on a page, live and behind level-1 folds ([wiki.md](./wiki.md)). Nothing in play announces one.
 - **The pen** over `/morality` is an organization of its own, `/compact/executive/organization/tropes`, with one seat,

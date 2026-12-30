@@ -1185,7 +1185,8 @@ word, the kind, its value, its catalogue and its folder are gone, and nothing re
   its reference reads that one trope's endings and no other. Tagging the trope as well would have gone stale the first time an ending was refiled, as the food-and-drink merge will (W5's note).
 - **Manners** are a name, `manners: true` and one ending, with none of the five things a choice has: they had none, and no words were invented for them.
 - ⛔ **One fence.** A trope in a home or a studio is served to nobody: not by its word, not on a page, not to the matcher (`TropeCatalogue`), tested to
-  the write and the pay, and driven (step 22b, by code: no verb or save files a trope in a home). `trope` words are unique, as a story's word had to be for `tells:`.
+  the write and the pay. (Not driven: nothing in the game files a trope in a home. The CMS makes a new document there a script, whoever saves it, and an
+  `eval` over a home is refused the save. The drive's step 22b saved a script and proved nothing, and is gone.) `trope` words are unique, as a story's word had to be for `tells:`.
 - `lint:tropes` refuses two endings with one key, an ending with a plot and no key, a trope with no endings, and a paid key no ending has.
   `lint:boundary-roles` is back to 53 of 53.
 - **Words a player reads that changed** (besides a file's own path): *A trope is a **story** people keep finding themselves in* (the kit's page) and *The **tropes** are nobody's* (the
@@ -1218,6 +1219,13 @@ An agent with no part in the build audited the branch. Each fault below was show
   `FixtureMixin` entry is removed from it and from the tags' record by hand.
 - ⚠ **Seen and not touched**: the naming rule adds up partial matches with no ceiling (`TIER_PARTIAL`, `api/grammar.ts`), so of five words typed, four that match and one that
   does not name a thing. It is the kernel's, for every name there is.
+
+**Checked**: `test:near` 971 files of 971 green (10,499 tests), four packs, three typechecks, and 47 named gates (three were red: two were these fixes' own and
+are repaired; `lint:whole-table` was red before them, and did not know that an override asking `super` is an owner reading its own table).
+**Driven** on fresh worlds: the shelf, a restart included (10 of 10), the chronicle (7 of 7), the kit and the wiki (4 of 4), the phone (12 of 12) and a text of one's
+own (4 of 4). New in it: *8e*, a wizard with an `eval` over the whole platform, her app in hand, refused by the app's own policy four ways; and *The Book of Jeruel* at
+somebody's home. ⚠ The phone's step 7 had been wrong since *no greedy options* (*There is no Side in Low Water.*), and is right. ⚠ Such an `eval` can still destroy
+somebody's app, as it can anything the platform holds; it cannot read it.
 
 **Words a player sees that no document had recorded**, for the owner:
 

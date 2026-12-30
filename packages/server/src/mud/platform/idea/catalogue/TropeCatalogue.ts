@@ -13,8 +13,8 @@
  *
  * ⛔⛔ One in somebody's home, or in a studio, is served to nobody: not by its
  * word, not on a page, and never to the matcher. What is there speaks for whoever
- * holds the place, and the readings are the community's. (The CMS files no trope
- * there: only code can.)
+ * holds the place, and the readings are the community's. (Nothing in the game
+ * files one there today: no save, and no verb.)
  */
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { PersistApi } from '../../../api/persist';
