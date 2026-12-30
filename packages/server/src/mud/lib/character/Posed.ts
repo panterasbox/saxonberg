@@ -26,7 +26,6 @@ import type { CommandContributions } from '../../api/command';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { SubscriptionApi } from '../../api/subscription';
-import { SchedulerApi } from '../../api/scheduler';
 
 declare module '@saxonberg/types' {
   interface AbortReasonRegistry {
@@ -246,13 +245,11 @@ export function PosedMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (value !== was) this.endWhatNeededThePosture();
     }
 
-    /** ⭐ An act that needed the body as it was (a meal, sitting) ends with it. */
-    private endWhatNeededThePosture(): void {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isEngaged(self)) return;
-      if (!self.getEngagements().some((e) => e.interruptibleBy.has('posture-changed'))) return;
-      SchedulerApi.cancelByPredicate(self, (e) => e.interruptibleBy.has('posture-changed'), 'posture-changed');
-    }
+    /**
+     * @hook What the body was at that needed it as it was. Nothing here: a body
+     * that lies there does nothing. One that acts answers its own (`Actor`).
+     */
+    protected endWhatNeededThePosture(): void {}
 
     public getRestingOnPath(): string {
       return this.restingOnPath;

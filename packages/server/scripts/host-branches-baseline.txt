@@ -55,7 +55,6 @@ packages/server/src/mud/lib/material/Contaminable.ts 1
 packages/server/src/mud/lib/material/Durable.ts 8
 packages/server/src/mud/lib/material/Faced.ts 17
 packages/server/src/mud/lib/material/Flawed.ts 2
-packages/server/src/mud/lib/material/Freshness.ts 2
 packages/server/src/mud/lib/material/Fusion.ts 1
 packages/server/src/mud/lib/material/Greenware.ts 2
 packages/server/src/mud/lib/material/Integrity.ts 7

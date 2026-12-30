@@ -35,7 +35,6 @@ import {
   type PathogenBehavior,
 } from '../../../lib/material/Contaminable';
 import { MakeupFold } from '../../../lib/material/MakeupFold';
-import type { Piecewise } from '../../../lib/Trajectory';
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { ToxinTag } from '../../../lib/metabolism/Metabolic';
@@ -300,27 +299,6 @@ export class MaterialLogic extends ApiLogic {
     }
     const total = fold.total();
     return total > 0 ? fold.entries(total) : [];
-  }
-
-  /** See {@link MaterialApi.advanceMakeup}. */
-  @CallSecurity(MaterialApiCallers)
-  public advanceMakeup(
-    entries: readonly CompositionEntry[],
-    trajectory: Piecewise,
-    ceilingK: number,
-  ): readonly CompositionEntry[] {
-    const peak = Math.max(...trajectory.stretches.map((s) => Math.max(s.startValue, s.target)));
-    if (!(Math.min(peak, ceilingK) > FLAVOR_FLOOR_K)) return entries;
-    let moved = false;
-    const next = entries.map((e) => {
-      const m = MaterialApi.materials().peek(e.materialPath);
-      const kinetics = m !== null && MixinApi.hasKinetic(m) ? m.getKinetics() : null;
-      const changes = kinetics?.advancePart(e.changes, trajectory, ceilingK) ?? e.changes;
-      if (changes === e.changes) return e;
-      moved = true;
-      return { ...e, changes };
-    });
-    return moved ? next : entries;
   }
 
   // ---------- spoilage: the microbial load's model (sweep-2 D14) ----------
@@ -847,8 +825,6 @@ function hostTemperatureK(host: Stuff | null): number {
 /** The smallest fraction of a makeup worth keeping. */
 const MAKEUP_EPSILON = 1e-6;
 
-/** Below this (K) no food changes in flavor by heat, however long you wait: hot to the hand. */
-const FLAVOR_FLOOR_K = 323;
 
 /**
  * The one expansion behind {@link MaterialApi.makeupOf}: the record, else

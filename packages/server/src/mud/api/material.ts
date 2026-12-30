@@ -44,7 +44,6 @@ import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
-import type { Piecewise } from '../lib/Trajectory';
 import DirtCatalogue from '../platform/idea/catalogue/DirtCatalogue';
 import DecayEnvironmentCatalogue from '../platform/idea/catalogue/DecayEnvironmentCatalogue';
 import MaterialCatalogue from '../platform/idea/catalogue/MaterialCatalogue';
@@ -711,23 +710,6 @@ export class MaterialApi {
    */
   public static foldMakeup(parts: readonly MakeupPart[]): CompositionEntry[] {
     return logic().foldMakeup(parts);
-  }
-
-  /**
-   * ⭐⭐ **What heat does to a food's flavor is one rule** (food-and-drink
-   * D12, D13): each part of `entries` changes at its own material's rates
-   * (`Kinetics`, a change with a `flavor:`) over `trajectory`, and the same
-   * list comes back when nothing in it did. The craft calls it once for the
-   * working; a body calls it for every hot stretch after. `ceilingK` is the
-   * most the parts can reach: a pot with water in it stops at the boil.
-   */
-  @CallSecurity(SecurityPolicies.Public)
-  public static advanceMakeup(
-    entries: readonly CompositionEntry[],
-    trajectory: Piecewise,
-    ceilingK = Number.POSITIVE_INFINITY,
-  ): readonly CompositionEntry[] {
-    return logic().advanceMakeup(entries, trajectory, ceilingK);
   }
 
   /**

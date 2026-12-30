@@ -84,6 +84,7 @@ import {
   TrajectoryLog,
   type Breakpoint,
 } from "../Trajectory";
+import { BlendLabel } from '../metabolism/BlendLabel';
 import { MaterialApi } from '../../api/material';
 
 // ⭐ The latent-heat accumulator for a freezing bulk pool, declared from the
@@ -1527,10 +1528,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           this.stampedTemperatureK,
           0,
         );
-        // ⭐ Its doneness starts counting here too. Begun at the first LOOK, a
-        // loaf nobody checked for six hours in the oven read *raw*.
-        const body = this as unknown as Stuff;
-        if (MixinApi.isDosed(body)) body.reconcileDose();
+        this.startCounting();
         return;
       }
 
@@ -1645,22 +1643,21 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     private reconcileParts(fromS: number, toS: number): void {
       const self = this as unknown as Stuff;
       const curve = (): Piecewise => this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
-      if (MixinApi.isComposition(self) && MixinApi.isTangible(self)) {
-        const material = self.getMaterial();
-        if (material !== null && MixinApi.hasEdibility(material)) {
-          const parts = MaterialApi.makeupOf(material, self.effectiveMakeup());
-          const next = MaterialApi.advanceMakeup(parts, curve());
-          if (next !== parts) self.setMakeup(next);
-        }
-      }
+      this.heatOwnParts(curve);
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk() || self.isBulkEmpty('interior')) return;
       const held = self.getBulkMaterial('interior');
       if (held === null || !MixinApi.hasEdibility(held)) return;
       const payload = self.getBulkPayload('interior');
       const parts = MaterialApi.makeupOf(held, payload?.makeup);
-      const next = MaterialApi.advanceMakeup(parts, curve(), boilingAmong(parts));
+      const next = new BlendLabel({ makeup: parts }, held).partsAfter(curve(), boilingAmong(parts));
       if (next !== parts) self.setBulkPayload('interior', { ...payload, makeup: [...next] });
     }
+
+    /** @hook The first reading of its heat: a thing that counts its cooking starts to (`Provision`). */
+    protected startCounting(): void {}
+
+    /** @hook It was hot along `curve`: a food made of parts changes in each (`Provision`). */
+    protected heatOwnParts(_curve: () => Piecewise): void {}
 
     /**
      * Report the heating since the last look, off this body's own curve, to

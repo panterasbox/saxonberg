@@ -89,6 +89,7 @@ import { CombatantMixin } from '../combat/Combatant';
 import { DispositionedMixin } from '../trait/Dispositioned';
 import { LIGHT_BANDS, type LightBand, type VisibilityDetail } from '../perception/Light';
 import { MixinApi } from '../../api/mixin';
+import { SchedulerApi } from '../../api/scheduler';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { VisionProfile } from '../perception/Light';
@@ -118,6 +119,12 @@ const ActorBase = SensorMixin(
 );
 
 export abstract class Actor extends ActorBase {
+  /** ⭐ An act that needed the body as it was (a meal, sitting) ends with it. */
+  protected override endWhatNeededThePosture(): void {
+    if (!this.getEngagements().some((e) => e.interruptibleBy.has('posture-changed'))) return;
+    SchedulerApi.cancelByPredicate(this, (e) => e.interruptibleBy.has('posture-changed'), 'posture-changed');
+  }
+
   /**
    * ⭐ Lye in the eyes (cleanliness D23) — the perception seam's first
    * implementer: a caustic still working on the HEAD drops what this body

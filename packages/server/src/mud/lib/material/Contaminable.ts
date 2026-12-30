@@ -767,6 +767,11 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
       this.setPathogenLoads({});
     }
 
+    /** @hook How acid what the organisms live on is. A knife or a cloth says nothing; a food answers its own. */
+    protected surfacePh(): number {
+      return NO_ACID_PH;
+    }
+
     // ---------- reconcile-on-read ----------
 
     /**
@@ -805,7 +810,7 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
           this.pathogenClockStamp,
           nowS,
           Contamination.hostWaterActivity(self),
-          MixinApi.isFresh(self) ? self.getPh() : NO_ACID_PH,
+          this.surfacePh(),
         );
         this.pathogenClockStamp = nowS;
       } finally {

@@ -351,10 +351,9 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       return { ok: false, reason: "not-a-holder", facts: { source, target } };
     }
 
-    /** Whether what the vessel holds is a batch at work: a dough, a must. */
-    private isWorkingBatch(): boolean {
-      const self = this as unknown as Stuff;
-      return MixinApi.isMaturing(self) && self.getMaturationProfile() !== null;
+    /** @hook Whether what the vessel holds is a batch at work (a dough): a vessel one works in answers. */
+    protected isWorkingBatch(): boolean {
+      return false;
     }
 
     /** The vessel's own liquid and its substance, when there is any. */

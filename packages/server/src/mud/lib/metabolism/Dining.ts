@@ -44,7 +44,6 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { NarrativeApi } from '../../api/narrative';
-import { PromptCancelledError } from '../../api/prompt';
 import { PerceptionApi } from '../../api/perception';
 import { SchedulerApi } from '../../api/scheduler';
 import { WorldClockApi } from '../../api/worldclock';
@@ -54,8 +53,6 @@ const FULL_KG = 0.4;
 const SCRAP_KG = 0.1;
 /** Under this much of a full stomach a body is hungry enough to be fed, points. */
 const HUNGRY_PCT = 50;
-/** How long food is held out for an answer, real ms. */
-const OFFER_STANDS_MS = 30_000;
 
 /** Why food held out to somebody is not even asked about. */
 export type OfferRefusal =
@@ -97,7 +94,8 @@ export interface Dining extends Eating {
   answerOffer(food: Stuff, from: Stuff): Promise<OfferAnswer>;
   /**
    * Whether they will have it, from whoever offers.
-   * @hook A person at a keyboard is asked; an `NPC` decides for itself.
+   * @hook Nobody answers for a body by default. A person at a keyboard is asked
+   * (`PlayerMixin`); an `NPC` decides for itself.
    */
   wouldTake(food: Stuff, from: Stuff, named: string): Promise<OfferAnswer>;
   /** What they are in the middle of eating, a bite at a time; `null` for nobody's meal. */
@@ -433,19 +431,8 @@ export function DiningMixin<
       return 'taken';
     }
 
-    public async wouldTake(_food: Stuff, from: Stuff, named: string): Promise<OfferAnswer> {
-      const asked = MixinApi.isHasInteractive(this) ? [...this.getInteractives()][0] : undefined;
-      if (!asked) return 'unanswered';
-      try {
-        const yes = await asked.promptConfirm(`${from.describeFor(this)} holds out ${named} to you. Eat it?`, 'no', {
-          lapsesInMs: OFFER_STANDS_MS,
-        });
-        return yes ? 'taken' : 'refused';
-      } catch (err) {
-        // Put aside, or left standing until it lapsed: no answer either way.
-        if (err instanceof PromptCancelledError) return 'unanswered';
-        throw err;
-      }
+    public async wouldTake(_food: Stuff, _from: Stuff, _named: string): Promise<OfferAnswer> {
+      return 'unanswered';
     }
   }
   return DiningMixin;

@@ -52,6 +52,8 @@ import type { BulkPayload } from '../bulk/Bulkable';
 import type { ToxinTag } from './Metabolic';
 import type Material from '../material/Material';
 import type { RawNotes } from '../material/Kinetics';
+import type { CompositionEntry } from '../material/Mixture';
+import type { Piecewise } from '../Trajectory';
 import { KernelSensations, type SensationTag } from '../perception/Sensation';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
@@ -91,6 +93,9 @@ const UNCOVERED_EPSILON = 1e-6;
 
 /** How burnt it is before the eye has it too, g/kg: what the tongue calls *faintly*, which is a quarter charred already. */
 const BURNT_SHOWS_G_PER_KG = 3;
+
+/** Below this (K) no food changes in flavor by heat, however long you wait: hot to the hand. */
+const FLAVOR_FLOOR_K = 323;
 
 /** What nothing acid or alkaline is. */
 const NEUTRAL_PH = 7;
@@ -163,6 +168,30 @@ export class BlendLabel {
       const kinetics = MixinApi.hasKinetic(material) ? material.getKinetics() : null;
       return { fraction, ...(kinetics?.flavorOf(raw, changes) ?? raw) };
     });
+  }
+
+  /**
+   * ⭐⭐ **What heat does to a food's flavor is one rule** (food-and-drink
+   * D12, D13): each part it records changes at its own material's rates
+   * (`Kinetics`, a change with a `flavor:`) over `trajectory`, and the same list
+   * comes back when nothing in it did. The craft asks once for the working; a
+   * body asks for every hot stretch after. `ceilingK` is the most the parts can
+   * reach: a pot with water in it stops at the boil.
+   */
+  public partsAfter(trajectory: Piecewise, ceilingK = Number.POSITIVE_INFINITY): CompositionEntry[] {
+    const entries = this.payload?.makeup ?? [];
+    const peak = Math.max(...trajectory.stretches.map((s) => Math.max(s.startValue, s.target)));
+    if (!(Math.min(peak, ceilingK) > FLAVOR_FLOOR_K)) return entries;
+    let moved = false;
+    const next = entries.map((e) => {
+      const m = MaterialApi.materials().peek(e.materialPath);
+      const kinetics = m !== null && MixinApi.hasKinetic(m) ? m.getKinetics() : null;
+      const changes = kinetics?.advancePart(e.changes, trajectory, ceilingK) ?? e.changes;
+      if (changes === e.changes) return e;
+      moved = true;
+      return { ...e, changes };
+    });
+    return moved ? next : entries;
   }
 
   /**

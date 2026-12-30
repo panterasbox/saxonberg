@@ -83,7 +83,8 @@ import type Material from './Material';
 import type { Pinch } from '../craft/Pinch';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import { Moisture, type WaterState } from './Moisture';
-import { Contamination } from './Contaminable';
+import { Contamination, type PathogenLoads } from './Contaminable';
+import type { CompositionEntry } from './Mixture';
 import { BlendLabel } from '../metabolism/BlendLabel';
 import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
@@ -649,7 +650,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
         ...this.getImparted(),
         makeup: MaterialApi.makeupOf(
           material,
-          MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined,
+          this.ownMakeup(),
         ),
       };
       if (MixinApi.isGraded(self)) record.grade = self.getGrade().getBand();
@@ -659,22 +660,31 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
         if (self.getCraftedAt() > 0) record.craftedAt = self.getCraftedAt();
         if (self.getMadeFrom()) record.madeFrom = self.getMadeFrom();
       }
-      if (MixinApi.isDosed(self) && (self.getDoseSeconds() > 0 || self.getScorchSeconds() > 0)) {
-        record.dose = {
-          doseS: self.getDoseSeconds(),
-          scorchS: self.getScorchSeconds(),
-          stamp: self.doseClockStamp,
-          tempK: self.doseSampleK,
-        };
-      }
+      const dose = this.doseRecord();
+      if (dose) record.dose = dose;
       if (MixinApi.isMoist(self)) {
         const water = self.getWaterState();
         if (water.moisture < 1 || water.solute > 0) record.water = { ...water };
       }
       return Contamination.withLoads(
         MaterialApi.withSpoilageDose(record, material, this.getMicrobialLoad()),
-        MixinApi.isContaminable(self) ? self.getPathogenLoads() : {},
+        this.caughtLoads(),
       );
+    }
+
+    /** @hook What it records of its own parts; none for matter that is one thing (a hide). */
+    protected ownMakeup(): readonly CompositionEntry[] | undefined {
+      return undefined;
+    }
+
+    /** @hook How long it has been at the heat, for a thing that keeps count of it. */
+    protected doseRecord(): BulkPayload['dose'] {
+      return undefined;
+    }
+
+    /** @hook What it caught from what touched it, for a thing that can. */
+    protected caughtLoads(): PathogenLoads {
+      return {};
     }
 
     public getImparted(): Readonly<ImpartedMatter> {
@@ -721,10 +731,8 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getPh(): number {
-      const self = this as unknown as Stuff;
       const material = this.freshnessMaterial();
-      const own = MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined;
-      return new BlendLabel({ makeup: MaterialApi.makeupOf(material, own) }, material).ph();
+      return new BlendLabel({ makeup: MaterialApi.makeupOf(material, this.ownMakeup()) }, material).ph();
     }
 
     public isPerishable(): boolean {

@@ -32,6 +32,7 @@ import { Grade } from './Grade';
 import { BulkableApi } from '../../api/bulk';
 import { CraftingApi } from '../../api/crafting';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { BlendLabel } from '../metabolism/BlendLabel';
 import { MaterialApi, type MakeupPart } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 import { WorldClockApi } from '../../api/worldclock';
@@ -740,14 +741,13 @@ export class Batch {
       return this.heldAt(makeup, Math.min(fireK, ...boils), CraftingApi.defaultHoldS());
     }
     const cooked = this.throughStages(makeup);
-    return this.doneness(recipe).scorchS > 0 ? MaterialApi.advanceMakeup(cooked, BLACKENING) : cooked;
+    return this.doneness(recipe).scorchS > 0 ? new BlendLabel({ makeup: [...cooked] }, null).partsAfter(BLACKENING) : cooked;
   }
 
   /** A makeup held at one heat for a while. */
   private heldAt(makeup: readonly CompositionEntry[], heatK: number, holdS: number): readonly CompositionEntry[] {
     if (!(heatK > 0)) return makeup;
-    return MaterialApi.advanceMakeup(
-      makeup,
+    return new BlendLabel({ makeup: [...makeup] }, null).partsAfter(
       new Piecewise([{ fromS: 0, toS: holdS, startValue: heatK, target: heatK, tau: 0 }]),
     );
   }

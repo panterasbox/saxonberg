@@ -79,7 +79,7 @@ function tasteOf(): TasteModality {
 
 /** What stands at `path`, when one thing does. */
 function theOne(path: string): Stuff | null {
-  const [one, another] = StuffApi.findAllByTemplatePath(path);
+  const [one, another] = StuffApi.findByIdentityPath(path);
   return one && !another ? one : null;
 }
 

@@ -41,6 +41,31 @@ Every line either side added to a file both changed was looked for in the result
 | vitest: material, thermal, craft, metabolism, maturation, connection, catalogue, crafting | 207 files, 1,811 tests, all pass | 175 s |
 | `boundary-roles` · `lib-statics` · `silent-catch` | 65 · 458 · 951 | |
 
+## The new gates on this branch's code
+
+Fixed for the gate's reason (second commit):
+
+| gate | what it said | the fix |
+|---|---|---|
+| `set-scans` | `Patron.theOne` read every instance of a row | `findByIdentityPath`: the bucket filed at exactly that path is the question |
+| `object-verbs` | `MaterialApi.advanceMakeup(parts, …)` | gone from the Api and the logic: `BlendLabel.partsAfter`, beside the other reads of a food's parts |
+| `host-branches` | `Freshness` 4, `Contaminable` 2 asked whether their host was a food | hooks a food answers (`Provision`): its parts, its dose, what it caught, how acid it is. `Freshness` 2 → 0, re-pinned |
+| `host-branches` | `Dining` asked for a keyboard, `Posed` for engagements | `PlayerMixin.wouldTake` asks the person; `Actor` ends the act that needed the posture |
+| `host-branches` | `Thermal` 13, `ManualBuild` 13 | the food's half is `Provision`'s, the dough's is `DoughTrough`'s |
+
+⛔ Still red, each for the owner's word (a rise is a commit of its own that quotes them):
+
+| gate | file | allowed | now | what it is |
+|---|---|---|---|---|
+| `host-branches` | `Bulkable` | 11 | 12 | *not empty: something lies in it*: about ten vessels are containers too |
+| `host-branches` | `ManualBuild` | 11 | 12 | the liquid already in the pot counts: some builds are not vessels |
+| `host-branches` | `Thermal` | 10 | 11 | what is in a hot vessel goes on cooking: some hot things hold no pool |
+| `mixin-clusters` | `Pinch` · `RecipeSlot` · `Helping` · `MealEngagement` · `Midden` | 1 each | 2 each | new classes; the split is an interface's own member or a row's independent fields |
+| `mixin-clusters` | `Kinetics` | 1 | 3 | flavor beside setting beside the list |
+| `kernel-content` | `Patron` | 0 | 4 | two moved from `NPC.ts` (2 → 0, line removed); two new (*raw*, *feed*) |
+| `kernel-content` | `Portioned` · `Butcherable` · `paths` | 0 · 2 · 12 | 1 · 3 · 13 | a portion's row, a butcher's blood, salt |
+| `ceiling-rises` | six commits already on this branch | | | approved rises made beside other work, before the gate existed. Only rewriting history would mend it; they fall away once they are master's |
+
 ## Left
 
 The other named gates · `test:near` · the packs' vitest · the live part.

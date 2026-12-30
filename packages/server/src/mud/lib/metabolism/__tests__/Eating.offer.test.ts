@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import OfferController from '../../../platform/idea/cmd/inventory/OfferController';
 import { Character } from '../../character/Character';
 import { NPC } from '../../npc/NPC';
+import PrimaryAvatar from '../../../platform/agent/PrimaryAvatar';
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import Provision from '../../../platform/thing/Provision';
 import Location from '../../place/Location';
@@ -48,7 +49,7 @@ let beats: BeatOccurrence[];
 /** Names out of the markup: `<person …>Iffy</person>` reads as what it wraps. */
 const plain = (m: Mml): string => m.toString().replace(/<[^>]*>/g, '');
 
-function person(cls: typeof Person | typeof NPC = Person): Character {
+function person(cls: typeof Person | typeof NPC | typeof PrimaryAvatar = Person): Character {
   seq += 1;
   const p = makeStuffAtPath(() => new (cls as typeof Person)(), `/test/offer/agent/p-${seq}`) as Character;
   p.setMass(Quantity.of(70, 'kg'));
@@ -124,10 +125,8 @@ afterEach(() => {
 describe('food held out to a person', () => {
   /** A person at a keyboard who answers `say`. */
   function answering(say: () => Promise<boolean>): { p: Character; asked: ReturnType<typeof vi.fn> } {
-    const p = person();
+    const p = person(PrimaryAvatar);
     const asked = vi.fn(say);
-    const real = MixinApi.isHasInteractive.bind(MixinApi);
-    vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(((o: Stuff) => o.stuffId === p.stuffId || real(o)) as never);
     (p as unknown as { getInteractives(): unknown }).getInteractives = () => new Set([{ promptConfirm: asked }]);
     return { p, asked };
   }

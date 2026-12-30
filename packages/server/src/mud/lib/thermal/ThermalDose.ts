@@ -56,6 +56,7 @@ import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
 import { Piecewise } from '../Trajectory';
+import { BlendLabel } from '../metabolism/BlendLabel';
 import { MaterialApi } from '../../api/material';
 import type { MarkupAugmenter } from '../../api/mml';
 import { CraftingApi } from '../../api/crafting';
@@ -413,7 +414,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       const material = self.getMaterial();
       if (material === null || !MixinApi.hasEdibility(material)) return;
       const parts = MaterialApi.makeupOf(material, self.effectiveMakeup());
-      const black = MaterialApi.advanceMakeup(parts, BLACKENING);
+      const black = new BlendLabel({ makeup: parts }, material).partsAfter(BLACKENING);
       if (black !== parts) self.setMakeup(black);
     }
 
