@@ -1201,3 +1201,53 @@ been red for it and for the sign-in screen's call (`Avatar.sign-out`, `Avatar.te
 
 **Verified 2026-12-29**, port 2033, a fresh world each: the whole `inbox.dirty` 37 of 37 (27 min; step 17 now reads two and three alerts by their
 numbers and one by its own line) · the walk 3 of 3 · `aether-devices.dirty` 27, one skipped (22 min). The drop window's end has its unit test only.
+
+## The master merge (2026-12-30): sweep-2 (!937, 9f979e0e5c)
+
+**Impact:** every service that keeps state, everything a connection does on its way in, and every line that names a person.
+
+**What the merge itself decided** (41 conflicts):
+
+- `Avatar.ts` is theirs; D11's one call, `arrivalToldAtMs`, `markWelcomed`, the session's log and `dropGraceEnded` are in
+  `lib/connection/Player.ts`. D11's grep finds nothing in either file. `dropGraceEnded` keeps their condition (nobody is on the
+  line), which also covers a line that dropped while its body was still arriving.
+- The four told-once doors stay deleted, with what sweep-2 had built on them: `markTold`, `amendHire`, the index on
+  `lapsesOwed`. Their `appointed` card key stays.
+- **Who is told of an application** is found as they find it (`authorityCandidates`), not by a walk of everybody online. Ours,
+  `whoAnswersFor`, stays beside it: that one says who RUNS a house, away or tied; theirs names whom to ask, one too many at worst.
+- **An enactment that is finished later** (their D214, D229) tells its author again if the server stopped between the telling and
+  the bill leaving the open list. The mark that stopped it was a told mark. At least once, never lost.
+- **A channel line names its speaker to each reader as the line signs them** (their D211), in the one sender ours goes out by.
+- A command refused at a circle's edge (their `inside-circle`) is a refusal, so it leaves no reference.
+
+**What a clean text merge had hidden:**
+
+- **A hood was seen through, in four places of ours** (`veiled`; comms.md, social-graph.md). A message kept for somebody was
+  signed by whoever its reader knows its sender as NOW, so a line from *a hooded figure* read *Mitch* in `messages`; a mention in it
+  the same. `dm mitch`, with Mitch hooded in the room, printed *You → a hooded figure*. A hooded person who blocks you, spoken to
+  by their looks, answered with their contact name. `reply` to one who had signed out named them.
+- **A connection that crosses to another body counted as attended** before its client had that body's world (the audit's 14, at a
+  circle and a death). `Interactive.welcomedBy` is the body, not a yes. What an app says during a crossing is shown now; it was
+  filed unread with nothing said.
+- **A feed that could not be posted to threw at the act it tells of.** The floors catch up at boot now (their #319), and a bill whose
+  law was written stayed open to be tried again. `ChatLogic.announce` keeps the failure as a diagnostic.
+- A session's log and the inbox's memory were on logic singletons, lost at a reload.
+
+**Their gates, met:** what `RecordLogic` held is on `RecordRegistry`; the room a list has left on `InboxRegistry`; the alert numbers on the
+person; where an arrival stands on the connection (`getArrival`). The inbox's turns are the store's (`keptTurns`). `lib/` names `App` as
+often as before (`getOpens` and `getNotifyLevel` are `AetherHosted`'s, with a default). `Avatar.isAttended` answers for a parked body, as
+`isConnected` does. A session starts and ends by player id, what waits to be decided is asked by identity, and `chat posting` takes its
+actor from who is acting. A sign-in a channel has not seen is counted off the end of the list, not searched for.
+
+⛔ **`lint:set-scans` is red by four reads, parked for the owner** (a rise is theirs, a commit of its own). Three lines moved and are no rise.
+
+| rule | read | why it is one |
+|---|---|---|
+| M1 | `SocialLogic.onSignInChangedImpl` · `connectedAvatars` | LEGIT: a security alert is told to everybody playing as it goes up (requirements, *what happens on its own*) |
+| M3 | `RecordLogic.detailsOf` · `DiagnosticApi.list()` | LEGIT, as `errors` is listed: the few references `log` is about to show. ⚠ `diagnostics` has no index on `ref`, so it reads the rows the TTL has left; a sparse index named `ref` would end that, and is the owner's to allow |
+| D4 | `SocialLogic.keyed` · `DocumentApi.findKept` | FP: one card key, as `CourtLogic.casesKeyed` is listed |
+| D4 | `SocialLogic.newsRows` · `DocumentApi.shippedOfKind` | LEGIT: the eight kinds of news packs ship, as `PenCatalogue.all`; the one asked by path is a point read |
+
+⛔ **`lint:ceiling-rises` is red by two of this branch's own commits**, both older than the gate: c097e57383 (`lint:subcommand-words` 72 → 74, *"Raise it to
+74"*) and 36a1cc8a8b (74 → 78, *"everything is fine with me"*). The gate replays every commit since master, and a later commit cannot mend an earlier
+one. The merge itself raises nothing.
