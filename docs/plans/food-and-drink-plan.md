@@ -3264,6 +3264,28 @@ lost the minutes before anybody smelled the room. `eda7e87e79`, two tests, both 
 | rubber 11 | the weather's | *It has gone too warm*: 301 K with the stove lit, and the sun took it past 309 in the next hour. The run before it tapped at 303 |
 | rubber 5 | the script's | the rain is pinned over the square alone, and the roof terrace has its own sky, which was clear |
 
+### The week in the lounge (S1 and S5, seven game days, 2026-12-29 23:31, `1b17ddf7b9`, 64 minutes with the boot)
+
+`WIRE_SOAK=1 FOOD_SOAK_MONTH_DAYS=7`, a fresh world, S4 left out. S1's five judgments green; S5's red, and seven days cannot make it green (below). Read at the end of each day.
+Kitchen lines are what is good, *kitchen/bar*: litres for flour, levain, salt and oil, pieces for the rest.
+
+| day | pie standing | flour | levain | salt | oil | cheese | tomato | basil | garlic | oregano | olives | ordered (zorkmids) | took | balance, z | highballs clean/dirty | refused the patron |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | red with olives, 7 left | 2.5/7 | 0.38/0.4 | 0.45/0.46 | 0.45/1 | 1/2 | 1/12 | 2/4 | 3/3 | 4/4 | 14/48 | ale 30, gin 20, lime 4 | 13 | 47.30 | 10/2 | nothing |
+| 2 | white, 7 | 2.5/7 | 0.38/0.4 | 0.45/0.46 | 0.42/1 | 1/2 | 1/12 | 0/0 | 3/3 | 3/4 | 14/48 | gin 10, ale 30, tonic 2, coffee 6, lime 2, tequila 10, red wine 5 | 13 | 12.82 | 10/2 | nothing |
+| 3 | came, and was gone by evening | 2.5/7 | 0.38/0.4 | 0.45/0.46 | 0.42/1 | 1/2 | 1/12 | 0/0 | 3/3 | 3/4 | 14/48 | nothing | 13 | 12.32 | 10/2 | nothing |
+| 4 | white, 7 | 2.5/7 | 0.38/0.4 | 0.45/0.46 | 0.40/1 | 0/2 | 7/6 | 0/0 | 3/3 | 2/4 | 14/48 | nothing | 13 | 6.83 | 10/2 | nothing |
+| 5 | came, and was gone by evening | 2.5/7 | 0.38/0.4 | 0.45/0.46 | 0.40/1 | 0/2 | 7/12 | 0/4 | 3/3 | 2/4 | 14/48 | tomato 1, basil 1 | 10 | 3.88 | 11/1 | a glass of red: *Something went wrong there* |
+| 6 | red, 7 | 1.5/7 | 0.36/0.4 | 0.45/0.46 | 0.38/1 | 1/1 | 6/12 | 0/0 | 3/3 | 2/4 | 14/48 | coffee 6 | 10 | 4.98 | 10/2 | the same |
+| 7 | came, and was gone by evening | 1.5/7 | 0.36/0.4 | 0.45/0.46 | 0.38/1 | 1/1 | 0/6 | 0/4 | 3/3 | 2/4 | 14/48 | lime 2, basil 1 | 10 | 5.08 | 10/2 | the same |
+
+- **Pies keep coming**: one every day, seven of seven. Garlic and oregano last the week; basil is what turns, in a day or two, and a white pizza comes while there is none.
+- **Glasses do not pile up**: ten or eleven of twelve highballs clean every evening. Two vessels stood empty in the kitchen all week. The restroom was clean every day.
+- ⛔ **The bar runs down**: 113 z at the start, 5 at the end. It took 82, and paid out 130 on orders and the rest in what else it owes. From day 3 it orders almost nothing. Its money is the owner's.
+- **The glass of red** broke on the fifth: four pours of 0.15 L leave a 0.75 L bottle a hair under the last one, the order found the wine and the pour refused it, on that bottle for ever. Nobody was charged. Master has
+  the same two lines. `BulkableLogic.computeApplied` pours the last glass now, with a test red on the old code; seen live on the week's own world, started again: six glasses of red running, past the end of a bottle.
+- **S5** asks a month's change of the chili's word, and a week of it left the word where it was (*hot enough to make your eyes water*). The cheese went 0.75 → 1.00, and what the eater was raised on faded by 0.001. The month is the soak lane's.
+
 ### The browser walk (2026-12-28)
 
 `e2e/tests/food-and-drink-walk.spec.ts`, a real Chromium on the real client, a fresh world: **seven stations of seven** (a the bar · b the lounge · c the second window · d the
