@@ -52,6 +52,20 @@ async function dressed(s: Session): Promise<void> {
   await s.listen(1_500).catch(() => '');
 }
 
+/**
+ * North into Dave's Bar for the first time, and hear out what that pays: the line
+ * comes when the award is saved, which on a busy machine is after the next command.
+ */
+async function findsTheBar(s: Session): Promise<void> {
+  const went = await s.cmd('go north');
+  expect(went.status).toBe('ok');
+  let heard = await went.said();
+  for (const until = Date.now() + 30_000; !heard.includes("You've found Dave's Bar.") && Date.now() < until; ) {
+    heard += await s.listen(250, { sinceDrain: true });
+  }
+  expect(heard).toContain("You've found Dave's Bar.");
+}
+
 /** The CMS's answer to a person, by route. */
 async function cms(s: Session, route: string, query: Record<string, string>): Promise<{ status: number; text: string }> {
   const res = await fetch(`${URL_()}/api/cms/${route}?${new URLSearchParams(query).toString()}`, { headers: { cookie: s.cookie } });
@@ -213,7 +227,7 @@ suite('the shelf in the main room, and the Book of Jeruel (W8, W9)', () => {
     expect(await say(ana, 'books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
     expect(await say(ana, 'books keep scripture')).toBe('You already have the Book of Jeruel.');
     expect(await say(ana, 'books')).toBe('On your phone: the Book of Jeruel, not started.');
-    expect((await ana.cmd('go north')).status).toBe('ok');
+    await findsTheBar(ana);
     expect(await say(ana, 'read jeruel')).toMatch(jeruel('The Crossing, chapter 1', '1 In the beginning'));
   }, 120_000);
 
