@@ -85,11 +85,13 @@ beneficiary, else to the holder of the parent parcel, else to the treasury. So t
 - **It takes all three:** people are using the place · something is broken or waiting · nobody has answered. A quiet place
   nobody visits hurts nobody and is left alone.
 - **Notice first**, then the receiver. (The Estate Act gives none.)
-- **The receiver** is the holder of the parent parcel, else an office. They may fix, answer suggestions and keep the doors
-  open. They may not change what the place is, sell it or keep it.
+- ⭐ **The court decides [the owner: "let the court decide"]**: whether a place is neglected, and who looks after it. Somebody
+  files the case and may name a receiver; the holder is told and may answer; a jury rules.
+- **The receiver** may fix, answer suggestions and keep the doors open. They may not change what the place is, sell it or
+  keep it.
 - **The holder comes back and has it back**, with everything done since on the record. They go on earning as its author; the
   maintainer's cut goes to the receiver meanwhile.
-- **It ends** when the holder returns, or when the Estate Act passes title. A jury hears the appeal.
+- **It ends** when the holder returns, or when the Estate Act passes title.
 
 | what must be measured | |
 |---|---|
@@ -149,6 +151,17 @@ come.
 religion may be worth the next hundred through the lounge. ⚠ The founder wrote the busiest rooms and would earn less by it.
 
 Every number here belongs in the Standing Act, and is the floor's to change.
+
+### What the court is being asked to do
+
+It hears moderation cases today. This conversation sends it four more:
+
+| the case | what it can order |
+|---|---|
+| a place is neglected | a receiver |
+| a version cheats | struck; the version before it comes back, and what it paid is reversed |
+| a place was closed in an emergency | it stays closed, or opens |
+| a grant or a shared change was refused | asked again, or not |
 
 ## The gaps, in the order they block somebody
 
