@@ -16,7 +16,7 @@ import type { EvictionContext } from '../../../lib/stuff/Stuff';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
-import type { StoredFrameRow } from '../api/RecordLogic';
+import type { StoredFrameRow } from '../../../api/record';
 
 const RecordLogicCallers = SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic');
 

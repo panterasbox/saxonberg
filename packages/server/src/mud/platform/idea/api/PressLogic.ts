@@ -31,8 +31,7 @@ import {
 import type { Publisher } from '../../../lib/press/Publisher';
 import { PressApi } from '../../../api/press';
 import { Mml } from '../../../api/mml';
-import { SocialApi } from '../../../api/social';
-import type { SignInSpec } from './SocialLogic';
+import { SocialApi, type SignInSpec } from '../../../api/social';
 import { SubscriptionApi } from '../../../api/subscription';
 import type PressBoard from '../PressBoard';
 import type { Stuff } from '../../../lib/stuff/Stuff';

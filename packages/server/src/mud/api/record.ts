@@ -71,7 +71,7 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
-export type { LogRead, LogSaved, WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
+export type { StoredFrameRow, LogRead, LogSaved, WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
 
 /** A day. The reset is nightly by name and by default. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;

@@ -53,7 +53,7 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer, SignInSpec };
 export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
