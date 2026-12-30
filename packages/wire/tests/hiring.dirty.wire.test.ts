@@ -757,7 +757,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const handle = iffy!.handle;
       let opened = false;
       const balance = async (): Promise<number> => {
-        if (iffy?.isOpen()) iffy.close();
+        if (iffy?.isOpen()) await iffy.signOut();
         iffy = await Session.open(handle, { startLocation: BANK_HALL });
         // ⚠ A player's wage is paid into their OWN account at the employer's
         // bank, which they open themselves (banking.md — never signed up for
@@ -777,7 +777,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // ⭐ No premises: Iffy clocks on from the market, naming the house
       // (she holds other seats — the guilds' and the Constabulary's).
-      iffy!.close();
+      await iffy!.signOut();
       iffy = await Session.open(handle, { startLocation: MARKET });
       const on = await say(iffy, `clock on at newsroom`);
       expectOk(on.r);
@@ -793,7 +793,7 @@ suite('hiring — an ad, an application (W2)', () => {
       // clock may run a little past two).
       expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeGreaterThanOrEqual(200);
       expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
-      iffy.close();
+      await iffy.signOut();
       iffy = await Session.open(handle, { startLocation: MARKET });
       note(`step 15: Iffy admitted to the Criers' Guild, appointed crier, clocked on from the market, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
     }, 240_000);
@@ -806,7 +806,9 @@ suite('hiring — an ad, an application (W2)', () => {
     it('sweep-2 step 14 [short · player] — quit mid-shift, then dismissed mid-shift: each pays the two hours stood, once, and says so', async () => {
       const handle = iffy!.handle;
       const at = async (startLocation: string): Promise<Session> => {
-        if (iffy?.isOpen()) iffy.close();
+        // Out of the world before the next sign-in: `close()` only sends the word, and a sign-in that
+        // reaches the server first is moved to the market and then saved out of the world at the bank.
+        if (iffy?.isOpen()) await iffy.signOut();
         iffy = await Session.open(handle, { startLocation });
         return iffy;
       };
@@ -1073,7 +1075,16 @@ suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () 
       expect(before.text, 'she is at the vats').toMatch(HER);
       // The house can pay her, so the line about her pay is true (D206).
       expectOk((await say(pm, `treasury appropriate 500 to ${DYEHOUSE}/idea/outfit`)).r);
-      const gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      // She sees to her own body between beats and may be out of the room when she is named: wait for her.
+      let gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      for (let i = 0; i < 24 && /No such person\./.test(gone.text); i++) {
+        const seen = (await say(pm, 'look dyer')).text;
+        note(`sweep-2 W9 step 14: the dyer was not found — look dyer: ${seen.slice(0, 200)}`);
+        // Standing here and not found would be the game's fault, not her errand.
+        expect(seen, 'she is in the room, and her name found nobody').not.toMatch(HER);
+        await new Promise((res) => setTimeout(res, 10_000));
+        gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      }
       expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now/);
       expect((await say(pm, 'look dyer')).text, 'dismissed, she is gone from the room').not.toMatch(HER);
       const after = readFileSync(WIRE_LOG, 'utf8').length;
@@ -1084,7 +1095,7 @@ suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () 
     } finally {
       pm.close();
     }
-  }, 420_000);
+  }, 900_000);
 
   it('step 23 [instant] — a bank whose branch stands up after boot prices a transfer by its own terms', async () => {
     // One banks at the testbed; the other opens where nobody has stood since boot.
