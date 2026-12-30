@@ -3240,6 +3240,27 @@ minutes and every line typed was answered.
 | the food drive, those 16 | `4ff7d07e2d` | 17:15, 53 min | **16 of 16** | |
 | six files that read moved rows (`rows4`) | `4ff7d07e2d` | 18:08, 35 min | 19 red | judged one by one below |
 | rubber, whole | `4ff7d07e2d` | 18:43, 36 min | 9 green, 6 red, 6 skipped | 4 and 11: the tapper fell asleep and dropped the thermometer · 12's milling, 15, 16, 17: red on master too |
+| rubber, whole | `b3ef28b44f` + the script's fix (`2295ae90c1`) | 22:28, 27 min | 15 green, 6 red | **4, 12's purchase, 21 and 23 green.** 12's milling, 15, 16, 17: master's. 11 and 5: the weather's (below) |
+| `vocabularies-to-rows`, the nose and the tongue, on that world | `b3ef28b44f` | 22:55, 14 min | 20 green, 8 red | 1, 4, 33: `smell` broke; fixed in `eda7e87e79`. The rest below |
+
+**`smell` answered *Something went wrong there*.** Wherever a rope lay within two rooms: the reading holds the world still and weighs everything in it, and a rope works out its weight as it is weighed and
+announced the change, which a test world refuses. Both halves are on master unchanged, so master's `smell` breaks there too; on the live world it is a warning in the log and the player gets their answer.
+Beside it was one of ours: a food in the room answers a nose with all it knows, so its doneness and its germs were billed during the reading, for heat the reading had not taken. A loaf in an oven
+lost the minutes before anybody smelled the room. `eda7e87e79`, two tests, both red on the old code.
+
+**The other reds, each judged:**
+
+| red | whose | how it is known |
+|---|---|---|
+| `nutrition-fitness`, 9 steps | master's | the same nine, with the same words, in soak's run of master (`baseline-nutrition-1225.out`): the law refuses the drive's settings, so its season never runs |
+| `nutrition-fitness-content` 6, *no-fuel* | the script's | a forge's bed is empty until it is stoked, and `fire.dirty` asserts that very refusal. Read from the code and that drive; no master run |
+| `nutrition-fitness-content` 13, *You don't see any 'me:i:white'* | the script's | seen again by hand: an orange in one hand, the wholemeal in the other, then *Your hands are full — you set a white loaf down.* The loaf is bought, and is on the floor. Shipped before this build |
+| `row-folders` 5, *I don't understand 'smile'* | the script's | an emote is `;smile`; a bare word has not been one since the species build |
+| `vocabularies-to-rows` 23, the lye | the script's | the flask has had a stopper since `73ba4d4dd2`, on master: *You'd have to open a flask of lye first.* |
+| the same, 6 · 9 · 11 | the script's | fifty kilos of barley, a hearth and a corpse are not held any more; they are set down, and `me:i:…` finds nothing. Seen by hand for the hearth and the corpse. Alone in the hand the barley smells of grain (119 OU) |
+| the same, 20-21, red once in two runs | ours, and as designed | a pinch of salt in a bowl of water read *very little*. Tastes are born on a bell curve now, and about one tongue in fifty misses that pinch; the old flat spread never did. Computed, not seen a second time |
+| rubber 11 | the weather's | *It has gone too warm*: 301 K with the stove lit, and the sun took it past 309 in the next hour. The run before it tapped at 303 |
+| rubber 5 | the script's | the rain is pinned over the square alone, and the roof terrace has its own sky, which was clear |
 
 ### The browser walk (2026-12-28)
 
