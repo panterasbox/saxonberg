@@ -47,7 +47,7 @@ import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import type { AromaTag } from '../metabolism/DissolvedAromatics';
-import type { MarkupAugmenter } from '../../api/mml';
+import { Mml, type MarkupAugmenter } from '../../api/mml';
 import { Paint } from './Paint';
 import type { ActOutcome, ActPlan, ActRefusal } from '../craft/ActPlan';
 import { Quantity } from '../quantity';
@@ -486,7 +486,7 @@ const coatAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   const lines: string[] = [];
   // ⭐ A pasted label reads — on any good with an outside.
   for (const c of host.getCoats('outside')) {
-    if (c.marks && !MixinApi.isMarked(host)) lines.push(`A label is pasted on it: "${c.marks}".`);
+    if (c.marks && !MixinApi.isMarked(host)) lines.push(`A label is pasted on it: "${Mml.escape(c.marks)}".`);
   }
   for (const face of host.faces()) {
     const top = host.getCoats(face)[0];

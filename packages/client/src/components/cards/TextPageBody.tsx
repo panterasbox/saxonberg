@@ -679,11 +679,11 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
       return (
         <Words {...at}>
           <Rows>
-            {inGroups(body.entries).map((group) =>
+            {inGroups(body.entries).map((group, i) =>
               "numbers" in group ? (
-                <Numbers key={group.numbers[0]!.open}>
-                  {group.numbers.map((e) => (
-                    <Tip key={e.open} tip={controlDoc(said(e), e.open)}>
+                <Numbers key={i}>
+                  {group.numbers.map((e, j) => (
+                    <Tip key={j} tip={controlDoc(said(e), e.open)}>
                       <NumberButton
                         type="button"
                         $dim={e.state !== "written"}
@@ -699,7 +699,7 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
                   ))}
                 </Numbers>
               ) : (
-                <li key={group.row.open}>
+                <li key={i}>
                   <Row
                     type="button"
                     $dim={group.row.state !== "written"}
@@ -724,8 +724,9 @@ function Shown({ body, called, head, words, onOpen, previewed }: ShownProps): Re
         <Words {...at}>
           <p>{body.line}</p>
           <Rows>
-            {body.places.map(({ cite, excerpt, open }) => (
-              <li key={open}>
+            {body.places.map(({ cite, excerpt, open }, i) => (
+              // By its place in the list: two hits on one page open the same way.
+              <li key={i}>
                 <Hit type="button" $dim={false} $here={false} onClick={() => onOpen(open)} {...previewed(open)}>
                   <Cite>{cite}</Cite>
                   {excerpt}

@@ -160,6 +160,12 @@ describe('⭐ where the reader\'s own books tell it (religion D17)', () => {
     expect(said).not.toMatch(/broken-promise|the-gift/);
   });
 
+  it('a book that tells it in a great many places is every one of them', async () => {
+    const { who } = person('/test/agent/mara', { x: Array.from({ length: 3000 }, () => JUDGES) });
+    await who.recordDeed({ text: 'Mara broke it.', when: 1, tags: ['trope:x'] });
+    expect((await chronicle(who, who)).split('Judges 7')).toHaveLength(3001);
+  });
+
   it('⛔ somebody else\'s shows the reader\'s books: the subject\'s app is never asked, and one without the app sees the line alone', async () => {
     const mara = person('/test/agent/mara', { 'the-broken-promise': [JUDGES] });
     await mara.who.recordDeed({ text: 'Mara broke it.', when: 1, tags: ['trope:the-broken-promise'] });

@@ -339,8 +339,8 @@ export default class ReadController extends CommandController<ReadModel> {
         lines.push(Mml.text(body.hands.map((h) => `(in ${h.whose}) ${h.passages.join(' / ')}`).join(' / ')));
         break;
       case 'blank':
-        lines.push(Mml.compose`${it.capitalized()} is blank.`);
-        break;
+        // Named as whoever reads it knows it, so it is composed and not joined.
+        return Mml.compose`${this.joined(lines)}\n${it.capitalized()} is blank.`;
       case 'closed':
         break;
     }
@@ -349,7 +349,7 @@ export default class ReadController extends CommandController<ReadModel> {
 
   /** One line as it is set: its number, and its words with what the author set apart in italic. */
   private verse({ id, text, runs }: TextLine, numbered: boolean): Mml {
-    const words = runs === undefined ? Mml.text(text!) : runs.map((r) => (r.em ? Mml.em(r.text) : Mml.text(r.text))).reduce((all, run) => Mml.compose`${all}${run}`);
+    const words = runs === undefined ? Mml.text(text!) : this.joined(runs.map((r) => (r.em ? Mml.em(r.text) : Mml.text(r.text))), '');
     return numbered ? Mml.compose`${id} ${words}` : words;
   }
 
@@ -508,8 +508,9 @@ export default class ReadController extends CommandController<ReadModel> {
     return Mml.stripTags(said.line.toString());
   }
 
-  private joined(lines: readonly Mml[]): Mml {
-    return lines.slice(1).reduce((all, line) => Mml.compose`${all}\n${line}`, lines[0]!);
+  /** Lines that say the same to any reader, as one. ⚠ Joined as they are: composed one onto the last, a Bible's contents are deeper than the stack. */
+  private joined(lines: readonly Mml[], between = '\n'): Mml {
+    return Mml.fromMarkup(lines.map((l) => l.toString()).join(between));
   }
 
   /** The words for a refused read, and its note; most are their reason's row. */

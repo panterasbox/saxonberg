@@ -144,6 +144,19 @@ describe('⭐ a page, in the approved words', () => {
     );
   });
 
+  it('⭐ a Bible lists whole, and a line of ten thousand words set apart is read', async () => {
+    const at = { at: '', depth: 1, turn: 0, id: '1', name: 'x', typed: '1', title: null, state: 'written' as const, page: 1 };
+    const [out] = await type({ contents: true }, {
+      kind: 'contents', title: 'All of it', pages: 1266, here: '', copy: 'live',
+      entries: Array.from({ length: 5000 }, (_, i) => ({ ...at, label: `part ${i}`, listed: `part ${i}` })),
+    });
+    expect(out!.split('\n')).toHaveLength(5001);
+    said.length = 0;
+    const runs = Array.from({ length: 10_000 }, (_, i) => ({ text: i % 2 === 0 ? 'a' : ' ', em: i % 2 === 0 }));
+    const [line] = await type({}, page('', 1, { kind: 'lines', lines: [{ id: '1', text: runs.map((r) => r.text).join(''), runs }], numbered: true }));
+    expect(Mml.stripTags(line!)).toHaveLength(10_000 + 'The Book of Jeruel · page 1 of 1,180\n1 '.length);
+  });
+
   it('what was typed is handed on, unread', async () => {
     const blank = page('', 1, { kind: 'blank' });
     await type({ place: 'kings 14:3' }, blank);

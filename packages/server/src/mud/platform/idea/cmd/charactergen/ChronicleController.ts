@@ -180,10 +180,8 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
     const told = await books?.referencesTo(new Set(deeds.flatMap(endingsOf)));
     return deeds.map((deed) => {
       const places = endingsOf(deed).flatMap((key) => told?.get(key) ?? []);
-      return Mml.li(places.reduce(
-        (line, { label, open }) => Mml.compose`${line} · ${Mml.link(`mudcmd:${encodeURIComponent(open)}`, Mml.strong(label))}`,
-        Mml.fromMarkup(deed.text),
-      ));
+      const links = places.map(({ label, open }) => Mml.link(`mudcmd:${encodeURIComponent(open)}`, Mml.strong(label)).toString());
+      return Mml.li(Mml.fromMarkup([deed.text, ...links].join(' · ')));
     });
   }
 

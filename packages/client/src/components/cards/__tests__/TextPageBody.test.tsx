@@ -219,6 +219,19 @@ describe("contents, and what a search found", () => {
   });
 });
 
+describe("two rows with one command", () => {
+  it("two hits on one page are two rows, each its own", () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const hit = (excerpt: string): { cite: string; excerpt: string; open: string } => ({ cite: "Page 3", excerpt, open: "read low page 3 --phone" });
+    const at = { page: null, heading: [] };
+    const { change } = show(frame({ kind: "places", line: "2 places:", places: [hit("one"), hit("two")], more: "" }, at));
+    change(frame({ kind: "places", line: "1 place:", places: [hit("two")], more: "" }, at));
+    expect(words().textContent).toBe("1 place:Page 3two");
+    expect(said).not.toHaveBeenCalled();
+    said.mockRestore();
+  });
+});
+
 describe("⭐ with no mouse", () => {
   it("the arrows turn the page from anywhere in it, and never with a modifier held", () => {
     show(frame(LINES));
