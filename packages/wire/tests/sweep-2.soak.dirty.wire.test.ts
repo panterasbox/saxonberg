@@ -137,6 +137,8 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every tracker recount
     await say(founder, 'who');
     await say(founder, 'office');
     await say(officer, 'house');
+    // An organization named by a word, not a path, reads the organizations by name.
+    await say(founder, 'house roster at moderators');
     await say(officer, 'chamber labor');
     await founder.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', { scope: { kind: 'subjects', id: '' } });
     // The kinds a cursed reading lies with (sweep-2 step 27). Read by somebody
@@ -173,6 +175,8 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every tracker recount
       const hand = people[day % people.length]!;
       await open.get(hand)!.signOut();
       open.set(hand, await Session.open(hand, { startLocation: BANK }));
+      // The officer hires by name, and was not on the plaza to hear it.
+      await say(open.get(hand)!, 'introduce');
       expectOk(await officer.cmd(`house appoint ${hand} to teller at ${BANK_BUSINESS}`));
       expectOk(await open.get(hand)!.cmd('clock on'));
       await advanceWorldClock('6 hours');
