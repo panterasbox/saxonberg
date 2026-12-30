@@ -1117,7 +1117,7 @@ opened alone, the chapter that tells it opened from there, and a covered fold wh
 It first found six more, all ours and all fixed: four act nulls that mean *nothing here* now say so (`@nothing`); the census learned
 that a book's `text:` names a document; `Book.openAt` is declared a place and not a time; `lint:texts` is listed as reading no
 rows; the testbed library and stacks say they have no restroom; and *what a reader would type to name this thing* left
-`ReadController` for `CommandGiver.wordsNaming`, since naming is the binder's job run backward. (*Undone 2026-12-30, the owner: "just put it in read get it out of command giver". It is private to `ReadController`, its one caller; `lint:controller-resolution` reads 74 over 73 for it.*)
+`ReadController` for `CommandGiver.wordsNaming`, since naming is the binder's job run backward. (*Undone 2026-12-30, the owner: "just put it in read get it out of command giver". It is private to `ReadController`, its one caller; `lint:controller-resolution` was raised to 74 for it, on their word.*)
 
 ### Review, 2026-12-29 — the lounge is light enough to read in
 
