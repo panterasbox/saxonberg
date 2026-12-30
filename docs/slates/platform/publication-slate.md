@@ -284,27 +284,43 @@ Both lead to a character: the id directly, an email through the linked GitLab ac
 change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
 checked against who really pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
 
-## 9. The crossing: from a home to the live game (2026-12-30) **[PROPOSED, in conversation]**
+## 9. ⭐⭐ The crossing: restart one parcel, not the game (2026-12-30) **[the frame is the owner's; the steps PROPOSED]**
 
-**What ships.** `pack sync` is the back half already. It compares file, live row and baseline three ways; a row edited live
-is never overwritten but opens a conflict; every live copy of a changed row is re-applied (`restoreFromTemplate`); a dropped
-row somebody keeps stays (`deleted-vs-kept`). Only the executive may run it, a new pack needs a reboot, and its own doc says
-people standing in a re-applied room is lightly trodden.
+The owner: *"you're describing like individual lifecycle for parcels … I can shutdown just one parcel, update its content
+packs, and then stand it back up with the new code/content, the same way we'd do if there were a real shutdown except the
+game never stops."*
 
-| # | | ships | needed |
-|---|---|---|---|
-| 1 | you type `publish hartwell` in your home | — | the verb |
-| 2 | it is checked: names resolve, scripts build, it runs with only the engine beside it | `typecheck`, the lints | in the game, in seconds |
-| 3 | you see what will happen, people included: *3 rooms change, 1 goes, 14 swords in people's hands get sharper, 2 people are inside* | `pack install --dry-run` lists rows | who is there and what they hold |
-| 4 | whoever holds each path says yes; on your own land that is you | title | asking by path |
-| 5 | the live clone moves to that commit and the pack is installed | `pack sync` | for a holder, not only the executive; a new pack with no reboot |
-| 6 | the people inside | — | below |
-| 7 | undo | — | the version before; what people did meanwhile stays |
+`publish <pack>`, from a home or a studio, does one of two things, and says which before it starts:
 
-**Nobody is yanked:**
-- **A room that changed** changes around them, with a line.
-- **A room that is going** takes nobody new, waits for whoever is inside, and closes behind them. The lounge does this
-  (*"A doorway eases quietly shut."*).
-- **A talk or a fight** finishes as it began. The next one is the new version.
-- **The baker** is the same baker, with new lines and everything he remembers.
-- **Publish now or when it is quiet**, the author's choice, as `reboot at quiet` is.
+- **In place**, for what `pack sync` already carries: changed rows reach every standing copy, owned ones included; a row
+  edited live opens a conflict; a dropped row somebody keeps stays for them.
+- **A parcel restart**, for the rest: rooms that go or move, and code. ⭐ Standing objects keep the code they were made with
+  until a reboot; torn down and stood up again, they come back on the new.
+
+| the whole game (live-ops) | one parcel | ships |
+|---|---|---|
+| sign-in closes | `title offline`: every way in refuses | ✓ |
+| the countdown | the same lines, to those inside | to be scoped |
+| acts end with `restart` | theirs only | to be scoped |
+| the shutdown save | what is kept in the extent | to be scoped |
+| the process ends | the extent's rooms, people and things are destroyed | one at a time, as eviction |
+| new code and rows | that pack | `pack sync`; code reload |
+| the boot list | that pack's own `boot:` | ✓ per pack |
+| the world opens | `title publish` | ✓ |
+
+- **People inside** are walked out of the front door at zero. Somebody signed out in there wakes inside once it is back, or
+  at the entrance if their room has gone.
+- **People who live there** come back as themselves, remembering ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
+- ⭐ **Hooks for the author:** the place is about to close, and it has opened. Tolla rings the bell; the new back room is a
+  grand opening. Today an object has `onCreate` and `onDestruct`, and a place has neither moment.
+- **Before it starts** it lists people as well as rows: who is inside, what they own that will change.
+- **Now, or when it is quiet**, as `reboot at quiet` is.
+- **Undo** is the same thing with the version before. What people did meanwhile stays.
+- **Who says yes:** whoever holds each path (§ 8). On your own land, you. Today only the executive may sync a pack.
+- ⚠ **Systems cannot do this.** Nobody turns off the water for one parcel. They wait for the whole game.
+
+⭐ **One routine, five uses:** publishing · trying a pack in a sandbox (the same stand-up at another root) · a place closed in
+an emergency · a receiver taking over · a version struck by the court.
+
+**Open:** may an author make a thing somebody already owns worse? A fix reaching every sword is right for a bug, and is a
+stranger dulling yours when it is not.
