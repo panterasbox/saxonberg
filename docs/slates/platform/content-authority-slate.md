@@ -1,0 +1,111 @@
+# Content authority slate — what a pack may do to the world, and to the people in it
+
+> **Status: IN CONVERSATION with the owner, 2026-12-30.** Each part is marked. Nothing here is built.
+> **Left:** the rules below, ruled one at a time · brains (npc-behavior-slate stops short of them) · what a jury can strike
+
+The question, the owner's: *"what should I be allowed to 'do' to a player under my authority as the bar's maintainer? I'm a
+wizard, I could write whatever code I want into the bar right now. What constrains me?"*
+
+How work reaches the world is [publication-slate](./publication-slate.md); the wall around strangers' code is
+[resilience-slate](../tech-debt/resilience-slate.md); era and covenant are
+[content-declaration-slate](./content-declaration-slate.md); borders are
+[land-use-covenant-slate](../society/land-use-covenant-slate.md) § *Goods at the border*.
+
+## 1. Packs differ by who feels them **[the owner cares for the rules, not the names]**
+
+*"I'm less concerned with the names than I am the rules behind the designations."* Code or no code is not the line: the law
+pack has none and binds everybody.
+
+| | ours | versions at once | whose call |
+|---|---|---|---|
+| **places** | the lounge, the bar, Eternal City, Saxonberg | many | the holder |
+| **goods** | cuisine, clothing, tools, brands | many | the maker |
+| **trades** | 44 | one | who keeps the trade |
+| **systems** | water, energy, transport, magic | one | the Compact |
+| **what is true** | law, cultures, tropes, species, materials | one | the office that keeps it |
+| **the engine** | platform | one | engineering |
+
+- **The more that leans on a pack, the more care a change needs.** ⚠ This is advice, not an install rule (§ 2).
+- **The lounge and the bar become two packs [the owner].** They have two holders.
+- *Proposed:* a recipe may ship in anybody's pack; the trade keeps the craft.
+- **`LoungeWarren` belongs in the lounge's pack [DECIDED — the owner]**: *"there may be an abstract base class we can put in
+  platform but … it belongs in the content pack."* The base ships (`lib/place/RoomWarren`). *"The lounge warren is going to
+  get a lot more expressive with all sorts of different kinds of lounge rooms."*
+
+## 2. Packs are fault tolerant **[the owner's direction]**
+
+*"I would steer you away from making too strict a dependency tree … at least it installs and runs without breaking shit."*
+And: *"the barstool doesn't just disappear, someone somewhere gets a mudlog or there's a record somewhere that there's
+missing content and dangling pointers. it should all be very visible, at least to the content author."*
+
+- **A missing thing keeps its words and loses its powers.** The stool is there and described; sitting on it, it wobbles and
+  you think better of it.
+- **A pack that is not installed is waited for; a row missing from a pack that is installed is a mistake**, said loudly.
+- **One event, told four ways:** the player (in the fiction) · a player with the log turned up · the author (file, line, what
+  it wanted, who met it) · the operator (counts by pack). Repeats are counted, not repeated.
+- **For the alpha the technical line is fairly visible to everybody [the owner]**, to teach early adopters the engine, and
+  comes down later.
+- ⚠ An error is something that happened and expires in a week. A dangling reference is still true, and needs a standing list
+  that clears when fixed, as compile errors do. ⚠ 588 places in the mud still write to the server console, against 16 uses of
+  `MudlogApi` (counted 12-30).
+- **Our own code:** never return null for it, never break the room. Say what is missing to whoever can fix it, and carry on.
+- *Proposed test:* every pack installs and runs with only the engine beside it.
+
+## 3. What an author may do to a person
+
+⛔ **Rejected: "an author can only run commands."** The owner: *"if I want my NPC to emit a line of prose or execute an emote
+that has actual consequences for the player there's no way I can ever do any of that … are you really happy with that?"*
+
+**Proposed: one door that reaches people**, `affect(who, what, how long, because)`. Authors invent their own effects. It is
+the owner's idea of metering at the call site, with one door in place of hundreds of setters. ⚠ Today those setters are
+open: vital signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any TypeScript may call them.
+
+| how far it follows them | |
+|---|---|
+| while they are in your place | nearly anything |
+| what they carry out | allowed, on the record with the pack's name, and undoable |
+| never without their yes | money, home, votes, speaking or acting as them |
+
+- **Traits, tropes and standing stay the engine's to write**, from what really happened (narrative.md). An NPC's own mind is
+  its author's.
+- **A box speaks for something you own**, and that decides its doors: a person (commands) · a place (build, close and join its
+  own rooms, choose where its doors lead, speak to the room) · a thing (change itself, answer being used) · a business
+  (prices, hours, its own till).
+
+## 4. Reviews **[PROPOSED]**
+
+Code review (does it work, is it safe) is the executive's, before, for engine code. Judicial review (does it follow the
+law) is a jury's, when a case is brought. The abuse nobody can wall off is staging: a purse dropped every five minutes so
+everybody earns honesty, and with it standing. The jury reads the record and strikes the version. ⚠ The court hears only
+moderation cases today. **Open:** whether what binds everybody needs a jury's yes first.
+
+## 5. What a thing needs decides how it travels **[PROPOSED]**
+
+The owner: *"we're not a fantasy game, we're not a sci fi game … we're all of it, somehow woven into a common model."* A
+legitimate UberSword is one everywhere: *"I wouldn't necessarily say 'nerf the UberSword'."* And: *"I'm not sure if
+tech/epoch holds up as the organizing principle."*
+
+**What it needs is the principle, and epoch is one part of it:** power, repair, supplies, magic, and people who will put up
+with it. A saber works in the village until it runs down. Good steel needs almost nothing. A curse lasts while something
+feeds it. (EotL's Devo, on balancing a teleporting daisy: let it wilt; *"maybe invent an allergy."* `doc/hints/noncode/balance`.)
+
+Three questions, three owners: **should it exist** (the parcel it came from: where did it come from, not how strong is it) ·
+**does it work here** (physics) · **is it welcome here** (the place entered: wall, camera, witness or norm).
+
+## 6. Where goods enter the world **[the owner: "we'll have to see how this goes"]**
+
+*"I can't have a single author inflating or deflating the global iron market because they were careless."*
+
+- ⛔ **Rejected: paying for what you clone.** It leaves a finished mine its author cannot afford, and only the rich telling
+  big stories. ⛔ **Rejected: capping what leaves.** It makes a rush, and spoils the author's mine.
+- ⭐ **The limit goes where a thing first comes into the world, and nowhere else.** For iron that is the ground: a vein has a
+  size, a grade and an end, and digging takes hours. Price settles the rest, and rust is how it leaves.
+- **So the question is who draws what is in the ground.** Land comes with what is naturally there. A richer vein is asked for
+  once, before anybody plays: from an office, from a holder sharing its own grant, or by an act of the floor for what changes
+  everybody's world. The owner: *"these are two very different levels of process and legitimacy. there's probably room for both."*
+- ⭐ **The office is the Minister of Trade's, or another; not the Surveyor General's [the owner]**: *"they're more about
+  addressing."* The Minister already holds the trades and the materials.
+- **A prop is not a good until somebody owns it or makes something of it.** Places and people are free to make; goods come
+  out of them (ore, beef, a guard's armor).
+- **Open:** what skips the ground: cloned treasure, what monsters carry, and our own shops' imports, which are made from
+  nothing at every restock.
