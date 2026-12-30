@@ -266,6 +266,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /** Their rules and their levels, for another body of theirs. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_NotifyPolicy(): unknown {
       return structuredClone({ rules: this._notifyRules, levels: this._newsLevels, log: this._logLevel });
     }
@@ -329,6 +330,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
     // ---- the viewer face (F2) — forwards into the logic singletons ----
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     public reachSettings(): Promise<ReachSettings> {
       return socialLogic().reachSettings(this as unknown as Stuff);
     }

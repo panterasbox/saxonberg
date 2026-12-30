@@ -9,7 +9,8 @@
  *  5. The fork slice `Line` carries the installed list, never the state.
  *  6. ⭐ The line's notices (D60): once the record is back each app hears
  *     `onRestored` once, its kept fields already in place; a verb and a
- *     client fact reach every hosted app. The person names no app.
+ *     client fact reach every hosted app. The person names no app, and an
+ *     app that fails breaks nobody else.
  */
 
 import '../../../../test-bootstrap';
@@ -29,6 +30,7 @@ import type { FieldMeta } from '../../mixin';
 import type { AppsSlice } from '../../persistence/PersistenceSlice';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { BankingApi } from '../../../api/banking';
 import { ParcelApi } from '../../../api/parcel';
 import { PersistableApi } from '../../../api/persistable';
@@ -225,5 +227,24 @@ describe('⭐ the line\'s notices (D60)', () => {
     p.notifyAppsActed('look');
     p.notifyAppsClientFact('cockpit.layout');
     expect(tallyOf(p)!.heard).toEqual(['acted:look', 'fact:cockpit.layout']);
+  });
+
+  it('⭐ an app that fails on any notice breaks neither its host nor the apps after it, and is reported at its row', async () => {
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    const p = await person();
+    const [broken] = p.getHostedApps();
+    for (const hook of ['onRestored', 'onPersonActed', 'onClientFact', 'onReached'] as const) {
+      vi.spyOn(broken!, hook).mockImplementation(() => {
+        throw new Error(`${hook} is broken`);
+      });
+    }
+    p.notifyAppsRestored();
+    p.notifyAppsActed('look');
+    p.notifyAppsClientFact('cockpit.layout');
+    await p.notifyAppsReached();
+    expect(tallyOf(p)!.heard).toEqual(['restored@0', 'acted:look', 'fact:cockpit.layout']);
+    expect(record.mock.calls.map(([d]) => [d.path, d.message])).toEqual(
+      ['onRestored', 'onPersonActed', 'onClientFact', 'onReached'].map((h) => [MESSAGES, `${h} failed: ${h} is broken`]),
+    );
   });
 });

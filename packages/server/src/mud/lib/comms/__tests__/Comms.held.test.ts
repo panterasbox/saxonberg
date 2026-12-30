@@ -16,6 +16,9 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { ScheduleApi } from '../../../api/schedule';
 import { MessageApi } from '../../../api/message';
+import { ModuleApi } from '../../../api/module';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { TestHarnessApi } from '../../../api/test-harness';
 import { SocialApi, type NotificationSpec } from '../../../api/social';
 import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
@@ -254,6 +257,33 @@ describe('⭐ what is sent is kept where they read it (the inbox build, D8)', ()
     expect(saidTo(bob)).toMatch(/the gates close at ten/);
     expect(filed.map((f) => f.who)).toEqual(['/platform/agent/Avatar/cal']);
     expect(filed[0]!.spec).toMatchObject({ app: MESSAGES, key: 'message', facts: { text: 'the gates close at ten' }, shown: false });
+  });
+
+  it('⭐ only the person sends in their name, or reads whom they keep and who wrote to them, though somebody holds their body', async () => {
+    const ana = await at('Ana');
+    const bob = await at('Bob');
+    const kept = { here: [], away: [{ identity: '/platform/agent/Avatar/cal', name: 'Cal' }], count: 1 };
+    const acts: Record<string, () => Promise<unknown>> = {
+      tell: async () => ana.tell(bob, 'x'),
+      message: async () => ana.message(kept, 'x'),
+      announce: async () => ana.announce([bob], 'x', '/'),
+      addressees: async () => ana.addressees([], 'cal'),
+      whoToAnswer: async () => ana.whoToAnswer(false),
+    };
+    class Script {}
+    ModuleApi._stampForTest(Script, '/test/somebody/idea/Script#Script');
+    for (const [method, act] of Object.entries(acts)) {
+      // Bob's own code, and a script of his: he is the one acting.
+      for (const by of [bob, new Script()]) {
+        await expect(TestHarnessApi.actAs(bob, () => ExecutionContextApi.run(null, by as never, 'act', undefined, async () => act()))).rejects.toThrow(
+          new RegExp(method),
+        );
+      }
+    }
+    expect(filed).toEqual([]);
+    // Her own act, whoever's code runs it (a verb's controller).
+    await TestHarnessApi.actAs(ana, () => ExecutionContextApi.run(null, new Script() as never, 'act', undefined, async () => ana.message(kept, 'soon')));
+    expect(filed).toEqual([{ who: '/platform/agent/Avatar/cal', spec: expect.objectContaining({ from: '/platform/agent/Avatar/ana', facts: { text: 'soon' } }) }]);
   });
 });
 

@@ -124,6 +124,9 @@ export interface AetherHost {
    * app re-arms what ran on what it kept. Raised from the host's own
    * `onRestored`, never from `hydrateSlice`: an app that re-arms may save
    * its host, and a save mid-restore would write a half-restored record.
+   *
+   * ⭐ No app breaks its host: one whose hook fails is reported at its own
+   * row, and the rest still hear.
    */
   notifyAppsRestored(): void;
   /** The person ran `verb` (the verb only; never a forced command). */
@@ -314,29 +317,45 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     notifyAppsRestored(): void {
-      for (const app of [...this._hostedApps]) app.onRestored();
+      this.tellApps('onRestored', (app) => app.onRestored());
     }
 
     notifyAppsActed(verb: string): void {
-      for (const app of [...this._hostedApps]) app.onPersonActed(verb);
+      this.tellApps('onPersonActed', (app) => app.onPersonActed(verb));
     }
 
     notifyAppsClientFact(key: string): void {
-      for (const app of [...this._hostedApps]) app.onClientFact(key);
+      this.tellApps('onClientFact', (app) => app.onClientFact(key));
     }
 
     async notifyAppsReached(): Promise<void> {
-      await Promise.all(
-        this._hostedApps.map((app) =>
-          app.onReached().catch((err: unknown) =>
-            DiagnosticApi.record({
-              path: app.getTemplatePath() ?? '',
-              message: `the app could not tell what it owed: ${err instanceof Error ? err.message : String(err)}`,
-              stack: err instanceof Error ? (err.stack ?? null) : null,
-            }),
-          ),
-        ),
-      );
+      await Promise.all([...this._hostedApps].map((app) => this.toldTo(app, 'onReached', () => app.onReached())));
+    }
+
+    /** Every app hears one notice now; whoever raised it does not wait for them. */
+    private tellApps(hook: string, tell: (app: Stuff & AetherHosted) => void): void {
+      for (const app of [...this._hostedApps]) {
+        this.toldTo(app, hook, () => tell(app)).catch((err: unknown) =>
+          console.warn(`AetherHost: ${hook} failed for ${app.getTemplatePath() ?? app.stuffId}, and that was not kept`, err),
+        );
+      }
+    }
+
+    /**
+     * One app hears one notice. ⭐ What goes wrong in it is the app's own: kept
+     * as a diagnostic about its row, and neither the other apps nor whoever
+     * raised the notice (a command, a sign-in) hears of it.
+     */
+    private async toldTo(app: Stuff & AetherHosted, hook: string, tell: () => void | Promise<void>): Promise<void> {
+      try {
+        await tell();
+      } catch (err) {
+        await DiagnosticApi.record({
+          path: app.getTemplatePath() ?? '',
+          message: `${hook} failed: ${err instanceof Error ? err.message : String(err)}`,
+          stack: err instanceof Error ? (err.stack ?? null) : null,
+        });
+      }
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

@@ -12,6 +12,7 @@ import ClockApp from '../ClockApp';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../../lib/augmentation/AetherHost';
 import { CredentialWalletMixin } from '../../../lib/credential/CredentialWallet';
+import { ForkableMixin } from '../../../lib/persistence/Forkable';
 import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
 import Good from '../../../lib/stuff/Good';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -27,7 +28,7 @@ const CALENDAR = CalendarApp.TEMPLATE_PATH;
 const CLOCK = '/platform/idea/app/clock';
 const GUILD = '/guild/moderators';
 
-class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInteractiveMixin(Good)))) {
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(HasInteractiveMixin(ForkableMixin(Good))))) {
   there = true;
   override isConnected(): boolean {
     return this.there;
@@ -184,7 +185,7 @@ describe('the Calendar app', () => {
     me.calendar().followCalendar(GUILD, []);
     me.calendar().addCalendarEntry({ label: 'Remove stitches', whenGameS: laterS(60), source: 'medicine' });
     const shade = makeStuff(() => new Person());
-    await shade.mergeSlice_Line(me.forkSlice_Line());
+    await shade.mergeSlice_Line(me.collectForkSlices().Line);
     expect(shade.getInstalledApps()).toEqual([CALENDAR, CLOCK]);
     expect(shade.calendar().calendarFollows([])).toEqual([GUILD]);
     expect(shade.calendar().getCalendarEntries()).toEqual([]);

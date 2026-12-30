@@ -643,6 +643,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /* ── the fork slice: a person's other bodies get the line ── */
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Line(): unknown {
       const slice: LineSlice = {
         installedApps: [...this.getInstalledApps()],

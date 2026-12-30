@@ -40,7 +40,8 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import { SecurityError } from '../security/errors';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
-import { Unshadowable } from '../security/decorators';
+import { CallSecurity, Unshadowable } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { CommandContributions } from '../../api/command';
 import { SubscriptionApi } from '../../api/subscription';
 
@@ -299,6 +300,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
      * are their shell, and crossing a threshold is not a reason to hand
      * them somebody else's defaults. Fork-only — no merge back.
      */
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Environment(): unknown {
       return { persistentStore: { ...this.persistentStore } };
     }

@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { handsSpecies, Body } from '../../slot/__tests__/carrying-fixture';
 import { CommandGiverMixin } from '../../command/CommandGiver';
 import { AetherMixin } from '../../message/Aether';
+import { ForkableMixin } from '../../persistence/Forkable';
 import { HasLineMixin } from '../HasLine';
 import { AetherHostMixin } from '../AetherHost';
 import { CredentialWalletMixin } from '../../credential/CredentialWallet';
@@ -25,7 +26,7 @@ import App from '../../../platform/idea/App';
 import type { Stuff } from '../../stuff/Stuff';
 
 /** A player's shape: carries, gives commands, can be tuned, holds apps and credentials — its line. */
-class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(Body))))) {}
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(ForkableMixin(Body)))))) {}
 
 /** A device that tunes its bearer when nothing stops it (a phone's shape). */
 class Tuner extends LineCarrierMixin(AugmentMixin(WieldableMixin(Good))) {
@@ -207,7 +208,7 @@ describe('the line is the person\'s own', () => {
     const app = (key: string) => me.getHostedApps().find((a) => a.getTemplatePath()?.endsWith(key)) as App;
     expect(app('messages').isFloorApp()).toBe(true);
     expect(app('calendar').isFloorApp()).toBe(false);
-    expect(me.forkSlice_Line()).toMatchObject({ installedApps: [App.MESSAGES_PATH, '/platform/idea/app/calendar'] });
+    expect(me.collectForkSlices().Line).toMatchObject({ installedApps: [App.MESSAGES_PATH, '/platform/idea/app/calendar'] });
   });
 
   it('holds every credential kind a person is issued', () => {

@@ -274,6 +274,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     _readMarks: Record<string, number> = {};
 
     /** The places they follow, and how, go with them to another body (a shade, a circle's): the same person reads there. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_SubjectSubscriber(): unknown {
       return { subscriptions: structuredClone(this._subjectSubscriptions) };
     }

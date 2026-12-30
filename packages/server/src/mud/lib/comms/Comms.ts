@@ -40,6 +40,8 @@ import { PerceptionApi } from "../../api/perception";
 import type { FieldMeta } from "../mixin";
 import { SUBSCRIPTION_SOURCES, type MessageFrame } from "@saxonberg/types";
 import { InactiveCapabilityError } from "../security/RequiresActive";
+import { CallSecurity } from "../security/decorators";
+import { SecurityPolicies } from "../security/SecurityPolicies";
 import { MixinApi } from "../../api/mixin";
 import { GrammarApi } from "../../api/grammar";
 import { StuffApi } from "../../api/stuff";
@@ -86,6 +88,11 @@ export interface Addressees {
   count: number;
 }
 
+/**
+ * ⭐ What sends in a person's name, or reads whom they keep and who wrote to
+ * them, is their own act (`TheirOwnAct`): a verb they typed, or their own code.
+ * Whoever else holds their body is refused.
+ */
 export interface Comms {
   /**
    * Send a private message to one or more targets over the Aether,
@@ -319,6 +326,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       this._lastInboundDmCohort = cohort.map((who) => ({ who, identity: who.getIdentityPath() }));
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async addressees(found: readonly Stuff[], words: string): Promise<Addressees> {
       const me = this as unknown as Stuff;
       const contacts = await this.myContacts();
@@ -349,6 +357,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return this.withoutBlockers(here, [...meant].filter((c) => c.body === null), contacts);
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async whoToAnswer(one: boolean): Promise<Addressees> {
       const live = this._lastInboundDmCohort;
       const parties = live ?? (await this.filedCohort()).map((identity) => ({ who: null, identity }));
@@ -406,6 +415,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async message({ here, away }: Addressees, text: string): Promise<void> {
       const me = this as unknown as Stuff;
       // Somebody away is in no thread: a line said there would not reach them.
@@ -413,6 +423,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       await this.tell(here, text, { away, ...(thread ? { channelId: thread.handle } : {}) });
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async tell(
       target: Stuff | readonly Stuff[],
       text: string,
@@ -583,6 +594,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       }
     }
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
     async announce(audience: readonly Stuff[], text: string, extent: string): Promise<void> {
       const speaker = this as unknown as Stuff;
       const said = Mml.markdownToMml(text, Mml.perceiverMentionResolver(speaker));

@@ -36,6 +36,8 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { CommandContributions } from '../../api/command';
 import type { CommandGiver } from '../command/CommandGiver';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { CommandLineApi } from '../../api/command-line';
 import { MixinApi } from '../../api/mixin';
 import { Unshadowable } from '../security/decorators';
@@ -264,6 +266,7 @@ export function AliasMixin<TBase extends MixinConstructor>(Base: TBase) {
      * maker who has to retype full verbs inside their own workshop is
      * being punished for using it. Fork-only — no merge back.
      */
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Alias(): unknown {
       return { aliases: { ...this.aliases } };
     }

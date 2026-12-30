@@ -253,6 +253,7 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
      * union back — knowledge is identity-real; duplicates dedup via the
      * ordinary addContact guard. */
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Contacts(): unknown {
       return this._contacts.map((e) => ({ ...e }));
     }

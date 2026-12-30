@@ -208,6 +208,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return out;
     }
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     public forkSlice_Calendar(): unknown {
       const slice: CalendarFollowSlice = {
         followed: [...this.calendarFollowed],

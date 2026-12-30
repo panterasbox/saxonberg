@@ -23,6 +23,7 @@ import { SocialApi } from '../../../../api/social';
 import { SocialLogic } from '../SocialLogic';
 import App from '../../App';
 import MessagesApp from '../../MessagesApp';
+import TemplateApplier from '../../TemplateApplier';
 import { HasLineMixin } from '../../../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../../../lib/augmentation/AetherHost';
 import { CredentialWalletMixin } from '../../../../lib/credential/CredentialWallet';
@@ -292,17 +293,52 @@ describe('⭐ an author’s app, rows alone (D7)', () => {
     expect(kept.docs.size).toBe(0);
   });
 
-  it('⭐ a row cannot raise its own level, nor write a choice as if it were theirs', async () => {
+  it('⭐ a row cannot raise its own level, nor write a choice as if it were theirs: not at install, nor by an edit after', async () => {
     expect(APPS[NUDGE]!.notifyDefault).toBe('toast');
-    APPS['/test/pack/idea/app/loud'] = { ...APPS[NUDGE], _notifyLevel: 'toast', _forwardedSince: 0 };
-    const ava = await person('ava', [MESSAGES, NUDGE, '/test/pack/idea/app/loud']);
-    expect(ava.app(NUDGE).getNotifyLevel()).toBe('line');
-    expect(ava.app('/test/pack/idea/app/loud').getNotifyLevel()).toBe('line');
-    expect(ava.app('/test/pack/idea/app/loud').isForwarded()).toBe(false);
+    const ava = await person('ava', [MESSAGES, NUDGE]);
+    const nudge = ava.app(NUDGE);
+    expect(nudge.getNotifyLevel()).toBe('line');
     expect(ava.app(MESSAGES).getNotifyLevel()).toBe('toast');
+    const applier = makeStuff(() => new TemplateApplier());
+    const raised = { ...APPS[NUDGE], _notifyLevel: 'toast', _forwardedSince: 1 };
+    for (const mode of ['mint', 'go-live'] as const) {
+      await applier.apply(nudge, raised, { mode });
+      expect(nudge.getNotifyLevel()).toBe('line');
+      expect(nudge.isForwarded()).toBe(false);
+    }
+    // Refused aloud, at the row.
+    expect(vi.mocked(DiagnosticApi.record).mock.calls.map(([d]) => d.message)).toEqual(
+      expect.arrayContaining([expect.stringContaining("'_notifyLevel' is refused"), expect.stringContaining("'_forwardedSince' is refused")]),
+    );
+    // What they chose themself comes back with their record.
+    await applier.apply(nudge, { _notifyLevel: 'quiet', _forwardedSince: 1 }, { mode: 'restore' });
+    expect([nudge.getNotifyLevel(), nudge.isForwarded()]).toEqual(['quiet', true]);
     await expect(
       ExecutionContextApi.run(null, ava.app(NUDGE), 'act', undefined, async () => ava.app(NUDGE).setNotifyLevel('toast')),
     ).rejects.toThrow(/denied/);
+  });
+
+  it('⭐ a row whose map does not read says nothing, and its author is told once each time it goes live; no command of theirs fails', async () => {
+    const ava = await person('ava', [MESSAGES, NUDGE]);
+    const nudge = ava.app(NUDGE);
+    const applier = makeStuff(() => new TemplateApplier());
+    const said = (): number => vi.mocked(DiagnosticApi.record).mock.calls.filter(([d]) => d.path === NUDGE && /not a moment/.test(d.message)).length;
+    const broken = (): Record<string, unknown> => ({
+      ...APPS[NUDGE], notifications: { nudged: { reason: '/test/pack/reasons/nudged', when: { act: 'score' } } },
+    });
+    for (const times of [1, 2]) {
+      await applier.apply(nudge, broken(), { mode: 'go-live' });
+      for (const verb of ['score', 'look', 'apps']) ava.notifyAppsActed(verb);
+      await settled();
+      expect(nudge.getNotifications().any()).toBe(false);
+      expect(said()).toBe(times);
+    }
+    expect(told).toEqual([]);
+    // Mended, it speaks again.
+    await applier.apply(nudge, { ...APPS[NUDGE] }, { mode: 'go-live' });
+    ava.notifyAppsActed('score');
+    await settled();
+    expect(told).toHaveLength(1);
   });
 
   it('`reached` is sent once each time the line comes back, never at every act', async () => {
@@ -389,7 +425,7 @@ describe('⭐ forwarded to the inbox (D2)', () => {
     ava.app(MESSAGES)._notifyLevel = 'quiet';
     ava.app(MESSAGES)._forwardedSince = 5;
     const shade = makeStuff(() => new Person()) as unknown as Person;
-    await shade.mergeSlice_Line(ava.forkSlice_Line());
+    await shade.mergeSlice_Line(ava.collectForkSlices().Line);
     expect(shade.app(MESSAGES).getNotifyLevel()).toBe('quiet');
     expect(shade.app(MESSAGES).isForwarded(5)).toBe(true);
   });

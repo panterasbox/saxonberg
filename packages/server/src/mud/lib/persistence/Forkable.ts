@@ -10,6 +10,9 @@
  *     **`forkSlice_<Name>(): unknown`** (its slice, runtime values);
  *   - what it accepts back implements **`mergeSlice_<Name>(slice)`**.
  *
+ * ⭐ A slice that holds a person's lists or choices is gated `SelfOnly`: the
+ * host's own `collectForkSlices` is its one reader, and that says who may ask.
+ *
  * Discovery is by method-name convention over the prototype chain (the
  * `getAllPersistentFields` shape): a layer that implements neither
  * contributes nothing — the safe default. Policy is the CALLER's, not

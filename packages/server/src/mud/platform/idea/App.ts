@@ -37,8 +37,7 @@ import { TemplatePaths } from "../../lib/paths";
 import type { FieldMeta } from "../../lib/mixin";
 import type { RefusalFacts } from "../../lib/errors";
 import type { Stuff } from "../../lib/stuff/Stuff";
-import type { AetherHost } from "../../lib/augmentation/AetherHost";
-import { CallSecurity } from "../../lib/security/decorators";
+import { CallSecurity, Final } from "../../lib/security/decorators";
 import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
 import { Mixins } from "../../lib/mixin";
 import { MixinApi } from "../../api/mixin";
@@ -93,9 +92,10 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     notifications: { persistent: true },
     notifyDefault: { persistent: true },
     opens: { persistent: true },
-    _notifyLevel: { persistent: true, runtimeState: true },
+    // ⭐ The person's own two choices: no row states them, at install or at an edit's go-live.
+    _notifyLevel: { persistent: true, runtimeState: true, neverAuthored: true },
     // Wall-clock ms, as a filed entry's stamp is: never the game's time.
-    _forwardedSince: { persistent: true, runtimeState: true, clock: false },
+    _forwardedSince: { persistent: true, runtimeState: true, clock: false, neverAuthored: true },
   };
 
   /** Authored: what this app may tell its person ({@link AppNotifications}). */
@@ -119,17 +119,11 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   /** Reachable when last asked, so `reached` is sent once each time and not at every act. Runtime. */
   private _wasReachable = false;
 
+  /** The `notifications` last read, and what they said. Runtime: read again when the row's go-live hands over a new map. */
+  private _declared: { from: unknown; said: AppNotifications } | null = null;
+
   /** What it is telling its person now. Runtime. */
   private _telling: Promise<unknown> = Promise.resolve();
-
-  /** Whoever's line it goes on has chosen nothing about it yet, whatever its row wrote as if they had. */
-  override setHost(host: (Stuff & AetherHost) | null): void {
-    if (host !== null) {
-      this._notifyLevel = undefined;
-      this._forwardedSince = undefined;
-    }
-    super.setHost(host);
-  }
 
   /**
    * The command that opens it: one line, since whoever taps it is shown one.
@@ -141,12 +135,31 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     return line === '' || /[\r\n]/.test(line) ? null : line;
   }
 
-  /** What it may tell its person, read off its row. */
+  /**
+   * What it may tell its person, read off its row. ⭐ A row that does not read
+   * declares nothing: its author is told once each time it loads or goes live,
+   * and whoever has the app is not.
+   */
   getNotifications(): AppNotifications {
-    return new AppNotifications(this.getTemplatePath() ?? '', this.notifications);
+    if (this._declared?.from === this.notifications) return this._declared.said;
+    const path = this.getTemplatePath() ?? '';
+    let said: AppNotifications;
+    try {
+      said = new AppNotifications(path, this.notifications);
+    } catch (err) {
+      said = new AppNotifications(path, undefined);
+      void DiagnosticApi.record({
+        path,
+        message: err instanceof Error ? err.message : String(err),
+        stack: err instanceof Error ? (err.stack ?? null) : null,
+      }).catch((lost: unknown) => console.warn(`App: the notifications of '${path}' do not read, and that was not kept`, err, lost));
+    }
+    this._declared = { from: this.notifications, said };
+    return said;
   }
 
   /** How it reaches its person: their choice, else its own default, never louder than a line from a pack. */
+  @Final
   getNotifyLevel(): NewsLevel {
     if (this._notifyLevel !== undefined) return this._notifyLevel;
     const platform = (this.getTemplatePath() ?? '').startsWith(PLATFORM_APPS);
@@ -160,6 +173,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   }
 
   /** Does what it said at `atMs` also go to their inbox? With no moment: does it now? */
+  @Final
   isForwarded(atMs: number = Number.MAX_SAFE_INTEGER): boolean {
     return this._forwardedSince !== undefined && this._forwardedSince <= atMs;
   }
@@ -223,6 +237,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
   }
 
   /** What the person chose for this app goes with it to another body of theirs. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   forkSlice_Notify(): AppChoices {
     return { level: this._notifyLevel, forwardedSince: this._forwardedSince };
   }

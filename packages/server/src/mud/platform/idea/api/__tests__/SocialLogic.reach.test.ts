@@ -269,6 +269,13 @@ describe('⭐ who may raise one', () => {
   });
 });
 
+describe('⭐ whose settings they are', () => {
+  it('nobody else reads what reaches a person, though they hold the body', async () => {
+    await expect(asModule('/test/somebody/idea/Script#Script', async () => ava.reachSettings())).rejects.toThrow(/reachSettings/);
+    expect((await TestHarnessApi.actAs(ava, () => ava.reachSettings())).log).toBe('warn');
+  });
+});
+
 describe('bare `notify`', () => {
   it('⭐ five groups, as the requirements print them; one with nothing in it is left out', async () => {
     await forward('verdicts', true);
@@ -331,6 +338,9 @@ describe('⭐ another body of theirs', () => {
     expect(shade.getSubjectSubscription(VERDICTS)).toMatchObject({ level: 'quiet' });
     expect(shade.logLevel()).toBe('fatal');
     // Their lists and their credentials ride in it: nobody else asks for them.
-    expect(() => asModule('/test/somebody/idea/Script#Script', () => ava.collectForkSlices())).toThrow(/denied/i);
+    const theirs = [
+      () => ava.collectForkSlices(), () => ava.forkSlice_NotifyPolicy(), () => ava.forkSlice_SubjectSubscriber(), () => ava.app('messages').forkSlice_Notify(),
+    ];
+    for (const read of theirs) expect(() => asModule('/test/somebody/idea/Script#Script', read)).toThrow(/denied/i);
   });
 });
