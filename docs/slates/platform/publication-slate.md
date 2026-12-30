@@ -143,8 +143,8 @@ who is credited, what to undo and what survives a reset; loose content answers n
 - **Written things are in packs; played things are in the world.** The chair's design is in the pack. The one you bought,
   scratched and left by the window is just your chair.
 - **Your land comes with a pack**, so the first chair needs no paperwork.
-- **A pack has one home**: git (the files are the truth, the game holds a copy) or the game (which keeps every version). It
-  may move to git. Never both.
+- **Every pack is in a git repo from the moment it is made** (§ 8). With no GitLab account the repo sits on the box with
+  nowhere to push to. *(An earlier draft had packs that lived only in the game; dropped.)*
 - ⚠ A new pack needs a reboot today (live-ops § *What a merge needs*). A pack that lives in the game must not.
 
 ### The frame, term by term **[PROPOSED]**
@@ -227,3 +227,53 @@ game … somewhere in all this code review needs to happen."* Proposed: **whoeve
 3. Several packs in one sandbox: which are open for changes, and how one draft spans two packs.
 4. Whether your own land really needs nobody's yes.
 
+## 8. ⭐⭐ Which repos, cloned where (2026-12-30) **[the owner's, as marked; the rest PROPOSED]**
+
+The owner: *"I need to know exactly what git repos are cloned where in all this. and if we need to break anything up."* This
+answers git-workflow-slate's open question 1 (source-tree homes and the long-term repo shape).
+
+- ⭐⭐ **`/home` is a path in all three trees [the owner]**: content and documents in Mongo, source on disk, where it is
+  `packages/home/<you>`. Nothing has made one yet.
+- ⭐⭐ **A homedir is one clone of one repo [the owner]**: *"one repo for my homedir like everyone else."* The clone is
+  `/home/<you>` itself; a pack is a folder in it.
+- ⭐⭐ **More than one author means a studio [the owner]**: *"for projects where there's more than one author we don't use home
+  we use studio/."* So a GitLab account is a `/home`, and a GitLab group is a `/studio/<group>`.
+- **A repo is a group of people who say yes together** *(proposed)*, never one repo per pack. The Compact's packs stay with
+  the engine: one change often crosses thirty of them. A ministry with its own people could take its packs out later.
+
+```
+gitlab.com/panterasbox/saxonberg   the engine, systems, trades, law, the lounge
+gitlab.com/bobalu/<home>           daves-bar/ …
+gitlab.com/<a group>/<studio>      what they build together
+
+packages/                          on the live box
+  server/ client/ types/           the engine
+  content/<pack>/                  every live pack, ours or not, at its approved version
+  home/<you>/<pack>/               your clone, where you work
+  studio/<group>/<pack>/           a shared one
+```
+
+- **The folder a pack comes in is not where its things go.** The pack says that: `packages/content/hartwell/` fills
+  `/world/hartwell`; the copy under `/home` fills `/home/<you>/hartwell`, in your sandbox only.
+- **Not submodules.** The engine's repo would need a commit for every save. The outside clones are folders it ignores.
+  ⚠ It does not ignore them today.
+- **Only packs are in the repo.** Mail, maps, papers and drafts under `/home/<you>` are records in Mongo and never go to git.
+- ⚠ **In a home, `edit` must write the file and install it.** Today a content edit writes Mongo alone.
+- **Moving from a home to a studio** changes the path, and must not change who anybody is
+  ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
+
+### Dave's Bar
+**Title and repo are two questions.** Title: the lounge committee holds the lounge, and the bar is subdivided out of it to
+the owner **[the owner]** (the Title Act already notes the split as owed). Repo: *proposed*, the owner's own home, published to the
+live game like anybody's, still reached through the lounge's north door. ⚠ *"I don't think that means I want the bar in its
+own repo. I dunno maybe that's exactly what it means"*: not ruled.
+
+### Who a commit is by
+| | author | committer | pushed by |
+|---|---|---|---|
+| from your own machine | your email | you | you |
+| in the game | `<playerId>@saxonberg.local` | Saxonberg | the box's token |
+
+Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
+change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
+checked against who really pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
