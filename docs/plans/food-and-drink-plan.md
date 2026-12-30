@@ -3232,6 +3232,15 @@ hurry.* on the screen. Stations d to g were not run: the range reaches them only
 timeout; the backlog is still draining*, at a load of 24; the look was typed into the backlog, and the same log goes on after it. In this run some thirty jumps settled in half a second to two
 minutes and every line typed was answered.
 
+### After the food moved to its own pack (2026-12-29, `494a690958` on; one world a run, port 2013, each from `reset:db` unless said)
+
+| run | commit | start | result | what the red was |
+|---|---|---|---|---|
+| the food drive | `494a690958` | 15:50, 57 min | 21 green, 16 red, D67's skipped | 13: a path the cuisine move renamed, in the script · 23: ran past its fifteen minutes; the fourteen after it only because the founder's session was still waiting on it |
+| the food drive, those 16 | `4ff7d07e2d` | 17:15, 53 min | **16 of 16** | |
+| six files that read moved rows (`rows4`) | `4ff7d07e2d` | 18:08, 35 min | 19 red | judged one by one below |
+| rubber, whole | `4ff7d07e2d` | 18:43, 36 min | 9 green, 6 red, 6 skipped | 4 and 11: the tapper fell asleep and dropped the thermometer · 12's milling, 15, 16, 17: red on master too |
+
 ### The browser walk (2026-12-28)
 
 `e2e/tests/food-and-drink-walk.spec.ts`, a real Chromium on the real client, a fresh world: **seven stations of seven** (a the bar · b the lounge · c the second window · d the
