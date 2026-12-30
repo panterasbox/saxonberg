@@ -1251,3 +1251,17 @@ actor from who is acting. A sign-in a channel has not seen is counted off the en
 ⛔ **`lint:ceiling-rises` is red by two of this branch's own commits**, both older than the gate: c097e57383 (`lint:subcommand-words` 72 → 74, *"Raise it to
 74"*) and 36a1cc8a8b (74 → 78, *"everything is fine with me"*). The gate replays every commit since master, and a later commit cannot mend an earlier
 one. The merge itself raises nothing.
+
+**Verified 2026-12-30**, port 2033, each drive on a fresh world, on the merged code: the whole `inbox.dirty` 37 of 37 (13 min) · the walk 3 of 3 ·
+`hiring.dirty` 22 · `court.dirty` 18 · `floor.dirty` 18 · `moderation-go-live.dirty` 24, step 12's `;wave` and `;dance` for the first time ·
+`forums` 56 · `sweep-2.dirty` 32, added because the way in, hiring's and the floor's told lines, presence and a restart are all ours too.
+Types, server, client and wire typecheck. Client tests 1559 of 1559. The near tests: 1,582 files of 1,590 green, and the eight that were not are mended and green
+(seven were fixtures of the two sides meeting; the eighth, a snapshot, was the box's load).
+
+- `aether-devices.dirty` 28, two known failing: its X12 was red here and on a fresh master (#185, the dorm lobby loses its way up once it has stood empty). The
+  drives sign out for real now (`Session.signOut`, #190), which is what shows it; the keychain is its own step and the door is
+  marked known failing, as step 18 is.
+- `economic-bootstrap.dirty` 13 of 14, run for its estate steps, which had not run on this branch: 10 and 11 pass. Its step 12 (a second edition of
+  the Gazette's index) is red on a fresh master the same way.
+
+Not run: the full suite and `lint:family` (`/finalize`'s).
