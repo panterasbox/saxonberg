@@ -691,6 +691,11 @@ describe('Avatar', () => {
      * resolution (live ref vs fallback singleton), the autosave
      * install, the welcome scene, and the PlayerLoggedIn emit.
      */
+    beforeEach(() => {
+      // The sign-in screen has a test of its own (`SocialLogic.arrival`).
+      vi.spyOn(Avatar.prototype, 'tellArrival').mockResolvedValue(null);
+    });
+
     interface FakeInteractive {
       stuffId: string;
       getUser: ReturnType<typeof vi.fn>;

@@ -2069,18 +2069,21 @@ export default abstract class Avatar extends AvatarBase {
     const graceMs = Avatar.dropGraceMs();
     this.dropGrace = ExecutionContextApi.runAsSelf(() => ScheduleApi.schedule(
       graceMs,
-      () => {
-        this.dropGrace = null;
-        if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
-        this.sessionActive = false;
-        RecordApi.sessionEnds(this);
-        EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
-        this.retireSignedOutBody().catch((err: unknown) =>
-          console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),
-        );
-      },
+      () => this.dropGraceEnded(),
       { propagateAttribution: false },
     ));
+  }
+
+  /** The window's end: a method of the body's own, since only the body ends its session's log and a timer's callback is nobody. */
+  private dropGraceEnded(): void {
+    this.dropGrace = null;
+    if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
+    this.sessionActive = false;
+    RecordApi.sessionEnds(this);
+    EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
+    this.retireSignedOutBody().catch((err: unknown) =>
+      console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),
+    );
   }
 
   /** The drop window, ms — a missing or unreadable seed is the default, never 0. */
