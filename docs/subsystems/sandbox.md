@@ -915,7 +915,12 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   itself at every step, was denied at the first private one, so no line left a circle
   and none told straight to a vessel came in. What follows from hearing it (renown's
   reception) stays in the speaker's scope. Naming is whole as well: `kindOf` and
-  `getPresentationMml` are read as `describe` is.
+  `getPresentationMml` are read as `describe` is. ⚠ **A plain line on a channel, typed
+  inside, still does not leave**: a post introduces its speaker to each reader
+  (`AcquaintanceMixin.introduceOnChannel`), which teaches a body outside, and the belief
+  write is denied on purpose. It needs a ruling. A circle body has no tuner
+  ([aether-devices.md](./aether-devices.md)), so only somebody who makes a phone in there
+  meets it.
 - **`EventApi.emit`**: listeners run one microtask later but INHERIT
   the emitter's full frame stack (`run`, not `runRoot`) — so a
   circle-context emit's listeners run under circle scope and Layers

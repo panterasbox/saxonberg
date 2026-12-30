@@ -1216,7 +1216,9 @@ numbers and one by its own line) · the walk 3 of 3 · `aether-devices.dirty` 27
 - **Who is told of an application** is found as they find it (`authorityCandidates`), not by a walk of everybody online. Ours,
   `whoAnswersFor`, stays beside it: that one says who RUNS a house, away or tied; theirs names whom to ask, one too many at worst.
 - **An enactment that is finished later** (their D214, D229) tells its author again if the server stopped between the telling and
-  the bill leaving the open list. The mark that stopped it was a told mark. At least once, never lost.
+  the bill leaving the open list. The mark that stopped it was a told mark. ⚠ It also posted the result to the public feed and
+  to every forwarder again, and "carried", recorded in the same pass and not yet told, was lost. Neither holds now: the second
+  audit's 6, below.
 - **A channel line names its speaker to each reader as the line signs them** (their D211), in the one sender ours goes out by.
 - A command refused at a circle's edge (their `inside-circle`) is a refusal, so it leaves no reference.
 
@@ -1265,3 +1267,54 @@ Types, server, client and wire typecheck. Client tests 1559 of 1559. The near te
   the Gazette's index) is red on a fresh master the same way.
 
 Not run: the full suite and `lint:family` (`/finalize`'s).
+
+## The second audit (2026-12-30), finding by finding
+
+**Impact:** whatever is told to a person who is not standing beside whoever tells it: inside a circle, under a hood, or signed out and back.
+
+1. **One person in a circle silenced an alert for everybody, and nothing told to them was kept.** Fixed. A person is asked by the body they left
+   (`SocialLogic.listeners`, `fileNotification`); the worn one is asked for its connections and its own subscriptions. Word from inside goes out by
+   `SocialLogic.across`. The boundary's exempt list is as it was. Each person is asked, told and counted alone, and a failure is a diagnostic
+   (`say`, `pokeInboxes`, `ChannelCatalogue.sendLine`, `MudlogLogic.emit`, `CommsMixin.tell` and `announce`).
+   - Found by looking for the rest: a reboot's lines stopped at the first person inside (`tellEveryone` → `logLevel`); a channel line said inside
+     broke at its first reader (`canBeShown`); the open card of somebody inside was never refreshed from outside (`NotificationsSource`).
+   - ⚠ **Older than this branch, and in the way of 1c:** no line could leave a circle at all, `dm` and `chat` alike. What a receiver does with a
+     line asks itself, and the boundary denied that hop (`SensorMixin.onMessage`); so were `kindOf` and `getPresentationMml`, part of every name.
+     Read across now, as `describe` is. ⛔ A **channel** line typed inside still does not leave: a plain post introduces its speaker to each
+     reader (`introduceOnChannel`), which asks and teaches a body outside, and that write is denied on purpose. Left for a ruling. A person
+     inside has no phone of theirs in there (by design), so today only somebody who makes one can send anything.
+2. **`cat ~/phone/<n>` said who was under the hood.** Fixed: such an entry has no `from`, no `cohort` and no `dm:` place, and `veiled` is not stored.
+   Block and ignore are asked before it is filed. ⛔ **Lost:** once the live record of the message is gone (a sign-in, a restart, another body),
+   `reply` cannot answer it, and answers nobody rather than whoever wrote before.
+3. **A `dm` to a hooded contact printed nothing.** Fixed: they are sent the same line as anybody, and the sender's line is as it was.
+4. **`reply` named them once the hood was off.** Fixed: answered only while they wear it. Beside it: somebody who puts a hood *on* after writing is
+   answered by the name they were called, or *someone*. It said *a hooded figure*, which told whose hood it was.
+5. **`dm hooded,bea` told whether they were one person.** Fixed: always two in the line; one person is sent it once.
+6. **An enactment told twice, in public.** Fixed: the author's entry and each forwarded one are filed at a key of their own (`once`), and the feed's
+   ring holds its line by its key. "Carried" is owed again with the law. ⚠ The ring is memory: after a crash the feed's line is said once more, as
+   the floors catch up, before anybody is let in.
+7. **A filed group message forgot who was hooded.** Fixed by leaving them out. ⛔ **Lost:** a `reply` from the stored message does not reach them.
+8. **A hooded sender was signed by their job to somebody away.** Fixed: signed as they look.
+9. **After a sign-out whose body had to stay, not everything unread was told.** Fixed (`PlayerMixin.endSession`).
+10. **A session's log could outlive it.** Fixed: the last body of a person's, going with nobody at the line, ends it. ⚠ Not every last body: in a
+    death the next one is not standing yet, and the drive's 24a caught the log ending there.
+11. **Comments and docs.** Corrected, *Tells its author again* above included.
+
+**`lint:set-scans`, the four reads:** none can be met without an index or a line in the list, so nothing was changed and nothing added.
+
+| read | an honest fix? | what it would take, for the owner |
+|---|---|---|
+| `onSignInChangedImpl` · `connectedAvatars` | No. The answer IS everybody online, and it is a tracked answer already. | One line, `LEGIT`, as `relayPresenceImpl` and `fanImpl` have. |
+| `RecordLogic.detailsOf` · `DiagnosticApi.list()` | Not with the indexes there are: a row's `author` is its code's, not the person's whose command broke, so nothing else narrows it. | An index `{ ref: 1 }`, sparse, on `diagnostics` (written only for a row with a reference), and a read of its own by reference with the listing's rule, some 15 lines: no list line then. Or a `LEGIT` line and no index: it reads the seven days of rows the TTL leaves. |
+| `keyed` · `DocumentApi.findKept` | It is one: a read by a card key, on a declared index. The gate flags the call by its name. | One line, `FP`, as `CourtLogic.casesKeyed` and `applicationRowsFor` have. |
+| `newsRows` · `DocumentApi.shippedOfKind` | Half: one kind is asked by its path. All of them are the eight rows `notify` prints; a catalogue would only move the call, as `PenCatalogue.all` did. | One line, `LEGIT`. |
+
+**Verified 2026-12-30**, port 2033, each drive on a fresh world. Steps 30 and 31 are new and drive what no drive touched: a circle, and a hood.
+The whole `inbox.dirty`: 37 of 39 (14 min); the two reds were 24a (the log ended at a death: ours, mended) and 30's own staging (the founder's
+session was from before 27's restart), and 24a, 27, 30 and 31 are green again together · `circle.dirty` 6 of 6 · `floor.dirty` 18 of 18 ·
+`aether-devices.dirty` 28, one skipped · the walk 3 of 3. The near tests: 875 files green of 877, one skipped, one red (`api-gates`, a gate left
+unstated) and mended. Not driven, each with its unit test only: a reboot's line to somebody inside, an enactment finished twice, the two of 9 and 10.
+
+**Found beside them, left alone:** a hood only held in the hand hides whoever holds it (`DisguisableMixin.getDisguise` asks every slot, the hands
+too), older than this branch; an app uninstalled inside a circle comes back on the way out, and what it had said does not (`clearApp` clears the
+person's own list).
