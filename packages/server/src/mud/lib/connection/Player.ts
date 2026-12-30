@@ -1083,17 +1083,20 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * because that drop books one. Chains `super`.
      */
     public override onDestruct(): void {
+      const nobodyOn = this.getInteractives().size === 0;
       // Snapshot — detach() mutates the underlying set via removeInteractive.
       for (const interactive of [...this.getInteractives()]) {
         interactive.detach();
       }
       this.clearSignOutRecheck();
       this.clearDropGrace();
-      // ⭐ The last body of theirs, gone without a sign-out (dead in the drop
-      // window, or its account closed): nothing else ends the session's log. A
-      // crossing or a death leaves another in its place, and the session goes on.
+      // ⭐ The last body of theirs, gone in the drop window without a sign-out
+      // (dead, or its account closed): nothing else ends the session's log. ⚠ A
+      // death with somebody at the line goes on: their next body is not standing
+      // yet, and their connections are still on this one. So does a crossing,
+      // which leaves another body in its place.
       const playerId = this.getPlayerId() ?? '';
-      if (playerId !== '' && PlayerApi.findAvatarByPlayerId(playerId) === undefined) RecordApi.sessionEnds(playerId);
+      if (nobodyOn && playerId !== '' && PlayerApi.findAvatarByPlayerId(playerId) === undefined) RecordApi.sessionEnds(playerId);
       super.onDestruct();
     }
   }

@@ -188,8 +188,8 @@ command that broke. `RecordApi.saveSessionLog` writes the copy `log save` keeps,
 - **Where the session began** is a sequence number per player, in memory, on
   `RecordRegistry` (never the logic, which a hot reload builds again):
   `PlayerMixin.enter` says it at every entry and only the first counts; signing out
-  drops it, and so does the last body of theirs going without one (dead in the drop
-  window, or its account closed). So a dropped connection, a circle and a death are one session (their
+  drops it, and so does the last body of theirs going without one in the drop
+  window (dead, or its account closed). So a dropped connection, a circle and a death are one session (their
   bodies are one owner), and a restart begins another.
 - **The read is bounded by the session**: `{owner, seq >= start}` on the shipped
   index, newest first, stopping at 500. Rows a drain has not written yet are taken

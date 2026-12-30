@@ -19,6 +19,8 @@ import { ContainerMixin } from "../../lib/spatial/Container";
 import { PersistableApi } from "../../api/persistable";
 import { PlayerApi } from "../../api/player";
 import { RecordApi } from "../../api/record";
+import Interactive from "../idea/Interactive";
+import { User } from "../../lib/identity/User";
 import { Tool, withHands } from "../../lib/slot/__tests__/carrying-fixture";
 
 class Room extends ContainerMixin(Idea) {}
@@ -105,6 +107,12 @@ describe("⭐ what belonged to the session goes with it, wherever the body does"
     StuffApi.destruct(body("se-gone"));
     expect(ends).not.toHaveBeenCalled();
     place.mockReturnValue(undefined);
+    // Dying with somebody at the line: their next body is on its way, and takes the session with it.
+    const dying = body("se-gone");
+    const line = makeStuff(() => new Interactive("se-sock", "se-sess", Object.assign(new User(), { _id: "u-se" })));
+    line.transferTo(dying);
+    StuffApi.destruct(dying);
+    expect(ends).not.toHaveBeenCalled();
     StuffApi.destruct(other);
     expect(ends).toHaveBeenCalledWith("se-gone");
   });
