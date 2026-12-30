@@ -873,6 +873,8 @@ export interface NoticeSpec {
   from?: string;
   /** The line was signed anonymously (`--anon`): the entry carries no `from`. */
   anonymous?: boolean;
+  /** The sender wears a disguise that hides who they are: the entry goes on naming them as the line did. */
+  veiled?: boolean;
   /** The path it is about; only somebody who may read it is told. */
   place?: string;
   /** The followed thread it is about (its root entry id): one unread entry per thread. */
@@ -900,6 +902,8 @@ export interface NotificationSpec {
   facts: Readonly<Record<string, NoticeFact>>;
   /** The sender's identity path, when a person sent it. */
   from?: string;
+  /** The sender wears a disguise that hides who they are: the list goes on naming them as `who`. */
+  veiled?: boolean;
   /** How the list names the sender: that person as the recipient knows them, or a business. */
   who?: string;
   /** Everybody else a direct message was for, by identity path; absent when it cannot be answered. */
@@ -1169,6 +1173,7 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
   const opens = opensOf(data.opens);
   if (opens !== null) record.opens = opens;
   if (Array.isArray(data.cohort)) record.cohort = data.cohort.filter((c): c is string => typeof c === "string");
+  if (data.veiled === true) record.veiled = true;
   if (typeof readAt === "number") record.readAt = readAt;
   return new Notice(record);
 }
@@ -1351,7 +1356,8 @@ async function inboxEntries(holder: Stuff): Promise<Filed[]> {
  * The entries as `holder` reads them, each worded by its row (D5). ⭐ A
  * sender is named as the owner knows them NOW: an entry filed while they
  * were away signed them as a stranger would see them, and a line signed with
- * a name (`from` present) names whoever knows them by it. An entry whose row
+ * a name (`from` present) names whoever knows them by it; ⭐ one signed under a
+ * hood is never told whose it was (`veiled`; sweep-2 D211). An entry whose row
  * is gone is left out and said, never shown blank.
  */
 async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<Filed[]> {
@@ -1359,7 +1365,7 @@ async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<
   for (const f of entries) {
     const record = f.notice.toRecord();
     const name =
-      record.from !== undefined && holder !== null && MixinApi.isBeliefStore(holder) ? holder.knownNameOf(record.from) : null;
+      record.from !== undefined && record.veiled !== true && holder !== null && MixinApi.isBeliefStore(holder) ? holder.knownNameOf(record.from) : null;
     if (name) {
       const known = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
       if (record.who !== undefined) record.who = known;
@@ -1674,6 +1680,7 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
     facts: { ...spec.facts },
     ...(to.account !== null ? { account: to.account } : {}),
     ...(spec.from !== undefined && spec.anonymous !== true ? { from: spec.from } : {}),
+    ...(spec.veiled === true ? { veiled: true } : {}),
     ...(spec.place !== undefined ? { place: spec.place } : {}),
     ...(spec.thread !== undefined ? { thread: spec.thread } : {}),
     ...(spec.excerpt !== undefined ? { excerpt: excerptOf(spec.excerpt) } : {}),
@@ -1991,6 +1998,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
       facts: { ...spec.facts },
       ...(spec.who !== undefined ? { who: spec.who } : {}),
       ...(spec.from !== undefined ? { from: spec.from } : {}),
+      ...(spec.veiled === true ? { veiled: true } : {}),
       ...(spec.cohort !== undefined ? { cohort: [...spec.cohort] } : {}),
       at,
       ...(shown ? { readAt: at } : {}),

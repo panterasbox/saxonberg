@@ -33,7 +33,8 @@
 # cannot answer.
 #
 # `from` is the sender's identity path, ABSENT for an anonymous line, so an
-# `--anon` sender never reaches the record. `place` is the path the entry is
+# `--anon` sender never reaches the record; `veiled` marks one who wrote under
+# a hood, whom the entry goes on naming as the line did. `place` is the path the entry is
 # about (or `dm:<sender>`). `thread` is a followed thread, one unread entry
 # per thread, at its own key: a second post stamps `at` instead of filing
 # again. `opens` is what clicking it runs, as its reader (`court case 12`), and
@@ -55,6 +56,7 @@ fields:
   facts: { type: map, required: true }
   account: { type: string, index: account }
   from: { type: string }
+  veiled: { type: boolean }
   cohort: { type: list }
   place: { type: string }
   via: { type: string }

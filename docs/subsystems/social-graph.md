@@ -501,6 +501,12 @@ nor one whose client has not been given its body's world yet, at sign-in or as i
 crosses to another body, since it throws away what it is sent before that. `HasLine.canBeShown` asks the same question, so nothing
 counts as heard or read because an agent is connected.
 
+⭐ **A hood holds afterwards** (sweep-2 D211). Entries name their sender as the
+reader knows them now, by `from`; one written under a disguise that hides who its
+sender is carries `veiled` and goes on naming them as the line did. What a channel
+or a post names it names on purpose, so only a direct message or a broadcast can be
+veiled ([comms.md](./comms.md)).
+
 ⭐ **A mute is never asked**: a mention reaches you in a muted channel.
 
 ⭐ **Two more doors file an inbox entry.** `SocialApi.forwarded` (the channels

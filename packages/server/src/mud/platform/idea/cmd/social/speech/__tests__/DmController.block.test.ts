@@ -204,4 +204,47 @@ describe('dm to a contact who is signed out, and to someone who blocks you', () 
     expect(await answers()).toEqual({ here: [cal], away: [{ identity: '/platform/agent/Avatar/dee', name: 'Dee Poole' }], count: 2 });
     expect(await answers(true)).toEqual({ here: [cal], away: [], count: 1 });
   });
+
+  /** Put a hood on `who`: what a look sees of them now. */
+  const hood = (who: Avatar): void => {
+    who.setDisguise({ appearsAs: 'hooded figure', covers: ['face'], masksIdentity: true });
+  };
+
+  it('⭐⭐ a contact under a hood is sent it by the name they were called, and nothing says who is under it (sweep-2 D211)', async () => {
+    const calA = avatar('cal', 'Cal', square);
+    keep(calA, 'bea');
+    const absent = envelopeOf(await dmBea(calA, square));
+    const absentSaw = seen(calA).replaceAll(calA.stuffId, 'CAL');
+
+    StuffApi.clearAll();
+    delivered = [];
+    filed = [];
+    square = makeStuffAtPath(() => new Locale(), '/test/place/square');
+    const cal = avatar('cal', 'Cal', square);
+    keep(cal, 'bea');
+    const bea = avatar('bea', 'Bea', square);
+    meets(cal, bea, 'Bea Smallberries');
+    hood(bea);
+    expect(JSON.stringify(envelopeOf(await dmBea(cal, square)))).toBe(JSON.stringify(absent));
+    expect(seen(cal).replaceAll(cal.stuffId, 'CAL')).toBe(absentSaw);
+    expect(filed.map((f) => f.to)).toEqual([BEA_ID]);
+    // She is there, and can answer.
+    expect(await TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false))).toEqual({ here: [cal], away: [], count: 1 });
+    // Blocked by her, the hooded one in front of him is nobody a message reaches.
+    keep(bea, 'cal', BLOCKED_LIST);
+    expect(await TestHarnessApi.actAs(cal, () => cal.addressees([bea], 'hooded'))).toEqual({ here: [], away: [], count: 0 });
+  });
+
+  it('⭐ a message sent under a hood says so where it is kept, and is not answered by name once its sender has gone', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    const bea = avatar('bea', 'Bea', square);
+    meets(bea, cal, 'Cal');
+    keep(bea, 'cal');
+    hood(cal);
+    await TestHarnessApi.actAs(cal, () => cal.message({ here: [bea], away: [], count: 1 }, 'psst'));
+    expect(filed).toEqual([{ to: BEA_ID, spec: expect.objectContaining({ veiled: true, who: 'A hooded figure' }) }]);
+    expect(seen(bea)).not.toMatch(/"displayName":"Cal"/);
+    StuffApi.destruct(cal);
+    expect(await TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false))).toEqual({ here: [], away: [], count: 0 });
+  });
 });

@@ -269,6 +269,12 @@ sender reads **exactly as somebody signed out**. To a sender who keeps them,
 that is a message sent and kept for nobody; to anybody else it is a person
 not found. The envelopes and lines are equal either way (`dm`, `reply`); a
 group-DM invitation and a remote emote leave them out.
+⭐ **A hood is never seen through.** A contact named in a `dm` who stands here
+under a disguise that hides who they are is sent it by that name, as somebody
+signed out is: the sender's line names nobody in the room and carries no body, and
+the message reaches them through their phone's list. One whose sender was hooded
+when it was sent stays signed as it was seen, and once they have gone nobody can
+answer it by name.
 **Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
 and never held, recorded or backfilled. See [contacts.md](./contacts.md).
 

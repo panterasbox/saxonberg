@@ -42,6 +42,7 @@ import { ProxyApi } from '../../../../api/proxy';
 import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
 import { PressApi } from '../../../../api/press';
+import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistableApi } from '../../../../api/persistable';
 import { SubscriptionApi } from '../../../../api/subscription';
@@ -450,6 +451,17 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(await logic.markInboxRead(holder(AVA), '40')).toEqual({ ok: false, reason: 'inbox-no-entry', facts: { which: '40' } });
     expect(await logic.markInboxRead(holder(AVA), 'all')).toEqual({ ok: true, marked: 2 });
     expect((await logic.inboxOf(holder(AVA))).entries.every((n) => !n.isUnread())).toBe(true);
+  });
+
+  it('⭐ a sender is named as the reader knows them now, and one who wrote under a hood never is (sweep-2 D211)', async () => {
+    await file(AVA, mention({ who: 'A weaver' }));
+    await file(AVA, mention({ who: 'A hooded figure', veiled: true }));
+    vi.spyOn(MixinApi, 'isBeliefStore').mockReturnValue(true);
+    const ava = { ...holder(AVA), knownNameOf: () => 'mitch' } as unknown as Stuff;
+    expect((await logic.inboxOf(ava)).entries.map(words).sort()).toEqual([
+      'A hooded figure mentioned you in #floor',
+      'Mitch mentioned you in #floor',
+    ]);
   });
 
   it('a typed tag in a name or a title is shown as text', async () => {

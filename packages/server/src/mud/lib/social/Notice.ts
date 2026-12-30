@@ -45,6 +45,8 @@ export interface NoticeRecord {
   account?: string;
   /** The sender's identity path; absent for an anonymous line. */
   from?: string;
+  /** They wore a disguise that hides who they are: named as the line signed them, whoever `from` is. */
+  veiled?: boolean;
   /**
    * Everybody else a direct message was for, by identity path; empty when it
    * was for this person alone. Absent on anything that cannot be answered.

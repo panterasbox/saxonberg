@@ -73,14 +73,18 @@ import { ModerationNode } from "../moderation/ModerationNode";
  */
 const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
-/** Somebody a message is for who is not in the world: it waits, unread, on their phone's list. */
+/**
+ * Somebody a message is for by who they are: signed out, or in the world under
+ * a hood, where the sender's line must not say which body here is theirs. It
+ * goes to their phone's list, and is shown to them if they are there.
+ */
 export interface AwayPerson {
   identity: string;
   /** What the sender calls them. */
   name: string;
 }
 
-/** Who a message goes to: those in the world, and those it waits for. */
+/** Who a message goes to: those in the world, and those it goes to by name alone. */
 export interface Addressees {
   here: Stuff[];
   away: AwayPerson[];
@@ -239,6 +243,13 @@ export interface AetherRefusal {
 interface Party {
   who: Stuff;
   identity: string | null;
+  /** They wore a disguise that hides who they are when it came. */
+  veiled: boolean;
+}
+
+/** Does `who` wear a disguise that hides who they are? A line about them says so, and nothing sent with it says more. */
+function isVeiled(who: Stuff): boolean {
+  return MixinApi.isDisguisable(who) && who.getDisguise()?.masksIdentity === true;
 }
 
 /** A word that names a person: not a set, a path, an id or a step of a query. */
@@ -323,7 +334,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     private _lastInboundDmCohort: Party[] | null = null;
 
     recordInboundCohort(cohort: readonly Stuff[]): void {
-      this._lastInboundDmCohort = cohort.map((who) => ({ who, identity: who.getIdentityPath() }));
+      this._lastInboundDmCohort = cohort.map((who) => ({ who, identity: who.getIdentityPath(), veiled: isVeiled(who) }));
     }
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)
@@ -352,24 +363,27 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
       }
       const here = [
         ...found.filter((t) => named.has(t) || !outnamed.has(t)),
-        ...[...meant].flatMap((c) => c.body ?? []),
+        ...[...meant].flatMap((c) => (c.body !== null && !isVeiled(c.body) ? [c.body] : [])),
       ];
-      return this.withoutBlockers(here, [...meant].filter((c) => c.body === null), contacts);
+      // A hooded contact goes by the name they were called: the line would otherwise say *a hooded figure* for it.
+      return this.withoutBlockers(here, [...meant].filter((c) => c.body === null || isVeiled(c.body)), contacts);
     }
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)
     async whoToAnswer(one: boolean): Promise<Addressees> {
       const live = this._lastInboundDmCohort;
-      const parties = live ?? (await this.filedCohort()).map((identity) => ({ who: null, identity }));
+      const parties = live ?? (await this.filedCohort()).map((p) => ({ who: null, ...p }));
       const contacts = await this.myContacts();
       const here: Stuff[] = [];
       const away: AwayPerson[] = [];
-      for (const { who, identity } of one ? parties.slice(0, 1) : parties) {
+      for (const { who, identity, veiled } of one ? parties.slice(0, 1) : parties) {
         // A body gone since may have come back as another: found by who they are.
         const body = who !== null && !who.isDestroyed() ? who : identity === null ? null : (StuffApi.findByIdentityPath(identity)[0] ?? null);
         const contact = contacts.find((c) => c.identity === identity);
-        if (body !== null) here.push(body);
-        else if (contact !== undefined) away.push(contact);
+        // Known when they wrote, and hooded since: by name, as `addressees` has it.
+        if (body !== null && (veiled || contact === undefined || !isVeiled(body))) here.push(body);
+        // Hooded when they wrote, and gone since: naming them would say who it was.
+        else if (contact !== undefined && !veiled) away.push(contact);
       }
       return this.withoutBlockers(here, away, contacts);
     }
@@ -383,14 +397,14 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     }
 
     /** Who was in the newest direct message on the phone's list, its sender first: by who they are. */
-    private async filedCohort(): Promise<string[]> {
+    private async filedCohort(): Promise<{ identity: string; veiled: boolean }[]> {
       const me = this as unknown as Stuff;
       const own = me.getIdentityPath();
       if (own === null || !MixinApi.isHasLine(me)) return [];
       for (const notice of await SocialApi.phoneList(own, TemplatePaths.messagesApp)) {
-        const { from, cohort } = notice.toRecord();
+        const { from, cohort, veiled } = notice.toRecord();
         // Only somebody's direct message has a cohort: a broadcast, or a house's message, cannot be answered.
-        if (from !== undefined && cohort !== undefined) return [from, ...cohort];
+        if (from !== undefined && cohort !== undefined) return [{ identity: from, veiled: veiled === true }, ...cohort.map((identity) => ({ identity, veiled: false }))];
       }
       return [];
     }
@@ -398,10 +412,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     /**
      * Those of `here` a message can be delivered to, and those it is only said
      * to be kept for: whoever blocks this person is a contact who is away, or nobody.
+     * One who is hooded is nobody: their contact's name would say who they are.
      */
     private withoutBlockers(here: readonly Stuff[], away: readonly AwayPerson[], contacts: readonly ContactPerson[]): Addressees {
       const blockers = this.blockersAmong(here);
-      const asAway = contacts.filter((c) => c.body !== null && blockers.includes(c.body));
+      const asAway = contacts.filter((c) => c.body !== null && blockers.includes(c.body) && !isVeiled(c.body));
       const to = {
         here: here.filter((t) => !blockers.includes(t)),
         away: [...away, ...asAway].map(({ identity, name }) => ({ identity, name })),
@@ -564,6 +579,12 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
         }
       }
 
+      // Somebody hooded was sent it by name: they are here, and may answer.
+      for (const { identity } of away) {
+        const body = StuffApi.findByIdentityPath(identity)[0];
+        if (body !== undefined && MixinApi.isComms(body) && this.blockersAmong([body]).length === 0) body.recordInboundCohort([operator, ...targets]);
+      }
+
       this.spendOnLine();
       const recipients: Recipient[] = [...targets, ...away.map((a) => a.identity)];
       await this.fileMessage(recipients, Mml.flatten(stamped.body, "folded"), shown, recipients.map(identityOf));
@@ -586,6 +607,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
               where: "a direct message",
             },
             from: sender,
+            ...(isVeiled(operator) ? { veiled: true } : {}),
             place: `dm:${sender}`,
             excerpt: text,
             opens: { runs: "messages" },
@@ -654,6 +676,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
             key: "message",
             facts: { text },
             from,
+            ...(isVeiled(me) ? { veiled: true } : {}),
             who: this.signedFor(t),
             shown: typeof t !== "string" && shown.has(t),
             ...(cohort ? { cohort: cohort.filter((c): c is string => c !== null && c !== who && c !== from) } : {}),
