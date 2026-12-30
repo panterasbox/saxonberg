@@ -49,6 +49,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { BulkSlot } from '../bulk/Bulkable';
 import { Recipe } from '../craft/Recipe';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
@@ -668,6 +669,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public reconcileDose(): void {
       if (this._reconcilingDose) return;
+      // A room's reading holds the world still (crowded-rooms D9), its heat with
+      // it: a loaf billed here for the oven it is in would be billed cold.
+      if (ExecutionContextApi.worldHeldStill) return;
       const self = this as unknown as Stuff;
       // Nothing that is not Thermal has a temperature to integrate.
       if (!MixinApi.isThermal(self)) return;

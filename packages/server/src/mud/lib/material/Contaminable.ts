@@ -778,6 +778,9 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public reconcileContamination(): void {
       if (this._reconcilingContamination) return;
+      // A room's reading holds the world still (crowded-rooms D9), its heat with
+      // it: a kill billed here would be billed at yesterday's temperature.
+      if (ExecutionContextApi.worldHeldStill) return;
       if (Object.keys(this._pathogenLoads).length === 0) return;
 
       const nowS = Freshness.nowSeconds();

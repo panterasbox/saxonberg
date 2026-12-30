@@ -57,6 +57,7 @@ import type { Engaged } from '../../lib/activity/Engaged';
 import type Exit from '../../lib/boundary/Exit';
 import { HazardDelivery } from '../../lib/hazard/HazardDelivery';
 import { ConditionApi } from '../../api/condition';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { SchedulerApi } from '../../api/scheduler';
 import type { TossOutcome } from '../../lib/spatial/Tossable';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -403,7 +404,11 @@ export default class Rope extends TieableMixin(
     let kg = rho * PACKING * Math.PI * r * r * this.lengthM;
     if (this.isTarred()) kg *= TAR_GAIN;
     const now = super.getDryMass().rawValue();
-    if (Math.abs(now - kg) > 1e-9) this.setMass(Quantity.of(kg, 'kg'));
+    if (Math.abs(now - kg) <= 1e-9) return;
+    // ⭐ Inside a room's reading (crowded-rooms D9) nothing is announced: the
+    // rope weighs what it always did, and only this record of it is behind.
+    if (ExecutionContextApi.worldHeldStill) this.mass = Quantity.of(kg, 'kg');
+    else this.setMass(Quantity.of(kg, 'kg'));
   }
 
   /**

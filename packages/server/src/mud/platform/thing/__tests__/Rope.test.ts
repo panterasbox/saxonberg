@@ -19,6 +19,7 @@ import Location from '../../place/Location';
 import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { Character } from '../../../lib/character/Character';
 import { StuffApi } from '../../../api/stuff';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
@@ -118,6 +119,21 @@ describe('a rope is a length with a strength (D4, D6)', () => {
     expect(rope(hemp, 40, 12).getDryMass().rawValue()).toBeCloseTo(bare * 2, 5);
     r.setCoats({ outside: [{ material: PITCH, thicknessM: 0.0005, state: 'set' }] });
     expect(r.getDryMass().rawValue()).toBeCloseTo(bare * 1.15, 5);
+  });
+
+  it('⭐ weighed while a room is being read, it answers and writes nothing down', () => {
+    // `smell` weighs every thing two rooms round (crowded-rooms D9): a rope nobody had weighed yet
+    // broke it wherever one lay, in a test world.
+    const r = rope(fiber('hemp', 4), 20, 12);
+    const release = ExecutionContextApi.holdWorldStill('smell fold');
+    let held = 0;
+    try {
+      held = r.getMass().rawValue();
+    } finally {
+      release();
+    }
+    expect(held).toBeGreaterThan(1);
+    expect(r.getMass().rawValue()).toBe(held);
   });
 
   it('the look tells its length, fiber and what it holds in words', () => {

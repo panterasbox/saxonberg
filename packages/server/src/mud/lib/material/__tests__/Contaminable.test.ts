@@ -31,6 +31,7 @@ import {
   Contamination,
   type PathogenBehavior,
 } from '../Contaminable';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
@@ -247,6 +248,24 @@ describe('ContaminableMixin — the population no sense reports', () => {
     p.contaminate('vegetative');
     setNow(12 * HOUR);
     expect(p.getPathogenLoad('vegetative')).toBeGreaterThan(0.03);
+  });
+
+  it('⭐ a room smelled while it cooks bills it nothing: its germs and its doneness wait for its heat', () => {
+    const f = food(303);
+    f.contaminate('vegetative');
+    f.ingestPayload();
+    const [germs, dose] = [f.pathogenClockStamp, f.doseClockStamp];
+    expect([germs, dose]).toEqual([now, now]);
+    setNow(HOUR * 6);
+    const release = ExecutionContextApi.holdWorldStill('smell fold');
+    try {
+      f.ingestPayload();
+    } finally {
+      release();
+    }
+    expect([f.pathogenClockStamp, f.doseClockStamp]).toEqual([germs, dose]);
+    f.ingestPayload();
+    expect([f.pathogenClockStamp, f.doseClockStamp]).toEqual([now, now]);
   });
 
   it('a cold cellar stops it — below the growth floor nothing happens', () => {
