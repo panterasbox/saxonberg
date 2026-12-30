@@ -276,6 +276,35 @@ written today for entirely different reasons.
 
 ## Movement 3 — The license is the land, written as law
 
+### ⭐⭐ Where the license landed (2026-12-30) **[in conversation with the owner; each line marked]**
+
+The question: *"what kind of license do I need for the Compact to function at the highest level … what license is the best
+for facilitating the kind of collaboration we want?"*, meaning many organizations running the platform.
+
+- **The engine stays AGPL-3 [the owner: "probably still fine"].** The law is code, so whoever could hide their code could
+  have secret laws. Permissive licenses allow that, and the plain GPL does not reach a server. The cost is real: some
+  companies refuse AGPL (Google's published policy bans it). It does not stop anybody playing, streaming, sponsoring,
+  running a server or selling their own content.
+- **Content is Creative Commons, not the software license [the owner's idea].** No split of the monorepo: a pack already
+  keeps data in `content/` and code in `src/`. Proposed: `src/` and the engine AGPL; `content/` Creative Commons, named by
+  each pack on a `license:` line; the platform pack all AGPL, since its data is the engine's own; **BY-SA** for ours, and
+  never the noncommercial one by default (it would scare off streamers and any organization that earns money).
+- ⭐⭐ **The license is not the pen [DECIDED — the owner, asked whether Dave's Bar is held back].** *"it should be just as if
+  I'm any other contributor to the game. the license is the license but internally I control the pen over whatever."* The
+  license says who may copy; title says who may change it here. No exception for the founder's content.
+- **Building on is not modifying [PROPOSED, unruled; needs a lawyer's wording].** The § 7 exception below, plus: naming or
+  extending one of our rows does not make somebody's content an adaptation of it. Visibility stays mandatory.
+- **No signing-over of rights [PROPOSED, unruled].** Contributors certify the work is theirs to give (a DCO), and nobody
+  assigns copyright to the company. ⚠ It means the owner can no longer relicense alone, and no separate license can be sold
+  to a company that refuses AGPL. AGPL § 14 allows a named proxy to accept later versions; that could be the Compact.
+- **What no license does:** make a member send changes back, honor standing from another server, or prove it runs what it
+  published. That is a members' agreement, held to by the name.
+
+⚠ **Before the first outside contribution:** the exception and the content license go in while there is one author. Settle
+the chain of title first ([company-and-capital](../../company-and-capital.md) Part 1), and ask a lawyer how much of the
+agent-written work can be copyrighted at all, since a license on what cannot be binds nobody.
+
+
 - **Content:** **CC-by-default, not CC-by-mandate.** Mandatory CC would forbid licensed
   content; an author (or a funded operator) may license on other terms. Open default,
   author's choice.

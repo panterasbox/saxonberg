@@ -38,6 +38,25 @@ should be retired.
 
 **So the posture is not containment. It is friction plus daylight.**
 
+### ⭐ Strangers are a different question: three pens, and WIT (2026-12-30) **[PROPOSED — in conversation, not ruled]**
+
+The owner wants to give people the pen in the alpha. That is three pens, and only the third is the wizard's:
+
+| pen | needs |
+|---|---|
+| content (rows, trees, laws) | title, which ships |
+| code reviewed before it lands | a merge request and somebody's time |
+| live code nobody reviewed | a wall |
+
+For the third: **WASM** is a sealed box, and **WIT** the list of doors cut in it (*"it defines only contracts between
+components"*), not a language. TypeScript can be packed into one. The admission above still holds for wizards. What a box
+suits is **a brain**: it looks around, picks, and issues a command any player could type, which is already checked.
+
+⚠ Every door must be right, or the hole is ours · a runaway loop is not stopped by the box, so boxes run off to the side
+with a time limit · a box cannot compose our mixins · ComponentizeJS calls itself experimental, adds about 8 MB, and its
+imports are synchronous only · `isolated-vm` is in maintenance mode · Node's own docs say `vm` and `wasi` are not for
+untrusted code. A first trial: one brain.
+
 ### ⭐ One capability, many doors
 
 **`eval` is not a special door. It is the *weakest* one.** Every path
