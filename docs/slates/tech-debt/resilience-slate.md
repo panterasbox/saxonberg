@@ -63,6 +63,22 @@ could, and nothing else. The author never writes our side. The work is in *look*
 offered by the system that knows it, added once by a reviewed merge request. It is the same list dialogue occasions and
 brains' senses need ([npc-behavior-slate](../engine/npc-behavior-slate.md)).
 
+**Tried 2026-12-30** (a scratch folder; Node 22.14, `jco` 1.44.0, `componentize-js` 0.25.1; the nut-allergy brain in plain
+JavaScript with one door, `look`). It works end to end:
+
+| | measured |
+|---|---|
+| packing one script | about 25 s, 11 MB |
+| first box | 90 ms |
+| each more of the same script | 13 ms, about 4 MB of memory |
+| one call that looks once | about 0.11 ms |
+| an endless loop, in a worker | the main thread kept its beat; killed in 65 ms |
+| `process`, `require`, `Buffer` inside | not there |
+
+⚠ Read from it: packing is far too slow to run on every save, so it belongs at publish, or one box should hold the engine
+and take scripts as data · 4 MB each is too much for a box per NPC on a 2 GB machine, so NPCs of a pack share one · doors
+are synchronous. A second trial should try a small interpreter (QuickJS) as the box.
+
 **The worked example, a nut allergy:** the reaction is a condition row, as poisons are · *this one body reacts* cannot be
 said today and is one engine change · how he acts about it is the boxed script.
 
