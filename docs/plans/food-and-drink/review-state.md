@@ -13,9 +13,10 @@ changed since I last looked, and any questions with your recommendation."*
 4. ⛔ **Stop there.** No `/finalize`, no full suite, no `lint:family`, no merge.
 ⚠ **19:37: this build's agent closed every tmux session on the machine** (a kill with an empty pid; see agent-rules.md). Nothing was lost here. **It goes in the owner's note, first.**
 
-**Live so far, from the logs** (`494a690958` to `4ff7d07e2d`): the world boots on the moved packs. The food drive is green in two runs, 21 tests in the first and the 16 that had failed or been blocked in the second (18:07), D67's skipped. Fixed on the way:
-`0ef0eee57e` (paths composed from pieces in the drives) and `4ff7d07e2d` (a keeper spoken to while she posted ordered twice). **Not done:** rubber's 4, 9 and 11; `vocabularies-to-rows` ("Something went wrong" on `smell`: ours until shown otherwise);
-the reds in `rows4.log`, each to be judged against master; the browser walk; the week in the lounge.
+**The live part is done** (2026-12-30, 01:30; run by run in the plan's Drive record, *After the food moved to its own pack*). The food drive is green on the moved packs, the walk is green, rubber's 4, 12, 21 and 23 are green, and the week in the
+lounge gave a pie every day and clean glasses every evening. Fixed on the way: `4ff7d07e2d` (orders posted twice), `eda7e87e79` (`smell`), `57b9c0398b` (the last glass of a bottle). **Not run:** the full suite, `lint:family`, S4, and the drive's
+other steps since `4ff7d07e2d`.
+⭐ **!937 merged** (`9f979e0e5c`): item 2 is next.
 5. **The note for the owner**: what changed since they last looked (they last saw: `diet` agreed out, the species rename agreed), questions with a recommendation each.
 
 ## The owner's review
