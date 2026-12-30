@@ -12,7 +12,7 @@ packages/content/residence/src/idea/BuildingWarren.ts#BuildingWarren 5
 packages/content/residence/src/idea/HoldingBuilding.ts#HoldingBuilding 2
 packages/content/residence/src/idea/PlatWarren.ts#PlatWarren 2
 packages/content/test-fixtures/src/eternal/duncan-hall/idea/DormWarren.ts#DormWarren 4
-packages/content/tpa/src/thing/TpaTerminal.ts#TpaTerminal 2
+packages/content/tpa/src/thing/TpaTerminal.ts#TpaTerminal 3
 packages/content/trade-apiculture/src/thing/Hive.ts#Hive 2
 packages/content/trade-chandlery/src/thing/Candle.ts#Candle 2
 packages/content/trade-chandlery/src/thing/SoapKettle.ts#SoapKettle 2
@@ -216,4 +216,4 @@ packages/server/src/mud/platform/thing/LoadDevice.ts#LoadDevice 3
 packages/server/src/mud/platform/thing/Plant.ts#Plant 3
 packages/server/src/mud/platform/thing/WaterFixture.ts#WaterFixture 4
 packages/server/src/mud/platform/thing/Window.ts#Window 2
-packages/server/src/mud/world/lounge/idea/LoungeWarren.ts#LoungeWarren 2
+packages/server/src/mud/world/lounge/idea/LoungeWarren.ts#LoungeWarren 3

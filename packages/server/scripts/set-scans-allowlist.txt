@@ -301,6 +301,7 @@ M3 | packages/server/src/mud/platform/idea/cmd/perception/SearchController.ts | 
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.formatExits | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseLocation | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseTarget | Mml.list() | FP | Mml.list markup builder
+D4 | packages/server/src/mud/platform/idea/cmd/shell/GrepController.ts | GrepController.grepContent | DocumentApi.list | LEGIT | grep searches what is under the path it is given, so all of it is the answer; gated to what the reader may read, as ls is
 D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.foldersUnder | LEGIT | ls listing
 D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.list | LEGIT | ls listing
 M3 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listCodeTree | SourceTreeApi.list() | LEGIT | ls listing of code tree
