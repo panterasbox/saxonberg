@@ -503,9 +503,23 @@ counts as heard or read because an agent is connected.
 
 ⭐ **A hood holds afterwards** (sweep-2 D211). Entries name their sender as the
 reader knows them now, by `from`; one written under a disguise that hides who its
-sender is carries `veiled` and goes on naming them as the line did. What a channel
-or a post names it names on purpose, so only a direct message or a broadcast can be
+sender is has no `from`, no `cohort` and no `dm:` place, and goes on naming them as
+the line did: a home's owner reads their own documents, so an entry never holds what
+its line withheld. The producer still hands the sender over (`veiled` beside `from`),
+and the block and ignore rules are asked before anything is filed. What a channel or
+a post names it names on purpose, so only a direct message or a broadcast can be
 veiled ([comms.md](./comms.md)).
+
+⭐ **Somebody inside a circle is told like anybody.** They are asked, and told, by the
+body they left (`isAttended`, its apps and levels, its line), which passes what it is
+sent to the one they wear; only their subscriptions, the bell and the card, are the
+worn body's. Word from inside reaches out the same way
+([sandbox.md](./sandbox.md) § Comm-seam inventory). ⭐ **One person never stops the
+rest**: each is asked, told and counted by themself, and a failure is a diagnostic.
+
+⭐ **`once`** is for an act that may be finished twice (a bill's enactment, tried again
+after a crash): the entry is filed at a key made of what it tells of, and a second
+telling finds it there and tells nobody.
 
 ⭐ **A mute is never asked**: a mention reaches you in a muted channel.
 
@@ -573,7 +587,8 @@ Headlines
 At most eight entries in full, alerts first, then newest first; at most three
 headlines; an empty part is left out, and with nothing to say nothing prints. A
 line told in full is read; a count is not a reading. Another window or a
-reconnect hears only what is new since (`PlayerMixin.arrivalToldAtMs`). A connection
+reconnect hears only what is new since (`PlayerMixin.arrivalToldAtMs`). A session's end forgets it, though the body may have to stay (`endSession`), so the
+next sign-in is told everything unread. A connection
 that crossed into a circle or out of a death has arrived already; one an access
 token opened hears no screen and marks nothing read. An account held at the
 door has no body: `SocialApi.doorNotices` answers what waits, then the unread

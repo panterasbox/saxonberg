@@ -30,12 +30,13 @@
 #
 # `cohort` is everybody else a direct message was for, by identity path, so
 # that one which waited can be answered; it is absent on anything `reply`
-# cannot answer.
+# cannot answer. Somebody the message called by the hood they wore is not in
+# it, and it is empty when its sender was hooded.
 #
-# `from` is the sender's identity path, ABSENT for an anonymous line, so an
-# `--anon` sender never reaches the record; `veiled` marks one who wrote under
-# a hood, whom the entry goes on naming as the line did. `place` is the path the entry is
-# about (or `dm:<sender>`). `thread` is a followed thread, one unread entry
+# `from` is the sender's identity path, ABSENT for an anonymous line and for
+# one written under a hood: a home's owner reads their own documents (`cat
+# ~/phone/1`), so what a line does not say, its entry does not hold. `place` is
+# the path the entry is about, or `dm:<sender>`, absent like `from`. `thread` is a followed thread, one unread entry
 # per thread, at its own key: a second post stamps `at` instead of filing
 # again. `opens` is what clicking it runs, as its reader (`court case 12`), and
 # the channel or post that is, when it is one; a phone entry's is its app row's
@@ -56,7 +57,6 @@ fields:
   facts: { type: map, required: true }
   account: { type: string, index: account }
   from: { type: string }
-  veiled: { type: boolean }
   cohort: { type: list }
   place: { type: string }
   via: { type: string }

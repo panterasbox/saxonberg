@@ -464,6 +464,13 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     ]);
   });
 
+  it('⭐⭐ what is kept of a line written under a hood names nobody, whoever reads the document itself', async () => {
+    await file(AVA, mention({ who: 'A hooded figure', veiled: true, place: `dm:${BO}` }));
+    const entry = kept.docs.get('/home/ava/inbox/1')!.data;
+    expect(entry).toMatchObject({ facts: { who: 'A hooded figure' } });
+    expect(JSON.stringify(entry)).not.toContain(BO);
+  });
+
   it('a typed tag in a name or a title is shown as text', async () => {
     await file(AVA, followed('t', '<bold>x</bold>'));
     expect((await logic.inboxOf(holder(AVA))).entries[0]!.line().toString()).toContain('&lt;bold&gt;x&lt;/bold&gt;');

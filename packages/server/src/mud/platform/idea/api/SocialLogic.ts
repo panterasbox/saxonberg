@@ -15,6 +15,7 @@ import { EmploymentApi } from "../../../api/employment";
 import { FloorApi } from "../../../api/floor";
 import { ContractApi } from "../../../api/contract";
 import { SecurityApi } from "../../../api/security";
+import { ExecutionContextApi } from "../../../api/execution-context";
 import { SandboxApi } from "../../../api/sandbox";
 import { ShellApi } from "../../../api/shell";
 import { GrammarApi } from "../../../api/grammar";
@@ -869,11 +870,11 @@ export interface NoticeSpec {
   reason: string;
   /** What the row needs: words and numbers. `who` is how the line signed `from` to this reader. */
   facts: Readonly<Record<string, NoticeFact>>;
-  /** Who did it — an identity path. ⚠ Asked by the block rule, and never stored when `anonymous`. */
+  /** Who did it — an identity path. ⚠ Asked by the block rule, and never stored when `anonymous` or `veiled`. */
   from?: string;
   /** The line was signed anonymously (`--anon`): the entry carries no `from`. */
   anonymous?: boolean;
-  /** The sender wears a disguise that hides who they are: the entry goes on naming them as the line did. */
+  /** The sender wears a disguise that hides who they are: the entry names them as the line did, and carries no `from`, nor the place that is them. */
   veiled?: boolean;
   /** The path it is about; only somebody who may read it is told. */
   place?: string;
@@ -900,9 +901,9 @@ export interface NotificationSpec {
   /** One of that row's `notifications`. */
   key: string;
   facts: Readonly<Record<string, NoticeFact>>;
-  /** The sender's identity path, when a person sent it. */
+  /** The sender's identity path, when a person sent it. ⚠ Asked by the block and ignore rules, and never stored when `veiled`. */
   from?: string;
-  /** The sender wears a disguise that hides who they are: the list goes on naming them as `who`. */
+  /** The sender wears a disguise that hides who they are: the entry names them as `who`, and carries neither `from` nor who else it was for. */
   veiled?: boolean;
   /** How the list names the sender: that person as the recipient knows them, or a business. */
   who?: string;
@@ -1033,9 +1034,15 @@ function accountOf(holder: Stuff): string | null {
   return user === undefined || user.anonymous ? null : (user._id ?? null);
 }
 
-/** The body a person is in now: a holodeck body stands in for the one it left. */
+/**
+ * The body a person's connections are on now: a holodeck body stands in for the
+ * one it left. ⚠ Its connections are asked of it, and its subscriptions are its
+ * own; anything else about the person is asked of the body they left, which
+ * answers for them while they are inside, and which the boundary lets be asked.
+ */
 function bodyInUse(body: Stuff): Stuff {
-  return PlayerApi.isAvatarStuff(body) ? (SandboxApi.activeBodyFor(body.getPlayerId()) ?? body) : body;
+  const worn = PlayerApi.isAvatarStuff(body) ? SandboxApi.activeBodyFor(body.getPlayerId()) : null;
+  return worn === null || worn.isDestroyed() ? body : worn;
 }
 
 /**
@@ -1173,7 +1180,6 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
   const opens = opensOf(data.opens);
   if (opens !== null) record.opens = opens;
   if (Array.isArray(data.cohort)) record.cohort = data.cohort.filter((c): c is string => typeof c === "string");
-  if (data.veiled === true) record.veiled = true;
   if (typeof readAt === "number") record.readAt = readAt;
   return new Notice(record);
 }
@@ -1352,20 +1358,24 @@ async function inboxEntries(holder: Stuff): Promise<Filed[]> {
   return [...own, ...shared.filter((f) => !here.has(f.path)), ...forwarded].sort(newestFirst);
 }
 
+/** The name `holder` knows `person` by, whichever side of a circle asks, or null. */
+function knownTo(holder: Stuff, person: string): string | null {
+  return MixinApi.isBeliefStore(holder) ? SecurityApi.projectAcross(holder, undefined, () => holder.knownNameOf(person)) : null;
+}
+
 /**
  * The entries as `holder` reads them, each worded by its row (D5). ⭐ A
  * sender is named as the owner knows them NOW: an entry filed while they
  * were away signed them as a stranger would see them, and a line signed with
  * a name (`from` present) names whoever knows them by it; ⭐ one signed under a
- * hood is never told whose it was (`veiled`; sweep-2 D211). An entry whose row
+ * hood has no `from`, and nothing kept says whose it was (sweep-2 D211). An entry whose row
  * is gone is left out and said, never shown blank.
  */
 async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<Filed[]> {
   const out: Filed[] = [];
   for (const f of entries) {
     const record = f.notice.toRecord();
-    const name =
-      record.from !== undefined && record.veiled !== true && holder !== null && MixinApi.isBeliefStore(holder) ? holder.knownNameOf(record.from) : null;
+    const name = record.from !== undefined && holder !== null ? knownTo(holder, record.from) : null;
     if (name) {
       const known = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
       if (record.who !== undefined) record.who = known;
@@ -1481,7 +1491,8 @@ function notePrinted(holder: Stuff, alerts: readonly string[]): void {
 
 /** Is `person` coming in now? What is filed for them then waits, and is told with the rest. */
 function isArriving(person: Stuff): boolean {
-  return MixinApi.isHasInteractive(person) && [...person.getInteractives()].some((i) => i.getArrival() === "gathering");
+  const body = bodyInUse(person);
+  return MixinApi.isHasInteractive(body) && [...body.getInteractives()].some((i) => i.getArrival() === "gathering");
 }
 
 /**
@@ -1522,15 +1533,9 @@ async function onSignInChangedImpl(added: SignInSpec | null, alertsMoved: boolea
       const kind = (await newsKinds()).find((k) => k.getPath() === (added.alert ? SECURITY : HEADLINES));
       const said = await wordedLine(added.alert ? "security-alert" : "arrival-headline", { headline: added.headline });
       if (kind !== undefined && said !== null) {
-        for (const body of listeners({ bodies: playing }, kind)) {
-          MessageApi.scene(body)
-            .topic(INBOX_TOPIC)
-            .tags(noticeTags(levelFor(body, kind)))
-            .toSelf(said.line)
-            // By its path, not a number: it opens this alert whatever has come since.
-            .payload({ opens: { runs: added.alert ? `inbox read ${added.path}` : "press" } })
-            .send();
-        }
+        // By its path, not a number: it opens this alert whatever has come since.
+        const opens = { runs: added.alert ? `inbox read ${added.path}` : "press" };
+        for (const body of listeners({ bodies: playing }, kind)) say(body, kind, said.line, opens);
       }
     }
     if (alertsMoved) await pokeInboxes(playing);
@@ -1554,12 +1559,21 @@ async function inboxStateFor(holder: Stuff): Promise<InboxState> {
   };
 }
 
-/** Tell each of `bodies` its inbox subscription's new state, and its open card to read again. */
+/**
+ * Tell each of `bodies` its inbox subscription's new state, and its open card to
+ * read again. ⭐ The subscription is on the body they are in, and shows what that
+ * body shows: read across, when whoever filed it stands on the other side of a
+ * circle. Each by itself: one that fails stops nobody else's.
+ */
 async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
   for (const body of bodies) {
     const holder = bodyInUse(body);
-    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
-    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, await inboxStateFor(holder));
+    await orElse("an inbox's counts were not sent", body.getIdentityPath() ?? body.stuffId, async () => {
+      SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
+      // As the logic it is: the lists are read through doors open to it alone.
+      const state = await SecurityApi.projectAcross(holder, undefined, () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
+      SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, state);
+    }, undefined);
   }
 }
 
@@ -1645,11 +1659,7 @@ async function orElse<T>(what: string, where: string, work: () => Promise<T>, ot
   try {
     return await work();
   } catch (err) {
-    void DiagnosticApi.record({
-      path: where,
-      message: `${what}: ${err instanceof Error ? err.message : String(err)}`,
-      stack: err instanceof Error ? (err.stack ?? null) : null,
-    }).catch((lost: unknown) => console.warn(`SocialLogic: ${what} (${where}) failed, and that was not kept`, err, lost));
+    void DiagnosticApi.record(DiagnosticApi.failure(what, where, err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
     return otherwise;
   }
 }
@@ -1679,9 +1689,9 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
     reason: spec.reason,
     facts: { ...spec.facts },
     ...(to.account !== null ? { account: to.account } : {}),
-    ...(spec.from !== undefined && spec.anonymous !== true ? { from: spec.from } : {}),
-    ...(spec.veiled === true ? { veiled: true } : {}),
-    ...(spec.place !== undefined ? { place: spec.place } : {}),
+    ...(spec.from !== undefined && spec.anonymous !== true && spec.veiled !== true ? { from: spec.from } : {}),
+    // A direct message's place is its sender.
+    ...(spec.place !== undefined && !(spec.veiled === true && spec.place.startsWith("dm:")) ? { place: spec.place } : {}),
     ...(spec.thread !== undefined ? { thread: spec.thread } : {}),
     ...(spec.excerpt !== undefined ? { excerpt: excerptOf(spec.excerpt) } : {}),
     ...(spec.line !== undefined ? { line: spec.line } : {}),
@@ -1700,16 +1710,28 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
 /**
  * Who hears news of `kind` as it comes: each body somebody plays, unless they
  * keep the kind quiet (D13), or are coming in now and are about to be told.
+ * ⭐ Somebody inside a circle is asked by the body they left: it answers for
+ * them, and what it is sent reaches the one they wear. One who cannot be asked
+ * is said, and hears nothing; everybody else does.
  */
 function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sensor)[] {
-  return to.bodies.map(bodyInUse).filter(
-    (b): b is Stuff & Sensor & HasInteractive =>
-      MixinApi.isSensor(b) &&
-      MixinApi.isHasInteractive(b) &&
-      b.isAttended() &&
-      !isArriving(b) &&
-      levelFor(b, kind) !== "quiet",
-  );
+  return to.bodies.filter((b): b is Stuff & Sensor & HasInteractive => {
+    try {
+      return MixinApi.isSensor(b) && MixinApi.isHasInteractive(b) && b.isAttended() && !isArriving(b) && levelFor(b, kind) !== "quiet";
+    } catch (err) {
+      void DiagnosticApi.record(DiagnosticApi.failure("whether they are told as it comes was not read", b.getIdentityPath(), err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
+      return false;
+    }
+  });
+}
+
+/** Say `line` to `body` as its person set `kind`, clicking which runs `opens`. One it cannot be said to stops nobody else's. */
+function say(body: Stuff & Sensor, kind: NewsKind, line: Mml, opens: NoticeOpens): void {
+  try {
+    MessageApi.scene(body).topic(INBOX_TOPIC).tags(noticeTags(levelFor(body, kind))).toSelf(line).payload({ opens }).send();
+  } catch (err) {
+    void DiagnosticApi.record(DiagnosticApi.failure("news was not told as it came", body.getIdentityPath(), err)).catch((lost: unknown) => console.warn('SocialLogic: a failure was not kept', err, lost));
+  }
 }
 
 /**
@@ -1721,14 +1743,8 @@ async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, n
   const record = notice.toRecord();
   const words = await wordsOf(record);
   if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
-  for (const body of listening) {
-    MessageApi.scene(body)
-      .topic(INBOX_TOPIC)
-      .tags(noticeTags(levelFor(body, kind)))
-      .toSelf(notice.wordedAs(words.line).sentence())
-      .payload({ opens: record.opens ?? { runs: "inbox" } })
-      .send();
-  }
+  const line = notice.wordedAs(words.line).sentence();
+  for (const body of listening) say(body, kind, line, record.opens ?? { runs: "inbox" });
 }
 
 /**
@@ -1977,9 +1993,9 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   // An NPC has no line, a guest keeps no list, and nobody messages themself.
   const home = PlayerApi.isAvatarIdentityPath(identity) ? ParcelApi.homePathFor(identity) : null;
   if (home === null || identity === spec.from) return;
-  const loaded = loadedAvatar(identity);
-  const body = loaded === null ? null : bodyInUse(loaded);
-  if (spec.from !== undefined && (await unheard(identity, loaded, spec.from))) return;
+  // Inside a circle, the body they left: it answers for them, and passes on what it is sent.
+  const body = loadedAvatar(identity);
+  if (spec.from !== undefined && (await unheard(identity, body, spec.from))) return;
   // ⭐ Only somebody who has the app: one uninstalled since says nothing.
   const app = body === null ? null : (hostedApps(body).get(spec.app) ?? null);
   if (body !== null && app === null) return;
@@ -1989,7 +2005,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   const at = Date.now();
   const shown = spec.shown ?? (canShow && level !== "quiet");
   const filed = await fileEntry(
-    { identity, home, account: null, bodies: loaded === null ? [] : [loaded] },
+    { identity, home, account: null, bodies: body === null ? [] : [body] },
     {
       list: "phone",
       app: spec.app,
@@ -1997,18 +2013,18 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
       reason,
       facts: { ...spec.facts },
       ...(spec.who !== undefined ? { who: spec.who } : {}),
-      ...(spec.from !== undefined ? { from: spec.from } : {}),
-      ...(spec.veiled === true ? { veiled: true } : {}),
-      ...(spec.cohort !== undefined ? { cohort: [...spec.cohort] } : {}),
+      ...(spec.from !== undefined && spec.veiled !== true ? { from: spec.from } : {}),
+      // Nobody to answer once it is only what is kept: the rest of a hooded person's message says as much as they would.
+      ...(spec.cohort !== undefined ? { cohort: spec.veiled === true ? [] : [...spec.cohort] } : {}),
       at,
       ...(shown ? { readAt: at } : {}),
     },
   );
-  if (line === null || app === null || loaded === null) return;
+  if (line === null || app === null) return;
   if (shown && spec.shown !== true) await showNow(line, app, filed, level);
   // Somebody away is told the count as they sign in, not by the phone.
   if (!canShow && !isArriving(line) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
-  await pokeInboxes([loaded]);
+  await pokeInboxes([line]);
 }
 
 /** `Calendar: <its words>`, or `Message from Dave's Bar: <the message>`: one use of the line, like a message read. */
@@ -2503,8 +2519,8 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
  * the gate). Each public method carries the `FromModule` gate.
  *
  * Phase 1 surface: the rule store + `ruleFor`. The Phase-2 occupant
- * formatter and the Phase-3 presence tap (`installPresenceTap`) + message
- * restyle (`styleMessageFor`) land on this same singleton.
+ * formatter, the Phase-3 presence relay (`relayPresence`, which
+ * `PresenceRelay` calls) and the message restyle (`styleMessageFor`) are here too.
  *
  * TODO Phase 3b — `styleMessageFor` is implemented and unit-tested but is
  * NOT yet wired into the live message-delivery path. The clean per-
@@ -2613,6 +2629,16 @@ export class SocialLogic extends ApiLogic {
   // ── The inbox (forums W3) ──
 
   /**
+   * ⭐ Word on its way to somebody, whichever side of a circle it comes from: a
+   * person is told, and has it kept, by the body of record, and from inside a
+   * circle that body is outside. What is handed over is words, paths and
+   * numbers, never a thing, so nothing else crosses with it (sandbox.md).
+   */
+  private across(tell: () => Promise<void>): Promise<void> {
+    return SecurityApi.projectAcross(null, undefined, tell, this);
+  }
+
+  /**
    * See {@link SocialApi.notice}. `caller` is whoever called the Api face,
    * taken there and never from the producer: the row's `producers` are asked
    * of it (D6). Then the person's own rules (forums D8): an NPC, the sender
@@ -2623,19 +2649,19 @@ export class SocialLogic extends ApiLogic {
    */
   @CallSecurity(SocialApiCallers)
   public notice(recipient: string, spec: NoticeSpec, caller: unknown): Promise<void> {
-    return noticeImpl(recipient, spec, caller);
+    return this.across(() => noticeImpl(recipient, spec, caller));
   }
 
   /** See {@link SocialApi.notification}. */
   @CallSecurity(SocialApiCallers)
   public notification(identity: string, spec: NotificationSpec): Promise<void> {
-    return notificationImpl(identity, spec);
+    return this.across(() => notificationImpl(identity, spec));
   }
 
   /** See {@link SocialApi.message}. */
   @CallSecurity(SocialApiCallers)
   public message(identity: string, spec: MessageSpec): Promise<void> {
-    return messageImpl(identity, spec);
+    return this.across(() => messageImpl(identity, spec));
   }
 
   /** See {@link SocialApi.phoneList}. */
@@ -2687,19 +2713,19 @@ export class SocialLogic extends ApiLogic {
   /** See {@link SocialApi.forwarded}. */
   @CallSecurity(SocialApiCallers)
   public forwarded(identity: string, line: ForwardedLine): Promise<void> {
-    return forwardedImpl(identity, line);
+    return this.across(() => forwardedImpl(identity, line));
   }
 
   /** See {@link SocialApi.retractLine}. */
   @CallSecurity(SocialApiCallers)
   public retractLine(line: string, body: string): Promise<void> {
-    return retractLineImpl(line, body);
+    return this.across(() => retractLineImpl(line, body));
   }
 
   /** See {@link SocialApi.onSignInChanged}. */
   @CallSecurity(SocialApiCallers)
   public onSignInChanged(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
-    return onSignInChangedImpl(added, alertsMoved);
+    return this.across(() => onSignInChangedImpl(added, alertsMoved));
   }
 
   /** See {@link SocialApi.doorNotices}. */

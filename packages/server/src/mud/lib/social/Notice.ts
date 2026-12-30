@@ -11,8 +11,9 @@
  * record, which `SocialLogic` validates before building one; it decides
  * nothing about who is told, which is `SocialLogic`'s.
  *
- * ⚠ `from` is absent for an anonymous line: an `--anon` sender's identity
- * never reaches the record, so nothing read from it can name them.
+ * ⚠ `from` is absent for an anonymous line and for one written under a hood:
+ * neither sender's identity reaches the record, so nothing read from it, the
+ * document itself included (`cat ~/phone/1`), can name them.
  */
 
 import { Mml } from '../../api/mml';
@@ -43,13 +44,12 @@ export interface NoticeRecord {
   facts: Readonly<Record<string, NoticeFact>>;
   /** The account it belongs to (a user id); absent on a character's own. */
   account?: string;
-  /** The sender's identity path; absent for an anonymous line. */
+  /** The sender's identity path; absent for an anonymous line, and for one written under a hood. */
   from?: string;
-  /** They wore a disguise that hides who they are: named as the line signed them, whoever `from` is. */
-  veiled?: boolean;
   /**
-   * Everybody else a direct message was for, by identity path; empty when it
-   * was for this person alone. Absent on anything that cannot be answered.
+   * Everybody else a direct message was for, by identity path, but whoever it
+   * called by the hood they wore; empty when it was for this person alone, or
+   * its sender was hooded. Absent on anything that cannot be answered.
    */
   cohort?: readonly string[];
   /** The path it is about (a channel's, a board's), or `dm:<sender>`. */

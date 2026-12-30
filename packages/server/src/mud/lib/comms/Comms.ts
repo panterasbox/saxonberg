@@ -28,7 +28,7 @@
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
-import type { Sensing } from "../message/Sensor";
+import type { Sensing, Sensor } from "../message/Sensor";
 import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
@@ -39,13 +39,16 @@ import { WorldClockApi } from "../../api/worldclock";
 import { SubscriptionApi, type SubscribableFieldDescriptor } from "../../api/subscription";
 import { PerceptionApi } from "../../api/perception";
 import type { FieldMeta } from "../mixin";
-import { SUBSCRIPTION_SOURCES, type MessageFrame } from "@saxonberg/types";
+import { SUBSCRIPTION_SOURCES, type MessageFrame, type StuffRef } from "@saxonberg/types";
 import { InactiveCapabilityError } from "../security/RequiresActive";
 import { CallSecurity } from "../security/decorators";
 import { SecurityPolicies } from "../security/SecurityPolicies";
 import { MixinApi } from "../../api/mixin";
 import { GrammarApi } from "../../api/grammar";
 import { StuffApi } from "../../api/stuff";
+import { SecurityApi } from "../../api/security";
+import { ExecutionContextApi } from "../../api/execution-context";
+import { DiagnosticApi } from "../../api/diagnostics";
 import type { ContactPerson } from "../social/Contacts";
 import type { LineReach } from "../augmentation/LineReach";
 import { TemplatePaths } from "../paths";
@@ -75,12 +78,13 @@ const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
 /**
  * Somebody a message is for by who they are: signed out, or in the world under
- * a hood, where the sender's line must not say which body here is theirs. It
- * goes to their phone's list, and is shown to them if they are there.
+ * a hood, where the sender's line must not say which body here is theirs. If
+ * they are here it reaches them as any message does; it is kept on their
+ * phone's list either way.
  */
 export interface AwayPerson {
   identity: string;
-  /** What the sender calls them. */
+  /** What the sender calls them, or *someone*. */
   name: string;
 }
 
@@ -133,6 +137,10 @@ export interface Comms {
    * else the newest on their phone's list, so a message that waited can be
    * answered. Whoever has signed out since is `away` if they are a contact,
    * and out of it if not. Empty when there is nobody to answer.
+   *
+   * ⭐ Somebody who wrote under a hood is answered only while they wear it: with
+   * it off, the line would say who it was. Whoever has put one on since is
+   * answered by the name they were called, and the line does not say it is them.
    */
   whoToAnswer(one: boolean): Promise<Addressees>;
 
@@ -247,9 +255,18 @@ interface Party {
   veiled: boolean;
 }
 
+/**
+ * ⭐ Ask `who` what is theirs to answer, whichever side of a circle each of the
+ * two stands on: a message is words, and crosses (sandbox.md, *Comm-seam
+ * inventory*).
+ */
+function ask<T>(who: Stuff, read: () => T): T {
+  return SecurityApi.projectAcross(who, undefined, read);
+}
+
 /** Does `who` wear a disguise that hides who they are? A line about them says so, and nothing sent with it says more. */
 function isVeiled(who: Stuff): boolean {
-  return MixinApi.isDisguisable(who) && who.getDisguise()?.masksIdentity === true;
+  return MixinApi.isDisguisable(who) && ask(who, () => who.getDisguise()?.masksIdentity === true);
 }
 
 /** A word that names a person: not a set, a path, an id or a step of a query. */
@@ -283,7 +300,18 @@ const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
 /** How a direct message reaches `t`: as they set Messages, and as it ships for somebody with no line. */
 function levelOfMessages(t: Stuff): NewsLevel {
   if (!MixinApi.isHasLine(t)) return "line";
-  return t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp)?.getNotifyLevel() ?? "line";
+  return ask(t, () => t.getHostedApps().find((a) => a.getTemplatePath() === TemplatePaths.messagesApp)?.getNotifyLevel()) ?? "line";
+}
+
+/** A direct message on its way out: whom its line says it is for, and its words. */
+interface Outgoing {
+  targets: readonly Stuff[];
+  away: readonly AwayPerson[];
+  parsed: Mml;
+  isMulti: boolean;
+  recipientRefs: StuffRef[];
+  text: string;
+  channelMeta: { channelId?: string };
 }
 
 /** Whom a message is kept for: a body in the world, or who somebody away is. */
@@ -341,7 +369,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     async addressees(found: readonly Stuff[], words: string): Promise<Addressees> {
       const me = this as unknown as Stuff;
       const contacts = await this.myContacts();
-      const others = contacts.filter((c) => c.body === null || !found.includes(c.body));
+      // ⭐ One found who is hooded stays among them: left out, the line would tell whether it is them under it.
+      const others = contacts.filter((c) => c.body === null || isVeiled(c.body) || !found.includes(c.body));
       const meant = new Set<ContactPerson>();
       const named = new Set<Stuff>();
       const outnamed = new Set<Stuff>();
@@ -371,8 +400,10 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)
     async whoToAnswer(one: boolean): Promise<Addressees> {
+      const me = this as unknown as Stuff;
       const live = this._lastInboundDmCohort;
-      const parties = live ?? (await this.filedCohort()).map((p) => ({ who: null, ...p }));
+      // What is filed names nobody who was hooded.
+      const parties = live ?? (await this.filedCohort()).map((identity) => ({ who: null, identity, veiled: false }));
       const contacts = await this.myContacts();
       const here: Stuff[] = [];
       const away: AwayPerson[] = [];
@@ -380,10 +411,16 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
         // A body gone since may have come back as another: found by who they are.
         const body = who !== null && !who.isDestroyed() ? who : identity === null ? null : (StuffApi.findByIdentityPath(identity)[0] ?? null);
         const contact = contacts.find((c) => c.identity === identity);
-        // Known when they wrote, and hooded since: by name, as `addressees` has it.
-        if (body !== null && (veiled || contact === undefined || !isVeiled(body))) here.push(body);
-        // Hooded when they wrote, and gone since: naming them would say who it was.
-        else if (contact !== undefined && !veiled) away.push(contact);
+        const hooded = body !== null && isVeiled(body);
+        if (veiled) {
+          // Hooded when they wrote: with the hood off, or its wearer gone, naming them would say who it was.
+          if (hooded) here.push(body);
+        } else if (body !== null && !hooded) here.push(body);
+        else if (contact !== undefined) away.push(contact);
+        // Seen when they wrote, and hooded since: by what they are called, never as the figure in the hood.
+        else if (hooded && identity !== null) {
+          away.push({ identity, name: (MixinApi.isBeliefStore(me) ? me.knownNameOf(identity) : null) ?? "someone" });
+        }
       }
       return this.withoutBlockers(here, away, contacts);
     }
@@ -396,15 +433,19 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
       return (await me.contactPeople()).filter((c) => c.identity !== own);
     }
 
-    /** Who was in the newest direct message on the phone's list, its sender first: by who they are. */
-    private async filedCohort(): Promise<{ identity: string; veiled: boolean }[]> {
+    /**
+     * Who was in the newest direct message on the phone's list, its sender
+     * first: by who they are. Nobody, when its sender was hooded: the entry does
+     * not say who it was, and the one before it is not what they are answering.
+     */
+    private async filedCohort(): Promise<string[]> {
       const me = this as unknown as Stuff;
       const own = me.getIdentityPath();
       if (own === null || !MixinApi.isHasLine(me)) return [];
       for (const notice of await SocialApi.phoneList(own, TemplatePaths.messagesApp)) {
-        const { from, cohort, veiled } = notice.toRecord();
+        const { from, cohort } = notice.toRecord();
         // Only somebody's direct message has a cohort: a broadcast, or a house's message, cannot be answered.
-        if (from !== undefined && cohort !== undefined) return [{ identity: from, veiled: veiled === true }, ...cohort.map((identity) => ({ identity, veiled: false }))];
+        if (cohort !== undefined) return from === undefined ? [] : [from, ...cohort];
       }
       return [];
     }
@@ -427,7 +468,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     /** Those of `targets` who block this person (moderation-go-live D9). */
     private blockersAmong(targets: readonly Stuff[]): Stuff[] {
       const me = this as unknown as Stuff;
-      return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
+      return targets.filter((t) => t !== me && MixinApi.isContacts(t) && ask(t, () => t.blocks(me)));
     }
 
     @CallSecurity(SecurityPolicies.TheirOwnAct)
@@ -461,6 +502,13 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
       const closed = this.blockersAmong(asked);
       const targets = closed.length === 0 ? asked : asked.filter((t) => !closed.includes(t));
       const away = opts?.away ?? [];
+      // ⭐ Of those it goes to by name alone, whoever is here all the same, under
+      // a hood: sent it as anybody is. One this person also spoke to by their
+      // looks is sent it once; whoever blocks them, not at all.
+      const byName = away
+        .filter((a) => !targets.some((t) => t.getIdentityPath() === a.identity))
+        .flatMap((a) => StuffApi.findByIdentityPath(a.identity).slice(0, 1));
+      const readers = [...targets, ...byName.filter((b) => this.blockersAmong([b]).length === 0)];
       const total = targets.length + away.length;
       if (total === 0) return;
       // ⭐ The admission question (moderation-go-live D2): a DM lands at no
@@ -524,70 +572,25 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
 
       // Per-target frames (one Scene per target — Scene.toTarget caps
       // at one per call; the cohort case needs N).
-      for (const t of targets) {
-        // Their own choice for Messages: `quiet` only waits in their list.
-        const level = levelOfMessages(t);
-        if (!MixinApi.isSensor(t)) continue;
-        let targetBody;
-        if (isMulti) {
-          // Each as `t` knows them: somebody away has no body to be described by.
-          const others = [
-            ...targets.filter((other) => other !== t).map((other) => Mml.actor(other).toString()),
-            ...away.map((a) => Mml.compose`${(MixinApi.isBeliefStore(t) ? t.knownNameOf(a.identity) : null) ?? "someone"}`.toString()),
-          ].join(", ");
-          const cohortHint = others
-            ? Mml.fromMarkup(` (also to: ${others})`)
-            : Mml.fromMarkup("");
-          targetBody = Mml.compose`${Mml.actor(operator)} → you${cohortHint}: ${parsed}`;
-        } else {
-          targetBody = Mml.compose`${Mml.actor(operator)} → you: ${parsed}`;
+      for (const t of readers) {
+        try {
+          if (MixinApi.isSensor(t) && this.sendTo(t, { targets, away, parsed, isMulti, recipientRefs, text, channelMeta })) shown.add(t);
+          // Stamp the recipient's inbound cohort on the recipient's own
+          // comms — a person composes it; anything else has nowhere to
+          // record a cohort (and could not reply anyway).
+          if (MixinApi.isComms(t)) ask(t, () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]));
+        } catch (err) {
+          // ⭐ One who cannot be asked, or sent it, never keeps it from the rest: it waits for them, unread.
+          void DiagnosticApi.record(DiagnosticApi.failure("a message was not shown to them", t.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));
         }
-        if (level !== "quiet") {
-          if (MixinApi.isHasLine(t) && t.canBeShown("speech.comms")) shown.add(t);
-          MessageApi.scene(operator)
-            .topic("speech.comms")
-            .modality("verbal-esp")
-            .meta(channelMeta)
-            .tags([
-              MessageApi.Tags.Privacy.Private,
-              ...(level === "toast" ? [MessageApi.Tags.Attention.Toast] : []),
-            ])
-            .toTarget(t, targetBody)
-            .payload(
-              isMulti
-                ? {
-                    speaker: MessageApi.refOf(operator),
-                    recipients: recipientRefs,
-                    text,
-                  }
-                : {
-                    speaker: MessageApi.refOf(operator),
-                    target: MessageApi.refOf(t),
-                    text,
-                  },
-            )
-            .send();
-        }
-        // Stamp the recipient's inbound cohort on the recipient's own
-        // comms — a person composes it; anything else has nowhere to
-        // record a cohort (and could not reply anyway).
-        if (MixinApi.isComms(t)) {
-          const inbound = isMulti
-            ? [operator, ...targets.filter((o) => o !== t)]
-            : [operator];
-          t.recordInboundCohort(inbound);
-        }
-      }
-
-      // Somebody hooded was sent it by name: they are here, and may answer.
-      for (const { identity } of away) {
-        const body = StuffApi.findByIdentityPath(identity)[0];
-        if (body !== undefined && MixinApi.isComms(body) && this.blockersAmong([body]).length === 0) body.recordInboundCohort([operator, ...targets]);
       }
 
       this.spendOnLine();
-      const recipients: Recipient[] = [...targets, ...away.map((a) => a.identity)];
-      await this.fileMessage(recipients, Mml.flatten(stamped.body, "folded"), shown, recipients.map(identityOf));
+      const reached = readers.map((t) => t.getIdentityPath());
+      const recipients: Recipient[] = [...readers, ...away.map((a) => a.identity).filter((who) => !reached.includes(who))];
+      // Those it was for, as its line named them: nobody it called by the hood they wore.
+      const cohort = [...targets.filter((t) => !isVeiled(t)).map((t) => t.getIdentityPath()), ...away.map((a) => a.identity)];
+      await this.fileMessage(recipients, Mml.flatten(stamped.body, "folded"), shown, cohort);
 
       // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
       // mentioned you in a direct message." — told to the people the line
@@ -635,22 +638,64 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
         if (a.stuffId === speaker.stuffId) continue;
         // ⭐ A notice to everyone on the ground is not theirs to turn down;
         // one the line cannot show them now waits among their messages.
-        if (MixinApi.isHasLine(a) && !a.canBeShown()) missed.push(a);
-        MessageApi.scene(speaker)
-          .topic("session.notice")
-          .modality("verbal-esp")
-          .toTarget(a, line)
-          .payload(about)
-          .send();
+        try {
+          if (MixinApi.isHasLine(a) && !ask(a, () => a.canBeShown())) missed.push(a);
+          MessageApi.scene(speaker)
+            .topic("session.notice")
+            .modality("verbal-esp")
+            .toTarget(a, line)
+            .payload(about)
+            .send();
+        } catch (err) {
+          void DiagnosticApi.record(DiagnosticApi.failure("a broadcast was not shown to them", a.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));
+        }
       }
       await this.fileMessage(missed, Mml.flatten(said.toString(), "folded"), new Set());
     }
 
-    /** This person as `t` knows them; somebody away cannot be asked, so as a stranger sees them, until their list is read. */
+    /**
+     * This person as `t` knows them; somebody away cannot be asked, so as a
+     * stranger sees them, until their list is read. ⭐ Under a hood, as everybody
+     * sees them: a handle is their job, and says more than the line does.
+     */
     private signedFor(t: Recipient): string {
       const me = this as unknown as Stuff;
-      const signed = typeof t === "string" ? Mml.actor(me, { form: "handle" }) : Mml.actor(me);
+      const signed = typeof t === "string" && !isVeiled(me) ? Mml.actor(me, { form: "handle" }) : Mml.actor(me);
       return Mml.flatten(signed.capitalized().toString(typeof t !== "string" && MixinApi.isSensor(t) ? t : undefined));
+    }
+
+    /**
+     * The message's line to `t`, who is here, as they set Messages: `quiet` only
+     * waits in their list. Was it shown to them (asked before it goes, by the
+     * rule that delivers it)?
+     */
+    private sendTo(t: Stuff & Sensor, it: Outgoing): boolean {
+      const operator = this as unknown as Stuff;
+      const level = levelOfMessages(t);
+      if (level === "quiet") return false;
+      const identity = t.getIdentityPath();
+      // Each as `t` knows them: somebody away has no body to be described by.
+      const others = [
+        ...it.targets.filter((o) => o !== t).map((o) => Mml.actor(o).toString()),
+        ...it.away
+          .filter((a) => a.identity !== identity)
+          .map((a) => Mml.compose`${(MixinApi.isBeliefStore(t) ? ask(t, () => t.knownNameOf(a.identity)) : null) ?? "someone"}`.toString()),
+      ].join(", ");
+      const cohortHint = Mml.fromMarkup(others ? ` (also to: ${others})` : "");
+      const canShow = MixinApi.isHasLine(t) && ask(t, () => t.canBeShown("speech.comms"));
+      MessageApi.scene(operator)
+        .topic("speech.comms")
+        .modality("verbal-esp")
+        .meta(it.channelMeta)
+        .tags([MessageApi.Tags.Privacy.Private, ...(level === "toast" ? [MessageApi.Tags.Attention.Toast] : [])])
+        .toTarget(t, Mml.compose`${Mml.actor(operator)} → you${cohortHint}: ${it.parsed}`)
+        .payload({
+          speaker: MessageApi.refOf(operator),
+          ...(it.isMulti ? { recipients: it.recipientRefs } : { target: MessageApi.refOf(t) }),
+          text: it.text,
+        })
+        .send();
+      return canShow;
     }
 
     /**
@@ -678,7 +723,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
             from,
             ...(isVeiled(me) ? { veiled: true } : {}),
             who: this.signedFor(t),
-            shown: typeof t !== "string" && shown.has(t),
+            // Somebody away was sent no line: whether they can be shown it is asked as it is filed.
+            ...(typeof t === "string" ? {} : { shown: shown.has(t) }),
             ...(cohort ? { cohort: cohort.filter((c): c is string => c !== null && c !== who && c !== from) } : {}),
           });
         }),
@@ -830,6 +876,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     private scheduleFlushIfMovable(): void {
       if (this._flushScheduled) return;
       const me = this as unknown as Stuff;
+      // A line from across a circle's edge: what they typed runs on their own side, at the next one from there.
+      if (ExecutionContextApi.getCircleScope() !== me.getCircleScope()) return;
       const outboundCan = this.heldOutbound.length > 0 && this.sendBlock() === null;
       if (!outboundCan && !(MixinApi.isHasLine(me) && me.hasWaitingToSay())) return;
       this._flushScheduled = true;

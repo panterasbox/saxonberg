@@ -837,18 +837,26 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const shown = new Set<string>();
     for (const a of readers) {
       if (!MixinApi.isSensor(a)) continue;
-      const own = await feedTags(a, channel);
-      const canShow = MixinApi.isHasLine(a) && a.canBeShown('speech.channel');
-      a.onMessage({
-        id: SecurityApi.uuid(),
-        topic: 'speech.channel',
-        tags: [...frame.tags, ...own],
-        body: body.toString(a),
-        meta: { ...frame.meta } as MessageFrame['meta'],
-        payload: frame.payload(a),
-      });
       const who = a.getIdentityPath();
-      if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
+      try {
+        // Theirs to answer, whichever side of a circle the speaker stands on.
+        const { own, canShow } = await SecurityApi.projectAcross(a, undefined, async () => ({
+          own: await feedTags(a, channel),
+          canShow: MixinApi.isHasLine(a) && a.canBeShown('speech.channel'),
+        }));
+        a.onMessage({
+          id: SecurityApi.uuid(),
+          topic: 'speech.channel',
+          tags: [...frame.tags, ...own],
+          body: body.toString(a),
+          meta: { ...frame.meta } as MessageFrame['meta'],
+          payload: frame.payload(a),
+        });
+        if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
+      } catch (err) {
+        // ⭐ One reader who cannot be asked, or sent it, never keeps the line from the rest.
+        void DiagnosticApi.record(DiagnosticApi.failure(`a line of ${channel.getPath()} did not reach them`, who, err)).catch((lost: unknown) => console.warn('ChannelCatalogue: a failure was not kept', err, lost));
+      }
     }
     return shown;
   }
@@ -917,10 +925,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       this.appendToHistory(at, { id: SecurityApi.uuid(), topic: 'speech.channel', tags, body: body.toString(), meta, payload });
       await this.forwardLine(channel, text, shown, { from: null });
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      void DiagnosticApi.record({ path: by.path, message, stack: err instanceof Error ? (err.stack ?? null) : null }).catch(
-        (lost: unknown) => console.warn(`ChannelCatalogue.announce: ${message}; the diagnostic was not kept`, lost),
-      );
+      void DiagnosticApi.record(DiagnosticApi.failure(`a line for ${at} was not posted`, by.path, err)).catch((lost: unknown) => console.warn('ChannelCatalogue: a failure was not kept', err, lost));
     }
   }
 

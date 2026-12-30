@@ -271,10 +271,21 @@ not found. The envelopes and lines are equal either way (`dm`, `reply`); a
 group-DM invitation and a remote emote leave them out.
 ⭐ **A hood is never seen through.** A contact named in a `dm` who stands here
 under a disguise that hides who they are is sent it by that name, as somebody
-signed out is: the sender's line names nobody in the room and carries no body, and
-the message reaches them through their phone's list. One whose sender was hooded
-when it was sent stays signed as it was seen, and once they have gone nobody can
-answer it by name.
+signed out is: the sender's line names nobody in the room and carries no body. The
+message is said to them as any `dm` is, and kept. A figure spoken to by their looks
+and a contact named beside them are two people in the line, whether or not they are
+one, who is sent it once. **What a hooded sender leaves behind is only what was
+seen**: the entry kept for its reader is signed as they looked (never by their job)
+and holds no `from`, no `cohort` and no place that is them, so reading the document
+itself (`cat ~/phone/1`) says no more. `reply` answers them while they wear it, by
+the live record of the last message; with the hood off, or that record gone (a
+sign-in, a restart), it answers nobody, and never the message before. Somebody who
+put a hood on after writing is answered by the name they were called, or *someone*.
+⭐ **A circle's edge is no wall to it.** What a line asks of the person it goes to
+(their block, their level, whether it can be shown them) is read across, either way;
+whom `reply` answers is remembered by the body they wear as well
+([sandbox.md](./sandbox.md) § Comm-seam inventory). One recipient who cannot be asked
+or sent it is a diagnostic, and the rest are sent it.
 **Ignore** is the recipient's: the frame is dropped in `ContactsMixin.filterMessage`
 and never recorded or backfilled. See [contacts.md](./contacts.md).
 

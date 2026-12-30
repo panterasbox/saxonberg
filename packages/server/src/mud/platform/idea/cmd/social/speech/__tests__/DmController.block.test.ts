@@ -107,6 +107,7 @@ describe('dm to a contact who is signed out, and to someone who blocks you', () 
     // The line is the phone's; whether it reaches is another file's question.
     vi.spyOn(MixinApi, 'isActive').mockReturnValue(true);
     vi.spyOn(Avatar.prototype, 'sendOrHold').mockReturnValue(null);
+    vi.spyOn(Avatar.prototype, 'missesFrame').mockReturnValue(false);
     vi.spyOn(PlayerApi, 'nameInFullOf').mockImplementation(async (id) => (id === 'bea' ? 'Bea Smallberries' : id === 'beatrix' ? 'Beatrix Poole' : null));
     vi.spyOn(SocialApi, 'notification').mockImplementation(async (to, spec) => {
       filed.push({ to, spec: spec as never });
@@ -121,8 +122,9 @@ describe('dm to a contact who is signed out, and to someone who blocks you', () 
     const ctx = await dmBea(cal, square);
     expect(ctx.getStatus()).toBe('ok');
     expect(lines(cal).map((l) => l.replace(/<[^>]*>/g, ''))).toEqual([expect.stringMatching(/ → Bea Smallberries: hello$/)]);
-    expect(filed).toEqual([{ to: BEA_ID, spec: expect.objectContaining({ from: '/platform/agent/Avatar/cal', shown: false, cohort: [], facts: { text: 'hello' } }) }]);
+    expect(filed).toEqual([{ to: BEA_ID, spec: expect.objectContaining({ from: '/platform/agent/Avatar/cal', cohort: [], facts: { text: 'hello' } }) }]);
     expect(String(filed[0]!.spec.who), 'never a name they may not know').not.toMatch(/cal/i);
+    expect(filed[0]!.spec, 'whether they can be shown it is asked as it is filed').not.toHaveProperty('shown');
   });
 
   it('⭐⭐ to a contact, a block is byte-identical to being signed out, and nothing reaches Bea', async () => {
@@ -228,7 +230,9 @@ describe('dm to a contact who is signed out, and to someone who blocks you', () 
     expect(JSON.stringify(envelopeOf(await dmBea(cal, square)))).toBe(JSON.stringify(absent));
     expect(seen(cal).replaceAll(cal.stuffId, 'CAL')).toBe(absentSaw);
     expect(filed.map((f) => f.to)).toEqual([BEA_ID]);
-    // She is there, and can answer.
+    // ⭐ It is said to her as any message is, and she is there and can answer.
+    expect(lines(bea).map((l) => l.replace(/<[^>]*>/g, ''))).toEqual([expect.stringMatching(/ → you: hello$/)]);
+    expect(filed[0]!.spec).toHaveProperty('shown');
     expect(await TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false))).toEqual({ here: [cal], away: [], count: 1 });
     // Blocked by her, the hooded one in front of him is nobody a message reaches.
     keep(bea, 'cal', BLOCKED_LIST);
@@ -244,7 +248,69 @@ describe('dm to a contact who is signed out, and to someone who blocks you', () 
     await TestHarnessApi.actAs(cal, () => cal.message({ here: [bea], away: [], count: 1 }, 'psst'));
     expect(filed).toEqual([{ to: BEA_ID, spec: expect.objectContaining({ veiled: true, who: 'A hooded figure' }) }]);
     expect(seen(bea)).not.toMatch(/"displayName":"Cal"/);
+    const answers = () => TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false));
+    expect(await answers(), 'still in it, they are answered as what they look like').toEqual({ here: [cal], away: [], count: 1 });
+    // ⭐ Out of it, the reply's own line would name them: nobody is answered.
+    cal.setDisguise(null as never);
+    expect(await answers()).toEqual({ here: [], away: [], count: 0 });
+    hood(cal);
     StuffApi.destruct(cal);
+    expect(await answers()).toEqual({ here: [], away: [], count: 0 });
+  });
+
+  it('⭐ whoever put a hood on after writing is answered by name, never as the figure in it', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    const bea = avatar('bea', 'Bea', square);
+    await TestHarnessApi.actAs(cal, () => cal.message({ here: [bea], away: [], count: 1 }, 'hi'));
+    hood(cal);
+    const to = () => TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false));
+    expect(await to(), 'a stranger').toEqual({ here: [], away: [{ identity: '/platform/agent/Avatar/cal', name: 'someone' }], count: 1 });
+    vi.spyOn(bea, 'knownNameOf').mockReturnValue('Cal');
+    expect(await to()).toEqual({ here: [], away: [{ identity: '/platform/agent/Avatar/cal', name: 'Cal' }], count: 1 });
+    delivered = [];
+    await TestHarnessApi.actAs(bea, async () => bea.message(await bea.whoToAnswer(false), 'hello'));
+    expect(lines(bea).join()).not.toMatch(/hood/);
+    expect(lines(cal), 'and it reaches them').toHaveLength(1);
+  });
+
+  it('⭐⭐ a hooded figure and a name in one line never say whether they are one person', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    keep(cal, 'bea');
+    const said: string[] = [];
+    for (const under of ['bea', 'dee']) {
+      const who = avatar(under, under, square);
+      hood(who);
+      delivered = [];
+      filed = [];
+      const to = await TestHarnessApi.actAs(cal, () => cal.addressees([who], 'hooded,bea'));
+      await TestHarnessApi.actAs(cal, () => cal.message(to, 'hi'));
+      said.push(seen(cal).replaceAll(who.stuffId, 'HOOD'));
+      expect(lines(who), 'told once').toHaveLength(1);
+      expect(filed.map((f) => f.to).sort(), 'and kept once').toEqual([...new Set([BEA_ID, `/platform/agent/Avatar/${under}`])].sort());
+      StuffApi.destruct(who);
+    }
+    expect(said[0]).toBe(said[1]);
+  });
+
+  it('⭐ kept for somebody away, a hooded sender is signed as they look, not by their job; and nobody called by a hood is in what is kept', async () => {
+    const cal = avatar('cal', 'Cal', square);
+    keep(cal, 'bea');
+    const dee = avatar('dee', 'Dee', square);
+    hood(dee);
+    hood(cal);
+    await TestHarnessApi.actAs(cal, async () => cal.message(await cal.addressees([dee], 'hooded,bea'), 'psst'));
+    const kept = filed.find((f) => f.to === BEA_ID)!.spec;
+    expect(kept.who).toBe('A hooded figure');
+    expect(JSON.stringify(kept.cohort)).not.toContain('dee');
+  });
+
+  it('⭐ the newest message was from a hood: `reply` answers nobody, and never the one before it', async () => {
+    const bea = avatar('bea', 'Bea', square);
+    avatar('cal', 'Cal', square);
+    vi.spyOn(SocialApi, 'phoneList').mockResolvedValue([
+      new Notice({ n: 2, list: 'phone', reason: 'message-said', facts: { text: 'psst' }, who: 'A hooded figure', cohort: [], at: 2 }),
+      new Notice({ n: 1, list: 'phone', reason: 'message-said', facts: { text: 'hello' }, from: '/platform/agent/Avatar/cal', cohort: [], at: 1 }),
+    ]);
     expect(await TestHarnessApi.actAs(bea, () => bea.whoToAnswer(false))).toEqual({ here: [], away: [], count: 0 });
   });
 });
