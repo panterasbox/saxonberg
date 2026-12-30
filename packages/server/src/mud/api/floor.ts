@@ -131,6 +131,13 @@ export interface BodyCalendar {
   undated?: string;
 }
 
+/** One body caught up at boot ({@link FloorApi.catchUp}): how long it took, and why it failed when it did. */
+export interface FloorCaughtUp {
+  body: string;
+  tookMs: number;
+  failed: string | null;
+}
+
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
 export type {
   HouseNames,
@@ -452,6 +459,37 @@ export class FloorApi {
   )
   public static seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
     return logic().seatHolder(bodyPath, houseKey);
+  }
+
+  /**
+   * ⭐ Empty every elected seat the characters of a closed account held, in
+   * every body, by identity path (sweep-2 review) — the twin of
+   * `CompactApi.vacateSeatsOf`, which empties the appointed ones. The vacancy
+   * is filed on the record of the election that filled the seat: what was
+   * decided stays there, and the house chooses again (constitution III.5; an
+   * elected seat's duties pass to nobody meanwhile). One who only stands for
+   * a seat stands no longer. Only the account closing calls it. Returns how
+   * many seats went vacant.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static vacateSeatsOf(subjects: readonly string[]): Promise<number> {
+    return logic().vacateSeatsOf(subjects);
+  }
+
+  /**
+   * ⭐⭐ The floor catches up (sweep-2 review, #319): every body with
+   * something under way counts what ended while the server was down, stamped with its true time, and arms its
+   * wake for what ends next. Called once per boot, before the listener opens:
+   * nobody can join or leave a group while the server is down, so a vote whose
+   * roll is a group is counted on the members it had when it closed. A body
+   * that fails is named with its reason and stops neither the others nor the
+   * boot.
+   *
+   * Gated to the boot root: the one caller is `AppBootstrap`.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot'))
+  public static catchUp(): Promise<FloorCaughtUp[]> {
+    return logic().catchUp();
   }
 }
 

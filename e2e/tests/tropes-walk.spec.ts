@@ -1,7 +1,7 @@
 import { test, expect, request } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
-import { openWorldAs, runCommand, sendUntil } from './helpers';
+import { openWorldAs, runCommand, sendAndSee } from './helpers';
 
 /**
  * ⭐⭐ **The tropes build's live walk** — what a person sees when the roster
@@ -41,13 +41,9 @@ async function snap(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${OUT}/${String(shot).padStart(2, '0')}-${name}.png`, fullPage: true });
 }
 
-/**
- * The first command after entering the world can be dropped while the socket
- * settles (helpers' `sendUntil`): resend a `look` until it lands, before
- * anything a station counts on.
- */
+/** Look round, and wait for the room, before anything a station counts on. */
 async function settle(page: Page): Promise<void> {
-  await sendUntil(page, 'look', page.getByText(/Obvious exits/).first());
+  await sendAndSee(page, 'look', page.getByText(/Obvious exits/).first());
 }
 
 /** Type `cmd`; wait for a reply matching `reply` (or just settle); log and return what it added. */

@@ -142,6 +142,10 @@ async function boot(): Promise<void> {
   await StuffApi.singleton(TERMINALS[0]!);
 }
 
+// A real stand-up over the shipped rows, as its two siblings: the first room
+// loads every class it names, past five seconds on a busy box.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("Terminus content standup (real seeds)", () => {
   beforeEach(async () => {
     StuffApi.clearAll();

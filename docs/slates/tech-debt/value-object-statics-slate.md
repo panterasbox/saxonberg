@@ -85,7 +85,9 @@ About **19 since the owner's rule (2026-11-10)** — `ArchiveEvent.of/newest/new
 **Root cause: the gate recommended it.** `check-lib-statics.ts`'s header and failure message called a class-level
 `@internal` *"the honest disposition … excluded from the ceiling"* — so at the moment the ceiling fired, the gate told the
 agent to do what the owner's rule forbids (#233). The doctrine is corrected in CLAUDE.md and lint-family.md (this MR);
-**the gate's code is the hardening hotfix**; **the cleanup is the sweep** — both issues below.
+**the gate's code is the hardening hotfix**; **the cleanup is the sweep** — both issues below. ⭐ *Since sweep-2 (2026-12-29) the
+tag leaves nothing out of the count: 144 tagged statics stand in the ceiling, each with a reason, and the seven largest classes
+above are at home. The rest is [platform-shape-slate](platform-shape-slate.md) § Sweep-5.*
 
 ## The ladder
 

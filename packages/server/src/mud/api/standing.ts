@@ -33,11 +33,9 @@ import { ScheduleApi } from './schedule';
 import type { ScheduleHandle } from './schedule';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
 import { StuffApi } from './stuff';
+import { WorldClockApi } from './worldclock';
 import { HotReloadApi } from './hot-reload';
 import { fileURLToPath } from 'url';
-import { EventApi } from './event';
-import type { Subscription } from './event';
-import { Events } from '../lib/events';
 import { ExecutionContextApi } from './execution-context';
 import { CompactApi } from './compact';
 import type { ApiNeed } from './security';
@@ -55,8 +53,6 @@ import type {
   AccountSubjects,
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
-import { AccessApi } from './access';
-import { User } from '../lib/identity/User';
 import { TemplatePathPrefixes } from '../lib/paths';
 import type Avatar from '../lib/character/Avatar';
 import type { ReceiptFrame } from '@saxonberg/types';
@@ -309,6 +305,9 @@ const FromTheArrivingAccount = SecurityPolicies.AllOf(
   }, 'TheFactIsItsOwnAccounts'),
 );
 
+/** The singleton that holds the login and sign-out subscriptions. */
+const FromTheStandingEars = SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings');
+
 /** One HMR-able logic singleton, resolved sync (the per-file `logic()` shape). */
 function singleton<T extends object>(path: string, file: string, name: string, Fallback: new () => T): T {
   return StuffApi.singletonSync(path, () => {
@@ -335,20 +334,26 @@ export class StandingApi {
    */
   static readonly needs: readonly ApiNeed[] = [
     async () => {
-      const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
+      const fold = StandingApi.#fold();
       // Straight to the logic: going through the Api here would wait on this
       // need. ⚠ In a root of this Api's own — the boot readies needs from
       // `StuffApi.ready`'s frame, which the logic's `StandingApi` gate refuses
       // (the W13 drive's first boot died on it).
-      if (!fold.isWarm()) {
+      // Read across: the first to need this Api again (after a reload) may be
+      // standing in a circle, and the fold is the field's.
+      if (!SecurityApi.projectAcross(fold, undefined, () => fold.isWarm(), StandingApi)) {
         await ExecutionContextApi.runRoot(StandingApi, 'standing.boot', () => ledgerLogic().recompute(), {
           acting: { system: 'capital' },
         });
       }
       StandingApi.#installPlaySink();
-      StandingApi.#armLoginListener();
     },
   ];
+
+  /** The singleton that holds the fold, stood on first use. */
+  static #fold(): LedgerStandings {
+    return StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
+  }
 
   /**
    * ⭐ The root sink (standing plan D6): a genuine player command's noted
@@ -359,56 +364,27 @@ export class StandingApi {
     ExecutionContextApi.installRootSink(StandingApi, (play) => playLog().played(play));
   }
 
-  /** The login subscription (D4, D12) — held so arming twice is a no-op. */
-  static #loginSub: Subscription<{ playerId: string; userId: string }> | null = null;
-  /** The sign-out subscription (D8: a sign-out keeps the account's bucket). */
-  static #logoutSub: Subscription<{ playerId: string }> | null = null;
-
   /**
-   * Arm the login listener: every login re-answers the account's holders and
-   * grants a pending founding-supporter deed. ⚠ An event runs in its
-   * emitter's frame, where every gated capital read would refuse it — so the
-   * answer runs under THIS Api's root (only the Api tier may open one), and
-   * the logic's gated `answerLogin` does the work in the logic's own frame.
+   * ⭐ A login re-answers the account's holders and grants a pending
+   * founding-supporter deed (D4, D12). ⚠ Told from an event, whose frame every
+   * gated capital read would refuse — so the answer runs under THIS Api's root
+   * (only the Api tier may open one), and the logic's gated `answerLogin` does
+   * the work in the logic's own frame.
    */
-  static #armLoginListener(): void {
-    if (StandingApi.#loginSub) return;
-    // Not before the event bus stands (an early boot read): the next capital call arms it.
-    if (!StuffApi.findByTemplatePath('/platform/idea/registry/EventRegistry')) return;
-    if (!StuffApi.findByTemplatePath('/platform/idea/EventSubscriptions')) return;
-    try {
-      StandingApi.#loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
-        void Promise.resolve(
-          ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => StandingApi.#wrote(ledgerLogic().answerLogin(p)), {
-            acting: { system: 'capital' },
-          }),
-        ).catch((err) => console.error('StandingApi: a login could not be answered', err));
-      });
-    } catch (err) {
-      // @quiet only a world with no event bus (a unit test that boots none); logged loudly
-      console.error('StandingApi: the login listener could not be armed', err);
-    }
-    if (StandingApi.#logoutSub) return;
-    try {
-      StandingApi.#logoutSub = EventApi.on<{ playerId: string }>(Events.PlayerLoggedOut, (p) => {
-        void Promise.resolve(
-          ExecutionContextApi.runRoot(StandingApi, 'standing.signout', () => playLog().signedOut(`${TemplatePathPrefixes.avatar}${p.playerId}`), {
-            acting: { system: 'standing' },
-          }),
-        ).catch((err) => console.error('StandingApi: a signed-out bucket was not kept', err));
-      });
-    } catch (err) {
-      // @quiet only a world with no event bus (a unit test that boots none); logged loudly
-      console.error('StandingApi: the sign-out listener could not be armed', err);
-    }
+  @CallSecurity(FromTheStandingEars)
+  public static signedIn(p: { playerId: string; userId: string }): Promise<void> {
+    return ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => StandingApi.#wrote(ledgerLogic().answerLogin(p)), {
+      acting: { system: 'capital' },
+    });
   }
 
-  /**
-   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → the scalar a test
-   * world set with {@link stageStandingForTest}. Memory only — lost at a
-   * restart, so a drive restages after one.
-   */
-  static #staged = new Map<string, number>();
+  /** A sign-out keeps the account's open play bucket (D8). */
+  @CallSecurity(FromTheStandingEars)
+  public static signedOut(playerId: string): Promise<void> {
+    return ExecutionContextApi.runRoot(StandingApi, 'standing.signout', () => playLog().signedOut(`${TemplatePathPrefixes.avatar}${playerId}`), {
+      acting: { system: 'standing' },
+    });
+  }
 
   /**
    * ⭐ Every standing write in this process, counted (floor D108): an
@@ -459,11 +435,6 @@ export class StandingApi {
    * first; otherwise the fold of the lines held by that subject.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
-    const staged = StandingApi.#staged.get(`${stock}|${subjectId}`);
-    if (staged !== undefined) {
-      return new InfluenceStanding(subjectId, stock, staged, ledgerLogic().bandFor(stock, staged));
-    }
-    StandingApi.#armLoginListener();
     return ledgerLogic().standingOf(subjectId, stock);
   }
 
@@ -487,7 +458,6 @@ export class StandingApi {
     members: readonly string[],
     stock: Stock
   ): InfluenceStanding {
-    StandingApi.#armLoginListener();
     return ledgerLogic().standingForAccount(subject, members, stock);
   }
 
@@ -605,9 +575,8 @@ export class StandingApi {
       "harness's `stageStanding(handle, stock, scalar)`.",
   )
   public static stageStandingForTest(subjectId: string, stock: Stock, scalar: number | null): void {
-    const key = `${stock}|${subjectId}`;
-    if (scalar === null) StandingApi.#staged.delete(key);
-    else StandingApi.#staged.set(key, scalar);
+    StandingApi.#fold();
+    ledgerLogic().stage(subjectId, stock, scalar);
     StandingApi.#revision += 1;
   }
 
@@ -616,30 +585,15 @@ export class StandingApi {
    * account whose Compact character has standing in `stock`, with that
    * standing's scalar, read as the world (`AccessApi.asWorld`: a private
    * standing still weighs). An account with no characters, or none in this
-   * stock, is not on it. A scan of the accounts — they are the roll's
-   * domain (floor C6) — so a caller that counts more than once in one turn
-   * memoizes it.
+   * stock, is not on it. ⭐ Given `atMs`, the roll as it stood at that real
+   * instant (#319): the ledger's lines up to it, faded to it.
    *
    * Gated to the vote substrate (`VoteLogic`), whose `rollOf` is the one
    * door every roll — a stock's, a seat's, a group's — is read through.
    */
   @CallSecurity(RollReaders)
-  public static async rollOf(stock: Stock): Promise<RollMember[]> {
-    const members: RollMember[] = [];
-    for (const user of await User.find<User>({})) {
-      const playerId = user.compactCharacterId();
-      const id = String(user._id ?? '');
-      if (playerId === null || id === '') continue;
-      const subject = `${TemplatePathPrefixes.avatar}${playerId}`;
-      // A staged figure answers first (floor D31); else the account's roll-up.
-      const staged = StandingApi.#staged.get(`${stock}|${subject}`);
-      const characters = (user.playerIds ?? []).map((p) => `${TemplatePathPrefixes.avatar}${p}`);
-      const scalar =
-        staged ??
-        AccessApi.asWorld('roll', () => StandingApi.standingForAccount(`account:${id}`, characters, stock).scalar);
-      if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
-    }
-    return members;
+  public static rollOf(stock: Stock, atMs?: number): Promise<RollMember[]> {
+    return ledgerLogic().rollOf(stock, atMs);
   }
 
   /** The band a subject sits in for `stock` (the player-facing surface). */
@@ -773,7 +727,7 @@ export class StandingApi {
     ),
   )
   public static async rollPlay(end?: number): Promise<number> {
-    return playLog().flush(end ?? Date.now());
+    return playLog().flush(end ?? WorldClockApi.wallNowMs());
   }
 
   /**
@@ -837,7 +791,6 @@ export class StandingApi {
     ),
   )
   public static async accountChanged(userId: string): Promise<void> {
-    StandingApi.#armLoginListener();
     return StandingApi.#wrote(ledgerLogic().accountChanged(userId));
   }
 
@@ -850,7 +803,6 @@ export class StandingApi {
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
   public static async recordGift(entry: FundGift): Promise<void> {
-    StandingApi.#armLoginListener();
     return StandingApi.#wrote(ledgerLogic().record(entry));
   }
 
@@ -925,7 +877,6 @@ export class StandingApi {
    * the law's own provisions, one per page, each citing itself. Public.
    */
   public static async terms(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
-    StandingApi.#armLoginListener();
     return ledgerLogic().terms(chamber);
   }
 

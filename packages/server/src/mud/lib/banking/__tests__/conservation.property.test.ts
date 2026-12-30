@@ -38,7 +38,6 @@ import { ContainmentApi } from "../../../api/containment";
 import Coin from "../../../platform/thing/Coin";
 import { Money } from "../Money";
 import { Account } from "../Account";
-import AccountBalance from "../AccountBalance";
 import { Refusal } from "../../errors";
 import { Collections } from "../../../../backend/PersistenceManager";
 import {
@@ -55,6 +54,7 @@ import { Document } from "../../persistence/Document";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   col,
+  heldBalance,
   installBankingHarness,
   teardownBankingHarness,
   asModule,
@@ -207,7 +207,7 @@ function assertConserved(declared: number, label: string): void {
   expect(replay.issued + coin, `${label}: Σ issued`).toBe(declared);
   // The cache is the ledger's replay, and nothing is below the floor.
   for (const [accountId, balance] of replay.balances) {
-    expect(AccountBalance.cachedBalance(accountId), `${label}: cache of ${accountId}`).toBe(balance);
+    expect(heldBalance(accountId), `${label}: cache of ${accountId}`).toBe(balance);
     expect(balance, `${label}: ${accountId} below zero`).toBeGreaterThanOrEqual(0);
   }
   // One account row per account; one supply row for the currency, agreeing.
@@ -669,7 +669,7 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
     for (const id of [...houses, "acct-shared"]) {
       expect(accountRows.filter((a) => a === id), id).toHaveLength(1);
     }
-    expect(AccountBalance.cachedBalance("acct-shared")).toBe(500);
+    expect(heldBalance("acct-shared")).toBe(500);
     assertConserved(3000, "#209");
   });
 
@@ -684,7 +684,7 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
     const refused = outcomes.find((o) => o.status === "rejected") as PromiseRejectedResult;
     expect(refused.reason).toBeInstanceOf(Refusal);
     expect((refused.reason as Refusal).reason).toBe("insufficient-funds");
-    expect(AccountBalance.cachedBalance("acct-shop")).toBe(0);
+    expect(heldBalance("acct-shop")).toBe(0);
     assertConserved(1000, "whole-balance spends");
   });
 
@@ -800,7 +800,7 @@ describe("⭐ one coin at the ledger's unit (money-sweep D5)", () => {
       ),
     );
     expect(purseOf(DAVE)!.getPresentation()).toBe("a purse of coin (⊙18.00)");
-    expect(AccountBalance.cachedBalance(world.people[IFFY]!)).toBe(200);
+    expect(heldBalance(world.people[IFFY]!)).toBe(200);
     assertConserved(2000, "⊙2.00 coffee");
   });
 
@@ -813,7 +813,7 @@ describe("⭐ one coin at the ledger's unit (money-sweep D5)", () => {
         { kind: "cash" },
       ),
     );
-    expect(AccountBalance.cachedBalance(world.people[IFFY]!)).toBe(237);
+    expect(heldBalance(world.people[IFFY]!)).toBe(237);
     expect((await asActor(DAVE, async () => BankingApi.cashOnHand(actorAt(DAVE) as unknown as Stuff))).minor).toBe(263);
     assertConserved(500, "⊙2.37 fare");
   });

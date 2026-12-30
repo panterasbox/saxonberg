@@ -78,7 +78,7 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
      * and what a counted serving of it weighs. `0` = unauthored,
      * and the serving derives as the `nutrition.servingLitres` dial (a
      * quarter litre) at this material's density — read it through
-     * `MaterialApi.servingKgOf`, never here, so the default lives in one
+     * `Material.servingKgOf`, never here, so the default lives in one
      * place.
      *
      * ⭐ A blend stores what went into it as mass FRACTIONS (`makeup`), and
@@ -149,7 +149,7 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       this.nutrientAmounts = { ...value };
     }
 
-    /** The AUTHORED serving, kg; `0` = unauthored (see `MaterialApi.servingKgOf`). */
+    /** The AUTHORED serving, kg; `0` = unauthored (see `Material.servingKgOf`). */
     public getServingKg(): number {
       return this.servingKg;
     }

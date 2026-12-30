@@ -16,7 +16,8 @@ import "../../../../../test-bootstrap";
 import { Stuff } from "../../../../lib/stuff/Stuff";
 import type { PresentationForm } from "../../../../lib/description/NounPhrase";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { SocialApi } from "../../../../api/social";
+import { RESERVED } from "../../../../lib/social/NotifyRule";
+import { DisguisableMixin } from "../../../../lib/disguise/Disguisable";
 import { GroupApi } from "../../../../api/group";
 import { PlayerApi } from "../../../../api/player";
 import { MixinApi } from "../../../../api/mixin";
@@ -345,5 +346,29 @@ describe("composeOccupants — a sleeper says where it sleeps ONCE", () => {
     expect(out).toContain("Tolla");
     expect(out).toContain("seated on");
     expect(out.match(/seated on/g)?.length ?? 0).toBe(1);
+  });
+});
+
+describe('⭐⭐ somebody under a hood gets the rule a stranger gets (sweep-2 D232)', () => {
+  class Hooded extends DisguisableMixin(Occupant) {}
+
+  it('in a boosted red group and met before: neither first, nor red, until the hood is down', async () => {
+    const v = makeViewer();
+    v.setNotifyRule('/test/groups/crew', { boostInDense: true, color: 'rose' });
+    v.setNotifyRule(RESERVED.strangers, { color: 'teal' });
+    const alice = makeStuffAtPath(() => new Hooded(), '/platform/agent/Avatar/alice');
+    alice.groups.add('/test/groups/crew');
+    alice.display = 'Alice';
+    const other = makeOccupant({ display: 'Bram' });
+    const seen = async (): Promise<string> => (await v.composeOccupants([other, alice], 2)).toString();
+
+    const rule = (): ReturnType<typeof v.resolveNotifyRule> => v.resolveNotifyRule(alice);
+    expect((await rule()).groupRef).toBe('/test/groups/crew');
+    expect(await seen()).toMatch(/rose.*Alice.*Bram/);
+    alice.setDisguise({ appearsAs: 'hooded figure', covers: ['face'], masksIdentity: true });
+    alice.display = 'a hooded figure';
+    expect(await rule()).toMatchObject({ groupRef: RESERVED.strangers, color: 'teal' });
+    expect(await seen()).toMatch(/Bram.*hooded figure/);
+    expect(await seen()).not.toContain('rose');
   });
 });

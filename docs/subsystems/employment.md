@@ -431,9 +431,36 @@ Same declarative gate as `house appoint`, same derivation when the
 organization is omitted. It refuses on the subject when the person is not
 on those books, because letting go of somebody who never worked for you
 must not read as a dismissal. ⚠ The final wage is **not** the
-controller's: `fire` flips the record and the shift's own accrual is what
-the hand is owed — a controller computing a figure would be a second
-source of truth for a number the ledger already holds.
+controller's: a controller computing a figure would be a second source of
+truth for a number the ledger already holds.
+
+⭐⭐ **Whoever goes mid-shift is paid for the hours they stood** (sweep-2
+D206; the owner, asked: *"yes pay them for the hours"*). Dismissed, quit or
+vacated, the ending settles that house's open shift to the moment, through
+`Employed.leaveShift` (what a sign-out and a death use), and only then ends
+the record. A shift at another house goes on. It pays once: a second
+ending, a sign-out or a death at the same moment joins the settle under
+way, a `clock off` or the roster tick that claimed the shift first has paid
+it, and a job already ended is not ended again. An online person reads what
+a clock-off says (*"You clock off at Dave's Bar. Your wage, ⊙6, is paid to
+you in coin."*). A house that **cannot pay** owes it, as at a clock-off: the
+arrear stands on its book, the worker is told or has their say, the
+proprietor reads *Payroll refused*, and `house dismiss` says only *"… is off
+the books."*; it says *"and paid up to now"* when nothing is owed them. A
+settle that **fails** leaves them employed and on shift, as a failed `clock
+off` does.
+
+⭐ **They go, as at the end of any shift** (#392). Every exit is one funnel
+(`endEmploymentImpl`: a dismissal, a quit, a seat vacated), and it ends with
+the hand's last act where they stand and their pay, when they were on shift, and the move
+off (`goOffShift`, the tick's own): out of the story, home, or wherever their
+own hours call them now. A hand who quits over unpaid wages says so first,
+then goes. A hand on shift at another house stays at it. A **player** is never
+moved: their body stays where they stand. The hour pass deals one who has gone
+no card and no shift, and goes on asking where their own hours put them, so a
+restart that stood them up in the room takes them out of it. A house that
+**closes** lets nobody go: it runs no shifts, and only its absent principals'
+seats are vacated.
 
 ⭐ Nothing in the game tells an employer *when* to dismiss anybody. A
 well declines along a curve, a season turns, trade falls off, and no
@@ -478,15 +505,28 @@ extends Idea` at `/platform/idea/api/employment`, HMR-able; every method gated
   reads the one holder-resolution path — routing it through a press logic
   singleton would mean either a thin wrapper or a cross-logic import, both
   banned. See [press.md](./press.md).
-- **Business index** — membership is StuffApi's own `BusinessMixin`
-  bucket (maintained on register and destruct), and the keyed maps
-  (`operatingLocation → house`, `proprietor → house`) derive from it on the
-  **singleton instance**. ⭐ They are rebuilt only when the population
-  changes — the bucket's membership moves, or a house re-points its
-  premises (`setOperatingLocations` bumps `getOperatingRevision()`) —
-  **never on a miss** (the scan sweep, 2026-10-14): most rooms have no
-  house, and re-enumerating on every miss made every `look` a scan.
-  `businessAt(locationPath)` / `businessOfProprietor(subject)` read it.
+- **Tracked, not searched** (sweep-2 W9; [tracked-collections.md](./tracked-collections.md)).
+  Three trackers on `EmploymentLogic`, each fed by the thing itself:
+  - `employment.businesses` — the houses standing, by what they operate
+    (`loc:`), whose they are (`prop:`), whom their roster names (`hand:`) and
+    those an office, a seat or a committee heads (`headed`).
+    `businessAt` / `businessOfProprietor` read one key; `buysFor` asks only the
+    houses that could be the hand's (the Prime Minister may stand in for any,
+    so all are asked for them).
+  - `employment.roster` — identities by organization, and by the seat held now.
+    ⚠ A **relation**: somebody not loaded has not left. An exit stays under the
+    organization (it suppresses the authored roster entry) and leaves the seat.
+  - `employment.organizations` — by the first letters of each word an
+    organization answers to and the last part of its path, so a typed name
+    reads the few it could mean.
+- **What an organization calls itself** is `organization.label()` — its name;
+  one with no name reads as anything unnamed does, and a publisher by its path.
+- **An authority is told from its own side**: an application's appointing
+  authorities are found by the office, seat, table or committee they are
+  (`authorityCandidates`), then asked of `holdsAuthorityImpl` like anybody
+  else — never by asking everybody who is online.
+- **A house card goes with the seat** (#392): the hour pass deals one only to a
+  hand whose record there has not ended.
 - **Fixture-keyed attribution + derived lazy standup.** `operatingLocations`
   names the **fixture** a Business operates (a terminal / vending unit), not the
   room — so two venues sharing a room each resolve their *own* operator
@@ -795,11 +835,18 @@ browser until the live drive found it. See
   the organization decides. ⭐ Standing is conferred by the employer.
   Every refusal names the number and what lifts it.
 - ⭐⭐ **A body leaving the world ends its shift, paid to the moment it
-  left** (water supply, the payroll gap). `Employed.leaveShifts()` runs from
-  `Avatar.onLinkdead` (a dropped line), from the signed-out body's
+  left** (water supply, the payroll gap). `Employed.leaveShifts()` (each open
+  shift through `leaveShift`, one house's) runs from
+  `PlayerMixin.onLinkdead` (a dropped line), from the signed-out body's
   retirement **before its save** (controllers-are-io D30: otherwise the
   record said on-shift and a return's `clock off` paid the whole absence),
-  and from the mixin's `onDestruct` (an unloaded hand). Before it, a player who clocked on and
+  and from the mixin's `onDestruct` (an unloaded hand; a player's too since
+  sweep-2, #265). ⚠ **One leaving is one settle**: a second ask while the
+  first is still finding the house joins it — a player destroyed with the
+  line still up asks twice in one tick, and a destroyed hand's shift cannot
+  be claimed, so both would pay. A **death** settles it before the body is
+  saved, for the same reason a sign-out does: a record saved on shift is
+  paid for the whole time dead. Before it, a player who clocked on and
   logged out was paid for every hour away at `clock off` (walked: 290
   zorkmids for minutes in the world), and an unloaded hand took its open
   shift's wage with it. The shift ends even when the wage cannot settle;
@@ -886,7 +933,7 @@ read one:** the applicant and the organization's appointing authority — the
 keeper files its readers with it (private, the applicant allowed), the
 organization reads it by its seat, never its people, and `title readers`
 refuses its path (`readers-kept-record`). ⭐ **The organization's turn**
-(a `SerialQueue` keyed by its path) serializes filing and deciding: the
+(`DocumentApi.keptTurns('hire')` at its path) serializes filing and deciding: the
 one-waiting-per-ad check and the write share it, so two applications to one
 ad at one moment cannot both pass (#195). A direct appointment to a
 reviewed or guild-hired seat files a hire too (no `ad`, born `appointed`),
@@ -908,7 +955,7 @@ hire's `awaiting` card) is only how the bare list finds candidates. `appoint` no
 with `considerApplicant`) and returns a verdict. Notices: an authority
 online is told as an application lands; an applicant online is told of a
 decision; whoever was not is told once at sign-in
-(`EmploymentApi.owedHiringNotices` from `Avatar.enter`), marked on the row.
+(`EmploymentApi.owedHiringNotices` from `PlayerMixin.enter`), marked on the row.
 
 **Guilds.** A guild is **any organization with a `membership` seat** —
 nothing names "the" guild. Its seat may list `hiredBy: [{organization,
@@ -1645,7 +1692,7 @@ why a role fielded by a body that does not trade (a watch) states its
 
 A refused wage is a **fact the payroll reports**; what to do about it is
 the **worker's decision**. `settleShiftWageImpl` is where both shift ends
-settle (the roster tick and `clock off`). On an `insufficient-funds`
+settle (the roster tick and `clock off`), and an ending settles through it too. On an `insufficient-funds`
 refusal it calls `worker.onWageRefused(business, owed, oldestAt, now)`,
 reading the book through `Business.arrearsOwedTo(workerKey)`. A person is
 told what stands owed to them by name. A hired NPC works on until the
@@ -1707,7 +1754,7 @@ plan. Notable design→implementation shifts:
 > Businesses.
 - **2026-11-28 — the agents pass** (MR !695): a seat carries `duties`, `kit` and `coveredBy`; `NPC.reconcileSeats` is the one join; 57 people's job work and 22 job garments moved from their rows to 46 houses' seats; the lounge's keeper seat became the head-bartender seat and Dave's hiring branch went.
 
-## ⭐ The employee roster — a memo, never a warm
+## ⭐ The employee roster — tracked by the worker
 
 *Who works at this organization* used to be answered by reading **every
 object in the world** and asking each one whether it held a record here.
@@ -1715,37 +1762,31 @@ It ran on the two hottest money paths — `holdersOf` (every position read)
 and `flowSplitsFor` (every revenue moment) — so the cost was the size of
 the realm multiplied by how often anybody got paid.
 
-`EmploymentLogic` keeps `organizationPath → the durable identities of
-everyone with a record there`, and `EmploymentApi.employeesOf(path)` is
-the read. Four properties, each load-bearing:
+`EmploymentLogic.ROSTER` is a tracker on the
+[tracked-collection layer](./tracked-collections.md): identities by the
+organization they hold a record at, and by the seat they hold now
+(`<organization>#<position>`). `EmploymentApi.employeesOf(path)` is the
+read. What is load-bearing about it:
 
 - **Terminal records stay in.** An exit has to be *visible* for
   `holdersByPosition` to suppress the matching authored roster entry, so
   the contract is *everyone with a record*, not *everyone employed*.
-- **Filled lazily, and ALL AT ONCE.** One enumeration fills every
-  organization's set and flips a `rostersFilled` flag, so a second
-  organization's first read costs nothing — and an organization absent
-  from the map afterwards genuinely has nobody, which an empty set alone
-  could not distinguish from a miss.
-- **Never warmed.** Nothing at boot is responsible for it; a logic
-  reload costs one re-derivation. (A roster nothing warms reading empty
-  forever is a mistake this codebase has made three times.)
-- **Maintained by a witness, and safe when stale.** `EmployedMixin`'s
-  `employments` is an **accessor pair**, so every write lands on the
-  setter — a hire, an exit, the Hydrator's bracket-assign, the
-  persistence spine's restore. Nothing is ever removed: a leftover entry
-  resolves to no record and every reader skips it.
+- **It is a relation.** Somebody who is not loaded has not left: their entry
+  stands when they unload. ⚠ A restart forgets the unloaded, and so
+  does the nightly wipe (`TrackedApi.recordsTaken`), because the rebuild reads
+  the bodies that are here; a reader that must be right about somebody asks
+  the live body.
+- **Kept current by its writers.** `EmployedMixin`'s `employments` is an accessor
+  pair, so every write lands on the setter — a hire, an exit, the applier's
+  bracket-assign, the persistence spine's restore — and the setter reports
+  the worker (`TrackedApi.touch(this)`), as every write of the records does.
+  `_noteEmploymentChange()` is the witness beside it, for whoever stands on
+  the mixin (an NPC reconciles its seats).
 
-⚠ **The setter calls a METHOD (`_noteEmploymentChange`), not the logic
-directly.** The witness is gated on *the actor writing its own
-relationship*, and an accessor is not a dispatched frame — a bare call
-out of the setter is attributed to whoever did the assigning (a test,
-the Hydrator) and denied.
-
-Businesses are found the same way: `businessByLocation` and
-`businessByProprietor`, filled by the one enumeration that fills the
-business cache, with today's rebuild-and-retry on a miss for a business
-that post-dates the memo.
+Houses are found the same way: `EmploymentLogic.BUSINESSES` keeps every
+Business by where it operates and by who proprietors it, and
+`ORGANIZATIONS` by the letters of its name and by the people its roster
+names (`hand:<path>`).
 
 ## Blood-economy build — a Business may publish; a fixture-operated house
 

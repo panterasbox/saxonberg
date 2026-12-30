@@ -317,24 +317,18 @@ export async function runCommand(page: Page, cmd: string): Promise<void> {
 }
 
 /**
- * Send a command and wait for `locator` to become visible, RE-SENDING if
- * it doesn't land. The first command sent right after world-entry can be
- * dropped while the WebSocket session is still settling, so a single
- * send is racy. Safe for idempotent commands (`look`, `inventory`) and
- * for commands whose effect or echo is stable under a duplicate send
- * (`say`, `;smile`, a one-way `north`): once the locator is visible the
- * retry stops, so a successful first send never sends twice.
+ * Send a command ONCE and wait for `locator` to become visible. ⭐ The first
+ * command typed on entering is held and answered (#131, sweep-2): until then
+ * this helper re-sent, which hid every lost command from every spec.
  */
-export async function sendUntil(
+export async function sendAndSee(
   page: Page,
   cmd: string,
   locator: import('@playwright/test').Locator,
   timeout = 20_000
 ): Promise<void> {
-  await expect(async () => {
-    await runCommand(page, cmd);
-    await expect(locator).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout });
+  await runCommand(page, cmd);
+  await expect(locator).toBeVisible({ timeout });
 }
 
 /**

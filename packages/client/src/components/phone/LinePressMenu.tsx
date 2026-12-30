@@ -142,10 +142,13 @@ export function lineActions(frame: Frame, opts: LineMenuOptions = {}): LineActio
   if (frame.frameId !== undefined) {
     out.push({ label: "React", command: `react --msg ${frame.frameId} …`, kind: "react" });
   }
-  const who = frame.speaker?.displayName?.split(/\s+/)[0]?.toLowerCase();
+  // Named as you know them: a stranger's is a description (*a tall human*), and
+  // there is nobody of that name to tell.
+  const named = frame.speaker?.displayName;
+  const who = named !== undefined && /^\p{Lu}/u.test(named) ? named.split(/\s+/)[0]!.toLowerCase() : undefined;
   if (frame.channelId) {
     out.push({ label: "Reply", command: `chat ${frame.channelId} `, kind: "seed" });
-  } else if (who) {
+  } else if (frame.speaker) {
     out.push({ label: "Reply", command: "say ", kind: "seed" });
   }
   if (who) out.push({ label: "Tell", command: `tell ${who} `, kind: "seed" });

@@ -73,7 +73,7 @@ describe("GovernmentCatalogue", () => {
       "the City of Terminus"
     );
     expect(cat.hasGovernment("terminus-realm")).toBe(true);
-    expect(cat.allGovernments()).toHaveLength(3);
+    expect(cat.hasGovernment("nowhere")).toBe(false);
   });
 
   it("defaults a missing name to the key", async () => {
@@ -95,7 +95,8 @@ describe("GovernmentCatalogue", () => {
         ],
       },
     ]);
-    expect(cat.allGovernments()).toHaveLength(1);
+    expect(cat.hasGovernment("terminus-city")).toBe(true);
+    expect(cat.hasGovernment("")).toBe(false);
     expect(cat.getGovernment("terminus-city")?.seats).toHaveLength(1);
     expect(cat.getGovernment("terminus-city")?.seats[0]?.key).toBe(
       "magistrate"

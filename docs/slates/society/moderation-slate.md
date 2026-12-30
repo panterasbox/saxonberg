@@ -1502,7 +1502,7 @@ Every row is one the plan must account for: reuse, generalize, or say why it is 
 | real-time "until", derived on read | parcel lease grants (`expiresAt`, no expiry job — `ParcelRecord`) | **reuse the pattern**: active iff now < until |
 | a place you cannot enter | the traversal's `canEnter` veto ([locomotion.md](../../subsystems/locomotion.md)) | **reuse** for the place ban |
 | ending a session | nothing — only shutdown closes sockets | **genuinely new**: eject from the realm, the account ban at login |
-| the client's address | captured at the handshake onto the live connection, never saved; `originOf` exposes country only ([connection-origin-slate](../platform/connection-origin-slate.md)) | **generalize**: kept raw, operator-only, at signup and last sign-in (the owner, 2026-11-29) |
+| the client's address | captured at the handshake onto the live connection, never saved; `getConnectionCountry()` exposes country only ([connection-origin-slate](../platform/connection-origin-slate.md)) | **generalize**: kept raw, operator-only, at signup and last sign-in (the owner, 2026-11-29) |
 | name rules | char-gen's form rules and its five-word reserved list (`EmbodyController`) | **generalize** into the host's slur filter, applied on every shared surface |
 | typed emote slots | `stuff` · `free` ([emotes.md](../../subsystems/emotes.md)); `enum` dropped on purpose for this build | **revive `enum`** + the expression-policy gate (emotes-slate § Moderation) |
 | the manner vocabulary | drafted (go-live § 4, db55ed925) | **reuse** as the emote-only enum |

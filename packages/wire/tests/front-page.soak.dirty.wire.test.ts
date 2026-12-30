@@ -118,7 +118,8 @@ suite('the front page — the soak (S2)', () => {
     // (a) Play names exactly the board's open orders, highest pay first.
     const open = await board(carrier);
     const page = await playTracks(open.map((g) => g.pay));
-    expect(page.play?.total ?? 0).toBe(open.length);
+    // `total` counts every kind of work (goods, courier runs, shifts), not the bar's board alone.
+    expect(page.play?.total ?? 0).toBeGreaterThanOrEqual(open.length);
     notes.push(`(a) ${open.length} open: ${open.map((g) => `${g.category} ${g.pay}z`).join(' · ')}`);
 
     // (b) A carrier delivers the top order: Play drops it within the memo.

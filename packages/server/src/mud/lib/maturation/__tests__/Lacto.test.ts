@@ -13,6 +13,7 @@ import type Material from '../../material/Material';
 import MaturationProfile from '../MaturationProfile';
 import { BlendLabel } from '../../metabolism/BlendLabel';
 import { Freshness } from '../../material/Freshness';
+import { MaterialApi } from '../../../api/material';
 import { Quantity } from '../../quantity';
 import { BulkableApi } from '../../../api/bulk';
 import { StuffApi } from '../../../api/stuff';
@@ -113,8 +114,8 @@ describe('⭐⭐ cabbage in salt', () => {
     const load = (): number => new Freshness(slot).load();
     load();
     now += 14 * DAY;
-    expect(Freshness.bandFor(load())).toBe('fresh');
-    expect(Freshness.advance(0.002, 14 * DAY, StuffApi.findByTemplatePath<Material>(CABBAGE)!, 293)).toBeGreaterThan(0.85);
+    expect(MaterialApi.freshnessBandFor(load())).toBe('fresh');
+    expect(MaterialApi.advanceSpoilage(0.002, 14 * DAY, StuffApi.findByTemplatePath<Material>(CABBAGE)!, 293)).toBeGreaterThan(0.85);
   });
 
   it('a cold cellar holds it back, and a row that makes nonsense does not load', () => {

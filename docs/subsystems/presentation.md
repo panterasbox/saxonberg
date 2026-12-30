@@ -149,6 +149,22 @@ An emitter asks for one: `Mml.actor(speaker, { form: 'presence' })`. The
 seam resolves `stuff.describeFor(viewer, form)` at
 `Mml.toString(viewer)`, per recipient.
 
+### A list of who is online is not a look at them
+
+`who`, `who --friends` and the roster card name **whoever the viewer
+recognizes, wherever that person stands**, in the dark too
+(`ProfileLogic.composeRow`, sweep-2 review). A stranger reads as a look reads
+them. So does anybody under a disguise that hides who they are, known or not:
+no name, no `@id`, and the row does not say the viewer recognizes them.
+`who --here` is a look at the room, so it keeps the look's rules and names
+nobody who could not be made out there. ⭐ The same holds for the data (sweep-2
+D211): a veiled person's row is keyed to nobody, by a key good for that list alone,
+so whoever was veiled while listed has no `add` or `remove` of their own; every
+screen is sent the list afresh. `score` on a hooded acquaintance shows how they look
+and no name, bio, deed, standing or note of the reader's own. `contacts` prints the name each person
+is stored under, and `chat who` signs as the channel does; neither asks where
+anybody stands.
+
 ### ⭐⭐ Why this is the interesting half
 
 Before it, **the rich form and the multi-recipient broadcast were

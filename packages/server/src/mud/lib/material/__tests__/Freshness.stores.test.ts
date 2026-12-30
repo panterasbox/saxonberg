@@ -7,7 +7,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import type Material from '../Material';
-import { Freshness } from '../Freshness';
+import { MaterialApi } from '../../../api/material';
 import { Quantity } from '../../quantity';
 import { StuffApi } from '../../../api/stuff';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -32,7 +32,7 @@ function food(tissueType: string, tags: string[] = ['food', 'raw']): Material {
 /** Whole days before it is no longer fresh, on a shelf. */
 function keeps(m: Material, tempK = ROOM): number {
   for (let d = 1; d < 2_000; d++) {
-    if (Freshness.bandFor(Freshness.advance(Freshness.inoculum(), d * DAY, m, tempK)) !== 'fresh') return d - 1;
+    if (MaterialApi.freshnessBandFor(MaterialApi.advanceSpoilage(MaterialApi.spoilageInoculum(), d * DAY, m, tempK)) !== 'fresh') return d - 1;
   }
   return 2_000;
 }

@@ -248,7 +248,7 @@ food-and-drink W11): withered tea then wants firing. ⭐ The piece keeps its
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer
-(`drainKineticCredits`, after `settleKinetics` awaits the casts) — an
+(`drainKineticCredits`, after `settleKinetics` awaits the casts of this mould or this charge) — an
 unwatched rung waits for whoever held the firing. Two stacks of different
 material, or fired differently, no longer merge (`Stackable.canMergeWith`).
 

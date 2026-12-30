@@ -3,7 +3,7 @@ import {
   openWorldAs,
   openWorldAsFounder,
   runCommand,
-  sendUntil,
+  sendAndSee,
 } from './helpers';
 
 /**
@@ -82,9 +82,9 @@ async function founderLays(
     committees: [committee],
   });
   try {
-    await sendUntil(page, 'look', page.getByText(/./).first());
+    await sendAndSee(page, 'look', page.getByText(/./).first());
     for (const kind of kinds) await runCommand(page, `clone ${kind} --here`);
-    await sendUntil(page, 'look', page.getByText(seen).first());
+    await sendAndSee(page, 'look', page.getByText(seen).first());
   } finally {
     await close();
   }
@@ -110,7 +110,7 @@ const UNSOLD_LOT = 'lot-5';
  * Every other spec here consumes nothing.
  */
 async function availableLot(page: import('@playwright/test').Page) {
-  await sendUntil(page, 'title list', page.getByText(/lot-\d/i).first());
+  await sendAndSee(page, 'title list', page.getByText(/lot-\d/i).first());
   const text = await page.locator('body').innerText();
   for (const line of text.split('\n')) {
     const match = /^\s*(lot-\d+)\s+—\s+(.*)$/.exec(line);
@@ -132,11 +132,11 @@ test('the suburb is reachable and the lane describes the empty lots', async ({
     startLocation: '/world/terminus/hills/hinkley-hills/place/arrival',
   });
   try {
-    await sendUntil(page, 'look', page.getByText(/Hinkley Hills/i).first());
+    await sendAndSee(page, 'look', page.getByText(/Hinkley Hills/i).first());
     await runCommand(page, 'west');
     await page.waitForTimeout(2500);
-    await sendUntil(page, 'look', page.getByText(/Hinkley Lane/i).first());
-    await sendUntil(
+    await sendAndSee(page, 'look', page.getByText(/Hinkley Lane/i).first());
+    await sendAndSee(
       page,
       'look at lots',
       page.getByText(/stencilled on stakes|hundred families/i).first()
@@ -163,7 +163,7 @@ test('the TPA carries a route to the suburb, priced as a commute', async ({
     startLocation: '/world/terminus/city/terminal/place/departure-gate-a',
   });
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'teleport hinkley',
       page.getByText(/that stop isn't on your pass yet/i).first()
@@ -182,7 +182,7 @@ test('⭐ an UNSOLD lot has no gate — the lane only opens what sold', async ({
   });
   try {
     // Nothing in this suite buys, so every lot but SOLD_LOT is open ground.
-    await sendUntil(
+    await sendAndSee(
       page,
       `go ${UNSOLD_GATE}`,
       page.getByText(/can't walk that way/i).first()
@@ -217,19 +217,18 @@ test('⭐ WALK IN and WORK IT — the gate, populates, and the whole verb set', 
   });
   try {
     // ⭐ The gate is hanging, on the side of the road the ring gave it.
-    await sendUntil(page, 'look', page.getByText(new RegExp(SOLD_GATE, 'i')).first());
+    await sendAndSee(page, 'look', page.getByText(new RegExp(SOLD_GATE, 'i')).first());
     // Bring our own: the can, the soil and the seed the founder laid on
     // the lane.
     await runCommand(page, 'get can');
     await runCommand(page, 'get sack');
     await runCommand(page, 'get seed');
-    await sendUntil(page, 'inventory', page.getByText(/carrot seed/i).first());
-    // `go` is one-way, so it must NOT ride `sendUntil` (a re-send after a
-    // successful move just bounces off a wall). Arrival prints movement
+    await sendAndSee(page, 'inventory', page.getByText(/carrot seed/i).first());
+    // Arrival prints movement
     // prose, not a room description — the `look` is what shows the yard.
     await runCommand(page, `go ${SOLD_GATE}`);
     await page.waitForTimeout(3000);
-    await sendUntil(page, 'look', page.getByText(/yard behind the house/i).first());
+    await sendAndSee(page, 'look', page.getByText(/yard behind the house/i).first());
 
     // ⭐ `populates` fired on first provisioning. Asserted on the two
     // FIXTURES only: the yard also ships a watering can, but a portable
@@ -282,7 +281,7 @@ test('⭐ WALK IN and WORK IT — the gate, populates, and the whole verb set', 
     // output: you can always water a bed, however full it is.
     await runCommand(page, 'fill can from standpipe');
     await page.waitForTimeout(2000);
-    await sendUntil(
+    await sendAndSee(
       page,
       'water bed',
       page.getByText(/tip the clear water into the soil/i).first()
@@ -291,7 +290,7 @@ test('⭐ WALK IN and WORK IT — the gate, populates, and the whole verb set', 
     // …and the way back out is the lane.
     await runCommand(page, 'south');
     await page.waitForTimeout(2500);
-    await sendUntil(page, 'look', page.getByText(/Hinkley Lane/i).first());
+    await sendAndSee(page, 'look', page.getByText(/Hinkley Lane/i).first());
   } finally {
     await close();
   }
@@ -319,7 +318,7 @@ test('⭐ BUY A LOT — minted by the one office allowed to mint', async ({
   try {
     // ⭐ The reserve is SHUT to everyone else. This is the assertion that
     // makes the rest of the test mean something.
-    await sendUntil(
+    await sendAndSee(
       ordinary.page,
       'reserve override 6000 to founder "e2e"',
       ordinary.page.getByText(/must hold the Governor/i).first()
@@ -335,7 +334,7 @@ test('⭐ BUY A LOT — minted by the one office allowed to mint', async ({
     const lot = await availableLot(page);
 
     // ⭐ …and it opens for the Governor. Same verb, same validator.
-    await sendUntil(
+    await sendAndSee(
       page,
       // economic bootstrap: the reserve issues no coin by hand — the
       // founder funds their own ACCOUNT by recorded override (an open
@@ -345,14 +344,14 @@ test('⭐ BUY A LOT — minted by the one office allowed to mint', async ({
       page.getByText(/on your override/i).first()
     );
 
-    await sendUntil(
+    await sendAndSee(
       page,
       `title buy ${lot}`,
       page.getByText(/is yours|registrar writes the row/i).first()
     );
 
     // ⭐ The title is real, and reads its area band and its zoning.
-    await sendUntil(page, 'title', page.getByText(new RegExp(lot, 'i')).first());
+    await sendAndSee(page, 'title', page.getByText(new RegExp(lot, 'i')).first());
     await expect(page.getByText(/quarter-acre lot/i).first()).toBeVisible();
     await expect(page.getByText(/residential/i).first()).toBeVisible();
   } finally {
@@ -384,10 +383,10 @@ test('⭐ the land-use gate REFUSES a bed on the Registry floor', async ({
     committees: ['/world/terminus'],
   });
   try {
-    await sendUntil(page, 'look', page.getByText(/garden bed/i).first());
+    await sendAndSee(page, 'look', page.getByText(/garden bed/i).first());
     await runCommand(page, 'get sack');
     await runCommand(page, 'get seed');
-    await sendUntil(page, 'inventory', page.getByText(/carrot seed/i).first());
+    await sendAndSee(page, 'inventory', page.getByText(/carrot seed/i).first());
 
     // ⭐ Clear the slot BEFORE planting, not after. The lot is PRE-SOLD,
     // so its yard is never re-provisioned and a crop persists between
@@ -416,14 +415,14 @@ test('the sale refuses cleanly when the buyer cannot cover it', async ({
     startLocation: REGISTRY,
   });
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       `title buy ${UNSOLD_LOT}`,
       page.getByText(/can't cover/i).first()
     );
 
     // …and nothing changed hands.
-    await sendUntil(page, 'title', page.getByText(/You hold no ground/i).first());
+    await sendAndSee(page, 'title', page.getByText(/You hold no ground/i).first());
   } finally {
     await close();
   }

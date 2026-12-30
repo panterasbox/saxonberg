@@ -61,7 +61,7 @@ const systemCtx = (): MqlContext => ({ commandGiver: null, scope: 'world' });
  * rather than around it, and would fail if that pair were mistyped.
  */
 class Reader extends Idea {
-  public employeesOf(mixinName: string): Stuff[] {
+  public takeCensus(mixinName: string): Stuff[] {
     return StuffApi.findByMixin(mixinName);
   }
   /** The same call from a method the pair list does not name. */
@@ -70,12 +70,12 @@ class Reader extends Idea {
   }
 }
 
-const EMPLOYMENT = '/platform/idea/api/employment';
+const RESIDENCY = '/platform/idea/api/residency';
 
 function reader(): Reader {
   return (
-    StuffApi.findByTemplatePath<Reader>(EMPLOYMENT) ??
-    makeStuffAtPath(() => new Reader(), EMPLOYMENT)
+    StuffApi.findByTemplatePath<Reader>(RESIDENCY) ??
+    makeStuffAtPath(() => new Reader(), RESIDENCY)
   );
 }
 
@@ -93,7 +93,7 @@ function byWalk(mixinName: string): Set<string> {
 }
 
 const idsOf = (mixinName: string): Set<string> =>
-  new Set(reader().employeesOf(mixinName).map((s) => s.stuffId));
+  new Set(reader().takeCensus(mixinName).map((s) => s.stuffId));
 
 describe('the registry composition index', () => {
   beforeEach(() => {

@@ -517,7 +517,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       // What is alcohol is burned, not passed: its dose is grams a serving.
       if (MixinApi.hasToxicity(material)) {
         const grams = material.getToxicity().find((t) => t.type === 'alcohol')?.amount ?? 0;
-        digested += (grams * 1000) / MaterialApi.servingKgOf(material);
+        digested += (grams * 1000) / material.servingKgOf();
       }
       return Math.max(0, Math.min(1, 1 - digested / MG_PER_KG));
     }

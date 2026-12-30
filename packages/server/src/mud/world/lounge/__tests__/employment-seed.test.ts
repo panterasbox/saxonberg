@@ -22,7 +22,7 @@ import { StatusMixin } from '../../../lib/status/Status';
 import { MixinApi } from '../../../api/mixin';
 import { Idea } from '../../../lib/stuff/Idea';
 import { StuffApi } from '../../../api/stuff';
-import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, withRootContext } from '../../../lib/security/__tests__/test-setup';
 
 const SEED = fileURLToPath(
   new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/idea/business.yaml', import.meta.url),
@@ -270,7 +270,7 @@ describe("Dave's Bar — Business seed drives the engine", () => {
     // The cover is proprietor-held, so it is unpaid + never rostered.
     expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
 
-    dave.endCovering(biz);
+    withRootContext(biz, 'endCover', () => biz.endCover(dave as never)); // the roster tick's own act
     expect(dave.isFulfilling()).toBe(false); // stood down
     expect(dave.getStatus()).toBe('');
     expect(dave.getEmployment(BUSINESS)).toBeUndefined();

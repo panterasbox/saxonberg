@@ -488,7 +488,7 @@ sequence, in order:
    `avatar.enter(interactive, { firstArrival: true })`, then destruct
    `Login`.
 
-`Avatar.enter`'s `firstArrival` flag selects the greeting: a fresh
+`PlayerMixin.enter`'s `firstArrival` flag selects the greeting: a fresh
 "Welcome, *name*." for a just-created character vs. "Welcome back,
 *name*!" for a returning login (`Avatar.ts`). On the client, entering
 the world from char-gen (or the roster) clears the terminal buffer so

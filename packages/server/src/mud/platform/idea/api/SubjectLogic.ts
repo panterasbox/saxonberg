@@ -11,14 +11,14 @@ import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
 import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
 import { ParcelApi } from '../../../api/parcel';
 import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import { Refusal } from '../../../lib/errors';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import Subject, {
   type SubjectChildren,
   type SubjectData,
@@ -26,7 +26,7 @@ import Subject, {
   type SubjectSurfaceSettings,
   type ChatPin,
 } from '../../../lib/forum/Subject';
-import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
+import SubjectCatalogue, { EVERY_SUBJECT, NO_HOME } from '../catalogue/SubjectCatalogue';
 import type { SubjectSubscription } from '../catalogue/SubjectCatalogue';
 import type Avatar from '../../../lib/character/Avatar';
 import type { SubjectAnswer, SubjectNamed, SubjectReaders } from '../../../api/subject';
@@ -89,13 +89,6 @@ function draftLeaf(place: string): string {
 function isDraftPlace(place: string): boolean {
   return place.length <= DRAFT_PLACE_MAX && DRAFT_PLACE_SHAPE.test(place);
 }
-
-/**
- * One home's kept records (its drafts, its follows) change one at a time:
- * a draft filing prunes the folder, and a follow record is derived from the
- * stored bit, each inside the home's turn.
- */
-const homeWrites = new SerialQueue();
 
 /** Where `holder`'s draft for `place` is kept, or null for someone with no home (a guest). */
 function draftPathOf(holder: Stuff, place: string): { home: string; path: string } | null {
@@ -172,7 +165,8 @@ export class SubjectLogic extends ApiLogic {
       v !== undefined && v.trim() !== '' ? v.slice(0, DRAFT_LINE_MAX) : undefined;
     const title = line(draft.title);
     const flair = line(draft.flair);
-    await homeWrites.run(where.home, async () => {
+    // In the home's turn: a draft filing prunes the folder beside it.
+    await DocumentApi.keptTurns(DRAFT_KIND).run(where.home, async () => {
       const fresh = (await DocumentApi.readKept(DRAFT_KIND, where.path)) === null;
       await DocumentApi.fileKept(
         DRAFT_KIND,
@@ -539,7 +533,7 @@ async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
   const home = ParcelApi.homePathFor(who);
   if (home === null || who === null) return;
   const leaf = draftLeaf(path);
-  await homeWrites.run(home, async () => {
+  await DocumentApi.keptTurns(FOLLOW_KIND).run(home, async () => {
     const at = `${home}/${FOLLOWS_FOLDER}/${leaf}`;
     // Read inside the turn: the bit as it stands after every earlier write.
     if (!storedFollow(avatar, path)) {
@@ -608,15 +602,29 @@ async function subjectAtImpl(path: string): Promise<Subject | null> {
 /** Every subject whoever is acting may read — or `person`, when named. */
 async function readableImpl(person?: Stuff): Promise<Subject[]> {
   const catalogue = await requireCatalogue();
-  const docs = await DocumentApi.listOfKind(SUBJECT_KIND);
   const out: Subject[] = [];
-  for (const doc of docs) {
-    const path = doc.getPath();
-    const may = person !== undefined ? await AccessApi.mayReadAs(person, path) : await AccessApi.mayRead(path);
-    if (!may) continue;
-    out.push(catalogue.peek(doc.getPath()) ?? catalogue.remember(doc.getPath(), catalogue.parse(doc.getData(), doc.getPath())));
+  for (const place of await placesFor(person)) {
+    for (const { path, data } of await catalogue.listedAt(place)) {
+      const may = person !== undefined ? await AccessApi.mayReadAs(person, path) : await AccessApi.mayRead(path);
+      if (!may) continue;
+      out.push(catalogue.peek(path) ?? catalogue.remember(path, catalogue.parse(data, path)));
+    }
   }
   return out.sort((a, b) => a.getPath().localeCompare(b.getPath()));
+}
+
+/**
+ * ⭐ Where a reader's subjects can lie (sweep-2 K18): on nobody's home
+ * ground, and in the homes they may read something of (`homesOpenTo`). Any
+ * other home is its member's alone, so none of its subjects is asked about —
+ * ⚠ except for the system, and for somebody who may be inspecting any home:
+ * they are asked about every subject there is.
+ */
+async function placesFor(person?: Stuff): Promise<string[]> {
+  if (person === undefined && ExecutionContextApi.actingSystem() !== null) return [EVERY_SUBJECT];
+  const acting: unknown = person ?? ExecutionContextApi.getActor();
+  const homes = await AccessApi.homesOpenTo(acting instanceof Stuff ? acting : null);
+  return homes === null ? [EVERY_SUBJECT] : [NO_HOME, ...homes];
 }
 
 /**

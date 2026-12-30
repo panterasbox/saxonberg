@@ -21,9 +21,7 @@ export default class TitleHoldingsController extends TitleBookControllerBase {
 
     // ⭐ What the giver HOLDS is asked of the title register, and the book
     // a lot belongs to of the place over it — never of every book.
-    for (const extent of await ParcelApi.extentsHeldBy(
-      async (owner) => owner.kind === 'player' && owner.templatePath === me,
-    )) {
+    for (const extent of await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath: me })) {
       {
         const record = await ParcelApi.coveringParcelOf(extent);
         if (!record || record.getExtent() !== extent) continue;

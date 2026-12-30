@@ -17,6 +17,7 @@
 import Provision from './Provision';
 import { MeltableMixin } from '../../lib/thermal/Meltable';
 import { BulkableApi } from '../../api/bulk';
+import { MaterialApi } from '../../api/material';
 import { Contamination } from '../../lib/material/Contaminable';
 import { Freshness } from '../../lib/material/Freshness';
 import { Grade } from '../../lib/craft/Grade';
@@ -61,7 +62,7 @@ export default class FrozenFood extends MeltableMixin(Provision) {
     const makeup = this.getMakeup();
     const pool = BulkableApi.blendPayloads(makeup.length > 0 ? { ...mine, makeup: [...makeup] } : mine, litres, held, heldL);
     if (heldL <= 0) return { ...mine, ...pool };
-    const load = Freshness.blendLoads(mine.freshness?.load ?? 0, litres, held?.freshness?.load ?? 0, heldL);
+    const load = MaterialApi.blendSpoilageLoads(mine.freshness?.load ?? 0, litres, held?.freshness?.load ?? 0, heldL);
     if (load > 0) pool.freshness = { load, stamp: mine.freshness?.stamp ?? held?.freshness?.stamp ?? 0 };
     const pathogens = Contamination.blend(mine.pathogens ?? {}, litres, held?.pathogens ?? {}, heldL);
     if (!Contamination.isClean(pathogens)) {

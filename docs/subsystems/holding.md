@@ -107,6 +107,27 @@ institutions had in common, lifted out of `DormWarren`:
 - **`capacity()`** — the operator dial (below);
 - **the reap invariant**.
 
+### Your room first, the corridor just after (#303)
+
+⭐ **`admit` waits for the holding and for nothing outside it.** A returning
+player's body re-enters through it, and character select waits only for the
+player's own place. So:
+
+- the entry room's way out is a `CirculationExit`
+  (`/system/residence/idea/exits/way-out`), whose far side is a plan NODE: the
+  room has its way out, and its door, before the corridor or the lane stands.
+  `wireHubExit` ends in `standBeyond(way, node)`, which stands the node up just
+  after. Whoever goes out sooner waits then;
+- the ways in from the street (a lobby's stair, the gate of every lot sold) are
+  hung by `standFrontage(…)` from the institution's `onCreate`, which does not
+  wait for them. Code that needs them hung awaits `frontageStands()`.
+
+⚠ Two things now happen at once, so each is made once: `admit`, `ensureNode`,
+`ensureEntry` and the entry door's mint hand a second asker the one already
+under way. A node's wiring may stand another node up only toward the entrance,
+or it would wait for itself. A SHIP is not split this way: her rooms stand with
+her, because her deck's ways down lead to live rooms.
+
 ### The reap invariant
 
 > **Circulation reaps outside-in.** A node never reaps while a live
@@ -196,7 +217,13 @@ persistence key.
   names them, main first. See
   [§ Plans](#-plans--a-kind-of-building-as-an-ordinary-place-on-its-owner-harbors-review-3-2026-11-03).
 - `upkeepTerm` — the tenure vocabulary (below).
-- `addressBase?` — the human address the per-room addresses hang off.
+- `addressBase?` — the human address the per-room addresses hang off, for a
+  holding that is one room of somewhere (the dorm). ⭐ Absent, it is **where
+  the holding stands**: the address its copy's zone states (the plan's zone, or
+  the district it is filed under) and the holding's own leaf,
+  `terminus/hinkley-hills/lot-7`. ⛔ Never the content path (sweep-2 review): a
+  folder is the pack's filing, and one district folder put every Hinkley house
+  under the realm on its owner's map, and gave its lot another soil.
 
 **Persistent per instance:** the floorplan and the term. ⭐ The SHELL is the
 holding's BUILDING's now (paint build D6/D13): `wake()` stands up a

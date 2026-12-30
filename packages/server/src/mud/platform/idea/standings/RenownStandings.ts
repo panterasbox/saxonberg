@@ -22,10 +22,14 @@ import { RenownLogic } from '../api/RenownLogic';
 import { StuffApi } from '../../../api/stuff';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 const RenownStandingsBase = Idea;
 
 export default class RenownStandings extends RenownStandingsBase {
+  /** Warms the renown cache at boot; nothing asks it anything. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /** Residency veto — the warm + taps; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };

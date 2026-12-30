@@ -6,6 +6,7 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type Interactive from '../Interactive';
+import { SecurityApi } from '../../../api/security';
 import { StuffApi } from '../../../api/stuff';
 import { ShellApi } from '../../../api/shell';
 import { CommandLineApi } from '../../../api/command-line';
@@ -216,6 +217,17 @@ export class CardLogic extends ApiLogic {
     promptId: string,
   ): void {
     resolveRegistry().notifyPromptSettled(interactive, promptId);
+  }
+
+  /** See {@link Interactive.cardRulesChanged}. */
+  @CallSecurity(CardCallers)
+  public rulesChanged(interactive: Interactive): void {
+    const reg = lookupRegistry();
+    if (reg === null) return;
+    // The card set is the field's, and somebody changing a setting or coming
+    // through a circle's door may be on the other side of it: a note to look,
+    // never a change to anything kept.
+    SecurityApi.projectAcross(reg, undefined, () => reg.lookAgain(interactive), this);
   }
 
   /** See {@link Interactive.cancelAllCards}. */

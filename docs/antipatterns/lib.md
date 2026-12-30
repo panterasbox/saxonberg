@@ -96,8 +96,11 @@ public onSlotReleased(host: Stuff & Slotted, slotName: string): void {
 **How to spot it before it ships:** grep the witness name across `lib/`
 before implementing one. More than one hit in a single composition is the
 bug. The framework's own override hooks already carry this contract — a
-subclass `onDestruct` calls `super.onDestruct()` — and the optional-witness
-seams deserve the same reflex even though nothing enforces it.
+subclass `onDestruct` calls `super.onDestruct()`. ⭐ For a witness DECLARED
+as a `@hook` with a default, `lint:hook-chains` counts every override that never, or not
+always, chains (sweep-2): `onDestruct` stands at zero, the rest at their census. A probed
+one like `onSlotReleased` is on no list, so nothing watches it. **Declare the default**, and
+an override is a plain `super.<hook>(…)` that a gate can see.
 
 The general rule: **an optional witness is a shared channel, not a slot you
 own.** Write to it as though somebody else already has.
@@ -1182,7 +1185,7 @@ record of verb affordances*.
 
 ## A registry caching a fact its members already hold
 > **ap** · reach `layer:lib` · guard `judgment` · caught `review` · live
-> **Rule:** Don't stand up a registry for membership the members can answer — derive it (predicate on the object + MQL world query).
+> **Rule:** Don't stand up a registry for membership the members can answer — derive it by a predicate, or declare a tracker if it is asked often.
 
 **Don't** stand up a registry so a rare consumer can avoid deriving a
 set. **Do** ask the objects, and use MQL when the question is "which
@@ -1198,10 +1201,9 @@ for (const stuff of PersistableRegistry.hosts()) {
   …                                                  // (hosts() also filters isDestroyed)
 }
 
-// RIGHT — a predicate on the thing, and the sanctioned world search.
-const hosts = MqlApi.resolveMany('world:[mixin.PersistableMixin]', {
-  commandGiver: null, scope: 'world',
-}).stuff;
+// RIGHT — a predicate on the thing, and the mixin's own bucket
+// (from a caller `RegistryWideReaders` names: this is one sweep at exit).
+const hosts = StuffApi.findByMixin('PersistableMixin');
 for (const stuff of hosts) if (stuff.capturesAtShutdown()) …
 ```
 
@@ -1218,7 +1220,10 @@ the wrong side of the trade even before the correctness costs.
 
 The legitimate cases are the opposite shape: `byId` and `byTemplatePath`
 answer questions asked constantly and answer them O(1), and neither is
-derivable from an object by asking it. **Membership that IS derivable
+derivable from an object by asking it. ⭐ So is a read asked often whose answer is a few
+things out of many: that is a **tracker** on `TrackedApi`, and never a registry of your
+own ([tracked-collections.md](../subsystems/tracked-collections.md)). The member says when
+it changed, so nobody revalidates and nobody withdraws. **Membership that IS derivable
 from the members should be derived.** Where the subscriber is not an
 object at all — a subsystem contributing a closure — there is nobody to
 ask and enrollment is the only shape; that is the distinction, not

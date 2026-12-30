@@ -11,6 +11,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { makeStuffAtPath, makeStuff } from '../../security/__tests__/test-setup';
 import { ContactsMixin } from '../../social/Contacts';
+import { SensorMixin } from '../../message/Sensor';
 
 import { GroupApi } from '../../../api/group';
 import { ContainerMixin } from '../../spatial/Container';
@@ -24,7 +25,7 @@ import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 
 class Person extends ContactsMixin(
-  ContainerMixin(ContainableMixin(FocusedMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(Agent)))))),
+  ContainerMixin(ContainableMixin(FocusedMixin(CommandGiverMixin(NamedMixin(PerceptibleMixin(SensorMixin(Agent))))))),
 ) {}
 class Room extends ContainerMixin(NamedMixin(PerceptibleMixin(Idea))) {}
 class Thing extends ContainableMixin(NamedMixin(PerceptibleMixin(Idea))) {}

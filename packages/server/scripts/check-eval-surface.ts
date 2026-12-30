@@ -40,7 +40,7 @@ const BOOTSTRAP_SPECIAL = new Set([
 ]);
 
 /** The ratchet. Lower it when the census falls; never raise it. */
-const CEILING = 14;
+const CEILING = 13;
 
 interface Finding {
   file: string;

@@ -57,6 +57,7 @@ const SMITH = '/world/testbed/agent/smith';
 const JACKET = '/stuff/thing/clothes/field-jacket';
 const PERSON_KIND_CLOTHES = [
   '/stuff/thing/clothes/canvas-shoes',
+  '/stuff/thing/clothes/jumper',
   '/stuff/thing/clothes/student-shirt',
   '/stuff/thing/clothes/student-trousers',
 ];
@@ -192,7 +193,7 @@ suite('4 — a fish is still a fish', () => {
 });
 
 suite('5 — a new person from the kind alone', () => {
-  it('⭐ alive, in the kind’s three plain garments, seen by a stranger with the indefinite article', async () => {
+  it('⭐ alive, in the kind’s four plain garments, seen by a stranger with the indefinite article', async () => {
     pellId = await cloneHere('/world/testbed/agent/kind-only-person');
     const who = byId(pellId);
     expect(await alive(who)).toBe(true);

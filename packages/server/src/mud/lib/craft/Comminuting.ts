@@ -840,7 +840,7 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
       // than a keeping flag: the outer matter carries the oil and the
       // water, so a wholemeal product sits at its material's full water
       // activity and a pure-inner one sits below the growth floor.
-      // `Freshness.waterActivityOf = base * moisture * (1 - solute)`.
+      // `Material.waterActivityOf = base * moisture * (1 - solute)`.
       const D = COMMINUTION_DEFAULTS;
       const water: WaterState = {
         moisture:

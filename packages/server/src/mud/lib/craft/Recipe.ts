@@ -38,7 +38,7 @@ import { DIFFICULTIES } from '../advancement/ActSignature';
 import {
   DissolvedAromatics,
 } from '../metabolism/DissolvedAromatics';
-import { ThermalDose } from '../thermal/ThermalDose';
+import { CraftingApi } from '../../api/crafting';
 import type { ActRefusal } from './ActPlan';
 import type { BuildContribution } from './ManualBuild';
 import type { Ingredient, SlotMatter } from './Ingredient';
@@ -1087,7 +1087,7 @@ export class Recipe {
    * know whether a number was written down.
    */
   getHoldS(): number {
-    return this.holdS > 0 ? this.holdS : ThermalDose.defaultHoldS();
+    return this.holdS > 0 ? this.holdS : CraftingApi.defaultHoldS();
   }
 
   /** The hold exactly as authored; `0` ⇒ the author named none. */
@@ -1341,7 +1341,7 @@ export class Recipe {
   /** Every stretch it is worked at, in order; none for a dish that asks no heat. */
   getStages(): readonly RecipeStage[] {
     if (this.stages.length > 0) {
-      return this.stages.map((s) => ({ ...s, holdS: s.holdS > 0 ? s.holdS : ThermalDose.defaultHoldS() }));
+      return this.stages.map((s) => ({ ...s, holdS: s.holdS > 0 ? s.holdS : CraftingApi.defaultHoldS() }));
     }
     if (this.requiresHeatK <= 0 && !this.medium) return [];
     return [{ requiresHeatK: this.requiresHeatK, holdS: this.getHoldS(), maxHeatK: this.maxHeatK, medium: this.medium }];

@@ -508,7 +508,7 @@ mammal **kind** (sleep hours, the five senses) and sits under the felid
 
 The biped and quadruped body plans also declare a `cranial` slot
 (`accepts: SlottableMixin`) — the v1 implant slot the baseline comm
-implant occupies via `Avatar.enter`'s bootstrap. Sessile body plans
+implant occupies via `PlayerMixin.enter`'s bootstrap. Sessile body plans
 deliberately omit the cranial slot (plants don't get implants).
 See [augmentation.md](./augmentation.md) for the full implant
 substrate.

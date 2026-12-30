@@ -1,6 +1,6 @@
 # Microbial spoilage — a law of nature, received from the code that implements
-# it (platform lib/material/Freshness.ts: FreshnessMixin on Provision,
-# Freshness.advance, Freshness.killOver; Material.spoilActivationEnergy and
+# it (platform lib/material/Freshness.ts: FreshnessMixin on Provision;
+# platform/idea/api/MaterialLogic.ts: advanceSpoilage, killOver; Material.spoilActivationEnergy and
 # waterActivity; the freshness.* dials). Folds the census lines "Microbial
 # spoilage rate" and "Freezing pauses, heat kills" — the three regimes are one
 # law. Census: docs/slates/society/principle-census.md § Food, rot and decay.
@@ -34,7 +34,7 @@ articles:
           temperature and T_ref = {freshness.referenceK} K.
         enforcement: wall
         cites: [microbial-spoilage/S.1, microbial-spoilage/S.2]
-        deliberation: [Freshness.growthRate; Material.spoilActivationEnergy; FRESHNESS_DEFAULTS.GAS_CONSTANT]
+        deliberation: [MaterialApi.spoilageGrowthRate; Material.spoilActivationEnergy; SPOILAGE.GAS_CONSTANT]
       - id: "1.2"
         text: >-
           The water term is f_aw = (a_w − {freshness.awFloor}) / (1 −
@@ -53,13 +53,13 @@ articles:
           same time in short steps costs.
         enforcement: wall
         cites: [microbial-spoilage/S.4, light-strike/1.1]
-        deliberation: [Freshness.advance — closed-form logistic growth]
+        deliberation: [MaterialApi.advanceSpoilage — closed-form logistic growth]
       - id: "1.4"
         text: >-
           A food whose material states no activation energy grows no microbes
           and is not killed by heat; only light-strike/1.3 raises its load.
         enforcement: wall
-        deliberation: [Freshness.growthRate returns 0 for an inert material before the kill branch]
+        deliberation: [MaterialApi.spoilageGrowthRate returns 0 for an inert material before the kill branch]
       - id: "1.5"
         text: >-
           Acid slows growth. The acid term is f_pH = (pH − {freshness.phFloor})
@@ -71,7 +71,7 @@ articles:
           own pH: a strong acid counts for much, plain water for almost nothing.
         enforcement: wall
         cites: [microbial-spoilage/S.9, no-spontaneous-contamination/2.2]
-        deliberation: [Freshness.growthRate; BlendLabel.ph]
+        deliberation: [MaterialApi.spoilageGrowthRate; BlendLabel.ph]
       - id: "1.6"
         text: >-
           A raw bulb, tuber or root is alive, asleep and shut in its own skin,
@@ -80,7 +80,7 @@ articles:
           Cooked, it is food like any other.
         enforcement: wall
         cites: [microbial-spoilage/1.1]
-        deliberation: ["Freshness.growthRate; WINTER_STORES, by the material's own tissue"]
+        deliberation: ["MaterialApi.spoilageGrowthRate; WINTER_STORES, by the material's own tissue"]
   - id: "2"
     title: Cold and heat
     provisions:
@@ -102,7 +102,7 @@ articles:
           kill the same.
         enforcement: wall
         cites: [microbial-spoilage/S.6]
-        deliberation: [Freshness.killRatePerHourAt; Freshness.killOver — the one threshold]
+        deliberation: [MaterialLogic.killRatePerHourAt; MaterialApi.killOver — the one threshold]
       - id: "2.3"
         text: >-
           A recipe heats its food at its working heat for its hold. A recipe
@@ -120,7 +120,7 @@ articles:
           toxin.
         enforcement: wall
         cites: [microbial-spoilage/S.8]
-        deliberation: ["Freshness.doseFor; spoilage.md § What cooking does to it — the derived dose deposited as formed toxin"]
+        deliberation: ["MaterialApi.spoilageDoseFor; spoilage.md § What cooking does to it — the derived dose deposited as formed toxin"]
   - id: S
     title: Schedule
     provisions:

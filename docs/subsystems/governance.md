@@ -195,7 +195,9 @@ kind:
   be seated while the Guild Master's seat is empty.
   `OfficeRegistry.appointersNow` is the one read (`dutiesWith` is its first);
   `office assign` asks it, and `office vacate` says whose the duties became.
-- **A vacant elected seat has no duties.** Nobody appoints it; a vacant
+- **A vacant elected seat has no duties** — one never filled, or one whose
+  holder closed their account ([floor.md](./floor.md) § Elections of the
+  Speakers). Nobody appoints it; a vacant
   Speaker's seat is simply empty, and `holdsOffice` is false for
   everybody — so nobody certifies that house's counts early or holds them,
   and the Prime Minister cannot stand in. **A house fills its own seat**

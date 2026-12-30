@@ -81,16 +81,6 @@ async function told(s: Session): Promise<string> {
   return `${s.arrival()}\n${frames(s)}`;
 }
 
-/** Sign out and let the sign-out land before anything else happens. ⚠
- * `close()` only sends the frame: a clock jump sent straight after it can
- * reach the server first, and the body then leaves AFTER the jump — its
- * leaving stamped past the gap, so no night (found by the finalize drive,
- * server log order). The 8 s is the logout-save settle other drives use. */
-async function signOut(s: Session): Promise<void> {
-  s.close();
-  await new Promise((r) => setTimeout(r, 8_000));
-}
-
 /** Reopen `handle` where its body is (never re-homed). */
 async function reopen(handle: string): Promise<Session> {
   const s = await Session.open(handle);
@@ -341,6 +331,24 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect((await row(cy)).sleepiness).toBe('exhausted');
     expect(await say(wiz, 'testharness soil bed all 0')).toMatch(/clean/);
     expect(await say(wiz, 'testharness soil floor all 0')).toMatch(/clean/);
+    // ⭐ And a warm one: the hall's own air runs 3–12 °C, which took a fifth off
+    // the bed and left whether 8 hours made up a sleepless day to the weather
+    // (48 % and 62 % of the 70 a rested body has). At step 11's 20 °C this
+    // sleeper, in day clothes, still rests `cold` and makes 70 by a hair.
+    expectOk(await wiz.cmd(`testharness air-pin 298 --at ${HALL}`));
+    // ⚠ The hall takes the new air at its next reading, and a sleeper in it at
+    // the one after: a jump of three hours can fall before either, and two of
+    // them did. The night starts once the warm air has reached Cy.
+    await expect
+      .poll(
+        async () => {
+          await advanceWorldClock('5 minutes');
+          const b = plain(await (await wiz.cmd(`testharness body ${cy.handle}`)).said()).replace(/&quot;/g, '"');
+          return Number(b.match(/"airK":([\d.]+)/)?.[1] ?? 0);
+        },
+        { timeout: 120_000, interval: 2_000 },
+      )
+      .toBeGreaterThan(295);
     expectOk(await cy.cmd('lie bed'));
     expectOk(await cy.cmd('sleep'));
     try {
@@ -355,6 +363,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     } finally {
       await say(cy, 'wake');
       await say(cy, 'stand');
+      await say(wiz, `testharness air-unpin --at ${HALL}`);
     }
   }, 600_000);
 
@@ -371,7 +380,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
       await nourish(dee.s);
       await hours(15, dee.s);
       expectOk(await dee.s.cmd('lie bed'));
-      await signOut(dee.s);
+      await dee.s.signOut();
       await advanceWorldClock('8 hours');
       const back = await reopen(dee.handle);
       const said = await told(back);
@@ -397,7 +406,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     // is slept holding the hauberk (found by the finalize drive).
     expect(await awaitFrame(eve.s, /You put on .*hauberk/, 60_000)).toMatch(/You put on .*hauberk/);
     expectOk(await eve.s.cmd('lie'));
-    await signOut(eve.s);
+    await eve.s.signOut();
     await advanceWorldClock('8 hours');
     const back = await reopen(eve.handle);
     const said = await told(back);
@@ -455,7 +464,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   it.skipIf(!NIGHT)('15 · the floor of a long absence', async () => {
     const hal = await person('hal', HALL);
     await nourish(hal.s);
-    await signOut(hal.s);
+    await hal.s.signOut();
     for (let d = 0; d < 3; d++) await advanceWorldClock('1 day');
     const back = await reopen(hal.handle);
     const r = await row(back);
@@ -470,7 +479,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await nourish(ivy.s);
     await say(wiz, `testharness body-wound ${ivy.handle} body.arm.left edge 4`);
     expectOk(await ivy.s.cmd('lie'));
-    await signOut(ivy.s);
+    await ivy.s.signOut();
     await advanceWorldClock('8 hours');
     const back = await reopen(ivy.handle);
     const a = (await say(back, 'assess')).toLowerCase();
@@ -479,7 +488,10 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   }, 600_000);
 
   it('17 · a dropped connection is held, then signs out', async () => {
-    expectOk(await wiz.cmd('config connection.dropGraceMs 15000'));
+    // ⭐ Two graces, each on its own side of the box's speed (#379): the return
+    // has minutes, so a loaded box cannot run it out, and the leaving has five
+    // seconds, waited for and never timed. One grace of 15 s had to be both.
+    expectOk(await wiz.cmd('config connection.dropGraceMs 180000'));
     try {
       const jo = await person('jo', HALL);
       const id = await ref(jo.s);
@@ -488,9 +500,14 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
       expect(await say(bo.s, `look ${id}`)).toMatch(/Now: .*away/);
       const back = await reopen(jo.handle);
       expect(await ref(back)).toBe(id); // the same body, found
+      expectOk(await wiz.cmd('config connection.dropGraceMs 5000'));
       back.drop();
-      await new Promise((r) => setTimeout(r, 20_000));
-      expect(await say(bo.s, `look ${id}`)).toMatch(/don't see/i);
+      let seen = '';
+      for (let i = 0; i < 30 && !/don't see/i.test(seen); i++) {
+        await new Promise((r) => setTimeout(r, 3_000));
+        seen = await say(bo.s, `look ${id}`);
+      }
+      expect(seen).toMatch(/don't see/i);
       if (NIGHT) {
         await advanceWorldClock('6 hours');
         const after = await reopen(jo.handle);
@@ -512,10 +529,12 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   }, 600_000);
 
   it('19 · restart — asleep stays asleep, weary stays weary', async () => {
-    const lu = await person('lu', HALL);
     const mo = await person('mo', HALL);
     await nourish(mo.s);
     await hours(16, mo.s);
+    // ⚠ Lu comes in after the day has gone by: sixteen hours on her feet and she
+    // needs a restroom, which wakes a sleeper (sanitation D5), restart or none.
+    const lu = await person('lu', HALL);
     const weary = (await row(mo.s)).sleepiness;
     expect(weary).toBeDefined();
     expectOk(await lu.s.cmd('lie'));

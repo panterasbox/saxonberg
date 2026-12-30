@@ -83,6 +83,15 @@ trap, in a field nobody suspected was in it.
 
 ## `Document`
 
+⭐ **A row several hands change at once is changed with `row.amend((fresh) => …)`** (sweep-2 W11): in the row's own turn it
+is read fresh, changed and saved, so two changes at once both land; a refusal thrown inside writes nothing. `row.inTurn(work)`
+is the turn alone. The turn belongs to the record, never to the logic singleton that changes it, because a logic is
+rebuilt on a reload and a second line would start beside the first (`lint:logic-state`). A forum entry's reactions, counts,
+edits and locks go this way. ⚠ `amend` on a row that is gone is refused and writes
+nothing (`goneRefusal`, a hook: a forum entry answers *no such entry*); on one that stands it always saves, so a change that
+may decide to write nothing takes `inTurn` and reads for itself (`ContractLogic`'s `flipRecord` is the shape). ⚠ A row never saved has no id, so every one of a collection would share one turn. A saved
+document's lines are [document-store.md § Two lines](./document-store.md); `lint:turns` refuses a private one for either.
+
 `Document` lives at `lib/persistence/Document.ts` and is a **plain
 class** — it does not extend `Idea`/`Stuff`. There is no proxy, no
 registry membership, no security gate, and no lifecycle. It carries
@@ -221,7 +230,7 @@ bulk `deleteMany` drops the cache whole.
   `db` — every unit test — reads through, so no test inherits another
   test's cached rows. It follows that a *second* process writing
   `content` against the same database would not be seen; one process
-  per database is the deployment ([deployment.md](./deployment.md)) and
+  per database is the deployment ([deployment.md](../deployment.md)) and
   the four-database rule keeps the dev worktrees apart.
 - **`content` is still a sandbox `pass` collection.** A cached row is
   one row for every reader, which is only true while
@@ -664,7 +673,21 @@ failed capture drops what is queued behind it.
 ⭐ **A reverting host is dormant too** (D11): `ContainerMixin.cleanupOnDestruct`
 destroys the contents of a host whose record stands — it persists, or it is
 reverting and has a key — and marks its coin `keepValueThroughDestruct`; a
-person it holds still steps out. A guest (no record) still spills.
+person it holds still steps out. A guest has no record, and its belongings go
+out of the world with it (`PlayerMixin.onLinkdead`, #48) — what it borrowed or
+picked up goes back first.
+
+⭐ **A restore reads behind the record's own writes** (#158): a retire
+destructs, then writes, so somebody back at once waits for that write and
+comes back as they left. And a body's record is replayed AS that body
+(`admitReplayed`), whoever the record's owning principal is.
+
+⭐ **A place that will not stand never keeps a player out** (#373). When the
+row of the place they left stands and the place does not (a content fault), the
+body lands at the default start, the fault is a `content-error` diagnostic at
+the row, and the player reads that reason's line after the look
+(`PlayerMixin.noteArrivalFault`). A place no row holds is the older backstop,
+said to nobody.
 `Warren.teardown` (HMR, a test's reboot) retires its kept members with
 `retire(m, { now: true })` — snapshot and destruct before it returns, the
 marshallers taken as warm.
@@ -797,7 +820,7 @@ containers already).
   the body concerned (the host when it is a connected body, else each
   connected body standing in the kept place), and nothing more until a
   save lands. A sign-out whose save was refused destructs the body anyway
-  (`Avatar.retireSignedOutBody`) — the last good record stands.
+  (`PlayerMixin.retireSignedOutBody`) — the last good record stands.
 - **`records:sizes`** (`packages/server/scripts/record-sizes.ts`) reads
   `holder_snapshots` with `$bsonSize`: scope, key, bytes, direct content
   count (`--entries` names each; `--scopes` lists the distinct scopes).
@@ -1928,18 +1951,20 @@ install (`E11000 … recipeId: null`) and the world never came up. A boot step t
 
 ### Read, modify and save one row from concurrent player acts with no lock
 > **ap** · reach `local:persistence` · guard `judgment` · caught `review` · live
-> **Rule:** When two player acts can read and rewrite the same Document row, serialize them (one in-process lock per row or per institution) or write atomically; never a bare read → await → save.
+> **Rule:** When two player acts can read and rewrite the same Document row, change it in the row's own turn (`row.amend` / `inTurn`), never a bare read → await → save and never a queue of your own.
 
 **Don't** load a row, await other work (another Api, another row's write), then `save()` the whole row: the last
 save wins and the other act's change is silently lost, or two acts both see the old state and both write a
-consequence. **Do** run every act that rewrites the row through one lock on the logic singleton (a promise chain
-in a private field, re-reading the row inside the lock), or use an atomic keyed write (`saveMany` with a key) for
-append-shaped rows. Closing something twice must be a no-op that returns what the first close recorded.
+consequence. **Do** change it in the row's own turn, `row.amend((fresh) => …)` or `row.inTurn(…)`, and a saved
+document in its keeper's (`DocumentApi.keptTurns(kind).run(path, …)`); or use an atomic keyed write (`saveMany` with
+a key) for append-shaped rows. ⛔ Never a queue of your own on a logic singleton: a reload starts a second one beside
+the first, and a writer who does not know it writes round it (`lint:turns`). Closing something twice must be a no-op that returns what the first close recorded.
 
 *Evidence:* court !774's finalize audit: a plea racing a verdict wrote two court rows on one act; a contest racing
 a verdict left the jury's vote open forever; two closes of a vote overwrote its totals with zeros, and a ballot
 cast as the vote closed was counted while the voter was told it was not. Fixed with a court-wide lock and a
-per-vote lock (`9ec680cd1a`).
+per-vote lock (`9ec680cd1a`), which are the kept documents' own turns since sweep-2. Seven writes to a contract's
+row were lost the same way, and two of them paid twice (sweep-2 D198).
 
 ## A record has a size
 

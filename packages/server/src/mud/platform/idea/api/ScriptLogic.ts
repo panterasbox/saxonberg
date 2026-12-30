@@ -64,12 +64,13 @@ async function mintEvalScratchImpl(
   path: string,
   code: string,
 ): Promise<EvalScript> {
-  const existing = StuffApi.findByTemplatePath<EvalScript>(path);
-  if (existing) StuffApi.destruct(existing);
+  // ⭐ Whatever stands at the path, however many: two minted at once used to
+  // leave two there, and a read of *the* one there then threw until a reboot.
+  for (const old of StuffApi.findByIdentityPath<EvalScript>(path)) StuffApi.destruct(old);
   const scratch = await StuffApi.clone<EvalScript>(
     '/platform/idea/EvalScript',
     undefined,
-    // identity-keyed-by: lookup — `findByTemplatePath(path)` above reads
+    // identity-keyed-by: lookup — `findByIdentityPath(path)` above reads
     // the previous scratch back to destroy it. The path is
     // `${parcel}/_eval`, re-derivable from the jurisdiction.
     { asIdentityPath: path },

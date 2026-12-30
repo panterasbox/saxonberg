@@ -27,7 +27,12 @@ import { makeBody, tool } from '../../slot/__tests__/carrying-fixture';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-class Named extends SingletonMixin(Creature) {}
+class Named extends SingletonMixin(Creature) {
+  /** As `CastMixin` answers it, the one creature there is one of (D205). */
+  protected override hasOwnIdentity(): boolean {
+    return true;
+  }
+}
 class Shoe extends WearableMixin(SlottableMixin(Good)) {}
 
 const PLAN = '/stuff/idea/species/BodyPlan/born';

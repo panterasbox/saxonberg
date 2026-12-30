@@ -62,6 +62,7 @@ import { DiningMixin } from '../metabolism/Dining';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
+import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Quantity } from '../quantity';
 import { TemplatePaths } from '../paths';
@@ -72,7 +73,6 @@ import type { CompetenceBandName } from '../advancement/CompetenceBand';
 import { Seeded } from '../Seeded';
 import { CountingActivity } from '../time/CountingActivity';
 import { SchedulerApi, type StartResult } from '../../api/scheduler';
-import { WorldClockApi } from '../../api/worldclock';
 
 /** How far out a count in the head may be, as a share of what is counted. */
 const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
@@ -417,6 +417,65 @@ export abstract class Character extends CharacterBase {
   }
 
   /**
+   * @hook Is this person held absent right now — here, and nobody in it?
+   * Its sleep clock stands still while it is ({@link reconcileSleep}).
+   * Default `false`: an NPC never is. `PlayerMixin` answers for a body whose
+   * player's connection is gone.
+   */
+  protected isHeldAbsent(): boolean {
+    return false;
+  }
+
+  /**
+   * ⭐ The freeze for the sleep stock (organism-sleep D2): a held body lingers
+   * but its clock is paused — re-stamp, so the away-gap never accumulates
+   * (the metabolism's rule).
+   */
+  public override reconcileSleep(): void {
+    if (this.isHeldAbsent()) {
+      const now = this.metabolicNowSeconds();
+      if (now !== null) this.sleepStampS = now;
+      return;
+    }
+    super.reconcileSleep();
+  }
+
+  /**
+   * @hook A restored person meets the air they are in, quilt and all, before
+   * anything reads it: the seat's warmth is a runtime offset nothing has
+   * re-derived yet on a body just restored.
+   */
+  public override async onRestored(): Promise<void> {
+    await super.onRestored();
+    await this.refreshAmbient();
+  }
+
+  /**
+   * Bring the body's own clocks to `leftAtS`, the game second it was left
+   * (sleep D11): every clock the body froze while held absent is brought to
+   * now (the freeze integrates nothing), then wound back to the leaving.
+   *
+   * ⚠ The body's own clocks only (found by the finalize audit): what it
+   * carries was never frozen (food spoiled through the window, honestly), and
+   * winding it back would bill the window twice.
+   */
+  protected settleToLeaving(leftAtS: number): void {
+    let now: number;
+    try {
+      now = WorldClockApi.getNow().rawValue();
+    } catch {
+      // @quiet no world clock (a bare test): nothing to settle.
+      return;
+    }
+    this.reconcileMetabolism();
+    this.getConsciousness();
+    this.reconcileThermalRegulation();
+    this.reconcileThermal();
+    this.reconcileFaculty();
+    if (leftAtS > 0 && leftAtS < now) this.shiftOwnClocks(leftAtS - now);
+  }
+
+  /**
    * ⭐ An NPC back from off stage slept there (owner, review of !756): its
    * time out of the story is its night. Cast-in-winter's walk has already
    * moved its clocks by the whole time away (out of time: no hunger, no
@@ -444,7 +503,7 @@ export abstract class Character extends CharacterBase {
   }
 
   /** Runtime: inside the night's reconcile (sleep D11). Protected FIELD, not a
-   * method: `Avatar.isLinkdead` reads it, and a method call there crosses the
+   * method: `PlayerMixin.isLinkdead` reads it, and a method call there crosses the
    * sandbox boundary on a circle body. */
   protected _inNight = false;
   /** Runtime: the death causes the night held off (sleep D11, S9). */

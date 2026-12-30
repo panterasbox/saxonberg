@@ -17,6 +17,8 @@ import BankCounter from "../../../platform/thing/BankCounter";
 import { makeStuffAtPath, asSystem } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
+  heldAccountIds,
+  rewarmAccounts,
   teardownBankingHarness,
   col,
 } from "./banking-test-harness";
@@ -111,8 +113,9 @@ describe("BankingApi escrow — hold / release / revert / close", () => {
     funded.isPrimary = true;
     funded.isActive = true;
     funded.balance = 0;
+    funded.currency = BankingApi.compactCurrency();
     await funded.save();
-    AccountBalance.putCached(ISSUER, 0);
+    await rewarmAccounts();
     await fund(ISSUER, 100);
     await BankingApi.escrowHold(ISSUER, CONTRACT, Money.of(60, BankingApi.compactCurrency()));
     const row = [...col(Collections.BankAccounts).values()].find(
@@ -145,8 +148,8 @@ describe("BankingApi escrow — hold / release / revert / close", () => {
     );
     expect(row).toBeUndefined();
     expect(
-      AccountBalance.cached().has(Account.escrowAccountFor(CONTRACT)),
-    ).toBe(false);
+      heldAccountIds(),
+    ).not.toContain(Account.escrowAccountFor(CONTRACT));
     // No lingering row for a terminal contract; the audit stays green.
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // Idempotent — a second close is a no-op.

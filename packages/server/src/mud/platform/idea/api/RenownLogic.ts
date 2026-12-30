@@ -23,6 +23,7 @@ import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { SoulApi } from '../../../api/soul';
 import { WorldClockApi } from '../../../api/worldclock';
 import { EventApi } from '../../../api/event';
+import { ExecutionContextApi, OMNI_SCOPE } from '../../../api/execution-context';
 import type { Subscription } from '../../../api/event';
 import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
@@ -207,7 +208,7 @@ function resolveGroups(sourceId: string, subjectId: string, scope: string): Grou
   // A party both are in — either side's active party that lists the other.
   if (MixinApi.isPartyMember(a) && MixinApi.isPartyMember(b)) {
     for (const [side, other] of [[a, b], [b, a]] as const) {
-      const party = PartyApi.activePartyOf(side);
+      const party = PartyApi.partyAt(side.getActivePartyPath());
       if (party && party.isMember(other.partyMemberId())) groups.add(party.partyRef() as GroupRef);
     }
   }
@@ -303,6 +304,12 @@ interface ReceptionState {
   batches: Map<string, ReceptionBatch>;
 }
 
+/** The circle this runs inside, or `null` in the field (and for the system's own work). */
+function inCircle(): string | null {
+  const scope = ExecutionContextApi.getCircleScope();
+  return scope === OMNI_SCOPE ? null : scope;
+}
+
 /**
  * Mint a passive **reception** signal from one genuine receipt
  * (`CommReceivedEvent`, fired on the receive side *after* perception
@@ -334,7 +341,10 @@ async function appendFromReception(
   if (listenerId === subjectId) return; // you don't earn renown hearing yourself
 
   const nowS = WorldClockApi.getNow().rawValue();
-  const key = `${subjectId}|${listenerId}`;
+  // A circle's hearing is counted in the circle: its rows are discarded with
+  // it, and must not hold the same pair out of the field's count.
+  const circle = inCircle();
+  const key = `${circle === null ? '' : `${circle}|`}${subjectId}|${listenerId}`;
   const last = state.seen.get(key);
   if (last !== undefined && nowS - last < receptionWindowS()) return; // within window
   state.seen.set(key, nowS);
@@ -693,6 +703,11 @@ function fingerprint(vf: ValueFunction, valences: Map<string, number>): string {
  */
 async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
   if (!active()) return;
+  // ⭐ The pass is the field's. Run inside a circle (a trope fired there asks
+  // for one) it scored the circle's own rows, which only the circle can read,
+  // into the standings everybody reads — and took the list of whom to score
+  // with it, so nothing ever put them right. The next scheduled pass owes it.
+  if (inCircle() !== null) return;
   const vf = loadValueFunction();
   const emoteValences = await loadEmoteValences();
   const fp = fingerprint(vf, emoteValences);

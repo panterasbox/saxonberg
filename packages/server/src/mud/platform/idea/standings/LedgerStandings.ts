@@ -14,7 +14,7 @@
  * bookkeeping (the last line number, what each line's match and reversal
  * are). `StandingApi`'s declared need stands it and folds the whole ledger
  * into it — no `onCreate` (the ceiling); {@link warm} folds it again. The login listener
- * the founding-supporter deed rides (D12) is the Api's.
+ * the founding-supporter deed rides (D12) is `LaborStandings`'.
  *
  * The fold is read synchronously — the Capital House count and `standing`
  * read the SAME map, so they cannot disagree. `StandingLogic` is its only
@@ -28,6 +28,7 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** The terms' state, as the newest `post` / `withdraw` line says. */
 export type TermsState =
@@ -58,6 +59,20 @@ export interface Pledge {
   act?: string;
   /** When it was pledged (real ms). */
   at: number;
+}
+
+/**
+ * ⭐ Staged standing (floor D31): `<stock>|<subject>` → what a test world set,
+ * each from its instant (real ms), null where it was cleared. Beside the
+ * ledger, never of it: no line of the fold reads it.
+ */
+export class StagedStanding extends Map<string, Array<[at: number, scalar: number | null]>> {
+  /** The figure staged for `subject` in `stock` as it stood at `atMs`, or null. */
+  figureAt(stock: Stock, subject: string, atMs: number): number | null {
+    let was: number | null = null;
+    for (const [from, scalar] of this.get(`${stock}|${subject}`) ?? []) if (from <= atMs) was = scalar;
+    return was;
+  }
 }
 
 /**
@@ -120,6 +135,8 @@ export class LedgerFold {
   lastEdition = '';
   /** The zone the last broadcast dated its lines in (D15). */
   zone: string | null = null;
+  /** What a test world set beside the ledger (floor D31): a refold keeps it, a restart loses it. */
+  readonly staged = new StagedStanding();
 
   /** Record who `holder` answers to now — and whether it waits to be claimed. */
   setAnswer(holder: string, answer: string | null): void {
@@ -135,7 +152,7 @@ export class LedgerFold {
     return at > 0 && at < holder.length - 1 && holder.slice(0, at) !== 'git';
   }
 
-  /** Forget everything (a recompute starts here). */
+  /** Forget everything the ledger said (a recompute starts here). */
   clear(): void {
     this.units.clear();
     this.fading.clear();
@@ -207,11 +224,10 @@ export class LedgerFold {
     return total;
   }
 
-  /** A subject's weighted units in `stock` at `now`, over every holder that answers to it. */
-  weightedForSubject(subject: string, stock: Stock, now: number, h: number): number {
-    let total = 0;
-    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder, now, h);
-    return total;
+  /** Has `holder` any line that moved a figure in `stock`? (What was lost since still counts: a figure can be nothing.) */
+  holds(stock: Stock, holder: string): boolean {
+    const key = `${stock}|${holder}`;
+    return this.units.has(key) || this.fading.has(key);
   }
 
   /** Re-sum a fading sum under a new half-life (the law changed it). */
@@ -232,6 +248,9 @@ const CapitalLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/Standin
 const CapitalStandingsBase = Idea;
 
 export default class LedgerStandings extends CapitalStandingsBase {
+  /** Everybody's standing, folded in memory from the ledger. A circle reads it through `StandingLogic`; a line written there would be real. */
+  static boundaryRole: BoundaryRole = 'place';
+
   private readonly foldState = new LedgerFold();
 
   /** Residency veto — it holds the fold; a culled singleton would read zero. */

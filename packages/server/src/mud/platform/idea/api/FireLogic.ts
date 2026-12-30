@@ -6,7 +6,6 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
-import type { Containable } from '../../../lib/spatial/Containable';
 import type { Atmospheric } from '../../../lib/biome/Atmospheric';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
@@ -148,12 +147,6 @@ export class FireLogic extends ApiLogic {
     );
   }
 
-  /** The held-water ignition penalty (K) — see {@link wetPenaltyKOf}. */
-  @CallSecurity(FireReadCallers)
-  public wetPenaltyK(item: Stuff): number {
-    return wetPenaltyKOf(item);
-  }
-
   /**
    * ⭐ The incandescence of a surface at `kelvin` (see `FireApi`): Draper's
    * point ~800 K is the first dull red; cherry from ~950 K, orange from
@@ -186,12 +179,6 @@ export class FireLogic extends ApiLogic {
   @CallSecurity(FireCallers)
   public advance(stuff: Stuff): void {
     advanceImpl(stuff);
-  }
-
-  /** See {@link FireApi.isBurning}. */
-  @CallSecurity(FireApiCallers)
-  public isBurning(stuff: Stuff): boolean {
-    return MixinApi.isCombustible(stuff) && stuff.isBurning();
   }
 
   /** See {@link FireApi.onFireTick}. */
@@ -400,19 +387,10 @@ function advanceImpl(stuff: Stuff): void {
  * The presence-gated fire tick — fan out over **occupied** scopes only (the
  * weather-boundary / storm-strike precedent), advancing each burning object
  * and spreading to neighbours. An unwatched fire freezes (zero server work in
- * empty rooms, no offline-arson grief surface). Dedupes scopes by room id.
+ * empty rooms, no offline-arson grief surface).
  */
 function onFireTickImpl(): void {
-  const visited = new Set<string>();
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    const holder = interactive.getHolder();
-    if (holder === null || !MixinApi.isContainable(holder)) continue;
-    const room = (holder as Stuff & Containable).getContainer();
-    if (room === null || !MixinApi.isContainer(room)) continue;
-    if (visited.has(room.stuffId)) continue;
-    visited.add(room.stuffId);
-    advanceFireInRoom(room);
-  }
+  for (const room of ConnectionApi.occupiedPlaces()) advanceFireInRoom(room);
 }
 
 /**

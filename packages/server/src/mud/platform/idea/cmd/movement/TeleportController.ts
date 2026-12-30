@@ -378,8 +378,7 @@ export default class TeleportController extends TeleportControllerBase {
    *
    * Static so the resolver is unit-testable without a dispatch.
    *
-   * @internal reached only by that test — the anchored-destination
-   * resolve is dispatch-internal, never author surface.
+   * @internal — this controller's own step, public only so a test can hold every anchor to it.
    */
   static async resolveAnchored(
     giver: Stuff,

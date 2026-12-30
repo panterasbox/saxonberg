@@ -424,6 +424,14 @@ export default class Interactive extends Idea {
     cardLogic().notifyPromptSettled(this, promptId);
   }
 
+  /**
+   * ⭐ How long this connection's cards last has changed — its holder's
+   * `cards.*` settings, or who holds it. The next sweep looks at them.
+   */
+  public cardRulesChanged(): void {
+    cardLogic().rulesChanged(this);
+  }
+
   /** Drop every card (disconnect). No envelopes. */
   public cancelAllCards(): void {
     cardLogic().cancelAllForInteractive(this);

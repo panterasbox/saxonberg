@@ -420,11 +420,32 @@ export default class Stock extends StockBase {
     }
   }
 
-  /** Boot-stock the shelf to par (then the reset sweep maintains it). */
+  /**
+   * Boot-stock the shelf to par (then the reset sweep maintains it).
+   *
+   * ⚠ Not a counter whose record stands: its goods are about to be laid down
+   * from the record, and a shelf stocked here as well came back with both, so
+   * every restart added a whole shelf (48 bags and jars at the greengrocer's,
+   * then 96, then 144), and a sign-in waited for each of them.
+   */
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);
     this.requireTradeLine();
+    if (await this.recordStands()) return;
     await this.reset();
+  }
+
+  /** Is this counter's own record on file? No store to ask is no record. */
+  private async recordStands(): Promise<boolean> {
+    const scope = this.getTemplatePath();
+    if (!scope) return false;
+    try {
+      const { PersistableApi } = await import("../../api/persistable");
+      return await PersistableApi.hasRecord(scope);
+    } catch {
+      // @quiet a world with no record store (a bare test): it stocks as new.
+      return false;
+    }
   }
 
   /** The authored stock lines (what the store carries). */
@@ -813,6 +834,11 @@ export default class Stock extends StockBase {
     const out = this.bought(giver, item, price, owner);
     if (!out.ok) return out;
     return { ...out, self: Mml.compose`${out.self} It is yours where it lies.` };
+  }
+
+  /** ⭐ The shop's posted price for the kind, else a consignor's ask. */
+  protected override postedPriceOf(item: Stuff): number | null {
+    return this.priceFor(item.getTemplatePath() ?? "") ?? super.postedPriceOf(item);
   }
 
   /** ⭐ A good this counter holds on supplier terms sells at the SHOP's price. */
@@ -1218,7 +1244,7 @@ export default class Stock extends StockBase {
     }
     const consignor = StuffApi.findByTemplatePath(listing.consignorKey);
     const who = consignor && MixinApi.isOrganization(consignor)
-      ? EmploymentApi.organizationLabel(consignor)
+      ? consignor.label()
       : consignor?.getPresentation() ?? "its supplier";
     if (listing.basis === "terms") {
       const ask = this.priceFor(item.getTemplatePath() ?? "");

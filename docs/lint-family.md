@@ -203,12 +203,12 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   deliberately does not judge whether an exemption is *justified* —
   that is a review call.
 - **`lint:thin-forwarder`** — no Api method that only forwards to a
-  parameter's own method.
+  parameter's own method, directly or through an `Impl` in the same file.
 - **`lint:object-verbs`** — the OO-conventions census: a verb whose
   subject is a typed world object lives **on the object**, not as
-  `XApi.verb(host, …)`. Two enumerated lists (`EXEMPT_APIS`,
-  `NON_SUBJECT_TYPES`) live in the script so a widening is a visible
-  diff.
+  `XApi.verb(host, …)`. Each static the mandates keep on an Api has a line
+  with its mandate and reason in `object-verbs-allowlist.txt` (sweep-2 W11;
+  whole Apis were exempt until then); `NON_SUBJECT_TYPES` lives in the script.
 - **`lint:aromas`** — a word a row names must resolve to an `aroma` document a pack can reach. Aroma
   words are open, so a misspelling has no list to fail against, and the failure it would
   otherwise have is a smell silently dropped. It also refuses a smell on a material whose
@@ -279,7 +279,9 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   count. *(This bullet used to call `@internal` "the honest disposition…
   excluded from the ceiling"; the September sweep and later builds tagged
   235 statics that way. The owner ruled it out 2026-11-10; the audit of
-  2026-12-11 found the gate still recommending it.)*
+  2026-12-11 found the gate still recommending it.)* ⭐ Since sweep-2 W11
+  the tag no longer leaves the count at all: 144 tagged statics count toward
+  the ceiling, and a tag must say why (§ *The sweep-2 gates*).
 
   ⛔⛔ **This bullet used to read "the projection admits it as a
   `value-static`, its own consumer kind. Those were never the
@@ -304,10 +306,10 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   **339 — three BELOW where the build found it**, because
   `DissolvedToxins` had never been marked. A rise became a tightening on
   one question.
-  World-level logic (`Freshness.growthRate`, `CombatNarration.narrate`)
+  World-level logic (what `Freshness.growthRate` and `CombatNarration.narrate` were)
   belongs on a `platform/idea/api/<X>Logic.ts` logic singleton with the
   subsystem's Api forwarding — the split `CLAUDE.md` already calls
-  mandatory. Census-then-ratchet, **ceiling 334** (opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above — `LIB_STATICS_CEILING`) across the kernel's
+  mandatory. Census-then-ratchet, `LIB_STATICS_CEILING` in the script (464 on 2026-12-29: 320, and the 144 tagged ones W11 began to count; opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above) across the kernel's
   `lib/` and `platform/` plus every pack's `src/`: the population may not
   grow while the sweep moves the world-level half out. ⚠ Statics inside a
   mixin factory's returned class expression are out of scope by
@@ -400,7 +402,7 @@ are its view-side twins (moved out of `check-verb-collisions`).
 | `lint:controller-decisions` | AST: `Math.*`, arithmetic (`* / % ** -`), numeric thresholds (not an emptiness test — `xs.length > 0`; size-and-carrying W7), UPPER_SNAKE numeric consts; ⭐ sub-count: duration/effort consts (`*_MS`, `*_W`, …) and `durationMs:`/`effortW:` literals (D5) | **1286**; durations **113** (W7 re-measure with bases: 1295; 114; after the split 1294 — appoint's and dismiss's duplicated house derivation became one base method) | W5 | **633**; durations **38** (W14); **508** (size-and-carrying W7 — the emptiness-test rule fix, −106) |
 | `lint:controller-functions` | AST: top-level `function` / arrow `const` in a controller module | **273** (W7 re-measure with bases: 278; after the split **259** — the switch controllers' module functions became methods) | W5 | **63** (W14) |
 | `lint:controller-resolution` | the instrument hunt (absorbed `lint:instrument-args`) + self-resolution: `MqlApi.*`, `StuffApi.find*`/`singleton`, `.getContents()` in a controller | hunts **4**; self **117** (W7 re-measure with bases: 120; after **118** — the job board is a view arg, and consign's and reclaim's duplicated `activeHouse` is one base method) | W2 | hunts **1**; self **80** (W14) |
-| `lint:mixin-clusters` | a mixin factory's class whose co-use graph (`this.X` reads; a field and its accessors folded to one node by stem) has ≥ 2 components of ≥ 2 nodes | **44** (sees all five D6 splits) | W3 | **41** (W14; a stated +1 at W7c for `CombatantMixin`) |
+| `lint:mixin-clusters` | a mixin factory's class whose co-use graph (`this.X` reads; a field and its accessors folded to one node by stem) has ≥ 2 components of ≥ 2 nodes | **44** (sees all five D6 splits) | W3 | **41** (W14; a stated +1 at W7c for `CombatantMixin`); every class, a line each, since sweep-2 W11 |
 | `lint:mixin-files` | `export function FooMixin` not in `Foo.ts` (kernel `lib/**`, `world/**`, pack `src/lib/**`) | **12** (the plan's twelve moves) | W3 | **0** |
 | `lint:one-word` | (a) a view with > 1 `verbs:` entry; (b) a controller named by views of different verbs; (c) a `defaultAliases:` name declared twice / equal to a verb / a builtin | (a) **65** views, 77 extra words (W7: 62 — `hire`, `handoff`, `unconsign` went with the flat views); (b) **4** (Equip, Unequip, Descend, Profile); (c) **0** | W6 | (a) **0**; (b) **0**; (c) **0** |
 | `lint:subcommand-words` | a subcommand word that is also a flat verb with a DIFFERENT controller (informational — D9 scopes it by noun); ⛔ a subcommand word equal to a script builtin | pairs **47** (W7: 46 — `fight defend` → `DefendController`); builtin **6** (`reserve`/`treasury`/`equip`/`alias`/`settings`/`var set`) | W7 | pairs **42**; builtin **6** |
@@ -2981,6 +2983,77 @@ argument's TYPE, i.e. a type-checked program, which is a build of its own.
   only through the gate's `CODE_ACTS`, and each line there throws when its
   module stops naming the material. The food build takes all five to 0 and
   deletes the constants. Opened at A 32 · S 0 · T 1 · N 47 · C 0.
+
+## The sweep-2 gates (2026-12-24 → 2026-12-27)
+
+The owner's words for why these exist: *"as a part of this build we need to set up guards from later agents
+committing the same sins."* The scan census found 145 reads that cost in proportion to the world, 34 of them on a
+per-command path, and the gate-dodge audit found that most had been put there by somebody meeting a gate. So each
+gate below was tried the way a hurried agent would try it (a rename, a helper, a destructure, a new file, an alias
+of `this`, a cast, `.forEach` for `for…of`): what worked is a fixture now, or is written here as unseen.
+
+⭐ **The fix a gate asks for is never a new name over the same code.** Ask whose state changes when the answer
+changes, and put it there ([review questions P34–P36](./review-questions.md)).
+
+| gate | the sin it stops | why it is a sin | what it still cannot see |
+|---|---|---|---|
+| `lint:set-scans` (G1, G2) | a read that walks every live object, a whole kept map (its methods, a spread, `Array.from`, a copy), a whole tracker (`TrackedApi.members(X)` with no key) or a collection with no index; and a writer of a field a tracker reads that does not report it, after the write and on every road it is on | its cost grows with the world while its answer is a handful; nobody sees it until there are players. A tracker on `TrackedApi`, or an index the schema doc declares, answers in proportion | a collection handed whole to a helper that walks it, or returned by a getter not called `all*`; a tracker's own `rebuild()` called straight from a command; a key that holds everything. In the reporting half: a write from outside the class, or through a helper handed the array |
+| `lint:mixin-clusters` (G3, every class since W11) | a member on a class it has nothing to do with | see *the interface-shape test* below | a read nobody needs, added to tie the member in; an outlier under six lines or given a name used elsewhere; one member that touches everything |
+| `lint:host-branches` (G4) | a general mixin asking what KIND of host it is, and `lib/` naming a `platform/` class | the branch is one host's code carried by all of them, and the next host needs an edit to the general mixin instead of an override of its own | a helper that hands the host on to another helper, or that another file declares (the branch methods and a helper beside the mixin are counted since 2026-12-27, 327 → 388; 395 with wearables') |
+| `lint:kernel-content` (G5) | a material's tag, a trade pack's name or a content path in kernel `lib/` | trade physics in the kernel: a second pack wanting the same behavior needs a kernel edit | a tag in a const LIST, or in a const another file declares (a tag in a file's own const is counted since 2026-12-27, 80 → 84) |
+| `lint:lib-statics` (G6) | a static on a `lib/` class, **tagged `@internal` or not** | a person searches objects and Apis; a static elsewhere is found by nobody. The tag took 144 of them out of the count without moving one | the static turned into an instance method that touches nothing (G3's stranger arm sees most) |
+| `lint:hook-chains` (G7) | an override of a witness hook that never, or not always, calls `super` | every layer beneath it stops hearing the event, silently: a leak, a tracker gone stale | a chain through a helper method. Counted by SITE since 2026-12-29 (one mended used to pay for another broken), and the witnesses are a list checked against the tree both ways, so a hook whose doc is reworded cannot leave the gate unsaid |
+| `lint:logic-state` (G8) | a logic singleton or an Api that holds state | a logic is rebuilt on a reload, so its state is lost, or two of it stand at once; an Api never reloads, so its state outlives the fix | a `lib/` module exporting an instance a logic imports; a property hung on a function |
+| `lint:turns` (sweep-2 review) | a private queue for a saved row or a saved document: a `SerialQueue` made, or a promise chained by hand on the one before, anywhere but the sites its closed list names and explains (30 at first) | a writer who does not know the queue writes round it, which is how seven writes to a contract's row were lost and two paid twice; a reload starts a second one; a planned stop waits for none. A row's line is `row.inTurn` / `amend`, a document's `DocumentApi.keptTurns` (persistence.md, document-store.md) | a `busy` flag beside a list of waiting work; a chain two files make together; a queue handed over by a function another file declares; a lock from a package; and **a write of a found row outside its turn**, which is the bug itself: a save after a `find` in one function says nothing of who else writes that row. Tried and closed: an alias, a rebinding, a namespace or dynamic import, a subclass in another file, a map of promises, an async function that awaits the old one, a helper that chains, a promise released by hand |
+| `lint:payload-folds` (G9) | a `BulkPayload` field the pour never blends | the field is lost or doubled the first time two liquids meet | prints only, until sweep-4 |
+| `lint:ceiling-rises` (G10) | a ceiling raised beside the work that needed it | a rise is a decision about the whole codebase, so it is a commit of its own that quotes the owner | a quote nobody said; a gate edited to look away (an `if` that skips a file by name); a list line called data that is not; one entry swapped for another; a list deleted in one commit and written again in another. `/finalize` reads the diff of `packages/server/scripts/` for those |
+
+⭐ **A limit is found by what it is** (2026-12-29). `ceiling-rises` first knew an exemption list by its name, and this
+build's own `TURNS` (thirty private queues) matched none of the words. It now counts every number and every list a gate's
+script declares, however written; the 125 that let nothing off are named one by one in `ceiling-rises-data.txt`, each with what
+it is, and naming a constant that was counted is itself a rise. A list of what a gate LOOKS FOR rises when it shrinks. It
+replays merges too: a merge may say what its two sides say together and nothing more. `--census` prints what it counts and
+what it could not read.
+
+⭐⭐ **A gate that reads nothing fails** (2026-12-29). CI's `lint` job had a shallow clone and no `origin/master`, and
+`ceiling-rises` answered *"nothing to replay"* and passed; with the tree moved, `lib-statics`, `mixin-order` and
+`thin-forwarder` counted zero and passed. Now the job clones whole and fetches master, the gate fails without its base, the
+readers the gates share (`packSources`, `packSrcFiles`, `commandViewFiles`) refuse an empty tree, and a ceiling above its
+count fails in `lib-statics` as in every other. **Ask it of any new gate: what does it say when its input is not there?**
+
+**Changed beside them.** `lint:object-verbs` exempts a method with its mandate
+(`object-verbs-allowlist.txt`), where 56 whole Apis had been exempt and any new object verb on them passed unread;
+only `MixinApi`'s predicates stay whole. Each line says why THAT method is not its first parameter's (until 2026-12-29 it
+gave its Api's reason, true or not). `lint:laws` fails a law whose `deliberation` cites code that is gone: nothing read
+those citations, and fifteen named nothing. `lint:thin-forwarder` follows a body that only hands its parameters to an
+`Impl` in the same file. `lint:world-scan` pins the callers `RegistryWideReaders` admits.
+
+**A tag reads only as `@internal — <reason>`**, and a bare one on a public method of a `Stuff` or mixin class fails,
+as does a public `_`-named static that carries none. If there is no reason to write, the method is on the wrong class.
+
+### ⭐⭐ The interface-shape test
+
+The owner's test of a class: *"the interface has 11 methods that go together and 1 that obviously does not … or 6
+methods for one thing and 6 for another."* Run it on any class you are about to add to, before the gate does:
+
+1. Say the class's header sentence. Is the new member about that sentence?
+2. List what the new member reads and changes on this object. Nothing? Then it is not this object's.
+3. *"Only players have it"* or *"it is where the caller is"* says who carries it, not what it is.
+
+`cohesion-baseline.txt` holds a number per class that stands over one (217 on 2026-12-29), so a class that comes together never pays for one that
+falls apart. The gate's groups are a candidate and not a verdict: a row class of independent properties, or a subclass
+whose members meet only through its base, is honestly several groups.
+
+### ⭐ A narrowing is not a branch: read the compositions
+
+G4's first census counted 882 sites, and most were a mixin telling TypeScript what every one of its hosts already is.
+A gate that counts innocent code teaches people to ignore it. The line between the two could not be drawn from the
+call, which is the same text in both; it could be drawn from **who composes the mixin**: if every host carries the
+capability, the question separates nobody. The count fell to 327, and the day a host composes the mixin without the
+capability the site counts again by itself.
+
+> ⭐ **When a rule and its innocent twin look alike at the call, the difference is usually a fact somewhere else in the
+> tree. Have the script read that fact before settling for a noisy count.**
 
 ## History
 

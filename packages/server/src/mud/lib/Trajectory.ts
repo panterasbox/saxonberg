@@ -107,7 +107,7 @@ export class Piecewise {
   /**
    * Midpoint samples — `subSteps` per stretch, each a value held for an
    * equal slice of the stretch's duration. A gauge with a closed form per
-   * constant rate (`Freshness.advance`, `Contamination.advance`) folds
+   * constant rate (`MaterialApi.advanceSpoilage`, `Contamination.advance`) folds
    * itself over these: exact for a piecewise-constant rate, convergent in
    * `subSteps` for the true curve.
    */

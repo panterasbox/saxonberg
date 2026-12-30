@@ -37,6 +37,8 @@ import {
   expectOk,
   expectRefused,
   expectNote,
+  fundedAccount,
+  advanceToHour,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -50,11 +52,12 @@ declareFile({
 });
 
 const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
-const BANK = '/world/terminus/city/counting-houses/banking-hall';
 const STORE = '/world/terminus/city/general-store/shop-floor';
 const PARCEL = '--parcel /world/terminus/hills/hinkley-hills';
 /** One `feeds` cadence (60s) plus slack. */
 const CADENCE_MS = 65_000;
+/** Two beats of an animal nobody is watching (two minutes each: the nightly beat) plus slack. */
+const UNWATCHED_MS = 250_000;
 /** `APPROACH_MS` (6s) plus slack. */
 const BEAT_MS = 7_500;
 
@@ -76,20 +79,18 @@ async function cat(expr: string): Promise<string> {
 
 beforeAll(async () => {
   handle = uniqueHandle('petsoffer');
+  // By light, and in the cat's own waking hours: the steps read what lies on an
+  // open lane, and a cat is up at dusk and dawn. At noon it lay asleep and
+  // neither ate nor asked. (Mild air too, below, or it looks to its warmth.)
+  await advanceToHour(16);
   // An account, funded by the Governor's RECORDED override (economic
   // bootstrap: the reserve no longer issues coin by hand — the override
   // is the one hand-typed number, and it lands in an account, on the
   // record, with its reason). Then spent — the real economy.
-  let me = await Session.open(handle, { startLocation: BANK });
-  expectOk(await me.cmd('bank open'));
-  const gov = await Session.open('founder', { startLocation: BANK });
-  try {
-    expectOk(await gov.cmd(`reserve override 500 to ${handle} "wire: pets-offer funding"`));
-  } finally {
-    gov.close();
-  }
-  me.close();
-  me = await Session.open(handle, { startLocation: STORE });
+  // ⚠ Through the harness: the override is the Governor's alone, and the
+  // founder no longer sits in that chair by default (#161).
+  await fundedAccount(handle, 500, 'wire: pets-offer funding');
+  const me = await Session.open(handle, { startLocation: STORE });
   for (let i = 0; i < 3; i++) expectOk(await me.cmd('buy rations'));
   me.close();
   // The keeper reads and stages the cat by `eval --parcel` Hinkley Hills:
@@ -99,6 +100,9 @@ beforeAll(async () => {
     wizard: true,
     committees: ['/world/terminus/hills/hinkley-hills'],
   });
+  const founder = await Session.open('founder', { startLocation: STORE });
+  expectOk(await founder.cmd(`testharness air-pin 291 --at ${LANE}`));
+  founder.close();
   // ⚠ Other files' keepers stand on this lane too, linkdead, and to the
   // cat a body is a body: it will not eat off the ground with a stranger
   // over it, and an animal waiting on food does not beg. So every
@@ -109,16 +113,19 @@ beforeAll(async () => {
       handle +
       '" && x.getIdentityPath && x.getIdentityPath() !== this.getIdentityPath()).map(x => (this.adjustRegard(x, 10), x.getName())))(this)',
   );
-}, 300_000);
+}, 900_000);
 
-afterAll(() => {
+afterAll(async () => {
+  const founder = await Session.open('founder', { startLocation: STORE });
+  await founder.cmd(`testharness air-unpin --at ${LANE}`);
+  founder.close();
   keeper?.close();
 });
 
 suite('1 · ⭐ the step-back rule is a mechanism', () => {
   it('a thin stray is born HUNGRY, and a stranger’s hand puts the food down', async () => {
     const born = await cat('return this.getReserve("satiation").current.rawValue()');
-    expect(Number(born)).toBeLessThan(40);
+    expect(Number(born), `the cat's satiation, as read: ${born}`).toBeLessThan(40);
     const r = await keeper.cmd('offer rations to cat');
     expectRefused(r);
     expectNote(r, 'controller-rejected', { reason: 'too-wild-for-a-hand' });
@@ -133,11 +140,11 @@ suite('1 · ⭐ the step-back rule is a mechanism', () => {
 
   it('⭐ and it is gone once you have stepped out', async () => {
     expectOk(await keeper.cmd('east'));
-    await sleep(CADENCE_MS);
+    await sleep(UNWATCHED_MS);
     expectOk(await keeper.cmd('west'));
     await keeper.drainProse();
     expect(squash(await keeper.prose('look'))).not.toMatch(/ration/i);
-  }, 150_000);
+  }, 360_000);
 });
 
 suite('2 · ⭐⭐ hold still and it comes', () => {
@@ -202,6 +209,9 @@ suite('4 · ⭐⭐ it asks', () => {
     await cat(
       'return (r => (this.adjustReserve("satiation", r.current.scale(-0.9)), 1))(this.getReserve("satiation"))',
     );
+    // ⚠ Red on master too since the one-beat rule (839bed9763): `feeds` answers
+    // *idle* with nothing to eat in reach, and an idle brain is never picked, so
+    // the ask in its `act` is not reached (sweep-2's record, for an issue).
     await sleep(CADENCE_MS);
     await keeper.drainProse();
     const seen = squash(await keeper.prose('look Mouse'));

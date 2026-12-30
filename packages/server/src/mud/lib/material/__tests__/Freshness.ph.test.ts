@@ -15,6 +15,7 @@ import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegist
 import type Material from '../Material';
 import type { CompositionEntry } from '../Mixture';
 import { Freshness } from '../Freshness';
+import { MaterialApi } from '../../../api/material';
 import { Contamination, type PathogenBehavior } from '../Contaminable';
 import { BlendLabel } from '../../metabolism/BlendLabel';
 import { Quantity } from '../../quantity';
@@ -76,13 +77,13 @@ describe('acid', () => {
   afterEach(() => WorldClockApi._resetForTesting());
 
   it('slows nothing at pH 6 and leaves only the molds at 4.2, in a straight line', () => {
-    expect([7, 6, 5.1, 4.2, 2].map((ph) => Freshness.acidTerm(ph))).toEqual([1, 1, expect.closeTo(0.5, 9), 0, 0]);
-    const at = (ph: number): number => Freshness.growthRate(mat('cucumber'), 293, null, ph);
+    expect([7, 6, 5.1, 4.2, 2].map((ph) => MaterialApi.acidTerm(ph))).toEqual([1, 1, expect.closeTo(0.5, 9), 0, 0]);
+    const at = (ph: number): number => MaterialApi.spoilageGrowthRate(mat('cucumber'), 293, null, ph);
     expect(at(5.1) / at(7)).toBeCloseTo(0.5, 9);
     expect(at(3) / at(7)).toBeCloseTo(0.05, 9);
     // Heat still kills however sour it is, and nothing said is the material's own.
-    expect(Freshness.growthRate(mat('cucumber'), 340, null, 3)).toBe(Freshness.growthRate(mat('cucumber'), 340));
-    expect(Freshness.growthRate(mat('lemon'), 293)).toBeCloseTo(at(2.3), 9);
+    expect(MaterialApi.spoilageGrowthRate(mat('cucumber'), 340, null, 3)).toBe(MaterialApi.spoilageGrowthRate(mat('cucumber'), 340));
+    expect(MaterialApi.spoilageGrowthRate(mat('lemon'), 293)).toBeCloseTo(at(2.3), 9);
   });
 
   it('⭐⭐ the pH of a mixture: a strong acid counts for much, water for almost nothing, a splash in a stew for little', () => {
@@ -105,11 +106,11 @@ describe('acid', () => {
     pickled.load();
     fresh.load();
     now += 14 * DAY;
-    expect(Freshness.bandFor(pickled.load())).toBe('fresh');
-    expect(Freshness.bandFor(fresh.load())).toBe('rotten');
+    expect(MaterialApi.freshnessBandFor(pickled.load())).toBe('fresh');
+    expect(MaterialApi.freshnessBandFor(fresh.load())).toBe('rotten');
     // …and in the end they go too: molds do not mind it.
     now += 60 * DAY;
-    expect(Freshness.bandFor(pickled.load())).not.toBe('fresh');
+    expect(MaterialApi.freshnessBandFor(pickled.load())).not.toBe('fresh');
   });
 
   it('a thing you hold: a cut steeped in vinegar, a lemon, and bread that is a little sour', () => {

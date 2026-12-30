@@ -30,6 +30,7 @@ import { BLACKENING, ThermalDose } from '../thermal/ThermalDose';
 import { Piecewise } from '../Trajectory';
 import { Grade } from './Grade';
 import { BulkableApi } from '../../api/bulk';
+import { CraftingApi } from '../../api/crafting';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { MaterialApi, type MakeupPart } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
@@ -176,7 +177,7 @@ export class Batch {
         ? {
             kind: 'item',
             material,
-            kg: c.massKg ?? (material ? Math.max(0, count) * MaterialApi.servingKgOf(material) : 0),
+            kg: c.massKg ?? (material ? Math.max(0, count) * material.servingKgOf() : 0),
             makeup: c.makeup,
             ...this.steeped(c.imparted, material, c.massKg ?? 0),
             lived: { ...lived, kg: c.massKg ?? 0.1 * count },
@@ -271,7 +272,7 @@ export class Batch {
     const heldL = slot.getAmount().rawValue();
     if (this.spoilage) {
       this.spoilage = {
-        load: Freshness.blendLoads(this.spoilage.load, madeL, new Freshness(slot).load(), heldL),
+        load: MaterialApi.blendSpoilageLoads(this.spoilage.load, madeL, new Freshness(slot).load(), heldL),
         pathogens: Contamination.blend(this.spoilage.pathogens, madeL, new Contamination(slot).loads(), heldL),
         formed: Concentration.blend(this.spoilage.formed, madeL, held.formedToxins, heldL),
       };
@@ -637,13 +638,13 @@ export class Batch {
     // ⭐⭐ **The kill is a rate held for a time, and the hold is never
     // zero** (`getHoldS()` reads the dial for an unauthored one). `killOver` is
     // the ONE place the threshold lives: it returns the load untouched below it.
-    const load = Freshness.killOver(was.load, holdS, heatK);
+    const load = MaterialApi.killOver(was.load, holdS, heatK);
     // ⚠ And what the killed population already MADE stays in the dish,
     // derived from the load that was there before the heat touched it.
     // Only a working that actually reached the kill forms anything.
     let formed = [...was.formed];
-    if (heatK >= Freshness.killTemperatureK()) {
-      const dose = Freshness.doseFor(was.load);
+    if (heatK >= MaterialApi.killTemperatureK()) {
+      const dose = MaterialApi.spoilageDoseFor(was.load);
       if (dose) formed = this.added(formed, [dose]);
     }
     // ⭐ The silent populations too: an organism that poisons the FOOD made its
@@ -686,7 +687,7 @@ export class Batch {
     const { recipe, fireK = 0 } = this.making;
     return recipe
       ? recipe.getStages().map((s) => ({ heatK: s.requiresHeatK, holdS: s.holdS }))
-      : [{ heatK: fireK, holdS: ThermalDose.defaultHoldS() }];
+      : [{ heatK: fireK, holdS: CraftingApi.defaultHoldS() }];
   }
 
   /**
@@ -711,8 +712,8 @@ export class Batch {
     if (requires <= 0) return { doseS: 0, scorchS: 0 };
     const scorched = this.making.worked.some(({ stage, deliveredK }) => stage.maxHeatK > 0 && deliveredK > stage.maxHeatK);
     return {
-      doseS: ThermalDose.wantedDoseS(requires, recipe.getHoldS()),
-      scorchS: scorched ? ThermalDose.scorchedAtS() : 0,
+      doseS: CraftingApi.wantedDoseS(requires, recipe.getHoldS()),
+      scorchS: scorched ? CraftingApi.scorchedAtS() : 0,
     };
   }
 
@@ -736,7 +737,7 @@ export class Batch {
       const boils = makeup
         .map((e) => MaterialApi.materials().peek(e.materialPath)?.heatCeilingK() ?? 0)
         .filter((k) => k > 0);
-      return this.heldAt(makeup, Math.min(fireK, ...boils), ThermalDose.defaultHoldS());
+      return this.heldAt(makeup, Math.min(fireK, ...boils), CraftingApi.defaultHoldS());
     }
     const cooked = this.throughStages(makeup);
     return this.doneness(recipe).scorchS > 0 ? MaterialApi.advanceMakeup(cooked, BLACKENING) : cooked;

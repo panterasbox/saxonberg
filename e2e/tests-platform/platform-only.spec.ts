@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { enterWorld, mintSession, runCommand, sendUntil } from '../tests/helpers';
+import { enterWorld, mintSession, runCommand, sendAndSee } from '../tests/helpers';
 import {
   PLATFORM_FOUNDER_HANDLE,
   PLATFORM_SERVER_LOG,
@@ -49,7 +49,7 @@ test('the founder lands in the void (asserted by its rendering) and pack status 
     await expect(page.getByTestId('start-screen')).toHaveCount(0);
 
     // `look` — the void, by the one line only the void renders.
-    await sendUntil(
+    await sendAndSee(
       page,
       'look',
       page.getByText('Your surroundings are indistinct.').first()

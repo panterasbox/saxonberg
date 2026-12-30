@@ -346,7 +346,7 @@ view.** Read them as "who gets this verb because of where I am":
 | `self` | me |
 | `inventory` | everything nested **inside** me, at any depth *(recursive)* |
 | `environment` | my container **chain**, outward, at any depth *(recursive)* |
-| `peers` | my siblings, and one **passable** exit away |
+| `peers` | my siblings — and, one **passable** exit away, an agent's only |
 
 ⚠⚠ **`self` is read off only three kinds of host**: a command giver (a
 person's own verbs), a shadow (lent to the host it rides) and a hosted

@@ -102,6 +102,28 @@ describe('the which card — a payload a source keeps current', () => {
     expect(h.interactive.hasSubscription(id!)).toBe(false);
   });
 
+  it('⭐ a change while the answer is being read is read again', async () => {
+    const h = await makeHarness();
+    makeStuffAtPath(() => new WhichSource(), SUBSCRIPTION_SOURCES.which);
+    let current = answerOf('which', ['switch']);
+    let release = (): void => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    let reads = 0;
+    vi.spyOn(CommandApi, 'which').mockImplementation(async () => {
+      const facts = current;
+      if (reads++ === 0) await gate;
+      return { ok: true, facts };
+    });
+    const opening = h.interactive.subscribe('w', SUBSCRIPTION_SOURCES.which, {});
+    await vi.waitFor(() => expect(reads).toBe(1));
+    current = answerOf('which', ['switch', 'pull']);
+    SubscriptionApi.fireFieldChange(h.avatar, 'status', 'a', 'b');
+    await tick();
+    release();
+    expect(JSON.stringify(await opening)).not.toContain('pull');
+    await vi.waitFor(() => expect(JSON.stringify(h.ofType('subscription-delta'))).toContain('pull'));
+  });
+
   it('an answer with no params (the ~ words) stays a snapshot even pinned', async () => {
     const h = await makeHarness();
     makeStuffAtPath(() => new WhichSource(), SUBSCRIPTION_SOURCES.which);

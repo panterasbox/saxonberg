@@ -6,9 +6,10 @@
  * `private static _cache = new Map()`, an `async warm()` that reads the
  * whole collection and replaces the map, a `cached()` that hands it out,
  * and a `putCached`/`removeCached` pair the writer keeps in step as it
- * posts. `AccountBalance`, `SupplyAggregate` and the three standings —
- * renown, producer, consumer — were character-for-character the same
- * three methods.
+ * posts: character for character the same three methods. Its users are
+ * `SupplyAggregate`, the renown standing, and the tracked-collection layer
+ * (`TrackedRegistry`), whose value trackers — the accounts among them — are each
+ * held in one.
  *
  * ## Why the shape exists at all
  *
@@ -32,11 +33,9 @@
  * patch. It does NOT own the **warm**, and that is not an oversight —
  * each warm carries an invariant that is the point of that subsystem:
  * `SupplyAggregate` SUMS duplicate rows rather than taking the last (the
- * figure is the money supply, and last-wins silently dropped money);
- * `AccountBalance` THROWS on a currency-less row rather than running the
- * world on money whose currency nobody knows; the standings join a
- * composite `subject|scope` key. Folding those into one loop would be
- * folding away the three things worth reading.
+ * figure is the money supply, and last-wins silently dropped money); the
+ * standing joins a composite `subject|scope` key. Folding those into one
+ * loop would be folding away the things worth reading.
  *
  * ⚠ **Not a Stuff, and not on the logic singleton.** The obvious-looking
  * home for warmed state is the subsystem's `XLogic` — and it is wrong:

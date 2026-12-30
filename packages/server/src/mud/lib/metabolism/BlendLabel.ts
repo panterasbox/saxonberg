@@ -12,13 +12,13 @@
  * ⭐⭐ **Everything here scales with mass.** Nutrients are authored per
  * kilogram, so an amount is `mg/kg × fraction × hostKg`. A **dose** is
  * authored per serving (ceramics re-plan R1-D1): a part's servings are
- * `MaterialApi.servingsOf(part, fraction × hostKg)`. Both take the HOST's mass: the whole glass, the whole loaf. A full
+ * `part.servingsOf(fraction × hostKg)`. Both take the HOST's mass: the whole glass, the whole loaf. A full
  * martini is gin 19 + vermouth 1.4; a half-drunk one is half that, and a
  * half poured off is half that in each glass, where an absolute servings
  * record copied the whole dose into both.
  *
  * ⭐ **The precedent is spoilage, which already worked this way.**
- * `Freshness.withDose` folds the ptomaine dose *at the read and never
+ * `MaterialApi.withSpoilageDose` folds the ptomaine dose *at the read and never
  * stores it*, with the reason written down: a stored dose would let "a
  * refrigerated pot keep a dose it no longer deserves". Exactly the same
  * argument applies to the other four, and they were stored anyway.
@@ -174,7 +174,7 @@ export class BlendLabel {
     const felt: SensationTag[] = MixinApi.hasEdibility(material) ? [...material.getSensations()] : [];
     const dose = MixinApi.hasToxicity(material) ? material.getToxicity().find((t) => t.type === 'alcohol') : undefined;
     if (dose && dose.amount > 0) {
-      felt.push({ type: KernelSensations.BURN, amount: dose.amount / MaterialApi.servingKgOf(material) });
+      felt.push({ type: KernelSensations.BURN, amount: dose.amount / material.servingKgOf() });
     }
     const fatMg = MixinApi.hasEdibility(material) ? (material.getNutrientAmounts().fat ?? 0) : 0;
     if (fatMg > 0) felt.push({ type: KernelSensations.RICH, amount: fatMg / 1000 });
@@ -286,7 +286,7 @@ export class BlendLabel {
     const recorded = this.isRecorded();
     for (const { material: m, fraction } of this.parts()) {
       if (!MixinApi.hasToxicity(m)) continue;
-      const servings = recorded ? MaterialApi.servingsOf(m, fraction * hostKg) : 1;
+      const servings = recorded ? m.servingsOf(fraction * hostKg) : 1;
       for (const tox of m.getToxicity()) {
         if (recorded && tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;
         add(tox, servings);

@@ -303,12 +303,6 @@ export class GovernmentLogic extends ApiLogic {
     return catalogue().getGovernment(key) ?? null;
   }
 
-  /** See {@link GovernmentApi.listGovernments}. */
-  @CallSecurity(GovernmentApiCallers)
-  public listGovernments(): GovernmentDescriptor[] {
-    return catalogue().allGovernments() ?? [];
-  }
-
   /** See {@link GovernmentApi.seatsOf}. */
   @CallSecurity(GovernmentApiCallers)
   public async seatsOf(governmentKey: string): Promise<SeatView[]> {

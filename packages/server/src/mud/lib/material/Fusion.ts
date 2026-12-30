@@ -233,7 +233,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         water += ((amounts.water ?? 0) / MG_PER_KG) * fraction;
         moles += (((amounts.sugar ?? 0) / MG_PER_KG) * fraction * 1000) / SUCROSE_G_PER_MOL;
         const spirit = MixinApi.hasToxicity(m) ? m.getToxicity().find((t) => t.type === 'alcohol') : undefined;
-        if (spirit) moles += ((spirit.amount / MaterialApi.servingKgOf(m)) * fraction) / ETHANOL_G_PER_MOL;
+        if (spirit) moles += ((spirit.amount / m.servingKgOf()) * fraction) / ETHANOL_G_PER_MOL;
         const g = MixinApi.hasCompound(m) && !amounts.water ? m.getMolarMass()?.rawValue() ?? 0 : 0;
         if (g > 0 && MixinApi.hasSolution(m)) moles += (IONS * fraction * 1000) / g;
       }

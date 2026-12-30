@@ -187,14 +187,16 @@ or owed. With nobody reading, a lapse is *recorded* at the next read, stamped
 with the true end. A timer would not survive a restart or see the test clock.
 
 ⭐ **One court write at a time** (the finalize audit): a filing, a plea, a
-contest, a verdict, the court's answer to a seat's amendment and the lapse
-each take their court's in-process turn (paths W7: a per-court
-`SerialQueue` on the logic singleton; the case's number is the kept
-transport's sequencer's, inside the same turn), and each re-reads its case
+contest, a verdict, the court's answer to a seat's amendment, the lapse and
+the mark that somebody was told each take their court's turn (paths W7:
+`DocumentApi.keptTurns('case')` at the court's path; the case's number is the
+kept transport's sequencer's, inside the same turn), and each re-reads its case
 inside it — so two acts on one case in
 one moment cannot both pass a check the other's write makes false (a plea and
 a contest: one enters, the other reads *was pleaded*), and two reads never
-both lapse one case.
+both lapse one case. A notice is worded outside the turn and marked inside
+it, on the case as it then stands: a verdict landing as somebody signs in
+stays the verdict.
 
 **The jury's poll** opens at a contest (`VoteApi.askFor`, *Case 7 — uphold,
 lift, or vary?*, kept **under the case** at `<case>/jury` — poll 1 there,
@@ -224,7 +226,7 @@ seats-only appeal, and a case would make them public without their consent
 Hiring's shape (D7): marks on the `Case` row, delivered to signed-in bodies
 when the event happens and marked, else read by `CourtApi.owedNotices` at the
 door and marked. **At once means a body someone is signed in to read** (D16):
-the account's bodies intersected with `PlayerApi.connectedAvatars()` — a body
+the account's bodies that are connected (`isConnected()`) — a body
 held after its connection dropped is not told.
 
 | who | told of | mark |
@@ -234,10 +236,10 @@ held after its connection dropped is not told.
 | the jury pool (identity path) | each case contested and awaiting the court | `toldJury` |
 
 `owedNotices(accountKey, playerId)` (D17) is gated to a moderated avatar
-asking for its own account and character, or the `Login`. `Avatar.enter`
+asking for its own account and character, or the `Login`. `PlayerMixin.enter`
 reads it beside moderation's standing notices and hiring's; `Login.enter`
 reads it only in the barred branch (an account ban) — any other sign-in
-reaches `Avatar.enter`. A read that fails logs and leaves the marks unset
+reaches `PlayerMixin.enter`. A read that fails logs and leaves the marks unset
 (told at the next entry). ⚠ Moderation's own notices are different facts —
 repeated at every sign-in while a sanction stands.
 
@@ -308,7 +310,7 @@ closed. The panel shows at most three rows (D25).
 | a second matter, the fiction's courts, filing at a courthouse | `Case.matter`, `Case.court`; `CourtLogic`'s calls into `ModerationApi` are the `Matter` protocol's future cut | courts-slate |
 | appeal from a verdict | a `decided` case is terminal | courts-slate § appeal |
 | a binding jury | `verdict.advice` beside the verdict | moderation-slate § 14a |
-| one *owed to this person* read | three calls in `Avatar.enter` | api-normalization-slate § 8.7 |
+| one *owed to this person* read | three calls in `PlayerMixin.enter` | api-normalization-slate § 8.7 |
 | a timer for lapses | D6 | not slated |
 | a verdict on Twitch | a `--twitch` hold timed the chatter out for the hold's length; a verdict does not touch Twitch | named, not built |
 

@@ -851,9 +851,9 @@ design; a named path that is not a `WayIndex` throws.
 
 ⭐ `lanesAt` is a **keyed read** off a `byNode` index built during the
 compile (`place → the lanes running through it`). It was a filter over
-every lane in the realm, recomputed per depot per question; `allLanes`
-is private now, because a public whole-table read invites the next
-caller to narrow it too. See
+every lane in the realm, recomputed per depot per question; there is no
+read of every lane, because a whole-table read invites the next caller to
+narrow it too. See
 [antipatterns.md § An Api May Not Hand Back Its Table](../antipatterns.md).
 
 Two substrate fields, and the second is not optional:

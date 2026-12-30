@@ -37,12 +37,15 @@ import type { ConductionOutcome } from "../../../../api/electricity";
 import { MaterialApi } from "../../../../api/material";
 import { Quantity } from "../../../../lib/quantity";
 import { CombatApi } from "../../../../api/combat";
+import { MessageApi } from "../../../../api/message";
+import { ProseApi } from "../../../../api/prose";
+import { ReactionApi } from "../../../../api/reaction";
+import { Mml } from "../../../../api/mml";
 import {
   CombatTerms,
   type TermsProposal,
 } from "../../../../lib/combat/CombatTerms";
 import { CombatSession } from "../../../../lib/combat/CombatSession";
-import { CombatNarration } from "../../../../lib/combat/CombatNarration";
 import { CombatHookContext } from "../../../../lib/combat/CombatHookContext";
 import { CombatReactiveMixin } from "../../../../lib/combat/CombatReactive";
 import type { Slotted } from "../../../../lib/slot/Slotted";
@@ -358,6 +361,30 @@ function open(
   if (!res.ok) throw new Error(`openSession failed: ${res.reason}`);
   openSessions.push(res.session);
   return res.session;
+}
+
+/** How a landed blow is told to who took it, by the band the engine gave it. */
+const WOUND_WORDS: Record<string, RegExp> = {
+  "bites-deep": /a deep wound|a savage gash|a wound to the bone/,
+  bites: /a solid wound|a raking gash|a real hurt/,
+  grazes: /a graze/,
+};
+
+/** Every line `who` is sent from here on, flattened as they read it. */
+function linesTo(who: Stuff): string[] {
+  const lines: string[] = [];
+  const scene = MessageApi.scene.bind(MessageApi);
+  vi.spyOn(MessageApi, "scene").mockImplementation((to, ...rest) => {
+    const built = scene(to, ...rest);
+    if ((to as Stuff) !== who) return built;
+    const toSelf = built.toSelf.bind(built);
+    built.toSelf = ((body: Mml) => {
+      lines.push(Mml.flatten(body.toString()));
+      return toSelf(body);
+    }) as never;
+    return built;
+  });
+  return lines;
 }
 
 /** Queue a strike for `a`, keep `b` on defend, advance one beat. */
@@ -682,25 +709,14 @@ describe("CombatLogic hooks — the consequence drain", () => {
     const session = open(a, b, nonLethal);
     session.getState(b)!.poise.erode(0.6, 0);
 
-    const seq2: string[] = [];
-    vi.spyOn(CombatNarration, "narrate").mockImplementation(() => {
-      seq2.push("narrate");
-      return "id";
-    });
-    const flavorSpy = vi
-      .spyOn(CombatNarration, "narrateFlavor")
-      .mockImplementation((_anchor, line) => {
-        seq2.push(`flavor:${line}`);
-        return "id";
-      });
+    const lines = linesTo(b);
     strikeBeat(session, a, b);
 
-    const flavorIdx = seq2.findIndex((s) => s.startsWith("flavor:"));
-    expect(flavorIdx).toBeGreaterThan(seq2.indexOf("narrate"));
-    expect(flavorSpy).toHaveBeenCalledTimes(1);
-    expect(flavorSpy.mock.calls[0]![1]).toBe(
-      "The blade sings a thin, hungry note.",
-    );
+    const flavor = "The blade sings a thin, hungry note.";
+    const blow = lines.findIndex((l) => l.includes("torso"));
+    expect(blow).toBeGreaterThanOrEqual(0);
+    expect(lines.indexOf(flavor)).toBeGreaterThan(blow);
+    expect(lines.filter((l) => l === flavor)).toHaveLength(1);
   });
 
   it("adjustReserve (lifesteal) drains the defender's endurance and adjusts the attacker's, in queue order", () => {
@@ -1392,7 +1408,7 @@ describe("CombatLogic — non-mechanical innates (DECISION K)", () => {
       eel as unknown as { shockContact(v: unknown): unknown },
       "shockContact",
     );
-    const narrateSpy = vi.spyOn(CombatNarration, "narrate");
+    const lines = linesTo(b);
     strikeBeat(session, eel as unknown as Character, b);
 
     // The single-fire proof: the drain is the ONE deliverer — the split
@@ -1418,10 +1434,9 @@ describe("CombatLogic — non-mechanical innates (DECISION K)", () => {
     const expectedBand = MaterialApi.severityToBand(
       MaterialApi.resolveShock(delivered[0]!.currentThrough)?.severity ?? null,
     );
-    const landCall = narrateSpy.mock.calls.find((c) => c[0].outcome === "land");
-    expect(landCall).toBeDefined();
-    expect(landCall![0].channel).toBe("shock");
-    expect(landCall![0].band).toBe(expectedBand);
+    const blow = lines.find((l) => l.includes("torso"))!;
+    expect(blow).not.toContain("turned");
+    expect(blow).toMatch(WOUND_WORDS[expectedBand!]!);
     // First-blood and lastStruckBy behave like any landed blow.
     expect(session.hasDrawnBlood()).toBe(true);
     expect(session.getState(b)!.lastStruckBy).toBe(eel);
@@ -1457,7 +1472,7 @@ describe("CombatLogic — non-mechanical innates (DECISION K)", () => {
     session.getState(b)!.poise.erode(0.6, 0);
 
     const inflictSpy = vi.spyOn(ConditionApi, "inflict");
-    const narrateSpy = vi.spyOn(CombatNarration, "narrate");
+    const lines = linesTo(b);
     strikeBeat(session, sparkless, b);
 
     // Nothing delivered: no carrier → no shock, no primary, no blood.
@@ -1473,12 +1488,8 @@ describe("CombatLogic — non-mechanical innates (DECISION K)", () => {
     expect(session.hasDrawnBlood()).toBe(false);
     expect(session.getState(b)!.lastStruckBy ?? null).toBeNull();
     // Narrated as a deflected blow, never a landed one.
-    expect(
-      narrateSpy.mock.calls.some((c) => c[0].outcome === "deflected"),
-    ).toBe(true);
-    expect(
-      narrateSpy.mock.calls.some((c) => c[0].outcome === "land"),
-    ).toBe(false);
+    expect(lines.some((l) => l.includes("but the blow is turned"))).toBe(true);
+    expect(lines.some((l) => /wound|gash|hurt|graze/.test(l))).toBe(false);
   });
 
   it("a mechanical innate still rides the energy fold (the wolf shape, unmoved)", () => {
@@ -1499,5 +1510,158 @@ describe("CombatLogic — non-mechanical innates (DECISION K)", () => {
     expect(inflictSpy).toHaveBeenCalledTimes(1);
     const primary = inflictSpy.mock.calls[0]![1] as EnergyInflictSpec;
     expect(primary.mechanism).toBe("point");
+  });
+});
+
+/* ─────────────── the telling — what each person in the room reads ─────────────── */
+
+describe("CombatLogic — the telling, per reader", () => {
+  let said: Array<{ to: Stuff | null; tpl: string }>;
+  let reactable: number;
+
+  beforeEach(() => {
+    said = [];
+    reactable = 0;
+    const format = ProseApi.format.bind(ProseApi);
+    vi.spyOn(ProseApi, "format").mockImplementation((tpl, vars) => {
+      said.push({ to: null, tpl });
+      return format(tpl, vars);
+    });
+    // Who the line just composed was sent to: the scene's own subject.
+    const scene = MessageApi.scene.bind(MessageApi);
+    vi.spyOn(MessageApi, "scene").mockImplementation((who, ...rest) => {
+      const last = said[said.length - 1];
+      if (last && last.to === null) last.to = who as Stuff;
+      return scene(who, ...rest);
+    });
+    vi.spyOn(ReactionApi, "locationScopeFor").mockReturnValue("location:test");
+    vi.spyOn(ReactionApi, "noteReactableAct").mockImplementation(() => {
+      reactable += 1;
+    });
+  });
+
+  /** A steel blade against a guard, with somebody watching. */
+  function bout(terms: TermsProposal = nonLethal, opts: FighterOpts = {}) {
+    const room = makeStuff(() => new TestRoom());
+    const a = makeFighter(room, { weapon: reactiveBlade("bladed", steel()), ...opts });
+    const b = makeFighter(room, { weaponForm: "bladed" });
+    const watcher = makeFighter(room);
+    const session = open(a, b, terms);
+    return { room, a, b, watcher, session, guard: session.getState(b)!.poise };
+  }
+  const heard = (who: Stuff): string[] => said.filter((l) => l.to === who).map((l) => l.tpl);
+
+  /** Every line of a bout driven to its end, or `beats` long. */
+  function drive(t: ReturnType<typeof bout>, beats: number): string[] {
+    for (let i = 0; i < beats && !t.session.getResolution(); i++) strikeBeat(t.session, t.a, t.b);
+    return said.map((l) => l.tpl);
+  }
+
+  it("⭐ weaves the material's own fragment into a landed blow", () => {
+    const t = bout();
+    t.guard.erode(0.6, 0); // reeling → the steel bites deep
+    strikeBeat(t.session, t.a, t.b);
+    for (const who of [t.a, t.b, t.watcher]) {
+      expect(heard(who).join(" ")).toContain("the keen steel opens a long bright line");
+    }
+  });
+
+  it("⭐ each reader has their own line; the wound is exact for the two in it and hedged for who watches", () => {
+    const t = bout();
+    t.guard.erode(0.6, 0);
+    strikeBeat(t.session, t.a, t.b);
+    const blow = (who: Stuff): string => heard(who).find((l) => l.includes("torso"))!;
+    expect(blow(t.a)).toContain("you score its torso");
+    expect(blow(t.b)).toContain("{{attacker}} scores your torso");
+    expect(blow(t.watcher)).toContain("{{attacker}} scores {{defender}}'s torso");
+    expect(blow(t.a)).toContain("a savage gash");
+    expect(blow(t.b)).toContain("a savage gash");
+    expect(blow(t.watcher)).toContain("a hard hit");
+    expect(blow(t.watcher)).not.toContain("gash");
+  });
+
+  it("⭐ the line climbs with the guard: a clean hit, a reeling one, the break", () => {
+    const told = (eroded: number): string => {
+      said = [];
+      const t = bout();
+      if (eroded > 0) t.guard.erode(eroded, 0);
+      strikeBeat(t.session, t.a, t.b);
+      const line = heard(t.a).find((l) => /\bits (torso|head)\b/.test(l))!;
+      t.session.dissolve();
+      return line;
+    };
+    expect(told(0.3)).toMatch(/^You score its torso/);
+    expect(told(0.6)).toMatch(/^Pressing hard/);
+    expect(told(0.9)).toMatch(/an opening|guard breaks/);
+  });
+
+  it("⭐ a fight never just stops: everybody present is told it is over, and why who fell fell", () => {
+    const t = bout(lethal);
+    t.guard.erode(0.9, 0);
+    drive(t, 6);
+    expect(t.session.getResolution()).toBe("death");
+    expect(heard(t.a)).toContain("You cut {{victim}} down — bled white — dead. The fight is over.");
+    expect(heard(t.b)).toContain("{{killer}} cuts you down — bled white. You are dead.");
+    expect(heard(t.watcher)).toContain("{{killer}} cuts {{victim}} down — bled white. The fight is over.");
+  });
+
+  it("⭐ the crowd may answer a blow that landed, and has nothing to answer in a swing at the air", () => {
+    const t = bout();
+    t.guard.erode(0.3, 0);
+    strikeBeat(t.session, t.a, t.b);
+    expect(heard(t.a).join(" ")).toContain("torso");
+    expect(reactable).toBe(1);
+    // A blow that turns nothing and breaks nothing: a line, and no act to answer.
+    for (let i = 0; i < 6; i++) {
+      said = [];
+      reactable = 0;
+      strikeBeat(t.session, t.a, t.b);
+      if (heard(t.a).some((l) => /past its shoulder|stumble past/.test(l))) break;
+    }
+    expect(heard(t.a).join(" ")).toMatch(/past its shoulder|stumble past/);
+    expect(reactable).toBe(0);
+  });
+
+  it("⭐ a guard that crosses a band says so, to whose it is and to who can see it — and which way", () => {
+    const t = bout();
+    t.guard.erode(0.3, 0);
+    drive(t, 2);
+    expect(heard(t.a)).toContain("You are reeling — the fight is getting away from you.");
+    expect(heard(t.b)).toContain("{{c}} is reeling.");
+    expect(heard(t.watcher)).toContain("{{c}} is reeling.");
+    const u = bout();
+    u.guard.erode(0.9, 0);
+    strikeBeat(u.session, u.a, u.b);
+    expect(heard(u.b)).toContain("You are still broken, but the worst window has closed.");
+    expect(heard(u.watcher)).toContain("{{c}}'s window closes.");
+  });
+
+  it("⭐ the wound telling reads differently for a deep bite", () => {
+    const deep = bout();
+    deep.guard.erode(0.6, 0);
+    strikeBeat(deep.session, deep.a, deep.b);
+    expect(heard(deep.b).filter((l) => l.startsWith("The wound tells"))).toHaveLength(1);
+    const shallow = bout();
+    shallow.guard.erode(0.3, 0);
+    strikeBeat(shallow.session, shallow.a, shallow.b);
+    expect(heard(shallow.b).filter((l) => l.startsWith("The cut nags"))).toHaveLength(1);
+  });
+
+  it("⚠ never a digit, and never the line that says nothing — bands, not numbers, end to end", () => {
+    // A missing entry in a table falls back to a generic sentence, which reads
+    // fine and says nothing: the silent-and-closed failure this read ended.
+    for (const eroded of [0, 0.3, 0.6, 0.9]) {
+      for (const terms of [nonLethal, lethal]) {
+        const t = bout(terms);
+        if (eroded > 0) t.guard.erode(eroded, 0);
+        drive(t, 8);
+        t.session.dissolve();
+      }
+    }
+    expect(said.length).toBeGreaterThan(100);
+    for (const { tpl } of said) {
+      expect(tpl, `a digit in "${tpl}"`).not.toMatch(/\d/);
+      expect(tpl).not.toMatch(/giving ground\.$|finds? (your|their) feet\.$/);
+    }
   });
 });

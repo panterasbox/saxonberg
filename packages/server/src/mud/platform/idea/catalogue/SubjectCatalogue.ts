@@ -17,9 +17,14 @@
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import { DocumentApi } from '../../../api/document';
+import { TrackedApi, type TrackedDeclaration } from '../../../api/tracked';
+import { ParcelApi } from '../../../api/parcel';
 import { SubscriptionApi } from '../../../api/subscription';
 import { EventApi } from '../../../api/event';
 import { Events } from '../../../lib/events';
+import { CallSecurity } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Subject, {
   SUBJECT_SURFACES,
@@ -82,6 +87,17 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'who',
 ]);
 
+/** A subject as the store holds it. */
+interface ListedSubject {
+  readonly path: string;
+  readonly data: Record<string, unknown>;
+}
+
+/** The place of a subject on nobody's home ground (`/world/…`, `/compact/…`). */
+export const NO_HOME = '';
+/** The place that is all of them. */
+export const EVERY_SUBJECT = '*';
+
 export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
   /**
    * A seeded reference catalogue the engine reads to answer *what exists in
@@ -90,6 +106,47 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
   static boundaryRole: BoundaryRole = 'commons';
 
   protected readonly kind = 'subject';
+
+  /**
+   * ⭐ **Every subject, under whose home it lies in** (sweep-2 K18):
+   * {@link NO_HOME}, a home's path, and {@link EVERY_SUBJECT}. Kept current by the
+   * subject documents alone — filed, changed, struck, installed or wiped —
+   * because a home a path lies in is the path's own fact. Who may READ one is
+   * not here and never was: who asks for them ({@link listedAt}) asks the read
+   * rule of each.
+   */
+  static readonly BY_HOME: TrackedDeclaration<unknown, readonly ListedSubject[]> = {
+    name: 'subject.byHome',
+    storage: 'values',
+    feed: { kind: 'rows', under: [], kinds: ['subject'] },
+    lifetime: 'relation',
+    rebuild: async () => {
+      const places = new Map<string, ListedSubject[]>();
+      const add = (place: string, subject: ListedSubject): void => {
+        const there = places.get(place);
+        if (there === undefined) places.set(place, [subject]);
+        else there.push(subject);
+      };
+      for (const doc of await DocumentApi.listOfKind('subject')) {
+        const subject = { path: doc.getPath(), data: doc.getData() };
+        const home = ParcelApi.selfHomeOwnerOf(`${subject.path}/`);
+        add(EVERY_SUBJECT, subject);
+        add(home?.kind === 'player' ? home.templatePath : NO_HOME, subject);
+      }
+      return [...places].map(([key, value]) => ({ key, value }));
+    },
+    readers: SecurityPolicies.FromClass(() => SubjectCatalogue),
+  };
+
+  /**
+   * The subjects under `place` ({@link BY_HOME}'s keys), as their documents say.
+   * The logic asks, and asks the read rule of each: nobody else is told what
+   * lies in a home.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
+  public async listedAt(place: string): Promise<readonly ListedSubject[]> {
+    return (await TrackedApi.settled(SubjectCatalogue.BY_HOME, place)) ?? [];
+  }
 
   /**
    * Forget `paths` (every subject when omitted) — the go-live of a subject

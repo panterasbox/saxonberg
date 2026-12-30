@@ -115,7 +115,7 @@ estate, with `setPlace` / `placedIn` / `evictToStorage` /
 `isOwnerPersisted` on this facade and `place` + `pin` columns on the
 `chattel` row. All of it retired: `followCustody` now derives **title
 only** (and, for a person setting their own good down somewhere that
-keeps nothing, says the teach-once *Not kept* line — `Avatar.teachOnce`,
+keeps nothing, says the teach-once *Not kept* line — `Environment.teachOnce`,
 the `hints.kept` setting), and the residency pin for a good that keeps
 itself (a kept animal) moved onto its own record
 (`holder_snapshots.pinned`, [residency.md](./residency.md)).
@@ -249,7 +249,10 @@ See `ShelfConsignController`.
   / `chattel_events`. Every method gated
   `AnyOf(FromModule('/api/chattel#ChattelApi'), FromTemplate('/platform/idea/api/chattel'))`.
   Warmed at boot via a `bootstrapManifest` entry (`onCreate` rebuilds
-  the index from the collection).
+  the index from the collection), and read again after the nightly wipe
+  (`ChattelApi.rebuildIndex`, the wipe's alone), or a good would stay a wiped
+  owner's until a restart. A title written while the rows are read stands
+  (sweep-2 D235): what the read brings back for it is older.
 
 ## A bound title (aether-devices, 2026-11)
 

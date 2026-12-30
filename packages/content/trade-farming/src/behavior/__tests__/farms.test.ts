@@ -42,6 +42,7 @@ import {
   SOIL_NITROGEN_RESERVE_KEY,
 } from '@saxonberg/server/mud/lib/husbandry/Cultivable';
 import type { GrowthProfileData } from '@saxonberg/server/mud/lib/husbandry/Growing';
+import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
@@ -569,9 +570,9 @@ describe('the farms beat on a FIELD — fields read at the hand\'s band', () => 
     expect(lines).toEqual([
       'fill can from trough',
       `@${YARD}`,
-      `water wheat at ${top.presentationPhrase().definite()}`,
+      `water wheat at ${CommandLineApi.word(top.presentationPhrase().definite())}`,
     ]);
-    expect(lines[2]).toMatch(/at (the )?top end$/);
+    expect(lines[2]).toMatch(/at "(the )?top end"$/);
     expect(h.getContainer()).toBe(field);
   });
 
@@ -613,8 +614,8 @@ describe('the farms beat on a FIELD — fields read at the hand\'s band', () => 
     field.parts = [top, lane];
     const topCrop = wheatAt(top);
     const laneCrop = wheatAt(lane);
-    const topName = top.presentationPhrase().definite();
-    const laneName = lane.presentationPhrase().definite();
+    const topName = CommandLineApi.word(top.presentationPhrase().definite());
+    const laneName = CommandLineApi.word(lane.presentationPhrase().definite());
 
     let noviceWrong = 0;
     for (let i = 0; i < 40; i++) {

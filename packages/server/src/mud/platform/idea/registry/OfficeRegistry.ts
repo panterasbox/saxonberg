@@ -47,6 +47,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { User } from '../../../lib/identity/User';
 import { PlayerApi } from '../../../api/player';
 import { StuffApi } from '../../../api/stuff';
+import { SecurityApi } from '../../../api/security';
 import OfficeCatalogue from '../catalogue/OfficeCatalogue';
 import type BodyCatalogue from '../catalogue/BodyCatalogue';
 import type { Body } from '../../../lib/governance/Body';
@@ -227,6 +228,18 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   public async holdsOffice(playerId: string, officeRef: string): Promise<boolean> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
+    return (await this.exercisersOf(officeRef)).includes(id);
+  }
+
+  /** ⭐ Every player who may exercise the office now — the same walk, answered from the office's side. */
+  @CallSecurity(OfficeApiCallers)
+  public async officeExercisers(officeRef: string): Promise<string[]> {
+    return this.exercisersOf(officeRef);
+  }
+
+  /** The seated holders {@link holdsOffice} walks to, nearest first. */
+  private async exercisersOf(officeRef: string): Promise<string[]> {
+    const out: string[] = [];
     const walked = new Set<string>();
     const queue = [OfficeCatalogue.pathOf(officeRef) ?? officeRef];
     while (queue.length > 0) {
@@ -235,19 +248,20 @@ export default class OfficeRegistry extends OfficeRegistryBase {
       walked.add(ref);
       const seat = this.seatOfRef(ref);
       if (seat !== null) {
-        if ((await this.seatHolder(seat.body, seat.house)) === id) return true;
+        const sitting = await this.seatHolder(seat.body, seat.house);
+        if (sitting !== null) out.push(sitting);
         continue;
       }
       const office = await officeAt(ref);
       if (!office) continue;
       const holder = await this.seatedHolder(office);
       if (holder !== null) {
-        if (holder === id) return true;
+        out.push(holder);
         continue;
       }
       queue.push(...(await this.bearersOf(office)).map((x) => x.ref));
     }
-    return false;
+    return out;
   }
 
   /**
@@ -545,7 +559,10 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   private async founderAccount(): Promise<User | null> {
     if (this.founderUserId !== null) {
       for (const playerId of this.founderPlayerIds) {
-        const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+        // Read across: a permission asked in a circle ends here when the
+        // founder is in the world.
+        const body = PlayerApi.findAvatarByPlayerId(playerId);
+        const live = body && SecurityApi.projectAcross(body, undefined, () => body.getUser());
         if (live && !live.anonymous && String(live._id) === this.founderUserId) {
           return this.remember(live);
         }

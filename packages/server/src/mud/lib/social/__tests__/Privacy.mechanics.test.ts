@@ -15,6 +15,7 @@ import { PersonaMixin } from '../../character/Persona';
 import { AdvancementMixin } from '../../advancement/Advancement';
 import { EmployedMixin } from '../../employment/Employed';
 import { Idea } from '../../stuff/Idea';
+import { SensorMixin } from '../../message/Sensor';
 import type { PositionData } from '../../employment/Position';
 import OrganizationRow from '../../../platform/idea/Organization';
 import { StuffApi } from '../../../api/stuff';
@@ -28,7 +29,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
 
 class Person extends PrivacyMixin(
-  ContactsMixin(EnvironmentMixin(EmployedMixin(AdvancementMixin(PersonaMixin(Idea))))),
+  ContactsMixin(EnvironmentMixin(EmployedMixin(AdvancementMixin(PersonaMixin(SensorMixin(Idea)))))),
 ) {
   static _mixinName = 'PrivacyMechanicsPerson';
 }

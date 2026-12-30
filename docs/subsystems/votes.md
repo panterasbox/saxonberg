@@ -142,7 +142,7 @@ One house, one vote, one moment — every term the requirements':
   builds the same `HouseCount` itself from `positionsOf` (once per vote) and
   the roll it read once for its walk. A walk that counted every bill in
   every house through `houseCount` read every account per house per bill.
-- `nextCrossingS()` — the earliest whole game second the vote carries with
+- `nextCrossingS()` — the earliest whole real second the vote carries with
   the ballots as they stand: the weights are piecewise linear, bending
   where a ramp ends, so each piece is solved in closed form (and checked
   against a brute-force scan in its unit test). Quorum does not move with
@@ -183,7 +183,9 @@ its kind:
 
 - a **stock**: `StandingApi.rollOf(stock)` — every account's Compact
   character with standing there, read as the world. Its gate is the vote
-  substrate's alone: the floor reads every roll through `VoteApi.rollOf`;
+  substrate's alone: the floor reads every roll through `VoteApi.rollOf`.
+  Who has standing is tracked (`standing.roll`); the figure is folded and faded
+  when read, and only the accounts on the roll are read;
 - a **seat**'s holders, on the durable record (`EmploymentApi.rollOf` — the
   un-ended appointments at the seat, unioned with live holders who have no
   record): a member signed out is still on it;
@@ -206,7 +208,18 @@ ranking }` while it is open, and **no weight is stored anywhere**. At the
 close, inside the vote's turn and before its slips are gone, `VoteLogic`
 reads the roll the vote `weighs` (§ The roll), recomputes each member's
 slip and pairs it **in memory** with that member's scalar as it stands
-**then** — the weight is measured at the close, never at the cast — and
+**then** — the weight is measured at the close, never at the cast. ⭐ The
+close is the vote's own time, `closesAtS`, however late the read that finds it
+due (#319): a stock's roll is folded from the ledger's lines up to that
+instant, a seat's read off its appointments' dates (game time, each asked for
+the real instant it fell at: `WorldClockApi.realAt`). ⭐ The close, the ledger's
+lines and a stage are all on `WorldClockApi.wallNowMs()`, the one real clock.
+The vote keeps the instant (`rollAt`), never the roll. ⚠ A group keeps no
+dates, so a group's roll is read as it is when the vote is counted. That is
+its roll at the close all the same: the floor is woken for a close while the
+server is up, and counts what ended while it was down before anybody can join
+or leave ([floor.md](./floor.md) § Reconcile on read). A winner whose account
+closed while the vote was open is not seated: nominations open again. It then
 counts (`RankedCount`, floor D46): each round every ballot stands behind its highest-ranked answer
 still in; more than half of the weight still standing wins; else the
 least-weighted answers drop together; answers left all level are **tied**;

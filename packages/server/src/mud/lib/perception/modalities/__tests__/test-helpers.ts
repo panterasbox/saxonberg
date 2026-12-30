@@ -23,7 +23,6 @@ import { TouchModality } from '../../../../platform/idea/modalities/TouchModalit
 import { TasteModality } from '../../../../platform/idea/modalities/TasteModality';
 // ⭐ One twin for the two that add no behavior: verbal-ESP and emotive-ESP.
 import { Modality as PlainModality } from '../../../../platform/idea/modalities/Modality';
-import { PerceptionApi } from '../../../../api/perception';
 
 function registerAtPath<T extends Stuff>(factory: () => T, path: string): T {
   for (const prior of StuffApi.findAllByTemplatePath<Stuff>(path)) {
@@ -65,7 +64,6 @@ export function buildModality(name: string): Modality {
   modality.setName(spec.name);
   modality.setFamily(spec.family);
   modality.setModality(spec.modality);
-  PerceptionApi._resetModalityCacheForTest();
   return modality;
 }
 

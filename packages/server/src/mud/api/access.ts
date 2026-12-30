@@ -269,6 +269,20 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ **The homes `person` may read something of** (sweep-2 K18): their own,
+   * and every home with a readers setting filed in it — any other home is its
+   * member's alone, by the read rule itself. `null`: any home at all, for
+   * somebody with a moderating seat, who may be inspecting one. Nobody
+   * (`person` null) has none of their own. It NARROWS where a reader's
+   * subjects are looked for; {@link mayRead} still decides each one. Gated to
+   * the subject logic: it says whose home has something shared.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
+  public static async homesOpenTo(person: Stuff | null): Promise<string[] | null> {
+    return asAuthorityQuery(() => logic().homesOpenTo(person));
+  }
+
+  /**
    * ⭐⭐ **Set the readers of `path`** (privacy-holes D2) — only its holder
    * may: the member, for a home (and nobody else); an organization's
    * proprietor; a group's owner or admins; a player who holds its title.

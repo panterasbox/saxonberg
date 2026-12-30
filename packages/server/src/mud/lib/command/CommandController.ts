@@ -803,7 +803,7 @@ export abstract class CommandController<
     const awayCmd = away === null
       ? null
       : away.region !== undefined && MixinApi.isPlacing(away.host) && away.host.namedRegions().includes(away.region)
-        ? `put ${kw(away.held)} in ${away.region}`
+        ? `put ${kw(away.held)} in ${away.region.includes(' ') ? `"${away.region}"` : away.region}`
         : `put ${kw(away.held)} in ${kw(away.host)}`;
     const drop = `drop ${kw(held.at(-1)!)}`;
     const next = awayCmd !== null

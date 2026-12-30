@@ -491,7 +491,7 @@ control,transform,perceive}` verbs × `magic-{fire,…,storm}` nouns, each
 `channel: skill`, `iscedf: "0288"`, verbs `synergizes` every noun), the
 biggest single Catalog contribution yet. Deliberately **no `conferrals`**:
 the `cast`/`spells` *verbs* ride `CasterMixin.refreshCastingAffordance`
-(the `refreshConferrals` mirror — a dynamic self-push at `Avatar.enter`,
+(the `refreshConferrals` mirror — a dynamic self-push at `PlayerMixin.enter`,
 since the self bucket collects class statics only), and per-spell access
 is a **band gate at cast time on BOTH of a
 cell's axes** (`requiredBand` vs `bandFor` — competence IS access), so a

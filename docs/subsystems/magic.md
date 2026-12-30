@@ -112,7 +112,7 @@ verbs is no working.
 | Resist shapes | `lib/magic/Resist.ts` | axis vocabulary + the pure fold (`mitigators subtract`, immunity = a mitigator at 1) + `stageFor` (the substrate gate) |
 | Faculty | `lib/magic/Faculty.ts` + `lib/magic/Caster.ts` | the anatomical casting faculty (below) |
 | Suppression | `lib/magic/Suppression.ts` | the anti-magic field value + match + the **sync** outward containment walk (`fieldAt`) |
-| Spell | `platform/idea/magic/Spell.ts` (data-Idea) + `platform/idea/catalogue/SpellCatalogue.ts` | authored roster leaves (the arcane library's, under `/stuff/idea/magic/Spell/<spellId>`), warmed **by class** (`Template.findByClass(Spell.CLASS_PATH)` — a pack ships spells under its own root with no kernel edit) as `MagicApi`'s declared `needs`, stood once at boot by `AppBootstrap` (load-on-use W10 — no pack `boot:` line; `Avatar.enter`, `Arcane.setCarriedSpellPath` and `Spellbook.setTeachesSpellPath` no longer ready it); a cold read throws `DocumentNotResidentError`. **No Mongo collection** |
+| Spell | `platform/idea/magic/Spell.ts` (data-Idea) + `platform/idea/catalogue/SpellCatalogue.ts` | authored roster leaves (the arcane library's, under `/stuff/idea/magic/Spell/<spellId>`), warmed **by class** (`Template.findByClass(Spell.CLASS_PATH)` — a pack ships spells under its own root with no kernel edit) as `MagicApi`'s declared `needs`, stood once at boot by `AppBootstrap` (load-on-use W10 — no pack `boot:` line; `PlayerMixin.enter`, `Arcane.setCarriedSpellPath` and `Spellbook.setTeachesSpellPath` no longer ready it); a cold read throws `DocumentNotResidentError`. **No Mongo collection** |
 | The pair | `api/magic.ts` + `platform/idea/api/MagicLogic.ts` | the gated cast pipeline + all effect executors |
 | Cast activity | `lib/magic/CastActivity.ts` | `hands`+`voice`, interruptible, **everything at completion** |
 | Verbs | `cmd/magic/{cast,spells}.yaml` | the `magic` command category |
@@ -154,7 +154,7 @@ which ship in the **arcana** pack because its `Grid` derives their keys
 (the discipline-ownership rule; the `DisciplineCatalogue` warms by class,
 not by root) — carry **no `conferrals`**,
 the `cast`/`spells` verbs ride the `refreshCastingAffordance` dynamic
-self-push at `Avatar.enter` — the `refreshConferrals` mirror; the
+self-push at `PlayerMixin.enter` — the `refreshConferrals` mirror; the
 `self` affordance bucket collects **class statics only**, so a gated
 mixin cannot afford selectively via static or instance contributions)
 → suppression (deep tier).

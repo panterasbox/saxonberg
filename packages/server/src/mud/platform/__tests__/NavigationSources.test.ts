@@ -26,6 +26,9 @@ import EventRegistry from '../idea/registry/EventRegistry';
 import { EventApi } from '../../api/event';
 import { ExecutionContextApi, FrameKind } from '../../api/execution-context';
 import { Stuff } from '../../lib/stuff/Stuff';
+import { ContainerMixin } from '../../lib/spatial/Container';
+import { ContainableMixin } from '../../lib/spatial/Containable';
+import { ContainmentApi } from '../../api/containment';
 import MapCopySource from '../idea/source/MapCopySource';
 import { SUBSCRIPTION_SOURCES, NAV_SECTION_NAMES, type NavSectionName, type NavSections, type WireClaim } from '@saxonberg/types';
 
@@ -142,6 +145,10 @@ class AskingBody extends Body {
   }
 }
 
+class Spot extends ContainerMixin(Idea) {}
+/** One that walks from place to place. */
+class Walker extends ContainableMixin(AskingBody) {}
+
 async function bootEvents(): Promise<void> {
   const reg = await StuffApi.create(() => {
     const r = new EventRegistry();
@@ -218,6 +225,74 @@ describe('⭐⭐ WhereaboutsSource — ONE declared wake table (navigation-serve
     expect(body.asked).toEqual([['place']]);
     const delta = sink.find((e) => e.type === 'subscription-delta') as Env & { causes?: string[] };
     expect(delta?.causes).toBeUndefined();
+  });
+
+  /** A body whose next read stops halfway, until it is let go on. */
+  function heldRead(body: AskingBody): { reached: Promise<void>; release: () => void } {
+    let release = (): void => undefined;
+    let arrived = (): void => undefined;
+    const reached = new Promise<void>((r) => (arrived = r));
+    const gate = new Promise<void>((r) => (release = r));
+    const read = body.navigation.bind(body);
+    vi.spyOn(body, 'navigation').mockImplementationOnce(async (names) => {
+      const answer = await read(names);
+      arrived();
+      await gate;
+      return answer;
+    });
+    return { reached, release };
+  }
+
+  it('⭐ a change while the FIRST read is running is read again, after the snapshot', async () => {
+    const body = makeStuff(() => new AskingBody()) as unknown as AskingBody;
+    body.sections = { you: { v: 0, pace: 'walk' } as never };
+    const sink: Env[] = [];
+    const held = heldRead(body);
+    const opening = session(body, sink).subscribe('w', SUBSCRIPTION_SOURCES.whereabouts);
+    await held.reached;
+    body.sections.you = { v: 0, pace: 'walk', posture: 'sit' } as never;
+    SubscriptionApi.fireFieldChange(body, 'posture', 'stand', 'sit');
+    await tick();
+    held.release();
+    const snap = (await opening) as { sections: { you?: { posture?: string } } };
+    expect(snap.sections.you?.posture, 'read before the change').toBeUndefined();
+    await flushed(() => expect(sink.some((e) => e.type === 'subscription-delta')).toBe(true));
+    expect(sink.map((e) => e.type)).toEqual(['subscription-result', 'subscription-delta']);
+    expect(sink[1]!.changes!.map((c) => [c.key, c.fields?.v])).toEqual([['you', 2]]);
+  });
+
+  it('⭐ you walk into a place and it changes while the panes are re-read: it is read again', async () => {
+    const [here, there] = [makeStuff(() => new Spot()), makeStuff(() => new Spot())];
+    const body = makeStuff(() => new Walker()) as unknown as Walker;
+    ContainmentApi.move(body as never, here as never);
+    body.sections = { place: { v: 0, stuffId: 'a', name: 'here' } };
+    const sink: Env[] = [];
+    await session(body, sink).subscribe('w', SUBSCRIPTION_SOURCES.whereabouts);
+    await tick();
+    const held = heldRead(body);
+    body.sections.place = { v: 0, stuffId: 'b', name: 'there' };
+    ContainmentApi.move(body as never, there as never);
+    await held.reached;
+    // Nobody watched `there` before this move; it is renamed inside the read.
+    body.sections.place = { v: 0, stuffId: 'b', name: 'elsewhere' };
+    SubscriptionApi.fireFieldChange(there, 'name', 'there', 'elsewhere');
+    await tick();
+    held.release();
+    await flushed(() => expect(JSON.stringify(sink.at(-1)), 'the new name').toContain('elsewhere'));
+  });
+
+  it('closed while it opens: it watches nothing afterwards, and a change is told to nobody', async () => {
+    const body = makeStuff(() => new AskingBody()) as unknown as AskingBody;
+    const held = heldRead(body);
+    const s = session(body, []);
+    const opening = s.subscribe('w', SUBSCRIPTION_SOURCES.whereabouts);
+    await held.reached;
+    s.cancelSubscription('w');
+    held.release();
+    await opening;
+    const sent = EventApi.history('stuff.fieldChanged').length;
+    SubscriptionApi.fireFieldChange(body, 'posture', 'stand', 'sit');
+    expect(EventApi.history('stuff.fieldChanged')).toHaveLength(sent);
   });
 
   it('every row of the table names a field and, in words, why', () => {

@@ -693,7 +693,7 @@ describe('⭐⭐ a piece keeps the poison and the smoke it was made with (D14)',
     cook.setReachableHeat(500);
     const loaf = (await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' })) as Provision;
     expect(loaf.getMicrobialLoad()).toBeCloseTo(0, 3);
-    const dose = Freshness.doseFor(0.9)!;
+    const dose = MaterialApi.spoilageDoseFor(0.9)!;
     expect(loaf.getImparted().formedToxins).toEqual([expect.objectContaining({ type: 'ptomaine' })]);
     expect(loaf.getImparted().formedToxins![0]!.amount).toBeCloseTo(dose.amount, 3);
     expect(loaf.ingestPayload()!.maker).toBe(COOK_PATH);

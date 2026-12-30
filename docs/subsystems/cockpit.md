@@ -463,7 +463,7 @@ The rules `applyArrangement` follows:
   included — closes with reason `rearranged`, and the arrangement's own
   terminals open, each its own card.
 
-⭐ **It also runs on LOGIN** (`Avatar.enter` →
+⭐ **It also runs on LOGIN** (`PlayerMixin.enter` →
 `SaxonbergClient.openArrangement`, which passes the mode's
 `MODE_PRIMARY_FILTER`), not only on a mode or
 layout switch. It was called from those two controllers alone, so a

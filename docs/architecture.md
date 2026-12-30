@@ -189,7 +189,13 @@ adding.
   `lib/Decay.ts`'s `Decay` (exponential relaxation — half-life decay and
   Newton relaxation, **six copies across three tiers**, two of them
   anonymous expressions inside a method that no index could ever have
-  found); `lib/persistence/WarmedIndex.ts`'s `WarmedIndex` (the
+  found); `lib/collections/`'s four (sweep-2) — `TrackedIndex` (members
+  under keys, with the reverse map), `DeadlineQueue` (what is due next, a
+  heap), `NameIndex` (what a player's words name, by their letters) and
+  `TrackedMark`; see
+  [tracked-collections.md](./subsystems/tracked-collections.md);
+  `lib/events/EventAudience.ts`'s `EventAudiences` (which listener asked
+  about which object); `lib/persistence/WarmedIndex.ts`'s `WarmedIndex` (the
   boot-warmed, synchronously-read index seven record classes had grown
   by hand — ⚠ it owns the STORAGE and deliberately not the WARM, because
   each warm carries the invariant that is the point of its subsystem);
@@ -269,7 +275,12 @@ adding.
 home. A logic singleton is *stateless by construction* so a hot reload can
 replace it and the next `singletonSync` builds a fresh one; a warmed index
 there would be **silently dropped on every hot reload**. That is why
-`WarmedIndex` exists (graduated from the value-object-statics slate, 2026-09).
+`WarmedIndex` exists (graduated from the value-object-statics slate, 2026-09),
+and why the storage of every tracked collection is on `TrackedRegistry`, an
+Idea, and never on the logic that declares it
+([tracked-collections.md](./subsystems/tracked-collections.md)). An order of
+writes is the same: it stands on the record (`Document.inTurn`) or on
+`StoredDocument`, never on a logic (`lint:logic-state`, `lint:turns`).
 
 `api/` holds:
 - **Pure utilities** — no Manager, just functions
@@ -308,9 +319,9 @@ there would be **silently dropped on every hot reload**. That is why
 > `StuffApi.singletonSync` — the `Energized`/`Combustible` pattern),
 > with the logic's per-method gate widened
 > `AnyOf(<api>, FromMixin(<host>, { where: caller === args[subject] }))`.
-> Enforced by `pnpm lint:object-verbs` (CI-gating, zero census); the
-> `EXEMPT_APIS` table in `scripts/check-object-verbs.ts` names every
-> surviving Api with its mandate reason. See
+> Enforced by `pnpm lint:object-verbs` (CI-gating, zero census); each
+> static a mandate keeps has a line of its own, with its reason, in
+> `scripts/object-verbs-allowlist.txt`. See
 > [antipatterns.md § A subject-first Api static](./antipatterns.md).
 
 An `Api` carries identity three ways an unsettled organizational layer
@@ -1377,7 +1388,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/spatial/` | `PlacingMixin` | **placement** host-side: the members it offers (`placements` — bare paths or NAMED regions `{member, name?, mouth?, volumeM3?, covered?, closes?}`, a coat's pockets; class default `static defaultPlacements` `[on]`, `[]` on `Garment`/`Pack`), the member fit in `canPlace` and the hanging length (`hangingLengthM`/`bearsKg`/`roomFor` — the belt, [size.md](./subsystems/size.md)), the lazy `getPlaced(name?)` walk, `resolvePlacement(word?)`, the `userFacingDetail` MQL bridge, and the `canPlace(item, name): VetoResult` per-host gate. ⚠ Two composition refusals, both at registration: requires `Containable`, refuses `Exitable`. Was `SurfacedMixin`. |
 | `lib/thermal/` | `CoolboxMixin` | a holder whose **contents temperature is the coldest thing in it** while shut — the passive cold rung (an icebox). One authored field, `insulationR`, which the coldest mass borrows through two seams in `ThermalMixin`. |
 | `lib/spatial/` | `MobileMixin` | `travel()` between locations (requires Containable) |
-| `lib/spatial/` | `ExitableMixin` | exit map host; `addExit`, `getObviousExits`, etc. |
+| `lib/spatial/` | `ExitableMixin` | exit map host; `addExit`, `getObviousExits`, etc.; the entry protocol `canEnter` / `canExit` / `onEntered` / `onExited` with honest defaults, which every crossing's far side speaks |
 | `lib/place/` | `CartesianCoordinatesMixin` | `[x,y,z]` position carrier |
 | `lib/place/` | `SphericalCoordinatesMixin` | `{rho,theta,phi,radius}` position carrier |
 | `lib/place/` | `ShoreMixin` | ⭐ **this place has a named water at hand** — `waters: { <feature>: <citation> }` says which of the room's own features is which water; `look <feature>` appends the water's derived read (never the room's prose), `waterFor`/`waterRefFor` pick it and RETURN refusals, `waterSlot(via)` is the endless `SourceSlot` that `fill`/`drink`/`wash` draw from, and it affords those verbs plus `swim`. Composed ONLY by `platform/place/Shore`, `Quay` and `Pool` — never on `Location`. See [location.md](./subsystems/location.md), [fishing.md](./subsystems/fishing.md). |
@@ -1433,7 +1444,8 @@ registry) lives in `lib/mixin.ts`.
 | `lib/stuff/` | `onCreate` | opt-in `onCreate(context?)` lifecycle hook |
 | `lib/persistence/` | `AroundSaveHookMixin` | middleware-style PM save hook |
 | `lib/persistence/` | `AroundDeleteHookMixin` | middleware-style PM delete hook |
-| `lib/connection/` | `HasInteractiveMixin` | ⭐ "a human may be on the other side of this" — `add`/`remove`/`getInteractives`/`isConnected`/`isLinkdead`, the witness hooks, the residency veto, `presenceStatus`, `getPortraitUrl`. **No UI vocabulary.** Composed by `Avatar` (multiplexing) and `Login` (singleton). |
+| `lib/connection/` | `HasInteractiveMixin` | ⭐ "a human may be on the other side of this" — `add`/`remove`/`getInteractives`/`isConnected`/`isLinkdead`, the witness hooks, the residency veto, delivery (`sendMessage`, `handleMessage`, `handleEnvelope`), `presenceStatus`, `getPortraitUrl`. **No UI vocabulary.** Composed by `Avatar` (multiplexing) and `Login` (singleton). |
+| `lib/connection/` | `PlayerMixin` | ⭐ *a player's session on a played body* (sweep-2): `enter` and its steps, the presence announcements, the drop and its grace, the sign-out's holds and retirement, `lastSeen` / `leftAtS`. On the `Avatar` family, never on `Login`. See [connection.md](./subsystems/connection.md) § *The socket and the session are two mixins*. |
 | `lib/connection/` | `ClientStateMixin` | The client-state MECHANISM and **zero keys**: the two stores, `get`/`set`/`snapshot`/`push`, the `clientStateSchema` chain walk, the `ClientState` fork slice, and the backend→mudlib push DI seam. Requires `HasInteractive`. |
 | `lib/connection/` | `SaxonbergClientMixin` | ⭐⭐ **Our client's vocabulary, and nothing else** — the fifteen `console.*`/`cards.*`/`style.*`/`cockpit.*` schema entries, the nine cockpit methods, `refreshDisplays`, `openArrangement`, the `cockpit` verb tree. The line a second client is written against (see [connection.md](./subsystems/connection.md) § *What a second client implements*). Requires `ClientState`. |
 | `lib/activity/` | `EngagedMixin` | actor-side engagement slot map (`body`/`hands`/`attention`/`voice`); runtime-only. `_setEngagement` / `_clearEngagement` are ApiOnly-gated; only `SchedulerApi` may mutate. Composed by `Character`. Provides the `cancel` verb and `stop` default alias. |

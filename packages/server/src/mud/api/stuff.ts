@@ -39,6 +39,8 @@ import { ShadowApi } from './shadow';
 import { EventApi } from './event';
 import { Events } from '../lib/events';
 import { HotReloadApi } from './hot-reload';
+import type { TrackedApi } from './tracked';
+import { TRACKED_MARK, type TrackedMarked } from '../lib/collections/TrackedMark';
 import { DestructError, Refusal, type VetoResult } from '../lib/errors';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
@@ -91,27 +93,11 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
     '/platform/idea/api/persistable',
     'captureAtShutdown',
   ),
-  // Storefront attention: the lease sweep and the disconnect drop.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/attendant',
-    'allPoints',
-  ),
-  // Where an institution actually has a branch (custodian validation).
-  SecurityPolicies.FromTemplateMethod('/platform/idea/api/banking', 'branchOf'),
-  // The labour market's three: the business roster, who works at one,
-  // and finding an organization by what somebody typed.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'allBusinesses',
-  ),
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'employeesOf',
-  ),
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'findOrganization',
-  ),
+  // ⭐ The tracked-collection layer's rebuild (sweep-2, D2): the ONE sanctioned
+  // full walk, run at a tracker's first read, after a registry reload and by
+  // the soak's audit — so a declaration's `rebuild` may walk a mixin bucket
+  // and nothing else that answers a narrow read may.
+  SecurityPolicies.FromTemplateMethod('/platform/idea/api/tracked', 'rebuild'),
   // ⭐ Which streets an extent lights: the nightly civic settle needs
   // every scope that declares the public-lighting service, and there is
   // no locality→street index (nor should there be — a street belongs to
@@ -122,11 +108,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
     '/platform/idea/api/address',
     'settleStreetLighting',
   ),
-  // Whether a principal holds any publishing position anywhere.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/press',
-    'holdsAnyPublishingPosition',
-  ),
   // Items in circulation — the residency census, and the spawn sweep.
   SecurityPolicies.FromTemplateMethod(
     '/platform/idea/api/residency',
@@ -135,11 +116,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplateMethod(
     '/platform/idea/api/residency',
     'spawnNow',
-  ),
-  // A plausible false name, borrowed from the identifiable population.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/magic',
-    'decoyNameFor',
   ),
   // ⚠ A GLOB: `resolveScreen` is a base-class method on
   // `CommandController`, so it lives on every controller template.
@@ -1017,6 +993,45 @@ export class StuffApi {
   }
 
   /**
+   * ⭐ Wait until the places being stood up have stood: every singleton whose
+   * establishment is under way, and whatever those go on to bring up. The
+   * boot asks it before anybody is let in — a person waking in a place still
+   * being laid down waited for each of its goods (#303) — and it knows no
+   * place by name: what is under way is what is waited for.
+   *
+   * It is over when nothing has been under way for {@link StuffApi.QUIET_MS}
+   * (a hand is fetched one step after the room he is due in stands), or at
+   * `limitMs`, whichever is sooner. `late` names what had not stood by then,
+   * and goes on standing up; it is empty when everything has.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot'))
+  public static async settled(limitMs: number): Promise<{ stood: string[]; late: string[] }> {
+    const until = Date.now() + limitMs;
+    let atLimit: NodeJS.Timeout | undefined;
+    const limit = new Promise<void>((done) => (atLimit = setTimeout(done, limitMs)));
+    const seen = new Set<string>();
+    let quietAt = Date.now() + StuffApi.QUIET_MS;
+    while (Date.now() < Math.min(until, quietAt)) {
+      const under = [...this.#pendingSingletons];
+      if (under.length === 0) {
+        await new Promise((done) => setTimeout(done, 25));
+        continue;
+      }
+      for (const [path] of under) seen.add(path);
+      // One that fails has its own caller to tell; here it is only over.
+      await Promise.race([Promise.allSettled(under.map(([, p]) => p)), limit]);
+      quietAt = Date.now() + StuffApi.QUIET_MS;
+    }
+    clearTimeout(atLimit);
+    // Of what it waited for, what has stood and what is still standing up.
+    const late = [...seen].filter((path) => this.#pendingSingletons.has(path));
+    return { stood: [...seen].filter((path) => !late.includes(path)), late };
+  }
+
+  /** How long nothing may be under way before {@link StuffApi.settled} calls the world stood. */
+  private static readonly QUIET_MS = 500;
+
+  /**
    * May the current chain wait for `path`'s establishment? Not from inside
    * it (it would wait on itself), and not when that establishment is —
    * directly or through others it waits on — waiting on this chain's own.
@@ -1219,6 +1234,60 @@ export class StuffApi {
     factory: () => T,
     opts?: { deferOnCreate?: boolean }
   ): T {
+    const proxy = this.#createSyncCore(factory, opts);
+    // The create funnel (see `#registerAndInit`): a sync create has no
+    // `onCreate`, so its fields are final here.
+    StuffApi.#reportTracked(proxy);
+    return proxy;
+  }
+
+  /**
+   * ⭐ The tracked-collection layer's two funnel calls, handed over by
+   * `BootstrapManager.installFrameworkWiring()` (and the vitest setup, which
+   * runs it before every suite). Not a static import: `TrackedApi` reaches
+   * `TrackedLogic` → `ApiLogic` → `Idea`, and this module loads inside
+   * `lib/stuff/Stuff`'s own definition — a static edge asked for `Stuff` while
+   * it was still being defined (*Class extends value undefined*; the
+   * registry-class-handoff rationale `Stuff._registerRecognitionFace` follows).
+   * Unset — a bare harness, or a create during module load — nothing can be
+   * tracked yet, so there is nothing to report.
+   */
+  static #tracked: Pick<typeof TrackedApi, 'touch' | 'forget'> | null = null;
+
+  /**
+   * Framework wiring seam — see {@link StuffApi.#tracked}. First wins: the wiring
+   * runs on every boot and suite with the same Api, and nothing may swap the
+   * funnel for another afterwards.
+   * @internal
+   */
+  public static _registerTrackedFunnel(tracked: Pick<typeof TrackedApi, 'touch' | 'forget'>): void {
+    if (StuffApi.#tracked === null) StuffApi.#tracked = tracked;
+  }
+
+  /**
+   * The create funnel's one call: tell the tracked-collection layer about a
+   * newborn — unless its class's own mark says nothing draws from it, which
+   * costs one property read and no gate (sweep-2 risk 1: the funnel is on
+   * every create).
+   */
+  static #reportTracked(obj: Stuff): void {
+    const ctor = obj.constructor;
+    const tracked = StuffApi.#tracked;
+    if (tracked !== null && !(ctor as TrackedMarked)[TRACKED_MARK]?.quietFor(ctor)) tracked.touch(obj);
+  }
+
+  /**
+   * {@link createSync}'s construction, register and guardrail, without the
+   * create funnel — so {@link singletonSync} reports its singleton only once
+   * it carries its path. ⚠ Load-bearing: the tracked-collection layer's own
+   * logic singleton is made here, and reporting it before its path is
+   * stamped would make the report's own `singletonSync` miss it and build
+   * another, forever.
+   */
+  static #createSyncCore<T extends Stuff>(
+    factory: () => T,
+    opts?: { deferOnCreate?: boolean; path?: string }
+  ): T {
     const prevSentinel = Stuff._beginConstruction();
     let raw: T;
     try {
@@ -1226,7 +1295,7 @@ export class StuffApi {
     } finally {
       Stuff._endConstruction(prevSentinel);
     }
-    this.#stampScopeFromContext(raw);
+    this.#stampScopeFromContext(raw, opts?.path ?? null);
     const proxy = ProxyApi.wrap(
       raw,
       MixinApi.getWeakRefFields(raw.constructor as AnyConstructor)
@@ -1283,8 +1352,13 @@ export class StuffApi {
    * @throws if the index already holds more than one instance for
    *   `path` (a singleton-contract violation), mirroring
    *   {@link singleton}.
+   *
+   * ⚠ Not for `eval` (sweep-2 D208): it runs the caller's `factory` and gives what
+   * comes back a path of the world's. A typed line asks {@link singleton}, which
+   * makes only what a row says.
    * @internal
    */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
   public static singletonSync<T extends Stuff>(
     path: string,
     factory: () => T
@@ -1303,9 +1377,10 @@ export class StuffApi {
     // a path). Stamp the path on the raw slot, then insert into
     // byTemplatePath so the instance is MQL-addressable and a `dest`
     // empties the bucket for re-creation.
-    const raw = this.createSync(factory);
+    const raw = this.#createSyncCore(factory, { path });
     Stuff._stampTemplatePath(raw, path);
     this._reindexTemplatePath(raw, null, path);
+    StuffApi.#reportTracked(raw);
     return raw;
   }
 
@@ -1331,7 +1406,7 @@ export class StuffApi {
     // leave the slot null at zero cost. This single line beside the
     // register chokepoint is what makes the sandbox boundary hold for
     // every clone()/create() path.
-    this.#stampScopeFromContext(raw);
+    this.#stampScopeFromContext(raw, this.#singletonBeingMade(raw));
     // Wrap before registry insertion so every consumer that resolves
     // the object by `stuffId` (including hydration's own self-resolving
     // hooks) sees the proxy. Holding the raw in the registry would
@@ -1367,6 +1442,13 @@ export class StuffApi {
       this.unregister(proxy);
       throw error;
     }
+
+    // ⭐ The create funnel (tracked-collection layer, D3/D4): membership is
+    // evaluated HERE, after `onCreate` — at `register` every field still
+    // holds its default. Called directly, never through an event: an event
+    // lands on a microtask, and a read in this turn would be stale. A class
+    // nothing draws from is told by its own mark, with no gate (`TrackedMark`).
+    StuffApi.#reportTracked(proxy);
 
     // Lifecycle event. EventApi silently drops the emit during early
     // boot (e.g. when the EventRegistry itself is being created),
@@ -1461,16 +1543,39 @@ export class StuffApi {
   }
 
   /**
+   * The singleton path `raw` is being cloned for, or null: it is the one this
+   * chain is establishing. (What its own making clones besides is not.)
+   */
+  static #singletonBeingMade(raw: Stuff): string | null {
+    const path = raw.getTemplatePath();
+    if (path === null) return null;
+    return this.#establishing.getStore()?.has(path) === true ? path : null;
+  }
+
+  /**
    * Stamp a newborn's circle scope from the minting context's ambient
    * scope. A real circle scope (a parcel path) stamps; `null` (field)
    * and `'*'` (omni/system) leave the slot null — system-minted objects
    * are field objects. One ALS read per mint; nothing else.
+   *
+   * ⭐ A singleton belongs to its PATH, not to whoever asked first (`path`).
+   * Minted from inside a circle for a path outside it, it was stamped the
+   * circle's — and it is the world's one instance, so everybody in the field was
+   * refused it until the server restarted (one visitor's first `analyze` could
+   * take a channel from the whole world). The circle's own paths stay the
+   * circle's.
+   *
+   * ⚠ The STAMP is all that differs (sweep-2 D208). Whoever asked is still the
+   * one acting, and still inside: the class's code, or a caller's factory, runs
+   * with what they have and no more. One the boundary keeps from a circle cannot
+   * be made there either; it is refused, nothing stands, and the first to ask
+   * from outside makes it.
    */
-  static #stampScopeFromContext(raw: Stuff): void {
+  static #stampScopeFromContext(raw: Stuff, path: string | null): void {
     const scope = ExecutionContextApi.getCircleScope();
-    if (scope !== null && scope !== OMNI_SCOPE) {
-      Stuff._stampCircleScope(raw, scope);
-    }
+    if (scope === null || scope === OMNI_SCOPE) return;
+    if (path !== null && path !== scope && !path.startsWith(`${scope}/`)) return;
+    Stuff._stampCircleScope(raw, scope);
   }
 
   /**
@@ -1701,13 +1806,16 @@ export class StuffApi {
     }
     const stuffId = object.stuffId;
 
-    const veto = callDestructHook<VetoResult>(object, 'canDestruct');
+    // ⭐ Both hooks have terminals on `Stuff` (sweep-2 D10), so they are
+    // asked directly: through the proxy, a shadow still answers first.
+    const veto = object.canDestruct();
     if (!force) assertDestructVetoOk(veto, 'canDestruct');
 
     // Cleanup hook — runs while the target is still live so it can
     // touch `this`. After `destroy()` marks `_isDestroyed`, every
-    // proxy method call throws `DestroyedObjectError`.
-    callDestructHook(object, 'onDestruct');
+    // proxy method call throws `DestroyedObjectError`. Each override
+    // chains `super.onDestruct()` (`lint:hook-chains`).
+    object.onDestruct();
 
     // Slot 2.5 — the declared reference cleanup.
     StuffApi.#applyDeclaredRefCleanup(object);
@@ -1769,6 +1877,17 @@ export class StuffApi {
     }
 
     this.#updateIndexes(object, 'remove');
+
+    // ⭐ The unload funnel (tracked-collection layer, D6). Eviction is not
+    // death: a persistable whose record stands is DORMANT, and a tracker of
+    // relations keeps it. Read on the raw target — `destroy()` has already
+    // marked the object, so a proxied call would be inert.
+    const ctor = object.constructor;
+    const tracked = StuffApi.#tracked;
+    if (tracked !== null && !(ctor as TrackedMarked)[TRACKED_MARK]?.quietFor(ctor)) {
+      const raw = ProxyApi.unwrap(object);
+      tracked.forget(object, MixinApi.isPersistable(raw) && raw.hasStandingRecord());
+    }
 
     // Track for debugging
     this.#destroyedObjects.set(object, {
@@ -2295,22 +2414,6 @@ export class StuffApi {
     if (HotReloadApi.isFrozen(absoluteClassPath)) return null;
     return HotReloadApi.getCurrentExport(absoluteClassPath, exportName) ?? null;
   }
-}
-
-/**
- * Optional-method dispatcher for the destruct witness pair. Uses
- * `typeof === 'function'` so a shadow defining `canDestruct` or
- * `onDestruct` participates without a `MixinApi.hasMixin` pre-check
- * on the host. Mirror of the helpers in `containment.ts` and
- * `Mobile.ts`.
- */
-function callDestructHook<T>(
-  obj: object,
-  hookName: string
-): T | undefined {
-  const fn = (obj as Record<string, unknown>)[hookName];
-  if (typeof fn !== 'function') return undefined;
-  return (fn as () => T).apply(obj);
 }
 
 function assertDestructVetoOk(

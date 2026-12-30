@@ -71,6 +71,7 @@ import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import type { WaterState } from './Moisture';
 import { MixinApi } from '../../api/mixin';
+import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
 import { TemplatePathPrefixes } from '../paths';
 import { Freshness } from './Freshness';
@@ -297,7 +298,7 @@ export class Contamination {
     );
     // ⭐ And no mold share here: at the floor (pH 4.2) nothing on the roster
     // grows. Acid stops them; like cold, it cleans nothing.
-    return behavior.muMaxPerHour * fT * Freshness.acidTerm(ph);
+    return behavior.muMaxPerHour * fT * MaterialApi.acidTerm(ph);
   }
 
   /**
@@ -406,7 +407,7 @@ export class Contamination {
 
   /**
    * ⭐⭐ **What a working's heat left alive** — the craft's half of the
-   * kill, and the twin of {@link Freshness.killOver}.
+   * kill, and the twin of `MaterialApi.killOver`.
    *
    * Per population, because they differ in exactly the ways that matter:
    * a working under an organism's own `killK` does nothing to it at all,
@@ -553,7 +554,7 @@ export class Contamination {
     const water: WaterState | null = MixinApi.isMoist(host)
       ? host.getWaterState()
       : null;
-    return Freshness.waterActivityOf(material, water);
+    return material.waterActivityOf(water);
   }
 
   // ───────────────────── the slot seam (impure) ─────────────────────
@@ -636,7 +637,7 @@ export class Contamination {
     if (!material) return 1;
     const payload = slot.getPayload();
     const water = payload?.water ?? null;
-    return Freshness.waterActivityOf(material, water);
+    return material.waterActivityOf(water);
   }
 }
 

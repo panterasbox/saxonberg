@@ -37,7 +37,12 @@ exist for the game to function?"
 6. **`BootstrapManager.run()`** — clone runtime instances from the
    manifest: the union of every applied pack's `boot:` list. Last
    because manifest entries reference templates installed in step 3.
-7. HTTP / WebSocket listeners come up
+7. The spawn sweep, the money audit, the floor's catch-up and the first
+   roster pass, with the world still closed
+8. **The places the boot is standing up have stood** (`StuffApi.settled`,
+   two minutes at most: [live-ops.md](./live-ops.md)), then the clock
+   resumes and the world opens
+9. HTTP / WebSocket listeners come up
 
 ---
 

@@ -178,6 +178,11 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
       upbringing: { persistent: true, authorable: true, seed: true },
     };
 
+    /** ⭐ There is one of them: the row's path is who they are (`Organism.bornKey`). */
+    protected hasOwnIdentity(): boolean {
+      return true;
+    }
+
     /**
      * ⭐ The archetype that minted this dossier. Stamped onto every row
      * the seeder writes, because `deviation = current derived −

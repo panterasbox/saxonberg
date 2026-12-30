@@ -54,7 +54,7 @@ const SLOT_KEYS: readonly string[] = [
 ];
 
 /** A category that names a recipe rather than a tag. */
-const RECIPE_PREFIX = 'recipe:';
+export const RECIPE_PREFIX = 'recipe:';
 
 export class RecipeSlot {
   public readonly slot: string;

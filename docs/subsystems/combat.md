@@ -197,7 +197,7 @@ question the poise band answers:
 
 Three bands (`resolute | shaken | breaking`) because a fourth would be a
 gauge. Dials `combat.morale.*`. Narrated on the beat it worsens
-(`CombatNarration.narrateMorale`), on its own cross-beat baseline
+(`narrateMorale`), on its own cross-beat baseline
 (`CombatantState.moraleSeen`) — riding the poise comparison would silence
 exactly the transitions that matter, since wounds and allies falling move
 morale without moving a band.
@@ -580,7 +580,7 @@ defender can't riposte).
 
 ## Narration — the fight as an arc
 
-`lib/combat/CombatNarration.ts` — the adapter that turns a resolved exchange
+*The telling* at the foot of `CombatLogic.ts` — the functions that turn a resolved exchange
 into **per-viewer** prose (Thesis 17). Per the plan's [VERIFIED-CORRECTION],
 a single `Scene` fans by audience *bucket* and gives every peer the same
 body (only per-viewer *naming* is automatic), so the adapter **loops the
@@ -731,7 +731,7 @@ resolves at incapacitation (deferred one tick via `ScheduleApi.schedule(0)`
 so the session frees the `body` slot first). On completion the kill lands
 (`setLifecycleState('dead')` + a `causeOfDeath` stamp + the death
 attribution row + the resolution consumers); on abort the victim is spared.
-`CombatNarration` gives it its own **telegraph** ("stands over the fallen …
+The telling gives it its own **telegraph** ("stands over the fallen …
 the stroke poised") and **stayed** lines. The new `combat-intervened` abort
 reason is declaration-merged from `Coup.ts` (the `combat-resolved`
 precedent). `coupEligible` re-checks co-presence + not-already-dead at both
@@ -994,7 +994,7 @@ the property the gym rides.
 `BeatIntensity` — `roar` at a threshold crossing (first-blood /
 the break, cracked or exploited / the down or kill — `CombatSession.bloodDrawn`
 fires the first-blood roar once), `murmur` for an ordinary hit, `silent`
-otherwise. It **volume-gates the crowd**: `CombatNarration` marks an act
+otherwise. It **volume-gates the crowd**: the telling marks an act
 reactable (`noteReactableAct`) only on murmur/roar, and scales the narration
 swell — "the crowd roars" *is* the engagement feedback that the beat
 mattered. (The reactions substrate carries no per-act weight, so intensity

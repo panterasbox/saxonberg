@@ -47,3 +47,32 @@ describe('check-thin-forwarder fixture shapes', () => {
     expect(f.has('FixturePlain.bareReturn')).toBe(false);
   });
 });
+
+describe('the ways past it (sweep-2 W11)', () => {
+  const target = (method: string, rest = ''): string | null =>
+    scanSource('x.ts', `${rest}\nexport class VesselLogic { ${method} }`)[0]?.target ?? null;
+
+  it.each([
+    ['an Impl in the same file', 'pour(v: Stuff, l: number) { return pourImpl(v, l); }', 'function pourImpl(vessel: Stuff, litres: number) { return vessel.pour(litres); }'],
+    ['an Impl that is an arrow', 'pour(v: Stuff) { return pourImpl(v); }', 'const pourImpl = (vessel: Stuff) => vessel.pour();'],
+    ['a guard inside the Impl', 'pour(v: Stuff) { pourImpl(v); }', 'function pourImpl(x: Stuff) { if (!isBulkable(x)) return; x.pour(); }'],
+    ['two hops through a method', 'pour(v: Stuff) { return this.inner(v); } private inner(x: Stuff) { return pourImpl(x); }', 'function pourImpl(y: Stuff) { return y.pour(); }'],
+    ['a ternary', 'pour(v: Stuff) { return isBulkable(v) ? v.pour() : null; }', ''],
+    ['an &&', 'pour(v: Stuff) { return isBulkable(v) && v.pour(); }', ''],
+    ['an await', 'async pour(v: Stuff) { return await v.pour(); }', ''],
+    ['a rename first', 'pour(v: Stuff) { const vessel = v; return vessel.pour(); }', ''],
+  ])('%s is still a forward', (_n, method, rest) => {
+    expect(target(method, rest)).toBe('v');
+  });
+
+  it('an Impl that does something of its own is not one', () => {
+    expect(target('pour(v: Stuff) { return pourImpl(v); }', 'function pourImpl(x: Stuff) { log(x); return x.pour(); }')).toBeNull();
+    expect(target('pour(v: Stuff) { return pourImpl(v); }', 'function pourImpl(x: Stuff) { return x.pour(dial(1)); }')).toBeNull();
+  });
+
+  it('the inside of an opaque handle is not one: its type is this file\'s alone', () => {
+    const cancel = 'cancel(h: Handle) { (h as Inner).cancel(); }';
+    expect(target(cancel, 'interface Inner { cancel(): void }')).toBeNull();
+    expect(target(cancel, 'export interface Inner { cancel(): void }')).toBe('h');
+  });
+});

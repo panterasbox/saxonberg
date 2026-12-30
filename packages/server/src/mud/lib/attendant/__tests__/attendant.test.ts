@@ -13,6 +13,9 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AttendantApi } from "../../../api/attendant";
+import { TrackedApi } from "../../../api/tracked";
+import { recountTracked } from "../../../api/__tests__/tracked-recount";
+import { AttendantLogic } from "../../../platform/idea/api/AttendantLogic";
 import AttendantWarden from "../../../platform/idea/warden/AttendantWarden";
 import AttendancePoint from "../../../platform/thing/AttendancePoint";
 import Ticket from "../../../platform/thing/Ticket";
@@ -27,6 +30,7 @@ import { Idea } from "../../stuff/Idea";
 import { EngagedMixin } from "../../activity/Engaged";
 import { SensorMixin } from "../../message/Sensor";
 import {
+  
   makeStuff,
   makeStuffAtPath,
   withRootContext,
@@ -209,6 +213,53 @@ describe("Attendant — linkdead release", () => {
     expect(server.getEngagementBySlot("attention")).toBeUndefined();
     act(() => AttendantApi.disconnectForTesting("bob"));
     expect(point.getQueue()).toEqual([]);
+  });
+});
+
+describe("Attendant — the busy points are tracked (sweep-2 K5)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  /** The tracker as its logic reads it: the busy points under `key`. */
+  const busy = (key = ""): Set<unknown> =>
+    withRootContext(AttendantLogic, "test", () =>
+      new Set(TrackedApi.members(AttendantLogic.LEASED, key)),
+    );
+
+  /** What a walk of every point would answer — the recount. */
+  const recount = async () =>
+    await recountTracked(AttendantLogic, AttendantLogic.LEASED);
+
+  it("⭐ holds the points somebody is at, by customer, as the point reports them", async () => {
+    const point = makePoint({ attendDurationMs: 5000 });
+    makeStuffAtPath(() => new AttendancePoint(), "/world/test/idle-counter");
+    customer(ALICE);
+    customer(BOB);
+    const server = makeStuff(() => new TestServer());
+    expect(busy()).toEqual(new Set());
+
+    act(() => point.requestAttention(ALICE, server));
+    act(() => point.requestAttention(BOB, server));
+    expect(busy()).toEqual(new Set([point]));
+    expect(busy(`cust:${ALICE}`)).toEqual(new Set([point]));
+    expect(busy(`cust:${BOB}`)).toEqual(new Set([point]));
+    let audit = await recount();
+    expect(audit.missing).toEqual([]);
+    expect(audit.extra).toBe(0);
+
+    // The lease ends: Alice leaves the tracker, Bob (still queued) stays.
+    act(() => point.release(ALICE));
+    expect(busy(`cust:${ALICE}`).size).toBe(0);
+    expect(busy(`cust:${BOB}`)).toEqual(new Set([point]));
+
+    // Bob walks off: nobody is at the counter, so it is under no key.
+    act(() => point.leaveQueue(BOB));
+    expect(busy()).toEqual(new Set());
+    audit = await recount();
+    expect(audit.missing).toEqual([]);
+    expect(audit.extra).toBe(0);
   });
 });
 

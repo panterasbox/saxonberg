@@ -271,7 +271,7 @@ with a price, and the freeze is bounded rather than gone.
   ⭐ Bounded: a dropped connection is held for `connection.dropGraceMs` (two
   real hours), then the drop becomes a sign-out, billed from the drop.
 - **Logout** — the avatar leaves the world; its metabolic state rides the
-  Avatar save/restore. At the return, `Avatar.wakeFromAbsence` bills the gap
+  Avatar save/restore. At the return, `PlayerMixin.wakeFromAbsence` bills the gap
   as **at most one night asleep** where the body lies (the rest read prices
   *where* you signed out: the bed, what you wear, the heat). The time past
   the night is basal food and water down to a floor (`drainFallow`, 15 %:
@@ -336,7 +336,7 @@ the felt curve at the margins; the basal end is the body's day.
 `Material` carries the real, inspectable profile: `nutrientAmounts`
 (tag → mg in a kilogram) and `toxicity` reshaped to **`ToxinTag[]`**
 (`{type, amount}` per SERVING — the row's `servingKg`, else a quarter liter at
-its density, `MaterialApi.servingKgOf`; ⭐ a label leaves out a dose under its
+its density, `Material.servingKgOf`; ⭐ a label leaves out a dose under its
 condition row's `harmlessUnder`, so brined roots are not *Contains: salt-poisoning* — a list of flat objects,
 default-Hydrator round-trip like `composition`). The label prints what is in the
 piece or the vessel in front of you: an egg's six grams of protein. The **render** is `NutritionLabelMixin`
@@ -360,7 +360,7 @@ flow:
   ⭐ For a BLEND the dose is its parts' servings in the host it was
   drunk or eaten from (ceramics re-plan R1-D1): the payload's `makeup` is
   mass fractions, a part's servings are `fraction × hostKg / servingKg`
-  (`MaterialApi.servingsOf`), and `ingest(…, hostKg)` is handed the mass
+  (`Material.servingsOf(kg)`), and `ingest(…, hostKg)` is handed the mass
   of the whole glass or loaf before the draw — so a full martini gives 26
   a sip and a half-drunk one 13. No host named, the swallow is its own.
 - **Absorption** — the reconcile drains the pool into the burden at the

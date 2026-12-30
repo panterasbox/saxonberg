@@ -71,6 +71,9 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
    */
   private cache: Map<string, DisciplineDescriptor> | null = null;
 
+  /** The Disciplines whose band is read off the body, with the stock each reads; loaded with {@link cache}. */
+  private onTheBody: ReadonlyArray<{ key: string; stock: string }> = [];
+
   /**
    * The authored descriptor for `key`, or `null` if no such Discipline is
    * cataloged. (There is no derived fallback — a
@@ -119,6 +122,15 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
   /** The body stock a conditioning Discipline's band reads (`''` if none). */
   public getStock(key: string): string {
     return this.getDiscipline(key)?.stock ?? "";
+  }
+
+  /**
+   * The Disciplines that name a body stock, and the stock each reads. Every
+   * read of a person's bands asks, so it is the few that do and not the canon.
+   */
+  public readOffTheBody(): ReadonlyArray<{ key: string; stock: string }> {
+    this.ensureCache();
+    return this.onTheBody;
   }
 
   /** The band-gated conferral rules authored on `key`. */
@@ -176,6 +188,7 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
       if (descriptor) map.set(descriptor.key, descriptor);
     }
     this.cache = map;
+    this.onTheBody = [...map.values()].flatMap((d) => (d.stock ? [{ key: d.key, stock: d.stock }] : []));
   }
 }
 

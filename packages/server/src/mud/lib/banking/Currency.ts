@@ -244,6 +244,9 @@ export class Currency {
   /**
    * Test seam — register an extra currency. The fixture currency exists
    * only through here, which is why it can never reach a live collection.
+   *
+   * @internal — a test seam: the fixture currency enters only here, and no shipped code calls
+   * it.
    */
   public static _registerForTesting(record: CurrencyRecord): void {
     SecurityApi.assertTestOnly("Currency._registerForTesting");
@@ -255,7 +258,11 @@ export class Currency {
     Currency._records.set(record.key, record);
   }
 
-  /** Test seam — drop every non-shipped record. */
+  /**
+   * Test seam — drop every non-shipped record.
+   *
+   * @internal — a test seam: a suite drops the records it registered.
+   */
   public static _resetForTesting(): void {
     SecurityApi.assertTestOnly("Currency._resetForTesting");
     Currency._records = new Map([[ZORKMID.key, ZORKMID]]);

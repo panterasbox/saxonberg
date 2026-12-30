@@ -43,11 +43,7 @@ test.describe('culture-language — walked', () => {
   test('⭐ 1–6 — a new player of Terminus, Tolla at the bar, the tally board, First Cut ahead', async ({ browser }) => {
     // A wizard moves the clock to the weekday open (07:00 of the first Monday).
     const wiz = await openWorldAs(browser, 'clw-wiz', { wizard: true, startLocation: '/world/lounge/place/bar' });
-    // The first line after entering can be dropped while the socket settles: re-send.
-    let clock = '';
-    await expect(async () => {
-      clock = await sayAwaiting(wiz.page, 'testharness clock', /Game time/, 5_000);
-    }).toPass({ timeout: 90_000 });
+    const clock = await sayAwaiting(wiz.page, 'testharness clock', /Game time/, 90_000);
     const secs = Number(/Game time (\d+)s/.exec(clock)?.[1] ?? '0');
     const to7 = (7 * 3600 - (secs % 86_400) + 86_400) % 86_400;
     if (to7 > 600) await sayAwaiting(wiz.page, `testharness clock-advance ${Math.ceil(to7 / 60)}m`, /advanced|Game time|→|\d+s/i, 300_000);
@@ -89,10 +85,8 @@ test.describe('culture-language — walked', () => {
       await expect(page.getByTestId('chargen-stage')).toHaveCount(0, { timeout: 60_000 });
       await expect(page.getByTestId('terminal')).toBeVisible({ timeout: 30_000 });
 
-      // 2 — the chronicle (re-sent: the first line after entering can be dropped).
-      await expect(async () => {
-        await sayAwaiting(page, 'chronicle', /Raised in Terminus\./, 5_000);
-      }).toPass({ timeout: 60_000 });
+      // 2 — the chronicle, the first line typed on entering.
+      await sayAwaiting(page, 'chronicle', /Raised in Terminus\./, 60_000);
       console.log('walk 2: chronicle — Raised in Terminus.');
 
       // 3 — into the bar on a weekday morning.

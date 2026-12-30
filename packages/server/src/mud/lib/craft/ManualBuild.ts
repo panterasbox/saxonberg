@@ -34,9 +34,9 @@ import type { NestingConstructor } from "../mixin";
 import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
+import { MaterialApi } from "../../api/material";
 import { GrammarApi } from "../../api/grammar";
 import { BulkableApi } from "../../api/bulk";
-import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
 import type { BuildHeat } from "./Recipe";
 import { Ingredient } from "./Ingredient";
@@ -398,7 +398,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       // with no density measures as water). An empty bottle pours nothing.
       const density = material?.getDensity().rawValue() ?? 0;
       const servingL = material
-        ? (MaterialApi.servingKgOf(material) / (density > 0 ? density : 1000)) * 1000
+        ? (material.servingKgOf() / (density > 0 ? density : 1000)) * 1000
         : 0;
       const measure = BulkableApi.amountFromOption(req.amount, {
         kind: "measure",
@@ -517,7 +517,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         ...c,
         ...(c.kind === 'item' ? { massKg: kg + pinch.kg } : { measureL: c.measureL * ((kg + pinch.kg) / kg) }),
         makeup: pinch.recordIn(material, c.makeup, kg),
-        freshnessLoad: Freshness.blendLoads(c.freshnessLoad ?? 0, kg, pinch.load(), pinch.kg),
+        freshnessLoad: MaterialApi.blendSpoilageLoads(c.freshnessLoad ?? 0, kg, pinch.load(), pinch.kg),
         pathogenLoads: Contamination.blend(c.pathogenLoads ?? {}, kg, pinch.pathogens(), pinch.kg),
         // ⚠ The pot is nobody's dish yet: its own doses are signed by the cook who finishes it.
         imparted: { ...c.imparted, ...pinch.steeped(c.imparted ?? {}, material.litresIn(kg), kg, '') },

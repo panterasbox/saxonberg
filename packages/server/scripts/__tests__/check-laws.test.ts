@@ -50,6 +50,7 @@ function input(over: Partial<LawsInput> = {}): LawsInput {
     },
     testText: (file) => (file === TEST_FILE ? TEST_TEXT : null),
     modules: [{ file: 'packages/server/src/mud/api/security.ts', text: 'SecurityApi._markLawMethod' }],
+    laws: [{ file: 'money-act.yaml', text: 'title: Money' }],
     ...over,
   };
 }
@@ -98,5 +99,24 @@ describe('lint:laws', () => {
     const [one] = sites(BANK);
     const [two] = sites(BANK.replace('class Bank', 'class Till'));
     expect(checkLaws(input({ sites: [one!, two!] }))).toEqual([expect.stringMatching(/Till\.settle .* and Bank\.settle .* both bind money-act\/2\.1/)]);
+  });
+
+  it('a law cites code that is there (sweep-2 audit 3 #14)', () => {
+    const modules = [
+      { file: 'packages/server/src/mud/api/security.ts', text: 'SecurityApi._markLawMethod' },
+      { file: 'packages/server/src/mud/api/material.ts', text: 'export class MaterialApi {\n  public static killOver(a: number): number { return a; }\n}' },
+      // it says killOver in a comment, and calls somebody else's: it has none
+      { file: 'packages/server/src/mud/lib/material/Freshness.ts', text: '/** killOver(x) */\nexport function FreshnessMixin(Base) { return class FreshnessMixin extends Base { cool() { MaterialApi.killOver(1); } }; }' },
+      { file: 'packages/server/src/mud/lib/material/Burning.ts', text: 'export function BurningMixin(Base) { return class BurningMixin extends Base { heatOf = 1; }; }' },
+      { file: 'packages/server/src/mud/platform/idea/material/Fuel.ts', text: 'export class Fuel extends BurningMixin(Material) {}' },
+      { file: 'packages/server/src/mud/platform/idea/material/Material.ts', text: 'export class Material extends Idea {}' },
+    ];
+    const law = (deliberation: string) => [{ file: 'food.yaml', text: `articles:\n  - provisions:\n      - id: "1.1"\n        deliberation: ${deliberation}\n` }];
+    const fail = (deliberation: string) => checkLaws(input({ modules, laws: law(deliberation) }));
+    expect(fail('[MaterialApi.killOver — the one threshold; spoilage.md § 2; Math.min]')).toEqual([]);
+    expect(fail('["Material.heatOf, a capability of what burns"]')).toEqual([]);
+    expect(fail('[Freshness.killOver]')).toEqual([expect.stringMatching(/food\.yaml cites Freshness\.killOver/)]);
+    expect(fail('[HeadSeed.tailFactor]')).toHaveLength(1);
+    expect(checkLaws(input({ laws: [] }))).toEqual([expect.stringMatching(/nothing was checked/)]);
   });
 });

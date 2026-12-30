@@ -44,6 +44,7 @@
 
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
+import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -168,31 +169,6 @@ export default class DrillingOutfit extends BusinessEntity {
   }
 
   /**
-   * ⭐ Pay a hand what they are owed and let them go — the owner's
-   * decision to stop paying, which is the only thing that stops the
-   * meter.
-   *
-   * Settle first, then end the shift, then dismiss: a hand dismissed
-   * before settlement would lose the hours they had already stood there
-   * for, which is the sort of quiet theft a wage ledger exists to
-   * prevent.
-   */
-  public async payOff(actor: Stuff): Promise<void> {
-    if (MixinApi.isEmployed(actor)) {
-      const employment = actor.getEmployment(this.getOrganizationPath());
-      if (employment) {
-        await EmploymentApi.settleShiftWage(
-          this as unknown as Parameters<typeof EmploymentApi.settleShiftWage>[0],
-          actor.getIdentityPath() ?? '',
-          employment,
-        );
-      }
-      this.endShift(actor as Stuff & Employed);
-    }
-    await this.dismiss(actor);
-  }
-
-  /**
    * ⭐⭐ Settle a game-day's wages, if one has passed.
    *
    * *Paid off at the end of the day and signed on again* — which is what
@@ -201,6 +177,11 @@ export default class DrillingOutfit extends BusinessEntity {
    * twice. ⚠ Driven from the RIG's hourly reconcile rather than from a
    * clock of its own, because the thing that should cost money is a hole
    * being sunk, and an outfit with no hole is not a going concern.
+   *
+   * ⭐ Somebody no longer on shift is skipped (sweep-2 D238): signing them on
+   * again would put a hand who quit back on the books. A wage that cannot settle
+   * puts that hand's shift back from its old start, to be paid with the next,
+   * and the next hand is paid all the same.
    */
   public async payDay(): Promise<void> {
     const now = WorldClockApi.getNow().rawValue();
@@ -213,14 +194,29 @@ export default class DrillingOutfit extends BusinessEntity {
     for (const hand of await this.crew()) {
       if (!MixinApi.isEmployed(hand)) continue;
       const employment = hand.getEmployment(this.getOrganizationPath());
-      if (!employment) continue;
-      await EmploymentApi.settleShiftWage(
-        this as unknown as Parameters<typeof EmploymentApi.settleShiftWage>[0],
-        hand.getIdentityPath() ?? '',
-        employment,
-      );
+      if (!employment?.isOnShift()) continue;
+      // Claimed, then paid (money-sweep D3): the clock is reset before the
+      // wage moves, so a hand let go meanwhile is paid these hours once.
       this.endShift(hand as Stuff & Employed);
       this.beginShift(hand as Stuff & Employed, now);
+      try {
+        await EmploymentApi.settleShiftWage(
+          this as unknown as Parameters<typeof EmploymentApi.settleShiftWage>[0],
+          hand.getIdentityPath() ?? '',
+          employment,
+        );
+      } catch (err) {
+        // Let go meanwhile, their shift is over and stays so.
+        if (!hand.isDestroyed() && hand.getEmployment(this.getOrganizationPath())?.isOnShift()) {
+          this.beginShift(hand as Stuff & Employed, employment.onShiftSince ?? now);
+        }
+        await DiagnosticApi.record({
+          path: this.getOrganizationPath(),
+          channel: 'content-error',
+          severity: 'error',
+          message: `${hand.getIdentityPath() ?? '?'} could not be paid; the hours are kept for the next payday: ${err instanceof Error ? err.message : String(err)}`,
+        });
+      }
     }
   }
 

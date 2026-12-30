@@ -34,6 +34,7 @@ import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
 import type { MqlManyResult } from '../../../../api/mql';
+import { SerialQueue } from '../../../../lib/SerialQueue';
 import EvalScript from '../../EvalScript';
 import { ScriptApi } from '../../../../api/script';
 import { ShellApi } from '../../../../api/shell';
@@ -55,6 +56,15 @@ interface EvalModel extends CommandModel {
 export default class EvalController extends CommandController<EvalModel> {
   /** The longest result line `eval` writes to the socket. */
   public static readonly OUTPUT_CAP_CHARS = 16_384;
+
+  /**
+   * ⭐ One land, one eval at a time (sweep-2 review), by its scratch's path.
+   * The turn covers the run and not only the mint, because the next eval
+   * destroys this one's scratch. ⚠ An eval whose own code evals on the same
+   * land waits for itself, and ends at its time limit. On the class: each
+   * command has a controller of its own.
+   */
+  private static readonly landTurns = new SerialQueue();
 
   async execute(model: EvalModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
@@ -170,7 +180,7 @@ export default class EvalController extends CommandController<EvalModel> {
       Number.isFinite(setting) && setting > 0 ? setting : EvalScript.DEFAULT_TIMEOUT_MS;
     let missingPrior = false;
 
-    await inJurisdiction(async () => {
+    await EvalController.landTurns.run(singletonPath, () => inJurisdiction(async () => {
       let evalStuff: EvalScript;
       if (model.expr) {
         // New code → replace the singleton. The mint lives behind
@@ -206,7 +216,7 @@ export default class EvalController extends CommandController<EvalModel> {
           });
         }
       }
-    });
+    }));
 
     if (missingPrior) {
       return this.fail(

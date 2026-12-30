@@ -36,6 +36,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BeliefStoreMixin, REGARD } from '../BeliefStore';
 import BeliefDocument from '../BeliefDocument';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
+import ShadeAvatar from '../../../platform/agent/ShadeAvatar';
 import { Idea } from '../../stuff/Idea';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
@@ -107,6 +108,25 @@ describe('F2 — a real PrimaryAvatar is a `viewerKey` ROW 2 host', () => {
     // Row 2's test: a minted identity distinct from the shared seed row.
     expect(body.getIdentityPath()).not.toBe(body.getTemplatePath());
     expect(body.getIdentityPath()).toBe(Avatar.getTemplatePath('pid-row2'));
+  });
+
+  it('⭐⭐ and stays one once its record is filed, under the identity itself (the fact the test above missed)', async () => {
+    // Every live body has its key stamped by `onCreate`, explicit, and the
+    // key IS the identity. Asked only *is the key explicit?*, the rule then
+    // sent a player's memory into the body's snapshot, where a shade could
+    // not read it (sweep-2 review).
+    const body = makeStuffAtPath(() => new Avatar(), Avatar.ROW_TEMPLATE_PATH, Avatar.getTemplatePath('pid-keyed'));
+    (body as unknown as { playerId: string }).playerId = 'pid-keyed';
+    body.setPersistenceKey(body.getIdentityPath()!);
+    expect(body.isPersistenceKeyExplicit()).toBe(true);
+    body.know(REGARD, '/obj/npc/gus', { regard: 12 });
+    expect(Viewer.captureSlice(body as never, {} as never)).toEqual({ beliefs: [] });
+    storedRegard(body.getIdentityPath()!, '/obj/npc/gus', 12);
+
+    const shade = makeStuffAtPath(() => new ShadeAvatar(), '/platform/agent/ShadeAvatar', '/platform/agent/ShadeAvatar/pid-keyed');
+    (shade as unknown as { playerId: string }).playerId = 'pid-keyed';
+    expect((await Viewer.hydrateFromSource(shade as never)).status).toBe('hydrated');
+    expect(shade.learnedBeliefs().map((r) => [r.referent, r.payload.regard])).toEqual([['/obj/npc/gus', 12]]);
   });
 
   it('⭐ so its source HYDRATES rather than skipping', async () => {

@@ -124,6 +124,10 @@ describe("DisciplineCatalogue", () => {
     const concrete = rows.filter((r) => !r.abstract);
     expect(concrete.length).toBe(100);
     expect(cat.allDisciplines().length).toBe(concrete.length);
+    // The few read off the body are kept apart: every read of a person's bands asks for them.
+    const stocked = cat.allDisciplines().filter((d) => d.stock);
+    expect(stocked.length).toBeGreaterThan(0);
+    expect(cat.readOffTheBody()).toEqual(stocked.map((d) => ({ key: d.key, stock: d.stock })));
     for (const r of concrete) expect(cat.getDiscipline(String(r.data.key)), r.path).toBeDefined();
   });
 

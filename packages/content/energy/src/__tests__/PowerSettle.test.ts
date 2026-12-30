@@ -42,6 +42,7 @@ import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord'
 import { makeStuffAtPath, asSystem } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import {
   installBankingHarness,
+  rewarmAccounts,
   teardownBankingHarness,
 } from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -180,7 +181,7 @@ beforeEach(async () => {
   house.balance = 0;
   house.currency = BankingApi.compactCurrency();
   await house.save();
-  await AccountBalance.warm();
+  await rewarmAccounts();
   docs.clear();
   now = T0;
   plans = new Map();
@@ -510,6 +511,7 @@ describe('⭐ once a day, and caught up', () => {
     await new Promise((r) => setTimeout(r, 0));
     // The server was down across midnight: a fresh ledger reads the roll back.
     StuffApi.clearAll();
+    await rewarmAccounts(); // the bank stands before any content does
     utility();
     (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
     now = MIDNIGHT + 3_600;
@@ -622,6 +624,7 @@ describe('⭐ the /finalize audit: a settle that survives restarts, throws, cras
     await new Promise((r) => setTimeout(r, 0));
     // The server goes down before midnight; a fresh ledger reads the roll.
     StuffApi.clearAll();
+    await rewarmAccounts(); // the bank stands before any content does
     (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
     plan(utility());
     const l = ledger();

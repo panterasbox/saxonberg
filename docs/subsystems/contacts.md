@@ -266,7 +266,7 @@ answers for both, and the `group` verb already rides this mixin.
 
 ⚠ The groups are a **resident read** of the `groups` records, not a
 second store: read once when your session starts (`refreshGroups`, from
-`Avatar.enter`), re-read when a group's roster changes (each group's
+`PlayerMixin.enter`), re-read when a group's roster changes (each group's
 change hook) or when you are added to one, never persisted, and never
 deciding membership — `GroupApi` does that. A body whose session never
 starts (an NPC) holds no groups. When a list and a group share a name,

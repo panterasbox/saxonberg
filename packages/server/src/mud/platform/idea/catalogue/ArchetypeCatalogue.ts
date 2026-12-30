@@ -21,10 +21,14 @@ import { Archetype } from '../../../lib/archetype/Archetype';
 import { DocumentApi } from '../../../api/document';
 import { DocumentNotResidentError, type VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 const ArchetypeCatalogueBase = Idea;
 
 export default class ArchetypeCatalogue extends ArchetypeCatalogueBase {
+  /** An industry's floor is public reference data; nothing a player types changes it. */
+  static boundaryRole: BoundaryRole = 'commons';
+
   /** Residency veto — a load-bearing process-lifetime singleton is never culled. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };

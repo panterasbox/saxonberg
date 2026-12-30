@@ -1,0 +1,146 @@
+// Fixture for check-set-scans.test.ts's D5 half — a derived declaration and
+// the class whose field it reads. Stored as .ts.txt so the build never
+// compiles it. `// MISS` marks a writer the gate must refuse; every other
+// writer reports, or is not a writer.
+
+export class RosterLogic {
+  static readonly ROSTER = {
+    name: 'test.roster',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: 'EmployedMixin',
+      reads: ['EmployedMixin.employments'],
+      keysOf: (m: any) => m.getEmployments(),
+    },
+    lifetime: 'relation',
+    rebuild: () => [],
+    readers: SecurityPolicies.Public,
+  };
+}
+
+export function EmployedMixin(Base: any) {
+  return class EmployedMixin extends Base {
+    employments: string[] = [];
+
+    constructor() {
+      super();
+      this.employments = [];
+    }
+
+    hire(org: string): void {
+      this.employments.push(org);
+      TrackedApi.touch(this);
+    }
+
+    fire(org: string): void {
+      this.employments = this.employments.filter((e) => e !== org);
+      TrackedApi.touch(this as unknown as Stuff);
+    }
+
+    // MISS
+    quit(org: string): void {
+      this.employments.splice(this.employments.indexOf(org), 1);
+    }
+
+    // MISS
+    setEmployments(next: string[]): void {
+      this.employments = next;
+    }
+
+    // MISS
+    touchedTooSoon(org: string): void {
+      TrackedApi.touch(this);
+      this.employments.push(org);
+    }
+
+    // MISS
+    touchedSometimes(org: string): void {
+      this.employments.push(org);
+      if (org !== '') TrackedApi.touch(this);
+    }
+
+    // MISS
+    leavesFirst(org: string): void {
+      this.employments.push(org);
+      if (org === '') return;
+      TrackedApi.touch(this);
+    }
+
+    // MISS
+    underAnotherName(org: string): void {
+      const held = this.employments;
+      held.push(org);
+    }
+
+    // MISS
+    toldLater(org: string): void {
+      this.employments.push(org);
+      setImmediate(() => TrackedApi.touch(this));
+    }
+
+    onlyWhenItChanges(org: string): void {
+      if (this.employments.includes(org)) return;
+      if (org !== '') {
+        this.employments.push(org);
+        TrackedApi.touch(this);
+        return;
+      }
+      this.employments = [];
+      TrackedApi.touch(this);
+    }
+
+    whateverHappens(org: string): void {
+      try {
+        this.employments.push(org);
+        check(org);
+      } finally {
+        TrackedApi.touch(this);
+      }
+    }
+
+    getEmployments(): string[] {
+      return this.employments;
+    }
+  };
+}
+
+const PorterBase = SortableMixin(EmployedMixin(Thing));
+
+export class Porter extends PorterBase {
+  // MISS
+  carry(org: string): void {
+    this.employments.push(org);
+  }
+
+  carryAndSay(org: string): void {
+    this.employments.push(org);
+    TrackedApi.touch(this);
+  }
+}
+
+export class NightPorter extends Porter {
+  // MISS
+  carry(org: string): void {
+    this.employments = [org];
+  }
+}
+
+export class Ledger {
+  employments: string[] = [];
+
+  note(org: string): void {
+    this.employments.push(org); // its own field of the same name
+  }
+}
+
+export class Undeclared {
+  static readonly BAD = {
+    name: 'test.bad',
+    storage: 'index',
+    feed: { kind: 'derived', from: 'X', reads: ['NoSuchMixin.field'], keysOf: () => [] },
+    lifetime: 'live',
+    rebuild: () => [],
+    readers: SecurityPolicies.Public,
+  };
+}

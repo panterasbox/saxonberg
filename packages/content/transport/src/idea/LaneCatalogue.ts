@@ -59,6 +59,7 @@ import type { RoutePlan, TravelProfileSpec } from '@saxonberg/server/mud/api/nav
 import type { ActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import { Expanse } from '@saxonberg/server/mud/lib/expanse/Expanse';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRole';
 
 /** The catalogue singleton's own template path. */
 export const LANE_CATALOGUE_PATH = '/system/transport/idea/LaneCatalogue';
@@ -152,6 +153,9 @@ export type JourneyRefusal =
     >;
 
 export default class LaneCatalogue extends WayIndexMixin(Idea) {
+  /** An index of real roads that hands out the live places on them. */
+  static boundaryRole: BoundaryRole = 'place';
+
   /** `null` until the first read; the load promise once one is running. */
   private loading: Promise<CompiledIndex> | null = null;
 
@@ -308,16 +312,6 @@ export default class LaneCatalogue extends WayIndexMixin(Idea) {
 
   /* ─────────────────────────── reads ─────────────────────────── */
 
-  /**
-   * Every compiled lane in the realm — **private**. The realm's ways
-   * grow with what gets authored, and a caller narrowing the whole list
-   * at the call site is what makes that everybody's cost. `lanesAt` is
-   * the read consumers actually want.
-   */
-  private async allLanes(): Promise<CompiledLane[]> {
-    return [...(await this.index()).lanes.values()];
-  }
-
   /** One lane by its durable key, or `null`. */
   public async laneOf(key: string): Promise<CompiledLane | null> {
     return (await this.index()).lanes.get(key) ?? null;
@@ -439,8 +433,9 @@ export default class LaneCatalogue extends WayIndexMixin(Idea) {
    * the Journey re-validates before each leg (D4's transaction boundary
    * per leg), and a cached exit would let a journey walk through a door
    * that has since been blocked.
-   * @internal one caller outside this file, plus this module — not author surface.
    *
+   * @internal — the journey's live check before each leg. ⚠ A static on a catalogue answers
+   * nothing the catalogue holds: owed to sweep-5, which moves it to the journey.
    */
   static async exitBetween(
     fromPath: string,

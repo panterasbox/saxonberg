@@ -245,7 +245,7 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * name = source field name), so the `FieldChangedEvent` fires
      * from `setShortDescription` / `setLongDescription` trigger
      * re-projection automatically. The `ShadowChangedEvent` entries
-     * cover future hood / disguise shadows that override visible
+     * cover a hood, a disguise or any other shadow that overrides visible
      * appearance without firing a field change.
      */
     static subscribableFields: SubscribableFieldDescriptor[] = [
@@ -281,7 +281,7 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
       },
       {
         // The picture is viewer-perceived appearance like the prose, so
-        // it reacts to ShadowChangedEvent too (a future disguise shadow
+        // it reacts to ShadowChangedEvent too (a disguise shadow
         // can override the portrait). `undefined` when unset → projectFields
         // omits it. ⭐ `{ key, depicts }`, never the key alone (species D18):
         // `depicts` is the node the image hangs on — this thing's row.

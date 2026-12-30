@@ -198,6 +198,7 @@ behavior. Read the relevant doc before editing in its area.
   - [command-spec.md](./docs/subsystems/command-spec.md) — author guide for verbs: YAML shape, controller refs as paths, domain-local commands, categories
   - [scripting.md](./docs/subsystems/scripting.md) — command-native interpreter: wrap-not-replace parser, generator Interpreter, game-time Coroutine, `def`/`do`
   - [mql.md](./docs/subsystems/mql.md) — MQL internals: pipeline, scope-walk, predicates, `person`/`reachable` seeds, system mode
+  - [tracked-collections.md](./docs/subsystems/tracked-collections.md) — an answer asked often and made of a few things (who is online, who works here) is a **tracker** on `TrackedApi`, corrected by what changes it and never scanned for; what `TrackedApi.touch(this)` in a setter means
   - [subscription.md](./docs/subsystems/subscription.md) — the ONE wire for every state push: `subscribe` names a source by template path, `rev`-stamped deltas, `SubscriptionSourceMixin`'s six sources (MQL, forums, client state, the press ticker, your map, where you are); events stay events
   - [mql-subscription.md](./docs/subsystems/mql-subscription.md) — live MQL subscriptions: per-Interactive registry, dep index, batched re-resolve, diffing
   - [card-surface.md](./docs/subsystems/card-surface.md) — the right column as a FEED of cards, and a LOG not an index: one birth path (a command pushes; the wire cannot name a card), pinned = the whole lifetime, live = scoped to attention (newest holds the subscription), ONE inspection card laid out by `StuffKind`, subject-bound subscriptions, one sweep, `shell.result` as a filter
@@ -608,7 +609,8 @@ silently pass*. Enumeration rotted, so enumeration was removed.
 ⭐ **The pattern worth copying: census, then ratchet.** The strongest
 gates began as a burn-down meter and became a ratchet —
 `lint:object-verbs` counted 338 Api statics whose first parameter was a
-world object, the sweep drove it to 0, and the gate holds it there. For
+world object, the sweep drove it to 0, and the gate holds it there (each
+static a mandate keeps has a line and a reason of its own). For
 any antipattern worth removing: write the census, **gate today's count
 as the ceiling** (it may fall, never rise), and a later refactor flips
 it to zero. Step 2 is what makes stopping the growth affordable before
@@ -621,8 +623,8 @@ lookup on its family's **catalogue singleton** reached through the Api, a
 computation about the world on a **logic singleton**, construction and
 guards on the value class. ⛔⛔ **`@internal` is never the answer to a
 ceiling** — tagging a static to drop it from the count is the escape the
-ratchet exists to stop (235 such statics on 75 classes by 2026-12-11; the
-gate now counts them). ⚠ A legitimacy argument is not a growth argument: *this
+ratchet exists to stop (235 such statics on 75 classes by 2026-12-11). Every
+tagged static counts now, and a tag must say why. ⚠ A legitimacy argument is not a growth argument: *this
 member is the right shape for this class* says it may EXIST, and says
 nothing about whether the population may grow while the sweep runs.
 ⭐ And when a gate's own prose supplies the justification, **fix the
@@ -630,6 +632,12 @@ prose** — five `lint:lib-statics` rises landed on one branch out of a
 sentence in its own header that turned out to be false. Worked example
 and the general lesson: [lint-family.md](./docs/lint-family.md)
 § ratchet lesson 4.
+
+⭐ **A rise is a commit of its own that quotes the owner**, and every number or
+list in a gate's script is a limit unless `ceiling-rises-data.txt` names it. **A
+gate that reads nothing fails.** ⭐ Before adding a member to a class, run the
+**interface-shape test** (eleven methods that go together and one that does not):
+[lint-family.md](./docs/lint-family.md) § The sweep-2 gates.
 
 ⚠ **CI's validate stage is behind a manual `gate` job** — the pipeline
 starts blocked and lint/test/build do not run until someone clicks ▶.
@@ -1269,6 +1277,9 @@ orchestration cases:
 | `await GroupApi.isMember(playerId, ref)` inside a controller to gate a staff verb | `await AccessApi.can(giver, action, resource)` — resolves title via `ParcelApi.ownerOf` (parcel registry, longest-prefix) then dispatches on owner kind (group / player / organization); untitled → `null` → **denied**. See [access.md](./docs/subsystems/access.md) + [parcel.md](./docs/subsystems/parcel.md). |
 | Hard-coded "is this player an admin?" check | `await AccessApi.can(giver, action, resource)` (resource-targeted), or `AccessApi.canMutateZone(giver, zone)` for Zone-Template targets, `AccessApi.canAtPath(giver, action, path)` for the path-addressed trees, `AccessApi.heldExtents(giver)` for a within-your-extent listing (there is no author tier), `AccessApi.isWizard(giver)` is the orthogonal axis for **authoring TypeScript only** — asked solely by `AccessApi.sourceWriteRefusal` (a code-file write) and `eval`; a new `isWizard` check anywhere else is wrong by shape (`lint:wizard-axis`; see [access.md](./docs/subsystems/access.md)), `AccessApi.isArchwizard(giver)` for the wizard-conferral axis. |
 | Reaching `AccessRegistry` directly via `StuffApi.findByTemplatePath('/platform/idea/registry/AccessRegistry')` and calling its methods | `AccessApi` — the Registry's public methods carry `@CallSecurity(FromModule('/api/access#AccessApi'))` and throw on any other caller. The facade is the only legitimate path. |
+| A walk of every loaded thing, every kept entry or a whole tracker to answer a narrow question | A tracker declared by the class that answers it, read through `TrackedApi` — see [tracked-collections.md](./docs/subsystems/tracked-collections.md). Enforced by `pnpm lint:set-scans`. |
+| A queue of a logic's own to order writes to one record, or a bare read → await → `save()` | `row.amend((fresh) => …)` / `row.inTurn(…)` for a row; `DocumentApi.keptTurns(kind).run(path, …)` for a saved document. Enforced by `pnpm lint:turns`. |
+| A catalogue's whole cache handed to `GrammarApi.nameAmong` | A `NameIndex` (`lib/collections/`) the catalogue keeps, which hands the rule only what a name could mean |
 | `static collectionName = 'users'` (or a module constant holding the literal) | `static collectionName = Collections.Users` — a literal names a collection the vocabulary cannot see, so it gets no schema doc, no index, no sandbox policy and no help topic, silently. Enforced by `pnpm lint:schema`; `__tests__` fixtures are the one exemption. |
 | `import { readFileSync } from 'fs'` (or `path`/`url`/`yaml`/`../backend/…`) anywhere in the mudlib | Only `api/**` + `platform/idea/api/**` import outside `src/mud/`. To load an authored data file: `SourceTreeApi.readYamlResource(import.meta.url, '…/file.yaml')` (`import.meta.url` is a language construct, not an import). Also `readResource` / `readJsonResource` / `listResource` (a directory of authored files) / `parseYaml` / `toMudPath` / `resolveFrom`. Enforced by `pnpm lint:imports`. |
 
@@ -1324,12 +1335,12 @@ multiplexing, disconnect): see
 **Every collection has one authored doc at
 `packages/server/src/schema/<collection>.yaml`** — what it is for, what
 is true of every row, why each index exists, the class that writes it,
-and the subsystem doc that owns the concept. 48 files, one per
+and the subsystem doc that owns the concept. 43 files, one per
 collection. Read the one you need; `ls packages/server/src/schema/` is
 the index, and `Collections.ts` carries every summary line.
 
 ⭐ **Decided by this build (2026-08-31): the 28-line orientation list
-that used to live here is gone, not grown to 48.** It covered 28 of 48
+that used to live here is gone, not grown to match.** It covered 28 of 48
 and was therefore already misleading by omission; every collection now
 has a full description in its own file, a summary line on its
 `Collections` enum member, and a help topic (`help bank_ledger`). A

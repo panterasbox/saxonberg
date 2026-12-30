@@ -689,6 +689,9 @@ export abstract class Template extends Document {
    * `{ template, … }` — or `null` for an empty one. The entry's IDENTITY
    * (for the `by-entry` merge) is `entryKey`'s, beside it. `_`-prefixed:
    * a framework seam of the designation appliers, never author surface.
+   *
+   * @internal — the designation appliers' reading of one `props:`/`cast:`/`costume:` entry; a
+   * row is read through `TemplateApi`.
    */
   static _entryTemplate(entry: unknown): string | null {
     if (typeof entry === 'string') return entry.length > 0 ? entry : null;
@@ -697,14 +700,15 @@ export abstract class Template extends Document {
   }
 
   /**
-   * @internal The shared minting walk of `props:` and `cast:` (the props
-   * half's `PropsMixin.applyProps`, the troupe's `StagedMixin.applyCast`).
-   * `_`-prefixed: a framework seam of those appliers, never author surface. Class resolution goes through
-   * `StuffApi.loadClassByPath` — the existing public class-loading
-   * Api surface — which is also where the designation gate sits:
-   * the class is checked against `Mixins.Behaved` BEFORE anything is
-   * cloned, so a mis-filed entry never leaves a half-minted NPC
-   * behind.
+   * The shared minting walk of `props:` and `cast:` (the props half's
+   * `PropsMixin.applyProps`, the troupe's `StagedMixin.applyCast`). Class
+   * resolution goes through `StuffApi.loadClassByPath` — the existing public
+   * class-loading Api surface — which is also where the designation gate
+   * sits: the class is checked against `Mixins.Behaved` BEFORE anything is
+   * cloned, so a mis-filed entry never leaves a half-minted NPC behind.
+   *
+   * @internal — the designation appliers' own cloning step (`Props`, `Staged`, `Bonded`); an
+   * author clones through `StuffApi`.
    */
   static async _stageEntries(
     host: Stuff & Container,

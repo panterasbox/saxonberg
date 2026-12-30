@@ -69,7 +69,7 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
   vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: 3600 })) as never);
   vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => 1000) as never);
   // Bills 12 and 13 on the floor (votes 112, 113), 14 seeking a second.
-  vi.spyOn(proto as never, 'allBills' as never).mockImplementation((async () => [12, 13, 14].map((n) => ({ n, events: [] }))) as never);
+  vi.spyOn(proto as never, 'openBills' as never).mockImplementation((async () => [12, 13, 14].map((n) => ({ n, events: [] }))) as never);
   vi.spyOn(BillLedger.prototype, 'stateAt').mockImplementation(function (this: BillLedger) {
     const n = (this as unknown as { record: { n: number } }).record.n;
     return { onFloor: n === 14 ? null : { second: { vote: 100 + n } } } as never;

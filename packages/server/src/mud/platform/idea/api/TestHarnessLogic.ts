@@ -17,6 +17,10 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
+import { TrackedApi, type TrackedAudit } from '../../../api/tracked';
+import type WorldClockRegistry from '../registry/WorldClockRegistry';
+import { CardApi } from '../../../api/card';
+import type EventSubscriptions from '../EventSubscriptions';
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
@@ -163,6 +167,15 @@ export interface ClockJump {
 }
 
 /** What a wall-clock jump reports (front-page D7): the real instant either side, epoch ms. */
+/** The trackers asked for, recounted, and what stands beside them (sweep-2 PG4). */
+export interface RecountReport {
+  readonly trackers: readonly TrackedAudit[];
+  /** Asked for, and read by nobody since the boot: they keep nothing yet. */
+  readonly unread: readonly string[];
+  /** What a leak would show in: schedules, feeds of cards, event subscriptions, objects. */
+  readonly standing: { readonly schedules: number; readonly feeds: number; readonly subscriptions: number; readonly objects: number };
+}
+
 export interface WallJump {
   readonly before: number;
   readonly after: number;
@@ -578,6 +591,29 @@ export class TestHarnessLogic extends ApiLogic {
     return { before, after: WorldClockApi.wallNowMs() };
   }
 
+  /** See {@link TestHarnessApi.recount}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async recount(names: readonly string[]): Promise<RecountReport> {
+    const trackers: TrackedAudit[] = [];
+    const unread: string[] = [];
+    for (const name of names) {
+      const audit = await TrackedApi.auditNamed(name);
+      if (audit === null) unread.push(name);
+      else trackers.push(audit);
+    }
+    const clock = StuffApi.findByTemplatePath<WorldClockRegistry>(TemplatePaths.worldClockRegistry);
+    const events = StuffApi.findByTemplatePath<EventSubscriptions>('/platform/idea/EventSubscriptions');
+    return {
+      trackers,
+      unread,
+      standing: {
+        schedules: clock?.scheduleCount() ?? 0,
+        feeds: CardApi.feedCount(),
+        subscriptions: events?.subscriptionCount() ?? 0,
+        objects: StuffApi.getObjectCount(),
+      },
+    };
+  }
 
   /** See {@link TestHarnessApi.pinWeather}. */
   @CallSecurity(TestHarnessApiCallers)
@@ -681,7 +717,7 @@ export class TestHarnessLogic extends ApiLogic {
     const { AppApi } = await import('../../../api/app');
     const { AppSettingKeys } = await import('../../../lib/config/AppSettings');
     const { StandingWeek } = await import('../../../lib/standing/StandingWeek');
-    const week = new StandingWeek(AppApi.setting(AppSettingKeys.standingWeekOpens) ?? null).weekOf(Date.now());
+    const week = new StandingWeek(AppApi.setting(AppSettingKeys.standingWeekOpens) ?? null).weekOf(WorldClockApi.wallNowMs());
     if (!week) throw new Error('testharness close-week: no law names the standing week (Standing Act A.1)');
     return StandingApi.closeWeek(week.name);
   }
@@ -1834,9 +1870,8 @@ export class TestHarnessLogic extends ApiLogic {
     }
     // Scaffold titles go back to the pack's claim (the scaffold's own rule,
     // kept here); any other title passes up the tree in the closing.
-    const held = doomedKeys.size > 0
-      ? await ParcelApi.extentsHeldBy(async (o) => o.kind === 'player' && doomedKeys.has(o.templatePath))
-      : [];
+    const held: string[] = [];
+    for (const templatePath of doomedKeys) held.push(...(await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath })));
     for (const extent of held) {
       const claim = SCAFFOLD_CLAIMS.find((c) => extent === c.extent || extent.startsWith(`${c.extent}/`));
       if (!claim) continue;
