@@ -646,7 +646,7 @@ describe('unprovision — revert + free slot; re-provision = default look', () =
     expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/iris')).toBe(true);
   });
 
-  it('⭐⭐ two staff end one let at once: one does it, and the other never touches who is let the unit next (D237)', async () => {
+  it('⭐⭐ two staff end one let at once: it is done once, both are told so, and whoever is let the unit next is not touched (D237)', async () => {
     const { k1, w, end } = await letToIris();
     const retire = ParcelApi.retire.bind(ParcelApi);
     const retired = vi.spyOn(ParcelApi, 'retire').mockImplementation(async (extent) => {
@@ -656,7 +656,7 @@ describe('unprovision — revert + free slot; re-provision = default look', () =
       await ParcelApi.grantUse(k1, '/platform/agent/Avatar/moss', null);
     });
     const answers = await Promise.all([end(), end()]);
-    expect(answers.map((a) => (a.ok ? 'ended' : a.reason))).toEqual(['ended', 'not-housed']);
+    expect(answers.map((a) => (a.ok ? 'ended' : a.reason))).toEqual(['ended', 'ended']);
     expect(retired).toHaveBeenCalledTimes(1);
     expect(await ParcelApi.hasUseGrant(k1, '/platform/agent/Avatar/moss')).toBe(true);
     await w.refreshProvisioned();

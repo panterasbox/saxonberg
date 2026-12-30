@@ -31,7 +31,6 @@ import { CirculationWarren } from "@saxonberg/server/mud/lib/place/CirculationWa
 import { FloorplanWarren } from "@saxonberg/server/mud/lib/place/FloorplanWarren";
 import { Floorplan } from "@saxonberg/server/mud/lib/place/Floorplan";
 import { Template } from "@saxonberg/server/mud/lib/stuff/Template";
-import { SerialQueue } from "@saxonberg/server/mud/lib/SerialQueue";
 import { Character } from "@saxonberg/server/mud/lib/character/Character";
 import { Lock, type LockType } from "@saxonberg/server/mud/lib/lock/Lock";
 import { BoundaryApi } from "@saxonberg/server/mud/api/boundary";
@@ -100,8 +99,8 @@ export abstract class LettingWarren extends CirculationWarren {
    */
   public storeroom: string = "";
 
-  /** The end-lets, one unit's one at a time ({@link endLet}). Runtime only. */
-  private ending = new SerialQueue();
+  /** The end-lets under way, by unit and tenant ({@link endLet}). Runtime only. */
+  private ending = new Map<string, Promise<EndLetAnswer>>();
 
   public getStoreroom(): string {
     return this.storeroom;
@@ -267,12 +266,17 @@ export abstract class LettingWarren extends CirculationWarren {
     if (!held) return { ok: false, reason: "not-housed", detail: `${tenantPath} holds no unit here` };
     const unit = held.getExtent();
 
-    // ⭐ One end-let of a unit at a time (sweep-2 D237): a second waits for the
-    // first, and by then may find nothing to end — the unit retired, or let again.
-    return this.ending.run(unit, () => this.endLetOf(unit, tenant as Stuff & Container, tenantPath, store));
+    // ⭐ One end-let of a unit at a time (sweep-2 D237): a second person who asks
+    // meanwhile is asking for the same thing, and has the one answer.
+    const key = `${unit} ${tenantPath}`;
+    const underWay = this.ending.get(key);
+    if (underWay !== undefined) return underWay;
+    const answer = this.endLetOf(unit, tenant as Stuff & Container, tenantPath, store).finally(() => this.ending.delete(key));
+    this.ending.set(key, answer);
+    return answer;
   }
 
-  /** {@link endLet}, once it is this end-let's turn: still their unit, then every step of it. */
+  /** {@link endLet}, the only one of it under way: still their unit (one asked for as another ended finds it gone), then every step. */
   private async endLetOf(
     unit: string,
     tenant: Stuff & Container,
