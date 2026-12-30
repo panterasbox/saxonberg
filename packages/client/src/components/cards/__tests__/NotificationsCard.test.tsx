@@ -95,6 +95,16 @@ describe("the notifications card", () => {
     expect(screen.getByText("court case 12").tagName).toBe("CODE");
   });
 
+  it("⭐ a folded spoiler stays folded, a command inside it too", () => {
+    const text = "Bo: see <spoiler level=\"1\">the `quit` trick</spoiler> or `help`";
+    show(answer({ inbox: { waiting: [], entries: [entry(1, { text })], readsAll: "inbox read all" } }));
+    const fold = document.querySelector("[data-spoiler-level]")!;
+    expect(fold.getAttribute("data-open")).toBe("false");
+    expect(fold.textContent).toBe("the `quit` trick");
+    expect(screen.queryByText("quit")).toBeNull();
+    expect(screen.getByText("help").tagName).toBe("CODE");
+  });
+
   it("says when there is nothing, and shows the first twenty of a long list", () => {
     show(answer({ inbox: { waiting: [], entries: [], readsAll: "inbox read all" } }));
     expect(screen.getByTestId("notices-empty").textContent).toBe("Your inbox is empty.");
@@ -192,6 +202,30 @@ describe("a toast", () => {
     });
     expect(subjectOf(frame({ topic: "speech.comms", payload: {} }))).toEqual({ direct: true });
     expect(subjectOf(frame({}))).toEqual({});
+  });
+
+  it("⭐ names what a click would send, for the pointer and the focus, as a card's row does; and nothing once it is gone", () => {
+    const named = vi.fn();
+    render(<Toast onCommandClick={sent} onCommandPreview={named} />);
+    act(() => {
+      useStore.getState().pushToast({ id: "a", body: "x", opens: { runs: "pay mallory 100" } });
+      useStore.getState().pushToast({ id: "b", body: "y", direct: true });
+      useStore.getState().pushToast({ id: "c", body: "z" });
+    });
+    const [pay, dm, plain] = screen.getAllByTestId("toast");
+    fireEvent.mouseEnter(pay!);
+    expect(named).toHaveBeenLastCalledWith("pay mallory 100");
+    fireEvent.mouseLeave(pay!);
+    expect(named).toHaveBeenLastCalledWith(null);
+    fireEvent.focus(dm!);
+    expect(named).toHaveBeenLastCalledWith("cockpit mode chat");
+    named.mockClear();
+    fireEvent.mouseEnter(plain!);
+    expect(named).not.toHaveBeenCalled();
+    // It goes by itself with the focus still on it.
+    act(() => useStore.getState().dismissToast("b"));
+    expect(named).toHaveBeenLastCalledWith(null);
+    expect(sent).not.toHaveBeenCalled();
   });
 
   it("⭐ opens it when clicked, and a direct message opens its conversation", () => {

@@ -18,10 +18,11 @@
  * claims, and collapsing them into one string would send the next
  * reader to the wrong place:
  *
- *   - **Since you left** — nothing records what happened while you were
- *     away. No mailbox, no offline-notice store, no queue. A whole-card
- *     `UnbuiltGround`, because hatching one value inside an otherwise
- *     confident panel would understate it.
+ *   - **Since you left** — what happened while you were away is kept (the
+ *     inbox, the phone's list, the transcript) and told as the character
+ *     enters; nothing sums it up on this screen. A whole-card hatch, because
+ *     hatching one value inside an otherwise confident panel would
+ *     understate it.
  *   - **Retire** — no retire command exists. The control renders
  *     disabled with that reason rather than being omitted, so the
  *     absence is legible instead of invisible. See `UNBUILT_ACTIONS`

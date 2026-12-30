@@ -38,6 +38,7 @@ import {
   SocialLogic,
   type NoticeSpec,
   type ForwardedLine,
+  type SignInSpec,
   type MessageSpec,
   type NotificationSpec,
   type PhoneReadAnswer,
@@ -337,6 +338,22 @@ export class SocialApi {
     return logic().forwarded(identity, line);
   }
 
+  /**
+   * ⭐ The channel line composed by the command `line` was taken out: each inbox
+   * entry that quotes it (a forwarded copy, a mention's excerpt) reads `body` in
+   * its place, read or not. Found by the entry's own key. Asked by the two who
+   * take a line out: a moderator's record, and the channels for its author.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+    ),
+  )
+  public static retractLine(line: string, body: string): Promise<void> {
+    return logic().retractLine(line, body);
+  }
+
   /** What the apps told the person at `identity`, newest first: all of them, or `app`'s alone. Asked by their own line. */
   @CallSecurity(TheirOwnLine)
   public static phoneList(identity: string, app: string | null): Promise<Notice[]> {
@@ -357,7 +374,7 @@ export class SocialApi {
    * away is told from the releases themselves when they arrive.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'))
-  public static onSignInChanged(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+  public static onSignInChanged(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
     return logic().onSignInChanged(added, alertsMoved);
   }
 

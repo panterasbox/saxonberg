@@ -919,7 +919,7 @@ function App() {
       {/* ⭐ The ONE stream player (stream arrival D3) — a sibling of every
           screen, so no phase or layout change ever reloads its video. */}
       <StreamPlayer />
-      <Toast onCommandClick={handleCommandClick} />
+      <Toast onCommandClick={handleCommandClick} onCommandPreview={handleCommandPreview} />
       <TooltipLayer onCommandClick={handleCommandClick} onCommandPreview={handleCommandPreview} />
     </SendsNow.Provider>
   );

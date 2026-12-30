@@ -61,7 +61,7 @@ import type { SenseChannel } from '../lib/description/Perceiver';
 import { MixinApi } from './mixin';
 import { escapeText, decodeEntity } from './mml/entities';
 import { KNOWN_TAGS } from './mml/tags';
-import { flatten as flattenInternal } from './mml/flatten';
+import { flatten as flattenInternal, type FlattenSpoilers } from './mml/flatten';
 import { toHtml as toHtmlInternal } from './mml/html';
 import { isKnownLinkScheme } from './mml/schemes';
 import {
@@ -979,10 +979,12 @@ export class Mml {
    * round-trips through `markdownToMml`. Used for log capture,
    * archive exports, and the markdown round-trip tests — distinct
    * from `stripTags`, which drops emphasis entirely for the
-   * plain-mode collapse. Implementation in `api/mml/flatten.ts`.
+   * plain-mode collapse. A spoiler reads as what it covers, or with
+   * `spoilers: 'folded'` stays a literal `<spoiler>`, for words that are
+   * kept and shown later. Implementation in `api/mml/flatten.ts`.
    */
-  static flatten(body: string): string {
-    return flattenInternal(body);
+  static flatten(body: string, spoilers: FlattenSpoilers = 'open'): string {
+    return flattenInternal(body, spoilers);
   }
 
   /**

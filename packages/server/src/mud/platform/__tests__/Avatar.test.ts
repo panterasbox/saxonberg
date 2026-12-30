@@ -697,6 +697,7 @@ describe('Avatar', () => {
     });
 
     interface FakeInteractive {
+      markWelcomed: ReturnType<typeof vi.fn>;
       stuffId: string;
       getUser: ReturnType<typeof vi.fn>;
       getUserId: () => string;
@@ -717,6 +718,7 @@ describe('Avatar', () => {
         // the payload reads directly.
         cancelSubscription: () => {},
         subscribe: () => null,
+        markWelcomed: vi.fn(),
       };
     }
 
@@ -813,8 +815,11 @@ describe('Avatar', () => {
           }) as never
       );
 
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      const window = fakeInteractive();
+      await avatar.enter(window as unknown as Interactive);
       expect(startSpy).toHaveBeenCalledTimes(1);
+      // ⭐ Its client reads what it is sent from the welcome on, and no sooner.
+      expect(send.mock.invocationCallOrder[0]!).toBeLessThan(window.markWelcomed.mock.invocationCallOrder[0]!);
     });
 
     it('emits Events.PlayerLoggedIn', async () => {

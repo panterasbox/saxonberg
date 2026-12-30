@@ -880,8 +880,10 @@ export interface NoticeSpec {
   place?: string;
   /** The followed thread it is about (its root entry id): one unread entry per thread. */
   thread?: string;
-  /** The line's text, flattened — the entry keeps its first words. */
+  /** The line's text, flattened with its spoilers folded — the entry keeps its first words. */
   excerpt?: string;
+  /** The act that said the channel line it quotes, by which the quote is replaced when that line is taken out. */
+  line?: string;
   /** What opens it, run by whoever was told. ⚠ It says no more than the line does. */
   opens?: NoticeOpens;
   /** `false`: told at once only, no entry (`@here`, G6). */
@@ -932,6 +934,15 @@ export interface ForwardedLine {
   shown: boolean;
   /** Who said it, when the line names them. */
   from?: string;
+  /** The act that said it, by which the copy is replaced when the line is taken out. */
+  line?: string;
+}
+
+/** What was newly put on the sign-in screen (`SocialApi.onSignInChanged`): the release, and how it reads. */
+export interface SignInSpec {
+  path: string;
+  headline: string;
+  alert: boolean;
 }
 
 /** What `notifications read` marked, and the entry it named; null for a number the list does not show. */
@@ -990,6 +1001,10 @@ const EXCERPT_CHARS = 40;
 
 /** One home's writes at a time: a coalesce and a prune read what the last wrote. */
 const inboxWrites = new SerialQueue();
+/** By list folder: at least how many more entries it takes before it could be over {@link LIST_KEEPS}. Only for a list read once. */
+const roomIn = new Map<string, number>();
+/** A spoiler as a kept text holds it: the tag its writer typed. */
+const FOLDED = /<spoiler(?: level="(\d)")?>([\s\S]*?)<\/spoiler>/g;
 /** Who is coming in now (identity paths): what is filed for them waits, and is told with the rest. */
 const arriving = new Set<string>();
 
@@ -1146,7 +1161,7 @@ function noticeOf(data: Record<string, unknown>): Notice | null {
     facts: { ...(facts as Record<string, NoticeFact>) },
     at,
   };
-  for (const k of ["kind", "app", "key", "who", "account", "from", "place", "via", "thread", "excerpt"] as const) {
+  for (const k of ["kind", "app", "key", "who", "account", "from", "place", "via", "line", "thread", "excerpt"] as const) {
     const v = data[k];
     if (typeof v === "string") record[k] = v;
   }
@@ -1168,9 +1183,9 @@ function filedOf(docs: readonly StoredDocument[]): Filed[] {
   return out;
 }
 
-/** The first words of a line: whitespace folded, cut at a word with an ellipsis. */
+/** The first words of a line: whitespace folded, cut at a word with an ellipsis; what a spoiler covers is cut the same way. */
 function excerptOf(text: string): string {
-  const flat = text.replace(/\s+/g, " ").trim();
+  const flat = text.replace(FOLDED, "…").replace(/\s+/g, " ").trim();
   if (flat.length <= EXCERPT_CHARS) return flat;
   const cut = flat.slice(0, EXCERPT_CHARS);
   const space = cut.lastIndexOf(" ");
@@ -1210,20 +1225,63 @@ function isStale(notice: Notice, now: number): boolean {
   return !notice.isUnread() && now - notice.getAt() > READ_DROPS_AFTER_MS;
 }
 
+/** Whose an entry is, for sharing the list out: the app's, a message's sender's, the feed's, or its kind of news. */
+function sourceOf(notice: Notice): string {
+  const { app, via, from, who, kind } = notice.toRecord();
+  if (app !== undefined && app !== TemplatePaths.messagesApp) return app;
+  return via ?? from ?? who ?? kind ?? "";
+}
+
 /**
- * ⭐ One list of a home, newest first, kept to its bounds (forums G10): its
- * newest 500, and no read entry older than 30 days. In the home's turn.
+ * ⭐ Which of `kept` (newest first) goes when its list is over: the oldest one
+ * read; and with none read, the oldest of whichever source holds the most, so
+ * that no app and no sender pushes out what somebody else said unread.
  */
+function firstToGo(kept: readonly Filed[]): Filed | undefined {
+  const read = kept.filter((f) => !f.notice.isUnread()).at(-1);
+  if (read !== undefined) return read;
+  const held = new Map<string, number>();
+  for (const f of kept) held.set(sourceOf(f.notice), (held.get(sourceOf(f.notice)) ?? 0) + 1);
+  const most = Math.max(...held.values());
+  return kept.filter((f) => held.get(sourceOf(f.notice)) === most).at(-1);
+}
+
+/**
+ * ⭐ One list of a home, newest first, kept to its bounds (forums G10): no read
+ * entry older than 30 days, and at most 500 in all ({@link firstToGo}). Inside
+ * the home's turn.
+ */
+async function keptToBounds(home: string, list: NoticeList): Promise<Filed[]> {
+  const now = Date.now();
+  const all = filedOf(await DocumentApi.listKept(NOTICE_KIND, folderOf(home, list))).sort(newestFirst);
+  const gone = all.filter((f) => isStale(f.notice, now));
+  let kept = all.filter((f) => !gone.includes(f));
+  while (kept.length > LIST_KEEPS) {
+    const out = firstToGo(kept)!;
+    gone.push(out);
+    kept = kept.filter((f) => f !== out);
+  }
+  for (const f of gone) await DocumentApi.deleteKept(NOTICE_KIND, f.path);
+  roomIn.set(folderOf(home, list), LIST_KEEPS - kept.length);
+  return kept;
+}
+
+/** {@link keptToBounds}, in the home's turn. */
 function listIn(home: string, list: NoticeList): Promise<Filed[]> {
-  return inboxWrites.run(home, async () => {
-    const now = Date.now();
-    const kept: Filed[] = [];
-    for (const f of filedOf(await DocumentApi.listKept(NOTICE_KIND, folderOf(home, list))).sort(newestFirst)) {
-      if (isStale(f.notice, now) || kept.length >= LIST_KEEPS) await DocumentApi.deleteKept(NOTICE_KIND, f.path);
-      else kept.push(f);
-    }
-    return kept;
-  });
+  return inboxWrites.run(home, () => keptToBounds(home, list));
+}
+
+/**
+ * An entry was just added to a list, at `n` when it is numbered: keep it to its
+ * bounds, whoever is or is not there to read it. Inside the home's turn. ⭐ The
+ * list is read only when it could be over: one whose numbers have not reached
+ * the bound is not, and one read before says how many more it takes.
+ */
+async function madeRoom(home: string, list: NoticeList, n: number | null): Promise<void> {
+  const folder = folderOf(home, list);
+  const room = roomIn.get(folder);
+  if (room !== undefined && room > 0) roomIn.set(folder, room - 1);
+  else if (room !== undefined || (n !== null && n > LIST_KEEPS)) await keptToBounds(home, list);
 }
 
 /**
@@ -1301,11 +1359,28 @@ async function worded(holder: Stuff | null, entries: readonly Filed[]): Promise<
       if (record.who !== undefined) record.who = known;
       if (record.facts.who !== undefined) record.facts = { ...record.facts, who: known };
     }
-    const words = await CommandApi.wordReason(record.reason, record.facts);
+    const words = await wordsOf(record);
     if (words === null) sayDefect(f.path, `no reason row '${record.reason}' words this notice; it is not shown`);
     else out.push({ path: f.path, notice: new Notice(record, words.line) });
   }
   return out;
+}
+
+/** A stored fact as it is worded: a spoiler its writer folded is folded again, everything else plain text. */
+function factShown(fact: NoticeFact): NoticeFact | Mml {
+  if (typeof fact !== "string" || fact.search(FOLDED) < 0) return fact;
+  let out = "";
+  let at = 0;
+  for (const m of fact.matchAll(FOLDED)) {
+    out += Mml.escape(fact.slice(at, m.index)) + Mml.spoiler(Math.min(3, Number(m[1] ?? 1)) as 0 | 1 | 2 | 3, m[2]!).toString();
+    at = m.index + m[0].length;
+  }
+  return Mml.fromMarkup(out + Mml.escape(fact.slice(at)));
+}
+
+/** What `record`'s row says, for its facts; null when no row words it. */
+function wordsOf(record: NoticeRecord): Promise<{ line: Mml; topic: string } | null> {
+  return CommandApi.wordReason(record.reason, Object.fromEntries(Object.entries(record.facts).map(([k, v]) => [k, factShown(v)])));
 }
 
 /* ── the sign-in screen's releases (the inbox build, D4) ── */
@@ -1382,14 +1457,42 @@ function alertEntry(release: Release): Filed {
   };
 }
 
-/** The inbox as it is listed and numbered: the alerts still unread, then everything else, newest first. */
-async function listedInbox(holder: Stuff): Promise<Filed[]> {
+/**
+ * ⭐ The alerts last printed to a person by number, by path: the first is 1.
+ * An alert leaves the list as it is read, and the numbers in front of them must
+ * not move for it, so a read one keeps its number until they list their inbox
+ * again. In memory only: forgotten, the numbers are the list's as it stands.
+ */
+const alertsPrinted = new WeakMap<Stuff, readonly string[]>();
+
+/** The number each of the `unread` alerts has for `holder`, by path: those printed to them first, then what came since. */
+function alertOrder(holder: Stuff, unread: readonly Release[]): string[] {
+  return [...new Set([...(alertsPrinted.get(holder) ?? []), ...unread.map((r) => r.getPath())])];
+}
+
+/**
+ * The inbox as it is listed and numbered: the alerts still unread, then
+ * everything else, newest first. `freshly`: it is being printed whole, so its
+ * numbers start again from what is there now.
+ */
+async function listedInbox(holder: Stuff, freshly = false): Promise<{ n: number; at: Filed }[]> {
   const [{ alerts }, entries] = await Promise.all([owedReleases(holder), inboxEntries(holder)]);
-  return worded(holder, [...alerts.map(alertEntry), ...entries]);
+  if (freshly) {
+    const before = alertsPrinted.get(holder)?.length ?? 0;
+    alertsPrinted.set(holder, alerts.map((r) => r.getPath()));
+    // The card, if it is open, shows the same numbers.
+    if (before > alerts.length) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
+  }
+  const order = alertOrder(holder, alerts);
+  const [first, rest] = await Promise.all([worded(holder, alerts.map(alertEntry)), worded(holder, entries)]);
+  return [
+    ...first.map((at) => ({ n: order.indexOf(at.path) + 1, at })).sort((a, b) => a.n - b.n),
+    ...rest.map((at, i) => ({ n: order.length + i + 1, at })),
+  ];
 }
 
 /** See {@link SocialLogic.onSignInChanged}. */
-async function onSignInChangedImpl(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+async function onSignInChangedImpl(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
   await orElse("the sign-in screen's news was not told", added?.alert === false ? HEADLINES : SECURITY, async () => {
     const playing = (PlayerApi.connectedAvatars() as Stuff[]).filter((b) => keptIdentity(b) !== null);
     if (added !== null) {
@@ -1401,8 +1504,8 @@ async function onSignInChangedImpl(added: { headline: string; alert: boolean } |
             .topic(INBOX_TOPIC)
             .tags(noticeTags(levelFor(body, kind)))
             .toSelf(said.line)
-            // The newest alert heads the inbox.
-            .payload({ opens: { runs: added.alert ? "inbox read 1" : "press" } })
+            // By its path, not a number: it opens this alert whatever has come since.
+            .payload({ opens: { runs: added.alert ? `inbox read ${added.path}` : "press" } })
             .send();
         }
       }
@@ -1498,18 +1601,14 @@ async function fileEntry(to: Recipient, record: Omit<NoticeRecord, "n">): Promis
         { ...record, n: 0, wipedWithAccounts: true },
         { leaf },
       );
+      if (prior === null) await madeRoom(home, record.list, null);
       return new Notice({ ...record, n: 0 });
     }
     const { n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
       folder: record.list,
       n: "next",
     });
-    // ⭐ An absent recipient's list is not read, so it is kept to its bound
-    // by number (the forums /finalize audit): the entry that falls out of
-    // the newest 500 goes, by its own key.
-    if (to.bodies.length === 0 && n !== null && n > LIST_KEEPS) {
-      await DocumentApi.deleteKept(NOTICE_KIND, `${folderOf(home, record.list)}/${n - LIST_KEEPS}`);
-    }
+    await madeRoom(home, record.list, n);
     return new Notice({ ...record, n: n ?? 0 });
   });
 }
@@ -1561,6 +1660,7 @@ async function fileNotice(recipient: string, spec: NoticeSpec, kind: NewsKind): 
     ...(spec.place !== undefined ? { place: spec.place } : {}),
     ...(spec.thread !== undefined ? { thread: spec.thread } : {}),
     ...(spec.excerpt !== undefined ? { excerpt: excerptOf(spec.excerpt) } : {}),
+    ...(spec.line !== undefined ? { line: spec.line } : {}),
     ...(spec.opens !== undefined ? { opens: { ...spec.opens } } : {}),
     at: Date.now(),
   };
@@ -1582,7 +1682,7 @@ function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sens
     (b): b is Stuff & Sensor & HasInteractive =>
       MixinApi.isSensor(b) &&
       MixinApi.isHasInteractive(b) &&
-      b.isConnected() &&
+      b.isAttended() &&
       !arriving.has(b.getIdentityPath() ?? "") &&
       levelFor(b, kind) !== "quiet",
   );
@@ -1595,7 +1695,7 @@ function listeners(to: Pick<Recipient, 'bodies'>, kind: NewsKind): (Stuff & Sens
 async function tellNow(listening: readonly (Stuff & Sensor)[], kind: NewsKind, notice: Notice): Promise<void> {
   if (listening.length === 0) return;
   const record = notice.toRecord();
-  const words = await CommandApi.wordReason(record.reason, record.facts);
+  const words = await wordsOf(record);
   if (words === null) return sayDefect(kind.getPath(), `no reason row '${record.reason}' words this notice; nobody was told`);
   for (const body of listening) {
     MessageApi.scene(body)
@@ -1628,11 +1728,39 @@ async function forwardedImpl(identity: string, line: ForwardedLine): Promise<voi
         facts: { channel: line.channel, text: line.text },
         opens: { runs: `chat history ${line.via}`, channel: line.via },
         ...(line.from !== undefined ? { from: line.from } : {}),
+        ...(line.line !== undefined ? { line: line.line } : {}),
         at,
         ...(line.shown ? { readAt: at } : {}),
       },
     );
     if (body !== null) await pokeInboxes([body]);
+  }, undefined);
+}
+
+/** See {@link SocialLogic.retractLine}. */
+async function retractLineImpl(line: string, body: string): Promise<void> {
+  if (line === "") return;
+  const words = Mml.stripTags(body);
+  await orElse("the copies of a line taken out were not replaced", line, async () => {
+    const homes = new Set<string>();
+    for (const { path } of filedOf(await DocumentApi.findKept(NOTICE_KIND, "line", { eq: line }))) {
+      await inboxWrites.run(homeOfEntry(path), async () => {
+        // Read again inside the turn: it may have been read or dropped since.
+        const doc = await DocumentApi.readKept(NOTICE_KIND, path);
+        const notice = doc === null ? null : noticeOf(doc.getData());
+        if (notice === null) return;
+        const { facts, excerpt } = notice.toRecord();
+        await refile(
+          { path, notice },
+          {
+            ...(facts.text !== undefined ? { facts: { ...facts, text: words } } : {}),
+            ...(excerpt !== undefined ? { excerpt: words } : {}),
+          },
+        );
+        homes.add(homeOfEntry(path));
+      });
+    }
+    await pokeInboxes([...homes].flatMap((h) => PlayerApi.findAvatarByPlayerId(h.slice(h.lastIndexOf("/") + 1)) ?? []));
   }, undefined);
 }
 
@@ -1658,15 +1786,19 @@ export interface InboxRead {
   entries: Notice[];
 }
 
+/** What waits on `holder`, asked before their list is read: a case it closes is news in it. */
+async function waitingIn(holder: Stuff): Promise<Waiting[]> {
+  return keptIdentity(holder) === null ? [] : waitingOn(holder, accountOf(holder));
+}
+
 /** See {@link SocialLogic.inboxOf}. */
 async function inboxOfImpl(holder: Stuff): Promise<InboxRead> {
-  // What waits is asked first: a case it closes is news below it.
-  const waiting = keptIdentity(holder) === null ? [] : await waitingOn(holder, accountOf(holder));
-  return { waiting, entries: (await listedInbox(holder)).map((f) => f.notice) };
+  const waiting = await waitingIn(holder);
+  return { waiting, entries: (await listedInbox(holder, true)).map((l) => l.at.notice) };
 }
 
 /** An entry as the card shows it, numbered as its list is. */
-function rowOf(holder: Stuff, entry: Notice, i: number, list: "inbox" | "notifications", apps: Map<string, App>): NoticeRow {
+function rowOf(holder: Stuff, entry: Notice, n: number, list: "inbox" | "notifications", apps: Map<string, App>): NoticeRow {
   const viewer = MixinApi.isSensor(holder) ? holder : undefined;
   const { opens, app, excerpt } = entry.toRecord();
   const from = app === undefined ? null : (apps.get(app) ?? null);
@@ -1675,14 +1807,14 @@ function rowOf(holder: Stuff, entry: Notice, i: number, list: "inbox" | "notific
   const said = list === "notifications" && entry.getSender() !== null;
   const about = said ? null : (opens ?? (runs === null ? null : { runs }));
   return {
-    n: i + 1,
+    n,
     ...(app !== undefined ? { app: MixinApi.isHasLine(holder) ? holder.nameOf(app) : app } : {}),
     text: (app === undefined ? entry.line() : entry.signedLine()).toString(viewer),
     ...(excerpt !== undefined ? { excerpt } : {}),
     at: entry.getAt(),
     unread: entry.isUnread(),
     ...(entry.getKind() === SECURITY ? { alert: true as const } : {}),
-    reads: `${list} read ${i + 1}`,
+    reads: `${list} read ${n}`,
     ...(about !== null ? { opens: about } : {}),
   };
 }
@@ -1691,7 +1823,8 @@ function rowOf(holder: Stuff, entry: Notice, i: number, list: "inbox" | "notific
 async function notificationsCardImpl(holder: Stuff, shows: "inbox" | "phone"): Promise<NotificationsAnswer> {
   const viewer = MixinApi.isSensor(holder) ? holder : undefined;
   const apps = hostedApps(holder);
-  const inbox = await inboxOfImpl(holder);
+  const waiting = await waitingIn(holder);
+  const listed = await listedInbox(holder);
   const screen: HomeScreen = MixinApi.isHasLine(holder) ? await holder.homeScreen() : { entries: [], apps: [] };
   const identity = holder.getIdentityPath();
   const home = identity === null ? null : ParcelApi.homePathFor(identity);
@@ -1703,14 +1836,14 @@ async function notificationsCardImpl(holder: Stuff, shows: "inbox" | "phone"): P
   return {
     shows,
     inbox: {
-      waiting: inbox.waiting.map((w) => ({ text: w.line.toString(viewer), runs: w.runs })),
-      entries: inbox.entries.map((e, i) => rowOf(holder, e, i, "inbox", apps)),
+      waiting: waiting.map((w) => ({ text: w.line.toString(viewer), runs: w.runs })),
+      entries: listed.map(({ n, at }) => rowOf(holder, at.notice, n, "inbox", apps)),
       readsAll: "inbox read all",
     },
     phone: {
       ...(screen.heading !== undefined ? { heading: screen.heading } : {}),
       ...(screen.refusal !== undefined ? { refusal: screen.refusal.toString(viewer) } : {}),
-      entries: screen.entries.map((e, i) => rowOf(holder, e, i, "notifications", apps)),
+      entries: screen.entries.map((e, i) => rowOf(holder, e, i + 1, "notifications", apps)),
       readsAll: "notifications read all",
       apps: screen.apps.map(({ path, ...tile }) => ({ ...tile, unread: unread.get(path) ?? 0 })),
       more: "apps",
@@ -1732,9 +1865,9 @@ async function markRead(targets: readonly Filed[]): Promise<void> {
   }
 }
 
-/** The entry a listing numbers `which` (newest first, from 1; G8), or undefined. */
-function numbered(listed: readonly Filed[], which: string): Filed | undefined {
-  return /^[1-9]\d*$/.test(which) ? listed[Number(which) - 1] : undefined;
+/** The number `which` is, or undefined: a listing's count from 1 (G8). */
+function numberIn(which: string): number | undefined {
+  return /^[1-9]\d*$/.test(which) ? Number(which) : undefined;
 }
 
 /** See {@link SocialLogic.markInboxRead}. */
@@ -1746,9 +1879,12 @@ async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxRea
     // What protects an account is read one at a time, by its number.
     alertsLeft = (await owedReleases(holder)).alerts.length;
   } else {
-    const entry = numbered(await listedInbox(holder), which);
+    // An alert's own line names it by its path; its number is held while the list it was printed in is in front of them.
+    const n = numberIn(which);
+    const alert = n === undefined ? which : alertOrder(holder, (await owedReleases(holder)).alerts)[n - 1];
+    if (alert !== undefined) return readAlert(holder, alert, which);
+    const entry = (await listedInbox(holder)).find((l) => l.n === n)?.at;
     if (entry === undefined) return { ok: false, reason: "inbox-no-entry", facts: { which } };
-    if (entry.notice.getKind() === SECURITY) return readAlert(holder, entry, which);
     targets = [entry];
   }
   await markRead(targets);
@@ -1762,11 +1898,12 @@ async function markInboxReadImpl(holder: Stuff, which: string): Promise<InboxRea
   };
 }
 
-/** Read one alert: its text, and the mark that clears it on every character of the account. */
-async function readAlert(holder: Stuff, entry: Filed, which: string): Promise<InboxReadAnswer> {
-  const release = PressApi.onSignIn().find((r) => r.getPath() === entry.path);
+/** Read the alert at `path`: its text, and the mark that clears it on every character of the account. */
+async function readAlert(holder: Stuff, path: string, which: string): Promise<InboxReadAnswer> {
+  const release = PressApi.onSignIn().find((r) => r.isAlert() && r.getPath() === path);
   const account = accountOf(holder);
-  if (release === undefined || account === null) return { ok: false, reason: "inbox-no-entry", facts: { which } };
+  const [entry] = release === undefined ? [] : await worded(holder, [alertEntry(release)]);
+  if (release === undefined || entry === undefined || account === null) return { ok: false, reason: "inbox-no-entry", facts: { which } };
   const row = await PressApi.rowFor(release, holder);
   await moveMark(account, { alertRead: release.getPath() });
   await pokeInboxes(PlayerApi.avatarsOfUser(account));
@@ -1845,7 +1982,7 @@ async function fileNotification(identity: string, spec: NotificationSpec, reason
   if (line === null || app === null || loaded === null) return;
   if (shown && spec.shown !== true) await showNow(line, app, filed, level);
   // Somebody away is told the count as they sign in, not by the phone.
-  if (!canShow && !arriving.has(identity) && !(MixinApi.isHasInteractive(line) && !line.isConnected())) line.noteWaiting(at);
+  if (!canShow && !arriving.has(identity) && !(MixinApi.isHasInteractive(line) && !line.isAttended())) line.noteWaiting(at);
   await pokeInboxes([loaded]);
 }
 
@@ -1897,7 +2034,7 @@ async function readPhoneImpl(identity: string, which: string, app: string | null
   let entry: Notice | null = null;
   if (which === "all") targets = entries.filter((f) => f.notice.isUnread());
   else {
-    const one = numbered(await worded(playedBody(identity), entries), which);
+    const one = (await worded(playedBody(identity), entries))[(numberIn(which) ?? 0) - 1];
     if (one === undefined) return null;
     targets = [one];
     entry = one.notice;
@@ -2161,6 +2298,7 @@ async function newsSince(
   identity: string,
   since: number | null,
   alerts: readonly Release[],
+  numbers: readonly string[],
 ): Promise<{ lines: Mml[]; full: Filed[] }> {
   const home = ParcelApi.homePathFor(identity);
   if (home === null) return { lines: [], full: [] };
@@ -2177,11 +2315,11 @@ async function newsSince(
     if (said !== null) lines.push(said.line);
   };
 
-  // An alert is told by its place in the inbox, which it heads; telling it does not read it.
-  for (const [i, alert] of alerts.entries()) {
+  // An alert is told by its number in the inbox, which it heads; telling it does not read it.
+  for (const alert of alerts) {
     if (lines.length >= NEWS_IN_FULL) break;
     if (since !== null && (alert.getSignInSinceMs() ?? 0) < since) continue;
-    await say("arrival-alert", { headline: Mml.flatten(alert.getHeadline()), number: i + 1 });
+    await say("arrival-alert", { headline: Mml.flatten(alert.getHeadline()), number: numbers.indexOf(alert.getPath()) + 1 });
   }
   const told = alerts.filter((r) => since === null || (r.getSignInSinceMs() ?? 0) >= since).length;
   const full = inFull.slice(0, NEWS_IN_FULL - lines.length);
@@ -2264,12 +2402,17 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   const who = identity ?? person.stuffId;
 
   let waiting: Waiting[] = [];
-  let estate: { reason: string; facts: Record<string, string> } | undefined;
   if (identity !== null) arriving.add(identity);
   try {
-    // An estate that passed is given back, and said, when the person comes themself.
-    if (identity !== null && arrives && !(agent && PlayerApi.isAvatarStuff(person) && person.getEscheatedAt() > 0)) {
-      estate = (await orElse("the estate was not settled", who, () => PlayerApi.touchEstate(identity, { returning: true }), null))?.notice;
+    if (arrives) await orElse("what is in force was not said", who, () => tellInForce(person, interactive), undefined);
+    // An estate that passed is given back when the person comes themself, and ⭐ said
+    // at once: nothing keeps that line, so it does not wait on the reads below, and
+    // with nobody left to hear it the estate waits for their next arrival.
+    const passed = agent && PlayerApi.isAvatarStuff(person) && person.getEscheatedAt() > 0;
+    if (identity !== null && arrives && !passed && !hasLeft(interactive, person)) {
+      const estate = (await orElse("the estate was not settled", who, () => PlayerApi.touchEstate(identity, { returning: true }), null))?.notice;
+      const said = estate === undefined ? null : await wordedLine(estate.reason, estate.facts);
+      if (said !== null) tellConnection(interactive, person, said.topic, said.line);
     }
     if (MixinApi.isAetherHost(person)) await person.notifyAppsReached();
     // What time has decided while nobody looked is decided now, and is news (#410).
@@ -2285,16 +2428,14 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
   if (hasLeft(interactive, person)) return since;
   if (!arrives) return since;
   toldConnections.add(interactive);
-  await orElse("what is in force was not said", who, () => tellInForce(person, interactive), undefined);
-  if (estate !== undefined) {
-    const passed = await wordedLine(estate.reason, estate.facts);
-    if (passed !== null) tellConnection(interactive, person, passed.topic, passed.line);
-  }
   if (identity === null || agent) return since;
 
   const at = Date.now();
   const owed = await orElse("the sign-in screen's releases were not read", who, () => owedReleases(person), { alerts: [], headlines: [] });
-  const { lines, full } = await orElse("the news was not read", who, () => newsSince(person, identity, since, owed.alerts), { lines: [], full: [] });
+  // Its numbers start again, unless another window of theirs still shows the last ones.
+  const elsewhere = MixinApi.isHasInteractive(person) && [...person.getInteractives()].some((i) => i !== interactive && i.isAttended());
+  const numbers = elsewhere ? alertOrder(person, owed.alerts) : owed.alerts.map((r) => r.getPath());
+  const { lines, full } = await orElse("the news was not read", who, () => newsSince(person, identity, since, owed.alerts, numbers), { lines: [], full: [] });
   const headlines = await headlineLines(owed.headlines);
   if (hasLeft(interactive, person)) return since;
   if (waiting.length + lines.length + headlines.length > 0) {
@@ -2305,6 +2446,7 @@ async function arrivalImpl(person: Stuff, interactive: Interactive, since: numbe
     });
     if (screen === null) return since;
     tellConnection(interactive, person, screen.topic, screen.line);
+    alertsPrinted.set(person, numbers);
   }
   // Shown once to the account, whichever character came: one write, and only when there was one.
   const account = accountOf(person);
@@ -2574,9 +2716,15 @@ export class SocialLogic extends ApiLogic {
     return forwardedImpl(identity, line);
   }
 
+  /** See {@link SocialApi.retractLine}. */
+  @CallSecurity(SocialApiCallers)
+  public retractLine(line: string, body: string): Promise<void> {
+    return retractLineImpl(line, body);
+  }
+
   /** See {@link SocialApi.onSignInChanged}. */
   @CallSecurity(SocialApiCallers)
-  public onSignInChanged(added: { headline: string; alert: boolean } | null, alertsMoved: boolean): Promise<void> {
+  public onSignInChanged(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
     return onSignInChangedImpl(added, alertsMoved);
   }
 

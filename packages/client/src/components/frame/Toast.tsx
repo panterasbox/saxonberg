@@ -5,6 +5,8 @@
  * an ordinary frame; only this rendering is new. ⭐ A click opens what it is
  * about (the inbox build): the channel, the post, the conversation, or the
  * command its notice came with. One with nothing to open is only dismissed.
+ * The status bar names what a click would send while the pointer or the focus
+ * is on it, as it does for a card's row; a phone's sheet asks first.
  *
  * ⭐ Not the retired `NotificationQueue`: presence stays an inline line,
  * and nothing here is a second store of what was said — the terminal holds
@@ -14,11 +16,12 @@
  * ready D8): a notice is private, so on air the toast shows nothing.
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
 import type { MessageFrame, NoticeOpens } from "@saxonberg/types";
 import { useStore, type ToastLine } from "../../store";
-import { useNoticeOpener } from "../cards/noticeOpener";
+import { previewOf, useNoticeOpener } from "../cards/noticeOpener";
+import { previews } from "../cards/NoticeRows";
 import { directConversations } from "../chat/chatView";
 import { MmlRenderer } from "../MmlRenderer";
 import { tokens } from "../ui";
@@ -69,7 +72,15 @@ export function subjectOf(frame: MessageFrame): Pick<ToastLine, "opens" | "direc
   return {};
 }
 
-function ToastCard({ toast, onCommandClick }: { toast: ToastLine; onCommandClick: (command: string) => void }) {
+/** What a click on a direct message's toast sends. */
+const TO_CHAT = "cockpit mode chat";
+
+interface Sends {
+  onCommandClick: (command: string) => void;
+  onCommandPreview?: (command: string | null) => void;
+}
+
+function ToastCard({ toast, onCommandClick, onCommandPreview }: Sends & { toast: ToastLine }) {
   const { id, body } = toast;
   const dismiss = useStore((s) => s.dismissToast);
   const setChatView = useStore((s) => s.setChatView);
@@ -81,27 +92,37 @@ function ToastCard({ toast, onCommandClick }: { toast: ToastLine; onCommandClick
     const held = directConversations(frames, selfAvatarId).find((c) => c.lines.some((f) => f.id === id));
     if (held === undefined) return;
     setChatView({ place: held.place, browsing: false });
-    onCommandClick("cockpit mode chat");
+    onCommandClick(TO_CHAT);
   };
+  const sends = previewOf(toast.direct === true ? [TO_CHAT] : opener.commands(toast.opens));
+  // It goes on its own, with no pointer leaving it: what it named goes with it.
+  const named = useRef(false);
+  const preview = (command: string | null): void => {
+    named.current = command !== null;
+    onCommandPreview?.(command);
+  };
+  const latest = useRef(onCommandPreview);
+  latest.current = onCommandPreview;
+  useEffect(() => () => void (named.current && latest.current?.(null)), []);
   useEffect(() => {
     const timer = window.setTimeout(() => dismiss(id), TOAST_MS);
     return () => window.clearTimeout(timer);
   }, [id, dismiss]);
   return (
-    <Card type="button" data-testid="toast" onClick={open}>
+    <Card type="button" data-testid="toast" onClick={open} {...(sends === "" ? {} : previews(sends, preview))}>
       <MmlRenderer text={body} onCommandClick={() => undefined} onCommandPreview={() => undefined} />
     </Card>
   );
 }
 
-export function Toast({ onCommandClick }: { onCommandClick: (command: string) => void }) {
+export function Toast({ onCommandClick, onCommandPreview }: Sends) {
   const toasts = useStore((s) => s.toasts);
   const onAir = useOnAir();
   if (onAir || toasts.length === 0) return null;
   return (
     <Stack role="status" aria-live="polite">
       {toasts.map((t) => (
-        <ToastCard key={t.id} toast={t} onCommandClick={onCommandClick} />
+        <ToastCard key={t.id} toast={t} onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
       ))}
     </Stack>
   );

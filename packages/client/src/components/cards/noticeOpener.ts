@@ -5,7 +5,9 @@
  * command it came with.
  *
  * ⭐ Everything goes out as commands a person could type, one to a line, by the
- * one click path, so the status bar and the phone's sheet name them first.
+ * one click path, so a phone's sheet names them and asks first. The status bar
+ * names them only because each control previews them ({@link previewOf}) while
+ * the pointer or the focus is on it.
  */
 
 import React from "react";

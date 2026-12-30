@@ -67,7 +67,7 @@ class Person extends NotifyPolicyMixin(SubjectSubscriberMixin(AetherHostMixin(Ha
   override getIdentityPath(): string {
     return AVA;
   }
-  override isConnected(): boolean {
+  override isAttended(): boolean {
     return true;
   }
   override async visibleChannels(): Promise<never> {

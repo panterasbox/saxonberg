@@ -1121,7 +1121,7 @@ async function noticeWrite(
   // The name opens the notice's line, so it reads with its capital (as a channel line's does).
   const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getNameInFull() : actor.getPresentation();
   const fromWords = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
-  const text = Mml.flatten(stamped.body);
+  const text = Mml.flatten(stamped.body, 'folded');
   const facts = { who: fromWords, where: placeWords };
   const told = new Set<string>([sender, ...(opts.alreadyNamed ?? [])]);
   const opens = { runs: `forum read ${entry._id ?? ''}`, post: entry._id ?? '' };

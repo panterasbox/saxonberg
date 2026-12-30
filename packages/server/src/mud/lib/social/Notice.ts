@@ -54,9 +54,11 @@ export interface NoticeRecord {
   place?: string;
   /** The feed it was forwarded from (the channel's path): an entry of no kind, by its follower's choice. */
   via?: string;
+  /** The act that said the channel line it quotes; its words are replaced when that line is taken out. */
+  line?: string;
   /** The followed thread (its root entry id). */
   thread?: string;
-  /** The first words of the line it is about. */
+  /** The first words of the line it is about, what a spoiler covered left out. */
   excerpt?: string;
   /** What opens the thing it is about, run by its reader; absent when reading it is all there is. */
   opens?: NoticeOpens;

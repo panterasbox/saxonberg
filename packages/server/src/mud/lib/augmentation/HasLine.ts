@@ -486,7 +486,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       // Somebody in a circle is at the other end of the body they left: what
       // reaches it is forwarded to them.
       const played = PlayerApi.isAvatarStuff(me) ? (SandboxApi.activeBodyFor(me.getPlayerId()) ?? me) : me;
-      if (MixinApi.isHasInteractive(played) && !played.isConnected()) return false;
+      if (MixinApi.isHasInteractive(played) && !played.isAttended()) return false;
       if (!this.lineReach(null).ok()) return false;
       return !MixinApi.isComms(me) || me.receptionRefusal({ topic }) === null;
     }

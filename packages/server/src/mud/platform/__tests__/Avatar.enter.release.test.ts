@@ -39,6 +39,7 @@ function fakeInteractive(): unknown {
     // payload reads directly.
     cancelSubscription: () => {},
     subscribe: () => null,
+    markWelcomed: vi.fn(),
   };
 }
 

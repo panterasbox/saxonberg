@@ -152,6 +152,16 @@ export default class Interactive extends Idea {
   protected grant: AccessToken | null;
   public getGrant(): AccessToken | null { return this.grant; }
 
+  /** Has this connection's client been given a world to draw (`session.link`)? What it is sent before that, it throws away. */
+  private welcomed = false;
+  public markWelcomed(): void { this.welcomed = true; }
+
+  /**
+   * ⭐ Is a person at this connection, able to read what it is sent? No token
+   * opened it (that is an agent's), and its client is in the world.
+   */
+  public isAttended(): boolean { return this.grant === null && this.welcomed; }
+
   public getConnectedAt(): Date { return this.connectedAt; }
   public getLastInputAt(): Date { return this.lastInputAt; }
 

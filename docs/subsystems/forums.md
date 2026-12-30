@@ -776,8 +776,9 @@ is found by the follower record (above, *Known gaps*). ⭐ A followed
 thread's notice is kept at its own key, `inbox/thread-<root id>` — a post
 reads that one record (stamped while unread, opened again once read),
 never the inbox; the inbox is listed only for a recipient in the world
-(their count moves on screen), and an absent one's is kept to its bounds
-(G10) when it is read.
+(their count moves on screen) and for one whose list could be over its 500,
+which is kept to its bounds as it is filed to
+([social-graph.md § One store](./social-graph.md)).
 
 (markdown → `WikiApi.stamp` server-side (`rich`) →
 stored MML → rendered per reader → `MmlRenderer` displays). `ForumControllerBase.resolveBody`

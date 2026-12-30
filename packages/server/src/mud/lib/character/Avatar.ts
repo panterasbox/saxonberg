@@ -1176,6 +1176,8 @@ export default abstract class Avatar extends AvatarBase {
     );
     const payload = await this.buildWelcomePayload(interactive);
     this.sendWelcome(payload, opts.firstArrival === true);
+    // From here its client shows what it is sent, so what is told now is read.
+    interactive.markWelcomed();
     // Force a sense so the player perceives where they are across every
     // channel they possess — MobileMixin's auto-sense-on-arrival path,
     // reused rather than re-rendering the description here.

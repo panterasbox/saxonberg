@@ -102,4 +102,11 @@ describe('Mml.flatten — per-tag failsafe table', () => {
     expect(flat).not.toMatch(/\n\n/);
     expect(flat).not.toMatch(/\|/);
   });
+
+  it('⭐ a spoiler reads as what it covers, or keeps its tag for words that are kept', () => {
+    const body = 'a <spoiler level="2">b <em>c</em> <spoiler>d</spoiler></spoiler> e';
+    expect(Mml.flatten(body)).toBe('a b *c* d e');
+    expect(Mml.flatten(body, 'folded')).toBe('a <spoiler level="2">b *c* d</spoiler> e');
+    expect(Mml.flatten('<spoiler>x</spoiler>', 'folded')).toBe('<spoiler level="1">x</spoiler>');
+  });
 });

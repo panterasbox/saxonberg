@@ -358,6 +358,25 @@ describe('⭐ an author’s app, rows alone (D7)', () => {
   });
 });
 
+describe('⭐ a spoiler its writer folded', () => {
+  it('stays folded in the list and in the line that shows it, and cannot carry markup of its own', async () => {
+    const ava = await person('ava');
+    ava.app(MESSAGES)._notifyLevel = 'quiet';
+    class Talker {
+      static _mixinName = 'CommsMixin';
+      getIdentityPath(): string {
+        return BO;
+      }
+    }
+    const text = Mml.flatten('see <em>this</em>: <spoiler level="2">the <em>boss</em> is a mimic</spoiler> &lt;b&gt;', 'folded');
+    await ExecutionContextApi.run(null, new Talker(), 'act', undefined, async () =>
+      SocialApi.notification(AVA, { app: MESSAGES, key: 'message', facts: { text }, from: BO, who: 'Bo' }),
+    );
+    const [entry] = await listed(ava);
+    expect(entry!.line().toString()).toBe('see *this*: <spoiler level="2">the *boss* is a mimic</spoiler> &lt;b&gt;');
+  });
+});
+
 describe('⭐ forwarded to the inbox (D2)', () => {
   it('what an app says from then on is in both lists, the same thing: read in one, read in both', async () => {
     const ava = await person('ava');

@@ -1515,7 +1515,7 @@ earlier build shipped anyway:
 
 | Surface | State | Reason |
 |---|---|---|
-| **Since you left** | whole-card `UnbuiltGround` | nothing records what happened while you were away — no mailbox, no notice queue |
+| **Since you left** | whole-card `UnbuiltGround` | the notices and the frames are kept, and nothing sums them up here; the sign-in screen tells them as the character enters |
 | **Fund** standing | `unwired` | the capital stock has no faucet |
 | **Make** standing, unresolvable account | `unwired` | the account could not be resolved |
 | **Retire** | disabled, reason in `title` | no retire command exists |

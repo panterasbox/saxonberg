@@ -146,10 +146,11 @@ const Typed = styled.code`
 export function NoticeText({ text }: { text: string }): React.ReactElement {
   return (
     <>
-      {text.split(/`([^`<]+)`/).map((part, i) =>
-        i % 2 === 1 ? (
+      {text.split(/(<spoiler[\s\S]*?<\/spoiler>)|`([^`<]+)`/).map((part, i) =>
+        // The split hands back three by turns: the words between, a spoiler (whole, or it would come open), a command.
+        part === undefined || part === "" ? null : i % 3 === 2 ? (
           <Typed key={i}>{part}</Typed>
-        ) : part === "" ? null : (
+        ) : (
           <MmlRenderer key={i} text={part} onCommandClick={() => undefined} onCommandPreview={() => undefined} />
         ),
       )}

@@ -468,9 +468,7 @@ export class PlayerLogic extends ApiLogic {
     if (opts.returning) {
       const avatar = this.liveAvatarAt(identityPath);
       if (!avatar) return none;
-      // The absence BEFORE this login: the row's clock, not the connected
-      // read (which is 0 the moment they are back).
-      const away = await this.rowAbsenceDays(identityPath);
+      // First, with nothing awaited before it: whoever asks has just seen them there.
       if (avatar.getEscheatedAt() > 0) {
         const paid = await ContractApi.reclaimUnclaimed(identityPath);
         avatar.setEscheatedAt(0);
@@ -484,6 +482,9 @@ export class PlayerLogic extends ApiLogic {
           notice: { reason: 'estate-passed', facts },
         };
       }
+      // The absence BEFORE this login: the row's clock, not the connected
+      // read (which is 0 the moment they are back).
+      const away = await this.rowAbsenceDays(identityPath);
       const clock = daysDial(AppSettingKeys.employmentAbsenceVacatesAfterDays, 14);
       if (away >= clock) {
         // Each house whose seat it was sends word of it (Estate Act 0.3).

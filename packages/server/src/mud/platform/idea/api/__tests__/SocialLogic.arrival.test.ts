@@ -23,6 +23,8 @@ import { SocialLogic } from '../SocialLogic';
 import App from '../../App';
 import MessagesApp from '../../MessagesApp';
 import type Interactive from '../../Interactive';
+import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
+import { SensorMixin } from '../../../../lib/message/Sensor';
 import { HasLineMixin } from '../../../../lib/augmentation/HasLine';
 import { AetherHostMixin } from '../../../../lib/augmentation/AetherHost';
 import { CredentialWalletMixin } from '../../../../lib/credential/CredentialWallet';
@@ -41,6 +43,7 @@ import { DocumentApi } from '../../../../api/document';
 import { EmploymentApi } from '../../../../api/employment';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { FloorApi } from '../../../../api/floor';
+import { MessageApi } from '../../../../api/message';
 import { ModuleApi } from '../../../../api/module';
 import { Mml } from '../../../../api/mml';
 import { ParcelApi } from '../../../../api/parcel';
@@ -89,6 +92,13 @@ class Person extends SubjectSubscriberMixin(HasLineMixin(AetherHostMixin(Credent
   }
 }
 
+class Online extends HasInteractiveMixin(SensorMixin(Good)) {
+  identity = '';
+  override getIdentityPath(): string {
+    return this.identity;
+  }
+}
+
 interface Window {
   it: Interactive;
   heard: string[];
@@ -124,6 +134,15 @@ const asSelf = <T>(who: object, act: () => Promise<T>): Promise<T> =>
 const arrive = (p: Person, w: Window, since: number | null = null): Promise<number | null> =>
   asSelf(p, () => p.tellArrival(w.it, since));
 
+/** `p` at play in a window of their own. */
+function online(p: Person): Person {
+  const body = makeStuff(() => new Online()) as unknown as Person & Online;
+  body.identity = p.identity;
+  body.addInteractive({ isAttended: () => true } as unknown as Interactive);
+  return body;
+}
+
+class Press {}
 class Forums {}
 class Floor {}
 class Employment {}
@@ -297,6 +316,57 @@ describe('⭐ headlines and alerts (D4)', () => {
     expect(third.heard[0]).toContain('! Security: Second (`inbox read 1`)');
     expect(third.heard[0]).not.toContain('First');
   });
+
+  it('⭐ the numbers it prints open what they were printed beside: two alerts, read by both numbers, are both read', async () => {
+    const ava = await member('ava');
+    await away(() => law(7));
+    up = [release('b', 'B', { kind: 'security', body: 'about b' }), release('a', 'A', { kind: 'security', body: 'about a' })];
+    const w = connection(ava);
+    await arrive(ava, w);
+    expect(w.heard[0]).toContain('! Security: B (`inbox read 1`)');
+    expect(w.heard[0]).toContain('! Security: A (`inbox read 2`)');
+    const read = async (which: string): Promise<string | undefined> => {
+      const answer = await asSelf(ava, () => ava.readInbox(which));
+      return answer.ok ? answer.full?.text.toString() : answer.reason;
+    };
+    expect(await read('1')).toBe('about b');
+    // The open card keeps the numbers that are left, and what follows the alerts.
+    const card = await asSelf(ava, () => ava.notificationsCard('inbox'));
+    expect(card.inbox.entries.map((e) => [e.text, e.reads])).toEqual([
+      ['Security: A', 'inbox read 2'],
+      ['Your bill 7 is law.', 'inbox read 3'],
+    ]);
+    expect(await read('2')).toBe('about a');
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ alerts: 0 });
+    // Said again if asked again, and nothing else is marked for it.
+    expect(await read('1')).toBe('about b');
+    // Listed afresh, they are gone and the count starts again.
+    expect((await asSelf(ava, () => ava.inbox())).entries.map((n) => n.line().toString())).toEqual(['Your bill 7 is law.']);
+    expect(await read('1')).toBeUndefined();
+    expect(await read('2')).toBe('inbox-no-entry');
+  });
+
+  it('⭐ an alert told as it goes up opens that alert, whatever has gone up since', async () => {
+    const ava = await member('ava');
+    up = [release('b', 'B', { kind: 'security', body: 'about b' }), release('a', 'A', { kind: 'security', body: 'about a' })];
+    const runs: string[] = [];
+    const body = online(ava);
+    vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([body] as never);
+    vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
+      const b: Record<string, unknown> = {};
+      for (const k of ['topic', 'tags', 'toSelf', 'send']) b[k] = () => b;
+      b.payload = (p: { opens: { runs: string } }) => (runs.push(p.opens.runs), b);
+      return b;
+    }) as never);
+    ModuleApi._stampForTest(Press, '/platform/idea/api/PressLogic#PressLogic');
+    await asSelf(new Press(), () => SocialApi.onSignInChanged({ path: up[1]!.getPath(), headline: 'A', alert: true }, true));
+    expect(runs).toEqual([`inbox read ${up[1]!.getPath()}`]);
+    const answer = await asSelf(ava, () => ava.readInbox(runs[0]!.slice('inbox read '.length)));
+    expect(answer.ok && answer.full?.text.toString()).toBe('about a');
+    expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ alerts: 1 });
+    // Only an alert that is up is named so.
+    expect(await asSelf(ava, () => ava.readInbox(`${EXEC}/feed/none`))).toMatchObject({ ok: false, reason: 'inbox-no-entry' });
+  });
 });
 
 describe('⭐ the sign-in screen (D10)', () => {
@@ -449,6 +519,29 @@ describe('⭐ the sign-in screen (D10)', () => {
     );
     expect(w.heard[1]).toContain('While you were away');
     expect(await asSelf(ava, () => ava.inboxState())).toMatchObject({ unread: 1 });
+  });
+
+  it('⭐ the estate is said as it settles, before anything slow: a connection lost after it was told, and one gone before settles nothing', async () => {
+    const ava = await person('ava');
+    vi.mocked(PlayerApi.touchEstate).mockResolvedValue({
+      state: 'escheated', vacated: [], reclaimedMinor: 0, escheatedMinor: 0, notice: { reason: 'estate-passed', facts: {} },
+    });
+    let here = true;
+    const w = connection(ava);
+    (w.it as unknown as { isDestroyed: () => boolean }).isDestroyed = () => !here;
+    vi.mocked(ContractApi.settleClaimsOf).mockImplementation(async () => void (here = false));
+    expect(await arrive(ava, w)).toBeNull();
+    expect(w.heard).toHaveLength(1);
+    expect(w.heard[0]).toContain('You were away long enough for your estate to pass');
+
+    const gone = connection(ava);
+    here = true;
+    vi.spyOn(AppApi, 'scheduledReboot').mockImplementation(() => ((here = false), null));
+    (gone.it as unknown as { isDestroyed: () => boolean }).isDestroyed = () => !here;
+    vi.mocked(PlayerApi.touchEstate).mockClear();
+    await arrive(ava, gone);
+    expect(PlayerApi.touchEstate).not.toHaveBeenCalled();
+    expect(gone.heard).toEqual([]);
   });
 
   it('a guest is told what is in force, and no news', async () => {

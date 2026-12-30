@@ -124,7 +124,9 @@ person's own host is never in its own container chain.
   connected yet), `onPersonActed`, `onClientFact`, and `onReached` — the
   person may be reachable now where they were not: they came in, woke, finished
   an act, or a phone was readied, switched on or charged. An app that owes
-  somebody something tries again there (the Clock, the Calendar).
+  somebody something tries again there (the Clock, the Calendar). ⭐ An app
+  whose hook fails breaks neither its person's command nor the other apps: it is
+  a diagnostic at the app's row (`AetherHost.toldTo`).
 - **The Clock** (`ClockApp`, `platform/idea/app/clock`) is on every line and
   removable, as the Calendar is. ⭐ What either keeps is the app's own state, kept
   while it is installed: the timers and alarms ([timepieces.md](./timepieces.md)),
@@ -189,7 +191,10 @@ the app's own root), the command clicking it `runs`, and `when` it is sent if
 no code sends it — `restored`, `reached`, `{ acted: <verb> }`,
 `{ client: <key> }` (`lib/social/AppNotifications.ts`). A pack's app defaults
 to a `line` at most; louder is the person's choice (`notify level`). An app
-uninstalled and put back has forgotten what was chosen for it.
+uninstalled and put back has forgotten what was chosen for it. ⭐ A map that does
+not read declares nothing, and its author is told once each time the row loads or
+goes live; the two choices that are the person's (`_notifyLevel`,
+`_forwardedSince`) are `neverAuthored`, so no row and no edit of one states them.
 
 An entry shown in full as it arrives is filed read, and shown costs one use of
 the battery; one that could not be shown is unread, and *"3 notifications

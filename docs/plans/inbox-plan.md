@@ -1165,3 +1165,32 @@ Read first, in this order: the requirements · this plan's *Product gaps* and D1
 - **2026-12-29, after the review rounds** (4ecf863c0f: LogMixin gone, the reboot's lines at `fatal`), on a fresh world: the whole
   `inbox.dirty` **37 of 37**, 24 min at load 15. The walk 2 of 3: the phone station added a contact before their introduction had arrived, so its
   `dm` was refused. The test's own race, in three places; it waits for the introduction now, and is owed a run after the master merge.
+
+## The independent audit (2026-12-29), finding by finding
+
+1. **A bad `notifications` map broke every command.** Fixed. `App.getNotifications` answers an empty set for a map that does not read and says so
+   once per load or go-live; `AetherHost`'s notices hold each app's failure apart. Master had the same hole for the other hooks (none was caught);
+   nothing there throws on a row, so only code could reach it.
+2. **An edit's go-live could write the person's choices.** Fixed: both fields are `neverAuthored`, `getNotifyLevel` and `isForwarded` are `@Final`.
+   `setHost`'s reset is gone: a mint refuses the fields too, and a clone starts without them.
+3. **Comms, `reachSettings` and the fork slices were open.** Fixed: `TheirOwnAct` on the six; `tell` had no caller but `message`. A slice that holds a
+   person's lists or choices is `SelfOnly` (its one reader is the host's own `collectForkSlices`): Contacts, NotifyPolicy, SubjectSubscriber, an app's,
+   Line, Environment, Alias, Calendar. The body's own (Vitals and the rest) are the corpse's to read and stay as they were; so does ClientState,
+   whose every read is public.
+4. **Alert numbers moved.** Fixed: the alerts last printed to a person keep their numbers, in memory, until `inbox` lists afresh. A toast opens its
+   alert by path.
+5. **An agent counted as somebody there.** Fixed: `HasInteractive.isAttended`, asked by `listeners`, `canBeShown` and, through it, the feeds.
+6. **A forwarded feed line was read unseen.** Fixed: `sendLine` asks `canBeShown` before each line goes.
+7. **One source could push out the rest.** Fixed: read entries first, then the oldest of whoever holds the most, as each entry is filed. No index; a
+   list is read only when it could be over.
+8. **The estate line could be lost.** Fixed: settled only while the connection is there, and said at once. A connection lost during the settling itself
+   still loses it.
+9. **A line a moderator removes stayed in inboxes.** Fixed for channel lines, a moderator's delete and the author's own: the entry carries the line's
+   id on its card (`line`), read by the card index every kind has. No seat can name a `dm`, so `messages` is left alone.
+10. **A toast named no command.** Fixed.
+11. **A spoiler came open in stored words.** Fixed: kept folded, and left out of an excerpt as an ellipsis.
+12. **The act and the word of it are two writes.** The owner's question; nothing changed.
+13. **False comments and docs.** Corrected.
+14. **News told before the welcome.** Real, and narrow: a client that enters replaces its lines with the welcome's record, so what came between that
+    record's reading and the welcome was filed read and never drawn. Fixed in 5's predicate: a connection is attended once it has been welcomed.
+    Nothing has to be cleared, so a failed `enter` leaves nobody deaf.

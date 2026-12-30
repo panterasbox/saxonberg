@@ -566,7 +566,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
       this.spendOnLine();
       const recipients: Recipient[] = [...targets, ...away.map((a) => a.identity)];
-      await this.fileMessage(recipients, Mml.flatten(stamped.body), shown, recipients.map(identityOf));
+      await this.fileMessage(recipients, Mml.flatten(stamped.body, "folded"), shown, recipients.map(identityOf));
 
       // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
       // mentioned you in a direct message." — told to the people the line
@@ -574,7 +574,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // and a DM's words are its recipients' alone.
       const sender = operator.getIdentityPath();
       if (sender !== null && stamped.mentions.length > 0) {
-        const text = Mml.flatten(stamped.body);
+        const text = Mml.flatten(stamped.body, "folded");
         for (const t of recipients) {
           const who = identityOf(t);
           if (who === null || !stamped.mentions.includes(who)) continue;
@@ -621,7 +621,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           .payload(about)
           .send();
       }
-      await this.fileMessage(missed, Mml.flatten(said.toString()), new Set());
+      await this.fileMessage(missed, Mml.flatten(said.toString(), "folded"), new Set());
     }
 
     /** This person as `t` knows them; somebody away cannot be asked, so as a stranger sees them, until their list is read. */

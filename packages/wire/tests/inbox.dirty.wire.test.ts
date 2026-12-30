@@ -1073,6 +1073,22 @@ suite('the inbox — the blocking drive (29 steps)', () => {
     expectOk(await pm.cmd(`press retract ${up.id}`));
     expect((await run(b, 'inbox')).text).not.toContain('Security:');
     expect(await counts(b)).toMatchObject({ alerts: 0 });
+
+    // ⭐ Two at once: each one's own line opens it, whatever came after, and the listed numbers hold while they are read.
+    b.clearCaptures();
+    const first = await release(pm, '"The first." --body "About the first." --kind security');
+    const told = await frameSaying(b, 'Security: The first.');
+    const second = await release(pm, '"The second." --body "About the second." --kind security');
+    await frameSaying(b, 'Security: The second.');
+    const { runs } = (told.payload as { opens: { runs: string } }).opens;
+    expect((await run(b, runs)).text).toContain('About the first.');
+    const third = await release(pm, '"The third." --body "About the third." --kind security');
+    await frameSaying(b, 'Security: The third.');
+    expect((await run(b, 'inbox')).text).toMatch(/1 ● Security: The third\.[\s\S]*2 ● Security: The second\./);
+    expect((await run(b, 'inbox read 1')).text).toContain('About the third.');
+    expect((await run(b, 'inbox read 2')).text).toContain('About the second.');
+    expect(await counts(b)).toMatchObject({ alerts: 0 });
+    for (const one of [first, second, third]) expectOk(await pm.cmd(`press retract ${one.id}`));
   }, 240_000);
 
   it('18 · a publisher outside the executive is refused both', async () => {

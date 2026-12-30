@@ -807,16 +807,18 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       payload: basePayload,
     });
 
-    await this.forwardLine(channel, Mml.flatten(stamped.body), shown, anonymous ? null : speakerIdentity);
+    await this.forwardLine(channel, Mml.flatten(stamped.body, 'folded'), shown, { from: anonymous ? null : speakerIdentity, line: commandId });
 
     // ⭐ Who the line names is told — after it landed (forums D8): each
     // person mentioned, and on `@here` / `@channel` the members (G6).
-    await this.noticeNamed(speaker, channel, stamped, { form, anonymous });
+    await this.noticeNamed(speaker, channel, stamped, { form, anonymous, line: commandId });
   }
 
   /**
    * A channel's line to each of `readers`, as they see it; and who of them
-   * was shown it, by identity: playing now, and not keeping this feed quiet.
+   * was shown it, by identity: somebody at play, whose line could show it
+   * (asked before it goes, by the rule that delivers it), and who does not
+   * keep this feed quiet.
    */
   private async sendLine(
     channel: Subject,
@@ -828,6 +830,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     for (const a of readers) {
       if (!MixinApi.isSensor(a)) continue;
       const own = await feedTags(a, channel);
+      const canShow = MixinApi.isHasLine(a) && a.canBeShown('speech.channel');
       a.onMessage({
         id: SecurityApi.uuid(),
         topic: 'speech.channel',
@@ -837,19 +840,24 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         payload: frame.payload,
       });
       const who = a.getIdentityPath();
-      const plays = MixinApi.isHasInteractive(a) && a.isConnected();
-      if (who !== null && plays && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
+      if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
     }
     return shown;
   }
 
   /**
    * ⭐ A feed's line, in the inbox of each follower who forwards it there (the
-   * inbox build, D2), away or not: found by their follow records, so its cost
-   * is the forwarders'. `from` is who said it, when the line names them; they
-   * are not sent their own.
+   * inbox build, D2), away or not: found by the channel's follow records, all of
+   * them read once and those who forward it kept. `from` is who said it, when
+   * the line names them; they are not sent their own. `line` is the act that
+   * said it, by which a moderator's delete finds the copies.
    */
-  private async forwardLine(channel: Subject, text: string, shown: ReadonlySet<string>, from: string | null): Promise<void> {
+  private async forwardLine(
+    channel: Subject,
+    text: string,
+    shown: ReadonlySet<string>,
+    { from, line }: { from: string | null; line?: string | undefined },
+  ): Promise<void> {
     if (!channel.isReadOnly()) return;
     const path = channel.getPath();
     for (const who of await SubjectApi.followersOf(path, true)) {
@@ -860,6 +868,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         text,
         shown: shown.has(who),
         ...(from !== null ? { from } : {}),
+        ...(line !== undefined ? { line } : {}),
       });
     }
   }
@@ -898,7 +907,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       const payload = { channelId: at, channelName: title, text };
       const shown = await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload });
       this.appendToHistory(at, { id: SecurityApi.uuid(), topic: 'speech.channel', tags, body: body.toString(), meta, payload });
-      await this.forwardLine(channel, text, shown, null);
+      await this.forwardLine(channel, text, shown, { from: null });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       void DiagnosticApi.record({ path: by.path, message, stack: err instanceof Error ? (err.stack ?? null) : null }).catch(
@@ -919,11 +928,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     speaker: Stuff,
     channel: Subject,
     stamped: { body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null },
-    how: { form: PresentationForm; anonymous: boolean },
+    how: { form: PresentationForm; anonymous: boolean; line?: string | undefined },
   ): Promise<void> {
     const sender = speaker.getIdentityPath();
     if (sender === null) return;
-    const text = Mml.flatten(stamped.body);
+    const text = Mml.flatten(stamped.body, 'folded');
     const place = channel.getPath();
     const placeWords = `#${channel.getLeaf()}`;
     const told = new Set<string>();
@@ -938,6 +947,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         anonymous: how.anonymous,
         place,
         excerpt: text,
+        ...(how.line !== undefined ? { line: how.line } : {}),
         opens: { runs: `chat history ${place}`, channel: place },
         keep,
       });
@@ -1075,7 +1085,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         editor,
         channel,
         { body: stamped.body, mentions: stamped.mentions.filter((m) => !before.has(m)), mass: null },
-        { form, anonymous },
+        { form, anonymous, line: found.commandId },
       );
     }
     return { ok: true, reason: 'chat-edited', facts: { channel: found.name, text: Mml.flatten(inner) } };
@@ -1097,6 +1107,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     this.priorTexts.delete(found.commandId);
     const { owners } = await RecordApi.retract({ commandId: found.commandId }, body);
     await this.tellHolders(found.commandId, { amended: owners.map((owner) => ({ owner, body })) });
+    await SocialApi.retractLine(found.commandId, body);
     const channel = found.channel;
     if (channel !== null && channel.chatPins().some((p) => p.commandId === found.commandId)) {
       await SubjectApi.setChatPins(

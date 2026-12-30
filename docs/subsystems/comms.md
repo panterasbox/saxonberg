@@ -249,6 +249,11 @@ Every send here asks the speaker's own admission question first
 at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
 thrown before anything is delivered or held.
 
+⭐ **Only a person sends in their own name.** `tell`, `message`, `announce`,
+`addressees` and `whoToAnswer` answer their own act alone
+(`SecurityPolicies.TheirOwnAct`): holding somebody's body reads neither their
+contacts nor who last wrote to them, and sends nothing as them.
+
 ⭐ **Who a message is for** is the sender's own answer (`CommsMixin.addressees`,
 the inbox build): whom the binder found in the world, and any **contact** of
 theirs the words name, signed in or not. A signed-out contact is addressed by

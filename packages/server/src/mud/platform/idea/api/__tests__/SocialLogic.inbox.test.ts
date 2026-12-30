@@ -14,7 +14,10 @@
  *     any of its characters, and read once for all;
  *   - `inbox read <#>` names the listing's number, newest first; `all`
  *     marks every unread one; a number it does not show is refused;
- *   - each list keeps its newest 500 and drops a read entry past 30 days.
+ *   - each list keeps 500 and drops a read entry past 30 days; over, what was
+ *     read goes first, then the oldest of whoever has the most there;
+ *   - ⭐ a channel's line taken out is taken out of every entry that quotes it;
+ *   - ⭐ only a person at a client in the world has read what is told live.
  *
  * The logic is driven unwrapped, with the shipped rows' own producers as the
  * caller; the gate itself is `api/__tests__/social.notice.test.ts`'s.
@@ -27,7 +30,13 @@ import { parse as parseYaml } from 'yaml';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { SocialLogic, type NoticeSpec } from '../SocialLogic';
 import { CourtLogic } from '../CourtLogic';
+import { FloorLogic } from '../FloorLogic';
 import { ForumsLogic } from '../ForumsLogic';
+import Interactive from '../../Interactive';
+import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
+import { SensorMixin } from '../../../../lib/message/Sensor';
+import Good from '../../../../lib/stuff/Good';
+import { SandboxApi } from '../../../../api/sandbox';
 import { ProxyApi } from '../../../../api/proxy';
 import { ParcelApi } from '../../../../api/parcel';
 import { PlayerApi } from '../../../../api/player';
@@ -74,7 +83,7 @@ function rows(dir: string): Map<string, Record<string, unknown>> {
   return out;
 }
 const NEWS = rows('news');
-const REASONS = rows('reasons/notify');
+const REASONS = rows('reasons');
 
 /** A holder as the inbox reads one: an identity path. */
 function holder(path: string): Stuff {
@@ -150,7 +159,7 @@ beforeEach(() => {
   const court = { facts: { case: 'number' }, says: 'Case {{ case }} lapsed: the hold ended before the court decided.' };
   const reasons = CommandApi.reasons();
   vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
-    const row = code === 'court-notice-lapsed' ? court : REASONS.get(`/platform/reasons/notify/${code}`);
+    const row = code === 'court-notice-lapsed' ? court : [...REASONS].find(([at]) => at.endsWith(`/${code}`))?.[1];
     if (row === undefined) return null;
     const reason = reasons.parse(row, `/platform/reasons/notify/${code}`);
     expect(reason.mismatch(facts)).toBeNull();
@@ -195,6 +204,11 @@ describe('⭐ who is told (D8)', () => {
     expect(n).not.toHaveProperty('account');
     expect(String(n!.excerpt)).toMatch(/…$/);
     expect(String(n!.excerpt).length).toBeLessThanOrEqual(41);
+  });
+
+  it('⭐ an excerpt leaves out what a spoiler covers', async () => {
+    await file(AVA, mention({ excerpt: '@Ava <spoiler level="1">the boss is a mimic</spoiler> right?' }));
+    expect(filed()[0]!.excerpt).toBe('@Ava … right?');
   });
 
   it('an NPC, the sender themself and a recipient who blocks the sender are told nothing', async () => {
@@ -332,6 +346,67 @@ describe('⭐ a feed forwarded to the inbox (D2)', () => {
   });
 });
 
+describe('⭐ a channel’s line taken out', () => {
+  const GONE = '<em>removed by a moderator</em>';
+  const feed = (over: object): Parameters<SocialLogic['forwarded']>[1] => ({
+    via: '/compact/court/verdicts', channel: 'verdicts', text: 'Bo says a slur', shown: false, ...over,
+  });
+
+  it('every inbox that quotes it reads what the channel reads, read or not; nothing else is touched', async () => {
+    await logic.forwarded(AVA, feed({ line: 'cmd-1' }));
+    await logic.forwarded(AVA, feed({ line: 'cmd-2', text: 'Case 7 upheld' }));
+    await file(BO, mention({ from: AVA, excerpt: 'a slur, @Bo', line: 'cmd-1' }));
+    await logic.markInboxRead(holder(BO), 'all');
+    const listed = vi.mocked(DocumentApi.listKept);
+    listed.mockClear();
+    await logic.retractLine('cmd-1', GONE);
+    // Found by its key: no inbox is read through for it.
+    expect(listed).not.toHaveBeenCalled();
+    expect((await logic.inboxOf(holder(AVA))).entries.map(words).sort()).toEqual([
+      '#verdicts: Case 7 upheld',
+      '#verdicts: removed by a moderator',
+    ]);
+    const [theirs] = (await logic.inboxOf(holder(BO))).entries;
+    expect([theirs!.getExcerpt(), theirs!.isUnread(), words(theirs!)]).toEqual(['removed by a moderator', false, 'Bo mentioned you in #floor']);
+    await logic.retractLine('', GONE);
+  });
+
+  it('a kept line is found by it with the index every kind’s card has', () => {
+    const kind = parseYaml(readFileSync(join(CONTENT, 'kinds/notice.yaml'), 'utf8')) as { fields: Record<string, { index?: string }> };
+    expect(kind.fields.line!.index).toBe('line');
+  });
+});
+
+describe('⭐ who is there to hear it', () => {
+  class Body extends HasInteractiveMixin(SensorMixin(Good)) {
+    override getIdentityPath(): string {
+      return AVA;
+    }
+  }
+  const bill = (n: number): Promise<void> => logic.notice(AVA, { kind: '/platform/news/bills', reason: 'floor-notice-law', facts: { n } }, FloorLogic);
+  const window = (token: boolean): Interactive =>
+    makeStuff(() => new Interactive('s', 's', { _id: ACCOUNT } as never, token ? ({ getId: () => 't' } as never) : null));
+
+  it('⭐ a person whose client is in the world; never an agent on a token, nor a client still at the door', async () => {
+    ModuleApi._stampForTest(FloorLogic, '/platform/idea/api/FloorLogic#FloorLogic');
+    const ava = makeStuff(() => new Body()) as unknown as Body;
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(ava as never);
+    vi.spyOn(SandboxApi, 'activeBodyFor').mockReturnValue(null as never);
+    const heard = vi.spyOn(ava, 'onMessage').mockImplementation(() => undefined);
+    const agent = window(true);
+    agent.markWelcomed();
+    ava.addInteractive(agent);
+    await bill(1);
+    const hers = window(false);
+    ava.addInteractive(hers);
+    await bill(2);
+    hers.markWelcomed();
+    await bill(3);
+    expect(filed().map((n) => [(n.facts as { n: number }).n, n.readAt === undefined])).toEqual([[1, true], [2, true], [3, false]]);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
   it('inbox read <#> names the listing’s number, newest first; all marks every unread one', async () => {
     const now = vi.spyOn(Date, 'now');
@@ -390,12 +465,57 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     expect(names()).toEqual(['Unread', 'Fresh']);
     vi.mocked(DocumentApi.listKept).mockClear();
     for (let i = 0; i < 505; i++) await file(AVA, mention({ who: `P${i}` }));
-    // ⭐ Kept to its bound as it files, by number — never listed while she is away.
     expect(filed()).toHaveLength(500);
-    expect(vi.mocked(DocumentApi.listKept)).not.toHaveBeenCalled();
     await logic.inboxOf(holder(AVA));
     expect(filed()).toHaveLength(500);
     expect(names()).not.toContain('Fresh');
+  });
+
+  it('⭐ a list under its bound is never read to file one more, however high its numbers have gone', async () => {
+    const DOT = '/platform/agent/Avatar/dot';
+    const listed = vi.mocked(DocumentApi.listKept);
+    for (let n = 1; n <= 40; n++) await file(DOT, mention({ who: `P${n}` }));
+    expect(listed).not.toHaveBeenCalled();
+    kept.docs.set('/home/dot/inbox/3000', { kind: 'notice', data: { ...kept.docs.get('/home/dot/inbox/1')!.data, n: 3000 } });
+    await logic.inboxOf(holder(DOT));
+    listed.mockClear();
+    for (let n = 0; n < 40; n++) await file(DOT, mention({ who: `Q${n}` }));
+    expect(listed).not.toHaveBeenCalled();
+  });
+
+  /** Fill the list with `n` unread mentions of one sender, the oldest first. */
+  const flood = async (n: number, who: string, from: string): Promise<void> => {
+    for (let i = 0; i < n; i++) {
+      vi.mocked(Date.now).mockReturnValue(Date.now() + 1);
+      await file(AVA, mention({ who, from }));
+    }
+  };
+
+  it.each([
+    ['away', false],
+    ['at play', true],
+  ])('⭐ one sender cannot push out what anybody else said unread: %s', async (_where, present) => {
+    vi.spyOn(Date, 'now').mockReturnValue(40 * DAY);
+    if (present) vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
+    await logic.inboxOf(holder(AVA));
+    await flood(1, 'Cy', '/platform/agent/Avatar/cy');
+    await rule(ACCOUNT, lapsed(1));
+    await flood(505, 'Bo', BO);
+    const names = filed().map((n) => (n.facts as { who?: string }).who ?? 'the court');
+    expect(names).toHaveLength(500);
+    expect(names.slice(0, 2)).toEqual(['Cy', 'the court']);
+  });
+
+  it('⭐ what was read goes before anything unread, the oldest of it first', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(40 * DAY);
+    await logic.inboxOf(holder(AVA));
+    await flood(3, 'Cy', '/platform/agent/Avatar/cy');
+    // The newest of the three, so not the first to go by its age.
+    await logic.markInboxRead(holder(AVA), '1');
+    await flood(499, 'Bo', BO);
+    expect(filed()).toHaveLength(500);
+    expect(filed().map((n) => n.n).slice(0, 3)).toEqual([1, 2, 5]);
+    expect(filed().every((n) => n.readAt === undefined)).toBe(true);
   });
 
   it('⭐ the two lists are kept to their bounds apart', async () => {

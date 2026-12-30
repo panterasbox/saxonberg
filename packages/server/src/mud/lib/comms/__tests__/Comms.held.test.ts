@@ -285,6 +285,13 @@ describe('⭐ what is sent is kept where they read it (the inbox build, D8)', ()
     await TestHarnessApi.actAs(ana, () => ExecutionContextApi.run(null, new Script() as never, 'act', undefined, async () => ana.message(kept, 'soon')));
     expect(filed).toEqual([{ who: '/platform/agent/Avatar/cal', spec: expect.objectContaining({ from: '/platform/agent/Avatar/ana', facts: { text: 'soon' } }) }]);
   });
+
+  it('⭐ a folded spoiler is kept folded', async () => {
+    const ana = await at('Ana');
+    const cal = await at('Cal', false);
+    await ana.tell(cal, 'psst <spoiler>the boss is a mimic</spoiler>');
+    expect(filed[0]!.spec.facts.text).toBe('psst <spoiler level="1">the boss is a mimic</spoiler>');
+  });
 });
 
 describe('reading needs sight (D9)', () => {

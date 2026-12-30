@@ -312,7 +312,7 @@ describe('⭐ the sign-in screen is two offices’ (the inbox build, D4, D15)', 
     const head = await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Week 52', atSignIn: true }));
     const alert = await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Change it', kind: 'security' }));
     expect((await onScreen()).map((r) => r.getHeadline()).sort()).toEqual(['Change it', 'Week 52']);
-    expect(SocialApi.onSignInChanged).toHaveBeenLastCalledWith({ headline: 'Change it', alert: true }, true);
+    expect(SocialApi.onSignInChanged).toHaveBeenLastCalledWith({ path: alert.getPath(), headline: 'Change it', alert: true }, true);
     await publishAs(author, () => PressApi.retract(head.getReleaseId()));
     expect((await onScreen()).map((r) => r.getHeadline())).toEqual(['Change it']);
     // Made into something else, an alert leaves the screen.

@@ -32,6 +32,7 @@ import type { Publisher } from '../../../lib/press/Publisher';
 import { PressApi } from '../../../api/press';
 import { Mml } from '../../../api/mml';
 import { SocialApi } from '../../../api/social';
+import type { SignInSpec } from './SocialLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import type PressBoard from '../PressBoard';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -293,8 +294,8 @@ function requireSignInScreen(publisher: Stuff & Publisher, asked: { atSignIn: bo
 }
 
 /** A release newly on the sign-in screen, as whoever is playing is told of it. */
-function putUp(release: Release): { headline: string; alert: boolean } {
-  return { headline: Mml.flatten(release.getHeadline()), alert: release.isAlert() };
+function putUp(release: Release): SignInSpec {
+  return { path: release.getPath(), headline: Mml.flatten(release.getHeadline()), alert: release.isAlert() };
 }
 
 async function publishImpl(req: PublishRequest): Promise<Release> {

@@ -52,6 +52,11 @@ class Member extends SubjectSubscriberMixin(SensorMixin(PropertiedMixin(Idea))) 
   isConnected(): boolean {
     return true;
   }
+  /** Whether their line can show them something now, as `HasLine` answers it. */
+  reached = true;
+  canBeShown(): boolean {
+    return this.reached;
+  }
   override onMessage(frame: MessageFrame): void {
     this.frames.push(frame);
   }
@@ -229,6 +234,7 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
 
   beforeEach(() => {
     vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(((s: unknown) => s instanceof Member) as never);
+    vi.spyOn(MixinApi, 'isHasLine').mockImplementation(((s: unknown) => s instanceof Member) as never);
     vi.spyOn(StuffApi.findByTemplatePath<SubjectCatalogue>('/platform/idea/catalogue/SubjectCatalogue')!, 'peek').mockImplementation((p) =>
       p === FEED.getPath() ? FEED : null,
     );
@@ -278,6 +284,12 @@ describe('⭐ a feed (the inbox build, D19 to D21)', () => {
     // Kept to its channel, it was not shown them.
     forwarded.mockClear();
     await ava.updateSubjectSubscription(FEED.getPath(), { level: 'quiet' });
+    await speak(channels, FEED.getPath());
+    expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, shown: false });
+    // ⭐ Nor with a phone that is dead or left behind: the line never reached them.
+    forwarded.mockClear();
+    await ava.updateSubjectSubscription(FEED.getPath(), { level: 'line' });
+    (ava as unknown as Member).reached = false;
     await speak(channels, FEED.getPath());
     expect(forwarded).toHaveBeenCalledWith(ava.getIdentityPath(), { ...line, shown: false });
   });

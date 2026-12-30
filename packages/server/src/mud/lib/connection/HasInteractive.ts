@@ -76,6 +76,14 @@ export interface HasInteractive {
   /** True iff at least one Interactive is connected. */
   isConnected(): boolean;
 
+  /**
+   * ⭐ Is a person at one of its connections, able to read what is said to it
+   * now ({@link Interactive.isAttended})? An agent on an access token keeps a
+   * holder connected while its person is out: what only the agent was sent,
+   * nobody has heard or read. The one question for that.
+   */
+  isAttended(): boolean;
+
   /** True iff no Interactives are connected. MUD-style alias for `!isConnected()`. */
   isLinkdead(): boolean;
 
@@ -179,6 +187,10 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
 
     public isConnected(): boolean {
       return this.interactives.size > 0;
+    }
+
+    public isAttended(): boolean {
+      return [...this.interactives].some((i) => i.isAttended());
     }
 
     public isLinkdead(): boolean {

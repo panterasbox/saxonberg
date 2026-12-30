@@ -436,9 +436,25 @@ home, in one of two folders: `inbox/<n>` and `phone/<n>`. It stores the reason
 row that words it and the **facts** that row needs, never a sentence, so the
 terminal, the toast and the card always say the same words, and a reworded row
 rewords what is already filed. Private as a home is, written while its owner is
-away, `wipedWithAccounts`. Each folder keeps its last **500**; a **read** entry
+away, `wipedWithAccounts`. Each folder keeps **500**; a **read** entry
 drops after **30 days**, an unread one waits. An entry whose row is gone is left
 out and recorded as a diagnostic.
+
+⭐ **Who goes when a list is over**: the oldest entry read; with none read, the
+oldest of whichever source holds the most (an app, a message's sender, a feed, a
+kind of news), so no app and no sender pushes out what somebody else said
+unread. It is done in the filing's own turn, whoever is or is not there, and a
+list is read for it only when it could be over: one whose numbers have not
+reached 500 is not, and one read once is known to take so many more.
+
+⭐ **A spoiler stays folded.** A kept text holds the literal `<spoiler level>` its
+writer typed (`Mml.flatten(body, 'folded')`), everything else in it plain text,
+and it is folded again when it is worded; an excerpt leaves out what it covers.
+
+⭐ **A line taken out is taken out here.** An entry that quotes a channel line (a
+forwarded copy, a mention's excerpt) carries on its card the act that said it
+(`line`); `SocialApi.retractLine` finds them by that key and replaces the words
+([moderation.md § Delete is a retraction](./moderation.md)).
 
 ⭐ **An account's news** (`scope: account`: court, standing) is filed under the
 home of the account's Compact character and carries the user id on its card, so
@@ -470,7 +486,11 @@ somebody who blocks the sender, and somebody who may not read the entry's
 `place` (a private place asks the person's body, so an absent person fails
 closed). A followed thread keeps one unread entry, restamped. Whoever is
 playing hears it at once as they set the kind; a line said in full is filed
-**read**, a counted kind stays unread.
+**read**, a counted kind stays unread. ⭐ Playing is `HasInteractive.isAttended`:
+a connection a person is at. An agent's (an access token opened it) is not one,
+nor one whose client has not been given the world yet, since it throws away what
+it is sent before that. `HasLine.canBeShown` asks the same question, so nothing
+counts as heard or read because an agent is connected.
 
 ⭐ **A mute is never asked**: a mention reaches you in a muted channel.
 
@@ -502,14 +522,22 @@ headline is shown once per account, and `alertsRead`, which only
 500, survives `inbox read all`, and has no level to turn down. Neither is shown
 to an account younger than it.
 
+⭐ **An alert's number does not move while it is in front of you.** Alerts leave
+the list as they are read, so the ones last printed to a person (the sign-in
+screen, or `inbox`) are remembered in memory: a read one keeps its number, what
+follows keeps its own, and the count starts again at the next `inbox`. An alert
+told as it goes up is opened by its **path** (`inbox read <path>`), which names it
+whatever has come since.
+
 ### Arriving
 
 `SubjectSubscriber.tellArrival` → `SocialLogic.arrival` is one call from
-`Avatar.enter`, told to the **connection** that arrived and no other. First,
-what time has decided is settled: the estate, what the apps owe, claims and
-bills past their windows. What that files is held and counted, not printed
-beside the screen. Above the screen, what is in force (a reboot counting down,
-each act on the account) and an estate that passed. Then:
+`Avatar.enter`, told to the **connection** that arrived and no other. First, what
+is in force (a reboot counting down, each act on the account), and an estate that
+passed: settled only while the connection is there, and said as it is settled,
+since nothing keeps that line. Then what time has decided is settled: what the
+apps owe, claims and bills past their windows. What that files is held and
+counted, not printed beside the screen. Then:
 
 ```
 While you were away
@@ -543,7 +571,8 @@ marked `●`; `inbox read <#> | all` marks (`social/people/inbox.yaml`, contribu
 by `SubjectSubscriberMixin`, innate). An app a person forwards has its entries
 here too, as the same documents: read in either list, read in both. The list, its
 marks and its counts answer the person's own act alone
-(`SecurityPolicies.TheirOwnAct`).
+(`SecurityPolicies.TheirOwnAct`), as do `reachSettings` and, on their comms, whom
+a message is for and everything that sends in their name ([comms.md](./comms.md)).
 
 **`InboxSource`** pushes only counts (`InboxState`): `unread` in the inbox, how
 many name you (`mentions`), `phone`, `total` (both lists, a forwarded entry
@@ -585,7 +614,7 @@ Apps, Feeds, Log; a group with nothing in it is left out.
   a `line` at most, whatever its row asks for.
 - Levels are not `settings`: that verb would be a second door to them. A person's
   other bodies (a circle's, a shade) take their rules, levels and feeds at the
-  mint, and nothing comes back but the log and its level.
+  mint, and nothing comes back.
 
 ### The settings card
 
@@ -601,8 +630,8 @@ groups:
   style-overlay precedent; skipped for an NPC host with no connected
   Interactive). `social.rules` is **not** a persisted client-state key —
   a pure push cache. The rule store stays the single source of truth; the
-  card never writes it directly. On mount with no cached projection the
-  card issues a bare `notify` to request one.
+  card never writes it directly. At every open the card issues a bare
+  `notify` to ask for it again: what reaches you moves with no `notify` typed.
 - **Every control previews its command** (the global "buttons preview
   their command in the command bar" contract): hovering a control
   previews the equivalent `notify …` via `onCommandPreview`, and
