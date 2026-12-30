@@ -1283,7 +1283,8 @@ no tests of their own; test-fixtures reads the kit. ESLint on the files the merg
 
 By the requirements' steps: 1 to 24 and both 26s ✅; 25 ✅ in part, as at W11 (G1: one act cannot be handed on alone).
 
-⚠ **`paths.dirty` is red on master, and not from this branch.** Its cast is seated by `testharness`'s `forceDocument`, which saves an election straight to the store; sweep-2's
+⚠ *Corrected 2026-12-30:* the whole file passes on master (3 of 3, the soak lane) and failed here, so the claim below is too strong; what reads the seat first on this branch was not found. The harness fix is in now, and the same patch gave 48 of 48 here.
+⚠ **`paths.dirty`, as first judged: red on master, and not from this branch.** Its cast is seated by `testharness`'s `forceDocument`, which saves an election straight to the store; sweep-2's
 `floor.seatHolder` tracker hears of one only through `TrackedApi.kindWritten`, so the seat stays vacant and everything that needs a Guild Master falls after step 10. Steps 11, 12 and 13 on
 plain `9f979e0e5c`, in this worktree, fail in the same words. The fix is `TrackedApi.kindWritten(kind)` in `forceDocument` and `TestHarnessLogic` among that method's callers; with it the
 drive is whole. Left for its owner, because it widens a gate in master's file. (Two of the 23 were this run's own: steps 18 and 19 need `WIRE_EXTRA_PACKS`.)
