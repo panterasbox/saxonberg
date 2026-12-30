@@ -1,8 +1,8 @@
 # Lounge slate (working doc)
 
 > **Status: PARTIAL** — the MultiLocation Warren, the elastic lounge and
-> Dave's Bar shipped → [location.md](../../subsystems/location.md)
-> **Left:** the flavor tag-set + `route` matchmaking + `seedMember` (the
+> Dave's Bar shipped, and its rooms as kinds the warren lists → [location.md](../../subsystems/location.md)
+> **Left:** dealing and swapping the kinds of room (with the screens) · the flavor tag-set + `route` matchmaking + `seedMember` (the
 > pizza-as-consensus toy: the served pie, the ordered slice, the standing
 > order, the robot last mile + the pass + the pizza line, the published
 > menu) · start-a-table growth · the departure ceremony · the lounge
@@ -114,7 +114,9 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
   with the bookshelf, which opens first and is the main one, and the plain one, for side rooms. Neither is dealt or swapped yet.
 - **The bookshelf comes first, with the religion build**: one small shelf, a prop of its kind of room. Side rooms have none. It holds two books: Scripture and the Constitution (the
   owner: *"just the two for now I think"*).
-- Both follow food-and-drink's merge, which adds the floor and the table and changes how a room closes.
+- ⚠ **When food-and-drink joins**: its floor and table go into **both** rows, `place/lounge` and `place/side-room`; the three lines that
+  give each its light stay, and the light is read again with the new lamps (print wants 60 lux, the main room has about 65); its way of
+  closing a side room moves what is loose and never touches the main room, so the shelf is safe.
 
 **Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
 lounge warren concept."* That is § *The machine* below. A live example to watch is Manticore's Harmony (alpha, December

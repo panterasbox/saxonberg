@@ -1,12 +1,13 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: FIRST DRAFT, twenty-five chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
+> **Status: PARTIAL** — the Book of Jeruel ships, twenty-five chapters written and the rest described → [texts.md](../../subsystems/texts.md).
+> The written chapters were approved in conversation 2026-12-27, the descriptions on 2026-12-30. *The Names*, the
 > open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
-> [story bible](../../story-bible.md), and nothing is built.
-> **Left:** a read straight through · more chapters in each book · the launch set of tropes, sorted as the stories find them · the reading interface ·
-> the religion's name.
+> [story bible](../../story-bible.md).
+> **Left:** a read straight through · writing more of the described chapters · *The Names* · the realm it moves to · a text too large
+> for one edition.
 
 > **Where it ships, for now:** in the lounge's pack, at `/religion/jeruelism` (the owner, 2026-12-29: *"sort of like putting a
 > gideons bible in a motel"*). It moves when there is a realm for it, and no address changes when it does.
@@ -1025,6 +1026,12 @@ Added because everybody in the six books works and almost nobody plays.
 | **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
 | **I Told You So** *(working name)*: you were right, and it did nobody any good | *The Cistern* | ahead of the game: the engine cannot judge a warning |
 | The Slight | *The Cistern* | shipped |
+
+## A text that outgrows its edition
+
+One document holds one edition today, up to 5,000 parts, and a division takes 25 written parts at most, because a part is a file and a
+folder holds 25. Jeruel is nowhere near either. A much larger scripture would want an edition per top division, and grouping folders
+inside a division's path that a citation never shows.
 
 ## Reuse ledger for the plan (2026-12-28)
 

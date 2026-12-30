@@ -970,7 +970,7 @@ to `lib/stuff/Good`.
 - ⚠ **An immovable CONTAINER does not extend `Vessel`** — it extends
   **`Holder`**, which is `Vessel`'s own parent (D14, and see the
   container chain below). `Stock`, `BankCounter`, `Warehouse`,
-  `DepotCounter`, `Locker` (and `CheckRack`, which extends it),
+  `DepotCounter`, `Locker` (and `CheckRack`, which extends it), `Bookshelf`,
   `ConsignmentShelf`, `TpaTerminal`.
 - Two concrete twins, one rung apart: `platform/thing/Thing` (bare
   immovable matter — a toilet, a yard wall, a midden) and
@@ -1466,7 +1466,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/perception/` | `SoundSourceMixin` | "this Stuff emits sound"; `getEmittedAmplitude()` (dB `Quantity`) + `getSoundCharacter()` (string). Composed by noisy Thing templates and fixture-side Adornments. |
 | `lib/perception/` | `AudibleMixin` | the **discrete-event cross-room sound push**: `emit()` runs the `AudienceGather` fork of `HearingModality.walkAt` (reuses the walk over the place's ways + each boundary's `transmissivityInto('sound', side)` + dB attenuation + `MAX_HOPS`) to collect `(sensor, attenuated-dB)` pairs, then `Scene.toAudible` pushes one directional frame per hearer (lights the previously-inert `meta.acousticDb` seam). Same-room = zero-hop case. Whistle first driver. No new Api. See [perception.md](./subsystems/perception.md). |
 | `lib/augmentation/` | `AugmentMixin` | "this Stuff is an installable augment"; declares `confers(): readonly string[]` listing mixin names activated when installed. Wave 1 vocabulary surfaces `_augmentGated` / `_grantsModalities` on the mixins themselves. See [augmentation.md](./subsystems/augmentation.md). |
-| `lib/augmentation/` | `AetherHostedMixin` | the *app* side of the aether hosting relation: a `getHost`/`setHost` back-ref, the must-be-hosted invariant and `appName`, composed around an `Idea`. Composed by `App` (Messages is a row) and its kinds `ForumsApp`, `WalletApp`, `CalendarApp`, `ClockApp`. See [aether-devices.md](./subsystems/aether-devices.md). |
+| `lib/augmentation/` | `AetherHostedMixin` | the *app* side of the aether hosting relation: `getHost`, one host for its whole life, the must-be-hosted invariant and `appName`, composed around an `Idea`. Composed by `App` (Messages is a row) and its kinds `ForumsApp`, `WalletApp`, `CalendarApp`, `ClockApp`, `BooksApp`. See [aether-devices.md](./subsystems/aether-devices.md). |
 | `lib/augmentation/` | `AetherHostMixin` | *this thing hosts aether software*: the live apps (sealed `hostApp`/`unhostApp`) and the persisted `installedApps`; `installApp` is the one way software gets onto a host; what may be installed is the `app-listing` documents packs publish (`AppStore`). Composed by `Avatar` only — a person's apps are the character's (the Exchange build, W9). See [exchange.md](./subsystems/exchange.md). |
 | `lib/augmentation/` | `HasLineMixin` | *the person IS the line*: on `Avatar` over `AetherHostMixin` + `CredentialWalletMixin` — reach (`lineReach`), the carrier check (`presentCredential`), `appRefusal`, the purchase and renewal, and the `Line` fork slice to a person's other bodies. See [exchange.md](./subsystems/exchange.md). |
 | `lib/augmentation/` | `LineCarrierMixin` | *borne, this shows its bearer's line*: `manifestsAs` and `lineRefusalFor(bearer, reader)`; hosts nothing. It also tells its bearer what their line has for them (`alertsFor`: `sound` · `felt` · `known`). Composed by `Phone`, `Smartwatch`, `AetherImplant` (`Headset`), the TPA's `TravelCard`. See [exchange.md](./subsystems/exchange.md). |

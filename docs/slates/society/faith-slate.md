@@ -1,6 +1,7 @@
 # Faith slate — the seven wants Tradition does not serve
 
-> **Status: UNBUILT** — no `Tradition` row, no faith kind, no deed-tag
+> **Status: PARTIAL** — the launch faith's scripture, its committee and what a kept book adds to a chronicle ship →
+> [texts.md](../../subsystems/texts.md). Of the faith itself nothing does: no `Tradition` row, no faith kind, no deed-tag
 > registry, no fifth GroupProvider. Every substrate it names ships
 > (chronicle, trait arithmetic, belief/perception, grouping, governance).
 > **Left:** the deed-tag vocabulary + the four tags Part 1 needs
@@ -48,7 +49,8 @@ same betrays the model."*
 | **belonging** | who counts you as theirs | the religion decides, by its own rules (birth, rite, profession) |
 
 ⛔ **This retires the hidden fidelity value** (Part 1's derivation, and *Reconciled* 2). Not shown is not enough: nothing
-computes how devout anyone is. It is culture's no-degree rule applied here.
+computes how devout anyone is. It is culture's no-degree rule applied here. ⚠ No gate holds it yet: the nearest thing to a measure is
+the list of books a person keeps on their phone, and a census of who reads that list would be the gate.
 
 ⭐ **A person may be raised in a faith.** *Reconciled* 5 ruled this out because a character had no upbringing; culture's
 upbringing ships now. Being raised in it is the past, holding it is a choice: hence the lapsed, the convert, the doubter.

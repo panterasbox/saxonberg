@@ -1,10 +1,7 @@
 /**
- * Religion — the blocking drive (docs/requirements/religion-requirements.md
- * § The drive), one pending step per row until the wave that makes it work
- * drives it. A step's number is the requirements' own.
- *
- * ⚠ `it.todo` on purpose: a pending step is counted by every run and claims
- * nothing. The wave that lands a step replaces its line, and none is deleted.
+ * Religion — the blocking drive: books on paper and on a phone, the kit of
+ * tropes, and the lounge's shelf (docs/subsystems/texts.md). A step's number
+ * is the build's own drive script's.
  */
 
 import { afterAll, beforeAll, describe as suite, expect, it } from 'vitest';

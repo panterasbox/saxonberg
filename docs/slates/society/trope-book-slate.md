@@ -1,10 +1,12 @@
 # The book of tropes — entry by entry
 
-> **Status: DRAFTING** in conversation with the owner, begun 2026-12-27. The one book of
+> **Status: PARTIAL** — the kit is filed, 19 tropes and 9 manners with 32 endings the game can see, each a page in the wiki →
+> [narrative.md](../../subsystems/narrative.md); their words were approved 2026-12-30. Begun with the owner 2026-12-27. The one book of
 > [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
 > never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
 > thirty read against it are [tropes-slate](../engine/tropes-slate.md) § 6b.
-> **Left:** the rest of the entries · who holds the book after the owner.
+> **Left:** the rest of the entries · the endings marked *not yet* · handing one act to its own keeper
+> ([executive-slate](./executive-slate.md) Part 10).
 
 ## How the book works **[DECIDED 2026-12-27 — the owner, "that's right"; "regroup the 18 that way"]**
 
@@ -248,6 +250,17 @@ a third.
 - **Can the game see it? Not yet.** Planned from beats that ship, and on the alpha schedule
   ([tropes-slate](../engine/tropes-slate.md) § 6a); it needs paying for somebody else's drink
   ([daves-bar-slate](../world/daves-bar-slate.md) § 14).
+
+## When food-and-drink joins the kit
+
+Its five files in `content/tropes/table/` each hold one ending in the old shape. `lint:tropes` stays red until each is one of these:
+
+- `the-host` → an ending of `give-or-withhold/tropes/the-gift.yaml`, after *You give when it is short.*: `- name: You feed somebody who
+  needed it.`, then that file's own lines from `key:` down, indented under it. `tropes/table/the-host.yaml` goes.
+- `breaking-bread`, `the-cooks-thanks`, `the-empty-chair` → manners, where they are: `name:` (what was `title:`), `manners: true`,
+  `endings:`, and the rest of the file as the one ending, as `tropes/the-courtesy.yaml` reads.
+- `the-bad-meal` → its move, its new comment and `provided: {}` go onto the shape it has here. Its cast is a new digest; nothing pays it.
+- `roster.test.ts` pins the four, and the changed one: 19 tropes, 12 manners, 36 endings.
 
 ## Found, not yet written up
 

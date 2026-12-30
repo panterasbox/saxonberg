@@ -212,4 +212,4 @@ The Exchange's Terms as a posted document · a corpo publishing a PAID app ·
 a credential kind made of rows · cutting a line, delisting an app (and the
 criterion, appeal and tier owed with them) · the works on the grid · aether
 locks and the fob · the message-frame tooltip · an app degrading on a carrier
-that cannot show it · `wallet grant`. See aether-devices-slate § 12.
+that cannot show it · `wallet grant`. See aether-devices-slate § 12. A shade's kept books wait on `ForkableMixin` on `BooksApp`.

@@ -29,8 +29,8 @@ invention. and then we need to figure out how to get different things running on
   that on their phones. but when I'm not broadcasting, if people are just hanging out in the lounge waiting for the next
   content to happen, they may have similar tastes for other streamers … it's the sort of socialization and sharing that
   twitch wishes they could do and pretty much fail at. our models are built for it."*
-- **[ours] The phone's book reader comes first** (the religion build), and is the first app with a page of its own. It
-  should be made so that a tablet or a wall could show the same page, without building the common system early.
+- **[ours] The phone's book reader came first** and ships ([texts.md](../../subsystems/texts.md)), the first app with a page of its
+  own. Its frame (`TextPageFrame`) names no phone, so a tablet or a wall can show the same page once there is a way to put one there.
 - **The rooms that hold a screen** are kinds of lounge room ([lounge-slate](../world/lounge-slate.md) § *Kinds of room*):
   most have one, and a quiet room does not.
 
