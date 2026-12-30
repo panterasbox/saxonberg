@@ -981,7 +981,7 @@ Each fails closed and silent if a link is missing; W11's drive types every row's
 | sibling | what to open again | why |
 |---|---|---|
 | **food-and-drink** (merges first) | `lounge.yaml` (`floor:`, `props:`), `LoungeWarren.reapMember`, the trope tree (36 rows, `tropes/table/`), `roster.test.ts`, `Beat.ts` v6, `Persona.raiseIn` | the shelf must survive `reapMember`; the refile moves its five rows and its flat-folder test; W5 counts 36 |
-| **sweep-2** | `DocumentLogic.ts` (`requireReadable`, `listable`, `findByKey` now refusing an unreadable `prefix`, `documentsIn`, `KeptApi.rowWritten`), the catalogues' `static boundaryRole`, `HasLine.getWorks`, `chronicles.yaml` | N5 lands in the read helpers it rewrote; the two new catalogues need `boundaryRole`; D18 must not pass a `prefix` it cannot read; its kept-index layer may be the better home for *texts that tell a word* than a card key — decide in W1, record it |
+| **sweep-2** | `DocumentLogic.ts` (`requireReadable`, `listable`, `findByKey` now refusing an unreadable `prefix`, `documentsIn`, `TrackedApi.rowWritten`), the catalogues' `static boundaryRole`, `HasLine.getWorks`, `chronicles.yaml` | N5 lands in the read helpers it rewrote; the two new catalogues need `boundaryRole`; D18 must not pass a `prefix` it cannot read; its tracked-collection layer may be the better home for *texts that tell a word* than a card key — decide in W1, record it |
 | **inbox** (at plan, on hold for this plan) | `HasLine.ts`, `AetherHost.ts`, `AetherHosted.ts`, `App.ts`, `MessagesApp.ts`, `CalendarApp.ts`, `Comms.ts`, `Cards.ts`, `packages/types`, `PrimaryAvatar.yaml`, app rows | see below |
 
 **What this plan changes in the files inbox changes: nothing in `HasLine`, `AetherHost`, `AetherHosted`, `App`,
@@ -1236,3 +1236,74 @@ somebody's app, as it can anything the platform holds; it cannot read it.
 - *The CMS*: *Start a text in …* · *What is it called?* · *Write the first line here.* (the new text's first line) · *There is already something at ….* · *not saved yet*.
 - *What `help` says of each `books` subcommand and each `read` option*: the command sheet's meanings, in sentences of their own.
 - *A save or an install that is refused* names the limit or the missing target in the author's words, never a player's: *5,000 parts at most*, *language '/nope' is no language*.
+
+### Master merged: sweep-2 (!937, `9f979e0e5c`), 2026-12-30
+
+The owner, 2026-12-29: *"When sweep-2 merges, merge master in, fix what breaks, and rerun the tests it touches … Stop before /finalize and don't merge."*
+
+**Impact.** Sweep-2 changes how a record is read back, how documents are written in turn, how a session signs in and out, and who is found for an
+authority. It reaches every religion step, most of all 20, 24, 25 and both 26s; the walk only through its sign-in; the suite through persistence,
+documents, employment and warrens. The walk was not run again.
+
+**The merge** is `4089263fe6`. Four files conflicted. `check-boundary-roles` and `check-silent-catch` took master's text; `Avatar` keeps master's
+start for a landing that will not stand (#373); `PersistableLogic` keeps both, master's read behind the record's own writes and ours, that whoever
+keys a host places it. ⚠ **Two joined cleanly and were wrong**: the sweep's `authorityCandidates` had an arm for the `account` authority this branch
+deleted, and its new ship test came back by `restoreOrSeed`, which no longer asks where the record was (`materialize` now).
+
+**What the new gates asked of us.** `lint:mixin-clusters`: an ending checks its own trait write in place, `madeAt` asks the declared rows,
+`TextLayout` declares its two fields and `TextStanding` holds its numbers as one place. The soak drive signs out and waits before the clock moves (#462).
+Silent catches 952 to 951. The two rises the owner approved (*"raise both limits"*) are a commit of their own, `6446426c6f`: commons 63 to 64, subcommand words 72 to 74.
+
+⛔ **Four gates are red, and each is the owner's to decide:**
+
+| gate | what | why it was not solved |
+|---|---|---|
+| `set-scans` | one new read: `grep` lists the documents under the path it is given | the whole set is the answer, as it is for `ls`, which has a LEGIT line; a line is a rise |
+| `mixin-clusters` | `TpaTerminal` and `LoungeWarren`, 3 groups each over 2 | the terminal's place (`seatIn`, `booth`), and `roomKinds`, share nothing with the rest of their class; any tie would be made up |
+| `folders` | 289 over 288 | `/religion`; known before the merge |
+| `ceiling-rises` | refuses `99ecf24a80` | it raised both limits before a rise had to stand alone; only a rewritten history would clear it, or the merge of this MR |
+
+**Checked.** Typecheck of the server, client, wire and the packs with code. `test:near` against `origin/master` (our changes on merged master, the set that asks
+whether our code still works there): **996 files, 995 passed and one skipped; 10,982 tests, 2 skipped, 1 to do; 23 minutes.** The touched packs' own suites, all
+green: panterasbox-lounge, tpa, test-fixtures (173 s), saxonberg, arcana, trade-printing, trade-farming, trade-ranching, trade-mining. morality-commons and eternal-city have
+no tests of their own; test-fixtures reads the kit. ESLint on the files the merge changed by hand: no errors, nine unused-name warnings.
+
+**Driven**, each on a fresh database, one world at a time:
+
+| drive | result | time |
+|---|---|---|
+| ⭐ `religion.dirty`, whole, two restarts | **47 of 47** | 22 min |
+| `alpha-places.dirty` (TPA travel, the lounge) | 12 of 12 | 13½ min |
+| `the-exchange` (apps on a line) | 9 of 9 | 6 min |
+| `hiring.dirty` (committees and authorities) | 22 of 22 | 8 min |
+| `tropes.dirty` | 12 of 12 | 6 min |
+| `standing-make-play.dirty` (what an ending pays) | 23 of 23 | 9½ min |
+| `paths.dirty` (documents, readers, groups) | ⚠ 25 of 48 as shipped; 48 of 48 with one line of the harness changed, not committed | 14 min |
+| `sweep-2.dirty`: sign-in, a guest, a circle, who is on, the hires, a restart | 15 of its 32 steps, all ✅ in two runs | 12 min |
+
+By the requirements' steps: 1 to 24 and both 26s ✅; 25 ✅ in part, as at W11 (G1: one act cannot be handed on alone).
+
+⚠ **`paths.dirty` is red on master, and not from this branch.** Its cast is seated by `testharness`'s `forceDocument`, which saves an election straight to the store; sweep-2's
+`floor.seatHolder` tracker hears of one only through `TrackedApi.kindWritten`, so the seat stays vacant and everything that needs a Guild Master falls after step 10. Steps 11, 12 and 13 on
+plain `9f979e0e5c`, in this worktree, fail in the same words. The fix is `TrackedApi.kindWritten(kind)` in `forceDocument` and `TestHarnessLogic` among that method's callers; with it the
+drive is whole. Left for its owner, because it widens a gate in master's file. (Two of the 23 were this run's own: steps 18 and 19 need `WIRE_EXTRA_PACKS`.)
+
+**For `/finalize`: named gates not run on the merged tree.** The new gates, the ones the sweep changed, and `texts`, `tropes`, `field-meta` and `whole-table` were. These were not:
+`acidity` `act-effort` `act-nulls` `actor-claims` `anatomy` `antipatterns` `arg-kinds` `aromas` `authored-prose` `bills` `binder-models` `biome` 
+`biome-sky` `blessed-bands` `books` `boundary` `capabilities` `carry-moves` `census` `characterization` `clock-fields` `clock-scale` 
+`closed-vocabularies` `combat-dynamics` `command-views` `committees-are-players` `commons` `compellable` `completion-this` `condition-arms` 
+`conditions` `content-refs` `contribution-keys` `controller-decisions` `controller-functions` `controller-gates` `controller-mutations` 
+`controller-resolution` `controller-rows` `counters` `create-sites` `cultures` `data-ideas` `deploy-needs` `descriptors` `discipline-by-name` 
+`dispositions` `document-kinds` `does-nothing` `doneness` `dossiers` `drive-scripts` `duck-typing` `envelope` `fraction-schedules` `gates` 
+`get-or-create` `graph-walks` `greedy-object` `ground` `hand-matchers` `host-escapes` `identity` `identity-mints` `idle-cadence` `imports` 
+`inert-weapon` `instanceable` `institution-verbs` `kept-animals` `light-sources` `lineage-keys` `location-graph` `locations` `mass` 
+`material-classes` `menu-staff` `mixin-files` `mixin-names` `mixin-shadows` `module-scope` `multi-act` `no-authored-faucet` `no-degree` 
+`one-word` `openings` `pack-extends` `pathogens` `perceived-surfaces` `perishable` `person-keys` `pm` `power-posture` `presentation` 
+`reachability` `reason-rows` `reconcile-chains` `record-reads` `restrooms` `roster-stations` `scaling` `schema` `self-contributions` 
+`shopfronts` `soak-drives` `species-classes` `spell-cost` `stuff-surface` `test-bootstrap` `test-content` `test-seams` `topics` `toxin-keys` 
+`untitled` `verb-collisions` `view-keys` `water-citations` `water-plumbed` `water-posture` `wire-content` `wizard-axis`
+
+**For later, not done here:** a tracker fed by `kinds: ['text']` may be the better home for what `TextCatalogue` remembers, and for the texts that tell a word and the translations it finds by card key.
+
+(`sweep-2.dirty`'s restart step was red twice first, for want of steps 18 and 21, which open its accounts: a fault of the selection, not of the game. No game code changed after
+the religion run, so it was not run again.)
