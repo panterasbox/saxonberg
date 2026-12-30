@@ -39,6 +39,11 @@ Every line either side added to a file both changed was looked for in the result
 | server tsc (tests and packs included) | 0 errors | 125 s |
 | wire tsc · client tsc | 0 · 0 errors | 9 · 26 s |
 | vitest: material, thermal, craft, metabolism, maturation, connection, catalogue, crafting | 207 files, 1,811 tests, all pass | 175 s |
+| server tsc, after the gates' fixes | 0 errors | 159 s |
+| `test:near` (vs master), at `e47afa9ce7` | 1,328 server files, 13,652 tests, and the packs beside them: none red | 1,648 s |
+| the tests beside what master changed, and every test that reads shipped rows or builds a path | 537 files, 5,668 tests, none red | 785 s |
+| vitest of the 35 packs either side touched, whole | none red | 1,146 s |
+| the gates that read what moved, 63 by name | red: `host-branches`, `mixin-clusters`, `kernel-content`, `ceiling-rises` (below) | 540 s |
 | `boundary-roles` · `lib-statics` · `silent-catch` | 65 · 458 · 951 | |
 
 ## The new gates on this branch's code
@@ -68,4 +73,4 @@ Fixed for the gate's reason (second commit):
 
 ## Left
 
-The other named gates · `test:near` · the packs' vitest · the live part.
+The live part: the food drive whole, rubber 12 and 23, the walk.

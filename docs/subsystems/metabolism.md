@@ -163,7 +163,7 @@ bites of a bad stew would be ten helpings of what is in it.
   dish remembers whose hand (`handCarried`), so an illness off a shared platter is traced.
 
 **Food held out to a person** (`offer`, `DiningMixin.offerTerms` / `answerOffer` / `wouldTake`): asleep, full and made bodies are
-refused by reason rows; somebody at a keyboard is asked, and the question lapses after 30 real seconds (`PromptOpts.lapsesInMs`);
+refused by reason rows; somebody at a keyboard is asked (`PlayerMixin.wouldTake`), and the question lapses after 30 real seconds (`PromptOpts.lapsesInMs`);
 an `NPC` answers for itself. A yes is one mouthful. The feeder is whoever the food's maker is, in the harm ledger, as with any meal.
 
 **What it was** (D64): finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is

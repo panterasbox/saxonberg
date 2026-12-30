@@ -587,7 +587,7 @@ profile on its contents on purpose; here the substance changes on its own.
 does to taste and smell; its extent lives on the makeup entry (`CompositionEntry.changes`), folded by mass in every pour, mix and craft
 (`MakeupFold`). Cooking, browning, caramelizing, an allium's sweetening and charring are stated once each on the food kinds
 (`…/material/kind/*`). The mint applies the working's heat for the recipe's hold; after that the body's own thermal clock does
-(`Thermal.reconcileParts`), a pool stopping at the boil of the liquid in it, which is why nothing browns in a pot of soup.
+(`BlendLabel.partsAfter`; `Thermal.reconcileParts` asks it for a pool and `Provision` for a piece), a pool stopping at the boil of the liquid in it, which is why nothing browns in a pot of soup.
 `BlendLabel.notes()` is what the tongue and the nose read. Burnt through or scorched blackens the parts (`BLACKENING`), so what `look` calls
 burnt tastes burnt, and nobody likes it.
 
