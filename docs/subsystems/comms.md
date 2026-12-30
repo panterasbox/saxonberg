@@ -282,7 +282,8 @@ the live record of the last message; with the hood off, or that record gone (a
 sign-in, a restart), it answers nobody, and never the message before. Somebody who
 put a hood on after writing is answered by the name they were called, or *someone*.
 ⭐ **A circle's edge is no wall to it.** What a line asks of the person it goes to
-(their block, their level, whether it can be shown them) is read across, either way;
+(their block, their level, whether it can be shown them) is read across, either way, and
+they take it in where they stand;
 whom `reply` answers is remembered by the body they wear as well
 ([sandbox.md](./sandbox.md) § Comm-seam inventory). One recipient who cannot be asked
 or sent it is a diagnostic, and the rest are sent it.

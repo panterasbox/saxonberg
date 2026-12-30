@@ -900,27 +900,30 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   body's room as `here` and the parked body's as `away`; the ticks are given
   field places only, residency the circles' too. Room-scoped `Vocal`/Audible speech
   needs no change (geography, not policy).
-- ⭐ **What a line asks of the person it goes to is read across** (the inbox build's
-  second audit). A person inside a circle is asked by the body they left: whether they
-  are attended, their apps and levels, whom they block, whether their line can show it.
-  It answers for them and passes on what it is sent; the worn body is asked for its
-  connections and its own subscriptions, nothing else. Asked of the worn one from
-  outside, each of those threw, and one person in a circle silenced an alert for
-  everybody. So `SocialLogic` files and tells from inside a circle through
-  `projectAcross` (words, paths and numbers go in, never a thing; `documents` is
-  `pass`), and `CommsMixin`, `ChannelCatalogue.sendLine`, `MudlogLogic` and
-  `NotificationsSource` ask each person through it, each by themself.
-- ⭐ **The receiver's half of a delivery runs across too** (`SensorMixin.onMessage`,
-  `onEnvelope`): the outer hop is allowlisted, and what it does inside, a question to
-  itself at every step, was denied at the first private one, so no line left a circle
-  and none told straight to a vessel came in. What follows from hearing it (renown's
-  reception) stays in the speaker's scope. Naming is whole as well: `kindOf` and
-  `getPresentationMml` are read as `describe` is. ⚠ **A plain line on a channel, typed
-  inside, still does not leave**: a post introduces its speaker to each reader
-  (`AcquaintanceMixin.introduceOnChannel`), which teaches a body outside, and the belief
-  write is denied on purpose. It needs a ruling. A circle body has no tuner
-  ([aether-devices.md](./aether-devices.md)), so only somebody who makes a phone in there
-  meets it.
+- ⭐⭐ **A line is handled where its receiver is.** Taking a line in is not a read: it
+  runs an NPC's brains, the record layer's write and an author's `filterMessage`
+  shadow. So `filterMessage` / `handleMessage` (and the envelope pair), dispatched
+  from across the boundary, run under a fresh root in the **receiver's own scope**
+  (the field's, or its circle's), never the sender's and never omni; who is acting
+  carries on. The gate does it itself (`SecurityApi`, *the receiver's half*), so a
+  body handles a line as its own act, on its own things, and reaches nothing more.
+  Before this (master too) a line from the field ran a circle body's authored filter
+  in FIELD scope, with the world open to it. `onMessage` / `onEnvelope` are the
+  sender's hop and take no shadow; renown's reception, counted by the utterance, is
+  told from there.
+- ⭐ **`SecurityApi.atReceiver` is the same seam for what is done to a person beside
+  the line**: an entry filed for them (`SocialLogic`, in the field, where the body of
+  record is), the card and the counts of somebody inside, whom `reply` answers. It is
+  refused from any file but the few that tell. `projectAcross` stays for a genuine
+  read: a block, a level, whether the line can be shown, a name (`kindOf` and
+  `getPresentationMml` with `describe`). A person inside a circle is asked by the body
+  they left, which answers for them and passes on what it is sent; the worn body is
+  asked for its connections and its own subscriptions.
+- ⚠ **A plain line on a channel, typed inside, still does not leave**: a post
+  introduces its speaker to each reader (`AcquaintanceMixin.introduceOnChannel`), which
+  teaches a body outside, and the belief write is denied on purpose. It needs a ruling.
+  A circle body has no tuner ([aether-devices.md](./aether-devices.md)), so only
+  somebody who makes a phone in there meets it.
 - **`EventApi.emit`**: listeners run one microtask later but INHERIT
   the emitter's full frame stack (`run`, not `runRoot`) — so a
   circle-context emit's listeners run under circle scope and Layers

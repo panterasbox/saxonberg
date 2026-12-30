@@ -37,6 +37,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 import { StuffApi } from '../../api/stuff';
+import { SecurityApi } from '../../api/security';
 import { MixinApi } from '../../api/mixin';
 import { PlayerApi } from '../../api/player';
 import { MessageApi } from '../../api/message';
@@ -422,7 +423,8 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
       }
       if (PlayerApi.isAvatarStuff(who)) {
         ids.add(who.getPlayerId());
-        for (const id of who.getUser()?.playerIds ?? []) ids.add(id);
+        // Read off somebody who may stand on the other side of a circle.
+        for (const id of SecurityApi.projectAcross(who, undefined, () => who.getUser())?.playerIds ?? []) ids.add(id);
       }
       return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
     }

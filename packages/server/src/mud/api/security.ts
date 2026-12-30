@@ -1280,6 +1280,20 @@ export class SecurityApi {
   ]);
 
   /**
+   * ⭐ The receiver's half of a delivery: what it makes of a line, an author's
+   * shadow included, and an NPC's brains. From across the boundary it runs in
+   * the receiver's OWN scope ({@link atReceiver}), never the sender's and never
+   * omni. `onMessage` / `onEnvelope` stay the sender's hop: what follows from a
+   * line being heard (renown) is an utterance's, and is counted where it was said.
+   */
+  static readonly #RECEIVERS_HALF: ReadonlySet<string> = new Set([
+    'filterMessage',
+    'handleMessage',
+    'filterEnvelope',
+    'handleEnvelope',
+  ]);
+
+  /**
    * Framework identity primitives exempt from the boundary compare —
    * the same reads the destroyed-object guard exempts, plus the scope
    * read itself. These answer "what is this?" (liveness, identity,
@@ -1576,6 +1590,56 @@ export class SecurityApi {
     });
   }
 
+  /** The files that may ask {@link atReceiver}: whoever files, tells, or keeps current what a person is sent. */
+  static readonly #TELLERS: ReadonlyArray<RegExp> = [
+    /\/mud\/platform\/idea\/api\/SocialLogic\.(ts|js)$/,
+    /\/mud\/platform\/idea\/source\/NotificationsSource\.(ts|js)$/,
+    /\/mud\/lib\/comms\/Comms\.(ts|js)$/,
+    /\/mud\/lib\/character\/Avatar\.(ts|js)$/,
+  ];
+
+  /**
+   * ⭐ **The delivery seam**: run `fn`, the receiver's part of being told
+   * something, where the receiver is. {@link projectAcross}'s sibling for what
+   * is not a read: a line taken in, an entry filed, whom `reply` answers. From
+   * the other side of the boundary (an omni root is no side, so from there too)
+   * it gets a fresh root in the receiver's OWN scope: the field's for a body
+   * outside, its circle's for one inside. So it writes as that body's own act,
+   * reaches nothing that body could not, and carries nothing of the sender's
+   * scope. Same-side calls take the identity branch. `receiver` null is the
+   * body of record's side, the field. Who is ACTING carries on, as there.
+   *
+   * A `Sensor`'s own handling needs no call: the gate does this itself
+   * ({@link #RECEIVERS_HALF}).
+   *
+   * ⛔ Not a way to change scope: refused from any file but the few that tell
+   * ({@link #TELLERS}), whose bodies are engine code.
+   *
+   * @internal
+   */
+  public static atReceiver<T>(
+    receiver: Stuff | null,
+    fn: () => T,
+    principal: unknown
+  ): T {
+    const scope = receiver === null ? null : receiver.getCircleScope();
+    if (scope === ExecutionContextApi.getCircleScope()) return fn();
+    const url = ModuleApi.getImmediateCallerUrl(/\/mud\/api\/security\.(ts|js)$/);
+    if (url === null || !SecurityApi.#TELLERS.some((re) => re.test(url))) {
+      throw new SecurityError(`SecurityApi.atReceiver() refused from ${url ?? 'an unknown caller'}: it is the delivery path's alone`);
+    }
+    return SecurityApi.#rootedAt(scope, principal, fn);
+  }
+
+  /** `fn` under a fresh root in `scope`, whoever is acting still acting. */
+  static #rootedAt<T>(scope: string | null, principal: unknown, fn: () => T): T {
+    const continuation = ExecutionContextApi.captureContinuation();
+    return ExecutionContextApi.runRoot(principal, 'boundary.deliver', fn, {
+      acting: continuation !== null ? { continuation } : { boundary: 'message-delivery' },
+      ...(scope !== null ? { circleScope: scope } : {}),
+    });
+  }
+
   /** Single-dispatch inspection bypass (the ShadowApi `_consumeBypass`
    *  shape). Armed only via {@link _armInspectionBypass}; every arm is
    *  the caller's (SandboxApi's) responsibility to gate and log. */
@@ -1836,6 +1900,8 @@ export class SecurityApi {
     const md = node === null ? undefined : node.root.frame.metadata;
     const ctxScope = (md?.circleScope as string | undefined) ?? null;
     const bound = (md?.jurisdictionBound as string | undefined) ?? null;
+    /** The receiver's handling of a line from across: it runs where the receiver is. */
+    const received = rcvScope !== ctxScope && SecurityApi.#RECEIVERS_HALF.has(ctx.prop);
     if (rcvScope !== ctxScope || bound !== null) {
       let pass =
         ctxScope === '*' ||
@@ -1898,13 +1964,29 @@ export class SecurityApi {
       return allowedOrPromise.then((ok) => {
         if (!ok) SecurityApi.#deny(ctx, policy);
         if (law !== undefined) SecurityApi.#noteLaw(law, undefined);
-        return SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined);
+        return received
+          ? SecurityApi.#received(ctx, caller, shadowGate, next, rcvScope)
+          : SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined);
       });
     }
     if (!allowedOrPromise) SecurityApi.#deny(ctx, policy);
     if (law !== undefined) SecurityApi.#noteLaw(law, node);
+    if (received) return SecurityApi.#received(ctx, caller, shadowGate, next, rcvScope);
     return SecurityApi.#proceed(ctx, caller, shadowGate, next, node);
   };
+
+  /** {@link #proceed} for a line from across the boundary: rooted in the receiver's scope, `null` parent and all. */
+  static #received(
+    ctx: InterceptionContext,
+    caller: unknown,
+    shadowGate: ShadowGateEntries | null,
+    next: () => unknown,
+    rcvScope: string | null
+  ): unknown {
+    return SecurityApi.#rootedAt(rcvScope, ctx.proxy, () =>
+      SecurityApi.#proceed(ctx, caller, shadowGate, next, undefined)
+    );
+  }
 
   /** The denial throw, hoisted so the gate allocates nothing to refuse. */
   static #deny(ctx: InterceptionContext, policy: SecurityPolicy): never {

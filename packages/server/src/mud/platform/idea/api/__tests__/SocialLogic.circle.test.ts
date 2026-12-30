@@ -252,6 +252,8 @@ describe('⭐ said from inside a circle', () => {
 
   it('a `dm` reaches a contact outside, is kept, and can be answered', async () => {
     const worn = await goIn();
+    // She keeps a list of whom she ignores, so whose the line is has to be asked of somebody inside.
+    bea.addContact({ kind: 'avatar', playerId: 'moss', label: 'ignored', source: 'self', addedAt: 0 });
     await acts(worn, async () => {
       worn.addContact({ kind: 'avatar', playerId: 'bea', label: 'friends', source: 'self', addedAt: 0 });
       const to = await worn.addressees([], 'bea');

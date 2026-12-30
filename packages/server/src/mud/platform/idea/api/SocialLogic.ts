@@ -1571,8 +1571,7 @@ async function inboxStateFor(holder: Stuff): Promise<InboxState> {
 /**
  * Tell each of `bodies` its inbox subscription's new state, and its open card to
  * read again. ⭐ The subscription is on the body they are in, and shows what that
- * body shows: read across, when whoever filed it stands on the other side of a
- * circle. Each by itself: one that fails stops nobody else's.
+ * body shows, read where it stands: reading a list also drops what is past it. Each by itself: one that fails stops nobody else's.
  */
 async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
   for (const body of bodies) {
@@ -1580,7 +1579,7 @@ async function pokeInboxes(bodies: readonly Stuff[]): Promise<void> {
     await orElse("an inbox's counts were not sent", body.getIdentityPath() ?? body.stuffId, async () => {
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.notifications, holder);
       // As the logic it is: the lists are read through doors open to it alone.
-      const state = await SecurityApi.projectAcross(holder, undefined, () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
+      const state = await SecurityApi.atReceiver(holder, () => inboxStateFor(holder), ExecutionContextApi.getCurrentTarget());
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, state);
     }, undefined);
   }
@@ -2653,12 +2652,12 @@ export class SocialLogic extends ApiLogic {
 
   /**
    * ⭐ Word on its way to somebody, whichever side of a circle it comes from: a
-   * person is told, and has it kept, by the body of record, and from inside a
-   * circle that body is outside. What is handed over is words, paths and
-   * numbers, never a thing, so nothing else crosses with it (sandbox.md).
+   * person is told, and has it kept, by the body of record, so the work is done
+   * in the field, where that body is, and with no more reach than that. What is
+   * handed over is words, paths and numbers, never a thing (sandbox.md).
    */
   private across(tell: () => Promise<void>): Promise<void> {
-    return SecurityApi.projectAcross(null, undefined, tell, this);
+    return SecurityApi.atReceiver(null, tell, this);
   }
 
   /**

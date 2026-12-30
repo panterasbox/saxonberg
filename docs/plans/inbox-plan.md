@@ -1273,14 +1273,17 @@ Not run: the full suite and `lint:family` (`/finalize`'s).
 **Impact:** whatever is told to a person who is not standing beside whoever tells it: inside a circle, under a hood, or signed out and back.
 
 1. **One person in a circle silenced an alert for everybody, and nothing told to them was kept.** Fixed. A person is asked by the body they left
-   (`SocialLogic.listeners`, `fileNotification`); the worn one is asked for its connections and its own subscriptions. Word from inside goes out by
-   `SocialLogic.across`. The boundary's exempt list is as it was. Each person is asked, told and counted alone, and a failure is a diagnostic
+   (`SocialLogic.listeners`, `fileNotification`); the worn one is asked for its connections and its own subscriptions. Word from inside is filed
+   in the field (`SocialLogic.across`). The boundary's exempt list is as it was. Each person is asked, told and counted alone, and a failure is a diagnostic
    (`say`, `pokeInboxes`, `ChannelCatalogue.sendLine`, `MudlogLogic.emit`, `CommsMixin.tell` and `announce`).
    - Found by looking for the rest: a reboot's lines stopped at the first person inside (`tellEveryone` → `logLevel`); a channel line said inside
      broke at its first reader (`canBeShown`); the open card of somebody inside was never refreshed from outside (`NotificationsSource`).
    - ⚠ **Older than this branch, and in the way of 1c:** no line could leave a circle at all, `dm` and `chat` alike. What a receiver does with a
-     line asks itself, and the boundary denied that hop (`SensorMixin.onMessage`); so were `kindOf` and `getPresentationMml`, part of every name.
-     Read across now, as `describe` is. ⛔ A **channel** line typed inside still does not leave: a plain post introduces its speaker to each
+     line asks itself, and the boundary denied that hop; so were `kindOf` and `getPresentationMml`, part of every name. The names are read
+     across, as `describe` is. ⭐ **The line is handled where its receiver is** (reworked at the coordinator's review): the filter and the handler
+     run in the receiver's own scope, by the gate itself; what is filed, counted or remembered for somebody runs there too, by
+     `SecurityApi.atReceiver`. The first version ran them with the boundary open, and master ran a circle body's authored filter in the
+     field's scope, on a line sent it from the field. ⛔ A **channel** line typed inside still does not leave: a plain post introduces its speaker to each
      reader (`introduceOnChannel`), which asks and teaches a body outside, and that write is denied on purpose. Left for a ruling. A person
      inside has no phone of theirs in there (by design), so today only somebody who makes one can send anything.
 2. **`cat ~/phone/<n>` said who was under the hood.** Fixed: such an entry has no `from`, no `cohort` and no `dm:` place, and `veiled` is not stored.

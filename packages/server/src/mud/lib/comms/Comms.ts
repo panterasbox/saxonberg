@@ -47,7 +47,6 @@ import { MixinApi } from "../../api/mixin";
 import { GrammarApi } from "../../api/grammar";
 import { StuffApi } from "../../api/stuff";
 import { SecurityApi } from "../../api/security";
-import { ExecutionContextApi } from "../../api/execution-context";
 import { DiagnosticApi } from "../../api/diagnostics";
 import type { ContactPerson } from "../social/Contacts";
 import type { LineReach } from "../augmentation/LineReach";
@@ -257,8 +256,7 @@ interface Party {
 
 /**
  * ⭐ Ask `who` what is theirs to answer, whichever side of a circle each of the
- * two stands on: a message is words, and crosses (sandbox.md, *Comm-seam
- * inventory*).
+ * two stands on (sandbox.md, *Comm-seam inventory*). Reads only.
  */
 function ask<T>(who: Stuff, read: () => T): T {
   return SecurityApi.projectAcross(who, undefined, read);
@@ -578,7 +576,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
           // Stamp the recipient's inbound cohort on the recipient's own
           // comms — a person composes it; anything else has nowhere to
           // record a cohort (and could not reply anyway).
-          if (MixinApi.isComms(t)) ask(t, () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]));
+          if (MixinApi.isComms(t)) SecurityApi.atReceiver(t, () => t.recordInboundCohort([operator, ...targets.filter((o) => o !== t)]), operator);
         } catch (err) {
           // ⭐ One who cannot be asked, or sent it, never keeps it from the rest: it waits for them, unread.
           void DiagnosticApi.record(DiagnosticApi.failure("a message was not shown to them", t.getIdentityPath(), err)).catch((lost: unknown) => console.warn("CommsMixin: a failure was not kept", err, lost));
@@ -876,8 +874,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base
     private scheduleFlushIfMovable(): void {
       if (this._flushScheduled) return;
       const me = this as unknown as Stuff;
-      // A line from across a circle's edge: what they typed runs on their own side, at the next one from there.
-      if (ExecutionContextApi.getCircleScope() !== me.getCircleScope()) return;
       const outboundCan = this.heldOutbound.length > 0 && this.sendBlock() === null;
       if (!outboundCan && !(MixinApi.isHasLine(me) && me.hasWaitingToSay())) return;
       this._flushScheduled = true;

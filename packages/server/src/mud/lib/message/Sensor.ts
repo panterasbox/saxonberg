@@ -28,7 +28,7 @@ import { EventApi } from '../../api/event';
 import { MessageApi } from '../../api/message';
 import { CommReceivedEvent } from '../events/CommReceivedEvent';
 import { MixinApi } from '../../api/mixin';
-import { SecurityApi } from '../../api/security';
+import { Unshadowable } from '../security/decorators';
 import type { SleepStimulus } from '../sleep/SleepHabit';
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from './Aether';
 
@@ -41,7 +41,7 @@ export interface Sensor {
 }
 
 export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class SensorMixin extends Base {
+  class SensorMixin extends Base {
     // Mixin marker for detection by MixinApi
     static _mixinName = 'SensorMixin';
 
@@ -50,18 +50,16 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `handleMessage` instead, or shadow `filterMessage` for content-
      * driven interception.
      *
-     * ⭐ A line crosses a circle's edge, either way (sandbox.md): the outer hop is
-     * the boundary's own, and what the receiver does with it, a question to
-     * itself at every step, is read across like any projection of a person. Only
-     * that: what is heard of it below stays in the speaker's own scope.
+     * ⭐ From across a circle's edge the filter and the handler run where THIS
+     * body is, in its own scope: the boundary does it, for these methods alone
+     * (`SecurityApi`, *the receiver's half*). Never shadowed itself, since what
+     * runs here is on the sender's side.
      */
+    @Unshadowable
     onMessage(frame: MessageFrame): void {
-      const transformed = SecurityApi.projectAcross(this as unknown as Stuff, undefined, () => {
-        const taken = this.filterMessage(frame);
-        if (taken !== null) this.handleMessage(taken);
-        return taken;
-      }, this);
+      const transformed = this.filterMessage(frame);
       if (transformed === null) return;
+      this.handleMessage(transformed);
       // Renown reception (receive-side): a genuinely-perceived
       // COMMUNICATION frame (say/whisper/shout/emote/chat — the topic's
       // `communicative` flag; NOT dm/narration/system) credits the
@@ -165,11 +163,11 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `handleEnvelope` instead, or shadow `filterEnvelope` for
      * content-driven interception. Parallels {@link onMessage}.
      */
+    @Unshadowable
     onEnvelope(envelope: EnvelopeTemplate): void {
-      SecurityApi.projectAcross(this as unknown as Stuff, undefined, () => {
-        const transformed = this.filterEnvelope(envelope);
-        if (transformed !== null) this.handleEnvelope(transformed);
-      }, this);
+      const transformed = this.filterEnvelope(envelope);
+      if (transformed === null) return;
+      this.handleEnvelope(transformed);
     }
 
     /**
@@ -192,7 +190,8 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected handleEnvelope(_envelope: EnvelopeTemplate): void {
       // Default: no-op.
     }
-  };
+  }
+  return SensorMixin;
 }
 
 /**

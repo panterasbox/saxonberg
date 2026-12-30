@@ -109,9 +109,9 @@ export default class NotificationsSource extends SubscriptionSourceMixin(Idea) {
     this.arm();
   }
 
-  /** Both lists of `holder`, read across a circle's edge: what is filed outside pokes the card of somebody inside. */
+  /** Both lists of `holder`, read where they stand, as when they opened it: what is filed outside pokes the card of somebody inside. */
   private read(holder: Stuff & SubjectSubscriber, shows: SentState['shows']): Promise<NotificationsAnswer> {
-    return SecurityApi.projectAcross(holder, undefined, () => holder.notificationsCard(shows), this);
+    return SecurityApi.atReceiver(holder, () => holder.notificationsCard(shows), this);
   }
 
   private arm(): void {

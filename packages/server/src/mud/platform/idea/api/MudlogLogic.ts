@@ -54,16 +54,16 @@ function resolveRecipients(opts: MudlogOptions | undefined): SensorStuff[] {
   );
 }
 
-/** Is `level` under the lowest that prints for `reader` (`notify level log`)? */
+/** Is `level` under the lowest that prints for `reader` (`notify level log`)? Read across a circle's edge. */
 function belowTheirLevel(reader: Stuff, level: LogLevel): boolean {
-  return MixinApi.isNotifyPolicy(reader) && MUDLOG_LEVELS.indexOf(level) < MUDLOG_LEVELS.indexOf(reader.logLevel());
+  if (!MixinApi.isNotifyPolicy(reader)) return false;
+  return MUDLOG_LEVELS.indexOf(level) < MUDLOG_LEVELS.indexOf(SecurityApi.projectAcross(reader, undefined, () => reader.logLevel()));
 }
 
 /**
  * Compose and dispatch one frame at the given level/category to the
- * resolved recipients. ⭐ Each is asked and told across a circle's edge, and by
- * itself: a reboot is said to the body on each line, and one inside a circle,
- * or one that fails, must not keep it from the rest.
+ * resolved recipients. ⭐ Each is told by itself: a reboot is said to the
+ * body on each line, and one that fails must not keep it from the rest.
  */
 function emit(
   level: LogLevel,
@@ -99,7 +99,7 @@ function emit(
   const several = Array.isArray(opts?.to);
   for (const recipient of recipients) {
     try {
-      SecurityApi.projectAcross(recipient, undefined, () => tell(recipient));
+      tell(recipient);
     } catch (err) {
       // ⚠ A line to one person is its caller's to answer for: a diagnostic's own word is such a line.
       if (!several) throw err;
