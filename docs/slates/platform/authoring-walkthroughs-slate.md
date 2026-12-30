@@ -102,6 +102,27 @@ Hartwell's author stops coming. Players live there. Today title does not lapse a
 ⭐ **Finding: the law pays people for building new things and nobody for keeping them.** Make is a third of the legislature,
 so whoever is paid is who governs.
 
+### ⭐⭐ Who gets paid **[the owner, 2026-12-30: "all of them, maintainers and reviewers especially"; the means PROPOSED except where marked]**
+
+**A share of the use**, as authors are paid now. It is the same pot, so no standing is printed, and it pays only when people
+come.
+- **Patchers:** shares are already the surviving lines. They need only be credited rightly.
+- **Maintainers:** a cut of what the pack earns, for the weeks they kept up. Suggestions left unanswered and broken things
+  left broken, no cut. ⚠ *Kept up* judges a person, so it needs a stated number and an appeal (lens 7).
+- **Engine developers:** a cut when content uses what they added.
+- ⭐ **The maintainer's cut comes out of the same pot as the author's [DECIDED — the owner: "yeah that's right"].** An author
+  who builds something great and leaves slowly earns less than whoever stayed to look after it. An author who stays earns
+  both.
+
+**Promised, and paid once it stands**, as moderation is (Standing Act B.1: pledged, minted when final, capped by the week).
+- **Reviewers:** promised at the approval, paid when the version has been live a while and was not struck.
+- **Jurors:** for hearing the case, the same whichever way they vote.
+
+**Traffic.** Each further visitor in a week counts a little less than the one before, so ten people who find a small
+religion may be worth the next hundred through the lounge. ⚠ The founder wrote the busiest rooms and would earn less by it.
+
+Every number here belongs in the Standing Act, and is the floor's to change.
+
 ## The gaps, in the order they block somebody
 
 1. Suggest a change, take it, and credit the right person (C)
