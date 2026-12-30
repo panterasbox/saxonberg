@@ -217,7 +217,8 @@ test.describe('arrival on a phone', () => {
         await expect(page.getByTestId('roster-sends-as')).toContainText(
           'sends as play ',
         );
-        await expect(page.getByTestId('since-you-left')).toHaveText('What you missed is waiting when you enter.');
+        // Just made, and never played: there is nothing they missed.
+        await expect(page.getByTestId('since-you-left')).toHaveCount(0);
         await expect(page.getByTestId('roster-unbuilt-retire')).toBeDisabled();
         await expectNoSidewaysScroll(page, 'character select');
       }

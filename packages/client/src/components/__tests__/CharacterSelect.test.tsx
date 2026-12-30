@@ -105,6 +105,9 @@ describe('CharacterSelect', () => {
     renderSelect();
     const detail = screen.getByTestId('roster-detail');
     expect(detail.textContent).toMatch(/never taken out/);
+    // Nothing has happened since they left: they have never been in.
+    expect(screen.queryByTestId('since-you-left')).toBeNull();
+    expect(detail.textContent).not.toMatch(/Since you left/);
     expect(detail.textContent).not.toMatch(/\b0\b/);
   });
 

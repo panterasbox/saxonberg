@@ -1521,7 +1521,7 @@ earlier build shipped anyway:
 | Play standing / practice / location, never-played | `empty` | *never taken out* |
 
 *Since you left* is no hatch: it says what they missed is waiting, and the sign-in
-screen tells it as the character enters.
+screen tells it as the character enters. A character never played has no such section.
 
 ⚠ A never-played character shows a reasoned `empty`, **never a zero**. A
 zero says *we measured, and it is nothing*; the truth is that nothing

@@ -14,9 +14,7 @@
  * and `practice` shipped on that payload some time ago and nothing has
  * ever read them; this is their first consumer.
  *
- * ⚠ **What is hatched, and why each reason differs.** Distinct
- * claims, and collapsing them into one string would send the next
- * reader to the wrong place:
+ * ⚠ **What is hatched, and why**, in a reason of its own:
  *
  *   - **Retire** — no retire command exists. The control renders
  *     disabled with that reason rather than being omitted, so the
@@ -800,12 +798,15 @@ function CharacterDetail({
         <SendsAs data-testid="roster-sends-as">sends as {enterCmd}</SendsAs>
       </EnterBlock>
 
-      <div>
-        <SectionLabel>Since you left</SectionLabel>
-        <CharacterMeta data-testid="since-you-left">
-          What you missed is waiting when you enter.
-        </CharacterMeta>
-      </div>
+      {/* Never played, they have missed nothing. */}
+      {entry.lastSeen === undefined ? null : (
+        <div>
+          <SectionLabel>Since you left</SectionLabel>
+          <CharacterMeta data-testid="since-you-left">
+            What you missed is waiting when you enter.
+          </CharacterMeta>
+        </div>
+      )}
 
       <div>
         <SectionLabel>Play standing</SectionLabel>
