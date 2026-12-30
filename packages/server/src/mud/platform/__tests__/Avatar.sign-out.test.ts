@@ -100,6 +100,15 @@ describe("⭐ what belonged to the session goes with it, wherever the body does"
     expect(told(a)).toEqual(FRESH);
   });
 
+  it("⭐ a body gives up its place before it asks whether anybody else has it", () => {
+    const ends = vi.spyOn(RecordApi, "sessionEnds").mockImplementation(() => undefined);
+    const a = body("se-real");
+    PlayerApi.registerAvatar(a);
+    expect(PlayerApi.findAvatarByPlayerId("se-real")).toBe(a);
+    StuffApi.destruct(a);
+    expect(ends.mock.calls).toEqual([["se-real"]]);
+  });
+
   it("⭐ the log ends with the last body of theirs, and goes on when another has their place", () => {
     const ends = vi.spyOn(RecordApi, "sessionEnds").mockImplementation(() => undefined);
     const other = body("se-gone");

@@ -34,8 +34,10 @@
 # it, and it is empty when its sender was hooded.
 #
 # `from` is the sender's identity path, ABSENT for an anonymous line and for
-# one written under a hood: a home's owner reads their own documents (`cat
-# ~/phone/1`), so what a line does not say, its entry does not hold. `place` is
+# one written under a hood, since a home's owner reads their own documents (`cat
+# ~/phone/1`). ⚠ For anybody else it is there, and `cohort` with it, though the
+# line called them *someone* or by their job: `reply` answers by them, and the
+# list names a sender by what its reader knows them as now. `place` is
 # the path the entry is about, or `dm:<sender>`, absent like `from`. `thread` is a followed thread, one unread entry
 # per thread, at its own key: a second post stamps `at` instead of filing
 # again. `opens` is what clicking it runs, as its reader (`court case 12`), and

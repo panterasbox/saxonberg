@@ -855,7 +855,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
       } catch (err) {
         // ⭐ One reader who cannot be asked, or sent it, never keeps the line from the rest.
-        void DiagnosticApi.record(DiagnosticApi.failure(`a line of ${channel.getPath()} did not reach them`, who, err)).catch((lost: unknown) => console.warn('ChannelCatalogue: a failure was not kept', err, lost));
+        void DiagnosticApi.record(DiagnosticApi.failure(`a line of ${channel.getPath()} did not reach them`, who, err)).catch((lost: unknown) =>
+          console.warn(`ChannelCatalogue: a line of ${channel.getPath()} did not reach ${who}, and that was not kept`, lost),
+        );
       }
     }
     return shown;
@@ -935,7 +937,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       if (isFirst) this.appendToHistory(at, { id: once, topic: 'speech.channel', tags, body: body.toString(), meta, payload });
       await this.forwardLine(channel, text, shown, { from: null, once });
     } catch (err) {
-      void DiagnosticApi.record(DiagnosticApi.failure(`a line for ${at} was not posted`, by.path, err)).catch((lost: unknown) => console.warn('ChannelCatalogue: a failure was not kept', err, lost));
+      void DiagnosticApi.record(DiagnosticApi.failure(`a line for ${at} was not posted`, by.path, err)).catch((lost: unknown) =>
+        console.warn(`ChannelCatalogue: a line for ${at} was not posted, and that was not kept`, lost),
+      );
     }
   }
 

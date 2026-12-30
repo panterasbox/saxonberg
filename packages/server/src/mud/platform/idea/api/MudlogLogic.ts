@@ -104,7 +104,7 @@ function emit(
       // ⚠ A line to one person is its caller's to answer for: a diagnostic's own word is such a line.
       if (!several) throw err;
       void DiagnosticApi.record(DiagnosticApi.failure('a log line did not reach them', recipient.getIdentityPath(), err)).catch(
-        (lost: unknown) => console.warn('MudlogLogic: a failure was not kept', err, lost),
+        (lost: unknown) => console.warn(`MudlogLogic: a log line did not reach ${recipient.getIdentityPath()}, and that was not kept`, lost),
       );
     }
   }
