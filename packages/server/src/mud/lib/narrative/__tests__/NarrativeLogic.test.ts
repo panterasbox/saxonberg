@@ -260,7 +260,7 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect(String(told[0]!.text)).toBe('A tall woman kept at it, and a tall woman knew it.');
   });
 
-  it('⛔ one somebody saved in their own home, or in a studio, characterizes nobody and is paid by nobody', async () => {
+  it('⛔ one in a home, or in a studio, characterizes nobody and is paid by nobody', async () => {
     const walked = {
       cast: { worker: {} },
       plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],

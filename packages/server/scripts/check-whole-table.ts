@@ -82,11 +82,12 @@ const READ =
  * `this.allModes().filter(…)` inside `LocomotionLogic`, or
  * `MaturationProfile.all().find(…)` inside `MaturationProfile.ts`, is
  * exactly what this gate tells callers to ask for: a keyed read, living
- * with the collection. So a receiver of `this` — or the class the file
- * is named for — is not a finding.
+ * with the collection. So a receiver of `this` — or `super`, in an override
+ * that says which of its own it serves, or the class the file is named for — is
+ * not a finding.
  */
 function isSelfReceiver(receiver: string, file: string): boolean {
-  if (receiver === 'this') return true;
+  if (receiver === 'this' || receiver === 'super') return true;
   const own = file.slice(file.lastIndexOf('/') + 1).replace(/\.ts$/, '');
   return receiver === own;
 }

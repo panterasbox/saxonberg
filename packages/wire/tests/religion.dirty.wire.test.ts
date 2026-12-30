@@ -634,6 +634,32 @@ suite('the phone (W3)', () => {
     }
   }, 240_000);
 
+  it('⛔ 8e. a wizard at the testbed\'s own console, with her app in hand, cannot make it theirs', async () => {
+    await say(ana, 'books keep low');
+    const [her] = await ana.query('me', { fields: ['displayName'] });
+    const wiz = await Session.open(uniqueHandle('rel-host'), { startLocation: LIBRARY, wizard: true, committees: ['/world/testbed'] });
+    try {
+      const run = (code: string): Promise<string> =>
+        say(wiz, `eval --parcel /world/testbed return (async () => { const app = StuffApi.findById('${String(her!.stuffId)}').getHostedApps().find((a) => a.getAppName() === 'Books'); const said = async (f) => { try { return JSON.stringify(await f()); } catch (e) { return String(e.message); } }; return 'EXV ' + (${code}); })()`);
+      // The app is in their hands: it says what it is, and nothing of what is on it.
+      expect(await run('app.getAppName()')).toContain('EXV Books');
+      const got = [
+        await run('(await said(() => self.hostApp(app))) + " / " + (await said(() => app.kept()))'),
+        await run('(await said(() => app.setHost(self))) + " / " + (await said(() => app.kept()))'),
+        await run('(await said(() => { app._host = self; self._hostedApps.push(app); })) + " / " + (await said(() => app.kept()))'),
+        await run('(await said(() => app.keptTexts)) + " / " + (await said(() => app.copyNamed("low")))'),
+      ];
+      for (const one of got) {
+        expect(one).toMatch(/EXV .*denied.*$/i);
+        expect(one).not.toMatch(/Low Water|low-water/i);
+      }
+      expect(await run('app.getHost().stuffId')).toContain(String(her!.stuffId));
+    } finally {
+      wiz.close();
+    }
+    expect(await say(ana, 'books')).toContain('Low Water');
+  }, 240_000);
+
   it('8d. with a dead phone it answers as every app does, and paper still reads; without the app it says how to get it', async () => {
     await stage(`#${await phoneOf(ana)}`, 'setChargeFraction', 0);
     const dead = /^Books can't reach your line: your Hollis Pal is dead\. Charge it\.$/;
@@ -756,6 +782,15 @@ suite('a text of your own (W3)', () => {
     expect(bad.text).toMatch(/numbers run upward/);
     expect(await say(ben, 'read herons 1')).toContain('It stands on one leg.');
   }, 60_000);
+
+  it('⭐ one she calls The Book of Jeruel takes nothing from the book on the shelf', async () => {
+    const mine = await save(ana, `${home}/jeruel`, { title: 'The Book of Jeruel', keywords: ['jeruel'], lines: ['I wrote this one.'] });
+    expect(mine.status, mine.text).toBe(200);
+    expect(await say(ben, 'books find jeruel')).toMatch(/The Book of Jeruel \(book, 1 page\)\./);
+    expect(await say(ben, 'books keep jeruel')).toBe('The Book of Jeruel is on your phone.');
+    expect(await say(ben, 'read jeruel --phone')).toMatch(jeruel('The Crossing, chapter 1', '1 In the beginning there was talking'));
+    expect(await say(ben, 'books drop jeruel')).toBe('You take The Book of Jeruel off your phone.');
+  }, 120_000);
 
   it('⛔ taken back, it is a name on the phone and nothing more', async () => {
     expect((await ana.cmd(`title readers ${home} private`)).status).toBe('ok');
@@ -930,13 +965,13 @@ suite('the kit and the wiki (W5, W7)', () => {
     }
   }, 180_000);
 
-  it('⛔ 22b. a trope somebody saves in their own home reads as they wrote it, and is matched, listed and told by nobody', async () => {
-    const ana = await Session.open(uniqueHandle('rel-own'), { startLocation: LIBRARY });
+  it('⛔ 22b. a trope filed in a home is matched, listed and told by nobody', async () => {
+    // ⚠ The CMS files a new document there as a script, whoever saves it: only code makes it a trope.
+    const ana = await Session.open(uniqueHandle('rel-own'), { startLocation: LIBRARY, wizard: true });
     const ben = await Session.open(uniqueHandle('rel-met'), { startLocation: LIBRARY });
     try {
-      const word = `hero${Date.now() % 1_000_000}`;
-      const own = `/home/${ana.playerId}/tropes/${word}`;
-      const made = await save(ana, own, {
+      const own = `/home/${ana.playerId}/tropes/hero${Date.now() % 1_000_000}`;
+      const data = {
         name: 'The Hero', happens: 'Somebody says their name.', acts: ['keep or break', 'stand by or desert'], involved: ['everybody'], heard: ['here'], choice: 'Say it.',
         // The cast and plot of *Making an Acquaintance*, which the law pays.
         endings: [{
@@ -944,8 +979,9 @@ suite('the kit and the wiki (W5, W7)', () => {
           plot: [{ beat: 'tell', roles: { teller: 'teller', told: 'told' }, where: { what: 'identity' } }],
           writes: [{ to: 'teller', trait: 'honesty', valence: 100 }], telling: { text: 'Everybody heard of {{ teller }}.' },
         }],
-      });
-      expect(made.status, made.text).toBe(200);
+      };
+      const made = await say(ana, `eval return (async () => { await DocumentApi.save('${own}', 'trope', ${JSON.stringify(data)}); return 'EXV ' + (await DocumentApi.read('${own}')).getKind(); })()`);
+      expect(made).toContain('EXV trope');
       expect(await say(ana, `cat ${own}`)).toContain('Somebody says their name.');
       await say(ana, 'introduce');
       await ana.listen(3_000).catch(() => '');

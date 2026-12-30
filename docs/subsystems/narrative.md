@@ -144,8 +144,9 @@ then stops showing the law's line.
 - **Named by its word**, the leaf of its path, which is one trope's across the install (`unique`): a text says which it tells by it
   (`tells: the-promise`).
 - **Served** by `TropeCatalogue`: `closingOn(beat)` gives the matcher a flat list of endings, each knowing its `trope`; `byWord` and `roster`
-  give the tropes. ⛔⛔ One in a home or a studio is served to nobody, by any of them: anybody may write there, and
-  the readings are the community's.
+  give the tropes. ⛔⛔ One in a home or a studio is served to nobody, by any of them: a document there speaks for whoever
+  holds the place, and the readings are the community's. (No verb files one there: the CMS makes a new document in a home a
+  script, or a text. Code can.)
 - **Read** by a kept book's chronicle references ([chronicle.md](./chronicle.md)) and by the wiki's `<trope>` component,
   which puts every fact of the kit on a page, live and behind level-1 folds ([wiki.md](./wiki.md)). Nothing in play announces one.
 - **The pen** over `/morality` is an organization of its own, `/compact/executive/organization/tropes`, with one seat,

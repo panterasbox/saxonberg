@@ -1185,10 +1185,46 @@ word, the kind, its value, its catalogue and its folder are gone, and nothing re
   its reference reads that one trope's endings and no other. Tagging the trope as well would have gone stale the first time an ending was refiled, as the food-and-drink merge will (W5's note).
 - **Manners** are a name, `manners: true` and one ending, with none of the five things a choice has: they had none, and no words were invented for them.
 - ⛔ **One fence.** A trope in a home or a studio is served to nobody: not by its word, not on a page, not to the matcher (`TropeCatalogue`), tested to
-  the write and the pay, and typed at in the drive (step 22b). `trope` words are unique, as a story's word had to be for `tells:`.
+  the write and the pay, and driven (step 22b, by code: no verb or save files a trope in a home). `trope` words are unique, as a story's word had to be for `tells:`.
 - `lint:tropes` refuses two endings with one key, an ending with a plot and no key, a trope with no endings, and a paid key no ending has.
   `lint:boundary-roles` is back to 53 of 53.
 - **Words a player reads that changed** (besides a file's own path): *A trope is a **story** people keep finding themselves in* (the kit's page) and *The **tropes** are nobody's* (the
   faith's page).
 - **Driven**, each on its own fresh world: `tropes.dirty` 12 of 12 and `standing-make-play.dirty` 23 of 23, restarts included; `religion.dirty`'s chronicle, wiki
   and kit steps 12 of 12. **Deploy:** content reset (paths moved).
+
+### The audit's fixes, 2026-12-29
+
+An agent with no part in the build audited the branch. Each fault below was shown by a test that failed first.
+
+- ⛔ **Whose app it is.** `hostApp` took an app somebody else hosted, and `setHost` was anybody's to call, so a wizard could make a person's
+  Books theirs and read the list. An app has one host for life now, only that host may say so, and it is kept where no field can be
+  written over (`AetherHosted`). `ItsReader` also asked nothing of who was calling: any code running while she acted passed it. It
+  admits `books`, `read` and `chronicle` alone now; no door can be shadowed or overridden. The Clock asks the same fact (`isHostedBy`). The Calendar and
+  Rodney read it. Messages keeps nothing.
+- **Stalls.** An excerpt's pattern had no start to hold it (quadratic on one long word), and naming a place asked the naming rule about
+  every entry at every width (thirty seconds, on five thousand entries). Both are linear, excerpts are cut for the twenty places listed
+  alone, and what one text may claim is capped at the parse (texts.md § *What one may claim*). ⛔ Found on the way: a run described from 2⁵³ never ended,
+  and a contents list, or a line set apart in very many places, of a thousand or two was composed deeper than the stack: **a Bible could not be listed**.
+- **One bad text** is passed over by every read of several, and its keeper is told once in `errors`; `language` and `presents` are checked at the save and
+  the install (`checkPointers`, a new optional half of the check a kind's service makes).
+- **A name taken at home** gives way to the book outside it, for `keep`, `read`, links, the places a trope is told in, and translations. `books find` still lists
+  both, by title.
+- **Paper** prints what everybody who may read the text may read (`DocumentApi.printText`). ⭐ Decided: a private text is printed only for a row its own
+  holder keeps. Whoever holds a book reads it, so any other rule lets a row in one home print another's diary, by waiting for its writer to walk in.
+- **The wiki's places** stop at twenty with the approved *and N more.*; its links are encoded.
+- **Markup**: a part's title in a look, and a pasted page's words, are escaped. Two hits on one page are two rows.
+- **The golden field record** is the tree as it was before one codemod, and its script stops at rows that spread another's (a dozen and more): the dead
+  `FixtureMixin` entry is removed from it and from the tags' record by hand.
+- ⚠ **Seen and not touched**: the naming rule adds up partial matches with no ceiling (`TIER_PARTIAL`, `api/grammar.ts`), so of five words typed, four that match and one that
+  does not name a thing. It is the kernel's, for every name there is.
+
+**Words a player sees that no document had recorded**, for the owner:
+
+- *The wiki*: *No published book tells it yet.* · *The game cannot see any of these:* · *The game cannot see these:* · the table's heads, *Between · Who is in it ·
+  Heard before · The choice · It sees · Your chronicle says · It changes · Again · The law · Its file* · the fold *the manners it notices* · *Its file is …* · what fills them: *then*, *never*,
+  *the same …*, *within N game days*, *it counts N% as much*, *is more …*, *thinks less / more of*, *counts in …'s renown*, *whoever saw it*.
+- *The reading page*: *Contents* · *Find* · *Find words in it* · *What is in it* · *Back to the page* · *Turn the page* · *Turn back a page* · *N missing* · *… is blank.*
+- *The CMS*: *Start a text in …* · *What is it called?* · *Write the first line here.* (the new text's first line) · *There is already something at ….* · *not saved yet*.
+- *What `help` says of each `books` subcommand and each `read` option*: the command sheet's meanings, in sentences of their own.
+- *A save or an install that is refused* names the limit or the missing target in the author's words, never a player's: *5,000 parts at most*, *language '/nope' is no language*.
