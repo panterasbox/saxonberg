@@ -196,6 +196,11 @@ protocol](./antipatterns.md#an-api-per-implementer-of-a-protocol).
 thing. *Evidence:* capital faucet !822 planned `CapitalApi` as "reuse the shape" of `ConsumerApi`/`ProducerApi` —
 three heads over one concept (*"standing is standing"*); review folded all four into `StandingApi`. Missed because
 the question was asked of the new piece, never of the siblings it copied (plan skill C2).
+⭐ **When the plan finds what already does the job and turns it down, that is the owner's question before `/build`**: name
+the shipped thing, say what the new one adds and what reusing it would cost, and ask. A paragraph arguing for the
+divergence is not an answer. *Evidence:* inbox !946. The plan named the record layer, which already keeps every line a
+player is sent, and argued itself into a `LogMixin` with a store of its own; the owner was asked only where to host it. In
+review: *"whats the difference between LoggedMixin and just SensorMixin"*. The mixin went, and `log` reads the stored lines.
 
 ### P2. Host placement: does every host on it *mean* it?
 The shipped test — *a guard that re-narrows the host set means the host is
@@ -643,6 +648,16 @@ path; the row must be one a pack ships; the act asks the holder. Ask it of the *
 every other door to the same record. *Evidence:* hotfix !939. Several fields were safe while only packs wrote rows, and
 nobody asked again when players could write them too; the first fix closed the writes and left the read open.
 
+### P39. For anything told to a person, what if they are not simply standing there, awake and in plain sight?
+
+For every line, notice, card or stored entry the build sends or keeps for somebody, answer each case in the plan: **inside
+a circle** · **the sender or the reader under a hood** · **asleep, dead or a shade** · **signed out, or dropped and inside
+the window** · **connected only by an agent's token** · **on a second window** · **on the air**. Say what each person is told,
+what is kept, and what it gives away. The **drive** covers each case that applies, with a real circle and a real hood: a
+unit test that mocks `activeBodyFor` to null, or never veils anybody, proves nothing about them. *Evidence:* inbox !946. While
+one person was in a circle, a live security alert reached nobody online; stored messages and replies named hooded senders.
+Three rounds of tests and a 37-step drive were green; two audits found them.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
@@ -713,6 +728,10 @@ meeting it. A loop behind a new name, an exemption-shaped reshape (`@quiet`, `@n
 cast, an `Impl` one call away and a list inside the gate's own script are the same dodge, and the gates read through
 them since sweep-2; [lint-family § The sweep-2 gates](./lint-family.md) says what each one still cannot see. `/finalize`'s audit asks
 the same.
+⭐ **So is changing a method's arguments until the gate stops counting it.** Ask what the old argument tied together. *Evidence:*
+inbox !946: `SecurityApi.atReceiver(receiver, …)` became `atReceiver(scope, …)` to pass `lint:object-verbs`. The receiver was what
+tied the scope to the body, so a caller could then hand in any scope at all. The answer was the receiver back and one line on the
+gate's list, quoting the owner.
 
 ### B8. Did a person look at every screen, with realistic content, before the MR opened?
 
