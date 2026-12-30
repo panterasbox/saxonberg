@@ -30,7 +30,7 @@ the law and its debates, the press. Some of it is **yours to read only** — you
 never connects your character to the information in the section above.
 
 Messages sent to your character, your notifications and the news in your inbox are kept so they can wait for you. In the
-game, only you can read them. We keep the last 500 messages and notifications together, and the last 500 pieces of news;
+game, only you can read them. We keep up to 500 messages and notifications together, and up to 500 pieces of news;
 one you have read is deleted after 30 days, and one you have not read waits for you.
 
 ## Who can read it

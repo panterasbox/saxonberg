@@ -389,3 +389,7 @@ troubleshoot."*
 
 A security denial still goes nowhere a member of staff looks. `MudlogApi` prints a line to a named person at a level, so a staff
 log of denials has its channel; who is told, and how often, is not decided.
+
+**Where a body stands can be claimed.** The boundary asks a body which side it is on (`getCircleScope`), and code holding one of
+its own objects can assign over that method. Closing it means the gate reads the hard-private slot itself, which raises a
+`logic-state` baseline by one ([sandbox.md](../../subsystems/sandbox.md)); older than this build.

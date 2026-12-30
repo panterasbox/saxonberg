@@ -154,7 +154,7 @@ export class DiagnosticApi {
   public static async withReference(
     refs: readonly string[]
   ): Promise<DiagnosticDoc[]> {
-    return logic().withReference(refs);
+    return refs.length === 0 ? [] : logic().list({ ref: refs, limit: refs.length });
   }
 
   /**
