@@ -398,6 +398,21 @@ describe('caters', () => {
     expect(made).toHaveLength(1);
   });
 
+  it('⛔ made of somebody’s tomatoes it is theirs: left in the kitchen, and never set out for his other seat to carry off', async () => {
+    const lounge = openRoom();
+    enter(lounge);
+    cookPie('cook pizza');
+    const theirs = pies(stew)[0]!;
+    vi.spyOn(theirs, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: '/test/somebody' });
+    const c = ctx();
+    await beat(c);
+    expect([names(lounge), pies(kitchen)]).toEqual([[], [theirs]]);
+    // The room is still owed one, and gets one of the house's own.
+    await beat(c);
+    expect(names(lounge)).toHaveLength(1);
+    expect(pies(lounge)).not.toContain(theirs);
+  });
+
   it('nobody left to eat it: back to the kitchen counter, and it goes out when somebody is', async () => {
     const lounge = openRoom();
     const c = ctx();

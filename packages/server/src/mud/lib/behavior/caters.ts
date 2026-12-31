@@ -249,9 +249,13 @@ function pieInHand(ctx: BrainContext, cook: Cook): Pie | null {
   return cook.getContents().find((t): t is Pie => isPie(ctx, t)) ?? null;
 }
 
-/** 1 — to whoever is owed it; else back to the kitchen, onto the counter or into the bin. */
+/**
+ * 1 — to whoever is owed it; else back to the kitchen, onto the counter or into the bin.
+ * ⚠ One that came out somebody else's (made of their tomatoes) is not his to give away:
+ * set down in a room it was lost property, carried off and brought back for ever.
+ */
 async function carry(ctx: BrainContext, cook: Cook, pie: Pie): Promise<void> {
-  if (!isStale(ctx, cook, pie) && pie.getContainer() === cook) {
+  if (isHis(cook, pie) && !isStale(ctx, cook, pie) && pie.getContainer() === cook) {
     const room = owedRooms(ctx, cook)[0];
     if (room) {
       // Refused a way, it holds the pie and tries again.
