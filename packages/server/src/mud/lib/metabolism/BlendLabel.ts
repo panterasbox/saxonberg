@@ -180,8 +180,7 @@ export class BlendLabel {
    */
   public partsAfter(trajectory: Piecewise, ceilingK = Number.POSITIVE_INFINITY): CompositionEntry[] {
     const entries = this.payload?.makeup ?? [];
-    const peak = Math.max(...trajectory.stretches.map((s) => Math.max(s.startValue, s.target)));
-    if (!(Math.min(peak, ceilingK) > FLAVOR_FLOOR_K)) return entries;
+    if (!this.couldChangeOver(trajectory, ceilingK)) return entries;
     let moved = false;
     const next = entries.map((e) => {
       const m = MaterialApi.materials().peek(e.materialPath);
@@ -192,6 +191,16 @@ export class BlendLabel {
       return { ...e, changes };
     });
     return moved ? next : entries;
+  }
+
+  /**
+   * ⭐ Did it ever stand hot enough, anywhere along `trajectory`, to change the
+   * flavor of a food? The least heat that does is the same for all of them, so a
+   * body asks this before it reads what it holds.
+   */
+  public couldChangeOver(trajectory: Piecewise, ceilingK = Number.POSITIVE_INFINITY): boolean {
+    const peak = Math.max(...trajectory.stretches.map((s) => Math.max(s.startValue, s.target)));
+    return Math.min(peak, ceilingK) > FLAVOR_FLOOR_K;
   }
 
   /**

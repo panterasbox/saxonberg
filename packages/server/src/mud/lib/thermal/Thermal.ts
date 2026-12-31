@@ -1639,17 +1639,21 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      *
      * ⭐ A pool with water in it stops at the boil, whatever the fire under it
      * is: which is all of why nothing ever browned in a pot of soup.
+     *
+     * ⭐ Asked of the whole stretch before anything is read: what stood hot and
+     * has cooled since still cooked, and a cold stretch changes nothing.
      */
     private reconcileParts(fromS: number, toS: number): void {
       const self = this as unknown as Stuff;
-      const curve = (): Piecewise => this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
-      this.heatOwnParts(curve);
+      const curve = this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
+      if (!new BlendLabel(null, null).couldChangeOver(curve)) return;
+      this.heatOwnParts(() => curve);
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk() || self.isBulkEmpty('interior')) return;
       const held = self.getBulkMaterial('interior');
       if (held === null || !MixinApi.hasEdibility(held)) return;
       const payload = self.getBulkPayload('interior');
       const parts = MaterialApi.makeupOf(held, payload?.makeup);
-      const next = new BlendLabel({ makeup: parts }, held).partsAfter(curve(), boilingAmong(parts));
+      const next = new BlendLabel({ makeup: parts }, held).partsAfter(curve, boilingAmong(parts));
       if (next !== parts) self.setBulkPayload('interior', { ...payload, makeup: [...next] });
     }
 

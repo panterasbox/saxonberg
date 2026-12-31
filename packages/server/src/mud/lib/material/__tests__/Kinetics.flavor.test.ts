@@ -8,7 +8,7 @@ import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Kinetics, type KineticSpec } from '../Kinetics';
 import { MakeupFold } from '../MakeupFold';
 import { Piecewise } from '../../Trajectory';
@@ -221,6 +221,39 @@ describe('⭐ what is hot goes on cooking', () => {
     expect(cut.isScorched()).toBe(true);
     expect(cut.ingestPayload()!.makeup![0]!.changes!.charring).toBeGreaterThan(0.9);
     expect(cut.getGradeBand()).toBe('poor');
+  });
+
+  const cutOf = (): Provision => {
+    const cut = makeStuff(() => new Provision());
+    cut.setMaterial(MaterialApi.materials().need(FOOD) as Material);
+    cut.setMass(Quantity.of(0.4, 'kg'));
+    return cut;
+  };
+
+  it('⭐ what stood hot and is cold by the time anybody looks was cooked on the way down', () => {
+    const cut = cutOf();
+    cut.setStampedTemperatureK(500);
+    cut.setLastAmbientK(500);
+    cut.getTemperature();
+    // Out of the oven, into a cold room, for a day.
+    vi.spyOn(cut as unknown as { ambientTrajectory(a: number, b: number): Piecewise }, 'ambientTrajectory').mockImplementation(
+      (fromS, toS) => new Piecewise([{ fromS, toS, startValue: 280, target: 280, tau: 0 }]),
+    );
+    clockS += 24 * HOUR;
+    expect(cut.getTemperature().rawValue()).toBeLessThan(290);
+    expect(cut.getMakeup()[0]!.changes!.browning).toBeGreaterThan(0);
+    vi.restoreAllMocks();
+  });
+
+  it('⭐ a stretch that never got hot is asked nothing of what is held, and a hot one is', () => {
+    const makeups = vi.spyOn(MaterialApi, 'makeupOf');
+    const cold = cutOf();
+    hot(cold, 293, HOUR);
+    expect(makeups).not.toHaveBeenCalled();
+    expect(cold.getMakeup()).toEqual([]);
+    hot(cutOf(), 460, 600);
+    expect(makeups).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('⭐⭐ a pool with water in it stops at the boil, whatever is under the pot', () => {
