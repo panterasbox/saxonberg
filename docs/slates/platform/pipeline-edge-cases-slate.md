@@ -108,15 +108,26 @@ public, and somebody brings a case.** A column below says which.
 
 ## 2. Pay for playing (Play)
 
-| # | the case | status | |
-|---|---|---|---|
-| 2.1 | a match on ground the player holds | holds | pays nothing |
-| 2.2 | every role is one account | holds | pays nothing (2.3) |
-| 2.3 | a friend's place that stages good deeds | ⛔ hole | the deed is real. Each trope and the week are capped, so it buys the cap for no effort |
-| 2.4 | a pack that ships its own copy of a paid trope | holds | the law names the trope and its digest |
-| 2.5 | a place that makes people break promises, to put them in debt | open | *The Broken Promise* and *The Slight* record debt |
-| 2.6 | an agent doing good deeds for its person | ⛔ hole | as 1.2 |
-| 2.7 | a script that puts words in a player's mouth | holds | a body is asked first (compulsion), and speech is never compelled |
+**What the law pays today, and how a place would stage it.** Each is capped by the week, and all together (C.1).
+
+| the deed | what it takes | staged by |
+|---|---|---|
+| The Word Kept, 3 | a contract made and kept, with anybody | a board of one-minute jobs |
+| Tending the Stranger, 3 | helping somebody not met before | a room of strangers with paper cuts |
+| Seeing It Through, 2 | failing something hard, then doing it | a hard thing that is not |
+| Making an Acquaintance, 1 | telling your name | a hall of people who ask |
+| Keeping the Peace, 3 | resolving a report from a seat | not a place's to stage |
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 2.1 | a match on ground the player holds | holds: pays nothing | — | rule |
+| 2.2 | every role is one account | holds: pays nothing (2.3) | — | rule |
+| 2.3 | **a place that stages good deeds** | ⛔ the deed is real, and pays flat | ⭐ a deed is worth what was given up for it (the owner's third layer): the hours, the money at stake, the risk. A one-minute promise is worth a minute. And deeds on one holder's ground fade in a week, as hours do | rule |
+| 2.4 | a pack ships its own copy of a paid trope | holds: the law names the digest | — | rule |
+| 2.5 | **a line of dialogue that is not what it seems**: *Good evening* marked as a slight | ⛔ an author's choice may assert a beat (narrative.md), and a slight is a debt | what somebody else wrote into a menu never pays or costs standing. Only what a ledger recorded does | rule |
+| 2.6 | an agent doing good deeds for its person | ⛔ as 1.2 | as 1.2 | rule |
+| 2.7 | a script that speaks for a player | holds: a body is asked first, and speech is never compelled | — | rule |
+| 2.8 | a place built so that promises cannot be kept | open | the breaker's debt waits on whether it could be done; a job nobody has ever finished says so on the board | rule; case |
 
 ## 3. Getting in
 
@@ -132,33 +143,36 @@ public, and somebody brings a case.** A column below says which.
 
 ## 4. Publishing
 
-| # | the case | status | |
-|---|---|---|---|
-| 4.1 | what is reviewed is not what is published | open | a publish names one commit, and so must the yes |
-| 4.2 | a pack that reaches outside its ground | open | today the installer grants every claim a pack declares, against the law (Access Act 3.5, *uncodified in part*) |
-| 4.3 | a row that names a class it should not | open | naming code is content today; any title holder may name any published class |
-| 4.4 | a huge pack; a million things | open | nothing measures what a place uses |
-| 4.5 | published at the moment someone is inside | designed | the parcel restarts (publication-slate § 9) |
-| 4.6 | two publishes at once | open | |
-| 4.7 | the publish fails half way | open | it must come back up on the version before |
-| 4.8 | a banned word, a stolen character, something illegal | open | the conduct code covers it; a place cannot be reported |
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 4.1 | what is reviewed is not what is published | — | a yes names a commit, and only that commit is installed | rule |
+| 4.2 | a pack claims ground or powers it was never given | ⛔ the installer grants every claim a pack declares (Access Act 3.5, *uncodified in part*) | it is installed only onto what its holder holds; anything more is a request | rule |
+| 4.3 | a row names a class with powers of its own: a bank's counter, a register | to check: naming any published class is content today | a class's powers come from its holder's standing in the world, never from being named. Each such class is to be read for it | rule |
+| 4.4 | a huge pack | nothing measures it | the place's budget (content-authority-slate § 8) | rule |
+| 4.5 | somebody is inside | designed | the parcel restarts | rule |
+| 4.6 | two publishes at once | — | one at a time for a parcel, in order | rule |
+| 4.7 | it fails half way | — | the version before stands back up, and the author is told. Nobody finds a shut door in the morning | rule |
+| 4.8 | something illegal, stolen or cruel | the conduct code covers words and people | a place can be reported like a person; a seat may close it at once, on the record, and the court looks after | case |
+| 4.9 | it is fine when read and changed the next day | — | on their own ground they may. What was struck may not come back by the same hand unread | case |
 
 ## 5. Running
 
-| # | the case | status | |
-|---|---|---|---|
-| 5.1 | a loop, a memory hog | holds | tried: cut off, and the box lives |
-| 5.2 | thousands of short calls, each inside its limit | ⛔ hole in the design | a limit on one call is no limit on a script. It wants a budget over time |
-| 5.3 | a script asks a player for a password | open | anything may be said by an NPC |
-| 5.4 | a script reads what was said near it and keeps it | open | it hears what the room hears. Where may it send it? |
-| 5.5 | goods made from nothing | open | content-authority-slate § 6 |
-| 5.6 | an effect with no end | designed | it lasts while something feeds it |
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 5.1 | a loop, a memory hog | tried: cut off, and the box lives | — | rule |
+| 5.2 | thousands of short calls | ⛔ a limit on one call is none on a script | a budget of time for each place, by the minute. Past it that place's scripts wait, and nobody else's | rule |
+| 5.3 | an NPC asks for a password | anything may be said | the game never asks for one in the game, and says so once, plainly. Its own prompts look like nothing a script can make | rule |
+| 5.4 | **a place that writes down what is said in it** | a script hears what the room hears | it can send it nowhere, but its author can read what it kept. A place that keeps words says so at the door | law owed |
+| 5.5 | goods from nothing | open | content-authority-slate §§ 6 and 7 | — |
+| 5.6 | an effect with no end | designed | it lasts while something feeds it | rule |
+| 5.7 | a script that breaks only for one person | — | the author sees who met it; so does whoever hears the case | case |
 
 ## 6. Going wrong
 
-| # | the case | status | |
-|---|---|---|---|
-| 6.1 | standing earned by a cheat | open | `standing reverse` undoes a line at a time; nothing gathers what one pack paid out |
-| 6.2 | votes already cast with it | open | |
-| 6.3 | the author has gone | designed | Estate Act; receivership |
-| 6.4 | the judge is the accused | open | the pool is one person |
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 6.1 | standing earned by a cheat | `standing reverse`, one line at a time | every line names the place and the version it came from, so a struck version takes back all it paid, at once | rule |
+| 6.2 | votes already cast with it | — | a count still open drops them. One already certified stands, as a real election's does | rule |
+| 6.3 | what innocent visitors earned there | — | they keep it, unless they were in on it. They did the deed | case |
+| 6.4 | the author has gone | designed | Estate Act; receivership | — |
+| 6.5 | the judge is the accused | ⛔ the pool is one person | a second person in the pool before anybody else holds a pen | — |
