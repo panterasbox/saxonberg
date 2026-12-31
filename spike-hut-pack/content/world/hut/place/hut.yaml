@@ -1,0 +1,20 @@
+class: /platform/place/Hall
+data:
+  shortDescription: driftwood hut
+  keywords: [hut, driftwood]
+  register: definite
+  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.2 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
+  longDescription: |
+    One room of gray driftwood, pegged and caulked. The door is a flap of red sailcloth.
+  coords: { x: 0, y: 0, z: 0 }
+  exits:
+    out:
+      destination: /world/testbed/place/plaza
+  props:
+    - { template: /goods/cuisine/thing/produce/tomato, count: 4 }
+    - { template: /goods/cuisine/thing/crop/onion, count: 1 }
+    - /stuff/thing/items/bowl
+    - /trade/cooking/thing/cook-pot
+  cast:
+    - /world/hut/agent/oda

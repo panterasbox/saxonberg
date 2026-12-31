@@ -1,0 +1,13 @@
+name: Hut Salad
+keywords: [hut-salad, "hut salad"]
+inputSlots:
+- { slot: tomato, category: tomato, minGrade: poor, kind: item, massKg: 0.2 }
+- { slot: onion, category: onion, minGrade: poor, kind: item, massKg: 0.03 }
+toolCapabilities: []
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: tomato and onion, roughly cut
+outputApplication: edible
+outputPortionL: 0.4
+portionKg: 0.23
+difficulty: trivial
+discipline: cooking

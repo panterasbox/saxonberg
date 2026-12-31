@@ -1,0 +1,28 @@
+class: /platform/agent/Cast
+extends: /stuff/agent/person
+data:
+  name: Oda Fenn
+  keywords: [oda, fenn, keeper]
+  pronouns: she
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  shortDescription: keeper of the driftwood hut
+  longDescription: |
+    A small woman in a tarred jacket who built the place herself.
+  behaviors:
+    - brain: /lib/behavior/tree-dialogue
+      trigger: engage
+      config:
+        entry:
+          - node: hello
+        nodes:
+          hello:
+            beat: '"You found it, then. Mind the third plank."'
+            choices:
+              - { line: "Did you build this?", to: built }
+              - { line: "Thanks.", to: end }
+          built:
+            beat: '"Every peg."'
+            choices:
+              - { line: "It is lovely.", to: end }
+          end:
+            beat: '"Come again."'

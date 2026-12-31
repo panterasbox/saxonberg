@@ -1,0 +1,8 @@
+tags:
+- neutral
+grammar:
+  slots:
+    target:
+      kind: stuff
+      optional: true
+  template: '{{ actor }} knock{{ s }} three times on the driftwood{% if target %} for {{ target }}{% endif %}.'

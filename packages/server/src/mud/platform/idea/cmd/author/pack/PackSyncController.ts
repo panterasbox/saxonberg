@@ -19,10 +19,20 @@ const DEFAULT_PACK = 'base-library';
 
 export default class PackSyncController extends PackControllerBase {
   async execute(model: PackModel, context: CommandContext): Promise<void> {
-    const packId = model.packId?.trim() || DEFAULT_PACK;
+    let packId = model.packId?.trim() || DEFAULT_PACK;
+    // ⛔ SPIKE SHIM (spike/hut, never merges): an absolute folder is a pack to
+    // read from; `@all` after it names the installed packs as its siblings.
+    let folder: string | undefined;
+    let roots: string[] | undefined;
+    if (packId.startsWith('/')) {
+      const all = packId.endsWith('@all');
+      folder = all ? packId.slice(0, -'@all'.length) : packId;
+      packId = folder.split('/').pop()!;
+      if (all) roots = PackApi.contentRoots().map((r) => r.replace(/\/content\/?$/, ''));
+    }
     let result: PackReconcileResult;
     try {
-      result = await PackApi.sync(packId);
+      result = await PackApi.sync(packId, folder, roots);
       this.tell(context, this.formatResult('synced', result));
     } catch (err) {
       return this.fail(context, (err as Error).message, 'sync-failed');

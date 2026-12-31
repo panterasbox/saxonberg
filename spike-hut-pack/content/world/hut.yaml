@@ -1,0 +1,4 @@
+class: /platform/idea/zone/CartesianZone
+data:
+  name: the hut
+  cellSize: 4.0

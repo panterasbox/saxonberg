@@ -1,0 +1,15 @@
+{
+  "name": "@stranger/hut",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@saxonberg/content-platform": "*",
+    "@saxonberg/content-base-library": "*",
+    "@saxonberg/content-species": "*",
+    "@saxonberg/content-generic-objects": "*",
+    "@saxonberg/content-expression": "*",
+    "@saxonberg/content-compact-law": "*",
+    "@saxonberg/content-trade-cooking": "*",
+    "@saxonberg/content-cuisine": "*"
+  }
+}

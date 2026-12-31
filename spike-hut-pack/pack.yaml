@@ -1,0 +1,7 @@
+id: hut
+version: 0.1.0
+root: /world/hut
+description: A stranger's first place, one room with a lamp and somebody in it.
+requires:
+  title:
+    - { extent: /world/hut }
