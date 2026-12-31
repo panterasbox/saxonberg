@@ -3,7 +3,7 @@
 **Kind:** refactor (its first part is a defect)
 **Leads from:** kernel (first consumer: every place in the launch world, and the test world the drives use)
 **Scope estimate:** one shared mechanism changes (how a place comes into memory), so the plan's consumer census is the work.
-About 6 waves, 15 blocking steps.
+About 5 waves, 14 blocking steps.
 
 A place in Saxonberg is meant to come into memory when somebody's act reaches for it. Since 2026-05-22 it has not: making a
 place also makes whatever each of its ways out leads to, and so on through the world. The owner, 2026-12-31: *"hasn't the whole
@@ -24,18 +24,16 @@ Seeds: `test-time-slate` § 5a, [lazy-places-slate](../slates/tech-debt/lazy-pla
 - **A zone already loads some of what goes with a room** as the room joins it: the house that runs it, the building it is
   part of, what stands on its horizon. The ruling of 2026-10-14 allows it: a zone may load its own insides.
 
-Therefore what is genuinely new here is: ways that wait, the zone being told somebody came in, its say over what else loads, and
-the gate.
+Therefore what is genuinely new here is: ways that wait, and the gate.
 
 ## Goals
 
 1. Making a place makes that place and what is inside it, and no other place.
-2. What else comes with it is the **zone's** decision, made once, for the scene as a whole.
-3. Nobody playing can tell, except that the game starts sooner.
-4. A start where nothing changed does not redo the work of installing.
-5. Stock is not made, destroyed and made again.
-6. The server tests start from one pre-built file, if the spike's last step holds.
-7. A gate fails when making one place makes another.
+2. Nobody playing can tell, except that the game starts sooner.
+3. A start where nothing changed does not redo the work of installing.
+4. Stock is not made, destroyed and made again.
+5. The server tests start from one pre-built file, if the spike's last step holds.
+6. A gate fails when making one place makes another.
 
 ## Non-goals
 
@@ -43,8 +41,8 @@ the gate.
 - **Moving content, documents and source** → its own job, first.
 - **What the staff's trade does while nobody is there** → `unobserved-economy-slate`. See the open question below.
 - **Copying a ready-made world for each drive** → `test-time-slate` § 5.
-- **Starting things when somebody comes in** (the bakery's mixer) → `staging-slate`, where a scene says what is present and in what
-  state. This build gives it the moment to start from: the zone is told, and may bring the back room and the mixer in it.
+- **A zone that brings or starts something when somebody comes in** (the bakery's mixer) → `staging-slate`, with the first scene
+  that needs it.
 - **Making one object cheaper** → `test-time-slate` § 5a, item 5.
 - **Moving old saved data forward** → nowhere, deliberately.
 
@@ -60,48 +58,36 @@ river, moderators' reach, travel consoles, and doors shared by two rooms. The pl
 
 ## The surface
 
-**Who decides.** The owner, 2026-12-31: *"a player moving through an exit loads the next room. it also loads a zone. that zone can
-decide on its own terms what if anything else gets loaded along with it … let the Ideas speak for the entire mise-en-scène as one
-thing."*
-
-| | its part |
-|---|---|
-| **the way** | loads the next place when somebody goes or looks through it, and nothing more |
-| **the zone** | is told somebody came in, and says what else loads. The nearest zone speaks first, then each zone around it that the person has just entered |
-| **a warren** | says which copies of its places there are; each copy's own zone speaks for that copy |
-| **a locality** | nothing. It is the map's names, not the stage |
-| **places, people, things** | do not load or call one another to set a scene |
-
-**What a zone says when its author has written nothing:** what can be seen, heard and smelled from where the person came in, at
-most two places away and less behind a shut door. So a room lit by its street stays lit. Where that crosses into another zone, the
-zone asks the other for that one place; the other zone is not told that anybody came in, so nothing spreads.
-
-**What an author can write on a zone:** *when somebody comes in at this place, these come too.* The back room of the bakery stands
-when you walk in at the front. The line names the place, because a zone may hold many: today Market Street is one zone, and so are
-the lounge and Saxonberg. Giving each shop a zone of its own is content, and is not in this build.
+**The rule:** nothing loads until somebody's act needs it, and then only that.
 
 | you | what comes into memory |
 |---|---|
-| go somewhere | that place, and what its zone says |
+| go through a way, or look through it | the place on the other side |
+| look around where you are | nothing more, if the place has light of its own. If its light comes from next door, the place the light comes from |
+| listen, smell, call out | nothing. A place that is not loaded has nobody in it to hear or be heard |
 | read a map, a route, a travel board or a way's name | nothing. These read records |
 | do something that names a far place (call, travel, send goods) | that place |
 
-*Not loaded yet* is never an answer. Staff at work follow the same rule as players.
+*Not loaded yet* is never an answer to something you did. Staff at work follow the same rule as players.
+
+**When a scene needs more than that, its zone says so.** The owner, 2026-12-31: *"let the Ideas speak for the entire mise-en-scène as
+one thing"*, and *"I don't want to turn zones into an excuse to not lazy load … when you need to orchestrate that's where to do it."* A
+zone brings nothing by default. This build adds no way to ask it to, because nothing in the build needs one. What a zone loads
+with a room today (the house that runs it, its building, its horizon) stays as it is. Places, people and things do not load one
+another to set a scene.
 
 - **The command sheet:** none. No command is added or changed.
 - **The transcript:** unchanged, word for word, for: `look` with its ways out, a door's state in that list, a room lit from the
-  street, a call and a smell from next door, a way to somewhere not built yet, a one-way exit, the travel board.
+  street, a call and a smell from a loaded place next door, a way to somewhere not built yet, a one-way exit, the travel board.
 - **What others see:** unchanged. Making a place says nothing to anybody.
 - **Names:** none.
 - **Defaults and settings:** none.
 - **Costs and who may:** none.
-- **What happens on its own:** the zone's say, once each time somebody comes in from outside it, or moves to another of its
-  places. Being in a place has already brought what is beside it, so the next step is ready.
+- **What happens on its own:** nothing new. The first person into a place waits while that one place is made.
 - **Who carries it:** every place, in every pack.
 - **The tropes it plays:** none, machinery.
 - **The law's notes:** none.
-- **The author's surface:** the zone row's new line above, and a zone class of the author's own for anything a line cannot say. A
-  row's `exits:` are written as now. A way to a row that does not exist still becomes *not built yet*
+- **The author's surface:** a row's `exits:` are written as now. A way to a row that does not exist still becomes *not built yet*
   and still tells its author, without making anything. A class name that does not exist is still named at the start, in the same words.
 - **The screen:** none.
 
@@ -115,13 +101,12 @@ the lounge and Saxonberg. Giving each shop a zone of its own is content, and is 
 
 ## Surface decisions
 
-1. **The zone's default brings what the senses reach; they do not go without.** A shop lit by its street is dark when the street is missing, and
-   *not loaded* is not an answer. *Decided by lens 3a (the fiction cannot betray itself).* This also mends today's silent loss
-   when a neighbor has been let go.
-2. **It stops there.** Only somebody coming in makes a zone speak. A place that a zone brought does not.
-3. **The zone and not the room.** A room that loads its neighbor, a clerk who loads a room, a door that wakes a shop: each is a
-   private arrangement nobody can read as a whole. *Decided by the owner, and by lens 2: an author reasons about the scene in one
-   place.*
+1. **Light is the one thing a look may fetch from next door.** A shop lit by its street reads as dark when the street is missing,
+   which is a wrong answer to something you did. *Decided by lens 3a (the fiction cannot betray itself).* It fetches the place the
+   light comes from, and that place fetches nothing.
+2. **Sound and smell fetch nothing.** *Decided by the ruling of 2026-10-14: a place not in memory does not exist to you until
+   something you do forces it to load.*
+3. **Orchestration belongs to the zone,** never to a room, a clerk or a door. *Decided by the owner.*
 4. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
 5. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
 
@@ -135,8 +120,7 @@ orders on the front page would not appear until somebody walked in. Changing tha
 ## Lens pass
 
 1. **Pedagogy** — none: machinery.
-2. **Expression** — an author says once, on the zone, what a scene needs; saying nothing gives a scene that reads right. Joining a
-   new town to an old one slows nobody's start. *Invariant; what a zone brings is title.*
+2. **Expression** — an author can join a new town to an old one without slowing anybody's start. *Invariant.*
 3a. **Immersion** — the world answers the same whether or not it is in memory. *Invariant.*
 3b. **Participation** — none.
 4. **Values** — none; morally neutral.
@@ -150,27 +134,25 @@ orders on the front page would not appear until somebody walked in. Changing tha
 
 1. `instant · staged` Make one place with four ways out: no other place was made. Again for a place with a shared door, and
    for a travel console.
-2. `instant · staged` A zone whose row says the back room comes too: walk in at the front, and the back room stands. Walk in by a
-   zone that says nothing: only what can be seen, heard or smelled from there. The next zone over was not told.
-3. `instant · player` `look` there: the ways out read word for word as before, the locked door as locked.
-4. `instant · player` A room with no lamp, lit from its street: by day it is bright.
-5. `short · player` The same room at night, the street's lamps burning: it reads as it did before the change.
-6. `instant · player` Somebody calls out two places away: you hear it, from the right direction. Three away: you do not.
-7. `instant · player` A smell from next door reaches you.
-8. `instant · player` Go through each kind of way: an open one, a door, one-way, a console, a ferry.
-9. `instant · player` A way to a place not built yet refuses as before, and its author is told.
-10. `instant · player` The map and a route across town answer, and make no place.
-11. `staged` A neighbor is let go: `look`, light and sound still answer rightly.
-12. `short · staged` Weather and a draft cross an open way; fire spreads through one.
-13. `staged` **Restart with nothing changed.** Bodies, goods and doors are as they were left. Stock counts are the same, and
+2. `instant · player` `look` there: the ways out read word for word as before, the locked door as locked.
+3. `instant · player` A room with no lamp, lit from its street: by day it is bright.
+4. `short · player` The same room at night, the street's lamps burning: it reads as it did before the change.
+5. `instant · player` Two people stand two places apart: one calls out, the other hears it from the right direction. Three apart: not.
+6. `instant · player` A smell from next door reaches you.
+7. `instant · player` Go through each kind of way: an open one, a door, one-way, a console, a ferry.
+8. `instant · player` A way to a place not built yet refuses as before, and its author is told.
+9. `instant · player` The map and a route across town answer, and make no place.
+10. `staged` A neighbor is let go: `look`, light and sound still answer rightly.
+11. `short · staged` Weather and a draft cross an open way; fire spreads through one.
+12. `staged` **Restart with nothing changed.** Bodies, goods and doors are as they were left. Stock counts are the same, and
     nothing was made only to be destroyed.
-14. `staged` Restart with one row changed: only that change is installed. With a class name spelled wrong: it is named at the start.
-15. `instant · player` Straight after a restart, walk the launch world end to end: every step answers, and the slowest is recorded.
+13. `staged` Restart with one row changed: only that change is installed. With a class name spelled wrong: it is named at the start.
+14. `instant · player` Straight after a restart, walk the launch world end to end: every step answers, and the slowest is recorded.
 
 ### Soak drive
 
 1. `span` A week of staff at work with nobody near: orders, wages and stock move as before. *(Staged twin: one shift.)*
-2. `span` Places let go and brought back over several days lose nothing they should keep. *(Staged twin: step 11.)*
+2. `span` Places let go and brought back over several days lose nothing they should keep. *(Staged twin: step 10.)*
 
 ## Acceptance criteria
 
@@ -181,7 +163,6 @@ orders on the front page would not appear until somebody walked in. Changing tha
 - Nothing in the transcript list above reads differently.
 - The full server tests run both ways with the same count and the same results.
 - One place that makes another fails the gate, and so does a person or a thing that loads a place to set a scene.
-- An author can read, on one zone, everything that comes with a scene.
 
 ## Cross-references
 
