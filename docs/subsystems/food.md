@@ -65,7 +65,7 @@ portions a word means is `Portioned.portionsAsked`, for a hand and for a mouth.
 ## Seasoning
 
 `season` adds a pinch of whatever says it is a seasoning to a dish, a piece or a pot being filled. It is still the same
-dish by the same cook. Too much salt can be tasted and not taken out. `3 pinches of salt` counts the seasoning's own
+dish by the same cook. Too much salt can be tasted and not taken out. `3 salt` counts the seasoning's own
 measure, `--amount 5g` weighs it, and several go in at once or none does. See [crafting §
 Seasoning](./crafting.md#seasoning-food-and-drink-2026-12-26).
 

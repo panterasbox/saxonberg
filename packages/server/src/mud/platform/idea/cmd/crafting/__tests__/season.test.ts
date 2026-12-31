@@ -369,10 +369,7 @@ describe('⭐⭐ how much, and of what: the player says', () => {
 
   it.each([
     ['season stew with salt', 'You add a pinch of salt to the stew.', 2],
-    ['season stew with 3 pinches of salt', 'You add three pinches of salt to the stew.', 6],
-    ['season stew with a pinch of salt', 'You add a pinch of salt to the stew.', 2],
-    // Another hand's measure is still three of its own.
-    ['season stew with 3 splashes of salt', 'You add three pinches of salt to the stew.', 6],
+    ['season stew with 3 salt', 'You add three pinches of salt to the stew.', 6],
     ['season stew with 2 salt', 'You add two pinches of salt to the stew.', 4],
     ['season stew with salt --amount 5g', 'You add 5 g of salt to the stew.', 5],
     ['season stew with 5 g of salt', 'You add 5 g of salt to the stew.', 5],
@@ -383,10 +380,10 @@ describe('⭐⭐ how much, and of what: the player says', () => {
 
   it('several at once, each by its own count; --amount is for those with none', async () => {
     expect(await say('season stew with salt and vinegar')).toBe('You add a pinch of salt and a splash of wine vinegar to the stew.');
-    expect(await say('season stew with 2 pinches of salt, a splash of vinegar')).toBe(
+    expect(await say('season stew with 2 salt, vinegar')).toBe(
       'You add two pinches of salt and a splash of wine vinegar to the stew.',
     );
-    expect(await say('season stew with 2 pinches of salt and vinegar --amount 10g')).toBe(
+    expect(await say('season stew with 2 salt and vinegar --amount 10g')).toBe(
       'You add two pinches of salt and 10 g of wine vinegar to the stew.',
     );
     expect(peers.at(-1)).toMatch(/ adds salt and wine vinegar to the stew\.$/);
@@ -395,14 +392,14 @@ describe('⭐⭐ how much, and of what: the player says', () => {
   it('⭐ all or nothing: one that is not to be had, and none goes in', async () => {
     const had = [kgOf(salt), kgOf(vinegar), kgOf(bowl)];
     expect(await say('season stew with salt and florb')).toEqual(['seasoning-not-in-reach', { what: 'florb' }]);
-    expect(await say('season stew with vinegar, 3 pinches of florb')).toEqual(['seasoning-not-in-reach', { what: 'florb' }]);
+    expect(await say('season stew with vinegar, 3 florb')).toEqual(['seasoning-not-in-reach', { what: 'florb' }]);
     expect(await say('season stew with salt --amount florb')).toEqual(['not-a-measure', { what: 'florb' }]);
     expect([kgOf(salt), kgOf(vinegar), kgOf(bowl)]).toEqual(had);
   });
 
   it('the last of a sack is as much as there was, and says so', async () => {
     slotOf(salt).setAmount(Quantity.of(0.003 / 2.16, 'L'));
-    expect(await say('season stew with 5 pinches of salt')).toBe('You add two pinches of salt to the stew.');
+    expect(await say('season stew with 5 salt')).toBe('You add two pinches of salt to the stew.');
     slotOf(salt).setMaterial(mat(`${M}salt`));
     slotOf(salt).setAmount(Quantity.of(0.003 / 2.16, 'L'));
     expect(await say('season stew with salt --amount 50g')).toBe('You add 3 g of salt to the stew.');

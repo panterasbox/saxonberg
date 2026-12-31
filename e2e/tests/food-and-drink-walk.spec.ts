@@ -310,7 +310,7 @@ test.describe('food and drink — walked', () => {
     // Two bowls of it now, so which is said: a person clicks it in the question.
     const stew = mine!.bowl;
     await type(page, `taste #${stew}`, /It tastes /);
-    await type(page, `season #${stew} with 3 pinches of salt`, 'You add three pinches of salt to the stew.');
+    await type(page, `season #${stew} with 3 salt`, 'You add three pinches of salt to the stew.');
     await type(page, `taste #${stew}`, /It tastes [^.]*salty/);
     await shot(page, 'd3-seasoned');
 

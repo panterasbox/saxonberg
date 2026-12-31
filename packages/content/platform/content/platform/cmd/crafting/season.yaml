@@ -11,10 +11,9 @@ help: |
   `season <food> with <seasoning>` puts a little of it in: `season stew with
   salt`. How much is a hand's measure and the seasoning's own: a **pinch** of
   salt, a **splash** of vinegar or oil, a **spoonful** of sugar or honey. Do
-  it again for more, or say how many: `season stew with 3 pinches of salt`.
-  Name another hand's measure and you still get its own: three splashes of
-  salt are three pinches. `--amount` weighs or measures it instead: `season
-  stew with salt --amount 5g`.
+  it again for more, or say how many: `season stew with 3 salt` is three
+  pinches. `--amount` weighs or measures it instead: `season stew with salt
+  --amount 5g`.
 
   Several at once go by commas or *and*: `season stew with salt and pepper`.
   Quote a name with a space in it: `season stew with "sea salt", pepper`.
@@ -32,7 +31,7 @@ examples:
     note: A pinch goes in
   - cmd: season soup with vinegar
     note: A splash, for sharpness
-  - cmd: season stew with 3 pinches of salt and pepper
+  - cmd: season stew with 3 salt and pepper
     note: Three of the salt, one of the pepper
   - cmd: season stew with salt --amount 5g
     note: Weighed
@@ -56,8 +55,6 @@ args:
   - name: seasoning
     type: objects
     multiple: true
-    # How a hand counts (`PINCH_WORDS`): *3 pinches of salt* is three of the salt.
-    measures: [pinch, spoonful, splash]
     required: false
     prepositionRequired: true
     prepositions: [with]

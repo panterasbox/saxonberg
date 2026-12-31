@@ -484,7 +484,7 @@ and whether it is hot, in words.
   | `cook <dish> [on <fire>] [using <pan>, …]` | which fire, which cookware | the shipped lines |
   | `eat <food> --amount 100g` · `eat <n> slices from <whole>` | how much | *You eat two slices of red pizza with your fingers.* |
   | `eat <food> with fingers` | no cutlery | the shipped *with your fingers* |
-  | `season <food> with <n> pinches of <seasoning>` · `--amount 5g` | how much | *You add three pinches of salt to the stew.* · *You add 5 g of salt to the stew.* |
+  | `season <food> with <n> <seasoning>` (owner, 2026-12-31: no *pinches of*; it took a command-definition field of its own) · `--amount 5g` | how much | *You add three pinches of salt to the stew.* · *You add 5 g of salt to the stew.* |
   | `season <food> with salt and pepper` | several at once | *You add a pinch of salt and a pinch of pepper to the stew.* |
   | `arrange <table> … with <pieces>` | which pieces, before any others | the approved lines |
   | `cut <whole> into <n>` | how many portions | *You cut the pizza into six slices.* |

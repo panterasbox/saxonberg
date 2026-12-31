@@ -70,3 +70,4 @@ Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-swee
 | `lib/thermal/Thermal.ts`, `lib/metabolism/BlendLabel.ts`, `Kinetics.flavor.test.ts` | speed: a vessel that never got hot is not read for what heat did to its contents (`97c973b947`) |
 | `lib/behavior/restocks.ts`, `restocks.presses.test.ts` (new) | speed: one look round the bar for both juices (`c34081f09f`) |
 | `lib/employment/CategoryMeasure.ts`, `platform/idea/api/EmploymentLogic.ts`, `EmploymentLogic.par.test.ts` | speed: the stock sheet reads each good once, not once a line (`12402ed5aa`) |
+| `api/command.ts`, `command.schema.json`, `CommandLogic.ts`, `check-view-keys.ts`, `season.yaml` | `measures:` is gone from command definitions (owner, 2026-12-31): `season stew with 3 salt` is three pinches |

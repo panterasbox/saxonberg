@@ -93,7 +93,6 @@ export const PINNED_VIEW_KEYS: Readonly<Record<ViewSurface, Readonly<Record<stri
     required: "a missing value is a shape error",
     greedy: "takes the rest of the line verbatim (prose only)",
     multiple: "takes a list: names with commas or *and* between, bound as an array",
-    measures: "the words a list counts its things by (`3 pinches of salt`)",
     validators: "checks run on the bound value",
     default: "the text used when nothing is typed (variables expanded)",
     scope: "the MQL fragments tried, in order, to resolve the object",

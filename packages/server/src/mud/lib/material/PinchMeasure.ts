@@ -5,7 +5,7 @@
  */
 
 /** The three measures a hand gives. Closed: a hand has no fourth. */
-export const PINCH_WORDS = ['pinch', 'spoonful', 'splash'] as const;
+const PINCH_WORDS = ['pinch', 'spoonful', 'splash'] as const;
 export type PinchWord = (typeof PINCH_WORDS)[number];
 
 /** One seasoning's worth: *a pinch*, two grams of it. */

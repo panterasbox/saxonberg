@@ -11,7 +11,6 @@ import { readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
-import { PINCH_WORDS } from '../../material/PinchMeasure';
 import { namesListed, typed } from './typed-line';
 import type { MqlManyResult } from '../../../api/mql';
 import { CommandDefinition } from '../CommandDefinition';
@@ -153,13 +152,11 @@ describe('⭐⭐ what the binder makes of a list', () => {
     expect(bind('cook pizza with me:i:[a, b]', COOK)).toMatchObject({ error: 'shape' });
   });
 
-  it('the hand’s measures are the season view’s, and the query never sees them', () => {
-    expect(viewAt(SEASON).args.find((a) => a.name === 'seasoning')!.measures).toEqual([...PINCH_WORDS]);
+  it('each name keeps its own count, and a kitchen word is no part of the line', () => {
     const list = (words: string): unknown => bind(`season stew with ${words}`, SEASON).model?.seasoning;
-    expect(list('3 pinches of salt')).toEqual(['3 salt']);
-    expect(list('a pinch of salt and 2 splashes of "wine vinegar"')).toEqual(['1 salt', '2 wine vinegar']);
+    expect(list('3 salt and 2 "wine vinegar"')).toEqual(['3 salt', '2 wine vinegar']);
     expect(list('5 g of salt, pepper')).toEqual(['5 g salt', 'pepper']);
-    expect(bind('cook pizza with 3 pinches of salt', COOK)).toMatchObject({ error: 'shape' });
+    expect(bind('season stew with 3 pinches of salt', SEASON)).toMatchObject({ error: 'shape' });
   });
 
   it.each([
@@ -168,7 +165,7 @@ describe('⭐⭐ what the binder makes of a list', () => {
     [COOK, 'cook pizza with black olives,ham', 'cook pizza with "black olives", ham'],
     [COOK, 'cook pizza with olives using copper pot', 'cook pizza with olives using "copper pot"'],
     [BAKE, 'bake flatbread using baking stone, sheet', 'bake flatbread using "baking stone", sheet'],
-    [SEASON, 'season stew with 3 pinches of sea salt', 'season stew with 3 pinches of "sea salt"'],
+    [SEASON, 'season stew with 3 sea salt', 'season stew with 3 "sea salt"'],
     [ARRANGE, 'arrange table with silver forks, blue plates', 'arrange table with "silver forks", "blue plates"'],
   ])('forgotten quotes are offered back: %s %s', (view, line, quoted) => {
     expect(bind(line, view)).toMatchObject({ error: 'shape', quoteLine: quoted });

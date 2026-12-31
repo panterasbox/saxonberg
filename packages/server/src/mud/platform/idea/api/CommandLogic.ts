@@ -4057,31 +4057,25 @@ const isBare = (t: WordToken | undefined): t is WordToken => t !== undefined && 
  * later slot (`drop 2 in box`) is never swallowed.
  *
  * ⭐ The *of* after a measure is English and not the query's: `2 cups of water`
- * asks for `2 cups water`. A word the slot counts its things by (`measures:`)
- * goes the same way, leaving the count: `3 pinches of salt` asks for `3 salt`.
+ * asks for `2 cups water`.
  */
 function nameAt(
   positionals: readonly WordToken[],
   pi: number,
   laterPreps: ReadonlySet<string>,
-  measures: readonly string[] = [],
 ): { width: number; text: string } {
   const at = (k: number): WordToken | undefined => positionals[pi + k];
   const plain = (t: WordToken | undefined): t is WordToken => isBare(t) && !laterPreps.has(t.value.toLowerCase());
   // The name after the determiner may be quoted: `get 1 "mooring line"`.
   const name = (t: WordToken | undefined): t is WordToken => t !== undefined && (!isBare(t) || plain(t));
   const isOf = (t: WordToken | undefined): boolean => plain(t) && CommandDefinition.matchValue(['of'], t.value) !== undefined;
-  const isMeasure = (t: WordToken | undefined): boolean =>
-    plain(t) && CommandDefinition.matchValue([...measures, ...measures.map((m) => GrammarApi.pluralWord(m))], t.value) !== undefined;
-  const said = (...words: (WordToken | string)[]): string => words.map((w) => (typeof w === 'string' ? w : w.value)).join(' ');
+  const said = (...words: WordToken[]): string => words.map((w) => w.value).join(' ');
 
   const head = at(0)!;
   const alone = { width: 1, text: head.value };
   if (!isBare(head)) return alone;
   const [second, third, fourth] = [at(1), at(2), at(3)];
-  if (isMeasure(head) && isOf(second) && name(third)) return { width: 3, text: said('1', third) };
   if (/^\d+$/.test(head.value)) {
-    if (isMeasure(second) && isOf(third) && name(fourth)) return { width: 4, text: said(head, fourth) };
     if (plain(second) && QuantityApi.isUnitToken(second.value)) {
       if (isOf(third) && name(fourth)) return { width: 4, text: said(head, second, fourth) };
       if (name(third)) return { width: 3, text: said(head, second, third) };
@@ -4167,7 +4161,7 @@ function listAt(
     const until = ends.indexOf(true, i);
     const span = words.slice(i, until < 0 ? undefined : until + 1);
     const folds = span.length > 1 && isWord(span[0], (w) => FOLDED_ARTICLES.has(w)) ? 1 : 0;
-    const { width, text } = counts ? nameAt(span, folds, laterPreps, def.measures) : { width: 1, text: span[folds]!.value };
+    const { width, text } = counts ? nameAt(span, folds, laterPreps) : { width: 1, text: span[folds]!.value };
     if (counts && run !== null && folds === 0 && width === 1 && isBare(span[0])) run.push(text);
     else if (text !== '') names.push((run = [text]));
     if (!isBare(span[folds + width - 1])) run = null;

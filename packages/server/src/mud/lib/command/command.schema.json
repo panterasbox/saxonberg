@@ -290,12 +290,6 @@
           "type": "boolean",
           "description": "A LIST of names, bound as an array (`with olives, mushrooms and basil`): a comma ending a word, or an `and` between two names, starts the next; a name with a space in it is quoted. On `type: objects` each is an MQL query of its own; on `type: string` each is a plain word."
         },
-        "measures": {
-          "type": "array",
-          "items": {"type": "string", "minLength": 1},
-          "minItems": 1,
-          "description": "The words this list counts its things by, in the singular: with `[pinch]`, `3 pinches of salt` is a count of three on the name `salt`. The command line's syntax: MQL is asked for `3 salt`. Only on `type: objects` with `multiple: true`."
-        },
         "validators": {
           "type": "array",
           "items": {

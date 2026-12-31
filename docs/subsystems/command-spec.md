@@ -857,9 +857,6 @@ words (food-and-drink review, 2026-12-28).
   thing answers to by its whole name is one name. Plain words have no world to ask, so
   there an *and* is always a comma and such a name is quoted.
 - **Each name has its own count** (`2 onions and 3 olives`), which is MQL's.
-- **`measures: [pinch, spoonful, splash]`** names the words this list counts its things
-  by: `3 pinches of salt` is a count of three on *salt*. The word is the verb's syntax:
-  the binder takes it off and MQL is asked for `3 salt`. Only `season` declares it.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)
 

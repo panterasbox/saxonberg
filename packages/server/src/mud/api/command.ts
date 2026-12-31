@@ -1004,12 +1004,6 @@ export interface FieldDefinition {
    * `objects` one resolved by a query of its own.
    */
   multiple?: boolean;
-  /**
-   * The words this list counts its things by, in the singular (`pinch`): `3
-   * pinches of salt` is a count of three on the name *salt*. The query never
-   * sees the word. `objects` args with `multiple: true` only.
-   */
-  measures?: string[];
   validators?: string[];
   /**
    * Populated by `CommandApi.preloadAll` once the YAML's validator

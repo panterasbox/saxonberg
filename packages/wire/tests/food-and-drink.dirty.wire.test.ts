@@ -771,7 +771,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const plate = await bowlOfStew(s);
     await say(s, `drop #${plate}`);
     await put(s, `${FOOD}produce/spice/black-pepper`);
-    says((await say(s, `season #${plate} with 3 pinches of salt`)).text, 'You add three pinches of salt to the stew.');
+    says((await say(s, `season #${plate} with 3 salt`)).text, 'You add three pinches of salt to the stew.');
     says((await say(s, `season #${plate} with salt --amount 5g`)).text, 'You add 5 g of salt to the stew.');
     says((await say(s, `season #${plate} with salt and pepper`)).text, 'You add a pinch of salt and a pinch of black pepper to the stew.');
     await leaves(s, watcher);

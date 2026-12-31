@@ -76,13 +76,12 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 3 | +18/-0 | `world/lounge/idea/LoungeWarren.ts` | a closing lounge room hands Stew and his pie to the host; its own `reapMember` |
 | 4 | +15/-22 | `lib/behavior/tidies.ts` | its wash water moved to `Commons` (−22) so the cook's brain could use it; off its round it leaves by the way there is |
 | 4 | +24/-1 | `lib/cleanliness/Commons.ts` | a table's setting is a house rule, and `washWater`; it reads the place's rules |
-| 4 | +3/-2 | `lib/command/CommandDefinition.ts` | reads `measures` off a view |
-| 4 | +7/-1 | `lib/command/command.schema.json` | `measures`, and what `multiple` means |
+| 4 | +3/-2 | `lib/command/CommandDefinition.ts` | shows a list slot in the usage line |
+| 4 | +7/-1 | `lib/command/command.schema.json` | what `multiple` means |
 | 4 | +7/-0 | `lib/fractionation/Fractionating.ts` | a still at work keeps its pour when the room freezes |
 | 4 | +15/-2 | `lib/material/Tangible.ts` | `lighten`: matter leaves by any hand, carved out of `takeBite` |
 | 4 | +45/-15 | `lib/species/Inheritance.ts` | a body inherits what its mouth makes of salt as it inherits a height; the same arithmetic about zero |
 | 4 | +4/-1 | `packages/content/panterasbox-lounge/package.json` | the same |
-| 4 | +2/-1 | `packages/server/scripts/check-view-keys.ts` | names `measures` |
 | 4 | +42/-45 | `platform/idea/api/BulkableLogic.ts` | a splash of nobody's stock no longer makes a stew nobody's; formed poison follows the pour; the measure reader moved out |
 | 4 | +2/-0 | `platform/idea/cmd/perception/QueryController.ts` | a glass with a drink in it is not *empty*; its own line was wrong |
 | 5 | +2/-0 | `lib/behavior/fends.ts` | nobody gets up from supper for a small thing |
@@ -119,7 +118,7 @@ kernel's `lib/metabolism`, `lib/perception` for taste and smell, food's material
 | 12 | +5/-0 | `platform/idea/api/LocomotionLogic.ts` | walking off ends a meal, said before the crossing |
 | 13 | +4/-4 | `lib/mind/Equanimity.ts` | passes two new arguments through its overrides |
 | 13 | +8/-1 | `platform/idea/Condition.ts` | hunger and thirst count their lethal hours in a field of their own (R30); one more optional fact on the record |
-| 14 | +15/-3 | `api/command.ts` | documents a list slot; `measures` |
+| 14 | +15/-3 | `api/command.ts` | documents a list slot |
 | 14 | +8/-1 | `platform/idea/cmd/perception/LookController.ts` | `look` shows a dish's own state |
 | 16 | +12/-5 | `lib/spatial/Container.ts` | `canRemoveContainable` has a default, so a slice off a kept pie asks what the pie does |
 | 17 | +24/-9 | `lib/character/Character.ts` | a person dines; *You slept all right.* |
