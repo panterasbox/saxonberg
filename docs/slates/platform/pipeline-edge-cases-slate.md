@@ -495,6 +495,35 @@ author is told which and why (publication-slate, fault tolerance).
 **The two ways this could go wrong.** Everything asks, and nobody can build next to anybody: so only C asks, and a place
 that wants visitors answers in advance. Or a yes is forever: so it names what for, and taking it back is one line.
 
+## 20. What an author brings in from outside
+
+Everything above is about what a pack does to the game. This is about what it does to somebody outside it, where the judge
+is not ours. Much was settled before and is cited here. *Not a lawyer's reading.*
+
+| # | the case | already decided | what is missing *(proposed)* |
+|---|---|---|---|
+| 20.1 | **somebody else's work**: a novel's chapter, a film's characters, a ripped picture | takedowns are honored at once, one work at a time; players' own uploads get the ordinary notice process (emotes-slate, sponsorship-slate § 9) | the registered agent, a page saying where to write, and a count: an author struck several times loses the pen |
+| 20.2 | ⭐⛔ **we keep a copy of every version** (§ 3) | — | so a takedown has to reach the copy too, in every version that holds the work. The nightly backups age out in about a month. The author's repo is GitLab's to answer for |
+| 20.3 | ⭐ **whoever reviews it may be answering for it** | the owner answers for this game *like any publisher* (2026-11-10) | below |
+| 20.4 | goods already sold carry the struck picture or name | a chair somebody bought is theirs | the chair stays; the picture and the words come off it. Nobody loses property over somebody else's copying |
+| 20.5 | content involving minors | never, and the law requires it be reported (moderation-slate, the host's floor) | pictures are checked against the known lists before they are kept (forums-full-slate). Until that exists, outside packs bring no pictures |
+| 20.6 | adult content, gore | sexual and gore imagery is banned outright; the service is 13 and up | the same rule for what a pack says and shows, checked at review |
+| 20.7 | **a real person as a character** | impersonating a real person goes to the root | their yes in writing, or somebody plainly public in plain satire. A private person never |
+| 20.8 | a page or a script that carries a password, an address, a phone number | doxxing is against the Conduct Code | the publish check looks for them, and stops for the author to look |
+
+**The reviewer's bind.** The law protects a host for what its *users* put up. In *Mavrix v. LiveJournal* (9th Cir. 2017) the
+court sent back to trial whether moderators who chose what to post were the company's own agents, which can cost that
+protection; the Fourth Circuit has gone the other way for ordinary review. During the alpha the owner reads every change
+before it is live, which is the case where the protection is weakest. The owner accepted this for their own content in November;
+outside authors make it larger.
+
+*Proposed:* keep reading everything, since the economy needs it, and act as a publisher would: every author says, each time
+they publish, that the work is theirs or free to use, and what they copied from; a review that sees somebody else's
+characters stops it. Later, when places have their own reviewers who are not the company's, the protection is stronger, and
+the company's people stay out of choosing.
+
+**Before the first outside pack:** the agent registered, the page up, the author's statement in the publish, no pictures.
+
 ## The rules so far
 
 Most of the above is a handful, said again:
