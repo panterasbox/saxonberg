@@ -1136,6 +1136,97 @@ NPCs just say because it's what we need them to say to tell the story we want to
 ⚠ **The habit to watch, caught 2026-12-27:** drafts of Tolla and Dave both came out clipped and wise. That is the writer's
 voice, not theirs.
 
+### ⭐⭐⭐ Weighing one thing against another: steps, not sums (2026-12-31) **[the ladder PROPOSED; the exception DECIDED — the owner]**
+
+This answers *how the caring adds up*. The shipped `Urgency` bands (idle · wanted · pressing · critical) are the scale, and
+nothing is summed.
+
+- **A trait does two things:** it moves a notice **one step** up or down, and it picks which *way* of answering is taken. A
+  purse left behind in a rush is *wanted*. A very fair person goes after its owner mid-pour (a step up); a lazy one lets it
+  lie (a step down); a greedy one is just as quick, and it goes in a pocket.
+- **One step is the limit**, so what somebody does can be guessed from who they are and what is happening. Nothing ordinary
+  passes *critical*, which is the body's.
+- ⭐⭐ **A trait that defines somebody may go all the way, past their own survival [the owner: "yeah Dave should be able to run
+  in for Stew"].** *Proposed:* those are the one or two ends an author turned far up (the recipe's *two that argue*). Dave
+  would go in for anybody.
+- *Proposed:* **so may what somebody is to them.** Tolla trusts few, and would go in for those few. The first is the trait,
+  the second the regard.
+- **The danger is real**, and so is the hurt.
+
+**Talk rides the same ladder**, which is the owner's first complaint about the bar (*spark conversations and fill the void,
+but step back if players are already interacting*). *Say something* is a notice: down to idle while players talk to each
+other · down a step when another of the staff just spoke · up a step when the speaker has nothing to do · up a step when two people
+who would get along are both alone. It replaces chatter on a timer.
+
+⭐⭐ **How a barkeep comes to talk to you [the owner, 2026-12-31]:** *"everyone needs to say something eventually when their
+drink goes empty. if a barkeeper's gonna talk to me it's usually because they're themselves looking for something interesting
+to do with their time, so they might just see if I want anything else and depending on my response engage me further. if I
+keep things short they'll probably move on but if I sound like I have something to say (and it's usually not hard to tell)
+then the barkeep will let me talk."*
+
+- **The want is theirs, not yours.** They are bored; you are not lonely. *(A draft raised it for somebody sitting alone,
+  which makes a bartender who bothers everybody.)*
+- **The empty glass is the occasion.** They offer a drink, never a talk. ⚠ Nothing notices a glass going empty yet.
+- **Your answer decides.** *Proposed* for a dumb brain: did you say more than the question needed? Then they stay.
+- **Letting you talk is an act**: leaning in, drying a glass, *"no kidding."* Called away, they come back.
+- **They remember** who likes to be left alone.
+- Who drifts over is who they are: sociability and how little there is to do.
+
+What a brain does is a command, or `affect()`
+([content-authority-slate](../platform/content-authority-slate.md) § 3).
+
+### ⭐⭐ A bad night, and who gets it (2026-12-31) **[the observation is the owner's; the reading PROPOSED]**
+
+The owner, on finding out something is going on with a bartender: *"any/all of the above. depends on my relationship with the
+bartender. some of them may not say anything but they make it known they're not there for it for the night. others might put
+on a face and soldier on. and some customers will get it or won't. this is just human stuff. I'm pretty tuned into my
+bartender I can meet them where they're at most times. but I also went to bars like 3 or 4 nights a week for over a decade."*
+
+- ⛔ **The game never says so.** No mark, no *she seems upset*. It happens in front of you, and some get it.
+- **How it comes out is who they are:** checked out (the drink comes, nothing with it) · a face put on (all perfect, a little
+  loud) · told, to somebody close, when it is slow · told for them by somebody else on shift.
+- ⭐ **What gives it away is a difference from their usual.** Tolla counts everything; tonight she does not. A newcomer sees a
+  quiet dwarf. So an ordinary night must be steady enough for a strange one to show, and a regular earns the reading by
+  turning up.
+- **Meeting them where they are** is an act, never a menu: leave the first be, be ordinary with the second, listen to the
+  third. They remember who did.
+- **On the ladder** it is nothing new: a bad night moves things a step, chat down and temper up, for as long as it lasts.
+
+### ⭐⭐⭐ The bar as a soap opera on a sitcom's set (2026-12-31) **[the owner's, as quoted; the scheme PROPOSED]**
+
+*"I like something like a soap opera something like a sitcom. I may even have a writers room for the bar and we may come up
+with a new plotline … it's best when we can do things with just content changes and maybe some kind of scheduler … the bar
+itself is like a soap opera where it's just kinda rewriting itself whenever it needs, but like a sitcom in that it's
+basically a static set … you want the game orchestrating your narratives but you also want a human to be able to step in and
+'make it more human' when the narratives call for it."*
+
+⚠ This is how the owner runs **this bar**: *"I'm willing to put myself first in these choices … another content author might
+run it a different way."* The scheme is for any place; the taste is his house's.
+
+**Sorted by what is left afterwards** (*"some things can repeat right? and some things fire once and that's a singular event
+in the bar's history"*):
+
+| | at the bar | how often | after |
+|---|---|---|---|
+| **routine** | Tolla counts | nightly | as it was |
+| **running gag** | Jory is late; the ring on the bar | often, never two nights running | as it was |
+| **episode** | one night's trouble | a night | as it was |
+| **storyline** | Jory gets dumped | weeks | something is different |
+| **event** | the wedding; the night Dave sat down | once, ever | in the bar's history |
+
+- ⭐ **The first three are the sitcom, and staged; the last two are the soap, and persist.** The owner expects more to cross
+  over in time: *"I think over time more and more of the bar experience would be persistent … why not let the bartender set
+  the menu out of their own experience."* That waits for more of the game to stand.
+- **A storyline is a few beats, each waiting for its moment**, never a date: *he gets an order wrong (it is busy)* · *he
+  tells somebody (it is slow, and one of his regulars is in)*. A beat whose moment never comes happens unseen, and somebody
+  tells you.
+- **The game pitches from what really happened** (*Jory has been late four times, and Tolla short with him all week*). The
+  room takes it or does not.
+- ⭐⭐ **The writers have the last word [the owner: "everything here comes from the pen"].** The game picks the night. It never
+  writes, and customers change an ending only where one was written for them. The pen may hold, skip or rewrite a beat while
+  a storyline runs.
+- **A storyline is content**, a piece of its own, shipped without touching the people in it.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*

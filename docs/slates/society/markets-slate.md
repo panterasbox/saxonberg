@@ -212,6 +212,9 @@ and dealing arrives here, with ice as its first row.
 
 ## ⭐⭐ The engine's backstop is imports — a ceiling, and maybe a sink
 
+> ⚖ **Decided 2026-12-30:** it is a sink. The import price leaves the shop for the reserve when the good sells
+> ([content-authority-slate](../platform/content-authority-slate.md) § 7).
+
 > ⭐ **The first all-import city (2026-11-29):** [eternal-city-slate](../world/eternal-city-slate.md) —
 > every good on Market Street is an import with its origin on the label, sold through four specialty
 > shops, and its power arrives through an import intertie
