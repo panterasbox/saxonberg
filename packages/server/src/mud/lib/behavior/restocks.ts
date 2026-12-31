@@ -307,17 +307,22 @@ interface Pressed {
  * fruit; with none on the shelf there is nothing to do about it.
  */
 function juiceToPress(ctx: BrainContext, home: Stuff & Container): Pressed | null {
-  const presses = Array.isArray(ctx.config.presses) ? (ctx.config.presses as Partial<Pressed>[]) : [];
-  for (const { juice, by, keepL } of presses) {
-    if (typeof juice !== 'string' || typeof by !== 'string' || typeof keepL !== 'number') continue;
-    let litres = 0;
-    for (const t of home.getContents()) {
-      if (!MixinApi.isBulkable(t) || !t.hasInteriorBulk() || t.isBulkEmpty('interior')) continue;
-      if (t.getBulkMaterial('interior')?.hasTag(juice)) litres += t.getBulkAmount('interior').rawValue();
-    }
-    if (litres < keepL && hasFruitFor(by, home)) return { juice, by, keepL };
+  const authored = Array.isArray(ctx.config.presses) ? (ctx.config.presses as Partial<Pressed>[]) : [];
+  const presses = authored.filter(
+    (p): p is Pressed => typeof p.juice === 'string' && typeof p.by === 'string' && typeof p.keepL === 'number',
+  );
+  if (presses.length === 0) return null;
+  // ⚠ One pass for all of them: she asks this every beat, of a room full of bottles.
+  const litres = new Map<string, number>(presses.map((p) => [p.juice, 0]));
+  for (const t of home.getContents()) {
+    if (!MixinApi.isBulkable(t) || !t.hasInteriorBulk()) continue;
+    const held = t.getBulkMaterial('interior');
+    const kept = held === null ? [] : [...litres.keys()].filter((juice) => held.hasTag(juice));
+    if (kept.length === 0 || t.isBulkEmpty('interior')) continue;
+    const amount = t.getBulkAmount('interior').rawValue();
+    for (const juice of kept) litres.set(juice, litres.get(juice)! + amount);
   }
-  return null;
+  return presses.find((p) => litres.get(p.juice)! < p.keepL && hasFruitFor(p.by, home)) ?? null;
 }
 
 /** Is there a fruit in reach the recipe `by` presses? In a bag of them counts. */
