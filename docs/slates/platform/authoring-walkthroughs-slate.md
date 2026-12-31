@@ -50,6 +50,37 @@ so version two of the smith is still the smith. In a sandbox the circle already 
 
 ⭐ This is the most common contribution there is, the first one most people ever make, and the worst served.
 
+### ⭐⭐ Suggesting a change **[PROPOSED 2026-12-31; closes gap 1]**
+
+**The act is the same one.** You edit what you are looking at. If you hold it, it saves. If you do not, the same save becomes
+a **suggestion**, and it says so before you press it: *This is Dave's. Send it to them?* Nobody learns a second way to write,
+and nobody is told *permission denied*.
+
+| who | what happens |
+|---|---|
+| **you** | write what you changed and one line of why. It is kept in your home; you can change it or take it back until it is answered |
+| **the holder** | finds it in the inbox: who, why, the words that change side by side, and what it would add to the world (goods, money, a door, a key). One key to **take** it, or **take it with changes**, **no** with a reason, or **later** |
+| **you** | are told which. If it is taken, it is live when they say, like any change of theirs |
+
+- **Credit.** You wrote it, they let it in, and the record says both. ⛔ Today it would say they wrote it: `recordAuthoring`
+  names whoever is acting, so taking a suggestion has to carry its author. Taken *with changes*, both wrote it.
+- **What was looked at is what goes in.** A yes names one exact version. Change it after they looked and the yes is void.
+- **It went stale.** They changed the same words since. It is shown against what is there now, and never forced.
+- **Who may send one.** Anybody with a character; a fixed typo should not need a GitLab account. A holder may ask for a linked
+  account, or close the door, for their own place. A few may wait on one holder at a time from one person, more once some have
+  been taken.
+- **Code** is suggested the same way, and shows that it is code.
+- **Two holders, two yeses**: a change that touches the lounge and the bar is split in two, and each half may go in alone or is
+  marked *both or neither* by its author.
+- **By git** it is a merge request on the pack's repo, and the two are one thing seen twice: a suggestion made in the game opens
+  one if the pack has a repo, and one opened there shows in the holder's inbox.
+- **Pay** comes from the place's committee, like everything else earned there. A suggestion turned down earns nothing, and is no
+  mark against you.
+- **Never answered** is a sign of a place left alone, and is one of the things the court looks at (F).
+
+⚠ **The trap** is a hundred good typos and then one that is not. So what a change does to money, goods, doors, keys and other
+people's things is at the top, every time, whoever sent it, and is never folded away because they have been right before.
+
 ## D. An engine change: allergies
 
 Merge request → a wizard's review → tests → `live` → a new fact for everybody's scripts. It works today, without the `live`
@@ -172,7 +203,7 @@ included. ⚠ With a pool of one, a complaint about the bar then has no judge.
 
 ## The gaps, in the order they block somebody
 
-1. Suggest a change, take it, and credit the right person (C)
+1. Suggest a change, take it, and credit the right person (C) — *designed, 2026-12-31*
 2. Identity by pack and path (B)
 3. Relative references, `pack new`, moving a pack out of a sandbox, no reboot (A)
 4. Asking an office for land, with what is in the ground as a term (A)
