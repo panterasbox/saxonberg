@@ -393,6 +393,40 @@ could *be*.
 | 18.3 | ✅ a command | only a class can offer a command, so a stranger's command file reaches nobody without code. The officers' settings command asks again underneath | shut; and content never defines a word |
 | 18.4 | ⭐⛔ **a key** | a lock and its key share a plain word, the keyway, written in the row for anybody to read. A business says which keyways a job comes with, and nothing asks whose lock that is (`Position.keys`, `takeSeatKeys`). So a stranger opens a shop with one job, gives the job your door's word, hires themselves and walks in with a key to your door. A lot or a rented room is not open to this: its keyway is drawn at random when it is let (`BoundaryApi.mintKeyway`) and is in no file. Doors an author wrote are | a keyway belongs to the ground its lock is on. A job, a row or a script cuts keys for its own holder's locks and no others |
 
+## 19. Naming somebody else's thing **[the check DECIDED — the owner, 2026-12-31: "yeah that's right, sort them"; the sorting PROPOSED]**
+
+Whenever a file names something on another holder's ground, the platform asks what kind of naming it is. Sorted from every
+name our own content uses today (537 of them) and the 97 fields that declare one. Nearly all are the first kind.
+
+**A. What a thing is, or is like. Free.** Its class, the row it extends, its material, species, fabric, brain, recipe,
+discipline, smell, spell, culture, language. It copies or cites; nothing happens to what it names.
+
+**B. Pointing at it, or trading with it. Free.** A sign, a map, a wiki link, a help page's *see also*, a supplier you buy
+from at their price, a place an NPC walks to by the public way, a job given to somebody else's group.
+
+**C. Doing something to it, or in its name. The owner's yes.**
+
+| what is named | what it does | today |
+|---|---|---|
+| ⭐⛔ **a way in**: an exit's `destination`, a terminal's `seatIn`, a ship's `berth` | puts a door in their wall. A stranger's exit into Dave's office walks past its lock, because the lock is on Dave's door and not on theirs | nobody is asked *(no such check found)* |
+| ⛔ **their locks**: a job's or a key's `keyway` | § 18.4 | nobody is asked |
+| ⛔ **their supply**: `suppliedBy`, `waterSource`, `wasteSink`, `sources`, `mainsRef`, `fillsFrom`, `powerFrom`, a bench or a bin a brain is told to use | draws their water, their power, their stock | nobody is asked |
+| ⛔ **their money**: `principal`, `payTo`, `businessPath`, `treasury` | a till that acts as their business | nobody is asked |
+| ⛔ **their people**: `cast`, a roster's `assignee`, a behavior's or a story's `who` | their character on your stage, your rota, your quest | nobody is asked |
+| ⛔ **their name**: `publisher`, `postedBy`, `makerId`, `parentOrganization`, `institution` | says it is by them, made by them, part of them | nobody is asked |
+| ⛔ **their books**: `registerPrefix`, `books`, `feedPath` | writes in their records | the plain save asks title; the registers set their own |
+| ⛔ **their ground**: a rule's `at`, an award's `at`, `places`, `extents`, `operatingLocations`, `parentParcel` | makes a rule or a claim about their place | `parentParcel` is checked at install; the rest are not |
+
+**How a yes is given.** The change that names the thing asks for it, in the inbox of whoever holds it: *the Lemonade Stand
+wants a door into the lounge.* It is one line in their own files (`allows:`), so it can be read, dated and taken back. A
+public place may say yes once to everybody: the lounge's front door, a town square, a dock.
+
+**Until it is given the rest still installs.** The door stands and does not open; the pump runs dry; the till refuses. The
+author is told which and why (publication-slate, fault tolerance).
+
+**The two ways this could go wrong.** Everything asks, and nobody can build next to anybody: so only C asks, and a place
+that wants visitors answers in advance. Or a yes is forever: so it names what for, and taking it back is one line.
+
 ## The rules so far
 
 Most of the above is a handful, said again:
@@ -405,4 +439,7 @@ Most of the above is a handful, said again:
    your work, marked as made that way, and the committee knows it.
 6. **Every line names what caused it**, so what a cheat paid can all be taken back.
 7. **What only a story can explain goes to a jury**, and so must be public.
+8. **Whose pen is it?** Naming somebody's thing is free. Doing something to it, or in its name, needs their yes.
+9. **A draft is a sandbox thing**, and publishing is the only way out.
+10. **What a change adds to the world is said at the top of it**, in plain words, to whoever says yes.
 
