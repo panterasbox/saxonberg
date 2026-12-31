@@ -282,8 +282,22 @@ pass through a committee's hands.
 **Several owners** is not a committee's business. A company has shares already; it holds the title and its shareholders find the
 chair.
 
-**Open:** may members put a chair out, and does it depend on who built the place · what a member may do on the ground with no
-seat at all, write or only suggest.
+**Putting a chair out: it depends on how the place began [DECIDED — the owner, 2026-12-31: "yeah that sounds right"].** A place
+somebody built and let others into is theirs, and those who dislike how it is run may leave. A place a group founded together
+may choose somebody else. *Proposed, with it:*
+
+- **It is said at the founding, once: *mine* or *ours*,** and shown to anybody before they join. It is not worked out later from
+  who did the most.
+- **Mine may become ours**, by the chair's own act. Ours never becomes mine but by everybody's.
+- **How ours chooses** is a vote of its members, by more than half, called by any of them; the new chair takes the seats and the
+  purse as they stand. A committee may write itself something else.
+- **What they made is still theirs.** Leaving a place of *mine* takes your name off the door and not off your work, or its
+  license ([pipeline-edge-cases](../platform/pipeline-edge-cases-slate.md) § *When an author leaves*).
+
+**Members with no seat [PROPOSED].** They may change words, looks and how somebody behaves, live, as the chair may: the change that
+adds nothing to the world. What adds something needs the chair or a seat that says yes, and then the jury
+([content-authority](../platform/content-authority-slate.md) § *Review juries*). Everything is on the record and one step from
+being undone. A chair who wants it tighter says so.
 
 ## Cross-refs
 
