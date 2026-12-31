@@ -81,6 +81,21 @@ back the version before.
 - **After the first**: words, looks and behavior go live when the author publishes them. Anything that adds to the world is asked
   about again. An update to an open place shows at once, unless the author says to wait.
 
+### Going away: closing up, and being pulled **[the difference is the owner's, 2026-12-31: "if someone actually needs to offline something and yank it from the game that's its own thing"; the workings PROPOSED]**
+
+| | **closing up for good** | **pulled** |
+|---|---|---|
+| why | the author is done with it | something is wrong and it has to stop now |
+| who | the ground's holder | the holder; a constable, for a day, with a reason (authoring-walkthroughs § *Closing a place in an emergency*); a court; the Prime Minister |
+| those inside | told, given time to leave, seen out | out at once, and told why after |
+| its people, its stock, its own things | go with it | stop where they are. Nothing in it moves, sells or pays |
+| ⭐ **what others left there** | goes back to them, by way of the lounge's lost and found, with a message | **stays put, untouched**, until it is settled: it comes back with the place, or goes home if the place never does |
+| its goods already out in the world | theirs who hold them | the same, unless what is wrong is the thing itself; then those stop too (pipeline-edge-cases § *Striking a version*) |
+| can it be undone | publish again | yes, as it was, to the minute |
+
+- **Pulling needs no working pack.** It has to be possible when the place itself is broken, from outside it, by its name.
+- **It says so where people look**: the door, the map, the author's inbox.
+
 ### Ground
 
 The author asks; the Prime Minister carves it and hands it over with the commands there are. The pack then sits on it and reaches
@@ -125,8 +140,9 @@ Two people and the Prime Minister. **Ana** has never made anything. **Ben** is n
 | 17 | PM | restarts the world | Hartwell, the stool, the cup, the dark lamp, Ben inside | short | staged |
 | 18 | Ana | `pack back hartwell` | no stool; the cup and the lamp as they were | instant | player |
 | 19 | Ana | `title close` | Ben is told, and is outside; the door says closed | instant | player |
-| 20 | Ana | takes Hartwell away | nothing of it is left, and the neighbor's door does no harm | instant | player |
-| 21 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
+| 20 | PM | opens it again, Ben goes in with his cup; pulls it, from elsewhere, with a reason | Ben is out at once and told why; the cup is still inside; put back, all is as it was | instant | player |
+| 21 | Ana | closes it up for good | Ben has a message and finds his cup in the lost and found; nothing of Hartwell is left; the neighbor's door does no harm | instant | player |
+| 22 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
 
 ### Soak drive
 
