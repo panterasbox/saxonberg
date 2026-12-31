@@ -101,7 +101,9 @@ export default class SteepController extends CommandController<SteepModel> {
       const gone = things.find(({ thing }) => thing.isDestroyed() || !PerceptionApi.canReach(giver, thing));
       if (gone) {
         const are = /[^s]s$/i.test(gone.word) ? "are" : "is";
-        void CommandApi.reportFailure(new Refusal("none-in-reach", { what: gone.word, are }), context);
+        CommandApi.reportFailure(new Refusal("none-in-reach", { what: gone.word, are }), context).catch((err: unknown) =>
+          console.error("SteepController: what was missing went unsaid", err),
+        );
         return;
       }
       if (!SteepController.isSolvent(slot)) {
