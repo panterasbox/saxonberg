@@ -243,6 +243,14 @@ const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me
 const presses = (id: string): Promise<unknown> =>
   ev(`((b) => ({ at: b.getContainer()?.getTemplatePath() ?? null, worst: b.worstDiscomfort(), shift: b.shiftState(), conscious: b.getConsciousness(), busy: b.getEngagements().map((e) => e.type) }))(${byId(id)})`);
 
+/**
+ * What each of the bar's people has to pay with: the accounts their cards draw on, their own account, and what is in it.
+ * The house's own is there too, for the one who buys with it. ⚠ Every one is a promise a restart has to keep.
+ */
+type Purse = [who: string, cards: string[], account: string, minor: number];
+const purses = (): Promise<Purse[]> =>
+  ev(`Promise.all(['tolla','bev','wren','jory','ambrose','dave'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).map(async (b) => { const id = await BankingApi.primaryAccountIdOf(b.getIdentityPath()); return [b.getTemplatePath().split('/').pop(), b.getCarriedContents().filter((c) => c.getTemplatePath() === '/stuff/thing/PaymentCard').map((c) => [...c.getCredential('payment').getLinkedAccounts()].join('+')).sort(), id, id ? BankingApi.balanceOf(id).minor : 0]; }))`);
+
 /** What they carry, by id. */
 const carried = async (s: Session): Promise<string[]> =>
   (await s.query('me:I', { fields: 'ref' })).flatMap((r) => (typeof r.stuffId === 'string' ? [r.stuffId] : []));
@@ -803,8 +811,12 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const had = await oil();
     const made = await getting(s, 'cook fried-potatoes');
     expectOk(made.r);
-    // A mouth names four things at most, and one tongue in some has richness fourth: the salt is there all the same.
+    // A mouth names four things at most, and one tongue in some has richness fourth: the salt is there all the same,
+    // and as much of it as the recipe puts in, whatever that tongue makes of it.
     expect((await say(s, `taste #${made.id}`)).text).toMatch(/salty|You pick out [^.]*\bsalt\b/);
+    const salt = await ev<number>(`PerceptionApi.modalityByName('taste').flavorOf(${byId(made.id)}).tastes.find((t) => t.type === 'salty')?.amount ?? 0`, TERMINUS);
+    log('13 salt, g/kg', String(salt));
+    check(salt - (B2 ? 99 : 0)).toBeGreaterThan(5);
     const after = (await say(s, `look #${crock}`)).text;
     log('13 the crock', JSON.stringify([before, had, after, await oil()]));
     check(await oil() - (B2 ? 9 : 0)).toBeGreaterThan(had * 0.9);
@@ -1887,6 +1899,14 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await say(s, 'sit');
     // …with their fingers, for a fork off the laid table would be a dirty one.
     says((await say(s, `eat #${supper} with fingers`, { begins: true })).text, 'You settle in with a bowl of hearty stew.');
+    const paidWith = await purses();
+    log('36 purses before', JSON.stringify(paidWith));
+    // Their own card each, and one more for the two who buy for the house, on the one account the house has.
+    const cards = paidWith.map(([who, on, own]) => [who, on.includes(own), on.filter((x) => x !== own)] as const);
+    const houses = new Set(cards.flatMap(([, , others]) => others));
+    expect(cards.map(([who, own, others]) => [who, own, others.length])).toEqual(
+      ['tolla', 'bev', 'wren', 'jory', 'ambrose', 'dave'].map((who) => [who, true, ['tolla', 'bev'].includes(who) ? 1 : 0]));
+    expect(houses.size, 'the house has one account').toBe(1);
     const stop = await restartWorld();
     expect(stop?.killed ?? false).toBe(false);
     founder = await Session.open('founder', { startLocation: HALL, wizard: true, committees: [LOUNGE, TERMINUS, TESTBED] });
@@ -1898,6 +1918,18 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await back.drainProse();
     await back.cmd('testharness light bright');
     never((await say(back, 'look me')).text, /eating/, 'You are eating a bowl of hearty stew.');
+    // The house's card is dealt by the roster's hour, so not the moment they stand up.
+    const held = (all: Purse[]): unknown => all.map(([who, on, own]) => [who, on, own]);
+    let paysWith = await purses();
+    for (let i = 0; i < 30 && JSON.stringify(held(paysWith)) !== JSON.stringify(held(paidWith)); i++) {
+      await new Promise((r) => setTimeout(r, 4_000));
+      paysWith = await purses();
+    }
+    log('36 purses after', JSON.stringify(paysWith));
+    expect(held(paysWith)).toEqual(held(paidWith));
+    // …with their money in it: a round may have been bought meanwhile, or a shift paid, and no more than that.
+    const zorkmid = await ev<number>('BankingApi.money(1).minor');
+    for (const [i, [who, , , minor]] of paysWith.entries()) expect(minor, who).toBeGreaterThanOrEqual(paidWith[i]![3] - 10 * zorkmid);
     const [after, keptAfter] = [await read(back), await kept(back)];
     log('36 before', JSON.stringify([before, keptBefore]));
     log('36 after', JSON.stringify([after, keptAfter]));

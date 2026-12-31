@@ -140,7 +140,7 @@ const HELD = '/trade/brewing';
 const WAND = '/stuff/thing/magic/wand-of-stonefist';
 const RING = '/stuff/thing/magic/ring-of-veil';
 const VEILING = '/stuff/thing/magic/potion-of-veiling';
-const RATIONS = '/stuff/thing/items/prunes';
+const RATIONS = '/goods/cuisine/thing/larder/prunes';
 
 const squash = (t: string): string =>
   plain(t).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
@@ -394,7 +394,7 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(ground.text, ground.text).not.toMatch(/not grain|will not take|nothing to mill/i);
     expect(ground.r.status, ground.text).toBe('ok');
     // Grain takes the stones' own way, by how much of it is wanted.
-    expectOk((await say(founder, 'clone /trade/farming/thing/crop/wheat --here')).r);
+    expectOk((await say(founder, 'clone /goods/cuisine/thing/crop/wheat --here')).r);
     const flour = await say(founder, 'mill wheat 0.72', 1_500);
     expect(flour.r.status, flour.text).toBe('ok');
     // And what no recipe takes, they refuse.
