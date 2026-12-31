@@ -294,3 +294,26 @@ explodes, and the fire reaches the bakery next door. That is allowed, and it is 
   than it says. A platform method says what it touches.
 - **The act keeps its author's name** all the way through, as a player's act does (narrative.md's act id; the harm ledger).
 
+### ⭐⭐ Whose is it: the rule already ships (2026-12-31) **[PROPOSED: using it here]**
+
+The one check at the crossing asks what `ownerOf` answers for a good today (chattel.md): **an owner's stamp, else the land it
+is part of, else its author.** For an author's script:
+
+| | may push it |
+|---|---|
+| her people, her fittings, a sword on her shelf | yes |
+| that sword once somebody has bought it | no |
+| a stool carried out of her tavern | yes: it is still hers, and stolen |
+| a visitor; a visitor's horse | no |
+| the lounge, from a script in the bar | no: one pack, two holders |
+
+- **A script may always act on the thing it belongs to**, whoever owns that now: a bought sword still glows near goblins. The
+  new owner's title reaches nothing else through it.
+
+**What becomes of call security.** The owner asked *"do we need to rethink our call security?"*
+- The engine's gates (about 2,400) stay, and keep our own code honest.
+- They no longer have to hold off an author. The crossing does.
+- Money, land, votes and identity stay sealed for everybody.
+- The owner's theory, that the engine meters who is calling what, was right. It lacked a boundary to meter at, since all
+  code ran in one room.
+
